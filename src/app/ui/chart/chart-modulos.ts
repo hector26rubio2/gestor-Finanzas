@@ -87,6 +87,10 @@ export function modulosFaltantes(opcion: object): string[] {
   return [...pedidos].filter((nombre) => nombre in MODULOS_BAJO_DEMANDA && !cargados.has(nombre));
 }
 
+export function generacionDeModulos(): number {
+  return cargados.size;
+}
+
 export async function cargarModulos(nombres: readonly string[]): Promise<void> {
   await Promise.all(nombres.map((nombre) => MODULOS_BAJO_DEMANDA[nombre]()));
   for (const nombre of nombres) cargados.add(nombre);

@@ -2,7 +2,7 @@
   <hlm-tabs-list
     data-tour="preferencias-secciones"
     variant="line"
-    class="no-scrollbar w-full flex-none justify-start overflow-x-auto border-b border-border max-[599px]:sticky max-[599px]:top-[4rem] max-[599px]:z-[5] max-[599px]:rounded-xl max-[599px]:border max-[599px]:bg-card/95 max-[599px]:p-1 max-[599px]:backdrop-blur"
+    class="no-scrollbar w-full flex-none justify-start overflow-x-auto overflow-y-hidden border-b border-border pb-1.5 group-data-horizontal/tabs:h-auto max-[599px]:sticky max-[599px]:top-[4rem] max-[599px]:z-[5] max-[599px]:rounded-xl max-[599px]:border max-[599px]:bg-card/95 max-[599px]:p-1 max-[599px]:pb-1.5 max-[599px]:backdrop-blur"
     [attr.aria-label]="i18n.t('preferences.sections.ariaLabel')"
   >
     @for (item of secciones(); track item.id) {
