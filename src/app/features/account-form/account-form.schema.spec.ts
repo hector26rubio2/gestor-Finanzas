@@ -11,6 +11,8 @@ const base: DatosDeCuenta = {
   opening: 0,
   lastFour: '',
   exchangeRate: 4000,
+  exchangeRateExact: '',
+  exchangeRatePrefilled: false,
   issuerId: '',
   limit: 5000000,
   cutDay: 20,

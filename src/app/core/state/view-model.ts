@@ -28,6 +28,7 @@ export interface Movement {
   originalCurrency?: 'COP' | 'USD';
   originalAmount?: number;
   exchangeRate?: number;
+  exchangeRateExact?: string;
 }
 
 export interface Account {

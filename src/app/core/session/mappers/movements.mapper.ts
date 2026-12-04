@@ -51,6 +51,7 @@ export function toMovement(
     originalCurrency: source.amount.original.currency === 'USD' ? 'USD' : 'COP',
     originalAmount: parseAmount(source.amount.original.amount, source.amount.original.currency),
     exchangeRate: parseRate(source.amount.rate),
+    exchangeRateExact: source.amount.rate,
     ...(source.installments
       ? { installmentTotal: source.installments, installmentCurrent: cuotaEnCurso(source.date, source.installments) }
       : opciones.plazoMeses

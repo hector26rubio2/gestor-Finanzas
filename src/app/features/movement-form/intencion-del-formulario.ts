@@ -13,6 +13,18 @@ export interface ContextoDelFormulario {
   movimiento(id: string): Movement | undefined;
 }
 
+function montoEnDolares(modelo: MovementFormModel) {
+  return {
+    monto: modelo.originalAmount,
+    tasa: modelo.exchangeRate ?? 0,
+    ...(modelo.exchangeRateExact ? { tasaExacta: modelo.exchangeRateExact } : {}),
+  };
+}
+
+function cambianLosDolares(original: Movement, modelo: MovementFormModel): boolean {
+  return original.originalAmount !== modelo.originalAmount || (original.exchangeRate ?? null) !== modelo.exchangeRate;
+}
+
 function datosDeCompra(modelo: MovementFormModel, contexto: ContextoDelFormulario) {
   return {
     fecha: modelo.date,
@@ -25,7 +37,7 @@ function datosDeCompra(modelo: MovementFormModel, contexto: ContextoDelFormulari
     cuotas: modelo.installmentTotal,
     tasaDeCuota: modelo.installmentRate ?? undefined,
     balde: modelo.cardBucket,
-    enDolares: contexto.moneda === 'USD' ? { monto: modelo.originalAmount, tasa: modelo.exchangeRate } : undefined,
+    enDolares: contexto.moneda === 'USD' ? montoEnDolares(modelo) : undefined,
   };
 }
 
@@ -58,7 +70,7 @@ function cambiaElRegistro(original: Movement, modelo: MovementFormModel, context
     Math.abs(original.amount) !== modelo.amount ||
     (original.installmentTotal ?? 1) !== (Number(modelo.installmentTotal) || 1) ||
     (original.originalCurrency ?? 'COP') !== contexto.moneda ||
-    (contexto.moneda === 'USD' && original.originalAmount !== modelo.originalAmount)
+    (contexto.moneda === 'USD' && cambianLosDolares(original, modelo))
   );
 }
 

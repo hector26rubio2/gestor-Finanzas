@@ -11,6 +11,7 @@ export const API_ROUTES = {
   sessionInvitations: '/api/v1/session/invitations',
   bootstrap: '/api/v1/bootstrap',
   currencies: '/api/v1/currencies',
+  exchangeRates: '/api/v1/exchange-rates',
   accounts: '/api/v1/accounts',
   accountsWithOpening: '/api/v1/accounts/with-opening',
   cards: '/api/v1/cards',

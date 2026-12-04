@@ -4,9 +4,8 @@
 <fin-field data-tour="form-tasa-cambio" [label]="i18n.t('form.movement.field.exchangeRate')">
   <input hlmInput finMonto name="exchangeRate" min="0" [(ngModel)]="model['exchangeRate']" />
 </fin-field>
-<p class="col-span-full text-xs font-normal text-muted-foreground">
-  {{ i18n.t('form.movement.field.officialTrm') }}: @if (officialTrmLoading()) { {{ i18n.t('form.movement.trm.loading')
-  }} } @else if (officialTrm() !== null) {
-  <strong>{{ officialTrm() }}</strong>
-  } @else { {{ i18n.t('form.movement.trm.unavailable') }} }
-</p>
+<fin-estado-de-tasa
+  [valor]="model['exchangeRate']"
+  [exacta]="model['exchangeRateExact']"
+  (corregida)="usarCorreccion($event)"
+/>

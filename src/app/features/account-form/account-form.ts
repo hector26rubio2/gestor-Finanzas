@@ -6,14 +6,25 @@ import { Component, Injector, OnInit, computed, effect, inject, input, output, s
 import { FormField, FormRoot, form, type FieldTree } from '@angular/forms/signals';
 import {
   AccountViewType,
+  type ApiExchangeRate,
   type CardBucket,
   FinanceApiClient,
+  type ParDeTasa,
   PRIORIDAD_EN_DOLARES,
   PRIORIDAD_EN_PESOS,
   claveDeConcepto,
   completarPrioridad,
 } from '@core/api';
-import { Account, CAPABILITIES, AppStore, type Movement, CatalogCommands, TasaDeCambio } from '@core/state';
+import {
+  Account,
+  CAPABILITIES,
+  AppStore,
+  type Movement,
+  CatalogCommands,
+  TasaDeCambio,
+  precargaDeTasa,
+} from '@core/state';
+import { EstadoDeTasaComponent } from '@shared/tasas';
 import {
   aplicarAbono,
   comprasPendientes,
@@ -31,6 +42,7 @@ import { NumericInputDirective } from '@ui/numeric-input';
 import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';
 import { AsyncActionService } from '@core/utils';
+import { textoDeTasa } from '@core/utils/money';
 import { mensualDesdeAnual } from '@core/utils/tasas';
 import { type DatosDeCuenta, esquemaDeCuenta } from './account-form.schema';
 import { permisoParaTipoDeCuenta } from './propuesta-de-cuenta';
@@ -47,6 +59,8 @@ function datosIniciales(cuenta: Account | null, tipoNuevo: AccountViewType): Dat
     opening: 0,
     lastFour: cuenta?.lastFour ?? '',
     exchangeRate: null,
+    exchangeRateExact: '',
+    exchangeRatePrefilled: false,
     issuerId: cuenta?.issuerId ?? '',
     limit: cuenta?.limit ?? 5000000,
     cutDay: cuenta?.cutDay ?? 20,
@@ -75,7 +89,9 @@ function datosIniciales(cuenta: Account | null, tipoNuevo: AccountViewType): Dat
     MontoInputDirective,
     FieldComponent,
     IconComponent,
+    EstadoDeTasaComponent,
   ],
+  providers: [TasaDeCambio],
   templateUrl: './account-form.html',
 })
 export class AccountFormComponent implements OnInit {
@@ -109,13 +125,33 @@ export class AccountFormComponent implements OnInit {
   }
 
   private readonly tasaDeCambio = inject(TasaDeCambio);
-  private readonly rellenarTrm = effect(() => {
-    const vigente = this.tasaDeCambio.vigente();
-    const pideTrm = this.modelo().currency === 'USD' && this.modelo().type !== 'credit';
-    if (pideTrm) untracked(() => this.tasaDeCambio.solicitar());
-    if (vigente !== null && pideTrm && this.modelo().exchangeRate === null)
-      untracked(() => this.modelo.update((datos) => ({ ...datos, exchangeRate: vigente })));
+  private readonly parDeTasa = computed<ParDeTasa | null>(() => {
+    const { currency, type } = this.modelo();
+    const base = this.store.baseCurrency();
+    if (currency !== 'USD' || type === 'credit' || base === currency) return null;
+    return { from: currency, to: base, date: this.store.hoy() };
   });
+  private readonly consultarTasa = effect(() => {
+    const par = this.parDeTasa();
+    untracked(() => this.tasaDeCambio.consultar(par));
+  });
+  private readonly precargarTasa = effect(() => {
+    const consulta = this.tasaDeCambio.consulta();
+    untracked(() => {
+      const precarga = precargaDeTasa(this.modelo(), consulta);
+      if (!precarga) return;
+      this.modelo.update((datos) => ({
+        ...datos,
+        exchangeRate: precarga.exchangeRate,
+        exchangeRateExact: precarga.exchangeRateExact ?? '',
+        exchangeRatePrefilled: precarga.exchangeRatePrefilled ?? false,
+      }));
+    });
+  });
+
+  usarCorreccion(corregida: ApiExchangeRate): void {
+    this.modelo.update((datos) => ({ ...datos, exchangeRateExact: corregida.rate, exchangeRatePrefilled: false }));
+  }
 
   readonly accountTypes = computed(() =>
     (['savings', 'checking', 'cash', 'wallet', 'other', 'credit'] as const)
@@ -293,7 +329,7 @@ export class AccountFormComponent implements OnInit {
             datos.type,
             datos.type === 'credit' ? 0 : Number(datos.opening),
             datos.currency,
-            Number(datos.exchangeRate),
+            textoDeTasa(Number(datos.exchangeRate), datos.exchangeRateExact),
             this.datosDeCredito(datos),
             datos.lastFour,
             datos.type === 'credit' ? undefined : datos.issuerId,

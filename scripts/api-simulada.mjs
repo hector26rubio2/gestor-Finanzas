@@ -194,6 +194,22 @@ export async function simularApi(context, { permisos = TODOS_LOS_PERMISOS, conDa
       }),
     );
   });
+  await context.route('**/api/v1/exchange-rates*', (route) => {
+    const peticion = route.request();
+    const pedido =
+      peticion.method() === 'PUT'
+        ? JSON.parse(peticion.postData())
+        : Object.fromEntries(new URL(peticion.url()).searchParams);
+    return route.fulfill(
+      json({
+        from: pedido.from,
+        to: pedido.to,
+        rate: pedido.rate ?? '4000',
+        asOf: pedido.date,
+        source: pedido.rate ? 'manual' : 'provider',
+      }),
+    );
+  });
   await context.route('**/api/v1/categories*', (route) => route.fulfill(json(conDatos ? categorias : [])));
   await context.route('**/api/v1/budgets*', (route) =>
     route.request().method() === 'GET'

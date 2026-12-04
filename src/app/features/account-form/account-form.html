@@ -69,6 +69,11 @@
     <fin-field [label]="i18n.t('form.account.field.exchangeRate')" [error]="mensaje(formulario.exchangeRate)">
       <input hlmInput [formField]="formulario.exchangeRate" finMonto />
     </fin-field>
+    <fin-estado-de-tasa
+      [valor]="modelo().exchangeRate"
+      [exacta]="modelo().exchangeRateExact"
+      (corregida)="usarCorreccion($event)"
+    />
     } @if (modelo().type !== 'cash') {
     <fin-field data-tour="form-cuenta-entidad" [label]="i18n.t('form.account.field.issuer')">
       <fin-select-or-create

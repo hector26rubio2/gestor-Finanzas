@@ -207,4 +207,26 @@ describe('intencionDelFormulario', () => {
       ).toMatchObject({ tipo: 'correccion' });
     });
   });
+
+  it('el texto exacto de la tasa viaja en la intención', () => {
+    expect(
+      intencionDelFormulario(
+        modelo({ originalAmount: 10, exchangeRate: 4000, exchangeRateExact: '4000.000000000001' }),
+        contexto({ moneda: 'USD' }),
+      ),
+    ).toMatchObject({ enDolares: { tasa: 4000, tasaExacta: '4000.000000000001' } });
+  });
+
+  it('corregir solo la tasa de un movimiento en dólares genera una corrección', () => {
+    const enDolares: Movement = { ...original, originalCurrency: 'USD', originalAmount: 10, exchangeRate: 4000 };
+    const sinCambios = modelo({ id: 'mov-1', originalCurrency: 'USD', originalAmount: 10, exchangeRate: 4000 });
+    const conOtraTasa = { ...sinCambios, exchangeRate: 4100 };
+    const enContexto = contexto({ moneda: 'USD', movimiento: () => enDolares });
+
+    expect(intencionDelFormulario(sinCambios, enContexto)).toMatchObject({ tipo: 'reclasificacion' });
+    expect(intencionDelFormulario(conOtraTasa, enContexto)).toMatchObject({
+      tipo: 'correccion',
+      reemplazo: { enDolares: { tasa: 4100 } },
+    });
+  });
 });

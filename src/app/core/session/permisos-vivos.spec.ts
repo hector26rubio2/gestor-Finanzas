@@ -11,7 +11,6 @@ const SIN_PANTALLA_TODAVIA: Readonly<Record<string, string>> = {
   'movimientos.detalle.ver': 'El inspector usa la fila ya cargada, no pide el detalle.',
   'cuentas.tarjetas.listar': 'El servidor filtra esta parte del arranque; el cliente ya no la comprueba.',
   'movimientos.clases.listar': 'El servidor filtra esta parte del arranque; el cliente ya no la comprueba.',
-  'sesion.monedas.listar': 'El servidor filtra esta parte del arranque; el cliente ya no la comprueba.',
   'cuentas.historial.ver': 'El historial de cambios vive en la auditoría de Administración.',
   'preferencias.datos.eliminar':
     'Sin modo demo no hay datos locales que restaurar; queda por compatibilidad del contrato.',

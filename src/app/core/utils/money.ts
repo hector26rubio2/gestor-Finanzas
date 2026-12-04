@@ -92,6 +92,14 @@ export function parseRate(rate: string | null | undefined): number {
   return Number(text);
 }
 
+const DECIMALES_MAXIMOS_DE_TASA = 12;
+
+export function textoDeTasa(numero: number, exacta?: string): string {
+  if (exacta !== undefined && Number(exacta) === numero) return exacta;
+  const texto = String(numero);
+  return texto.includes('e') ? numero.toFixed(DECIMALES_MAXIMOS_DE_TASA) : texto;
+}
+
 export function sumAmounts(values: Iterable<number>, currency: string = baseCurrency()): number {
   let total = 0;
   for (const value of values) total += minorOf(value, currency);

@@ -68,7 +68,9 @@ export type MovementFormModel = {
   cardMode: 'purchase' | 'cashAdvance';
   originalCurrency: Movement['originalCurrency'];
   originalAmount: number;
-  exchangeRate: number;
+  exchangeRate: number | null;
+  exchangeRateExact?: string;
+  exchangeRatePrefilled?: boolean;
 };
 
 const isMovementKind = (value: string): value is MovementKind => MOVEMENT_KINDS.some((kind) => kind === value);
@@ -173,7 +175,7 @@ export class MovementFormComponent {
       operationType: m ? operacionDe(m) : operacionPedida(context.operationType, context.kind),
       originalCurrency: m?.originalCurrency ?? 'COP',
       originalAmount: m?.originalAmount ?? 0,
-      exchangeRate: m?.exchangeRate ?? 0,
+      ...tasaGuardada(m),
     };
   }
 
@@ -300,6 +302,11 @@ export class MovementFormComponent {
       this.error.set(e instanceof Error ? e.message : this.i18n.t('form.movement.error.saveFailed'));
     }
   }
+}
+
+function tasaGuardada(movimiento: Movement | undefined): Pick<MovementFormModel, 'exchangeRate' | 'exchangeRateExact'> {
+  if (movimiento?.originalCurrency !== 'USD' || !movimiento.exchangeRate) return { exchangeRate: null };
+  return { exchangeRate: movimiento.exchangeRate, exchangeRateExact: movimiento.exchangeRateExact };
 }
 
 function operacionPedida(pedida: string | undefined, kind: string): MovementOperationType {

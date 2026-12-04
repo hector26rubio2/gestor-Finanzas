@@ -3,6 +3,7 @@ export * from './api-client';
 export * from './api-writes';
 export * from './card-buckets';
 export * from './dashboards.api';
+export * from './exchange-rates.api';
 export * from './ledger.api';
 export * from './obligations.api';
 export * from './purchases.api';

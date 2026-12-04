@@ -6,8 +6,8 @@ import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
 import { P, RUNTIME_CONFIG } from '@core/session';
-import { TrmApi } from '@core/api/trm.api';
-import { AppStore, CatalogCommands } from '@core/state';
+import { ExchangeRatesApi } from '@core/api/exchange-rates.api';
+import { AppStore, CatalogCommands, type Movement } from '@core/state';
 import { MovementFormComponent } from './movement-form';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 
@@ -123,7 +123,7 @@ describe('formulario de movimiento: crear cuenta al vuelo', () => {
         provideRouter([]),
         { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
         { provide: FinanceApiClient, useValue: { dashboard: vi.fn(() => of(null)) } },
-        { provide: TrmApi, useValue: { today: () => of(4012.5) } },
+        { provide: ExchangeRatesApi, useValue: { exchangeRate: () => of(null) } },
       ],
     });
     const store = TestBed.inject(AppStore);
@@ -198,5 +198,48 @@ describe('formulario de movimiento: crear cuenta al vuelo', () => {
     expect(componente.model['accountId']).toBe('');
     expect(store.form()?.kind).toBe('expense');
     expect(crear).not.toHaveBeenCalled();
+  });
+});
+
+describe('formulario de movimiento: tasa del movimiento que se edita', () => {
+  beforeEach(() => TestBed.resetTestingModule());
+
+  const guardado = {
+    id: 'mov-1',
+    date: '2026-10-01',
+    description: 'Vuelo',
+    accountId: 'usd',
+    category: 'Viajes',
+    kind: 'expense',
+    amount: -39_990,
+    status: 'confirmed',
+    originalCurrency: 'USD',
+    originalAmount: 10,
+    exchangeRate: 3999,
+    exchangeRateExact: '3999.000000000001',
+  } as const;
+
+  function editar(sobre: Partial<Movement>) {
+    prepararFormulario();
+    TestBed.inject(AppStore).form.set({ kind: 'expense', movement: { ...guardado, ...sobre } });
+    return TestBed.createComponent(MovementFormComponent).componentInstance;
+  }
+
+  it('carga la tasa guardada con su texto exacto', () => {
+    const componente = editar({});
+
+    expect(componente.model.exchangeRate).toBe(3999);
+    expect(componente.model.exchangeRateExact).toBe('3999.000000000001');
+  });
+
+  it('un movimiento en la moneda base no arrastra su tasa 1 como tasa en dólares', () => {
+    const componente = editar({ originalCurrency: 'COP', exchangeRate: 1, exchangeRateExact: '1' });
+
+    expect(componente.model.exchangeRate).toBeNull();
+    expect(componente.model.exchangeRateExact).toBeUndefined();
+  });
+
+  it('un movimiento nuevo arranca sin tasa', () => {
+    expect(prepararFormulario().model.exchangeRate).toBeNull();
   });
 });
