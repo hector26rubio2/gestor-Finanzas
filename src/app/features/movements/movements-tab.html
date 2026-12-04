@@ -1,19 +1,21 @@
 <div
   data-testid="movimientos-kpis-resumen"
   role="group"
-  class="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-lg border border-border bg-card ps-4 pe-2 py-1"
+  class="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-lg border border-border bg-card ps-4 pe-2 py-1 max-[599px]:sticky max-[599px]:top-[4rem] max-[599px]:z-[4] max-[599px]:order-1 max-[599px]:grid max-[599px]:grid-cols-[minmax(0,1fr)_auto] max-[599px]:rounded-2xl max-[599px]:bg-card/95 max-[599px]:py-2.5 max-[599px]:backdrop-blur"
   [attr.aria-label]="i18n.t('movements.kpi.summary.label')"
 >
-  <dl class="flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1">
-    <div class="flex items-baseline gap-2">
+  <dl
+    class="flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1 max-[599px]:!grid max-[599px]:grid-cols-3 max-[599px]:gap-2"
+  >
+    <div class="flex items-baseline gap-2 max-[599px]:!grid max-[599px]:gap-0.5">
       <dt class="text-xs text-muted-foreground">{{ i18n.t('movements.kpi.summary.income') }}</dt>
       <dd class="font-semibold text-success tabular-nums">{{ store.money(ingresosMostrados()) }}</dd>
     </div>
-    <div class="flex items-baseline gap-2">
+    <div class="flex items-baseline gap-2 max-[599px]:!grid max-[599px]:gap-0.5">
       <dt class="text-xs text-muted-foreground">{{ i18n.t('movements.kpi.summary.expense') }}</dt>
       <dd class="font-semibold text-destructive tabular-nums">{{ store.money(gastosMostrados()) }}</dd>
     </div>
-    <div class="flex items-baseline gap-2">
+    <div class="flex items-baseline gap-2 max-[599px]:!grid max-[599px]:gap-0.5">
       <dt class="text-xs text-muted-foreground">{{ i18n.t('movements.kpi.summary.net') }}</dt>
       <dd class="font-semibold tabular-nums">{{ store.money(netoMostrado()) }}</dd>
     </div>
@@ -34,7 +36,7 @@
   }
 </div>
 @if (!kpisEnUnaLinea()) {
-<fin-kpi-grid data-tour="movimientos-kpis">
+<fin-kpi-grid data-tour="movimientos-kpis" class="max-[599px]:order-3">
   <fin-kpi
     [label]="i18n.t('movements.kpi.income.label')"
     icon="trendUp"
@@ -104,7 +106,7 @@
   />
 </fin-kpi-grid>
 }
-<fin-table-zone class="relative" [attr.aria-busy]="book.movementsLoading()">
+<fin-table-zone class="relative max-[599px]:order-2 max-[599px]:min-h-0" [attr.aria-busy]="book.movementsLoading()">
   @if (book.movementsLoading()) {
   <fin-skeleton class="absolute inset-0 z-[2] overflow-hidden opacity-90" />
   }
@@ -128,16 +130,16 @@
     [densa]="!!lista?.detalleAcoplado()"
     (pinnedChange)="book.pinned.set($event); loadMovementPage(1)"
   >
-    <span finTableTools class="flex items-center gap-2">
+    <span finTableTools class="flex items-center gap-2 max-[599px]:col-span-2 max-[599px]:w-full">
       <fin-select
-        class="w-36"
+        class="w-36 max-[599px]:flex-1"
         [ngModel]="periodYear()"
         (ngModelChange)="setPeriodYear($event)"
         [options]="yearOptions()"
         [ariaLabel]="i18n.t('movements.filters.period.year')"
       />
       <fin-select
-        class="w-36"
+        class="w-36 max-[599px]:flex-1"
         [ngModel]="periodMonth()"
         (ngModelChange)="setPeriodMonth($event)"
         [options]="monthOptions()"

@@ -1,5 +1,8 @@
 <fin-overlay [title]="title()" mode="formulario" (closed)="closed()"
-  ><form class="grid grid-cols-2 gap-[18px] max-[500px]:grid-cols-1" [formRoot]="formulario">
+  ><form
+    class="grid grid-cols-2 gap-[18px] max-[599px]:grid-cols-1 min-[600px]:max-[1199px]:gap-3.5"
+    [formRoot]="formulario"
+  >
     @if (editing) {
     <fin-field data-tour="form-cuenta-tipo" [label]="i18n.t('form.account.field.type')">
       <input hlmInput name="typeLabel" [value]="typeLabel()" disabled />

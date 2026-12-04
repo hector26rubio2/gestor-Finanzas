@@ -29,7 +29,7 @@
   >
     <aside
       data-tour="planificacion-parametros"
-      class="flex min-w-0 flex-col gap-4 rounded-lg border border-border bg-card p-4 max-[599px]:rounded-2xl max-[599px]:p-3.5"
+      class="flex min-w-0 flex-col gap-4 rounded-lg border border-border bg-card p-4 min-[600px]:max-[1199px]:sticky min-[600px]:max-[1199px]:top-[5.5rem] min-[600px]:max-[1199px]:max-h-[calc(100dvh-7rem)] min-[600px]:max-[1199px]:overflow-y-auto max-[599px]:rounded-2xl max-[599px]:p-3.5"
     >
       <header>
         <span class="text-xs font-bold tracking-widest text-primary">{{ i18n.t('planning.parametersLabel') }}</span>
@@ -209,7 +209,7 @@
 
     <div class="flex min-w-0 flex-col gap-3">
       <section
-        class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] items-end gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5"
+        class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] items-end gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5 max-[599px]:grid-cols-1 max-[599px]:rounded-2xl"
         data-tour="planificacion-escenarios"
         [attr.aria-label]="i18n.t('planning.sim.toolbar')"
       >
@@ -275,12 +275,14 @@
         [hayDatos]="!sim.cargandoMovimientos()"
       >
         <section
-          class="grid grid-cols-4 gap-2.5 max-[1300px]:grid-cols-2 max-[600px]:grid-cols-1"
+          class="grid grid-cols-4 gap-2.5 min-[600px]:max-[1199px]:grid-cols-2 max-[599px]:grid-cols-2"
           data-tour="planificacion-resultados"
           [attr.aria-label]="i18n.t('planning.comparisonAriaLabel')"
         >
           @for (metrica of metricas(); track metrica.label) {
-          <article class="grid min-w-0 gap-1 rounded-lg border border-border bg-card p-3.5">
+          <article
+            class="grid min-w-0 gap-1 rounded-lg border border-border bg-card p-3.5 max-[599px]:rounded-2xl max-[599px]:p-3"
+          >
             <span class="text-xs text-muted-foreground">{{ metrica.label }}</span>
             <strong
               class="truncate text-[1.2rem]"

@@ -33,7 +33,7 @@ function conexion(): string | null {
 const FAB_POSITION_KEY = 'finanzas.bug-report.fab.v1';
 const FAB_SIZE = 52;
 const FAB_MARGIN = 8;
-const FAB_DEFAULT = { right: 24, bottom: 24 };
+const FAB_DEFAULT = { right: 88, bottom: 96 };
 const FAB_DRAG_THRESHOLD = 4;
 
 interface FabPosition {
@@ -42,11 +42,12 @@ interface FabPosition {
 }
 
 function clampFab(position: FabPosition): FabPosition {
+  const mobileSafeBottom = window.innerWidth < 600 ? 96 : FAB_MARGIN;
   const maxRight = Math.max(FAB_MARGIN, window.innerWidth - FAB_SIZE - FAB_MARGIN);
   const maxBottom = Math.max(FAB_MARGIN, window.innerHeight - FAB_SIZE - FAB_MARGIN);
   return {
     right: Math.min(maxRight, Math.max(FAB_MARGIN, Math.round(position.right))),
-    bottom: Math.min(maxBottom, Math.max(FAB_MARGIN, Math.round(position.bottom))),
+    bottom: Math.min(maxBottom, Math.max(mobileSafeBottom, Math.round(position.bottom))),
   };
 }
 
@@ -132,6 +133,7 @@ export class BugReportButtonComponent {
   readonly consoleTail = () => this.consoleBuffer.snapshot().slice(-10);
 
   startFabDrag(event: PointerEvent): void {
+    event.preventDefault();
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
     this.fabDrag = { pointerX: event.clientX, pointerY: event.clientY, origin: this.fab(), moved: false };
   }
@@ -139,6 +141,7 @@ export class BugReportButtonComponent {
   moveFab(event: PointerEvent): void {
     const drag = this.fabDrag;
     if (!drag) return;
+    event.preventDefault();
     const dx = event.clientX - drag.pointerX;
     const dy = event.clientY - drag.pointerY;
     if (!drag.moved && Math.hypot(dx, dy) < FAB_DRAG_THRESHOLD) return;
@@ -146,9 +149,10 @@ export class BugReportButtonComponent {
     this.fab.set(clampFab({ right: drag.origin.right - dx, bottom: drag.origin.bottom - dy }));
   }
 
-  endFabDrag(): void {
+  endFabDrag(event?: PointerEvent): void {
     const drag = this.fabDrag;
     this.fabDrag = null;
+    if (event) (event.currentTarget as HTMLElement).releasePointerCapture?.(event.pointerId);
     if (!drag?.moved) return;
     this.suppressClick = true;
     writeFab(this.fab());

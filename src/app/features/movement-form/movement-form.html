@@ -1,5 +1,5 @@
 <fin-overlay [title]="title()" mode="formulario" (closed)="store.form.set(null)"
-  ><form class="flex flex-col gap-5" (ngSubmit)="submit()">
+  ><form class="flex flex-col gap-5 max-[599px]:gap-4" (ngSubmit)="submit()">
     @let vis = visibility();
     <fin-segmented
       data-tour="form-tipo"
@@ -23,7 +23,7 @@
       </fin-field>
       <p class="px-0.5 text-xs text-muted-foreground">{{ operationHint() }}</p>
     </div>
-    <div class="grid grid-cols-2 gap-4 max-[560px]:grid-cols-1">
+    <div class="grid grid-cols-2 gap-4 max-[599px]:grid-cols-1 min-[600px]:max-[1199px]:gap-3">
       <fin-movement-core-fields
         [model]="model"
         [kind]="model['kind']"
@@ -77,7 +77,10 @@
     } @if (error()) {
     <p class="text-destructive" role="alert">{{ error() }}</p>
     }
-    <footer finAcciones class="flex justify-end gap-2.5 border-t border-border pt-[18px]">
+    <footer
+      finAcciones
+      class="flex justify-end gap-2.5 border-t border-border pt-[18px] max-[599px]:sticky max-[599px]:bottom-0 max-[599px]:grid max-[599px]:grid-cols-2 max-[599px]:bg-background max-[599px]:pb-[env(safe-area-inset-bottom)]"
+    >
       <button hlmBtn variant="outline" size="lg" type="button" (click)="store.form.set(null)">
         <fin-icon name="close" /> {{ i18n.t('form.actions.cancel') }}</button
       >@if (model['kind']) {

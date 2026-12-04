@@ -47,7 +47,7 @@
   />
   }
   <fin-select
-    class="w-44 max-[599px]:w-full"
+    class="w-44 max-[599px]:hidden"
     [options]="fieldOptions()"
     [ngModel]="searchField()"
     (ngModelChange)="setSearchField($event)"
@@ -117,7 +117,7 @@
     hlmBtn
     variant="outline"
     type="button"
-    class="ms-auto gap-2 max-[599px]:ms-0 max-[599px]:justify-self-end"
+    class="ms-auto gap-2 max-[599px]:hidden"
     [hlmDropdownMenuTrigger]="columnsMenu"
     align="end"
     data-tour="tabla-columnas"
@@ -194,7 +194,7 @@
       @for (row of visibleRows(); track row.id; let rowIndex = $index) {
       <tr
         hlmTr
-        class="compacto:block compacto:w-full compacto:rounded-xl compacto:border compacto:border-border compacto:px-3 compacto:py-2"
+        class="compacto:block compacto:w-full compacto:rounded-2xl compacto:border compacto:border-border compacto:px-3 compacto:py-1.5"
         [class]="selectable() ? 'cursor-pointer focus-within:bg-primary/[0.07] hover:bg-primary/[0.07]' : ''"
         [attr.data-state]="row.getIsSelected() ? 'selected' : null"
         [attr.aria-current]="esFilaActiva(row.original) ? 'true' : null"
@@ -205,7 +205,7 @@
         (!columnaFijadaPorTamano(key)) {
         <td
           hlmTd
-          class="border-b border-border px-[18px] py-3.5 expandido:px-3.5 tableta:py-2.5 compacto:grid compacto:w-full compacto:grid-cols-[minmax(84px,0.6fr)_minmax(0,1fr)] compacto:gap-3 compacto:border-dashed compacto:px-0 compacto:py-2 compacto:whitespace-normal compacto:[overflow-wrap:anywhere] compacto:before:text-xs compacto:before:font-semibold compacto:before:text-muted-foreground compacto:before:content-[attr(data-label)] compacto:last:border-b-0"
+          class="border-b border-border px-[18px] py-3.5 expandido:px-3.5 tableta:py-2.5 compacto:grid compacto:w-full compacto:grid-cols-[minmax(78px,0.52fr)_minmax(0,1fr)] compacto:gap-2 compacto:border-dashed compacto:px-0 compacto:py-1.5 compacto:whitespace-normal compacto:[overflow-wrap:anywhere] compacto:before:text-[0.72rem] compacto:before:font-semibold compacto:before:text-muted-foreground compacto:before:content-[attr(data-label)] compacto:last:border-b-0"
           [class]="(key === '__select' ? '' : detailClass(columnOf(key)!, rowIndex) + ' ' + alineacion(key)) + (densa() ? ' px-3! whitespace-normal!' : '')"
           [attr.data-label]="columnOf(key)?.label"
         >

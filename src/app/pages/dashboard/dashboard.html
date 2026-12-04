@@ -1,17 +1,19 @@
 <article class="flex w-full min-w-0 flex-col gap-4 overflow-x-clip max-[599px]:gap-3" data-page="dashboard">
   <fin-bienvenida-beta />
-  <header class="flex flex-wrap items-end justify-between gap-5 max-[599px]:items-center max-[599px]:gap-3">
-    <div>
-      <h1 class="my-[5px] font-display text-[clamp(1.6rem,2.2vw,2.2rem)]">
+  <header
+    class="relative flex flex-wrap items-end justify-between gap-5 max-[599px]:grid max-[599px]:grid-cols-1 max-[599px]:gap-2"
+  >
+    <div class="max-[599px]:min-w-0 max-[599px]:w-full">
+      <h1
+        class="my-[5px] font-display text-[clamp(1.6rem,2.2vw,2.2rem)] max-[599px]:my-0 max-[599px]:pr-12 max-[599px]:text-[1.55rem]"
+      >
         {{ i18n.t('dashboard.greeting', { name: store.user()?.name?.split(' ')?.[0] ?? '' }) }}
       </h1>
-      <p class="text-muted-foreground max-[599px]:line-clamp-2 max-[599px]:text-sm">
-        {{ i18n.t('dashboard.subtitle') }}
-      </p>
-      <fin-selector-de-tableros data-tour="tableros-selector" class="mt-3 max-[599px]:mt-2" />
+      <p class="text-muted-foreground max-[599px]:hidden">{{ i18n.t('dashboard.subtitle') }}</p>
+      <fin-selector-de-tableros data-tour="tableros-selector" class="mt-3 max-[599px]:mt-1.5" />
       @if (!nadaQueMostrar()) {
       <div
-        class="mt-3 flex gap-2"
+        class="mt-3 flex gap-2 max-[599px]:mt-1.5 max-[599px]:grid max-[599px]:grid-cols-2"
         role="group"
         data-tour="dashboard-vista"
         [attr.aria-label]="i18n.t('dashboard.view.ariaLabel')"
@@ -24,7 +26,7 @@
           [attr.aria-pressed]="vista() === opcion.value"
           (click)="cambiarVista(opcion.value)"
         >
-          {{ opcion.label }}
+          <span>{{ opcion.label }}</span>
         </button>
         }
       </div>
@@ -36,11 +38,15 @@
       variant="outline"
       size="lg"
       type="button"
+      class="max-[599px]:absolute max-[599px]:top-0 max-[599px]:right-0 max-[599px]:size-10 max-[599px]:rounded-full max-[599px]:p-0"
       data-tour="dashboard-personalizar"
       [attr.aria-pressed]="customizing()"
       (click)="customizing.update((v) => !v)"
     >
-      {{ customizing() ? i18n.t('dashboard.actions.finish') : i18n.t('dashboard.actions.customize') }}
+      <fin-icon name="settings" class="hidden max-[599px]:block" />
+      <span class="max-[599px]:sr-only"
+        >{{ customizing() ? i18n.t('dashboard.actions.finish') : i18n.t('dashboard.actions.customize') }}</span
+      >
     </button>
     }
   </header>

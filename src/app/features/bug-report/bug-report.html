@@ -2,7 +2,7 @@
   hlmBtn
   size="icon-lg"
   type="button"
-  class="fixed z-40 size-[52px] cursor-grab touch-none rounded-full p-0 shadow-pop active:cursor-grabbing"
+  class="fixed z-40 size-[52px] cursor-grab touch-none select-none rounded-full p-0 shadow-pop active:cursor-grabbing max-[599px]:size-12"
   data-sin-captura
   data-tour="reportar"
   [class.animate-pulse]="preparando()"
@@ -13,8 +13,8 @@
   [attr.title]="i18n.t('bugReport.fab.move')"
   (pointerdown)="startFabDrag($event)"
   (pointermove)="moveFab($event)"
-  (pointerup)="endFabDrag()"
-  (pointercancel)="endFabDrag()"
+  (pointerup)="endFabDrag($event)"
+  (pointercancel)="endFabDrag($event)"
   (keydown)="moveFabByKey($event)"
   (click)="press()"
 >

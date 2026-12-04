@@ -1,5 +1,5 @@
 <fin-zona-de-carga
-  class="shrink-0"
+  class="shrink-0 max-[599px]:order-1"
   tipo="kpi"
   [filas]="4"
   [cargando]="cargandoOActualizando()"
@@ -42,7 +42,7 @@
 <div
   role="note"
   data-testid="aviso-otras-monedas"
-  class="shrink-0 rounded-lg border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-sm"
+  class="shrink-0 rounded-lg border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-sm max-[599px]:order-2 max-[599px]:rounded-2xl"
 >
   <p class="font-medium">{{ i18n.t('people.otherCurrencies.notice') }}</p>
   <ul class="mt-1 grid gap-0.5 text-xs">
@@ -56,14 +56,14 @@
 </div>
 }
 <fin-chart-card
-  class="shrink-0"
+  class="shrink-0 max-[599px]:order-4"
   [title]="i18n.t('people.chart.balances')"
   [description]="i18n.t('people.chart.balancesHint')"
   [option]="balancesOption()"
   [hasData]="hasBalances()"
   [empty]="i18n.t('people.chart.empty')"
 />
-<section class="grid shrink-0 gap-2" [attr.aria-label]="i18n.t('people.table.title')">
+<section class="grid shrink-0 gap-2 max-[599px]:order-3" [attr.aria-label]="i18n.t('people.table.title')">
   <h2 class="text-base font-semibold">{{ i18n.t('people.table.title') }}</h2>
   <p class="text-xs text-muted-foreground">{{ i18n.t('people.table.hint') }}</p>
   <fin-table-zone data-tour="personas-tabla" class="min-h-[360px]">
