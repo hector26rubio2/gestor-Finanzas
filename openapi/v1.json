@@ -254,6 +254,98 @@
         }
       }
     },
+    "/api/v1/session/invitations": {
+      "get": {
+        "tags": ["Finanzas v1"],
+        "operationId": "GetSessionInvitations",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PendingInvitationDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/session/invitations/{organizationId}/accept": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "AcceptSessionInvitation",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/session/invitations/{organizationId}/reject": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "RejectSessionInvitation",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/session/revoke-all": {
       "post": {
         "tags": ["Finanzas v1"],
@@ -8395,6 +8487,22 @@
       },
       "PaymentAllocationRuleDto": {
         "type": "integer"
+      },
+      "PendingInvitationDto": {
+        "required": ["organizationId", "organizationName", "roleName"],
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationName": {
+            "type": "string"
+          },
+          "roleName": {
+            "type": "string"
+          }
+        }
       },
       "PercentageDto": {
         "required": ["rate"],

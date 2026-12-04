@@ -13,7 +13,9 @@ describe('indicador de espacio', () => {
   const irAlInicio = vi.fn<() => void>();
 
   function montar(organizaciones: readonly { id: string; name: string }[]) {
-    const transport = new TransportFalso().responder('PUT /api/v1/session/organization', { body: {} });
+    const transport = new TransportFalso()
+      .responder('PUT /api/v1/session/organization', { body: {} })
+      .responder('GET /api/v1/session/invitations', { body: [] });
     const montado = pruebaRender(SelectorDeOrganizacionComponent, {
       session: sesionDe(),
       transport,
@@ -67,6 +69,7 @@ describe('indicador de espacio', () => {
     await estable();
 
     await vi.waitFor(() => expect(irAlInicio).toHaveBeenCalledOnce());
-    expect(transport.peticiones.map((peticion) => peticion.body)).toEqual([{ organizationId: 'o2' }]);
+    const escrituras = transport.peticiones.filter((peticion) => peticion.method !== 'GET');
+    expect(escrituras.map((peticion) => peticion.body)).toEqual([{ organizationId: 'o2' }]);
   });
 });

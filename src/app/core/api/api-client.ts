@@ -35,7 +35,7 @@ export type { ApiPage, MovementQuery, ApiMoney, ApiLinkRef, ApiConvertedMoney } 
 export { SessionApi } from './session.api';
 export { BootstrapApi } from './bootstrap.api';
 export type { ApiBootstrap, ApiBootstrapPart, ApiBootstrapOmission, ApiBootstrapBalances } from './bootstrap.api';
-export type { ApiUser, ApiOrganization, ApiSession, ApiCurrency, ApiAuthMethods } from './session.api';
+export type { ApiUser, ApiOrganization, ApiSession, ApiCurrency, ApiAuthMethods, ApiInvitation } from './session.api';
 export { AccountsApi, ApiAccountKind, accountKindToViewType, viewTypeToAccountKind } from './accounts.api';
 export type { ApiAccount, ApiAccountOpening, AccountViewType, AccountKindViewType } from './accounts.api';
 export { LedgerApi } from './ledger.api';
@@ -117,6 +117,15 @@ export class FinanceApiClient {
   }
   switchOrganization(organizationId: string) {
     return this.sessionApi.switchOrganization(organizationId);
+  }
+  pendingInvitations() {
+    return this.sessionApi.pendingInvitations();
+  }
+  acceptInvitation(organizationId: string) {
+    return this.sessionApi.acceptInvitation(organizationId);
+  }
+  rejectInvitation(organizationId: string) {
+    return this.sessionApi.rejectInvitation(organizationId);
   }
   currencies() {
     return this.sessionApi.currencies();

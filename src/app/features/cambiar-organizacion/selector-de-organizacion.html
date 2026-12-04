@@ -1,4 +1,4 @@
-@if (store.organizations().length > 1) {
+@if (desplegable()) {
 <button
   hlmBtn
   variant="ghost"
@@ -6,13 +6,22 @@
   class="gap-[7px] px-2 text-xs"
   data-testid="cambiar-organizacion"
   [disabled]="cambio.cambiando()"
-  [attr.aria-busy]="cambio.cambiando()"
+  [attr.aria-busy]="cambio.cambiando() || invitaciones.respondiendo()"
   [hlmDropdownMenuTrigger]="organizaciones"
   align="start"
 >
   <fin-icon name="organization" class="[--icon-size:18px]" />
   <span class="sr-only">{{ i18n.t('shell.organization.switch') }}</span>
   <span class="max-w-[220px] truncate max-[769px]:max-w-[96px]">{{ espacioActivo() }}</span>
+  @if (invitaciones.lista().length; as pendientes) {
+  <span
+    aria-hidden="true"
+    class="rounded-full bg-primary px-[7px] py-px text-xs font-bold text-primary-foreground"
+    data-testid="cuenta-de-invitaciones"
+    >{{ pendientes }}</span
+  >
+  <span class="sr-only">{{ i18n.t('shell.invitations.pending', { count: pendientes }) }}</span>
+  }
   <fin-icon name="chevronDown" class="[--icon-size:14px]" />
 </button>
 } @else {
@@ -21,7 +30,7 @@
 >
 }
 <ng-template #organizaciones>
-  <div hlmDropdownMenu class="min-w-[218px]">
+  <div hlmDropdownMenu class="min-w-[218px] max-w-[min(320px,calc(100vw-24px))]">
     <div hlmDropdownMenuLabel>{{ i18n.t('shell.organization.switch') }}</div>
     <div hlmDropdownMenuGroup>
       @for (organizacion of store.organizations(); track organizacion.id) {
@@ -37,5 +46,64 @@
       </button>
       }
     </div>
+    @if (invitaciones.lista().length) {
+    <hlm-dropdown-menu-separator />
+    <div hlmDropdownMenuLabel>{{ i18n.t('shell.invitations.title') }}</div>
+    @for (invitacion of invitaciones.lista(); track invitacion.organizationId) {
+    <div hlmDropdownMenuGroup [attr.aria-label]="invitacion.organizationName">
+      <div class="grid px-2 pt-1 text-sm">
+        <span class="truncate font-medium">{{ invitacion.organizationName }}</span>
+        @if (invitacion.roleName) {
+        <small class="truncate text-xs text-muted-foreground"
+          >{{ i18n.t('shell.invitations.role', { role: invitacion.roleName }) }}</small
+        >
+        }
+      </div>
+      <div class="flex gap-1">
+        <button
+          hlmDropdownMenuItem
+          type="button"
+          class="min-h-9 flex-1 justify-center font-semibold"
+          [disabled]="invitaciones.respondiendo()"
+          [attr.aria-label]="i18n.t('shell.invitations.acceptFrom', { name: invitacion.organizationName })"
+          (triggered)="aceptar(invitacion)"
+        >
+          {{ i18n.t('shell.invitations.accept') }}
+        </button>
+        <button
+          hlmDropdownMenuItem
+          variant="destructive"
+          type="button"
+          class="min-h-9 flex-1 justify-center"
+          [disabled]="invitaciones.respondiendo()"
+          [attr.aria-label]="i18n.t('shell.invitations.rejectFrom', { name: invitacion.organizationName })"
+          (triggered)="porRechazar.set(invitacion)"
+        >
+          {{ i18n.t('shell.invitations.reject') }}
+        </button>
+      </div>
+    </div>
+    } }
   </div>
 </ng-template>
+@defer (when porRechazar() || aceptada()) {
+<fin-confirm-dialog
+  [open]="porRechazar() !== null"
+  [title]="i18n.t('shell.invitations.reject.title', { name: porRechazar()?.organizationName ?? '' })"
+  [description]="i18n.t('shell.invitations.reject.detail')"
+  [confirmLabel]="i18n.t('shell.invitations.reject')"
+  [cancelLabel]="i18n.t('shell.invitations.reject.cancel')"
+  (confirmed)="rechazar()"
+  (dismissed)="porRechazar.set(null)"
+/>
+<fin-confirm-dialog
+  tone="default"
+  [open]="aceptada() !== null"
+  [title]="i18n.t('shell.invitations.accepted.title', { name: aceptada()?.organizationName ?? '' })"
+  [description]="i18n.t('shell.invitations.accepted.detail')"
+  [confirmLabel]="i18n.t('shell.invitations.accepted.switch')"
+  [cancelLabel]="i18n.t('shell.invitations.accepted.later')"
+  (confirmed)="cambiarALaAceptada()"
+  (dismissed)="aceptada.set(null)"
+/>
+}
