@@ -88,6 +88,25 @@ describe('Cuentas, flujo de gasto', () => {
     expect(valores).toEqual([10000, 20000, 80000]);
   });
 
+  it('la tabla alternativa muestra los mismos datos que la gráfica', () => {
+    const { fixture, cambios } = montar([cuenta('a', 'savings', 500000)], (hoy) => [
+      gasto('g1', 'a', 'Mercado', 80000, hoy),
+      gasto('g2', 'a', 'Transporte', 20000, hoy),
+    ]);
+    const raiz = fixture.nativeElement as HTMLElement;
+    const boton = [...raiz.querySelectorAll('button')].find((b) => b.textContent!.trim() === 'Ver como tabla')!;
+
+    boton.click();
+    cambios();
+
+    const tabla = raiz.querySelector('fin-chart table')!;
+    expect(tabla.querySelector('caption')!.textContent).toContain('¿En qué se va la plata?');
+    const filas = [...tabla.querySelectorAll('tbody tr')].map((fila) => fila.textContent);
+    expect(filas).toHaveLength(2);
+    expect(filas[0]).toMatch(/Cuenta a\s*Mercado\s*COP\s80\.000.*80\s?%/);
+    expect(filas[1]).toMatch(/Cuenta a\s*Transporte\s*COP\s20\.000.*20\s?%/);
+  });
+
   it('la vista de deuda no mezcla el gasto de las cuentas', () => {
     const { component } = montar([cuenta('a', 'savings', 500000)], (hoy) => [gasto('g1', 'a', 'Mercado', 80000, hoy)]);
 

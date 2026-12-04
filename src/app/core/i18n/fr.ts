@@ -89,6 +89,13 @@ export default {
   'balances.unconfirmed.hint':
     "Les soldes n'ont pas pu être actualisés depuis le serveur ; un calcul local est affiché.",
   'chart.defaultAriaLabel': 'Graphique',
+  'chart.table.show': 'Voir en tableau',
+  'chart.table.hide': 'Voir en graphique',
+  'chart.table.source': 'Origine',
+  'chart.table.target': 'Destination',
+  'chart.table.value': 'Valeur',
+  'chart.table.share': 'Part du total',
+  'chart.table.empty': 'Aucune donnée à afficher.',
   'movements.filters.period.all': '12 derniers mois',
   'movements.filters.period.aug2026': 'Août 2026',
   'movements.filters.period.jul2026': 'Juillet 2026',

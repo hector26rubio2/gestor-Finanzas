@@ -1,23 +1,55 @@
 import { Component, ElementRef, OnDestroy, computed, effect, inject, input, output, signal } from '@angular/core';
 import * as echarts from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
+import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
+import { ChartTablaComponent } from './chart-tabla';
 import { ChartThemeService } from './chart-theme';
 import { cargarModulos, modulosFaltantes } from './chart-modulos';
+import type { ChartOption } from './tabla-alternativa';
 
 echarts.use([CanvasRenderer]);
 
-export type ChartOption = Parameters<echarts.ECharts['setOption']>[0];
+export type { ChartOption };
 
 @Component({
   selector: 'fin-chart',
+  imports: [ChartTablaComponent, HlmButton],
   host: {
-    class: 'block w-full overflow-hidden',
+    class: 'w-full overflow-hidden',
+    '[class.block]': '!tabla()',
+    '[class.flex]': '!!tabla()',
+    '[class.flex-col]': '!!tabla()',
+    '[class.relative]': '!!tabla()',
     '[class.h-full]': 'llena()',
     '[class.min-h-40]': 'llena()',
     '[class.flex-1]': 'llena()',
   },
-  template: `<div class="lienzo w-full" role="img" [attr.aria-label]="ariaLabel()"></div>`,
+  template: `
+    @if (tabla()) {
+      <div class="flex justify-end p-1">
+        <button hlmBtn type="button" variant="outline" size="sm" (click)="alternarTabla()">
+          {{ i18n.t(enTabla() ? 'chart.table.hide' : 'chart.table.show') }}
+        </button>
+      </div>
+    }
+    <div
+      class="lienzo w-full"
+      role="img"
+      [class.min-h-0]="llena()"
+      [class.invisible]="enTabla()"
+      [style.position]="enTabla() ? 'absolute' : 'relative'"
+      [attr.aria-label]="ariaLabel()"
+    ></div>
+    @if (enTabla()) {
+      <fin-chart-tabla
+        [class.flex-1]="llena()"
+        [style.max-height.px]="altoFijo()"
+        [tabla]="tabla()!"
+        [titulo]="ariaLabel()"
+      />
+    }
+  `,
 })
 export class ChartComponent implements OnDestroy {
   readonly i18n = inject(I18nService);
@@ -26,6 +58,13 @@ export class ChartComponent implements OnDestroy {
   readonly llena = computed(() => this.height() === 'fill');
   readonly ariaLabel = input(this.i18n.t('chart.defaultAriaLabel'));
   readonly pick = output<string>();
+  protected readonly tabla = computed(() => this.option().tablaAlternativa);
+  private readonly tablaPedida = signal(false);
+  protected readonly enTabla = computed(() => this.tablaPedida() && !!this.tabla());
+  protected readonly altoFijo = computed(() => {
+    const alto = this.height();
+    return alto === 'fill' ? null : alto;
+  });
 
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly tema = inject(ChartThemeService);
@@ -96,6 +135,10 @@ export class ChartComponent implements OnDestroy {
         true,
       );
     });
+  }
+
+  protected alternarTabla(): void {
+    this.tablaPedida.update((pedida) => !pedida);
   }
 
   private familiaDeFuente(): string {

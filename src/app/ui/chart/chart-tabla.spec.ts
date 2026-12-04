@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest';
+import { pruebaRender } from '@testing/prueba-render';
+import { ChartComponent, type ChartOption } from './chart';
+import type { TablaDeEnlaces } from './tabla-alternativa';
+
+const dinero = (valor: number) => `COP ${valor.toFixed(2)}`;
+
+const conTabla = (filas: TablaDeEnlaces['filas']): ChartOption => ({
+  series: [{ type: 'sankey', data: [], links: [] }],
+  tablaAlternativa: { filas, formato: dinero, locale: 'es-CO' },
+});
+
+const FILAS = [
+  { origen: 'Banco', destino: 'Mercado', valor: 0.1 + 0.2 },
+  { origen: 'Efectivo', destino: 'Ocio', valor: 0.1 },
+];
+
+function montar(option: ChartOption) {
+  const montado = pruebaRender(ChartComponent);
+  montado.fixture.componentRef.setInput('option', option);
+  montado.fixture.componentRef.setInput('ariaLabel', '¿En qué se va la plata?');
+  montado.cambios();
+  const raiz = montado.fixture.nativeElement as HTMLElement;
+  const boton = () => raiz.querySelector('button');
+  const pulsar = () => {
+    boton()!.click();
+    montado.cambios();
+  };
+  const celdas = () =>
+    [...raiz.querySelectorAll('tbody tr')].map((fila) =>
+      [...fila.querySelectorAll('th, td')].map((celda) => celda.textContent!.replace(/\s+/g, ' ').trim()),
+    );
+  const poner = (nueva: ChartOption) => {
+    montado.fixture.componentRef.setInput('option', nueva);
+    montado.cambios();
+  };
+  return { raiz, boton, pulsar, celdas, poner };
+}
+
+describe('fin-chart, tabla alternativa', () => {
+  it('sin datos de enlaces no ofrece el botón', () => {
+    const { boton } = montar({ series: [{ type: 'bar', data: [1] }] });
+
+    expect(boton()).toBeNull();
+  });
+
+  it('el botón alterna entre la gráfica y la tabla sin colapsar el lienzo', () => {
+    const { raiz, boton, pulsar } = montar(conTabla(FILAS));
+    const lienzo = () => raiz.querySelector<HTMLElement>('[role="img"]')!;
+
+    expect(boton()!.type).toBe('button');
+    expect(boton()!.textContent!.trim()).toBe('Ver como tabla');
+    expect(raiz.querySelector('table')).toBeNull();
+
+    pulsar();
+
+    expect(boton()!.textContent!.trim()).toBe('Ver como gráfica');
+    expect(lienzo().hidden).toBe(false);
+    expect(lienzo().classList).toContain('invisible');
+    expect(lienzo().style.position).toBe('absolute');
+    expect(raiz.querySelector('table caption')!.textContent!.trim()).toBe('¿En qué se va la plata?');
+
+    pulsar();
+
+    expect(lienzo().classList).not.toContain('invisible');
+    expect(lienzo().style.position).toBe('relative');
+    expect(raiz.querySelector('table')).toBeNull();
+  });
+
+  it('lista origen, destino, valor con el formato de la gráfica y participación', () => {
+    const { raiz, pulsar, celdas } = montar(conTabla(FILAS));
+
+    pulsar();
+
+    expect([...raiz.querySelectorAll('thead th')].map((th) => th.textContent!.trim())).toEqual([
+      'Origen',
+      'Destino',
+      'Valor',
+      'Participación',
+    ]);
+    expect(celdas()).toEqual([
+      ['Banco', 'Mercado', 'COP 0.30', '75%'],
+      ['Efectivo', 'Ocio', 'COP 0.10', '25%'],
+    ]);
+  });
+
+  it('la región con desplazamiento se alcanza con el teclado y tiene nombre', () => {
+    const { raiz, pulsar } = montar(conTabla(FILAS));
+
+    pulsar();
+
+    const region = raiz.querySelector('[role="region"]')!;
+    expect(region.getAttribute('tabindex')).toBe('0');
+    expect(region.getAttribute('aria-label')).toBe('¿En qué se va la plata?');
+  });
+
+  it('se actualiza cuando cambian los datos', () => {
+    const { pulsar, celdas, poner } = montar(conTabla(FILAS));
+    pulsar();
+
+    poner(conTabla([{ origen: 'Visa', destino: 'Viajes', valor: 900 }]));
+
+    expect(celdas()).toEqual([['Visa', 'Viajes', 'COP 900.00', '100%']]);
+  });
+
+  it('sin enlaces dice que no hay datos', () => {
+    const { raiz, pulsar } = montar(conTabla([]));
+
+    pulsar();
+
+    expect(raiz.querySelector('table')).toBeNull();
+    expect(raiz.textContent).toContain('No hay datos para mostrar.');
+  });
+});
