@@ -10,6 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { I18nService } from '@core/i18n';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { NumericInputDirective } from '@ui/numeric-input';
+import { Pantalla, type TamanoDePantalla } from '@ui/pantalla';
 
 export type Scale = 'day' | 'week' | 'month' | 'year';
 
@@ -66,6 +67,14 @@ export class FilterPanelComponent {
   readonly selectionLabel = input('');
 
   readonly i18n = inject(I18nService);
+  readonly pantalla = inject(Pantalla);
+
+  periodoActivo(dispositivo: 'compacto' | 'tableta' | 'escritorio'): boolean {
+    const tamano: TamanoDePantalla = this.pantalla.tamano();
+    if (dispositivo === 'compacto') return tamano === 'compacto';
+    if (dispositivo === 'tableta') return tamano === 'medio' || tamano === 'amplio';
+    return tamano === 'expandido';
+  }
 
   readonly yearOptions = computed<readonly UiOption[]>(() => {
     const actual = new Date().getFullYear();
@@ -108,7 +117,8 @@ export class FilterPanelComponent {
     if (typeof value === 'string' && value !== this.scale()) this.scaleChange.emit(value as Scale);
   }
 
-  onPickerState(state: 'open' | 'closed'): void {
+  onPickerState(state: 'open' | 'closed', dispositivo: 'compacto' | 'tableta' | 'escritorio'): void {
+    if (!this.periodoActivo(dispositivo)) return;
     if ((state === 'open') !== this.periodPickerOpen()) this.togglePeriodPicker.emit();
   }
 

@@ -2,7 +2,7 @@
   <h2 id="filters-title" class="sr-only">{{ i18n.t('dashboard.filters.title') }}</h2>
 
   <div
-    class="hidden flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-2.5 min-[1200px]:flex"
+    class="hidden flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-2.5 min-[1280px]:flex"
   >
     <hlm-toggle-group
       data-tour="dashboard-periodo"
@@ -25,7 +25,7 @@
       </button>
       }
     </hlm-toggle-group>
-    <ng-container [ngTemplateOutlet]="periodo" />
+    <ng-container [ngTemplateOutlet]="periodo" [ngTemplateOutletContext]="{ $implicit: 'escritorio' }" />
     @for (filtro of filtros(); track filtro.key) { @if (filtro.value === 'all') {
     <button
       hlmBtn
@@ -95,7 +95,7 @@
 
   <div class="hidden gap-2.5 rounded-xl border border-border bg-card p-2.5 max-[599px]:grid">
     <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-      <ng-container [ngTemplateOutlet]="periodo" />
+      <ng-container [ngTemplateOutlet]="periodo" [ngTemplateOutletContext]="{ $implicit: 'compacto' }" />
       <span class="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-primary"
         >{{ movementsCount().toLocaleString() }}</span
       >
@@ -152,10 +152,10 @@
   </div>
 
   <div
-    class="hidden grid-cols-[minmax(18rem,0.9fr)_minmax(16rem,1.1fr)] gap-3 rounded-xl border border-border bg-card p-3 min-[600px]:max-[1199px]:grid"
+    class="hidden grid-cols-[minmax(18rem,0.9fr)_minmax(16rem,1.1fr)] gap-3 rounded-xl border border-border bg-card p-3 min-[600px]:max-[1279px]:grid"
   >
     <div class="grid content-start gap-2">
-      <ng-container [ngTemplateOutlet]="periodo" />
+      <ng-container [ngTemplateOutlet]="periodo" [ngTemplateOutletContext]="{ $implicit: 'tableta' }" />
       <div
         class="grid grid-cols-4 rounded-lg bg-muted/60 p-1"
         role="group"
@@ -199,8 +199,11 @@
   </div>
 </section>
 
-<ng-template #periodo>
-  <hlm-popover [state]="periodPickerOpen() ? 'open' : 'closed'" (stateChanged)="onPickerState($event)">
+<ng-template #periodo let-dispositivo>
+  <hlm-popover
+    [state]="periodPickerOpen() && periodoActivo(dispositivo) ? 'open' : 'closed'"
+    (stateChanged)="onPickerState($event, dispositivo)"
+  >
     <div
       class="grid min-w-0 grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center"
       role="group"
