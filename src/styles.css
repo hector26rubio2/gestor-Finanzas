@@ -332,15 +332,17 @@ html {
 body {
   padding-inline: var(--safe-left) var(--safe-right);
 }
-button,
-a,
-[role='button'],
-input,
-select,
-textarea,
-summary,
-label {
-  touch-action: manipulation;
+@layer base {
+  button,
+  a,
+  [role='button'],
+  input,
+  select,
+  textarea,
+  summary,
+  label {
+    touch-action: manipulation;
+  }
 }
 [data-slot='topbar'] {
   padding-top: var(--safe-top);
