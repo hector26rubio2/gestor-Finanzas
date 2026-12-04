@@ -1,0 +1,9 @@
+{
+  "ruta": "movements",
+  "pasos": [
+    { "atajo": ["n", "g"] },
+    { "llenar": { "amount": "30000", "description": "Gasto de ejemplo" } },
+    { "elegirPendientes": true },
+    { "enviar": true }
+  ]
+}

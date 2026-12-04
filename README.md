@@ -19,22 +19,42 @@ En GitHub Pages el workflow `deploy.yml` escribe ese archivo con la variable de 
 
 ## Comandos
 
-| Comando | Qué hace |
-|---|---|
-| `pnpm install` | Instala dependencias |
-| `pnpm start` | Servidor de desarrollo en `http://localhost:4300` |
-| `pnpm build` | Build de producción (`dist/`) |
-| `pnpm test` | Pruebas unitarias (Vitest vía `ng test`) |
-| `pnpm lint` · `pnpm format:check` | ESLint y Prettier |
-| `pnpm i18n:gen` | Normaliza los 4 catálogos de i18n (`en.ts` es el maestro de orden; falla si falta o sobra una clave en algún idioma) |
-| `pnpm i18n:check` | Igual que `i18n:gen` pero sin escribir: falla si los catálogos difieren de lo generado |
-| `pnpm test:ui` | Capturas de las 11 rutas en 9 tamaños de pantalla contra una API simulada |
-| `pnpm test:a11y` | Accesibilidad con axe (claro, oscuro, móvil) |
-| `pnpm test:permisos` | Cada sección abre solo con su permiso |
-| `pnpm diagramas estado` | Qué diagramas de `docs/diagramas` quedaron viejos |
-| `pnpm diagramas atlas` | Reindexa GitNexus y regenera el portal `docs/diagramas/index.html` |
+| Comando                           | Qué hace                                                                                                             |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install`                    | Instala dependencias                                                                                                 |
+| `pnpm start`                      | Servidor de desarrollo en `http://localhost:4300`                                                                    |
+| `pnpm build`                      | Build de producción (`dist/`)                                                                                        |
+| `pnpm test`                       | Pruebas unitarias (Vitest vía `ng test`)                                                                             |
+| `pnpm lint` · `pnpm format:check` | ESLint y Prettier                                                                                                    |
+| `pnpm i18n:gen`                   | Normaliza los 4 catálogos de i18n (`en.ts` es el maestro de orden; falla si falta o sobra una clave en algún idioma) |
+| `pnpm i18n:check`                 | Igual que `i18n:gen` pero sin escribir: falla si los catálogos difieren de lo generado                               |
+| `pnpm test:ui`                    | Capturas de las 11 rutas en 9 tamaños de pantalla contra una API simulada                                            |
+| `pnpm test:a11y`                  | Accesibilidad con axe (claro, oscuro, móvil)                                                                         |
+| `pnpm test:permisos`              | Cada sección abre solo con su permiso                                                                                |
+| `pnpm diagramas estado`           | Qué diagramas de `docs/diagramas` quedaron viejos                                                                    |
+| `pnpm diagramas atlas`            | Reindexa GitNexus y regenera el portal `docs/diagramas/index.html`                                                   |
 
 Las suites `test:ui`, `test:a11y` y `test:permisos` levantan `pnpm start` y una API simulada (`scripts/api-simulada.mjs` + `scripts/fixtures/`); no tocan la base real.
+
+### Verificar un flujo en un solo comando
+
+`pnpm -s verificar:flujo scripts/flujos/gasto.json` (o `--flujo '<json>'`) recorre un flujo en un navegador sin interfaz, siempre contra la API simulada, e imprime un único JSON con `ok`, `fallo`, `consola`, `peticiones` (solo escrituras), `validaciones`, `dialogoAbierto` y `campos`. Sale con `0` si `ok`, `1` si falla y `2` si el uso o el flujo son inválidos. El progreso va a stderr; `pnpm -s` evita que pnpm ensucie stdout.
+
+```json
+{
+  "ruta": "movements",
+  "ancho": 390,
+  "pasos": [
+    { "atajo": ["n", "g"] },
+    { "llenar": { "amount": "30000" } },
+    { "elegirPendientes": true },
+    { "enviar": true }
+  ],
+  "respuestas": { "POST /api/v1/movements": { "status": 400, "body": {} } }
+}
+```
+
+Cada paso lleva una sola acción: `atajo`, `llenar` (por `name` o etiqueta accesible), `elegir` (`{"Categoría:": "Mercado"}`), `elegirPendientes`, `clic` (nombre del botón), `enviar` o `esperar` (texto visible). Las escrituras responden `200` con un id salvo lo que diga `respuestas`. `ok` no mira `validaciones`: revísalas junto con `peticiones`. Usa `UI_TEST_URL` (por defecto `http://127.0.0.1:4300`): reutiliza un servidor activo o levanta uno y lo cierra al terminar. `pnpm test:flujo` prueba la lógica.
 
 ## Estructura
 
