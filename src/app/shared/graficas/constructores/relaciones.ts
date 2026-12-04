@@ -1,7 +1,14 @@
-import type { ChartOption } from '@ui/chart';
+import type { ChartOption, TablaDeEnlaces } from '@ui/chart';
 import { agregar, enlaces, etiquetaDeDimension, sinPrefijo } from '@shared/graficas/datos';
 import { Pedido, dimension2De, dimensionDe, formatoDe, limiteDe, medidaDe } from '@shared/graficas/entorno';
 import { cifraCorta, colores, conAlfa, herramientas } from '@shared/graficas/estilo';
+import type { Enlace } from '@shared/graficas/modelo';
+
+const tablaDe = (pedido: Pedido, lista: readonly Enlace[]): TablaDeEnlaces => ({
+  filas: lista.map((e) => ({ origen: sinPrefijo(e.source), destino: sinPrefijo(e.target), valor: e.value })),
+  formato: formatoDe(pedido),
+  locale: pedido.entorno.ctx.locale,
+});
 
 export function sankey(pedido: Pedido): ChartOption {
   const { config, movs, entorno } = pedido;
@@ -26,6 +33,7 @@ export function sankey(pedido: Pedido): ChartOption {
           : `${sinPrefijo(p.name)}<br/><b>${formato(p.value)}</b>`,
     },
     toolbox: herramientas(palette, entorno.titulo),
+    tablaAlternativa: tablaDe(pedido, red.enlaces),
     series: [
       {
         type: 'sankey' as const,
@@ -70,6 +78,7 @@ export function cuerdas(pedido: Pedido): ChartOption {
           : `${sinPrefijo(p.name)}`,
     },
     toolbox: herramientas(palette, entorno.titulo),
+    tablaAlternativa: tablaDe(pedido, red.enlaces),
     series: [
       {
         type: 'chord' as const,
@@ -131,6 +140,7 @@ export function grafo(pedido: Pedido): ChartOption {
           : `${sinPrefijo(p.name)}<br/><b>${formato(pesos.get(p.name) ?? 0)}</b>`,
     },
     toolbox: herramientas(palette, entorno.titulo),
+    tablaAlternativa: tablaDe(pedido, red.enlaces),
     series: [
       {
         type: 'graph' as const,
