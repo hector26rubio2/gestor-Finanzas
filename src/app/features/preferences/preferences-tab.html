@@ -2,7 +2,7 @@
   <hlm-tabs-list
     data-tour="preferencias-secciones"
     variant="line"
-    class="w-full flex-none justify-start overflow-x-auto border-b border-border"
+    class="no-scrollbar w-full flex-none justify-start overflow-x-auto border-b border-border"
     [attr.aria-label]="i18n.t('preferences.sections.ariaLabel')"
   >
     @for (item of secciones(); track item.id) {
@@ -12,7 +12,7 @@
     }
   </hlm-tabs-list>
 
-  <div hlmTabsContent="appearance" class="min-h-0 flex-1 overflow-auto">
+  <div hlmTabsContent="appearance" class="no-scrollbar min-h-0 flex-1 overflow-auto">
     @if (seccion() === 'appearance') {
     <div class="grid grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)] items-start gap-4 max-[1000px]:grid-cols-1">
       <article hlmCard class="gap-4 p-5">
@@ -106,7 +106,7 @@
     }
   </div>
 
-  <div hlmTabsContent="studio" class="min-h-0 flex-1 overflow-auto">
+  <div hlmTabsContent="studio" class="no-scrollbar min-h-0 flex-1 overflow-auto">
     @if (seccion() === 'studio') {
     <article hlmCard class="gap-4 p-5">
       <header>
@@ -118,7 +118,7 @@
     }
   </div>
 
-  <div hlmTabsContent="organization" class="min-h-0 flex-1 overflow-auto">
+  <div hlmTabsContent="organization" class="no-scrollbar min-h-0 flex-1 overflow-auto">
     @if (seccion() === 'organization') {
     <article hlmCard class="gap-3 p-5">
       <header>
@@ -194,7 +194,7 @@
     }
   </div>
 
-  <div hlmTabsContent="categories" class="min-h-0 flex-1 overflow-auto">
+  <div hlmTabsContent="categories" class="no-scrollbar min-h-0 flex-1 overflow-auto">
     @if (seccion() === 'categories') {
     <article hlmCard class="gap-3 p-5">
       <div class="flex flex-wrap items-start justify-between gap-3">
@@ -253,13 +253,13 @@
     }
   </div>
 
-  <div hlmTabsContent="budgets" class="min-h-0 flex-1 overflow-auto">
+  <div hlmTabsContent="budgets" class="no-scrollbar min-h-0 flex-1 overflow-auto">
     @if (seccion() === 'budgets') {
     <fin-budgets-panel />
     }
   </div>
 
-  <div hlmTabsContent="data" class="min-h-0 flex-1 overflow-auto">
+  <div hlmTabsContent="data" class="no-scrollbar min-h-0 flex-1 overflow-auto">
     @if (seccion() === 'data') {
     <article hlmCard class="max-w-2xl gap-3 p-5">
       <header>
@@ -275,13 +275,13 @@
     }
   </div>
 
-  <div hlmTabsContent="privacy" class="min-h-0 flex-1 overflow-auto">
+  <div hlmTabsContent="privacy" class="no-scrollbar min-h-0 flex-1 overflow-auto">
     @if (seccion() === 'privacy') {
     <app-privacy-section />
     }
   </div>
 
-  <div hlmTabsContent="tutorial" class="min-h-0 flex-1 overflow-auto">
+  <div hlmTabsContent="tutorial" class="no-scrollbar min-h-0 flex-1 overflow-auto">
     @if (seccion() === 'tutorial') {
     <article hlmCard class="max-w-2xl gap-4 p-5" data-tour="preferencias-tutorial">
       <header>

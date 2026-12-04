@@ -18,6 +18,28 @@
     <fin-icon name="gripHorizontal" />
   </button>
   <div
+    class="absolute -top-3 right-2 z-20 hidden items-center gap-1 max-[700px]:flex"
+    role="group"
+    [attr.aria-label]="i18n.t('dashboard.layout.drag')"
+  >
+    <button
+      type="button"
+      class="flex size-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      [attr.aria-label]="i18n.t('dashboard.widgetActions.moveUp')"
+      (click)="moved.emit(-1)"
+    >
+      <fin-icon name="chevronUp" />
+    </button>
+    <button
+      type="button"
+      class="flex size-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      [attr.aria-label]="i18n.t('dashboard.widgetActions.moveDown')"
+      (click)="moved.emit(1)"
+    >
+      <fin-icon name="chevronDown" />
+    </button>
+  </div>
+  <div
     role="slider"
     tabindex="0"
     class="group absolute inset-y-4 -right-1.5 z-10 flex w-3 cursor-ew-resize touch-none items-center justify-center outline-none max-[700px]:hidden"
