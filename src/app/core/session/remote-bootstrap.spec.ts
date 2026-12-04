@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiBootstrap, ApiRequestError, FinanceApiClient } from '@core/api/api-client';
 import { BASE_CURRENCY, baseCurrency, currencyCatalog, LOCAL_CURRENCIES } from '@core/utils/money';
 import { arranqueDe } from '@testing/arranque-de-prueba';
 import { IR_AL_INICIO } from './ir-al-inicio';
+import { OrganizacionDeLaSesion } from '@core/http/organizacion-de-la-sesion';
 import { P } from './permissions';
 import { RemoteBootstrap } from './remote-bootstrap';
 import { RUNTIME_CONFIG } from './runtime';
@@ -79,6 +81,27 @@ describe('RemoteBootstrap', () => {
 
     expect(irAlInicio).toHaveBeenCalledOnce();
     expect(TestBed.inject(AppStore).organization()?.id).toBe('o1');
+  });
+
+  it('recuerda la organización cargada, revisa la sesión con ella y la olvida al volver a empezar', async () => {
+    const enviadas: (string | null)[] = [];
+    const api = apiCon(
+      () => {
+        enviadas.push(TestBed.inject(OrganizacionDeLaSesion).actual);
+        return arranqueDe(session, { accounts: [], cards: [], categories: [] });
+      },
+      { logout: vi.fn(() => of(void 0)) },
+    );
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'login', children: [] }])] });
+    const arranque = montar(api);
+
+    await arranque.initialize();
+    await arranque.pollSession();
+    await arranque.initialize();
+    await arranque.cerrarSesion();
+
+    expect(enviadas).toEqual([null, 'o1', null]);
+    expect(TestBed.inject(OrganizacionDeLaSesion).actual).toBeNull();
   });
 
   it('arranca con una sola llamada y no pide nada más', async () => {
