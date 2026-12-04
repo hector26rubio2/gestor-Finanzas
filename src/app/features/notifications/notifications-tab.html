@@ -3,7 +3,7 @@
     type="single"
     variant="outline"
     spacing="2"
-    class="w-max"
+    class="no-scrollbar w-max max-w-full overflow-x-auto max-[599px]:w-full max-[599px]:justify-start"
     data-tour="notificaciones-filtro"
     [attr.aria-label]="i18n.t('notifications.filter.label')"
     [value]="filtro()"
@@ -13,7 +13,7 @@
       hlmToggleGroupItem
       type="button"
       [value]="opcion.value"
-      class="h-10 rounded-full px-4 data-[state=on]:border-primary data-[state=on]:bg-accent data-[state=on]:text-primary"
+      class="h-10 shrink-0 rounded-full px-4 data-[state=on]:border-primary data-[state=on]:bg-accent data-[state=on]:text-primary"
       (click)="cambiarFiltro(opcion.value)"
     >
       {{ opcion.label }}
@@ -52,7 +52,7 @@
         <ul class="grid overflow-hidden rounded-xl border border-border bg-card">
           @for (n of grupo.elementos; track n.id) {
           <li
-            class="relative flex items-start gap-3.5 border-b border-border px-4 py-3.5 transition-colors last:border-b-0 hover:bg-accent/40"
+            class="relative flex items-start gap-3.5 border-b border-border px-4 py-3.5 transition-colors last:border-b-0 hover:bg-accent/40 max-[599px]:gap-3 max-[599px]:px-3.5"
             [class.bg-primary/5]="!n.read"
           >
             @if (!n.read) {

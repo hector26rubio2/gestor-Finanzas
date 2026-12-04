@@ -2,11 +2,11 @@
   <hlm-tabs-list
     data-tour="preferencias-secciones"
     variant="line"
-    class="no-scrollbar w-full flex-none justify-start overflow-x-auto overflow-y-hidden border-b border-border pb-1.5 group-data-horizontal/tabs:h-auto"
+    class="no-scrollbar w-full flex-none justify-start overflow-x-auto overflow-y-hidden border-b border-border pb-1.5 group-data-horizontal/tabs:h-auto max-[599px]:sticky max-[599px]:top-[4rem] max-[599px]:z-[5] max-[599px]:rounded-xl max-[599px]:border max-[599px]:bg-card/95 max-[599px]:p-1 max-[599px]:pb-1.5 max-[599px]:backdrop-blur"
     [attr.aria-label]="i18n.t('preferences.sections.ariaLabel')"
   >
     @for (item of secciones(); track item.id) {
-    <button [hlmTabsTrigger]="item.id" class="flex-none gap-2 px-3.5 py-2.5">
+    <button [hlmTabsTrigger]="item.id" class="flex-none gap-2 px-3.5 py-2.5 max-[599px]:rounded-lg max-[599px]:py-2">
       <fin-icon [name]="item.icon" /> {{ i18n.t(item.label) }}
     </button>
     }
@@ -14,7 +14,7 @@
 
   <div hlmTabsContent="appearance" class="no-scrollbar min-h-0 flex-1 overflow-auto">
     @if (seccion() === 'appearance') {
-    <div class="grid grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)] items-start gap-4 max-[1000px]:grid-cols-1">
+    <div class="grid grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)] items-start gap-4 max-[599px]:grid-cols-1">
       <article hlmCard class="gap-4 p-5">
         <header>
           <h2 data-tour="preferencias-tema" class="text-base font-semibold">

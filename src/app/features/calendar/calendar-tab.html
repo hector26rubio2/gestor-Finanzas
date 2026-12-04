@@ -1,8 +1,12 @@
 <section
-  class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_320px] gap-3.5 max-[1100px]:grid-cols-[minmax(0,1fr)_260px] max-[700px]:block"
+  class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_320px] gap-3.5 min-[600px]:max-[1199px]:grid-cols-[minmax(0,1fr)_260px] max-[599px]:block"
 >
-  <div class="flex min-h-0 flex-col rounded-lg border border-border bg-card max-[700px]:h-[560px]">
-    <header class="flex flex-wrap items-center justify-between gap-[9px] px-3.5 py-2.5">
+  <div
+    class="flex min-h-0 flex-col rounded-lg border border-border bg-card max-[599px]:h-[min(68dvh,560px)] max-[599px]:rounded-2xl"
+  >
+    <header
+      class="flex flex-wrap items-center justify-between gap-[9px] px-3.5 py-2.5 max-[599px]:grid max-[599px]:grid-cols-[auto_minmax(0,1fr)_auto]"
+    >
       <button
         hlmBtn
         variant="outline"
@@ -15,12 +19,12 @@
       >
         ‹
       </button>
-      <div class="grid min-w-[170px] max-[700px]:order-first max-[700px]:w-full">
+      <div class="grid min-w-[170px] max-[599px]:order-first max-[599px]:col-span-3 max-[599px]:w-full">
         <span class="text-xs tracking-[0.12em] text-muted-foreground">{{ i18n.t('calendar.nav.periodLabel') }}</span
         ><strong class="font-display text-base capitalize">{{ calendarTitle() }}</strong>
       </div>
       <div
-        class="flex rounded-[10px] border border-border bg-background p-[3px] max-[700px]:order-3 max-[700px]:w-full"
+        class="no-scrollbar flex rounded-[10px] border border-border bg-background p-[3px] max-[599px]:order-3 max-[599px]:col-span-3 max-[599px]:w-full max-[599px]:overflow-x-auto"
         role="group"
         data-tour="calendario-vistas"
         [attr.aria-label]="i18n.t('calendar.nav.scaleAriaLabel')"
@@ -31,7 +35,7 @@
           variant="ghost"
           size="sm"
           type="button"
-          class="px-2.5 max-[700px]:flex-1 data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary"
+          class="px-2.5 max-[599px]:flex-1 data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary"
           [attr.data-active]="calendarView() === view.value"
           (click)="setCalendarView(view.value)"
         >
@@ -40,7 +44,7 @@
         }
       </div>
       <fin-date-field
-        class="w-40 max-[700px]:order-4 max-[700px]:flex-1"
+        class="w-40 max-[599px]:order-4 max-[599px]:col-span-2 max-[599px]:w-full"
         data-tour="calendario-ir-a-fecha"
         [attr.aria-label]="i18n.t('calendar.nav.goToDate')"
         [placeholder]="i18n.t('calendar.nav.goToDate')"
@@ -72,7 +76,7 @@
     </header>
     @if (calendarView() === 'year') {
     <div
-      class="grid flex-1 grid-cols-4 gap-2.5 p-3.5 max-[700px]:grid-cols-2"
+      class="grid flex-1 grid-cols-4 gap-2.5 p-3.5 max-[599px]:grid-cols-2"
       [attr.aria-label]="i18n.t('calendar.year.ariaLabel')"
     >
       @for (month of calendarMonths(); track month.value) {
@@ -235,7 +239,7 @@
   </div>
   <aside
     data-tour="calendario-agenda"
-    class="overflow-auto rounded-lg border border-border bg-card p-[18px] [scrollbar-width:none] max-[700px]:mt-3.5 [&::-webkit-scrollbar]:hidden"
+    class="overflow-auto rounded-lg border border-border bg-card p-[18px] [scrollbar-width:none] max-[599px]:mt-3.5 max-[599px]:rounded-2xl max-[599px]:p-4 [&::-webkit-scrollbar]:hidden"
   >
     <fin-zona-de-carga
       tipo="lista"

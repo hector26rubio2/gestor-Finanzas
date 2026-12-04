@@ -4,11 +4,13 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { IconComponent } from '@ui/icon';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '@core/i18n';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { NumericInputDirective } from '@ui/numeric-input';
+import { Pantalla, type TamanoDePantalla } from '@ui/pantalla';
 
 export type Scale = 'day' | 'week' | 'month' | 'year';
 
@@ -29,6 +31,7 @@ const ANIOS_ATRAS = 15;
   selector: 'fin-filter-panel',
   imports: [
     NumericInputDirective,
+    NgTemplateOutlet,
     HlmButton,
     HlmDropdownMenuImports,
     HlmInput,
@@ -64,6 +67,14 @@ export class FilterPanelComponent {
   readonly selectionLabel = input('');
 
   readonly i18n = inject(I18nService);
+  readonly pantalla = inject(Pantalla);
+
+  periodoActivo(dispositivo: 'compacto' | 'tableta' | 'escritorio'): boolean {
+    const tamano: TamanoDePantalla = this.pantalla.tamano();
+    if (dispositivo === 'compacto') return tamano === 'compacto';
+    if (dispositivo === 'tableta') return tamano === 'medio' || tamano === 'amplio';
+    return tamano === 'expandido';
+  }
 
   readonly yearOptions = computed<readonly UiOption[]>(() => {
     const actual = new Date().getFullYear();
@@ -92,11 +103,22 @@ export class FilterPanelComponent {
     ];
   });
 
+  readonly activeFiltersCount = computed(
+    () => this.filtros().filter((filtro) => filtro.value !== 'all').length + (this.selectionLabel() ? 1 : 0),
+  );
+
+  optionsWithAll(filtro: FiltroDelPanel): readonly UiOption[] {
+    if (filtro.key === 'account') return this.accountSelectOptions();
+    if (filtro.key === 'accountType') return this.accountTypeOptions();
+    return this.categorySelectOptions();
+  }
+
   onScale(value: unknown): void {
     if (typeof value === 'string' && value !== this.scale()) this.scaleChange.emit(value as Scale);
   }
 
-  onPickerState(state: 'open' | 'closed'): void {
+  onPickerState(state: 'open' | 'closed', dispositivo: 'compacto' | 'tableta' | 'escritorio'): void {
+    if (!this.periodoActivo(dispositivo)) return;
     if ((state === 'open') !== this.periodPickerOpen()) this.togglePeriodPicker.emit();
   }
 

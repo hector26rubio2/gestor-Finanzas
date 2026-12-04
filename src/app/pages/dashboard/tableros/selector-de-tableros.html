@@ -1,7 +1,11 @@
 @if (tableros.disponible()) {
-<div class="flex flex-wrap items-center gap-2" role="group" [attr.aria-label]="i18n.t('dashboard.boards.label')">
+<div
+  class="flex flex-wrap items-center gap-2 max-[599px]:grid max-[599px]:grid-cols-1"
+  role="group"
+  [attr.aria-label]="i18n.t('dashboard.boards.label')"
+>
   <fin-select
-    class="w-64 max-[700px]:w-full"
+    class="w-64 max-[1199px]:w-full"
     [options]="opciones()"
     [ngModel]="seleccion()"
     (ngModelChange)="seleccion.set($event)"
@@ -12,15 +16,24 @@
     {{ i18n.t('dashboard.boards.readOnly', { name: activo()?.owner?.name ?? '' }) }}
   </span>
   } @if (tableros.puedeCrear()) {
-  <button data-tour="tablero-nuevo" hlmBtn variant="outline" size="sm" type="button" (click)="abrirPanel('nuevo')">
+  <button
+    data-tour="tablero-nuevo"
+    hlmBtn
+    variant="outline"
+    size="sm"
+    type="button"
+    class="max-[599px]:hidden"
+    (click)="abrirPanel('nuevo')"
+  >
     <fin-icon name="plus" /> {{ i18n.t('dashboard.boards.new') }}
   </button>
   } @if (esPropio()) {
-  <button hlmBtn variant="ghost" size="sm" type="button" (click)="abrirPanel('renombrar')">
+  <button hlmBtn variant="ghost" size="sm" type="button" class="max-[599px]:hidden" (click)="abrirPanel('renombrar')">
     {{ i18n.t('dashboard.boards.rename') }}
   </button>
   <button
     data-tour="tablero-fijar"
+    class="max-[599px]:hidden"
     hlmBtn
     variant="ghost"
     size="sm"
@@ -33,6 +46,7 @@
   @if (tableros.puedeCompartir()) {
   <button
     data-tour="tablero-compartir"
+    class="max-[599px]:hidden"
     hlmBtn
     variant="ghost"
     size="sm"
@@ -42,7 +56,14 @@
     {{ i18n.t('dashboard.boards.share') }}
   </button>
   } @if (tableros.puedeCrear()) {
-  <button hlmBtn variant="ghost" size="sm" type="button" class="text-destructive" (click)="confirmarBorrado.set(true)">
+  <button
+    hlmBtn
+    variant="ghost"
+    size="sm"
+    type="button"
+    class="text-destructive max-[599px]:hidden"
+    (click)="confirmarBorrado.set(true)"
+  >
     {{ i18n.t('dashboard.boards.delete') }}
   </button>
   } }

@@ -1,5 +1,5 @@
-<fin-saldo-no-confirmado />
-<fin-kpi-grid data-tour="cuentas-kpis">
+<fin-saldo-no-confirmado class="max-[599px]:order-1" />
+<fin-kpi-grid data-tour="cuentas-kpis" class="max-[599px]:order-5">
   <fin-kpi
     [label]="i18n.t('accounts.kpi.available.label')"
     icon="wallet"
@@ -54,28 +54,34 @@
   />
 </fin-kpi-grid>
 <section
-  class="flex shrink-0 flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-2.5"
+  class="flex shrink-0 flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-2.5 min-[600px]:max-[1199px]:grid min-[600px]:max-[1199px]:grid-cols-[minmax(0,1fr)_12rem_auto] max-[599px]:order-2 max-[599px]:grid max-[599px]:grid-cols-[minmax(0,1fr)_auto] max-[599px]:rounded-2xl max-[599px]:p-2.5"
   [attr.aria-label]="i18n.t('accounts.filters.ariaLabel')"
 >
   <fin-search-field
-    class="w-full max-w-xs min-w-48 flex-1"
+    class="w-full max-w-xs min-w-48 flex-1 min-[600px]:max-[1199px]:max-w-none max-[599px]:col-span-2 max-[599px]:max-w-none"
     [value]="accountQuery()"
     (valueChange)="setAccountQuery($event)"
     [placeholder]="i18n.t('accounts.filters.search.placeholder')"
     [ariaLabel]="i18n.t('accounts.filters.search.label')"
   />
   <fin-select
-    class="w-48"
+    class="w-48 max-[1199px]:w-full"
     [ngModel]="accountType()"
     (ngModelChange)="setAccountType($event)"
     [options]="book.accountTypeOptions()"
     [ariaLabel]="i18n.t('accounts.filters.type.label')"
   />
-  <span class="ms-auto text-xs whitespace-nowrap text-muted-foreground" role="status"
+  <span
+    class="ms-auto text-xs whitespace-nowrap text-muted-foreground max-[599px]:ms-0 max-[599px]:text-end"
+    role="status"
     >{{ i18n.t('accounts.filters.resultsCount', { count: filteredAccounts().length }) }}</span
   >
 </section>
-<fin-carrusel data-tour="cuentas-tarjetas" [ariaLabel]="i18n.t('accounts.cards.listAriaLabel')">
+<fin-carrusel
+  class="max-[599px]:order-3"
+  data-tour="cuentas-tarjetas"
+  [ariaLabel]="i18n.t('accounts.cards.listAriaLabel')"
+>
   <hlm-toggle-group
     type="single"
     variant="outline"
@@ -109,7 +115,7 @@
 </fin-carrusel>
 @if (cuentaSeleccionada(); as cuenta) {
 <section
-  class="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-primary/30 bg-accent px-4 py-3"
+  class="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-primary/30 bg-accent px-4 py-3 max-[599px]:order-4 max-[599px]:grid max-[599px]:grid-cols-2 max-[599px]:rounded-2xl"
   [attr.aria-label]="cuenta.name"
 >
   <div class="grid">
@@ -135,7 +141,7 @@
     <b>{{ store.money(store.balance(cuenta)) }}</b>
   </div>
   }
-  <div class="ms-auto flex gap-2">
+  <div class="ms-auto flex gap-2 max-[599px]:col-span-2 max-[599px]:ms-0 max-[599px]:grid max-[599px]:grid-cols-2">
     <button hlmBtn variant="outline" size="sm" type="button" (click)="selectAccount(cuenta.id, cuenta.type)">
       {{ i18n.t('accounts.selected.detail') }}
     </button>
@@ -147,7 +153,9 @@
   </div>
 </section>
 }
-<section class="grid shrink-0 grid-cols-2 gap-3.5 max-[900px]:grid-cols-1">
+<section
+  class="grid shrink-0 grid-cols-2 gap-3.5 min-[600px]:max-[1199px]:grid-cols-1 max-[599px]:order-7 max-[599px]:grid-cols-1"
+>
   <fin-chart-card
     [title]="i18n.t('accounts.chart.balancesTitle')"
     [option]="balancesOption()"
@@ -164,7 +172,7 @@
     />
   </fin-chart-card>
 </section>
-<fin-table-zone data-tour="cuentas-tabla" class="min-h-[360px]">
+<fin-table-zone data-tour="cuentas-tabla" class="min-h-[360px] max-[599px]:order-6 max-[599px]:min-h-0">
   <fin-zona-de-carga
     class="flex min-w-0 flex-1 flex-col"
     tipo="tabla"
