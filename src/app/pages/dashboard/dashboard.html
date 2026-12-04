@@ -305,10 +305,10 @@
         />
         } @case ('indicator') { @if (movements().length) {
         <div
-          class="grid min-h-0 w-full flex-1 grid-cols-[repeat(auto-fit,minmax(200px,1fr))] content-center items-center gap-x-7 gap-y-3"
+          class="grid min-h-0 w-full flex-1 grid-cols-[repeat(auto-fit,minmax(200px,1fr))] content-center items-center gap-x-7 gap-y-3 max-[599px]:gap-y-1.5"
         >
           <fin-chart
-            class="min-h-32 min-w-0 max-w-full"
+            class="min-h-32 min-w-0 max-w-full max-[599px]:min-h-28"
             [option]="widgetOption(widget)"
             height="fill"
             [ariaLabel]="widget.title"
