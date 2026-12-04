@@ -50,7 +50,6 @@ export class MovementsBookService {
     },
     {
       key: 'product',
-      hidden: true,
       prioridad: 2 as const,
       label: this.i18n.t('movements.column.product'),
       options: ['credit', 'debit'].map((clave) => this.i18n.t(`movements.column.product.${clave}`)),
@@ -155,7 +154,7 @@ export class MovementsBookService {
       date: this.formatDate(m.date),
       dateIso: m.date,
       description: m.description,
-      account: this.store.account(m.accountId)?.name ?? m.accountName,
+      account: this.accountLabel(m.accountId, m.accountName),
       product: this.i18n.t(
         `movements.column.product.${this.store.account(m.accountId)?.type === 'credit' ? 'credit' : 'debit'}`,
       ),
@@ -202,6 +201,12 @@ export class MovementsBookService {
       raw: m,
     })),
   );
+
+  private accountLabel(accountId: string, fallback?: string): string {
+    const account = this.store.account(accountId);
+    if (!account) return fallback ?? '—';
+    return `${account.name} · ${this.i18n.t(`form.account.type.${account.type}`)}`;
+  }
   formatDate(value: string): string {
     const parsed = new Date(`${value}T00:00:00Z`);
     if (Number.isNaN(parsed.getTime())) return value;
