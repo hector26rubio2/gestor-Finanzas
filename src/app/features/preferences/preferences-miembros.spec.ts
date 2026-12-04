@@ -76,6 +76,16 @@ describe('Preferencias: miembros e invitar', () => {
     expect(componente.rolInvitado).toBe('rol-beta');
   });
 
+  it('solo ofrece para invitar los roles de la organización activa', async () => {
+    const { componente, api, store } = montar();
+    store.organization.set({ id: 'o1', name: 'Casa' });
+
+    componente.ngOnInit();
+    await vi.waitFor(() => expect(componente.miembros()).toHaveLength(1));
+
+    expect(api.adminRoles).toHaveBeenCalledWith(1, 100, 'o1');
+  });
+
   it('sin permiso de listar miembros no pide nada', async () => {
     const { componente, api } = montar({ capacidades: [] });
 

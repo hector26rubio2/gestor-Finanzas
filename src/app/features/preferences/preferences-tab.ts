@@ -206,7 +206,7 @@ export class PreferencesTabComponent implements OnInit {
       const [gente, roles] = await Promise.all([
         firstValueFrom(this.api.organizationMembers()),
         this.can(P.administracion.roles.listar)
-          ? firstValueFrom(this.api.adminRoles(1, 100)).then((pagina) => pagina.items)
+          ? firstValueFrom(this.api.adminRoles(1, 100, this.store.organization()?.id)).then((pagina) => pagina.items)
           : Promise.resolve([]),
       ]);
       this.miembros.set(gente);
