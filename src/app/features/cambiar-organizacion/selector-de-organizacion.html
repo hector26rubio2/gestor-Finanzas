@@ -1,0 +1,41 @@
+@if (store.organizations().length > 1) {
+<button
+  hlmBtn
+  variant="ghost"
+  type="button"
+  class="gap-[7px] px-2 text-xs"
+  data-testid="cambiar-organizacion"
+  [disabled]="cambio.cambiando()"
+  [attr.aria-busy]="cambio.cambiando()"
+  [hlmDropdownMenuTrigger]="organizaciones"
+  align="start"
+>
+  <fin-icon name="organization" class="[--icon-size:18px]" />
+  <span class="sr-only">{{ i18n.t('shell.organization.switch') }}</span>
+  <span class="max-w-[220px] truncate max-[769px]:max-w-[96px]">{{ espacioActivo() }}</span>
+  <fin-icon name="chevronDown" class="[--icon-size:14px]" />
+</button>
+} @else {
+<span class="inline-flex items-center gap-[7px] text-xs max-[769px]:hidden"
+  ><fin-icon name="organization" class="[--icon-size:18px]" /> {{ espacioActivo() }}</span
+>
+}
+<ng-template #organizaciones>
+  <div hlmDropdownMenu class="min-w-[218px]">
+    <div hlmDropdownMenuLabel>{{ i18n.t('shell.organization.switch') }}</div>
+    <div hlmDropdownMenuGroup>
+      @for (organizacion of store.organizations(); track organizacion.id) {
+      <button
+        hlmDropdownMenuRadio
+        type="button"
+        [checked]="organizacion.id === store.organization()?.id"
+        [keepOpen]="false"
+        (triggered)="cambio.cambiar(organizacion.id)"
+      >
+        <span class="truncate">{{ organizacion.name }}</span>
+        <hlm-dropdown-menu-radio-indicator />
+      </button>
+      }
+    </div>
+  </div>
+</ng-template>

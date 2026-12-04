@@ -17,6 +17,8 @@ export default {
   'nav.settings': 'Preferências',
   'shell.personal': 'Pessoal',
   'shell.profile': 'Perfil e preferências',
+  'shell.organization.switch': 'Trocar de organização',
+  'shell.organization.error': 'Não foi possível trocar de organização. Você continua na atual.',
   'shell.logout': 'Sair',
   'shell.newMovement': 'Nova movimentação',
   'shell.search': 'Buscar movimentações',

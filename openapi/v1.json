@@ -216,6 +216,44 @@
         }
       }
     },
+    "/api/v1/session/organization": {
+      "put": {
+        "tags": ["Finanzas v1"],
+        "operationId": "SwitchOrganization",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchOrganizationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/session/revoke-all": {
       "post": {
         "tags": ["Finanzas v1"],
@@ -9094,6 +9132,16 @@
       "SortDirectionDto": {
         "type": "integer",
         "default": 1
+      },
+      "SwitchOrganizationRequest": {
+        "required": ["organizationId"],
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
       },
       "UpdateAccountRequest": {
         "required": ["name", "institution", "lastFour", "isDefault", "isActive"],

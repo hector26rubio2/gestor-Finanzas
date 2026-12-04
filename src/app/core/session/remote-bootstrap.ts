@@ -11,6 +11,7 @@ import {
   RawData,
   avisosDe,
   emptyRaw,
+  esOtraOrganizacion,
   fusionarCatalogos,
   huellaDeCatalogos,
   identidadDe,
@@ -26,6 +27,7 @@ import { todayIso } from '@core/utils/dates';
 import { I18nService } from '@core/i18n/i18n.service';
 import { Movement } from '@core/state/view-model';
 import { SaldosService } from './saldos.service';
+import { IR_AL_INICIO } from './ir-al-inicio';
 
 const INTERVALO_MINIMO_AL_ENFOCAR_MS = 60_000;
 const PARTES_SIN_AVISO = new Set(['currencies', 'notifications', 'balances']);
@@ -39,6 +41,7 @@ export class RemoteBootstrap {
   private readonly saldos = inject(SaldosService);
   private readonly escrituras = inject(ApiWritesBus);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly irAlInicio = inject(IR_AL_INICIO);
   private started = false;
 
   private canal: EventSource | null = null;
@@ -290,6 +293,10 @@ export class RemoteBootstrap {
     try {
       const boot = await firstValueFrom(this.api.bootstrap(todayIso()));
       const session = boot.session;
+      if (this.identidad !== null && esOtraOrganizacion(this.identidad, session)) {
+        this.irAlInicio();
+        return;
+      }
       if (this.identidad !== null && identidadDe(session) !== this.identidad) {
         this.refrescando = false;
         await this.initialize();

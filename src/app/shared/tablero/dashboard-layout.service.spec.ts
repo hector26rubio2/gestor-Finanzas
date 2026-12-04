@@ -3,6 +3,7 @@ import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
 import { RUNTIME_CONFIG } from '@core/session';
+import { GuardadosPendientes } from '@core/session/guardados-pendientes';
 import { AppStore } from '@core/state';
 import { DashboardLayoutService } from './dashboard-layout.service';
 
@@ -87,6 +88,31 @@ describe('diseño del dashboard guardado en el servidor', () => {
     vi.advanceTimersByTime(1000);
 
     expect(layout.widgetFlow()[0].cols).toBe(4);
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it('lo guardado en este navegador para una organización no se sube a otra', () => {
+    const layout = montar();
+    const store = TestBed.inject(AppStore);
+    store.organization.set({ id: 'o1', name: 'Casa' });
+    TestBed.tick();
+    layout.hydrate(JSON.stringify({ version: 2, widgets: [{ id: 'a', cols: 4, height: 300 }], kpis: [] }));
+
+    store.organization.set({ id: 'o2', name: 'Negocio' });
+    TestBed.tick();
+    layout.hydrate(null);
+    vi.advanceTimersByTime(1000);
+
+    expect(layout.customized()).toBe(false);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('un guardado en espera sale en cuanto se va a cambiar de organización', async () => {
+    const layout = montar();
+    layout.resizeWidget('a', { cols: 4 });
+
+    await TestBed.inject(GuardadosPendientes).terminar();
+
     expect(save).toHaveBeenCalledTimes(1);
   });
 

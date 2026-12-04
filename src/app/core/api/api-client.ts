@@ -115,6 +115,9 @@ export class FinanceApiClient {
   session() {
     return this.sessionApi.session();
   }
+  switchOrganization(organizationId: string) {
+    return this.sessionApi.switchOrganization(organizationId);
+  }
   currencies() {
     return this.sessionApi.currencies();
   }

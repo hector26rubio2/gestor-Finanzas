@@ -37,6 +37,11 @@ export function identidadDe(session: ApiSession): string {
   return `${session.user.id}|${session.organization.id}`;
 }
 
+export function esOtraOrganizacion(identidad: string, session: ApiSession): boolean {
+  const [usuario, organizacion] = identidad.split('|');
+  return usuario === session.user.id && organizacion !== session.organization.id;
+}
+
 export function mismaLista(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((valor, i) => valor === b[i]);
 }

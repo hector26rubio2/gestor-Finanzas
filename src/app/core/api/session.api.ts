@@ -48,6 +48,14 @@ export class SessionApi {
     return this.transport.request<ApiSession>({ method: 'GET', path: API_ROUTES.session });
   }
 
+  switchOrganization(organizationId: string) {
+    return this.transport.request<ApiSession>({
+      method: 'PUT',
+      path: API_ROUTES.sessionOrganization,
+      body: { organizationId },
+    });
+  }
+
   currencies() {
     return this.transport.request<readonly ApiCurrency[]>({ method: 'GET', path: API_ROUTES.currencies });
   }

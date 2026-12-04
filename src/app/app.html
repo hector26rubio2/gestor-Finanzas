@@ -260,10 +260,9 @@
         [attr.aria-label]="menuAbierto() ? i18n.t('shell.closeMenu') : i18n.t('shell.openMenu')"
         (click)="alternarMenu()"
       >
-        <fin-icon [name]="mobileOpen() ? 'close' : 'menu'" class="[--icon-size:18px]" /></button
-      ><span class="inline-flex items-center gap-[7px] text-xs max-[769px]:hidden"
-        ><fin-icon name="organization" class="[--icon-size:18px]" /> {{ espacioActivo() }}</span
-      >
+        <fin-icon [name]="mobileOpen() ? 'close' : 'menu'" class="[--icon-size:18px]" />
+      </button>
+      <app-selector-de-organizacion />
       <div class="ms-auto flex items-center gap-[9px]">
         <button
           hlmBtn
