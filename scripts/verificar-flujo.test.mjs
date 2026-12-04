@@ -139,6 +139,11 @@ test('ok exige sin fallo, sin errores de consola y sin escrituras rechazadas', (
   assert.equal(armarResumen({ ...vacio, peticiones: [{ ...rechazada, estado: 200 }] }).ok, true);
 });
 
+test('ok es falso si queda una validacion visible', () => {
+  assert.equal(armarResumen({ ...vacio, validaciones: ['El monto debe ser mayor a 0.'] }).ok, false);
+  assert.equal(armarResumen({ ...vacio, validaciones: ['  ', ''] }).ok, true);
+});
+
 test('el resumen tiene las claves del contrato y deduplica validaciones', () => {
   const resumen = armarResumen({ ...vacio, validaciones: [' Falta  monto ', 'Falta monto', ''] });
   assert.deepEqual(Object.keys(resumen), [

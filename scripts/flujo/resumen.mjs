@@ -59,12 +59,13 @@ const resumirCampo = ({ etiqueta, valor, secreto }) => ({
 export function armarResumen({ fallo, consola, peticiones, validaciones, dialogoAbierto, campos }) {
   const errores = resumirConsola(consola);
   const rechazada = peticiones.some((peticion) => peticion.estado >= 400);
+  const avisos = resumirValidaciones(validaciones);
   return {
-    ok: !fallo && errores.length === 0 && !rechazada,
+    ok: !fallo && errores.length === 0 && !rechazada && avisos.length === 0,
     fallo,
     consola: errores,
     peticiones: peticiones.slice(0, LIMITES.peticiones),
-    validaciones: resumirValidaciones(validaciones),
+    validaciones: avisos,
     dialogoAbierto,
     campos: campos.slice(0, LIMITES.campos).map(resumirCampo),
   };

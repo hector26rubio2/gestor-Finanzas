@@ -54,7 +54,7 @@ Las suites `test:ui`, `test:a11y` y `test:permisos` levantan `pnpm start` y una 
 }
 ```
 
-Cada paso lleva una sola acción: `atajo`, `llenar` (por `name` o etiqueta accesible), `elegir` (`{"Categoría:": "Mercado"}`), `elegirPendientes`, `clic` (nombre del botón), `enviar` o `esperar` (texto visible). Las escrituras responden `200` con un id salvo lo que diga `respuestas`. `ok` no mira `validaciones`: revísalas junto con `peticiones`. Usa `UI_TEST_URL` (por defecto `http://127.0.0.1:4300`): reutiliza un servidor activo o levanta uno y lo cierra al terminar. `pnpm test:flujo` prueba la lógica.
+Cada paso lleva una sola acción: `atajo`, `llenar` (por `name` o etiqueta accesible), `elegir` (`{"Categoría:": "Mercado"}`), `elegirPendientes`, `clic` (nombre del botón), `enviar` o `esperar` (texto visible). Las escrituras responden `200` con un id salvo lo que diga `respuestas`. `ok` es `false` si hay `fallo`, errores de consola, escrituras con estado 400 o más, o `validaciones` (errores visibles) al terminar. Usa `UI_TEST_URL` (por defecto `http://127.0.0.1:4300`): reutiliza un servidor activo o levanta uno y lo cierra al terminar. `pnpm test:flujo` prueba la lógica.
 
 ## Estructura
 
