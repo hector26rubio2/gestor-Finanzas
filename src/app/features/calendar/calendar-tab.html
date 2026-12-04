@@ -2,7 +2,9 @@
   class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_320px] gap-3.5 max-[1100px]:grid-cols-[minmax(0,1fr)_260px] max-[700px]:block"
 >
   <div class="flex min-h-0 flex-col rounded-lg border border-border bg-card max-[700px]:h-[560px]">
-    <header class="flex flex-wrap items-center justify-between gap-[9px] px-3.5 py-2.5">
+    <header
+      class="flex flex-wrap items-center justify-between gap-[9px] px-3.5 py-2.5 max-[700px]:grid max-[700px]:grid-cols-[auto_minmax(0,1fr)_auto]"
+    >
       <button
         hlmBtn
         variant="outline"
@@ -15,12 +17,12 @@
       >
         ‹
       </button>
-      <div class="grid min-w-[170px] max-[700px]:order-first max-[700px]:w-full">
+      <div class="grid min-w-[170px] max-[700px]:order-first max-[700px]:col-span-3 max-[700px]:w-full">
         <span class="text-xs tracking-[0.12em] text-muted-foreground">{{ i18n.t('calendar.nav.periodLabel') }}</span
         ><strong class="font-display text-base capitalize">{{ calendarTitle() }}</strong>
       </div>
       <div
-        class="flex rounded-[10px] border border-border bg-background p-[3px] max-[700px]:order-3 max-[700px]:w-full"
+        class="no-scrollbar flex rounded-[10px] border border-border bg-background p-[3px] max-[700px]:order-3 max-[700px]:col-span-3 max-[700px]:w-full max-[700px]:overflow-x-auto"
         role="group"
         data-tour="calendario-vistas"
         [attr.aria-label]="i18n.t('calendar.nav.scaleAriaLabel')"
@@ -40,7 +42,7 @@
         }
       </div>
       <fin-date-field
-        class="w-40 max-[700px]:order-4 max-[700px]:flex-1"
+        class="w-40 max-[700px]:order-4 max-[700px]:col-span-2 max-[700px]:w-full"
         data-tour="calendario-ir-a-fecha"
         [attr.aria-label]="i18n.t('calendar.nav.goToDate')"
         [placeholder]="i18n.t('calendar.nav.goToDate')"

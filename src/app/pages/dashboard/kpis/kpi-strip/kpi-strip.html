@@ -2,7 +2,7 @@
   <div
     cdkDropList
     cdkDropListOrientation="mixed"
-    class="grid grid-cols-12 auto-rows-[10px] gap-x-5 [grid-auto-flow:row_dense]"
+    class="grid grid-cols-12 auto-rows-[10px] gap-x-5 [grid-auto-flow:row_dense] max-[700px]:grid-cols-2 max-[700px]:auto-rows-auto max-[700px]:gap-2 [&>fin-flow-item]:max-[700px]:!h-auto [&>fin-flow-item]:max-[700px]:min-h-28 [&>fin-flow-item]:max-[700px]:pb-0"
     (cdkDropListDropped)="dropped($event)"
   >
     @for (item of flow(); track item.id) { @if (entry(item.id); as entry) {

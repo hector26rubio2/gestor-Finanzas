@@ -33,7 +33,7 @@ const COLUMNAS_MINIMAS_EN_PANTALLA_MEDIA = 6;
   templateUrl: './flow-item.html',
   host: {
     class:
-      'relative block min-w-0 pb-5 [grid-row:span_var(--rows)] col-span-12 min-[701px]:[grid-column:span_var(--cols-medio)] min-[1280px]:[grid-column:span_var(--cols)]',
+      'relative block min-w-0 pb-5 [grid-row:span_var(--rows)] col-span-12 max-[700px]:h-[22rem] max-[700px]:pb-0 min-[701px]:[grid-column:span_var(--cols-medio)] min-[1280px]:[grid-column:span_var(--cols)]',
     '[style.--cols]': 'item().cols',
     '[style.--cols-medio]': 'columnasEnPantallaMedia()',
     '[style.--rows]': 'rows()',

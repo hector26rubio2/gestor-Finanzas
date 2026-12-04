@@ -54,24 +54,26 @@
   />
 </fin-kpi-grid>
 <section
-  class="flex shrink-0 flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-2.5"
+  class="flex shrink-0 flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-2.5 max-[700px]:grid max-[700px]:grid-cols-[minmax(0,1fr)_auto]"
   [attr.aria-label]="i18n.t('accounts.filters.ariaLabel')"
 >
   <fin-search-field
-    class="w-full max-w-xs min-w-48 flex-1"
+    class="w-full max-w-xs min-w-48 flex-1 max-[700px]:col-span-2 max-[700px]:max-w-none"
     [value]="accountQuery()"
     (valueChange)="setAccountQuery($event)"
     [placeholder]="i18n.t('accounts.filters.search.placeholder')"
     [ariaLabel]="i18n.t('accounts.filters.search.label')"
   />
   <fin-select
-    class="w-48"
+    class="w-48 max-[700px]:w-full"
     [ngModel]="accountType()"
     (ngModelChange)="setAccountType($event)"
     [options]="book.accountTypeOptions()"
     [ariaLabel]="i18n.t('accounts.filters.type.label')"
   />
-  <span class="ms-auto text-xs whitespace-nowrap text-muted-foreground" role="status"
+  <span
+    class="ms-auto text-xs whitespace-nowrap text-muted-foreground max-[700px]:ms-0 max-[700px]:text-end"
+    role="status"
     >{{ i18n.t('accounts.filters.resultsCount', { count: filteredAccounts().length }) }}</span
   >
 </section>
