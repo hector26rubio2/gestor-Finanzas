@@ -5,7 +5,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
 import { ChartTablaComponent } from './chart-tabla';
 import { ChartThemeService } from './chart-theme';
-import { cargarModulos, modulosFaltantes } from './chart-modulos';
+import { cargarModulos, generacionDeModulos, modulosFaltantes } from './chart-modulos';
 import type { ChartOption } from './tabla-alternativa';
 
 echarts.use([CanvasRenderer]);
@@ -70,6 +70,7 @@ export class ChartComponent implements OnDestroy {
   private readonly tema = inject(ChartThemeService);
   private grafica: echarts.ECharts | null = null;
   private observador: ResizeObserver | null = null;
+  private generacionDeLaGrafica = 0;
   private readonly modulosListos = signal(0);
 
   private readonly base = computed(() => {
@@ -109,18 +110,8 @@ export class ChartComponent implements OnDestroy {
       if (!lienzo) return;
       lienzo.style.height = alto === 'fill' ? '100%' : `${alto}px`;
       if (!this.hayLienzo2d()) return;
-      if (!this.grafica) {
-        this.grafica = echarts.init(lienzo, undefined, { renderer: 'canvas', width: 'auto', height: 'auto' });
-        this.grafica.on('click', (evento: { name?: string; data?: unknown }) => {
-          const id = (evento.data as { id?: string } | undefined)?.id;
-          const elegido = id ?? evento.name;
-          if (elegido) this.pick.emit(elegido);
-        });
-        if (typeof ResizeObserver === 'function') {
-          this.observador = new ResizeObserver(() => this.grafica?.resize());
-          this.observador.observe(lienzo);
-        }
-      }
+      if (this.generacionDeLaGrafica !== generacionDeModulos()) this.soltarGrafica();
+      this.grafica ??= this.crearGrafica(lienzo);
       this.grafica.resize();
       const reduceMotion =
         typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -155,9 +146,29 @@ export class ChartComponent implements OnDestroy {
     }
   }
 
-  ngOnDestroy(): void {
+  private crearGrafica(lienzo: HTMLElement): echarts.ECharts {
+    const grafica = echarts.init(lienzo, undefined, { renderer: 'canvas', width: 'auto', height: 'auto' });
+    this.generacionDeLaGrafica = generacionDeModulos();
+    grafica.on('click', (evento: { name?: string; data?: unknown }) => {
+      const id = (evento.data as { id?: string } | undefined)?.id;
+      const elegido = id ?? evento.name;
+      if (elegido) this.pick.emit(elegido);
+    });
+    if (typeof ResizeObserver === 'function') {
+      this.observador = new ResizeObserver(() => this.grafica?.resize());
+      this.observador.observe(lienzo);
+    }
+    return grafica;
+  }
+
+  private soltarGrafica(): void {
     this.observador?.disconnect();
+    this.observador = null;
     this.grafica?.dispose();
     this.grafica = null;
+  }
+
+  ngOnDestroy(): void {
+    this.soltarGrafica();
   }
 }
