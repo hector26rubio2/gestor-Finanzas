@@ -1,14 +1,14 @@
-<article class="flex w-full min-w-0 flex-col gap-4 overflow-x-clip max-[700px]:gap-3" data-page="dashboard">
+<article class="flex w-full min-w-0 flex-col gap-4 overflow-x-clip max-[599px]:gap-3" data-page="dashboard">
   <fin-bienvenida-beta />
-  <header class="flex flex-wrap items-end justify-between gap-5 max-[700px]:items-center max-[700px]:gap-3">
+  <header class="flex flex-wrap items-end justify-between gap-5 max-[599px]:items-center max-[599px]:gap-3">
     <div>
       <h1 class="my-[5px] font-display text-[clamp(1.6rem,2.2vw,2.2rem)]">
         {{ i18n.t('dashboard.greeting', { name: store.user()?.name?.split(' ')?.[0] ?? '' }) }}
       </h1>
-      <p class="text-muted-foreground max-[700px]:line-clamp-2 max-[700px]:text-sm">
+      <p class="text-muted-foreground max-[599px]:line-clamp-2 max-[599px]:text-sm">
         {{ i18n.t('dashboard.subtitle') }}
       </p>
-      <fin-selector-de-tableros data-tour="tableros-selector" class="mt-3 max-[700px]:mt-2" />
+      <fin-selector-de-tableros data-tour="tableros-selector" class="mt-3 max-[599px]:mt-2" />
       @if (!nadaQueMostrar()) {
       <div
         class="mt-3 flex gap-2"
@@ -119,7 +119,7 @@
   <section
     cdkDropList
     cdkDropListOrientation="mixed"
-    class="grid min-w-0 grid-cols-12 auto-rows-[10px] gap-x-5 [grid-auto-flow:row_dense] max-[700px]:flex max-[700px]:flex-col max-[700px]:gap-3"
+    class="grid min-w-0 grid-cols-12 auto-rows-[10px] gap-x-5 [grid-auto-flow:row_dense] max-[599px]:flex max-[599px]:flex-col max-[599px]:gap-3"
     (cdkDropListDropped)="layout.dropWidget($event.previousIndex, $event.currentIndex)"
   >
     @for (item of layout.widgetFlow(); track item.id) { @if (widgetById(item.id); as widget) {
@@ -380,7 +380,7 @@
   </section>
   @if (caps.allows(P.dashboard.tabla.ver)) {
   <section
-    class="flex h-[max(600px,calc(100dvh-5rem))] flex-col rounded-lg border border-border bg-card px-5 py-4 max-[700px]:h-[min(70dvh,42rem)] max-[700px]:px-3 max-[700px]:py-3"
+    class="flex h-[max(600px,calc(100dvh-5rem))] flex-col rounded-lg border border-border bg-card px-5 py-4 max-[599px]:h-[min(70dvh,42rem)] max-[599px]:px-3 max-[599px]:py-3"
   >
     <header class="mb-3.5 flex flex-wrap items-end justify-between gap-5">
       <div>
@@ -412,7 +412,7 @@
   <aside
     data-tour="dashboard-panel"
     data-slot="customize"
-    class="fixed right-[86px] bottom-[18px] z-20 flex max-w-[calc(100vw-7rem)] flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3.5 shadow-pop max-[700px]:right-2.5 max-[700px]:left-2.5 max-[700px]:overflow-auto"
+    class="fixed right-[86px] bottom-[18px] z-20 flex max-w-[calc(100vw-7rem)] flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3.5 shadow-pop max-[599px]:right-2.5 max-[599px]:bottom-[6rem] max-[599px]:left-2.5 max-[599px]:overflow-auto"
   >
     <b>{{ i18n.t('dashboard.customizePanel.title') }}</b>
     @if (layout.customized()) {

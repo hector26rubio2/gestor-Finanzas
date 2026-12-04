@@ -1,8 +1,11 @@
 @if (showToolbar()) {
-<div class="flex shrink-0 flex-wrap items-center gap-2 border-b border-border p-3" role="search">
+<div
+  class="flex shrink-0 flex-wrap items-center gap-2 border-b border-border p-3 max-[599px]:grid max-[599px]:grid-cols-[minmax(0,1fr)_auto] max-[599px]:p-2.5"
+  role="search"
+>
   @if (searchIsDate()) {
   <fin-date-field
-    class="w-full min-w-48 max-w-xs flex-1"
+    class="w-full min-w-48 max-w-xs flex-1 max-[599px]:col-span-2 max-[599px]:max-w-none"
     [ngModel]="null"
     (ngModelChange)="pin($event)"
     [placeholder]="i18n.t('table.search.pickDate')"
@@ -13,7 +16,7 @@
   >
   <hlm-autocomplete
     data-tour="tabla-busqueda"
-    class="w-full min-w-48 max-w-xs flex-1"
+    class="w-full min-w-48 max-w-xs flex-1 max-[599px]:col-span-2 max-[599px]:max-w-none"
     [search]="searchText()"
     (searchChange)="setSearchText($event)"
     (valueChange)="pin($event)"
@@ -35,7 +38,7 @@
   } @else {
   <fin-search-field
     data-tour="tabla-busqueda"
-    class="w-full min-w-48 max-w-xs flex-1"
+    class="w-full min-w-48 max-w-xs flex-1 max-[599px]:col-span-2 max-[599px]:max-w-none"
     [value]="searchText()"
     (valueChange)="setSearchText($event)"
     (keydown.enter)="pinSearch()"
@@ -44,7 +47,7 @@
   />
   }
   <fin-select
-    class="w-44"
+    class="w-44 max-[599px]:w-full"
     [options]="fieldOptions()"
     [ngModel]="searchField()"
     (ngModelChange)="setSearchField($event)"
@@ -114,7 +117,7 @@
     hlmBtn
     variant="outline"
     type="button"
-    class="ms-auto gap-2"
+    class="ms-auto gap-2 max-[599px]:ms-0 max-[599px]:justify-self-end"
     [hlmDropdownMenuTrigger]="columnsMenu"
     align="end"
     data-tour="tabla-columnas"

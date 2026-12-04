@@ -2,11 +2,13 @@
   <hlm-tabs-list
     data-tour="planificacion-pestanas"
     variant="line"
-    class="w-full justify-start overflow-x-auto border-b border-border"
+    class="no-scrollbar w-full justify-start overflow-x-auto border-b border-border max-[599px]:sticky max-[599px]:top-[4rem] max-[599px]:z-[5] max-[599px]:rounded-xl max-[599px]:border max-[599px]:bg-card/95 max-[599px]:p-1 max-[599px]:backdrop-blur"
     [attr.aria-label]="i18n.t('planning.tabsAriaLabel')"
   >
     @for (tab of visiblePlanningTabs(); track tab) {
-    <button [hlmTabsTrigger]="tab" class="flex-none px-3.5 py-2.5">{{ tabLabel(tab) }}</button>
+    <button [hlmTabsTrigger]="tab" class="flex-none px-3.5 py-2.5 max-[599px]:rounded-lg max-[599px]:py-2">
+      {{ tabLabel(tab) }}
+    </button>
     }
   </hlm-tabs-list>
   @if (visiblePlanningTabs().length) {
@@ -23,11 +25,11 @@
   } @else {
   <section
     [hlmTabsContent]="planningTab()"
-    class="grid min-h-0 flex-1 grid-cols-[340px_minmax(0,1fr)] gap-3.5 max-[1100px]:grid-cols-1"
+    class="grid min-h-0 flex-1 grid-cols-[340px_minmax(0,1fr)] gap-3.5 min-[600px]:max-[1199px]:grid-cols-[280px_minmax(0,1fr)] max-[599px]:grid-cols-1"
   >
     <aside
       data-tour="planificacion-parametros"
-      class="flex min-w-0 flex-col gap-4 rounded-lg border border-border bg-card p-4"
+      class="flex min-w-0 flex-col gap-4 rounded-lg border border-border bg-card p-4 max-[599px]:rounded-2xl max-[599px]:p-3.5"
     >
       <header>
         <span class="text-xs font-bold tracking-widest text-primary">{{ i18n.t('planning.parametersLabel') }}</span>

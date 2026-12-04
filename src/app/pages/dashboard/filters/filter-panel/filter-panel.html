@@ -1,7 +1,9 @@
 <section aria-labelledby="filters-title" class="min-w-0">
   <h2 id="filters-title" class="sr-only">{{ i18n.t('dashboard.filters.title') }}</h2>
 
-  <div class="hidden flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-2.5 min-[701px]:flex">
+  <div
+    class="hidden flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-2.5 min-[1200px]:flex"
+  >
     <hlm-toggle-group
       data-tour="dashboard-periodo"
       type="single"
@@ -91,7 +93,7 @@
     }
   </div>
 
-  <div class="grid gap-2.5 rounded-xl border border-border bg-card p-2.5 min-[701px]:hidden">
+  <div class="hidden gap-2.5 rounded-xl border border-border bg-card p-2.5 max-[599px]:grid">
     <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
       <ng-container [ngTemplateOutlet]="periodo" />
       <span class="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-primary"
@@ -147,6 +149,53 @@
       </div>
     </details>
     <p class="truncate px-1 text-xs text-muted-foreground" role="status" aria-live="polite">{{ periodLabel() }}</p>
+  </div>
+
+  <div
+    class="hidden grid-cols-[minmax(18rem,0.9fr)_minmax(16rem,1.1fr)] gap-3 rounded-xl border border-border bg-card p-3 min-[600px]:max-[1199px]:grid"
+  >
+    <div class="grid content-start gap-2">
+      <ng-container [ngTemplateOutlet]="periodo" />
+      <div
+        class="grid grid-cols-4 rounded-lg bg-muted/60 p-1"
+        role="group"
+        [attr.aria-label]="i18n.t('dashboard.filters.period.legend')"
+      >
+        @for (item of scales(); track item.value) {
+        <button
+          hlmBtn
+          [variant]="scale() === item.value ? 'default' : 'ghost'"
+          size="sm"
+          type="button"
+          class="px-2"
+          [attr.aria-pressed]="scale() === item.value"
+          (click)="onScale(item.value)"
+        >
+          {{ item.label }}
+        </button>
+        }
+      </div>
+      <p class="truncate px-1 text-xs text-muted-foreground">
+        {{ i18n.t('dashboard.filters.summary', { period: periodLabel(), count: movementsCount().toLocaleString() }) }}
+      </p>
+    </div>
+    <div class="grid grid-cols-2 content-start gap-2">
+      @for (filtro of filtros(); track filtro.key) {
+      <label class="grid gap-1 text-xs font-semibold text-muted-foreground"
+        >{{ filtro.label }}<fin-select
+          [ngModel]="filtro.value"
+          (ngModelChange)="cambiar(filtro.key, $event)"
+          [options]="optionsWithAll(filtro)"
+          [ariaLabel]="filtro.ariaLabel"
+      /></label>
+      } @if (selectionLabel()) {
+      <div><ng-container [ngTemplateOutlet]="seleccion" /></div>
+      } @if (hasFilters()) {
+      <button hlmBtn variant="ghost" size="sm" type="button" class="self-end" (click)="clear.emit()">
+        <fin-icon name="close" /> {{ i18n.t('dashboard.filters.clear') }}
+      </button>
+      }
+    </div>
   </div>
 </section>
 

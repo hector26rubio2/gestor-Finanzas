@@ -254,7 +254,7 @@
         variant="outline"
         size="icon"
         type="button"
-        class="mr-2.5 hidden text-primary max-[769px]:inline-flex"
+        class="mr-2.5 hidden text-primary min-[600px]:max-[769px]:inline-flex"
         [attr.aria-expanded]="menuAbierto()"
         aria-controls="primary-navigation"
         [attr.aria-label]="menuAbierto() ? i18n.t('shell.closeMenu') : i18n.t('shell.openMenu')"
@@ -267,7 +267,7 @@
         <button
           hlmBtn
           variant="outline"
-          class="gap-2 px-2.5 text-muted-foreground"
+          class="gap-2 px-2.5 text-muted-foreground max-[599px]:hidden"
           data-tour="buscar"
           [attr.aria-keyshortcuts]="'Control+K'"
           (click)="paleta.abrir()"
@@ -292,7 +292,7 @@
         @if (caps.allows(P.movimientos.crear)) {
         <button
           hlmBtn
-          class="px-3 font-semibold"
+          class="px-3 font-semibold max-[599px]:hidden"
           data-tour="nuevo-movimiento"
           [attr.aria-label]="i18n.t('shell.newMovement')"
           (click)="store.open()"
@@ -307,12 +307,49 @@
     <main
       id="contenido-principal"
       tabindex="-1"
-      class="no-scrollbar min-w-0 flex-1 px-7 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] transition-opacity max-[769px]:px-3.5 max-[769px]:pt-[18px]"
+      class="no-scrollbar min-w-0 flex-1 px-7 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] transition-opacity min-[600px]:max-[1199px]:px-5 min-[600px]:max-[1199px]:pt-5 max-[599px]:px-3 max-[599px]:pt-3 max-[599px]:pb-[calc(7.25rem+env(safe-area-inset-bottom))]"
       [class.opacity-60]="carga.navegando()"
       [attr.aria-busy]="carga.navegando() ? 'true' : null"
     >
       <router-outlet />
     </main>
+    <nav
+      class="fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 hidden h-[4.65rem] grid-cols-5 items-stretch rounded-[1.4rem] border border-border/80 bg-card/95 p-1.5 shadow-pop backdrop-blur-xl max-[599px]:grid"
+      [attr.aria-label]="i18n.t('shell.primaryNav')"
+    >
+      @for (item of mobilePrimary(); track item.path) {
+      <a
+        [routerLink]="'/' + item.path"
+        routerLinkActive="bg-primary text-primary-foreground shadow-sm"
+        ariaCurrentWhenActive="page"
+        class="relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-[1rem] px-1 text-[0.66rem] font-semibold text-muted-foreground no-underline transition-colors"
+        [attr.aria-label]="i18n.t('nav.' + item.path)"
+      >
+        <fin-icon [name]="item.icon" class="[--icon-size:21px]" />
+        <span class="w-full truncate text-center">{{ i18n.t('nav.' + item.path) }}</span>
+      </a>
+      }
+      <button
+        type="button"
+        class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-[1rem] px-1 text-[0.66rem] font-semibold text-muted-foreground"
+        [attr.aria-expanded]="mobileOpen()"
+        [attr.aria-label]="i18n.t('shell.openMenu')"
+        (click)="alternarMenu()"
+      >
+        <fin-icon name="menu" class="[--icon-size:21px]" />
+        <span class="w-full truncate text-center">{{ i18n.t('shell.openMenu') }}</span>
+      </button>
+    </nav>
+    @if (caps.allows(P.movimientos.crear)) {
+    <button
+      type="button"
+      class="fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-40 hidden size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-pop max-[599px]:flex"
+      [attr.aria-label]="i18n.t('shell.newMovement')"
+      (click)="store.open()"
+    >
+      <fin-icon name="plus" class="[--icon-size:24px]" />
+    </button>
+    }
   </div>
 </div>
 @defer (when abreFormularioDeMovimiento()) { @if (abreFormularioDeMovimiento()) {

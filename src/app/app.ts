@@ -248,6 +248,13 @@ export class AppComponent {
     navigation.filter((n) => this.caps.allows(n.capability) && this.features.enabled(n.path)),
   );
   readonly groups = computed(() => [...new Set(this.allowed().map((n) => n.group))]);
+  readonly mobilePrimary = computed(() => {
+    const priority = ['dashboard', 'movements', 'accounts', 'calendar'];
+    return priority.flatMap((path) => {
+      const item = this.allowed().find((entry) => entry.path === path);
+      return item ? [item] : [];
+    });
+  });
   items(group: string) {
     return this.allowed().filter((i) => i.group === group);
   }

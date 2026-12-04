@@ -2,7 +2,7 @@
   <hlm-tabs-list
     data-tour="reportes-pestanas"
     variant="line"
-    class="w-full flex-none justify-start overflow-x-auto border-b border-border"
+    class="no-scrollbar w-full flex-none justify-start overflow-x-auto border-b border-border max-[599px]:sticky max-[599px]:top-[4rem] max-[599px]:z-[5] max-[599px]:rounded-xl max-[599px]:border max-[599px]:bg-card/95 max-[599px]:p-1 max-[599px]:backdrop-blur"
     [attr.aria-label]="i18n.t('reports.sections.ariaLabel')"
   >
     <button hlmTabsTrigger="summary" class="flex-none gap-2 px-3.5 py-2.5">
@@ -15,7 +15,7 @@
   <div hlmTabsContent="summary" class="flex flex-col gap-3.5">
     @if (seccion() === 'summary') {
     <section
-      class="flex items-end justify-between gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5"
+      class="flex items-end justify-between gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5 max-[599px]:grid max-[599px]:rounded-2xl"
       data-tour="reportes-periodo"
       [attr.aria-label]="i18n.t('reports.filtersAriaLabel')"
     >
@@ -26,7 +26,7 @@
           [options]="reportPeriodOptions()"
           [ariaLabel]="i18n.t('reports.periodSelectAriaLabel')"
       /></label>
-      <p class="text-xs text-muted-foreground">{{ i18n.t('reports.traceabilityNote') }}</p>
+      <p class="text-xs text-muted-foreground max-[599px]:hidden">{{ i18n.t('reports.traceabilityNote') }}</p>
     </section>
     @if (cargando() && !reportMovements().length) {
     <fin-skeleton tipo="kpi" [filas]="4" />
@@ -59,7 +59,7 @@
         [hint]="store.money(topCategory().value)"
       />
     </fin-kpi-grid>
-    <section class="grid auto-rows-max grid-cols-[1.2fr_0.8fr] gap-3.5 max-[700px]:grid-cols-1">
+    <section class="grid auto-rows-max grid-cols-[1.2fr_0.8fr] gap-3.5 max-[599px]:grid-cols-1">
       @if (can(P.reportes.comparativo.ver)) {
       <div hlmCard class="min-h-[250px] gap-0 p-5">
         <h2 class="mb-[5px] text-base">{{ i18n.t('reports.incomeExpense.title') }}</h2>
