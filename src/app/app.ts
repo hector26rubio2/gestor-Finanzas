@@ -12,6 +12,7 @@ import { IconComponent } from '@ui/icon/icon';
 import { CAPABILITIES, AppStore, FEATURES, navigation } from '@core/state/store';
 import { TablerosService } from '@pages/dashboard/tableros/tableros.service';
 import { BugReportButtonComponent } from '@features/bug-report/bug-report';
+import { SelectorDeOrganizacionComponent } from '@features/cambiar-organizacion/selector-de-organizacion';
 import { CommandPaletteComponent } from '@shared/command-palette/command-palette';
 import { CommandPaletteService } from '@shared/command-palette/command-palette.service';
 import { CentroDeTutorialesComponent } from '@shared/tutorial/centro-de-tutoriales';
@@ -115,6 +116,7 @@ function guardarGruposCerrados(grupos: ReadonlySet<string>): void {
     MovementFormComponent,
     IconComponent,
     BugReportButtonComponent,
+    SelectorDeOrganizacionComponent,
     HlmToaster,
     HlmKbdImports,
     HlmSidebar,

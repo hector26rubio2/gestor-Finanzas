@@ -4,6 +4,7 @@ import { type Observable, firstValueFrom } from 'rxjs';
 import { FinanceApiClient } from '@core/api/api-client';
 import { DashboardsApi } from '@core/api/dashboards.api';
 import { AppStore } from '@core/state/store';
+import { GuardadosPendientes } from '@core/session/guardados-pendientes';
 import {
   FlowDefault,
   FlowItem,
@@ -152,11 +153,15 @@ export class DashboardLayoutService {
   private readonly injector = inject(Injector);
   private hydratedKey: string | null = null;
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
-  private guardadoPendiente: (() => void) | null = null;
+  private guardadoPendiente: (() => Promise<unknown>) | null = null;
   readonly destino = signal<DestinoDelDiseno>({ tipo: 'principal' });
   readonly soloLectura = computed(() => this.destino().tipo === 'compartido');
   readonly esPrincipal = computed(() => this.destino().tipo === 'principal');
-  private readonly storageKey = computed(() => `finanzas.dashboard.layout.v2.${this.store.user()?.id ?? 'anon'}`);
+  private readonly storageKey = computed(() => {
+    const organizacion = this.store.organization()?.id;
+    const persona = this.store.user()?.id ?? 'anon';
+    return `finanzas.dashboard.layout.v2.${persona}${organizacion ? `.${organizacion}` : ''}`;
+  });
 
   private readonly stored = signal<StoredLayout>(read(this.storageKey()));
   readonly widgetDefaults = signal<readonly FlowDefault[]>([]);
@@ -193,6 +198,7 @@ export class DashboardLayoutService {
   }
 
   constructor() {
+    inject(GuardadosPendientes).registrar(() => this.guardarYa());
     effect(() => {
       const diseno = this.store.disenoDelServidor();
       if (diseno) untracked(() => this.hydrate(diseno.json));
@@ -302,12 +308,12 @@ export class DashboardLayoutService {
     this.scheduleSave(next);
   }
 
-  private guardarYa(): void {
+  private guardarYa(): Promise<unknown> {
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = null;
     const pendiente = this.guardadoPendiente;
     this.guardadoPendiente = null;
-    pendiente?.();
+    return pendiente?.() ?? Promise.resolve();
   }
 
   private scheduleSave(layout: StoredLayout): void {
@@ -323,7 +329,7 @@ export class DashboardLayoutService {
           : destino.tipo === 'principal'
             ? this.api.saveDashboardLayout(json)
             : null;
-      if (peticion) void firstValueFrom(peticion).catch(() => undefined);
+      return peticion ? firstValueFrom(peticion).catch(() => undefined) : Promise.resolve();
     };
     this.saveTimer = setTimeout(() => this.guardarYa(), SAVE_DELAY_MS);
   }

@@ -4,6 +4,8 @@ import { Observable, catchError, of, shareReplay, switchMap, throwError } from '
 import { I18nService } from '@core/i18n/i18n.service';
 import { RUNTIME_CONFIG } from '@core/session/runtime';
 import { API_ROUTES } from '@core/api/api-routes';
+import { IR_AL_INICIO } from '@core/session/ir-al-inicio';
+import { CABECERA_DE_ORGANIZACION, OrganizacionDeLaSesion } from './organizacion-de-la-sesion';
 
 export interface ApiRequest<TBody = unknown> {
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -47,6 +49,8 @@ export class HttpApiTransport implements ApiTransport {
   private readonly http = inject(HttpClient);
   private readonly config = inject(RUNTIME_CONFIG);
   private readonly i18n = inject(I18nService);
+  private readonly organizacion = inject(OrganizacionDeLaSesion);
+  private readonly irAlInicio = inject(IR_AL_INICIO);
   private csrfToken: string | null = null;
   private csrfInFlight: Observable<string> | null = null;
 
@@ -58,9 +62,11 @@ export class HttpApiTransport implements ApiTransport {
     if (!this.config.apiBaseUrl) return throwError(() => new Error('El transporte HTTP no está activo en modo demo.'));
 
     const unsafe = request.method !== 'GET';
+    const organizacion = this.organizacion.para(request.path);
     const send = (csrfToken?: string) => {
       let headers = new HttpHeaders({ Accept: 'application/json' });
       if (csrfToken) headers = headers.set('X-CSRF-Token', csrfToken);
+      if (organizacion) headers = headers.set(CABECERA_DE_ORGANIZACION, organizacion);
       const options = {
         body: request.body,
         params,
@@ -89,7 +95,16 @@ export class HttpApiTransport implements ApiTransport {
         )
       : send();
 
-    return response$.pipe(catchError((error: HttpErrorResponse) => throwError(() => this.toRequestError(error))));
+    return response$.pipe(
+      catchError((error: HttpErrorResponse) => {
+        if (organizacion && this.esDeOtraOrganizacion(error)) this.irAlInicio();
+        return throwError(() => this.toRequestError(error));
+      }),
+    );
+  }
+
+  private esDeOtraOrganizacion(error: HttpErrorResponse): boolean {
+    return error.status === 403 && (error.error as ApiProblem | null)?.code === 'organization.denied';
   }
 
   private toRequestError(error: HttpErrorResponse): ApiRequestError {

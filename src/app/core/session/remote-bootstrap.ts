@@ -11,6 +11,7 @@ import {
   RawData,
   avisosDe,
   emptyRaw,
+  esOtraOrganizacion,
   fusionarCatalogos,
   huellaDeCatalogos,
   identidadDe,
@@ -26,6 +27,8 @@ import { todayIso } from '@core/utils/dates';
 import { I18nService } from '@core/i18n/i18n.service';
 import { Movement } from '@core/state/view-model';
 import { SaldosService } from './saldos.service';
+import { IR_AL_INICIO } from './ir-al-inicio';
+import { OrganizacionDeLaSesion } from '@core/http/organizacion-de-la-sesion';
 
 const INTERVALO_MINIMO_AL_ENFOCAR_MS = 60_000;
 const PARTES_SIN_AVISO = new Set(['currencies', 'notifications', 'balances']);
@@ -39,6 +42,8 @@ export class RemoteBootstrap {
   private readonly saldos = inject(SaldosService);
   private readonly escrituras = inject(ApiWritesBus);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly irAlInicio = inject(IR_AL_INICIO);
+  private readonly organizacionDeLasPeticiones = inject(OrganizacionDeLaSesion);
   private started = false;
 
   private canal: EventSource | null = null;
@@ -95,6 +100,7 @@ export class RemoteBootstrap {
   async initialize(): Promise<void> {
     this.cerradaAProposito = false;
     this.generacion++;
+    this.organizacionDeLasPeticiones.actual = null;
     this.store.remoteState.set('loading');
     try {
       const boot = await firstValueFrom(this.api.bootstrap(todayIso()));
@@ -268,6 +274,7 @@ export class RemoteBootstrap {
     const monedaBase = session.organization.baseCurrency?.trim().toUpperCase();
     if (monedaBase?.length === 3 && monedaBase !== this.store.baseCurrency()) this.store.baseCurrency.set(monedaBase);
 
+    this.organizacionDeLasPeticiones.actual = session.organization.id;
     const organization = { id: session.organization.id, name: session.organization.name };
     const org = this.store.organization();
     if (!org || org.id !== organization.id || org.name !== organization.name) this.store.organization.set(organization);
@@ -290,6 +297,10 @@ export class RemoteBootstrap {
     try {
       const boot = await firstValueFrom(this.api.bootstrap(todayIso()));
       const session = boot.session;
+      if (this.identidad !== null && esOtraOrganizacion(this.identidad, session)) {
+        this.irAlInicio();
+        return;
+      }
       if (this.identidad !== null && identidadDe(session) !== this.identidad) {
         this.refrescando = false;
         await this.initialize();
@@ -369,6 +380,7 @@ export class RemoteBootstrap {
     try {
       await firstValueFrom(this.api.logout());
     } catch {}
+    this.organizacionDeLasPeticiones.actual = null;
 
     this.store.remoteState.set('anonymous');
     clearAppearanceOverrides();

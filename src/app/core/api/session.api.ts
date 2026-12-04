@@ -19,6 +19,12 @@ export interface ApiOrganization {
   createdAt: string;
 }
 
+export interface ApiInvitation {
+  organizationId: string;
+  organizationName: string;
+  roleName: string;
+}
+
 export interface ApiAuthMethods {
   google: boolean;
   password: boolean;
@@ -46,6 +52,32 @@ export class SessionApi {
 
   session() {
     return this.transport.request<ApiSession>({ method: 'GET', path: API_ROUTES.session });
+  }
+
+  switchOrganization(organizationId: string) {
+    return this.transport.request<ApiSession>({
+      method: 'PUT',
+      path: API_ROUTES.sessionOrganization,
+      body: { organizationId },
+    });
+  }
+
+  pendingInvitations() {
+    return this.transport.request<readonly ApiInvitation[]>({ method: 'GET', path: API_ROUTES.sessionInvitations });
+  }
+
+  acceptInvitation(organizationId: string) {
+    return this.transport.request<ApiSession>({
+      method: 'POST',
+      path: `${API_ROUTES.sessionInvitations}/${organizationId}/accept`,
+    });
+  }
+
+  rejectInvitation(organizationId: string) {
+    return this.transport.request<void>({
+      method: 'POST',
+      path: `${API_ROUTES.sessionInvitations}/${organizationId}/reject`,
+    });
   }
 
   currencies() {
