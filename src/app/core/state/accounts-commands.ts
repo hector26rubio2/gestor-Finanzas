@@ -24,7 +24,7 @@ export class AccountsCommands {
     type: Account['type'],
     opening: number,
     currency = 'COP',
-    exchangeRate?: number,
+    exchangeRate?: number | string,
     credit?: CondicionesDeTarjeta,
     lastFour?: string,
     issuerId?: string,

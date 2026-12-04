@@ -7,5 +7,3 @@ Los tipos del contrato con la API se generan desde `openapi/v1.json` con `openap
 1. En la API, volcar `GET /openapi/v1.json` (expuesto en Development y Testing; en `Finanzas.Host.Tests` sirve `ApiDePrueba` con base en memoria).
 2. Copiarlo a `openapi/v1.json` con sangría de 2 espacios y correr `pnpm api:tipos`.
 3. Confirmar ambos archivos juntos.
-
-`trm.api.ts` queda fuera: consume datos.gov.co, no la API propia.

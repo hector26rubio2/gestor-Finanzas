@@ -68,7 +68,7 @@
         />
       </fin-field>
       } @if (vis.showCurrency) {
-      <fin-movement-currency-fields [model]="model" />
+      <fin-movement-currency-fields [model]="model" [fecha]="model['date']" />
       }
       <fin-field data-tour="form-descripcion" [label]="i18n.t('form.movement.field.description')" [full]="true">
         <input hlmInput type="text" name="description" [(ngModel)]="model['description']" required />

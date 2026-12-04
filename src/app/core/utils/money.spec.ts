@@ -11,6 +11,7 @@ import {
   parseAmount,
   parseMoney,
   parseRate,
+  textoDeTasa,
   setCurrencyCatalog,
   sumAmounts,
   sumBy,
@@ -127,5 +128,16 @@ describe('formatNumber', () => {
   it('escribe el valor con los decimales de su moneda pero sin el código', () => {
     expect(formatNumber(80000, 'COP', 'es-CO')).toBe('80.000');
     expect(formatNumber(1234.5, 'USD', 'es-CO')).toBe('1.234,50');
+  });
+});
+
+describe('textoDeTasa', () => {
+  it('envía el texto exacto mientras el número no haya cambiado', () => {
+    expect(textoDeTasa(Number('4012.123456789012'), '4012.123456789012')).toBe('4012.123456789012');
+    expect(textoDeTasa(4100, '4012.5')).toBe('4100');
+  });
+
+  it('nunca usa notación exponencial', () => {
+    expect(textoDeTasa(0.0000001)).toBe('0.000000100000');
   });
 });

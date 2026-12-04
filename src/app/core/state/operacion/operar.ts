@@ -8,6 +8,7 @@ import { LOAN_CARD_MODE, LOAN_PRODUCT, OBLIGATION_DIRECTION, type CreateLoanBody
 import { SHARE_BASIS } from '@core/api/purchases.api';
 import { P } from '@core/session/permissions';
 import { CashFlow, EconomicEffect, MovementKind } from '@core/utils/movement-kinds';
+import { textoDeTasa } from '@core/utils/money';
 import { anualDesdeMensual } from '@core/utils/tasas';
 import type { Account, Movement, Person } from '../view-model';
 import type {
@@ -185,7 +186,7 @@ function cuerpoSinClave(
       ...(categoria ? { category: categoria.id } : {}),
       ...(contraparte ? { counterparty: contraparte } : {}),
     },
-    rate: dolares ? String(dolares.tasa) : undefined,
+    rate: dolares ? textoDeTasa(dolares.tasa, dolares.tasaExacta) : undefined,
     rateAsOf: dolares ? intencion.fecha : undefined,
     description: intencion.descripcion,
     purchaseApr: conTarjeta ? aprPropia : undefined,

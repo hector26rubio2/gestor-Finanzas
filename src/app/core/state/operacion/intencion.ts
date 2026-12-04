@@ -4,6 +4,7 @@ import type { Movement } from '../view-model';
 export interface MontoEnDolares {
   readonly monto: number;
   readonly tasa: number;
+  readonly tasaExacta?: string;
 }
 
 interface DatosBase {

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
-import { TrmApi } from '@core/api/trm.api';
+import { ExchangeRatesApi } from '@core/api/exchange-rates.api';
 import { P, RUNTIME_CONFIG } from '@core/session';
 import { type Account, AppStore, CatalogCommands } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
@@ -17,13 +17,24 @@ async function abrirFormulario(accountType: 'credit' | 'savings', account?: Acco
       provideRouter([]),
       { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
       { provide: FinanceApiClient, useValue: { dashboard: vi.fn(() => of(null)) } },
-      { provide: TrmApi, useValue: { today: () => of(4012.5) } },
+      {
+        provide: ExchangeRatesApi,
+        useValue: {
+          exchangeRate: () => of({ from: 'USD', to: 'COP', rate: '4012.5', asOf: '2026-10-01', source: 'provider' }),
+        },
+      },
     ],
   });
   const store = TestBed.inject(AppStore);
   store.user.set({
     ...USUARIO_DE_PRUEBA,
-    capabilities: [P.cuentas.ver, P.cuentas.ahorro.crear, P.cuentas.tarjetas.crear, P.cuentas.tarjetas.editar],
+    capabilities: [
+      P.sesion.monedas.listar,
+      P.cuentas.ver,
+      P.cuentas.ahorro.crear,
+      P.cuentas.tarjetas.crear,
+      P.cuentas.tarjetas.editar,
+    ],
   });
   store.form.set({ kind: 'account', accountType, account });
   const fixture = TestBed.createComponent(AccountFormComponent);
@@ -116,7 +127,17 @@ describe('formulario de cuenta nueva', () => {
     expect(crear.mock.calls[0][6]).toBe('4321');
   });
 
-  it('una cuenta nueva en dolares se rellena con la TRM vigente, sin tasa fija', async () => {
+  it('envía la tasa precargada como texto decimal', async () => {
+    const { fixture } = await abrirFormulario('savings');
+    const crear = vi.spyOn(TestBed.inject(CatalogCommands), 'createAccount').mockResolvedValue(undefined as never);
+
+    await escribir(fixture, 'name', 'Dólares');
+    await enviar(fixture);
+
+    expect(crear.mock.calls[0][4]).toBe('4012.5');
+  });
+
+  it('una cuenta nueva en dolares se rellena con la tasa del día de la API', async () => {
     const { fixture } = await abrirFormulario('savings');
 
     expect(fixture.componentInstance.modelo().exchangeRate).toBe(4012.5);
@@ -259,7 +280,12 @@ describe('formulario de cuenta al vuelo', () => {
         provideRouter([]),
         { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
         { provide: FinanceApiClient, useValue: { dashboard: vi.fn(() => of(null)) } },
-        { provide: TrmApi, useValue: { today: () => of(4012.5) } },
+        {
+          provide: ExchangeRatesApi,
+          useValue: {
+            exchangeRate: () => of({ from: 'USD', to: 'COP', rate: '4012.5', asOf: '2026-10-01', source: 'provider' }),
+          },
+        },
       ],
     });
     const store = TestBed.inject(AppStore);

@@ -1380,6 +1380,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/exchange-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetExchangeRate"];
+        put: operations["SetExchangeRate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/superadmin/users": {
         parameters: {
             query?: never;
@@ -2341,6 +2357,14 @@ export interface components {
             confirmation: string;
         };
         EconomicEffectDto: number;
+        ExchangeRateDto: {
+            from: string;
+            to: string;
+            rate: string;
+            /** Format: date */
+            asOf: string;
+            source: string;
+        };
         FeatureFlagDto: {
             key: string;
             isEnabled: boolean;
@@ -2917,6 +2941,13 @@ export interface components {
         };
         SetBudgetRequest: {
             monthlyLimit: components["schemas"]["MoneyDto"];
+        };
+        SetExchangeRateRequest: {
+            from: string;
+            to: string;
+            /** Format: date */
+            date: null | string;
+            rate: string;
         };
         SetFeatureFlagRequest: {
             isEnabled: boolean;
@@ -6488,6 +6519,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurrencyDto"][];
+                };
+            };
+        };
+    };
+    GetExchangeRate: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeRateDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetExchangeRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetExchangeRateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeRateDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

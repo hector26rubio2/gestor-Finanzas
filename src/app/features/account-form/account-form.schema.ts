@@ -20,6 +20,8 @@ export interface DatosDeCuenta {
   opening: number | null;
   lastFour: string;
   exchangeRate: number | null;
+  exchangeRateExact: string;
+  exchangeRatePrefilled: boolean;
   issuerId: string;
   limit: number | null;
   cutDay: number | null;

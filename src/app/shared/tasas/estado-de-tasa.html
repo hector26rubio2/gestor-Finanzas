@@ -1,0 +1,16 @@
+<p class="text-xs font-normal text-muted-foreground" role="status" data-testid="estado-de-tasa">{{ mensaje() }}</p>
+@if (fechaCorregible(); as fecha) {
+<button
+  hlmBtn
+  variant="outline"
+  size="sm"
+  type="button"
+  data-testid="guardar-tasa"
+  [disabled]="tasa.guardando()"
+  (click)="guardar()"
+>
+  {{ i18n.t(tasa.guardando() ? 'form.exchangeRate.saving' : 'form.exchangeRate.save', { date: fecha }) }}
+</button>
+} @if (tasa.errorAlGuardar(); as clave) {
+<p class="w-full text-xs text-destructive" role="alert">{{ i18n.t(clave) }}</p>
+}
