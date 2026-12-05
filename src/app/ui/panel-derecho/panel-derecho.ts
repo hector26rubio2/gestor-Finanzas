@@ -1,0 +1,51 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { IconComponent, IconName } from '@ui/icon/icon';
+
+@Component({
+  selector: 'fin-panel-derecho',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    role: 'complementary',
+    'data-slot': 'panel-derecho',
+    '[attr.aria-label]': 'etiqueta()',
+    class:
+      'hidden min-w-0 flex-col gap-4 self-start ultra:sticky ultra:top-20 ultra:flex ultra:w-[22rem] ultra:shrink-0',
+  },
+  template: `<ng-content />`,
+})
+export class PanelDerechoComponent {
+  readonly etiqueta = input.required<string>();
+}
+
+@Component({
+  selector: 'fin-panel-seccion',
+  imports: [IconComponent, RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block min-w-0 rounded-card border border-border bg-card p-4 shadow-card' },
+  template: `
+    <header class="mb-3 flex items-center justify-between gap-2">
+      <h2 class="flex min-w-0 items-center gap-2 text-sm font-bold">
+        @if (icono()) {
+          <fin-icon [name]="icono()!" class="[--icon-size:18px]" />
+        }
+        <span class="truncate">{{ titulo() }}</span>
+      </h2>
+      @if (enlace(); as ruta) {
+        <a
+          [routerLink]="ruta"
+          class="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-accent"
+          [attr.aria-label]="etiquetaDelEnlace()"
+          ><fin-icon name="next" class="[--icon-size:18px]"
+        /></a>
+      }
+    </header>
+    <ng-content />
+  `,
+})
+export class PanelSeccionComponent {
+  readonly titulo = input.required<string>();
+  readonly icono = input<IconName | null>(null);
+  readonly enlace = input<string | null>(null);
+  readonly etiquetaDelEnlace = input('');
+}

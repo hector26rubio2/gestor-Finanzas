@@ -34,7 +34,7 @@ export class ChartThemeService {
   private medir(): ChartPalette {
     if (typeof document === 'undefined' || typeof getComputedStyle !== 'function')
       return {
-        accent: '#4f46e5',
+        accent: '#6d28d9',
         danger: '#e11d48',
         warn: '#d97706',
         success: '#059669',
@@ -42,10 +42,10 @@ export class ChartThemeService {
         muted: '#64748b',
         line: '#e4e7ec',
         surface: '#ffffff',
-        categorical: ['#4f46e5', '#0ea5e9', '#d97706', '#7c3aed', '#e11d48', '#0d9488', '#64748b'],
+        categorical: ['#6d28d9', '#0ea5e9', '#d97706', '#7c3aed', '#e11d48', '#0d9488', '#64748b'],
       };
     const estilo = getComputedStyle(document.documentElement);
-    const accent = leer(estilo, '--accent', '#4f46e5');
+    const accent = leer(estilo, '--accent', '#6d28d9');
     const danger = leer(estilo, '--danger', '#e11d48');
     const warn = leer(estilo, '--warning', '#d97706');
     const success = leer(estilo, '--success', '#059669');

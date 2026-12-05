@@ -1,0 +1,140 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { I18nService } from '@core/i18n';
+import { IconComponent, IconName } from '@ui/icon/icon';
+import { rutasDeMinigrafica } from './minigrafica';
+
+export type TonoDeIndicador = 'acento' | 'exito' | 'peligro' | 'aviso';
+
+const PASTILLA: Readonly<Record<TonoDeIndicador, string>> = {
+  acento: 'bg-accent text-primary',
+  exito: 'bg-success-soft text-success',
+  peligro: 'bg-danger-soft text-destructive',
+  aviso: 'bg-warning-soft text-warning',
+};
+
+const TRAZO: Readonly<Record<TonoDeIndicador, string>> = {
+  acento: 'text-primary',
+  exito: 'text-success',
+  peligro: 'text-destructive',
+  aviso: 'text-warning',
+};
+
+const ANCHO_DE_MINIGRAFICA = 120;
+const ALTO_DE_MINIGRAFICA = 44;
+
+@Component({
+  selector: 'fin-indicador',
+  imports: [IconComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    'data-slot': 'indicador',
+    '[attr.data-disposicion]': 'disposicion()',
+    class: 'block min-w-0 rounded-card border border-border bg-card p-3.5 text-foreground shadow-card @container',
+  },
+  template: `
+    <div
+      class="flex min-w-0 gap-3"
+      [class.flex-col]="disposicion() === 'apilada'"
+      [class.items-center]="disposicion() === 'horizontal'"
+    >
+      @if (disposicion() === 'apilada') {
+        <div class="flex min-w-0 items-center gap-2">
+          <span class="grid size-8 shrink-0 place-items-center rounded-full" [class]="pastilla()">
+            <fin-icon [name]="icono()" class="[--icon-size:16px]" />
+          </span>
+          <span class="min-w-0 truncate text-xs font-semibold">{{ etiqueta() }}</span>
+        </div>
+      } @else {
+        <span class="grid size-11 shrink-0 place-items-center rounded-xl" [class]="pastilla()">
+          <fin-icon [name]="icono()" class="[--icon-size:22px]" />
+        </span>
+      }
+      <div class="min-w-0 flex-1">
+        @if (disposicion() === 'horizontal') {
+          <p class="truncate text-xs text-muted-foreground">{{ etiqueta() }}</p>
+        }
+        <p
+          data-slot="cifra-del-indicador"
+          class="truncate text-base leading-tight font-bold tabular-nums @[14rem]:text-lg"
+          [attr.title]="valor()"
+        >
+          {{ valor() }}
+        </p>
+        @if (variacion() !== null) {
+          <p
+            data-slot="variacion-del-indicador"
+            class="mt-0.5 truncate text-xs font-semibold"
+            [class.text-success]="mejora()"
+            [class.text-destructive]="empeora()"
+            [class.text-muted-foreground]="!mejora() && !empeora()"
+          >
+            <span aria-hidden="true">{{ flecha() }}</span> {{ variacionTexto() }}
+            <span class="font-normal text-muted-foreground">{{ comparacion() }}</span>
+          </p>
+        } @else if (pista()) {
+          <p class="mt-0.5 truncate text-xs text-muted-foreground">{{ pista() }}</p>
+        }
+      </div>
+      @if (rutas(); as dibujo) {
+        <svg
+          data-slot="minigrafica"
+          class="hidden h-11 w-[7.5rem] shrink-0 expandido:block"
+          [class]="trazo()"
+          [attr.viewBox]="'0 0 ' + ancho + ' ' + alto"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path [attr.d]="dibujo.area" fill="currentColor" fill-opacity="0.12" />
+          <path
+            [attr.d]="dibujo.linea"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            vector-effect="non-scaling-stroke"
+          />
+        </svg>
+      }
+    </div>
+  `,
+})
+export class IndicadorComponent {
+  readonly i18n = inject(I18nService);
+  readonly etiqueta = input.required<string>();
+  readonly valor = input.required<string>();
+  readonly icono = input.required<IconName>();
+  readonly tono = input<TonoDeIndicador>('acento');
+  readonly serie = input<readonly number[]>([]);
+  readonly pista = input('');
+  readonly disposicion = input<'horizontal' | 'apilada'>('horizontal');
+  readonly variacion = input<number | null>(null);
+  readonly subirEsBueno = input(true);
+  readonly comparacion = input('');
+  readonly ancho = ANCHO_DE_MINIGRAFICA;
+  readonly alto = ALTO_DE_MINIGRAFICA;
+
+  readonly pastilla = computed(() => PASTILLA[this.tono()]);
+  readonly trazo = computed(() => TRAZO[this.tono()]);
+  readonly rutas = computed(() => rutasDeMinigrafica(this.serie(), this.ancho, this.alto));
+  readonly mejora = computed(() => {
+    const valor = this.variacion();
+    return valor !== null && valor !== 0 && valor > 0 === this.subirEsBueno();
+  });
+  readonly empeora = computed(() => {
+    const valor = this.variacion();
+    return valor !== null && valor !== 0 && !(valor > 0 === this.subirEsBueno());
+  });
+  readonly flecha = computed(() => {
+    const valor = this.variacion();
+    if (valor === null || valor === 0) return '▬';
+    return valor > 0 ? '▲' : '▼';
+  });
+  readonly variacionTexto = computed(() => {
+    const valor = this.variacion();
+    if (valor === null) return '';
+    const magnitud = Math.abs(valor);
+    return `${magnitud.toFixed(magnitud >= 10 ? 0 : 1)} %`;
+  });
+}

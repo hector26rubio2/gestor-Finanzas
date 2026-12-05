@@ -44,6 +44,10 @@
   --color-destructive: var(--danger);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-success-soft: var(--success-soft);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-info-soft: var(--info-soft);
   --color-border: var(--line);
   --color-input: var(--control-line);
   --color-ring: var(--accent);
@@ -61,6 +65,10 @@
   --radius-xl: calc(var(--radius) * 1.25);
   --radius-2xl: calc(var(--radius) * 1.5);
   --shadow-pop: var(--shadow);
+  --shadow-card: var(--elevation-card);
+  --shadow-hero: var(--elevation-hero);
+  --radius-card: calc(var(--radius) + 4px);
+  --background-image-hero: var(--hero-gradient);
 }
 
 [data-slot='sidebar-gap'],

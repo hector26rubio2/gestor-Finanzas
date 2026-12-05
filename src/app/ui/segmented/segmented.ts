@@ -13,12 +13,21 @@ export interface SegmentedOption {
   imports: [HlmTabsImports, IconComponent],
   template: `
     <hlm-tabs [tab]="value()" (tabActivated)="valueChange.emit($event)">
-      <hlm-tabs-list class="grid h-11 w-full auto-cols-fr grid-flow-col" [attr.aria-label]="ariaLabel()">
+      <hlm-tabs-list
+        class="grid h-11 w-full auto-cols-fr grid-flow-col"
+        [class]="estilo() === 'acento' ? 'h-12 rounded-full border border-border bg-card p-1' : ''"
+        [attr.aria-label]="ariaLabel()"
+      >
         @for (opcion of options(); track opcion.value) {
           <button
             [hlmTabsTrigger]="opcion.value"
             type="button"
             class="h-full gap-2 px-5 font-semibold whitespace-nowrap"
+            [class]="
+              estilo() === 'acento'
+                ? 'rounded-full data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none dark:data-active:bg-primary dark:data-active:text-primary-foreground'
+                : ''
+            "
           >
             @if (opcion.icon) {
               <fin-icon [name]="opcion.icon" />
@@ -37,5 +46,6 @@ export class SegmentedComponent {
   readonly value = input.required<string>();
   readonly options = input.required<readonly SegmentedOption[]>();
   readonly ariaLabel = input('');
+  readonly estilo = input<'neutro' | 'acento'>('neutro');
   readonly valueChange = output<string>();
 }

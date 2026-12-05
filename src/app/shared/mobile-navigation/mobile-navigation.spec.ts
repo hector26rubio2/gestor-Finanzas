@@ -1,38 +1,94 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MobileNavigationComponent } from './mobile-navigation';
 
+const SECCIONES = ['dashboard', 'movements', 'calendar', 'accounts', 'people', 'settings'].map((path) => ({
+  path,
+  icon: path,
+}));
+
+const hojaMas = () => document.querySelector('[data-slot=hoja-mas]');
+
+function montar(items: readonly { path: string; icon: string }[], rutas: { path: string; children: [] }[] = []) {
+  TestBed.configureTestingModule({ providers: [provideRouter(rutas)] });
+  const fixture = TestBed.createComponent(MobileNavigationComponent);
+  fixture.componentRef.setInput('items', items);
+  fixture.detectChanges();
+  return fixture;
+}
+
 describe('Navegación móvil', () => {
-  it('solo muestra accesos incluidos en las rutas permitidas', () => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
-    const fixture = TestBed.createComponent(MobileNavigationComponent);
-    fixture.componentRef.setInput('items', [
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    document.querySelectorAll('.cdk-overlay-container *').forEach((nodo) => nodo.remove());
+  });
+
+  it('la barra muestra Inicio, Movimientos, Cuentas y Más, en ese orden', () => {
+    const fixture = montar(SECCIONES);
+    const barra: HTMLElement = fixture.nativeElement.querySelector('[data-slot=barra-inferior]');
+    expect([...barra.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      '/dashboard',
+      '/movements',
+      '/accounts',
+    ]);
+    expect(barra.textContent).not.toContain('Cuentas y tarjetas');
+    expect(barra.querySelectorAll('a')[2].textContent?.trim()).toBe('Cuentas');
+    expect(barra.querySelectorAll('button')).toHaveLength(1);
+    expect(barra.querySelector('button')?.textContent).toContain('Más');
+  });
+
+  it('solo muestra accesos incluidos en las secciones permitidas', () => {
+    const fixture = montar([
       { path: 'accounts', icon: 'accounts' },
       { path: 'settings', icon: 'settings' },
     ]);
-    fixture.detectChanges();
-    expect(
-      [...fixture.nativeElement.querySelectorAll('a')].map((a: unknown) =>
-        (a as HTMLAnchorElement).getAttribute('href'),
-      ),
-    ).toEqual(['/accounts']);
-    const abrir = vi.fn();
-    fixture.componentInstance.openMenu.subscribe(abrir);
-    fixture.nativeElement.querySelector('button').click();
-    expect(abrir).toHaveBeenCalledOnce();
+    const enlaces = [...fixture.nativeElement.querySelectorAll('[data-slot=barra-inferior] a')].map((a: unknown) =>
+      (a as HTMLAnchorElement).getAttribute('href'),
+    );
+    expect(enlaces).toEqual(['/accounts']);
   });
 
-  it('marca la ruta activa y refleja el estado del menú', async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'accounts', children: [] }])] });
-    const fixture = TestBed.createComponent(MobileNavigationComponent);
-    fixture.componentRef.setInput('items', [{ path: 'accounts', icon: 'accounts' }]);
-    fixture.componentRef.setInput('expanded', true);
+  it('Más abre una hoja con el resto de secciones, incluido Calendario, y no repite las de la barra', async () => {
+    const fixture = montar(SECCIONES);
+    expect(hojaMas()).toBeNull();
+    fixture.nativeElement.querySelector('[data-slot=barra-inferior] button').click();
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const hoja = hojaMas();
+    expect(hoja).not.toBeNull();
+    expect([...hoja!.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      '/calendar',
+      '/people',
+      '/settings',
+    ]);
+    expect(fixture.nativeElement.querySelector('[data-slot=barra-inferior] button').getAttribute('aria-expanded')).toBe(
+      'true',
+    );
+  });
+
+  it('marca la ruta activa con aria-current', async () => {
+    const fixture = montar([{ path: 'accounts', icon: 'accounts' }], [{ path: 'accounts', children: [] }]);
     await TestBed.inject(Router).navigateByUrl('/accounts');
     await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('a').getAttribute('aria-current')).toBe('page');
-    expect(fixture.nativeElement.querySelector('button').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('las acciones de la hoja emiten y cierran', async () => {
+    const fixture = montar(SECCIONES);
+    const cerrar = vi.fn();
+    fixture.componentInstance.cerrarSesion.subscribe(cerrar);
+    fixture.componentRef.setInput('usuario', { name: 'Ana Torres', email: 'ana@x.co', initials: 'AT' });
+    fixture.componentInstance.abrirMas();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(hojaMas()?.textContent).toContain('Ana Torres');
+    const salir = [...hojaMas()!.querySelectorAll('button')].find((b) => b.textContent?.includes('Cerrar sesión'));
+    salir?.click();
+    expect(cerrar).toHaveBeenCalledOnce();
+    expect(fixture.componentInstance.masAbierto()).toBe(false);
   });
 });

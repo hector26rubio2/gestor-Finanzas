@@ -3,7 +3,7 @@ export default {
   'shell.group.money': 'MI DINERO',
   'shell.group.analysis': 'ANÁLISIS',
   'shell.group.workspace': 'ESPACIO',
-  'nav.dashboard': 'Dashboard',
+  'nav.dashboard': 'Inicio',
   'nav.movements': 'Movimientos',
   'nav.calendar': 'Calendario',
   'nav.accounts': 'Cuentas y tarjetas',
@@ -3233,4 +3233,12 @@ export default {
   'tutorial.guia.administracion.errores.text':
     'Cada fila es un problema reportado; ábrelo para ver el detalle y crear un issue.',
   'command.group.tutorials': 'Tutoriales',
+  'shell.more': 'Más',
+  'shell.searchPlaceholder': 'Buscar movimientos, categorías, cuentas…',
+  'nav.short.accounts': 'Cuentas',
+  'featured.hide': 'Ocultar cifras',
+  'featured.show': 'Mostrar cifras',
+  'featured.hidden': 'Cifra oculta',
+  'day.today': 'Hoy',
+  'day.yesterday': 'Ayer',
 } as const;

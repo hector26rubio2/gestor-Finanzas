@@ -28,6 +28,8 @@ import {
   lucideCreditCard,
   lucideDownload,
   lucideEllipsis,
+  lucideEye,
+  lucideEyeOff,
   lucideFilm,
   lucideFlag,
   lucideGift,
@@ -138,6 +140,10 @@ const ICONOS = {
   bank: 'lucideLandmark',
   repeat: 'lucideRepeat',
   users: 'lucideUsers',
+  eye: 'lucideEye',
+  eyeOff: 'lucideEyeOff',
+  arrowDown: 'lucideArrowDown',
+  arrowUp: 'lucideArrowUp',
 } as const;
 
 export type IconName = keyof typeof ICONOS;
@@ -170,6 +176,8 @@ const REGISTRO = {
   lucideCreditCard,
   lucideDownload,
   lucideEllipsis,
+  lucideEye,
+  lucideEyeOff,
   lucideFilm,
   lucideFlag,
   lucideGift,

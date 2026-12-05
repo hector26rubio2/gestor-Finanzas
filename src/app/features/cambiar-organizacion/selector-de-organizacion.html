@@ -1,9 +1,9 @@
 @if (desplegable()) {
 <button
   hlmBtn
-  variant="ghost"
+  variant="outline"
   type="button"
-  class="gap-[7px] px-2 text-xs"
+  class="min-h-11 gap-2 rounded-full bg-card px-3.5 text-sm max-[599px]:min-h-11 max-[599px]:px-2.5"
   data-testid="cambiar-organizacion"
   [disabled]="cambio.cambiando()"
   [attr.aria-busy]="cambio.cambiando() || invitaciones.respondiendo()"
@@ -12,7 +12,7 @@
 >
   <fin-icon name="organization" class="[--icon-size:18px]" />
   <span class="sr-only">{{ i18n.t('shell.organization.switch') }}</span>
-  <span class="max-w-[220px] truncate max-[769px]:max-w-[96px]">{{ espacioActivo() }}</span>
+  <span class="max-w-[220px] truncate max-[1279px]:max-w-[140px] max-[599px]:max-w-[96px]">{{ espacioActivo() }}</span>
   @if (invitaciones.lista().length; as pendientes) {
   <span
     aria-hidden="true"
@@ -25,7 +25,8 @@
   <fin-icon name="chevronDown" class="[--icon-size:14px]" />
 </button>
 } @else {
-<span class="inline-flex items-center gap-[7px] text-xs max-[769px]:hidden"
+<span
+  class="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-3.5 text-sm max-[1023px]:hidden"
   ><fin-icon name="organization" class="[--icon-size:18px]" /> {{ espacioActivo() }}</span
 >
 }

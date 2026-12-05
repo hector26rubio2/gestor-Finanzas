@@ -9,7 +9,7 @@ import { CargaDePagina } from '@core/routing/carga-de-pagina';
 import { PrecargaBajoDemanda } from '@core/routing/precarga';
 import { P } from '@core/session/permissions';
 import { RemoteBootstrap } from '@core/session/remote-bootstrap';
-import { CAPABILITIES, AppStore } from '@core/state/store';
+import { CAPABILITIES, AppStore, navigation } from '@core/state/store';
 import { BugReportButtonComponent } from '@features/bug-report/bug-report';
 import { SelectorDeOrganizacionComponent } from '@features/cambiar-organizacion/selector-de-organizacion';
 import { MovementFormComponent } from '@features/movement-form/movement-form';
@@ -43,6 +43,7 @@ import {
   HlmSidebarMenuSubItem,
 } from '@spartan-ng/helm/sidebar';
 import { IconComponent } from '@ui/icon/icon';
+import { LogoComponent } from '@ui/logo';
 import { HlmSidebarService } from '@app/ui/helm/sidebar/src/lib/hlm-sidebar.service';
 import { Pantalla } from '@ui/pantalla';
 
@@ -58,7 +59,7 @@ const FORM_KINDS_SIN_MOVIMIENTO: readonly string[] = [
 ];
 
 const GRUPOS_CERRADOS_KEY = 'finanzas.sidebar.grupos-cerrados';
-const RANGO_DE_TABLETA = '(min-width: 768px) and (max-width: 1199px)';
+const RANGO_DE_TABLETA = '(min-width: 600px) and (max-width: 1279px)';
 
 function leerGruposCerrados(): ReadonlySet<string> {
   try {
@@ -103,6 +104,7 @@ function guardarGruposCerrados(grupos: ReadonlySet<string>): void {
     RouterLinkActive,
     MovementFormComponent,
     IconComponent,
+    LogoComponent,
     BugReportButtonComponent,
     SelectorDeOrganizacionComponent,
     HlmKbdImports,
@@ -139,6 +141,10 @@ export class ShellComponent {
 
   private readonly rutaActual = signal('');
   readonly mostrarAccionMovimientoMovil = computed(() => ['/dashboard', '/movements'].includes(this.rutaActual()));
+  readonly tituloMovil = computed(() => {
+    const seccion = this.rutaActual().split('/')[1];
+    return navigation.some((item) => item.path === seccion) ? this.i18n.t('nav.' + seccion) : 'Finanzas';
+  });
   readonly ofreceReportar = computed(
     () => this.pantalla.tamano() !== 'compacto' || !this.mostrarAccionMovimientoMovil(),
   );
@@ -204,6 +210,11 @@ export class ShellComponent {
   items(group: string) {
     return this.allowed().filter((i) => i.group === group);
   }
+  readonly usuario = computed(() => ({
+    name: this.store.user()?.name ?? '',
+    email: this.store.user()?.email ?? '',
+    initials: this.userInitials(),
+  }));
   userInitials(): string {
     return (this.store.user()?.name ?? 'Usuario')
       .split(/\s+/)
