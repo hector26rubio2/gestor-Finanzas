@@ -51,6 +51,7 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
           [rows]="rows()"
           [selectable]="false"
           [pageSize]="15"
+          [showFooter]="false"
           [tableLabel]="i18n.t('admin.roles.title')"
         >
           <ng-template finCell="role" let-row>

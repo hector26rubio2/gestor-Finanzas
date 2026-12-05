@@ -43,12 +43,12 @@ export class AdminStore {
   readonly users = signal<readonly ApiAdminUser[]>([]);
   readonly usersPage = signal(1);
   readonly usersTotal = signal(0);
-  readonly usersSize = 100;
+  readonly usersSize = 5;
   readonly userSearch = signal('');
   readonly roles = signal<readonly ApiAdminRole[]>([]);
   readonly rolesPage = signal(1);
   readonly rolesTotal = signal(0);
-  readonly rolesSize = 50;
+  readonly rolesSize = 5;
   readonly rolesOrganizationFilter = signal('');
   private readonly rolesByOrganization = signal<Readonly<Record<string, readonly ApiAdminRole[]>>>({});
   readonly organizations = signal<readonly ApiAdminOrganization[]>([]);
