@@ -1,7 +1,15 @@
 import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CORTES_DE_PANTALLA, Pantalla, TamanoDePantalla, esEscritorio, esTableta } from './pantalla';
+import {
+  CORTES_DE_PANTALLA,
+  Dispositivo,
+  Pantalla,
+  TamanoDePantalla,
+  dispositivoDe,
+  esEscritorio,
+  esTableta,
+} from './pantalla';
 
 class PantallaFalsa {
   ancho = 1400;
@@ -104,5 +112,27 @@ describe('Pantalla', () => {
 
   it('los cortes incluyen ultra a 1920', () => {
     expect(CORTES_DE_PANTALLA.ultra).toBe(1920);
+  });
+
+  it.each<[TamanoDePantalla, Dispositivo]>([
+    ['compacto', 'movil'],
+    ['medio', 'tableta'],
+    ['amplio', 'tableta'],
+    ['expandido', 'escritorio'],
+    ['ultra', 'ultra'],
+  ])('dispositivoDe(%s) es %s', (tamano, esperado) => {
+    expect(dispositivoDe(tamano)).toBe(esperado);
+  });
+
+  it('dispositivo() sigue el ancho en caliente', () => {
+    const falsa = new PantallaFalsa();
+    const pantalla = crear(falsa);
+    expect(pantalla.dispositivo()).toBe('escritorio');
+    falsa.mover(390);
+    expect(pantalla.dispositivo()).toBe('movil');
+    falsa.mover(820);
+    expect(pantalla.dispositivo()).toBe('tableta');
+    falsa.mover(2560);
+    expect(pantalla.dispositivo()).toBe('ultra');
   });
 });
