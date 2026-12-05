@@ -378,4 +378,27 @@ body {
   [data-page='admin'] fin-table {
     scroll-margin-top: 7.5rem;
   }
+
+  fin-table td[data-key='user'],
+  fin-table td[data-key='role'],
+  fin-table td[data-key='organization'],
+  fin-table td[data-key='actions'] {
+    grid-column: 1 / -1;
+  }
+
+  fin-table td[data-key='user'],
+  fin-table td[data-key='role'] {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  fin-table td[data-key='actions'] {
+    padding-top: 0.5rem;
+    align-items: stretch;
+  }
+
+  fin-table td[data-key='actions'] > :where(button, a) {
+    width: 100%;
+    justify-content: center;
+  }
 }
