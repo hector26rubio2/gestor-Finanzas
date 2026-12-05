@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnDestroy, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ApiWritesBus, FinanceApiClient } from '@core/api';
 import type { Movement } from '@core/state';
@@ -6,14 +7,17 @@ import { filtrarCuentas } from './filtrar-cuentas';
 import { aplicarSiVigente, crearUltimaPeticion } from './ultima-peticion';
 import { construirVisual, crearEntorno } from '@shared/graficas';
 import { deudaPendienteComoMovimientos } from './deuda-por-categoria';
+import { NivelDeUso, usoDeCredito } from './uso-de-credito';
 
 const CUENTAS_EN_COLUMNAS = 6;
 import { FormsModule } from '@angular/forms';
-import { CarruselComponent } from '@ui/carrusel';
 import { DataTableComponent } from '@ui/data-table';
-import { KpiComponent } from '@ui/kpi';
-import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
-import { KpiGridComponent } from '@ui/kpi-grid';
+import { IndicadorComponent } from '@ui/indicador';
+import { TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
+import { BarraDeAvanceComponent, NivelDeAvance } from '@ui/barra-de-avance';
+import { PanelDerechoComponent, PanelSeccionComponent } from '@ui/panel-derecho';
+import { IconComponent, IconName } from '@ui/icon/icon';
+import { Pantalla } from '@ui/pantalla';
 import { SearchFieldComponent } from '@ui/search-field';
 import { SegmentedComponent } from '@ui/segmented';
 import { TableZoneComponent } from '@ui/table-zone';
@@ -40,28 +44,45 @@ import {
   variacion,
   crearMovimientosDelPeriodo,
 } from '@shared/historia';
-import { estadoDe } from '@shared/tablero/kpi-ranges';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { P } from '@core/session';
 import { addDaysToIso } from '@core/utils';
+
+const NIVEL_DE_AVANCE: Readonly<Record<NivelDeUso, NivelDeAvance>> = {
+  ok: 'acento',
+  alerta: 'alerta',
+  excedido: 'excedido',
+};
+
+const ICONO_POR_TIPO: Readonly<Record<Account['type'], IconName>> = {
+  savings: 'bank',
+  checking: 'bank',
+  cash: 'cash',
+  wallet: 'wallet',
+  other: 'accounts',
+  credit: 'accounts',
+};
 
 @Component({
   selector: 'app-accounts-tab',
   imports: [
     SaldoNoConfirmadoComponent,
-    CarruselComponent,
     ChartCardComponent,
     FormsModule,
-    HlmToggleGroupImports,
     DataTableComponent,
     HlmButton,
-    KpiComponent,
-    KpiGridComponent,
+    IndicadorComponent,
+    TarjetaDestacadaComponent,
+    BarraDeAvanceComponent,
+    PanelDerechoComponent,
+    PanelSeccionComponent,
+    IconComponent,
     SearchFieldComponent,
     SegmentedComponent,
     TableZoneComponent,
     ZonaDeCargaComponent,
     UiSelectComponent,
+    NgTemplateOutlet,
   ],
   templateUrl: './accounts-tab.html',
   host: { class: `${TAB_PAGE_HOST_CLASS} overflow-y-auto` },
@@ -99,10 +120,6 @@ export class AccountsTabComponent implements OnDestroy {
   readonly variacion = variacion;
   readonly availableSeries = computed(() => this.historia().map((punto) => punto.available));
   readonly debtSeries = computed(() => this.historia().map((punto) => punto.debt));
-  readonly overextendedStatus = computed(() => {
-    const over = this.mostOverextended();
-    return over ? estadoDe(over.percent, { warnAt: 30, badAt: this.healthyPercent + 20, higherIsWorse: true }) : null;
-  });
   private readonly temaGrafica = inject(ChartThemeService);
   private readonly dinero = (valor: number) => this.store.money(valor);
   private readonly compacto = (valor: number) => compactMoney(valor, this.store.preferences().locale);
@@ -181,6 +198,20 @@ export class AccountsTabComponent implements OnDestroy {
       entorno: crearEntorno(this.store, this.i18n, this.temaGrafica.palette(), 'month', this.flujoTitulo()),
     }),
   );
+
+  private readonly pantalla = inject(Pantalla);
+  readonly ultra = computed(() => this.pantalla.tamano() === 'ultra');
+  readonly cuentasListadas = computed(() => this.filteredAccounts().filter((cuenta) => cuenta.type !== 'credit'));
+  readonly tarjetasListadas = computed(() => this.filteredAccounts().filter((cuenta) => cuenta.type === 'credit'));
+  iconoDeCuenta(tipo: Account['type']): IconName {
+    return ICONO_POR_TIPO[tipo];
+  }
+  usoDe(tarjeta: Account) {
+    return usoDeCredito(this.debtOf(tarjeta), tarjeta.limit);
+  }
+  nivelDeAvance(nivel: NivelDeUso): NivelDeAvance {
+    return NIVEL_DE_AVANCE[nivel];
+  }
 
   readonly accountQuery = signal('');
   readonly accountType = signal<'all' | Account['type']>('all');
