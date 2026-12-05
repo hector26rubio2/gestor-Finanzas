@@ -205,7 +205,7 @@
         (!columnaFijadaPorTamano(key)) {
         <td
           hlmTd
-          class="border-b border-border px-[18px] py-3.5 expandido:px-3.5 tableta:py-2.5 compacto:grid compacto:w-full compacto:grid-cols-[minmax(78px,0.52fr)_minmax(0,1fr)] compacto:gap-2 compacto:border-dashed compacto:px-0 compacto:py-1.5 compacto:whitespace-normal compacto:[overflow-wrap:anywhere] compacto:before:text-[0.72rem] compacto:before:font-semibold compacto:before:text-muted-foreground compacto:before:content-[attr(data-label)] compacto:last:border-b-0"
+          class="border-b border-border px-[18px] py-3.5 expandido:px-3.5 tableta:py-2.5 compacto:grid compacto:w-full compacto:grid-cols-[minmax(78px,0.52fr)_minmax(0,1fr)] compacto:gap-2 compacto:border-dashed compacto:px-0 compacto:py-1.5 compacto:whitespace-normal compacto:[overflow-wrap:anywhere] compacto:before:text-xs compacto:before:font-semibold compacto:before:text-muted-foreground compacto:before:content-[attr(data-label)] compacto:last:border-b-0"
           [class]="(key === '__select' ? '' : detailClass(columnOf(key)!, rowIndex) + ' ' + alineacion(key)) + (densa() ? ' px-3! whitespace-normal!' : '')"
           [attr.data-label]="columnOf(key)?.label"
         >
@@ -223,7 +223,7 @@
             hlmBtn
             variant="ghost"
             type="button"
-            class="h-auto min-h-[24px] justify-start p-0 text-start font-semibold hover:bg-transparent"
+            class="h-auto min-h-[24px] justify-start p-0 text-start font-semibold hover:bg-transparent pointer-coarse:min-h-11 pointer-coarse:min-[600px]:-my-2.5"
             (click)="$event.stopPropagation(); rowSelected.emit(row.original)"
             [attr.aria-label]="i18n.t('table.rowDetail', { value: display(row.original[key]) })"
           >
@@ -240,7 +240,7 @@
             variant="ghost"
             size="sm"
             type="button"
-            class="mt-1 flex h-auto min-h-6 w-fit items-center justify-start p-0 text-xs font-semibold text-primary hover:bg-transparent compacto:col-span-2"
+            class="mt-1 flex h-auto min-h-6 w-fit items-center justify-start p-0 text-xs font-semibold text-primary hover:bg-transparent pointer-coarse:min-h-11 compacto:col-span-2"
             [attr.aria-expanded]="isDetailOpen(row.id)"
             [attr.aria-controls]="isDetailOpen(row.id) ? detailRowId(row.id) : null"
             (click)="$event.stopPropagation(); toggleDetail(row.id)"

@@ -102,6 +102,9 @@ const PALETTE_CSS_VARIABLES = [
   '--nav',
   '--line',
   '--control-line',
+  '--danger',
+  '--warning',
+  '--success',
   '--bg',
   '--radius',
 ];
@@ -185,6 +188,47 @@ export function contraste(a: string, b: string): number {
   return (claro + 0.05) / (oscuro + 0.05);
 }
 
+const SEMANTICOS_SOBRE_CLARO = { '--danger': '#be123c', '--warning': '#a55a05', '--success': '#047857' };
+const SEMANTICOS_SOBRE_OSCURO = { '--danger': '#fb7185', '--warning': '#e0a94a', '--success': '#51d3a9' };
+const CONTRASTE_DE_TEXTO = 4.5;
+const CONTRASTE_DE_BORDE = 3;
+const ATENUADO_DE_PARTIDA = 0.64;
+
+function canales(hex: string): number[] {
+  const limpio = hex.replace('#', '');
+  const completo = limpio.length === 3 ? [...limpio].map((c) => c + c).join('') : limpio;
+  return [0, 2, 4].map((i) => parseInt(completo.slice(i, i + 2), 16));
+}
+
+function mezclar(encima: string, debajo: string, porcion: number): string {
+  const inferior = canales(debajo);
+  const mezcla = canales(encima).map((v, i) => Math.round(v * porcion + inferior[i] * (1 - porcion)));
+  return `#${mezcla.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
+function acercarHasta(base: string, destino: string, inicio: number, fondos: string[], minimo: number): string {
+  for (let porcion = inicio; porcion < 1; porcion += 0.02) {
+    const candidato = mezclar(destino, base, porcion);
+    if (fondos.every((fondo) => contraste(candidato, fondo) >= minimo)) return candidato;
+  }
+  return destino;
+}
+
+function coloresLegibles(variables: Record<string, string>): Record<string, string> {
+  const superficie = variables['--surface'];
+  if (!superficie) return {};
+  const fondos = [superficie, variables['--bg'], variables['--panel']].filter(Boolean);
+  const texto = variables['--text'] ?? (esColorOscuro(superficie) ? '#ffffff' : '#111418');
+  const legibles: Record<string, string> = {
+    ...(esColorOscuro(superficie) ? SEMANTICOS_SOBRE_OSCURO : SEMANTICOS_SOBRE_CLARO),
+  };
+  if (variables['--text'])
+    legibles['--muted'] = acercarHasta(superficie, texto, ATENUADO_DE_PARTIDA, fondos, CONTRASTE_DE_TEXTO);
+  if (variables['--line'])
+    legibles['--control-line'] = acercarHasta(variables['--line'], texto, 0, fondos, CONTRASTE_DE_BORDE);
+  return legibles;
+}
+
 export function variablesDePaleta(palette: StoredPalette): Record<string, string> {
   const variables: Record<string, string> = {};
   for (const [key, variable] of PALETTE_VARIABLES) {
@@ -199,9 +243,8 @@ export function variablesDePaleta(palette: StoredPalette): Record<string, string
       contraste('#111418', acento) > contraste('#ffffff', acento) ? '#111418' : '#ffffff';
   }
   if (variables['--secondary']) variables['--panel'] = variables['--secondary'];
-  if (variables['--text']) variables['--muted'] = `color-mix(in srgb, ${variables['--text']} 64%, var(--surface))`;
   if (variables['--surface']) variables['--nav'] = variables['--surface'];
-  if (variables['--line']) variables['--control-line'] = variables['--line'];
+  Object.assign(variables, coloresLegibles(variables));
   if (
     typeof palette.radius === 'number' &&
     palette.radius >= 0 &&

@@ -121,10 +121,10 @@
     </div>
     <details class="group rounded-lg border border-border/80 bg-background/70 open:bg-background">
       <summary
-        class="flex min-h-10 cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-semibold marker:content-none"
+        class="flex min-h-10 cursor-pointer list-none pointer-coarse:min-h-11 items-center gap-2 px-3 py-2 text-sm font-semibold marker:content-none"
       >
         <fin-icon name="filter" /><span>{{ i18n.t('dashboard.filters.title') }}</span> @if (activeFiltersCount()) {
-        <span class="rounded-full bg-primary px-2 py-0.5 text-[11px] text-primary-foreground"
+        <span class="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground"
           >{{ activeFiltersCount() }}</span
         >
         }

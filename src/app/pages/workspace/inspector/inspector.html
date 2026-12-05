@@ -427,7 +427,7 @@
     [attr.aria-label]="i18n.t('workspace.statement.title')"
   >
     <header class="grid gap-0.5">
-      <span class="text-[11px] tracking-wide text-muted-foreground uppercase">
+      <span class="text-xs tracking-wide text-muted-foreground uppercase">
         {{ i18n.t('workspace.statement.title') }} · @if (tarjeta.periodoActual(); as periodo) { {{
         fechaCorta(periodo.statementDate) }} } @else { {{ i18n.t('workspace.statement.day', { day:
         selectedAccount()?.cutDay ?? '' }) }} }

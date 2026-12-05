@@ -47,7 +47,7 @@ import { UsersTabComponent } from './tabs/users/users-tab';
         @for (tab of visibleTabs(); track tab.id) {
           <button
             type="button"
-            class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[active=true]:bg-primary data-[active=true]:text-primary-foreground min-[600px]:max-[1199px]:flex-1 min-[600px]:max-[1199px]:justify-center"
+            class="inline-flex min-h-10 shrink-0 pointer-coarse:min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[active=true]:bg-primary data-[active=true]:text-primary-foreground min-[600px]:max-[1199px]:flex-1 min-[600px]:max-[1199px]:justify-center"
             [attr.data-active]="store.tab() === tab.id"
             [attr.aria-current]="store.tab() === tab.id ? 'page' : null"
             (click)="store.tab.set(tab.id)"

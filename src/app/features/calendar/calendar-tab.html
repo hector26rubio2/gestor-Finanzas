@@ -122,7 +122,7 @@
           @if (saldoProyectado(day.iso) !== null) { @let saldo = saldoProyectado(day.iso) ?? 0;
           <small
             data-slot="calendar-balance"
-            class="block w-full shrink-0 overflow-hidden text-[0.75rem] text-ellipsis whitespace-nowrap text-muted-foreground tabular-nums"
+            class="block w-full shrink-0 overflow-hidden text-xs text-ellipsis whitespace-nowrap text-muted-foreground tabular-nums"
             [class]="saldo < 0 ? 'text-destructive' : ''"
             [attr.title]="i18n.t('calendar.balance.projected', { amount: store.money(saldo) })"
             >{{ saldoCompacto(saldo) }}</small

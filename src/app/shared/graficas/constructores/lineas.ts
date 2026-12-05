@@ -69,7 +69,7 @@ export function linea(pedido: Pedido, area: boolean): ChartOption {
         markPoint: {
           symbolSize: 42,
           itemStyle: { color },
-          label: { color: palette.surface, fontSize: 10, formatter: (p: { value: number }) => cifraCorta(p.value) },
+          label: { color: palette.surface, fontSize: 12, formatter: (p: { value: number }) => cifraCorta(p.value) },
           data: [{ type: 'max' as const }],
         },
         data: datos.map((d) => ({ value: d.value, id: d.label })),

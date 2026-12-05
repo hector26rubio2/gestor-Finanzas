@@ -281,7 +281,7 @@ export function opcionDeMedidor(ctx: ContextoDeGrafica, tasa: number): ChartOpti
         },
         axisTick: { distance: -28, length: 5, lineStyle: { color: palette.surface, width: 1 } },
         splitLine: { distance: -28, length: 12, lineStyle: { color: palette.surface, width: 2 } },
-        axisLabel: { distance: 34, color: palette.muted, fontSize: 11, formatter: (valor: number) => `${valor}%` },
+        axisLabel: { distance: 34, color: palette.muted, fontSize: 12, formatter: (valor: number) => `${valor}%` },
         detail: {
           valueAnimation: true,
           offsetCenter: [0, '38%'],

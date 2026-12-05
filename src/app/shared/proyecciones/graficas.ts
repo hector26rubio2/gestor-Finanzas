@@ -223,7 +223,7 @@ export function mapaDeDeudas(deudas: readonly Deuda[], e: EntornoDeProyeccion): 
         label: {
           show: true,
           color: e.palette.text,
-          fontSize: 10,
+          fontSize: 12,
           formatter: (p: { data: { name: string } }) => p.data.name,
         },
         data: deudas.map((d, i) => ({
@@ -280,7 +280,7 @@ export function flujoYMeta(escenario: Proyeccion, meta: number, e: EntornoDeProy
             ? {
                 symbolSize: 44,
                 itemStyle: { color: e.palette.warn },
-                label: { fontSize: 10, color: '#fff', formatter: '★' },
+                label: { fontSize: 12, color: '#fff', formatter: '★' },
                 data: [{ coord: [escenario.mesDeMeta, escenario.ahorroAcumulado[escenario.mesDeMeta]] }],
               }
             : undefined,

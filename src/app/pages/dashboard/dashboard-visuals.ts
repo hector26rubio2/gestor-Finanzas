@@ -197,7 +197,7 @@ export abstract class DashboardVisuals {
           anchor: { show: false },
           axisTick: { show: false },
           splitLine: { distance: -18, length: 10, lineStyle: { color: palette.surface, width: 2 } },
-          axisLabel: { distance: 26, color: palette.muted, fontSize: 10, formatter: (v: number) => cifraCorta(v) },
+          axisLabel: { distance: 26, color: palette.muted, fontSize: 12, formatter: (v: number) => cifraCorta(v) },
           detail: {
             valueAnimation: true,
             offsetCenter: [0, '24%'],

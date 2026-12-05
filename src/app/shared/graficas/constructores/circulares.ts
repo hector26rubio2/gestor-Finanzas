@@ -97,7 +97,7 @@ export function solar(pedido: Pedido): ChartOption {
         sort: undefined,
         emphasis: { focus: 'ancestor' as const },
         itemStyle: { borderColor: palette.surface, borderWidth: 2, borderRadius: redondeado ? 8 : 0 },
-        label: { color: '#fff', fontSize: 11, minAngle: 12, rotate: 'radial' as const },
+        label: { color: '#fff', fontSize: 12, minAngle: 12, rotate: 'radial' as const },
         levels: [
           {},
           { r0: '12%', r: '55%', label: { rotate: 'tangential' as const } },
@@ -203,7 +203,7 @@ export function arbol(pedido: Pedido): ChartOption {
         itemStyle: { color: palette.accent, borderColor: palette.surface },
         label: {
           color: palette.text,
-          fontSize: 11,
+          fontSize: 12,
           position: variante === 'vertical' ? ('top' as const) : ('left' as const),
         },
         leaves: {

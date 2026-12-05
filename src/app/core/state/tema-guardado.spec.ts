@@ -100,4 +100,52 @@ describe('restaurar la apariencia guardada', () => {
       expect(contraste(variables['--accent-contrast'], accent)).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  describe('tema propio', () => {
+    const claro = {
+      custom: true,
+      primary: '#4f46e5',
+      secondary: '#f1f2f6',
+      text: '#1e2130',
+      surface: '#ffffff',
+      border: '#e4e7ec',
+      background: '#f7f8fb',
+    };
+    const grafito = {
+      custom: true,
+      primary: '#f59e0b',
+      secondary: '#27272a',
+      text: '#f4f4f5',
+      surface: '#18181b',
+      border: '#3f3f46',
+      background: '#09090b',
+    };
+
+    for (const [nombre, paleta] of Object.entries({ claro, grafito })) {
+      const fondos = [paleta.surface, paleta.background, paleta.secondary];
+
+      it(`${nombre}: el borde de los controles llega a 3:1 aunque el borde elegido sea tenue`, () => {
+        const variables = variablesDePaleta(paleta);
+        expect(variables['--line']).toBe(paleta.border);
+        for (const fondo of fondos) expect(contraste(variables['--control-line'], fondo)).toBeGreaterThanOrEqual(3);
+      });
+
+      it(`${nombre}: texto atenuado, peligro, advertencia y éxito se leen sobre sus fondos`, () => {
+        const variables = variablesDePaleta(paleta);
+        for (const token of ['--muted', '--danger', '--warning', '--success'])
+          expect(variables[token]).toMatch(/^#[0-9a-f]{6}$/);
+        for (const fondo of fondos) expect(contraste(variables['--muted'], fondo)).toBeGreaterThanOrEqual(4.5);
+        for (const token of ['--danger', '--warning', '--success'])
+          expect(contraste(variables[token], paleta.surface)).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+
+    it('al limpiar la paleta no quedan colores semánticos del tema propio', () => {
+      applyStoredAppearance({ theme: 'dark', font: 'Inter', density: 'comfortable' }, claro);
+      applyStoredAppearance({ theme: 'dark', font: 'Inter', density: 'comfortable' }, null);
+
+      for (const variable of ['--danger', '--warning', '--success', '--control-line'])
+        expect(root.style.getPropertyValue(variable)).toBe('');
+    });
+  });
 });

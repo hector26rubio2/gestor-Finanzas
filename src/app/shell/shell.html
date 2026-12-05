@@ -1,5 +1,5 @@
 <a
-  class="absolute top-2 left-2 z-[200] -translate-y-[calc(100%+24px)] rounded-lg bg-primary px-4 py-2.5 font-semibold text-primary-foreground no-underline transition-transform duration-[140ms] ease-out focus-visible:translate-y-0"
+  class="absolute top-2 left-2 z-[200] flex min-h-11 -translate-y-[calc(100%+24px)] items-center rounded-lg bg-primary px-4 py-2.5 font-semibold text-primary-foreground no-underline transition-transform duration-[140ms] ease-out focus-visible:translate-y-0"
   href="#contenido-principal"
   >{{ i18n.t('shell.skipToContent') }}</a
 >
@@ -263,7 +263,8 @@
       <router-outlet />
     </main>
     <nav
-      class="fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 hidden h-[4.65rem] grid-cols-5 items-stretch rounded-[1.4rem] border border-border/80 bg-card/95 p-1.5 shadow-pop backdrop-blur-xl max-[599px]:grid"
+      data-slot="barra-inferior"
+      class="fixed inset-x-1 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 hidden h-[4.65rem] grid-cols-5 items-stretch rounded-[1.4rem] border border-border/80 bg-card/95 p-1 shadow-pop backdrop-blur-xl max-[599px]:grid"
       [attr.aria-label]="i18n.t('shell.primaryNav')"
     >
       @for (item of mobilePrimary(); track item.path) {
@@ -271,22 +272,22 @@
         [routerLink]="'/' + item.path"
         routerLinkActive="bg-primary text-primary-foreground shadow-sm"
         ariaCurrentWhenActive="page"
-        class="relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-[1rem] px-1 text-[0.66rem] font-semibold text-muted-foreground no-underline transition-colors"
+        class="relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-[1rem] px-0 text-xs font-semibold tracking-tighter text-muted-foreground no-underline transition-colors"
         [attr.aria-label]="i18n.t('nav.' + item.path)"
       >
         <fin-icon [name]="item.icon" class="[--icon-size:21px]" />
-        <span class="w-full truncate text-center">{{ i18n.t('nav.' + item.path) }}</span>
+        <span class="line-clamp-2 w-full text-center leading-tight break-words">{{ i18n.t('nav.' + item.path) }}</span>
       </a>
       }
       <button
         type="button"
-        class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-[1rem] px-1 text-[0.66rem] font-semibold text-muted-foreground"
+        class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-[1rem] px-0 text-xs font-semibold tracking-tighter text-muted-foreground"
         [attr.aria-expanded]="mobileOpen()"
         [attr.aria-label]="i18n.t('shell.openMenu')"
         (click)="alternarMenu()"
       >
         <fin-icon name="menu" class="[--icon-size:21px]" />
-        <span class="w-full truncate text-center">{{ i18n.t('shell.openMenu') }}</span>
+        <span class="line-clamp-2 w-full text-center leading-tight break-words">{{ i18n.t('shell.openMenu') }}</span>
       </button>
     </nav>
     @if (caps.allows(P.movimientos.crear)) {

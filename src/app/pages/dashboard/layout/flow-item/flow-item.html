@@ -10,7 +10,7 @@
   <button
     cdkDragHandle
     type="button"
-    class="absolute -top-3 left-1/2 z-10 flex h-6 w-11 -translate-x-1/2 cursor-grab touch-none items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 active:cursor-grabbing"
+    class="absolute -top-3 left-1/2 z-10 flex h-6 w-11 -translate-x-1/2 pointer-coarse:-top-5 pointer-coarse:h-11 cursor-grab touch-none items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 active:cursor-grabbing"
     [attr.aria-label]="i18n.t('dashboard.layout.drag')"
     [attr.title]="i18n.t('dashboard.layout.drag')"
     (keydown)="moveByKey($event)"
@@ -18,13 +18,13 @@
     <fin-icon name="gripHorizontal" />
   </button>
   <div
-    class="absolute -top-3 left-2 z-20 hidden items-center gap-1 max-[700px]:flex"
+    class="absolute -top-3 left-2 z-20 hidden items-center gap-1 pointer-coarse:-top-5 pointer-coarse:gap-2 max-[700px]:flex"
     role="group"
     [attr.aria-label]="i18n.t('dashboard.layout.drag')"
   >
     <button
       type="button"
-      class="flex size-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      class="flex size-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-coarse:size-11"
       [attr.aria-label]="i18n.t('dashboard.widgetActions.moveUp')"
       (click)="moved.emit(-1)"
     >
@@ -32,7 +32,7 @@
     </button>
     <button
       type="button"
-      class="flex size-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      class="flex size-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-coarse:size-11"
       [attr.aria-label]="i18n.t('dashboard.widgetActions.moveDown')"
       (click)="moved.emit(1)"
     >
@@ -42,7 +42,7 @@
   <div
     role="slider"
     tabindex="0"
-    class="group absolute inset-y-4 -right-1.5 z-10 flex w-3 cursor-ew-resize touch-none items-center justify-center outline-none max-[700px]:hidden"
+    class="group absolute inset-y-4 -right-3 z-10 flex w-6 cursor-ew-resize touch-none items-center justify-center outline-none pointer-coarse:right-0 pointer-coarse:w-11 pointer-coarse:justify-end max-[700px]:hidden"
     [attr.aria-label]="i18n.t('dashboard.layout.resizeWidth')"
     [attr.aria-valuemin]="minCols()"
     aria-valuemax="12"
@@ -60,7 +60,7 @@
   <div
     role="slider"
     tabindex="0"
-    class="group absolute inset-x-4 -bottom-1.5 z-10 flex h-3 cursor-ns-resize touch-none items-center justify-center outline-none"
+    class="group absolute inset-x-4 -bottom-3 z-10 flex h-6 cursor-ns-resize touch-none items-center justify-center outline-none pointer-coarse:bottom-0 pointer-coarse:h-11 pointer-coarse:items-end"
     [attr.aria-label]="i18n.t('dashboard.layout.resizeHeight')"
     [attr.aria-valuenow]="item().height"
     (pointerdown)="startResize($event, 'y')"
@@ -76,7 +76,7 @@
   <div
     role="slider"
     tabindex="0"
-    class="group absolute -right-1.5 -bottom-1.5 z-20 size-4 cursor-nwse-resize touch-none outline-none max-[700px]:hidden"
+    class="group absolute -right-2.5 -bottom-2.5 z-20 size-6 cursor-nwse-resize touch-none outline-none pointer-coarse:right-0 pointer-coarse:bottom-0 pointer-coarse:size-11 max-[700px]:hidden"
     [attr.aria-label]="i18n.t('dashboard.layout.resizeBoth')"
     [attr.aria-valuenow]="item().cols"
     (pointerdown)="startResize($event, 'xy')"
@@ -86,7 +86,7 @@
     (keydown)="resizeByKey($event, 'xy')"
   >
     <span
-      class="absolute right-0.5 bottom-0.5 size-2.5 rounded-br-sm border-r-2 border-b-2 border-muted-foreground transition-colors group-hover:border-primary group-focus-visible:border-primary"
+      class="absolute right-1.5 bottom-1.5 size-2.5 pointer-coarse:right-0.5 pointer-coarse:bottom-0.5 rounded-br-sm border-r-2 border-b-2 border-muted-foreground transition-colors group-hover:border-primary group-focus-visible:border-primary"
     ></span>
   </div>
   }

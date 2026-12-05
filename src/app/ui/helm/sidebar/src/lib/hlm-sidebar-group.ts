@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSidebarGroup {
   constructor() {
-    classes(() => 'p-2 relative flex w-full min-w-0 flex-col');
+    classes(() => 'p-2 relative flex w-full min-w-0 flex-col pointer-coarse:group-data-[collapsible=icon]:px-0.5');
   }
 }
