@@ -1,0 +1,45 @@
+import { Provider } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { describe, expect, it } from 'vitest';
+import { P } from '@core/session';
+import type { TamanoDePantalla } from '@ui/pantalla';
+import { datosDe } from '@testing/datos-de-prueba';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
+import { pruebaRender } from '@testing/prueba-render';
+import { sesionDe } from '@testing/sesion-de-prueba';
+import { PortfolioTabComponent } from './portfolio-tab';
+
+describe('Patrimonio, distribución por instrumento sin repetir', () => {
+  function montar(tamano: TamanoDePantalla) {
+    const montado = pruebaRender(PortfolioTabComponent, {
+      session: sesionDe().conCapacidad(P.planificacion.inversiones.ver),
+      data: datosDe({
+        investments: [
+          {
+            id: 'inv-1',
+            name: 'CDT',
+            type: 'CDT',
+            value: 1_100_000,
+            cost: 1_000_000,
+            currency: 'COP',
+            netContributions: 1_000_000,
+            sinValoracion: false,
+          },
+        ],
+      }),
+      providers: [provideRouter([]) as unknown as Provider, pantallaDe(tamano)],
+    });
+    montado.cambios();
+    return montado.fixture.nativeElement as HTMLElement;
+  }
+
+  it.each<TamanoDePantalla>(['compacto', 'medio', 'expandido', 'ultra'])(
+    'en %s hay una sola gráfica de distribución y sigue el costo contra valor',
+    (tamano) => {
+      const raiz = montar(tamano);
+      const titulos = [...raiz.querySelectorAll('fin-chart-card')].map((tarjeta) => tarjeta.textContent ?? '');
+      expect(titulos.filter((texto) => texto.includes('Distribución por instrumento'))).toHaveLength(1);
+      expect(titulos.filter((texto) => texto.includes('Costo contra valor actual'))).toHaveLength(1);
+    },
+  );
+});
