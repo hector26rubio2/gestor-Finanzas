@@ -41,7 +41,13 @@ export class MovementsBookService {
   readonly movementColumns = computed(() => [
     { key: 'date', label: this.i18n.t('movements.column.date'), filter: 'date' as const, rawKey: 'dateIso' },
     { key: 'description', wrap: true, label: this.i18n.t('movements.column.description') },
+    { key: 'category', prioridad: 2 as const, label: this.i18n.t('movements.column.category') },
     { key: 'amount', numerica: true, label: this.i18n.t('movements.column.amount') },
+    {
+      key: 'status',
+      label: this.i18n.t('movements.column.status'),
+      options: ['confirmed', 'pending'].map((clave) => this.i18n.t(`movements.column.status.${clave}`)),
+    },
     {
       key: 'account',
       wrap: true,
@@ -154,6 +160,8 @@ export class MovementsBookService {
       date: this.formatDate(m.date),
       dateIso: m.date,
       description: m.description,
+      category: m.category,
+      status: this.i18n.t(`movements.column.status.${m.status === 'pending' ? 'pending' : 'confirmed'}`),
       account: this.accountLabel(m.accountId, m.accountName),
       product: this.i18n.t(
         `movements.column.product.${this.store.account(m.accountId)?.type === 'credit' ? 'credit' : 'debit'}`,
