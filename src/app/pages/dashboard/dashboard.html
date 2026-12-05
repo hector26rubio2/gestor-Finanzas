@@ -108,18 +108,6 @@
   />
   } @if (enResumen() && !nadaQueMostrar()) {
   <fin-resumen [datos]="datos" />
-  } @else { @if (sinDatos()) {
-  <fin-empty
-    icon="movements"
-    [title]="i18n.t('dashboard.empty.title')"
-    [detail]="i18n.t('dashboard.empty.detail', { period: periodo.periodLabel() })"
-  >
-    @if (caps.allows(P.movimientos.crear)) {
-    <button hlmBtn type="button" (click)="abrirPrimerMovimiento()">
-      <fin-icon name="plus" /> {{ i18n.t('dashboard.empty.addFirst') }}
-    </button>
-    }
-  </fin-empty>
   } @else { @if (mostrarKpis()) {
   <fin-kpi-strip
     data-tour="dashboard-kpis"
@@ -483,7 +471,7 @@
     >
     } }
   </aside>
-  } } } @if (widgetCreatorOpen()) {
+  } } @if (widgetCreatorOpen()) {
   <fin-creador-de-widget
     [otherTypeOptions]="otherWidgetTypeOptions()"
     [dimensionOptions]="dimensionOptions()"

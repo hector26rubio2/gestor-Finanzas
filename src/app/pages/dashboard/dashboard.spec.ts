@@ -275,7 +275,7 @@ describe('DashboardComponent y las cifras del servidor', () => {
     });
   });
 
-  describe('KPI fijos ocultables y estado vacío', () => {
+  describe('KPI fijos ocultables', () => {
     beforeEach(() => localStorage.clear());
 
     function montarConKpis(api: Partial<FinanceApiClient> = {}, parametros: Record<string, string> = {}) {
@@ -312,7 +312,7 @@ describe('DashboardComponent y las cifras del servidor', () => {
       expect(claves()).toContain('fixed:balance');
     });
 
-    it('sin movimientos en el periodo el tablero muestra el estado vacío', async () => {
+    it('un periodo sin movimientos conserva los indicadores y no tapa el tablero', async () => {
       const sinMovimientos = {
         items: [],
         page: 1,
@@ -332,30 +332,8 @@ describe('DashboardComponent y las cifras del servidor', () => {
       fixture.detectChanges();
       const raiz = fixture.nativeElement as HTMLElement;
 
-      expect(raiz.querySelector('fin-empty')).not.toBeNull();
-      expect(raiz.querySelector('fin-kpi-strip')).toBeNull();
-    });
-
-    it('un periodo sin movimientos no tapa el tablero si la persona ya tiene movimientos', async () => {
-      const sinMovimientos = {
-        items: [],
-        page: 1,
-        size: 100,
-        total: 0,
-        totalPages: 0,
-        hasNext: false,
-        nextCursor: null,
-      };
-      const fixture = montarConKpis({ movements: vi.fn(() => of(sinMovimientos)) }, { tablero: 'abc' });
-      TestBed.inject(AppStore).remoteState.set('ready');
-      fixture.detectChanges();
-      await fixture.whenStable();
-      fixture.detectChanges();
-      await fixture.whenStable();
-      fixture.detectChanges();
-
-      expect(TestBed.inject(AppStore).data().movements.length).toBeGreaterThan(0);
-      expect((fixture.nativeElement as HTMLElement).querySelector('fin-empty')).toBeNull();
+      expect(raiz.querySelector('fin-empty')).toBeNull();
+      expect(raiz.querySelector('fin-kpi-strip')).not.toBeNull();
     });
   });
 });
