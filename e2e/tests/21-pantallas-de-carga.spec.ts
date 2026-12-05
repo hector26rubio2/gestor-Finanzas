@@ -115,7 +115,7 @@ test.describe('Carga de página', () => {
     await expect(page.locator('[data-page]').first()).toBeVisible();
     await page.getByRole('link', { name: 'Notificaciones' }).first().click();
     await expect(page).toHaveURL(/\/notifications/);
-    await page.getByRole('link', { name: 'Dashboard' }).first().click();
+    await page.getByRole('link', { name: 'Inicio' }).first().click();
     await expect(page).toHaveURL(/\/dashboard/);
     await page.evaluate(() => {
       const marcas: number[] = [];

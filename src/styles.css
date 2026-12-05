@@ -360,7 +360,12 @@ body {
 }
 [data-slot='topbar'] {
   padding-top: var(--safe-top);
-  height: calc(4rem + var(--safe-top));
+  height: calc(var(--alto-cabecera, 4rem) + var(--safe-top));
+}
+@media (max-width: 599.98px) {
+  [data-slot='topbar'] {
+    --alto-cabecera: 3.5rem;
+  }
 }
 #contenido-principal {
   padding-bottom: calc(6rem + var(--safe-bottom));

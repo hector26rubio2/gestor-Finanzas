@@ -3,7 +3,7 @@ export default {
   'shell.group.money': 'MON ARGENT',
   'shell.group.analysis': 'ANALYSE',
   'shell.group.workspace': 'ESPACE',
-  'nav.dashboard': 'Tableau de bord',
+  'nav.dashboard': 'Accueil',
   'nav.movements': 'Mouvements',
   'nav.calendar': 'Calendrier',
   'nav.accounts': 'Comptes et cartes',
@@ -3253,4 +3253,7 @@ export default {
   'tutorial.guia.administracion.errores.text':
     'Chaque ligne est un problème signalé ; ouvrez-la pour le détail et créer un ticket.',
   'command.group.tutorials': 'Tutoriels',
+  'shell.more': 'Plus',
+  'shell.searchPlaceholder': 'Rechercher des opérations, catégories, comptes…',
+  'nav.short.accounts': 'Comptes',
 } as const;

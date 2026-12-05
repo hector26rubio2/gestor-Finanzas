@@ -3,7 +3,7 @@ export default {
   'shell.group.money': 'MY MONEY',
   'shell.group.analysis': 'ANALYSIS',
   'shell.group.workspace': 'WORKSPACE',
-  'nav.dashboard': 'Dashboard',
+  'nav.dashboard': 'Home',
   'nav.movements': 'Transactions',
   'nav.calendar': 'Calendar',
   'nav.accounts': 'Accounts and cards',
@@ -3210,4 +3210,7 @@ export default {
   'tutorial.guia.administracion.errores.text':
     'Each row is a reported problem; open it to see details and create an issue.',
   'command.group.tutorials': 'Tutorials',
+  'shell.more': 'More',
+  'shell.searchPlaceholder': 'Search transactions, categories, accounts…',
+  'nav.short.accounts': 'Accounts',
 } as const;

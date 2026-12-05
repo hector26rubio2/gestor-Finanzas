@@ -13,15 +13,23 @@
   <hlm-sidebar collapsible="icon">
     <aside class="flex h-full w-full flex-col overflow-x-hidden px-3 py-[18px]">
       <div
-        class="mx-0.5 mb-3 flex min-h-10 items-center group-data-[collapsed=true]/app:mb-2.5 group-data-[collapsed=true]/app:flex-col group-data-[collapsed=true]/app:gap-1.5"
+        class="mx-0.5 mb-4 flex min-h-11 items-center gap-1 group-data-[collapsed=true]/app:mb-3 group-data-[collapsed=true]/app:flex-col group-data-[collapsed=true]/app:gap-2"
       >
+        <a
+          routerLink="/dashboard"
+          class="flex min-w-0 flex-1 items-center gap-2.5 px-1.5 py-1 text-[1.25rem] text-foreground no-underline group-data-[collapsed=true]/app:flex-none"
+          [attr.aria-label]="i18n.t('shell.goHome')"
+          ><fin-logo class="text-[1.6rem]" /><b class="font-display group-data-[collapsed=true]/app:hidden"
+            >Finanzas</b
+          ></a
+        >
         <button
           data-tour="menu-colapsar"
           hlmBtn
           variant="ghost"
           size="icon"
           type="button"
-          class="p-1 text-primary"
+          class="p-1 text-muted-foreground"
           [attr.aria-expanded]="menuAbierto()"
           aria-controls="primary-navigation"
           [attr.aria-label]="menuAbierto() ? i18n.t('shell.collapseMenu') : i18n.t('shell.expandMenu')"
@@ -29,74 +37,7 @@
         >
           <fin-icon [name]="menuAbierto() ? 'close' : 'menu'" class="[--icon-size:20px]" />
         </button>
-        <a
-          routerLink="/dashboard"
-          class="flex min-w-0 items-center gap-2.5 px-1.5 py-1 text-[1.14rem] text-foreground no-underline group-data-[collapsed=true]/app:hidden"
-          [attr.aria-label]="i18n.t('shell.goHome')"
-          ><b>Finanzas</b></a
-        >
       </div>
-      <div class="mx-0.5 mb-[7px]">
-        <button
-          data-slot="profile-trigger"
-          data-tour="perfil"
-          type="button"
-          class="flex w-full items-center gap-[9px] rounded-[11px] border border-transparent bg-transparent p-[7px] text-start text-foreground hover:bg-accent group-data-[collapsed=true]/app:justify-center group-data-[collapsed=true]/app:px-0 group-data-[collapsed=true]/app:py-1.5"
-          [hlmDropdownMenuTrigger]="profileMenu"
-          align="start"
-          side="right"
-        >
-          <span class="sr-only">{{ i18n.t('shell.profile') }}</span>
-          <hlm-avatar class="size-[29px] flex-none rounded-[9px] after:rounded-[9px]">
-            @if (store.user()?.photoUrl; as foto) {
-            <img
-              hlmAvatarImage
-              class="rounded-[9px]"
-              [src]="foto"
-              alt=""
-              width="29"
-              height="29"
-              loading="eager"
-              decoding="async"
-              referrerpolicy="no-referrer"
-            />
-            }
-            <span hlmAvatarFallback class="rounded-[9px] bg-accent text-xs font-bold text-primary"
-              >{{ userInitials() }}</span
-            >
-          </hlm-avatar>
-          <span class="grid min-w-0 leading-[1.15] group-data-[collapsed=true]/app:hidden"
-            ><strong class="overflow-hidden text-xs text-ellipsis whitespace-nowrap">{{ store.user()?.name }}</strong
-            ><small class="mt-[3px] text-xs text-muted-foreground"
-              >{{ espacioActivo() }} @if (store.organizations().length > 1) {
-              <b class="rounded-full bg-accent px-[7px] py-px font-bold text-primary"
-                >{{ store.organizations().length }}</b
-              >
-              }</small
-            ></span
-          >
-          <fin-icon
-            name="more"
-            class="ms-auto text-muted-foreground [--icon-size:16px] group-data-[collapsed=true]/app:hidden"
-          />
-        </button>
-      </div>
-      <ng-template #profileMenu>
-        <div hlmDropdownMenu class="min-w-[218px]">
-          <div hlmDropdownMenuLabel class="grid gap-0.5 border-b border-border px-2.5 pt-2 pb-2.5">
-            <strong>{{ store.user()?.name }}</strong
-            ><small class="overflow-hidden text-ellipsis text-muted-foreground">{{ store.user()?.email }}</small>
-          </div>
-          <a hlmDropdownMenuItem routerLink="/settings">{{ i18n.t('shell.profile') }}</a>
-          <button hlmDropdownMenuItem type="button" (triggered)="verTutorial()">{{ i18n.t('tutorial.menu') }}</button>
-          @if (instalacion.puedeInstalar() || instalacion.instruccionIos()) {
-          <button hlmDropdownMenuItem type="button" data-testid="instalar-app" (triggered)="instalarApp()">
-            {{ i18n.t('pwa.install') }}
-          </button>
-          }
-          <button hlmDropdownMenuItem type="button" (triggered)="logout()">{{ i18n.t('shell.logout') }}</button>
-        </div>
-      </ng-template>
       <div class="nav-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
         <nav id="primary-navigation" data-tour="navegacion" [attr.aria-label]="i18n.t('shell.primaryNav')">
           @for (group of groups(); track group) {
@@ -191,49 +132,117 @@
           }
         </nav>
       </div>
+      <ng-template #profileMenu>
+        <div hlmDropdownMenu class="min-w-[218px]">
+          <div hlmDropdownMenuLabel class="grid gap-0.5 border-b border-border px-2.5 pt-2 pb-2.5">
+            <strong>{{ store.user()?.name }}</strong
+            ><small class="overflow-hidden text-ellipsis text-muted-foreground">{{ store.user()?.email }}</small>
+          </div>
+          <a hlmDropdownMenuItem routerLink="/settings">{{ i18n.t('shell.profile') }}</a>
+          <button hlmDropdownMenuItem type="button" (triggered)="verTutorial()">{{ i18n.t('tutorial.menu') }}</button>
+          @if (instalacion.puedeInstalar() || instalacion.instruccionIos()) {
+          <button hlmDropdownMenuItem type="button" data-testid="instalar-app" (triggered)="instalarApp()">
+            {{ i18n.t('pwa.install') }}
+          </button>
+          }
+          <button hlmDropdownMenuItem type="button" (triggered)="logout()">{{ i18n.t('shell.logout') }}</button>
+        </div>
+      </ng-template>
+      <div class="mx-0.5 mt-3 border-t border-border pt-3">
+        <button
+          data-slot="profile-trigger"
+          data-tour="perfil"
+          type="button"
+          class="flex min-h-12 w-full items-center gap-[10px] rounded-2xl border border-border bg-card p-2 text-start text-foreground shadow-card hover:bg-accent group-data-[collapsed=true]/app:justify-center group-data-[collapsed=true]/app:px-0 group-data-[collapsed=true]/app:py-1.5"
+          [hlmDropdownMenuTrigger]="profileMenu"
+          align="end"
+          side="right"
+        >
+          <span class="sr-only">{{ i18n.t('shell.profile') }}</span>
+          <hlm-avatar class="size-9 flex-none rounded-full after:rounded-full">
+            @if (store.user()?.photoUrl; as foto) {
+            <img
+              hlmAvatarImage
+              class="rounded-full"
+              [src]="foto"
+              alt=""
+              width="36"
+              height="36"
+              loading="eager"
+              decoding="async"
+              referrerpolicy="no-referrer"
+            />
+            }
+            <span hlmAvatarFallback class="rounded-full bg-primary text-xs font-bold text-primary-foreground"
+              >{{ userInitials() }}</span
+            >
+          </hlm-avatar>
+          <span class="grid min-w-0 leading-[1.15] group-data-[collapsed=true]/app:hidden"
+            ><strong class="overflow-hidden text-xs text-ellipsis whitespace-nowrap">{{ store.user()?.name }}</strong
+            ><small class="mt-[3px] text-xs text-muted-foreground"
+              >{{ espacioActivo() }} @if (store.organizations().length > 1) {
+              <b class="rounded-full bg-accent px-[7px] py-px font-bold text-primary"
+                >{{ store.organizations().length }}</b
+              >
+              }</small
+            ></span
+          >
+          <fin-icon
+            name="more"
+            class="ms-auto text-muted-foreground [--icon-size:16px] group-data-[collapsed=true]/app:hidden"
+          />
+        </button>
+      </div>
     </aside>
   </hlm-sidebar>
   <div class="flex min-h-dvh min-w-0 flex-1 flex-col">
     <header
       data-slot="topbar"
-      class="sticky top-0 z-10 flex h-[calc(4rem+env(safe-area-inset-top))] items-center border-b border-border bg-background/90 pt-[env(safe-area-inset-top)] ps-[max(1.75rem,env(safe-area-inset-left))] pe-[max(1.75rem,env(safe-area-inset-right))] backdrop-blur-[14px] max-[769px]:ps-[max(0.875rem,env(safe-area-inset-left))] max-[769px]:pe-[max(0.875rem,env(safe-area-inset-right))]"
+      class="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background/90 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] backdrop-blur-[14px] min-[600px]:ps-[max(1.25rem,env(safe-area-inset-left))] min-[600px]:pe-[max(1.25rem,env(safe-area-inset-right))] min-[1280px]:gap-4 min-[1280px]:ps-[max(1.75rem,env(safe-area-inset-left))] min-[1280px]:pe-[max(1.75rem,env(safe-area-inset-right))]"
     >
-      <button
-        hlmBtn
-        variant="outline"
-        size="icon"
-        type="button"
-        class="mr-2.5 hidden text-primary min-[600px]:max-[769px]:inline-flex"
-        [attr.aria-expanded]="menuAbierto()"
-        aria-controls="primary-navigation"
-        [attr.aria-label]="menuAbierto() ? i18n.t('shell.closeMenu') : i18n.t('shell.openMenu')"
-        (click)="alternarMenu()"
-      >
-        <fin-icon [name]="mobileOpen() ? 'close' : 'menu'" class="[--icon-size:18px]" />
-      </button>
+      <a
+        routerLink="/dashboard"
+        class="inline-flex min-h-11 items-center no-underline min-[600px]:hidden"
+        [attr.aria-label]="i18n.t('shell.goHome')"
+        ><fin-logo class="text-[1.5rem]"
+      /></a>
+      <p data-slot="titulo-de-seccion" class="min-w-0 flex-1 truncate text-lg font-bold min-[600px]:hidden">
+        {{ tituloMovil() }}
+      </p>
       <app-selector-de-organizacion />
-      <div class="ms-auto flex items-center gap-[9px]">
+      <div class="hidden min-w-0 flex-1 justify-end min-[600px]:flex min-[1280px]:justify-center">
         <button
           hlmBtn
           variant="outline"
-          class="gap-2 px-2.5 text-muted-foreground max-[599px]:hidden"
+          class="size-11 gap-2 rounded-xl p-0 text-muted-foreground min-[1280px]:w-full min-[1280px]:max-w-[40rem] min-[1280px]:justify-start min-[1280px]:bg-card min-[1280px]:px-3.5"
           data-tour="buscar"
           [attr.aria-keyshortcuts]="'Control+K'"
+          [attr.aria-label]="i18n.t('shell.search')"
           (click)="paleta.abrir()"
         >
           <fin-icon name="search" class="[--icon-size:18px]" />
-          <span class="sr-only min-[769px]:hidden">{{ i18n.t('shell.search') }}</span>
-          <span class="max-[769px]:hidden">{{ i18n.t('shell.searchShort') }}</span>
-          <kbd hlmKbdGroup class="max-[769px]:hidden"><kbd hlmKbd>Ctrl</kbd><kbd hlmKbd>K</kbd></kbd></button
-        ><a hlmBtn variant="outline" size="icon" routerLink="/notifications" class="relative" data-tour="notificaciones"
-          ><fin-icon name="notifications" class="[--icon-size:18px]" /><span class="sr-only"
+          <span class="max-[1279px]:sr-only min-[1280px]:flex-1 min-[1280px]:truncate min-[1280px]:text-start"
+            >{{ i18n.t('shell.searchPlaceholder') }}</span
+          >
+          <kbd hlmKbdGroup class="max-[1279px]:hidden"><kbd hlmKbd>Ctrl</kbd><kbd hlmKbd>K</kbd></kbd>
+        </button>
+      </div>
+      <div class="ms-auto flex items-center gap-2 min-[600px]:ms-0">
+        <a
+          hlmBtn
+          variant="outline"
+          size="icon"
+          routerLink="/notifications"
+          class="relative size-11 rounded-full max-[599px]:border-0 max-[599px]:bg-transparent"
+          data-tour="notificaciones"
+          ><fin-icon name="notifications" class="[--icon-size:20px]" /><span class="sr-only"
             >{{ store.unread() ? i18n.t('nav.notificationsUnread', { count: store.unread() }) :
             i18n.t('nav.notifications') }}</span
           >
           @if (store.unread()) {
           <span
             aria-hidden="true"
-            class="absolute -top-1.5 -right-[5px] rounded-full bg-primary px-[5px] py-0.5 text-xs text-primary-foreground"
+            class="absolute top-0.5 right-0.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-xs leading-4 text-primary-foreground"
             >{{ store.unread() }}</span
           >
           }
@@ -241,12 +250,12 @@
         @if (caps.allows(P.movimientos.crear)) {
         <button
           hlmBtn
-          class="px-3 font-semibold max-[599px]:hidden"
+          class="h-11 rounded-xl px-3 font-semibold shadow-hero max-[599px]:hidden min-[1024px]:px-4"
           data-tour="nuevo-movimiento"
           [attr.aria-label]="i18n.t('shell.newMovement')"
           (click)="store.open()"
         >
-          <fin-icon name="plus" class="[--icon-size:18px]" /><span class="max-[769px]:hidden"
+          <fin-icon name="plus" class="[--icon-size:18px]" /><span class="max-[1023px]:hidden"
             >{{ i18n.t('shell.newMovement') }}</span
           >
         </button>
@@ -257,17 +266,24 @@
       id="contenido-principal"
       data-responsive-content
       tabindex="-1"
-      class="no-scrollbar min-w-0 flex-1 px-7 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] transition-opacity min-[600px]:max-[1199px]:px-5 min-[600px]:max-[1199px]:pt-5 max-[599px]:px-3 max-[599px]:pt-3 max-[599px]:pb-[calc(7.25rem+env(safe-area-inset-bottom))]"
+      class="no-scrollbar min-w-0 flex-1 px-7 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] transition-opacity min-[600px]:max-[1279px]:px-5 min-[600px]:max-[1279px]:pt-5 max-[599px]:px-4 max-[599px]:pt-3 max-[599px]:pb-[calc(7.25rem+env(safe-area-inset-bottom))]"
       [class.opacity-60]="carga.navegando()"
       [attr.aria-busy]="carga.navegando() ? 'true' : null"
     >
       <router-outlet />
     </main>
-    <fin-mobile-navigation [items]="allowed()" [expanded]="mobileOpen()" (openMenu)="alternarMenu()" />
+    <fin-mobile-navigation
+      [items]="allowed()"
+      [usuario]="usuario()"
+      [puedeInstalar]="instalacion.puedeInstalar() || instalacion.instruccionIos()"
+      (verTutorial)="verTutorial()"
+      (instalar)="instalarApp()"
+      (cerrarSesion)="logout()"
+    />
     @if (caps.allows(P.movimientos.crear) && mostrarAccionMovimientoMovil()) {
     <button
       type="button"
-      class="fixed right-3 bottom-[calc(5.6rem+env(safe-area-inset-bottom))] z-40 hidden size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-pop max-[599px]:flex"
+      class="fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 hidden size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-hero max-[599px]:flex"
       [attr.aria-label]="i18n.t('shell.newMovement')"
       (click)="store.open()"
     >

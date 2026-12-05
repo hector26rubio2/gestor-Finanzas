@@ -20,7 +20,7 @@ const defaultConfig: HlmSidebarConfig = {
   sidebarCookieName: 'sidebar_state',
   sidebarCookieMaxAge: 60 * 60 * 24 * 7, // 7 days in seconds
   sidebarKeyboardShortcut: 'b',
-  mobileBreakpoint: '767px',
+  mobileBreakpoint: '599px',
   closeMobileSidebarOnMenuButtonClick: false,
 };
 

@@ -1,29 +1,110 @@
 <nav
   data-slot="barra-inferior"
-  class="fixed inset-x-1 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 grid h-[4.65rem] grid-cols-5 items-stretch rounded-[1.4rem] border border-border/80 bg-card/95 p-1 shadow-pop backdrop-blur-xl"
+  class="fixed inset-x-0 bottom-0 z-40 grid h-[calc(4rem+env(safe-area-inset-bottom))] grid-cols-4 items-stretch border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-12px_#1e1b4b40]"
   [attr.aria-label]="i18n.t('shell.primaryNav')"
 >
-  @for (item of shortcuts(); track item.path) {
+  @for (item of accesos(); track item.path) {
   <a
     [routerLink]="'/' + item.path"
-    routerLinkActive="bg-primary text-primary-foreground shadow-sm"
+    routerLinkActive="text-primary font-bold"
     ariaCurrentWhenActive="page"
-    class="relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-[1rem] px-0 text-xs font-semibold tracking-tighter text-muted-foreground no-underline transition-colors"
+    class="relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium text-muted-foreground no-underline transition-colors"
     [attr.aria-label]="i18n.t('nav.' + item.path)"
   >
-    <fin-icon [name]="item.icon" class="[--icon-size:21px]" />
-    <span class="line-clamp-2 w-full text-center leading-tight break-words">{{ i18n.t('nav.' + item.path) }}</span>
+    <fin-icon [name]="item.icon" class="[--icon-size:22px]" />
+    <span class="w-full truncate text-center leading-tight">{{ etiqueta(item.path) }}</span>
   </a>
   }
   <button
     type="button"
-    class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-[1rem] px-0 text-xs font-semibold tracking-tighter text-muted-foreground"
-    [attr.aria-expanded]="expanded()"
-    aria-controls="primary-navigation"
-    [attr.aria-label]="i18n.t('shell.openMenu')"
-    (click)="openMenu.emit()"
+    class="relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium text-muted-foreground transition-colors"
+    [class.text-primary]="masAbierto() || masActivo()"
+    [class.font-bold]="masAbierto() || masActivo()"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="masAbierto()"
+    [attr.aria-label]="i18n.t('shell.more')"
+    (click)="abrirMas()"
   >
-    <fin-icon name="menu" class="[--icon-size:21px]" />
-    <span class="line-clamp-2 w-full text-center leading-tight break-words">{{ i18n.t('shell.openMenu') }}</span>
+    <fin-icon name="more" class="[--icon-size:22px]" />
+    <span class="w-full truncate text-center leading-tight">{{ i18n.t('shell.more') }}</span>
   </button>
 </nav>
+<hlm-sheet side="bottom" [state]="masAbierto() ? 'open' : 'closed'" (stateChanged)="alCambiarEstado($event)">
+  <hlm-sheet-content
+    *hlmSheetPortal="let ctx"
+    data-slot="hoja-mas"
+    [showCloseButton]="false"
+    class="max-h-[85dvh] gap-0 rounded-t-[1.5rem] p-0"
+  >
+    <hlm-sheet-header class="flex-row items-center justify-between border-b border-border px-4 py-3">
+      <h2 hlmSheetTitle class="text-base font-bold">{{ i18n.t('shell.more') }}</h2>
+      <button
+        type="button"
+        class="grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-accent"
+        [attr.aria-label]="i18n.t('shell.closeMenu')"
+        (click)="cerrarMas()"
+      >
+        <fin-icon name="close" class="[--icon-size:20px]" />
+      </button>
+    </hlm-sheet-header>
+    <div class="min-h-0 flex-1 overflow-y-auto px-3 py-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <ul class="grid grid-cols-1 gap-1">
+        @for (item of resto(); track item.path) {
+        <li>
+          <a
+            [routerLink]="'/' + item.path"
+            routerLinkActive="bg-accent text-primary font-bold"
+            ariaCurrentWhenActive="page"
+            class="flex min-h-12 items-center gap-3 rounded-2xl px-3 text-sm font-medium text-foreground no-underline"
+            (click)="cerrarMas()"
+          >
+            <span class="grid size-9 place-items-center rounded-xl bg-accent text-primary"
+              ><fin-icon [name]="item.icon" class="[--icon-size:19px]"
+            /></span>
+            <span>{{ i18n.t('nav.' + item.path) }}</span>
+          </a>
+        </li>
+        }
+      </ul>
+      <div class="mt-2 grid gap-1 border-t border-border pt-2">
+        @if (usuario(); as persona) {
+        <div class="flex min-h-12 items-center gap-3 px-3">
+          <span
+            class="grid size-9 place-items-center rounded-full bg-accent text-xs font-bold text-primary"
+            aria-hidden="true"
+            >{{ persona.initials }}</span
+          >
+          <span class="grid min-w-0"
+            ><strong class="truncate text-sm">{{ persona.name }}</strong
+            ><small class="truncate text-xs text-muted-foreground">{{ persona.email }}</small></span
+          >
+        </div>
+        }
+        <button
+          type="button"
+          class="flex min-h-12 items-center rounded-2xl px-3 text-start text-sm font-medium"
+          (click)="accion(verTutorial)"
+        >
+          {{ i18n.t('tutorial.menu') }}
+        </button>
+        @if (puedeInstalar()) {
+        <button
+          type="button"
+          class="flex min-h-12 items-center rounded-2xl px-3 text-start text-sm font-medium"
+          data-testid="instalar-app"
+          (click)="accion(instalar)"
+        >
+          {{ i18n.t('pwa.install') }}
+        </button>
+        }
+        <button
+          type="button"
+          class="flex min-h-12 items-center rounded-2xl px-3 text-start text-sm font-medium text-destructive"
+          (click)="accion(cerrarSesion)"
+        >
+          {{ i18n.t('shell.logout') }}
+        </button>
+      </div>
+    </div>
+  </hlm-sheet-content>
+</hlm-sheet>

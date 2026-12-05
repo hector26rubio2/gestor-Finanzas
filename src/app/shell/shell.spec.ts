@@ -66,4 +66,27 @@ describe('Armazón: el menú y los formularios', () => {
 
     expect(componente.ofreceReportar()).toBe(seOfrece);
   });
+
+  it.each([
+    ['dashboard', 'Inicio'],
+    ['calendar', 'Calendario'],
+    ['movements', 'Movimientos'],
+  ])('la cabecera móvil titula /%s como %s', async (ruta, titulo) => {
+    const fixture = montar('compacto');
+    await TestBed.inject(Router).navigateByUrl(`/${ruta}`);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.tituloMovil()).toBe(titulo);
+    expect(fixture.nativeElement.querySelector('[data-slot=titulo-de-seccion]').textContent.trim()).toBe(titulo);
+  });
+
+  it('fuera de las secciones de navegación la cabecera móvil muestra la marca', () => {
+    expect(montar('compacto').componentInstance.tituloMovil()).toBe('Finanzas');
+  });
+
+  it('el armazón siempre incluye la barra inferior y el logo', () => {
+    const fixture = montar('compacto');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('fin-mobile-navigation')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-slot=topbar] fin-logo')).not.toBeNull();
+  });
 });
