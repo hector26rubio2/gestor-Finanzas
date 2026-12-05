@@ -238,9 +238,6 @@ export class MovimientosFachada {
   private claveDelListado = this.claveActual();
 
   constructor() {
-    if (this.pantalla.dispositivo() === 'movil' && !this.route.snapshot.queryParamMap.has('periodo')) {
-      if (this.store.period() === 'all') this.store.period.set(this.store.hoy().slice(0, 7));
-    }
     sincronizarConLaUrl('periodo', this.store.period, 'all', esPeriodoValido);
     sincronizarConLaUrl('cuenta', this.store.accountFilter, 'all', esCuentaValida);
     const parametros = toSignal(this.route.queryParamMap);

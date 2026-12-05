@@ -140,15 +140,6 @@ describe('periodo y filtros de la fachada', () => {
     expect(rangoPedido(transport)).toBeUndefined();
   });
 
-  it('en móvil el periodo inicial es el mes actual y en escritorio sigue siendo todo', async () => {
-    const movil = await montarMovimientos('compacto', movimientos);
-    expect(movil.store.period()).toBe(movil.store.hoy().slice(0, 7));
-    expect(movil.fachada.sinPeriodo()).toBe(false);
-    const escritorio = await montarMovimientos('expandido', movimientos);
-    expect(escritorio.store.period()).toBe('all');
-    expect(escritorio.fachada.sinPeriodo()).toBe(true);
-  });
-
   it('el filtro de tipo deja solo ingresos o gastos', async () => {
     const { fachada } = await montarMovimientos('expandido', movimientos);
     fachada.elegirTipo('ingreso');
