@@ -1,0 +1,53 @@
+<div class="flex flex-wrap items-center gap-3" data-slot="tableta-filtros">
+  <div role="search" class="min-w-56 flex-1">
+    <fin-search-field
+      class="[&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-full"
+      [value]="f.busqueda()"
+      (valueChange)="f.buscar($event)"
+      [placeholder]="f.i18n.t('movements.search.placeholder')"
+      [ariaLabel]="f.i18n.t('movements.search.placeholder')"
+    />
+  </div>
+  <fin-selector-periodo [conFlechas]="true" [seleccion]="f.seleccion()" (seleccionChange)="f.elegirSeleccion($event)" />
+  <fin-segmented
+    class="w-64"
+    [value]="f.tipoElegido()"
+    [options]="f.opcionesDeTipo()"
+    [ariaLabel]="f.i18n.t('movements.filters.type')"
+    (valueChange)="f.elegirTipo($event)"
+  />
+  <fin-select
+    class="w-44"
+    [ngModel]="f.store.accountFilter()"
+    (ngModelChange)="f.elegirCuenta($event)"
+    [options]="f.opcionesDeCuenta()"
+    [ariaLabel]="f.i18n.t('movements.filters.account')"
+  />
+</div>
+<div
+  class="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-0.5"
+  role="group"
+  data-slot="chips-de-categoria"
+  [attr.aria-label]="f.i18n.t('movements.chips.categoryLabel')"
+>
+  <fin-chip-filtro [activo]="f.categoriaElegida() === null" (pulsado)="f.elegirCategoria(null)"
+    >{{ f.i18n.t('movements.chips.category.all') }}</fin-chip-filtro
+  >
+  @for (categoria of f.categoriasDeChips(); track categoria) {
+  <fin-chip-filtro [activo]="f.categoriaElegida() === categoria" (pulsado)="f.elegirCategoria(categoria)"
+    >{{ categoria }}</fin-chip-filtro
+  >
+  }
+</div>
+<div class="flex min-w-0 items-start gap-4" data-slot="tableta-paneles">
+  <app-movimientos-lista-por-dia class="min-w-0 flex-1" />
+  @if (!f.lista?.detalleAcoplado()) {
+  <aside
+    class="grid w-72 shrink-0 gap-3"
+    data-slot="tableta-resumen"
+    [attr.aria-label]="f.i18n.t('movements.panel.label')"
+  >
+    <app-movimientos-resumen-del-periodo />
+  </aside>
+  }
+</div>
