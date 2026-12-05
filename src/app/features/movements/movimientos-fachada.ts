@@ -109,7 +109,6 @@ export class MovimientosFachada {
     return rango ? periodoQueCubre(rango) : this.periodoDeSeleccionDirecta();
   });
 
-  readonly detalleFijo = computed(() => this.pantalla.tamano() === 'amplio' || this.pantalla.tamano() === 'ultra');
   readonly filaActivaId = computed(() => {
     const elegida = this.store.inspector();
     return elegida?.type === 'movement' ? elegida.id : null;
@@ -260,7 +259,6 @@ export class MovimientosFachada {
 
   private temporizadorDeBusqueda: ReturnType<typeof setTimeout> | undefined;
   private claveDelListado = this.claveActual();
-  private seleccionAutomatica = false;
 
   constructor() {
     sincronizarConLaUrl('periodo', this.store.period, 'all', esPeriodoValido);
@@ -290,15 +288,6 @@ export class MovimientosFachada {
         if (this.periodoDeLaSeleccion() === periodo) return;
         this.sinLimiteDeFechas.set(periodo === 'all');
         this.seleccion.set(deMovimientos(periodo, this.store.hoy()));
-      });
-    });
-    effect(() => {
-      if (!this.detalleFijo()) return;
-      const filas = this.filasVisibles();
-      if (this.seleccionAutomatica || !filas.length || this.store.inspector()) return;
-      untracked(() => {
-        this.seleccionAutomatica = true;
-        this.abrirMovimiento(filas[0].id);
       });
     });
     this.headerActions.exportMovements.set(() => this.exportMovements());
