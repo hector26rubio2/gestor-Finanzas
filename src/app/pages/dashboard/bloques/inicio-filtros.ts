@@ -8,7 +8,7 @@ import { DashboardFachada } from '../dashboard-fachada';
 @Component({
   selector: 'fin-inicio-filtros',
   imports: [FormsModule, HlmButton, IconComponent, UiSelectComponent],
-  host: { 'data-slot': 'inicio-filtros', 'data-tour': 'dashboard-filtros' },
+  host: { 'data-slot': 'inicio-filtros' },
   template: `
     <label class="grid min-w-0 gap-1 text-xs font-semibold text-muted-foreground">
       <span [class.sr-only]="!conEtiquetas()">{{ f.i18n.t('dashboard.filters.account.label') }}</span>

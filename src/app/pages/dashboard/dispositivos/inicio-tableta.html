@@ -25,6 +25,7 @@
       type="button"
       class="h-11 shrink-0 rounded-full px-4"
       data-slot="abrir-filtros"
+      data-tour="dashboard-filtros"
       (click)="f.abrirHoja('filtros')"
     >
       <fin-icon name="filter" />{{ f.i18n.t('dashboard.filters.open') }} @if (f.filtrosActivos()) {
@@ -244,7 +245,7 @@
   (abiertaChange)="alCambiarHoja($event, 'personalizar')"
 >
   <div class="grid gap-3">
-    <fin-inicio-personalizar class="flex flex-wrap gap-2" />
+    <fin-inicio-personalizar data-tour="dashboard-panel" class="flex flex-wrap gap-2" />
     <button hlmBtn type="button" class="h-11 rounded-full" (click)="f.customizing.set(false); f.cerrarHoja()">
       {{ f.i18n.t('dashboard.customize.done') }}
     </button>

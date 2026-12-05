@@ -7,7 +7,7 @@ import { DashboardFachada } from '../dashboard-fachada';
 @Component({
   selector: 'fin-inicio-personalizar',
   imports: [HlmButton, IconComponent],
-  host: { 'data-slot': 'customize', 'data-tour': 'dashboard-panel' },
+  host: { 'data-slot': 'customize' },
   template: `
     @if (f.layout.customized()) {
       <button hlmBtn variant="ghost" type="button" class="min-h-11" (click)="f.layout.reset()">

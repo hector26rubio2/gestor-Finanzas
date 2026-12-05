@@ -30,7 +30,11 @@
       [ariaLabel]="f.i18n.t('dashboard.view.ariaLabel')"
       (valueChange)="f.elegirPestana($event)"
     />
-    <fin-inicio-filtros class="ms-auto flex flex-wrap items-center gap-2" [conEtiquetas]="false" />
+    <fin-inicio-filtros
+      data-tour="dashboard-filtros"
+      class="ms-auto flex flex-wrap items-center gap-2"
+      [conEtiquetas]="false"
+    />
     <p class="text-xs text-muted-foreground" role="status" aria-live="polite">
       {{ f.i18n.t('dashboard.filters.summary', { period: f.periodo.periodLabel(), count:
       f.store.number(f.movements().length) }) }}
@@ -150,7 +154,10 @@
     <fin-selector-de-tableros data-tour="tableros-selector" (elegido)="f.cambiarVista('tablero')" />
     @if (f.customizing() && (f.caps.allows(f.P.dashboard.widget.crear) ||
     f.caps.allows(f.P.dashboard.widget.deshabilitar))) {
-    <fin-inicio-personalizar class="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3" />
+    <fin-inicio-personalizar
+      data-tour="dashboard-panel"
+      class="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3"
+    />
     }
     <fin-inicio-kpis />
     <fin-inicio-tablero-grid />
