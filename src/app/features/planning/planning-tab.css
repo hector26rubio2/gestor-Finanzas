@@ -2,6 +2,91 @@
   min-width: 0;
 }
 
+.planning-overview {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.planning-goals {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.planning-goals h2 {
+  padding: 1rem 1rem 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.planning-goals li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 5rem;
+  padding: 0.875rem 1rem;
+}
+
+.planning-goals li + li {
+  border-top: 1px solid var(--border);
+}
+
+.goal-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.goal-content {
+  display: grid;
+  flex: 1;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.goal-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+}
+
+.goal-heading strong {
+  overflow: hidden;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.goal-heading span {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.planning-advanced-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  padding: 0 0.75rem;
+  border-radius: 0.75rem;
+  font-weight: 700;
+}
+
+.planning-advanced-toggle:hover {
+  background: var(--accent-soft);
+}
+
 hlm-tabs {
   min-width: 0;
 }
@@ -25,6 +110,9 @@ hlm-tabs {
 }
 
 @media (max-width: 599px) {
+  :host > hlm-tabs:not(.advanced-open) {
+    display: none;
+  }
   :host ::ng-deep [data-responsive-planning] {
     gap: 0.75rem;
   }
@@ -38,9 +126,27 @@ hlm-tabs {
     min-height: 7rem;
     border-radius: 1rem;
   }
+
+  .goal-heading {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .goal-heading span {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (min-width: 600px) {
+  .planning-advanced-toggle {
+    display: none;
+  }
 }
 
 @media (min-width: 1280px) {
+  .planning-overview {
+    max-width: 68rem;
+  }
   :host ::ng-deep [data-responsive-planning] {
     grid-template-columns: minmax(21rem, 0.72fr) minmax(0, 1.5fr);
   }

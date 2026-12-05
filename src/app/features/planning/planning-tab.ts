@@ -38,6 +38,10 @@ import { EventosDelPlanComponent } from './partes/eventos-del-plan';
 import { FlujoDelPlanComponent } from './partes/flujo-del-plan';
 import { VistasGuardadasComponent } from '@shared/vistas-guardadas';
 import type { TipoDeVista } from '@core/api';
+import { SegmentedComponent, SegmentedOption } from '@ui/segmented';
+import { BarraDeAvanceComponent } from '@ui/barra-de-avance';
+import { IconComponent } from '@ui/icon';
+import { BudgetsPanelComponent } from '@features/budgets/budgets-panel';
 
 type PestanaDePlanificacion = 'Deudas' | 'Compra' | 'Vacaciones' | 'Inversión';
 
@@ -66,6 +70,10 @@ interface Metrica {
     EventosDelPlanComponent,
     FlujoDelPlanComponent,
     ZonaDeCargaComponent,
+    SegmentedComponent,
+    BarraDeAvanceComponent,
+    IconComponent,
+    BudgetsPanelComponent,
   ],
   providers: [SimuladorDePlanificacion],
   templateUrl: './planning-tab.html',
@@ -78,6 +86,20 @@ export class PlanningTabComponent {
   readonly sim = inject(SimuladorDePlanificacion);
   private readonly capabilities = inject(CAPABILITIES);
   private readonly temaGrafica = inject(ChartThemeService);
+  readonly vistaPrincipal = signal<'presupuesto' | 'metas'>('presupuesto');
+  readonly avanzadoAbierto = signal(false);
+  readonly opcionesPrincipales = computed<readonly SegmentedOption[]>(() => [
+    { value: 'presupuesto', label: this.i18n.t('planning.overview.budget') },
+    { value: 'metas', label: this.i18n.t('planning.overview.goals') },
+  ]);
+  readonly avanceDeMeta = computed(() => {
+    const total = this.sim.metaMonto();
+    return total > 0 ? Math.min(100, Math.round((this.sim.metaAhorroInicial() / total) * 100)) : 0;
+  });
+  readonly avanceDeInversion = computed(() => {
+    const total = this.sim.inversion().valorFinal;
+    return total > 0 ? Math.min(100, Math.round((this.sim.valorInvertido() / total) * 100)) : 0;
+  });
 
   readonly planningTabs: readonly PestanaDePlanificacion[] = ['Deudas', 'Compra', 'Vacaciones', 'Inversión'];
   private readonly planningTabLabels: Record<PestanaDePlanificacion, string> = {

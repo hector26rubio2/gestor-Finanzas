@@ -1,4 +1,61 @@
-<hlm-tabs class="min-h-0 flex-1 gap-4" [tab]="planningTab()" (tabActivated)="planningTab.set($any($event))">
+<section class="planning-overview" [attr.aria-label]="i18n.t('planning.overview.label')">
+  <fin-segmented
+    estilo="acento"
+    [value]="vistaPrincipal()"
+    [options]="opcionesPrincipales()"
+    [ariaLabel]="i18n.t('planning.overview.label')"
+    (valueChange)="vistaPrincipal.set($any($event))"
+  />
+  @if (vistaPrincipal() === 'presupuesto') {
+  <fin-budgets-panel />
+  } @else {
+  <article class="planning-goals">
+    <h2>{{ i18n.t('planning.overview.goals') }}</h2>
+    <ul>
+      <li>
+        <span class="goal-icon"><fin-icon name="travel" /></span>
+        <div class="goal-content">
+          <div class="goal-heading">
+            <strong>{{ i18n.t('planning.tab.vacation') }}</strong>
+            <span>{{ money(sim.metaAhorroInicial()) }} / {{ money(sim.metaMonto()) }}</span>
+            <b>{{ avanceDeMeta() }} %</b>
+          </div>
+          <fin-barra-de-avance
+            [porcentaje]="avanceDeMeta()"
+            nivel="acento"
+            [etiqueta]="i18n.t('planning.overview.progress', { name: i18n.t('planning.tab.vacation'), percent: avanceDeMeta() })"
+          />
+        </div>
+      </li>
+      <li>
+        <span class="goal-icon"><fin-icon name="portfolio" /></span>
+        <div class="goal-content">
+          <div class="goal-heading">
+            <strong>{{ i18n.t('planning.tab.investment') }}</strong>
+            <span>{{ money(sim.valorInvertido()) }} / {{ money(sim.inversion().valorFinal) }}</span>
+            <b>{{ avanceDeInversion() }} %</b>
+          </div>
+          <fin-barra-de-avance
+            [porcentaje]="avanceDeInversion()"
+            nivel="acento"
+            [etiqueta]="i18n.t('planning.overview.progress', { name: i18n.t('planning.tab.investment'), percent: avanceDeInversion() })"
+          />
+        </div>
+      </li>
+    </ul>
+  </article>
+  }
+</section>
+<button type="button" class="planning-advanced-toggle" (click)="avanzadoAbierto.update((abierto) => !abierto)">
+  <span>{{ i18n.t('planning.overview.advanced') }}</span>
+  <fin-icon [name]="avanzadoAbierto() ? 'chevronUp' : 'chevronDown'" />
+</button>
+<hlm-tabs
+  class="min-h-0 flex-1 gap-4"
+  [class.advanced-open]="avanzadoAbierto()"
+  [tab]="planningTab()"
+  (tabActivated)="planningTab.set($any($event))"
+>
   <hlm-tabs-list
     data-tour="planificacion-pestanas"
     variant="line"
