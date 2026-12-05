@@ -162,7 +162,7 @@
           </button>
         </div>
         } @if (customizing()) {
-        <div class="flex flex-wrap items-center justify-end gap-x-[5px] gap-y-2" actions>
+        <div class="flex flex-wrap items-center justify-end gap-x-[5px] gap-y-2 max-[599px]:hidden" actions>
           <fin-widget-controls
             [type]="widget.type"
             [dimension]="widget.dimension ?? 'category'"
@@ -310,7 +310,7 @@
           [rows]="tableRows(widget)"
           [selectable]="false"
           [toolbar]="false"
-          [pageSize]="8"
+          [pageSize]="filasDeWidgetTabla()"
           [tableLabel]="widget.title"
         />
         } @case ('indicator') { @if (movements().length) {
@@ -413,7 +413,7 @@
     <fin-table
       [columns]="columns()"
       [rows]="rows()"
-      [pageSize]="15"
+      [pageSize]="filasDeMovimientosRecientes()"
       [tableLabel]="i18n.t('dashboard.recent.title')"
       (rowSelected)="inspect($event)"
     >
@@ -424,9 +424,9 @@
   <aside
     data-tour="dashboard-panel"
     data-slot="customize"
-    class="fixed right-[86px] bottom-[18px] z-20 flex max-w-[calc(100vw-7rem)] flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3.5 shadow-pop max-[599px]:right-2.5 max-[599px]:bottom-[6rem] max-[599px]:left-2.5 max-[599px]:overflow-auto"
+    class="fixed right-[86px] bottom-[18px] z-20 flex max-w-[calc(100vw-7rem)] flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3.5 shadow-pop max-[599px]:right-2.5 max-[599px]:bottom-[5.8rem] max-[599px]:left-2.5 max-[599px]:h-14 max-[599px]:max-w-none max-[599px]:flex-nowrap max-[599px]:overflow-x-auto max-[599px]:rounded-2xl max-[599px]:p-1.5 max-[599px]:[scrollbar-width:none] max-[599px]:[&_button]:h-10 max-[599px]:[&_button]:shrink-0"
   >
-    <b>{{ i18n.t('dashboard.customizePanel.title') }}</b>
+    <b class="max-[599px]:sr-only">{{ i18n.t('dashboard.customizePanel.title') }}</b>
     @if (layout.customized()) {
     <button hlmBtn variant="ghost" type="button" (click)="layout.reset()">
       <fin-icon name="undo" /> {{ i18n.t('dashboard.layout.reset') }}
@@ -466,7 +466,9 @@
       <fin-icon name="plus" /> {{ kpi.label }}
     </button>
     } @if (!hayOcultos()) {
-    <span class="text-xs text-muted-foreground">{{ i18n.t('dashboard.customizePanel.allVisible') }}</span>
+    <span class="text-xs whitespace-nowrap text-muted-foreground"
+      >{{ i18n.t('dashboard.customizePanel.allVisible') }}</span
+    >
     } }
   </aside>
   } } @if (widgetCreatorOpen()) {

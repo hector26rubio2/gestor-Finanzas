@@ -28,7 +28,7 @@
         [caption]="entry.card.caption ?? ''"
       />
       @if (resizable()) {
-      <div class="absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-md bg-card/90">
+      <div class="absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-md bg-card/90 max-[599px]:hidden">
         <fin-kpi-ranges-editor
           [label]="entry.card.label"
           [ranges]="entry.card.ranges ?? null"

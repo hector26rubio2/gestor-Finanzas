@@ -116,7 +116,7 @@ import { Pantalla } from '@ui/pantalla';
                 : 'data-[side=right]:sm:max-w-xl'
           "
           [style.width.px]="ancho()"
-          class="w-full gap-0 p-0"
+          class="w-full gap-0 p-0 max-[599px]:!w-screen max-[599px]:!max-w-none"
         >
           <div
             role="separator"

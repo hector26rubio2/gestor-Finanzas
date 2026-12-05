@@ -10,7 +10,7 @@
   <button
     cdkDragHandle
     type="button"
-    class="absolute -top-3 left-1/2 z-10 flex h-6 w-11 -translate-x-1/2 cursor-grab touch-none items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 active:cursor-grabbing"
+    class="absolute -top-3 left-1/2 z-10 flex h-6 w-11 -translate-x-1/2 cursor-grab touch-none items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 active:cursor-grabbing max-[599px]:top-auto max-[599px]:right-2 max-[599px]:bottom-2 max-[599px]:left-auto max-[599px]:size-10 max-[599px]:translate-x-0 max-[599px]:rounded-full"
     [attr.aria-label]="i18n.t('dashboard.layout.drag')"
     [attr.title]="i18n.t('dashboard.layout.drag')"
     (keydown)="moveByKey($event)"
@@ -18,7 +18,7 @@
     <fin-icon name="gripHorizontal" />
   </button>
   <div
-    class="absolute -top-3 left-2 z-20 hidden items-center gap-1 max-[700px]:flex"
+    class="absolute -top-3 right-2 z-20 hidden items-center gap-1 min-[600px]:max-[700px]:flex"
     role="group"
     [attr.aria-label]="i18n.t('dashboard.layout.drag')"
   >
@@ -60,7 +60,7 @@
   <div
     role="slider"
     tabindex="0"
-    class="group absolute inset-x-4 -bottom-1.5 z-10 flex h-3 cursor-ns-resize touch-none items-center justify-center outline-none"
+    class="group absolute inset-x-4 -bottom-1.5 z-10 flex h-3 cursor-ns-resize touch-none items-center justify-center outline-none max-[599px]:hidden"
     [attr.aria-label]="i18n.t('dashboard.layout.resizeHeight')"
     [attr.aria-valuenow]="item().height"
     (pointerdown)="startResize($event, 'y')"

@@ -289,10 +289,10 @@
         <span class="w-full truncate text-center">{{ i18n.t('shell.openMenu') }}</span>
       </button>
     </nav>
-    @if (caps.allows(P.movimientos.crear)) {
+    @if (caps.allows(P.movimientos.crear) && mostrarAccionMovimientoMovil()) {
     <button
       type="button"
-      class="fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-40 hidden size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-pop max-[599px]:flex"
+      class="fixed right-3 bottom-[calc(5.6rem+env(safe-area-inset-bottom))] z-40 hidden size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-pop max-[599px]:flex"
       [attr.aria-label]="i18n.t('shell.newMovement')"
       (click)="store.open()"
     >
