@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { ClienteApi } from './api';
 import { apiUrl, credencialesPropietario, estadoLector, webUrl } from './entorno';
+import { renovarSesionCompartida } from './sesion';
 import { ir } from './ui';
 
 export type Escala = 'day' | 'week' | 'month' | 'year';
@@ -254,6 +255,7 @@ export async function tablerosDelUsuario(page: Page): Promise<any[]> {
 }
 
 export async function contextoCon(browser: import('@playwright/test').Browser, estado: string) {
+  await renovarSesionCompartida(estado);
   const contexto = await browser.newContext({
     storageState: estado,
     baseURL: webUrl,

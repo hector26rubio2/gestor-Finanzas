@@ -150,18 +150,30 @@ test.describe('Lista y detalle en tablet horizontal 1024x768', () => {
   });
 });
 
-for (const control of [
-  { nombre: 'tablet vertical', ancho: 768, alto: 1024 },
-  { nombre: 'escritorio', ancho: 1280, alto: 800 },
-]) {
-  test.describe(`Detalle superpuesto en ${control.nombre} ${control.ancho}x${control.alto} (control)`, () => {
-    test.use({ viewport: { width: control.ancho, height: control.alto }, hasTouch: true });
+test.describe('Detalle superpuesto en tablet vertical 768x1024 (control)', () => {
+  test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true });
 
-    test('LYD-07 el detalle se abre encima como hoy y no hay panel acoplado', async ({ page }) => {
-      await abrirMovimientos(page);
-      await botonDeFila(page, 0).tap();
-      await expect(page.locator('[data-slot=sheet-content]')).toBeVisible();
-      await expect(page.locator('main').getByRole('complementary')).toHaveCount(0);
-    });
+  test('LYD-07 el detalle se abre encima como hoy y no hay panel acoplado', async ({ page }) => {
+    await abrirMovimientos(page);
+    await botonDeFila(page, 0).tap();
+    await expect(page.locator('[data-slot=sheet-content]')).toBeVisible();
+    await expect(page.locator('main').getByRole('complementary')).toHaveCount(0);
   });
-}
+});
+
+test.describe('Detalle acoplado en escritorio 1280x800', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true });
+
+  test('LYD-07 el detalle queda fijo junto a la lista, sin telón ni solaparse', async ({ page }) => {
+    await abrirMovimientos(page);
+    await botonDeFila(page, 0).tap();
+    await expect(detalle(page)).toBeVisible();
+    await expect(page.locator('[data-slot=sheet-content]')).toHaveCount(0);
+    await expect(telon(page)).toHaveCount(0);
+    await sinScrollHorizontal(page);
+    const tabla = (await page.locator('main table').boundingBox())!;
+    const panel = (await detalle(page).boundingBox())!;
+    expect(tabla.x + tabla.width).toBeLessThanOrEqual(panel.x + 1);
+    expect(panel.x + panel.width).toBeLessThanOrEqual(1280);
+  });
+});

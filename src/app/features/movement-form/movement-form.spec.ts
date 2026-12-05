@@ -137,6 +137,16 @@ describe('formulario de movimiento: crear cuenta al vuelo', () => {
   }
 
   const accesoRapido = () => document.body.querySelector<HTMLButtonElement>('[data-tour="form-cuenta-nueva"]');
+
+  it('la hora comparte celda con la fecha para que el gasto quepa en el diálogo de escritorio', async () => {
+    const { fixture } = await abrir([]);
+    const celdaDe = (marca: string) =>
+      document.body.querySelector(`[data-tour="${marca}"]`)?.closest('[data-slot="fecha-y-hora"]');
+
+    expect(celdaDe('form-fecha')).toBeTruthy();
+    expect(celdaDe('form-hora')).toBe(celdaDe('form-fecha'));
+    fixture.destroy();
+  });
   const guardarCuenta = () => document.body.querySelector<HTMLButtonElement>('[data-tour="form-cuenta-guardar"]')!;
   const formularioDeCuenta = () => document.body.querySelector('[data-tour="form-cuenta-guardar"]');
 

@@ -4,6 +4,7 @@ import { expect, test } from '../support/fixtures';
 import { ir, panelLateral } from '../support/ui';
 
 const CABECERAS_DE_PRIORIDAD_1 = ['Fecha', 'Descripción', 'Importe', 'Cuenta o tarjeta'];
+const COLUMNA_OCULTA_DE_ENTRADA = 'Moneda / tasa';
 const CABECERAS_DE_ESCRITORIO = [
   'Fecha',
   'Descripción',
@@ -11,7 +12,7 @@ const CABECERAS_DE_ESCRITORIO = [
   'Cuenta o tarjeta',
   'Crédito o débito',
   'Entrada / salida',
-  'Moneda / tasa',
+  COLUMNA_OCULTA_DE_ENTRADA,
   'Cuotas / préstamo',
   'Responsabilidad',
   'Recurrencia',
@@ -134,7 +135,11 @@ test.describe('Movimientos en escritorio 1280x800 (control)', () => {
 
   test('TAB-07 conserva todas las cabeceras y la franja completa de KPI', async ({ page }) => {
     await abrirMovimientos(page);
-    expect(await cabeceras(page)).toEqual(CABECERAS_DE_ESCRITORIO);
+    expect(await cabeceras(page)).toEqual(CABECERAS_DE_ESCRITORIO.filter((c) => c !== COLUMNA_OCULTA_DE_ENTRADA));
+    await page.getByRole('button', { name: 'Elegir columnas visibles' }).click();
+    await page.getByRole('menuitemcheckbox', { name: COLUMNA_OCULTA_DE_ENTRADA }).click();
+    await page.keyboard.press('Escape');
+    await expect.poll(() => cabeceras(page)).toEqual(CABECERAS_DE_ESCRITORIO);
     await expect(page.locator('fin-kpi-grid')).toBeVisible();
     await expect(page.getByTestId('movimientos-kpis-resumen').getByRole('button')).toHaveAttribute(
       'aria-expanded',
