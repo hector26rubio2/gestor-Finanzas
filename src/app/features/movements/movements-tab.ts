@@ -95,7 +95,9 @@ export class MovementsTabComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly pantalla = inject(Pantalla);
   protected readonly lista = inject(ListaYDetalleComponent, { optional: true });
   readonly kpisDesplegados = signal(kpisDesplegadosDeEntrada(this.pantalla.tamano()));
-  readonly kpisEnUnaLinea = computed(() => !this.kpisDesplegados() || (this.lista?.detalleAcoplado() ?? false));
+  readonly kpisEnUnaLinea = computed(
+    () => this.pantalla.tamano() === 'compacto' || !this.kpisDesplegados() || (this.lista?.detalleAcoplado() ?? false),
+  );
   readonly filaActivaId = computed(() => {
     const elegida = this.store.inspector();
     return elegida?.type === 'movement' ? elegida.id : null;

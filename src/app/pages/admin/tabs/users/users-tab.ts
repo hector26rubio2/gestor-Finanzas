@@ -54,7 +54,7 @@ import { UserSheetComponent } from './user-sheet';
             </div>
           </ng-template>
           <ng-template finCell="organization" let-row>
-            {{ row.organization }}
+            <span class="block max-w-full break-all">{{ row.organization }}</span>
             @if (store.hasPendingMove(row.raw)) {
               <span hlmBadge variant="secondary" class="ms-1">{{ i18n.t('admin.common.unsaved') }}</span>
             }
