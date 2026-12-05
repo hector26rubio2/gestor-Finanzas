@@ -959,6 +959,7 @@ export default {
   'notifications.bulkUpdateError': 'Impossible de mettre à jour les notifications.',
   'notifications.updateError': 'Impossible de mettre à jour la notification.',
   'notifications.kind.organization.updated.title': 'Accès à l’organisation mis à jour',
+  'notifications.kind.permissions.updated.title': 'Autorisations mises à jour',
   'notifications.kind.organization.updated.detail': 'Un administrateur vous a ajouté à {organization}.',
   'notifications.kind.roles.updated.title': 'Vos rôles ont été mis à jour',
   'notifications.kind.roles.updated.detail': 'Vos rôles sont maintenant : {roles}.',

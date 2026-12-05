@@ -950,6 +950,7 @@ export default {
   'notifications.bulkUpdateError': 'No se pudieron actualizar las notificaciones.',
   'notifications.updateError': 'No se pudo actualizar la notificación.',
   'notifications.kind.organization.updated.title': 'Acceso a organización actualizado',
+  'notifications.kind.permissions.updated.title': 'Permisos actualizados',
   'notifications.kind.organization.updated.detail': 'Un administrador te agregó a {organization}.',
   'notifications.kind.roles.updated.title': 'Tus roles se actualizaron',
   'notifications.kind.roles.updated.detail': 'Tus roles ahora son: {roles}.',

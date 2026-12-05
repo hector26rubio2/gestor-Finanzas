@@ -949,6 +949,7 @@ export default {
   'notifications.bulkUpdateError': "The notifications couldn't be updated.",
   'notifications.updateError': "The notification couldn't be updated.",
   'notifications.kind.organization.updated.title': 'Organization access updated',
+  'notifications.kind.permissions.updated.title': 'Permissions updated',
   'notifications.kind.organization.updated.detail': 'An administrator added you to {organization}.',
   'notifications.kind.roles.updated.title': 'Your roles were updated',
   'notifications.kind.roles.updated.detail': 'Your roles are now: {roles}.',

@@ -10,7 +10,7 @@ import { NotificationsTabComponent, TAMANO_DE_PAGINA_DE_AVISOS } from './notific
 
 const aviso = (n: number, leida = false) => ({
   id: `n${n}`,
-  kind: 'permissions.updated',
+  kind: 'general.test',
   title: `Aviso ${n}`,
   detail: '',
   createdAt: new Date(Date.UTC(2026, 9, 1, 0, n)).toISOString(),

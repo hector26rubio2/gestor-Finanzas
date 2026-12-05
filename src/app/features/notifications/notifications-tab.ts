@@ -14,8 +14,9 @@ import { IconComponent, IconName } from '@ui/icon';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { agruparPorFecha, haceCuanto } from './notification-dates';
 
-const ICONO_POR_TIPO: Readonly<Record<string, IconName>> = {
+export const ICONO_POR_TIPO: Readonly<Record<string, IconName>> = {
   'permissions.updated': 'shield',
+  'roles.updated': 'shield',
   'organization.updated': 'organization',
 };
 

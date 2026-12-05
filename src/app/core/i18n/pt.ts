@@ -948,6 +948,7 @@ export default {
   'notifications.bulkUpdateError': 'Não foi possível atualizar as notificações.',
   'notifications.updateError': 'Não foi possível atualizar a notificação.',
   'notifications.kind.organization.updated.title': 'Acesso à organização atualizado',
+  'notifications.kind.permissions.updated.title': 'Permissões atualizadas',
   'notifications.kind.organization.updated.detail': 'Um administrador adicionou você a {organization}.',
   'notifications.kind.roles.updated.title': 'Seus cargos foram atualizados',
   'notifications.kind.roles.updated.detail': 'Seus cargos agora são: {roles}.',
