@@ -167,6 +167,23 @@ describe('fin-carrusel-paginas', () => {
     expect(anterior.disabled).toBe(false);
   });
 
+  it('las flechas viven en la fila de los puntos y nunca flotan sobre el contenido', () => {
+    const { pista, raiz } = montar();
+    const controles = raiz.querySelector('[data-slot=carrusel-controles]')!;
+    const anterior = raiz.querySelector('[data-slot=carrusel-anterior]') as HTMLElement;
+    const siguiente = raiz.querySelector('[data-slot=carrusel-siguiente]') as HTMLElement;
+    expect(controles.contains(anterior)).toBe(true);
+    expect(controles.contains(siguiente)).toBe(true);
+    expect(pista.contains(anterior)).toBe(false);
+    expect(anterior.className).not.toContain('absolute');
+    expect(siguiente.className).not.toContain('absolute');
+  });
+
+  it('la pista alinea las páginas arriba para que una baja no deje hueco', () => {
+    const { pista } = montar();
+    expect(pista.className).toContain('items-start');
+  });
+
   it('deslizar actualiza pagina', () => {
     const { fixture, pista, paginas } = montar();
     paginas().forEach((pagina, i) => {

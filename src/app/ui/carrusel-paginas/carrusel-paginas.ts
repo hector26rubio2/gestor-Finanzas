@@ -57,46 +57,39 @@ export class PaginaDirective {
   imports: [IconComponent],
   host: { class: 'block min-w-0' },
   template: `
-    <div class="relative">
-      <div
-        #pista
-        data-slot="carrusel-pista"
-        tabindex="0"
-        class="relative flex min-w-0 snap-x snap-mandatory gap-(--fin-separacion) overflow-x-auto overscroll-x-contain scroll-smooth rounded-(--radius) [--fin-separacion:0.75rem] [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
-        [style.--fin-por-vista]="porVista()"
-        [attr.aria-roledescription]="i18n.t('carousel.roleCarousel')"
-        [attr.aria-label]="ariaLabel()"
-        (scroll)="alDeslizar()"
-        (scrollend)="destino = null"
-        (pointerdown)="destino = null"
-        (wheel)="destino = null"
-        (keydown)="alPulsarTecla($event)"
-      >
-        <ng-content />
-      </div>
-      <button
-        type="button"
-        data-slot="carrusel-anterior"
-        class="absolute start-2 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card/95 text-foreground shadow-md hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-0 pointer-fine:flex"
-        [disabled]="pagina() <= 0"
-        [attr.aria-label]="i18n.t('carousel.previous')"
-        (click)="ir(pagina() - 1)"
-      >
-        <fin-icon name="previous" />
-      </button>
-      <button
-        type="button"
-        data-slot="carrusel-siguiente"
-        class="absolute end-2 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card/95 text-foreground shadow-md hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-0 pointer-fine:flex"
-        [disabled]="pagina() >= total() - 1"
-        [attr.aria-label]="i18n.t('carousel.next')"
-        (click)="ir(pagina() + 1)"
-      >
-        <fin-icon name="next" />
-      </button>
+    <div
+      #pista
+      data-slot="carrusel-pista"
+      tabindex="0"
+      class="relative flex min-w-0 snap-x snap-mandatory items-start gap-(--fin-separacion) overflow-x-auto overscroll-x-contain scroll-smooth rounded-(--radius) [--fin-separacion:0.75rem] [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
+      [style.--fin-por-vista]="porVista()"
+      [attr.aria-roledescription]="i18n.t('carousel.roleCarousel')"
+      [attr.aria-label]="ariaLabel()"
+      (scroll)="alDeslizar()"
+      (scrollend)="destino = null"
+      (pointerdown)="destino = null"
+      (wheel)="destino = null"
+      (keydown)="alPulsarTecla($event)"
+    >
+      <ng-content />
     </div>
     @if (total() > 1) {
-      <div class="mt-1 flex items-center justify-center" role="group" [attr.aria-label]="i18n.t('carousel.pages')">
+      <div
+        class="mt-1 flex items-center justify-center"
+        data-slot="carrusel-controles"
+        role="group"
+        [attr.aria-label]="i18n.t('carousel.pages')"
+      >
+        <button
+          type="button"
+          data-slot="carrusel-anterior"
+          class="hidden size-11 items-center justify-center rounded-full text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-30 pointer-fine:flex"
+          [disabled]="pagina() <= 0"
+          [attr.aria-label]="i18n.t('carousel.previous')"
+          (click)="ir(pagina() - 1)"
+        >
+          <fin-icon name="previous" />
+        </button>
         @for (punto of puntos(); track punto.indice) {
           <button
             type="button"
@@ -112,6 +105,16 @@ export class PaginaDirective {
             ></span>
           </button>
         }
+        <button
+          type="button"
+          data-slot="carrusel-siguiente"
+          class="hidden size-11 items-center justify-center rounded-full text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-30 pointer-fine:flex"
+          [disabled]="pagina() >= total() - 1"
+          [attr.aria-label]="i18n.t('carousel.next')"
+          (click)="ir(pagina() + 1)"
+        >
+          <fin-icon name="next" />
+        </button>
       </div>
     }
   `,
