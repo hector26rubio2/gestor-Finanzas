@@ -15,6 +15,8 @@ import { OrganizationsTabComponent } from './tabs/organizations/organizations-ta
 import { RolesTabComponent } from './tabs/roles/roles-tab';
 import { SummaryTabComponent } from './tabs/summary/summary-tab';
 import { UsersTabComponent } from './tabs/users/users-tab';
+import { AvatarInicialesComponent } from '@ui/avatar';
+import { ChipEstadoComponent } from '@ui/chips';
 
 @Component({
   selector: 'app-admin',
@@ -30,6 +32,8 @@ import { UsersTabComponent } from './tabs/users/users-tab';
     SummaryTabComponent,
     UsersTabComponent,
     IconComponent,
+    AvatarInicialesComponent,
+    ChipEstadoComponent,
   ],
   providers: [ADMIN_STORE_PROVIDERS],
   styleUrl: './admin.css',
@@ -41,6 +45,47 @@ import { UsersTabComponent } from './tabs/users/users-tab';
         </h1>
         <p class="mt-1 text-muted-foreground">{{ i18n.t(currentLabel()) }} · {{ i18n.t('admin.subtitle') }}</p>
       </header>
+      <section class="admin-overview" [attr.aria-label]="i18n.t('admin.title')">
+        <label>
+          <span>{{ i18n.t('admin.tabs.organizations') }}</span>
+          <span class="admin-organization-select">
+            <fin-icon name="organization" />
+            <select [value]="organizacionActual()?.id ?? ''" (change)="organizacionId.set($any($event.target).value)">
+              @for (organizacion of store.organizations(); track organizacion.id) {
+                <option [value]="organizacion.id">{{ organizacion.name }}</option>
+              }
+            </select>
+            <fin-icon name="chevronDown" />
+          </span>
+        </label>
+        <article class="admin-members">
+          <header>
+            <h2>{{ i18n.t('admin.overview.members') }}</h2>
+            <button type="button" (click)="store.tab.set('users')" [attr.aria-label]="i18n.t('admin.tabs.users')">
+              <fin-icon name="plus" />
+            </button>
+          </header>
+          <ul>
+            @for (usuario of miembrosVisuales(); track usuario.id) {
+              <li>
+                <button type="button" (click)="store.tab.set('users')">
+                  <fin-avatar [nombre]="usuario.displayName" />
+                  <span class="admin-member-copy">
+                    <strong>{{ usuario.displayName }}</strong>
+                    <small>{{ usuario.roles[0] || i18n.t('admin.users.directAccess') }}</small>
+                  </span>
+                  <fin-chip-estado [tono]="store.isUserActive(usuario) ? 'exito' : 'neutro'">
+                    {{
+                      i18n.t(store.isUserActive(usuario) ? 'admin.users.state.active' : 'admin.users.state.inactive')
+                    }}
+                  </fin-chip-estado>
+                  <fin-icon name="next" />
+                </button>
+              </li>
+            }
+          </ul>
+        </article>
+      </section>
       <nav
         class="no-scrollbar flex snap-x snap-mandatory gap-1 overflow-x-auto rounded-2xl border border-border bg-card p-1.5 max-[599px]:sticky max-[599px]:top-[4rem] max-[599px]:z-[6] max-[599px]:rounded-xl max-[599px]:shadow-sm"
         [attr.aria-label]="i18n.t('admin.title')"
@@ -102,6 +147,19 @@ export class AdminComponent implements OnInit {
   private readonly caps = inject(CAPABILITIES);
 
   readonly leaving = signal<((allowed: boolean) => void) | null>(null);
+  readonly organizacionId = signal('');
+  readonly organizacionActual = computed(
+    () =>
+      this.store.organizations().find((organizacion) => organizacion.id === this.organizacionId()) ??
+      this.store.organizations()[0] ??
+      null,
+  );
+  readonly miembrosVisuales = computed(() => {
+    const id = this.organizacionActual()?.id;
+    return id
+      ? this.store.users().filter((usuario) => this.store.targetOrganizationId(usuario) === id)
+      : this.store.users();
+  });
 
   readonly currentLabel = computed(
     () => ADMIN_TABS.find((tab) => tab.id === this.store.tab())?.labelKey ?? 'admin.tabs.summary',
