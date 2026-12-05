@@ -16,7 +16,6 @@
     "i18n:gen": "node scripts/i18n.mjs",
     "i18n:check": "node scripts/i18n.mjs --check",
     "test": "ng test --watch=false",
-    "test:atlas": "node --test scripts/atlas/portal.spec.mjs",
     "lint": "eslint src --config eslint.config.cjs",
     "format:check": "prettier --check src",
     "test:ui": "node scripts/visual-test.mjs",
