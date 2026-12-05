@@ -28,7 +28,7 @@ const PUNTOS_DE_PARTIDA: readonly { id: string; clave: string; paleta: Omit<Borr
     id: 'claro',
     clave: 'preferences.studio.start.light',
     paleta: {
-      primary: '#4f46e5',
+      primary: '#6d28d9',
       secondary: '#f1f2f6',
       text: '#1e2130',
       surface: '#ffffff',
@@ -40,7 +40,7 @@ const PUNTOS_DE_PARTIDA: readonly { id: string; clave: string; paleta: Omit<Borr
     id: 'oscuro',
     clave: 'preferences.studio.start.dark',
     paleta: {
-      primary: '#8b95fa',
+      primary: '#a78bfa',
       secondary: '#20243d',
       text: '#eef0fa',
       surface: '#191d33',

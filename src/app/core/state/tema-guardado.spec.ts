@@ -69,9 +69,9 @@ describe('restaurar la apariencia guardada', () => {
   it('una paleta guardada con los valores por defecto no pisa el tema oscuro', () => {
     const guardada = parsePalette(
       JSON.stringify({
-        name: 'Mi tema indigo',
-        accent: '#4F46E5',
-        primary: '#4f46e5',
+        name: 'Mi tema violeta',
+        accent: '#6D28D9',
+        primary: '#6d28d9',
         secondary: '#d97706',
         text: '#1e2130',
         surface: '#ffffff',
@@ -95,7 +95,7 @@ describe('restaurar la apariencia guardada', () => {
   });
 
   it('elige color de texto con contraste WCAG para acentos personalizados', () => {
-    for (const accent of ['#8b95fa', '#4f46e5', '#f5c842', '#17804a']) {
+    for (const accent of ['#8b95fa', '#6d28d9', '#f5c842', '#17804a']) {
       const variables = variablesDePaleta({ accent, primary: accent, custom: true });
       expect(contraste(variables['--accent-contrast'], accent)).toBeGreaterThanOrEqual(4.5);
     }
@@ -104,7 +104,7 @@ describe('restaurar la apariencia guardada', () => {
   describe('tema propio', () => {
     const claro = {
       custom: true,
-      primary: '#4f46e5',
+      primary: '#6d28d9',
       secondary: '#f1f2f6',
       text: '#1e2130',
       surface: '#ffffff',

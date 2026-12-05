@@ -48,13 +48,13 @@ export const PREFERENCES = new InjectionToken('Preferences', {
   factory: () =>
     signal<Preferences>({
       theme: 'system',
-      accent: '#4f46e5',
+      accent: '#6d28d9',
       font: 'Public Sans, system-ui, sans-serif',
       locale: idiomaInicial(),
       density: 'comfortable',
       radius: 16,
-      name: 'Mi tema indigo',
-      primary: '#4f46e5',
+      name: 'Mi tema violeta',
+      primary: '#6d28d9',
       secondary: '#d97706',
       text: '#1e2130',
       surface: '#ffffff',
@@ -91,9 +91,9 @@ export interface StoredAppearance {
 }
 
 export const DEFAULT_PALETTE = {
-  name: 'Mi tema indigo',
-  accent: '#4f46e5',
-  primary: '#4f46e5',
+  name: 'Mi tema violeta',
+  accent: '#6d28d9',
+  primary: '#6d28d9',
   secondary: '#d97706',
   text: '#1e2130',
   surface: '#ffffff',
@@ -108,6 +108,8 @@ const PALETTE_CSS_VARIABLES = [
   '--accent',
   '--accent-soft',
   '--accent-contrast',
+  '--hero-from',
+  '--hero-to',
   '--secondary',
   '--panel',
   '--text',
@@ -243,6 +245,15 @@ function coloresLegibles(variables: Record<string, string>): Record<string, stri
   return legibles;
 }
 
+const TEXTO_SOBRE_DEGRADADO = '#ffffff';
+const OSCURECIDO_DEL_INICIO = 0.28;
+
+export function tokensDeAcento(acento: string): Record<string, string> {
+  if (!HEX_COLOR.test(acento)) return {};
+  const final = acercarHasta(acento, '#000000', 0, [TEXTO_SOBRE_DEGRADADO], CONTRASTE_DE_TEXTO);
+  return { '--hero-from': mezclar('#000000', final, OSCURECIDO_DEL_INICIO), '--hero-to': final };
+}
+
 export function variablesDePaleta(palette: StoredPalette): Record<string, string> {
   const variables: Record<string, string> = {};
   for (const [key, variable] of PALETTE_VARIABLES) {
@@ -255,6 +266,7 @@ export function variablesDePaleta(palette: StoredPalette): Record<string, string
     variables['--accent-soft'] = `color-mix(in srgb, ${acento} 16%, var(--surface))`;
     variables['--accent-contrast'] =
       contraste('#111418', acento) > contraste('#ffffff', acento) ? '#111418' : '#ffffff';
+    Object.assign(variables, tokensDeAcento(acento));
   }
   if (variables['--secondary']) variables['--panel'] = variables['--secondary'];
   if (variables['--surface']) variables['--nav'] = variables['--surface'];
