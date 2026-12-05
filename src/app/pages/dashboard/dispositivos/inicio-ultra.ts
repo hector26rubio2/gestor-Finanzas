@@ -1,0 +1,60 @@
+import { Component, inject } from '@angular/core';
+import { BienvenidaBetaComponent } from '@features/bienvenida-beta';
+import { ChartCardComponent, ChartComponent } from '@ui/chart';
+import { IndicadorComponent } from '@ui/indicador';
+import { PanelDerechoComponent } from '@ui/panel-derecho';
+import { SegmentedComponent } from '@ui/segmented/segmented';
+import { SelectorPeriodoComponent } from '@ui/selector-periodo';
+import { SkeletonComponent } from '@ui/skeleton';
+import { InicioAvisosComponent } from '../bloques/inicio-avisos';
+import { InicioFiltrosComponent } from '../bloques/inicio-filtros';
+import { InicioKpisComponent } from '../bloques/inicio-kpis';
+import { InicioOverlaysComponent } from '../bloques/inicio-overlays';
+import { InicioPersonalizarComponent } from '../bloques/inicio-personalizar';
+import { InicioPresupuestosComponent } from '../bloques/inicio-presupuestos';
+import { InicioRecientesTablaComponent } from '../bloques/inicio-recientes-tabla';
+import { InicioTableroGridComponent } from '../bloques/inicio-tablero-grid';
+import { InicioTablaExplorarComponent } from '../bloques/inicio-tabla-explorar';
+import { ComparativosComponent } from '../comparativos/comparativos';
+import { DashboardFachada } from '../dashboard-fachada';
+import { ResumenAgendaComponent } from '../resumen/agenda/agenda';
+import { ResumenCuentasComponent } from '../resumen/cuentas/cuentas';
+import { ResumenDeudoresComponent } from '../resumen/deudores/deudores';
+import { ResumenTarjetasComponent } from '../resumen/tarjetas/tarjetas';
+import { SelectorDeTablerosComponent } from '../tableros/selector-de-tableros';
+import { CategoryListComponent } from '../widgets/category-list/category-list';
+
+@Component({
+  selector: 'fin-inicio-ultra',
+  imports: [
+    BienvenidaBetaComponent,
+    CategoryListComponent,
+    ChartCardComponent,
+    ChartComponent,
+    ComparativosComponent,
+    IndicadorComponent,
+    InicioAvisosComponent,
+    InicioFiltrosComponent,
+    InicioKpisComponent,
+    InicioOverlaysComponent,
+    InicioPersonalizarComponent,
+    InicioPresupuestosComponent,
+    InicioRecientesTablaComponent,
+    InicioTableroGridComponent,
+    InicioTablaExplorarComponent,
+    PanelDerechoComponent,
+    ResumenAgendaComponent,
+    ResumenCuentasComponent,
+    ResumenDeudoresComponent,
+    ResumenTarjetasComponent,
+    SegmentedComponent,
+    SelectorDeTablerosComponent,
+    SelectorPeriodoComponent,
+    SkeletonComponent,
+  ],
+  host: { class: 'block min-w-0', 'data-slot': 'inicio-ultra' },
+  templateUrl: './inicio-ultra.html',
+})
+export class InicioUltraComponent {
+  readonly f = inject(DashboardFachada);
+}

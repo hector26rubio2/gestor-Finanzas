@@ -1,0 +1,241 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { BudgetsApi, FinanceApiClient, ObligationsApi, PeopleApi } from '@core/api';
+import { P, RUNTIME_CONFIG } from '@core/session';
+import { AppStore } from '@core/state';
+import type { Account, Movement } from '@core/state';
+import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
+import { Dispositivo, Pantalla, TamanoDePantalla, dispositivoDe } from '@ui/pantalla';
+import { todayIso } from '@core/utils';
+import { DashboardComponent } from '../dashboard';
+import { tipoDeImporte } from '../dashboard-fachada';
+import { esperarDiseno } from './esperar-diseno';
+
+const dinero = (amount: string) => ({ amount, currency: 'COP' });
+const sinMovimientos = { items: [], page: 1, size: 100, total: 0, totalPages: 0, hasNext: false };
+const cuenta: Account = { id: 'a1', name: 'Ahorros', type: 'savings', currency: 'COP', openingBalance: 0 };
+
+const TODOS = [
+  P.dashboard.ver,
+  P.dashboard.kpi.ingresos,
+  P.dashboard.kpi.gastos,
+  P.dashboard.kpi.balance,
+  P.dashboard.widget.flujo,
+  P.dashboard.widget.categorias,
+  P.dashboard.widget.tendencia,
+  P.dashboard.widget.orden.editar,
+  P.dashboard.widget.compromisos,
+  P.dashboard.tabla.ver,
+  P.dashboard.detalle.ver,
+  P.movimientos.ver,
+  P.cuentas.ver,
+  P.cuentas.categorias.listar,
+  P.personas.deudas.listar,
+  P.calendario.ver,
+];
+
+const movimiento = (id: string, cambios: Partial<Movement> = {}): Movement => ({
+  id,
+  date: todayIso(),
+  description: `Mov ${id}`,
+  accountId: 'a1',
+  category: 'Mercado',
+  kind: 'expense',
+  amount: -1000,
+  status: 'confirmed',
+  ...cambios,
+});
+
+async function montar(tamano: TamanoDePantalla, permisos: string[] = TODOS, vista = '') {
+  window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'https://api.example.test' };
+  TestBed.resetTestingModule();
+  const parametros = vista ? { vista } : {};
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      {
+        provide: Pantalla,
+        useValue: { tamano: signal(tamano), dispositivo: signal<Dispositivo>(dispositivoDe(tamano)) },
+      },
+      { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } },
+      {
+        provide: ActivatedRoute,
+        useValue: {
+          snapshot: { queryParamMap: convertToParamMap(parametros) },
+          queryParamMap: of(convertToParamMap(parametros)),
+        },
+      },
+      { provide: BudgetsApi, useValue: { budgets: vi.fn(() => of([])) } },
+      { provide: PeopleApi, useValue: { debts: vi.fn(() => of([])) } },
+      { provide: ObligationsApi, useValue: { obligations: vi.fn(() => of([])) } },
+      {
+        provide: FinanceApiClient,
+        useValue: {
+          movements: vi.fn(() => of(sinMovimientos)),
+          projectedCalendar: vi.fn(() => of([])),
+          saveDashboardLayout: vi.fn(() => of(null)),
+          dashboard: vi.fn(() =>
+            of({
+              period: {
+                income: dinero('1200'),
+                expense: dinero('600'),
+                net: dinero('600'),
+                period: { start: '2026-10-01', end: '2026-10-31' },
+              },
+              accounts: [],
+              cards: [],
+              topCategories: [],
+              series: [],
+              asOf: '2026-10-31',
+            }),
+          ),
+        },
+      },
+    ],
+  });
+  const store = TestBed.inject(AppStore);
+  store.user.set({ ...USUARIO_DE_PRUEBA, capabilities: permisos });
+  store.organization.set({ id: 'o1', name: 'Personal' });
+  store.remoteState.set('ready');
+  store.data.update((datos) => ({
+    ...datos,
+    accounts: [cuenta],
+    movements: [movimiento('a'), movimiento('b', { kind: 'income', amount: 500 })],
+  }));
+  const fixture = TestBed.createComponent(DashboardComponent);
+  await esperarDiseno(fixture);
+  const raiz = fixture.nativeElement as HTMLElement;
+  return { fixture, raiz, fachada: fixture.componentInstance.fachada };
+}
+
+const ranura = (raiz: HTMLElement, nombre: string) => raiz.querySelector(`[data-slot="${nombre}"]`);
+const visuales = (raiz: HTMLElement) =>
+  [...raiz.querySelectorAll('[data-visual]')].map((nodo) => nodo.getAttribute('data-visual'));
+
+describe('Inicio por dispositivo', () => {
+  beforeEach(() => TestBed.resetTestingModule());
+
+  it('clasifica el importe según el efecto económico', () => {
+    expect(tipoDeImporte(movimiento('a'))).toBe('gasto');
+    expect(tipoDeImporte(movimiento('b', { kind: 'income', amount: 500 }))).toBe('ingreso');
+    expect(tipoDeImporte(movimiento('c', { kind: 'payment' }))).toBe('neutro');
+  });
+
+  it('móvil: saldo, dos indicadores, chip de periodo, carrusel de gráficas y recientes por día', async () => {
+    const { raiz } = await montar('compacto');
+    expect(ranura(raiz, 'inicio-movil')).not.toBeNull();
+    expect(raiz.querySelector('fin-tarjeta-destacada')).not.toBeNull();
+    expect(raiz.querySelectorAll('[data-visual=indicadores] fin-indicador')).toHaveLength(2);
+    expect(raiz.querySelector('fin-selector-periodo')).not.toBeNull();
+    expect(ranura(raiz, 'carrusel-graficas')).not.toBeNull();
+    expect(ranura(raiz, 'recientes-lista')).not.toBeNull();
+    expect(raiz.querySelector('fin-filter-panel')).toBeNull();
+    expect(raiz.querySelector('table')).toBeNull();
+  });
+
+  it('móvil: los filtros y lo secundario van a hojas', async () => {
+    const { raiz } = await montar('compacto');
+    expect(raiz.querySelector('[data-slot=abrir-filtros]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot=abrir-mas]')).not.toBeNull();
+    expect(visuales(raiz)).not.toContain('agenda');
+  });
+
+  it('móvil: Explorar usa un carrusel con los widgets del tablero', async () => {
+    const { raiz } = await montar('compacto', TODOS, 'tablero');
+    expect(ranura(raiz, 'explorar-movil')).not.toBeNull();
+    expect(ranura(raiz, 'carrusel-tablero')).not.toBeNull();
+    expect(raiz.querySelector('fin-kpi-strip')).not.toBeNull();
+  });
+
+  it.each<TamanoDePantalla>(['medio', 'amplio'])(
+    'tableta (%s): saldo con indicadores y dos paneles',
+    async (tamano) => {
+      const { raiz } = await montar(tamano);
+      expect(ranura(raiz, 'inicio-tableta')).not.toBeNull();
+      expect(ranura(raiz, 'saldo-e-indicadores')).not.toBeNull();
+      expect(raiz.querySelectorAll('[data-visual=indicadores] fin-indicador')).toHaveLength(4);
+      expect(ranura(raiz, 'carrusel-graficas')).not.toBeNull();
+      expect(ranura(raiz, 'recientes-lista')).not.toBeNull();
+      expect(visuales(raiz)).toEqual(
+        expect.arrayContaining([
+          'indicadores',
+          'flujo',
+          'categorias',
+          'tarjetas',
+          'presupuestos',
+          'deudores',
+          'agenda',
+        ]),
+      );
+    },
+  );
+
+  it('escritorio: cuatro indicadores, flujo y categorías, tabla densa y pestañas', async () => {
+    const { raiz } = await montar('expandido');
+    expect(ranura(raiz, 'inicio-escritorio')).not.toBeNull();
+    expect(raiz.querySelectorAll('[data-visual=indicadores] fin-indicador')).toHaveLength(4);
+    expect(raiz.querySelector('fin-indicador')?.getAttribute('data-disposicion')).toBe('horizontal');
+    expect(ranura(raiz, 'recientes-tarjeta')).not.toBeNull();
+    expect(ranura(raiz, 'barra-herramientas')).not.toBeNull();
+    expect(raiz.querySelector('fin-panel-derecho')).toBeNull();
+    expect(visuales(raiz)).toEqual([
+      'indicadores',
+      'flujo',
+      'categorias',
+      'tarjetas',
+      'presupuestos',
+      'deudores',
+      'agenda',
+    ]);
+  });
+
+  it('escritorio: las pestañas ofrecen Resumen, Explorar y Personalizar', async () => {
+    const { fachada } = await montar('expandido');
+    expect(fachada.opcionesDePestana().map((opcion) => opcion.value)).toEqual(['resumen', 'tablero', 'personalizar']);
+    fachada.elegirPestana('personalizar');
+    expect(fachada.pestana()).toBe('personalizar');
+    expect(fachada.customizing()).toBe(true);
+    fachada.elegirPestana('resumen');
+    expect(fachada.customizing()).toBe(false);
+    expect(fachada.enResumen()).toBe(true);
+  });
+
+  it('ultra: cuentas, próximos pagos y presupuestos van al panel derecho', async () => {
+    const { raiz } = await montar('ultra');
+    expect(ranura(raiz, 'inicio-ultra')).not.toBeNull();
+    const panel = raiz.querySelector('fin-panel-derecho')!;
+    expect(panel).not.toBeNull();
+    expect([...panel.querySelectorAll('[data-visual]')].map((nodo) => nodo.getAttribute('data-visual'))).toEqual([
+      'cuentas',
+      'agenda',
+      'presupuestos',
+    ]);
+    expect(raiz.querySelectorAll('[data-visual=indicadores] fin-indicador')).toHaveLength(5);
+    expect(raiz.querySelector('[data-visual=tendencia]')).not.toBeNull();
+  });
+
+  it('sin permisos no muestra visuales de resumen', async () => {
+    const { raiz } = await montar('expandido', [P.dashboard.ver]);
+    expect(visuales(raiz)).toEqual([]);
+    expect(ranura(raiz, 'sin-acceso')).not.toBeNull();
+  });
+
+  it('cada visual respeta su permiso', async () => {
+    const { raiz } = await montar('expandido', [P.dashboard.ver, P.dashboard.kpi.ingresos, P.personas.deudas.listar]);
+    expect(visuales(raiz)).toEqual(['indicadores', 'deudores']);
+    expect(raiz.querySelectorAll('fin-indicador')).toHaveLength(1);
+  });
+
+  it('el chip de periodo conserva la escala del tablero', async () => {
+    const { fachada } = await montar('compacto');
+    fachada.cambiarSeleccionDePeriodo({ granularidad: 'semana', desde: '2026-10-05', hasta: '2026-10-11' });
+    expect(fachada.scale()).toBe('week');
+    expect(fachada.anchor()).toBe('2026-10-05');
+    fachada.cambiarSeleccionDePeriodo({ granularidad: 'rango', desde: '2026-10-01', hasta: '2026-10-20' });
+    expect(fachada.scale()).toBe('week');
+    expect(fachada.seleccionDePeriodo().granularidad).toBe('semana');
+  });
+});
