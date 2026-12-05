@@ -54,6 +54,9 @@ jobs:
       - name: Pruebas de seguridad del Atlas
         run: pnpm test:atlas
 
+      - name: Pruebas de los scripts de publicación
+        run: pnpm test:scripts
+
       - name: Compilar
         run: pnpm build
 
