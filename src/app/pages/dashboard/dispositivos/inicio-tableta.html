@@ -1,0 +1,254 @@
+<div class="flex min-w-0 flex-col gap-4">
+  <h1 class="sr-only">{{ f.i18n.t('dashboard.greeting', { name: f.store.user()?.name?.split(' ')?.[0] ?? '' }) }}</h1>
+  <fin-bienvenida-beta />
+  <fin-inicio-avisos />
+  @if (!f.nadaQueMostrar()) {
+  <div class="flex items-center gap-3" data-slot="barra-tableta">
+    <fin-segmented
+      class="w-64 shrink-0"
+      data-tour="dashboard-vista"
+      [value]="f.pestana() === 'resumen' ? 'resumen' : 'tablero'"
+      [options]="f.opcionesDeVista()"
+      [ariaLabel]="f.i18n.t('dashboard.view.ariaLabel')"
+      (valueChange)="f.elegirPestana($event)"
+    />
+    <fin-selector-periodo
+      class="ms-auto"
+      data-tour="dashboard-periodo"
+      [conFlechas]="true"
+      [seleccion]="f.seleccionDePeriodo()"
+      (seleccionChange)="f.cambiarSeleccionDePeriodo($event)"
+    />
+    <button
+      hlmBtn
+      variant="outline"
+      type="button"
+      class="h-11 shrink-0 rounded-full px-4"
+      data-slot="abrir-filtros"
+      (click)="f.abrirHoja('filtros')"
+    >
+      <fin-icon name="filter" />{{ f.i18n.t('dashboard.filters.open') }} @if (f.filtrosActivos()) {
+      <span class="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{{ f.filtrosActivos() }}</span>
+      }
+    </button>
+    @if (f.puedePersonalizar() && !f.enResumen()) {
+    <button
+      hlmBtn
+      variant="outline"
+      type="button"
+      class="h-11 shrink-0 rounded-full px-4"
+      data-tour="dashboard-personalizar"
+      [attr.aria-pressed]="f.customizing()"
+      (click)="alternarPersonalizacion()"
+    >
+      <fin-icon name="settings" />{{ f.customizing() ? f.i18n.t('dashboard.actions.finish') :
+      f.i18n.t('dashboard.actions.customize') }}
+    </button>
+    }
+  </div>
+  @if (f.enResumen()) {
+  <div class="flex min-w-0 flex-col gap-4" data-slot="resumen-tableta">
+    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-stretch gap-4" data-slot="saldo-e-indicadores">
+      @if (f.puedeVerSaldo()) {
+      <fin-tarjeta-destacada
+        class="flex flex-col justify-center"
+        [etiqueta]="f.i18n.t('home.totalBalance')"
+        [cifra]="f.store.money(f.store.available())"
+        [(oculto)]="cifrasOcultas"
+      />
+      } @if (f.visuales().indicadores) { @if (f.cargandoSinDatos()) {
+      <fin-skeleton tipo="kpi" data-visual="indicadores" />
+      } @else {
+      <div class="grid grid-cols-2 gap-3" data-visual="indicadores">
+        @if (f.verKpis().ingresos) {
+        <fin-indicador
+          icono="arrowDown"
+          tono="exito"
+          disposicion="apilada"
+          [etiqueta]="f.i18n.t('summary.kpi.income')"
+          [valor]="f.dinero(f.income())"
+          [serie]="f.serieDeIngresos()"
+          [variacion]="f.cambioDeIngresos()"
+          [comparacion]="f.i18n.t('summary.kpi.vsPrevious')"
+        />
+        } @if (f.verKpis().gastos) {
+        <fin-indicador
+          icono="arrowUp"
+          tono="peligro"
+          disposicion="apilada"
+          [etiqueta]="f.i18n.t('summary.kpi.expense')"
+          [valor]="f.dinero(f.expense())"
+          [serie]="f.serieDeGastos()"
+          [variacion]="f.cambioDeGastos()"
+          [subirEsBueno]="false"
+          [comparacion]="f.i18n.t('summary.kpi.vsPrevious')"
+        />
+        } @if (f.verKpis().balance) {
+        <fin-indicador
+          icono="savings"
+          disposicion="apilada"
+          [etiqueta]="f.i18n.t('summary.kpi.net')"
+          [valor]="f.dinero(f.net())"
+          [serie]="f.serieDelNeto()"
+          [variacion]="f.cambioDelNeto()"
+          [comparacion]="f.i18n.t('summary.kpi.vsPrevious')"
+        />
+        <fin-indicador
+          icono="percent"
+          tono="aviso"
+          disposicion="apilada"
+          [etiqueta]="f.i18n.t('summary.kpi.savings')"
+          [valor]="f.tasaDeAhorro() === null ? '—' : f.tasaDeAhorro() + ' %'"
+          [variacion]="f.cambioDeLaTasa()"
+          [comparacion]="f.i18n.t('summary.kpi.vsPrevious')"
+        />
+        }
+      </div>
+      } }
+    </div>
+    <div class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-4">
+      @if (paginasDeResumen().length) {
+      <fin-carrusel-paginas
+        data-slot="carrusel-graficas"
+        [ariaLabel]="f.i18n.t('dashboard.view.charts')"
+        [etiquetas]="paginasDeResumen()"
+      >
+        @if (f.visuales().flujo) {
+        <section finPagina data-visual="flujo">
+          @if (f.cargandoSinDatos()) {
+          <fin-skeleton tipo="grafica" />
+          } @else {
+          <fin-chart-card
+            [title]="f.tituloDelFlujo()"
+            [description]="f.i18n.t('summary.flow.description')"
+            [option]="f.graficaDelFlujo()"
+            [hasData]="f.tramos().length > 0"
+            [empty]="f.i18n.t('summary.flow.empty')"
+            [height]="260"
+          />
+          }
+        </section>
+        } @if (f.visuales().categorias) {
+        <section finPagina data-visual="categorias">
+          @if (f.cargandoSinDatos()) {
+          <fin-skeleton tipo="lista" />
+          } @else {
+          <div class="grid h-full gap-2 rounded-card border border-border bg-card p-4 shadow-card">
+            <h2 class="text-sm font-bold">{{ f.i18n.t('summary.categories.title') }}</h2>
+            @if (f.categoryDistribution().length) {
+            <fin-chart
+              [option]="f.graficaDeCategorias()"
+              [height]="170"
+              [ariaLabel]="f.i18n.t('summary.categories.title')"
+              (pick)="f.datos.alternarCategoria($event)"
+            />
+            }
+            <div class="max-h-28 overflow-y-auto">
+              <fin-category-list
+                [items]="f.categoryDistribution()"
+                [selected]="f.globalCategory()"
+                [emptyText]="f.i18n.t('dashboard.widget.categories.empty')"
+                [ariaLabel]="f.i18n.t('dashboard.category.list.ariaLabel')"
+                (pick)="f.datos.alternarCategoria($event)"
+              />
+            </div>
+          </div>
+          }
+        </section>
+        } @if (f.puedeVerTendencia()) {
+        <section finPagina data-visual="tendencia">
+          <fin-chart-card
+            [title]="f.i18n.t('dashboard.widget.trend.title')"
+            [option]="f.tendenciaOption()"
+            [hasData]="f.timeline().length > 0"
+            [empty]="f.i18n.t('dashboard.widget.trend.empty')"
+            [height]="260"
+          />
+        </section>
+        }
+      </fin-carrusel-paginas>
+      }
+      <fin-inicio-recientes-lista [cantidad]="6" />
+    </div>
+    <div class="grid grid-cols-2 items-start gap-4" data-slot="detalles-tableta">
+      @if (f.visuales().tarjetas) {
+      <fin-resumen-tarjetas data-visual="tarjetas" />
+      } @if (f.visuales().presupuestos) {
+      <fin-inicio-presupuestos />
+      } @if (f.visuales().deudores) {
+      <fin-resumen-deudores data-visual="deudores" />
+      } @if (f.visuales().agenda) {
+      <fin-resumen-agenda data-visual="agenda" />
+      }
+    </div>
+  </div>
+  } @else {
+  <div class="flex min-w-0 flex-col gap-4" data-slot="explorar-tableta">
+    <fin-selector-de-tableros data-tour="tableros-selector" (elegido)="f.cambiarVista('tablero')" />
+    <fin-inicio-kpis />
+    <div class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-4">
+      @if (widgetsDelTablero().length) {
+      <fin-carrusel-paginas
+        data-slot="carrusel-tablero"
+        [ariaLabel]="f.i18n.t('dashboard.view.boardCharts')"
+        [etiquetas]="etiquetasDelTablero()"
+      >
+        @for (widget of widgetsDelTablero(); track widget.id) {
+        <section
+          finPagina
+          class="grid min-h-80 content-start gap-2 rounded-card border border-border bg-card p-4 shadow-card"
+        >
+          <header class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="min-w-0 truncate text-sm font-bold">{{ widget.title }}</h2>
+            @if (f.customizing()) {
+            <div class="flex flex-wrap items-center gap-2">
+              <fin-inicio-widget-controles [widget]="widget" />
+            </div>
+            }
+          </header>
+          @if (widget.type === 'categories' && !f.customizing()) {
+          <fin-inicio-categoria-local />
+          } @defer (on idle) {
+          <div class="flex h-72 min-h-0 flex-col overflow-auto">
+            <fin-inicio-widget-cuerpo [widget]="widget" />
+          </div>
+          } @placeholder {
+          <fin-skeleton tipo="grafica" />
+          }
+        </section>
+        }
+      </fin-carrusel-paginas>
+      }
+      <div class="grid min-w-0 gap-4">
+        @if (f.hayComparativos()) {
+        <fin-comparativos [datos]="f.datos" />
+        }
+        <fin-inicio-recientes-lista [cantidad]="6" />
+      </div>
+    </div>
+  </div>
+  } }
+</div>
+
+<fin-hoja
+  [titulo]="f.i18n.t('dashboard.filters.open')"
+  [abierta]="f.hoja() === 'filtros'"
+  (abiertaChange)="alCambiarHoja($event, 'filtros')"
+>
+  <fin-inicio-filtros class="grid grid-cols-2 gap-3" />
+</fin-hoja>
+
+<fin-hoja
+  [titulo]="f.i18n.t('dashboard.customize.sheetTitle')"
+  [abierta]="f.hoja() === 'personalizar'"
+  (abiertaChange)="alCambiarHoja($event, 'personalizar')"
+>
+  <div class="grid gap-3">
+    <fin-inicio-personalizar class="flex flex-wrap gap-2" />
+    <button hlmBtn type="button" class="h-11 rounded-full" (click)="f.customizing.set(false); f.cerrarHoja()">
+      {{ f.i18n.t('dashboard.customize.done') }}
+    </button>
+  </div>
+</fin-hoja>
+
+<fin-inicio-overlays />
