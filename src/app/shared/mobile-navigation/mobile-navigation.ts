@@ -16,7 +16,7 @@ export class MobileNavigationComponent {
   readonly expanded = input(false);
   readonly openMenu = output<void>();
   readonly shortcuts = computed(() =>
-    ['dashboard', 'movements', 'accounts']
+    ['dashboard', 'movements', 'accounts', 'calendar']
       .map((path) => this.items().find((item) => item.path === path))
       .filter((item) => item !== undefined),
   );

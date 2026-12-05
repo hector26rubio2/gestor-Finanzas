@@ -16,6 +16,7 @@ import { MovementFormComponent } from '@features/movement-form/movement-form';
 import { ADMIN_TABS } from '@pages/admin/admin-tabs';
 import { TablerosService } from '@pages/dashboard/tableros/tableros.service';
 import { CommandPaletteService } from '@shared/command-palette/command-palette.service';
+import { MobileNavigationComponent } from '@shared/mobile-navigation';
 import { TutorialService } from '@shared/tutorial';
 import { HlmAvatar, HlmAvatarFallback, HlmAvatarImage } from '@spartan-ng/helm/avatar';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -96,6 +97,7 @@ function guardarGruposCerrados(grupos: ReadonlySet<string>): void {
     HlmSidebarMenuSub,
     HlmSidebarMenuSubButton,
     HlmSidebarMenuSubItem,
+    MobileNavigationComponent,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
@@ -199,13 +201,6 @@ export class ShellComponent {
   readonly tableros = inject(TablerosService);
   readonly allowed = seccionesPermitidas();
   readonly groups = computed(() => [...new Set(this.allowed().map((n) => n.group))]);
-  readonly mobilePrimary = computed(() => {
-    const priority = ['dashboard', 'movements', 'accounts', 'calendar'];
-    return priority.flatMap((path) => {
-      const item = this.allowed().find((entry) => entry.path === path);
-      return item ? [item] : [];
-    });
-  });
   items(group: string) {
     return this.allowed().filter((i) => i.group === group);
   }

@@ -14,6 +14,7 @@ import { DataTableComponent, FinTableCellDirective } from '@ui/data-table';
 import { KpiComponent } from '@ui/kpi';
 import { SkeletonComponent } from '@ui/skeleton';
 import { OverlayComponent } from '@ui/overlay';
+import { EmptyStateComponent } from '@ui/empty-state';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { ChartComponent } from '@ui/chart';
 import { FieldComponent } from '@ui/field';
@@ -58,6 +59,7 @@ type VistaDelTablero = (typeof VISTAS_DEL_TABLERO)[number];
     HlmAlertImports,
     SkeletonComponent,
     HlmButton,
+    EmptyStateComponent,
     HlmInput,
     FormsModule,
     RouterLink,
@@ -174,6 +176,7 @@ export class DashboardComponent extends DashboardKpis {
       this.caps.allows(P.dashboard.kpi.recuento) ||
       (this.customKpis().length > 0 && this.caps.allows(P.dashboard.widget.propios)),
   );
+  readonly mostrarKpis = computed(() => this.customizing() || (this.algunKpi() && this.kpiFlowVisible().length > 0));
   readonly fixedKpiItems = computed(() =>
     construirKpisFijos({
       allows: (permiso) => this.caps.allows(permiso),
@@ -258,6 +261,11 @@ export class DashboardComponent extends DashboardKpis {
     ),
   );
   readonly hayComparativos = computed(() => this.hayVariacion() || this.caps.allows(P.dashboard.tabla.ver));
+  readonly sinDatos = computed(() => !this.datos.cargandoPeriodo() && this.movements().length === 0);
+  abrirPrimerMovimiento(): void {
+    const accountId = this.accountId();
+    this.store.open('expense', accountId === 'all' ? undefined : accountId);
+  }
 
   readonly algunWidget = computed(() =>
     [

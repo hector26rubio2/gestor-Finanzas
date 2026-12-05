@@ -58,7 +58,7 @@ import { Pantalla } from '@ui/pantalla';
           *hlmDialogPortal="let ctx"
           [showCloseButton]="false"
           data-superficie="dialogo"
-          class="flex max-h-[calc(100dvh-2rem)] w-[min(48rem,calc(100vw-2rem))] max-w-none flex-col gap-0 p-0 sm:max-w-none"
+          class="finance-form-dialog flex max-h-[calc(100dvh-2rem)] w-[min(48rem,calc(100vw-2rem))] max-w-none flex-col gap-0 p-0 sm:max-w-none"
         >
           <header class="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-5">
             <h2 hlmDialogTitle class="text-lg font-semibold">{{ title() }}</h2>
@@ -116,7 +116,7 @@ import { Pantalla } from '@ui/pantalla';
                 : 'data-[side=right]:sm:max-w-xl'
           "
           [style.width.px]="ancho()"
-          class="w-full gap-0 p-0 max-[599px]:!w-screen max-[599px]:!max-w-none"
+          class="finance-inspector w-full gap-0 p-0 max-[599px]:!w-screen max-[599px]:!max-w-none"
         >
           <div
             role="separator"

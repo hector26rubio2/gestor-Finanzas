@@ -98,8 +98,14 @@ try {
         'Drawer must restore focus',
       );
     }
-    await page.getByRole('button', { name: 'Nuevo movimiento', exact: true }).click();
-    const dialog = page.locator('.finance-form-dialog');
+    await page.goto(`${base}/movements`, { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-responsive-content]').waitFor();
+    await page
+      .locator('button:visible', { hasText: /^\s*Nuevo movimiento\s*$/ })
+      .or(page.locator('button[aria-label="Nuevo movimiento"]:visible'))
+      .first()
+      .click();
+    const dialog = page.locator('[data-superficie]').first();
     await dialog.waitFor();
     const box = await dialog.boundingBox();
     assert.ok(

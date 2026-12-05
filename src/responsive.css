@@ -1,6 +1,50 @@
 [data-responsive-content] {
   container: finance / inline-size;
 }
+[data-page] {
+  min-width: 0;
+}
+[data-page] > header {
+  gap: 16px;
+}
+fin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+fin-kpi-grid > * {
+  min-width: 0;
+}
+fin-flow-item {
+  grid-column: span 12;
+}
+
+@container finance (min-width: 650px) {
+  fin-flow-item {
+    grid-column: span var(--cols-medio);
+  }
+}
+@container finance (min-width: 650px) and (max-width: 1099px) {
+  fin-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container finance (min-width: 1100px) {
+  fin-flow-item {
+    grid-column: span var(--cols);
+  }
+}
+
+@container finance (max-width: 900px) {
+  app-calendar-tab > section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  app-calendar-tab > section > div:first-child {
+    height: clamp(560px, 70dvh, 760px);
+  }
+}
+
 @container finance (min-width: 1600px) {
   fin-resumen {
     display: grid;
@@ -113,5 +157,74 @@
   }
   [data-page] {
     gap: 22px;
+  }
+}
+
+@media (max-width: 1199px) {
+  [data-page='workspace'] {
+    height: auto;
+    min-height: calc(100dvh - 120px);
+  }
+  [data-page='workspace'] fin-table {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --mobile-navigation-clearance: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+  [data-responsive-content] {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  }
+  [data-responsive-content] h1 {
+    font-size: clamp(1.35rem, 5vw, 1.8rem);
+  }
+  [data-page] > header {
+    align-items: stretch;
+  }
+  [data-page] > header > div:last-child {
+    flex-wrap: wrap;
+  }
+  fin-filter-panel > section {
+    align-items: stretch;
+  }
+  fin-filter-panel hlm-toggle-group {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  fin-filter-panel hlm-toggle-group button {
+    flex-shrink: 0;
+  }
+  .finance-form-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    border: 0;
+  }
+  .finance-form-dialog header,
+  .finance-inspector header {
+    padding: 16px;
+  }
+  .finance-form-dialog ng-scrollbar > *,
+  .finance-inspector ng-scrollbar > * {
+    min-width: 0;
+  }
+  .finance-form-dialog [data-form-body],
+  .finance-inspector [data-form-body] {
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .finance-inspector {
+    width: 100vw;
+    max-width: 100vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  fin-mobile-navigation * {
+    transition: none;
   }
 }

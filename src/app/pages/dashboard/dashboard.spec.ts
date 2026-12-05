@@ -8,6 +8,7 @@ import { AppStore } from '@core/state';
 import { DashboardLayoutService } from '@shared/tablero/dashboard-layout.service';
 import { DashboardComponent } from './dashboard';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
+import { todayIso } from '@core/utils';
 
 describe('DashboardComponent y las cifras del servidor', () => {
   const dinero = (amount: string) => ({ amount, currency: 'COP' });
@@ -28,6 +29,22 @@ describe('DashboardComponent y las cifras del servidor', () => {
     asOf: '2026-08-31',
   };
 
+  function movimientosDePrueba() {
+    return [todayIso(), '2026-03-10'].map(
+      (date, indice) =>
+        ({
+          id: `movimiento-${indice}`,
+          date,
+          description: 'Mercado',
+          accountId: indice === 0 ? 'cuenta-uno' : 'banco',
+          category: 'Mercado',
+          kind: 'expense',
+          amount: -50000,
+          status: 'confirmed',
+        }) as never,
+    );
+  }
+
   function montar(api: Partial<FinanceApiClient> = {}, parametros: Record<string, string> = {}) {
     window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'https://api.example.test' };
     TestBed.resetTestingModule();
@@ -46,11 +63,18 @@ describe('DashboardComponent y las cifras del servidor', () => {
             queryParamMap: of(convertToParamMap(parametros)),
           },
         },
-        { provide: FinanceApiClient, useValue: { dashboard: vi.fn(() => of(dashboard)), ...api } },
+        {
+          provide: FinanceApiClient,
+          useValue: { dashboard: vi.fn(() => of(dashboard)), saveDashboardLayout: vi.fn(() => of(null)), ...api },
+        },
       ],
     });
     const store = TestBed.inject(AppStore);
     store.user.set({ ...USUARIO_DE_PRUEBA, capabilities: [P.dashboard.ver, P.dashboard.tabla.ver] });
+    store.data.update((datos) => ({
+      ...datos,
+      movements: movimientosDePrueba(),
+    }));
     return TestBed.createComponent(DashboardComponent);
   }
 
@@ -126,8 +150,41 @@ describe('DashboardComponent y las cifras del servidor', () => {
     const sinMovimientos = { items: [], page: 1, size: 100, total: 0, totalPages: 0, hasNext: false };
     const permisos = [P.dashboard.ver, P.dashboard.tabla.ver, P.dashboard.kpi.gastos, P.dashboard.widget.flujo];
 
-    function montarListo(parametros: Record<string, string> = {}, capacidades: string[] = permisos) {
-      const api = { dashboard: vi.fn(() => of(dashboard)), movements: vi.fn(() => of(sinMovimientos)) };
+    const conMovimiento = {
+      ...sinMovimientos,
+      total: 1,
+      totalPages: 1,
+      items: [
+        {
+          id: 'movimiento-remoto',
+          date: todayIso(),
+          kind: 0,
+          effect: 0,
+          flow: 0,
+          amount: {
+            original: { amount: '50000', currency: 'COP' },
+            base: { amount: '50000', currency: 'COP' },
+            rate: '1',
+            rateAsOf: todayIso(),
+          },
+          links: {},
+          linkNames: {},
+          origin: 0,
+          description: 'Mercado',
+          createdAt: `${todayIso()}T00:00:00Z`,
+          reversalOf: null,
+          reversedBy: null,
+          purchaseApr: null,
+        },
+      ],
+    };
+
+    function montarListo(
+      parametros: Record<string, string> = {},
+      capacidades: string[] = permisos,
+      pagina: unknown = sinMovimientos,
+    ) {
+      const api = { dashboard: vi.fn(() => of(dashboard)), movements: vi.fn(() => of(pagina)) };
       const fixture = montar(api as Partial<FinanceApiClient>, parametros);
       const store = TestBed.inject(AppStore);
       store.user.set({ ...USUARIO_DE_PRUEBA, capabilities: capacidades });
@@ -177,7 +234,7 @@ describe('DashboardComponent y las cifras del servidor', () => {
     });
 
     it('pide el año anterior solo al abrir Explorar, donde están los comparativos', async () => {
-      const { api, fixture, raiz } = montarListo();
+      const { api, fixture, raiz } = montarListo({}, permisos, conMovimiento);
       fixture.detectChanges();
       await fixture.whenStable();
       const anioAnterior = fixture.componentInstance.periodo.rangoDelAnioAnterior().start;
@@ -186,7 +243,6 @@ describe('DashboardComponent y las cifras del servidor', () => {
       fixture.componentInstance.cambiarVista('tablero');
       fixture.detectChanges();
       await fixture.whenStable();
-
       expect(desdeDeLasLlamadas(api)).toContain(anioAnterior);
       expect(raiz.querySelector('fin-comparativos')).not.toBeNull();
     });
@@ -216,6 +272,68 @@ describe('DashboardComponent y las cifras del servidor', () => {
       expect(diseno.disenoActualJson()).toBe(guardado);
       expect(diseno.widgetFlow()[0]).toMatchObject({ id: 'categories', cols: 12, height: 420 });
       expect(diseno.hiddenWidgets()).toEqual(['trend']);
+    });
+  });
+
+  describe('KPI fijos ocultables y estado vacío', () => {
+    beforeEach(() => localStorage.clear());
+
+    function montarConKpis(api: Partial<FinanceApiClient> = {}, parametros: Record<string, string> = {}) {
+      const fixture = montar(api, parametros);
+      TestBed.inject(AppStore).user.set({
+        ...USUARIO_DE_PRUEBA,
+        capabilities: [
+          P.dashboard.ver,
+          P.dashboard.tabla.ver,
+          P.dashboard.kpi.balance,
+          P.dashboard.kpi.ingresos,
+          P.dashboard.kpi.gastos,
+          P.dashboard.kpi.recuento,
+          P.dashboard.widget.deshabilitar,
+        ],
+      });
+      return fixture;
+    }
+
+    it('un KPI fijo se puede ocultar con el cierre y volver desde el panel de personalizar', async () => {
+      const fixture = montarConKpis();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const componente = fixture.componentInstance;
+      const claves = () => componente.kpiFlowVisible().map((item) => item.id);
+
+      expect(claves()).toContain('fixed:balance');
+
+      componente.ocultarKpi('fixed:balance');
+      expect(claves()).not.toContain('fixed:balance');
+      expect(componente.kpisOcultos().map((kpi) => kpi.id)).toEqual(['fixed:balance']);
+
+      componente.mostrarKpi('fixed:balance');
+      expect(claves()).toContain('fixed:balance');
+    });
+
+    it('sin movimientos en el periodo el tablero muestra el estado vacío', async () => {
+      const sinMovimientos = {
+        items: [],
+        page: 1,
+        size: 100,
+        total: 0,
+        totalPages: 0,
+        hasNext: false,
+        nextCursor: null,
+      };
+      const fixture = montarConKpis({ movements: vi.fn(() => of(sinMovimientos)) }, { tablero: 'abc' });
+      TestBed.inject(AppStore).data.update((datos) => ({ ...datos, movements: [] }));
+      TestBed.inject(AppStore).remoteState.set('ready');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const raiz = fixture.nativeElement as HTMLElement;
+
+      expect(raiz.querySelector('fin-empty')).not.toBeNull();
+      expect(raiz.querySelector('fin-kpi-strip')).toBeNull();
     });
   });
 });

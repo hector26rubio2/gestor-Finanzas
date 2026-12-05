@@ -1,12 +1,29 @@
-<nav [attr.aria-label]="i18n.t('shell.primaryNav')">
+<nav
+  data-slot="barra-inferior"
+  class="fixed inset-x-1 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 grid h-[4.65rem] grid-cols-5 items-stretch rounded-[1.4rem] border border-border/80 bg-card/95 p-1 shadow-pop backdrop-blur-xl"
+  [attr.aria-label]="i18n.t('shell.primaryNav')"
+>
   @for (item of shortcuts(); track item.path) {
-  <a [routerLink]="'/' + item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
-    <fin-icon [name]="item.icon" />
-    <span>{{ i18n.t('nav.' + item.path) }}</span>
+  <a
+    [routerLink]="'/' + item.path"
+    routerLinkActive="bg-primary text-primary-foreground shadow-sm"
+    ariaCurrentWhenActive="page"
+    class="relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-[1rem] px-0 text-xs font-semibold tracking-tighter text-muted-foreground no-underline transition-colors"
+    [attr.aria-label]="i18n.t('nav.' + item.path)"
+  >
+    <fin-icon [name]="item.icon" class="[--icon-size:21px]" />
+    <span class="line-clamp-2 w-full text-center leading-tight break-words">{{ i18n.t('nav.' + item.path) }}</span>
   </a>
   }
-  <button type="button" [attr.aria-expanded]="expanded()" aria-controls="primary-navigation" (click)="openMenu.emit()">
-    <fin-icon name="menu" />
-    <span>{{ i18n.t('shell.openMenu') }}</span>
+  <button
+    type="button"
+    class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-[1rem] px-0 text-xs font-semibold tracking-tighter text-muted-foreground"
+    [attr.aria-expanded]="expanded()"
+    aria-controls="primary-navigation"
+    [attr.aria-label]="i18n.t('shell.openMenu')"
+    (click)="openMenu.emit()"
+  >
+    <fin-icon name="menu" class="[--icon-size:21px]" />
+    <span class="line-clamp-2 w-full text-center leading-tight break-words">{{ i18n.t('shell.openMenu') }}</span>
   </button>
 </nav>
