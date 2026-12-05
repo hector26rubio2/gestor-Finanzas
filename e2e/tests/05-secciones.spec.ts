@@ -76,18 +76,22 @@ test.describe('Secciones', () => {
     await page.locator('[data-tour=calendario-hoy]').click();
     const dia = page
       .locator('[data-slot=calendar-day]')
-      .filter({ has: page.locator('span:not(.sr-only)') })
+      .filter({ has: page.locator('[data-slot=calendar-movement]') })
       .first();
     await expect(dia).toBeVisible();
-    const recortadas = await dia
-      .locator('span:not(.sr-only)')
-      .evaluateAll(
-        (lineas) =>
-          lineas.filter(
-            (linea) => linea.getBoundingClientRect().height + 0.5 < parseFloat(getComputedStyle(linea).lineHeight),
-          ).length,
-      );
-    expect(recortadas, 'líneas del día cortadas').toBe(0);
+    const alturas = await dia.locator('span:not(.sr-only)').evaluateAll((lineas) =>
+      lineas
+        .filter((linea) => linea.checkVisibility())
+        .map((linea) => ({
+          alto: linea.getBoundingClientRect().height,
+          renglon: parseFloat(getComputedStyle(linea).lineHeight),
+        })),
+    );
+    expect(alturas.length, 'el día muestra sus movimientos').toBeGreaterThan(0);
+    expect(
+      alturas.filter(({ alto, renglon }) => alto + 0.5 < renglon),
+      'líneas del día cortadas',
+    ).toEqual([]);
     await dia.click();
     await expect(page.getByText(/Agenda del|Detalle del movimiento/).first()).toBeVisible();
   });
