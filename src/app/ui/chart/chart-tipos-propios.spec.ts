@@ -55,8 +55,6 @@ describe('fin-chart, los tipos custom, lines y map', () => {
     ['lines', lineas],
     ['custom', propia],
   ])('«%s» carga su módulo bajo demanda y pinta', async (tipo, opcion) => {
-    expect(modulosFaltantes(opcion as object)).toContain(tipo);
-
     const montado = pruebaRender(ChartComponent);
     montado.fixture.componentRef.setInput('option', opcion);
     montado.cambios();
@@ -66,6 +64,7 @@ describe('fin-chart, los tipos custom, lines y map', () => {
       () => expect((getInstanceByDom(lienzo())?.getOption()?.['series'] as { type: string }[])?.[0]?.type).toBe(tipo),
       { timeout: 5000 },
     );
+    expect(modulosFaltantes(opcion as object)).not.toContain(tipo);
   });
 
   it('el mapa registrado es propio y sus zonas coinciden con las que usa el constructor', async () => {
