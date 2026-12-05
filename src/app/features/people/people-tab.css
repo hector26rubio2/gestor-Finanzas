@@ -2,6 +2,87 @@
   min-width: 0;
 }
 
+.people-overview {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.people-layout {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.people-list {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.people-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.people-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 4.5rem;
+  padding: 0.75rem;
+  text-align: start;
+}
+
+.people-row:hover {
+  background: var(--accent-soft);
+}
+
+.people-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+
+.people-copy strong,
+.people-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.people-copy small {
+  color: var(--muted-foreground);
+}
+
+.people-state {
+  justify-self: start;
+  margin-top: 0.25rem;
+}
+
+.people-amount {
+  flex: none;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.people-chevron {
+  color: var(--muted-foreground);
+}
+
+.people-empty {
+  padding: 2rem 1rem;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.people-chart {
+  display: none;
+}
+
 fin-kpi-grid,
 fin-chart-card,
 fin-table-zone {
@@ -39,36 +120,51 @@ fin-table-zone {
   section > h2 {
     margin-top: 0.25rem;
   }
+
+  .people-secondary,
+  [data-legacy-chart] {
+    display: none;
+  }
+
+  .people-row {
+    gap: 0.625rem;
+  }
+
+  .people-amount {
+    max-width: 7rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 @media (min-width: 1280px) {
   :host {
     display: grid;
-    grid-template-columns: minmax(19rem, 0.72fr) minmax(0, 1.28fr);
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 1rem;
   }
 
-  :host > fin-zona-de-carga:first-child,
-  :host > [role='note'] {
-    grid-column: 1 / -1;
+  .people-layout {
+    grid-template-columns: minmax(20rem, 0.9fr) minmax(0, 1.1fr);
   }
 
-  :host > fin-chart-card {
-    grid-column: 1;
-    position: sticky;
-    top: 0;
+  .people-chart {
+    display: block;
   }
 
-  :host > section {
-    grid-column: 2;
+  [data-legacy-chart] {
+    display: none;
   }
 }
 
 @media (min-width: 1920px) {
   :host {
-    grid-template-columns: minmax(23rem, 0.8fr) minmax(0, 1.7fr);
     gap: 1.25rem;
+  }
+
+  .people-layout {
+    grid-template-columns: minmax(28rem, 0.8fr) minmax(0, 1.2fr);
   }
 
   fin-kpi-grid {

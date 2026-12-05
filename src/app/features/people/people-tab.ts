@@ -1,4 +1,4 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, inject, computed, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { DataTableComponent, FinTableRowDetailDirective } from '@ui/data-table';
 import { KpiComponent } from '@ui/kpi';
@@ -15,6 +15,12 @@ import { PeopleStore } from './people.store';
 import { AbonoDeDeuda, Comportamiento, DeudaConPersona, comportamientoDePago, masAtrasado } from './deudas';
 import { monedasDe, totalesEnOtrasMonedas } from './otras-monedas';
 import { ChartCardComponent, ChartThemeService, barrasHorizontales } from '@ui/chart';
+import { AvatarInicialesComponent } from '@ui/avatar';
+import { ChipEstadoComponent, TonoDeEstado } from '@ui/chips';
+import { IconComponent } from '@ui/icon';
+import { SegmentedComponent, SegmentedOption } from '@ui/segmented';
+import type { Person } from '@core/state';
+import { personasDeVista, saldoPrincipal, tonoDeComportamiento, VistaDePersonas } from './personas-visuales';
 
 @Component({
   selector: 'app-people-tab',
@@ -27,6 +33,10 @@ import { ChartCardComponent, ChartThemeService, barrasHorizontales } from '@ui/c
     KpiGridComponent,
     TableZoneComponent,
     ZonaDeCargaComponent,
+    AvatarInicialesComponent,
+    ChipEstadoComponent,
+    IconComponent,
+    SegmentedComponent,
   ],
   templateUrl: './people-tab.html',
   styleUrl: './people-tab.css',
@@ -40,6 +50,13 @@ export class PeopleTabComponent {
   readonly cargando = this.people.cargando;
   readonly cargandoOActualizando = computed(() => this.people.cargando() || this.people.refrescando());
   readonly posicionesListas = computed(() => !this.people.cargando());
+  readonly vista = signal<VistaDePersonas>('personas');
+  readonly opcionesDeVista = computed<readonly SegmentedOption[]>(() => [
+    { value: 'personas', label: this.i18n.t('people.kpi.count.label') },
+    { value: 'me-deben', label: this.i18n.t('people.kpi.owed.label') },
+    { value: 'debo', label: this.i18n.t('people.column.owing') },
+  ]);
+  readonly personasVisibles = computed(() => personasDeVista(this.people.personas(), this.vista()));
 
   constructor() {
     this.people.solicitar();
@@ -157,4 +174,19 @@ export class PeopleTabComponent {
       ? { name: peor.persona, days: peor.atrasadas, hintKey: 'people.kpi.slowest.hint.installments' }
       : { name: this.i18n.t('people.kpi.slowest.none'), days: 0, hintKey: 'people.kpi.slowest.hint.upToDate' };
   });
+  cambiarVista(valor: string): void {
+    this.vista.set(valor as VistaDePersonas);
+  }
+  relacionVisual(persona: Person): string {
+    return this.i18n.t(
+      saldoPrincipal(persona, this.vista()).tipo === 'owed' ? 'people.column.owed' : 'people.column.owing',
+    );
+  }
+  importeVisual(persona: Person): string {
+    return this.store.money(saldoPrincipal(persona, this.vista()).valor);
+  }
+  estadoVisual(personaId: string): { texto: string; tono: TonoDeEstado } {
+    const estado = comportamientoDePago(this.deudasDe(personaId));
+    return { texto: this.textoDeComportamiento(estado), tono: tonoDeComportamiento(estado.estado) };
+  }
 }

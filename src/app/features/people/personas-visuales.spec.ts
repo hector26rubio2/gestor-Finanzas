@@ -1,0 +1,30 @@
+import type { Person } from '@core/state';
+import { describe, expect, it } from 'vitest';
+import { personasDeVista, saldoPrincipal, tonoDeComportamiento } from './personas-visuales';
+
+const personas: Person[] = [
+  { id: '1', name: 'Ana', owed: 250000, owing: 0 },
+  { id: '2', name: 'Carlos', owed: 0, owing: 180000 },
+  { id: '3', name: 'Laura', owed: 500000, owing: 120000 },
+];
+
+describe('vista visual de personas', () => {
+  it('filtra quién debe y a quién se debe sin ocultar la vista completa', () => {
+    expect(personasDeVista(personas, 'personas')).toEqual(personas);
+    expect(personasDeVista(personas, 'me-deben').map((persona) => persona.name)).toEqual(['Ana', 'Laura']);
+    expect(personasDeVista(personas, 'debo').map((persona) => persona.name)).toEqual(['Carlos', 'Laura']);
+  });
+
+  it('elige el saldo de la pestaña y el mayor saldo en la vista completa', () => {
+    expect(saldoPrincipal(personas[2], 'me-deben')).toEqual({ tipo: 'owed', valor: 500000 });
+    expect(saldoPrincipal(personas[2], 'debo')).toEqual({ tipo: 'owing', valor: 120000 });
+    expect(saldoPrincipal(personas[2], 'personas')).toEqual({ tipo: 'owed', valor: 500000 });
+  });
+
+  it('asigna un tono a cada estado de pago', () => {
+    expect(tonoDeComportamiento('atrasado')).toBe('peligro');
+    expect(tonoDeComportamiento('alDia')).toBe('exito');
+    expect(tonoDeComportamiento('sinPlazo')).toBe('aviso');
+    expect(tonoDeComportamiento('sinDeudas')).toBe('neutro');
+  });
+});

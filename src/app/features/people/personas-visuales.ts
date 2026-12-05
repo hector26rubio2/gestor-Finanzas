@@ -1,0 +1,30 @@
+import type { Person } from '@core/state';
+import type { TonoDeEstado } from '@ui/chips';
+import type { Comportamiento } from './deudas';
+
+export type VistaDePersonas = 'personas' | 'me-deben' | 'debo';
+
+export function personasDeVista(personas: readonly Person[], vista: VistaDePersonas): readonly Person[] {
+  if (vista === 'me-deben') return personas.filter((persona) => persona.owed > 0);
+  if (vista === 'debo') return personas.filter((persona) => persona.owing > 0);
+  return personas;
+}
+
+export function saldoPrincipal(persona: Person, vista: VistaDePersonas): { tipo: 'owed' | 'owing'; valor: number } {
+  if (vista === 'me-deben') return { tipo: 'owed', valor: persona.owed };
+  if (vista === 'debo') return { tipo: 'owing', valor: persona.owing };
+  return persona.owed >= persona.owing
+    ? { tipo: 'owed', valor: persona.owed }
+    : { tipo: 'owing', valor: persona.owing };
+}
+
+const TONO_POR_ESTADO: Readonly<Record<Comportamiento['estado'], TonoDeEstado>> = {
+  atrasado: 'peligro',
+  alDia: 'exito',
+  sinPlazo: 'aviso',
+  sinDeudas: 'neutro',
+};
+
+export function tonoDeComportamiento(estado: Comportamiento['estado']): TonoDeEstado {
+  return TONO_POR_ESTADO[estado];
+}

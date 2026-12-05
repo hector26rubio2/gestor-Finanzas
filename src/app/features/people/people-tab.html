@@ -1,5 +1,44 @@
+<section class="people-overview" [attr.aria-label]="i18n.t('people.table.title')">
+  <fin-segmented
+    estilo="acento"
+    [value]="vista()"
+    [options]="opcionesDeVista()"
+    [ariaLabel]="i18n.t('people.table.title')"
+    (valueChange)="cambiarVista($event)"
+  />
+  <div class="people-layout">
+    <ul class="people-list">
+      @for (persona of personasVisibles(); track persona.id) {
+      <li>
+        <button type="button" class="people-row" (click)="store.inspect('person', persona.id)">
+          <fin-avatar [nombre]="persona.name" />
+          <span class="people-copy">
+            <strong>{{ persona.name }}</strong>
+            <small>{{ relacionVisual(persona) }}</small>
+            <fin-chip-estado class="people-state" [tono]="estadoVisual(persona.id).tono"
+              >{{ estadoVisual(persona.id).texto }}</fin-chip-estado
+            >
+          </span>
+          <strong class="people-amount">{{ importeVisual(persona) }}</strong>
+          <fin-icon name="next" class="people-chevron" />
+        </button>
+      </li>
+      } @empty {
+      <li class="people-empty">{{ i18n.t('people.noData') }}</li>
+      }
+    </ul>
+    <fin-chart-card
+      class="people-chart"
+      [title]="i18n.t('people.chart.balances')"
+      [description]="i18n.t('people.chart.balancesHint')"
+      [option]="balancesOption()"
+      [hasData]="hasBalances()"
+      [empty]="i18n.t('people.chart.empty')"
+    />
+  </div>
+</section>
 <fin-zona-de-carga
-  class="shrink-0 max-[599px]:order-1"
+  class="people-secondary shrink-0 max-[599px]:order-1"
   tipo="kpi"
   [filas]="4"
   [cargando]="cargandoOActualizando()"
@@ -56,6 +95,7 @@
 </div>
 }
 <fin-chart-card
+  data-legacy-chart
   class="shrink-0 max-[599px]:order-4"
   [title]="i18n.t('people.chart.balances')"
   [description]="i18n.t('people.chart.balancesHint')"
@@ -63,7 +103,10 @@
   [hasData]="hasBalances()"
   [empty]="i18n.t('people.chart.empty')"
 />
-<section class="grid shrink-0 gap-2 max-[599px]:order-3" [attr.aria-label]="i18n.t('people.table.title')">
+<section
+  class="people-secondary grid shrink-0 gap-2 max-[599px]:order-3"
+  [attr.aria-label]="i18n.t('people.table.title')"
+>
   <h2 class="text-base font-semibold">{{ i18n.t('people.table.title') }}</h2>
   <p class="text-xs text-muted-foreground">{{ i18n.t('people.table.hint') }}</p>
   <fin-table-zone data-tour="personas-tabla" class="min-h-[360px]">
