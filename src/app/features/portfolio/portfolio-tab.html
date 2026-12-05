@@ -1,7 +1,7 @@
 <fin-zona-de-carga
   class="shrink-0 max-[599px]:order-1"
   tipo="kpi"
-  [filas]="4"
+  [filas]="3"
   [cargando]="cargando()"
   [hayDatos]="hayInversiones()"
   [vacioEnContenido]="true"
@@ -20,18 +20,11 @@
       [hint]="valueHint()"
     />
     <fin-kpi
-      [label]="i18n.t('portfolio.kpi.return.label')"
-      [icon]="gainIcon()"
-      [tone]="gainTone()"
-      [value]="investmentReturn()"
-      [hint]="i18n.t('portfolio.kpi.return.hint')"
-    />
-    <fin-kpi
       [label]="i18n.t('portfolio.kpi.gain.label')"
       [icon]="gainIcon()"
       [tone]="gainTone()"
       [value]="store.money(investmentGain())"
-      [hint]="i18n.t('portfolio.kpi.gain.hint')"
+      [hint]="i18n.t('portfolio.kpi.gain.hint', { rate: investmentReturn() })"
     />
   </fin-kpi-grid>
 </fin-zona-de-carga>
