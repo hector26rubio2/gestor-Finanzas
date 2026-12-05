@@ -1,0 +1,117 @@
+[data-responsive-content] {
+  container: finance / inline-size;
+}
+@container finance (min-width: 1600px) {
+  fin-resumen {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(300px, 0.9fr);
+    align-items: start;
+  }
+  fin-resumen > fin-kpi-grid,
+  fin-resumen > fin-skeleton {
+    grid-column: 1 / -1;
+  }
+  fin-resumen .summary-analysis,
+  fin-resumen .summary-details,
+  fin-resumen .summary-context {
+    display: contents;
+  }
+  fin-resumen .summary-analysis > fin-chart-card {
+    grid-column: span 2;
+  }
+  fin-resumen [data-slot='categorias'] {
+    min-height: 360px;
+  }
+  app-accounts-tab,
+  app-people-tab,
+  app-portfolio-tab {
+    display: grid;
+    grid-template-columns: minmax(360px, 1fr) minmax(0, 2fr);
+    align-content: start;
+    overflow: visible;
+  }
+  app-accounts-tab > *,
+  app-people-tab > fin-kpi-grid,
+  app-portfolio-tab > fin-kpi-grid {
+    grid-column: 1 / -1;
+  }
+  app-accounts-tab > [data-responsive-charts],
+  app-portfolio-tab > [data-responsive-charts] {
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  app-accounts-tab > fin-table-zone,
+  app-portfolio-tab > fin-table-zone {
+    grid-column: 2;
+    min-height: 620px;
+  }
+  app-people-tab > fin-chart-card {
+    grid-column: 1;
+  }
+  app-people-tab > fin-table-zone {
+    grid-column: 2;
+    min-height: 480px;
+  }
+  app-calendar-tab > section {
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 24%);
+  }
+  app-planning-tab [data-responsive-planning] {
+    grid-template-columns: minmax(360px, 23%) minmax(0, 1fr);
+    align-items: start;
+  }
+  app-planning-tab [data-responsive-planning] > aside {
+    position: sticky;
+    top: 80px;
+  }
+  app-reports-tab [data-responsive-reports] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  app-reports-tab [data-responsive-reports] > * {
+    grid-column: auto;
+  }
+  app-notifications-tab > section > section > ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  app-notifications-tab li {
+    min-width: 0;
+    border-inline-end: 1px solid var(--line);
+  }
+  app-preferences-tab > hlm-tabs {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    align-items: start;
+  }
+  app-preferences-tab > hlm-tabs > hlm-tabs-list {
+    flex-direction: column;
+    height: auto;
+    align-items: stretch;
+    border-bottom: 0;
+    position: sticky;
+    top: 80px;
+    padding: 8px;
+    background: var(--surface);
+    border-radius: var(--radius);
+  }
+  app-preferences-tab > hlm-tabs > hlm-tabs-list button {
+    justify-content: start;
+    min-height: 44px;
+  }
+  app-admin-summary-tab {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  app-admin-summary-tab > section {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1920px) {
+  [data-responsive-content] {
+    padding-inline: clamp(28px, 2vw, 64px);
+  }
+  [data-page] {
+    gap: 22px;
+  }
+}

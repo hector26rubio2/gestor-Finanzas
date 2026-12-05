@@ -7,6 +7,7 @@ import { P, RUNTIME_CONFIG } from '@core/session';
 import { CAPABILITIES, AppStore, navigation } from '@core/state';
 import { DashboardComponent } from './dashboard';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
+import { todayIso } from '@core/utils';
 
 function preparar(permisos: readonly string[]) {
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'http://api.test' };
@@ -15,11 +16,30 @@ function preparar(permisos: readonly string[]) {
     providers: [
       provideRouter([]),
       { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
-      { provide: FinanceApiClient, useValue: { dashboard: vi.fn(() => of(null)) } },
+      {
+        provide: FinanceApiClient,
+        useValue: { dashboard: vi.fn(() => of(null)), saveDashboardLayout: vi.fn(() => of(null)) },
+      },
     ],
   });
   const store = TestBed.inject(AppStore);
   store.user.set({ ...USUARIO_DE_PRUEBA, capabilities: [...permisos] });
+  store.data.update((datos) => ({
+    ...datos,
+    accounts: [{ id: 'cuenta-uno', name: 'Nómina', type: 'checking', currency: 'COP', openingBalance: 0 } as never],
+    movements: [
+      {
+        id: 'movimiento-uno',
+        date: todayIso(),
+        description: 'Mercado',
+        accountId: 'cuenta-uno',
+        category: 'Mercado',
+        kind: 'expense',
+        amount: -50000,
+        status: 'confirmed',
+      } as never,
+    ],
+  }));
   return store;
 }
 

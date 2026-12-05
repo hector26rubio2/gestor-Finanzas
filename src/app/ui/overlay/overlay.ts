@@ -67,7 +67,7 @@ import { Pantalla } from '@ui/pantalla';
             </button>
           </header>
           <ng-scrollbar hlm orientation="vertical" class="min-h-0 flex-1"
-            ><div class="p-6"><ng-container [ngTemplateOutlet]="body" /></div
+            ><div data-form-body class="p-6"><ng-container [ngTemplateOutlet]="body" /></div
           ></ng-scrollbar>
         </hlm-dialog-content>
       </hlm-dialog>
@@ -141,7 +141,7 @@ import { Pantalla } from '@ui/pantalla';
             </button>
           </header>
           <ng-scrollbar hlm orientation="vertical" class="min-h-0 flex-1"
-            ><div class="p-6"><ng-container [ngTemplateOutlet]="body" /></div
+            ><div data-form-body class="p-6"><ng-container [ngTemplateOutlet]="body" /></div
           ></ng-scrollbar>
         </hlm-sheet-content>
       </hlm-sheet>

@@ -28,3 +28,48 @@ export function downloadCsv(filename: string, content: string): void {
   link.remove();
   URL.revokeObjectURL(url);
 }
+
+export function parseCsv(text: string, separator = ';'): string[][] {
+  const limpio = text.replace(/^\uFEFF/, '');
+  const filas: string[][] = [];
+  let fila: string[] = [];
+  let campo = '';
+  let entreComillas = false;
+  const cerrarCampo = () => {
+    fila.push(campo);
+    campo = '';
+  };
+  const cerrarFila = () => {
+    cerrarCampo();
+    if (fila.length > 1 || fila[0].trim() !== '') filas.push(fila);
+    fila = [];
+  };
+  for (let i = 0; i < limpio.length; i++) {
+    const letra = limpio[i];
+    if (entreComillas) {
+      if (letra === '"') {
+        if (limpio[i + 1] === '"') {
+          campo += '"';
+          i++;
+        } else entreComillas = false;
+      } else campo += letra;
+      continue;
+    }
+    if (letra === '"' && campo === '') {
+      entreComillas = true;
+      continue;
+    }
+    if (letra === separator) {
+      cerrarCampo();
+      continue;
+    }
+    if (letra === '\r') continue;
+    if (letra === '\n') {
+      cerrarFila();
+      continue;
+    }
+    campo += letra;
+  }
+  if (campo !== '' || fila.length) cerrarFila();
+  return filas;
+}

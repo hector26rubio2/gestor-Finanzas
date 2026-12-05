@@ -45,6 +45,7 @@ import {
 import { MovementsBookService } from '@shared/movements';
 import { formatoDeTasaDeAhorro, resumenDeTotales } from '@shared/resumen-del-periodo';
 import { HeaderActionsService } from '@shared/header-actions.service';
+import { ImportarMovimientosComponent } from './importar/importar-movimientos';
 
 export type MovementsKpi = 'income' | 'expense' | 'savings' | 'records' | 'recurring' | 'installments' | 'topCategory';
 
@@ -84,6 +85,7 @@ export function kpisDesplegadosDeEntrada(tamano: TamanoDePantalla): boolean {
     SkeletonComponent,
     IconComponent,
     HlmButton,
+    ImportarMovimientosComponent,
   ],
   templateUrl: './movements-tab.html',
   host: { class: TAB_PAGE_HOST_CLASS },
@@ -182,6 +184,7 @@ export class MovementsTabComponent implements OnInit, AfterViewInit, OnDestroy {
     return movementsKpiHintKey(kpi);
   }
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly importarAbierto = signal(false);
 
   private claveDelListado = this.claveActual();
 
@@ -215,9 +218,11 @@ export class MovementsTabComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     this.headerActions.exportMovements.set(() => this.exportMovements());
+    this.headerActions.importMovements.set(() => this.importarAbierto.set(true));
   }
   ngOnDestroy(): void {
     this.headerActions.exportMovements.set(null);
+    this.headerActions.importMovements.set(null);
     const habiaCuenta = this.store.accountFilter() !== 'all';
     const habiaFiltrosFijados = this.book.pinned().length > 0;
     if (habiaCuenta) this.store.accountFilter.set('all');

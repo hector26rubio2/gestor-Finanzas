@@ -206,8 +206,9 @@ export class InspectorComponent {
   askDeactivateAccount(): void {
     const account = this.selectedAccount();
     if (!account) return;
-    this.confirmKind.set('deactivateAccount');
-    this.pendingConfirm.set({ kind: 'deactivateAccount', account, restore: this.store.inspector() });
+    const kind = account.type === 'credit' ? ('deactivateCard' as const) : ('deactivateAccount' as const);
+    this.confirmKind.set(kind);
+    this.pendingConfirm.set({ kind, account, restore: this.store.inspector() });
     this.store.inspector.set(null);
   }
   askReverseInvestmentOperation(operacion: ApiInvestmentOperation): void {
@@ -226,7 +227,8 @@ export class InspectorComponent {
     const pending = this.pendingConfirm();
     this.pendingConfirm.set(null);
     if (pending?.kind === 'reverse') void this.reverseMovement(pending.movement);
-    else if (pending?.kind === 'deactivateAccount') void this.deactivateAccount(pending.account);
+    else if (pending?.kind === 'deactivateAccount' || pending?.kind === 'deactivateCard')
+      void this.deactivateAccount(pending.account);
     else if (pending?.kind === 'reverseInvestmentOperation') {
       this.store.inspector.set(pending.restore);
       void this.reverseInvestmentOperation(pending.operacion);
@@ -275,11 +277,11 @@ export class InspectorComponent {
         restore: ReturnType<AppStore['inspector']>;
       }
     | { kind: 'voidInvestmentValuation'; valorizacion: ApiValuation; restore: ReturnType<AppStore['inspector']> }
-    | { kind: 'deactivateAccount'; account: Account; restore: ReturnType<AppStore['inspector']> }
+    | { kind: 'deactivateAccount' | 'deactivateCard'; account: Account; restore: ReturnType<AppStore['inspector']> }
     | null
   >(null);
   private readonly confirmKind = signal<
-    'reverse' | 'deactivateAccount' | 'reverseInvestmentOperation' | 'voidInvestmentValuation'
+    'reverse' | 'deactivateAccount' | 'deactivateCard' | 'reverseInvestmentOperation' | 'voidInvestmentValuation'
   >('reverse');
   readonly confirmPrefix = computed(() => `workspace.confirm.${this.confirmKind()}`);
   async reverseMovement(movement: Movement) {
@@ -394,14 +396,30 @@ export class InspectorComponent {
     if (!account) return;
     this.store.form.set({ kind: 'account', account });
   }
+  puedeDesactivar(): boolean {
+    const cuenta = this.selectedAccount();
+    if (!cuenta) return false;
+    return this.can(cuenta.type === 'credit' ? P.cuentas.tarjetas.editar : P.cuentas.deshabilitar);
+  }
   async deactivateAccount(account: Account) {
+    const esTarjeta = account.type === 'credit';
     try {
       await this.accountsCommands.desactivar(account);
       this.store.inspector.set(null);
-      this.store.toast.set(this.i18n.t('workspace.messages.accountDeactivated'));
+      this.store.data.update((data) => ({
+        ...data,
+        accounts: data.accounts.filter((item) => item.id !== account.id),
+      }));
+      this.store.toast.set(
+        this.i18n.t(esTarjeta ? 'workspace.messages.cardDeactivated' : 'workspace.messages.accountDeactivated'),
+      );
     } catch (error) {
       this.store.toast.set(
-        error instanceof Error ? error.message : this.i18n.t('workspace.messages.accountDeactivateFailed'),
+        error instanceof Error
+          ? error.message
+          : this.i18n.t(
+              esTarjeta ? 'workspace.messages.cardDeactivateFailed' : 'workspace.messages.accountDeactivateFailed',
+            ),
       );
     }
   }

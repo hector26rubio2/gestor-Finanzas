@@ -13,6 +13,7 @@ import {
 } from '@features/movement-form';
 import { DashboardComponent } from './dashboard';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
+import { todayIso } from '@core/utils';
 
 function preparar(permisos: readonly string[]) {
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'http://api.test' };
@@ -29,7 +30,27 @@ function preparar(permisos: readonly string[]) {
   });
   const store = TestBed.inject(AppStore);
   store.user.set({ ...USUARIO_DE_PRUEBA, capabilities: [...permisos] });
+  sembrarUsuarioConDatos(store);
   return store;
+}
+
+function sembrarUsuarioConDatos(store: AppStore): void {
+  store.data.update((datos) => ({
+    ...datos,
+    accounts: [{ id: 'cuenta-uno', name: 'Nómina', type: 'checking', currency: 'COP', openingBalance: 0 } as never],
+    movements: [
+      {
+        id: 'movimiento-uno',
+        date: todayIso(),
+        description: 'Mercado',
+        accountId: 'cuenta-uno',
+        category: 'Mercado',
+        kind: 'expense',
+        amount: -50000,
+        status: 'confirmed',
+      } as never,
+    ],
+  }));
 }
 
 const VER_WIDGETS = [

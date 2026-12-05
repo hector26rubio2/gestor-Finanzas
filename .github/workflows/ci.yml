@@ -51,6 +51,9 @@ jobs:
       - name: Contraste de los tokens de color
         run: pnpm test:contraste
 
+      - name: Pruebas de seguridad del Atlas
+        run: pnpm test:atlas
+
       - name: Compilar
         run: pnpm build
 

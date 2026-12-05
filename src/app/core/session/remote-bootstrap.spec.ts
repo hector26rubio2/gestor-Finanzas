@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { Observable, of, throwError } from 'rxjs';
+import { provideRouter, Router } from '@angular/router';
+import { Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiBootstrap, ApiRequestError, FinanceApiClient } from '@core/api/api-client';
 import { BASE_CURRENCY, baseCurrency, currencyCatalog, LOCAL_CURRENCIES } from '@core/utils/money';
@@ -102,6 +102,67 @@ describe('RemoteBootstrap', () => {
 
     expect(enviadas).toEqual([null, 'o1', null]);
     expect(TestBed.inject(OrganizacionDeLaSesion).actual).toBeNull();
+  });
+
+  for (const operacion of ['initialize', 'pollSession'] as const) {
+    it(`ignora ${operacion} pendiente después de cerrar sesión`, async () => {
+      const pendiente = new Subject<ApiBootstrap>();
+      const api = apiCon(() => arranqueDe(session), { logout: () => of(null) });
+      const bootstrap = montar(api);
+      const store = TestBed.inject(AppStore);
+      vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      await bootstrap.initialize();
+      api.bootstrap.mockReturnValueOnce(pendiente);
+
+      const carga = bootstrap[operacion]();
+      await bootstrap.cerrarSesion();
+      pendiente.next(arranqueDe(session));
+      pendiente.complete();
+      await carga;
+
+      expect(store.user()).toBeNull();
+      expect(store.remoteState()).toBe('anonymous');
+    });
+  }
+
+  for (const resultado of ['exito', 'error'] as const) {
+    it(`un arranque antiguo con ${resultado} no sobrescribe una sesión posterior`, async () => {
+      const pendiente = new Subject<ApiBootstrap>();
+      const nueva = { ...session, user: { ...session.user, id: 'u2' } };
+      const api = apiCon(() => arranqueDe(nueva));
+      api.bootstrap.mockReturnValueOnce(pendiente);
+      const bootstrap = montar(api);
+      const store = TestBed.inject(AppStore);
+      const antigua = bootstrap.initialize();
+      await bootstrap.initialize();
+
+      if (resultado === 'exito') pendiente.next(arranqueDe(session));
+      else pendiente.error(new Error('respuesta antigua'));
+      pendiente.complete();
+      await antigua;
+
+      expect(store.user()?.id).toBe('u2');
+      expect(store.remoteState()).toBe('ready');
+    });
+  }
+
+  it('un 401 de un refresco antiguo no cierra la nueva sesión', async () => {
+    const pendiente = new Subject<ApiBootstrap>();
+    const api = apiCon(() => arranqueDe(session));
+    const bootstrap = montar(api);
+    const store = TestBed.inject(AppStore);
+    await bootstrap.initialize();
+    api.bootstrap.mockReturnValueOnce(pendiente);
+    const refresco = bootstrap.pollSession();
+    const nueva = { ...session, user: { ...session.user, id: 'u2' } };
+    api.bootstrap.mockReturnValueOnce(of(arranqueDe(nueva)));
+    await bootstrap.initialize();
+
+    pendiente.error(new ApiRequestError(401, { status: 401, title: 'Unauthorized' }));
+    await refresco;
+
+    expect(store.user()?.id).toBe('u2');
+    expect(store.remoteState()).toBe('ready');
   });
 
   it('arranca con una sola llamada y no pide nada más', async () => {

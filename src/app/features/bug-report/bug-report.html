@@ -7,7 +7,7 @@
   data-tour="reportar"
   [class.animate-pulse]="preparando()"
   [style.right.px]="fab().right"
-  [style.bottom.px]="fab().bottom"
+  [style.bottom]="'max(' + fab().bottom + 'px, var(--mobile-navigation-clearance, 8px))'"
   [attr.aria-label]="preparando() ? i18n.t('bugReport.fab.preparing') : i18n.t('bugReport.fab.label')"
   [attr.aria-busy]="preparando()"
   [attr.title]="i18n.t('bugReport.fab.move')"

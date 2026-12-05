@@ -99,11 +99,12 @@ export class RemoteBootstrap {
 
   async initialize(): Promise<void> {
     this.cerradaAProposito = false;
-    this.generacion++;
+    const generacion = ++this.generacion;
     this.organizacionDeLasPeticiones.actual = null;
     this.store.remoteState.set('loading');
     try {
       const boot = await firstValueFrom(this.api.bootstrap(todayIso()));
+      if (generacion !== this.generacion || this.cerradaAProposito || this.destroyRef.destroyed) return;
       const session = boot.session;
 
       if (!session.permissions?.length) {
@@ -134,6 +135,7 @@ export class RemoteBootstrap {
       this.store.remoteState.set('ready');
       this.escucharCambiosDeAcceso();
     } catch (error) {
+      if (generacion !== this.generacion || this.cerradaAProposito || this.destroyRef.destroyed) return;
       if (error instanceof ApiRequestError && error.status === 401) {
         const authError = this.consumeAuthError();
         this.store.remoteError.set(authError ?? '');
@@ -293,9 +295,11 @@ export class RemoteBootstrap {
     if (this.cerradaAProposito) return;
     if (this.store.remoteState() === 'loading' || this.refrescando) return;
     this.refrescando = true;
+    const generacion = this.generacion;
     this.ultimaRevision = Date.now();
     try {
       const boot = await firstValueFrom(this.api.bootstrap(todayIso()));
+      if (generacion !== this.generacion || this.cerradaAProposito || this.destroyRef.destroyed) return;
       const session = boot.session;
       if (this.identidad !== null && esOtraOrganizacion(this.identidad, session)) {
         this.irAlInicio();
@@ -329,6 +333,7 @@ export class RemoteBootstrap {
       }
       this.aplicarSesion(session, boot.featureFlags);
     } catch (error) {
+      if (generacion !== this.generacion || this.cerradaAProposito || this.destroyRef.destroyed) return;
       if (error instanceof ApiRequestError && error.status === 401) {
         this.canal?.close();
         this.canal = null;

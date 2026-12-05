@@ -275,7 +275,7 @@
         <fin-icon name="edit" /> {{ i18n.t('workspace.actions.editAccount') }}
       </button>
       } @if ((store.inspector()?.type === 'account' || store.inspector()?.type === 'card') && !store.cardPaymentMode()
-      && can(P.cuentas.deshabilitar)) {
+      && puedeDesactivar()) {
       <button
         data-tour="detalle-desactivar"
         hlmBtn
@@ -283,7 +283,8 @@
         class="h-[42px] flex-1"
         (click)="askDeactivateAccount()"
       >
-        <fin-icon name="pause" /> {{ i18n.t('workspace.actions.deactivateAccount') }}
+        <fin-icon name="pause" /> {{ i18n.t(selectedAccount()?.type === 'credit' ? 'workspace.actions.deactivateCard' :
+        'workspace.actions.deactivateAccount') }}
       </button>
       } @if (store.inspector()?.type === 'day') { @if (store.dayMoves(store.inspector()?.id ??
       store.selectedCalendarDate()).length === 0) {

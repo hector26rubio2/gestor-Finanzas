@@ -52,6 +52,7 @@ export const KPI_CREADO_PREFIX = 'kpi-';
 })
 export class KpiStripComponent {
   readonly i18n = inject(I18nService);
+  readonly FIXED_KPI_PREFIX = FIXED_KPI_PREFIX;
   readonly fixedKpis = input<readonly KpiCardConfig[]>([]);
   readonly customKpis = input<readonly CustomKpiCardConfig[]>([]);
   readonly flow = input<readonly FlowItem[]>([]);

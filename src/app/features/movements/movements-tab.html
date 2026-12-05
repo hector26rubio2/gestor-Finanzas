@@ -153,3 +153,6 @@
     </span>
   </fin-table>
 </fin-table-zone>
+@if (importarAbierto()) {
+<fin-importar-movimientos (cerrado)="importarAbierto.set(false)" />
+}

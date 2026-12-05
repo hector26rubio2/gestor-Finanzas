@@ -1,4 +1,4 @@
-import { ApiAccount, ApiNotification } from '@core/api/api-client';
+import { ApiAccount, ApiCard, ApiNotification } from '@core/api/api-client';
 import { toViewData } from './view-data.mapper';
 import { toViewPeople } from './people.mapper';
 import { toViewInvestment } from './investments.mapper';
@@ -10,6 +10,53 @@ import { CARD_BUCKET } from '@core/api/card-buckets';
 import { I18nService } from '@core/i18n';
 import { EMPTY_KIND_CATALOG, MovementKind } from '@core/utils/movement-kinds';
 import { totalDeGastos, totalDeIngresos } from '@core/state/economia';
+
+const cuenta = (cambios: Partial<ApiAccount> = {}): ApiAccount => ({
+  id: 'cuenta-1',
+  name: 'Nómina',
+  kind: 2,
+  currency: 'COP',
+  institution: null,
+  lastFour: null,
+  isDefault: false,
+  isActive: true,
+  createdAt: '2026-01-01T00:00:00Z',
+  ...cambios,
+});
+
+const tarjeta = (cambios: Partial<ApiCard> = {}): ApiCard => ({
+  id: 'tarjeta-1',
+  name: 'Visa Oro',
+  currency: 'COP',
+  creditLimit: { amount: '5000000', currency: 'COP' },
+  cycle: { statementDay: 20, paymentDueDay: 5 },
+  terms: null,
+  issuer: null,
+  lastFour: '1234',
+  isActive: true,
+  createdAt: '2026-01-01T00:00:00Z',
+  ...cambios,
+});
+
+describe('cuentas y tarjetas en las vistas', () => {
+  it('la nómina es corriente y la tarjeta de crédito es crédito', () => {
+    const datos = toViewData({ accounts: [cuenta()], cards: [tarjeta()], people: [], investments: [] }, []);
+    expect(datos.accounts.map((cuenta) => cuenta.type)).toEqual(['checking', 'credit']);
+  });
+
+  it('las cuentas y tarjetas inactivas dejan de mostrarse al recargar', () => {
+    const datos = toViewData(
+      {
+        accounts: [cuenta({ id: 'activa', isActive: true }), cuenta({ id: 'inactiva', isActive: false })],
+        cards: [tarjeta({ id: 'tarjeta-activa' }), tarjeta({ id: 'tarjeta-inactiva', isActive: false })],
+        people: [],
+        investments: [],
+      },
+      [],
+    );
+    expect(datos.accounts.map((cuenta) => cuenta.id)).toEqual(['activa', 'tarjeta-activa']);
+  });
+});
 
 function notificacion(payloadJson: string): ApiNotification {
   return { id: 'n1', kind: 'aviso', title: 'Aviso', payloadJson, readAt: null, createdAt: '2026-01-01' };

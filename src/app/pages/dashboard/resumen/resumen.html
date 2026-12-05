@@ -44,7 +44,7 @@
 </fin-kpi-grid>
 } } @if (visuales().flujo || visuales().categorias) {
 <div
-  class="grid min-w-0 gap-4"
+  class="summary-analysis grid min-w-0 gap-4"
   [class]="visuales().flujo && visuales().categorias ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''"
 >
   @if (visuales().flujo) { @if (cargandoSinDatos()) {
@@ -79,7 +79,7 @@
   }
 </div>
 }
-<div class="grid min-w-0 gap-4 md:grid-cols-2">
+<div class="summary-details grid min-w-0 gap-4 md:grid-cols-2">
   @if (visuales().tarjetas) {
   <fin-resumen-tarjetas data-visual="tarjetas" />
   } @if (visuales().presupuestos) {

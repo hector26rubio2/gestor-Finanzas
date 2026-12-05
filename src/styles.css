@@ -1,3 +1,5 @@
+@import './responsive.css';
+
 :root {
   --scroll-thumb: color-mix(in srgb, var(--muted) 45%, transparent);
   --scroll-thumb-hover: color-mix(in srgb, var(--muted) 72%, transparent);

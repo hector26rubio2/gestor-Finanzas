@@ -1,0 +1,72 @@
+<fin-overlay [title]="i18n.t('movements.import.title')" mode="modal" [wide]="true" (closed)="cerrado.emit()">
+  <form class="grid gap-4" (submit)="confirmar($event)">
+    <p class="text-xs text-muted-foreground">{{ i18n.t('movements.import.hint') }}</p>
+    <fin-field [label]="i18n.t('movements.import.file')">
+      <label
+        class="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground hover:border-primary hover:bg-accent hover:text-primary"
+      >
+        <fin-icon name="upload" /> {{ i18n.t('movements.import.pick') }}
+        <input type="file" accept=".csv,text/csv" class="sr-only" (change)="elegirArchivo($event)" />
+      </label>
+      @if (nombreArchivo(); as archivo) {
+      <span class="mt-1.5 flex items-center gap-2 text-sm">
+        <fin-icon name="check" class="text-success" />
+        {{ archivo }}
+        <button hlmBtn variant="ghost" size="icon-xs" type="button" (click)="soltarArchivo()">
+          <fin-icon name="close" />
+          <span class="sr-only">{{ i18n.t('movements.import.clearFile') }}</span>
+        </button>
+      </span>
+      }
+    </fin-field>
+    @if (extracto(); as extracto) { @if (!extracto.encabezadoReconocido) {
+    <p class="rounded-lg bg-accent p-3 text-xs text-warning" role="alert">
+      {{ i18n.t('movements.import.headerNotRecognized') }}
+    </p>
+    } @else {
+    <fin-field [label]="i18n.t('movements.import.account')">
+      <fin-select
+        name="cuentaImportar"
+        [ngModel]="cuentaId()"
+        (ngModelChange)="elegirCuenta($event)"
+        [options]="cuentaOptions()"
+        [ariaLabel]="i18n.t('movements.import.account')"
+      />
+    </fin-field>
+    <p class="grid gap-1 text-xs text-muted-foreground" role="status">
+      <span>{{ i18n.t('movements.import.summary.rows', { count: extracto.filas.length }) }}</span>
+      <span>{{ i18n.t('movements.import.summary.new', { count: filasNuevas().length }) }}</span>
+      @if (duplicadasEnElArchivo() > 0) {
+      <span>{{ i18n.t('movements.import.summary.duplicates', { count: duplicadasEnElArchivo() }) }}</span>
+      } @if (extracto.omitidas > 0) {
+      <span>{{ i18n.t('movements.import.summary.skipped', { count: extracto.omitidas }) }}</span>
+      } @if (filasDescartadas()) {
+      <span>{{ i18n.t('movements.import.summary.cardIncome') }}</span>
+      }
+    </p>
+    <fin-table-zone class="max-h-[40vh] min-h-[180px]">
+      <fin-table
+        [columns]="columnas()"
+        [rows]="filasDeLaTabla()"
+        [pageSize]="10"
+        [tableLabel]="i18n.t('movements.import.title')"
+      />
+    </fin-table-zone>
+    } }
+    <footer class="flex justify-end gap-2.5">
+      <button hlmBtn variant="outline" size="lg" type="button" (click)="cerrado.emit()">
+        <fin-icon name="close" />
+        {{ i18n.t('form.actions.cancel') }}
+      </button>
+      <button
+        hlmBtn
+        size="lg"
+        type="submit"
+        [disabled]="!cuentaSeleccionada() || !filasNuevas().length || importando()"
+      >
+        {{ i18n.t(importando() ? 'movements.import.importing' : 'movements.import.confirm', { count:
+        filasNuevas().length }) }}
+      </button>
+    </footer>
+  </form>
+</fin-overlay>
