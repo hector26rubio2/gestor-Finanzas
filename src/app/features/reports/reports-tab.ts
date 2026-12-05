@@ -22,9 +22,10 @@ import { KpiComponent } from '@ui/kpi';
 import { KpiGridComponent } from '@ui/kpi-grid';
 import { SaldoNoConfirmadoComponent } from '@ui/saldo-no-confirmado';
 import { SkeletonComponent } from '@ui/skeleton';
-import { UiOption, UiSelectComponent } from '@ui/select';
+import { UiOption } from '@ui/select';
 import { gastoPromedioMensual, mayorSubida, mesesCerrados } from './meses-cerrados';
 import { HEALTHY_UTILIZATION_PERCENT, creditCards, nextCardDue } from '@features/accounts/card-insights';
+import { SegmentedComponent, SegmentedOption } from '@ui/segmented';
 
 @Component({
   selector: 'app-reports-tab',
@@ -40,7 +41,7 @@ import { HEALTHY_UTILIZATION_PERCENT, creditCards, nextCardDue } from '@features
     KpiComponent,
     KpiGridComponent,
     SkeletonComponent,
-    UiSelectComponent,
+    SegmentedComponent,
   ],
   templateUrl: './reports-tab.html',
   styleUrl: './reports-tab.css',
@@ -74,14 +75,18 @@ export class ReportsTabComponent implements OnInit, OnDestroy {
     'summary',
     (v) => v === 'summary' || v === 'explorer',
   );
-  readonly reportPeriod = signal('6');
+  readonly reportPeriod = signal('1');
   readonly reportPeriodOptions = computed<readonly UiOption[]>(() => [
-    { value: '3', label: this.i18n.t('reports.period.3') },
+    { value: '1', label: this.i18n.t('reports.range.month') },
+    { value: '3', label: this.i18n.t('reports.range.quarter') },
     { value: '6', label: this.i18n.t('reports.period.6') },
-    { value: '12', label: this.i18n.t('reports.period.12') },
+    { value: '12', label: this.i18n.t('reports.range.year') },
   ]);
-  private readonly urlDeReportes = sincronizarConLaUrl('meses', this.reportPeriod, '6', (v) =>
-    ['3', '6', '12'].includes(v),
+  readonly reportPeriodSegments = computed<readonly SegmentedOption[]>(() =>
+    this.reportPeriodOptions().map((opcion) => ({ value: opcion.value, label: opcion.label })),
+  );
+  private readonly urlDeReportes = sincronizarConLaUrl('meses', this.reportPeriod, '1', (v) =>
+    ['1', '3', '6', '12'].includes(v),
   );
 
   private readonly periodos = computed(() => {

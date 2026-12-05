@@ -40,6 +40,17 @@
     width: 100%;
   }
 
+  [data-tour='reportes-periodo'] fin-segmented {
+    width: 100%;
+  }
+
+  [data-tour='reportes-periodo'] ::ng-deep fin-segmented button {
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+    white-space: normal;
+    line-height: 1.1;
+  }
+
   .reports-export {
     width: 100%;
   }
@@ -52,7 +63,7 @@
 @media (min-width: 1280px) {
   [data-tour='reportes-periodo'] {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: minmax(28rem, 0.7fr) 1fr auto;
     align-items: end;
   }
 }

@@ -69,7 +69,7 @@ describe('reports-tab: peticiones de datos al servidor', () => {
     });
   }
 
-  it('al iniciar pide la página 1 con el rango de los últimos 6 meses (día 1 del quinto mes atrás → hoy)', async () => {
+  it('al iniciar pide la página 1 con el rango del mes actual', async () => {
     const transport = new TransportFalso().responder(RUTA_BUSQUEDA, () => ({ body: { ...PAGINA_VACIA } }));
     const { component, store, cambios, estable } = montar(transport);
     cambios();
@@ -80,8 +80,11 @@ describe('reports-tab: peticiones de datos al servidor', () => {
         method: 'POST',
         path: '/api/v1/movements/search',
         body: {
+          after: undefined,
           filter: {
-            range: { start: inicioDeRangoDe(hoyDe(store), 6), end: hoyDe(store) },
+            accounts: undefined,
+            range: { start: inicioDeRangoDe(hoyDe(store), 1), end: hoyDe(store) },
+            text: undefined,
           },
           page: { page: 1, size: 100 },
           sortBy: 0,
@@ -92,7 +95,7 @@ describe('reports-tab: peticiones de datos al servidor', () => {
     expect(component.cargando()).toBe(false);
   });
 
-  it('cambiar el periodo (6 → 12 → 3 meses) reemite la petición con el rango nuevo, hoy intacto y página 1', async () => {
+  it('cambiar el periodo (mes actual → año → 3 meses) reemite la petición con el rango nuevo', async () => {
     const transport = new TransportFalso().responder(RUTA_BUSQUEDA, () => ({ body: { ...PAGINA_VACIA } }));
     const { component, store, cambios, estable } = montar(transport);
     cambios();
@@ -109,10 +112,25 @@ describe('reports-tab: peticiones de datos al servidor', () => {
     const rangoDe = (peticion: { body?: unknown }) => (peticion.body as CuerpoDeBusqueda)?.filter?.range;
     expect(transport.peticiones.length).toBe(3);
     expect(transport.peticiones.map(rangoDe)).toEqual([
-      { start: inicioDeRangoDe(hoy, 6), end: hoy },
+      { start: inicioDeRangoDe(hoy, 1), end: hoy },
       { start: inicioDeRangoDe(hoy, 12), end: hoy },
       { start: inicioDeRangoDe(hoy, 3), end: hoy },
     ]);
+  });
+
+  it('conserva el periodo de 6 meses entre las opciones del rango', async () => {
+    const transport = new TransportFalso().responder(RUTA_BUSQUEDA, () => ({ body: { ...PAGINA_VACIA } }));
+    const { component, store, cambios, estable } = montar(transport);
+    cambios();
+    await estable();
+
+    component.reportPeriod.set('6');
+    cambios();
+    await estable();
+
+    const rangoDe = (peticion: { body?: unknown }) => (peticion.body as CuerpoDeBusqueda)?.filter?.range;
+    expect(component.reportPeriodOptions().map((opcion) => opcion.value)).toEqual(['1', '3', '6', '12']);
+    expect(rangoDe(transport.peticiones[1])).toEqual({ start: inicioDeRangoDe(hoyDe(store), 6), end: hoyDe(store) });
   });
 
   it('una página con hasNext encadena la página siguiente con el cursor recibido', async () => {
