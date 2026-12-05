@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
-import { Pantalla, TamanoDePantalla, esTableta } from './pantalla';
+import { CORTES_DE_PANTALLA, Pantalla, TamanoDePantalla, esEscritorio, esTableta } from './pantalla';
 
 class PantallaFalsa {
   ancho = 1400;
@@ -47,7 +47,9 @@ describe('Pantalla', () => {
     [1024, 'amplio'],
     [1279, 'amplio'],
     [1280, 'expandido'],
-    [1920, 'expandido'],
+    [1919, 'expandido'],
+    [1920, 'ultra'],
+    [3440, 'ultra'],
   ])('a %ipx el tamaño es %s', (ancho, esperado) => {
     const falsa = new PantallaFalsa();
     falsa.ancho = ancho;
@@ -62,6 +64,8 @@ describe('Pantalla', () => {
     expect(pantalla.tamano()).toBe('medio');
     falsa.mover(1100);
     expect(pantalla.tamano()).toBe('amplio');
+    falsa.mover(2560);
+    expect(pantalla.tamano()).toBe('ultra');
     falsa.mover(400);
     expect(pantalla.tamano()).toBe('compacto');
   });
@@ -83,11 +87,22 @@ describe('Pantalla', () => {
   });
 
   it('esTableta cubre medio y amplio', () => {
-    expect(['compacto', 'medio', 'amplio', 'expandido'].map((t) => esTableta(t as TamanoDePantalla))).toEqual([
+    expect(['compacto', 'medio', 'amplio', 'expandido', 'ultra'].map((t) => esTableta(t as TamanoDePantalla))).toEqual([
       false,
       true,
       true,
+      false,
       false,
     ]);
+  });
+
+  it('esEscritorio cubre expandido y ultra', () => {
+    expect(
+      ['compacto', 'medio', 'amplio', 'expandido', 'ultra'].map((t) => esEscritorio(t as TamanoDePantalla)),
+    ).toEqual([false, false, false, true, true]);
+  });
+
+  it('los cortes incluyen ultra a 1920', () => {
+    expect(CORTES_DE_PANTALLA.ultra).toBe(1920);
   });
 });

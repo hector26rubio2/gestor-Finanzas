@@ -11,7 +11,7 @@ import { I18nService } from '@core/i18n';
 import { AppStore } from '@core/state';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { NumericInputDirective } from '@ui/numeric-input';
-import { Pantalla, type TamanoDePantalla } from '@ui/pantalla';
+import { Pantalla, esEscritorio, type TamanoDePantalla } from '@ui/pantalla';
 
 export type Scale = 'day' | 'week' | 'month' | 'year';
 
@@ -75,7 +75,7 @@ export class FilterPanelComponent {
     const tamano: TamanoDePantalla = this.pantalla.tamano();
     if (dispositivo === 'compacto') return tamano === 'compacto';
     if (dispositivo === 'tableta') return tamano === 'medio' || tamano === 'amplio';
-    return tamano === 'expandido';
+    return esEscritorio(tamano);
   }
 
   readonly yearOptions = computed<readonly UiOption[]>(() => {

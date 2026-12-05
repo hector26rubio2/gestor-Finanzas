@@ -48,6 +48,7 @@ describe('indicadores plegables de movimientos', () => {
 
   it('en escritorio arrancan desplegados y se pueden plegar', () => {
     expect(kpisDesplegadosDeEntrada('expandido')).toBe(true);
+    expect(kpisDesplegadosDeEntrada('ultra')).toBe(true);
   });
 });
 
@@ -68,5 +69,6 @@ describe('columnas de movimientos con el detalle acoplado', () => {
 
   it('acoplado en escritorio oculta además las secundarias para que la tabla quepa', () => {
     expect(columnasOcultasConDetalle(columnas, true, 'expandido')).toEqual(['account', 'currency']);
+    expect(columnasOcultasConDetalle(columnas, true, 'ultra')).toEqual(['account', 'currency']);
   });
 });

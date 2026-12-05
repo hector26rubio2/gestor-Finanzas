@@ -13,6 +13,8 @@ describe('contenedorDeDetalle', () => {
     ['medio', true, 'superpuesto'],
     ['expandido', true, 'acoplado'],
     ['expandido', false, 'superpuesto'],
+    ['ultra', true, 'acoplado'],
+    ['ultra', false, 'superpuesto'],
   ])('en %s con habilitado=%s usa %s', (tamano, habilitado, esperado) => {
     expect(contenedorDeDetalle(tamano, habilitado)).toBe(esperado);
   });

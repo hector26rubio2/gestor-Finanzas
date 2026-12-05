@@ -24,7 +24,7 @@ import { DataTableComponent } from '@ui/data-table';
 import { SkeletonComponent } from '@ui/skeleton';
 import { KpiComponent } from '@ui/kpi';
 import { ListaYDetalleComponent } from '@ui/lista-y-detalle';
-import { Pantalla, type TamanoDePantalla } from '@ui/pantalla';
+import { Pantalla, esEscritorio, type TamanoDePantalla } from '@ui/pantalla';
 import { IconComponent } from '@ui/icon/icon';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { longestInstallmentDebt, recurringExpenseCount, topSpendingCategory } from './movement-insights';
@@ -61,15 +61,14 @@ export function columnasOcultasConDetalle(
   tamano: TamanoDePantalla,
 ): string[] {
   if (!detalleAcoplado) return [];
-  const secundarias =
-    tamano === 'expandido'
-      ? columnas.filter((columna) => (columna.prioridad ?? 1) > 1).map((columna) => columna.key)
-      : [];
+  const secundarias = esEscritorio(tamano)
+    ? columnas.filter((columna) => (columna.prioridad ?? 1) > 1).map((columna) => columna.key)
+    : [];
   return ['account', ...secundarias];
 }
 
 export function kpisDesplegadosDeEntrada(tamano: TamanoDePantalla): boolean {
-  return tamano === 'expandido';
+  return esEscritorio(tamano);
 }
 
 @Component({

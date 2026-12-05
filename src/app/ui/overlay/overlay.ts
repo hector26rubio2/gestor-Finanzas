@@ -37,7 +37,7 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon/icon';
-import { Pantalla } from '@ui/pantalla';
+import { Pantalla, esEscritorio } from '@ui/pantalla';
 
 @Component({
   selector: 'fin-overlay',
@@ -159,7 +159,7 @@ export class OverlayComponent {
   readonly closed = output<void>();
   protected readonly superficie = computed<'dialogo' | 'hoja' | 'inspector'>(() => {
     if (this.mode() === 'inspector') return 'inspector';
-    return this.mode() === 'formulario' && this.pantalla.tamano() !== 'expandido' ? 'hoja' : 'dialogo';
+    return this.mode() === 'formulario' && !esEscritorio(this.pantalla.tamano()) ? 'hoja' : 'dialogo';
   });
   protected readonly ladoDeHoja = computed<'right' | 'bottom'>(() =>
     this.pantalla.tamano() === 'compacto' ? 'bottom' : 'right',

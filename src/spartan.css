@@ -20,6 +20,7 @@
 @custom-variant tableta (@media (min-width: 600px) and (max-width: 1279.98px));
 @custom-variant hoja (@media (max-width: 1279.98px));
 @custom-variant expandido (@media (min-width: 1280px));
+@custom-variant ultra (@media (min-width: 1920px));
 @custom-variant tactil (@media (pointer: coarse));
 
 @theme inline {

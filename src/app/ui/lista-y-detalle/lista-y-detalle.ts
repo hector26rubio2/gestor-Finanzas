@@ -1,10 +1,10 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { Pantalla, TamanoDePantalla } from '@ui/pantalla';
+import { Pantalla, TamanoDePantalla, esEscritorio } from '@ui/pantalla';
 
 export type ContenedorDeDetalle = 'acoplado' | 'superpuesto';
 
 export function contenedorDeDetalle(tamano: TamanoDePantalla, habilitado: boolean): ContenedorDeDetalle {
-  return habilitado && (tamano === 'amplio' || tamano === 'expandido') ? 'acoplado' : 'superpuesto';
+  return habilitado && (tamano === 'amplio' || esEscritorio(tamano)) ? 'acoplado' : 'superpuesto';
 }
 
 @Component({

@@ -49,8 +49,8 @@ describe('fin-overlay en modo formulario', () => {
     expect(superficie()?.closest('[role=dialog]')).not.toBeNull();
   });
 
-  it('en expandido sigue siendo diálogo centrado', async () => {
-    await abrir('expandido');
+  it.each<TamanoDePantalla>(['expandido', 'ultra'])('en %s sigue siendo diálogo centrado', async (tamano) => {
+    await abrir(tamano);
     expect(superficie()?.dataset['superficie']).toBe('dialogo');
     expect(superficie()?.getAttribute('data-slot')).toBe('dialog-content');
   });
