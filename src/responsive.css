@@ -59,7 +59,6 @@ fin-flow-item {
   app-portfolio-tab > fin-kpi-grid {
     grid-column: 1 / -1;
   }
-  app-accounts-tab > [data-responsive-charts],
   app-portfolio-tab > [data-responsive-charts] {
     grid-column: 1;
     grid-template-columns: minmax(0, 1fr);
