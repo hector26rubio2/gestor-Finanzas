@@ -7,6 +7,8 @@ import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
 import { MovementsTabComponent } from './movements-tab';
+import { MovimientosFachada } from './movimientos-fachada';
+import { pantallaSimulada } from './montaje-de-prueba';
 
 describe('indicador de carga de Movimientos', () => {
   async function montar(filas: number) {
@@ -16,13 +18,18 @@ describe('indicador de carga de Movimientos', () => {
     const montado = pruebaRender(MovementsTabComponent, {
       session: sesionDe().conCapacidad(P.movimientos.ver),
       data: datosDe(),
-      providers: [provideRouter([{ path: '**', children: [] }]) as unknown as Provider],
+      providers: [provideRouter([{ path: '**', children: [] }]) as unknown as Provider, pantallaSimulada('expandido')],
       transport,
     });
     montado.cambios();
     await montado.estable();
-    Object.defineProperty(montado.component.book, 'movementRows', { value: () => new Array(filas).fill({}) });
-    montado.component.book.movementsLoading.set(true);
+    const book = montado.fixture.debugElement.injector.get(MovimientosFachada).book;
+    Object.defineProperty(book, 'movementRows', {
+      value: () => new Array(filas).fill({ raw: { date: '2026-09-01' } }),
+    });
+    book.movementsLoading.set(true);
+    montado.cambios();
+    await montado.estable();
     montado.cambios();
     return montado.fixture.nativeElement as HTMLElement;
   }

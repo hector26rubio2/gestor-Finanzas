@@ -1,4 +1,6 @@
-import { Movement, esGasto } from '@core/state';
+import { Movement, esGasto, esIngreso } from '@core/state';
+
+export type TipoFiltrado = 'todos' | 'ingreso' | 'gasto';
 
 export type PeriodoRapidoId = 'mes' | 'anterior' | 'anio' | 'todo';
 
@@ -70,4 +72,10 @@ export function filtrarPorTexto<T extends { description: string; category: strin
   return filas.filter((fila) =>
     [fila.description, fila.category, fila.account].some((campo) => campo.toLocaleLowerCase().includes(aguja)),
   );
+}
+
+export function filtrarPorTipo<T extends { raw: Movement }>(filas: readonly T[], tipo: TipoFiltrado): T[] {
+  if (tipo === 'todos') return [...filas];
+  const coincide = tipo === 'gasto' ? esGasto : esIngreso;
+  return filas.filter((fila) => coincide(fila.raw));
 }

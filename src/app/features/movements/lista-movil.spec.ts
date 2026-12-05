@@ -4,6 +4,7 @@ import {
   categoriasFrecuentes,
   filtrarPorCategoria,
   filtrarPorTexto,
+  filtrarPorTipo,
   periodosRapidos,
   principalesCategoriasDeGasto,
 } from './lista-movil';
@@ -109,5 +110,21 @@ describe('filtrarPorTexto', () => {
 
   it('sin coincidencias devuelve vacío', () => {
     expect(filtrarPorTexto(filas, 'zzz')).toEqual([]);
+  });
+});
+
+describe('filtrarPorTipo', () => {
+  const filas = [
+    { raw: movimiento({ id: 'g', kind: 'expense', amount: -100 }) },
+    { raw: movimiento({ id: 'i', kind: 'income', amount: 500 }) },
+  ];
+
+  it('todos deja todas las filas', () => {
+    expect(filtrarPorTipo(filas, 'todos')).toHaveLength(2);
+  });
+
+  it('gasto e ingreso dejan solo el tipo elegido', () => {
+    expect(filtrarPorTipo(filas, 'gasto').map((fila) => fila.raw.id)).toEqual(['g']);
+    expect(filtrarPorTipo(filas, 'ingreso').map((fila) => fila.raw.id)).toEqual(['i']);
   });
 });

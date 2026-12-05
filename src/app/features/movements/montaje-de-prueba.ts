@@ -1,0 +1,54 @@
+import { Provider, signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { P } from '@core/session';
+import type { Movement } from '@core/state';
+import { Pantalla, dispositivoDe, type TamanoDePantalla } from '@ui/pantalla';
+import { datosDe } from '@testing/datos-de-prueba';
+import { pruebaRender } from '@testing/prueba-render';
+import { sesionDe } from '@testing/sesion-de-prueba';
+import { TransportFalso } from '@testing/transport-falso';
+import { MovementsTabComponent } from './movements-tab';
+import { MovimientosFachada } from './movimientos-fachada';
+
+export const movimiento = (id: string, extra: Partial<Movement>): Movement => ({
+  id,
+  date: '2026-09-02',
+  description: `Movimiento ${id}`,
+  accountId: 'cuenta-1',
+  category: 'Mercado',
+  kind: 'expense',
+  amount: -1000,
+  status: 'confirmed',
+  ...extra,
+});
+
+export const pantallaSimulada = (tamano: TamanoDePantalla): Provider => ({
+  provide: Pantalla,
+  useValue: { tamano: signal(tamano), dispositivo: signal(dispositivoDe(tamano)) },
+});
+
+export async function montarMovimientos(tamano: TamanoDePantalla, movimientos?: Movement[]) {
+  const datos = datosDe({
+    movements: movimientos ?? [
+      movimiento('uno', {}),
+      movimiento('dos', { category: 'Sueldo', kind: 'income', amount: 5000 }),
+      movimiento('tres', { date: '2026-09-01', status: 'pending' }),
+    ],
+  });
+  const montado = pruebaRender(MovementsTabComponent, {
+    session: sesionDe().conCapacidad(P.movimientos.ver).conCapacidad(P.movimientos.exportar),
+    data: datos,
+    providers: [provideRouter([{ path: '**', children: [] }]) as unknown as Provider, pantallaSimulada(tamano)],
+    transport: new TransportFalso().responder(/^POST \/api\/v1\/movements\/search/, {
+      body: { items: [], hasNext: false, size: 25, total: 3 },
+    }),
+  });
+  montado.cambios();
+  await montado.estable();
+  datos.aplicarEn(montado.store);
+  montado.cambios();
+  await montado.estable();
+  montado.cambios();
+  const fachada = montado.fixture.debugElement.injector.get(MovimientosFachada);
+  return { ...montado, fachada, raiz: montado.fixture.nativeElement as HTMLElement };
+}

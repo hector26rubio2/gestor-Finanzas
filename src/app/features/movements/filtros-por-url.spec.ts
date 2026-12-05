@@ -9,6 +9,7 @@ import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
 import { esCuentaValida, esPeriodoValido, periodoDeLaEscala } from './filtros-por-url';
 import { MovementsTabComponent } from './movements-tab';
+import { MovimientosFachada } from './movimientos-fachada';
 
 describe('periodo en la URL de Movimientos', () => {
   it.each(['2026', '2026-11', '2026-01', '2026-12'])('%s es un periodo válido', (valor) => {
@@ -82,13 +83,13 @@ describe('Movimientos abierto desde un enlace', () => {
   });
 
   it('no repite la carga cuando el cambio de periodo viene del propio selector', async () => {
-    const { transport, component, cambios, estable } = await montarDesde('/movements');
+    const { transport, fixture, cambios, estable } = await montarDesde('/movements');
+    const fachada = fixture.debugElement.injector.get(MovimientosFachada);
     const antes = transport.peticiones.filter((p) =>
       JSON.stringify(p.body ?? '').includes('"period":"2026-09"'),
     ).length;
 
-    component.setPeriodYear('2026');
-    component.setPeriodMonth('09');
+    fachada.elegirSeleccion({ granularidad: 'mes', desde: '2026-09-01', hasta: '2026-09-30' });
     cambios();
     await estable();
     cambios();

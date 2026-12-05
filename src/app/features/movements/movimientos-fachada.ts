@@ -1,0 +1,432 @@
+import { DestroyRef, ElementRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { monthRange } from '@core/api/shared-api-types';
+import { I18nService } from '@core/i18n';
+import { P } from '@core/session';
+import { AppStore, CAPABILITIES, Movement, esGasto, esIngreso } from '@core/state';
+import { sincronizarConLaUrl } from '@core/routing/url-state';
+import { addDaysToIso, addMonthsToIso, downloadCsv, sumBy, toCsv } from '@core/utils';
+import { HeaderActionsService } from '@shared/header-actions.service';
+import {
+  PERIODOS_DE_HISTORIA,
+  Rango,
+  crearHistoriaDeFlujo,
+  crearMovimientosDelPeriodo,
+  rangosMensuales,
+  variacion,
+} from '@shared/historia';
+import { MovementsBookService } from '@shared/movements';
+import { formatoDeTasaDeAhorro, resumenDeTotales } from '@shared/resumen-del-periodo';
+import { TABLE_ALL_FIELDS, TableFilter } from '@ui/data-table';
+import { TipoDeImporte, agruparPorDia } from '@ui/fila-movimiento';
+import { ListaYDetalleComponent } from '@ui/lista-y-detalle';
+import { Pantalla, esEscritorio, type TamanoDePantalla } from '@ui/pantalla';
+import { UiOption } from '@ui/select';
+import { SeleccionDePeriodo, deMovimientos } from '@ui/selector-periodo/periodo';
+import { esCuentaValida, esPeriodoValido } from './filtros-por-url';
+import {
+  TipoFiltrado,
+  categoriasFrecuentes,
+  filtrarPorCategoria,
+  filtrarPorTexto,
+  filtrarPorTipo,
+  periodosRapidos,
+  principalesCategoriasDeGasto,
+} from './lista-movil';
+import { longestInstallmentDebt, recurringExpenseCount, topSpendingCategory } from './movement-insights';
+import { filtrarPorFechas, periodoQueCubre, rangoDeFechasDe } from './periodo-de-movimientos';
+
+export type MovementsKpi = 'income' | 'expense' | 'savings' | 'records' | 'recurring' | 'installments' | 'topCategory';
+
+export function movementsKpiHintKey(kpi: MovementsKpi): string {
+  return `movements.kpi.page.${kpi}.hint`;
+}
+
+const DIAS_MAXIMOS_DEL_RESUMEN = 3650;
+const ID_DE_BUSQUEDA_MOVIL = 'busqueda-movil';
+const CATEGORIAS_EN_CHIPS = 6;
+const CATEGORIAS_EN_EL_PANEL = 5;
+const ESPERA_DE_BUSQUEDA_MS = 400;
+const FILAS_EN_MOVIL = 20;
+const FILAS_EN_TABLETA_ANGOSTA = 10;
+const FILAS_POR_DEFECTO = 25;
+
+export function tipoDeImporte(movimiento: Parameters<typeof esGasto>[0]): TipoDeImporte {
+  if (esGasto(movimiento)) return 'gasto';
+  if (esIngreso(movimiento)) return 'ingreso';
+  return 'neutro';
+}
+
+export function columnasOcultasConDetalle(
+  columnas: readonly { key: string; prioridad?: 1 | 2 | 3 }[],
+  detalleAcoplado: boolean,
+  tamano: TamanoDePantalla,
+): string[] {
+  if (!detalleAcoplado) return [];
+  const secundarias = esEscritorio(tamano)
+    ? columnas.filter((columna) => (columna.prioridad ?? 1) > 1).map((columna) => columna.key)
+    : [];
+  return ['account', ...secundarias];
+}
+
+export function filasDeLaPagina(tamano: TamanoDePantalla): number {
+  if (tamano === 'compacto') return FILAS_EN_MOVIL;
+  return tamano === 'medio' ? FILAS_EN_TABLETA_ANGOSTA : FILAS_POR_DEFECTO;
+}
+
+export function enfocarBusquedaSiPiden(raiz: HTMLElement, fachada: MovimientosFachada): void {
+  if (!fachada.pideEnfocarBusqueda()) return;
+  queueMicrotask(() => raiz.querySelector<HTMLInputElement>('[role=search] input')?.focus());
+}
+
+@Injectable()
+export class MovimientosFachada {
+  readonly store = inject(AppStore);
+  readonly book = inject(MovementsBookService);
+  readonly i18n = inject(I18nService);
+  private readonly pantalla = inject(Pantalla);
+  private readonly capabilities = inject(CAPABILITIES);
+  private readonly route = inject(ActivatedRoute);
+  private readonly headerActions = inject(HeaderActionsService);
+  private readonly raiz = inject<ElementRef<HTMLElement>>(ElementRef, { optional: true });
+  readonly lista = inject(ListaYDetalleComponent, { optional: true });
+  readonly P = P;
+  readonly variacion = variacion;
+
+  readonly kpisDesplegados = signal(false);
+  readonly importarAbierto = signal(false);
+  readonly filtrosAbiertos = signal(false);
+  readonly busqueda = signal('');
+  readonly categoriaElegida = signal<string | null>(null);
+  readonly tipoElegido = signal<TipoFiltrado>('todos');
+  readonly seleccion = signal<SeleccionDePeriodo>(deMovimientos(this.store.period(), this.store.hoy()));
+  private readonly sinLimiteDeFechas = signal(this.store.period() === 'all');
+  readonly rangoDeFechas = computed(() => (this.sinLimiteDeFechas() ? null : rangoDeFechasDe(this.seleccion())));
+  private readonly periodoDeLaSeleccion = computed(() => {
+    if (this.sinLimiteDeFechas()) return 'all';
+    const rango = this.rangoDeFechas();
+    return rango ? periodoQueCubre(rango) : this.periodoDeSeleccionDirecta();
+  });
+
+  readonly detalleFijo = computed(() => this.pantalla.tamano() === 'amplio' || this.pantalla.tamano() === 'ultra');
+  readonly filaActivaId = computed(() => {
+    const elegida = this.store.inspector();
+    return elegida?.type === 'movement' ? elegida.id : null;
+  });
+  readonly columnasOcultas = computed(() =>
+    columnasOcultasConDetalle(
+      this.book.movementColumns(),
+      this.lista?.detalleAcoplado() ?? false,
+      this.pantalla.tamano(),
+    ),
+  );
+
+  private readonly rangoDeIndicadores = computed<Rango>(() => {
+    const periodo = this.store.period();
+    const hoy = this.store.hoy();
+    return periodo === 'all' ? { start: addMonthsToIso(hoy, -12), end: hoy } : monthRange(periodo);
+  });
+  private readonly delPeriodo = crearMovimientosDelPeriodo(this.rangoDeIndicadores);
+  private readonly movimientosDeIndicadores = computed(() => {
+    const cuenta = this.store.accountFilter();
+    return this.delPeriodo.movimientos().filter((movimiento) => cuenta === 'all' || movimiento.accountId === cuenta);
+  });
+  readonly recurringExpenses = computed(() => recurringExpenseCount(this.movimientosDeIndicadores()));
+  readonly longestDebt = computed(() => longestInstallmentDebt(this.movimientosDeIndicadores()));
+  readonly topCategory = computed(() => topSpendingCategory(this.movimientosDeIndicadores()));
+  private readonly rangos = computed(() => rangosMensuales(PERIODOS_DE_HISTORIA, this.store.hoy()));
+  private readonly historia = crearHistoriaDeFlujo(this.rangos);
+  private readonly rangoDelPeriodo = computed(() => {
+    const periodo = this.store.period();
+    const hoy = this.store.hoy();
+    return [
+      periodo === 'all' ? { start: addDaysToIso(hoy, -DIAS_MAXIMOS_DEL_RESUMEN), end: hoy } : monthRange(periodo),
+    ];
+  });
+  private readonly totalDelPeriodo = crearHistoriaDeFlujo(this.rangoDelPeriodo);
+  readonly totalesDelServidor = computed(() => {
+    const sinFiltros = this.store.accountFilter() === 'all' && !this.book.pinned().length;
+    const punto = this.totalDelPeriodo()[0];
+    return sinFiltros && punto && !punto.movs ? punto : null;
+  });
+
+  private readonly movimientosCargados = computed(() => this.book.movementRows().map((fila) => fila.raw));
+  private readonly movimientosDelRango = computed(() =>
+    filtrarPorFechas(
+      this.book.movementRows().map((fila) => ({ raw: fila.raw })),
+      this.rangoDeFechas(),
+    ).map((fila) => fila.raw),
+  );
+  readonly ingresosMostrados = computed(() => {
+    if (this.rangoDeFechas()) return sumBy(this.movimientosDelRango().filter(esIngreso), (m) => m.amount);
+    return this.store.remoteMovementTotals()?.income ?? this.totalesDelServidor()?.income ?? this.store.income();
+  });
+  readonly gastosMostrados = computed(() => {
+    if (this.rangoDeFechas()) return sumBy(this.movimientosDelRango().filter(esGasto), (m) => Math.abs(m.amount));
+    return this.store.remoteMovementTotals()?.expense ?? this.totalesDelServidor()?.expense ?? this.store.expense();
+  });
+  readonly netoMostrado = computed(() => this.ingresosMostrados() - this.gastosMostrados());
+  readonly tasaDeAhorroMostrada = computed(() =>
+    formatoDeTasaDeAhorro(resumenDeTotales(this.ingresosMostrados(), this.gastosMostrados()).tasaDeAhorro),
+  );
+  readonly registrosMostrados = computed(() =>
+    this.rangoDeFechas() ? this.movimientosDelRango().length : this.store.remoteMovementTotal(),
+  );
+  readonly historiaEtiqueta = computed(() => this.i18n.t('kpi.history.month', { count: PERIODOS_DE_HISTORIA }));
+
+  private serieLocal(valor: (movs: readonly Movement[]) => number): number[] {
+    const historia = this.historia();
+    return historia.every((punto) => punto.movs) ? historia.map((punto) => valor(punto.movs ?? [])) : [];
+  }
+  readonly incomeSeries = computed(() => this.historia().map((punto) => punto.income));
+  readonly expenseSeries = computed(() => this.historia().map((punto) => punto.expense));
+  readonly recordsSeries = computed(() => this.serieLocal((movs) => movs.length));
+  readonly recurringSeries = computed(() =>
+    this.serieLocal((movs) => movs.filter((m) => !!m.recurring && m.kind === 'expense').length),
+  );
+  readonly installmentsSeries = computed(() =>
+    this.serieLocal((movs) =>
+      sumBy(
+        movs.filter((m) => !!m.installmentTotal),
+        (m) => Math.abs(m.amount),
+      ),
+    ),
+  );
+
+  readonly periodosDeChips = computed(() =>
+    periodosRapidos(this.store.hoy()).map((rapido) => ({
+      ...rapido,
+      label: this.i18n.t(`movements.chips.period.${rapido.id}`),
+    })),
+  );
+  readonly categoriasDeChips = computed(() => categoriasFrecuentes(this.movimientosCargados(), CATEGORIAS_EN_CHIPS));
+  private readonly categoriasPorNombre = computed(
+    () => new Map(this.store.categories().map((categoria) => [categoria.name, categoria])),
+  );
+  readonly filasVisibles = computed(() =>
+    filtrarPorTipo(
+      filtrarPorFechas(filtrarPorCategoria(this.book.movementRows(), this.categoriaElegida()), this.rangoDeFechas()),
+      this.tipoElegido(),
+    ),
+  );
+  readonly movimientosVisibles = computed(() =>
+    filtrarPorTexto(this.filasVisibles(), this.busqueda()).map((fila) => fila.raw),
+  );
+  readonly gruposDeDias = computed(() =>
+    agruparPorDia(this.movimientosVisibles(), this.store.hoy(), this.store.preferences().locale, {
+      hoy: this.i18n.t('day.today'),
+      ayer: this.i18n.t('day.yesterday'),
+    }),
+  );
+  readonly hayFiltrosLocales = computed(
+    () => !!this.busqueda() || !!this.categoriaElegida() || this.tipoElegido() !== 'todos' || !!this.rangoDeFechas(),
+  );
+  readonly categoriasDelPanel = computed(() =>
+    principalesCategoriasDeGasto(
+      this.rangoDeFechas() ? this.movimientosDelRango() : this.movimientosCargados(),
+      CATEGORIAS_EN_EL_PANEL,
+    ).map((fila) => ({
+      ...fila,
+      color: this.categoriasPorNombre().get(fila.category)?.color ?? null,
+    })),
+  );
+  readonly opcionesDeCuenta = computed<readonly UiOption[]>(() => [
+    { value: 'all', label: this.i18n.t('movements.filters.accountType.all') },
+    ...this.store.data().accounts.map((cuenta) => ({ value: cuenta.id, label: cuenta.name })),
+  ]);
+  readonly opcionesDeCategoria = computed<readonly UiOption[]>(() => [
+    { value: 'all', label: this.i18n.t('movements.chips.category.all') },
+    ...this.categoriasDeChips().map((categoria) => ({ value: categoria, label: categoria })),
+  ]);
+  readonly opcionesDeTipo = computed(() => [
+    { value: 'todos', label: this.i18n.t('movements.filters.type.all') },
+    { value: 'ingreso', label: this.i18n.t('movements.filters.type.income') },
+    { value: 'gasto', label: this.i18n.t('movements.filters.type.expense') },
+  ]);
+  readonly filtrosActivos = computed(
+    () =>
+      (this.categoriaElegida() ? 1 : 0) +
+      (this.tipoElegido() !== 'todos' ? 1 : 0) +
+      (this.store.accountFilter() !== 'all' ? 1 : 0),
+  );
+
+  readonly desdeMovil = computed(() =>
+    this.store.remoteMovementTotal() ? (this.store.remoteMovementPage() - 1) * this.store.remoteMovementSize() + 1 : 0,
+  );
+  readonly hastaMovil = computed(() =>
+    Math.min(this.store.remoteMovementPage() * this.store.remoteMovementSize(), this.store.remoteMovementTotal()),
+  );
+
+  private temporizadorDeBusqueda: ReturnType<typeof setTimeout> | undefined;
+  private claveDelListado = this.claveActual();
+  private seleccionAutomatica = false;
+
+  constructor() {
+    sincronizarConLaUrl('periodo', this.store.period, 'all', esPeriodoValido);
+    sincronizarConLaUrl('cuenta', this.store.accountFilter, 'all', esCuentaValida);
+    const parametros = toSignal(this.route.queryParamMap);
+    effect(() => {
+      const mapa = parametros();
+      if (!mapa || mapa.has('cuenta')) return;
+      if (untracked(this.store.accountFilter) !== 'all') this.store.accountFilter.set('all');
+    });
+    effect(() => {
+      const clave = this.claveActual();
+      untracked(() => {
+        if (clave === this.claveDelListado) return;
+        this.claveDelListado = clave;
+        void this.book.loadMovementPage(1);
+      });
+    });
+    effect(() => {
+      const size = filasDeLaPagina(this.pantalla.tamano());
+      if (untracked(this.store.remoteMovementSize) === size) return;
+      untracked(() => this.book.changeMovementPageSize(size));
+    });
+    effect(() => {
+      const periodo = this.store.period();
+      untracked(() => {
+        if (this.periodoDeLaSeleccion() === periodo) return;
+        this.sinLimiteDeFechas.set(periodo === 'all');
+        this.seleccion.set(deMovimientos(periodo, this.store.hoy()));
+      });
+    });
+    effect(() => {
+      if (!this.detalleFijo()) return;
+      const filas = this.filasVisibles();
+      if (this.seleccionAutomatica || !filas.length || this.store.inspector()) return;
+      untracked(() => {
+        this.seleccionAutomatica = true;
+        this.abrirMovimiento(filas[0].id);
+      });
+    });
+    this.headerActions.exportMovements.set(() => this.exportMovements());
+    this.headerActions.importMovements.set(() => this.importarAbierto.set(true));
+    inject(DestroyRef).onDestroy(() => this.alDestruir());
+  }
+
+  private periodoDeSeleccionDirecta(): string {
+    const { granularidad, desde } = this.seleccion();
+    return granularidad === 'anio' ? desde.slice(0, 4) : desde.slice(0, 7);
+  }
+
+  private alDestruir(): void {
+    clearTimeout(this.temporizadorDeBusqueda);
+    this.headerActions.exportMovements.set(null);
+    this.headerActions.importMovements.set(null);
+    const habiaCuenta = this.store.accountFilter() !== 'all';
+    const habiaFiltrosFijados = this.book.pinned().length > 0;
+    if (habiaCuenta) this.store.accountFilter.set('all');
+    if (habiaFiltrosFijados) this.book.pinned.set([]);
+    if (habiaCuenta || habiaFiltrosFijados) void this.book.loadMovementPage(1);
+  }
+
+  private claveActual(): string {
+    return `${this.store.period()}|${this.store.accountFilter()}`;
+  }
+
+  pideEnfocarBusqueda(): boolean {
+    return this.route.snapshot.queryParamMap.get('focus') === 'search';
+  }
+  can(permiso: string): boolean {
+    return this.capabilities.allows(permiso);
+  }
+  hintDe(kpi: MovementsKpi): string {
+    const totalesExactos = this.store.remoteMovementTotals() ?? this.totalesDelServidor();
+    if (totalesExactos && (kpi === 'income' || kpi === 'expense')) return 'movements.kpi.selectionHint';
+    if (kpi === 'records') return 'movements.kpi.selectionHint';
+    return movementsKpiHintKey(kpi);
+  }
+
+  elegirSeleccion(seleccion: SeleccionDePeriodo): void {
+    this.sinLimiteDeFechas.set(false);
+    this.seleccion.set(seleccion);
+    const rango = rangoDeFechasDe(seleccion);
+    this.store.period.set(rango ? periodoQueCubre(rango) : this.periodoDeSeleccionDirecta());
+    this.loadMovementPage(1);
+  }
+  elegirPeriodo(periodo: string): void {
+    this.store.period.set(periodo);
+    this.sinLimiteDeFechas.set(periodo === 'all');
+    this.seleccion.set(deMovimientos(periodo, this.store.hoy()));
+    this.loadMovementPage(1);
+  }
+  elegirCategoria(categoria: string | null): void {
+    this.categoriaElegida.set(categoria);
+  }
+  elegirCategoriaDeLista(valor: string): void {
+    this.categoriaElegida.set(valor === 'all' ? null : valor);
+  }
+  elegirTipo(tipo: string): void {
+    this.tipoElegido.set(tipo as TipoFiltrado);
+  }
+  elegirCuenta(cuenta: string): void {
+    this.store.accountFilter.set(cuenta);
+  }
+  limpiarFiltros(): void {
+    this.categoriaElegida.set(null);
+    this.tipoElegido.set('todos');
+    this.store.accountFilter.set('all');
+  }
+  buscar(texto: string): void {
+    this.busqueda.set(texto);
+    clearTimeout(this.temporizadorDeBusqueda);
+    const espera = texto.trim() ? ESPERA_DE_BUSQUEDA_MS : 0;
+    this.temporizadorDeBusqueda = setTimeout(() => this.fijarBusqueda(texto.trim()), espera);
+  }
+  private fijarBusqueda(texto: string): void {
+    const otros = this.book.pinned().filter((filtro) => filtro.id !== ID_DE_BUSQUEDA_MOVIL);
+    const busqueda: TableFilter[] = texto ? [{ id: ID_DE_BUSQUEDA_MOVIL, field: TABLE_ALL_FIELDS, value: texto }] : [];
+    this.book.pinned.set([...otros, ...busqueda]);
+    this.loadMovementPage(1);
+  }
+
+  iconoDe(categoria: string): string {
+    return this.categoriasPorNombre().get(categoria)?.icon ?? 'tag';
+  }
+  colorDe(categoria: string): string | null {
+    return this.categoriasPorNombre().get(categoria)?.color ?? null;
+  }
+  tipoDe(movimiento: Movement): TipoDeImporte {
+    return tipoDeImporte(movimiento);
+  }
+  importeDe(movimiento: Movement): string {
+    return this.store.money(Math.abs(movimiento.amount));
+  }
+  abrirMovimiento(id: string): void {
+    this.book.inspectMovement({ id });
+  }
+  fijarFiltrosDeLaTabla(filtros: readonly TableFilter[]): void {
+    this.book.pinned.set(filtros);
+    this.loadMovementPage(1);
+  }
+  loadMovementPage(page: number): void {
+    if (page === 1) this.claveDelListado = this.claveActual();
+    void this.book.loadMovementPage(page);
+  }
+  changeMovementPageSize(size: number): void {
+    this.book.changeMovementPageSize(size);
+  }
+  exportMovements(): void {
+    if (!this.can(P.movimientos.exportar)) return;
+    const filas = this.book.movementRows();
+    downloadCsv(
+      `finanzas-movimientos-${new Date().toISOString().slice(0, 10)}.csv`,
+      toCsv(
+        filas,
+        this.book.movementColumns().map((columna) => ({
+          header: columna.label,
+          value: (fila: Record<string, unknown>) => fila[columna.key],
+        })),
+      ),
+    );
+    this.store.toast.set(this.i18n.t('movements.exportToast', { count: filas.length }));
+  }
+  abrirImportar(): void {
+    this.importarAbierto.set(true);
+  }
+  raizDeLaVista(): HTMLElement | null {
+    return this.raiz?.nativeElement ?? null;
+  }
+}
