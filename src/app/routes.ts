@@ -76,10 +76,10 @@ const cargarAlEntrar =
     const carga = CARGAS_POR_RUTA[ruta];
     if (!carga) return true;
     const injector = inject(Injector);
-    if (carga.datos) void injector.get(RemoteBootstrap).asegurar(...carga.datos);
+    if (carga.datos) await injector.get(RemoteBootstrap).asegurar(...carga.datos);
     if (carga.movimientos) {
       const { MovementsBookService } = await import('@shared/movements/movements-book.service');
-      void injector.get(MovementsBookService).asegurarPrimeraPagina();
+      await injector.get(MovementsBookService).asegurarPrimeraPagina();
     }
     return true;
   };

@@ -9,7 +9,7 @@ import { Dimension, KpiFormula, Measure } from '@shared/tablero/dashboard.model'
 import { DashboardVisuals } from './dashboard-visuals';
 import { DashboardLayoutService, KpiDefinition, KpiFilter } from '@shared/tablero/dashboard-layout.service';
 import { KpiRanges, RANGOS_POR_DEFECTO, estadoDe } from '@shared/tablero/kpi-ranges';
-import { CUSTOM_KPI_PREFIX } from './kpis/kpi-strip/kpi-strip';
+import { CUSTOM_KPI_PREFIX, FIXED_KPI_PREFIX } from './kpis/kpi-strip/kpi-strip';
 import {
   enPorcentaje,
   gastoFiltrado,
@@ -326,6 +326,10 @@ export abstract class DashboardKpis extends DashboardVisuals {
   }
   removeKpi(id: string) {
     if (!this.caps.allows(P.dashboard.widget.deshabilitar)) return;
+    if (id.startsWith(FIXED_KPI_PREFIX)) {
+      this.kpiLayout.hideKpi(id.slice(FIXED_KPI_PREFIX.length));
+      return;
+    }
     this.kpiLayout.saveDefinitions(this.customKpis().filter((k) => k.id !== id));
   }
 

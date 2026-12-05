@@ -88,9 +88,21 @@
   />
   } @if (enResumen() && !nadaQueMostrar()) {
   <fin-resumen [datos]="datos" />
-  } @else { @if (algunKpi()) {
+  } @else { @if (sinDatos()) {
+  <fin-empty
+    icon="movements"
+    [title]="i18n.t('dashboard.empty.title')"
+    [detail]="i18n.t('dashboard.empty.detail', { period: periodo.periodLabel() })"
+  >
+    @if (caps.allows(P.movimientos.crear)) {
+    <button hlmBtn type="button" (click)="abrirPrimerMovimiento()">
+      <fin-icon name="plus" /> {{ i18n.t('dashboard.empty.addFirst') }}
+    </button>
+    }
+  </fin-empty>
+  } @else { @if (mostrarKpis()) {
   <fin-kpi-strip
-    [fixedKpis]="fixedKpiItems()"
+    [fixedKpis]="fixedKpiVisibles()"
     [customKpis]="kpisPropios()"
     [flow]="layout.kpiFlow()"
     [resizable]="customizing()"
@@ -391,7 +403,7 @@
   } @if (customizing() && (caps.allows(P.dashboard.widget.crear) || caps.allows(P.dashboard.widget.deshabilitar))) {
   <aside
     data-slot="customize"
-    class="fixed right-[86px] bottom-[18px] z-20 flex max-w-[calc(100vw-7rem)] flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3.5 shadow-pop max-[700px]:right-2.5 max-[700px]:left-2.5 max-[700px]:overflow-auto"
+    class="fixed right-[86px] bottom-[18px] z-20 flex max-h-[46vh] max-w-[calc(100vw-7rem)] flex-wrap items-center gap-2 overflow-y-auto rounded-xl border border-border bg-card p-3.5 shadow-pop max-[700px]:right-2.5 max-[700px]:left-2.5"
   >
     <b>{{ i18n.t('dashboard.customizePanel.title') }}</b>
     @if (layout.customized()) {
@@ -406,15 +418,22 @@
     <button hlmBtn variant="outline" type="button" (click)="openKpiCreator()">
       <fin-icon name="plus" /> {{ i18n.t('dashboard.actions.createIndicator') }}
     </button>
-    } } @if (caps.allows(P.dashboard.widget.deshabilitar)) { @for (widget of hidden(); track widget.id) {
+    } } @if (caps.allows(P.dashboard.widget.deshabilitar)) { @for (kpi of hiddenFixedKpis(); track kpi.key) {
+    <button hlmBtn variant="outline" type="button" (click)="layout.showKpi(kpi.key)">
+      <fin-icon name="plus" /> {{ kpi.label }}
+    </button>
+    } @for (widget of hidden(); track widget.id) {
     <button hlmBtn variant="outline" type="button" (click)="edicion.show(widget.id)">
       <fin-icon name="plus" /> {{ widget.title }}
     </button>
     } @empty {
-    <span class="text-xs text-muted-foreground">{{ i18n.t('dashboard.customizePanel.allVisible') }}</span>
+    <span class="text-xs text-muted-foreground">
+      {{ i18n.t(hiddenFixedKpis().length ? 'dashboard.customizePanel.hiddenKpisNote' :
+      'dashboard.customizePanel.allVisible') }}
+    </span>
     } }
   </aside>
-  } } @if (widgetCreatorOpen()) {
+  } } } @if (widgetCreatorOpen()) {
   <fin-creador-de-widget
     [otherTypeOptions]="otherWidgetTypeOptions()"
     [dimensionOptions]="dimensionOptions()"

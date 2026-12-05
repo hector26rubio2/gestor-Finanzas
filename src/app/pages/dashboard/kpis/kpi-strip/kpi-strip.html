@@ -34,14 +34,14 @@
           [ranges]="entry.card.ranges ?? null"
           (change)="rangesChange.emit({ id: item.id, ranges: $event })"
         />
-        @if (entry.customId && canRemove()) {
+        @if (canRemove()) {
         <button
           hlmBtn
           variant="ghost"
           size="icon-xs"
           type="button"
           [attr.aria-label]="i18n.t('dashboard.kpi.remove.ariaLabel')"
-          (click)="removeKpi.emit(entry.customId)"
+          (click)="removeKpi.emit(entry.customId ?? FIXED_KPI_PREFIX + (entry.card.key ?? entry.card.label))"
         >
           <fin-icon name="close" />
         </button>

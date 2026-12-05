@@ -1,0 +1,12 @@
+<nav [attr.aria-label]="i18n.t('shell.primaryNav')">
+  @for (item of shortcuts(); track item.path) {
+  <a [routerLink]="'/' + item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+    <fin-icon [name]="item.icon" />
+    <span>{{ i18n.t('nav.' + item.path) }}</span>
+  </a>
+  }
+  <button type="button" [attr.aria-expanded]="expanded()" aria-controls="primary-navigation" (click)="openMenu.emit()">
+    <fin-icon name="menu" />
+    <span>{{ i18n.t('shell.openMenu') }}</span>
+  </button>
+</nav>

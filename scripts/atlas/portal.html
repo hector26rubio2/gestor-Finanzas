@@ -1007,7 +1007,7 @@
                   clave,
                   [clase, titulo, ayuda],
                 ]) => `<button class="tarjeta" data-filtro="${clave}" aria-pressed="${filtro === clave}" title="${escapar(ayuda)}">
-                  <b style="color: var(--${clase === 'ok' ? 'ok' : clase === 'error' ? 'error' : 'aviso'})">${cuenta[clave] ?? 0}</b>
+                  <b style="color: var(--${clase === 'ok' ? 'ok' : clase === 'error' ? 'error' : 'aviso'})">${escapar(cuenta[clave] ?? 0)}</b>
                   <span>${escapar(titulo)}</span></button>`,
               )
               .join('')}
@@ -1059,11 +1059,11 @@
               .map(
                 (
                   r,
-                ) => `<div class="tarjeta"><b>${(r.stats?.nodes ?? 0).toLocaleString()}</b><span>Nodos en el grafo · ${escapar(r.nombre)}</span></div>
-                <div class="tarjeta"><b>${r.procesosTotales}</b><span>Flujos de ejecución · ${escapar(r.nombre)}</span></div>`,
+                ) => `<div class="tarjeta"><b>${escapar((r.stats?.nodes ?? 0).toLocaleString())}</b><span>Nodos en el grafo · ${escapar(r.nombre)}</span></div>
+                <div class="tarjeta"><b>${escapar(r.procesosTotales)}</b><span>Flujos de ejecución · ${escapar(r.nombre)}</span></div>`,
               )
               .join('')}
-            <div class="tarjeta"><b>${ATLAS.contratos.resumen.conectados}</b><span>Contratos web ↔ API conectados</span></div>
+            <div class="tarjeta"><b>${escapar(ATLAS.contratos.resumen.conectados)}</b><span>Contratos web ↔ API conectados</span></div>
           </div>
           <div class="rejilla-salud">
             <div class="seccion"><h2>Diagramas</h2><div class="tabla-caja"><table>
@@ -1079,7 +1079,7 @@
               <tbody>${repos
                 .map(
                   (r) =>
-                    `<tr><td>${escapar(r.nombre)}</td><td class="mono">${escapar(r.commit?.slice(0, 7) ?? '—')}</td><td class="mono">${escapar(fecha(r.indexado))}</td><td>${(r.stats?.edges ?? 0).toLocaleString()}</td><td>${r.stats?.communities ?? '—'}</td></tr>`,
+                    `<tr><td>${escapar(r.nombre)}</td><td class="mono">${escapar(r.commit?.slice(0, 7) ?? '—')}</td><td class="mono">${escapar(fecha(r.indexado))}</td><td>${escapar((r.stats?.edges ?? 0).toLocaleString())}</td><td>${escapar(r.stats?.communities ?? '—')}</td></tr>`,
                 )
                 .join('')}</tbody></table></div>
               <h2 style="margin-top: 16px">Mantenerlo vivo</h2>

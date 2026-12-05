@@ -98,4 +98,18 @@ describe('diseño del dashboard guardado en el servidor', () => {
 
     expect(layout.widgetFlow()[0].cols).toBe(4);
   });
+
+  it('los KPI fijos ocultos quedan guardados y se pueden restaurar', () => {
+    const layout = montar();
+
+    layout.hideKpi('balance');
+    expect(layout.hiddenKpis()).toEqual(['balance']);
+
+    vi.advanceTimersByTime(1000);
+    const guardado = JSON.parse(save.mock.calls[save.mock.calls.length - 1][0] as string) as { hiddenKpis?: string[] };
+    expect(guardado.hiddenKpis).toEqual(['balance']);
+
+    layout.showKpi('balance');
+    expect(layout.hiddenKpis()).toEqual([]);
+  });
 });

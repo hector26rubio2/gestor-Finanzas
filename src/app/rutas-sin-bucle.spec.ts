@@ -1,9 +1,10 @@
-import { CanMatchFn, Router, UrlTree, provideRouter } from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivateFn, CanMatchFn, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { Observable, firstValueFrom, isObservable } from 'rxjs';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CAPABILITIES, AppStore, FEATURES } from '@core/state';
 import { P, RUNTIME_CONFIG } from '@core/session';
+import { MovementsBookService } from '@shared/movements';
 import { routes } from './routes';
 
 describe('guard de rutas: sin sección abierta no hay rebote infinito', () => {
@@ -12,6 +13,14 @@ describe('guard de rutas: sin sección abierta no hay rebote infinito', () => {
     const guard = ruta?.canMatch?.[0] as CanMatchFn | undefined;
     if (typeof guard !== 'function') throw new Error(`la ruta ${path} no tiene guard`);
     return () => TestBed.runInInjectionContext(() => guard({ path, data: {} } as never, [], {} as never));
+  };
+
+  const guardDeCarga = (path: string) => {
+    const ruta = routes.find((r) => r.path === path);
+    const guard = ruta?.canActivate?.[0] as CanActivateFn | undefined;
+    if (typeof guard !== 'function') throw new Error(`la ruta ${path} no tiene guard de carga`);
+    return () =>
+      TestBed.runInInjectionContext(() => guard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
   };
 
   const montar = (permisos: readonly string[], banderas: Record<string, boolean>, cargadas = true) => {
@@ -76,6 +85,30 @@ describe('guard de rutas: sin sección abierta no hay rebote infinito', () => {
     store.remoteState.set('ready');
     TestBed.tick();
     expect(await decision).toBe(true);
+  });
+
+  it('espera la primera página del diario antes de activar su ruta', async () => {
+    let resolver!: () => void;
+    const pagina = new Promise<void>((resolve) => (resolver = resolve));
+    const asegurarPrimeraPagina = vi.fn(() => pagina);
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } },
+        { provide: MovementsBookService, useValue: { asegurarPrimeraPagina } },
+      ],
+    });
+    TestBed.inject(AppStore).remoteState.set('ready');
+
+    const resultado = guardDeCarga('movements')();
+    await vi.waitFor(() => expect(asegurarPrimeraPagina).toHaveBeenCalledOnce());
+    const termino = vi.fn();
+    void (resultado as Promise<boolean>).then(termino);
+    await Promise.resolve();
+    expect(termino).not.toHaveBeenCalled();
+
+    resolver();
+
+    await expect(resultado).resolves.toBe(true);
   });
 
   it('sin sesión manda al login recordando la ruta pedida, con su consulta', async () => {

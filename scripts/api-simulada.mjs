@@ -137,7 +137,7 @@ export function construirArranque(sesion, banderas, datos = {}) {
 
 const json = (cuerpo) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(cuerpo) });
 
-export async function simularApi(context, { permisos = TODOS_LOS_PERMISOS, conDatos = true } = {}) {
+export async function simularApi(context, { permisos = TODOS_LOS_PERMISOS, conDatos = true, funcionalidades = banderas } = {}) {
   await context.route('**/api/v1/**', (route) => route.fulfill(json([])));
   await context.route('**/config.js', (route) =>
     route.fulfill({
@@ -149,7 +149,7 @@ export async function simularApi(context, { permisos = TODOS_LOS_PERMISOS, conDa
   await context.route('**/api/v1/bootstrap*', (route) =>
     route.fulfill(
       json(
-        construirArranque(sesionConPermisos(permisos), banderas, {
+        construirArranque(sesionConPermisos(permisos), funcionalidades, {
           movementKinds: clases,
           accounts: conDatos ? cuentas : [],
         }),
@@ -157,7 +157,7 @@ export async function simularApi(context, { permisos = TODOS_LOS_PERMISOS, conDa
     ),
   );
   await context.route('**/api/v1/session', (route) => route.fulfill(json(sesionConPermisos(permisos))));
-  await context.route('**/api/v1/feature-flags*', (route) => route.fulfill(json(banderas)));
+  await context.route('**/api/v1/feature-flags*', (route) => route.fulfill(json(funcionalidades)));
   await context.route('**/api/v1/movement-kinds*', (route) => route.fulfill(json(clases)));
   await context.route('**/api/v1/me/export', (route) =>
     route.fulfill(json({ format: 'finanzas-export', version: 1, organizations: [] })),

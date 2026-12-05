@@ -1,7 +1,16 @@
 import { PrecargaBajoDemanda } from '@core/routing/precarga';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, afterNextRender, computed, effect, inject, signal } from '@angular/core';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationStart,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { P } from '@core/session/permissions';
 import { safeReturnPath } from '@core/session/return-url';
@@ -43,6 +52,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
 import { SkeletonComponent } from '@ui/skeleton';
 import { HlmSidebarService } from './ui/helm/sidebar/src/lib/hlm-sidebar.service';
+import { MobileNavigationComponent } from '@shared/mobile-navigation';
 
 const FORM_KINDS_SIN_MOVIMIENTO: readonly string[] = ['account', 'category', 'person', 'investment', 'recurrence'];
 
@@ -72,6 +82,7 @@ function guardarGruposCerrados(grupos: ReadonlySet<string>): void {
     '(document:keydown.escape)': 'closeMobileMenu()',
   },
   imports: [
+    MobileNavigationComponent,
     CommandPaletteComponent,
     NgTemplateOutlet,
     HlmAvatar,
@@ -129,6 +140,9 @@ export class AppComponent {
 
   constructor() {
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((evento) => {
+      if (evento instanceof NavigationStart) this.programarCargaDeRuta();
+      if (evento instanceof NavigationEnd || evento instanceof NavigationCancel || evento instanceof NavigationError)
+        this.limpiarCargaDeRuta();
       if (evento instanceof NavigationEnd) {
         const ruta = evento.urlAfterRedirects.split(/[?#]/)[0].replace(/\/$/, '');
         this.enLogin.set(ruta.endsWith('/login'));
@@ -137,7 +151,22 @@ export class AppComponent {
         if (ruta === '/admin') this.adminAbierto.set(true);
       }
     });
+    this.destroyRef.onDestroy(() => this.limpiarCargaDeRuta());
     afterNextRender(() => this.usarRielEnTableta());
+  }
+
+  private programarCargaDeRuta(): void {
+    if (this.temporizadorDeRuta) clearTimeout(this.temporizadorDeRuta);
+    this.temporizadorDeRuta = setTimeout(() => {
+      this.temporizadorDeRuta = null;
+      this.cargandoRuta.set(true);
+    }, 120);
+  }
+
+  private limpiarCargaDeRuta(): void {
+    if (this.temporizadorDeRuta) clearTimeout(this.temporizadorDeRuta);
+    this.temporizadorDeRuta = null;
+    this.cargandoRuta.set(false);
   }
 
   private usarRielEnTableta(): void {
@@ -154,6 +183,8 @@ export class AppComponent {
   readonly adminAbierto = signal(false);
   readonly pestanasAdmin = computed(() => ADMIN_TABS.filter((tab) => this.caps.allows(tab.capability)));
   private readonly gruposCerrados = signal<ReadonlySet<string>>(leerGruposCerrados());
+  readonly cargandoRuta = signal(false);
+  private temporizadorDeRuta: ReturnType<typeof setTimeout> | null = null;
 
   grupoCerrado(group: string): boolean {
     return !this.collapsed() && this.gruposCerrados().has(group);

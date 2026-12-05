@@ -48,6 +48,9 @@ jobs:
       - name: Pruebas unitarias
         run: pnpm test
 
+      - name: Pruebas de seguridad del Atlas
+        run: pnpm test:atlas
+
       - name: Compilar
         run: pnpm build
 

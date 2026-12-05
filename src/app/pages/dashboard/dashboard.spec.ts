@@ -38,7 +38,7 @@ describe('DashboardComponent y las cifras del servidor', () => {
           useValue: { apiBaseUrl: 'https://api.example.test' },
         },
         { provide: BudgetsApi, useValue: { budgets: () => of([]) } },
-        { provide: FinanceApiClient, useValue: { dashboard: vi.fn(() => of(dashboard)), ...api } },
+        { provide: FinanceApiClient, useValue: { dashboard: vi.fn(() => of(dashboard)), saveDashboardLayout: vi.fn(() => of(null)), ...api } },
       ],
     });
     const store = TestBed.inject(AppStore);
@@ -122,6 +122,71 @@ describe('DashboardComponent y las cifras del servidor', () => {
       const raiz = fixture.nativeElement as HTMLElement;
       expect(raiz.querySelector('fin-resumen')).not.toBeNull();
       expect(raiz.querySelector('fin-flow-item')).toBeNull();
+    });
+  });
+
+  describe('KPI fijos ocultables y estado vacío', () => {
+    beforeEach(() => localStorage.clear());
+
+    function montarConKpis(api: Partial<FinanceApiClient> = {}) {
+      const fixture = montar(api);
+      TestBed.inject(AppStore).user.set({
+        ...USUARIO_DE_PRUEBA,
+        capabilities: [
+          P.dashboard.ver,
+          P.dashboard.tabla.ver,
+          P.dashboard.kpi.balance,
+          P.dashboard.kpi.ingresos,
+          P.dashboard.kpi.gastos,
+          P.dashboard.kpi.recuento,
+          P.dashboard.widget.deshabilitar,
+        ],
+      });
+      return fixture;
+    }
+
+    it('un KPI fijo se puede ocultar con el cierre y volver desde el panel de personalizar', async () => {
+      const fixture = montarConKpis();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const componente = fixture.componentInstance;
+
+      expect(componente.fixedKpiVisibles().map((kpi) => kpi.key)).toEqual([
+        'balance',
+        'ingresos',
+        'gastos',
+        'recuento',
+      ]);
+
+      componente.removeKpi('fixed:balance');
+      expect(componente.fixedKpiVisibles().map((kpi) => kpi.key)).toEqual(['ingresos', 'gastos', 'recuento']);
+      expect(componente.hiddenFixedKpis().map((kpi) => kpi.key)).toEqual(['balance']);
+
+      componente.layout.showKpi('balance');
+      expect(componente.fixedKpiVisibles().map((kpi) => kpi.key)).toContain('balance');
+    });
+
+    it('sin movimientos en el periodo el tablero muestra el estado vacío', async () => {
+      const sinMovimientos = {
+        items: [],
+        page: 1,
+        size: 100,
+        total: 0,
+        totalPages: 0,
+        hasNext: false,
+        nextCursor: null,
+      };
+      const fixture = montarConKpis({ movements: vi.fn(() => of(sinMovimientos)) });
+      TestBed.inject(AppStore).remoteState.set('ready');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const raiz = fixture.nativeElement as HTMLElement;
+
+      expect(raiz.querySelector('fin-empty')).not.toBeNull();
+      expect(raiz.querySelector('fin-kpi-strip')).toBeNull();
     });
   });
 });

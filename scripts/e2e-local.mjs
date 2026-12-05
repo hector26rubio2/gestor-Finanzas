@@ -110,8 +110,9 @@ async function levantarApi(entorno) {
 async function principal() {
   if (!existsSync(join(apiDir, 'Finanzas.slnx')))
     fallar(`No hay un checkout del API en ${apiDir}. Define FINANZAS_API_DIR.`);
-  const propietario = { usuario: 'e2e-propietario', clave: clave(), correo: 'e2e-propietario@finanzas.test' };
-  const lector = { usuario: 'e2e-lector', clave: clave(), correo: 'e2e-lector@finanzas.test' };
+  propietario = { usuario: 'e2e-propietario', clave: clave(), correo: 'e2e-propietario@finanzas.test' };
+  lector = { usuario: 'e2e-lector', clave: clave(), correo: 'e2e-lector@finanzas.test' };
+  cierre = { usuario: 'e2e-cierre', clave: clave(), correo: 'e2e-cierre@finanzas.test' };
   prepararBase();
   await levantarApi({
     ASPNETCORE_ENVIRONMENT: 'Development',
@@ -126,6 +127,10 @@ async function principal() {
     Security__PasswordLogin__Accounts__51__Email: lector.correo,
     Security__PasswordLogin__Accounts__51__Name: 'Lector E2E',
     Security__PasswordLogin__Accounts__51__Password: lector.clave,
+    Security__PasswordLogin__Accounts__52__UserName: cierre.usuario,
+    Security__PasswordLogin__Accounts__52__Email: cierre.correo,
+    Security__PasswordLogin__Accounts__52__Name: 'Cierre E2E',
+    Security__PasswordLogin__Accounts__52__Password: cierre.clave,
     SuperAdmin__Email: propietario.correo,
   });
   const resultado = spawnSync('pnpm', ['e2e', ...process.argv.slice(2)], {
@@ -139,6 +144,8 @@ async function principal() {
       E2E_PASSWORD: propietario.clave,
       E2E_VIEWER_USER: lector.usuario,
       E2E_VIEWER_PASSWORD: lector.clave,
+      E2E_CIERRE_USER: cierre.usuario,
+      E2E_CIERRE_PASSWORD: cierre.clave,
     },
   });
   stopApi();

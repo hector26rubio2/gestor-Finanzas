@@ -86,6 +86,9 @@ export class WorkspaceComponent {
   exportMovements(): void {
     this.headerActions.exportMovements()?.();
   }
+  importMovements(): void {
+    this.headerActions.importMovements()?.();
+  }
 
   readonly puedeMarcarTodas = this.headerActions.puedeMarcarTodas;
 

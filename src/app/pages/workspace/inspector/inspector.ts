@@ -172,16 +172,18 @@ export class InspectorComponent {
   }
   askDeactivateAccount(): void {
     const account = this.selectedAccount();
-    if (!account || account.type === 'credit') return;
-    this.confirmKind.set('deactivateAccount');
-    this.pendingConfirm.set({ kind: 'deactivateAccount', account, restore: this.store.inspector() });
+    if (!account) return;
+    const kind = account.type === 'credit' ? ('deactivateCard' as const) : ('deactivateAccount' as const);
+    this.confirmKind.set(kind);
+    this.pendingConfirm.set({ kind, account, restore: this.store.inspector() });
     this.store.inspector.set(null);
   }
   confirmPending(): void {
     const pending = this.pendingConfirm();
     this.pendingConfirm.set(null);
     if (pending?.kind === 'reverse') void this.reverseMovement(pending.movement);
-    else if (pending?.kind === 'deactivateAccount') void this.deactivateAccount(pending.account);
+    else if (pending?.kind === 'deactivateAccount' || pending?.kind === 'deactivateCard')
+      void this.deactivateAccount(pending.account);
   }
   dismissPending(): void {
     const pending = this.pendingConfirm();
@@ -191,10 +193,14 @@ export class InspectorComponent {
   }
   readonly pendingConfirm = signal<
     | { kind: 'reverse'; movement: Movement; restore: ReturnType<AppStore['inspector']> }
-    | { kind: 'deactivateAccount'; account: Account; restore: ReturnType<AppStore['inspector']> }
+    | {
+        kind: 'deactivateAccount' | 'deactivateCard';
+        account: Account;
+        restore: ReturnType<AppStore['inspector']>;
+      }
     | null
   >(null);
-  private readonly confirmKind = signal<'reverse' | 'deactivateAccount'>('reverse');
+  private readonly confirmKind = signal<'reverse' | 'deactivateAccount' | 'deactivateCard'>('reverse');
   readonly confirmPrefix = computed(() => `workspace.confirm.${this.confirmKind()}`);
   async reverseMovement(movement: Movement) {
     try {
@@ -317,22 +323,54 @@ export class InspectorComponent {
     if (!account) return;
     this.store.form.set({ kind: 'account', account });
   }
+  puedeDesactivar(): boolean {
+    const cuenta = this.selectedAccount();
+    if (!cuenta) return false;
+    return this.can(cuenta.type === 'credit' ? P.cuentas.tarjetas.editar : P.cuentas.deshabilitar);
+  }
   async deactivateAccount(account: Account) {
+    const esTarjeta = account.type === 'credit';
     try {
-      await firstValueFrom(
-        this.api.updateAccount(account.id, {
-          name: account.name,
-          lastFour: account.lastFour ?? null,
-          isDefault: false,
-          isActive: false,
-        }),
-      );
-      this.store.data.update((data) => ({ ...data, accounts: data.accounts.filter((item) => item.id !== account.id) }));
+      if (esTarjeta) {
+        const actual = (await firstValueFrom(this.api.cards())).find((tarjeta) => tarjeta.id === account.id);
+        if (!actual) throw new Error(this.i18n.t('form.error.notFound'));
+        await firstValueFrom(
+          this.api.updateCard(account.id, {
+            name: actual.name,
+            creditLimit: actual.creditLimit,
+            cycle: actual.cycle,
+            terms: actual.terms ?? null,
+            issuer: actual.issuer,
+            lastFour: actual.lastFour,
+            isActive: false,
+            issuerEntity: actual.issuerEntity?.id ?? null,
+          }),
+        );
+      } else {
+        await firstValueFrom(
+          this.api.updateAccount(account.id, {
+            name: account.name,
+            lastFour: account.lastFour ?? null,
+            isDefault: false,
+            isActive: false,
+          }),
+        );
+      }
       this.store.inspector.set(null);
-      this.store.toast.set(this.i18n.t('workspace.messages.accountDeactivated'));
+      this.store.data.update((data) => ({
+        ...data,
+        accounts: data.accounts.filter((item) => item.id !== account.id),
+      }));
+      this.store.toast.set(
+        this.i18n.t(esTarjeta ? 'workspace.messages.cardDeactivated' : 'workspace.messages.accountDeactivated'),
+      );
     } catch (error) {
       this.store.toast.set(
-        error instanceof Error ? error.message : this.i18n.t('workspace.messages.accountDeactivateFailed'),
+        error instanceof Error
+          ? error.message
+          : this.i18n.t(
+              esTarjeta ? 'workspace.messages.cardDeactivateFailed' : 'workspace.messages.accountDeactivateFailed',
+            ),
       );
     }
   }

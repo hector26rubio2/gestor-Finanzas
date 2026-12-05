@@ -29,6 +29,11 @@ export function credencialesPropietario(): Credenciales {
 
 export const credencialesLector = (): Credenciales | null => credenciales('E2E_VIEWER');
 
+// Cuenta dedicada para el test SES-14 (logout): el logout rota el sello de seguridad
+// por usuario y mata TODAS sus cookies (decisión D1 del ticket 07), así que no puede
+// usar la sesión compartida del storageState del propietario ni la del lector.
+export const credencialesCierre = (): Credenciales | null => credenciales('E2E_CIERRE');
+
 export const hayEstadoLector = (): boolean => existsSync(estadoLector);
 
 export const identificadorDeCorrida = (process.env.E2E_RUN_ID ?? Date.now().toString(36)).toLowerCase();

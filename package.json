@@ -2,7 +2,7 @@
   "name": "gestor-finanzas-web",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@10.34.5",
+  "packageManager": "pnpm@12.14.0",
   "engines": {
     "node": ">=22.12 <25"
   },
@@ -11,6 +11,7 @@
     "build": "ng build",
     "iconos:categorias": "node scripts/generar-iconos-categoria.mjs",
     "test": "ng test --watch=false",
+    "test:atlas": "node --test scripts/atlas/portal.spec.mjs",
     "lint": "eslint src --config eslint.config.cjs",
     "format:check": "prettier --check src",
     "test:ui": "node scripts/visual-test.mjs",

@@ -167,9 +167,12 @@
       <button hlmBtn variant="outline" class="h-[42px] flex-1" (click)="editSelectedAccount()">
         <fin-icon name="edit" /> {{ i18n.t('workspace.actions.editAccount') }}
       </button>
-      } @if (store.inspector()?.type === 'account' && can(P.cuentas.deshabilitar)) {
+      } @if ((store.inspector()?.type === 'account' || store.inspector()?.type === 'card') && puedeDesactivar() &&
+      !store.cardPaymentMode()) {
       <button hlmBtn variant="destructive" class="h-[42px] flex-1" (click)="askDeactivateAccount()">
-        <fin-icon name="pause" /> {{ i18n.t('workspace.actions.deactivateAccount') }}
+        <fin-icon name="pause" />
+        {{ selectedAccount()?.type === 'credit' ? i18n.t('workspace.actions.deactivateCard') :
+        i18n.t('workspace.actions.deactivateAccount') }}
       </button>
       } @if (store.inspector()?.type === 'day') { @if (store.dayMoves(store.inspector()?.id ??
       store.selectedCalendarDate()).length === 0) {

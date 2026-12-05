@@ -52,7 +52,7 @@ import {
   templateUrl: './data-table.html',
   host: {
     class:
-      'flex min-h-0 min-w-0 flex-1 flex-col rounded-lg border border-border bg-card text-foreground max-[520px]:max-w-full max-[520px]:overflow-visible',
+      'flex min-h-0 min-w-0 flex-1 flex-col rounded-lg border border-border bg-card text-foreground max-[767px]:max-w-full max-[767px]:overflow-visible',
   },
 })
 export class DataTableComponent {
@@ -365,7 +365,7 @@ export class DataTableComponent {
   detailClass(column: TableColumn, rowIndex: number): string {
     const ajuste = column.wrap ? 'max-w-[28rem] min-w-48 whitespace-normal [overflow-wrap:anywhere]' : '';
     if (column.essential !== false) return ajuste;
-    return `${ajuste} ${this.isRowExpanded(rowIndex) ? 'max-[520px]:grid' : 'max-[520px]:hidden'}`;
+    return `${ajuste} ${this.isRowExpanded(rowIndex) ? 'max-[767px]:grid' : 'max-[767px]:hidden'}`;
   }
 
   textoRecortado(column: TableColumn | undefined): boolean {

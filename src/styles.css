@@ -1,3 +1,5 @@
+@import './responsive.css';
+
 :root {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -15,7 +17,7 @@
   --accent-contrast: #fff;
   --danger: #be123c;
   --panel: #f1f2f6;
-  --warning: #d97706;
+  --warning: #92400e;
   --success: #047857;
   --shadow: 0 20px 55px #1e293b1f;
   --font: 'Public Sans', system-ui, sans-serif;

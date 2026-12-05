@@ -280,13 +280,25 @@
     </header>
     <main
       id="contenido-principal"
+      data-responsive-content
       tabindex="-1"
-      class="min-w-0 flex-1 px-7 pt-6 pb-24 max-[780px]:px-3.5 max-[780px]:pt-[18px]"
+      class="relative min-w-0 flex-1 px-7 pt-6 pb-24 max-[780px]:px-3.5 max-[780px]:pt-[18px]"
     >
       <router-outlet />
+      @if (cargandoRuta()) {
+      <div
+        data-route-loading
+        class="absolute inset-0 z-40 grid content-start gap-4 overflow-y-auto bg-background px-7 pt-6 pb-24 max-[780px]:px-3.5 max-[780px]:pt-[18px]"
+        aria-busy="true"
+      >
+        <fin-skeleton tipo="kpi" [filas]="4" />
+        <fin-skeleton tipo="tabla" [filas]="8" />
+      </div>
+      }
     </main>
   </div>
 </div>
+<fin-mobile-navigation [items]="allowed()" [expanded]="mobileOpen()" (openMenu)="sidebar.setOpenMobile(true)" />
 @defer (when abreFormularioDeMovimiento()) { @if (abreFormularioDeMovimiento()) {
 <fin-movement-form />
 } } @defer (on idle) {

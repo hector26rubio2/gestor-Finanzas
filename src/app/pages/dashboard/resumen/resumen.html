@@ -39,7 +39,7 @@
   }
 </fin-kpi-grid>
 } }
-<div class="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+<div class="summary-analysis grid min-w-0 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
   @if (verFlujo()) {
   <fin-chart-card
     [title]="tituloDelFlujo()"
@@ -64,7 +64,7 @@
   </section>
   }
 </div>
-<div class="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+<div class="summary-details grid min-w-0 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
   @if (verPresupuestos()) {
   <section hlmCard class="min-w-0 gap-3 p-4" data-slot="presupuestos">
     <header class="flex flex-wrap items-baseline justify-between gap-2">
@@ -127,7 +127,7 @@
     } }
   </section>
   }
-  <div class="grid min-w-0 content-start gap-4">
+  <div class="summary-context grid min-w-0 content-start gap-4">
     @if (variaciones().length) {
     <section hlmCard class="min-w-0 gap-3 p-4" data-slot="variacion">
       <h2 class="text-sm font-semibold">{{ i18n.t('summary.variation.title') }}</h2>

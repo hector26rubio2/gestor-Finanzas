@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, computed, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -26,6 +26,7 @@ import {
 } from '@shared/historia';
 import { MovementsBookService } from '@shared/movements';
 import { HeaderActionsService } from '@shared/header-actions.service';
+import { ImportarMovimientosComponent } from './importar/importar-movimientos';
 
 export type MovementsKpi = 'income' | 'expense' | 'records' | 'recurring' | 'installments' | 'topCategory';
 
@@ -46,6 +47,7 @@ const DIAS_MAXIMOS_DEL_RESUMEN = 3650;
     TableZoneComponent,
     UiSelectComponent,
     SkeletonComponent,
+    ImportarMovimientosComponent,
   ],
   templateUrl: './movements-tab.html',
   host: { class: TAB_PAGE_HOST_CLASS },
@@ -123,12 +125,15 @@ export class MovementsTabComponent implements OnInit, AfterViewInit, OnDestroy {
     return movementsKpiHintKey(kpi);
   }
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly importarAbierto = signal(false);
 
   ngOnInit(): void {
     this.headerActions.exportMovements.set(() => this.exportMovements());
+    this.headerActions.importMovements.set(() => this.importarAbierto.set(true));
   }
   ngOnDestroy(): void {
     this.headerActions.exportMovements.set(null);
+    this.headerActions.importMovements.set(null);
     if (this.book.pinned().length) {
       this.book.pinned.set([]);
       void this.book.loadMovementPage(1);

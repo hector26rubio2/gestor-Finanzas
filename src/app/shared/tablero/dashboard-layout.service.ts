@@ -43,6 +43,7 @@ interface StoredLayout {
   readonly ranges?: Readonly<Record<string, KpiRanges | null>>;
   readonly configs?: readonly WidgetGuardado[];
   readonly reports?: readonly VistaDeReporte[];
+  readonly hiddenKpis?: readonly string[];
 }
 
 export interface WidgetGuardado {
@@ -63,6 +64,9 @@ export interface VistaDeReporte {
 const esConfigValida = (valor: unknown): boolean =>
   valor === undefined ||
   (Array.isArray(valor) && valor.every((item) => !!item && typeof (item as { id?: unknown }).id === 'string'));
+
+const esListaDeClaves = (valor: unknown): boolean =>
+  valor === undefined || (Array.isArray(valor) && valor.every((item) => typeof item === 'string'));
 
 const EMPTY: StoredLayout = { version: 2, widgets: [], kpis: [] };
 
@@ -97,6 +101,7 @@ function parse(raw: string | null | undefined): StoredLayout | null {
     if (parsed.definitions !== undefined && !parsed.definitions.every(isDefinition)) return null;
     if (!rangosValidos(parsed.ranges)) return null;
     if (!esConfigValida(parsed.configs) || !esConfigValida(parsed.reports)) return null;
+    if (!esListaDeClaves(parsed.hiddenKpis)) return null;
     return parsed;
   } catch {
     return null;
@@ -151,12 +156,23 @@ export class DashboardLayoutService {
       this.stored().kpis.length > 0 ||
       this.stored().definitions !== undefined ||
       this.stored().configs !== undefined ||
+      (this.stored().hiddenKpis?.length ?? 0) > 0 ||
       Object.keys(this.stored().ranges ?? {}).length > 0,
   );
   readonly definitions = computed(() => this.stored().definitions ?? null);
   readonly ranges = computed(() => this.stored().ranges ?? {});
   readonly widgetConfigs = computed(() => this.stored().configs ?? null);
   readonly reportViews = computed(() => this.stored().reports ?? null);
+  readonly hiddenKpis = computed(() => this.stored().hiddenKpis ?? []);
+
+  hideKpi(key: string): void {
+    if (this.hiddenKpis().includes(key)) return;
+    this.commit({ ...this.stored(), hiddenKpis: [...this.hiddenKpis(), key] });
+  }
+
+  showKpi(key: string): void {
+    this.commit({ ...this.stored(), hiddenKpis: this.hiddenKpis().filter((value) => value !== key) });
+  }
 
   saveWidgetConfigs(configs: readonly WidgetGuardado[]): void {
     this.commit({ ...this.stored(), configs });
