@@ -76,14 +76,13 @@
     } @else {
     <fin-carrusel-paginas [ariaLabel]="i18n.t('accounts.carousel.accounts')" [etiquetas]="etiquetasDeCuentas()">
       @for (pagina of paginasDeCuentas(); track $index) {
-      <ul
-        finPagina
-        class="divide-y divide-border overflow-hidden rounded-card border border-border bg-card shadow-card"
-      >
-        @for (cuenta of pagina; track cuenta.id) {
-        <li><fin-cuenta-fila [cuenta]="cuenta" (elegir)="fachada.elegirCuenta($event.id)" /></li>
-        }
-      </ul>
+      <div finPagina>
+        <ul class="divide-y divide-border overflow-hidden rounded-card border border-border bg-card shadow-card">
+          @for (cuenta of pagina; track cuenta.id) {
+          <li><fin-cuenta-fila [cuenta]="cuenta" (elegir)="fachada.elegirCuenta($event.id)" /></li>
+          }
+        </ul>
+      </div>
       }
     </fin-carrusel-paginas>
     }
