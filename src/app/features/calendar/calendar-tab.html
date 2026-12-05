@@ -2,7 +2,8 @@
   class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_320px] gap-3.5 min-[600px]:max-[1199px]:grid-cols-[minmax(0,1fr)_260px] max-[599px]:block"
 >
   <div
-    class="flex min-h-0 flex-col rounded-lg border border-border bg-card max-[599px]:h-[min(61dvh,540px)] max-[599px]:rounded-2xl"
+    class="flex min-h-0 flex-col rounded-lg border border-border bg-card max-[599px]:rounded-2xl"
+    [class]="calendarView() === 'year' ? '' : 'max-[599px]:h-[min(61dvh,540px)]'"
   >
     <header
       class="flex flex-wrap items-center justify-between gap-[9px] px-3.5 py-2.5 max-[599px]:grid max-[599px]:grid-cols-[auto_minmax(0,1fr)_auto]"
@@ -21,7 +22,7 @@
       </button>
       <div class="grid min-w-[170px] max-[599px]:order-first max-[599px]:col-span-3 max-[599px]:w-full">
         <span class="text-xs tracking-[0.12em] text-muted-foreground">{{ i18n.t('calendar.nav.periodLabel') }}</span
-        ><strong class="font-display text-base capitalize">{{ calendarTitle() }}</strong>
+        ><strong class="block font-display text-base first-letter:uppercase">{{ calendarTitle() }}</strong>
       </div>
       <div
         class="no-scrollbar flex rounded-[10px] border border-border bg-background p-[3px] max-[599px]:order-3 max-[599px]:col-span-3 max-[599px]:w-full max-[599px]:overflow-x-auto"
@@ -101,7 +102,7 @@
     </div>
     <fin-zona-de-carga class="flex min-h-0 flex-1 flex-col" [cargando]="cargandoRango()" [hayDatos]="true">
       <div
-        class="grid min-h-0 flex-1 auto-rows-fr"
+        class="grid min-h-0 flex-1 auto-rows-[minmax(min-content,1fr)] overflow-y-auto"
         [class]="calendarView() === 'day' ? 'grid-cols-1' : 'grid-cols-[repeat(7,minmax(0,1fr))]'"
       >
         @for (day of visibleCalendarDays(); track day.iso) {
@@ -110,7 +111,7 @@
           hlmBtn
           variant="ghost"
           data-slot="calendar-day"
-          class="flex h-auto min-h-[74px] flex-col items-start justify-start gap-0 overflow-hidden rounded-none border-e border-b border-border bg-card text-start font-normal whitespace-normal text-foreground"
+          class="@container flex h-auto min-h-[74px] min-w-0 flex-col items-start justify-start gap-0 rounded-none border-e border-b border-border bg-card text-start font-normal whitespace-normal text-foreground"
           [class]="dayClass(day)"
           [attr.aria-pressed]="day.iso === store.selectedCalendarDate()"
           (click)="selectCalendarDay(day.iso)"
@@ -122,31 +123,34 @@
           @if (saldoProyectado(day.iso) !== null) { @let saldo = saldoProyectado(day.iso) ?? 0;
           <small
             data-slot="calendar-balance"
-            class="block w-full shrink-0 overflow-hidden text-[0.75rem] text-ellipsis whitespace-nowrap text-muted-foreground tabular-nums max-[599px]:hidden"
+            class="block w-full shrink-0 text-xs break-words text-muted-foreground tabular-nums max-[599px]:hidden"
             [class]="saldo < 0 ? 'text-destructive' : ''"
             [attr.title]="i18n.t('calendar.balance.projected', { amount: store.money(saldo) })"
             >{{ saldoCompacto(saldo) }}</small
           >
           } @if (store.dayMoves(day.iso).length) {
           <span
-            class="mt-1 hidden size-5 place-items-center rounded-full bg-primary/15 text-[0.65rem] font-bold text-primary max-[599px]:grid"
+            aria-hidden="true"
+            class="mt-1 hidden size-5 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary max-[599px]:grid"
             >{{ store.dayMoves(day.iso).length }}</span
           >
           } @for (fecha of tarjetasDelDia(day.iso); track fecha.tarjetaId + fecha.tipo) {
           <span
             data-slot="calendar-card-mark"
-            class="mt-[5px] block w-full shrink-0 overflow-hidden text-xs font-medium text-ellipsis whitespace-nowrap text-warning max-[599px]:hidden"
-            >{{ etiquetaDeTarjeta(fecha) }}</span
+            class="mt-[5px] block w-full shrink-0 text-xs font-medium break-words text-warning @max-[4rem]:size-2 @max-[4rem]:rounded-sm @max-[4rem]:bg-current"
+            [attr.title]="etiquetaDeTarjeta(fecha)"
+            ><span class="block @max-[4rem]:sr-only">{{ etiquetaDeTarjeta(fecha) }}</span></span
           >
           } @for (m of store.dayMoves(day.iso).slice(0, calendarView() === 'day' ? 8 : 2); track m.id) {
           <span
-            class="mt-[5px] block w-full shrink-0 overflow-hidden text-xs text-ellipsis whitespace-nowrap max-[599px]:hidden"
+            data-slot="calendar-movement"
+            class="mt-[5px] block w-full shrink-0 text-xs break-words @max-[4rem]:size-2 @max-[4rem]:rounded-full @max-[4rem]:bg-current max-[599px]:hidden"
             [class]="m.amount > 0 ? 'text-success' : 'text-destructive'"
-            >{{ m.description }}</span
+            [attr.title]="m.description"
+            ><span class="block @max-[4rem]:sr-only">{{ m.description }}</span></span
           >
           } @if (store.dayMoves(day.iso).length > (calendarView() === 'day' ? 8 : 2)) {
-          <em
-            class="mt-[5px] block w-full shrink-0 overflow-hidden text-xs text-ellipsis whitespace-nowrap text-primary not-italic max-[599px]:hidden"
+          <em class="mt-[5px] block w-full shrink-0 text-xs break-words text-primary not-italic max-[599px]:hidden"
             >{{ i18n.t('calendar.day.more', { count: store.dayMoves(day.iso).length - (calendarView() === 'day' ? 8 : 2)
             }) }}</em
           >
@@ -178,7 +182,7 @@
               class="h-auto justify-start px-1.5 py-1 text-start text-xs font-semibold capitalize"
               [class]="day.iso === store.selectedCalendarDate() ? 'text-primary' : ''"
               [attr.aria-pressed]="day.iso === store.selectedCalendarDate()"
-              [attr.aria-label]="i18n.t('calendar.day.ariaLabel', { label: day.label, count: day.total })"
+              [attr.aria-label]="day.titulo + ', ' + i18n.t('calendar.day.ariaLabel', { label: day.label, count: day.total })"
               (click)="selectCalendarDay(day.iso)"
             >
               {{ day.titulo }}
@@ -194,7 +198,7 @@
             <button
               type="button"
               data-slot="calendar-card-date"
-              class="block w-full truncate rounded-md border border-warning/40 px-1.5 py-1 text-start text-xs font-medium text-warning"
+              class="block w-full rounded-md border border-warning/40 px-1.5 py-1 text-start text-xs font-medium break-words text-warning"
               [attr.title]="etiquetaDeTarjeta(fecha)"
               (click)="store.inspect('account', fecha.tarjetaId)"
             >
@@ -204,7 +208,7 @@
             <button
               type="button"
               data-slot="calendar-event"
-              class="block w-full truncate rounded-md bg-muted px-1.5 py-1 text-start text-xs"
+              class="block w-full rounded-md bg-muted px-1.5 py-1 text-start text-xs break-words"
               [class]="m.amount > 0 ? 'text-success' : 'text-destructive'"
               [attr.title]="m.description"
               (click)="abrirMovimiento(day.iso, m.id)"
@@ -227,7 +231,7 @@
             <button
               type="button"
               data-slot="calendar-event"
-              class="block w-full truncate rounded-md bg-muted px-1.5 py-1 text-start text-xs"
+              class="block w-full rounded-md bg-muted px-1.5 py-1 text-start text-xs break-words"
               [class]="m.amount > 0 ? 'text-success' : 'text-destructive'"
               [attr.title]="m.description"
               (click)="abrirMovimiento(day.iso, m.id)"
@@ -263,7 +267,7 @@
         @for (recurrente of recurrentesDelPeriodo(); track recurrente.id) {
         <li class="flex items-center justify-between gap-2 border-b border-border py-2 text-xs">
           <span class="grid min-w-0">
-            <b class="truncate font-medium">{{ recurrente.name }}</b>
+            <b class="font-medium break-words">{{ recurrente.name }}</b>
             <small class="text-muted-foreground">{{ frecuencia(recurrente) }}</small>
           </span>
           <span class="flex items-center gap-1">
@@ -295,7 +299,7 @@
           @for (recurrente of recurrentesDesactivados(); track recurrente.id) {
           <li class="flex items-center justify-between gap-2 border-b border-border py-2 text-xs">
             <span class="grid min-w-0">
-              <b class="truncate font-medium">{{ recurrente.name }}</b>
+              <b class="font-medium break-words">{{ recurrente.name }}</b>
               <small class="text-muted-foreground">{{ frecuencia(recurrente) }}</small>
             </span>
             <span class="flex items-center gap-1">
@@ -349,7 +353,7 @@
           (click)="store.inspect('account', vencimiento.account.id)"
         >
           <span class="grid min-w-0">
-            <span class="truncate" [attr.title]="vencimiento.account.name"
+            <span class="break-words" [attr.title]="vencimiento.account.name"
               >{{ i18n.t('calendar.agenda.cardDue', { name: vencimiento.account.name }) }}</span
             >
             <small class="text-muted-foreground"
@@ -398,7 +402,7 @@
           (click)="store.inspect('account', entrada.vencimiento.account.id)"
         >
           <span class="grid min-w-0">
-            <span class="truncate" [attr.title]="entrada.vencimiento.account.name"
+            <span class="break-words" [attr.title]="entrada.vencimiento.account.name"
               >{{ i18n.t('calendar.agenda.cardDue', { name: entrada.vencimiento.account.name }) }}</span
             >
             <small class="text-muted-foreground"

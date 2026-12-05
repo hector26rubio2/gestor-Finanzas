@@ -11,7 +11,7 @@
   --text: #1e2130;
   --muted: #5a6a80;
   --line: #c9cbd0;
-  --control-line: #8b8f94;
+  --control-line: #84888e;
   --accent: #4f46e5;
   --accent-soft: #eef2ff;
   --accent-contrast: #fff;
@@ -32,7 +32,7 @@
   --text: #eef0fa;
   --muted: #9ea3bd;
   --line: #3c4058;
-  --control-line: #64698c;
+  --control-line: #6a6e90;
   --accent: #8b95fa;
   --accent-soft: #262a4d;
   --accent-contrast: #14162b;
@@ -107,7 +107,7 @@
     --text: #eef0fa;
     --muted: #9ea3bd;
     --line: #3c4058;
-    --control-line: #64698c;
+    --control-line: #6a6e90;
     --accent: #8b95fa;
     --accent-soft: #262a4d;
     --accent-contrast: #14162b;
@@ -201,6 +201,9 @@
   table {
     border-collapse: collapse;
   }
+  small {
+    font-size: max(12px, 0.8333em);
+  }
   a {
     color: inherit;
     text-decoration: inherit;
@@ -243,39 +246,27 @@
     }
   }
   @media (pointer: coarse) {
-    :where(button, [role='button']):not(
-      [role='switch'],
-      [role='checkbox'],
-      [role='radio'],
-      :where(td, th, [data-slot='calendar']) *
-    ),
+    :where(button, [role='button']):not([role='switch'], [role='checkbox'], [role='radio'], [data-slot='calendar'] *),
     input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
+    summary,
     a[data-slot='button'],
     [data-slot='select-trigger'],
     [data-slot='combobox-trigger'],
     [data-slot='tabs-trigger'] {
       min-height: 2.75rem;
     }
-    :where(button, [role='button']):not(
-      [role='switch'],
-      [role='checkbox'],
-      [role='radio'],
-      :where(td, th, [data-slot='calendar']) *
-    ) {
+    :where(button, [role='button']):not([role='switch'], [role='checkbox'], [role='radio'], [data-slot='calendar'] *) {
       min-width: 2.75rem;
     }
     a[data-slot='button'] {
       min-width: 2.75rem;
     }
+    label:has(> hlm-switch) {
+      min-height: 2.75rem;
+    }
     [data-slot='tabs-list'] {
       min-height: 2.75rem;
       height: auto;
-    }
-  }
-  @media (pointer: coarse) and (max-width: 599.98px) {
-    :where(td, th) :where(button, [role='button']):not([role='switch'], [role='checkbox'], [role='radio']) {
-      min-height: 2.75rem;
-      min-width: 2.75rem;
     }
   }
 }
@@ -358,7 +349,7 @@ body {
   overscroll-behavior: contain;
 }
 
-[data-slot='dashboard-flow-item'] {
+[data-slot='dashboard-flow-item']:not([data-editable]) {
   content-visibility: auto;
   contain-intrinsic-size: auto 20rem;
 }

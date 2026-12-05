@@ -14,7 +14,7 @@ import { classes } from '@spartan-ng/helm/utils';
   },
   template: `
     <hlm-input-group
-      class="bg-input/30 border-input/30 h-8! rounded-lg! shadow-none! *:data-[slot=input-group-addon]:pl-2!"
+      class="bg-input/20 border-input h-9! rounded-lg! shadow-none! pointer-coarse:h-12! *:data-[slot=input-group-addon]:pl-2!"
     >
       <input
         brnCommandInput

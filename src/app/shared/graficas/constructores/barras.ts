@@ -224,7 +224,7 @@ export function barrasPolares(pedido: Pedido): ChartOption {
       ? {
           type: 'category' as const,
           data: etiquetas,
-          axisLabel: { color: palette.muted, fontSize: 11 },
+          axisLabel: { color: palette.muted, fontSize: 12 },
           axisLine: { show: false },
           axisTick: { show: false },
           z: 10,

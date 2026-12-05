@@ -46,7 +46,7 @@ export function sankey(pedido: Pedido): ChartOption {
         nodeWidth: 14,
         draggable: true,
         emphasis: { focus: 'adjacency' as const },
-        label: { color: palette.text, fontSize: 11, formatter: (p: { name: string }) => sinPrefijo(p.name) },
+        label: { color: palette.text, fontSize: 12, formatter: (p: { name: string }) => sinPrefijo(p.name) },
         lineStyle: { color: 'gradient' as const, curveness: 0.5, opacity: 0.35 },
         itemStyle: { borderWidth: 0, borderRadius: 3 },
         data: red.nodos.map((nombre, i) => ({ name: nombre, itemStyle: { color: paleta[i % paleta.length] } })),
@@ -90,7 +90,7 @@ export function cuerdas(pedido: Pedido): ChartOption {
         label: {
           show: true,
           color: palette.text,
-          fontSize: 11,
+          fontSize: 12,
           formatter: (p: { name: string }) => sinPrefijo(p.name),
         },
         lineStyle: { color: 'source' as const, opacity: 0.35 },
@@ -154,7 +154,7 @@ export function grafo(pedido: Pedido): ChartOption {
           show: true,
           position: 'right' as const,
           color: palette.text,
-          fontSize: 11,
+          fontSize: 12,
           formatter: (p: { name: string }) => sinPrefijo(p.name),
         },
         lineStyle: { color: 'source' as const, curveness: 0.25, opacity: 0.5 },
@@ -206,9 +206,9 @@ export function paralelas(pedido: Pedido): ChartOption {
   return {
     parallelAxis: ejes.map(({ ...eje }) => ({
       ...Object.fromEntries(Object.entries(eje).filter(([clave]) => clave !== 'formato')),
-      nameTextStyle: { color: palette.muted, fontSize: 11 },
+      nameTextStyle: { color: palette.muted, fontSize: 12 },
       axisLine: { lineStyle: { color: palette.line } },
-      axisLabel: { color: palette.muted, fontSize: 10, ...('formato' in eje ? { formatter: cifraCorta } : {}) },
+      axisLabel: { color: palette.muted, fontSize: 12, ...('formato' in eje ? { formatter: cifraCorta } : {}) },
     })),
     parallel: {
       left: 60,
@@ -290,7 +290,7 @@ export function flujos(pedido: Pedido): ChartOption {
         label: {
           show: true,
           color: palette.text,
-          fontSize: 11,
+          fontSize: 12,
           width: 96,
           overflow: 'truncate' as const,
           formatter: (p: { name: string }) => sinPrefijo(p.name),

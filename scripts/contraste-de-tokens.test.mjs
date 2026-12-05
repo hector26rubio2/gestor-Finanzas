@@ -1,10 +1,17 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const estilos = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'styles.css'), 'utf8');
+const fuentes = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
+const estilos = readFileSync(join(fuentes, 'styles.css'), 'utf8');
+const utilidades = readFileSync(join(fuentes, 'spartan.css'), 'utf8');
+const aplicacion = readdirSync(join(fuentes, 'app'), { recursive: true })
+  .map(String)
+  .filter((ruta) => /\.(ts|html)$/.test(ruta) && !ruta.endsWith('.spec.ts'))
+  .map((ruta) => ({ ruta, texto: readFileSync(join(fuentes, 'app', ruta), 'utf8') }));
+const TEXTO_MINIMO = { px: 12, rem: 0.857 };
 
 function bloque(selector) {
   const inicio = estilos.indexOf(selector);
@@ -31,6 +38,22 @@ const temas = {
   berry: { ...claro, ...tokens(bloque(":root[data-theme='berry']")) },
 };
 
+function mezcla(a, b, porcion) {
+  const canal = (hex, i) => parseInt(hex.slice(i, i + 2), 16);
+  return `#${[1, 3, 5]
+    .map((i) => Math.round(canal(a, i) * porcion + canal(b, i) * (1 - porcion)))
+    .map((v) => v.toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+function porcionDelPasoPorEncima() {
+  const hallado = utilidades.match(
+    /--color-primary-hover:\s*color-mix\(in srgb, var\(--accent\) (\d+)%, var\(--text\)\)/,
+  );
+  assert.ok(hallado, 'falta el color del botón principal al pasar por encima');
+  return Number(hallado[1]) / 100;
+}
+
 function luminancia(hex) {
   const canal = (i) => {
     const v = parseInt(hex.slice(i, i + 2), 16) / 255;
@@ -45,9 +68,15 @@ function contraste(a, b) {
 }
 
 for (const [nombre, tema] of Object.entries(temas)) {
-  test(`${nombre}: el borde de los controles llega a 3:1 sobre superficie y fondo`, () => {
-    assert.ok(contraste(tema['--control-line'], tema['--surface']) >= 3);
-    assert.ok(contraste(tema['--control-line'], tema['--bg']) >= 3);
+  test(`${nombre}: el borde de los controles llega a 3:1 sobre superficie, fondo y panel`, () => {
+    for (const fondo of ['--surface', '--bg', '--panel'])
+      assert.ok(contraste(tema['--control-line'], tema[fondo]) >= 3, `${fondo} ${tema['--control-line']}`);
+  });
+
+  test(`${nombre}: el botón principal llega a 4,5:1 en reposo y al pasar por encima`, () => {
+    const encima = mezcla(tema['--accent'], tema['--text'], porcionDelPasoPorEncima());
+    assert.ok(contraste(tema['--accent-contrast'], tema['--accent']) >= 4.5);
+    assert.ok(contraste(tema['--accent-contrast'], encima) >= 4.5, encima);
   });
 
   test(`${nombre}: texto, atenuado, peligro y advertencia llegan a 4,5:1 sobre superficie`, () => {
@@ -58,4 +87,24 @@ for (const [nombre, tema] of Object.entries(temas)) {
 
 test('el placeholder usa el color atenuado completo', () => {
   assert.doesNotMatch(estilos, /placeholder\s*\{[^}]*color-mix/);
+});
+
+test('el botón principal no se aclara al pasar por encima', () => {
+  for (const { ruta, texto } of aplicacion) assert.doesNotMatch(texto, /hover:bg-primary\/80/, ruta);
+});
+
+test('ningún texto de la aplicación baja de 12 px, tampoco en densidad compacta', () => {
+  const chicos = aplicacion.flatMap(({ ruta, texto }) => [
+    ...[...texto.matchAll(/text-\[([\d.]+)(px|rem)\]/g)]
+      .filter(([, valor, unidad]) => Number(valor) < TEXTO_MINIMO[unidad])
+      .map(([clase]) => `${ruta} ${clase}`),
+    ...[...texto.matchAll(/fontSize:\s*([\d.]+)\b/g)]
+      .filter(([, valor]) => Number(valor) < TEXTO_MINIMO.px)
+      .map(([estilo]) => `${ruta} ${estilo}`),
+  ]);
+  assert.deepEqual(chicos, []);
+});
+
+test('la letra pequeña del navegador nunca baja de 12 px', () => {
+  assert.match(estilos, /\bsmall\s*\{\s*font-size:\s*max\(12px,/);
 });

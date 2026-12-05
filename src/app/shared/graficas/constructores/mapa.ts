@@ -43,7 +43,7 @@ export function mapa(pedido: Pedido): ChartOption {
         label: {
           show: true,
           color: palette.text,
-          fontSize: 10,
+          fontSize: 12,
           overflow: 'truncate' as const,
           width: 62,
           formatter: (p: ZonaPintada) => p.data?.id ?? '',

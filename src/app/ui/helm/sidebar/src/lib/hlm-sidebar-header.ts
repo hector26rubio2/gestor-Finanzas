@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSidebarHeader {
   constructor() {
-    classes(() => 'gap-2 p-2 flex flex-col');
+    classes(() => 'gap-2 p-2 flex flex-col pointer-coarse:group-data-[collapsible=icon]:px-0.5');
   }
 }

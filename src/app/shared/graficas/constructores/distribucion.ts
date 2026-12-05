@@ -108,7 +108,7 @@ export function burbujasPorGrupo(pedido: Pedido): ChartOption {
         label: {
           show: true,
           color: palette.text,
-          fontSize: 10,
+          fontSize: 12,
           formatter: (p: { data: { name: string } }) => p.data.name,
         },
         itemStyle: { opacity: 0.85, borderColor: palette.surface, borderWidth: 1 },
@@ -271,7 +271,7 @@ export function matriz(pedido: Pedido): ChartOption {
             label: {
               show: categories.length <= 12,
               color: palette.text,
-              fontSize: 10,
+              fontSize: 12,
               formatter: (p: { value: [number, number, number] }) => (p.value[2] ? cifraCorta(p.value[2]) : ''),
             },
             itemStyle: { borderColor: palette.surface, borderWidth: 2, borderRadius: 4 },

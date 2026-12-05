@@ -125,7 +125,7 @@ import { Pantalla } from '@ui/pantalla';
             [attr.aria-label]="i18n.t('overlay.resize')"
             [attr.aria-valuemin]="minimo()"
             [attr.aria-valuenow]="ancho() ?? minimo()"
-            class="absolute inset-y-0 -left-1 z-10 hidden w-2 cursor-col-resize touch-none after:absolute after:inset-y-0 after:left-[3px] after:w-0.5 after:rounded-full after:bg-transparent after:transition-colors hover:after:bg-primary/60 focus-visible:outline-none focus-visible:after:bg-primary sm:block"
+            class="absolute inset-y-0 -left-1 z-10 hidden w-2 cursor-col-resize touch-none pointer-coarse:-left-[22px] pointer-coarse:w-11 pointer-coarse:after:left-[21px] after:absolute after:inset-y-0 after:left-[3px] after:w-0.5 after:rounded-full after:bg-transparent after:transition-colors hover:after:bg-primary/60 focus-visible:outline-none focus-visible:after:bg-primary sm:block"
             (pointerdown)="empezarArrastre($event)"
             (pointermove)="arrastrar($event)"
             (pointerup)="terminarArrastre($event)"
