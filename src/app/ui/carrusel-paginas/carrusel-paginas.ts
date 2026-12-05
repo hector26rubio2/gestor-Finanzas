@@ -82,7 +82,7 @@ export class PaginaDirective {
     </div>
     @if (total() > 1) {
       <div
-        class="mt-1 flex items-center justify-center"
+        class="mt-1 flex flex-wrap items-center justify-center"
         data-slot="carrusel-controles"
         role="group"
         [attr.aria-label]="i18n.t('carousel.pages')"

@@ -7,6 +7,7 @@ import { P, RUNTIME_CONFIG } from '@core/session';
 import { AppStore } from '@core/state';
 import { DashboardLayoutService } from '@shared/tablero/dashboard-layout.service';
 import { DashboardComponent } from './dashboard';
+import { esperarDiseno } from './dispositivos/esperar-diseno';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { todayIso } from '@core/utils';
 
@@ -99,7 +100,7 @@ describe('DashboardComponent y las cifras del servidor', () => {
       capabilities: [P.dashboard.ver, P.dashboard.tabla.ver, P.movimientos.ver],
     });
     TestBed.inject(AppStore).remoteState.set('ready');
-    const componente = fixture.componentInstance;
+    const componente = fixture.componentInstance.fachada;
     componente.periodo.scale.set('month');
     componente.periodo.anchor.set('2026-03-18');
     fixture.detectChanges();
@@ -122,7 +123,7 @@ describe('DashboardComponent y las cifras del servidor', () => {
       capabilities: [P.dashboard.ver, P.dashboard.tabla.ver, P.movimientos.ver],
     });
     TestBed.inject(AppStore).remoteState.set('ready');
-    const componente = fixture.componentInstance;
+    const componente = fixture.componentInstance.fachada;
     componente.periodo.scale.set('month');
     componente.periodo.anchor.set('2026-03-18');
     componente.datos.accountId.set('banco');
@@ -137,7 +138,7 @@ describe('DashboardComponent y las cifras del servidor', () => {
     const fixture = montar();
     fixture.detectChanges();
     await fixture.whenStable();
-    const componente = fixture.componentInstance;
+    const componente = fixture.componentInstance.fachada;
 
     componente.datos.remote.set(dashboard);
     componente.accountId.set('cuenta-1');
@@ -197,11 +198,10 @@ describe('DashboardComponent y las cifras del servidor', () => {
 
     it('abre en Resumen por defecto, sin la galería', async () => {
       const { fixture, raiz } = montarListo();
-      fixture.detectChanges();
-      await fixture.whenStable();
+      await esperarDiseno(fixture);
 
-      expect(fixture.componentInstance.vista()).toBe('resumen');
-      expect(raiz.querySelector('fin-resumen')).not.toBeNull();
+      expect(fixture.componentInstance.fachada.vista()).toBe('resumen');
+      expect(raiz.querySelector('[data-slot=resumen-movil]')).not.toBeNull();
       expect(raiz.querySelector('fin-flow-item')).toBeNull();
       expect(raiz.querySelector('fin-kpi-strip')).toBeNull();
     });
@@ -211,8 +211,8 @@ describe('DashboardComponent y las cifras del servidor', () => {
       fixture.detectChanges();
       await fixture.whenStable();
 
-      expect(fixture.componentInstance.vista()).toBe('tablero');
-      expect(raiz.querySelector('fin-resumen')).toBeNull();
+      expect(fixture.componentInstance.fachada.vista()).toBe('tablero');
+      expect(raiz.querySelector('[data-slot=resumen-movil]')).toBeNull();
     });
 
     it('sin ningún visual de resumen permitido abre Explorar', async () => {
@@ -220,7 +220,7 @@ describe('DashboardComponent y las cifras del servidor', () => {
       fixture.detectChanges();
       await fixture.whenStable();
 
-      expect(fixture.componentInstance.vista()).toBe('tablero');
+      expect(fixture.componentInstance.fachada.vista()).toBe('tablero');
     });
 
     it('ignora una vista desconocida', async () => {
@@ -228,19 +228,19 @@ describe('DashboardComponent y las cifras del servidor', () => {
       fixture.detectChanges();
       await fixture.whenStable();
 
-      fixture.componentInstance.cambiarVista('otra');
+      fixture.componentInstance.fachada.cambiarVista('otra');
 
-      expect(fixture.componentInstance.vista()).toBe('resumen');
+      expect(fixture.componentInstance.fachada.vista()).toBe('resumen');
     });
 
     it('pide el año anterior solo al abrir Explorar, donde están los comparativos', async () => {
       const { api, fixture, raiz } = montarListo({}, permisos, conMovimiento);
       fixture.detectChanges();
       await fixture.whenStable();
-      const anioAnterior = fixture.componentInstance.periodo.rangoDelAnioAnterior().start;
+      const anioAnterior = fixture.componentInstance.fachada.periodo.rangoDelAnioAnterior().start;
       expect(desdeDeLasLlamadas(api)).not.toContain(anioAnterior);
 
-      fixture.componentInstance.cambiarVista('tablero');
+      fixture.componentInstance.fachada.cambiarVista('tablero');
       fixture.detectChanges();
       await fixture.whenStable();
       expect(desdeDeLasLlamadas(api)).toContain(anioAnterior);
@@ -262,10 +262,10 @@ describe('DashboardComponent y las cifras del servidor', () => {
       await fixture.whenStable();
       expect(diseno.disenoActualJson()).toBe(guardado);
 
-      fixture.componentInstance.cambiarVista('tablero');
+      fixture.componentInstance.fachada.cambiarVista('tablero');
       fixture.detectChanges();
       await fixture.whenStable();
-      fixture.componentInstance.cambiarVista('resumen');
+      fixture.componentInstance.fachada.cambiarVista('resumen');
       fixture.detectChanges();
       await fixture.whenStable();
 
@@ -299,7 +299,7 @@ describe('DashboardComponent y las cifras del servidor', () => {
       const fixture = montarConKpis();
       fixture.detectChanges();
       await fixture.whenStable();
-      const componente = fixture.componentInstance;
+      const componente = fixture.componentInstance.fachada;
       const claves = () => componente.kpiFlowVisible().map((item) => item.id);
 
       expect(claves()).toContain('fixed:balance');
@@ -325,11 +325,7 @@ describe('DashboardComponent y las cifras del servidor', () => {
       const fixture = montarConKpis({ movements: vi.fn(() => of(sinMovimientos)) }, { tablero: 'abc' });
       TestBed.inject(AppStore).data.update((datos) => ({ ...datos, movements: [] }));
       TestBed.inject(AppStore).remoteState.set('ready');
-      fixture.detectChanges();
-      await fixture.whenStable();
-      fixture.detectChanges();
-      await fixture.whenStable();
-      fixture.detectChanges();
+      await esperarDiseno(fixture);
       const raiz = fixture.nativeElement as HTMLElement;
 
       expect(raiz.querySelector('fin-empty')).toBeNull();

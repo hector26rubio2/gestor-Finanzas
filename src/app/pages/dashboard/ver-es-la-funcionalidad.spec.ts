@@ -6,6 +6,7 @@ import { FinanceApiClient } from '@core/api';
 import { P, RUNTIME_CONFIG } from '@core/session';
 import { CAPABILITIES, AppStore, navigation } from '@core/state';
 import { DashboardComponent } from './dashboard';
+import { esperarDiseno } from './dispositivos/esperar-diseno';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { todayIso } from '@core/utils';
 
@@ -72,43 +73,43 @@ describe('«ver» es la funcionalidad entera', () => {
     }
   });
 
-  it('con «ver dashboard» y un solo KPI se ve ese KPI y no una explicación', () => {
+  it('con «ver dashboard» y un solo KPI se ve ese KPI y no una explicación', async () => {
     preparar([P.dashboard.ver, P.dashboard.kpi.gastos]);
     const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.componentInstance.cambiarVista('tablero');
-    fixture.detectChanges();
+    fixture.componentInstance.fachada.cambiarVista('tablero');
+    await esperarDiseno(fixture);
 
     const raiz = fixture.nativeElement as HTMLElement;
     expect(raiz.querySelector('[data-slot="sin-acceso"]')).toBeNull();
     expect(raiz.textContent ?? '').toContain('Gastos');
   });
 
-  it('con «ver dashboard» y solo la tabla se ve la tabla, sin ningún KPI', () => {
+  it('con «ver dashboard» y solo la tabla se ve la tabla, sin ningún KPI', async () => {
     preparar([P.dashboard.ver, P.dashboard.tabla.ver]);
     const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.detectChanges();
+    await esperarDiseno(fixture);
 
     const raiz = fixture.nativeElement as HTMLElement;
     expect(raiz.querySelector('[data-slot="sin-acceso"]')).toBeNull();
-    expect(raiz.querySelector('fin-table')).not.toBeNull();
-    expect(fixture.componentInstance.algunKpi()).toBe(false);
+    expect(raiz.querySelector('[data-slot=recientes]')).not.toBeNull();
+    expect(fixture.componentInstance.fachada.algunKpi()).toBe(false);
   });
 
   it('con «ver dashboard» y una sola gráfica se ve esa gráfica y ninguna más', () => {
     preparar([P.dashboard.ver, P.dashboard.widget.categorias]);
     const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.componentInstance.cambiarVista('tablero');
+    fixture.componentInstance.fachada.cambiarVista('tablero');
     fixture.detectChanges();
 
-    const titulos = fixture.componentInstance.widgets().map((w) => w.title);
+    const titulos = fixture.componentInstance.fachada.widgets().map((w) => w.title);
     expect(titulos).toEqual(['Gastos por categoría']);
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-slot="sin-acceso"]')).toBeNull();
   });
 
-  it('sin ninguna pieza del panel se explica, en vez de dejarlo en blanco', () => {
+  it('sin ninguna pieza del panel se explica, en vez de dejarlo en blanco', async () => {
     preparar([P.dashboard.ver]);
     const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.detectChanges();
+    await esperarDiseno(fixture);
 
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-slot="sin-acceso"]')).not.toBeNull();
   });
