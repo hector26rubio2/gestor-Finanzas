@@ -3256,4 +3256,9 @@ export default {
   'shell.more': 'Plus',
   'shell.searchPlaceholder': 'Rechercher des opérations, catégories, comptes…',
   'nav.short.accounts': 'Comptes',
+  'featured.hide': 'Masquer les chiffres',
+  'featured.show': 'Afficher les chiffres',
+  'featured.hidden': 'Chiffre masqué',
+  'day.today': 'Aujourd’hui',
+  'day.yesterday': 'Hier',
 } as const;

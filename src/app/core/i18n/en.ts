@@ -3213,4 +3213,9 @@ export default {
   'shell.more': 'More',
   'shell.searchPlaceholder': 'Search transactions, categories, accounts…',
   'nav.short.accounts': 'Accounts',
+  'featured.hide': 'Hide figures',
+  'featured.show': 'Show figures',
+  'featured.hidden': 'Figure hidden',
+  'day.today': 'Today',
+  'day.yesterday': 'Yesterday',
 } as const;

@@ -1,0 +1,29 @@
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+
+@Component({
+  selector: 'fin-chip-filtro',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'inline-flex' },
+  template: `
+    <button
+      type="button"
+      data-slot="chip-filtro"
+      class="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      [class]="
+        activo()
+          ? 'border-primary bg-primary text-primary-foreground'
+          : 'border-border bg-card text-foreground hover:bg-accent'
+      "
+      [attr.aria-pressed]="activo()"
+      [disabled]="deshabilitado()"
+      (click)="pulsado.emit()"
+    >
+      <ng-content />
+    </button>
+  `,
+})
+export class ChipFiltroComponent {
+  readonly activo = input(false);
+  readonly deshabilitado = input(false);
+  readonly pulsado = output<void>();
+}

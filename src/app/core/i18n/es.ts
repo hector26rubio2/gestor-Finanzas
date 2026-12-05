@@ -3236,4 +3236,9 @@ export default {
   'shell.more': 'Más',
   'shell.searchPlaceholder': 'Buscar movimientos, categorías, cuentas…',
   'nav.short.accounts': 'Cuentas',
+  'featured.hide': 'Ocultar cifras',
+  'featured.show': 'Mostrar cifras',
+  'featured.hidden': 'Cifra oculta',
+  'day.today': 'Hoy',
+  'day.yesterday': 'Ayer',
 } as const;

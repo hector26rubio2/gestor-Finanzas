@@ -3212,4 +3212,9 @@ export default {
   'shell.more': 'Mais',
   'shell.searchPlaceholder': 'Buscar movimentos, categorias, contas…',
   'nav.short.accounts': 'Contas',
+  'featured.hide': 'Ocultar valores',
+  'featured.show': 'Mostrar valores',
+  'featured.hidden': 'Valor oculto',
+  'day.today': 'Hoje',
+  'day.yesterday': 'Ontem',
 } as const;
