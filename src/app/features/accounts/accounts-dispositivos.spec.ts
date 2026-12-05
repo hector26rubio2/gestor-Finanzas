@@ -58,6 +58,23 @@ describe('Cuentas por dispositivo', () => {
     expect(hay('cuentas-escritorio')).toBe(false);
   });
 
+  it('móvil: los indicadores van apilados, de dos en dos y sin recortar el texto con puntos suspensivos', async () => {
+    const { raiz } = await montar('compacto', 'movil');
+
+    const paginas = raiz.querySelectorAll('[data-slot="indicadores"] [finPagina]');
+    expect(paginas.length).toBe(3);
+    paginas.forEach((pagina) => expect(pagina.className).toContain('[&_.truncate]:whitespace-normal'));
+    const indicadores = raiz.querySelectorAll('[data-slot="indicadores"] fin-indicador');
+    expect(indicadores.length).toBe(6);
+    indicadores.forEach((indicador) => expect(indicador.getAttribute('data-disposicion')).toBe('apilada'));
+  });
+
+  it('tableta: los indicadores dejan que el texto largo salte de línea', async () => {
+    const { raiz } = await montar('medio', 'tableta');
+
+    expect(raiz.querySelector('[data-slot="indicadores"]')?.className).toContain('[&_.truncate]:whitespace-normal');
+  });
+
   it('móvil: tocar una cuenta la selecciona y muestra sus acciones sin abrir el inspector', async () => {
     const { raiz, cambios, store } = await montar('compacto', 'movil');
 

@@ -9,6 +9,7 @@ import { AccountsFachada } from '../accounts-fachada';
   template: `
     @if (visible(0)) {
       <fin-indicador
+        [disposicion]="disposicion()"
         [etiqueta]="fachada.i18n.t('accounts.kpi.available.label')"
         icono="wallet"
         tono="exito"
@@ -21,6 +22,7 @@ import { AccountsFachada } from '../accounts-fachada';
     }
     @if (visible(1)) {
       <fin-indicador
+        [disposicion]="disposicion()"
         [etiqueta]="fachada.i18n.t('accounts.kpi.debt.label')"
         icono="trendDown"
         tono="peligro"
@@ -34,6 +36,7 @@ import { AccountsFachada } from '../accounts-fachada';
     }
     @if (visible(2)) {
       <fin-indicador
+        [disposicion]="disposicion()"
         [etiqueta]="fachada.i18n.t('accounts.kpi.count.label')"
         icono="accounts"
         [valor]="fachada.store.data().accounts.length.toString()"
@@ -43,6 +46,7 @@ import { AccountsFachada } from '../accounts-fachada';
     @if (visible(3)) {
       @let due = fachada.nextDue();
       <fin-indicador
+        [disposicion]="disposicion()"
         [etiqueta]="fachada.i18n.t('accounts.kpi.nextDue.label')"
         icono="calendar"
         tono="aviso"
@@ -57,6 +61,7 @@ import { AccountsFachada } from '../accounts-fachada';
     @if (visible(4)) {
       @let used = fachada.mostUsed();
       <fin-indicador
+        [disposicion]="disposicion()"
         [etiqueta]="fachada.i18n.t('accounts.kpi.mostUsed.label')"
         icono="accounts"
         [valor]="used ? used.account.name : fachada.i18n.t('accounts.kpi.none')"
@@ -70,6 +75,7 @@ import { AccountsFachada } from '../accounts-fachada';
     @if (visible(5)) {
       @let over = fachada.mostOverextended();
       <fin-indicador
+        [disposicion]="disposicion()"
         [etiqueta]="fachada.i18n.t('accounts.kpi.overextended.label')"
         icono="warning"
         [tono]="over && over.percent > fachada.healthyPercent ? 'peligro' : 'exito'"
@@ -93,6 +99,7 @@ export class IndicadoresDeCuentasComponent {
   protected readonly fachada = inject(AccountsFachada);
   readonly desde = input(0);
   readonly cantidad = input(6);
+  readonly disposicion = input<'horizontal' | 'apilada'>('horizontal');
 
   protected visible(posicion: number): boolean {
     return posicion >= this.desde() && posicion < this.desde() + this.cantidad();

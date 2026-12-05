@@ -48,7 +48,11 @@
 </div>
 <fin-panel-derecho [etiqueta]="i18n.t('accounts.panel.label')">
   <fin-panel-seccion [titulo]="i18n.t('accounts.panel.label')" icono="accounts">
-    <div data-tour="cuentas-kpis" data-slot="indicadores" class="grid gap-3">
+    <div
+      data-tour="cuentas-kpis"
+      data-slot="indicadores"
+      class="grid gap-3 [&_.truncate]:overflow-visible [&_.truncate]:text-clip [&_.truncate]:whitespace-normal [&_.truncate]:break-words"
+    >
       <fin-cuentas-indicadores />
     </div>
   </fin-panel-seccion>

@@ -21,7 +21,11 @@
     </fin-carrusel-paginas>
     }
   </section>
-  <div data-tour="cuentas-kpis" data-slot="indicadores" class="grid grid-cols-3 gap-3">
+  <div
+    data-tour="cuentas-kpis"
+    data-slot="indicadores"
+    class="grid grid-cols-3 gap-3 [&_.truncate]:overflow-visible [&_.truncate]:text-clip [&_.truncate]:whitespace-normal [&_.truncate]:break-words"
+  >
     <fin-cuentas-indicadores />
   </div>
   <div class="grid min-w-0 items-start gap-4 [grid-template-columns:minmax(0,3fr)_minmax(0,4fr)]">
