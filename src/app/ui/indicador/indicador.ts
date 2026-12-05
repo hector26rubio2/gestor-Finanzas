@@ -71,14 +71,15 @@ const ALTO_DE_MINIGRAFICA = 44;
             <span aria-hidden="true">{{ flecha() }}</span> {{ variacionTexto() }}
             <span class="font-normal text-muted-foreground">{{ comparacion() }}</span>
           </p>
-        } @else if (pista()) {
+        }
+        @if (pista()) {
           <p class="mt-0.5 truncate text-xs text-muted-foreground">{{ pista() }}</p>
         }
       </div>
       @if (rutas(); as dibujo) {
         <svg
           data-slot="minigrafica"
-          class="hidden h-11 w-[7.5rem] shrink-0 expandido:block"
+          class="hidden h-10 w-16 shrink-0 @[17rem]:block"
           [class]="trazo()"
           [attr.viewBox]="'0 0 ' + ancho + ' ' + alto"
           preserveAspectRatio="none"

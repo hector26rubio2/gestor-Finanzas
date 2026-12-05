@@ -46,26 +46,6 @@ fin-flow-item {
 }
 
 @container finance (min-width: 1600px) {
-  fin-resumen {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(300px, 0.9fr);
-    align-items: start;
-  }
-  fin-resumen > fin-kpi-grid,
-  fin-resumen > fin-skeleton {
-    grid-column: 1 / -1;
-  }
-  fin-resumen .summary-analysis,
-  fin-resumen .summary-details,
-  fin-resumen .summary-context {
-    display: contents;
-  }
-  fin-resumen .summary-analysis > fin-chart-card {
-    grid-column: span 2;
-  }
-  fin-resumen [data-slot='categorias'] {
-    min-height: 360px;
-  }
   app-accounts-tab,
   app-people-tab,
   app-portfolio-tab {
@@ -152,6 +132,11 @@ fin-flow-item {
 }
 
 @media (min-width: 1920px) {
+  fin-resumen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: start;
+  }
   [data-responsive-content] {
     padding-inline: clamp(28px, 2vw, 64px);
   }

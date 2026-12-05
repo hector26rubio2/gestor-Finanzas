@@ -1,92 +1,133 @@
-@if (visuales().indicadores) { @if (cargandoSinDatos()) {
-<fin-skeleton tipo="kpi" data-visual="indicadores" />
-} @else {
-<fin-kpi-grid
-  [compact]="false"
-  class="compacto:scroll-px-3.5 min-[600px]:max-[1023px]:*:flex-[1_1_40%]"
-  data-visual="indicadores"
->
-  @if (verKpis().ingresos) {
-  <fin-kpi
-    icon="trendUp"
-    tone="success"
-    [label]="i18n.t('summary.kpi.income')"
-    [value]="dinero(datos().income())"
-    [delta]="cambioDeIngresos()"
-    [comparacion]="i18n.t('summary.kpi.vsPrevious')"
-  />
-  } @if (verKpis().gastos) {
-  <fin-kpi
-    icon="trendDown"
-    tone="danger"
-    [label]="i18n.t('summary.kpi.expense')"
-    [value]="dinero(datos().expense())"
-    [delta]="cambioDeGastos()"
-    [subirEsBueno]="false"
-    [comparacion]="i18n.t('summary.kpi.vsPrevious')"
-  />
-  } @if (verKpis().balance) {
-  <fin-kpi
-    icon="wallet"
-    [label]="i18n.t('summary.kpi.net')"
-    [value]="dinero(datos().net())"
-    [delta]="cambioDelNeto()"
-    [comparacion]="i18n.t('summary.kpi.vsPrevious')"
-  />
-  <fin-kpi
-    icon="percent"
-    [label]="i18n.t('summary.kpi.savings')"
-    [value]="tasaDeAhorro() === null ? '—' : tasaDeAhorro() + ' %'"
-    [delta]="cambioDeLaTasa()"
-    [comparacion]="i18n.t('summary.kpi.vsPrevious')"
-  />
-  }
-</fin-kpi-grid>
-} } @if (visuales().flujo || visuales().categorias) {
-<div
-  class="summary-analysis grid min-w-0 gap-4"
-  [class]="visuales().flujo && visuales().categorias ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''"
->
-  @if (visuales().flujo) { @if (cargandoSinDatos()) {
-  <fin-skeleton tipo="grafica" data-visual="flujo" />
+<div class="flex min-w-0 flex-1 flex-col gap-4">
+  @if (visuales().indicadores) { @if (cargandoSinDatos()) {
+  <fin-skeleton tipo="kpi" data-visual="indicadores" />
   } @else {
-  <fin-chart-card
-    data-visual="flujo"
-    [title]="tituloDelFlujo()"
-    [description]="i18n.t('summary.flow.description')"
-    [option]="graficaDelFlujo()"
-    [hasData]="tramos().length > 0"
-    [empty]="i18n.t('summary.flow.empty')"
-    [height]="300"
-  />
-  } } @if (visuales().categorias) {
-  <section hlmCard class="min-w-0 gap-3 p-4" data-slot="categorias" data-visual="categorias">
-    <h2 class="text-sm font-semibold">{{ i18n.t('summary.categories.title') }}</h2>
-    @if (cargandoSinDatos()) {
-    <fin-skeleton tipo="lista" />
+  <div
+    class="grid grid-cols-2 gap-3 expandido:grid-cols-4 expandido:gap-4 max-[379px]:grid-cols-1"
+    data-visual="indicadores"
+  >
+    @if (escritorio() && verKpis().balance) {
+    <fin-indicador icono="wallet" [etiqueta]="i18n.t('home.availableBalance')" [valor]="dinero(store.available())" />
+    } @if (verKpis().ingresos) {
+    <fin-indicador
+      icono="arrowDown"
+      tono="exito"
+      [disposicion]="disposicion()"
+      [etiqueta]="i18n.t('summary.kpi.income')"
+      [valor]="dinero(datos().income())"
+      [serie]="serieDeIngresos()"
+      [variacion]="cambioDeIngresos()"
+      [comparacion]="i18n.t('summary.kpi.vsPrevious')"
+    />
+    } @if (verKpis().gastos) {
+    <fin-indicador
+      icono="arrowUp"
+      tono="peligro"
+      [disposicion]="disposicion()"
+      [etiqueta]="i18n.t('summary.kpi.expense')"
+      [valor]="dinero(datos().expense())"
+      [serie]="serieDeGastos()"
+      [variacion]="cambioDeGastos()"
+      [subirEsBueno]="false"
+      [comparacion]="i18n.t('summary.kpi.vsPrevious')"
+    />
+    } @if (verKpis().balance) {
+    <fin-indicador
+      icono="savings"
+      [disposicion]="disposicion()"
+      [etiqueta]="i18n.t('summary.kpi.net')"
+      [valor]="dinero(datos().net())"
+      [serie]="serieDelNeto()"
+      [variacion]="cambioDelNeto()"
+      [comparacion]="i18n.t('summary.kpi.vsPrevious')"
+      [pista]="escritorio() ? pistaDeAhorro() : ''"
+    />
+    @if (!escritorio()) {
+    <fin-indicador
+      icono="percent"
+      tono="aviso"
+      [disposicion]="disposicion()"
+      [etiqueta]="i18n.t('summary.kpi.savings')"
+      [valor]="tasaDeAhorro() === null ? '—' : tasaDeAhorro() + ' %'"
+      [variacion]="cambioDeLaTasa()"
+      [comparacion]="i18n.t('summary.kpi.vsPrevious')"
+    />
+    } }
+  </div>
+  } } @if (visuales().flujo || visuales().categorias) {
+  <div
+    class="summary-analysis grid min-w-0 gap-4"
+    [class]="visuales().flujo && visuales().categorias ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : ''"
+  >
+    @if (visuales().flujo) { @if (cargandoSinDatos()) {
+    <fin-skeleton tipo="grafica" data-visual="flujo" />
     } @else {
-    <div class="flex max-h-[300px] min-h-40 flex-1">
-      <fin-category-list
-        [items]="datos().categoryDistribution()"
-        [selected]="datos().globalCategory()"
-        [emptyText]="i18n.t('dashboard.widget.categories.empty')"
-        [ariaLabel]="i18n.t('dashboard.category.list.ariaLabel')"
-        (pick)="datos().alternarCategoria($event)"
-      />
-    </div>
+    <fin-chart-card
+      data-visual="flujo"
+      [title]="tituloDelFlujo()"
+      [description]="i18n.t('summary.flow.description')"
+      [option]="graficaDelFlujo()"
+      [hasData]="tramos().length > 0"
+      [empty]="i18n.t('summary.flow.empty')"
+      [height]="300"
+    />
+    } } @if (visuales().categorias) {
+    <section hlmCard class="min-w-0 gap-3 p-4" data-slot="categorias" data-visual="categorias">
+      <h2 class="text-sm font-bold">{{ i18n.t('summary.categories.title') }}</h2>
+      @if (cargandoSinDatos()) {
+      <fin-skeleton tipo="lista" />
+      } @else {
+      <div class="flex max-h-[300px] min-h-40 flex-1 gap-4">
+        @if (escritorio() && datos().categoryDistribution().length) {
+        <fin-chart
+          class="w-44 shrink-0 self-center"
+          [option]="graficaDeCategorias()"
+          [height]="176"
+          [ariaLabel]="i18n.t('summary.categories.title')"
+          (pick)="datos().alternarCategoria($event)"
+        />
+        }
+        <fin-category-list
+          [items]="datos().categoryDistribution()"
+          [selected]="datos().globalCategory()"
+          [emptyText]="i18n.t('dashboard.widget.categories.empty')"
+          [ariaLabel]="i18n.t('dashboard.category.list.ariaLabel')"
+          (pick)="datos().alternarCategoria($event)"
+        />
+      </div>
+      }
+    </section>
     }
-  </section>
+  </div>
   }
+  <fin-resumen-recientes [datos]="datos()" />
+  <div class="summary-details grid min-w-0 gap-4 md:grid-cols-2">
+    @if (visuales().tarjetas) {
+    <fin-resumen-tarjetas data-visual="tarjetas" />
+    } @if (visuales().presupuestos && !ultra()) {
+    <ng-container [ngTemplateOutlet]="presupuestosTpl" />
+    } @if (visuales().deudores) {
+    <fin-resumen-deudores data-visual="deudores" />
+    } @if (visuales().agenda && !ultra()) {
+    <fin-resumen-agenda data-visual="agenda" />
+    }
+  </div>
 </div>
-}
-<div class="summary-details grid min-w-0 gap-4 md:grid-cols-2">
-  @if (visuales().tarjetas) {
-  <fin-resumen-tarjetas data-visual="tarjetas" />
+@if (ultra()) {
+<fin-panel-derecho [etiqueta]="i18n.t('home.panel.label')">
+  <fin-resumen-cuentas data-visual="cuentas" />
+  @if (visuales().agenda) {
+  <fin-resumen-agenda data-visual="agenda" />
   } @if (visuales().presupuestos) {
+  <ng-container [ngTemplateOutlet]="presupuestosTpl" />
+  }
+</fin-panel-derecho>
+}
+<ng-template #presupuestosTpl>
   <section hlmCard class="min-w-0 gap-3 p-4" data-slot="presupuestos" data-visual="presupuestos">
     <header class="flex flex-wrap items-baseline justify-between gap-2">
       <div>
-        <h2 class="text-sm font-semibold">{{ i18n.t('summary.budgets.title') }}</h2>
+        <h2 class="text-sm font-bold">{{ i18n.t('summary.budgets.title') }}</h2>
         <p class="text-xs text-muted-foreground">{{ etiquetaDelMes() }}</p>
       </div>
       @if (puedeEditarPresupuestos()) {
@@ -108,8 +149,9 @@
           >
         </div>
         <fin-barra-de-avance
+          grosor="fina"
           [porcentaje]="estado.porcentaje"
-          [nivel]="estado.nivel"
+          [nivel]="estado.nivel === 'ok' ? 'acento' : estado.nivel"
           [etiqueta]="i18n.t('budgets.progress.aria', { name: fila.categoria.name, percent: estado.porcentaje })"
         />
         <p
@@ -143,9 +185,4 @@
     <fin-skeleton tipo="lista" />
     } }
   </section>
-  } @if (visuales().deudores) {
-  <fin-resumen-deudores data-visual="deudores" />
-  } @if (visuales().agenda) {
-  <fin-resumen-agenda data-visual="agenda" />
-  }
-</div>
+</ng-template>

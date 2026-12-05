@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -10,17 +11,20 @@ import { filasDePresupuesto } from '@shared/presupuestos';
 import { tasaDeAhorro } from '@shared/resumen-del-periodo';
 import { compactMoney } from '@shared/utils';
 import { BarraDeAvanceComponent } from '@ui/barra-de-avance';
-import { ChartCardComponent, ChartThemeService, barrasConSaldo } from '@ui/chart';
+import { ChartCardComponent, ChartComponent, ChartThemeService, anillo, lineasDeFlujo } from '@ui/chart';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { IconComponent } from '@ui/icon';
-import { KpiComponent } from '@ui/kpi';
-import { KpiGridComponent } from '@ui/kpi-grid';
+import { IndicadorComponent } from '@ui/indicador';
+import { Pantalla, esEscritorio } from '@ui/pantalla';
+import { PanelDerechoComponent } from '@ui/panel-derecho';
 import { SkeletonComponent } from '@ui/skeleton';
 import { CategoryListComponent } from '../widgets/category-list/category-list';
 import { DatosDelTablero } from '../dashboard-datos';
 import { DashboardPeriodo } from '../periodo/dashboard-periodo';
 import { ResumenAgendaComponent } from './agenda/agenda';
+import { ResumenCuentasComponent } from './cuentas/cuentas';
 import { ResumenDeudoresComponent } from './deudores/deudores';
+import { ResumenRecientesComponent } from './recientes/recientes';
 import { tramosDirectos, tramosSemanales, variacionPorcentual } from './resumen-calculos';
 import { visualesDelResumen } from './resumen-visuales';
 import { ResumenTarjetasComponent } from './tarjetas/tarjetas';
@@ -33,20 +37,24 @@ const PRESUPUESTOS_VISIBLES = 5;
     BarraDeAvanceComponent,
     CategoryListComponent,
     ChartCardComponent,
+    ChartComponent,
     EmptyStateComponent,
     HlmButton,
     HlmCard,
     IconComponent,
-    KpiComponent,
-    KpiGridComponent,
+    IndicadorComponent,
+    NgTemplateOutlet,
+    PanelDerechoComponent,
     ResumenAgendaComponent,
+    ResumenCuentasComponent,
     ResumenDeudoresComponent,
+    ResumenRecientesComponent,
     ResumenTarjetasComponent,
     RouterLink,
     SkeletonComponent,
   ],
   templateUrl: './resumen.html',
-  host: { class: 'flex min-w-0 flex-col gap-4', 'data-slot': 'resumen' },
+  host: { class: 'flex min-w-0 items-start gap-4', 'data-slot': 'resumen' },
 })
 export class ResumenComponent {
   readonly datos = input.required<DatosDelTablero>();
@@ -57,6 +65,10 @@ export class ResumenComponent {
   private readonly caps = inject(CAPABILITIES);
   private readonly periodo = inject(DashboardPeriodo);
   private readonly tema = inject(ChartThemeService);
+  private readonly pantalla = inject(Pantalla);
+  readonly escritorio = computed(() => esEscritorio(this.pantalla.tamano()));
+  readonly ultra = computed(() => this.pantalla.tamano() === 'ultra');
+  readonly disposicion = computed(() => (this.escritorio() ? 'horizontal' : 'apilada'));
   readonly presupuestos = inject(BudgetsStore);
 
   readonly verKpis = computed(() => ({
@@ -89,6 +101,26 @@ export class ResumenComponent {
   readonly cambioDeGastos = computed(() => variacionPorcentual(this.datos().expense(), this.previo()?.expense ?? null));
   readonly cambioDelNeto = computed(() => variacionPorcentual(this.datos().net(), this.previo()?.net ?? null));
 
+  readonly serieDeIngresos = computed(() =>
+    this.datos()
+      .historial()
+      .map((punto) => punto.income),
+  );
+  readonly serieDeGastos = computed(() =>
+    this.datos()
+      .historial()
+      .map((punto) => punto.expense),
+  );
+  readonly serieDelNeto = computed(() =>
+    this.datos()
+      .historial()
+      .map((punto) => punto.net),
+  );
+  readonly pistaDeAhorro = computed(() => {
+    const tasa = this.tasaDeAhorro();
+    return tasa === null ? '' : `${this.i18n.t('summary.kpi.savings')}: ${tasa} %`;
+  });
+
   readonly cargandoSinDatos = computed(() => this.datos().cargandoPeriodo() && !this.datos().movements().length);
 
   readonly tramos = computed(() => {
@@ -103,7 +135,7 @@ export class ResumenComponent {
   );
   readonly graficaDelFlujo = computed(() => {
     const tramos = this.tramos();
-    return barrasConSaldo(
+    return lineasDeFlujo(
       this.tema.palette(),
       {
         etiquetas: tramos.map((tramo) => tramo.etiqueta),
@@ -119,6 +151,32 @@ export class ResumenComponent {
       (valor) => this.store.money(valor),
       (valor) => compactMoney(valor, this.store.preferences().locale),
     );
+  });
+
+  readonly graficaDeCategorias = computed(() => {
+    const distribucion = this.datos().categoryDistribution();
+    const total = distribucion.reduce((suma, categoria) => suma + categoria.value, 0);
+    const base = anillo(
+      this.tema.palette(),
+      distribucion.map((categoria) => ({ nombre: categoria.name, valor: categoria.value })),
+      (valor) => this.store.money(valor),
+      { valor: this.store.money(total), etiqueta: this.i18n.t('summary.kpi.expense') },
+    ) as unknown as { series: Record<string, unknown>[] } & Record<string, unknown>;
+    return {
+      ...base,
+      legend: { show: false },
+      media: undefined,
+      series: base.series.map((serie) => ({
+        ...serie,
+        center: ['50%', '50%'],
+        radius: ['60%', '84%'],
+        data: distribucion.map((categoria) => ({
+          name: categoria.name,
+          value: categoria.value,
+          itemStyle: { color: categoria.color },
+        })),
+      })),
+    };
   });
 
   private readonly mesDelPresupuesto = computed(() => rangoDelMes(this.periodo.anchor()));

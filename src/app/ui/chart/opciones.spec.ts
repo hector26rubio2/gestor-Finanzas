@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ChartPalette } from './chart-theme';
-import { anillo, barrasHorizontales, medidor } from './opciones';
+import { anillo, barrasHorizontales, lineasDeFlujo, medidor } from './opciones';
 import { leyendaDeGrafica, recortarEtiqueta } from './leyenda';
 
 const palette: ChartPalette = {
@@ -97,5 +97,46 @@ describe('medidor', () => {
     };
     expect(opcion.series[0].detail.color).toBe(palette.text);
     expect(opcion.series[0].title.fontSize).toBeGreaterThanOrEqual(13);
+  });
+});
+
+describe('lineasDeFlujo', () => {
+  const flujo = {
+    etiquetas: ['S1', 'S2', 'S3'],
+    ingresos: [10, 20, 30],
+    gastos: [5, 6, 7],
+    saldo: [5, 19, 42],
+    nombres: { ingresos: 'Ingresos', gastos: 'Gastos', saldo: 'Saldo' },
+  };
+  const opcion = lineasDeFlujo(palette, flujo, dinero, dinero) as unknown as {
+    series: {
+      name: string;
+      type: string;
+      data: number[];
+      areaStyle?: unknown;
+      lineStyle: { color: string; type?: string };
+    }[];
+    xAxis: { data: string[]; boundaryGap: boolean };
+  };
+
+  it('dibuja ingresos y gastos como líneas con área y el saldo punteado', () => {
+    expect(opcion.series.map((serie) => serie.name)).toEqual(['Ingresos', 'Gastos', 'Saldo']);
+    expect(opcion.series.every((serie) => serie.type === 'line')).toBe(true);
+    expect(opcion.series[0].areaStyle).toBeDefined();
+    expect(opcion.series[1].areaStyle).toBeDefined();
+    expect(opcion.series[2].areaStyle).toBeUndefined();
+    expect(opcion.series[2].lineStyle.type).toBe('dashed');
+  });
+
+  it('usa los colores semánticos de la paleta', () => {
+    expect(opcion.series[0].lineStyle.color).toBe(palette.success);
+    expect(opcion.series[1].lineStyle.color).toBe(palette.danger);
+    expect(opcion.series[2].lineStyle.color).toBe(palette.accent);
+  });
+
+  it('conserva los valores y las etiquetas sin separar la línea de los bordes', () => {
+    expect(opcion.series[0].data).toEqual([10, 20, 30]);
+    expect(opcion.xAxis.data).toEqual(['S1', 'S2', 'S3']);
+    expect(opcion.xAxis.boundaryGap).toBe(false);
   });
 });

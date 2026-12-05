@@ -7,7 +7,9 @@ import { BudgetsApi, FinanceApiClient, ObligationsApi, PeopleApi } from '@core/a
 import { P, RUNTIME_CONFIG } from '@core/session';
 import { AppStore } from '@core/state';
 import type { Account, Movement } from '@core/state';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
+import type { TamanoDePantalla } from '@ui/pantalla';
 import { resumenDeTotales } from '@shared/resumen-del-periodo';
 import type { DatosDelTablero } from '../dashboard-datos';
 import { DashboardPeriodo } from '../periodo/dashboard-periodo';
@@ -85,12 +87,14 @@ function montar(
   datos: DatosDelTablero = datosDeLaPantalla(),
   api = crearApi(),
   cuentas: Account[] = [],
+  tamano: TamanoDePantalla = 'expandido',
 ) {
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'https://api.example.test' };
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
+      pantallaDe(tamano),
       { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } },
       DashboardPeriodo,
       { provide: BudgetsApi, useValue: { budgets: vi.fn(() => of([])) } },
@@ -141,7 +145,7 @@ describe('ResumenComponent', () => {
       'deudores',
       'agenda',
     ]);
-    expect(raiz.querySelectorAll('fin-kpi')).toHaveLength(4);
+    expect(raiz.querySelectorAll('fin-indicador')).toHaveLength(4);
   });
 
   it('sin permisos no muestra visuales ni pide datos de personas o calendario', async () => {
@@ -158,7 +162,7 @@ describe('ResumenComponent', () => {
     await asentar();
 
     expect(raiz.querySelectorAll('[data-visual]')).toHaveLength(2);
-    expect(raiz.querySelectorAll('fin-kpi')).toHaveLength(1);
+    expect(raiz.querySelectorAll('fin-indicador')).toHaveLength(1);
     expect(visual('deudores')).not.toBeNull();
   });
 
@@ -247,5 +251,62 @@ describe('ResumenComponent', () => {
 
     expect(fixture.componentInstance.cambioDeIngresos()).toBeNull();
     expect(fixture.componentInstance.tasaDeAhorro()).toBe(50);
+  });
+
+  describe('composición por modo', () => {
+    const rotulos = (raiz: HTMLElement) =>
+      [...raiz.querySelectorAll('fin-indicador')].map((nodo) => nodo.textContent ?? '');
+
+    it('en escritorio muestra el saldo disponible y fija la tasa de ahorro como pista del neto', async () => {
+      const { raiz, asentar } = montar(TODOS, datosDeLaPantalla(), crearApi(), [], 'expandido');
+      await asentar();
+      const textos = rotulos(raiz);
+      expect(textos).toHaveLength(4);
+      expect(textos[0]).toContain('Saldo disponible');
+      expect(textos.join(' ')).toContain('Tasa de ahorro: 50 %');
+      expect(raiz.querySelector('fin-indicador')?.getAttribute('data-disposicion')).toBe('horizontal');
+      expect(raiz.querySelector('fin-panel-derecho')).toBeNull();
+    });
+
+    it.each<TamanoDePantalla>(['compacto', 'medio'])(
+      'en %s apila los indicadores y deja el saldo a la tarjeta destacada',
+      async (tamano) => {
+        const { raiz, asentar } = montar(TODOS, datosDeLaPantalla(), crearApi(), [], tamano);
+        await asentar();
+        const textos = rotulos(raiz);
+        expect(textos).toHaveLength(4);
+        expect(textos.join(' ')).not.toContain('Saldo disponible');
+        expect(textos.join(' ')).toContain('Tasa de ahorro');
+        expect(raiz.querySelector('fin-indicador')?.getAttribute('data-disposicion')).toBe('apilada');
+      },
+    );
+
+    it('en ultra mueve cuentas, próximos pagos y presupuestos al panel derecho', async () => {
+      const { raiz, asentar } = montar(TODOS, datosDeLaPantalla(), crearApi(), [], 'ultra');
+      await asentar();
+      const panel = raiz.querySelector('fin-panel-derecho')!;
+      expect(panel).not.toBeNull();
+      const enPanel = [...panel.querySelectorAll('[data-visual]')].map((nodo) => nodo.getAttribute('data-visual'));
+      expect(enPanel).toEqual(['cuentas', 'agenda', 'presupuestos']);
+      const fueraDelPanel = [...raiz.querySelectorAll('[data-visual]')]
+        .filter((nodo) => !panel.contains(nodo))
+        .map((nodo) => nodo.getAttribute('data-visual'));
+      expect(fueraDelPanel).toEqual(['indicadores', 'flujo', 'categorias', 'tarjetas', 'deudores']);
+    });
+
+    it('sin permiso de agenda ni de presupuestos el panel no los muestra', async () => {
+      const { raiz, asentar } = montar(
+        [P.dashboard.kpi.ingresos, P.cuentas.ver],
+        datosDeLaPantalla(),
+        crearApi(),
+        [],
+        'ultra',
+      );
+      await asentar();
+      const panel = raiz.querySelector('fin-panel-derecho')!;
+      expect([...panel.querySelectorAll('[data-visual]')].map((nodo) => nodo.getAttribute('data-visual'))).toEqual([
+        'cuentas',
+      ]);
+    });
   });
 });

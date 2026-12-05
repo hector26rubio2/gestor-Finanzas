@@ -1,11 +1,19 @@
 <article class="flex w-full min-w-0 flex-col gap-4 overflow-x-clip max-[599px]:gap-3" data-page="dashboard">
+  @if (mostrarSaldoDestacado()) {
+  <fin-tarjeta-destacada
+    class="order-first"
+    [etiqueta]="i18n.t('home.totalBalance')"
+    [cifra]="store.money(store.available())"
+    [(oculto)]="cifrasOcultas"
+  />
+  }
   <fin-bienvenida-beta />
   <header
     class="relative flex flex-wrap items-end justify-between gap-5 max-[599px]:grid max-[599px]:grid-cols-1 max-[599px]:gap-2"
   >
     <div class="max-[599px]:min-w-0 max-[599px]:w-full">
       <h1
-        class="my-[5px] font-display text-[clamp(1.6rem,2.2vw,2.2rem)] max-[599px]:my-0 max-[599px]:pr-12 max-[599px]:text-[1.55rem]"
+        class="my-[5px] font-display text-[clamp(1.6rem,2.2vw,2.2rem)] max-[599px]:my-0 max-[599px]:pr-12 max-[599px]:text-[1.55rem] max-[599px]:sr-only"
       >
         {{ i18n.t('dashboard.greeting', { name: store.user()?.name?.split(' ')?.[0] ?? '' }) }}
       </h1>

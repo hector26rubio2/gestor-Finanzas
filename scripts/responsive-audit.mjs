@@ -90,9 +90,9 @@ try {
     await page.locator('[data-responsive-content]').waitFor();
     if (width < 768) {
       await page.locator('fin-mobile-navigation button').click();
-      await page.locator('[data-mobile="true"]').waitFor();
+      await page.locator('[data-slot="hoja-mas"]').waitFor();
       await page.keyboard.press('Escape');
-      await page.locator('[data-mobile="true"]').waitFor({ state: 'hidden' });
+      await page.locator('[data-slot="hoja-mas"]').waitFor({ state: 'hidden' });
       assert.ok(
         await page.locator('fin-mobile-navigation button').evaluate((el) => el === document.activeElement),
         'Drawer must restore focus',
