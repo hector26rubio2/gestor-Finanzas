@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { P } from '@core/session';
 import { MovementKind } from '@core/utils/movement-kinds';
 import { datosDe } from '@testing/datos-de-prueba';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
@@ -33,7 +34,7 @@ const ARRIENDO = {
   createdAt: '2026-01-01T00:00:00Z',
 };
 
-const proveedores: Provider[] = [provideRouter([]) as unknown as Provider];
+const proveedores: Provider[] = [provideRouter([]) as unknown as Provider, pantallaDe('expandido')];
 
 async function montar() {
   const transport = new TransportFalso()

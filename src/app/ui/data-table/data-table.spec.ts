@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { DataTableComponent } from './data-table';
 import { FinTableRowDetailDirective } from './table-row-detail.directive';
 import { TableColumn } from './data-table.model';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
 
 const columns: TableColumn[] = [
   { key: 'name', label: 'Nombre' },
@@ -49,7 +50,7 @@ function montar() {
 describe('tabla de datos', () => {
   beforeEach(() => {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), pantallaDe('expandido')] });
   });
 
   it('pagina en el cliente', () => {
@@ -131,6 +132,22 @@ describe('tabla de datos', () => {
   });
 });
 
+describe('tabla de datos en teléfono', () => {
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideRouter([]), pantallaDe('compacto')] });
+  });
+
+  it('muestra dos registros por página y llega a todos paginando', () => {
+    const { fixture, table, names } = montar();
+    expect(names()).toEqual(['Café', 'Arriendo']);
+    expect(table.pageCount()).toBe(2);
+    table.setPage(1);
+    fixture.detectChanges();
+    expect(names()).toEqual(['Mercado', 'Bus']);
+  });
+});
+
 @Component({
   imports: [DataTableComponent, FinTableRowDetailDirective],
   template: `<fin-table
@@ -177,7 +194,7 @@ class PlainHostComponent {
 describe('tabla de datos con detalle de fila', () => {
   beforeEach(() => {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), pantallaDe('expandido')] });
   });
 
   const toggles = (root: HTMLElement) =>
@@ -245,7 +262,7 @@ class WrapHostComponent {
 describe('tabla de datos: columnas con ajuste de texto', () => {
   beforeEach(() => {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), pantallaDe('expandido')] });
   });
 
   it('limita el ancho de la celda en tableta para que la tabla no desborde', () => {
@@ -291,7 +308,7 @@ class ErrorHostComponent {
 describe('tabla de datos: fallo de carga', () => {
   beforeEach(() => {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), pantallaDe('expandido')] });
   });
 
   it('muestra el motivo como alerta con Reintentar en vez del mensaje de tabla vacía', () => {

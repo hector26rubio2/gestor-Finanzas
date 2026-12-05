@@ -165,11 +165,11 @@ async function revisar(browser, ruta, permiso) {
     const texto = (await page.locator('main#contenido-principal').innerText()).replace(/\s+/g, ' ').trim();
     assert.ok(texto.length > 40, `${ruta}: con ${permiso} la pantalla abre practicamente vacia ("${texto}")`);
 
-    const enlaceDelMenu = await page.locator(`nav a[href="/${ruta}"]`).count();
-    assert.equal(enlaceDelMenu, 1, `${ruta}: con ${permiso} la entrada no aparece en el menu`);
+    const enlaceDelMenu = await page.locator(`nav a[href="/${ruta}"]:visible`).count();
+    assert.equal(enlaceDelMenu, 1, `${ruta}: con ${permiso} la entrada no aparece una sola vez en el menu visible`);
 
-    const soloEsteEnlace = await page.locator('nav a').count();
-    assert.equal(soloEsteEnlace, 1, `${ruta}: el menu ofrece ${soloEsteEnlace} entradas con un solo permiso concedido`);
+    const ajenos = await page.locator(`nav a:not([href="/${ruta}"])`).count();
+    assert.equal(ajenos, 0, `${ruta}: el menu ofrece ${ajenos} entradas de mas con un solo permiso concedido`);
 
     assert.equal(errores.length, 0, `${ruta}: errores en consola\n${errores.map((x) => `- ${x}`).join('\n')}`);
     console.log(`PASS ${ruta} con ${permiso}`);
