@@ -31,21 +31,121 @@ const cuentas = [
   createdAt: ahora,
 }));
 
+const dinero = (monto) => ({ amount: monto.toFixed(2), currency: 'COP' });
+
 const categorias = [
   { id: 'c0000000-0000-0000-0000-000000000001', name: 'Mercado', type: 2, color: '#0d9488', icon: 'tag' },
   { id: 'c0000000-0000-0000-0000-000000000002', name: 'Ocio', type: 2, color: '#d97706', icon: 'tag' },
   { id: 'c0000000-0000-0000-0000-000000000003', name: 'Sueldo', type: 1, color: '#4f46e5', icon: 'tag' },
 ].map((categoria) => ({ ...categoria, parent: null, isActive: true, createdAt: ahora }));
 
-const dinero = (monto) => ({ amount: monto.toFixed(2), currency: 'COP' });
+const personas = [
+  ['30000000-0000-0000-0000-000000000001', 'Ana Torres', 'Amistad'],
+  ['30000000-0000-0000-0000-000000000002', 'Carlos Ruiz', 'Trabajo'],
+  ['30000000-0000-0000-0000-000000000003', 'Laura Méndez', 'Familia'],
+].map(([id, displayName, relationship]) => ({
+  id,
+  displayName,
+  relationship,
+  alias: null,
+  email: null,
+  phone: null,
+  notes: null,
+  isActive: true,
+  kind: 1,
+  createdAt: ahora,
+}));
+
+const posiciones = [
+  [personas[0], 0, 250000],
+  [personas[1], 180000, 0],
+  [personas[2], 0, 500000],
+].map(([persona, ownDebt, receivable]) => ({
+  counterparty: { id: persona.id, name: persona.displayName },
+  ownDebt: dinero(ownDebt),
+  receivable: dinero(receivable),
+  asOf: '2026-01-21',
+  otherCurrencies: [],
+}));
+
+const inversiones = [
+  ['40000000-0000-0000-0000-000000000001', 'Fondo de inversión', 'Fondo', 10_000_000, 9_360_000],
+  ['40000000-0000-0000-0000-000000000002', 'ETF Colombia', 'ETF', 4_000_000, 3_876_000],
+].map(([id, name, instrumentType, value, cost]) => ({
+  id,
+  name,
+  instrumentType,
+  currency: 'COP',
+  costBasis: dinero(cost),
+  marketValue: dinero(value),
+  netContributions: dinero(cost),
+  institution: 'Entidad de prueba',
+  isActive: true,
+  risk: 2,
+  createdAt: ahora,
+}));
+
+const avisos = [
+  [
+    '50000000-0000-0000-0000-000000000001',
+    'Próximo pago',
+    'Tu pago de servicios vence el 8 de diciembre por COP 320.000.',
+    '2026-12-05T10:24:00Z',
+  ],
+  [
+    '50000000-0000-0000-0000-000000000002',
+    'Límite de presupuesto',
+    'Alimentación ha alcanzado el 80 % de tu presupuesto mensual.',
+    '2026-12-05T09:17:00Z',
+  ],
+  [
+    '50000000-0000-0000-0000-000000000003',
+    'Reporte disponible',
+    'Tu reporte mensual ya está listo para consultar.',
+    '2026-12-05T08:41:00Z',
+  ],
+].map(([id, title, detail, createdAt]) => ({
+  id,
+  kind: 'general.test',
+  title,
+  payloadJson: JSON.stringify({ detail }),
+  readAt: null,
+  createdAt,
+}));
+
+const usuariosAdmin = [
+  ['60000000-0000-0000-0000-000000000001', 'Juan Martínez', 'Administrador'],
+  ['60000000-0000-0000-0000-000000000002', 'Carolina Torres', 'Editor'],
+  ['60000000-0000-0000-0000-000000000003', 'Ricardo Pérez', 'Consultor'],
+].map(([id, displayName, role], indice) => ({
+  id,
+  displayName,
+  email: `${displayName.toLocaleLowerCase().replaceAll(' ', '.')}@example.test`,
+  isActive: true,
+  lastSeenAt: ahora,
+  roles: [role],
+  capabilities: [],
+  memberships: [
+    {
+      id: `membresia-${indice}`,
+      organizationId: organizacion.id,
+      organizationName: organizacion.name,
+      status: 'Active',
+      effectiveCapabilities: [],
+      roles: [],
+    },
+  ],
+}));
+
+const pagina = (items) => ({ items, page: 1, size: items.length, total: items.length, totalPages: 1, hasNext: false });
 
 function movimiento(indice) {
   const clase = clases[indice % clases.length];
   const cuenta = cuentas[indice % cuentas.length];
-  const dia = String((indice % 28) + 1).padStart(2, '0');
+  const dia = String((indice % 5) + 1).padStart(2, '0');
   return {
     id: `m0000000-0000-0000-0000-${String(indice).padStart(12, '0')}`,
-    date: `2026-01-${dia}`,
+    date: `2026-12-${dia}`,
     kind: clase.kind,
     effect: clase.allowedEffects[0],
     flow: clase.allowedFlows[0],
@@ -53,7 +153,7 @@ function movimiento(indice) {
       original: dinero(1000 * (indice + 1)),
       base: dinero(1000 * (indice + 1)),
       rate: '1',
-      rateAsOf: `2026-01-${dia}`,
+      rateAsOf: `2026-12-${dia}`,
     },
     links: { account: cuenta.id },
     linkNames: { account: { id: cuenta.id, name: cuenta.name } },
@@ -123,10 +223,10 @@ export function construirArranque(sesion, banderas, datos = {}) {
     movementKinds: parte('movementKinds', datos.movementKinds ?? []),
     accounts: parte('accounts', datos.accounts ?? []),
     cards: parte('cards', []),
-    categories: parte('categories', []),
-    people: parte('people', []),
+    categories: parte('categories', datos.categories ?? []),
+    people: parte('people', datos.people ?? []),
     preferences: parte('preferences', null),
-    notifications: { unreadCount: 0, latest: [] },
+    notifications: { unreadCount: datos.notifications?.length ?? 0, latest: datos.notifications ?? [] },
     balances:
       conCuentas || conTarjetas
         ? { asOf: '2026-01-31', accounts: conCuentas ? [] : null, cards: conTarjetas ? [] : null }
@@ -163,6 +263,9 @@ export async function simularApi(
         construirArranque(sesionConPermisos(permisos), funcionalidades, {
           movementKinds: clases,
           accounts: conDatos ? cuentas : [],
+          categories: conDatos ? categorias : [],
+          people: conDatos ? personas : [],
+          notifications: conDatos ? avisos : [],
         }),
       ),
     ),
@@ -176,6 +279,21 @@ export async function simularApi(
   await context.route('**/api/v1/me', (route) => route.fulfill({ status: 204 }));
   await context.route('**/api/v1/preferences*', (route) => route.fulfill(json(null)));
   await context.route('**/api/v1/accounts*', (route) => route.fulfill(json(conDatos ? cuentas : [])));
+  await context.route('**/api/v1/people*', (route) => route.fulfill(json(conDatos ? personas : [])));
+  await context.route('**/api/v1/people/debt-positions*', (route) => route.fulfill(json(conDatos ? posiciones : [])));
+  await context.route('**/api/v1/obligations*', (route) => route.fulfill(json([])));
+  await context.route('**/api/v1/investments*', (route) => route.fulfill(json(conDatos ? inversiones : [])));
+  await context.route('**/api/v1/notifications*', (route) => route.fulfill(json(conDatos ? avisos : [])));
+  await context.route('**/api/v1/organization/members*', (route) => route.fulfill(json([])));
+  await context.route('**/api/v1/superadmin/users*', (route) =>
+    route.fulfill(json(pagina(conDatos ? usuariosAdmin : []))),
+  );
+  await context.route('**/api/v1/superadmin/organizations*', (route) =>
+    route.fulfill(
+      json(pagina(conDatos ? [{ ...organizacion, isDefault: true, memberCount: usuariosAdmin.length }] : [])),
+    ),
+  );
+  await context.route('**/api/v1/superadmin/roles*', (route) => route.fulfill(json(pagina([]))));
   await context.route('**/api/v1/movements/search*', (route) =>
     route.fulfill(
       json(conDatos ? paginaDeMovimientos(route.request().postData()) : { items: [], page: 1, size: 25, total: 0 }),
