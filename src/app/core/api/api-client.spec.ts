@@ -52,6 +52,28 @@ describe('FinanceApiClient', () => {
     expect((await movementsPromise).items).toEqual([]);
   });
 
+  it.each([
+    ['2026-12', { start: '2026-12-01', end: '2026-12-31' }],
+    ['2026', { start: '2026-01-01', end: '2026-12-31' }],
+    ['2026-12-05..2026-12-11', { start: '2026-12-05', end: '2026-12-11' }],
+  ])('envía el periodo %s como rango al buscar movimientos', async (period, range) => {
+    const promise = firstValueFrom(api.movements({ page: 1, pageSize: 10, period }));
+    http.expectOne('https://api.example.test/api/v1/auth/csrf').flush({ token: 'once' });
+    const request = http.expectOne('https://api.example.test/api/v1/movements/search');
+    expect(request.request.body.filter.range).toEqual(range);
+    request.flush({ items: [], page: 1, size: 10, total: 0, totalPages: 0, hasNext: false });
+    await promise;
+  });
+
+  it('sin periodo no envía rango', async () => {
+    const promise = firstValueFrom(api.movements({ page: 1, pageSize: 10 }));
+    http.expectOne('https://api.example.test/api/v1/auth/csrf').flush({ token: 'once' });
+    const request = http.expectOne('https://api.example.test/api/v1/movements/search');
+    expect(request.request.body.filter.range).toBeUndefined();
+    request.flush({ items: [], page: 1, size: 10, total: 0, totalPages: 0, hasNext: false });
+    await promise;
+  });
+
   it('keeps API problem details instead of falling back to demo data', async () => {
     const promise = firstValueFrom(api.session());
     http

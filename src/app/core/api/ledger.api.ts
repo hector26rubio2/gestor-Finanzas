@@ -8,7 +8,7 @@ import {
   ApiMoney,
   ApiMovementPage,
   MovementQuery,
-  monthRange,
+  periodRange,
 } from './shared-api-types';
 
 export type MovementKindValue = (typeof MovementKind)[keyof typeof MovementKind];
@@ -118,7 +118,7 @@ export class LedgerApi {
   }
 
   movements(query: MovementQuery) {
-    const range = query.period ? monthRange(query.period) : undefined;
+    const range = query.period ? periodRange(query.period) : undefined;
     return this.transport.request<ApiMovementPage<ApiMovement>, unknown>({
       method: 'POST',
       path: API_ROUTES.movementSearch,

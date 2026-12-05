@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { FinanceApiClient, monthRange } from '@core/api';
+import { FinanceApiClient, monthRange, periodRange } from '@core/api';
 import { UiOption } from '@ui/select';
 import { P, toMovement } from '@core/session';
 import { CAPABILITIES, AppStore } from '@core/state';
@@ -126,7 +126,7 @@ export class MovementsBookService {
       .filter((rango) => rango !== null);
     if (rangos.length) {
       const periodo = this.store.period();
-      const base = periodo === 'all' ? null : monthRange(periodo);
+      const base = periodo === 'all' ? null : periodRange(periodo);
       const inicio = [base?.start ?? '', ...rangos.map((rango) => rango.start)].sort().at(-1)!;
       const fin = [base?.end ?? '9999-12-31', ...rangos.map((rango) => rango.end)].sort()[0];
       filtro['range'] = { start: inicio, end: fin };

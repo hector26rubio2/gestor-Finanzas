@@ -51,6 +51,13 @@ export interface ApiConvertedMoney {
   rateAsOf: string;
 }
 
+const PERIODO_DE_RANGO = /^(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})$/;
+
+export function periodRange(period: string): { start: string; end: string } {
+  const rango = PERIODO_DE_RANGO.exec(period);
+  return rango ? { start: rango[1], end: rango[2] } : monthRange(period);
+}
+
 export function monthRange(period: string): { start: string; end: string } {
   if (/^\d{4}$/.test(period)) return { start: `${period}-01-01`, end: `${period}-12-31` };
   const match = /^(\d{4})-(\d{2})$/.exec(period);

@@ -67,41 +67,49 @@ describe('periodo y filtros de la fachada', () => {
   const mes = (desde: string, hasta: string): SeleccionDePeriodo => ({ granularidad: 'mes', desde, hasta });
   const ids = (fachada: { filasVisibles: () => { id: string }[] }) => fachada.filasVisibles().map((fila) => fila.id);
 
-  it('elegir un mes carga ese periodo en el store y no filtra por fecha', async () => {
-    const { fachada, store } = await montarMovimientos('expandido', movimientos);
+  const rangoPedido = (transport: { peticiones: { body?: unknown }[] }) => {
+    const busquedas = transport.peticiones.filter((peticion) => peticion.body && 'filter' in (peticion.body as object));
+    const ultima = busquedas.at(-1)?.body as { filter: { range?: { start: string; end: string } } } | undefined;
+    return ultima?.filter.range;
+  };
+
+  it('elegir un mes carga ese periodo en el store y pide ese mes al servidor', async () => {
+    const { fachada, store, transport, estable } = await montarMovimientos('expandido', movimientos);
     fachada.elegirSeleccion(mes('2026-09-01', '2026-09-30'));
+    await estable();
     expect(store.period()).toBe('2026-09');
-    expect(fachada.rangoDeFechas()).toBeNull();
+    expect(rangoPedido(transport)).toEqual({ start: '2026-09-01', end: '2026-09-30' });
   });
 
-  it('elegir un día filtra en la fachada por esa fecha y pide el mes al store', async () => {
-    const { fachada, store } = await montarMovimientos('expandido', movimientos);
+  it('elegir un día viaja como rango de ese día y el servidor decide qué devolver', async () => {
+    const { fachada, store, transport, estable } = await montarMovimientos('expandido', movimientos);
     fachada.elegirSeleccion({ granularidad: 'dia', desde: '2026-09-02', hasta: '2026-09-02' });
-    expect(store.period()).toBe('2026-09');
-    expect(ids(fachada)).toEqual(['a']);
+    await estable();
+    expect(store.period()).toBe('2026-09-02..2026-09-02');
+    expect(rangoPedido(transport)).toEqual({ start: '2026-09-02', end: '2026-09-02' });
   });
 
-  it('elegir una semana que cruza de mes pide el año y filtra los siete días', async () => {
-    const { fachada, store } = await montarMovimientos('expandido', movimientos);
+  it('elegir una semana que cruza de mes pide exactamente los siete días', async () => {
+    const { fachada, store, transport, estable } = await montarMovimientos('expandido', movimientos);
     fachada.elegirSeleccion({ granularidad: 'semana', desde: '2026-08-31', hasta: '2026-09-06' });
-    expect(store.period()).toBe('2026');
-    expect(ids(fachada).sort()).toEqual(['a', 'b', 'd']);
-    expect(fachada.ingresosMostrados()).toBe(5000);
-    expect(fachada.gastosMostrados()).toBe(2000);
+    await estable();
+    expect(store.period()).toBe('2026-08-31..2026-09-06');
+    expect(rangoPedido(transport)).toEqual({ start: '2026-08-31', end: '2026-09-06' });
   });
 
-  it('un rango libre dentro del mes filtra por fecha incluyendo extremos', async () => {
-    const { fachada } = await montarMovimientos('expandido', movimientos);
+  it('un rango libre se pide al servidor incluyendo extremos', async () => {
+    const { fachada, transport, estable } = await montarMovimientos('expandido', movimientos);
     fachada.elegirSeleccion({ granularidad: 'rango', desde: '2026-09-03', hasta: '2026-09-15' });
-    expect(ids(fachada).sort()).toEqual(['b', 'c']);
+    await estable();
+    expect(rangoPedido(transport)).toEqual({ start: '2026-09-03', end: '2026-09-15' });
   });
 
-  it('volver a un mes quita el filtro por fecha', async () => {
-    const { fachada } = await montarMovimientos('expandido', movimientos);
+  it('volver a un mes pide el mes completo', async () => {
+    const { fachada, transport, estable } = await montarMovimientos('expandido', movimientos);
     fachada.elegirSeleccion({ granularidad: 'dia', desde: '2026-09-02', hasta: '2026-09-02' });
     fachada.elegirSeleccion(mes('2026-09-01', '2026-09-30'));
-    expect(fachada.rangoDeFechas()).toBeNull();
-    expect(ids(fachada)).toEqual(expect.arrayContaining(['a', 'b', 'c']));
+    await estable();
+    expect(rangoPedido(transport)).toEqual({ start: '2026-09-01', end: '2026-09-30' });
   });
 
   it('un cambio externo del periodo del store (URL) actualiza la selección', async () => {
@@ -110,16 +118,35 @@ describe('periodo y filtros de la fachada', () => {
     cambios();
     await estable();
     expect(fachada.seleccion()).toMatchObject({ granularidad: 'mes', desde: '2025-03-01' });
-    expect(fachada.rangoDeFechas()).toBeNull();
   });
 
-  it('el periodo todo no recorta por fecha', async () => {
+  it('un rango en la URL actualiza la selección y conserva su granularidad', async () => {
     const { fachada, store, cambios, estable } = await montarMovimientos('expandido', movimientos);
+    store.period.set('2026-08-31..2026-09-06');
+    cambios();
+    await estable();
+    expect(fachada.seleccion()).toEqual({ granularidad: 'semana', desde: '2026-08-31', hasta: '2026-09-06' });
+  });
+
+  it('el periodo todo no envía rango y se marca como sin periodo', async () => {
+    const { fachada, store, transport, cambios, estable } = await montarMovimientos('expandido', movimientos);
+    fachada.elegirSeleccion(mes('2026-09-01', '2026-09-30'));
     store.period.set('all');
     cambios();
     await estable();
-    expect(fachada.rangoDeFechas()).toBeNull();
-    expect(ids(fachada)).toHaveLength(4);
+    fachada.loadMovementPage(1);
+    await estable();
+    expect(fachada.sinPeriodo()).toBe(true);
+    expect(rangoPedido(transport)).toBeUndefined();
+  });
+
+  it('en móvil el periodo inicial es el mes actual y en escritorio sigue siendo todo', async () => {
+    const movil = await montarMovimientos('compacto', movimientos);
+    expect(movil.store.period()).toBe(movil.store.hoy().slice(0, 7));
+    expect(movil.fachada.sinPeriodo()).toBe(false);
+    const escritorio = await montarMovimientos('expandido', movimientos);
+    expect(escritorio.store.period()).toBe('all');
+    expect(escritorio.fachada.sinPeriodo()).toBe(true);
   });
 
   it('el filtro de tipo deja solo ingresos o gastos', async () => {

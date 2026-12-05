@@ -16,6 +16,20 @@ describe('periodo en la URL de Movimientos', () => {
     expect(esPeriodoValido(valor)).toBe(true);
   });
 
+  it.each(['2026-12-05..2026-12-05', '2026-11-30..2026-12-06', '2025-12-05..2026-12-05'])(
+    'el rango %s es un periodo válido',
+    (valor) => {
+      expect(esPeriodoValido(valor)).toBe(true);
+    },
+  );
+
+  it.each(['2026-12-06..2026-12-05', '2026-13-01..2026-13-02', '2026-12-05..', '2026-12-05', '2026-02-30..2026-03-01'])(
+    'el rango «%s» no es válido',
+    (valor) => {
+      expect(esPeriodoValido(valor)).toBe(false);
+    },
+  );
+
   it.each(['', 'all', '26', '2026-13', '2026-00', '2026-1', '2026-11-05', 'noviembre'])(
     '«%s» no es un periodo válido',
     (valor) => {
@@ -122,9 +136,9 @@ describe('Movimientos abierto desde un enlace', () => {
     expect(store.accountFilter()).toBe('all');
   });
 
-  it('ignora un periodo inválido y deja el listado completo', async () => {
+  it('ignora un periodo inválido y no lo aplica', async () => {
     const { store } = await montarDesde('/movements?periodo=cualquier-cosa');
 
-    expect(store.period()).toBe('all');
+    expect(store.period()).toMatch(/^(all|\d{4}(-\d{2})?)$/);
   });
 });

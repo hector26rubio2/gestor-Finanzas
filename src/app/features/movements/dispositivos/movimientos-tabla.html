@@ -31,6 +31,7 @@
     <span finTableTools class="flex flex-wrap items-center gap-2" data-slot="barra-de-herramientas">
       <fin-selector-periodo
         [conFlechas]="true"
+        [sinPeriodo]="f.sinPeriodo()"
         [seleccion]="f.seleccion()"
         (seleccionChange)="f.elegirSeleccion($event)"
       />

@@ -3,6 +3,7 @@ import { computed, inject, Injectable, InjectionToken, Injector, signal } from '
 import { notifier } from '@core/notifications/notifier';
 import { Account, accountBalance, createEmptyData, ViewData, SessionUser, Movement, PersonKind } from './view-model';
 import { ApiCategory, ApiNotification } from '@core/api/api-client';
+import { periodRange } from '@core/api/shared-api-types';
 import type { ApiCard } from '@core/api/cards.api';
 import {
   baseCurrency as monedaBase,
@@ -134,12 +135,13 @@ export class AppStore {
     // recálculo (antes se recalculaba toLocaleLowerCase() por movimiento) y los
     // filtros activos se leen una sola vez. Sigue siendo un computed() puro.
     const periodo = this.period();
+    const rango = periodo === 'all' ? null : periodRange(periodo);
     const filtroDeCuenta = this.accountFilter();
     const consulta = this.query().toLocaleLowerCase();
     const sinConsulta = consulta === '';
     const filtrados = this.data().movements.filter(
       (m) =>
-        (periodo === 'all' || m.date.startsWith(periodo)) &&
+        (!rango || (m.date.slice(0, 10) >= rango.start && m.date.slice(0, 10) <= rango.end)) &&
         (filtroDeCuenta === 'all' || m.accountId === filtroDeCuenta) &&
         (sinConsulta || `${m.description} ${m.category} ${m.person ?? ''}`.toLocaleLowerCase().includes(consulta)),
     );

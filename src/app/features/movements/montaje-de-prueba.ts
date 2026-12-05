@@ -2,6 +2,7 @@ import { Provider, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { P } from '@core/session';
 import type { Movement } from '@core/state';
+import { todayIso } from '@core/utils/dates';
 import { Pantalla, dispositivoDe, type TamanoDePantalla } from '@ui/pantalla';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
@@ -28,11 +29,12 @@ export const pantallaSimulada = (tamano: TamanoDePantalla): Provider => ({
 });
 
 export async function montarMovimientos(tamano: TamanoDePantalla, movimientos?: Movement[]) {
+  const mesActual = todayIso().slice(0, 7);
   const datos = datosDe({
     movements: movimientos ?? [
-      movimiento('uno', {}),
-      movimiento('dos', { category: 'Sueldo', kind: 'income', amount: 5000 }),
-      movimiento('tres', { date: '2026-09-01', status: 'pending' }),
+      movimiento('uno', { date: `${mesActual}-02` }),
+      movimiento('dos', { date: `${mesActual}-02`, category: 'Sueldo', kind: 'income', amount: 5000 }),
+      movimiento('tres', { date: `${mesActual}-01`, status: 'pending' }),
     ],
   });
   const montado = pruebaRender(MovementsTabComponent, {

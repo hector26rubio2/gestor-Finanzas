@@ -8,7 +8,12 @@
       [ariaLabel]="f.i18n.t('movements.search.placeholder')"
     />
   </div>
-  <fin-selector-periodo [conFlechas]="true" [seleccion]="f.seleccion()" (seleccionChange)="f.elegirSeleccion($event)" />
+  <fin-selector-periodo
+    [conFlechas]="true"
+    [sinPeriodo]="f.sinPeriodo()"
+    [seleccion]="f.seleccion()"
+    (seleccionChange)="f.elegirSeleccion($event)"
+  />
   <fin-segmented
     class="w-64"
     [value]="f.tipoElegido()"

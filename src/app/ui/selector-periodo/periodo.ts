@@ -59,6 +59,26 @@ function fecha(iso: string): Date {
   return new Date(`${iso}T12:00:00Z`);
 }
 
+function sinLiterales(partes: Intl.DateTimeFormatPart[]): string {
+  return partes
+    .map((parte) => (parte.type === 'literal' ? ' ' : parte.value))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function diaCorto(locale: string, iso: string, conAnio: boolean): string {
+  const opciones: Intl.DateTimeFormatOptions = conAnio
+    ? { day: 'numeric', month: 'short', year: 'numeric' }
+    : { day: 'numeric', month: 'short' };
+  return sinLiterales(formato(locale, opciones).formatToParts(fecha(iso)));
+}
+
+function rangoCorto(locale: string, desde: string, hasta: string): string {
+  const conAnio = desde.slice(0, 4) !== hasta.slice(0, 4);
+  return `${diaCorto(locale, desde, conAnio)} – ${diaCorto(locale, hasta, conAnio)}`;
+}
+
 export function textoDelPeriodo(
   seleccion: SeleccionDePeriodo,
   locale: string,
@@ -69,21 +89,10 @@ export function textoDelPeriodo(
   if (granularidad === 'semana') return etiquetaDeSemana(semanaIso(desde));
   if (granularidad === 'mes') {
     const partes = formato(locale, { month: 'short', year: 'numeric' }).formatToParts(fecha(desde));
-    return mayusculaInicial(
-      partes
-        .map((parte) => (parte.type === 'literal' ? ' ' : parte.value))
-        .join('')
-        .replace(/\s+/g, ' ')
-        .trim(),
-    );
+    return mayusculaInicial(sinLiterales(partes));
   }
-  if (granularidad === 'dia' || desde === hasta) {
-    return formato(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(fecha(desde));
-  }
-  if (desde.slice(0, 4) !== hasta.slice(0, 4)) {
-    return formato(locale, { day: 'numeric', month: 'short', year: 'numeric' }).formatRange(fecha(desde), fecha(hasta));
-  }
-  return formato(locale, { day: 'numeric', month: 'short' }).formatRange(fecha(desde), fecha(hasta));
+  if (granularidad === 'dia' || desde === hasta) return diaCorto(locale, desde, true);
+  return rangoCorto(locale, desde, hasta);
 }
 
 export function desplazarSeleccion(seleccion: SeleccionDePeriodo, pasos: number): SeleccionDePeriodo {
@@ -123,14 +132,23 @@ export function deEscalaDelTablero(scale: Scale, ancla: string): SeleccionDePeri
   return seleccionDeAncla(ancla, GRANULARIDAD_DE_LA_ESCALA[scale]);
 }
 
-export function aPeriodoDeMovimientos(seleccion: SeleccionDePeriodo): string | null {
+export function aPeriodoDeMovimientos(seleccion: SeleccionDePeriodo): string {
   if (seleccion.granularidad === 'mes') return seleccion.desde.slice(0, 7);
   if (seleccion.granularidad === 'anio') return seleccion.desde.slice(0, 4);
-  return null;
+  return `${seleccion.desde}..${seleccion.hasta}`;
+}
+
+function seleccionDeRango(desde: string, hasta: string): SeleccionDePeriodo {
+  if (desde === hasta) return { granularidad: 'dia', desde, hasta };
+  const semana = seleccionDeAncla(desde, 'semana');
+  if (semana.desde === desde && semana.hasta === hasta) return semana;
+  return { granularidad: 'rango', desde, hasta };
 }
 
 export function deMovimientos(periodo: string, hoy: string): SeleccionDePeriodo {
   if (periodo === 'all') return { granularidad: 'rango', desde: addMonthsToIso(hoy, -12), hasta: hoy };
+  const [desde, hasta] = periodo.split('..');
+  if (hasta) return seleccionDeRango(desde, hasta);
   if (periodo.length === 4) return seleccionDeAncla(`${periodo}-01-01`, 'anio');
   return seleccionDeAncla(`${periodo}-01`, 'mes');
 }

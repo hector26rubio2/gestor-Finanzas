@@ -1,7 +1,7 @@
 import { DestroyRef, ElementRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { monthRange } from '@core/api/shared-api-types';
+import { periodRange } from '@core/api/shared-api-types';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session';
 import { AppStore, CAPABILITIES, Movement, esGasto, esIngreso } from '@core/state';
@@ -23,7 +23,7 @@ import { TipoDeImporte, agruparPorDia } from '@ui/fila-movimiento';
 import { ListaYDetalleComponent } from '@ui/lista-y-detalle';
 import { Pantalla, esEscritorio, type TamanoDePantalla } from '@ui/pantalla';
 import { UiOption } from '@ui/select';
-import { SeleccionDePeriodo, deMovimientos } from '@ui/selector-periodo/periodo';
+import { SeleccionDePeriodo, aPeriodoDeMovimientos, deMovimientos } from '@ui/selector-periodo/periodo';
 import { esCuentaValida, esPeriodoValido } from './filtros-por-url';
 import {
   TipoFiltrado,
@@ -35,7 +35,6 @@ import {
   principalesCategoriasDeGasto,
 } from './lista-movil';
 import { longestInstallmentDebt, recurringExpenseCount, topSpendingCategory } from './movement-insights';
-import { filtrarPorFechas, periodoQueCubre, rangoDeFechasDe } from './periodo-de-movimientos';
 
 export type MovementsKpi = 'income' | 'expense' | 'savings' | 'records' | 'recurring' | 'installments' | 'topCategory';
 
@@ -101,13 +100,7 @@ export class MovimientosFachada {
   readonly categoriaElegida = signal<string | null>(null);
   readonly tipoElegido = signal<TipoFiltrado>('todos');
   readonly seleccion = signal<SeleccionDePeriodo>(deMovimientos(this.store.period(), this.store.hoy()));
-  private readonly sinLimiteDeFechas = signal(this.store.period() === 'all');
-  readonly rangoDeFechas = computed(() => (this.sinLimiteDeFechas() ? null : rangoDeFechasDe(this.seleccion())));
-  private readonly periodoDeLaSeleccion = computed(() => {
-    if (this.sinLimiteDeFechas()) return 'all';
-    const rango = this.rangoDeFechas();
-    return rango ? periodoQueCubre(rango) : this.periodoDeSeleccionDirecta();
-  });
+  readonly sinPeriodo = computed(() => this.store.period() === 'all');
 
   readonly filaActivaId = computed(() => {
     const elegida = this.store.inspector();
@@ -124,7 +117,7 @@ export class MovimientosFachada {
   private readonly rangoDeIndicadores = computed<Rango>(() => {
     const periodo = this.store.period();
     const hoy = this.store.hoy();
-    return periodo === 'all' ? { start: addMonthsToIso(hoy, -12), end: hoy } : monthRange(periodo);
+    return periodo === 'all' ? { start: addMonthsToIso(hoy, -12), end: hoy } : periodRange(periodo);
   });
   private readonly delPeriodo = crearMovimientosDelPeriodo(this.rangoDeIndicadores);
   private readonly movimientosDeIndicadores = computed(() => {
@@ -140,7 +133,7 @@ export class MovimientosFachada {
     const periodo = this.store.period();
     const hoy = this.store.hoy();
     return [
-      periodo === 'all' ? { start: addDaysToIso(hoy, -DIAS_MAXIMOS_DEL_RESUMEN), end: hoy } : monthRange(periodo),
+      periodo === 'all' ? { start: addDaysToIso(hoy, -DIAS_MAXIMOS_DEL_RESUMEN), end: hoy } : periodRange(periodo),
     ];
   });
   private readonly totalDelPeriodo = crearHistoriaDeFlujo(this.rangoDelPeriodo);
@@ -151,27 +144,17 @@ export class MovimientosFachada {
   });
 
   private readonly movimientosCargados = computed(() => this.book.movementRows().map((fila) => fila.raw));
-  private readonly movimientosDelRango = computed(() =>
-    filtrarPorFechas(
-      this.book.movementRows().map((fila) => ({ raw: fila.raw })),
-      this.rangoDeFechas(),
-    ).map((fila) => fila.raw),
+  readonly ingresosMostrados = computed(
+    () => this.store.remoteMovementTotals()?.income ?? this.totalesDelServidor()?.income ?? this.store.income(),
   );
-  readonly ingresosMostrados = computed(() => {
-    if (this.rangoDeFechas()) return sumBy(this.movimientosDelRango().filter(esIngreso), (m) => m.amount);
-    return this.store.remoteMovementTotals()?.income ?? this.totalesDelServidor()?.income ?? this.store.income();
-  });
-  readonly gastosMostrados = computed(() => {
-    if (this.rangoDeFechas()) return sumBy(this.movimientosDelRango().filter(esGasto), (m) => Math.abs(m.amount));
-    return this.store.remoteMovementTotals()?.expense ?? this.totalesDelServidor()?.expense ?? this.store.expense();
-  });
+  readonly gastosMostrados = computed(
+    () => this.store.remoteMovementTotals()?.expense ?? this.totalesDelServidor()?.expense ?? this.store.expense(),
+  );
   readonly netoMostrado = computed(() => this.ingresosMostrados() - this.gastosMostrados());
   readonly tasaDeAhorroMostrada = computed(() =>
     formatoDeTasaDeAhorro(resumenDeTotales(this.ingresosMostrados(), this.gastosMostrados()).tasaDeAhorro),
   );
-  readonly registrosMostrados = computed(() =>
-    this.rangoDeFechas() ? this.movimientosDelRango().length : this.store.remoteMovementTotal(),
-  );
+  readonly registrosMostrados = computed(() => this.store.remoteMovementTotal());
   readonly historiaEtiqueta = computed(() => this.i18n.t('kpi.history.month', { count: PERIODOS_DE_HISTORIA }));
 
   private serieLocal(valor: (movs: readonly Movement[]) => number): number[] {
@@ -204,10 +187,7 @@ export class MovimientosFachada {
     () => new Map(this.store.categories().map((categoria) => [categoria.name, categoria])),
   );
   readonly filasVisibles = computed(() =>
-    filtrarPorTipo(
-      filtrarPorFechas(filtrarPorCategoria(this.book.movementRows(), this.categoriaElegida()), this.rangoDeFechas()),
-      this.tipoElegido(),
-    ),
+    filtrarPorTipo(filtrarPorCategoria(this.book.movementRows(), this.categoriaElegida()), this.tipoElegido()),
   );
   readonly movimientosVisibles = computed(() =>
     filtrarPorTexto(this.filasVisibles(), this.busqueda()).map((fila) => fila.raw),
@@ -219,13 +199,10 @@ export class MovimientosFachada {
     }),
   );
   readonly hayFiltrosLocales = computed(
-    () => !!this.busqueda() || !!this.categoriaElegida() || this.tipoElegido() !== 'todos' || !!this.rangoDeFechas(),
+    () => !!this.busqueda() || !!this.categoriaElegida() || this.tipoElegido() !== 'todos',
   );
   readonly categoriasDelPanel = computed(() =>
-    principalesCategoriasDeGasto(
-      this.rangoDeFechas() ? this.movimientosDelRango() : this.movimientosCargados(),
-      CATEGORIAS_EN_EL_PANEL,
-    ).map((fila) => ({
+    principalesCategoriasDeGasto(this.movimientosCargados(), CATEGORIAS_EN_EL_PANEL).map((fila) => ({
       ...fila,
       color: this.categoriasPorNombre().get(fila.category)?.color ?? null,
     })),
@@ -261,6 +238,9 @@ export class MovimientosFachada {
   private claveDelListado = this.claveActual();
 
   constructor() {
+    if (this.pantalla.dispositivo() === 'movil' && !this.route.snapshot.queryParamMap.has('periodo')) {
+      if (this.store.period() === 'all') this.store.period.set(this.store.hoy().slice(0, 7));
+    }
     sincronizarConLaUrl('periodo', this.store.period, 'all', esPeriodoValido);
     sincronizarConLaUrl('cuenta', this.store.accountFilter, 'all', esCuentaValida);
     const parametros = toSignal(this.route.queryParamMap);
@@ -285,19 +265,13 @@ export class MovimientosFachada {
     effect(() => {
       const periodo = this.store.period();
       untracked(() => {
-        if (this.periodoDeLaSeleccion() === periodo) return;
-        this.sinLimiteDeFechas.set(periodo === 'all');
+        if (aPeriodoDeMovimientos(this.seleccion()) === periodo) return;
         this.seleccion.set(deMovimientos(periodo, this.store.hoy()));
       });
     });
     this.headerActions.exportMovements.set(() => this.exportMovements());
     this.headerActions.importMovements.set(() => this.importarAbierto.set(true));
     inject(DestroyRef).onDestroy(() => this.alDestruir());
-  }
-
-  private periodoDeSeleccionDirecta(): string {
-    const { granularidad, desde } = this.seleccion();
-    return granularidad === 'anio' ? desde.slice(0, 4) : desde.slice(0, 7);
   }
 
   private alDestruir(): void {
@@ -329,15 +303,12 @@ export class MovimientosFachada {
   }
 
   elegirSeleccion(seleccion: SeleccionDePeriodo): void {
-    this.sinLimiteDeFechas.set(false);
     this.seleccion.set(seleccion);
-    const rango = rangoDeFechasDe(seleccion);
-    this.store.period.set(rango ? periodoQueCubre(rango) : this.periodoDeSeleccionDirecta());
+    this.store.period.set(aPeriodoDeMovimientos(seleccion));
     this.loadMovementPage(1);
   }
   elegirPeriodo(periodo: string): void {
     this.store.period.set(periodo);
-    this.sinLimiteDeFechas.set(periodo === 'all');
     this.seleccion.set(deMovimientos(periodo, this.store.hoy()));
     this.loadMovementPage(1);
   }

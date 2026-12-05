@@ -26,7 +26,12 @@
   </button>
 </div>
 <div class="flex justify-center">
-  <fin-selector-periodo [conFlechas]="true" [seleccion]="f.seleccion()" (seleccionChange)="f.elegirSeleccion($event)" />
+  <fin-selector-periodo
+    [conFlechas]="true"
+    [sinPeriodo]="f.sinPeriodo()"
+    [seleccion]="f.seleccion()"
+    (seleccionChange)="f.elegirSeleccion($event)"
+  />
 </div>
 <div
   class="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-0.5"

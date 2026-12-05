@@ -61,15 +61,22 @@ describe('textoDelPeriodo', () => {
     expect(textoDelPeriodo(sel('dia', '2026-12-05', '2026-12-05'), 'es', semana)).toBe('5 dic 2026');
   });
   it('rango dentro de un mes', () => {
-    expect(textoDelPeriodo(sel('rango', '2026-12-01', '2026-12-15'), 'es', semana)).toBe('1–15 dic');
+    expect(textoDelPeriodo(sel('rango', '2026-12-01', '2026-12-15'), 'es', semana)).toBe('1 dic – 15 dic');
   });
   it('rango entre meses', () => {
-    expect(textoDelPeriodo(sel('rango', '2026-11-28', '2026-12-03'), 'es', semana)).toMatch(/^28 nov\s*[–-]\s*3 dic$/);
+    expect(textoDelPeriodo(sel('rango', '2026-11-28', '2026-12-03'), 'es', semana)).toBe('28 nov – 3 dic');
   });
   it('rango entre años incluye los años', () => {
     const texto = textoDelPeriodo(sel('rango', '2026-12-28', '2027-01-03'), 'es', semana);
     expect(texto).toContain('2026');
     expect(texto).toContain('2027');
+  });
+  it('rango entre años es corto y sin «de» aunque la configuración regional los use', () => {
+    expect(textoDelPeriodo(sel('rango', '2025-12-05', '2026-12-05'), 'es-CO', semana)).toBe('5 dic 2025 – 5 dic 2026');
+    expect(textoDelPeriodo(sel('rango', '2025-12-05', '2026-12-05'), 'es', semana)).toBe('5 dic 2025 – 5 dic 2026');
+  });
+  it('rango entre meses de una región con «de» sigue siendo corto', () => {
+    expect(textoDelPeriodo(sel('rango', '2026-11-28', '2026-12-03'), 'es-CO', semana)).toBe('28 nov – 3 dic');
   });
   it('rango de un solo día se muestra como día', () => {
     expect(textoDelPeriodo(sel('rango', '2026-12-05', '2026-12-05'), 'es', semana)).toBe('5 dic 2026');
@@ -136,10 +143,15 @@ describe('equivalencias con movimientos', () => {
     expect(aPeriodoDeMovimientos(sel('mes', '2026-12-01', '2026-12-31'))).toBe('2026-12');
     expect(aPeriodoDeMovimientos(sel('anio', '2026-01-01', '2026-12-31'))).toBe('2026');
   });
-  it('día, semana y rango no lo son', () => {
-    expect(aPeriodoDeMovimientos(sel('dia', '2026-12-05', '2026-12-05'))).toBeNull();
-    expect(aPeriodoDeMovimientos(sel('semana', '2026-11-30', '2026-12-06'))).toBeNull();
-    expect(aPeriodoDeMovimientos(sel('rango', '2026-12-01', '2026-12-15'))).toBeNull();
+  it('día, semana y rango viajan como rango de fechas', () => {
+    expect(aPeriodoDeMovimientos(sel('dia', '2026-12-05', '2026-12-05'))).toBe('2026-12-05..2026-12-05');
+    expect(aPeriodoDeMovimientos(sel('semana', '2026-11-30', '2026-12-06'))).toBe('2026-11-30..2026-12-06');
+    expect(aPeriodoDeMovimientos(sel('rango', '2026-12-01', '2026-12-15'))).toBe('2026-12-01..2026-12-15');
+  });
+  it('un rango de fechas vuelve a ser día, semana o rango', () => {
+    expect(deMovimientos('2026-12-05..2026-12-05', '2026-12-05')).toEqual(sel('dia', '2026-12-05', '2026-12-05'));
+    expect(deMovimientos('2026-11-30..2026-12-06', '2026-12-05')).toEqual(sel('semana', '2026-11-30', '2026-12-06'));
+    expect(deMovimientos('2026-12-01..2026-12-15', '2026-12-05')).toEqual(sel('rango', '2026-12-01', '2026-12-15'));
   });
   it('de periodo de movimientos a selección', () => {
     expect(deMovimientos('2026-12', '2026-12-05')).toEqual(sel('mes', '2026-12-01', '2026-12-31'));

@@ -6,11 +6,16 @@ import { SeleccionDePeriodo, SelectorPeriodoComponent } from './index';
 
 @Component({
   imports: [SelectorPeriodoComponent],
-  template: `<fin-selector-periodo [(seleccion)]="seleccion" [conFlechas]="conFlechas()" />`,
+  template: `<fin-selector-periodo
+    [(seleccion)]="seleccion"
+    [conFlechas]="conFlechas()"
+    [sinPeriodo]="sinPeriodo()"
+  />`,
 })
 class Anfitrion {
   readonly seleccion = signal<SeleccionDePeriodo>({ granularidad: 'mes', desde: '2026-12-01', hasta: '2026-12-31' });
   readonly conFlechas = signal(false);
+  readonly sinPeriodo = signal(false);
 }
 
 async function montar(dispositivo: Dispositivo = 'movil', conFlechas = false) {
@@ -48,6 +53,18 @@ describe('fin-selector-periodo', () => {
     expect(chip().getAttribute('aria-haspopup')).toBe('dialog');
     expect(chip().getAttribute('aria-label')).toContain('Dic 2026');
     expect(chip().className).toContain('h-11');
+  });
+
+  it('sin periodo el chip dice Todo y no el rango largo de fechas', async () => {
+    const fixture = await montar();
+    fixture.componentInstance.seleccion.set({ granularidad: 'rango', desde: '2025-12-05', hasta: '2026-12-05' });
+    fixture.componentInstance.sinPeriodo.set(true);
+    await asentar(fixture);
+    expect(chip().textContent?.trim()).toBe('Todo');
+    expect(chip().getAttribute('aria-label')).toContain('Todo');
+    fixture.componentInstance.sinPeriodo.set(false);
+    await asentar(fixture);
+    expect(chip().textContent).toContain('5 dic 2025 – 5 dic 2026');
   });
 
   it('sin flechas no pinta anterior ni siguiente', async () => {
