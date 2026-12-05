@@ -3,6 +3,7 @@ import { type Provider } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { P } from '@core/session';
 import { datosDe } from '@testing/datos-de-prueba';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
@@ -31,7 +32,7 @@ const ocurrencia = (id: string, name: string, fecha: string) => ({
   kind: 2,
 });
 
-const proveedores: Provider[] = [provideRouter([]) as unknown as Provider];
+const proveedores: Provider[] = [provideRouter([]) as unknown as Provider, pantallaDe('expandido')];
 
 async function montar() {
   const transport = new TransportFalso()

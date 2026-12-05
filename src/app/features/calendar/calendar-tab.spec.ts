@@ -6,7 +6,9 @@ import { I18nService } from '@core/i18n';
 import { EMPTY_KIND_CATALOG } from '@core/utils/movement-kinds';
 import type { ApiMovement } from '@core/api';
 import type { Movement } from '@core/state';
+import type { TamanoDePantalla } from '@ui/pantalla';
 import { datosDe } from '@testing/datos-de-prueba';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
@@ -59,7 +61,7 @@ const CUENTA_AGENDA = {
   openingBalance: 100000,
 };
 
-const proveedores: Provider[] = [provideRouter([]) as unknown as Provider];
+const proveedores: Provider[] = [provideRouter([]) as unknown as Provider, pantallaDe('expandido')];
 
 /** Cuerpo de ocurrencia remota con el contrato del search (a lo movements.mapper.spec). */
 function remota(id: string, date: string): ApiMovement {
@@ -229,6 +231,23 @@ describe('calendario, vista anual (ticket 25)', () => {
     expect(rango?.start).toBe(dias[0].iso);
     expect(rango?.end).toBe(dias.at(-1)?.iso);
     expect(component.store.dayMoves(component.store.hoy()).length).toBe(0);
+  });
+});
+
+describe('calendario, vista inicial según el tamaño de pantalla', () => {
+  it.each<[TamanoDePantalla, string]>([
+    ['compacto', 'day'],
+    ['medio', 'month'],
+    ['expandido', 'month'],
+  ])('en %s abre en la vista %s', (tamano, vista) => {
+    const { component } = pruebaRender(CalendarTabComponent, {
+      session: sesionDe().conCapacidad(P.calendario.ver),
+      data: datosDe(),
+      providers: [...proveedores, pantallaDe(tamano)],
+      transport: transportDeCalendario(),
+    });
+
+    expect(component.calendarView()).toBe(vista);
   });
 });
 

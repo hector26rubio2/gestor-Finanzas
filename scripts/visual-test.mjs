@@ -160,7 +160,7 @@ async function kpisRecortados(page, label) {
 }
 
 async function graficasConScroll(page, label) {
-  await waitForRoute(page, 'dashboard');
+  await waitForRoute(page, 'dashboard?vista=tablero');
   await page.getByRole('button', { name: 'Año', exact: true }).first().click();
   const tarjetas = page.locator('fin-widget-card');
   const total = await tarjetas.count();

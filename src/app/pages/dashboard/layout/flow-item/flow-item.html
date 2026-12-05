@@ -1,7 +1,7 @@
 <div
   data-slot="dashboard-flow-item"
   [attr.data-editable]="editable() || null"
-  class="relative h-full rounded-lg"
+  class="relative h-full rounded-lg max-[700px]:data-editable:pt-6"
   [class.outline-1]="editable()"
   [class.outline-dashed]="editable()"
   [class.outline-primary/40]="editable()"
@@ -20,7 +20,7 @@
     <fin-icon name="gripHorizontal" />
   </button>
   <div
-    class="absolute -top-3 right-2 z-20 hidden items-center gap-1 pointer-coarse:-top-5 pointer-coarse:gap-2 min-[600px]:max-[700px]:flex"
+    class="absolute -top-3 left-2 z-20 hidden items-center gap-1 pointer-coarse:-top-5 pointer-coarse:gap-2 max-[700px]:flex"
     role="group"
     [attr.aria-label]="i18n.t('dashboard.layout.drag')"
   >
