@@ -3,4 +3,5 @@ export * from './chart-card';
 export * from './chart-theme';
 export * from './opciones';
 export * from './leyenda';
-export type { FilaDeEnlace, TablaDeEnlaces } from './tabla-alternativa';
+export * from './mapa-de-zonas';
+export type { FilaDeEnlace, FilaDeValor, TablaAlternativa, TablaDeEnlaces, TablaDeValores } from './tabla-alternativa';

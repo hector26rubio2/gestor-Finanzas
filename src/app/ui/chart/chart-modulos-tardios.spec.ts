@@ -1,5 +1,6 @@
 import { getInstanceByDom } from 'echarts/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { contextoDeLienzoFalso } from '@testing/lienzo-falso';
 import { pruebaRender } from '@testing/prueba-render';
 import { ChartComponent, type ChartOption } from './chart';
 import { modulosFaltantes } from './chart-modulos';
@@ -11,24 +12,6 @@ const deTipo = (tipo: string) =>
     series: [{ type: tipo, data: [{ name: 'a' }, { name: 'b' }], links: [{ source: 'a', target: 'b', value: 1 }] }],
   }) as ChartOption;
 const sinCargar = () => TIPOS_CON_MODULO_PROPIO.find((tipo) => modulosFaltantes(deTipo(tipo) as object).length > 0);
-
-function contextoDeLienzoFalso(): CanvasRenderingContext2D {
-  const degradado = { addColorStop: () => undefined };
-  const respuestas: Record<string, unknown> = {
-    measureText: () => ({ width: 1 }),
-    createLinearGradient: () => degradado,
-    createRadialGradient: () => degradado,
-    getImageData: () => ({ data: [] }),
-    getLineDash: () => [],
-  };
-  return new Proxy(respuestas, {
-    get: (destino, clave: string) => (clave in destino ? destino[clave] : () => undefined),
-    set: (destino, clave: string, valor) => {
-      destino[clave] = valor;
-      return true;
-    },
-  }) as unknown as CanvasRenderingContext2D;
-}
 
 function montar() {
   const montado = pruebaRender(ChartComponent);

@@ -127,4 +127,29 @@ test.describe('Tablero: gráficas ECharts propias', () => {
     await expect(page.locator('fin-kpi').first()).toBeVisible();
     expect((await comprobarTabla(page, titulo)).length).toBeGreaterThan(0);
   });
+
+  const nuevos = [
+    { type: 'custom', tipo: 'Piruletas (personalizada)' },
+    { type: 'map', tipo: 'Mapa de zonas' },
+    { type: 'lines', tipo: 'Líneas de flujo' },
+  ] as const;
+
+  test('DAS-22 custom, mapa y líneas de flujo se añaden, pintan, sobreviven a recargar y quedan en la API', async ({
+    page,
+    vigilancia,
+  }) => {
+    const tituloDe = (tipo: string) => `${tipo} ${identificadorDeCorrida}`;
+    for (const { type, tipo } of nuevos) {
+      await crearGrafica(page, vigilancia, tituloDe(tipo), tipo);
+      expect(await configGuardada(page, tituloDe(tipo))).toMatchObject({ custom: true, type });
+    }
+
+    await page.reload();
+    await expect(page.locator('fin-kpi').first()).toBeVisible();
+    await comprobarGastoPorCategoria(page, tituloDe(nuevos[0].tipo));
+    await comprobarGastoPorCategoria(page, tituloDe(nuevos[1].tipo));
+    expect((await comprobarTabla(page, tituloDe(nuevos[2].tipo))).length).toBeGreaterThan(0);
+    for (const { tipo } of nuevos) await comprobarQuePinta(page, tituloDe(tipo));
+    expect(vigilancia.avisosDeConsola.filter((aviso) => /echarts|fin-chart/i.test(aviso))).toEqual([]);
+  });
 });

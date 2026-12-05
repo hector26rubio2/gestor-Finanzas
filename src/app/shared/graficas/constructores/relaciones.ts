@@ -230,3 +230,78 @@ export function paralelas(pedido: Pedido): ChartOption {
     ],
   };
 }
+
+export function flujos(pedido: Pedido): ChartOption {
+  const { config, movs, entorno } = pedido;
+  const { palette } = entorno;
+  const formato = formatoDe(pedido);
+  const red = enlaces(
+    movs,
+    dimensionDe(config, 'account'),
+    dimension2De(config, 'category'),
+    medidaDe(config),
+    entorno.ctx,
+    limiteDe(config, 20),
+  );
+  const origenes = [...new Set(red.enlaces.map((e) => e.source))];
+  const destinos = [...new Set(red.enlaces.map((e) => e.target))];
+  const alturaDe = (indice: number, total: number) => 1 - (indice + 0.5) / total;
+  const puntos = new Map<string, [number, number]>([
+    ...origenes.map((nombre, i) => [nombre, [0, alturaDe(i, origenes.length)]] as [string, [number, number]]),
+    ...destinos.map((nombre, i) => [nombre, [1, alturaDe(i, destinos.length)]] as [string, [number, number]]),
+  ]);
+  const mayor = Math.max(1, ...red.enlaces.map((e) => e.value));
+  const paleta = colores(palette);
+  const colorDe = (origen: string) => paleta[origenes.indexOf(origen) % paleta.length];
+  const eje = { type: 'value' as const, show: false };
+  return {
+    grid: { top: 36, right: 110, bottom: 12, left: 110 },
+    xAxis: { ...eje, min: 0, max: 1 },
+    yAxis: { ...eje, min: 0, max: 1.2 },
+    tooltip: {
+      trigger: 'item' as const,
+      formatter: (p: { name: string; data: { source?: string; target?: string; valor?: number } }) =>
+        p.data.source
+          ? `${sinPrefijo(p.data.source)} → ${sinPrefijo(p.data.target ?? '')}<br/><b>${formato(p.data.valor ?? 0)}</b>`
+          : sinPrefijo(p.name),
+    },
+    toolbox: herramientas(palette, entorno.titulo),
+    tablaAlternativa: tablaDe(pedido, red.enlaces),
+    series: [
+      {
+        type: 'lines' as const,
+        coordinateSystem: 'cartesian2d' as const,
+        clip: false,
+        symbol: ['none', 'arrow'],
+        symbolSize: 9,
+        lineStyle: { curveness: config.variant === 'straight' ? 0 : 0.08, opacity: 0.55 },
+        data: red.enlaces.map((e) => ({
+          source: e.source,
+          target: e.target,
+          valor: e.value,
+          coords: [puntos.get(e.source)!, puntos.get(e.target)!],
+          lineStyle: { color: colorDe(e.source), width: 1 + (e.value / mayor) * 7 },
+        })),
+      },
+      {
+        type: 'scatter' as const,
+        symbolSize: 12,
+        z: 3,
+        label: {
+          show: true,
+          color: palette.text,
+          fontSize: 11,
+          width: 96,
+          overflow: 'truncate' as const,
+          formatter: (p: { name: string }) => sinPrefijo(p.name),
+        },
+        data: [...puntos].map(([nombre, punto]) => ({
+          name: nombre,
+          value: punto,
+          label: { position: punto[0] === 0 ? ('left' as const) : ('right' as const) },
+          itemStyle: { color: punto[0] === 0 ? colorDe(nombre) : palette.muted },
+        })),
+      },
+    ],
+  } as unknown as ChartOption;
+}

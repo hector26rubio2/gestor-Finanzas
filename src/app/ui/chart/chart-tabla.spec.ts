@@ -112,3 +112,45 @@ describe('fin-chart, tabla alternativa', () => {
     expect(raiz.textContent).toContain('No hay datos para mostrar.');
   });
 });
+
+describe('fin-chart, tabla alternativa de valores', () => {
+  const deValores = (filas: { nombre: string; valor: number }[]): ChartOption => ({
+    series: [{ type: 'map', data: [] }],
+    tablaAlternativa: { concepto: 'Categoría', filas, formato: dinero, locale: 'es-CO' },
+  });
+
+  it('lista concepto, valor y participación', () => {
+    const { raiz, pulsar, celdas } = montar(
+      deValores([
+        { nombre: 'Mercado', valor: 3 },
+        { nombre: 'Ocio', valor: 1 },
+      ]),
+    );
+
+    pulsar();
+
+    expect([...raiz.querySelectorAll('thead th')].map((th) => th.textContent!.trim())).toEqual([
+      'Categoría',
+      'Valor',
+      'Participación',
+    ]);
+    expect(celdas()).toEqual([
+      ['Mercado', 'COP 3.00', '75%'],
+      ['Ocio', 'COP 1.00', '25%'],
+    ]);
+  });
+
+  it('con saldos negativos la participación se mide sobre el valor absoluto', () => {
+    const { pulsar, celdas } = montar(
+      deValores([
+        { nombre: 'Sueldo', valor: 1 },
+        { nombre: 'Arriendo', valor: -1 },
+        { nombre: 'Nada', valor: 0 },
+      ]),
+    );
+
+    pulsar();
+
+    expect(celdas().map((fila) => fila[2])).toEqual(['50%', '50%', '0%']);
+  });
+});

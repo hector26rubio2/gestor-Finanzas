@@ -4,7 +4,9 @@ import { arbol, mapaDeArbol, solar, torta } from './constructores/circulares';
 import { burbujasPorGrupo, cajas, dispersion, histograma, matriz } from './constructores/distribucion';
 import { embudo, radar } from './constructores/indicadores';
 import { areasApiladas, linea, rio } from './constructores/lineas';
-import { cuerdas, grafo, paralelas, sankey } from './constructores/relaciones';
+import { mapa } from './constructores/mapa';
+import { piruletas } from './constructores/piruletas';
+import { cuerdas, flujos, grafo, paralelas, sankey } from './constructores/relaciones';
 import { calendario, velasDeSaldo } from './constructores/tiempo';
 import type { Pedido } from './entorno';
 import type { TipoVisual } from './modelo';
@@ -18,6 +20,7 @@ const CONSTRUCTORES: Record<TipoVisual, (pedido: Pedido) => ChartOption> = {
   waterfall: cascada,
   polarBar: barrasPolares,
   pictorial: pictorica,
+  custom: piruletas,
   line: (p) => linea(p, false),
   area: (p) => linea(p, true),
   stackedArea: (p) => areasApiladas(p, false),
@@ -30,12 +33,14 @@ const CONSTRUCTORES: Record<TipoVisual, (pedido: Pedido) => ChartOption> = {
   sankey,
   chord: cuerdas,
   graph: grafo,
+  lines: flujos,
   parallel: paralelas,
   scatterPoints: dispersion,
   bubble: burbujasPorGrupo,
   boxplot: cajas,
   histogramBins: histograma,
   matrix: matriz,
+  map: mapa,
   calendar: calendario,
   candlestick: velasDeSaldo,
   funnel: embudo,

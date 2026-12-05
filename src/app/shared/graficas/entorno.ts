@@ -1,5 +1,5 @@
 import type { Movement } from '@core/state';
-import type { ChartPalette } from '@ui/chart';
+import type { ChartPalette, TablaDeValores } from '@ui/chart';
 import type { ContextoDeDatos } from './datos';
 import type { ConfiguracionVisual, Dimension, Measure } from './modelo';
 
@@ -29,6 +29,17 @@ export function formatoDe(pedido: Pedido): (valor: number) => string {
     ? (valor) => Math.round(valor).toLocaleString(pedido.entorno.ctx.locale)
     : pedido.entorno.dinero;
 }
+
+export const tablaDeValores = (
+  pedido: Pedido,
+  dimension: Dimension,
+  filas: readonly { readonly label: string; readonly value: number }[],
+): TablaDeValores => ({
+  concepto: pedido.entorno.ctx.t(`dashboard.dimension.${dimension}`),
+  filas: filas.map((fila) => ({ nombre: fila.label, valor: fila.value })),
+  formato: formatoDe(pedido),
+  locale: pedido.entorno.ctx.locale,
+});
 
 export const limiteDe = (config: ConfiguracionVisual, porDefecto: number) =>
   config.limit && config.limit > 0 ? config.limit : porDefecto;

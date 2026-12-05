@@ -43,6 +43,7 @@ export const VISUALES: readonly DefinicionVisual[] = [
   }),
   v('polarBar', 'barras', 1, ['radial', 'columns']),
   v('pictorial', 'barras', 1, ['bars', 'dots', 'diamonds']),
+  v('custom', 'barras', 1, ['vertical', 'horizontal']),
   v('line', 'lineas', 1, ['smooth', 'straight', 'step', 'points'], { ancha: true, sugerida: { dimension: 'date' } }),
   v('area', 'lineas', 1, ['gradient', 'solid', 'step'], { ancha: true, sugerida: { dimension: 'date' } }),
   v('stackedArea', 'lineas', 2, ['smooth', 'straight'], {
@@ -67,6 +68,10 @@ export const VISUALES: readonly DefinicionVisual[] = [
   }),
   v('chord', 'relaciones', 2, [], { sugerida: { dimension: 'account', dimension2: 'category' } }),
   v('graph', 'relaciones', 2, ['force', 'circular'], { sugerida: { dimension: 'account', dimension2: 'category' } }),
+  v('lines', 'relaciones', 2, ['curved', 'straight'], {
+    ancha: true,
+    sugerida: { dimension: 'account', dimension2: 'category' },
+  }),
   v('parallel', 'relaciones', 0, [], { usaMedida: false, ancha: true }),
   v('scatterPoints', 'distribucion', 1, ['bubbles', 'effect'], { ancha: true, sugerida: { dimension: 'flow' } }),
   v('bubble', 'distribucion', 1, [], { usaMedida: false }),
@@ -76,6 +81,7 @@ export const VISUALES: readonly DefinicionVisual[] = [
     ancha: true,
     sugerida: { dimension: 'weekday', dimension2: 'category' },
   }),
+  v('map', 'distribucion', 1),
   v('calendar', 'tiempo', 0, ['heatmap', 'effect'], { ancha: true }),
   v('candlestick', 'tiempo', 0, [], { usaMedida: false, ancha: true }),
   v('funnel', 'indicadores', 1, ['funnel', 'pyramid', 'aligned', 'compare']),
