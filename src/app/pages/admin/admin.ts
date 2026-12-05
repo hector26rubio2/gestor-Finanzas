@@ -41,13 +41,13 @@ import { UsersTabComponent } from './tabs/users/users-tab';
         <p class="mt-1 text-muted-foreground">{{ i18n.t(currentLabel()) }} · {{ i18n.t('admin.subtitle') }}</p>
       </header>
       <nav
-        class="no-scrollbar hidden gap-1 overflow-x-auto rounded-2xl border border-border bg-card p-1.5 min-[600px]:max-[1199px]:flex max-[599px]:sticky max-[599px]:top-[4rem] max-[599px]:z-[6] max-[599px]:grid max-[599px]:grid-cols-3 max-[599px]:overflow-visible max-[599px]:shadow-sm"
+        class="no-scrollbar flex snap-x snap-mandatory gap-1 overflow-x-auto rounded-2xl border border-border bg-card p-1.5 max-[599px]:sticky max-[599px]:top-[4rem] max-[599px]:z-[6] max-[599px]:rounded-xl max-[599px]:shadow-sm"
         [attr.aria-label]="i18n.t('admin.title')"
       >
         @for (tab of visibleTabs(); track tab.id) {
           <button
             type="button"
-            class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[active=true]:bg-primary data-[active=true]:text-primary-foreground min-[600px]:max-[1199px]:flex-1 min-[600px]:max-[1199px]:justify-center max-[599px]:min-w-0 max-[599px]:justify-center max-[599px]:px-2 max-[599px]:text-xs"
+            class="inline-flex min-h-10 shrink-0 snap-start items-center gap-2 rounded-xl px-3 text-sm font-semibold text-muted-foreground transition-all hover:bg-accent hover:text-foreground data-[active=true]:bg-primary data-[active=true]:text-primary-foreground min-[600px]:max-[1199px]:flex-1 min-[600px]:max-[1199px]:justify-center max-[599px]:min-w-[8.5rem] max-[599px]:justify-center max-[599px]:px-3 max-[599px]:text-xs"
             [attr.data-active]="store.tab() === tab.id"
             [attr.aria-current]="store.tab() === tab.id ? 'page' : null"
             (click)="store.tab.set(tab.id)"

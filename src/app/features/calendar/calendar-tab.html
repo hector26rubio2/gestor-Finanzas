@@ -2,7 +2,7 @@
   class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_320px] gap-3.5 min-[600px]:max-[1199px]:grid-cols-[minmax(0,1fr)_260px] max-[599px]:block"
 >
   <div
-    class="flex min-h-0 flex-col rounded-lg border border-border bg-card max-[599px]:h-[min(68dvh,560px)] max-[599px]:rounded-2xl"
+    class="flex min-h-0 flex-col rounded-lg border border-border bg-card max-[599px]:h-[min(61dvh,540px)] max-[599px]:rounded-2xl"
   >
     <header
       class="flex flex-wrap items-center justify-between gap-[9px] px-3.5 py-2.5 max-[599px]:grid max-[599px]:grid-cols-[auto_minmax(0,1fr)_auto]"
@@ -122,26 +122,31 @@
           @if (saldoProyectado(day.iso) !== null) { @let saldo = saldoProyectado(day.iso) ?? 0;
           <small
             data-slot="calendar-balance"
-            class="block w-full shrink-0 overflow-hidden text-[0.75rem] text-ellipsis whitespace-nowrap text-muted-foreground tabular-nums"
+            class="block w-full shrink-0 overflow-hidden text-[0.75rem] text-ellipsis whitespace-nowrap text-muted-foreground tabular-nums max-[599px]:hidden"
             [class]="saldo < 0 ? 'text-destructive' : ''"
             [attr.title]="i18n.t('calendar.balance.projected', { amount: store.money(saldo) })"
             >{{ saldoCompacto(saldo) }}</small
           >
+          } @if (store.dayMoves(day.iso).length) {
+          <span
+            class="mt-1 hidden size-5 place-items-center rounded-full bg-primary/15 text-[0.65rem] font-bold text-primary max-[599px]:grid"
+            >{{ store.dayMoves(day.iso).length }}</span
+          >
           } @for (fecha of tarjetasDelDia(day.iso); track fecha.tarjetaId + fecha.tipo) {
           <span
             data-slot="calendar-card-mark"
-            class="mt-[5px] block w-full shrink-0 overflow-hidden text-xs font-medium text-ellipsis whitespace-nowrap text-warning"
+            class="mt-[5px] block w-full shrink-0 overflow-hidden text-xs font-medium text-ellipsis whitespace-nowrap text-warning max-[599px]:hidden"
             >{{ etiquetaDeTarjeta(fecha) }}</span
           >
           } @for (m of store.dayMoves(day.iso).slice(0, calendarView() === 'day' ? 8 : 2); track m.id) {
           <span
-            class="mt-[5px] block w-full shrink-0 overflow-hidden text-xs text-ellipsis whitespace-nowrap"
+            class="mt-[5px] block w-full shrink-0 overflow-hidden text-xs text-ellipsis whitespace-nowrap max-[599px]:hidden"
             [class]="m.amount > 0 ? 'text-success' : 'text-destructive'"
             >{{ m.description }}</span
           >
           } @if (store.dayMoves(day.iso).length > (calendarView() === 'day' ? 8 : 2)) {
           <em
-            class="mt-[5px] block w-full shrink-0 overflow-hidden text-xs text-ellipsis whitespace-nowrap text-primary not-italic"
+            class="mt-[5px] block w-full shrink-0 overflow-hidden text-xs text-ellipsis whitespace-nowrap text-primary not-italic max-[599px]:hidden"
             >{{ i18n.t('calendar.day.more', { count: store.dayMoves(day.iso).length - (calendarView() === 'day' ? 8 : 2)
             }) }}</em
           >
@@ -239,7 +244,7 @@
   </div>
   <aside
     data-tour="calendario-agenda"
-    class="overflow-auto rounded-lg border border-border bg-card p-[18px] [scrollbar-width:none] max-[599px]:mt-3.5 max-[599px]:rounded-2xl max-[599px]:p-4 [&::-webkit-scrollbar]:hidden"
+    class="overflow-auto rounded-lg border border-border bg-card p-[18px] [scrollbar-width:none] max-[599px]:mt-2.5 max-[599px]:max-h-[24dvh] max-[599px]:overscroll-contain max-[599px]:rounded-2xl max-[599px]:p-3.5 [&::-webkit-scrollbar]:hidden"
   >
     <fin-zona-de-carga
       tipo="lista"

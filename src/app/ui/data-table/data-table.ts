@@ -119,7 +119,10 @@ export class DataTableComponent {
   );
 
   readonly remote = computed(() => this.totalRows() !== null);
-  readonly size = computed(() => Math.max(1, this.selectedSize() ?? this.pageSize()));
+  readonly size = computed(() => {
+    const requested = Math.max(1, this.selectedSize() ?? this.pageSize());
+    return this.pantalla.tamano() === 'compacto' && !this.remote() ? Math.min(requested, 5) : requested;
+  });
   readonly hasDetailColumns = computed(() => this.columns().some((c) => c.essential === false));
   readonly showToolbar = computed(() => this.toolbar() ?? (this.showFooter() && !this.remote()));
 

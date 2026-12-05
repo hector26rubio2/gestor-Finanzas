@@ -304,7 +304,7 @@
     >{{ i18n.t('table.showingRange', { from: start(), to: end(), total: totalCount() }) }} @if (multiSelect() &&
     selectedCount()) { · {{ i18n.t('table.selection.count', { count: selectedCount() }) }} }</span
   >
-  <label class="flex items-center gap-2.5">
+  <label class="flex items-center gap-2.5 compacto:hidden">
     <span class="compacto:sr-only">{{ i18n.t('table.rowsPerPage') }}</span>
     <fin-select
       class="w-[84px] compacto:w-[72px]"
