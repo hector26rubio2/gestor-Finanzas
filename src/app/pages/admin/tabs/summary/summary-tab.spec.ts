@@ -1,4 +1,6 @@
+import { EnvironmentProviders, Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { AdministrationApi, ApiAdminOrganization, ApiAdminUser, ApiClientError } from '@core/api';
 import { RemoteBootstrap } from '@core/session';
@@ -47,7 +49,7 @@ const error = (id: string, status: ApiClientError['status'], ocurrencias: number
   traceId: null,
 });
 
-function montar() {
+function montar(extra: (Provider | EnvironmentProviders)[] = []) {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
@@ -56,6 +58,7 @@ function montar() {
       { provide: RemoteBootstrap, useValue: { pollSession: () => Promise.resolve() } },
       { provide: AppStore, useValue: { runtime: { mode: 'api' }, toast: { set: () => undefined } } },
       { provide: CAPABILITIES, useValue: { allows: () => true } },
+      ...extra,
     ],
   });
   const store = TestBed.inject(AdminStore);
@@ -186,5 +189,18 @@ describe('Administración: el resumen refleja los números', () => {
     expect(o1.members).toBe(4);
     expect(o2.members).toBe(0);
     expect(o1.status).not.toBe(o2.status);
+  });
+});
+
+describe('Administración: el carrusel de indicadores del teléfono', () => {
+  it('se alcanza con el teclado y tiene nombre', () => {
+    montar([provideRouter([])]);
+    const fixture = TestBed.createComponent(SummaryTabComponent);
+    fixture.detectChanges();
+
+    const indicadores = (fixture.nativeElement as HTMLElement).querySelector('section')!;
+
+    expect(indicadores.getAttribute('tabindex')).toBe('0');
+    expect(indicadores.getAttribute('aria-label')).toBeTruthy();
   });
 });

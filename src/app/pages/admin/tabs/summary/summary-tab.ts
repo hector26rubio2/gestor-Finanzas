@@ -35,6 +35,9 @@ interface SummaryKpi {
   host: { class: 'flex min-w-0 flex-col gap-4' },
   template: `
     <section
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="i18n.t('kpi.grid.label')"
       class="no-scrollbar grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 max-[599px]:flex max-[599px]:snap-x max-[599px]:snap-mandatory max-[599px]:overflow-x-auto"
     >
       @for (kpi of kpis(); track kpi.label) {
