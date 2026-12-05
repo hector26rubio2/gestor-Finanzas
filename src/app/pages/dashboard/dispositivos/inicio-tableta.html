@@ -3,7 +3,7 @@
   <fin-bienvenida-beta />
   <fin-inicio-avisos />
   @if (!f.nadaQueMostrar()) {
-  <div class="flex items-center gap-3" data-slot="barra-tableta">
+  <div class="flex flex-wrap items-center gap-3" data-slot="barra-tableta">
     <fin-segmented
       class="w-64 shrink-0"
       data-tour="dashboard-vista"
@@ -210,7 +210,7 @@
           @if (widget.type === 'categories' && !f.customizing()) {
           <fin-inicio-categoria-local />
           } @defer (on idle) {
-          <div class="flex h-72 min-h-0 flex-col overflow-auto">
+          <div class="flex h-80 min-h-0 flex-col overflow-auto">
             <fin-inicio-widget-cuerpo [widget]="widget" />
           </div>
           } @placeholder {

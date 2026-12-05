@@ -55,12 +55,12 @@ try {
       const metrics = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
         mobileNav: getComputedStyle(document.querySelector('fin-mobile-navigation')).display !== 'none',
-        summaryColumns: document.querySelector('fin-resumen')
-          ? getComputedStyle(document.querySelector('fin-resumen')).gridTemplateColumns
+        summaryColumns: document.querySelector('[data-slot^="resumen-"]')
+          ? getComputedStyle(document.querySelector('[data-slot^="resumen-"]')).gridTemplateColumns
           : null,
         layouts: Object.fromEntries(
           [
-            'fin-resumen',
+            '[data-visual="indicadores"]',
             'app-accounts-tab',
             'app-people-tab',
             'app-portfolio-tab',
@@ -116,7 +116,7 @@ try {
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
     await page.goto(`${base}/dashboard?vista=resumen`, { waitUntil: 'domcontentloaded' });
-    await page.locator('fin-resumen').waitFor();
+    await page.locator('[data-slot^="resumen-"]').waitFor();
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
     await page.screenshot({
       path: new URL(`${width}-dark.png`, output).pathname.replace(/^\/(.:)/, '$1'),

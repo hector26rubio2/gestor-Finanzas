@@ -175,7 +175,7 @@
         @if (widget.type === 'categories' && !f.customizing()) {
         <fin-inicio-categoria-local />
         } @defer (on idle) {
-        <div class="flex h-64 min-h-0 flex-col overflow-auto">
+        <div class="flex h-72 min-h-0 flex-col overflow-auto">
           <fin-inicio-widget-cuerpo [widget]="widget" />
         </div>
         } @placeholder {

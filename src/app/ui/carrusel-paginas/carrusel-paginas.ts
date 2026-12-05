@@ -96,7 +96,11 @@ export class PaginaDirective {
       </button>
     </div>
     @if (total() > 1) {
-      <div class="mt-1 flex items-center justify-center" role="group" [attr.aria-label]="i18n.t('carousel.pages')">
+      <div
+        class="mt-1 flex flex-wrap items-center justify-center"
+        role="group"
+        [attr.aria-label]="i18n.t('carousel.pages')"
+      >
         @for (punto of puntos(); track punto.indice) {
           <button
             type="button"
