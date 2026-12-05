@@ -47,7 +47,7 @@ function montar() {
     data: datosDe({ accounts: cuentas, movements: MOVIMIENTOS }),
     providers: [provideRouter([]) as unknown as Provider],
   });
-  const { component } = montado;
+  const component = montado.component.fachada;
   component.periodo.anchor.set('2026-08-15');
   component.periodo.scale.set('month');
   montado.cambios();

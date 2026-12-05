@@ -12,6 +12,7 @@ import {
   MovementCategoryFieldComponent,
 } from '@features/movement-form';
 import { DashboardComponent } from './dashboard';
+import { esperarDiseno } from './dispositivos/esperar-diseno';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { todayIso } from '@core/utils';
 
@@ -71,7 +72,7 @@ describe('dashboard: reorganizar no es cambiar de visualización', () => {
 
   it('con solo el permiso de orden se puede mover pero no cambiar el tipo ni ocultar', () => {
     preparar([P.dashboard.ver, P.dashboard.widget.orden.editar, ...VER_WIDGETS]);
-    const componente = TestBed.createComponent(DashboardComponent).componentInstance;
+    const componente = TestBed.createComponent(DashboardComponent).componentInstance.fachada;
 
     expect(componente.puedePersonalizar()).toBe(true);
 
@@ -91,8 +92,8 @@ describe('dashboard: reorganizar no es cambiar de visualización', () => {
   it('el panel de diseño no se dibuja vacío para quien solo reorganiza', () => {
     preparar([P.dashboard.ver, P.dashboard.widget.orden.editar, ...VER_WIDGETS]);
     const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.componentInstance.cambiarVista('tablero');
-    fixture.componentInstance.customizing.set(true);
+    fixture.componentInstance.fachada.cambiarVista('tablero');
+    fixture.componentInstance.fachada.customizing.set(true);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('aside[data-slot="customize"]')).toBeNull();
@@ -100,17 +101,17 @@ describe('dashboard: reorganizar no es cambiar de visualización', () => {
 
   it('sin ninguna de las cuatro acciones el botón de personalizar no se ofrece', () => {
     preparar([P.dashboard.ver]);
-    const componente = TestBed.createComponent(DashboardComponent).componentInstance;
+    const componente = TestBed.createComponent(DashboardComponent).componentInstance.fachada;
     expect(componente.puedePersonalizar()).toBe(false);
   });
 
-  it('cada KPI de cabecera responde a su propio permiso', () => {
+  it('cada KPI de cabecera responde a su propio permiso', async () => {
     preparar([P.dashboard.ver, P.dashboard.kpi.gastos]);
     const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.componentInstance.cambiarVista('tablero');
-    fixture.detectChanges();
+    fixture.componentInstance.fachada.cambiarVista('tablero');
+    await esperarDiseno(fixture);
 
-    expect(fixture.componentInstance.algunKpi()).toBe(true);
+    expect(fixture.componentInstance.fachada.algunKpi()).toBe(true);
     const etiquetas = [...fixture.nativeElement.querySelectorAll('fin-kpi-strip fin-kpi')].map((n: Element) =>
       n.textContent?.trim(),
     );
@@ -120,7 +121,7 @@ describe('dashboard: reorganizar no es cambiar de visualización', () => {
 
   it('crear un widget requiere su permiso, aunque se pueda reorganizar', () => {
     preparar([P.dashboard.ver, P.dashboard.widget.orden.editar, ...VER_WIDGETS]);
-    const componente = TestBed.createComponent(DashboardComponent).componentInstance;
+    const componente = TestBed.createComponent(DashboardComponent).componentInstance.fachada;
     const cuantos = componente.widgets().length;
 
     componente.agregarWidget({ id: 'propio', title: 'Mi análisis', kicker: '', type: 'bar', wide: true });
@@ -129,7 +130,7 @@ describe('dashboard: reorganizar no es cambiar de visualización', () => {
 
   it('sin widget.tipo.editar no cambian ni la dimensión, ni la métrica, ni la meta', () => {
     preparar([P.dashboard.ver, P.dashboard.widget.orden.editar, ...VER_WIDGETS]);
-    const componente = TestBed.createComponent(DashboardComponent).componentInstance;
+    const componente = TestBed.createComponent(DashboardComponent).componentInstance.fachada;
     const compromisos = componente.widgets().find((w) => w.id === 'commitments')!;
     const { dimension, measure } = compromisos;
 
@@ -145,14 +146,14 @@ describe('dashboard: reorganizar no es cambiar de visualización', () => {
 
   it('con widget.tipo.editar sí cambian', () => {
     preparar([P.dashboard.ver, P.dashboard.widget.tipo.editar, ...VER_WIDGETS]);
-    const componente = TestBed.createComponent(DashboardComponent).componentInstance;
+    const componente = TestBed.createComponent(DashboardComponent).componentInstance.fachada;
     componente.edicion.changeDimension('commitments', 'category');
     expect(componente.widgets().find((w) => w.id === 'commitments')!.dimension).toBe('category');
   });
 
   it('crear un indicador de la franja de arriba requiere su permiso', () => {
     preparar([P.dashboard.ver, P.dashboard.kpi.gastos]);
-    const componente = TestBed.createComponent(DashboardComponent).componentInstance;
+    const componente = TestBed.createComponent(DashboardComponent).componentInstance.fachada;
     const cuantos = componente.customKpis().length;
 
     componente.newKpiLabel = 'Mi indicador';
@@ -162,18 +163,18 @@ describe('dashboard: reorganizar no es cambiar de visualización', () => {
 
   it('quitar un indicador de la franja de arriba requiere su permiso', () => {
     preparar([P.dashboard.ver, P.dashboard.widget.propios]);
-    const componente = TestBed.createComponent(DashboardComponent).componentInstance;
+    const componente = TestBed.createComponent(DashboardComponent).componentInstance.fachada;
     const cuantos = componente.customKpis().length;
 
     componente.removeKpi(componente.customKpis()[0].id);
     expect(componente.customKpis()).toHaveLength(cuantos);
   });
 
-  it('widget.propios enseña la galería y los indicadores creados a mano, no los que tienen su propio permiso', () => {
+  it('widget.propios enseña la galería y los indicadores creados a mano, no los que tienen su propio permiso', async () => {
     preparar([P.dashboard.ver, P.dashboard.widget.propios]);
     const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.detectChanges();
-    const componente = fixture.componentInstance;
+    await esperarDiseno(fixture);
+    const componente = fixture.componentInstance.fachada;
 
     const titulos = componente.widgets().map((w) => w.title);
     expect(titulos).toContain('Ingresos en el tiempo');

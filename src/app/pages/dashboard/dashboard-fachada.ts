@@ -1,41 +1,24 @@
+import { BudgetsStore, crearGastoPorCategoria, rangoDelMes } from '@features/budgets';
+import { filasDePresupuesto } from '@shared/presupuestos';
+import { tasaDeAhorro as tasaDeAhorroDe } from '@shared/resumen-del-periodo';
+import { compactMoney } from '@shared/utils';
+import { anillo, lineasDeFlujo } from '@ui/chart';
+import { TipoDeImporte, agruparPorDia } from '@ui/fila-movimiento';
+import { aEscalaDelTablero, deEscalaDelTablero, type SeleccionDePeriodo } from '@ui/selector-periodo/periodo';
+import { esGasto, esIngreso } from '@core/state';
+import { tramosDirectos, tramosSemanales, variacionPorcentual } from './resumen/resumen-calculos';
 import { DashboardPeriodo } from './periodo/dashboard-periodo';
-import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmAlertImports } from '@spartan-ng/helm/alert';
-import { HlmInput } from '@spartan-ng/helm/input';
-import { CdkDropList } from '@angular/cdk/drag-drop';
-import { Component, computed, effect, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { BienvenidaBetaComponent } from '@features/bienvenida-beta';
+import { Injectable, Injector, computed, effect, inject, runInInjectionContext, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { periodoDeLaEscala } from '@features/movements/filtros-por-url';
 import { P } from '@core/session';
-import { IconComponent } from '@ui/icon';
-import { DataTableComponent, FinTableCellDirective } from '@ui/data-table';
-import { KpiComponent } from '@ui/kpi';
-import { SkeletonComponent } from '@ui/skeleton';
-import { OverlayComponent } from '@ui/overlay';
-import { UiOption, UiSelectComponent } from '@ui/select';
-import { ChartComponent } from '@ui/chart';
-import { FieldComponent } from '@ui/field';
-import { CategoryBadgeComponent } from '@ui/category-badge';
-import { CategoryListComponent } from './widgets/category-list/category-list';
-import { AccountListComponent } from './widgets/account-list/account-list';
-import { ColorScaleComponent } from './widgets/color-scale/color-scale';
-import { StatusBarsComponent } from './widgets/status-bars/status-bars';
-import { WidgetControlsComponent } from './widgets/widget-controls/widget-controls';
-import { WidgetCardComponent } from './widgets/widget-card/widget-card';
-import { FilterPanelComponent } from './filters/filter-panel/filter-panel';
-import { CUSTOM_KPI_PREFIX, FIXED_KPI_PREFIX, KpiStripComponent } from './kpis/kpi-strip/kpi-strip';
+import { UiOption } from '@ui/select';
+import { CUSTOM_KPI_PREFIX, FIXED_KPI_PREFIX } from './kpis/kpi-strip/kpi-strip';
 import { DashboardLayoutService } from '@shared/tablero/dashboard-layout.service';
-import { SelectorDeTablerosComponent } from './tableros/selector-de-tableros';
 import { FlowDefault, WIDGET_MIN_COLS } from '@shared/tablero/dashboard-layout';
-import { FlowItemComponent } from './layout/flow-item/flow-item';
-import { ComparativosComponent } from './comparativos/comparativos';
-import { ResumenComponent } from './resumen/resumen';
 import { visualesDelResumen } from './resumen/resumen-visuales';
 import { sincronizarConLaUrl } from '@core/routing/url-state';
-import { Pantalla, esEscritorio } from '@ui/pantalla';
-import { TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
+import { Pantalla } from '@ui/pantalla';
 
 import { WidgetType, Dimension, Widget, TWO_DIMENSION_TYPES } from '@shared/tablero/dashboard.model';
 import { DashboardKpis } from './dashboard-kpis';
@@ -44,52 +27,35 @@ import { estadoDe } from '@shared/tablero/kpi-ranges';
 import { construirKpisFijos } from './kpis/kpis-fijos';
 import { EdicionDeWidgets, esGenerico } from './widgets/edicion-de-widgets';
 import { OpcionesDeGraficas, TIPOS_DEL_MOTOR } from '@shared/graficas';
-import { ConfirmDialogComponent } from '@ui/confirm-dialog';
-import { CreadorDeWidgetComponent } from './widgets/creador-de-widget/creador-de-widget';
 
 const KPI_HEIGHT = 120;
+const PRESUPUESTOS_VISIBLES = 5;
+const MAXIMO_DE_RECIENTES = 15;
+
+export interface FilaReciente {
+  id: string;
+  date: string;
+  description: string;
+  category: string;
+  account: string;
+  icon: string;
+  color: string | null;
+  tipo: TipoDeImporte;
+  importe: string;
+  confirmado: boolean;
+}
+
+export function tipoDeImporte(movimiento: Parameters<typeof esGasto>[0]): TipoDeImporte {
+  if (esGasto(movimiento)) return 'gasto';
+  if (esIngreso(movimiento)) return 'ingreso';
+  return 'neutro';
+}
+
 const VISTAS_DEL_TABLERO = ['resumen', 'tablero'] as const;
 type VistaDelTablero = (typeof VISTAS_DEL_TABLERO)[number];
 
-@Component({
-  providers: [DashboardPeriodo],
-  imports: [
-    BienvenidaBetaComponent,
-    SelectorDeTablerosComponent,
-    HlmAlertImports,
-    SkeletonComponent,
-    HlmButton,
-    HlmInput,
-    FormsModule,
-    RouterLink,
-    ChartComponent,
-    KpiComponent,
-    DataTableComponent,
-    FinTableCellDirective,
-    CategoryBadgeComponent,
-    OverlayComponent,
-    IconComponent,
-    UiSelectComponent,
-    CategoryListComponent,
-    AccountListComponent,
-    ColorScaleComponent,
-    StatusBarsComponent,
-    FieldComponent,
-    WidgetControlsComponent,
-    WidgetCardComponent,
-    FilterPanelComponent,
-    KpiStripComponent,
-    CdkDropList,
-    FlowItemComponent,
-    CreadorDeWidgetComponent,
-    ResumenComponent,
-    TarjetaDestacadaComponent,
-    ComparativosComponent,
-    ConfirmDialogComponent,
-  ],
-  templateUrl: './dashboard.html',
-})
-export class DashboardComponent extends DashboardKpis {
+@Injectable()
+export class DashboardFachada extends DashboardKpis {
   readonly pantalla = inject(Pantalla);
   readonly filasDeWidgetTabla = computed(() => (this.pantalla.tamano() === 'compacto' ? 2 : 8));
   readonly filasDeMovimientosRecientes = computed(() =>
@@ -121,12 +87,8 @@ export class DashboardComponent extends DashboardKpis {
   );
   readonly enResumen = computed(() => this.vista() === 'resumen');
   readonly cifrasOcultas = signal(false);
-  readonly mostrarSaldoDestacado = computed(
-    () =>
-      this.enResumen() &&
-      !this.nadaQueMostrar() &&
-      this.caps.allows(P.dashboard.kpi.balance) &&
-      !esEscritorio(this.pantalla.tamano()),
+  readonly puedeVerSaldo = computed(
+    () => this.enResumen() && !this.nadaQueMostrar() && this.caps.allows(P.dashboard.kpi.balance),
   );
   readonly opcionesDeVista = computed<readonly { value: VistaDelTablero; label: string }[]>(() => [
     { value: 'resumen', label: this.i18n.t('dashboard.view.summary') },
@@ -439,5 +401,212 @@ export class DashboardComponent extends DashboardKpis {
       other: this.i18n.t('dashboard.accountType.other'),
     };
     return etiquetas[type] ?? type;
+  }
+
+  readonly seleccionDePeriodo = computed(() => deEscalaDelTablero(this.scale(), this.anchor()));
+  cambiarSeleccionDePeriodo(seleccion: SeleccionDePeriodo): void {
+    const escala = aEscalaDelTablero(seleccion);
+    if (!escala) return;
+    this.scale.set(escala.scale);
+    this.anchor.set(escala.anchor);
+  }
+
+  readonly filtrosActivos = computed(
+    () =>
+      [this.accountId(), this.accountType(), this.globalCategory()].filter((valor) => valor !== 'all').length +
+      (this.seleccion() ? 1 : 0),
+  );
+
+  readonly hoja = signal<'' | 'filtros' | 'personalizar' | 'mas'>('');
+  abrirHoja(hoja: 'filtros' | 'personalizar' | 'mas'): void {
+    this.hoja.set(hoja);
+  }
+  cerrarHoja(): void {
+    this.hoja.set('');
+  }
+
+  readonly pestana = computed<'resumen' | 'tablero' | 'personalizar'>(() =>
+    this.enResumen() ? 'resumen' : this.customizing() ? 'personalizar' : 'tablero',
+  );
+  elegirPestana(valor: string): void {
+    if (valor === 'personalizar') {
+      if (!this.puedePersonalizar()) return;
+      this.cambiarVista('tablero');
+      this.customizing.set(true);
+      return;
+    }
+    this.customizing.set(false);
+    this.cambiarVista(valor);
+  }
+  readonly opcionesDePestana = computed<readonly { value: string; label: string }[]>(() => [
+    ...this.opcionesDeVista(),
+    ...(this.puedePersonalizar() ? [{ value: 'personalizar', label: this.i18n.t('dashboard.actions.customize') }] : []),
+  ]);
+
+  private readonly previo = computed(() => {
+    const historial = this.historial();
+    return historial.length > 1 ? historial[historial.length - 2] : null;
+  });
+  private readonly tasaPrevia = computed(() => {
+    const previo = this.previo();
+    const tasa = previo ? tasaDeAhorroDe(previo.income, previo.net) : null;
+    return tasa === null ? null : Math.round(tasa);
+  });
+  readonly cambioDeLaTasa = computed(() => {
+    const actual = this.tasaDeAhorro();
+    const previa = this.tasaPrevia();
+    return actual === null || previa === null ? null : variacionPorcentual(actual, previa);
+  });
+  readonly cambioDeIngresos = computed(() => variacionPorcentual(this.income(), this.previo()?.income ?? null));
+  readonly cambioDeGastos = computed(() => variacionPorcentual(this.expense(), this.previo()?.expense ?? null));
+  readonly cambioDelNeto = computed(() => variacionPorcentual(this.net(), this.previo()?.net ?? null));
+  readonly serieDeIngresos = computed(() => this.historial().map((punto) => punto.income));
+  readonly serieDeGastos = computed(() => this.historial().map((punto) => punto.expense));
+  readonly serieDelNeto = computed(() => this.historial().map((punto) => punto.net));
+  readonly pistaDeAhorro = computed(() => {
+    const tasa = this.tasaDeAhorro();
+    return tasa === null ? '' : `${this.i18n.t('summary.kpi.savings')}: ${tasa} %`;
+  });
+  readonly verKpis = computed(() => ({
+    ingresos: this.caps.allows(P.dashboard.kpi.ingresos),
+    gastos: this.caps.allows(P.dashboard.kpi.gastos),
+    balance: this.caps.allows(P.dashboard.kpi.balance),
+  }));
+  readonly visuales = computed(() => visualesDelResumen((permiso) => this.caps.allows(permiso)));
+  readonly puedeVerTendencia = computed(() => this.caps.allows(P.dashboard.widget.tendencia));
+  readonly cargandoSinDatos = computed(() => this.datos.cargandoPeriodo() && !this.movements().length);
+
+  readonly tramos = computed(() => {
+    const puntos = this.timeline();
+    return this.periodo.scale() === 'month'
+      ? tramosSemanales(puntos, (inicio, fin) => this.i18n.t('summary.flow.week', { start: inicio, end: fin }))
+      : tramosDirectos(puntos);
+  });
+  readonly tituloDelFlujo = computed(() =>
+    this.i18n.t(this.periodo.scale() === 'month' ? 'summary.flow.title' : 'summary.flow.titleDirect'),
+  );
+  readonly graficaDelFlujo = computed(() => {
+    const tramos = this.tramos();
+    return lineasDeFlujo(
+      this.temaGrafica.palette(),
+      {
+        etiquetas: tramos.map((tramo) => tramo.etiqueta),
+        ingresos: tramos.map((tramo) => tramo.ingresos),
+        gastos: tramos.map((tramo) => tramo.gastos),
+        saldo: tramos.map((tramo) => tramo.saldo),
+        nombres: {
+          ingresos: this.i18n.t('summary.kpi.income'),
+          gastos: this.i18n.t('summary.kpi.expense'),
+          saldo: this.i18n.t('summary.flow.balance'),
+        },
+      },
+      (valor) => this.store.money(valor),
+      (valor) => compactMoney(valor, this.store.preferences().locale),
+    );
+  });
+  readonly graficaDeCategorias = computed(() => {
+    const distribucion = this.categoryDistribution();
+    const total = distribucion.reduce((suma, categoria) => suma + categoria.value, 0);
+    const base = anillo(
+      this.temaGrafica.palette(),
+      distribucion.map((categoria) => ({ nombre: categoria.name, valor: categoria.value })),
+      (valor) => this.store.money(valor),
+      { valor: this.store.money(total), etiqueta: this.i18n.t('summary.kpi.expense') },
+    ) as unknown as { series: Record<string, unknown>[] } & Record<string, unknown>;
+    return {
+      ...base,
+      legend: { show: false },
+      media: undefined,
+      series: base.series.map((serie) => ({
+        ...serie,
+        center: ['50%', '50%'],
+        radius: ['60%', '84%'],
+        data: distribucion.map((categoria) => ({
+          name: categoria.name,
+          value: categoria.value,
+          itemStyle: { color: categoria.color },
+        })),
+      })),
+    };
+  });
+
+  private readonly inyector = inject(Injector);
+  private almacenDePresupuestos?: BudgetsStore;
+  private readonly gastoDelMes = signal<ReturnType<typeof crearGastoPorCategoria> | null>(null);
+  get presupuestos(): BudgetsStore {
+    return (this.almacenDePresupuestos ??= this.inyector.get(BudgetsStore));
+  }
+  private readonly mesDelPresupuesto = computed(() => rangoDelMes(this.periodo.anchor()));
+  readonly puedeEditarPresupuestos = computed(() => this.caps.allows(P.cuentas.categorias.editar));
+  readonly etiquetaDelMes = computed(() =>
+    new Intl.DateTimeFormat(this.store.preferences().locale, {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(`${this.mesDelPresupuesto().start}T12:00:00Z`)),
+  );
+  private readonly filasDePresupuestos = computed(() =>
+    filasDePresupuesto({
+      categorias: this.store.categories(),
+      presupuestos: this.presupuestos.items(),
+      gastoPorCategoria: this.gastoDelMes()?.gastoPorCategoria() ?? new Map(),
+      monedaBase: this.store.baseCurrency(),
+    }).filter((fila) => fila.estado !== null),
+  );
+  readonly presupuestosVisibles = computed(() => this.filasDePresupuestos().slice(0, PRESUPUESTOS_VISIBLES));
+  readonly presupuestosOcultos = computed(() => Math.max(0, this.filasDePresupuestos().length - PRESUPUESTOS_VISIBLES));
+  asegurarPresupuestos(): void {
+    if (!this.visuales().presupuestos) return;
+    if (!this.gastoDelMes()) {
+      this.gastoDelMes.set(runInInjectionContext(this.inyector, () => crearGastoPorCategoria(this.mesDelPresupuesto)));
+    }
+    void this.presupuestos.asegurarCarga();
+  }
+
+  readonly puedeVerRecientes = computed(() => this.caps.allows(P.dashboard.tabla.ver));
+  readonly puedeVerMovimientos = computed(() => this.caps.allows(P.movimientos.ver));
+  readonly puedeAbrirDetalle = computed(() => this.caps.allows(P.dashboard.detalle.ver));
+  readonly recientes = computed<FilaReciente[]>(() => {
+    const categorias = new Map(this.store.categories().map((categoria) => [categoria.name, categoria]));
+    return this.movements()
+      .slice()
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, MAXIMO_DE_RECIENTES)
+      .map((movimiento) => {
+        const categoria = categorias.get(movimiento.category);
+        return {
+          id: movimiento.id,
+          date: movimiento.date,
+          description: movimiento.description,
+          category: movimiento.category,
+          account: this.store.account(movimiento.accountId)?.name ?? '',
+          icon: categoria?.icon ?? 'tag',
+          color: categoria?.color ?? null,
+          tipo: tipoDeImporte(movimiento),
+          importe: this.store.money(Math.abs(movimiento.amount)),
+          confirmado: movimiento.status === 'confirmed',
+        };
+      });
+  });
+  agruparRecientes(filas: readonly FilaReciente[]) {
+    return agruparPorDia(filas, this.store.hoy(), this.store.preferences().locale, {
+      hoy: this.i18n.t('day.today'),
+      ayer: this.i18n.t('day.yesterday'),
+    });
+  }
+  fechaCorta(fecha: string): string {
+    return new Intl.DateTimeFormat(this.store.preferences().locale, {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(`${fecha}T12:00:00Z`));
+  }
+  abrirMovimiento(id: string): void {
+    if (this.puedeAbrirDetalle()) this.store.inspect('movement', id);
+  }
+
+  dinero(valor: number): string {
+    return this.store.money(valor);
   }
 }

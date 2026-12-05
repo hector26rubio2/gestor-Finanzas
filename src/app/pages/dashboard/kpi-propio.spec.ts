@@ -7,6 +7,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { DashboardComponent } from './dashboard';
+import { DashboardFachada } from './dashboard-fachada';
 
 const cuentas: Account[] = [
   { id: 'banco', name: 'Banco', type: 'checking', currency: 'COP', openingBalance: 0 },
@@ -38,12 +39,12 @@ function montar(permisos: string[] = [P.dashboard.ver, P.dashboard.widget.crear,
     data: datosDe({ accounts: cuentas, movements: MOVIMIENTOS }),
     providers: [provideRouter([]) as unknown as Provider],
   });
-  montado.component.periodo.anchor.set('2026-08-15');
+  montado.component.fachada.periodo.anchor.set('2026-08-15');
   montado.cambios();
-  return { componente: montado.component, store: montado.store };
+  return { componente: montado.component.fachada, store: montado.store };
 }
 
-function crear(componente: DashboardComponent, etiqueta: string, formula: string, dimension: string, valor: string) {
+function crear(componente: DashboardFachada, etiqueta: string, formula: string, dimension: string, valor: string) {
   componente.newKpiLabel = etiqueta;
   componente.newKpiFormula = formula as never;
   componente.newKpiDimension.set(dimension as never);
