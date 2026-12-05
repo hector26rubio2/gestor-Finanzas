@@ -13,6 +13,8 @@ import { compactMoney } from '@shared/utils';
 import { ChartCardComponent, ChartThemeService, anillo, barrasHorizontales } from '@ui/chart';
 import { filaDeInversion } from './fila-de-inversion';
 import { resumenCartera } from './resumen-cartera';
+import { TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
+import { IconComponent } from '@ui/icon';
 
 @Component({
   selector: 'app-portfolio-tab',
@@ -24,6 +26,8 @@ import { resumenCartera } from './resumen-cartera';
     KpiGridComponent,
     TableZoneComponent,
     ZonaDeCargaComponent,
+    TarjetaDestacadaComponent,
+    IconComponent,
   ],
   templateUrl: './portfolio-tab.html',
   styleUrl: './portfolio-tab.css',
@@ -94,4 +98,7 @@ export class PortfolioTabComponent {
     );
   });
   readonly investmentReturn = computed(() => formatReturnRate(this.resumen().valor, this.resumen().costo));
+  rendimientoDe(valor: number, costo: number): string {
+    return formatReturnRate(valor, costo);
+  }
 }

@@ -1,5 +1,43 @@
+<section class="portfolio-overview" [attr.aria-label]="i18n.t('portfolio.kpi.available.label')">
+  <fin-tarjeta-destacada
+    [etiqueta]="i18n.t('portfolio.overview.netWorth')"
+    [cifra]="store.money(store.available() + investmentValue() - store.debt())"
+  />
+  <div class="portfolio-columns">
+    <fin-chart-card
+      class="portfolio-donut"
+      [title]="i18n.t('portfolio.chart.distribution')"
+      [option]="distributionOption()"
+      [hasData]="hasInvestments()"
+      [empty]="i18n.t('portfolio.chart.empty')"
+    />
+    <article class="portfolio-investments">
+      <h2>{{ i18n.t('portfolio.kpi.investments.label') }}</h2>
+      <ul>
+        @for (inversion of store.data().investments; track inversion.id) {
+        <li>
+          <button type="button" (click)="store.inspect('investment', inversion.id)">
+            <span class="portfolio-icon"><fin-icon name="trendUp" /></span>
+            <span class="portfolio-name">
+              <strong>{{ inversion.name }}</strong>
+              <small>{{ inversion.type }}</small>
+            </span>
+            <span class="portfolio-value">
+              <strong>{{ store.money(inversion.value, inversion.currency) }}</strong>
+              <small [class.negative]="inversion.value < inversion.cost"
+                >{{ rendimientoDe(inversion.value, inversion.cost) }}</small
+              >
+            </span>
+            <fin-icon name="next" />
+          </button>
+        </li>
+        }
+      </ul>
+    </article>
+  </div>
+</section>
 <fin-zona-de-carga
-  class="shrink-0 max-[599px]:order-1"
+  class="portfolio-secondary shrink-0 max-[599px]:order-1"
   tipo="kpi"
   [filas]="3"
   [cargando]="cargando()"
@@ -30,7 +68,7 @@
   </fin-kpi-grid>
 </fin-zona-de-carga>
 <fin-zona-de-carga
-  class="shrink-0 max-[599px]:order-3"
+  class="portfolio-secondary shrink-0 max-[599px]:order-3"
   tipo="grafica"
   [cargando]="cargando()"
   [hayDatos]="hayInversiones()"
@@ -54,7 +92,10 @@
     />
   </section>
 </fin-zona-de-carga>
-<fin-table-zone data-tour="inversiones-tabla" class="min-h-[360px] max-[599px]:order-2 max-[599px]:min-h-0">
+<fin-table-zone
+  data-tour="inversiones-tabla"
+  class="portfolio-table min-h-[360px] max-[599px]:order-2 max-[599px]:min-h-0"
+>
   <fin-zona-de-carga
     class="flex min-w-0 flex-1 flex-col"
     tipo="tabla"
