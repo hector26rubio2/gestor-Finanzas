@@ -1,5 +1,5 @@
 import type { Account, Movement, ViewData } from '@core/state';
-import { formatReturnRate } from '@core/utils';
+import { baseCurrency, formatReturnRate, isForeignCurrency } from '@core/utils';
 import { SIN_DATO } from '@shared/utils';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
@@ -62,12 +62,13 @@ export function hechosDeMovimiento(
     [t('workspace.inspector.facts.loan'), t(claveDePrestamo(m.loanRole))],
     [
       t('workspace.inspector.facts.originalCurrency'),
-      m.originalCurrency === 'USD'
+      isForeignCurrency(m.originalCurrency)
         ? t('workspace.inspector.facts.originalCurrencyValue', {
+            currency: m.originalCurrency ?? '',
             amount: number(m.originalAmount ?? 0, 2),
             rate: number(m.exchangeRate ?? 0, 2),
           })
-        : 'COP',
+        : (m.originalCurrency ?? baseCurrency()),
     ],
   ];
 }

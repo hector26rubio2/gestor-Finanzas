@@ -1,5 +1,6 @@
 import { DateFieldComponent } from '@ui/date-field';
 import { todayIso } from '@core/utils/dates';
+import { baseCurrency, opcionesDeMoneda } from '@core/utils/money';
 import { IconComponent } from '@ui/icon';
 import { IconPickerComponent } from '@ui/icon-picker';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -82,7 +83,7 @@ export class ManagementFormComponent {
     risk: '2',
     symbol: '',
     institution: '',
-    currency: 'COP',
+    currency: baseCurrency(),
     amount: null,
     accountId: '',
     frequency: '3',
@@ -141,10 +142,7 @@ export class ManagementFormComponent {
     { value: '2', label: this.i18n.t('form.management.risk.medium') },
     { value: '3', label: this.i18n.t('form.management.risk.high') },
   ]);
-  readonly currencyOptions = computed<readonly UiOption[]>(() => [
-    { value: 'COP', label: this.i18n.t('form.currency.cop') },
-    { value: 'USD', label: this.i18n.t('form.currency.usd') },
-  ]);
+  readonly currencyOptions = computed<readonly UiOption[]>(() => opcionesDeMoneda((clave) => this.i18n.t(clave)));
   readonly frequencyOptions = computed<readonly UiOption[]>(() => [
     { value: '2', label: this.i18n.t('form.frequency.weekly') },
     { value: '3', label: this.i18n.t('form.frequency.monthly') },

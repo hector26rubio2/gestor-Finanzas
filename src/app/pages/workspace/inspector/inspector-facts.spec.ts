@@ -58,6 +58,17 @@ describe('hechosDeMovimiento', () => {
   });
 });
 
+describe('moneda original de un movimiento', () => {
+  it('muestra la moneda real y no solo USD', () => {
+    const compra = movimiento({ originalCurrency: 'EUR', originalAmount: 10, exchangeRate: 4500 });
+    expect(hecho(compra, 'workspace.inspector.facts.originalCurrency')).toBe('EUR #10.00 · TRM #4500.00');
+  });
+
+  it('en moneda base muestra el código de la base', () => {
+    expect(hecho(movimiento({ originalCurrency: 'COP' }), 'workspace.inspector.facts.originalCurrency')).toBe('COP');
+  });
+});
+
 describe('hechosDeCuenta', () => {
   const etiquetas = (cuenta: Account) => hechosDeCuenta(cuenta, contexto).map(([etiqueta]) => etiqueta);
   const deTarjeta = ['cutoff', 'dueDate', 'limit'].map((c) => es[`workspace.inspector.facts.${c}` as keyof typeof es]);

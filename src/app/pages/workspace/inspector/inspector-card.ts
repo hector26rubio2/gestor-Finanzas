@@ -9,7 +9,7 @@ import {
   claveDeConcepto,
   completarPrioridad,
 } from '@core/api';
-import { parseMoney, sumBy } from '@core/utils';
+import { isForeignCurrency, parseMoney, sumBy } from '@core/utils';
 import { AsyncActionService } from '@core/utils/async-action.service';
 import { I18nService } from '@core/i18n';
 import { toMovement } from '@core/session';
@@ -56,7 +56,7 @@ export class InspectorCard {
 
   readonly prioridadDeTarjeta = computed(() => {
     const tarjeta = this.tarjeta();
-    return tarjeta?.currency && tarjeta.currency !== 'COP'
+    return tarjeta && isForeignCurrency(tarjeta.currency)
       ? completarPrioridad(tarjeta.foreignPaymentPriority, PRIORIDAD_EN_DOLARES)
       : completarPrioridad(tarjeta?.paymentPriority, PRIORIDAD_EN_PESOS);
   });

@@ -1,9 +1,10 @@
 import { PRIORIDAD_EN_DOLARES, PRIORIDAD_EN_PESOS, completarPrioridad } from '@core/api';
 import type { Account, Movement } from '@core/state';
+import { isForeignCurrency } from '@core/utils/money';
 import { comprasPendientes, ordenDeAbono } from '@shared/tarjetas';
 
 function prioridadDe(tarjeta: Account) {
-  return tarjeta.currency && tarjeta.currency !== 'COP'
+  return isForeignCurrency(tarjeta.currency)
     ? completarPrioridad(tarjeta.foreignPaymentPriority, PRIORIDAD_EN_DOLARES)
     : completarPrioridad(tarjeta.paymentPriority, PRIORIDAD_EN_PESOS);
 }

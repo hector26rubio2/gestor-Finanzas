@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { baseCurrency } from '@core/utils/money';
 import type { Account, Person, PersonKind } from './view-model';
 import type { CondicionesDeTarjeta } from './store';
 import { AccountsCommands } from './accounts-commands';
@@ -47,7 +48,7 @@ export class CatalogCommands {
     name: string,
     type: Account['type'],
     opening: number,
-    currency = 'COP',
+    currency = baseCurrency(),
     exchangeRate?: number | string,
     credit?: CondicionesDeTarjeta,
     lastFour?: string,

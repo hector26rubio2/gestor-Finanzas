@@ -2,7 +2,7 @@ import type { ApiObligation } from '@core/api';
 import type { Account, Movement, Person } from '@core/state';
 import { CARD_BUCKET, PRIORIDAD_EN_DOLARES, PRIORIDAD_EN_PESOS, completarPrioridad } from '@core/api';
 import { cuotaFija, enPorcentaje, mensualDesdeAnual } from '@core/utils/tasas';
-import { sumBy } from '@core/utils';
+import { isForeignCurrency, sumBy } from '@core/utils';
 import type { Deuda } from './amortizacion';
 import { type CompraPendiente, comprasPendientes, ordenDeAbono, saldosPorConcepto } from '@shared/tarjetas/extracto';
 
@@ -92,10 +92,9 @@ export interface PuertaDeTarjeta {
 export function DeudaDeTarjetas(fuente: PuertaDeTarjeta): DeudaActual[] {
   const { tarjeta, saldoTotal, movimientos, etiqueta } = fuente;
   const tasaTarjeta = tasaMensualDeTarjeta(tarjeta);
-  const prioridadConfigurada =
-    tarjeta.currency && tarjeta.currency !== 'COP'
-      ? completarPrioridad(tarjeta.foreignPaymentPriority, PRIORIDAD_EN_DOLARES)
-      : completarPrioridad(tarjeta.paymentPriority, PRIORIDAD_EN_PESOS);
+  const prioridadConfigurada = isForeignCurrency(tarjeta.currency)
+    ? completarPrioridad(tarjeta.foreignPaymentPriority, PRIORIDAD_EN_DOLARES)
+    : completarPrioridad(tarjeta.paymentPriority, PRIORIDAD_EN_PESOS);
   const prioridad = ordenDeAbono(prioridadConfigurada, tarjeta.applyPaymentPriority !== false);
   const compras = comprasPendientes(
     movimientos.filter((m) => m.accountId === tarjeta.id),

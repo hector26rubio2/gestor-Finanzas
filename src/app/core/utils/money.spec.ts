@@ -7,6 +7,8 @@ import {
   formatAmount,
   formatNumber,
   fromMinor,
+  isForeignCurrency,
+  opcionesDeMoneda,
   LOCAL_CURRENCIES,
   parseAmount,
   parseMoney,
@@ -139,5 +141,28 @@ describe('textoDeTasa', () => {
 
   it('nunca usa notación exponencial', () => {
     expect(textoDeTasa(0.0000001)).toBe('0.000000100000');
+  });
+});
+
+describe('moneda según la sesión', () => {
+  afterEach(() => baseCurrency.set(BASE_CURRENCY));
+
+  it('una moneda es extranjera cuando difiere de la base de la sesión', () => {
+    expect(isForeignCurrency('USD')).toBe(true);
+    expect(isForeignCurrency('cop')).toBe(false);
+    expect(isForeignCurrency('')).toBe(false);
+    expect(isForeignCurrency(undefined)).toBe(false);
+    baseCurrency.set('EUR');
+    expect(isForeignCurrency('COP')).toBe(true);
+    expect(isForeignCurrency('EUR')).toBe(false);
+  });
+
+  it('las opciones de moneda ponen la base primero sin repetir', () => {
+    const traducir = (clave: string) => (clave === 'form.currency.cop' ? 'COP · Peso' : clave);
+    expect(opcionesDeMoneda(traducir).map((o) => o.value)).toEqual(['COP', 'USD']);
+    expect(opcionesDeMoneda(traducir)[0].label).toBe('COP · Peso');
+    expect(opcionesDeMoneda(traducir)[1].label).toBe('USD');
+    baseCurrency.set('USD');
+    expect(opcionesDeMoneda(traducir).map((o) => o.value)).toEqual(['USD', 'COP']);
   });
 });

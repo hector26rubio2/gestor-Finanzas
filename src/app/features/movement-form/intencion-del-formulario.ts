@@ -1,3 +1,4 @@
+import { baseCurrency } from '@core/utils/money';
 import type {
   IntencionDeCompraParaTercero,
   IntencionDeGasto,
@@ -8,7 +9,7 @@ import type { Movement, Person } from '@core/state/view-model';
 import type { MovementFormModel } from './movement-form';
 
 export interface ContextoDelFormulario {
-  readonly moneda: 'COP' | 'USD';
+  readonly moneda: string;
   personaPorNombre(nombre: string): Person | undefined;
   movimiento(id: string): Movement | undefined;
 }
@@ -69,7 +70,7 @@ function cambiaElRegistro(original: Movement, modelo: MovementFormModel, context
     claseOriginal(original) !== claseEfectiva(modelo) ||
     Math.abs(original.amount) !== modelo.amount ||
     (original.installmentTotal ?? 1) !== (Number(modelo.installmentTotal) || 1) ||
-    (original.originalCurrency ?? 'COP') !== contexto.moneda ||
+    (original.originalCurrency ?? baseCurrency()) !== contexto.moneda ||
     (contexto.moneda === 'USD' && cambianLosDolares(original, modelo))
   );
 }

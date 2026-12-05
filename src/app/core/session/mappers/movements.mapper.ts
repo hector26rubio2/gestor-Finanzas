@@ -4,7 +4,7 @@ import { Movement } from '@core/state/view-model';
 import type { OpcionesDeMapeo } from '@core/state/operacion/operar';
 import { ApiMovement } from '@core/api/api-client';
 import { CARD_BUCKET } from '@core/api/card-buckets';
-import { parseAmount, parseMoney, parseRate } from '@core/utils/money';
+import { baseCurrency, parseAmount, parseMoney, parseRate } from '@core/utils/money';
 import {
   CashFlow,
   classifyFamily,
@@ -48,7 +48,7 @@ export function toMovement(
     person: source.linkNames['counterparty']?.name ?? opciones.persona,
     ownership: source.links['counterparty'] ? 'loaned' : (opciones.propiedad ?? 'own'),
     recurring: Boolean(source.links['recurrence']) || opciones.recurrente === true,
-    originalCurrency: source.amount.original.currency === 'USD' ? 'USD' : 'COP',
+    originalCurrency: source.amount.original.currency?.trim().toUpperCase() || baseCurrency(),
     originalAmount: parseAmount(source.amount.original.amount, source.amount.original.currency),
     exchangeRate: parseRate(source.amount.rate),
     exchangeRateExact: source.amount.rate,

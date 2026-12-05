@@ -22,6 +22,7 @@ import { UiOption, UiSelectComponent } from '@ui/select/select';
 import { ErroresDeFormulario, FieldComponent } from '@ui/field';
 import { erroresPorCampo } from '@core/http/api-http-client';
 import { AsyncActionService } from '@core/utils/async-action.service';
+import { baseCurrency, opcionesDeMoneda } from '@core/utils/money';
 import { Movement } from '@core/state/view-model';
 import { intencionDelFormulario } from './intencion-del-formulario';
 
@@ -194,7 +195,7 @@ export class MovementFormComponent {
       loanProduct: m?.loanProduct ?? 'personal',
       cardMode: 'purchase',
       operationType: m ? operacionDe(m) : operacionPedida(context.operationType, context.kind),
-      originalCurrency: m?.originalCurrency ?? 'COP',
+      originalCurrency: m?.originalCurrency ?? baseCurrency(),
       originalAmount: m?.originalAmount ?? 0,
       ...tasaGuardada(m),
     };
@@ -286,18 +287,15 @@ export class MovementFormComponent {
       .build();
   }
 
-  readonly monedasDeCompra = computed<readonly UiOption[]>(() => [
-    { value: 'COP', label: this.i18n.t('form.currency.cop') },
-    { value: 'USD', label: this.i18n.t('form.currency.usd') },
-  ]);
+  readonly monedasDeCompra = computed<readonly UiOption[]>(() => opcionesDeMoneda((clave) => this.i18n.t(clave)));
 
-  monedaDeCompra(): 'COP' | 'USD' {
+  monedaDeCompra(): string {
     const tarjeta = this.store.account(this.model.accountId);
-    if (tarjeta?.type === 'credit' && !tarjeta.dualCurrency) return tarjeta.currency === 'USD' ? 'USD' : 'COP';
-    return this.model.originalCurrency === 'USD' ? 'USD' : 'COP';
+    if (tarjeta?.type === 'credit' && !tarjeta.dualCurrency) return tarjeta.currency === 'USD' ? 'USD' : baseCurrency();
+    return this.model.originalCurrency === 'USD' ? 'USD' : baseCurrency();
   }
 
-  elegirMonedaDeCompra(moneda: 'COP' | 'USD'): void {
+  elegirMonedaDeCompra(moneda: string): void {
     this.model.originalCurrency = moneda;
   }
 

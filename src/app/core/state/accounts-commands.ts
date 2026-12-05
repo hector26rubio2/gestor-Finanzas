@@ -5,7 +5,7 @@ import type { ApiMovement } from '@core/api/ledger.api';
 import type { ApiCard } from '@core/api/cards.api';
 import { Account, type Movement } from './view-model';
 import { FinanceApiClient, viewTypeToAccountKind } from '@core/api/api-client';
-import { parseMoney } from '@core/utils/money';
+import { baseCurrency, parseMoney } from '@core/utils/money';
 import { I18nService } from '@core/i18n';
 import { AppStore, type CondicionesDeTarjeta } from './store';
 import { conPrioridad, conTasa, tarjetaAAccount, tasaAnual } from './catalog-mappers';
@@ -23,7 +23,7 @@ export class AccountsCommands {
     name: string,
     type: Account['type'],
     opening: number,
-    currency = 'COP',
+    currency = baseCurrency(),
     exchangeRate?: number | string,
     credit?: CondicionesDeTarjeta,
     lastFour?: string,

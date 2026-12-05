@@ -42,7 +42,7 @@ import { NumericInputDirective } from '@ui/numeric-input';
 import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';
 import { AsyncActionService } from '@core/utils';
-import { textoDeTasa } from '@core/utils/money';
+import { baseCurrency, isForeignCurrency, opcionesDeMoneda, textoDeTasa } from '@core/utils/money';
 import { mensualDesdeAnual } from '@core/utils/tasas';
 import { type DatosDeCuenta, esquemaDeCuenta } from './account-form.schema';
 import { permisoParaTipoDeCuenta } from './propuesta-de-cuenta';
@@ -55,7 +55,7 @@ function datosIniciales(cuenta: Account | null, tipoNuevo: AccountViewType): Dat
   return {
     name: cuenta?.name ?? '',
     type: cuenta?.type ?? tipoNuevo,
-    currency: cuenta?.currency ?? 'COP',
+    currency: cuenta?.currency ?? baseCurrency(),
     opening: 0,
     lastFour: cuenta?.lastFour ?? '',
     exchangeRate: null,
@@ -163,10 +163,7 @@ export class AccountFormComponent implements OnInit {
       .filter((option) => this.capabilities.allows(option.permiso))
       .filter((option) => this.tiposAdmitidos()?.includes(option.value) ?? true),
   );
-  readonly currencyOptions = computed<readonly UiOption[]>(() => [
-    { value: 'COP', label: this.i18n.t('form.currency.cop') },
-    { value: 'USD', label: this.i18n.t('form.currency.usd') },
-  ]);
+  readonly currencyOptions = computed<readonly UiOption[]>(() => opcionesDeMoneda((clave) => this.i18n.t(clave)));
   readonly bimoneda = signal(this.editing?.dualCurrency === true);
   readonly aplicarPrioridad = signal(this.editing?.applyPaymentPriority !== false);
   readonly monedasDePrioridad = computed<readonly UiOption[]>(() => [
@@ -236,8 +233,7 @@ export class AccountFormComponent implements OnInit {
     });
   });
   readonly vistaPrevia = computed(() => {
-    const configurada =
-      this.editing?.currency && this.editing.currency !== 'COP' ? this.prioridadEnDolares() : this.prioridadEnPesos();
+    const configurada = isForeignCurrency(this.editing?.currency) ? this.prioridadEnDolares() : this.prioridadEnPesos();
     const prioridad = ordenDeAbono(configurada, this.aplicarPrioridad());
     const saldos = saldosPorConcepto(comprasPendientes(this.comprasDeLaTarjeta(), prioridad), prioridad);
     return aplicarAbono(saldos, this.abonoDePrueba(), !this.aplicarPrioridad());
