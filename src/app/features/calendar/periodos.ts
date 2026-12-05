@@ -44,6 +44,11 @@ export function rangoSiguiente(vista: VistaDeCalendario, seleccionada: string): 
   return rangoVisible(vista, aIso(siguiente));
 }
 
+export function tituloDeRango(rango: RangoDeFechas, locale: string): string {
+  const formato = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return formato.formatRange(aFecha(rango.desde), aFecha(rango.hasta));
+}
+
 export function enRango(iso: string, rango: RangoDeFechas): boolean {
   return iso >= rango.desde && iso <= rango.hasta;
 }

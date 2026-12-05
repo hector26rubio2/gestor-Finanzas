@@ -21,6 +21,10 @@ const titulo = (page: Page) =>
 const boton = (page: Page, marca: 'calendario-hoy' | 'calendario-siguiente' | 'calendario-anterior') =>
   page.locator(`[data-tour=${marca}]`);
 const diaMarcado = (page: Page) => page.locator('[data-slot=calendar-day][aria-pressed=true]');
+const numeroDelDiaMarcado = async (page: Page, vista: string) =>
+  vista === 'day' || vista === 'week'
+    ? ((await diaMarcado(page).innerText()).match(/\d+/)?.[0] ?? '')
+    : (await diaMarcado(page).locator('b').innerText()).trim();
 
 async function fijarIdioma(page: Page, codigo: string): Promise<void> {
   const lectura = await page.request.get(`${apiUrl}/api/v1/preferences`);
@@ -52,7 +56,7 @@ async function avanzarYVolverAHoy(page: Page, vista: (typeof vistas)[number]): P
   await expect(titulo(page)).toHaveText(actual);
 
   if (vista === 'year') await elegirVista(page, 'month');
-  await expect(diaMarcado(page).locator('b')).toHaveText(diaDeHoy());
+  await expect.poll(() => numeroDelDiaMarcado(page, vista)).toBe(diaDeHoy());
 }
 
 test.describe('Calendario: botón Hoy', () => {

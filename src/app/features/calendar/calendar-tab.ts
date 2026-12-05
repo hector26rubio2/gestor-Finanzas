@@ -18,7 +18,7 @@ import { FormsModule } from '@angular/forms';
 import { DateFieldComponent } from '@ui/date-field';
 import { type FechaDeTarjeta, fechasDeTarjeta } from './fechas-de-tarjeta';
 import { franjasDelDia, horasVisibles } from './franjas-horarias';
-import { type RangoDeFechas, enRango, rangoSiguiente, rangoVisible } from './periodos';
+import { type RangoDeFechas, enRango, rangoSiguiente, rangoVisible, tituloDeRango } from './periodos';
 import { efectoEnElDisponible, inicioDeLaProyeccion, saldosProyectados } from './saldo-proyectado';
 
 @Component({
@@ -37,7 +37,7 @@ export class CalendarTabComponent implements OnInit {
 
   dayClass(day: { iso: string; current: boolean }): string {
     const classes: string[] = [];
-    classes.push(this.calendarView() === 'day' ? 'p-[18px]' : 'p-[7px]');
+    classes.push(this.calendarView() === 'day' ? 'p-[18px]' : 'p-[7px] max-[599px]:px-0.5 max-[599px]:py-1');
     if (day.iso === this.store.selectedCalendarDate()) classes.push('shadow-[inset_0_0_0_2px_var(--color-primary)]');
     if (!day.current) classes.push('text-muted-foreground');
     return classes.join(' ');
@@ -207,12 +207,7 @@ export class CalendarTabComponent implements OnInit {
     if (view === 'year') return String(this.calendarYear());
     if (view === 'day')
       return new Intl.DateTimeFormat(this.locale(), { dateStyle: 'long', timeZone: 'UTC' }).format(date);
-    if (view === 'week') {
-      const days = this.visibleCalendarDays();
-      return days.length
-        ? `${days[0].day}–${days.at(-1)?.day} · ${this.calendarMonths()[this.calendarMonth()].label}`
-        : '';
-    }
+    if (view === 'week') return tituloDeRango(this.periodoVisible(), this.locale());
     return `${this.calendarMonths()[this.calendarMonth()].label} ${this.calendarYear()}`;
   });
 

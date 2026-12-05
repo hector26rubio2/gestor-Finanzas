@@ -82,7 +82,7 @@ describe('calendario, recurrentes y compromisos según el periodo', () => {
     const { fixture } = await montar();
 
     const raiz = fixture.nativeElement as HTMLElement;
-    expect(nombres(raiz, '[data-tour="calendario-recurrentes"] li b.truncate')).toEqual(['Arriendo', 'Gimnasio']);
+    expect(nombres(raiz, '[data-tour="calendario-recurrentes"] li b.font-medium')).toEqual(['Arriendo', 'Gimnasio']);
   });
 
   it('en el mes separa lo pendiente de este mes de los compromisos del mes siguiente', async () => {
@@ -119,12 +119,34 @@ describe('calendario, recurrentes y compromisos según el periodo', () => {
     cambios();
 
     const raiz = fixture.nativeElement as HTMLElement;
-    expect(nombres(raiz, '[data-tour="calendario-recurrentes"] li b.truncate')).toEqual([
+    expect(nombres(raiz, '[data-tour="calendario-recurrentes"] li b.font-medium')).toEqual([
       'Arriendo',
       'Seguro anual',
       'Gimnasio',
     ]);
     expect(compromisos(raiz, 'calendario-proximos')).toEqual(['1 de feb · Matrícula · proyectado']);
+  });
+
+  it('en la semana que cruza de mes el título nombra ambos meses y el año', async () => {
+    const { component, cambios, estable } = await montar();
+
+    component.setCalendarView('week');
+    component.irAFecha('2026-07-01');
+    cambios();
+    await estable();
+
+    expect(component.calendarTitle()).toMatch(/29.*jun.*5.*jul.*2026/);
+  });
+
+  it('en la semana que cruza de año el título nombra los dos años', async () => {
+    const { component, cambios, estable } = await montar();
+
+    component.setCalendarView('week');
+    component.irAFecha('2027-01-01');
+    cambios();
+    await estable();
+
+    expect(component.calendarTitle()).toMatch(/28.*dic.*2026.*3.*ene.*2027/);
   });
 
   it('pide a la API las proyecciones del periodo visible y del siguiente', async () => {
