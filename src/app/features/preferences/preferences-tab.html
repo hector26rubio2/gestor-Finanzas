@@ -1,12 +1,61 @@
 @if (store.user(); as usuario) {
 <article class="preferences-profile" aria-labelledby="preferences-profile-name">
-  <span class="preferences-avatar" aria-hidden="true">{{ usuario.name.slice(0, 2).toUpperCase() }}</span>
+  <fin-avatar [nombre]="usuario.name" tamano="lg" />
   <span class="min-w-0">
     <strong id="preferences-profile-name" class="block truncate">{{ usuario.name }}</strong>
     <small class="block truncate text-muted-foreground">{{ usuario.email }}</small>
   </span>
+  <fin-icon name="next" class="preferences-chevron" />
 </article>
 }
+<section class="preferences-quick" [attr.aria-label]="i18n.t('preferences.appearance.title')">
+  <div class="preferences-row">
+    <span class="preferences-row-icon"><fin-icon name="settings" /></span>
+    <strong>{{ i18n.t('preferences.language.label') }}</strong>
+    <fin-select
+      [options]="languageOptions"
+      [ngModel]="store.preferences().locale"
+      [disabled]="!can(P.preferencias.editar)"
+      (ngModelChange)="setLocale($event)"
+      [ariaLabel]="i18n.t('preferences.language.label')"
+    />
+  </div>
+  <div class="preferences-row preferences-theme-row">
+    <span class="preferences-row-icon"><fin-icon name="palette" /></span>
+    <strong>{{ i18n.t('preferences.quick.theme') }}</strong>
+    <div class="preferences-theme-options" role="group" [attr.aria-label]="i18n.t('preferences.quick.theme')">
+      <button
+        type="button"
+        [attr.aria-pressed]="store.preferences().theme === 'light'"
+        [disabled]="!can(P.preferencias.editar)"
+        (click)="setTheme('light')"
+      >
+        <fin-icon name="palette" />{{ i18n.t('preferences.quick.light') }}
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="store.preferences().theme === 'dark'"
+        [disabled]="!can(P.preferencias.editar)"
+        (click)="setTheme('dark')"
+      >
+        <fin-icon name="eye" />{{ i18n.t('preferences.quick.dark') }}
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="store.preferences().theme === 'system'"
+        [disabled]="!can(P.preferencias.editar)"
+        (click)="setTheme('system')"
+      >
+        <fin-icon name="dashboard" />{{ i18n.t('preferences.quick.system') }}
+      </button>
+    </div>
+  </div>
+  <div class="preferences-row">
+    <span class="preferences-row-icon"><fin-icon name="cash" /></span>
+    <strong>{{ i18n.t('preferences.quick.currency') }}</strong>
+    <span class="preferences-currency">{{ store.baseCurrency() }} <fin-icon name="chevronDown" /></span>
+  </div>
+</section>
 <hlm-tabs class="flex min-h-0 flex-1 flex-col gap-4" [tab]="seccion()" (tabActivated)="seccion.set($any($event))">
   <hlm-tabs-list
     data-tour="preferencias-secciones"

@@ -23,6 +23,7 @@ import { UiOption, UiSelectComponent } from '@ui/select';
 import { P, RemoteBootstrap } from '@core/session';
 import { CAPABILITIES, AppStore, CatalogCommands, FEATURES, PreferencesActions } from '@core/state';
 import { I18nService } from '@core/i18n';
+import { AvatarInicialesComponent } from '@ui/avatar';
 
 const SECCIONES = [
   'appearance',
@@ -54,6 +55,7 @@ type Seccion = (typeof SECCIONES)[number];
     PrivacySectionComponent,
     IconComponent,
     UiSelectComponent,
+    AvatarInicialesComponent,
   ],
   templateUrl: './preferences-tab.html',
   styleUrl: './preferences-tab.css',
