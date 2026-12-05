@@ -78,6 +78,9 @@ jobs:
       - name: Compilar para el dominio personalizado
         run: pnpm exec ng build --configuration production --base-href /
 
+      - name: Fijar la política de seguridad de contenido
+        run: node scripts/fijar-csp.mjs dist/browser public/config.js
+
       - name: Preparar rutas estáticas
         run: node scripts/rutas-estaticas.mjs dist/browser
 
