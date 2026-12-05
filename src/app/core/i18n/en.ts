@@ -3247,7 +3247,6 @@ export default {
   'accounts.section.accountsEmpty': 'No accounts to show.',
   'accounts.section.cards': 'Cards',
   'accounts.section.cardsEmpty': 'No credit cards to show.',
-  'accounts.row.open': 'Open {name}',
   'accounts.card.credit': 'Credit',
   'accounts.card.debt': 'Current debt',
   'accounts.card.available': 'Available credit',

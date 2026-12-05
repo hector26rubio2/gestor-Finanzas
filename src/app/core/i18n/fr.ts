@@ -3290,7 +3290,6 @@ export default {
   'accounts.section.accountsEmpty': 'Aucun compte à afficher.',
   'accounts.section.cards': 'Cartes',
   'accounts.section.cardsEmpty': 'Aucune carte de crédit à afficher.',
-  'accounts.row.open': 'Ouvrir {name}',
   'accounts.card.credit': 'Crédit',
   'accounts.card.debt': 'Dette actuelle',
   'accounts.card.available': 'Crédit disponible',
