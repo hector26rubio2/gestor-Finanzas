@@ -70,6 +70,7 @@ describe('dashboard: reorganizar no es cambiar de visualización', () => {
   it('el panel de diseño no se dibuja vacío para quien solo reorganiza', () => {
     preparar([P.dashboard.ver, P.dashboard.widget.orden.editar, ...VER_WIDGETS]);
     const fixture = TestBed.createComponent(DashboardComponent);
+    fixture.componentInstance.cambiarVista('tablero');
     fixture.componentInstance.customizing.set(true);
     fixture.detectChanges();
 
@@ -85,6 +86,7 @@ describe('dashboard: reorganizar no es cambiar de visualización', () => {
   it('cada KPI de cabecera responde a su propio permiso', () => {
     preparar([P.dashboard.ver, P.dashboard.kpi.gastos]);
     const fixture = TestBed.createComponent(DashboardComponent);
+    fixture.componentInstance.cambiarVista('tablero');
     fixture.detectChanges();
 
     expect(fixture.componentInstance.algunKpi()).toBe(true);

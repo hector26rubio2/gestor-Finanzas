@@ -55,6 +55,7 @@ describe('«ver» es la funcionalidad entera', () => {
   it('con «ver dashboard» y un solo KPI se ve ese KPI y no una explicación', () => {
     preparar([P.dashboard.ver, P.dashboard.kpi.gastos]);
     const fixture = TestBed.createComponent(DashboardComponent);
+    fixture.componentInstance.cambiarVista('tablero');
     fixture.detectChanges();
 
     const raiz = fixture.nativeElement as HTMLElement;
@@ -76,6 +77,7 @@ describe('«ver» es la funcionalidad entera', () => {
   it('con «ver dashboard» y una sola gráfica se ve esa gráfica y ninguna más', () => {
     preparar([P.dashboard.ver, P.dashboard.widget.categorias]);
     const fixture = TestBed.createComponent(DashboardComponent);
+    fixture.componentInstance.cambiarVista('tablero');
     fixture.detectChanges();
 
     const titulos = fixture.componentInstance.widgets().map((w) => w.title);

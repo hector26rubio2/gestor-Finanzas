@@ -1,0 +1,53 @@
+@if (variaciones().length) {
+<section hlmCard class="min-w-0 gap-3 p-4" data-slot="variacion">
+  <h2 class="text-sm font-semibold">{{ i18n.t('summary.variation.title') }}</h2>
+  <table class="w-full text-xs">
+    <thead>
+      <tr class="text-muted-foreground">
+        <th scope="col" class="py-1 text-left font-medium">
+          <span class="sr-only">{{ i18n.t('summary.variation.title') }}</span>
+        </th>
+        <th scope="col" class="py-1 text-right font-medium">{{ i18n.t('summary.variation.previous') }}</th>
+        <th scope="col" class="py-1 text-right font-medium">{{ i18n.t('summary.variation.lastYear') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (fila of variaciones(); track fila.clave) {
+      <tr class="border-t border-border">
+        <th scope="row" class="py-2 text-left text-sm font-medium">{{ fila.etiqueta }}</th>
+        <td
+          class="py-2 text-right text-sm font-semibold tabular-nums"
+          [class]="claseDeVariacion(fila.contraPeriodo, fila.subirEsBueno)"
+        >
+          {{ porcentajeConSigno(fila.contraPeriodo) }}
+        </td>
+        <td
+          class="py-2 text-right text-sm font-semibold tabular-nums"
+          [class]="claseDeVariacion(fila.contraAnio, fila.subirEsBueno)"
+        >
+          {{ porcentajeConSigno(fila.contraAnio) }}
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</section>
+} @if (verMovimientos()) {
+<section hlmCard class="min-w-0 gap-2 p-4" data-slot="gasto-inusual">
+  <h2 class="text-sm font-semibold">{{ i18n.t('summary.unusual.title') }}</h2>
+  @if (inusual(); as caso) {
+  <div class="flex items-start gap-3">
+    <span class="grid size-8 flex-none place-items-center rounded-lg bg-warning/15 text-warning" aria-hidden="true">
+      <fin-icon name="trendUp" />
+    </span>
+    <div class="min-w-0">
+      <p class="truncate text-sm font-medium">{{ caso.movimiento.description }}</p>
+      <p class="text-sm font-semibold tabular-nums">{{ dinero(caso.monto) }}</p>
+      <p class="text-xs text-muted-foreground">{{ i18n.t('summary.unusual.detail', { times: caso.veces }) }}</p>
+    </div>
+  </div>
+  } @else {
+  <p class="text-xs text-muted-foreground">{{ i18n.t('summary.unusual.none') }}</p>
+  }
+</section>
+}

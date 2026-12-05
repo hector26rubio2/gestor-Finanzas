@@ -19,17 +19,13 @@ import { SkeletonComponent } from '@ui/skeleton';
 import { CategoryListComponent } from '../widgets/category-list/category-list';
 import { DatosDelTablero } from '../dashboard-datos';
 import { DashboardPeriodo } from '../periodo/dashboard-periodo';
-import { gastoInusual, tramosDirectos, tramosSemanales, variacionPorcentual } from './resumen-calculos';
+import { ResumenAgendaComponent } from './agenda/agenda';
+import { ResumenDeudoresComponent } from './deudores/deudores';
+import { tramosDirectos, tramosSemanales, variacionPorcentual } from './resumen-calculos';
+import { visualesDelResumen } from './resumen-visuales';
+import { ResumenTarjetasComponent } from './tarjetas/tarjetas';
 
 const PRESUPUESTOS_VISIBLES = 5;
-
-interface FilaDeVariacion {
-  readonly clave: string;
-  readonly etiqueta: string;
-  readonly contraPeriodo: number | null;
-  readonly contraAnio: number | null;
-  readonly subirEsBueno: boolean;
-}
 
 @Component({
   selector: 'fin-resumen',
@@ -43,6 +39,9 @@ interface FilaDeVariacion {
     IconComponent,
     KpiComponent,
     KpiGridComponent,
+    ResumenAgendaComponent,
+    ResumenDeudoresComponent,
+    ResumenTarjetasComponent,
     RouterLink,
     SkeletonComponent,
   ],
@@ -65,19 +64,13 @@ export class ResumenComponent {
     gastos: this.caps.allows(P.dashboard.kpi.gastos),
     balance: this.caps.allows(P.dashboard.kpi.balance),
   }));
-  readonly algunKpi = computed(() => Object.values(this.verKpis()).some(Boolean));
-  readonly verFlujo = computed(() => this.caps.allows(P.dashboard.widget.flujo));
-  readonly verCategorias = computed(() => this.caps.allows(P.dashboard.widget.categorias));
-  readonly verMovimientos = computed(() => this.caps.allows(P.dashboard.tabla.ver));
-  readonly verPresupuestos = computed(() => this.caps.allows(P.cuentas.categorias.listar));
+  readonly visuales = computed(() => visualesDelResumen((permiso) => this.caps.allows(permiso)));
   readonly puedeEditarPresupuestos = computed(() => this.caps.allows(P.cuentas.categorias.editar));
 
   private readonly previo = computed(() => {
     const historial = this.datos().historial();
     return historial.length > 1 ? historial[historial.length - 2] : null;
   });
-  private readonly anioAnterior = computed(() => this.datos().historialAnual()[0] ?? null);
-
   readonly tasaDeAhorro = computed(() => {
     const tasa = this.datos().resumen().tasaDeAhorro;
     return tasa === null ? null : Math.round(tasa);
@@ -96,29 +89,7 @@ export class ResumenComponent {
   readonly cambioDeGastos = computed(() => variacionPorcentual(this.datos().expense(), this.previo()?.expense ?? null));
   readonly cambioDelNeto = computed(() => variacionPorcentual(this.datos().net(), this.previo()?.net ?? null));
 
-  readonly variaciones = computed<readonly FilaDeVariacion[]>(() => {
-    const datos = this.datos();
-    const previo = this.previo();
-    const anio = this.anioAnterior();
-    const filas: FilaDeVariacion[] = [];
-    const agregar = (
-      clave: string,
-      actual: number,
-      base: (punto: NonNullable<typeof previo>) => number,
-      subir: boolean,
-    ) =>
-      filas.push({
-        clave,
-        etiqueta: this.i18n.t(`summary.kpi.${clave}`),
-        contraPeriodo: variacionPorcentual(actual, previo ? base(previo) : null),
-        contraAnio: variacionPorcentual(actual, anio ? base(anio) : null),
-        subirEsBueno: subir,
-      });
-    if (this.verKpis().ingresos) agregar('income', datos.income(), (punto) => punto.income, true);
-    if (this.verKpis().gastos) agregar('expense', datos.expense(), (punto) => punto.expense, false);
-    if (this.verKpis().balance) agregar('net', datos.net(), (punto) => punto.net, true);
-    return filas;
-  });
+  readonly cargandoSinDatos = computed(() => this.datos().cargandoPeriodo() && !this.datos().movements().length);
 
   readonly tramos = computed(() => {
     const datos = this.datos();
@@ -150,8 +121,6 @@ export class ResumenComponent {
     );
   });
 
-  readonly inusual = computed(() => gastoInusual(this.datos().movements()));
-
   private readonly mesDelPresupuesto = computed(() => rangoDelMes(this.periodo.anchor()));
   private readonly gastoDelMes = crearGastoPorCategoria(this.mesDelPresupuesto);
   readonly etiquetaDelMes = computed(() =>
@@ -173,21 +142,10 @@ export class ResumenComponent {
   readonly presupuestosOcultos = computed(() => Math.max(0, this.filasDePresupuestos().length - PRESUPUESTOS_VISIBLES));
 
   constructor() {
-    if (this.verPresupuestos()) void this.presupuestos.asegurarCarga();
+    if (this.visuales().presupuestos) void this.presupuestos.asegurarCarga();
   }
 
   dinero(valor: number): string {
     return this.store.money(valor);
-  }
-
-  porcentajeConSigno(valor: number | null): string {
-    if (valor === null) return this.i18n.t('summary.variation.none');
-    const redondeado = Math.abs(valor) >= 10 ? Math.round(valor) : Math.round(valor * 10) / 10;
-    return `${redondeado > 0 ? '+' : ''}${redondeado} %`;
-  }
-
-  claseDeVariacion(valor: number | null, subirEsBueno: boolean): string {
-    if (valor === null || Math.round(valor * 10) === 0) return 'text-muted-foreground';
-    return valor > 0 === subirEsBueno ? 'text-success' : 'text-destructive';
   }
 }

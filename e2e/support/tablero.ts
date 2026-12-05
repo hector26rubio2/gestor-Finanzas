@@ -168,7 +168,8 @@ export async function kpisRecortados(page: Page): Promise<string[]> {
   );
 }
 
-export const resumenDelPanel = (page: Page): Locator => page.locator('[data-tour=dashboard-filtros] p[role=status]');
+export const resumenDelPanel = (page: Page): Locator =>
+  page.locator('[data-tour=dashboard-filtros] p[role=status]').filter({ hasText: /movimiento/ });
 
 export async function conteoDelResumen(page: Page): Promise<number> {
   const texto = (await resumenDelPanel(page).textContent()) ?? '';
@@ -213,7 +214,7 @@ export async function descripcionesDeLaTabla(page: Page): Promise<string[]> {
   return textos.filter((texto) => texto && !/^No hay registros|^Ningún resultado/.test(texto));
 }
 
-export async function abrirTablero(page: Page, ruta = 'dashboard'): Promise<void> {
+export async function abrirTablero(page: Page, ruta = 'dashboard?vista=tablero'): Promise<void> {
   await ir(page, ruta);
   await expect(page.locator('fin-kpi').first()).toBeVisible();
 }

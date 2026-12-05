@@ -142,7 +142,7 @@
                       <a
                         hlmSidebarMenuSubButton
                         routerLink="/dashboard"
-                        [queryParams]="{ tablero: tablero.id }"
+                        [queryParams]="{ tablero: tablero.id, vista: 'tablero' }"
                         [isActive]="tableros.activo() === tablero.id"
                         [attr.title]="tablero.name"
                         (click)="sidebar.setOpenMobile(false)"

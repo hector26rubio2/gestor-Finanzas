@@ -69,6 +69,7 @@ const inspeccionar = (entidad: EntidadDeGuia): AccionDeGuia => ({ tipo: 'inspecc
 const navegar = (ruta: string, params?: Record<string, string>): AccionDeGuia => ({ tipo: 'navegar', ruta, params });
 const paso = (id: string, tour: string, extra: Partial<Receta> = {}): Receta => ({ id, tour, ...extra });
 
+const EXPLORAR = navegar('dashboard', { vista: 'tablero' });
 const GASTO = abrir({ kind: 'expense', operationType: 'normal' });
 const PRESTAMO_DADO = abrir({ kind: 'expense', operationType: 'loan' });
 
@@ -451,7 +452,7 @@ const RECETAS: readonly RecetaDeGuia[] = [
       paso('vista', 'dashboard-vista', { interactivo: true }),
       paso('periodo', 'dashboard-periodo'),
       paso('filtros', 'dashboard-filtros'),
-      paso('personalizar', 'dashboard-personalizar', { permiso: P.dashboard.widget.orden.editar }),
+      paso('personalizar', 'dashboard-personalizar', { permiso: P.dashboard.widget.orden.editar, antes: EXPLORAR }),
     ],
   },
   {
@@ -461,7 +462,7 @@ const RECETAS: readonly RecetaDeGuia[] = [
     permiso: [P.dashboard.ver, P.dashboard.widget.crear],
     bandera: 'dashboard',
     pasos: [
-      paso('personalizar', 'dashboard-personalizar'),
+      paso('personalizar', 'dashboard-personalizar', { antes: EXPLORAR }),
       paso('panel', 'dashboard-panel', { antes: clic('dashboard-personalizar', 'dashboard-personalizar') }),
       paso('boton', 'dashboard-crear-widget'),
       paso('nombre', 'widget-nombre', { antes: clic('dashboard-crear-widget', 'escape') }),
@@ -479,7 +480,7 @@ const RECETAS: readonly RecetaDeGuia[] = [
     permiso: [P.dashboard.ver, P.dashboard.widget.crear],
     bandera: 'dashboard',
     pasos: [
-      paso('kpis', 'dashboard-kpis'),
+      paso('kpis', 'dashboard-kpis', { antes: EXPLORAR }),
       paso('boton', 'dashboard-crear-kpi', { antes: clic('dashboard-personalizar', 'dashboard-personalizar') }),
       paso('nombre', 'kpi-nombre', { antes: clic('dashboard-crear-kpi', 'escape') }),
       paso('filtro', 'kpi-filtro'),

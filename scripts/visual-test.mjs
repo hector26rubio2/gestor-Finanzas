@@ -10,7 +10,7 @@ const artifacts = join(webRoot, 'artifacts');
 const baseUrl = process.env.UI_TEST_URL ?? 'http://127.0.0.1:4300';
 const routes = [
   'dashboard',
-  'dashboard?vista=resumen',
+  'dashboard?vista=tablero',
   'movements',
   'calendar',
   'accounts',

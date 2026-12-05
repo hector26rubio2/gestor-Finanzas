@@ -1,0 +1,28 @@
+<section hlmCard class="min-w-0 content-start gap-3 p-4" data-slot="tarjetas-por-pagar">
+  <header class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-sm font-semibold">{{ i18n.t('summary.cards.title') }}</h2>
+    @if (puedeVerCuentas()) {
+    <a hlmBtn variant="ghost" size="sm" routerLink="/accounts">
+      {{ i18n.t('summary.cards.manage') }}<fin-icon name="next" />
+    </a>
+    }
+  </header>
+  <fin-saldo-no-confirmado />
+  @if (visibles().length) {
+  <ul class="grid gap-3">
+    @for (fila of visibles(); track fila.cuenta.id) {
+    <li class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
+      <div class="min-w-0">
+        <p class="truncate text-sm font-medium">{{ fila.cuenta.name }}</p>
+        <p class="text-xs text-muted-foreground">{{ vencimiento(fila) }}</p>
+      </div>
+      <b class="text-sm tabular-nums">{{ store.money(fila.deuda, fila.cuenta.currency) }}</b>
+    </li>
+    }
+  </ul>
+  @if (ocultas() > 0) {
+  <p class="text-xs text-muted-foreground">{{ i18n.t('summary.cards.more', { count: ocultas() }) }}</p>
+  } } @else {
+  <p class="text-sm text-muted-foreground">{{ i18n.t('summary.cards.empty') }}</p>
+  }
+</section>

@@ -8,7 +8,7 @@ import { expect, test } from '../support/fixtures';
 
 const rutas = [
   'dashboard',
-  'dashboard?vista=resumen',
+  'dashboard?vista=tablero',
   'movements',
   'calendar',
   'accounts',

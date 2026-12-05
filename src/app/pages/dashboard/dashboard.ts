@@ -5,7 +5,7 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { CdkDropList } from '@angular/cdk/drag-drop';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BienvenidaBetaComponent } from '@features/bienvenida-beta';
 import { periodoDeLaEscala } from '@features/movements/filtros-por-url';
 import { P } from '@core/session';
@@ -30,7 +30,9 @@ import { DashboardLayoutService } from '@shared/tablero/dashboard-layout.service
 import { SelectorDeTablerosComponent } from './tableros/selector-de-tableros';
 import { FlowDefault, WIDGET_MIN_COLS } from '@shared/tablero/dashboard-layout';
 import { FlowItemComponent } from './layout/flow-item/flow-item';
+import { ComparativosComponent } from './comparativos/comparativos';
 import { ResumenComponent } from './resumen/resumen';
+import { visualesDelResumen } from './resumen/resumen-visuales';
 import { sincronizarConLaUrl } from '@core/routing/url-state';
 
 import { WidgetType, Dimension, Widget, TWO_DIMENSION_TYPES } from '@shared/tablero/dashboard.model';
@@ -79,6 +81,7 @@ type VistaDelTablero = (typeof VISTAS_DEL_TABLERO)[number];
     FlowItemComponent,
     CreadorDeWidgetComponent,
     ResumenComponent,
+    ComparativosComponent,
     ConfirmDialogComponent,
   ],
   templateUrl: './dashboard.html',
@@ -97,9 +100,16 @@ export class DashboardComponent extends DashboardKpis {
 
   readonly P = P;
   readonly customizing = signal(false);
-  readonly vista = signal<VistaDelTablero>('tablero');
-  private readonly urlDeLaVista = sincronizarConLaUrl('vista', this.vista, 'tablero', (valor) =>
+  private readonly llegoConTablero = inject(ActivatedRoute).snapshot.queryParamMap.has('tablero');
+  private readonly vistaElegida = signal<VistaDelTablero | ''>('');
+  private readonly urlDeLaVista = sincronizarConLaUrl('vista', this.vistaElegida, '', (valor) =>
     VISTAS_DEL_TABLERO.includes(valor as VistaDelTablero),
+  );
+  private readonly hayVisualesDeResumen = computed(() =>
+    Object.values(visualesDelResumen((permiso) => this.caps.allows(permiso))).some(Boolean),
+  );
+  readonly vista = computed<VistaDelTablero>(
+    () => this.vistaElegida() || (this.llegoConTablero || !this.hayVisualesDeResumen() ? 'tablero' : 'resumen'),
   );
   readonly enResumen = computed(() => this.vista() === 'resumen');
   readonly opcionesDeVista = computed<readonly { value: VistaDelTablero; label: string }[]>(() => [
@@ -107,7 +117,7 @@ export class DashboardComponent extends DashboardKpis {
     { value: 'tablero', label: this.i18n.t('dashboard.view.explore') },
   ]);
   cambiarVista(valor: string): void {
-    if (VISTAS_DEL_TABLERO.includes(valor as VistaDelTablero)) this.vista.set(valor as VistaDelTablero);
+    if (VISTAS_DEL_TABLERO.includes(valor as VistaDelTablero)) this.vistaElegida.set(valor as VistaDelTablero);
   }
   readonly layout = inject(DashboardLayoutService);
   readonly widgetMinCols = WIDGET_MIN_COLS;
@@ -235,6 +245,13 @@ export class DashboardComponent extends DashboardKpis {
       !this.algunKpi() && !this.algunWidget() && !this.caps.allows(P.dashboard.tabla.ver) && !this.puedePersonalizar(),
   );
 
+  private readonly hayVariacion = computed(() =>
+    [P.dashboard.kpi.balance, P.dashboard.kpi.ingresos, P.dashboard.kpi.gastos].some((codigo) =>
+      this.caps.allows(codigo),
+    ),
+  );
+  readonly hayComparativos = computed(() => this.hayVariacion() || this.caps.allows(P.dashboard.tabla.ver));
+
   readonly algunWidget = computed(() =>
     [
       P.dashboard.widget.flujo,
@@ -251,7 +268,7 @@ export class DashboardComponent extends DashboardKpis {
     dimensionKey: (movement, dimension) => this.dimensionKey(movement, dimension),
     typeLabel: (type) => this.typeLabel(type),
     nadaQueMostrar: () => this.nadaQueMostrar(),
-    resumenActivo: () => this.enResumen() && !this.nadaQueMostrar(),
+    comparandoElAnio: () => !this.enResumen() && this.hayVariacion(),
   });
   readonly accountId = this.datos.accountId;
   readonly accountType = this.datos.accountType;
