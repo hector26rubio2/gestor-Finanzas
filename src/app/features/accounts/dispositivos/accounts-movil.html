@@ -1,0 +1,112 @@
+<div class="grid min-w-0 gap-4 pb-4">
+  <fin-saldo-no-confirmado />
+  <fin-tarjeta-destacada
+    data-slot="saldo-total"
+    [etiqueta]="i18n.t('accounts.total.label')"
+    [cifra]="fachada.totalDisponible()"
+  >
+    <p class="mt-2 text-xs opacity-90">{{ i18n.t('accounts.total.debt', { amount: fachada.deudaTotal() }) }}</p>
+  </fin-tarjeta-destacada>
+
+  <div class="flex items-center gap-2" role="search" [attr.aria-label]="i18n.t('accounts.filters.ariaLabel')">
+    <fin-search-field
+      class="min-w-0 flex-1"
+      [value]="fachada.accountQuery()"
+      (valueChange)="fachada.setAccountQuery($event)"
+      [placeholder]="i18n.t('accounts.filters.search.placeholder')"
+      [ariaLabel]="i18n.t('accounts.filters.search.label')"
+    />
+    <button
+      hlmBtn
+      variant="outline"
+      type="button"
+      class="min-h-11 shrink-0 gap-1.5"
+      data-slot="abrir-filtros"
+      (click)="hojaDeFiltros.set(true)"
+    >
+      <fin-icon name="filter" />{{ i18n.t('accounts.filters.open') }}
+    </button>
+  </div>
+  <fin-hoja [(abierta)]="hojaDeFiltros" [titulo]="i18n.t('accounts.filters.sheetTitle')">
+    <div class="grid gap-3">
+      <fin-select
+        [ngModel]="fachada.accountType()"
+        (ngModelChange)="fachada.setAccountType($event)"
+        [options]="fachada.book.accountTypeOptions()"
+        [ariaLabel]="i18n.t('accounts.filters.type.label')"
+      />
+      <p class="text-sm text-muted-foreground" role="status">
+        {{ i18n.t('accounts.filters.resultsCount', { count: fachada.filteredAccounts().length }) }}
+      </p>
+    </div>
+  </fin-hoja>
+
+  <section
+    data-tour="cuentas-tarjetas"
+    data-slot="carrusel-de-tarjetas"
+    class="grid min-w-0 gap-2"
+    [attr.aria-label]="i18n.t('accounts.section.cards')"
+  >
+    <h2 class="text-base font-bold">{{ i18n.t('accounts.section.cards') }}</h2>
+    @if (!fachada.tarjetasListadas().length) {
+    <p class="rounded-card border border-border bg-card p-4 text-sm text-muted-foreground shadow-card">
+      {{ i18n.t('accounts.section.cardsEmpty') }}
+    </p>
+    } @else {
+    <fin-carrusel-paginas [ariaLabel]="i18n.t('accounts.carousel.cards')">
+      @for (tarjeta of fachada.tarjetasListadas(); track tarjeta.id; let posicion = $index) {
+      <div finPagina class="p-1">
+        <fin-tarjeta-credito [tarjeta]="tarjeta" [posicion]="posicion" (elegir)="fachada.elegirCuenta($event.id)" />
+      </div>
+      }
+    </fin-carrusel-paginas>
+    }
+  </section>
+
+  <section
+    data-slot="lista-de-cuentas"
+    class="grid min-w-0 gap-2"
+    [attr.aria-label]="i18n.t('accounts.section.accounts')"
+  >
+    <h2 class="text-base font-bold">{{ i18n.t('accounts.section.accounts') }}</h2>
+    @if (!fachada.cuentasListadas().length) {
+    <p class="rounded-card border border-border bg-card p-4 text-sm text-muted-foreground shadow-card">
+      {{ i18n.t('accounts.section.accountsEmpty') }}
+    </p>
+    } @else {
+    <fin-carrusel-paginas [ariaLabel]="i18n.t('accounts.carousel.accounts')" [etiquetas]="etiquetasDeCuentas()">
+      @for (pagina of paginasDeCuentas(); track $index) {
+      <div finPagina>
+        <ul class="divide-y divide-border overflow-hidden rounded-card border border-border bg-card shadow-card">
+          @for (cuenta of pagina; track cuenta.id) {
+          <li><fin-cuenta-fila [cuenta]="cuenta" (elegir)="fachada.elegirCuenta($event.id)" /></li>
+          }
+        </ul>
+      </div>
+      }
+    </fin-carrusel-paginas>
+    }
+  </section>
+
+  <fin-cuentas-detalle [maximo]="5" />
+
+  <section data-responsive-charts data-slot="graficas" class="min-w-0">
+    <fin-carrusel-paginas
+      [ariaLabel]="i18n.t('accounts.carousel.charts')"
+      [etiquetas]="[i18n.t('accounts.chart.balancesTitle'), fachada.flujoTitulo()]"
+    >
+      <fin-cuentas-grafica-saldos finPagina />
+      <fin-cuentas-grafica-flujo finPagina />
+    </fin-carrusel-paginas>
+  </section>
+
+  <section data-tour="cuentas-kpis" data-slot="indicadores" class="min-w-0">
+    <fin-carrusel-paginas [ariaLabel]="i18n.t('accounts.indicators.label')">
+      @for (desde of indicadores; track desde) {
+      <div finPagina class="grid grid-cols-2 gap-3">
+        <fin-cuentas-indicadores [desde]="desde" [cantidad]="2" />
+      </div>
+      }
+    </fin-carrusel-paginas>
+  </section>
+</div>

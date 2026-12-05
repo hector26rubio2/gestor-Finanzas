@@ -1,12 +1,14 @@
-import { type Provider } from '@angular/core';
+import { type Provider, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { P } from '@core/session';
 import type { Account, Movement } from '@core/state';
 import { todayIso } from '@core/utils/dates';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
+import { Pantalla } from '@ui/pantalla';
+import { AccountsFachada } from './accounts-fachada';
 import { AccountsTabComponent } from './accounts-tab';
 
 const cuenta = (id: string, type: Account['type'], opening: number): Account => ({
@@ -32,10 +34,13 @@ function montar(cuentas: Account[], movimientos: (hoy: string) => Movement[] = (
   const montado = pruebaRender(AccountsTabComponent, {
     session: sesionDe().conCapacidad(P.cuentas.ver, P.movimientos.ver),
     data: datosDe({ accounts: cuentas, movements: movimientos(todayIso()) }),
-    providers: [provideRouter([]) as unknown as Provider],
+    providers: [
+      provideRouter([]) as unknown as Provider,
+      { provide: Pantalla, useValue: { tamano: signal('expandido'), dispositivo: signal('escritorio') } },
+    ],
   });
   montado.cambios();
-  return montado;
+  return { ...montado, component: montado.fixture.debugElement.injector.get(AccountsFachada) };
 }
 
 const series = (opcion: unknown) => (opcion as { series: { type: string; data: unknown[] }[] }).series;
@@ -88,13 +93,20 @@ describe('Cuentas, flujo de gasto', () => {
     expect(valores).toEqual([10000, 20000, 80000]);
   });
 
-  it('la tabla alternativa muestra los mismos datos que la gráfica', () => {
-    const { fixture, cambios } = montar([cuenta('a', 'savings', 500000)], (hoy) => [
+  it('la tabla alternativa muestra los mismos datos que la gráfica', async () => {
+    const { fixture, cambios, estable } = montar([cuenta('a', 'savings', 500000)], (hoy) => [
       gasto('g1', 'a', 'Mercado', 80000, hoy),
       gasto('g2', 'a', 'Transporte', 20000, hoy),
     ]);
     const raiz = fixture.nativeElement as HTMLElement;
-    const boton = [...raiz.querySelectorAll('button')].find((b) => b.textContent!.trim() === 'Ver como tabla')!;
+    const botonDeTabla = () =>
+      [...raiz.querySelectorAll('button')].find((b) => b.textContent!.trim() === 'Ver como tabla');
+    await vi.waitFor(async () => {
+      await estable();
+      cambios();
+      expect(botonDeTabla()).toBeDefined();
+    });
+    const boton = botonDeTabla()!;
 
     boton.click();
     cambios();
