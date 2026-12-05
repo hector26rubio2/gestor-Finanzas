@@ -21,7 +21,7 @@ function browserExecutable() {
 }
 
 async function contar(browser, ruta) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({ locale: 'es-CO', viewport: { width: 1280, height: 900 } });
   const registro = [];
   context.on('request', (peticion) => {
     const url = new URL(peticion.url());

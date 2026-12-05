@@ -17,6 +17,7 @@ const t = (clave: string, params: Record<string, string | number> = {}) =>
 const contexto = {
   t,
   money: (valor: number) => String(valor),
+  number: (valor: number, decimales = 0) => `#${valor.toFixed(decimales)}`,
   accountName: (id: string) => cuentas[id]?.name,
   accountType: (id: string) => cuentas[id]?.type,
 };
@@ -71,6 +72,14 @@ describe('hechosDeCuenta', () => {
     const tarjeta = { ...cuentas['visa'], cutDay: 15, dueDay: 30, limit: 1_000 } as Account;
     expect(new Map(hechosDeCuenta(tarjeta, contexto)).get(deTarjeta[0])).toBe('15');
     deTarjeta.forEach((etiqueta) => expect(etiquetas(tarjeta)).toContain(etiqueta));
+  });
+});
+
+describe('tasa de referencia de una cuenta en dólares', () => {
+  it('se formatea con el idioma de la sesión', () => {
+    const dolares = { ...cuentas['visa'], currency: 'USD', exchangeRate: 4000 } as Account;
+    const etiqueta = es['workspace.inspector.facts.referenceRate' as keyof typeof es] as string;
+    expect(new Map(hechosDeCuenta(dolares, contexto)).get(etiqueta)).toBe('#4000.00');
   });
 });
 

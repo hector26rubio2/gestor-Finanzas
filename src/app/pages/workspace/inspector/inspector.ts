@@ -179,6 +179,7 @@ export class InspectorComponent {
   private readonly contextoDePresentacion = computed<ContextoDePresentacion>(() => ({
     t: (clave, parametros) => this.i18n.t(clave, parametros),
     money: (valor, moneda) => this.store.money(valor, moneda),
+    number: (valor, decimales) => this.store.number(valor, decimales),
     accountName: (id) => this.store.account(id)?.name,
     accountType: (id) => this.store.account(id)?.type,
     fechaLarga: (iso) =>

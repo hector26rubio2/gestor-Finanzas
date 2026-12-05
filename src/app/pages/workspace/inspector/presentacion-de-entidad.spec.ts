@@ -10,6 +10,7 @@ const montos: Record<string, number> = { ahorros: 1500, visa: 300000 };
 const contexto: ContextoDePresentacion = {
   t: (clave, parametros) => (parametros ? `${clave}|${JSON.stringify(parametros)}` : clave),
   money: (valor, moneda = 'COP') => `${moneda} ${valor}`,
+  number: (valor) => String(valor),
   accountName: (id) => (id === 'ahorros' ? 'Ahorros' : id === 'visa' ? 'Visa' : undefined),
   accountType: (id) => (id === 'visa' ? 'credit' : 'savings'),
   fechaLarga: (iso) => `largo:${iso}`,

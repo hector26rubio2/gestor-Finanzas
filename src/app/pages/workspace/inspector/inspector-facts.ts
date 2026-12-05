@@ -9,6 +9,7 @@ type Investment = ViewData['investments'][number];
 export interface InspectorFactsContext {
   t: Translate;
   money: (value: number, currency?: string) => string;
+  number: (value: number, maximumFractionDigits?: number) => string;
   accountName: (id: string) => string | undefined;
   accountType?: (id: string) => Account['type'] | undefined;
 }
@@ -34,7 +35,7 @@ function recurrenciaDe(m: Movement, t: Translate): string {
 
 export function hechosDeMovimiento(
   m: Movement,
-  { t, accountName, accountType }: InspectorFactsContext,
+  { t, accountName, accountType, number }: InspectorFactsContext,
 ): InspectorFact[] {
   return [
     [t('workspace.inspector.facts.date'), m.date],
@@ -63,15 +64,15 @@ export function hechosDeMovimiento(
       t('workspace.inspector.facts.originalCurrency'),
       m.originalCurrency === 'USD'
         ? t('workspace.inspector.facts.originalCurrencyValue', {
-            amount: m.originalAmount ?? 0,
-            rate: m.exchangeRate ?? 0,
+            amount: number(m.originalAmount ?? 0, 2),
+            rate: number(m.exchangeRate ?? 0, 2),
           })
         : 'COP',
     ],
   ];
 }
 
-export function hechosDeCuenta(a: Account, { t, money }: InspectorFactsContext): InspectorFact[] {
+export function hechosDeCuenta(a: Account, { t, money, number }: InspectorFactsContext): InspectorFact[] {
   const hechos: InspectorFact[] = [
     [t('workspace.inspector.facts.lastFour'), a.lastFour ? '•••• ' + a.lastFour : SIN_DATO],
     [t('workspace.inspector.facts.currency'), a.currency],
@@ -79,7 +80,7 @@ export function hechosDeCuenta(a: Account, { t, money }: InspectorFactsContext):
   if (a.currency === 'USD')
     hechos.push([
       t('workspace.inspector.facts.referenceRate'),
-      a.exchangeRate?.toLocaleString('es-CO') ?? t('workspace.inspector.facts.undefined'),
+      a.exchangeRate === undefined ? t('workspace.inspector.facts.undefined') : number(a.exchangeRate, 2),
     ]);
   if (a.type !== 'credit') return hechos;
   return [

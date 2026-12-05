@@ -23,7 +23,7 @@ const sizes = [
 const requestedWidths = process.env.UI_TEST_WIDTHS?.split(',').map(Number);
 try {
   for (const [width, height] of sizes.filter(([width]) => !requestedWidths || requestedWidths.includes(width))) {
-    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
+    const context = await browser.newContext({ locale: 'es-CO', viewport: { width, height }, reducedMotion: 'reduce' });
     const funcionalidades = JSON.parse(
       await readFile(new URL('./fixtures/feature-flags.json', import.meta.url), 'utf8'),
     );

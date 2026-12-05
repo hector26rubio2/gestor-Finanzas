@@ -140,3 +140,7 @@ export function formatNumber(value: number, currency: string, locale: string): s
     maximumFractionDigits: decimals,
   }).format(Number.isFinite(value) ? value : 0);
 }
+
+export function formatDecimal(value: number, locale: string, maximumFractionDigits = 0): string {
+  return new Intl.NumberFormat(locale, { maximumFractionDigits }).format(Number.isFinite(value) ? value : 0);
+}

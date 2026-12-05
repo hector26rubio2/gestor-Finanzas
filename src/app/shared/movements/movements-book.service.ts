@@ -193,8 +193,8 @@ export class MovementsBookService {
       currency:
         m.originalCurrency === 'USD'
           ? this.i18n.t('movements.column.currency.usdRate', {
-              amount: m.originalAmount?.toLocaleString('en-US') ?? '',
-              rate: m.exchangeRate?.toLocaleString('es-CO') ?? '',
+              amount: m.originalAmount === undefined ? '' : this.store.number(m.originalAmount, 2),
+              rate: m.exchangeRate === undefined ? '' : this.store.number(m.exchangeRate, 2),
             })
           : (this.store.account(m.accountId)?.currency ?? 'COP'),
       amount: this.store.money(m.amount),

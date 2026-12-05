@@ -4,7 +4,12 @@ import { notifier } from '@core/notifications/notifier';
 import { Account, accountBalance, createEmptyData, ViewData, SessionUser, Movement, PersonKind } from './view-model';
 import { ApiCategory, ApiNotification } from '@core/api/api-client';
 import type { ApiCard } from '@core/api/cards.api';
-import { baseCurrency as monedaBase, currencyCatalog as catalogoDeMonedas, formatAmount } from '@core/utils/money';
+import {
+  baseCurrency as monedaBase,
+  currencyCatalog as catalogoDeMonedas,
+  formatAmount,
+  formatDecimal,
+} from '@core/utils/money';
 import { I18nService } from '@core/i18n';
 import { EMPTY_KIND_CATALOG } from '@core/utils/movement-kinds';
 import { RUNTIME_CONFIG } from '@core/session/runtime';
@@ -152,6 +157,9 @@ export class AppStore {
   readonly currencyCatalog = catalogoDeMonedas;
   money(value: number, currency = this.baseCurrency()) {
     return formatAmount(value, currency, this.preferences().locale);
+  }
+  number(value: number, maximumFractionDigits = 0) {
+    return formatDecimal(value, this.preferences().locale, maximumFractionDigits);
   }
   account(id: string) {
     return this.data().accounts.find((a) => a.id === id);
