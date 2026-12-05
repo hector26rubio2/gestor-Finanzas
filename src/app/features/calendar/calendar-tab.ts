@@ -20,6 +20,7 @@ import { type FechaDeTarjeta, fechasDeTarjeta } from './fechas-de-tarjeta';
 import { franjasDelDia, horasVisibles } from './franjas-horarias';
 import { type RangoDeFechas, enRango, rangoSiguiente, rangoVisible, tituloDeRango } from './periodos';
 import { efectoEnElDisponible, inicioDeLaProyeccion, saldosProyectados } from './saldo-proyectado';
+import { Pantalla } from '@ui/pantalla';
 
 @Component({
   selector: 'app-calendar-tab',
@@ -33,6 +34,7 @@ export class CalendarTabComponent implements OnInit {
   private readonly capabilities = inject(CAPABILITIES);
   private api = inject(FinanceApiClient);
   private readonly movementsBook = inject(MovementsBookService);
+  private readonly pantalla = inject(Pantalla);
   readonly P = P;
 
   dayClass(day: { iso: string; current: boolean }): string {
@@ -68,8 +70,9 @@ export class CalendarTabComponent implements OnInit {
       label: this.i18n.t(`calendar.view.${value}`),
     })),
   );
-  readonly calendarView = signal<'day' | 'week' | 'month' | 'year'>('month');
-  private readonly urlDelCalendario = sincronizarConLaUrl('vista', this.calendarView, 'month', (v) =>
+  private readonly vistaInicial = this.pantalla.tamano() === 'compacto' ? 'day' : 'month';
+  readonly calendarView = signal<'day' | 'week' | 'month' | 'year'>(this.vistaInicial);
+  private readonly urlDelCalendario = sincronizarConLaUrl('vista', this.calendarView, this.vistaInicial, (v) =>
     ['day', 'week', 'month', 'year'].includes(v),
   );
   readonly calendarMonths = computed(() =>

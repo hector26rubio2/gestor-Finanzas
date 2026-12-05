@@ -27,6 +27,7 @@ const rutas = [
   'movements',
   'calendar',
   'calendar?vista=day',
+  'calendar?vista=month',
   'calendar?vista=week',
   'calendar?vista=year',
   'accounts',

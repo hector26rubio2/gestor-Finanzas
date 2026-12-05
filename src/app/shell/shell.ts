@@ -134,6 +134,7 @@ export class ShellComponent {
   readonly menuAbierto = computed(() => (this.sidebar.isMobile() ? this.mobileOpen() : this.sidebar.open()));
 
   private readonly rutaActual = signal('');
+  readonly mostrarAccionMovimientoMovil = computed(() => ['/dashboard', '/movements'].includes(this.rutaActual()));
 
   constructor() {
     this.seguirRuta(this.router.url);

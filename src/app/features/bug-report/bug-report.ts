@@ -49,9 +49,9 @@ function conexion(): string | null {
 }
 
 const FAB_POSITION_KEY = 'finanzas.bug-report.fab.v1';
-const FAB_SIZE = 52;
+const FAB_SIZE = 44;
 const FAB_MARGIN = 8;
-const FAB_DEFAULT = { right: 88, bottom: 96 };
+const FAB_DEFAULT = { right: 68, bottom: 90 };
 const FAB_DRAG_THRESHOLD = 4;
 
 interface FabPosition {
@@ -60,7 +60,7 @@ interface FabPosition {
 }
 
 function clampFab(position: FabPosition): FabPosition {
-  const mobileSafeBottom = window.innerWidth < 600 ? 96 : FAB_MARGIN;
+  const mobileSafeBottom = window.innerWidth < 600 ? 90 : FAB_MARGIN;
   const maxRight = Math.max(FAB_MARGIN, window.innerWidth - FAB_SIZE - FAB_MARGIN);
   const maxBottom = Math.max(FAB_MARGIN, window.innerHeight - FAB_SIZE - FAB_MARGIN);
   return {

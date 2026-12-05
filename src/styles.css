@@ -348,3 +348,34 @@ body {
 .nav-scroll {
   overscroll-behavior: contain;
 }
+
+[data-slot='dashboard-flow-item']:not([data-editable]) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 20rem;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  [data-slot='topbar'] {
+    position: static;
+    height: calc(3rem + var(--safe-top));
+  }
+
+  #contenido-principal {
+    padding-top: 0.75rem;
+  }
+}
+
+@media (max-width: 599.98px) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
+  select,
+  textarea,
+  [contenteditable='true'] {
+    font-size: 1rem;
+  }
+
+  [data-page='admin'] article,
+  [data-page='admin'] section,
+  [data-page='admin'] fin-table {
+    scroll-margin-top: 7.5rem;
+  }
+}

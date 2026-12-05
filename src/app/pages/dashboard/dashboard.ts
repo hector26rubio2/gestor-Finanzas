@@ -34,6 +34,7 @@ import { ComparativosComponent } from './comparativos/comparativos';
 import { ResumenComponent } from './resumen/resumen';
 import { visualesDelResumen } from './resumen/resumen-visuales';
 import { sincronizarConLaUrl } from '@core/routing/url-state';
+import { Pantalla } from '@ui/pantalla';
 
 import { WidgetType, Dimension, Widget, TWO_DIMENSION_TYPES } from '@shared/tablero/dashboard.model';
 import { DashboardKpis } from './dashboard-kpis';
@@ -87,6 +88,11 @@ type VistaDelTablero = (typeof VISTAS_DEL_TABLERO)[number];
   templateUrl: './dashboard.html',
 })
 export class DashboardComponent extends DashboardKpis {
+  readonly pantalla = inject(Pantalla);
+  readonly filasDeWidgetTabla = computed(() => (this.pantalla.tamano() === 'compacto' ? 2 : 8));
+  readonly filasDeMovimientosRecientes = computed(() =>
+    this.pantalla.tamano() === 'compacto' ? 3 : this.pantalla.tamano() === 'medio' ? 8 : 15,
+  );
   readonly periodo = inject(DashboardPeriodo);
   readonly scale = this.periodo.scale;
   readonly anchor = this.periodo.anchor;

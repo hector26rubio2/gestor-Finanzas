@@ -200,6 +200,11 @@ export class MovementsTabComponent implements OnInit, AfterViewInit, OnDestroy {
         void this.book.loadMovementPage(1);
       });
     });
+    effect(() => {
+      const size = this.pantalla.tamano() === 'compacto' ? 3 : this.pantalla.tamano() === 'medio' ? 10 : 25;
+      if (untracked(this.store.remoteMovementSize) === size) return;
+      untracked(() => this.book.changeMovementPageSize(size));
+    });
   }
 
   private claveActual(): string {

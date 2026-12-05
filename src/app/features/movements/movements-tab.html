@@ -5,7 +5,7 @@
   [attr.aria-label]="i18n.t('movements.kpi.summary.label')"
 >
   <dl
-    class="flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1 max-[599px]:!grid max-[599px]:grid-cols-3 max-[599px]:gap-2"
+    class="flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1 max-[599px]:!grid max-[599px]:grid-cols-2 max-[599px]:gap-x-3 max-[599px]:gap-y-1.5"
   >
     <div class="flex items-baseline gap-2 max-[599px]:!grid max-[599px]:gap-0.5">
       <dt class="text-xs text-muted-foreground">{{ i18n.t('movements.kpi.summary.income') }}</dt>
@@ -15,7 +15,9 @@
       <dt class="text-xs text-muted-foreground">{{ i18n.t('movements.kpi.summary.expense') }}</dt>
       <dd class="font-semibold text-destructive tabular-nums">{{ store.money(gastosMostrados()) }}</dd>
     </div>
-    <div class="flex items-baseline gap-2 max-[599px]:!grid max-[599px]:gap-0.5">
+    <div
+      class="flex items-baseline gap-2 max-[599px]:col-span-2 max-[599px]:!flex max-[599px]:justify-between max-[599px]:gap-2"
+    >
       <dt class="text-xs text-muted-foreground">{{ i18n.t('movements.kpi.summary.net') }}</dt>
       <dd class="font-semibold tabular-nums">{{ store.money(netoMostrado()) }}</dd>
     </div>
@@ -30,7 +32,9 @@
     [attr.aria-expanded]="kpisDesplegados()"
     (click)="kpisDesplegados.set(!kpisDesplegados())"
   >
-    {{ i18n.t(kpisDesplegados() ? 'movements.kpi.summary.collapse' : 'movements.kpi.summary.expand') }}
+    <span class="max-[599px]:sr-only">
+      {{ i18n.t(kpisDesplegados() ? 'movements.kpi.summary.collapse' : 'movements.kpi.summary.expand') }}
+    </span>
     <fin-icon [name]="kpisDesplegados() ? 'chevronUp' : 'chevronDown'" />
   </button>
   }

@@ -3,9 +3,7 @@
 >
   <div
     class="flex min-h-0 flex-col rounded-lg border border-border bg-card max-[599px]:rounded-2xl"
-    [class]="
-      calendarView() === 'day' || calendarView() === 'week' ? 'max-[599px]:h-[min(68dvh,560px)]' : ''
-    "
+    [class]="calendarView() === 'year' ? '' : 'max-[599px]:h-[min(61dvh,540px)]'"
   >
     <header
       class="flex flex-wrap items-center justify-between gap-[9px] px-3.5 py-2.5 max-[599px]:grid max-[599px]:grid-cols-[auto_minmax(0,1fr)_auto]"
@@ -125,10 +123,16 @@
           @if (saldoProyectado(day.iso) !== null) { @let saldo = saldoProyectado(day.iso) ?? 0;
           <small
             data-slot="calendar-balance"
-            class="block w-full shrink-0 text-xs break-words text-muted-foreground tabular-nums"
+            class="block w-full shrink-0 text-xs break-words text-muted-foreground tabular-nums max-[599px]:hidden"
             [class]="saldo < 0 ? 'text-destructive' : ''"
             [attr.title]="i18n.t('calendar.balance.projected', { amount: store.money(saldo) })"
             >{{ saldoCompacto(saldo) }}</small
+          >
+          } @if (store.dayMoves(day.iso).length) {
+          <span
+            aria-hidden="true"
+            class="mt-1 hidden size-5 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary max-[599px]:grid"
+            >{{ store.dayMoves(day.iso).length }}</span
           >
           } @for (fecha of tarjetasDelDia(day.iso); track fecha.tarjetaId + fecha.tipo) {
           <span
@@ -140,13 +144,13 @@
           } @for (m of store.dayMoves(day.iso).slice(0, calendarView() === 'day' ? 8 : 2); track m.id) {
           <span
             data-slot="calendar-movement"
-            class="mt-[5px] block w-full shrink-0 text-xs break-words @max-[4rem]:size-2 @max-[4rem]:rounded-full @max-[4rem]:bg-current"
+            class="mt-[5px] block w-full shrink-0 text-xs break-words @max-[4rem]:size-2 @max-[4rem]:rounded-full @max-[4rem]:bg-current max-[599px]:hidden"
             [class]="m.amount > 0 ? 'text-success' : 'text-destructive'"
             [attr.title]="m.description"
             ><span class="block @max-[4rem]:sr-only">{{ m.description }}</span></span
           >
           } @if (store.dayMoves(day.iso).length > (calendarView() === 'day' ? 8 : 2)) {
-          <em class="mt-[5px] block w-full shrink-0 text-xs break-words text-primary not-italic"
+          <em class="mt-[5px] block w-full shrink-0 text-xs break-words text-primary not-italic max-[599px]:hidden"
             >{{ i18n.t('calendar.day.more', { count: store.dayMoves(day.iso).length - (calendarView() === 'day' ? 8 : 2)
             }) }}</em
           >
@@ -178,7 +182,7 @@
               class="h-auto justify-start px-1.5 py-1 text-start text-xs font-semibold capitalize"
               [class]="day.iso === store.selectedCalendarDate() ? 'text-primary' : ''"
               [attr.aria-pressed]="day.iso === store.selectedCalendarDate()"
-              [attr.aria-label]="i18n.t('calendar.day.ariaLabel', { label: day.label, count: day.total })"
+              [attr.aria-label]="day.titulo + ', ' + i18n.t('calendar.day.ariaLabel', { label: day.label, count: day.total })"
               (click)="selectCalendarDay(day.iso)"
             >
               {{ day.titulo }}
@@ -244,7 +248,7 @@
   </div>
   <aside
     data-tour="calendario-agenda"
-    class="overflow-auto rounded-lg border border-border bg-card p-[18px] [scrollbar-width:none] max-[599px]:mt-3.5 max-[599px]:rounded-2xl max-[599px]:p-4 [&::-webkit-scrollbar]:hidden"
+    class="overflow-auto rounded-lg border border-border bg-card p-[18px] [scrollbar-width:none] max-[599px]:mt-2.5 max-[599px]:max-h-[24dvh] max-[599px]:overscroll-contain max-[599px]:rounded-2xl max-[599px]:p-3.5 [&::-webkit-scrollbar]:hidden"
   >
     <fin-zona-de-carga
       tipo="lista"

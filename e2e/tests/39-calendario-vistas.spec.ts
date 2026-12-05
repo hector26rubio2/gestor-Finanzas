@@ -59,7 +59,7 @@ async function irAFecha(page: Page, anioElegido: number, diaElegido: number): Pr
 }
 
 async function irAlCalendario(page: Page, vista: Vista): Promise<void> {
-  await ir(page, vista === 'month' ? 'calendar' : `calendar?vista=${vista}`);
+  await ir(page, `calendar?vista=${vista}`);
   await listo(page);
 }
 

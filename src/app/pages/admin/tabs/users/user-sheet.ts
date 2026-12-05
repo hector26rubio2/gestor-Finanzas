@@ -112,7 +112,12 @@ import { RESOURCE_FEATURE } from '@pages/admin/permission-picker/permission-sect
               <b class="text-xs uppercase tracking-wide text-muted-foreground">{{ labels.resource(group.name) }}</b>
               <div class="flex flex-wrap gap-1.5">
                 @for (permission of group.items; track permission.code) {
-                  <span hlmBadge variant="outline" [attr.title]="permission.code">
+                  <span
+                    hlmBadge
+                    variant="outline"
+                    class="max-w-full whitespace-normal [overflow-wrap:anywhere]"
+                    [attr.title]="permission.code"
+                  >
                     <fin-icon name="check" class="[--icon-size:12px]" />{{ permission.description }}
                   </span>
                 }

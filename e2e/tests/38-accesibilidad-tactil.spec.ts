@@ -44,6 +44,25 @@ for (const ancho of [360, 390]) {
   });
 }
 
+test.describe('Tablero en modo personalizar · tableta', () => {
+  test.use({ viewport: tamanos[1].viewport, hasTouch: true, isMobile: true });
+
+  test('ACC-04 el asa de arrastre no queda recortada por la tarjeta', async ({ page }) => {
+    await ir(page, 'dashboard?vista=tablero');
+    await page.locator('[data-tour=dashboard-personalizar]').first().click();
+    const asa = page.locator('[cdkdraghandle]').first();
+    await asa.evaluate((nodo) => nodo.scrollIntoView({ block: 'center' }));
+    await expect
+      .poll(() =>
+        asa.evaluate((nodo) => {
+          const caja = nodo.getBoundingClientRect();
+          return nodo.contains(document.elementFromPoint(caja.left + caja.width / 2, caja.top + 4));
+        }),
+      )
+      .toBe(true);
+  });
+});
+
 const temas = ['light', 'dark', 'ocean', 'sand', 'berry'] as const;
 const pantallasDeContraste = [
   'dashboard',

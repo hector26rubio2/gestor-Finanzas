@@ -36,6 +36,7 @@ import { UserSheetComponent } from './user-sheet';
           [columns]="columns()"
           [rows]="rows()"
           [pageSize]="15"
+          [showFooter]="false"
           [tableLabel]="i18n.t('admin.users.title')"
           (rowSelected)="open($event['id'])"
         >

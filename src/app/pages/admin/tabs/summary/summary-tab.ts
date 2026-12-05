@@ -34,9 +34,13 @@ interface SummaryKpi {
   ],
   host: { class: 'flex min-w-0 flex-col gap-4' },
   template: `
-    <section class="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+    <section
+      class="no-scrollbar grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 max-[599px]:flex max-[599px]:snap-x max-[599px]:snap-mandatory max-[599px]:overflow-x-auto"
+    >
       @for (kpi of kpis(); track kpi.label) {
-        <article class="flex items-center gap-4 rounded-xl border border-border bg-card px-5 py-4">
+        <article
+          class="flex items-center gap-4 rounded-xl border border-border bg-card px-5 py-4 max-[599px]:min-w-[78%] max-[599px]:snap-center max-[599px]:px-4 max-[599px]:py-3"
+        >
           <span
             class="grid size-11 shrink-0 place-items-center rounded-xl"
             [class]="kpi.warn ? 'bg-warning/15 text-warning' : 'bg-accent text-primary'"
@@ -51,7 +55,37 @@ interface SummaryKpi {
         </article>
       }
     </section>
-    <app-admin-panel [title]="i18n.t('admin.summary.users.title')" [subtitle]="i18n.t('admin.summary.users.subtitle')">
+    <section class="hidden grid-cols-3 gap-2 max-[599px]:grid">
+      <button
+        hlmBtn
+        variant="outline"
+        class="h-auto min-h-20 flex-col gap-2 whitespace-normal px-2 py-3 text-xs"
+        (click)="store.tab.set('users')"
+      >
+        <fin-icon name="people" class="text-primary [--icon-size:21px]" />{{ i18n.t('admin.tabs.users') }}
+      </button>
+      <button
+        hlmBtn
+        variant="outline"
+        class="h-auto min-h-20 flex-col gap-2 whitespace-normal px-2 py-3 text-xs"
+        (click)="store.tab.set('organizations')"
+      >
+        <fin-icon name="organization" class="text-primary [--icon-size:21px]" />{{ i18n.t('admin.tabs.organizations') }}
+      </button>
+      <button
+        hlmBtn
+        variant="outline"
+        class="h-auto min-h-20 flex-col gap-2 whitespace-normal px-2 py-3 text-xs"
+        (click)="store.tab.set('audit')"
+      >
+        <fin-icon name="list" class="text-primary [--icon-size:21px]" />{{ i18n.t('admin.tabs.audit') }}
+      </button>
+    </section>
+    <app-admin-panel
+      class="max-[599px]:hidden"
+      [title]="i18n.t('admin.summary.users.title')"
+      [subtitle]="i18n.t('admin.summary.users.subtitle')"
+    >
       <button panelActions hlmBtn variant="outline" size="sm" (click)="store.tab.set('users')">
         {{ i18n.t('admin.summary.accessControl.manage') }}
       </button>
@@ -83,8 +117,11 @@ interface SummaryKpi {
         </fin-table>
       </app-admin-grid>
     </app-admin-panel>
-    <section class="grid items-stretch gap-4 xl:grid-cols-2">
+    <section
+      class="grid items-stretch gap-4 xl:grid-cols-2 max-[599px]:hidden min-[600px]:max-[1199px]:flex min-[600px]:max-[1199px]:snap-x min-[600px]:max-[1199px]:overflow-x-auto"
+    >
       <app-admin-panel
+        class="min-[600px]:max-[1199px]:min-w-[34rem] min-[600px]:max-[1199px]:snap-start"
         [title]="i18n.t('admin.summary.organizations.title')"
         [subtitle]="i18n.t('admin.summary.organizations.subtitle')"
       >
@@ -113,6 +150,7 @@ interface SummaryKpi {
         </app-admin-grid>
       </app-admin-panel>
       <app-admin-panel
+        class="min-[600px]:max-[1199px]:min-w-[34rem] min-[600px]:max-[1199px]:snap-start"
         [title]="i18n.t('admin.summary.recentActivity.title')"
         [subtitle]="i18n.t('admin.summary.recentActivity.subtitle')"
       >
