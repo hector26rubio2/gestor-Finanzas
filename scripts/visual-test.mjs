@@ -221,8 +221,7 @@ async function exerciseInteractions(page) {
     assert(renderedRows === Number(size), `The table did not render ${size} rows (rendered ${renderedRows})`);
   }
 
-  await page.locator('hlm-toggle-group button[aria-pressed]').nth(1).click();
-  const cardTrigger = page.getByRole('button', { name: 'Ver extracto y detalle' });
+  const cardTrigger = page.locator('[data-slot="fila-de-cuenta"]').first();
   await cardTrigger.focus();
   await cardTrigger.press('Enter');
   const inspector = page.locator('[data-slot="sheet-content"]');

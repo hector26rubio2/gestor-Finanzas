@@ -17,20 +17,33 @@ import { sincronizarConLaUrl } from '@core/routing/url-state';
 import { esCuentaValida, esPeriodoValido } from './filtros-por-url';
 import { FormsModule } from '@angular/forms';
 import { toCsv, downloadCsv, sumBy, addDaysToIso, addMonthsToIso } from '@core/utils';
-import { KpiGridComponent } from '@ui/kpi-grid';
 import { TableZoneComponent } from '@ui/table-zone';
 import { TAB_PAGE_HOST_CLASS } from '@shared/tab-page-layout';
-import { DataTableComponent } from '@ui/data-table';
+import { DataTableComponent, FinTableCellDirective, TABLE_ALL_FIELDS, TableFilter } from '@ui/data-table';
 import { SkeletonComponent } from '@ui/skeleton';
-import { KpiComponent } from '@ui/kpi';
+import { IndicadorComponent } from '@ui/indicador';
+import { PanelDerechoComponent, PanelSeccionComponent } from '@ui/panel-derecho';
+import { BarraDeAvanceComponent } from '@ui/barra-de-avance';
+import { ChipEstadoComponent, ChipFiltroComponent } from '@ui/chips';
+import { CategoryIconComponent } from '@ui/category-icon';
+import { FilaMovimientoComponent, TipoDeImporte, agruparPorDia } from '@ui/fila-movimiento';
+import { PagerComponent } from '@ui/pager';
+import { SearchFieldComponent } from '@ui/search-field';
 import { ListaYDetalleComponent } from '@ui/lista-y-detalle';
 import { Pantalla, esEscritorio, type TamanoDePantalla } from '@ui/pantalla';
+import {
+  categoriasFrecuentes,
+  filtrarPorCategoria,
+  filtrarPorTexto,
+  periodosRapidos,
+  principalesCategoriasDeGasto,
+} from './lista-movil';
 import { IconComponent } from '@ui/icon/icon';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { longestInstallmentDebt, recurringExpenseCount, topSpendingCategory } from './movement-insights';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { P } from '@core/session';
-import { CAPABILITIES, AppStore } from '@core/state';
+import { CAPABILITIES, AppStore, esGasto, esIngreso } from '@core/state';
 import { I18nService } from '@core/i18n';
 import type { Movement } from '@core/state';
 import { monthRange } from '@core/api';
@@ -54,6 +67,17 @@ export function movementsKpiHintKey(kpi: MovementsKpi): string {
 }
 
 const DIAS_MAXIMOS_DEL_RESUMEN = 3650;
+const ID_DE_BUSQUEDA_MOVIL = 'busqueda-movil';
+const CATEGORIAS_EN_CHIPS = 6;
+const CATEGORIAS_EN_EL_PANEL = 5;
+const ESPERA_DE_BUSQUEDA_MS = 400;
+const FILAS_EN_MOVIL = 20;
+
+export function tipoDeImporte(movimiento: Parameters<typeof esGasto>[0]): TipoDeImporte {
+  if (esGasto(movimiento)) return 'gasto';
+  if (esIngreso(movimiento)) return 'ingreso';
+  return 'neutro';
+}
 
 export function columnasOcultasConDetalle(
   columnas: readonly { key: string; prioridad?: 1 | 2 | 3 }[],
@@ -77,8 +101,17 @@ export function kpisDesplegadosDeEntrada(tamano: TamanoDePantalla): boolean {
     CommonModule,
     FormsModule,
     DataTableComponent,
-    KpiComponent,
-    KpiGridComponent,
+    FinTableCellDirective,
+    IndicadorComponent,
+    PanelDerechoComponent,
+    PanelSeccionComponent,
+    BarraDeAvanceComponent,
+    ChipEstadoComponent,
+    ChipFiltroComponent,
+    CategoryIconComponent,
+    FilaMovimientoComponent,
+    PagerComponent,
+    SearchFieldComponent,
     TableZoneComponent,
     UiSelectComponent,
     SkeletonComponent,
@@ -95,6 +128,8 @@ export class MovementsTabComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly i18n = inject(I18nService);
   private readonly pantalla = inject(Pantalla);
   protected readonly lista = inject(ListaYDetalleComponent, { optional: true });
+  readonly compacto = computed(() => this.pantalla.tamano() === 'compacto');
+  readonly ultra = computed(() => this.pantalla.tamano() === 'ultra');
   readonly kpisDesplegados = signal(kpisDesplegadosDeEntrada(this.pantalla.tamano()));
   readonly kpisEnUnaLinea = computed(
     () => this.pantalla.tamano() === 'compacto' || !this.kpisDesplegados() || (this.lista?.detalleAcoplado() ?? false),
@@ -205,7 +240,8 @@ export class MovementsTabComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     });
     effect(() => {
-      const size = this.pantalla.tamano() === 'compacto' ? 3 : this.pantalla.tamano() === 'medio' ? 10 : 25;
+      const size =
+        this.pantalla.tamano() === 'compacto' ? FILAS_EN_MOVIL : this.pantalla.tamano() === 'medio' ? 10 : 25;
       if (untracked(this.store.remoteMovementSize) === size) return;
       untracked(() => this.book.changeMovementPageSize(size));
     });
@@ -220,6 +256,7 @@ export class MovementsTabComponent implements OnInit, AfterViewInit, OnDestroy {
     this.headerActions.importMovements.set(() => this.importarAbierto.set(true));
   }
   ngOnDestroy(): void {
+    clearTimeout(this.temporizadorDeBusqueda);
     this.headerActions.exportMovements.set(null);
     this.headerActions.importMovements.set(null);
     const habiaCuenta = this.store.accountFilter() !== 'all';
@@ -266,6 +303,92 @@ export class MovementsTabComponent implements OnInit, AfterViewInit, OnDestroy {
     const anio = this.periodYear();
     if (anio === 'all') return;
     this.store.period.set(mes === 'all' ? anio : `${anio}-${mes}`);
+    this.loadMovementPage(1);
+  }
+  readonly busqueda = signal('');
+  readonly categoriaElegida = signal<string | null>(null);
+  readonly otroPeriodoAbierto = signal(false);
+  private temporizadorDeBusqueda: ReturnType<typeof setTimeout> | undefined;
+  readonly periodosDeChips = computed(() =>
+    periodosRapidos(this.store.hoy()).map((rapido) => ({
+      ...rapido,
+      label: this.i18n.t(`movements.chips.period.${rapido.id}`),
+    })),
+  );
+  private readonly movimientosCargados = computed(() => this.book.movementRows().map((fila) => fila.raw));
+  readonly categoriasDeChips = computed(() => categoriasFrecuentes(this.movimientosCargados(), CATEGORIAS_EN_CHIPS));
+  private readonly categoriasPorNombre = computed(
+    () => new Map(this.store.categories().map((categoria) => [categoria.name, categoria])),
+  );
+  readonly movimientosMoviles = computed(() =>
+    filtrarPorTexto(filtrarPorCategoria(this.book.movementRows(), this.categoriaElegida()), this.busqueda()).map(
+      (fila) => fila.raw,
+    ),
+  );
+  readonly gruposMoviles = computed(() =>
+    agruparPorDia(this.movimientosMoviles(), this.store.hoy(), this.store.preferences().locale, {
+      hoy: this.i18n.t('day.today'),
+      ayer: this.i18n.t('day.yesterday'),
+    }),
+  );
+  readonly categoriasDelPanel = computed(() =>
+    principalesCategoriasDeGasto(this.movimientosCargados(), CATEGORIAS_EN_EL_PANEL).map((fila) => ({
+      ...fila,
+      color: this.categoriasPorNombre().get(fila.category)?.color ?? null,
+    })),
+  );
+  readonly etiquetaDelPeriodo = computed(() => {
+    const periodo = this.store.period();
+    if (periodo === 'all') return this.i18n.t('movements.chips.period.todo');
+    if (periodo.length === 4) return periodo;
+    const fecha = new Date(`${periodo}-01T12:00:00Z`);
+    const texto = new Intl.DateTimeFormat(this.store.preferences().locale, {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(fecha);
+    return texto.charAt(0).toLocaleUpperCase() + texto.slice(1);
+  });
+
+  readonly desdeMovil = computed(() =>
+    this.store.remoteMovementTotal() ? (this.store.remoteMovementPage() - 1) * this.store.remoteMovementSize() + 1 : 0,
+  );
+  readonly hastaMovil = computed(() =>
+    Math.min(this.store.remoteMovementPage() * this.store.remoteMovementSize(), this.store.remoteMovementTotal()),
+  );
+
+  iconoDe(categoria: string): string {
+    return this.categoriasPorNombre().get(categoria)?.icon ?? 'tag';
+  }
+  colorDe(categoria: string): string | null {
+    return this.categoriasPorNombre().get(categoria)?.color ?? null;
+  }
+  tipoDe(movimiento: Movement): TipoDeImporte {
+    return tipoDeImporte(movimiento);
+  }
+  importeDe(movimiento: Movement): string {
+    return this.store.money(Math.abs(movimiento.amount));
+  }
+  abrirMovimiento(id: string): void {
+    this.book.inspectMovement({ id });
+  }
+  elegirPeriodo(periodo: string): void {
+    this.store.period.set(periodo);
+    this.loadMovementPage(1);
+  }
+  elegirCategoria(categoria: string | null): void {
+    this.categoriaElegida.set(categoria);
+  }
+  buscar(texto: string): void {
+    this.busqueda.set(texto);
+    clearTimeout(this.temporizadorDeBusqueda);
+    const espera = texto.trim() ? ESPERA_DE_BUSQUEDA_MS : 0;
+    this.temporizadorDeBusqueda = setTimeout(() => this.fijarBusqueda(texto.trim()), espera);
+  }
+  private fijarBusqueda(texto: string): void {
+    const otros = this.book.pinned().filter((filtro) => filtro.id !== ID_DE_BUSQUEDA_MOVIL);
+    const busqueda: TableFilter[] = texto ? [{ id: ID_DE_BUSQUEDA_MOVIL, field: TABLE_ALL_FIELDS, value: texto }] : [];
+    this.book.pinned.set([...otros, ...busqueda]);
     this.loadMovementPage(1);
   }
   ngAfterViewInit(): void {

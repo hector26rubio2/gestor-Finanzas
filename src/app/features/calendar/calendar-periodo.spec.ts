@@ -70,7 +70,9 @@ const nombres = (raiz: HTMLElement, selector: string) =>
   [...raiz.querySelectorAll(selector)].map((nodo) => nodo.textContent?.trim() ?? '');
 
 const compromisos = (raiz: HTMLElement, grupo: string) =>
-  nombres(raiz, `[data-tour="${grupo}"] [data-slot="agenda-item"] span`).map((texto) => texto.replace(/\s+/g, ' '));
+  nombres(raiz, `[data-tour="${grupo}"] [data-slot="agenda-item"] [data-slot="agenda-texto"]`).map((texto) =>
+    texto.replace(/\s+/g, ' '),
+  );
 
 describe('calendario, recurrentes y compromisos según el periodo', () => {
   beforeEach(() => {
