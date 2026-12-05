@@ -29,6 +29,7 @@ import { ChartCardComponent, ChartThemeService, barrasHorizontales } from '@ui/c
     ZonaDeCargaComponent,
   ],
   templateUrl: './people-tab.html',
+  styleUrl: './people-tab.css',
   host: { class: `${TAB_PAGE_HOST_CLASS} overflow-y-auto` },
 })
 export class PeopleTabComponent {

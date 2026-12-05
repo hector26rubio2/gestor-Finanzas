@@ -27,6 +27,11 @@
           [ariaLabel]="i18n.t('reports.periodSelectAriaLabel')"
       /></label>
       <p class="text-xs text-muted-foreground max-[599px]:hidden">{{ i18n.t('reports.traceabilityNote') }}</p>
+      @if (can(P.reportes.exportar)) {
+      <button hlmBtn variant="outline" type="button" class="reports-export" (click)="exportReport()">
+        <fin-icon name="download" /> {{ i18n.t('reports.exportButton') }}
+      </button>
+      }
     </section>
     @if (cargando() && !reportMovements().length) {
     <fin-skeleton tipo="kpi" [filas]="4" />

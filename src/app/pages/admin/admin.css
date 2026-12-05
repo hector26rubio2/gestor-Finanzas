@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+[data-page='admin'] > nav {
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+[data-page='admin'] > nav button[data-active='true'] {
+  color: var(--accent-contrast);
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #a45cff));
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+@media (min-width: 600px) {
+  :host ::ng-deep fin-kpi {
+    min-height: 7.25rem;
+  }
+}
+
+@media (max-width: 599px) {
+  [data-page='admin'] {
+    gap: 0.75rem;
+  }
+
+  [data-page='admin'] > header p {
+    font-size: 0.75rem;
+  }
+
+  [data-page='admin'] > nav {
+    border-radius: 0.875rem;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1279px) {
+  [data-page='admin'] > nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  [data-page='admin'] {
+    display: grid;
+    grid-template-columns: minmax(12rem, 14rem) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  [data-page='admin'] > header {
+    grid-column: 1 / -1;
+  }
+
+  [data-page='admin'] > nav {
+    position: sticky;
+    top: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  [data-page='admin'] > nav button {
+    justify-content: flex-start;
+  }
+
+  [data-page='admin'] > div {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 1920px) {
+  [data-page='admin'] {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}

@@ -56,6 +56,7 @@ type Seccion = (typeof SECCIONES)[number];
     UiSelectComponent,
   ],
   templateUrl: './preferences-tab.html',
+  styleUrl: './preferences-tab.css',
   host: { class: TAB_PAGE_HOST_CLASS },
 })
 export class PreferencesTabComponent implements OnInit {

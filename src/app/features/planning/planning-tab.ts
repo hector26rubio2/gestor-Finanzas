@@ -69,6 +69,7 @@ interface Metrica {
   ],
   providers: [SimuladorDePlanificacion],
   templateUrl: './planning-tab.html',
+  styleUrl: './planning-tab.css',
   host: { class: TAB_PAGE_HOST_CLASS },
 })
 export class PlanningTabComponent {

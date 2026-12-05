@@ -8,6 +8,7 @@
 >
   <fin-kpi-grid data-tour="inversiones-kpis">
     <fin-kpi
+      class="portfolio-hero"
       [label]="i18n.t('portfolio.kpi.available.label')"
       icon="wallet"
       [value]="store.money(store.available() - store.debt())"

@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { ExploradorDeReportesComponent } from './explorador/explorador';
@@ -30,6 +31,7 @@ import { HEALTHY_UTILIZATION_PERCENT, creditCards, nextCardDue } from '@features
   imports: [
     SaldoNoConfirmadoComponent,
     FormsModule,
+    HlmButton,
     HlmCard,
     HlmTabsImports,
     ExploradorDeReportesComponent,
@@ -41,6 +43,7 @@ import { HEALTHY_UTILIZATION_PERCENT, creditCards, nextCardDue } from '@features
     UiSelectComponent,
   ],
   templateUrl: './reports-tab.html',
+  styleUrl: './reports-tab.css',
   host: { class: TAB_PAGE_HOST_CLASS },
 })
 export class ReportsTabComponent implements OnInit, OnDestroy {

@@ -1,3 +1,12 @@
+@if (store.user(); as usuario) {
+<article class="preferences-profile" aria-labelledby="preferences-profile-name">
+  <span class="preferences-avatar" aria-hidden="true">{{ usuario.name.slice(0, 2).toUpperCase() }}</span>
+  <span class="min-w-0">
+    <strong id="preferences-profile-name" class="block truncate">{{ usuario.name }}</strong>
+    <small class="block truncate text-muted-foreground">{{ usuario.email }}</small>
+  </span>
+</article>
+}
 <hlm-tabs class="flex min-h-0 flex-1 flex-col gap-4" [tab]="seccion()" (tabActivated)="seccion.set($any($event))">
   <hlm-tabs-list
     data-tour="preferencias-secciones"

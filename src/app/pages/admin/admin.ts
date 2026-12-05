@@ -32,6 +32,7 @@ import { UsersTabComponent } from './tabs/users/users-tab';
     IconComponent,
   ],
   providers: [ADMIN_STORE_PROVIDERS],
+  styleUrl: './admin.css',
   template: `
     <div class="flex w-full min-w-0 flex-col gap-4" data-page="admin">
       <header data-tour="admin-titulo" class="max-[599px]:px-1">

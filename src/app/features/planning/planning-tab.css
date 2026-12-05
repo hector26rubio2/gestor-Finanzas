@@ -1,0 +1,65 @@
+:host {
+  min-width: 0;
+}
+
+hlm-tabs {
+  min-width: 0;
+}
+
+:host ::ng-deep [data-tour='planificacion-pestanas'] {
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: var(--card);
+  padding: 0.25rem;
+}
+
+:host ::ng-deep [data-tour='planificacion-pestanas'] button {
+  min-height: 2.75rem;
+  border-radius: 0.65rem;
+}
+
+:host ::ng-deep [data-tour='planificacion-pestanas'] button[data-state='active'] {
+  color: var(--accent-contrast);
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #a45cff));
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+@media (max-width: 599px) {
+  :host ::ng-deep [data-responsive-planning] {
+    gap: 0.75rem;
+  }
+
+  :host ::ng-deep [data-tour='planificacion-parametros'] {
+    border-radius: 1rem;
+    box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 7%, transparent);
+  }
+
+  :host ::ng-deep [data-tour='planificacion-resultados'] article {
+    min-height: 7rem;
+    border-radius: 1rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  :host ::ng-deep [data-responsive-planning] {
+    grid-template-columns: minmax(21rem, 0.72fr) minmax(0, 1.5fr);
+  }
+
+  :host ::ng-deep [data-tour='planificacion-parametros'] {
+    position: sticky;
+    top: 0;
+    max-height: calc(100dvh - 8rem);
+    overflow-y: auto;
+  }
+}
+
+@media (min-width: 1920px) {
+  :host ::ng-deep [data-responsive-planning] {
+    grid-template-columns: minmax(24rem, 0.7fr) minmax(0, 1.7fr);
+    gap: 1.25rem;
+  }
+
+  :host ::ng-deep [data-tour='planificacion-resultados'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

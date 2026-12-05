@@ -1,0 +1,72 @@
+:host {
+  min-width: 0;
+}
+
+.preferences-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  flex: none;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.preferences-avatar {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 750;
+}
+
+:host ::ng-deep [data-tour='preferencias-secciones'] {
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: var(--card);
+  padding: 0.25rem;
+}
+
+:host ::ng-deep [data-tour='preferencias-secciones'] button {
+  min-height: 2.75rem;
+  border-radius: 0.65rem;
+}
+
+:host ::ng-deep [data-tour='preferencias-secciones'] button[data-state='active'] {
+  color: var(--accent-contrast);
+  background: var(--accent);
+}
+
+@media (max-width: 599px) {
+  .preferences-profile {
+    padding: 0.875rem;
+  }
+
+  :host ::ng-deep [hlmcard] {
+    border-radius: 1rem;
+    padding: 1rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .preferences-profile {
+    max-width: 30rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  :host ::ng-deep [hlmtabscontent='appearance'] > div {
+    grid-template-columns: minmax(0, 2fr) minmax(22rem, 0.8fr);
+    gap: 1.25rem;
+  }
+
+  :host ::ng-deep [hlmtabscontent='categories'] ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

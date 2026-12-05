@@ -28,6 +28,7 @@ export const TAMANO_DE_PAGINA_DE_AVISOS = 20;
   selector: 'app-notifications-tab',
   imports: [HlmButton, HlmToggleGroupImports, IconComponent, EmptyStateComponent, ZonaDeCargaComponent],
   templateUrl: './notifications-tab.html',
+  styleUrl: './notifications-tab.css',
 })
 export class NotificationsTabComponent implements OnInit, OnDestroy {
   readonly store = inject(AppStore);

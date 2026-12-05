@@ -1,0 +1,84 @@
+:host {
+  min-width: 0;
+}
+
+.portfolio-hero {
+  color: var(--accent-contrast);
+  background:
+    radial-gradient(circle at 88% 18%, color-mix(in srgb, white 24%, transparent) 0 18%, transparent 19%),
+    linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 68%, #9d55ff));
+  border-color: transparent;
+  box-shadow: 0 16px 38px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+:host ::ng-deep .portfolio-hero .text-muted-foreground {
+  color: color-mix(in srgb, var(--accent-contrast) 82%, transparent);
+}
+
+@media (min-width: 600px) {
+  fin-kpi {
+    min-height: 7.25rem;
+  }
+}
+
+@media (max-width: 599px) {
+  fin-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .portfolio-hero {
+    grid-column: 1 / -1;
+    min-height: 7.25rem;
+    border-radius: 1rem;
+  }
+
+  fin-table-zone,
+  fin-chart-card {
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 1280px) {
+  :host {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(28rem, 1.1fr);
+    align-content: start;
+    gap: 1rem;
+  }
+
+  :host > fin-zona-de-carga:first-child,
+  :host > fin-table-zone {
+    grid-column: 1 / -1;
+  }
+
+  :host > fin-zona-de-carga:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1920px) {
+  :host {
+    grid-template-columns: minmax(22rem, 0.75fr) minmax(0, 1.25fr);
+    gap: 1.25rem;
+  }
+
+  :host > fin-zona-de-carga:first-child {
+    grid-column: 1;
+  }
+
+  :host > fin-zona-de-carga:nth-child(2) {
+    grid-column: 2;
+  }
+
+  :host > fin-table-zone {
+    grid-column: 1 / -1;
+  }
+
+  fin-kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}

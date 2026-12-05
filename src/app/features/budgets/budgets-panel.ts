@@ -48,6 +48,7 @@ import { crearGastoPorCategoria, rangoDelMes } from './gasto-del-mes';
     ZonaDeCargaComponent,
   ],
   templateUrl: './budgets-panel.html',
+  styleUrl: './budgets-panel.css',
 })
 export class BudgetsPanelComponent {
   readonly store = inject(AppStore);

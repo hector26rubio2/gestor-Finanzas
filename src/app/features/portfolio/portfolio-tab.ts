@@ -26,6 +26,7 @@ import { resumenCartera } from './resumen-cartera';
     ZonaDeCargaComponent,
   ],
   templateUrl: './portfolio-tab.html',
+  styleUrl: './portfolio-tab.css',
   host: { class: `${TAB_PAGE_HOST_CLASS} overflow-y-auto` },
 })
 export class PortfolioTabComponent {

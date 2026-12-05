@@ -1,0 +1,68 @@
+:host {
+  min-width: 0;
+}
+
+:host ::ng-deep [data-tour='reportes-pestanas'] {
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: var(--card);
+  padding: 0.25rem;
+}
+
+:host ::ng-deep [data-tour='reportes-pestanas'] button {
+  min-height: 2.75rem;
+  border-radius: 0.65rem;
+}
+
+:host ::ng-deep [data-tour='reportes-pestanas'] button[data-state='active'] {
+  color: var(--accent-contrast);
+  background: var(--accent);
+}
+
+.reports-export {
+  min-height: 2.75rem;
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
+  color: var(--accent);
+}
+
+@media (min-width: 600px) {
+  fin-kpi {
+    min-height: 7.25rem;
+  }
+}
+
+@media (max-width: 599px) {
+  [data-tour='reportes-periodo'] {
+    grid-template-columns: 1fr;
+  }
+
+  [data-tour='reportes-periodo'] label {
+    width: 100%;
+  }
+
+  .reports-export {
+    width: 100%;
+  }
+
+  :host ::ng-deep [data-responsive-reports] > [hlmcard] {
+    border-radius: 1rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  [data-tour='reportes-periodo'] {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: end;
+  }
+}
+
+@media (min-width: 1920px) {
+  :host ::ng-deep [data-responsive-reports] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  :host ::ng-deep [data-responsive-reports] > .col-span-full {
+    grid-column: span 2;
+  }
+}
