@@ -1,20 +1,27 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ShellComponent } from './shell';
 import { FinanceApiClient } from '@core/api';
 import { RUNTIME_CONFIG } from '@core/session';
 import { provideServiceWorker } from '@angular/service-worker';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
+import type { TamanoDePantalla } from '@ui/pantalla';
 
 describe('Armazón: el menú y los formularios', () => {
-  function montar() {
+  function montar(tamano: TamanoDePantalla = 'expandido') {
     window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'http://api.test' };
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
         provideServiceWorker('ngsw-worker.js', { enabled: false }),
-        provideRouter([{ path: 'dashboard', children: [] }]),
+        provideRouter([
+          { path: 'dashboard', children: [] },
+          { path: 'movements', children: [] },
+          { path: 'calendar', children: [] },
+        ]),
+        pantallaDe(tamano),
         { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
         { provide: FinanceApiClient, useValue: { session: vi.fn(() => of(null)) } },
       ],
@@ -43,5 +50,20 @@ describe('Armazón: el menú y los formularios', () => {
     }
     componente.store.form.set({ kind: 'expense' });
     expect(componente.abreFormularioDeMovimiento()).toBe(true);
+  });
+
+  it.each<[TamanoDePantalla, string, boolean]>([
+    ['expandido', 'dashboard', true],
+    ['expandido', 'movements', true],
+    ['medio', 'dashboard', true],
+    ['compacto', 'dashboard', false],
+    ['compacto', 'movements', false],
+    ['compacto', 'calendar', true],
+  ])('en %s y en /%s el botón de reportar se ofrece: %s', async (tamano, ruta, seOfrece) => {
+    const componente = montar(tamano).componentInstance;
+
+    await TestBed.inject(Router).navigateByUrl(`/${ruta}`);
+
+    expect(componente.ofreceReportar()).toBe(seOfrece);
   });
 });

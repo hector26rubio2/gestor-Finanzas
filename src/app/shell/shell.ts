@@ -43,6 +43,7 @@ import {
 } from '@spartan-ng/helm/sidebar';
 import { IconComponent } from '@ui/icon/icon';
 import { HlmSidebarService } from '@app/ui/helm/sidebar/src/lib/hlm-sidebar.service';
+import { Pantalla } from '@ui/pantalla';
 
 const FORM_KINDS_SIN_MOVIMIENTO: readonly string[] = [
   'account',
@@ -114,6 +115,7 @@ function guardarGruposCerrados(grupos: ReadonlySet<string>): void {
   templateUrl: './shell.html',
 })
 export class ShellComponent {
+  private readonly pantalla = inject(Pantalla);
   readonly store = inject(AppStore);
   readonly caps = inject(CAPABILITIES);
   readonly paleta = inject(CommandPaletteService);
@@ -135,6 +137,9 @@ export class ShellComponent {
 
   private readonly rutaActual = signal('');
   readonly mostrarAccionMovimientoMovil = computed(() => ['/dashboard', '/movements'].includes(this.rutaActual()));
+  readonly ofreceReportar = computed(
+    () => this.pantalla.tamano() !== 'compacto' || !this.mostrarAccionMovimientoMovil(),
+  );
 
   constructor() {
     this.seguirRuta(this.router.url);
