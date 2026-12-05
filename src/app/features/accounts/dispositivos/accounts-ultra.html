@@ -1,0 +1,55 @@
+<div class="grid min-w-0 flex-1 gap-4 pb-4">
+  <fin-saldo-no-confirmado />
+  <fin-cuentas-filtros />
+  <div
+    data-tour="cuentas-tarjetas"
+    data-slot="cuentas-y-tarjetas"
+    class="grid min-w-0 items-start gap-4 [grid-template-columns:minmax(0,3fr)_minmax(0,4fr)_minmax(0,4fr)]"
+  >
+    <section
+      data-slot="lista-de-cuentas"
+      class="grid min-w-0 gap-3"
+      [attr.aria-label]="i18n.t('accounts.section.accounts')"
+    >
+      <h2 class="text-base font-bold">{{ i18n.t('accounts.section.accounts') }}</h2>
+      @if (!fachada.cuentasListadas().length) {
+      <p class="rounded-card border border-border bg-card p-5 text-sm text-muted-foreground shadow-card">
+        {{ i18n.t('accounts.section.accountsEmpty') }}
+      </p>
+      } @else {
+      <ul class="divide-y divide-border overflow-hidden rounded-card border border-border bg-card shadow-card">
+        @for (cuenta of fachada.cuentasListadas(); track cuenta.id) {
+        <li><fin-cuenta-fila [cuenta]="cuenta" (elegir)="elegir($event)" /></li>
+        }
+      </ul>
+      }
+    </section>
+    <section
+      data-slot="lista-de-tarjetas"
+      class="grid min-w-0 content-start gap-3"
+      [attr.aria-label]="i18n.t('accounts.section.cards')"
+    >
+      <h2 class="text-base font-bold">{{ i18n.t('accounts.section.cards') }}</h2>
+      @if (!fachada.tarjetasListadas().length) {
+      <p class="rounded-card border border-border bg-card p-5 text-sm text-muted-foreground shadow-card">
+        {{ i18n.t('accounts.section.cardsEmpty') }}
+      </p>
+      } @else { @for (tarjeta of fachada.tarjetasListadas(); track tarjeta.id; let posicion = $index) {
+      <fin-tarjeta-credito [tarjeta]="tarjeta" [posicion]="posicion" (elegir)="elegir($event)" />
+      } }
+    </section>
+    <fin-cuentas-detalle [maximo]="6" />
+  </div>
+  <section data-responsive-charts data-slot="graficas" class="grid grid-cols-2 gap-4">
+    <fin-cuentas-grafica-saldos />
+    <fin-cuentas-grafica-flujo />
+  </section>
+  <fin-cuentas-tabla />
+</div>
+<fin-panel-derecho [etiqueta]="i18n.t('accounts.panel.label')">
+  <fin-panel-seccion [titulo]="i18n.t('accounts.panel.label')" icono="accounts">
+    <div data-tour="cuentas-kpis" data-slot="indicadores" class="grid gap-3">
+      <fin-cuentas-indicadores />
+    </div>
+  </fin-panel-seccion>
+</fin-panel-derecho>
