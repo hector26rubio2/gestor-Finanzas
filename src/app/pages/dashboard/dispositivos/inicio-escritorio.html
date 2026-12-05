@@ -1,0 +1,165 @@
+<div class="flex min-w-0 flex-col gap-4">
+  <fin-bienvenida-beta />
+  <header class="flex flex-wrap items-end justify-between gap-4">
+    <div class="min-w-0">
+      <h1 class="font-display text-[clamp(1.6rem,2.2vw,2.2rem)]">
+        {{ f.i18n.t('dashboard.greeting', { name: f.store.user()?.name?.split(' ')?.[0] ?? '' }) }}
+      </h1>
+      <p class="text-muted-foreground">{{ f.i18n.t('dashboard.subtitle') }}</p>
+    </div>
+    @if (!f.nadaQueMostrar()) {
+    <fin-selector-periodo
+      data-tour="dashboard-periodo"
+      [conFlechas]="true"
+      [seleccion]="f.seleccionDePeriodo()"
+      (seleccionChange)="f.cambiarSeleccionDePeriodo($event)"
+    />
+    }
+  </header>
+  <fin-inicio-avisos />
+  @if (!f.nadaQueMostrar()) {
+  <div
+    class="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-3 py-2"
+    data-slot="barra-herramientas"
+  >
+    <fin-segmented
+      class="w-96 max-w-full"
+      data-tour="dashboard-vista"
+      [value]="f.pestana()"
+      [options]="f.opcionesDePestana()"
+      [ariaLabel]="f.i18n.t('dashboard.view.ariaLabel')"
+      (valueChange)="f.elegirPestana($event)"
+    />
+    <fin-inicio-filtros class="ms-auto flex flex-wrap items-center gap-2" [conEtiquetas]="false" />
+    <p class="text-xs text-muted-foreground" role="status" aria-live="polite">
+      {{ f.i18n.t('dashboard.filters.summary', { period: f.periodo.periodLabel(), count:
+      f.store.number(f.movements().length) }) }}
+    </p>
+  </div>
+  @if (f.enResumen()) {
+  <div class="flex min-w-0 flex-col gap-4" data-slot="resumen-escritorio">
+    @if (f.visuales().indicadores) { @if (f.cargandoSinDatos()) {
+    <fin-skeleton tipo="kpi" data-visual="indicadores" />
+    } @else {
+    <div class="grid grid-cols-4 gap-4" data-visual="indicadores">
+      @if (f.verKpis().balance) {
+      <fin-indicador
+        icono="wallet"
+        [etiqueta]="f.i18n.t('home.availableBalance')"
+        [valor]="f.dinero(f.store.available())"
+      />
+      } @if (f.verKpis().ingresos) {
+      <fin-indicador
+        icono="arrowDown"
+        tono="exito"
+        [etiqueta]="f.i18n.t('summary.kpi.income')"
+        [valor]="f.dinero(f.income())"
+        [serie]="f.serieDeIngresos()"
+        [variacion]="f.cambioDeIngresos()"
+        [comparacion]="f.i18n.t('summary.kpi.vsPrevious')"
+      />
+      } @if (f.verKpis().gastos) {
+      <fin-indicador
+        icono="arrowUp"
+        tono="peligro"
+        [etiqueta]="f.i18n.t('summary.kpi.expense')"
+        [valor]="f.dinero(f.expense())"
+        [serie]="f.serieDeGastos()"
+        [variacion]="f.cambioDeGastos()"
+        [subirEsBueno]="false"
+        [comparacion]="f.i18n.t('summary.kpi.vsPrevious')"
+      />
+      } @if (f.verKpis().balance) {
+      <fin-indicador
+        icono="savings"
+        [etiqueta]="f.i18n.t('summary.kpi.net')"
+        [valor]="f.dinero(f.net())"
+        [serie]="f.serieDelNeto()"
+        [variacion]="f.cambioDelNeto()"
+        [comparacion]="f.i18n.t('summary.kpi.vsPrevious')"
+        [pista]="f.pistaDeAhorro()"
+      />
+      }
+    </div>
+    } } @if (f.visuales().flujo || f.visuales().categorias) {
+    <div
+      class="grid min-w-0 gap-4"
+      [class]="f.visuales().flujo && f.visuales().categorias ? 'grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : ''"
+    >
+      @if (f.visuales().flujo) { @if (f.cargandoSinDatos()) {
+      <fin-skeleton tipo="grafica" data-visual="flujo" />
+      } @else {
+      <fin-chart-card
+        data-visual="flujo"
+        [title]="f.tituloDelFlujo()"
+        [description]="f.i18n.t('summary.flow.description')"
+        [option]="f.graficaDelFlujo()"
+        [hasData]="f.tramos().length > 0"
+        [empty]="f.i18n.t('summary.flow.empty')"
+        [height]="300"
+      />
+      } } @if (f.visuales().categorias) {
+      <section
+        class="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-card p-4 shadow-card"
+        data-slot="categorias"
+        data-visual="categorias"
+      >
+        <h2 class="text-sm font-bold">{{ f.i18n.t('summary.categories.title') }}</h2>
+        @if (f.cargandoSinDatos()) {
+        <fin-skeleton tipo="lista" />
+        } @else {
+        <div class="flex max-h-[300px] min-h-40 flex-1 gap-4">
+          @if (f.categoryDistribution().length) {
+          <fin-chart
+            class="shrink-0 self-center"
+            style="width: 11rem"
+            [option]="f.graficaDeCategorias()"
+            [height]="176"
+            [ariaLabel]="f.i18n.t('summary.categories.title')"
+            (pick)="f.datos.alternarCategoria($event)"
+          />
+          }
+          <fin-category-list
+            [items]="f.categoryDistribution()"
+            [selected]="f.globalCategory()"
+            [emptyText]="f.i18n.t('dashboard.widget.categories.empty')"
+            [ariaLabel]="f.i18n.t('dashboard.category.list.ariaLabel')"
+            (pick)="f.datos.alternarCategoria($event)"
+          />
+        </div>
+        }
+      </section>
+      }
+    </div>
+    }
+    <fin-inicio-recientes-tabla [cantidad]="6" />
+    <div class="grid grid-cols-2 items-start gap-4" data-slot="detalles-escritorio">
+      @if (f.visuales().tarjetas) {
+      <fin-resumen-tarjetas data-visual="tarjetas" />
+      } @if (f.visuales().presupuestos) {
+      <fin-inicio-presupuestos />
+      } @if (f.visuales().deudores) {
+      <fin-resumen-deudores data-visual="deudores" />
+      } @if (f.visuales().agenda) {
+      <fin-resumen-agenda data-visual="agenda" />
+      }
+    </div>
+  </div>
+  } @else {
+  <div class="flex min-w-0 flex-col gap-4" data-slot="explorar-escritorio">
+    <fin-selector-de-tableros data-tour="tableros-selector" (elegido)="f.cambiarVista('tablero')" />
+    @if (f.customizing() && (f.caps.allows(f.P.dashboard.widget.crear) ||
+    f.caps.allows(f.P.dashboard.widget.deshabilitar))) {
+    <fin-inicio-personalizar class="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3" />
+    }
+    <fin-inicio-kpis />
+    <fin-inicio-tablero-grid />
+    @if (f.hayComparativos()) {
+    <fin-comparativos [datos]="f.datos" />
+    }
+    <fin-inicio-tabla-explorar />
+  </div>
+  } }
+</div>
+
+<fin-inicio-overlays />
