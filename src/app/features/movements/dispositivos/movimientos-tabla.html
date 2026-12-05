@@ -1,0 +1,91 @@
+<fin-table-zone class="relative min-h-0" [attr.aria-busy]="f.book.movementsLoading()">
+  @if (f.book.movementsLoading()) { @if (f.book.movementRows().length === 0) {
+  <fin-skeleton class="absolute inset-0 z-[2] overflow-hidden opacity-90" />
+  } @else {
+  <div
+    class="pointer-events-none absolute inset-x-0 top-0 z-[2] h-0.5 animate-pulse bg-primary"
+    role="progressbar"
+    [attr.aria-label]="f.i18n.t('skeleton.loading')"
+  ></div>
+  } }
+  <fin-table
+    data-tour="movimientos-tabla"
+    urlKey="pagina"
+    recordarColumnas="movimientos"
+    [columns]="f.book.movementColumns()"
+    [rows]="f.filasVisibles()"
+    [error]="f.book.movementRows().length ? null : f.book.errorDeCarga()"
+    (reintentar)="f.book.reintentarCarga()"
+    [pageSize]="f.store.remoteMovementSize()"
+    [totalRows]="f.store.remoteMovementTotal()"
+    [remotePage]="f.store.remoteMovementPage()"
+    (pageSizeChange)="f.changeMovementPageSize($event)"
+    (pageChange)="f.loadMovementPage($event)"
+    (rowSelected)="f.book.inspectMovement($event)"
+    [toolbar]="true"
+    [filaActivaId]="f.filaActivaId()"
+    [columnasOcultas]="f.columnasOcultas()"
+    [densa]="true"
+    (pinnedChange)="f.fijarFiltrosDeLaTabla($event)"
+  >
+    <span finTableTools class="flex flex-wrap items-center gap-2" data-slot="barra-de-herramientas">
+      <fin-selector-periodo
+        [conFlechas]="true"
+        [seleccion]="f.seleccion()"
+        (seleccionChange)="f.elegirSeleccion($event)"
+      />
+      <fin-select
+        class="w-36"
+        [ngModel]="f.tipoElegido()"
+        (ngModelChange)="f.elegirTipo($event)"
+        [options]="f.opcionesDeTipo()"
+        [ariaLabel]="f.i18n.t('movements.filters.type')"
+      />
+      <fin-select
+        class="w-44"
+        [ngModel]="f.store.accountFilter()"
+        (ngModelChange)="f.elegirCuenta($event)"
+        [options]="f.opcionesDeCuenta()"
+        [ariaLabel]="f.i18n.t('movements.filters.account')"
+      />
+      <fin-select
+        class="w-40"
+        [ngModel]="f.categoriaElegida() ?? 'all'"
+        (ngModelChange)="f.elegirCategoriaDeLista($event)"
+        [options]="f.opcionesDeCategoria()"
+        [ariaLabel]="f.i18n.t('movements.filters.category')"
+      />
+    </span>
+    <ng-template finCell="description" let-fila>
+      <span class="flex min-w-40 items-center gap-2.5">
+        <span
+          class="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-primary"
+          [style.background]="f.colorDe(fila.raw.category) ? 'color-mix(in srgb, ' + f.colorDe(fila.raw.category) + ' 16%, var(--surface))' : null"
+          [style.color]="f.colorDe(fila.raw.category)"
+          ><fin-category-icon [icon]="f.iconoDe(fila.raw.category)"
+        /></span>
+        <span class="grid min-w-0">
+          <span class="truncate font-semibold" [attr.title]="fila.description">{{ fila.description }}</span>
+          <span class="truncate text-xs text-muted-foreground">{{ fila.category }}</span>
+        </span>
+      </span>
+    </ng-template>
+    <ng-template finCell="category" let-fila>
+      <fin-chip-estado tono="info">{{ fila.category }}</fin-chip-estado>
+    </ng-template>
+    <ng-template finCell="amount" let-fila>
+      <span
+        class="font-bold tabular-nums"
+        [class.text-success]="f.tipoDe(fila.raw) === 'ingreso'"
+        [class.text-destructive]="f.tipoDe(fila.raw) === 'gasto'"
+      >
+        @if (f.tipoDe(fila.raw) === 'neutro') { {{ fila.amount }} } @else {
+        <span class="sr-only">{{ f.tipoDe(fila.raw) === 'ingreso' ? '+' : '-' }}</span>
+        <span aria-hidden="true">{{ f.tipoDe(fila.raw) === 'ingreso' ? '+' : '−' }}</span> {{ f.importeDe(fila.raw) }} }
+      </span>
+    </ng-template>
+    <ng-template finCell="status" let-fila>
+      <fin-chip-estado [tono]="fila.raw.status === 'pending' ? 'aviso' : 'exito'">{{ fila.status }}</fin-chip-estado>
+    </ng-template>
+  </fin-table>
+</fin-table-zone>

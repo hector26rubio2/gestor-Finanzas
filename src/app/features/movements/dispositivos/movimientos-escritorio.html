@@ -1,0 +1,106 @@
+<div
+  data-testid="movimientos-kpis-resumen"
+  data-slot="resumen-escritorio"
+  role="group"
+  class="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-card border border-border bg-card ps-4 pe-2 py-1 shadow-card"
+  [attr.aria-label]="f.i18n.t('movements.kpi.summary.label')"
+>
+  <dl class="flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1">
+    <div class="flex items-baseline gap-2">
+      <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
+      <dd class="font-semibold text-success tabular-nums">{{ f.store.money(f.ingresosMostrados()) }}</dd>
+    </div>
+    <div class="flex items-baseline gap-2">
+      <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
+      <dd class="font-semibold text-destructive tabular-nums">{{ f.store.money(f.gastosMostrados()) }}</dd>
+    </div>
+    <div class="flex items-baseline gap-2">
+      <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
+      <dd class="font-semibold tabular-nums">{{ f.store.money(f.netoMostrado()) }}</dd>
+    </div>
+  </dl>
+  <button
+    hlmBtn
+    variant="ghost"
+    size="sm"
+    type="button"
+    class="ms-auto gap-1.5 tactil:min-h-11 tactil:min-w-11"
+    [attr.aria-expanded]="f.kpisDesplegados()"
+    (click)="f.kpisDesplegados.set(!f.kpisDesplegados())"
+  >
+    <span>{{ f.i18n.t(f.kpisDesplegados() ? 'movements.kpi.summary.collapse' : 'movements.kpi.summary.expand') }}</span>
+    <fin-icon [name]="f.kpisDesplegados() ? 'chevronUp' : 'chevronDown'" />
+  </button>
+</div>
+@if (f.kpisDesplegados()) {
+<div data-tour="movimientos-kpis" data-slot="indicadores-escritorio" class="grid grid-cols-4 gap-4">
+  <fin-indicador
+    [etiqueta]="f.i18n.t('movements.kpi.income.label')"
+    icono="trendUp"
+    tono="exito"
+    [valor]="f.store.money(f.ingresosMostrados())"
+    [pista]="f.i18n.t(f.hintDe('income'))"
+    [serie]="f.incomeSeries()"
+    [variacion]="f.variacion(f.incomeSeries())"
+    [comparacion]="f.incomeSeries().length > 1 ? f.historiaEtiqueta() : ''"
+  />
+  <fin-indicador
+    [etiqueta]="f.i18n.t('movements.kpi.expense.label')"
+    icono="trendDown"
+    tono="peligro"
+    [valor]="f.store.money(f.gastosMostrados())"
+    [pista]="f.i18n.t(f.hintDe('expense'))"
+    [serie]="f.expenseSeries()"
+    [variacion]="f.variacion(f.expenseSeries())"
+    [comparacion]="f.expenseSeries().length > 1 ? f.historiaEtiqueta() : ''"
+    [subirEsBueno]="false"
+  />
+  <fin-indicador
+    [etiqueta]="f.i18n.t('movements.kpi.savings.label')"
+    icono="savings"
+    [valor]="f.tasaDeAhorroMostrada()"
+    [pista]="f.i18n.t(f.hintDe('savings'))"
+  />
+  <fin-indicador
+    [etiqueta]="f.i18n.t('movements.kpi.records.label')"
+    icono="movements"
+    [valor]="f.store.number(f.registrosMostrados())"
+    [pista]="f.i18n.t(f.hintDe('records'))"
+    [serie]="f.recordsSeries()"
+    [variacion]="f.variacion(f.recordsSeries())"
+    [comparacion]="f.recordsSeries().length > 1 ? f.historiaEtiqueta() : ''"
+  />
+  <fin-indicador
+    [etiqueta]="f.i18n.t('movements.kpi.recurring.label')"
+    icono="calendar"
+    tono="aviso"
+    [valor]="f.recurringExpenses().toString()"
+    [pista]="f.i18n.t(f.hintDe('recurring'))"
+    [serie]="f.recurringSeries()"
+    [variacion]="f.variacion(f.recurringSeries())"
+    [comparacion]="f.recurringSeries().length > 1 ? f.historiaEtiqueta() : ''"
+    [subirEsBueno]="false"
+  />
+  @let debt = f.longestDebt();
+  <fin-indicador
+    [etiqueta]="f.i18n.t('movements.kpi.installments.label')"
+    icono="clock"
+    tono="peligro"
+    [valor]="debt ? f.i18n.t('movements.kpi.installments.value', { count: debt.remaining }) : f.i18n.t('movements.kpi.none')"
+    [pista]="debt ? f.i18n.t(f.hintDe('installments'), { name: debt.description, total: debt.total }) : f.i18n.t('movements.kpi.installments.empty')"
+    [serie]="f.installmentsSeries()"
+    [variacion]="f.variacion(f.installmentsSeries())"
+    [comparacion]="f.installmentsSeries().length > 1 ? f.historiaEtiqueta() : ''"
+    [subirEsBueno]="false"
+  />
+  @let top = f.topCategory();
+  <fin-indicador
+    [etiqueta]="f.i18n.t('movements.kpi.topCategory.label')"
+    icono="trendDown"
+    tono="peligro"
+    [valor]="top ? top.category : f.i18n.t('movements.kpi.none')"
+    [pista]="top ? f.i18n.t(f.hintDe('topCategory'), { amount: f.store.money(top.amount) }) : f.i18n.t('movements.kpi.topCategory.empty')"
+  />
+</div>
+}
+<app-movimientos-tabla />
