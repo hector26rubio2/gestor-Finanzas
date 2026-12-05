@@ -3217,4 +3217,11 @@ export default {
   'featured.hidden': 'Valor oculto',
   'day.today': 'Hoje',
   'day.yesterday': 'Ontem',
+  'home.availableBalance': 'Saldo disponível',
+  'home.totalBalance': 'Saldo total',
+  'home.recent.title': 'Movimentos recentes',
+  'home.latest.title': 'Últimos movimentos',
+  'home.creditAvailable': 'Limite disponível',
+  'home.debtTotal': 'Dívida total',
+  'home.panel.label': 'Contexto financeiro',
 } as const;

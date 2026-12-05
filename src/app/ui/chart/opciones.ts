@@ -234,3 +234,53 @@ export function barrasConSaldo(
     ],
   };
 }
+
+const degradadoDeArea = (color: string) => ({
+  type: 'linear' as const,
+  x: 0,
+  y: 0,
+  x2: 0,
+  y2: 1,
+  colorStops: [
+    { offset: 0, color: `color-mix(in srgb, ${color} 24%, transparent)` },
+    { offset: 1, color: `color-mix(in srgb, ${color} 2%, transparent)` },
+  ],
+});
+
+export function lineasDeFlujo(
+  palette: ChartPalette,
+  flujo: FlujoConSaldo,
+  dinero: Dinero,
+  compacto: Dinero,
+): ChartOption {
+  const lineaConArea = (nombre: string, valores: readonly number[], color: string) => ({
+    name: nombre,
+    type: 'line' as const,
+    data: [...valores],
+    smooth: 0.4,
+    symbolSize: 7,
+    lineStyle: { color, width: 2.5 },
+    itemStyle: { color },
+    areaStyle: { color: degradadoDeArea(color) },
+  });
+  return {
+    grid: { left: 8, right: 12, top: 36, bottom: 8, containLabel: true },
+    legend: { top: 0, textStyle: { color: palette.muted }, icon: 'circle', itemWidth: 10, itemHeight: 10 },
+    tooltip: { trigger: 'axis', valueFormatter: (valor: unknown) => dinero(Number(valor)) },
+    xAxis: { ...ejeDeCategorias(palette, flujo.etiquetas), boundaryGap: false },
+    yAxis: ejeDeValores(palette, compacto),
+    series: [
+      lineaConArea(flujo.nombres.ingresos, flujo.ingresos, palette.success),
+      lineaConArea(flujo.nombres.gastos, flujo.gastos, palette.danger),
+      {
+        name: flujo.nombres.saldo,
+        type: 'line' as const,
+        data: [...flujo.saldo],
+        smooth: 0.4,
+        symbolSize: 6,
+        lineStyle: { color: palette.accent, width: 2, type: 'dashed' as const },
+        itemStyle: { color: palette.accent },
+      },
+    ],
+  };
+}

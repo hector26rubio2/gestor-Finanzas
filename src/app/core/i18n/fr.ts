@@ -3261,4 +3261,11 @@ export default {
   'featured.hidden': 'Chiffre masqué',
   'day.today': 'Aujourd’hui',
   'day.yesterday': 'Hier',
+  'home.availableBalance': 'Solde disponible',
+  'home.totalBalance': 'Solde total',
+  'home.recent.title': 'Opérations récentes',
+  'home.latest.title': 'Dernières opérations',
+  'home.creditAvailable': 'Crédit disponible',
+  'home.debtTotal': 'Dette totale',
+  'home.panel.label': 'Contexte financier',
 } as const;

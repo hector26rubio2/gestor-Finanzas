@@ -3218,4 +3218,11 @@ export default {
   'featured.hidden': 'Figure hidden',
   'day.today': 'Today',
   'day.yesterday': 'Yesterday',
+  'home.availableBalance': 'Available balance',
+  'home.totalBalance': 'Total balance',
+  'home.recent.title': 'Recent transactions',
+  'home.latest.title': 'Latest transactions',
+  'home.creditAvailable': 'Available credit',
+  'home.debtTotal': 'Total debt',
+  'home.panel.label': 'Financial context',
 } as const;

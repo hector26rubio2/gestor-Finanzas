@@ -34,7 +34,8 @@ import { ComparativosComponent } from './comparativos/comparativos';
 import { ResumenComponent } from './resumen/resumen';
 import { visualesDelResumen } from './resumen/resumen-visuales';
 import { sincronizarConLaUrl } from '@core/routing/url-state';
-import { Pantalla } from '@ui/pantalla';
+import { Pantalla, esEscritorio } from '@ui/pantalla';
+import { TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
 
 import { WidgetType, Dimension, Widget, TWO_DIMENSION_TYPES } from '@shared/tablero/dashboard.model';
 import { DashboardKpis } from './dashboard-kpis';
@@ -82,6 +83,7 @@ type VistaDelTablero = (typeof VISTAS_DEL_TABLERO)[number];
     FlowItemComponent,
     CreadorDeWidgetComponent,
     ResumenComponent,
+    TarjetaDestacadaComponent,
     ComparativosComponent,
     ConfirmDialogComponent,
   ],
@@ -118,6 +120,14 @@ export class DashboardComponent extends DashboardKpis {
     () => this.vistaElegida() || (this.llegoConTablero || !this.hayVisualesDeResumen() ? 'tablero' : 'resumen'),
   );
   readonly enResumen = computed(() => this.vista() === 'resumen');
+  readonly cifrasOcultas = signal(false);
+  readonly mostrarSaldoDestacado = computed(
+    () =>
+      this.enResumen() &&
+      !this.nadaQueMostrar() &&
+      this.caps.allows(P.dashboard.kpi.balance) &&
+      !esEscritorio(this.pantalla.tamano()),
+  );
   readonly opcionesDeVista = computed<readonly { value: VistaDelTablero; label: string }[]>(() => [
     { value: 'resumen', label: this.i18n.t('dashboard.view.summary') },
     { value: 'tablero', label: this.i18n.t('dashboard.view.explore') },
