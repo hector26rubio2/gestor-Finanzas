@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CarruselPaginasComponent, PaginaDirective, paginaMasCercana } from './index';
+import { CarruselPaginasComponent, PaginaDirective, alturaDeLasPaginas, paginaMasCercana } from './index';
 
 @Component({
   imports: [CarruselPaginasComponent, PaginaDirective],
@@ -53,6 +53,22 @@ describe('paginaMasCercana', () => {
 
   it('sin páginas devuelve 0', () => {
     expect(paginaMasCercana(0, [], 300, 300)).toBe(0);
+  });
+});
+
+describe('alturaDeLasPaginas', () => {
+  it('sigue a la página visible y no a la más alta del carrusel', () => {
+    expect(alturaDeLasPaginas([200, 340, 120], 0, 1)).toBe(200);
+    expect(alturaDeLasPaginas([200, 340, 120], 1, 1)).toBe(340);
+    expect(alturaDeLasPaginas([200, 340, 120], 2, 1)).toBe(120);
+  });
+  it('con varias por vista toma la más alta de las visibles', () => {
+    expect(alturaDeLasPaginas([200, 340, 120], 0, 2)).toBe(340);
+    expect(alturaDeLasPaginas([200, 340, 120], 2, 2)).toBe(340);
+  });
+  it('sin medidas no fija altura', () => {
+    expect(alturaDeLasPaginas([], 0, 1)).toBeNull();
+    expect(alturaDeLasPaginas([0, 0], 0, 1)).toBeNull();
   });
 });
 
@@ -182,6 +198,21 @@ describe('fin-carrusel-paginas', () => {
   it('la pista alinea las páginas arriba para que una baja no deje hueco', () => {
     const { pista } = montar();
     expect(pista.className).toContain('items-start');
+  });
+
+  it('la pista toma la altura de la página visible al cambiar de página', () => {
+    const { fixture, pista, paginas } = montar();
+    [200, 340, 120].forEach((alto, indice) =>
+      Object.defineProperty(paginas()[indice], 'offsetHeight', { configurable: true, value: alto }),
+    );
+    fixture.componentInstance.pagina.set(1);
+    fixture.detectChanges();
+    fixture.detectChanges();
+    expect(pista.style.height).toBe('340px');
+    fixture.componentInstance.pagina.set(0);
+    fixture.detectChanges();
+    fixture.detectChanges();
+    expect(pista.style.height).toBe('200px');
   });
 
   it('deslizar actualiza pagina', () => {

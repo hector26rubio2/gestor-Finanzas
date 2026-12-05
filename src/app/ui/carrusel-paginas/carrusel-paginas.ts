@@ -18,6 +18,12 @@ import { IconComponent } from '@ui/icon/icon';
 
 const TOLERANCIA_DE_SCROLL = 2;
 
+export function alturaDeLasPaginas(alturas: readonly number[], pagina: number, porVista: number): number | null {
+  const primera = Math.max(0, Math.min(pagina, alturas.length - porVista));
+  const alto = Math.max(0, ...alturas.slice(primera, primera + porVista));
+  return alto > 0 ? alto : null;
+}
+
 export function paginaMasCercana(
   desplazamiento: number,
   inicios: readonly number[],
@@ -61,8 +67,9 @@ export class PaginaDirective {
       #pista
       data-slot="carrusel-pista"
       tabindex="0"
-      class="relative flex min-w-0 snap-x snap-mandatory items-start gap-(--fin-separacion) overflow-x-auto overscroll-x-contain scroll-smooth rounded-(--radius) [--fin-separacion:0.75rem] [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
+      class="relative flex min-w-0 snap-x snap-mandatory items-start gap-(--fin-separacion) overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth transition-[height] motion-reduce:transition-none rounded-(--radius) [--fin-separacion:0.75rem] [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
       [style.--fin-por-vista]="porVista()"
+      [style.height.px]="altura()"
       [attr.aria-roledescription]="i18n.t('carousel.roleCarousel')"
       [attr.aria-label]="ariaLabel()"
       (scroll)="alDeslizar()"
@@ -130,6 +137,7 @@ export class CarruselPaginasComponent {
   private readonly paginas = contentChildren(PaginaDirective, { descendants: true });
   protected readonly total = computed(() => this.paginas().length);
   protected destino: number | null = null;
+  protected readonly altura = signal<number | null>(null);
 
   protected readonly puntos = computed(() => {
     const total = this.total();
@@ -146,6 +154,26 @@ export class CarruselPaginasComponent {
     const paginas = this.paginas();
     paginas.forEach((pagina, indice) => pagina.posicion.set({ n: indice + 1, total: paginas.length }));
   });
+
+  private readonly observarPaginas = afterRenderEffect((limpiar) => {
+    const paginas = this.paginas();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observador = new ResizeObserver(() => this.medirAltura());
+    paginas.forEach((pagina) => observador.observe(pagina.elemento));
+    limpiar(() => observador.disconnect());
+  });
+
+  private readonly seguirPaginaVisible = afterRenderEffect(() => {
+    this.pagina();
+    this.porVista();
+    this.paginas();
+    untracked(() => this.medirAltura());
+  });
+
+  private medirAltura(): void {
+    const alturas = this.paginas().map((pagina) => pagina.elemento.offsetHeight);
+    this.altura.set(alturaDeLasPaginas(alturas, this.pagina(), this.porVista()));
+  }
 
   private readonly desplazarALaPagina = afterRenderEffect(() => {
     const indice = this.pagina();
