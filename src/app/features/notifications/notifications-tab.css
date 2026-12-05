@@ -3,35 +3,17 @@
   min-width: 0;
 }
 
-hlm-toggle-group {
-  min-height: 2.75rem;
-  border-radius: 0.875rem;
-  background: var(--card);
-}
-
-:host ::ng-deep hlm-toggle-group button {
-  min-height: 2.75rem;
-}
-
-:host ::ng-deep hlm-toggle-group button[data-state='on'] {
-  color: var(--accent-contrast);
+.notification-dot {
+  position: absolute;
+  top: 1rem;
+  left: 0.35rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
   background: var(--accent);
-  border-color: var(--accent);
 }
 
 @media (max-width: 599px) {
-  hlm-toggle-group {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    padding: 0.25rem;
-  }
-
-  :host ::ng-deep hlm-toggle-group button {
-    width: 100%;
-    border-radius: 0.65rem;
-  }
-
   [data-tour='notificaciones-lista'] ul {
     border-radius: 1rem;
     box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 6%, transparent);

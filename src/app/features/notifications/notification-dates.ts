@@ -27,6 +27,17 @@ export function agruparPorFecha<T extends { createdAt: string }>(
   return ORDEN.filter((clave) => grupos.has(clave)).map((clave) => ({ clave, elementos: grupos.get(clave)! }));
 }
 
+export function etiquetaDeGrupo(etiqueta: string, fechaIso: string, locale: string): string {
+  const fecha = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(new Date(fechaIso));
+  return `${etiqueta} · ${fecha}`;
+}
+
+export function horaDeAviso(fechaIso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(
+    new Date(fechaIso),
+  );
+}
+
 const UNIDADES: readonly [Intl.RelativeTimeFormatUnit, number][] = [
   ['year', 365 * DIA_MS],
   ['month', 30 * DIA_MS],

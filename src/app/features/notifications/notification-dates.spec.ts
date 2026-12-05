@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agruparPorFecha, grupoDe, haceCuanto } from './notification-dates';
+import { agruparPorFecha, etiquetaDeGrupo, grupoDe, haceCuanto, horaDeAviso } from './notification-dates';
 
 const ahora = new Date(2026, 9, 7, 18, 0);
 const local = (dia: number, hora = 12) => new Date(2026, 9, dia, hora, 0).toISOString();
@@ -22,6 +22,19 @@ describe('agruparPorFecha', () => {
     );
     expect(grupos.map((g) => g.clave)).toEqual(['today', 'week']);
     expect(grupos[0].elementos).toHaveLength(2);
+  });
+});
+
+describe('etiquetaDeGrupo', () => {
+  it('combina el grupo con la fecha legible', () => {
+    expect(etiquetaDeGrupo('Hoy', '2025-01-21T10:00:00Z', 'es-CO')).toBe('Hoy · 21 de enero');
+  });
+});
+
+describe('horaDeAviso', () => {
+  it('muestra solo la hora y los minutos en 24 horas', () => {
+    expect(horaDeAviso(new Date(2026, 9, 7, 9, 5).toISOString(), 'es-CO')).toBe('09:05');
+    expect(horaDeAviso(new Date(2026, 9, 7, 21, 30).toISOString(), 'fr')).toBe('21:30');
   });
 });
 

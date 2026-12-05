@@ -1,26 +1,12 @@
 <section class="grid gap-4">
-  <hlm-toggle-group
-    type="single"
-    variant="outline"
-    spacing="2"
-    class="no-scrollbar w-max max-w-full overflow-x-auto max-[599px]:w-full max-[599px]:justify-start"
+  <fin-segmented
+    estilo="acento"
     data-tour="notificaciones-filtro"
-    [attr.aria-label]="i18n.t('notifications.filter.label')"
+    [ariaLabel]="i18n.t('notifications.filter.label')"
     [value]="filtro()"
-  >
-    @for (opcion of opciones(); track opcion.value) {
-    <button
-      hlmToggleGroupItem
-      type="button"
-      [value]="opcion.value"
-      class="h-10 shrink-0 rounded-full px-4 data-[state=on]:border-primary data-[state=on]:bg-accent data-[state=on]:text-primary"
-      (click)="cambiarFiltro(opcion.value)"
-    >
-      {{ opcion.label }}
-      <span class="rounded-full bg-muted px-1.5 text-xs tabular-nums">{{ opcion.total }}</span>
-    </button>
-    }
-  </hlm-toggle-group>
+    [options]="opcionesSegmentadas()"
+    (valueChange)="cambiarFiltro($event)"
+  />
 
   @if (fallo()) {
   <div
@@ -56,7 +42,7 @@
             [class.bg-primary/5]="!n.read"
           >
             @if (!n.read) {
-            <span class="absolute inset-y-2 left-0 w-1 rounded-r-full bg-primary" aria-hidden="true"></span>
+            <span class="notification-dot" aria-hidden="true"></span>
             }
             <span
               class="grid size-10 flex-none place-items-center rounded-lg [--icon-size:18px]"
@@ -66,7 +52,7 @@
               <fin-icon [name]="icono(n)" />
             </span>
             <div class="grid min-w-0 flex-1 gap-0.5">
-              <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <div class="flex items-baseline justify-between gap-x-3">
                 <h3
                   class="text-sm"
                   [class]="n.read ? 'font-medium text-muted-foreground' : 'font-semibold text-foreground'"
@@ -77,11 +63,11 @@
                   >{{ n.read ? i18n.t('notifications.state.read') : i18n.t('notifications.state.unread') }}</span
                 >
                 <time
-                  class="text-xs text-muted-foreground tabular-nums"
+                  class="flex-none text-xs text-muted-foreground tabular-nums"
                   [attr.datetime]="n.createdAt"
-                  [title]="fechaCompleta(n)"
+                  [title]="fechaCompleta(n) + ' · ' + cuando(n)"
                 >
-                  {{ cuando(n) }}
+                  {{ hora(n) }}<span class="sr-only"> · {{ cuando(n) }}</span>
                 </time>
               </div>
               <p class="text-sm text-muted-foreground [overflow-wrap:anywhere]">{{ n.detail }}</p>

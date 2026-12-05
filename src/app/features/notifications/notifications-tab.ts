@@ -11,8 +11,8 @@ import { I18nService } from '@core/i18n';
 import { HeaderActionsService } from '@shared/header-actions.service';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { IconComponent, IconName } from '@ui/icon';
-import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
-import { agruparPorFecha, haceCuanto } from './notification-dates';
+import { agruparPorFecha, etiquetaDeGrupo, haceCuanto, horaDeAviso } from './notification-dates';
+import { SegmentedComponent, SegmentedOption } from '@ui/segmented';
 
 export const ICONO_POR_TIPO: Readonly<Record<string, IconName>> = {
   'permissions.updated': 'shield',
@@ -26,7 +26,7 @@ export const TAMANO_DE_PAGINA_DE_AVISOS = 20;
 
 @Component({
   selector: 'app-notifications-tab',
-  imports: [HlmButton, HlmToggleGroupImports, IconComponent, EmptyStateComponent, ZonaDeCargaComponent],
+  imports: [HlmButton, IconComponent, EmptyStateComponent, ZonaDeCargaComponent, SegmentedComponent],
   templateUrl: './notifications-tab.html',
   styleUrl: './notifications-tab.css',
 })
@@ -40,7 +40,7 @@ export class NotificationsTabComponent implements OnInit, OnDestroy {
   private readonly headerActions = inject(HeaderActionsService);
   readonly i18n = inject(I18nService);
   readonly puedeMarcar = this.capabilities.allows(P.notificaciones.editar);
-  readonly filtro = signal<Filtro>('all');
+  readonly filtro = signal<Filtro>('unread');
   readonly marcando = signal<ReadonlySet<string>>(new Set());
 
   private readonly todas = computed(() =>
@@ -49,9 +49,15 @@ export class NotificationsTabComponent implements OnInit, OnDestroy {
   readonly sinLeer = computed(() => this.todas().filter((n) => !n.read).length);
   private readonly publicarSinLeer = effect(() => this.headerActions.sinLeer.set(this.sinLeer()));
   readonly opciones = computed<readonly { value: Filtro; label: string; total: number }[]>(() => [
-    { value: 'all', label: this.i18n.t('notifications.filter.all'), total: this.todas().length },
     { value: 'unread', label: this.i18n.t('notifications.filter.unread'), total: this.sinLeer() },
+    { value: 'all', label: this.i18n.t('notifications.filter.all'), total: this.todas().length },
   ]);
+  readonly opcionesSegmentadas = computed<readonly SegmentedOption[]>(() =>
+    this.opciones().map((opcion) => ({
+      value: opcion.value,
+      label: `${opcion.label}${opcion.value === 'unread' ? ` (${opcion.total})` : ''}`,
+    })),
+  );
   readonly mostrados = signal(TAMANO_DE_PAGINA_DE_AVISOS);
   private readonly filtradas = computed(() =>
     this.filtro() === 'unread' ? this.todas().filter((n) => !n.read) : this.todas(),
@@ -61,7 +67,11 @@ export class NotificationsTabComponent implements OnInit, OnDestroy {
     const visibles = this.filtradas().slice(0, this.mostrados());
     return agruparPorFecha(visibles, new Date()).map((grupo) => ({
       ...grupo,
-      titulo: this.i18n.t(`notifications.group.${grupo.clave}`),
+      titulo: etiquetaDeGrupo(
+        this.i18n.t(`notifications.group.${grupo.clave}`),
+        grupo.elementos[0].createdAt,
+        this.store.preferences().locale,
+      ),
     }));
   });
 
@@ -96,6 +106,10 @@ export class NotificationsTabComponent implements OnInit, OnDestroy {
 
   cuando(notificacion: AppNotification): string {
     return haceCuanto(notificacion.createdAt, new Date(), this.store.preferences().locale);
+  }
+
+  hora(notificacion: AppNotification): string {
+    return horaDeAviso(notificacion.createdAt, this.store.preferences().locale);
   }
 
   fechaCompleta(notificacion: AppNotification): string {
