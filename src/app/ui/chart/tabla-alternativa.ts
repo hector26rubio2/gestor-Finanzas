@@ -12,6 +12,20 @@ export interface TablaDeEnlaces {
   readonly locale: string;
 }
 
+export interface FilaDeValor {
+  readonly nombre: string;
+  readonly valor: number;
+}
+
+export interface TablaDeValores {
+  readonly concepto: string;
+  readonly filas: readonly FilaDeValor[];
+  readonly formato: (valor: number) => string;
+  readonly locale: string;
+}
+
+export type TablaAlternativa = TablaDeEnlaces | TablaDeValores;
+
 export type ChartOption = Parameters<echarts.ECharts['setOption']>[0] & {
-  readonly tablaAlternativa?: TablaDeEnlaces;
+  readonly tablaAlternativa?: TablaAlternativa;
 };

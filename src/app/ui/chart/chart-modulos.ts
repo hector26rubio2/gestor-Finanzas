@@ -1,3 +1,11 @@
+import { registerMap } from 'echarts/core';
+import { MAPA_DE_ZONAS } from './mapa-de-zonas';
+
+async function cargarMapa(): Promise<void> {
+  const [zonas] = await Promise.all([import('./zonas.geo.json'), import('echarts/lib/chart/map')]);
+  registerMap(MAPA_DE_ZONAS, zonas.default as Parameters<typeof registerMap>[1]);
+}
+
 /**
  * Registro bajo demanda de módulos de echarts: cada entrada se resuelve con un
  * `import()` dinámico (los módulos de `echarts/lib` se auto-registran al
@@ -10,12 +18,15 @@ const MODULOS_BAJO_DEMANDA: Readonly<Record<string, () => Promise<unknown>>> = {
   boxplot: () => import('echarts/lib/chart/boxplot'),
   candlestick: () => import('echarts/lib/chart/candlestick'),
   chord: () => import('echarts/lib/chart/chord'),
+  custom: () => import('echarts/lib/chart/custom'),
   effectScatter: () => import('echarts/lib/chart/effectScatter'),
   funnel: () => import('echarts/lib/chart/funnel'),
   gauge: () => import('echarts/lib/chart/gauge'),
   graph: () => import('echarts/lib/chart/graph'),
   heatmap: () => import('echarts/lib/chart/heatmap'),
   line: () => import('echarts/lib/chart/line'),
+  lines: () => import('echarts/lib/chart/lines'),
+  map: cargarMapa,
   parallel: () => import('echarts/lib/chart/parallel'),
   pictorialBar: () => import('echarts/lib/chart/pictorialBar'),
   pie: () => import('echarts/lib/chart/pie'),
