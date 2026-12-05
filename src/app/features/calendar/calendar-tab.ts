@@ -21,10 +21,39 @@ import { franjasDelDia, horasVisibles } from './franjas-horarias';
 import { type RangoDeFechas, enRango, rangoSiguiente, rangoVisible, tituloDeRango } from './periodos';
 import { efectoEnElDisponible, inicioDeLaProyeccion, saldosProyectados } from './saldo-proyectado';
 import { Pantalla } from '@ui/pantalla';
+import { ChipEstadoComponent, TonoDeEstado } from '@ui/chips';
+import { IconComponent } from '@ui/icon/icon';
+import { PanelDerechoComponent, PanelSeccionComponent } from '@ui/panel-derecho';
+import { FilaMovimientoComponent } from '@ui/fila-movimiento';
+import { EstadoDeObligacion, PuntoDeDia, TipoDeObligacion, estadoDeObligacion, puntosDelDia } from './obligaciones';
+
+const PUNTO_COLOR: Readonly<Record<PuntoDeDia, string>> = {
+  ingreso: 'bg-success',
+  gasto: 'bg-destructive',
+  tarjeta: 'bg-warning',
+  previsto: 'bg-primary',
+};
+
+const TONO_DE_ESTADO: Readonly<Record<EstadoDeObligacion, TonoDeEstado>> = {
+  vencida: 'peligro',
+  pendiente: 'aviso',
+  programado: 'info',
+};
 
 @Component({
   selector: 'app-calendar-tab',
-  imports: [FormsModule, HlmButton, ConfirmDialogComponent, DateFieldComponent, ZonaDeCargaComponent],
+  imports: [
+    FormsModule,
+    HlmButton,
+    ConfirmDialogComponent,
+    DateFieldComponent,
+    ZonaDeCargaComponent,
+    ChipEstadoComponent,
+    IconComponent,
+    PanelDerechoComponent,
+    PanelSeccionComponent,
+    FilaMovimientoComponent,
+  ],
   templateUrl: './calendar-tab.html',
   host: { class: TAB_PAGE_HOST_CLASS },
 })
@@ -40,9 +69,17 @@ export class CalendarTabComponent implements OnInit {
   dayClass(day: { iso: string; current: boolean }): string {
     const classes: string[] = [];
     classes.push(this.calendarView() === 'day' ? 'p-[18px]' : 'p-[7px] max-[599px]:px-0.5 max-[599px]:py-1');
-    if (day.iso === this.store.selectedCalendarDate()) classes.push('shadow-[inset_0_0_0_2px_var(--color-primary)]');
+    if (day.iso === this.store.selectedCalendarDate()) classes.push('bg-accent/60');
     if (!day.current) classes.push('text-muted-foreground');
     return classes.join(' ');
+  }
+  numeroDelDia(day: { iso: string }): string {
+    if (day.iso === this.store.selectedCalendarDate()) return 'bg-primary font-bold text-primary-foreground';
+    if (day.iso === this.store.hoy()) return 'font-bold text-primary ring-2 ring-inset ring-primary';
+    return '';
+  }
+  clasePunto(punto: PuntoDeDia): string {
+    return PUNTO_COLOR[punto];
   }
   can(permiso: string): boolean {
     return this.capabilities.allows(permiso);
@@ -70,7 +107,7 @@ export class CalendarTabComponent implements OnInit {
       label: this.i18n.t(`calendar.view.${value}`),
     })),
   );
-  private readonly vistaInicial = this.pantalla.tamano() === 'compacto' ? 'day' : 'month';
+  private readonly vistaInicial = 'month';
   readonly calendarView = signal<'day' | 'week' | 'month' | 'year'>(this.vistaInicial);
   private readonly urlDelCalendario = sincronizarConLaUrl('vista', this.calendarView, this.vistaInicial, (v) =>
     ['day', 'week', 'month', 'year'].includes(v),
@@ -142,6 +179,53 @@ export class CalendarTabComponent implements OnInit {
       hasta: dias[dias.length - 1].iso,
     });
   });
+  private readonly puntosPorDia = computed(() => {
+    const previstos = new Map<string, number>();
+    for (const item of this.projectedOccurrences())
+      previstos.set(item.occurrence, (previstos.get(item.occurrence) ?? 0) + 1);
+    return new Map(
+      this.calendarDays().map((dia) => {
+        const movimientos = this.store.dayMoves(dia.iso);
+        return [
+          dia.iso,
+          puntosDelDia({
+            ingresos: movimientos.filter((movimiento) => movimiento.amount > 0).length,
+            gastos: movimientos.filter((movimiento) => movimiento.amount < 0).length,
+            tarjetas: this.tarjetasDelDia(dia.iso).length,
+            previstos: previstos.get(dia.iso) ?? 0,
+          }),
+        ] as const;
+      }),
+    );
+  });
+  puntosDe(iso: string): readonly PuntoDeDia[] {
+    return this.puntosPorDia().get(iso) ?? [];
+  }
+  estadoDe(fecha: string, tipo: TipoDeObligacion): EstadoDeObligacion {
+    return estadoDeObligacion(fecha, this.store.hoy(), tipo);
+  }
+  tonoDeEstado(estado: EstadoDeObligacion): TonoDeEstado {
+    return TONO_DE_ESTADO[estado];
+  }
+  etiquetaDeEstado(estado: EstadoDeObligacion): string {
+    return this.i18n.t(`calendar.status.${estado}`);
+  }
+  readonly ultra = computed(() => this.pantalla.tamano() === 'ultra');
+  readonly movimientosDelDiaElegido = computed(() => this.store.dayMoves(this.store.selectedCalendarDate()));
+  readonly tituloDelDiaElegido = computed(() =>
+    new Intl.DateTimeFormat(this.locale(), { dateStyle: 'full', timeZone: 'UTC' }).format(
+      new Date(`${this.store.selectedCalendarDate()}T00:00:00Z`),
+    ),
+  );
+  private readonly categoriasPorNombre = computed(
+    () => new Map(this.store.categories().map((categoria) => [categoria.name, categoria])),
+  );
+  iconoDe(categoria: string): string {
+    return this.categoriasPorNombre().get(categoria)?.icon ?? 'tag';
+  }
+  colorDe(categoria: string): string | null {
+    return this.categoriasPorNombre().get(categoria)?.color ?? null;
+  }
   tarjetasDelDia(iso: string): readonly FechaDeTarjeta[] {
     return this.fechasDeTarjetas().get(iso) ?? [];
   }

@@ -236,7 +236,7 @@ describe('calendario, vista anual (ticket 25)', () => {
 
 describe('calendario, vista inicial según el tamaño de pantalla', () => {
   it.each<[TamanoDePantalla, string]>([
-    ['compacto', 'day'],
+    ['compacto', 'month'],
     ['medio', 'month'],
     ['expandido', 'month'],
   ])('en %s abre en la vista %s', (tamano, vista) => {
