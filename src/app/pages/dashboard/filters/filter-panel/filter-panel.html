@@ -84,7 +84,7 @@
     </ng-template>
     } @if (selectionLabel()) { <ng-container [ngTemplateOutlet]="seleccion" /> }
     <p class="ms-auto text-xs text-muted-foreground" role="status" aria-live="polite">
-      {{ i18n.t('dashboard.filters.summary', { period: periodLabel(), count: movementsCount().toLocaleString() }) }}
+      {{ i18n.t('dashboard.filters.summary', { period: periodLabel(), count: store.number(movementsCount()) }) }}
     </p>
     @if (hasFilters()) {
     <button hlmBtn variant="ghost" size="sm" type="button" class="gap-2" (click)="clear.emit()">
@@ -97,7 +97,7 @@
     <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
       <ng-container [ngTemplateOutlet]="periodo" [ngTemplateOutletContext]="{ $implicit: 'compacto' }" />
       <span class="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-primary"
-        >{{ movementsCount().toLocaleString() }}</span
+        >{{ store.number(movementsCount()) }}</span
       >
     </div>
     <div
@@ -176,7 +176,7 @@
         }
       </div>
       <p class="truncate px-1 text-xs text-muted-foreground">
-        {{ i18n.t('dashboard.filters.summary', { period: periodLabel(), count: movementsCount().toLocaleString() }) }}
+        {{ i18n.t('dashboard.filters.summary', { period: periodLabel(), count: store.number(movementsCount()) }) }}
       </p>
     </div>
     <div class="grid grid-cols-2 content-start gap-2">

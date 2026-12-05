@@ -8,6 +8,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '@core/i18n';
+import { AppStore } from '@core/state';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { NumericInputDirective } from '@ui/numeric-input';
 import { Pantalla, type TamanoDePantalla } from '@ui/pantalla';
@@ -67,6 +68,7 @@ export class FilterPanelComponent {
   readonly selectionLabel = input('');
 
   readonly i18n = inject(I18nService);
+  readonly store = inject(AppStore);
   readonly pantalla = inject(Pantalla);
 
   periodoActivo(dispositivo: 'compacto' | 'tableta' | 'escritorio'): boolean {
