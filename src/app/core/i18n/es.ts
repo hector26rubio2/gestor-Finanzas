@@ -3317,4 +3317,6 @@ export default {
   'periodSelector.to': 'Hasta',
   'periodSelector.date': 'Fecha',
   'periodSelector.apply': 'Listo',
+  'carousel.roleCarousel': 'carrusel',
+  'carousel.roleSlide': 'diapositiva',
 } as const;

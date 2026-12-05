@@ -3294,4 +3294,6 @@ export default {
   'periodSelector.to': 'To',
   'periodSelector.date': 'Date',
   'periodSelector.apply': 'Done',
+  'carousel.roleCarousel': 'carousel',
+  'carousel.roleSlide': 'slide',
 } as const;

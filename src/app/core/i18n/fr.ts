@@ -3337,4 +3337,6 @@ export default {
   'periodSelector.to': 'Au',
   'periodSelector.date': 'Date',
   'periodSelector.apply': 'Terminé',
+  'carousel.roleCarousel': 'carrousel',
+  'carousel.roleSlide': 'diapositive',
 } as const;
