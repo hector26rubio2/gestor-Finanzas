@@ -1,7 +1,7 @@
 import { IconComponent } from '@ui/icon/icon';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session/permissions';
@@ -19,7 +19,8 @@ import { MovementCounterpartyFieldComponent } from './counterparty-field/counter
 import { MovementFinancingFieldsComponent } from './financing-fields/financing-fields';
 import { MovementFieldVisibility, MovementVisibilityBuilder } from './movement-visibility-builder';
 import { UiOption, UiSelectComponent } from '@ui/select/select';
-import { FieldComponent } from '@ui/field/field';
+import { ErroresDeFormulario, FieldComponent } from '@ui/field';
+import { erroresPorCampo } from '@core/http/api-http-client';
 import { AsyncActionService } from '@core/utils/async-action.service';
 import { Movement } from '@core/state/view-model';
 import { intencionDelFormulario } from './intencion-del-formulario';
@@ -78,6 +79,22 @@ const isMovementKind = (value: string): value is MovementKind => MOVEMENT_KINDS.
 const isMovementOperationType = (value: string): value is MovementOperationType =>
   MOVEMENT_OPERATION_TYPES.some((operationType) => operationType === value);
 
+const CAMPOS_DE_LA_API: Readonly<Record<string, string>> = {
+  'amount.amount': 'amount',
+  'amount.original.amount': 'originalAmount',
+  'links.account': 'accountId',
+  'links.card': 'accountId',
+  'links.category': 'category',
+  'links.counterparty': 'counterpartyId',
+  sourceAccount: 'accountId',
+  destinationAccount: 'targetId',
+  account: 'accountId',
+  card: 'targetId',
+  rate: 'exchangeRate',
+  installments: 'installmentTotal',
+  apr: 'installmentRate',
+};
+
 const OPERACIONES_DE_GASTO: readonly MovementOperationType[] = [
   'normal',
   'transfer',
@@ -109,6 +126,7 @@ const OPERACIONES_DE_INGRESO: readonly MovementOperationType[] = ['normal', 'rec
     FieldComponent,
   ],
   templateUrl: './movement-form.html',
+  providers: [ErroresDeFormulario],
 })
 export class MovementFormComponent {
   readonly store = inject(AppStore);
@@ -117,6 +135,9 @@ export class MovementFormComponent {
   private readonly features = inject(FEATURES);
   readonly i18n = inject(I18nService);
   readonly error = signal('');
+  readonly errores = inject(ErroresDeFormulario);
+  private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
   readonly actions = inject(AsyncActionService);
   readonly saveActionKey = 'movement:save';
 
@@ -280,9 +301,23 @@ export class MovementFormComponent {
     this.model.originalCurrency = moneda;
   }
 
+  private mostrarErrores(errores: Readonly<Record<string, string>>): void {
+    this.errores.definir(errores);
+    this.error.set(this.i18n.t('form.movement.error.reviewFields'));
+    afterNextRender(() => this.anfitrion.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  alEditar(evento: Event): void {
+    const campo = evento.target instanceof HTMLElement ? evento.target.getAttribute('name') : null;
+    if (campo) this.errores.limpiar(campo);
+  }
+
   async submit() {
     try {
       this.error.set('');
+      this.errores.definir({});
       const intencion = intencionDelFormulario(this.model, {
         moneda: this.visibility().showCurrency ? 'USD' : this.monedaDeCompra(),
         personaPorNombre: (nombre) => this.store.data().people.find((persona) => persona.name === nombre),
@@ -299,6 +334,8 @@ export class MovementFormComponent {
         error: (error) => (error instanceof Error ? error.message : this.i18n.t('form.movement.error.saveFailed')),
       });
     } catch (e) {
+      const deLaApi = erroresPorCampo(e, CAMPOS_DE_LA_API);
+      if (Object.keys(deLaApi).length > 0) return this.mostrarErrores(deLaApi);
       this.error.set(e instanceof Error ? e.message : this.i18n.t('form.movement.error.saveFailed'));
     }
   }

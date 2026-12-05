@@ -273,6 +273,7 @@ export default {
   'form.movement.error.accountInvalid': 'Selecione uma conta válida.',
   'form.movement.error.targetDifferent': 'Selecione uma conta de destino diferente.',
   'form.movement.error.saveFailed': 'Não foi possível salvar',
+  'form.movement.error.reviewFields': 'Revise os campos marcados.',
   'form.movement.actions.save': 'Salvar transação',
   'form.movement.actions.saving': 'Salvando…',
   'form.movement.toast.loading': 'Salvando transação…',

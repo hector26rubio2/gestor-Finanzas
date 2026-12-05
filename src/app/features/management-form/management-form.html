@@ -11,7 +11,12 @@
       />
     </div>
     }
-    <fin-field data-tour="form-gestion-nombre" [label]="i18n.t('form.field.name')" [error]="mensaje(formulario.name)">
+    <fin-field
+      data-tour="form-gestion-nombre"
+      campo="name"
+      [label]="i18n.t('form.field.name')"
+      [error]="mensaje(formulario.name)"
+    >
       <input hlmInput [formField]="formulario.name" [attr.aria-label]="i18n.t('form.field.name')" />
     </fin-field>
     @if (kind() === 'category') {
@@ -91,6 +96,7 @@
     } } @if (kind() === 'recurrence') {
     <fin-field
       data-tour="form-recurrente-monto"
+      campo="amount"
       [label]="i18n.t('form.field.amount')"
       [error]="mensaje(formulario.amount)"
     >
@@ -98,6 +104,7 @@
     </fin-field>
     <fin-field
       data-tour="form-recurrente-cuenta"
+      campo="accountId"
       [label]="i18n.t('form.management.field.account')"
       [error]="mensaje(formulario.accountId)"
     >

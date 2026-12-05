@@ -7,7 +7,7 @@
     [ariaLabel]="i18n.t('form.movement.field.cardBucket')"
   />
 </fin-field>
-<fin-field data-tour="form-cuotas" [label]="i18n.t('form.movement.field.installmentTotal')">
+<fin-field data-tour="form-cuotas" campo="installmentTotal" [label]="i18n.t('form.movement.field.installmentTotal')">
   <input
     hlmInput
     type="number"
@@ -23,7 +23,7 @@
   <input hlmInput type="number" name="installmentCurrent" min="1" step="1" [(ngModel)]="model['installmentCurrent']" />
 </fin-field>
 } @if (conCuotas()) {
-<fin-field data-tour="form-tasa-cuotas" [label]="i18n.t('form.movement.field.installmentRate')">
+<fin-field data-tour="form-tasa-cuotas" campo="installmentRate" [label]="i18n.t('form.movement.field.installmentRate')">
   <input
     hlmInput
     type="number"

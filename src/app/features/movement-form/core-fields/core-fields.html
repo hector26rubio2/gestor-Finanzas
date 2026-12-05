@@ -1,6 +1,6 @@
 <div class="flex min-w-0 items-start gap-3" data-slot="fecha-y-hora">
   <div class="min-w-0 flex-1">
-    <fin-field data-tour="form-fecha" [label]="i18n.t('form.movement.field.date')">
+    <fin-field data-tour="form-fecha" campo="date" [label]="i18n.t('form.movement.field.date')">
       <fin-date-field name="date" [max]="hoy" [(ngModel)]="model['date']" required />
     </fin-field>
   </div>
@@ -12,11 +12,11 @@
   </div>
   }
 </div>
-<fin-field data-tour="form-monto" [label]="i18n.t('form.field.amount')">
+<fin-field data-tour="form-monto" campo="amount" [label]="i18n.t('form.field.amount')">
   <input hlmInput finMonto name="amount" [(ngModel)]="model['amount']" required />
 </fin-field>
 @if (showAccount()) {
-<fin-field data-tour="form-cuenta" [label]="sourceAccountLabel()">
+<fin-field data-tour="form-cuenta" campo="accountId" [label]="sourceAccountLabel()">
   <div class="flex items-center gap-2">
     <fin-select
       class="min-w-0 flex-1"
@@ -33,7 +33,7 @@
   </div>
 </fin-field>
 } @if (showTargetAccount()) {
-<fin-field data-tour="form-cuenta-destino" [label]="targetAccountLabel()">
+<fin-field data-tour="form-cuenta-destino" campo="targetId" [label]="targetAccountLabel()">
   <div class="flex items-center gap-2">
     <fin-select
       class="min-w-0 flex-1"

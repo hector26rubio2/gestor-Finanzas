@@ -7,7 +7,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
 import { P, RUNTIME_CONFIG } from '@core/session';
 import { ExchangeRatesApi } from '@core/api/exchange-rates.api';
-import { AppStore, CatalogCommands, type Movement } from '@core/state';
+import { AppStore, CatalogCommands, MovementCommands, type Movement } from '@core/state';
+import { ApiRequestError } from '@core/http/api-http-client';
 import { MovementFormComponent } from './movement-form';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 
@@ -251,5 +252,39 @@ describe('formulario de movimiento: tasa del movimiento que se edita', () => {
 
   it('un movimiento nuevo arranca sin tasa', () => {
     expect(prepararFormulario().model.exchangeRate).toBeNull();
+  });
+});
+
+describe('formulario de movimiento: errores por campo de la API', () => {
+  beforeEach(() => TestBed.resetTestingModule());
+
+  function conRespuestaInvalida(errors: Record<string, string[]>) {
+    const componente = prepararFormulario();
+    const comandos = TestBed.inject(MovementCommands);
+    vi.spyOn(comandos, 'validar').mockReturnValue(null);
+    vi.spyOn(comandos, 'asentar').mockRejectedValue(new ApiRequestError(400, { title: 'Validación', errors }));
+    return componente;
+  }
+
+  it('marca cada campo que la API rechazó en vez de un solo error global', async () => {
+    const componente = conRespuestaInvalida({ 'amount.amount': ['Debe ser mayor a 0'], Description: ['Obligatoria'] });
+
+    await componente.submit();
+
+    expect(componente.errores.de('amount')).toBe('Debe ser mayor a 0');
+    expect(componente.errores.de('description')).toBe('Obligatoria');
+    expect(componente.error()).not.toBe('');
+  });
+
+  it('al corregir un campo se limpia solo su error', async () => {
+    const componente = conRespuestaInvalida({ 'amount.amount': ['Mal'], Description: ['Mal'] });
+    await componente.submit();
+
+    const entrada = document.createElement('input');
+    entrada.setAttribute('name', 'amount');
+    componente.alEditar({ target: entrada } as unknown as Event);
+
+    expect(componente.errores.de('amount')).toBe('');
+    expect(componente.errores.de('description')).toBe('Mal');
   });
 });

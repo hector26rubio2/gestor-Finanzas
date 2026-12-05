@@ -17,10 +17,10 @@
   />
 </fin-field>
 }
-<fin-field data-tour="form-tasa" [label]="i18n.t('form.movement.field.monthlyRate')">
+<fin-field data-tour="form-tasa" campo="monthlyRate" [label]="i18n.t('form.movement.field.monthlyRate')">
   <input hlmInput type="number" name="monthlyRate" min="0" max="100" step="0.01" [(ngModel)]="model['monthlyRate']" />
 </fin-field>
-<fin-field data-tour="form-plazo" [label]="i18n.t('form.movement.field.termMonths')">
+<fin-field data-tour="form-plazo" campo="termMonths" [label]="i18n.t('form.movement.field.termMonths')">
   <input hlmInput type="number" name="termMonths" min="1" max="480" step="1" [(ngModel)]="model['termMonths']" />
 </fin-field>
 @if (cuota(); as estimado) {

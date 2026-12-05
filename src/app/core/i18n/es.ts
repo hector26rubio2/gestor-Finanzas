@@ -273,6 +273,7 @@ export default {
   'form.movement.error.accountInvalid': 'Selecciona una cuenta válida.',
   'form.movement.error.targetDifferent': 'Selecciona una cuenta destino diferente.',
   'form.movement.error.saveFailed': 'No se pudo guardar',
+  'form.movement.error.reviewFields': 'Revisa los campos marcados.',
   'form.movement.actions.save': 'Guardar movimiento',
   'form.movement.actions.saving': 'Guardando…',
   'form.movement.toast.loading': 'Guardando movimiento…',

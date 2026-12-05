@@ -1,5 +1,10 @@
 <fin-overlay [title]="title()" mode="formulario" (closed)="store.form.set(null)"
-  ><form class="flex flex-col gap-5 max-[599px]:gap-4" (ngSubmit)="submit()">
+  ><form
+    class="flex flex-col gap-5 max-[599px]:gap-4"
+    (ngSubmit)="submit()"
+    (input)="alEditar($event)"
+    (change)="alEditar($event)"
+  >
     @let vis = visibility();
     <fin-segmented
       data-tour="form-tipo"
@@ -70,7 +75,12 @@
       } @if (vis.showCurrency) {
       <fin-movement-currency-fields [model]="model" [fecha]="model['date']" />
       }
-      <fin-field data-tour="form-descripcion" [label]="i18n.t('form.movement.field.description')" [full]="true">
+      <fin-field
+        data-tour="form-descripcion"
+        campo="description"
+        [label]="i18n.t('form.movement.field.description')"
+        [full]="true"
+      >
         <input hlmInput type="text" name="description" [(ngModel)]="model['description']" required />
       </fin-field>
     </div>

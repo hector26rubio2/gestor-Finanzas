@@ -12,9 +12,18 @@ import { CAPABILITIES, AppStore, PersonKind, CatalogCommands } from '@core/state
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { MontoInputDirective } from '@ui/monto-input';
-import { FieldComponent } from '@ui/field';
+import { ErroresDeFormulario, FieldComponent } from '@ui/field';
+import { erroresPorCampo } from '@core/http/api-http-client';
 import { SegmentedComponent, SegmentedOption } from '@ui/segmented';
 import { type DatosDeGestion, esquemaDeGestion } from './management-form.schema';
+
+const CAMPOS_DE_LA_API: Readonly<Record<string, string>> = {
+  'amount.amount': 'amount',
+  'template.amount.amount': 'amount',
+  'template.links.account': 'accountId',
+  'links.account': 'accountId',
+  account: 'accountId',
+};
 
 const RIESGOS_NUMERICOS = { Bajo: 1, Medio: 2, Alto: 3 } as const;
 
@@ -36,6 +45,7 @@ const RIESGOS_NUMERICOS = { Bajo: 1, Medio: 2, Alto: 3 } as const;
     SegmentedComponent,
   ],
   templateUrl: './management-form.html',
+  providers: [ErroresDeFormulario],
 })
 export class ManagementFormComponent {
   private readonly capabilities = inject(CAPABILITIES);
@@ -43,6 +53,7 @@ export class ManagementFormComponent {
   private readonly catalogCommands = inject(CatalogCommands);
   readonly i18n = inject(I18nService);
   readonly error = signal('');
+  private readonly errores = inject(ErroresDeFormulario);
   readonly kind = computed(() => this.store.form()?.kind ?? 'category');
   readonly editingId = this.store.form()?.targetId ?? null;
   readonly title = computed(() => {
@@ -185,11 +196,22 @@ export class ManagementFormComponent {
     }
   }
 
+  private mostrarError(error: unknown): void {
+    const deLaApi = erroresPorCampo(error, CAMPOS_DE_LA_API);
+    if (Object.keys(deLaApi).length > 0) {
+      this.errores.definir(deLaApi);
+      this.error.set(this.i18n.t('form.movement.error.reviewFields'));
+      return;
+    }
+    this.error.set(error instanceof Error ? error.message : this.i18n.t('form.management.error.saveFailed'));
+  }
+
   async save() {
     if (this.editingId) return this.saveChanges(this.editingId);
     const datos = this.modelo();
     try {
       this.error.set('');
+      this.errores.definir({});
       const permisos: Record<string, string> = {
         category: P.cuentas.categorias.crear,
         person: P.personas.crear,
@@ -222,7 +244,7 @@ export class ManagementFormComponent {
           datos.start,
         );
     } catch (error) {
-      this.error.set(error instanceof Error ? error.message : this.i18n.t('form.management.error.saveFailed'));
+      this.mostrarError(error);
     }
   }
 
@@ -230,6 +252,7 @@ export class ManagementFormComponent {
     const datos = this.modelo();
     try {
       this.error.set('');
+      this.errores.definir({});
       const permisos: Record<string, string> = {
         category: P.cuentas.categorias.editar,
         person: P.personas.editar,
@@ -255,7 +278,7 @@ export class ManagementFormComponent {
           symbol: datos.symbol,
         });
     } catch (error) {
-      this.error.set(error instanceof Error ? error.message : this.i18n.t('form.management.error.saveFailed'));
+      this.mostrarError(error);
     }
   }
 }

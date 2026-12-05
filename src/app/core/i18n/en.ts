@@ -272,6 +272,7 @@ export default {
   'form.movement.error.accountInvalid': 'Select a valid account.',
   'form.movement.error.targetDifferent': 'Select a different destination account.',
   'form.movement.error.saveFailed': "Couldn't save",
+  'form.movement.error.reviewFields': 'Review the highlighted fields.',
   'form.movement.actions.save': 'Save transaction',
   'form.movement.actions.saving': 'Saving…',
   'form.movement.toast.loading': 'Saving transaction…',

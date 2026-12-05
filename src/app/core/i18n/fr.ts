@@ -277,6 +277,7 @@ export default {
   'form.movement.error.accountInvalid': 'Sélectionnez un compte valide.',
   'form.movement.error.targetDifferent': 'Sélectionnez un compte de destination différent.',
   'form.movement.error.saveFailed': "Impossible d'enregistrer",
+  'form.movement.error.reviewFields': 'Vérifiez les champs signalés.',
   'form.movement.actions.save': 'Enregistrer la transaction',
   'form.movement.actions.saving': 'Enregistrement…',
   'form.movement.toast.loading': 'Enregistrement de la transaction…',
