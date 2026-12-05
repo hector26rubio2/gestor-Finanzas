@@ -6,7 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { P } from '@core/session/permissions';
 import { safeReturnPath } from '@core/session/return-url';
 import { I18nService } from '@core/i18n';
-import { IconComponent } from '@ui/icon/icon';
+import { LogoDeArranqueComponent } from '@ui/icon/logo-de-arranque';
 import { CAPABILITIES, AppStore, navigation } from '@core/state/store';
 import { CommandPaletteComponent } from '@shared/command-palette/command-palette';
 import { CommandPaletteService } from '@shared/command-palette/command-palette.service';
@@ -34,7 +34,7 @@ import { seccionesPermitidas } from '@app/shell/secciones-permitidas';
     HlmSkeleton,
     SkeletonComponent,
     RouterOutlet,
-    IconComponent,
+    LogoDeArranqueComponent,
     HlmToaster,
     ShellComponent,
   ],
