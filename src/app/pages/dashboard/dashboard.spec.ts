@@ -335,5 +335,27 @@ describe('DashboardComponent y las cifras del servidor', () => {
       expect(raiz.querySelector('fin-empty')).not.toBeNull();
       expect(raiz.querySelector('fin-kpi-strip')).toBeNull();
     });
+
+    it('un periodo sin movimientos no tapa el tablero si la persona ya tiene movimientos', async () => {
+      const sinMovimientos = {
+        items: [],
+        page: 1,
+        size: 100,
+        total: 0,
+        totalPages: 0,
+        hasNext: false,
+        nextCursor: null,
+      };
+      const fixture = montarConKpis({ movements: vi.fn(() => of(sinMovimientos)) }, { tablero: 'abc' });
+      TestBed.inject(AppStore).remoteState.set('ready');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(TestBed.inject(AppStore).data().movements.length).toBeGreaterThan(0);
+      expect((fixture.nativeElement as HTMLElement).querySelector('fin-empty')).toBeNull();
+    });
   });
 });

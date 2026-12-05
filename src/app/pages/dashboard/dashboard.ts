@@ -261,7 +261,9 @@ export class DashboardComponent extends DashboardKpis {
     ),
   );
   readonly hayComparativos = computed(() => this.hayVariacion() || this.caps.allows(P.dashboard.tabla.ver));
-  readonly sinDatos = computed(() => !this.datos.cargandoPeriodo() && this.movements().length === 0);
+  readonly sinDatos = computed(
+    () => !this.datos.cargandoPeriodo() && this.movements().length === 0 && this.store.data().movements.length === 0,
+  );
   abrirPrimerMovimiento(): void {
     const accountId = this.accountId();
     this.store.open('expense', accountId === 'all' ? undefined : accountId);
