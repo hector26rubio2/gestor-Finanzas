@@ -62,8 +62,11 @@ async function abrirDetalle(page: Page, nombre: string) {
   await page.reload({ waitUntil: 'domcontentloaded' });
   const pagina = page.locator('main');
   await pagina.getByPlaceholder('Nombre o terminación').fill(nombre);
-  await pagina.getByRole('button', { name: nombre, exact: true }).click();
-  await pagina.getByRole('button', { name: 'Ver extracto y detalle' }).click();
+  await pagina
+    .locator('[data-slot="fila-de-cuenta"]', { hasText: nombre })
+    .or(pagina.getByRole('button', { name: `Ver extracto y detalle · ${nombre}`, exact: true }))
+    .first()
+    .click();
   const detalle = panelLateral(page);
   await expect(detalle.getByText('Últimos movimientos')).toBeVisible();
   return detalle;
