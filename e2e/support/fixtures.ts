@@ -1,6 +1,7 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { apiUrl, archivoSemilla } from './entorno';
+import { renovarSesionCompartida } from './sesion';
 
 export interface Escritura {
   estado: number;
@@ -96,6 +97,10 @@ export interface Semilla {
 }
 
 export const test = base.extend<{ vigilancia: Vigilancia; semilla: Semilla }>({
+  storageState: async ({ storageState }, use) => {
+    if (typeof storageState === 'string') await renovarSesionCompartida(storageState);
+    await use(storageState);
+  },
   context: async ({ context }, use) => {
     await context.addInitScript(() => {
       try {

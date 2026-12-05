@@ -9,6 +9,7 @@ import {
   estadoPropietario,
 } from './support/entorno';
 import { sembrarBase } from './support/semilla';
+import { guardarSesion } from './support/sesion';
 
 async function asignarRolPropietario(api: ClienteApi): Promise<void> {
   const sesion = await api.exigir('GET', '/api/v1/session');
@@ -34,7 +35,7 @@ async function sesionDelLector(): Promise<void> {
   if (!credenciales) return;
   const api = new ClienteApi();
   await api.iniciarSesion(credenciales.usuario, credenciales.clave);
-  writeFileSync(estadoLector, JSON.stringify(api.estadoDeAlmacenamiento()));
+  guardarSesion(estadoLector, api);
 }
 
 export default async function globalSetup(): Promise<void> {
@@ -46,6 +47,6 @@ export default async function globalSetup(): Promise<void> {
   await restablecerIdioma(api);
   const ids = await sembrarBase(api);
   writeFileSync(archivoSemilla, JSON.stringify(ids));
-  writeFileSync(estadoPropietario, JSON.stringify(api.estadoDeAlmacenamiento()));
+  guardarSesion(estadoPropietario, api);
   await sesionDelLector();
 }
