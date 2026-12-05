@@ -31,6 +31,33 @@ const cuentas = [
   createdAt: ahora,
 }));
 
+const tarjetas = [
+  {
+    id: 'd0000000-0000-0000-0000-000000000001',
+    name: 'Visa Oro',
+    currency: 'COP',
+    creditLimit: { amount: '5000000.00', currency: 'COP' },
+    cycle: { statementDay: 15, paymentDueDay: 28 },
+    terms: null,
+    issuer: 'Banco de prueba',
+    lastFour: '4242',
+    isActive: true,
+    createdAt: ahora,
+  },
+  {
+    id: 'd0000000-0000-0000-0000-000000000002',
+    name: 'Mastercard Platino',
+    currency: 'COP',
+    creditLimit: { amount: '8000000.00', currency: 'COP' },
+    cycle: { statementDay: 5, paymentDueDay: 20 },
+    terms: null,
+    issuer: 'Banco de prueba',
+    lastFour: '1881',
+    isActive: true,
+    createdAt: ahora,
+  },
+];
+
 const dinero = (monto) => ({ amount: monto.toFixed(2), currency: 'COP' });
 
 const categorias = [
@@ -222,7 +249,7 @@ export function construirArranque(sesion, banderas, datos = {}) {
     currencies: parte('currencies', []),
     movementKinds: parte('movementKinds', datos.movementKinds ?? []),
     accounts: parte('accounts', datos.accounts ?? []),
-    cards: parte('cards', []),
+    cards: parte('cards', datos.cards ?? []),
     categories: parte('categories', datos.categories ?? []),
     people: parte('people', datos.people ?? []),
     preferences: parte('preferences', null),
@@ -263,6 +290,7 @@ export async function simularApi(
         construirArranque(sesionConPermisos(permisos), funcionalidades, {
           movementKinds: clases,
           accounts: conDatos ? cuentas : [],
+          cards: conDatos ? tarjetas : [],
           categories: conDatos ? categorias : [],
           people: conDatos ? personas : [],
           notifications: conDatos ? avisos : [],
