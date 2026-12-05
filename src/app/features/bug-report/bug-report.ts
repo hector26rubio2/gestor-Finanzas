@@ -24,6 +24,24 @@ const MAX_SCREENSHOT_BASE64_CHARS = 700_000;
 const ESCALA_MINIMA = 1.5;
 const ESCALA_MAXIMA = 2;
 const SIN_CAPTURA = 'data-sin-captura';
+const PLAZO_DE_CAPTURA_MS = 15_000;
+const PLAZO_POR_RECURSO_MS = 5_000;
+
+function antesDeVencer<T>(plazoMs: number, trabajo: (vencimiento: AbortSignal) => Promise<T>): Promise<T> {
+  const control = new AbortController();
+  let reloj: ReturnType<typeof setTimeout> | undefined;
+  const vencido = new Promise<never>((_, rechazar) => {
+    reloj = setTimeout(() => {
+      control.abort();
+      rechazar(new Error(`La captura superó ${plazoMs} ms`));
+    }, plazoMs);
+  });
+  return Promise.race([trabajo(control.signal), vencido]).finally(() => clearTimeout(reloj));
+}
+
+function pesaDemasiado(dataUrl: string): boolean {
+  return dataUrl.length - dataUrl.indexOf(',') - 1 > MAX_SCREENSHOT_BASE64_CHARS;
+}
 
 function conexion(): string | null {
   const red = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection;
@@ -240,32 +258,8 @@ export class BugReportButtonComponent {
     if (this.screenshotDataUrl()) return;
     this.capturingScreenshot.set(true);
     try {
-      const { domToWebp } = await import('modern-screenshot');
-      const densidad = Math.min(Math.max(window.devicePixelRatio || 1, ESCALA_MINIMA), ESCALA_MAXIMA);
-      const intentos = [
-        { scale: densidad, quality: 0.92 },
-        { scale: densidad, quality: 0.85 },
-        { scale: Math.max(1, densidad * 0.75), quality: 0.85 },
-        { scale: 1, quality: 0.8 },
-      ];
-      let dataUrl = '';
-      for (const intento of intentos) {
-        dataUrl = await domToWebp(document.documentElement, {
-          ...intento,
-          width: window.innerWidth,
-          height: window.innerHeight,
-          style: { transform: `translate(${-window.scrollX}px, ${-window.scrollY}px)` },
-          backgroundColor: getComputedStyle(document.body).backgroundColor,
-          filter: (node) =>
-            !(
-              node instanceof HTMLElement &&
-              (node.classList.contains('cdk-overlay-container') || node.hasAttribute(SIN_CAPTURA))
-            ),
-        });
-        if (dataUrl.length - dataUrl.indexOf(',') - 1 <= MAX_SCREENSHOT_BASE64_CHARS) break;
-      }
-      const base64Length = dataUrl.length - dataUrl.indexOf(',') - 1;
-      if (base64Length > MAX_SCREENSHOT_BASE64_CHARS) {
+      const dataUrl = await antesDeVencer(PLAZO_DE_CAPTURA_MS, (vencimiento) => this.renderizarCaptura(vencimiento));
+      if (pesaDemasiado(dataUrl)) {
         this.screenshotTooLarge.set(true);
         this.includeScreenshot.set(false);
       } else {
@@ -275,9 +269,40 @@ export class BugReportButtonComponent {
       console.warn('No se pudo capturar la pantalla', error);
       this.screenshotDataUrl.set(null);
       this.screenshotFailed.set(true);
+      this.store.toast.set(this.i18n.t('bugReport.screenshot.failed'));
     } finally {
       this.capturingScreenshot.set(false);
     }
+  }
+
+  private async renderizarCaptura(vencimiento: AbortSignal): Promise<string> {
+    const { domToWebp } = await import('modern-screenshot');
+    const densidad = Math.min(Math.max(window.devicePixelRatio || 1, ESCALA_MINIMA), ESCALA_MAXIMA);
+    const intentos = [
+      { scale: densidad, quality: 0.92 },
+      { scale: densidad, quality: 0.85 },
+      { scale: Math.max(1, densidad * 0.75), quality: 0.85 },
+      { scale: 1, quality: 0.8 },
+    ];
+    let dataUrl = '';
+    for (const intento of intentos) {
+      if (vencimiento.aborted) break;
+      dataUrl = await domToWebp(document.documentElement, {
+        ...intento,
+        timeout: PLAZO_POR_RECURSO_MS,
+        width: window.innerWidth,
+        height: window.innerHeight,
+        style: { transform: `translate(${-window.scrollX}px, ${-window.scrollY}px)` },
+        backgroundColor: getComputedStyle(document.body).backgroundColor,
+        filter: (node) =>
+          !(
+            node instanceof HTMLElement &&
+            (node.classList.contains('cdk-overlay-container') || node.hasAttribute(SIN_CAPTURA))
+          ),
+      });
+      if (!pesaDemasiado(dataUrl)) break;
+    }
+    return dataUrl;
   }
 
   pickSeverity(event: Event, value: string): void {

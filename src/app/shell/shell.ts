@@ -1,0 +1,227 @@
+import { Component, DestroyRef, afterNextRender, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { seccionesPermitidas } from '@app/shell/secciones-permitidas';
+import { I18nService } from '@core/i18n';
+import { notifier } from '@core/notifications/notifier';
+import { InstalacionPwa } from '@core/pwa/instalacion.service';
+import { CargaDePagina } from '@core/routing/carga-de-pagina';
+import { PrecargaBajoDemanda } from '@core/routing/precarga';
+import { P } from '@core/session/permissions';
+import { RemoteBootstrap } from '@core/session/remote-bootstrap';
+import { CAPABILITIES, AppStore } from '@core/state/store';
+import { BugReportButtonComponent } from '@features/bug-report/bug-report';
+import { SelectorDeOrganizacionComponent } from '@features/cambiar-organizacion/selector-de-organizacion';
+import { MovementFormComponent } from '@features/movement-form/movement-form';
+import { ADMIN_TABS } from '@pages/admin/admin-tabs';
+import { TablerosService } from '@pages/dashboard/tableros/tableros.service';
+import { CommandPaletteService } from '@shared/command-palette/command-palette.service';
+import { TutorialService } from '@shared/tutorial';
+import { HlmAvatar, HlmAvatarFallback, HlmAvatarImage } from '@spartan-ng/helm/avatar';
+import { HlmButton } from '@spartan-ng/helm/button';
+import {
+  HlmDropdownMenu,
+  HlmDropdownMenuItem,
+  HlmDropdownMenuLabel,
+  HlmDropdownMenuTrigger,
+} from '@spartan-ng/helm/dropdown-menu';
+import { HlmKbdImports } from '@spartan-ng/helm/kbd';
+import {
+  HlmSidebar,
+  HlmSidebarGroup,
+  HlmSidebarGroupContent,
+  HlmSidebarGroupLabel,
+  HlmSidebarWrapper,
+  HlmSidebarMenu,
+  HlmSidebarMenuAction,
+  HlmSidebarMenuBadge,
+  HlmSidebarMenuButton,
+  HlmSidebarMenuItem,
+  HlmSidebarMenuSub,
+  HlmSidebarMenuSubButton,
+  HlmSidebarMenuSubItem,
+} from '@spartan-ng/helm/sidebar';
+import { IconComponent } from '@ui/icon/icon';
+import { HlmSidebarService } from '@app/ui/helm/sidebar/src/lib/hlm-sidebar.service';
+
+const FORM_KINDS_SIN_MOVIMIENTO: readonly string[] = [
+  'account',
+  'category',
+  'person',
+  'investment',
+  'investment-operation',
+  'investment-valuation',
+  'debt-payment',
+  'recurrence',
+];
+
+const GRUPOS_CERRADOS_KEY = 'finanzas.sidebar.grupos-cerrados';
+const RANGO_DE_TABLETA = '(min-width: 768px) and (max-width: 1199px)';
+
+function leerGruposCerrados(): ReadonlySet<string> {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(GRUPOS_CERRADOS_KEY) ?? '[]') as string[]);
+  } catch {
+    return new Set();
+  }
+}
+
+function guardarGruposCerrados(grupos: ReadonlySet<string>): void {
+  try {
+    localStorage.setItem(GRUPOS_CERRADOS_KEY, JSON.stringify([...grupos]));
+  } catch {
+    return;
+  }
+}
+
+@Component({
+  selector: 'fin-shell',
+  host: {
+    class: 'contents',
+    '(document:keydown.escape)': 'closeMobileMenu()',
+  },
+  imports: [
+    HlmAvatar,
+    HlmAvatarFallback,
+    HlmAvatarImage,
+    HlmButton,
+    HlmSidebarGroup,
+    HlmSidebarGroupContent,
+    HlmSidebarGroupLabel,
+    HlmSidebarMenu,
+    HlmSidebarMenuAction,
+    HlmSidebarMenuBadge,
+    HlmSidebarMenuItem,
+    HlmSidebarMenuSub,
+    HlmSidebarMenuSubButton,
+    HlmSidebarMenuSubItem,
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    MovementFormComponent,
+    IconComponent,
+    BugReportButtonComponent,
+    SelectorDeOrganizacionComponent,
+    HlmKbdImports,
+    HlmSidebar,
+    HlmSidebarWrapper,
+    HlmSidebarMenuButton,
+    HlmDropdownMenu,
+    HlmDropdownMenuItem,
+    HlmDropdownMenuLabel,
+    HlmDropdownMenuTrigger,
+  ],
+  templateUrl: './shell.html',
+})
+export class ShellComponent {
+  readonly store = inject(AppStore);
+  readonly caps = inject(CAPABILITIES);
+  readonly paleta = inject(CommandPaletteService);
+  readonly tutorial = inject(TutorialService);
+  readonly precarga = inject(PrecargaBajoDemanda);
+  readonly carga = inject(CargaDePagina);
+  readonly P = P;
+  private router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly arranque = inject(RemoteBootstrap);
+  readonly i18n = inject(I18nService);
+  readonly instalacion = inject(InstalacionPwa);
+  readonly espacioActivo = computed(() => this.store.organization()?.name ?? this.i18n.t('shell.personal'));
+  readonly sidebar = inject(HlmSidebarService);
+  readonly collapsed = computed(() => !this.sidebar.isMobile() && !this.sidebar.open());
+  readonly mobileOpen = this.sidebar.openMobile;
+
+  readonly menuAbierto = computed(() => (this.sidebar.isMobile() ? this.mobileOpen() : this.sidebar.open()));
+
+  private readonly rutaActual = signal('');
+
+  constructor() {
+    this.seguirRuta(this.router.url);
+    this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((evento) => {
+      if (evento instanceof NavigationEnd) this.seguirRuta(evento.urlAfterRedirects);
+    });
+    afterNextRender(() => this.usarRielEnTableta());
+  }
+
+  private seguirRuta(url: string): void {
+    const ruta = url.split(/[?#]/)[0].replace(/\/$/, '');
+    this.rutaActual.set(ruta);
+    this.pestanaAdmin.set(this.router.parseUrl(url).queryParams['tab'] ?? 'summary');
+    if (ruta === '/admin') this.adminAbierto.set(true);
+  }
+
+  private usarRielEnTableta(): void {
+    if (typeof window.matchMedia !== 'function') return;
+    const tableta = window.matchMedia(RANGO_DE_TABLETA);
+    const aplicar = () => this.sidebar.applyWithoutPersisting(tableta.matches ? false : this.sidebar.persistedOpen());
+    if (tableta.matches) aplicar();
+    tableta.addEventListener('change', aplicar);
+    this.destroyRef.onDestroy(() => tableta.removeEventListener('change', aplicar));
+  }
+
+  readonly pestanaAdmin = signal('summary');
+  readonly adminAbierto = signal(false);
+  readonly pestanasAdmin = computed(() => ADMIN_TABS.filter((tab) => this.caps.allows(tab.capability)));
+  private readonly gruposCerrados = signal<ReadonlySet<string>>(leerGruposCerrados());
+
+  grupoCerrado(group: string): boolean {
+    return !this.collapsed() && this.gruposCerrados().has(group);
+  }
+
+  alternarGrupo(group: string): void {
+    this.gruposCerrados.update((actual) => {
+      const siguiente = new Set(actual);
+      if (siguiente.has(group)) siguiente.delete(group);
+      else siguiente.add(group);
+      guardarGruposCerrados(siguiente);
+      return siguiente;
+    });
+  }
+
+  enAdmin(pestana: string): boolean {
+    return this.rutaActual() === '/admin' && this.pestanaAdmin() === pestana;
+  }
+
+  alternarMenu(): void {
+    this.sidebar.toggleSidebar();
+  }
+
+  readonly abreFormularioDeMovimiento = computed(() => {
+    const formulario = this.store.form();
+    return !!formulario && !FORM_KINDS_SIN_MOVIMIENTO.includes(formulario.kind ?? '');
+  });
+  readonly tableros = inject(TablerosService);
+  readonly allowed = seccionesPermitidas();
+  readonly groups = computed(() => [...new Set(this.allowed().map((n) => n.group))]);
+  readonly mobilePrimary = computed(() => {
+    const priority = ['dashboard', 'movements', 'accounts', 'calendar'];
+    return priority.flatMap((path) => {
+      const item = this.allowed().find((entry) => entry.path === path);
+      return item ? [item] : [];
+    });
+  });
+  items(group: string) {
+    return this.allowed().filter((i) => i.group === group);
+  }
+  userInitials(): string {
+    return (this.store.user()?.name ?? 'Usuario')
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join('')
+      .toUpperCase();
+  }
+  verTutorial(): void {
+    setTimeout(() => this.tutorial.abrirCentro());
+  }
+  closeMobileMenu(): void {
+    this.sidebar.setOpenMobile(false);
+  }
+  async instalarApp(): Promise<void> {
+    if (await this.instalacion.instalar()) return;
+    if (this.instalacion.instruccionIos()) void notifier().then((toast) => toast(this.i18n.t('pwa.installIos')));
+  }
+  async logout(): Promise<void> {
+    await this.arranque.cerrarSesion();
+  }
+}
