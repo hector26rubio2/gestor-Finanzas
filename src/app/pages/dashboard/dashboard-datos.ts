@@ -16,7 +16,7 @@ export interface DatosDelTableroDeps {
   dimensionKey(movement: Movement, dimension: Dimension): { label: string };
   typeLabel(type: string): string;
   nadaQueMostrar(): boolean;
-  resumenActivo(): boolean;
+  comparandoElAnio(): boolean;
 }
 
 export class DatosDelTablero {
@@ -90,7 +90,7 @@ export class DatosDelTablero {
       this.seleccionSoloDeFecha(),
   });
   readonly historialAnual = crearHistoriaDeFlujo(
-    computed(() => (this.deps.resumenActivo() ? [this.periodo.rangoDelAnioAnterior()] : [])),
+    computed(() => (this.deps.comparandoElAnio() ? [this.periodo.rangoDelAnioAnterior()] : [])),
     {
       incluir: (m) => this.coincideConFiltros(m),
       usarServidor: () =>

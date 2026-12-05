@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, output, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
@@ -25,6 +25,7 @@ export class SelectorDeTablerosComponent {
   readonly tableros = inject(TablerosService);
   readonly layout = inject(DashboardLayoutService);
 
+  readonly elegido = output<void>();
   readonly seleccion = signal(TABLERO_PRINCIPAL);
   private readonly url = sincronizarConLaUrl('tablero', this.seleccion, TABLERO_PRINCIPAL, (valor) => valor.length > 0);
   private readonly abrirSeleccion = effect(() => {
@@ -90,6 +91,11 @@ export class SelectorDeTablerosComponent {
     }
   }
 
+  elegir(id: string): void {
+    this.seleccion.set(id);
+    this.elegido.emit();
+  }
+
   alternarMiembro(id: string, elegido: boolean): void {
     this.elegidos.update((actual) => {
       const siguiente = new Set(actual);
@@ -103,7 +109,10 @@ export class SelectorDeTablerosComponent {
     this.error.set('');
     try {
       const panel = this.panel();
-      if (panel === 'nuevo') await this.tableros.crear(this.nombre(), this.copiarActual());
+      if (panel === 'nuevo') {
+        await this.tableros.crear(this.nombre(), this.copiarActual());
+        this.elegido.emit();
+      }
       if (panel === 'renombrar') await this.tableros.renombrar(this.nombre());
       if (panel === 'compartir') await this.tableros.compartir([...this.elegidos()]);
       this.panel.set(null);

@@ -1,0 +1,34 @@
+<section hlmCard class="min-w-0 content-start gap-3 p-4" data-slot="quien-me-debe">
+  <header class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-sm font-semibold">{{ i18n.t('summary.debtors.title') }}</h2>
+    @if (puedeVerPersonas()) {
+    <a hlmBtn variant="ghost" size="sm" routerLink="/people">
+      {{ i18n.t('summary.debtors.manage') }}<fin-icon name="next" />
+    </a>
+    }
+  </header>
+  @if (personas.cargando()) {
+  <fin-skeleton tipo="lista" />
+  } @else if (personas.estado() === 'error') {
+  <div class="grid justify-items-start gap-2" role="alert">
+    <p class="text-sm text-destructive">{{ i18n.t('summary.debtors.error') }}</p>
+    <button hlmBtn variant="outline" size="sm" type="button" (click)="personas.recargar()">
+      {{ i18n.t('summary.retry') }}
+    </button>
+  </div>
+  } @else if (visibles().length) {
+  <p class="text-xs text-muted-foreground">{{ i18n.t('summary.debtors.total', { amount: store.money(total()) }) }}</p>
+  <ul class="grid gap-3">
+    @for (persona of visibles(); track persona.id) {
+    <li class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
+      <span class="min-w-0 truncate text-sm font-medium">{{ persona.name }}</span>
+      <b class="text-sm tabular-nums">{{ importes(persona) }}</b>
+    </li>
+    }
+  </ul>
+  @if (ocultos() > 0) {
+  <p class="text-xs text-muted-foreground">{{ i18n.t('summary.debtors.more', { count: ocultos() }) }}</p>
+  } } @else {
+  <p class="text-sm text-muted-foreground">{{ i18n.t('summary.debtors.empty') }}</p>
+  }
+</section>

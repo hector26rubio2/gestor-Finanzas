@@ -8,7 +8,16 @@ import {
 } from '../support/entorno';
 import { analizarAxe, contenedoresDeGraficaConScroll, desbordeHorizontal } from '../support/auditoria';
 import { expect, test } from '../support/fixtures';
-import { dialogo, elegir, panelLateral } from '../support/ui';
+import {
+  abrirPaleta,
+  dialogo,
+  elegir,
+  elegirPendientes,
+  guardarDialogo,
+  ir,
+  llenarNumerosVacios,
+  panelLateral,
+} from '../support/ui';
 import { nombres } from '../support/semilla';
 import {
   abrirTablero,
@@ -1483,7 +1492,7 @@ test.describe('Tablero: Resumen y Explorar', () => {
     await expect.poll(() => valorDeKpiDeResumen(page, 'Gastos')).toBe(delAnterior.gastos);
 
     await page.getByRole('button', { name: 'Explorar', exact: true }).click();
-    await expect(page).not.toHaveURL(/vista=/);
+    await expect(page).toHaveURL(/vista=tablero/);
     await expect(page).toHaveURL(/escala=year/);
     await expect(page.getByRole('button', { name: 'Personalizar' })).toBeVisible();
     await expect.poll(() => numeroDeKpi(page, 'Gastos')).toBe(delAnterior.gastos);
@@ -1491,7 +1500,84 @@ test.describe('Tablero: Resumen y Explorar', () => {
 
     await page.goto('/dashboard?vista=inventada');
     await expect(page.locator('[data-page=dashboard]')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Resumen', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Personalizar' })).toHaveCount(0);
+  });
+
+  test('DAS-21 el tablero abre en Resumen con siete visuales y lo gestionado persiste tras recargar', async ({
+    page,
+    vigilancia,
+  }) => {
+    const api = await iniciarApi();
+    await api.exigir('POST', '/api/v1/loans', {
+      date: hoy(),
+      direction: 1,
+      counterparty: semilla().catalogos.persona,
+      amount: { amount: '43000', currency: 'COP' },
+      account: semilla().cuentas.ahorros,
+      product: 0,
+      description: `E2E resumen préstamo ${corrida}`,
+      idempotencyKey: `e2e-das21-${corrida}`,
+    });
+    const recurrente = `E2E resumen recurrente ${corrida}`;
+
+    await ir(page, 'dashboard');
+    await expect(page.getByRole('button', { name: 'Resumen', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-visual]')).toHaveCount(7);
+    expect(await page.locator('[data-visual]').evaluateAll((n) => n.map((x) => x.getAttribute('data-visual')))).toEqual(
+      ['indicadores', 'flujo', 'categorias', 'tarjetas', 'presupuestos', 'deudores', 'agenda'],
+    );
+    await expect(page.locator('fin-kpi-strip')).toHaveCount(0);
+    await expect(page.locator('[data-visual=deudores]')).toContainText(nombres.persona);
+
+    await abrirPaleta(page, 'Nuevo gasto recurrente');
+    const formulario = dialogo(page);
+    await formulario
+      .getByLabel(/Nombre|Descripción/)
+      .first()
+      .fill(recurrente);
+    await llenarNumerosVacios(formulario, '31000');
+    await elegirPendientes(formulario);
+    await elegir(formulario, 'Frecuencia', 'Semanal');
+    await guardarDialogo(page, vigilancia, /POST .*recurrences/);
+
+    await ir(page, 'dashboard');
+    await expect(page.locator('[data-visual=agenda]')).toContainText(recurrente);
+
+    await page.reload();
+    await expect(page.locator('[data-visual]')).toHaveCount(7);
+    await expect(page.locator('[data-visual=agenda]')).toContainText(recurrente);
+    await expect(page.locator('[data-visual=deudores]')).toContainText(nombres.persona);
+
+    const creado = await api.exigir('POST', '/api/v1/dashboards', { name: `E2E resumen ${corrida}` });
+    await abrirTablero(page, `dashboard?tablero=${creado.id}`);
     await expect(page.getByRole('button', { name: 'Explorar', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('button', { name: 'Personalizar' })).toBeVisible();
+    await page.getByRole('button', { name: 'Personalizar' }).click();
+    const marca = vigilancia.marca();
+    const oculto = 'Mapa de árbol de gastos';
+    await page
+      .locator('fin-widget-card', { has: page.getByText(oculto, { exact: true }) })
+      .first()
+      .getByRole('button', { name: 'Ocultar' })
+      .click();
+    await expect.poll(() => vigilancia.exitosasDesde(marca, /PUT .*\/dashboards\//).length).toBeGreaterThan(0);
+    const guardado = await disenoDelTablero(page, creado.id);
+
+    await page.getByRole('button', { name: 'Resumen', exact: true }).click();
+    await expect(page.locator('[data-visual]')).toHaveCount(7);
+    await page.reload();
+    await expect(page.locator('[data-visual]')).toHaveCount(7);
+    expect(await disenoDelTablero(page, creado.id)).toEqual(guardado);
+    await page.getByRole('button', { name: 'Explorar', exact: true }).click();
+    await expect(page.locator('fin-widget-card').first()).toBeVisible();
+    await expect(page.locator('fin-widget-card h2', { hasText: oculto })).toHaveCount(0);
+
+    for (const ancho of [390, 820, 1440]) {
+      await page.setViewportSize({ width: ancho, height: 900 });
+      await ir(page, 'dashboard?vista=resumen');
+      await expect(page.locator('[data-visual]')).toHaveCount(7);
+      const medida = await desbordeHorizontal(page);
+      expect(medida.scroll, `desborde a ${ancho}`).toBeLessThanOrEqual(medida.vista);
+    }
   });
 });

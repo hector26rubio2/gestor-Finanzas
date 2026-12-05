@@ -1,0 +1,37 @@
+<section hlmCard class="min-w-0 content-start gap-3 p-4" data-slot="agenda">
+  <header class="flex flex-wrap items-center justify-between gap-2">
+    <div class="min-w-0">
+      <h2 class="text-sm font-semibold">{{ i18n.t('summary.agenda.title') }}</h2>
+      <p class="text-xs text-muted-foreground">{{ i18n.t('summary.agenda.description', { days: dias }) }}</p>
+    </div>
+    <a hlmBtn variant="ghost" size="sm" routerLink="/calendar">
+      {{ i18n.t('summary.agenda.manage') }}<fin-icon name="next" />
+    </a>
+  </header>
+  @if (cargando()) {
+  <fin-skeleton tipo="lista" />
+  } @else { @if (fallo()) {
+  <div class="grid justify-items-start gap-2" role="alert">
+    <p class="text-sm text-destructive">{{ i18n.t('summary.agenda.error') }}</p>
+    <button hlmBtn variant="outline" size="sm" type="button" (click)="proyeccion.recargar()">
+      {{ i18n.t('summary.retry') }}
+    </button>
+  </div>
+  } @if (visibles().length) {
+  <ul class="grid gap-3">
+    @for (entrada of visibles(); track clave(entrada)) {
+    <li class="flex min-w-0 items-baseline justify-between gap-3">
+      <div class="min-w-0">
+        <p class="truncate text-sm font-medium">{{ titulo(entrada) }}</p>
+        <p class="text-xs text-muted-foreground">{{ cuando(entrada) }}</p>
+      </div>
+      <b class="shrink-0 text-sm tabular-nums">{{ importe(entrada) }}</b>
+    </li>
+    }
+  </ul>
+  @if (ocultas() > 0) {
+  <p class="text-xs text-muted-foreground">{{ i18n.t('summary.agenda.more', { count: ocultas() }) }}</p>
+  } } @else if (!fallo()) {
+  <p class="text-sm text-muted-foreground">{{ i18n.t('summary.agenda.empty', { days: dias }) }}</p>
+  } }
+</section>

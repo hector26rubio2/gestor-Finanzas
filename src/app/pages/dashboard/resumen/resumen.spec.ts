@@ -1,12 +1,12 @@
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BudgetsApi, FinanceApiClient } from '@core/api';
+import { BudgetsApi, FinanceApiClient, ObligationsApi, PeopleApi } from '@core/api';
 import { P, RUNTIME_CONFIG } from '@core/session';
 import { AppStore } from '@core/state';
-import type { Movement } from '@core/state';
+import type { Account, Movement } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { resumenDeTotales } from '@shared/resumen-del-periodo';
 import type { DatosDelTablero } from '../dashboard-datos';
@@ -42,61 +42,196 @@ function datosDeLaPantalla(cambios: Record<string, unknown> = {}): DatosDelTable
   } as unknown as DatosDelTablero;
 }
 
-describe('ResumenComponent', () => {
-  const sinMovimientos = { items: [], page: 1, size: 100, total: 0, totalPages: 0, hasNext: false };
+const dinero = (amount: string) => ({ amount, currency: 'COP' });
+const posicion = (id: string, receivable: string) => ({
+  counterparty: { id, name: id },
+  receivable: dinero(receivable),
+  ownDebt: dinero('0'),
+  asOf: '2026-10-01',
+});
+const sinMovimientos = { items: [], page: 1, size: 100, total: 0, totalPages: 0, hasNext: false };
 
-  function montar(permisos: string[], datos: DatosDelTablero = datosDeLaPantalla()) {
-    window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'https://api.example.test' };
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [
-        provideRouter([]),
-        { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } },
-        DashboardPeriodo,
-        { provide: BudgetsApi, useValue: { budgets: vi.fn(() => of([])) } },
-        { provide: FinanceApiClient, useValue: { movements: vi.fn(() => of(sinMovimientos)) } },
-      ],
-    });
-    const store = TestBed.inject(AppStore);
-    store.user.set({ ...USUARIO_DE_PRUEBA, capabilities: permisos });
-    const fixture = TestBed.createComponent(ResumenComponent);
-    fixture.componentRef.setInput('datos', datos);
-    fixture.detectChanges();
-    return { fixture, raiz: fixture.nativeElement as HTMLElement };
+const TODOS = [
+  P.dashboard.kpi.ingresos,
+  P.dashboard.kpi.gastos,
+  P.dashboard.kpi.balance,
+  P.dashboard.widget.flujo,
+  P.dashboard.widget.categorias,
+  P.dashboard.widget.compromisos,
+  P.cuentas.categorias.listar,
+  P.personas.deudas.listar,
+  P.calendario.ver,
+];
+
+function crearApi(cambios: Record<string, unknown> = {}) {
+  return {
+    debts: vi.fn(() => of([posicion('camilo', '5000')])),
+    projectedCalendar: vi.fn((desde: string) =>
+      of([{ recurrence: { id: 'r1', name: 'Arriendo' }, occurrence: desde, amount: dinero('1500'), kind: 1 }]),
+    ),
+    ...cambios,
+  };
+}
+
+async function estabilizar(): Promise<void> {
+  for (let vuelta = 0; vuelta < 3; vuelta += 1) {
+    await TestBed.inject(ApplicationRef).whenStable();
+    TestBed.tick();
   }
+}
 
+function montar(
+  permisos: string[],
+  datos: DatosDelTablero = datosDeLaPantalla(),
+  api = crearApi(),
+  cuentas: Account[] = [],
+) {
+  window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'https://api.example.test' };
+  TestBed.resetTestingModule();
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } },
+      DashboardPeriodo,
+      { provide: BudgetsApi, useValue: { budgets: vi.fn(() => of([])) } },
+      { provide: PeopleApi, useValue: { debts: api.debts } },
+      { provide: ObligationsApi, useValue: { obligations: vi.fn(() => of([])) } },
+      {
+        provide: FinanceApiClient,
+        useValue: { movements: vi.fn(() => of(sinMovimientos)), projectedCalendar: api.projectedCalendar },
+      },
+    ],
+  });
+  const store = TestBed.inject(AppStore);
+  store.user.set({ ...USUARIO_DE_PRUEBA, capabilities: permisos });
+  store.organization.set({ id: 'o1', name: 'Personal' });
+  store.remoteState.set('ready');
+  store.data.update((data) => ({
+    ...data,
+    accounts: cuentas,
+    people: [{ id: 'camilo', name: 'Camilo', owed: 0, owing: 0 }],
+  }));
+  const fixture = TestBed.createComponent(ResumenComponent);
+  fixture.componentRef.setInput('datos', datos);
+  fixture.detectChanges();
+  const raiz = fixture.nativeElement as HTMLElement;
+  const visual = (nombre: string) => raiz.querySelector<HTMLElement>(`[data-visual=${nombre}]`);
+  const asentar = async () => {
+    await estabilizar();
+    fixture.detectChanges();
+  };
+  return { fixture, raiz, visual, asentar, api };
+}
+
+const visa: Account = { id: 'v', name: 'Visa Oro', type: 'credit', currency: 'COP', openingBalance: -7000, dueDay: 15 };
+
+describe('ResumenComponent', () => {
   beforeEach(() => TestBed.resetTestingModule());
 
-  it('calcula la variación contra el periodo anterior y contra el año anterior', () => {
-    const { fixture } = montar([P.dashboard.kpi.ingresos, P.dashboard.kpi.gastos, P.dashboard.kpi.balance]);
-    const resumen = fixture.componentInstance;
+  it('con todos los permisos muestra exactamente siete visuales en orden', async () => {
+    const { raiz, asentar } = montar(TODOS);
+    await asentar();
 
-    expect(resumen.cambioDeIngresos()).toBeCloseTo(20);
-    expect(resumen.cambioDeGastos()).toBeCloseTo(20);
-    expect(resumen.tasaDeAhorro()).toBe(50);
-    const filas = resumen.variaciones();
-    expect(filas.map((fila) => fila.clave)).toEqual(['income', 'expense', 'net']);
-    expect(filas[0].contraAnio).toBeCloseTo(50);
-    expect(filas[1].contraAnio).toBeCloseTo(-25);
+    expect([...raiz.querySelectorAll('[data-visual]')].map((nodo) => nodo.getAttribute('data-visual'))).toEqual([
+      'indicadores',
+      'flujo',
+      'categorias',
+      'tarjetas',
+      'presupuestos',
+      'deudores',
+      'agenda',
+    ]);
+    expect(raiz.querySelectorAll('fin-kpi')).toHaveLength(4);
   });
 
-  it('solo muestra las secciones que los permisos permiten', () => {
-    const sinPermisos = montar([]);
-    expect(sinPermisos.raiz.querySelector('fin-kpi')).toBeNull();
-    expect(sinPermisos.raiz.querySelector('[data-slot=variacion]')).toBeNull();
-    expect(sinPermisos.raiz.querySelector('[data-slot=presupuestos]')).toBeNull();
-    expect(sinPermisos.raiz.querySelector('[data-slot=gasto-inusual]')).toBeNull();
+  it('sin permisos no muestra visuales ni pide datos de personas o calendario', async () => {
+    const { raiz, asentar, api } = montar([]);
+    await asentar();
 
-    const conPermisos = montar([
-      P.dashboard.kpi.ingresos,
-      P.dashboard.tabla.ver,
-      P.cuentas.categorias.listar,
-      P.dashboard.widget.categorias,
+    expect(raiz.querySelectorAll('[data-visual]')).toHaveLength(0);
+    expect(api.debts).not.toHaveBeenCalled();
+    expect(api.projectedCalendar).not.toHaveBeenCalled();
+  });
+
+  it('cada visual respeta su permiso', async () => {
+    const { visual, raiz, asentar } = montar([P.dashboard.kpi.ingresos, P.personas.deudas.listar]);
+    await asentar();
+
+    expect(raiz.querySelectorAll('[data-visual]')).toHaveLength(2);
+    expect(raiz.querySelectorAll('fin-kpi')).toHaveLength(1);
+    expect(visual('deudores')).not.toBeNull();
+  });
+
+  it('lista las tarjetas por pagar con su deuda y avisa cuando no hay ninguna', async () => {
+    const permisos = [P.dashboard.widget.compromisos];
+    const conDeuda = montar(permisos, datosDeLaPantalla(), crearApi(), [visa]);
+    await conDeuda.asentar();
+    expect(conDeuda.visual('tarjetas')?.textContent).toContain('Visa Oro');
+    expect(conDeuda.visual('tarjetas')?.textContent).toMatch(/7\.000/);
+
+    const sinDeuda = montar(permisos);
+    await sinDeuda.asentar();
+    expect(sinDeuda.visual('tarjetas')?.textContent).toContain('No tienes tarjetas con saldo por pagar.');
+  });
+
+  it('lista quién me debe con el total', async () => {
+    const { visual, asentar } = montar([P.personas.deudas.listar]);
+    await asentar();
+
+    expect(visual('deudores')?.textContent).toContain('Camilo');
+    expect(visual('deudores')?.textContent).toMatch(/5\.000/);
+  });
+
+  it('quién me debe distingue vacío de error y permite reintentar', async () => {
+    const vacio = montar([P.personas.deudas.listar], datosDeLaPantalla(), crearApi({ debts: vi.fn(() => of([])) }));
+    await vacio.asentar();
+    expect(vacio.visual('deudores')?.textContent).toContain('Nadie te debe dinero ahora.');
+
+    const debts = vi.fn(() => throwError(() => new Error('caido')));
+    const roto = montar([P.personas.deudas.listar], datosDeLaPantalla(), crearApi({ debts }));
+    await roto.asentar();
+    const alerta = roto.visual('deudores')?.querySelector('[role=alert]');
+    expect(alerta?.textContent).toContain('No se pudo cargar quién te debe.');
+    const llamadas = debts.mock.calls.length;
+    roto.visual('deudores')?.querySelector('button')?.click();
+    await roto.asentar();
+    expect(debts.mock.calls.length).toBeGreaterThan(llamadas);
+  });
+
+  it('la agenda pide desde hoy y lista los recurrentes y el pago de tarjeta cercano', async () => {
+    const permisos = [P.calendario.ver, P.dashboard.widget.compromisos];
+    const { visual, asentar, api } = montar(permisos, datosDeLaPantalla(), crearApi(), [
+      { ...visa, dueDay: new Date(`${new Date().toISOString().slice(0, 10)}T12:00:00Z`).getUTCDate() },
     ]);
-    expect(conPermisos.raiz.querySelectorAll('fin-kpi')).toHaveLength(1);
-    expect(conPermisos.raiz.querySelector('[data-slot=presupuestos]')).not.toBeNull();
-    expect(conPermisos.raiz.querySelector('[data-slot=gasto-inusual]')).not.toBeNull();
-    expect(conPermisos.raiz.querySelector('[data-slot=categorias]')).not.toBeNull();
+    await asentar();
+
+    expect(api.projectedCalendar.mock.calls[0][0]).toBe(TestBed.inject(AppStore).hoy());
+    expect(visual('agenda')?.textContent).toContain('Arriendo');
+    expect(visual('agenda')?.textContent).toContain('Hoy');
+  });
+
+  it('la agenda distingue vacío de error', async () => {
+    const vacia = montar([P.calendario.ver], datosDeLaPantalla(), crearApi({ projectedCalendar: vi.fn(() => of([])) }));
+    await vacia.asentar();
+    expect(vacia.visual('agenda')?.textContent).toContain('Nada programado');
+
+    const rota = montar(
+      [P.calendario.ver],
+      datosDeLaPantalla(),
+      crearApi({ projectedCalendar: vi.fn(() => throwError(() => new Error('caido'))) }),
+    );
+    await rota.asentar();
+    expect(rota.visual('agenda')?.querySelector('[role=alert]')).not.toBeNull();
+  });
+
+  it('mientras carga el periodo el flujo y las categorías muestran esqueleto y no «vacío»', () => {
+    const datos = datosDeLaPantalla({ cargandoPeriodo: signal(true), timeline: signal([]) });
+    const { visual } = montar([P.dashboard.widget.flujo, P.dashboard.widget.categorias], datos);
+
+    expect(
+      visual('flujo')?.querySelector('[aria-busy=true]') ?? visual('flujo')?.getAttribute('aria-busy'),
+    ).toBeTruthy();
+    expect(visual('categorias')?.querySelector('fin-skeleton')).not.toBeNull();
   });
 
   it('agrupa el flujo por semanas del mes con el saldo acumulado', () => {
@@ -106,24 +241,11 @@ describe('ResumenComponent', () => {
     expect(tramos.map((tramo) => tramo.saldo)).toEqual([1100, 600]);
   });
 
-  it('sin base de comparación muestra guion en vez de inventar un porcentaje', () => {
-    const datos = datosDeLaPantalla({ historial: signal([punto(1200, 600)]), historialAnual: signal([]) });
+  it('sin base de comparación los indicadores no inventan un porcentaje', () => {
+    const datos = datosDeLaPantalla({ historial: signal([punto(1200, 600)]) });
     const { fixture } = montar([P.dashboard.kpi.ingresos], datos);
-    const resumen = fixture.componentInstance;
 
-    expect(resumen.cambioDeIngresos()).toBeNull();
-    expect(resumen.porcentajeConSigno(null)).toBe('sin datos');
-    expect(resumen.porcentajeConSigno(12.4)).toBe('+12 %');
-    expect(resumen.porcentajeConSigno(-3.26)).toBe('-3.3 %');
-  });
-
-  it('colorea según si subir es bueno o malo', () => {
-    const { fixture } = montar([]);
-    const resumen = fixture.componentInstance;
-
-    expect(resumen.claseDeVariacion(10, true)).toBe('text-success');
-    expect(resumen.claseDeVariacion(10, false)).toBe('text-destructive');
-    expect(resumen.claseDeVariacion(-10, false)).toBe('text-success');
-    expect(resumen.claseDeVariacion(null, true)).toBe('text-muted-foreground');
+    expect(fixture.componentInstance.cambioDeIngresos()).toBeNull();
+    expect(fixture.componentInstance.tasaDeAhorro()).toBe(50);
   });
 });

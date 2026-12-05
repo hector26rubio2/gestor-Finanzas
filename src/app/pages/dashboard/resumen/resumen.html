@@ -1,7 +1,11 @@
-@if (algunKpi()) { @if (datos().cargandoPeriodo() && !datos().movements().length) {
-<fin-skeleton tipo="kpi" />
+@if (visuales().indicadores) { @if (cargandoSinDatos()) {
+<fin-skeleton tipo="kpi" data-visual="indicadores" />
 } @else {
-<fin-kpi-grid [compact]="false">
+<fin-kpi-grid
+  [compact]="false"
+  class="compacto:scroll-px-3.5 min-[600px]:max-[1023px]:*:flex-[1_1_40%]"
+  data-visual="indicadores"
+>
   @if (verKpis().ingresos) {
   <fin-kpi
     icon="trendUp"
@@ -38,10 +42,16 @@
   />
   }
 </fin-kpi-grid>
-} }
-<div class="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-  @if (verFlujo()) {
+} } @if (visuales().flujo || visuales().categorias) {
+<div
+  class="grid min-w-0 gap-4"
+  [class]="visuales().flujo && visuales().categorias ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''"
+>
+  @if (visuales().flujo) { @if (cargandoSinDatos()) {
+  <fin-skeleton tipo="grafica" data-visual="flujo" />
+  } @else {
   <fin-chart-card
+    data-visual="flujo"
     [title]="tituloDelFlujo()"
     [description]="i18n.t('summary.flow.description')"
     [option]="graficaDelFlujo()"
@@ -49,9 +59,12 @@
     [empty]="i18n.t('summary.flow.empty')"
     [height]="300"
   />
-  } @if (verCategorias()) {
-  <section hlmCard class="min-w-0 gap-3 p-4" data-slot="categorias">
+  } } @if (visuales().categorias) {
+  <section hlmCard class="min-w-0 gap-3 p-4" data-slot="categorias" data-visual="categorias">
     <h2 class="text-sm font-semibold">{{ i18n.t('summary.categories.title') }}</h2>
+    @if (cargandoSinDatos()) {
+    <fin-skeleton tipo="lista" />
+    } @else {
     <div class="flex max-h-[300px] min-h-40 flex-1">
       <fin-category-list
         [items]="datos().categoryDistribution()"
@@ -61,12 +74,16 @@
         (pick)="datos().alternarCategoria($event)"
       />
     </div>
+    }
   </section>
   }
 </div>
-<div class="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-  @if (verPresupuestos()) {
-  <section hlmCard class="min-w-0 gap-3 p-4" data-slot="presupuestos">
+}
+<div class="grid min-w-0 gap-4 md:grid-cols-2">
+  @if (visuales().tarjetas) {
+  <fin-resumen-tarjetas data-visual="tarjetas" />
+  } @if (visuales().presupuestos) {
+  <section hlmCard class="min-w-0 gap-3 p-4" data-slot="presupuestos" data-visual="presupuestos">
     <header class="flex flex-wrap items-baseline justify-between gap-2">
       <div>
         <h2 class="text-sm font-semibold">{{ i18n.t('summary.budgets.title') }}</h2>
@@ -126,60 +143,9 @@
     <fin-skeleton tipo="lista" />
     } }
   </section>
+  } @if (visuales().deudores) {
+  <fin-resumen-deudores data-visual="deudores" />
+  } @if (visuales().agenda) {
+  <fin-resumen-agenda data-visual="agenda" />
   }
-  <div class="grid min-w-0 content-start gap-4">
-    @if (variaciones().length) {
-    <section hlmCard class="min-w-0 gap-3 p-4" data-slot="variacion">
-      <h2 class="text-sm font-semibold">{{ i18n.t('summary.variation.title') }}</h2>
-      <table class="w-full text-xs">
-        <thead>
-          <tr class="text-muted-foreground">
-            <th scope="col" class="py-1 text-left font-medium">
-              <span class="sr-only">{{ i18n.t('summary.variation.title') }}</span>
-            </th>
-            <th scope="col" class="py-1 text-right font-medium">{{ i18n.t('summary.variation.previous') }}</th>
-            <th scope="col" class="py-1 text-right font-medium">{{ i18n.t('summary.variation.lastYear') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (fila of variaciones(); track fila.clave) {
-          <tr class="border-t border-border">
-            <th scope="row" class="py-2 text-left text-sm font-medium">{{ fila.etiqueta }}</th>
-            <td
-              class="py-2 text-right text-sm font-semibold tabular-nums"
-              [class]="claseDeVariacion(fila.contraPeriodo, fila.subirEsBueno)"
-            >
-              {{ porcentajeConSigno(fila.contraPeriodo) }}
-            </td>
-            <td
-              class="py-2 text-right text-sm font-semibold tabular-nums"
-              [class]="claseDeVariacion(fila.contraAnio, fila.subirEsBueno)"
-            >
-              {{ porcentajeConSigno(fila.contraAnio) }}
-            </td>
-          </tr>
-          }
-        </tbody>
-      </table>
-    </section>
-    } @if (verMovimientos()) {
-    <section hlmCard class="min-w-0 gap-2 p-4" data-slot="gasto-inusual">
-      <h2 class="text-sm font-semibold">{{ i18n.t('summary.unusual.title') }}</h2>
-      @if (inusual(); as caso) {
-      <div class="flex items-start gap-3">
-        <span class="grid size-8 flex-none place-items-center rounded-lg bg-warning/15 text-warning" aria-hidden="true">
-          <fin-icon name="trendUp" />
-        </span>
-        <div class="min-w-0">
-          <p class="truncate text-sm font-medium">{{ caso.movimiento.description }}</p>
-          <p class="text-sm font-semibold tabular-nums">{{ dinero(caso.monto) }}</p>
-          <p class="text-xs text-muted-foreground">{{ i18n.t('summary.unusual.detail', { times: caso.veces }) }}</p>
-        </div>
-      </div>
-      } @else {
-      <p class="text-xs text-muted-foreground">{{ i18n.t('summary.unusual.none') }}</p>
-      }
-    </section>
-    }
-  </div>
 </div>
