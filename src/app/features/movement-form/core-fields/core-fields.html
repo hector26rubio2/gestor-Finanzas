@@ -1,11 +1,17 @@
-<fin-field data-tour="form-fecha" [label]="i18n.t('form.movement.field.date')">
-  <fin-date-field name="date" [max]="hoy" [(ngModel)]="model['date']" required />
-</fin-field>
-@if (admiteHora()) {
-<fin-field data-tour="form-hora" [label]="i18n.t('form.movement.field.time')">
-  <input hlmInput type="time" name="time" [(ngModel)]="model['time']" />
-</fin-field>
-}
+<div class="flex min-w-0 items-start gap-3" data-slot="fecha-y-hora">
+  <div class="min-w-0 flex-1">
+    <fin-field data-tour="form-fecha" [label]="i18n.t('form.movement.field.date')">
+      <fin-date-field name="date" [max]="hoy" [(ngModel)]="model['date']" required />
+    </fin-field>
+  </div>
+  @if (admiteHora()) {
+  <div class="w-36 shrink-0">
+    <fin-field data-tour="form-hora" [label]="i18n.t('form.movement.field.time')">
+      <input hlmInput type="time" name="time" class="w-full" [(ngModel)]="model['time']" />
+    </fin-field>
+  </div>
+  }
+</div>
 <fin-field data-tour="form-monto" [label]="i18n.t('form.field.amount')">
   <input hlmInput finMonto name="amount" [(ngModel)]="model['amount']" required />
 </fin-field>
