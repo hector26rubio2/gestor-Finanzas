@@ -160,7 +160,12 @@ fin-table-zone {
 
 @media (min-width: 1920px) {
   :host {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.25rem;
+  }
+
+  :host > * {
+    grid-column: 1 / -1;
   }
 
   .people-layout {
