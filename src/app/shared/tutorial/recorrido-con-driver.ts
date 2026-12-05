@@ -31,14 +31,32 @@ function traerAlFrente(): void {
   alFrente(document.querySelector('.driver-popover'));
 }
 
+const DESPLEGABLES = '[role=listbox], [role=menu]';
+
+function estaEnUnDesplegable(destino: EventTarget | null): boolean {
+  return destino instanceof Element && destino.closest(DESPLEGABLES) !== null;
+}
+
 export const crearRecorridoConDriver: CrearRecorrido = async (pasos, textos, alCerrar, navegacion) => {
   const [{ driver }] = await Promise.all([import('driver.js'), ...HOJAS_DE_ESTILO.map(cargarHoja)]);
   let ocupado = false;
   let cerrado = false;
+  const escuchaDeEscape = new AbortController();
+  const vigiaDeLaCapa = new MutationObserver(traerAlFrente);
   const cerrar = () => {
     if (cerrado) return;
     cerrado = true;
+    escuchaDeEscape.abort();
+    vigiaDeLaCapa.disconnect();
     alCerrar();
+  };
+
+  const terminarConEscape = (evento: KeyboardEvent) => {
+    if (evento.key !== 'Escape' || evento.repeat || estaEnUnDesplegable(evento.target)) return;
+    evento.preventDefault();
+    evento.stopImmediatePropagation();
+    recorrido.destroy();
+    cerrar();
   };
 
   const irA = async (buscar: (indice: number) => Promise<number | null>, mover: (indice: number) => void) => {
@@ -91,8 +109,13 @@ export const crearRecorridoConDriver: CrearRecorrido = async (pasos, textos, alC
   return {
     arrancar: async () => {
       const inicio = navegacion ? await navegacion.primero() : 0;
-      if (inicio === null) cerrar();
-      else recorrido.drive(inicio);
+      if (inicio === null) {
+        cerrar();
+        return;
+      }
+      window.addEventListener('keydown', terminarConEscape, { capture: true, signal: escuchaDeEscape.signal });
+      vigiaDeLaCapa.observe(document.body, { childList: true });
+      recorrido.drive(inicio);
     },
   };
 };
