@@ -1,0 +1,53 @@
+import { Component, inject, input } from '@angular/core';
+import { I18nService } from '@core/i18n';
+import { PagerComponent } from '@ui/pager';
+import { SearchFieldComponent } from '@ui/search-field';
+import { AdminFachada } from '@pages/admin/admin-fachada';
+import { AdminStore } from '@pages/admin/admin.store';
+import { FilaDeMiembroComponent } from './fila-de-miembro';
+
+@Component({
+  selector: 'app-lista-de-miembros',
+  imports: [FilaDeMiembroComponent, PagerComponent, SearchFieldComponent],
+  host: { class: 'flex min-w-0 flex-col gap-3', 'data-slot': 'lista-de-miembros' },
+  template: `
+    @if (conBuscador()) {
+      <fin-search-field
+        [placeholder]="i18n.t('admin.users.searchPlaceholder')"
+        [value]="fachada.busqueda()"
+        (valueChange)="fachada.buscar($event)"
+      />
+    }
+    <ul class="flex flex-col" [attr.aria-label]="i18n.t('admin.overview.members')">
+      @for (usuario of fachada.miembros(); track usuario.id) {
+        <li class="border-b border-border last:border-b-0">
+          <app-fila-de-miembro
+            [usuario]="usuario"
+            [abrible]="fachada.puedeAbrirUsuario()"
+            [seleccionado]="fachada.usuarioId() === usuario.id"
+            (elegido)="fachada.elegirUsuario($event)"
+          />
+        </li>
+      } @empty {
+        @if (!store.loading()) {
+          <li class="p-4 text-sm text-muted-foreground">{{ i18n.t('admin.users.noResults') }}</li>
+        }
+      }
+    </ul>
+    @if (store.usersTotal() > store.usersSize) {
+      <fin-pager
+        [page]="store.usersPage()"
+        [size]="store.usersSize"
+        [total]="store.usersTotal()"
+        [summary]="i18n.t('admin.users.countLabel', { count: store.users().length })"
+        (pageChange)="store.cargarUsuarios($event)"
+      />
+    }
+  `,
+})
+export class ListaDeMiembrosComponent {
+  protected readonly fachada = inject(AdminFachada);
+  protected readonly store = inject(AdminStore);
+  protected readonly i18n = inject(I18nService);
+  readonly conBuscador = input(true);
+}

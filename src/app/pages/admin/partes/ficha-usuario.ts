@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, output } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group';
@@ -7,8 +7,9 @@ import { ApiAdminUser } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session';
 import { CAPABILITIES } from '@core/state';
+import { AvatarInicialesComponent } from '@ui/avatar';
+import { ChipEstadoComponent } from '@ui/chips';
 import { OptionRowComponent } from '@ui/option-row';
-import { SheetPanelComponent } from '@ui/sheet-panel';
 import { UiSelectComponent } from '@ui/select';
 import { AdminLabels } from '@pages/admin/admin-labels';
 import { AdminStore } from '@pages/admin/admin.store';
@@ -16,52 +17,83 @@ import { AdminFlagsStore } from '@pages/admin/stores/admin-flags.store';
 import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.store';
 import { RESOURCE_FEATURE } from '@pages/admin/permission-picker/permission-sections';
 
+export type SeccionDeFicha = 'datos' | 'rol' | 'permisos';
+
 @Component({
-  selector: 'app-user-sheet',
+  selector: 'app-ficha-usuario',
   imports: [
     FormsModule,
     HlmBadge,
     HlmRadioGroupImports,
     IconComponent,
+    AvatarInicialesComponent,
+    ChipEstadoComponent,
     OptionRowComponent,
-    SheetPanelComponent,
     UiSelectComponent,
   ],
+  host: { class: 'flex min-w-0 flex-col gap-4', 'data-slot': 'ficha-usuario' },
   template: `
-    <fin-sheet-panel
-      [open]="!!user()"
-      [title]="user()?.displayName ?? ''"
-      [subtitle]="user()?.email ?? ''"
-      (closed)="closed.emit()"
-    >
-      @if (user(); as u) {
-        @if (caps.allows(P.administracion.usuarios.deshabilitar)) {
-          <fin-option-row
-            [label]="i18n.t('admin.users.drawer.accessTitle')"
-            [description]="i18n.t('admin.users.drawer.accessDetail')"
-            [checked]="store.isUserActive(u)"
-            [changed]="store.isUserActive(u) !== u.isActive"
-            (toggled)="store.setUserActive(u, $event)"
-          />
-        }
-        @if (caps.allows(P.administracion.usuarios.organizacion.editar) && store.organizationOptions().length > 1) {
-          <section class="flex flex-col gap-2 rounded-lg border border-border p-3">
-            <div>
-              <b class="text-sm">{{ i18n.t('admin.users.drawer.organizationTitle') }}</b>
-              <p class="text-xs text-muted-foreground">{{ i18n.t('admin.users.drawer.organizationDetail') }}</p>
+    @if (usuario(); as u) {
+      @if (cabecera()) {
+        <header class="flex items-center gap-3" data-slot="ficha-cabecera">
+          <fin-avatar [nombre]="u.displayName" tamano="lg" />
+          <div class="flex min-w-0 flex-1 flex-col">
+            <b class="truncate text-base">{{ u.displayName }}</b>
+            <small class="truncate text-sm text-muted-foreground">{{ u.email }}</small>
+          </div>
+          <fin-chip-estado [tono]="store.isUserActive(u) ? 'exito' : 'neutro'">
+            {{ i18n.t(store.isUserActive(u) ? 'admin.users.state.active' : 'admin.users.state.inactive') }}
+          </fin-chip-estado>
+        </header>
+      }
+      @if (ver('datos')) {
+        <section class="flex flex-col gap-3" data-slot="ficha-datos">
+          <dl class="grid grid-cols-2 gap-3 text-sm">
+            <div class="min-w-0">
+              <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.users.column.roles') }}</dt>
+              <dd class="truncate font-medium">{{ u.roles[0] || i18n.t('admin.users.directAccess') }}</dd>
             </div>
-            <fin-select
-              [ngModel]="store.targetOrganizationId(u) ?? ''"
-              (ngModelChange)="store.setUserOrganization(u, $event)"
-              [options]="store.organizationOptions()"
-              [ariaLabel]="i18n.t('admin.users.drawer.organizationTitle')"
+            <div class="min-w-0">
+              <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.users.column.lastAccess') }}</dt>
+              <dd class="truncate font-medium">
+                {{ u.lastSeenAt ? labels.dateTime(u.lastSeenAt) : i18n.t('admin.users.noAccess') }}
+              </dd>
+            </div>
+            <div class="col-span-2 min-w-0">
+              <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.roles.drawer.organizationLabel') }}</dt>
+              <dd class="truncate font-medium">{{ nombreDeOrganizacion(u) }}</dd>
+            </div>
+          </dl>
+          @if (caps.allows(P.administracion.usuarios.deshabilitar)) {
+            <fin-option-row
+              [label]="i18n.t('admin.users.drawer.accessTitle')"
+              [description]="i18n.t('admin.users.drawer.accessDetail')"
+              [checked]="store.isUserActive(u)"
+              [changed]="store.isUserActive(u) !== u.isActive"
+              (toggled)="store.setUserActive(u, $event)"
             />
-            @if (store.hasPendingMove(u)) {
-              <p class="text-xs text-warning">{{ i18n.t('admin.users.drawer.pendingMove') }}</p>
-            }
-          </section>
-        }
-        <section class="flex flex-col gap-1">
+          }
+          @if (caps.allows(P.administracion.usuarios.organizacion.editar) && store.organizationOptions().length > 1) {
+            <section class="flex flex-col gap-2 rounded-lg border border-border p-3">
+              <div>
+                <b class="text-sm">{{ i18n.t('admin.users.drawer.organizationTitle') }}</b>
+                <p class="text-xs text-muted-foreground">{{ i18n.t('admin.users.drawer.organizationDetail') }}</p>
+              </div>
+              <fin-select
+                [ngModel]="store.targetOrganizationId(u) ?? ''"
+                (ngModelChange)="store.setUserOrganization(u, $event)"
+                [options]="store.organizationOptions()"
+                [ariaLabel]="i18n.t('admin.users.drawer.organizationTitle')"
+              />
+              @if (store.hasPendingMove(u)) {
+                <p class="text-xs text-warning">{{ i18n.t('admin.users.drawer.pendingMove') }}</p>
+              }
+            </section>
+          }
+        </section>
+      }
+      @if (ver('rol')) {
+        <section class="flex flex-col gap-1" data-slot="ficha-rol">
           <h3 class="text-sm font-semibold">{{ i18n.t('admin.users.drawer.rolesTitle') }}</h3>
           <p class="text-xs text-muted-foreground">{{ i18n.t('admin.users.drawer.rolesHint') }}</p>
           <hlm-radio-group
@@ -73,7 +105,7 @@ import { RESOURCE_FEATURE } from '@pages/admin/permission-picker/permission-sect
           >
             @for (role of roles(); track role.id) {
               <label
-                class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-accent/60"
+                class="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-accent/60"
                 [class.opacity-60]="!role.isActive"
               >
                 <span class="flex min-w-0 flex-col gap-0.5">
@@ -99,7 +131,9 @@ import { RESOURCE_FEATURE } from '@pages/admin/permission-picker/permission-sect
             </p>
           }
         </section>
-        <section class="flex flex-col gap-2">
+      }
+      @if (ver('permisos')) {
+        <section class="flex flex-col gap-2" data-slot="ficha-permisos">
           <div class="flex items-start justify-between gap-2">
             <div>
               <h3 class="text-sm font-semibold">{{ i18n.t('admin.users.drawer.effectiveTitle') }}</h3>
@@ -128,10 +162,10 @@ import { RESOURCE_FEATURE } from '@pages/admin/permission-picker/permission-sect
           }
         </section>
       }
-    </fin-sheet-panel>
+    }
   `,
 })
-export class UserSheetComponent {
+export class FichaUsuarioComponent {
   readonly store = inject(AdminStore);
   readonly banderas = inject(AdminFlagsStore);
   readonly permisos = inject(AdminPermissionsStore);
@@ -140,18 +174,19 @@ export class UserSheetComponent {
   readonly caps = inject(CAPABILITIES);
   readonly P = P;
 
-  readonly user = input.required<ApiAdminUser | null>();
-  readonly closed = output<void>();
+  readonly usuario = input.required<ApiAdminUser | null>();
+  readonly secciones = input<readonly SeccionDeFicha[]>(['datos', 'rol', 'permisos']);
+  readonly cabecera = input(false);
 
   readonly organizationId = computed(() => {
-    const user = this.user();
+    const user = this.usuario();
     return user ? (this.store.userOrganizationId(user) ?? null) : null;
   });
 
   readonly roles = computed(() => this.store.rolesOf(this.organizationId() ?? undefined));
 
   readonly effective = computed(() => {
-    const user = this.user();
+    const user = this.usuario();
     return user ? this.store.effectivePermissions(user) : [];
   });
 
@@ -175,6 +210,15 @@ export class UserSheetComponent {
         void this.banderas.cargarBanderasDe(organizationId);
       }
     });
+  }
+
+  ver(seccion: SeccionDeFicha): boolean {
+    return this.secciones().includes(seccion);
+  }
+
+  nombreDeOrganizacion(user: ApiAdminUser): string {
+    const id = this.store.targetOrganizationId(user);
+    return this.store.organizations().find((org) => org.id === id)?.name ?? '—';
   }
 
   selectedRoleId(user: ApiAdminUser): string | null {

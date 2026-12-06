@@ -1,0 +1,116 @@
+import { Component, inject, input } from '@angular/core';
+import { I18nService } from '@core/i18n';
+import { AvatarInicialesComponent } from '@ui/avatar';
+import { ChipEstadoComponent } from '@ui/chips';
+import { PagerComponent } from '@ui/pager';
+import { AdminLabels } from '@pages/admin/admin-labels';
+import { AdminFachada } from '@pages/admin/admin-fachada';
+import { AdminStore } from '@pages/admin/admin.store';
+import { ApiAdminUser } from '@core/api';
+
+@Component({
+  selector: 'app-tabla-de-usuarios',
+  imports: [AvatarInicialesComponent, ChipEstadoComponent, PagerComponent],
+  host: {
+    class: 'flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card',
+    'data-slot': 'tabla-de-usuarios',
+  },
+  template: `
+    <div class="min-w-0 overflow-x-auto">
+      <table class="w-full border-collapse text-sm" [attr.aria-label]="i18n.t('admin.users.title')">
+        <thead>
+          <tr
+            class="border-b border-border bg-muted/40 text-start text-xs uppercase tracking-wide text-muted-foreground"
+          >
+            <th scope="col" class="px-4 py-2.5 text-start font-semibold">{{ i18n.t('admin.users.column.user') }}</th>
+            <th scope="col" class="px-3 py-2.5 text-start font-semibold">{{ i18n.t('admin.users.column.roles') }}</th>
+            <th scope="col" class="px-3 py-2.5 text-start font-semibold">{{ i18n.t('admin.users.column.status') }}</th>
+            @if (!compacta()) {
+              <th scope="col" class="px-3 py-2.5 text-start font-semibold">
+                {{ i18n.t('admin.roles.drawer.organizationLabel') }}
+              </th>
+              <th scope="col" class="px-3 py-2.5 text-start font-semibold">
+                {{ i18n.t('admin.users.column.lastAccess') }}
+              </th>
+            }
+            <th scope="col" class="px-3 py-2.5 text-end font-semibold">{{ i18n.t('admin.common.actions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (usuario of fachada.miembros(); track usuario.id) {
+            <tr
+              class="border-b border-border last:border-b-0 hover:bg-accent/40 data-[seleccionado=true]:bg-accent"
+              [attr.data-seleccionado]="fachada.usuarioId() === usuario.id"
+            >
+              <td class="min-w-[13rem] px-4 py-2">
+                <span class="flex min-w-0 items-center gap-3">
+                  <fin-avatar [nombre]="usuario.displayName" tamano="sm" />
+                  <span class="grid min-w-0">
+                    <b class="truncate">{{ usuario.displayName }}</b>
+                    <small class="truncate text-xs text-muted-foreground">{{ usuario.email }}</small>
+                  </span>
+                </span>
+              </td>
+              <td class="px-3 py-2">{{ usuario.roles[0] || i18n.t('admin.users.directAccess') }}</td>
+              <td class="px-3 py-2">
+                <fin-chip-estado [tono]="store.isUserActive(usuario) ? 'exito' : 'neutro'">
+                  {{ i18n.t(store.isUserActive(usuario) ? 'admin.users.state.active' : 'admin.users.state.inactive') }}
+                </fin-chip-estado>
+                @if (store.userHasChanges(usuario)) {
+                  <span class="ms-1 text-xs text-warning">{{ i18n.t('admin.common.unsaved') }}</span>
+                }
+              </td>
+              @if (!compacta()) {
+                <td class="max-w-[10rem] truncate px-3 py-2">{{ organizacion(usuario) }}</td>
+                <td class="px-3 py-2 whitespace-nowrap text-muted-foreground">
+                  {{ usuario.lastSeenAt ? labels.dateTime(usuario.lastSeenAt) : i18n.t('admin.users.noAccess') }}
+                </td>
+              }
+              <td class="px-3 py-2 text-end">
+                @if (fachada.puedeAbrirUsuario()) {
+                  <button
+                    type="button"
+                    class="min-h-11 rounded-lg border border-border px-3 text-sm font-semibold hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                    [attr.aria-label]="i18n.t('admin.organizations.manage') + ': ' + usuario.displayName"
+                    [attr.aria-pressed]="fachada.usuarioId() === usuario.id"
+                    (click)="fachada.elegirUsuario(usuario.id)"
+                  >
+                    {{ i18n.t('admin.organizations.manage') }}
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="compacta() ? 4 : 6" class="p-6 text-center text-muted-foreground">
+                {{ i18n.t('admin.users.noResults') }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (store.usersTotal() > store.usersSize) {
+      <fin-pager
+        class="border-t border-border px-4 py-2.5"
+        [page]="store.usersPage()"
+        [size]="store.usersSize"
+        [total]="store.usersTotal()"
+        [summary]="i18n.t('admin.users.countLabel', { count: store.users().length })"
+        (pageChange)="store.cargarUsuarios($event)"
+      />
+    }
+  `,
+})
+export class TablaDeUsuariosComponent {
+  protected readonly fachada = inject(AdminFachada);
+  protected readonly store = inject(AdminStore);
+  protected readonly i18n = inject(I18nService);
+  protected readonly labels = inject(AdminLabels);
+  readonly compacta = input(false);
+
+  protected organizacion(usuario: ApiAdminUser): string {
+    const id = this.store.targetOrganizationId(usuario);
+    return this.store.organizations().find((org) => org.id === id)?.name ?? '—';
+  }
+}

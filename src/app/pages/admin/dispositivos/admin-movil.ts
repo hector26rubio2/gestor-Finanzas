@@ -1,0 +1,114 @@
+import { Component, computed, inject } from '@angular/core';
+import { I18nService } from '@core/i18n';
+import { HojaComponent } from '@ui/hoja';
+import { IconComponent } from '@ui/icon';
+import { AdminFachada } from '../admin-fachada';
+import { AdminStore } from '../admin.store';
+import { ChipsDeMiembrosComponent } from '../partes/chips-de-miembros';
+import { FichaUsuarioComponent } from '../partes/ficha-usuario';
+import { FilaDeMiembroComponent } from '../partes/fila-de-miembro';
+import { ListaDeMiembrosComponent } from '../partes/lista-de-miembros';
+import { SeccionDeAdminComponent } from '../partes/seccion-de-admin';
+import { SelectorDeOrganizacionComponent } from '../partes/selector-de-organizacion';
+
+const MIEMBROS_EN_INICIO = 5;
+
+@Component({
+  selector: 'app-admin-movil',
+  imports: [
+    ChipsDeMiembrosComponent,
+    FichaUsuarioComponent,
+    FilaDeMiembroComponent,
+    HojaComponent,
+    IconComponent,
+    ListaDeMiembrosComponent,
+    SeccionDeAdminComponent,
+    SelectorDeOrganizacionComponent,
+  ],
+  host: { class: 'flex min-w-0 flex-col gap-4', 'data-slot': 'admin-movil', 'data-page': 'admin' },
+  template: `
+    @if (!fachada.seccionAbierta()) {
+      <app-selector-de-organizacion />
+      <nav [attr.aria-label]="i18n.t('admin.title')" data-slot="secciones-de-admin">
+        <ul class="overflow-hidden rounded-2xl border border-border bg-card">
+          @for (seccion of fachada.secciones(); track seccion.id) {
+            <li class="border-b border-border last:border-b-0">
+              <button
+                type="button"
+                class="flex min-h-14 w-full items-center gap-3 px-4 text-start font-semibold hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                [attr.data-tour]="seccion.id === 'users' ? 'admin-usuarios' : null"
+                (click)="fachada.abrirSeccion(seccion.id)"
+              >
+                <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-primary">
+                  <fin-icon [name]="seccion.icon" />
+                </span>
+                <span class="min-w-0 flex-1 truncate">{{ i18n.t(seccion.labelKey) }}</span>
+                <fin-icon name="next" class="text-muted-foreground" />
+              </button>
+            </li>
+          }
+        </ul>
+      </nav>
+      @if (conUsuarios()) {
+        <section class="overflow-hidden rounded-2xl border border-border bg-card" data-slot="miembros-resumen">
+          <header class="flex items-center justify-between px-4 pt-3">
+            <h2 class="text-base font-bold">{{ i18n.t('admin.overview.members') }}</h2>
+            <button
+              type="button"
+              class="grid size-11 place-items-center rounded-full text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+              [attr.aria-label]="i18n.t('admin.tabs.users')"
+              (click)="fachada.abrirSeccion('users')"
+            >
+              <fin-icon name="plus" />
+            </button>
+          </header>
+          <ul class="px-1 pb-1">
+            @for (usuario of primeros(); track usuario.id) {
+              <li>
+                <app-fila-de-miembro
+                  [usuario]="usuario"
+                  [abrible]="fachada.puedeAbrirUsuario()"
+                  (elegido)="fachada.elegirUsuario($event)"
+                />
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    } @else {
+      <header class="flex items-center gap-2" data-slot="cabecera-de-seccion">
+        <button
+          type="button"
+          class="grid size-11 place-items-center rounded-full hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+          [attr.aria-label]="i18n.t('admin.back')"
+          (click)="fachada.volverAlInicio()"
+        >
+          <fin-icon name="previous" />
+        </button>
+        <h1 class="min-w-0 truncate font-display text-xl font-semibold">{{ i18n.t(fachada.etiquetaActual()) }}</h1>
+      </header>
+      @if (store.tab() === 'users') {
+        <app-chips-de-miembros />
+        <app-lista-de-miembros />
+      } @else {
+        <app-seccion-de-admin />
+      }
+    }
+    <fin-hoja
+      [abierta]="!!fachada.usuario()"
+      (abiertaChange)="!$event && fachada.elegirUsuario(null)"
+      [titulo]="fachada.usuario()?.displayName ?? ''"
+    >
+      @if (fachada.usuario(); as usuario) {
+        <app-ficha-usuario [usuario]="usuario" [cabecera]="true" />
+      }
+    </fin-hoja>
+  `,
+})
+export class AdminMovilComponent {
+  protected readonly fachada = inject(AdminFachada);
+  protected readonly store = inject(AdminStore);
+  protected readonly i18n = inject(I18nService);
+  protected readonly primeros = computed(() => this.fachada.miembros().slice(0, MIEMBROS_EN_INICIO));
+  protected readonly conUsuarios = computed(() => this.fachada.secciones().some((seccion) => seccion.id === 'users'));
+}
