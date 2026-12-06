@@ -3,11 +3,15 @@ import { firstValueFrom } from 'rxjs';
 import { FinanceApiClient, monthRange, periodRange } from '@core/api';
 import { UiOption } from '@ui/select';
 import { P, toMovement } from '@core/session';
-import { CAPABILITIES, AppStore } from '@core/state';
+import { CAPABILITIES, AppStore, esGasto, esIngreso } from '@core/state';
 import { isForeignCurrency, parseMoney } from '@core/utils';
-import { TABLE_ALL_FIELDS, TableFilter } from '@ui/data-table';
+import { TABLE_ALL_FIELDS, TableColumn, TableFilter } from '@ui/data-table';
 import { I18nService } from '@core/i18n';
+import type { Dispositivo } from '@ui/pantalla';
 import type { Account, Movement } from '@core/state';
+
+const ULTRA: readonly Dispositivo[] = ['ultra'];
+const NINGUNO: readonly Dispositivo[] = [];
 
 const ACCOUNT_TYPE_LABEL_KEYS: Record<Account['type'], string> = {
   savings: 'movements.filters.accountType.savings',
@@ -38,15 +42,14 @@ export class MovementsBookService {
       label: this.i18n.t(key),
     })),
   ]);
-  readonly movementColumns = computed(() => [
+  readonly movementColumns = computed<TableColumn[]>(() => [
     { key: 'date', label: this.i18n.t('movements.column.date'), filter: 'date' as const, rawKey: 'dateIso' },
     { key: 'description', wrap: true, label: this.i18n.t('movements.column.description') },
-    { key: 'category', prioridad: 2 as const, label: this.i18n.t('movements.column.category') },
-    { key: 'amount', numerica: true, label: this.i18n.t('movements.column.amount') },
     {
-      key: 'status',
-      label: this.i18n.t('movements.column.status'),
-      options: ['confirmed', 'pending'].map((clave) => this.i18n.t(`movements.column.status.${clave}`)),
+      key: 'category',
+      prioridad: 2 as const,
+      visibleEn: ULTRA,
+      label: this.i18n.t('movements.column.category'),
     },
     {
       key: 'account',
@@ -57,12 +60,14 @@ export class MovementsBookService {
     {
       key: 'product',
       prioridad: 2 as const,
+      visibleEn: NINGUNO,
       label: this.i18n.t('movements.column.product'),
       options: ['credit', 'debit'].map((clave) => this.i18n.t(`movements.column.product.${clave}`)),
     },
     {
       key: 'effect',
       prioridad: 2 as const,
+      visibleEn: NINGUNO,
       label: this.i18n.t('movements.column.effect'),
       essential: false,
       options: ['debit', 'credit', 'pending'].map((clave) => this.i18n.t(`movements.column.effect.${clave}`)),
@@ -71,18 +76,38 @@ export class MovementsBookService {
       key: 'currency',
       hidden: true,
       prioridad: 2 as const,
+      visibleEn: NINGUNO,
       label: this.i18n.t('movements.column.currency'),
       essential: false,
     },
-    { key: 'financing', prioridad: 2 as const, label: this.i18n.t('movements.column.financing'), essential: false },
+    {
+      key: 'financing',
+      prioridad: 2 as const,
+      visibleEn: NINGUNO,
+      label: this.i18n.t('movements.column.financing'),
+      essential: false,
+    },
     {
       key: 'responsibility',
       wrap: true,
       prioridad: 2 as const,
+      visibleEn: ULTRA,
       label: this.i18n.t('movements.column.responsibility'),
       essential: false,
     },
-    { key: 'recurrence', prioridad: 2 as const, label: this.i18n.t('movements.column.recurrence'), essential: false },
+    {
+      key: 'recurrence',
+      prioridad: 2 as const,
+      visibleEn: NINGUNO,
+      label: this.i18n.t('movements.column.recurrence'),
+      essential: false,
+    },
+    {
+      key: 'status',
+      label: this.i18n.t('movements.column.status'),
+      options: ['confirmed', 'pending'].map((clave) => this.i18n.t(`movements.column.status.${clave}`)),
+    },
+    { key: 'amount', numerica: true, label: this.i18n.t('movements.column.amount') },
   ]);
   private valoresDe(...campos: string[]): string[] {
     return this.pinned()
@@ -154,6 +179,9 @@ export class MovementsBookService {
     if (flujos.length) filtro['flows'] = [...new Set(flujos)];
     return filtro;
   }
+  private readonly categoriasPorNombre = computed(
+    () => new Map(this.store.categories().map((categoria) => [categoria.name, categoria])),
+  );
   readonly movementRows = computed(() =>
     this.store.movements().map((m) => ({
       id: m.id,
@@ -206,6 +234,10 @@ export class MovementsBookService {
           })
         : (this.store.account(m.accountId)?.currency ?? this.store.baseCurrency()),
       amount: this.store.money(m.amount),
+      amountAbs: this.store.money(Math.abs(m.amount)),
+      tipo: esGasto(m) ? 'gasto' : esIngreso(m) ? 'ingreso' : 'neutro',
+      categoryIcon: this.categoriasPorNombre().get(m.category)?.icon ?? 'tag',
+      categoryColor: this.categoriasPorNombre().get(m.category)?.color ?? null,
       raw: m,
     })),
   );

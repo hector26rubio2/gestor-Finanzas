@@ -16,7 +16,7 @@ import {
   tableFeatures,
 } from '@tanstack/angular-table';
 import { IconName } from '@ui/icon/icon';
-import { TamanoDePantalla, esTableta } from '@ui/pantalla';
+import { Dispositivo, TamanoDePantalla, esTableta } from '@ui/pantalla';
 
 export interface TableColumn {
   key: string;
@@ -33,10 +33,26 @@ export interface TableColumn {
   wrap?: boolean;
   prioridad?: 1 | 2 | 3;
   numerica?: boolean;
+  visibleEn?: readonly Dispositivo[];
 }
 
 export function claveOcultaPorPrioridad(column: TableColumn, tamano: TamanoDePantalla): boolean {
   return esTableta(tamano) && (column.prioridad ?? 1) > 1;
+}
+
+export function columnasOcultasIniciales(
+  columns: readonly TableColumn[],
+  dispositivo: Dispositivo,
+  guardadas: readonly string[] | null,
+): string[] {
+  if (guardadas) return [...guardadas];
+  return columns
+    .filter((column) => column.hidden || (column.visibleEn && !column.visibleEn.includes(dispositivo)))
+    .map((column) => column.key);
+}
+
+export function claveDeMemoria(clave: string, columns: readonly TableColumn[], dispositivo: Dispositivo): string {
+  return columns.some((column) => column.visibleEn) ? `${clave}.${dispositivo}` : clave;
 }
 
 export type TableRow = Record<string, any>;

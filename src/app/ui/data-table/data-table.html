@@ -162,7 +162,7 @@
         <th
           hlmTh
           scope="col"
-          class="sticky top-0 z-[1] h-auto border-b border-border bg-card px-[18px] py-3.5 text-xs font-semibold expandido:px-3.5 tracking-wide text-muted-foreground"
+          class="sticky top-0 z-[1] h-10 border-b border-border bg-card px-3 py-2 text-xs font-semibold tracking-wide whitespace-nowrap text-muted-foreground"
           [class]="alineacion(column.id) + (densa() ? ' px-3!' : '')"
           [attr.aria-sort]="column.getCanSort() ? ariaSort(direction) : null"
         >
@@ -195,7 +195,7 @@
       <tr
         hlmTr
         class="compacto:grid compacto:w-full compacto:grid-cols-2 compacto:gap-x-4 compacto:gap-y-1 compacto:rounded-xl compacto:border compacto:border-border compacto:px-3 compacto:py-2.5"
-        [class]="selectable() ? 'cursor-pointer focus-within:bg-primary/[0.07] hover:bg-primary/[0.07]' : ''"
+        [class]="selectable() ? 'cursor-pointer focus-within:bg-primary/[0.07] hover:bg-primary/[0.07] focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-primary' : ''"
         [attr.data-state]="row.getIsSelected() ? 'selected' : null"
         [attr.aria-current]="esFilaActiva(row.original) ? 'true' : null"
         [class.bg-primary/10]="esFilaActiva(row.original)"
@@ -205,7 +205,7 @@
         (!columnaFijadaPorTamano(key)) {
         <td
           hlmTd
-          class="border-b border-border px-[18px] py-3.5 expandido:px-3.5 tableta:py-2.5 compacto:flex compacto:min-w-0 compacto:max-w-full compacto:flex-col compacto:items-start compacto:gap-0.5 compacto:overflow-hidden compacto:border-0 compacto:px-0 compacto:py-1 compacto:text-start! compacto:text-[0.857rem] compacto:leading-tight compacto:whitespace-normal compacto:[overflow-wrap:anywhere] compacto:[word-break:break-word] compacto:before:block compacto:before:text-xs compacto:before:leading-none compacto:before:font-semibold compacto:before:text-muted-foreground compacto:before:content-[attr(data-label)] compacto:[&>*]:max-w-full"
+          class="h-12 border-b border-border/70 px-3 py-2 compacto:h-auto compacto:flex compacto:min-w-0 compacto:max-w-full compacto:flex-col compacto:items-start compacto:gap-0.5 compacto:overflow-hidden compacto:border-0 compacto:px-0 compacto:py-1 compacto:text-start! compacto:text-[0.857rem] compacto:leading-tight compacto:whitespace-normal compacto:[overflow-wrap:anywhere] compacto:[word-break:break-word] compacto:before:block compacto:before:text-xs compacto:before:leading-none compacto:before:font-semibold compacto:before:text-muted-foreground compacto:before:content-[attr(data-label)] compacto:[&>*]:max-w-full"
           [class]="(key === '__select' ? '' : detailClass(columnOf(key)!, rowIndex) + ' ' + alineacion(key)) + (densa() ? ' px-3! whitespace-normal!' : '')"
           [attr.data-label]="columnOf(key)?.label"
           [attr.data-key]="key"
@@ -231,7 +231,9 @@
             {{ display(row.original[key]) }}
           </button>
           } @else if (textoRecortado(columnOf(key))) {
-          <span class="line-clamp-2 tableta:line-clamp-1" [attr.title]="display(row.original[key])"
+          <span
+            class="block truncate compacto:line-clamp-2 compacto:whitespace-normal"
+            [attr.title]="display(row.original[key])"
             >{{ display(row.original[key]) }}</span
           >
           } @else { {{ display(row.original[key]) }} } @if (key === firstColumnKey() && hasRowDetail(row.original)) {
@@ -269,7 +271,7 @@
       <tr hlmTr class="hover:bg-transparent compacto:block" [id]="detailRowId(row.id)">
         <td
           hlmTd
-          class="border-b border-border bg-muted/30 px-[18px] py-3 compacto:block compacto:px-3"
+          class="border-b border-border bg-muted/30 px-3 py-3 compacto:block compacto:px-3"
           [attr.colspan]="visibleHeaders().length"
         >
           <ng-container *ngTemplateOutlet="detail; context: { $implicit: row.original }" />
