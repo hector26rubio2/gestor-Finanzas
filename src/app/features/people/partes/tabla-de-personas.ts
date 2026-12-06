@@ -19,7 +19,7 @@ import { PeopleFachada } from '../people-fachada';
     TableZoneComponent,
     ZonaDeCargaComponent,
   ],
-  host: { class: 'grid min-w-0 gap-2', 'data-slot': 'tabla-de-personas' },
+  host: { class: 'grid min-w-0 gap-2 overflow-x-auto', 'data-slot': 'tabla-de-personas' },
   template: `
     <h2 class="text-base font-semibold">{{ fachada.i18n.t('people.table.title') }}</h2>
     <p class="text-xs text-muted-foreground">{{ fachada.i18n.t('people.table.hint') }}</p>
@@ -37,21 +37,28 @@ import { PeopleFachada } from '../people-fachada';
           [columns]="fachada.peopleColumns()"
           [rows]="fachada.peopleRows()"
           [filaActivaId]="fachada.personaElegidaId()"
+          [densa]="true"
           [rowHasDetail]="fachada.tieneDeudas"
           [rowDetailLabel]="fachada.etiquetaDeDeudas"
           (rowSelected)="fachada.elegir($event['id'])"
         >
           <ng-template finCell="name" let-fila>
-            <span class="flex min-w-0 items-center gap-2">
+            <span class="flex min-w-0 items-center gap-2.5">
               <fin-avatar [nombre]="fila.name" tamano="sm" />
-              <span class="truncate font-semibold">{{ fila.name }}</span>
+              <span class="grid min-w-0 leading-tight">
+                <strong class="truncate text-sm" [attr.title]="fila.name">{{ fila.name }}</strong>
+                <small class="truncate text-xs text-muted-foreground" [attr.title]="fila.subtitle">{{
+                  fila.subtitle
+                }}</small>
+              </span>
             </span>
           </ng-template>
           <ng-template finCell="balance" let-fila>
             <strong
-              class="tabular-nums"
+              class="block truncate text-end tabular-nums"
               [class.text-success]="fila.saldoNeto > 0"
               [class.text-destructive]="fila.saldoNeto < 0"
+              [attr.title]="fila.saldoTexto"
               >{{ fila.saldoTexto }}</strong
             >
           </ng-template>
@@ -64,7 +71,7 @@ import { PeopleFachada } from '../people-fachada';
               variant="outline"
               size="sm"
               type="button"
-              class="min-h-11"
+              class="h-8"
               data-slot="editar-persona"
               (click)="$event.stopPropagation(); fachada.editar(fila.id)"
             >

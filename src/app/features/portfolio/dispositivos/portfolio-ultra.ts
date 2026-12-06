@@ -29,7 +29,7 @@ import { PortfolioFachada } from '../portfolio-fachada';
       <fin-cartera-tabla />
     </div>
   `,
-  host: { class: 'block min-w-0', 'data-slot': 'patrimonio-ultra' },
+  host: { class: 'block min-w-0 flex-1', 'data-slot': 'patrimonio-ultra' },
 })
 export class PortfolioUltraComponent {
   protected readonly fachada = inject(PortfolioFachada);

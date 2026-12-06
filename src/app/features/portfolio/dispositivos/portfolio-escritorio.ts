@@ -25,10 +25,10 @@ import { PortfolioFachada } from '../portfolio-fachada';
         <fin-cartera-distribucion />
         <fin-cartera-costo-valor />
       </div>
-      <div class="grid min-w-0 items-start gap-4 [grid-template-columns:minmax(0,8fr)_minmax(0,4fr)]">
-        <fin-cartera-tabla />
+      <fin-cartera-tabla />
+      @if (fachada.inversionElegida()) {
         <fin-cartera-detalle data-slot="panel-lateral" />
-      </div>
+      }
     </div>
   `,
   host: { class: 'block min-w-0', 'data-slot': 'patrimonio-escritorio' },

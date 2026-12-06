@@ -68,16 +68,16 @@ export class PeopleFachada {
   }
 
   readonly peopleColumns = computed(() => [
-    { key: 'name', label: this.i18n.t('people.column.name') },
-    { key: 'kind', label: this.i18n.t('people.column.kind'), facet: true },
-    { key: 'relationship', label: this.i18n.t('people.column.relationship'), facet: true },
-    { key: 'currency', label: this.i18n.t('people.column.currency') },
-    { key: 'owed', label: this.i18n.t('people.column.owed') },
-    { key: 'owing', label: this.i18n.t('people.column.owing') },
-    { key: 'balance', label: this.i18n.t('people.column.balance') },
+    { key: 'name', label: this.i18n.t('people.column.name'), essential: true },
+    { key: 'kind', label: this.i18n.t('people.column.kind'), facet: true, hidden: true },
+    { key: 'relationship', label: this.i18n.t('people.column.relationship'), facet: true, hidden: true },
+    { key: 'currency', label: this.i18n.t('people.column.currency'), hidden: true },
+    { key: 'owed', label: this.i18n.t('people.column.owed'), hidden: true, numerica: true },
+    { key: 'owing', label: this.i18n.t('people.column.owing'), hidden: true, numerica: true },
+    { key: 'balance', label: this.i18n.t('people.column.balance'), numerica: true },
     { key: 'payment', label: this.i18n.t('people.column.payment') },
     { key: 'lastMovement', label: this.i18n.t('people.column.lastMovement') },
-    { key: 'actions', label: this.i18n.t('people.column.actions') },
+    { key: 'actions', label: this.i18n.t('people.column.actions'), sortable: false },
   ]);
   readonly peopleRows = computed(() =>
     this.people.personas().map((p) => ({
@@ -85,6 +85,7 @@ export class PeopleFachada {
       name: p.name,
       kind: this.i18n.t(p.kind === 'institution' ? 'people.kind.institution' : 'people.kind.person'),
       relationship: p.relationship ?? SIN_DATO,
+      subtitle: [p.relationship, monedasDe(p, this.store.baseCurrency())].filter(Boolean).join(' · '),
       currency: monedasDe(p, this.store.baseCurrency()),
       owed: this.numero(p.owed),
       owing: this.numero(p.owing),

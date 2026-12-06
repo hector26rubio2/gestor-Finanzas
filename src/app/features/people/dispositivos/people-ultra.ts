@@ -43,7 +43,7 @@ import { PersonasListaComponent } from '../partes/lista-de-personas';
       </div>
     </div>
   `,
-  host: { class: 'block min-w-0', 'data-slot': 'personas-ultra' },
+  host: { class: 'block min-w-0 flex-1', 'data-slot': 'personas-ultra' },
 })
 export class PeopleUltraComponent {
   protected readonly fachada = inject(PeopleFachada);

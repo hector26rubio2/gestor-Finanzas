@@ -46,35 +46,18 @@ fin-flow-item {
 }
 
 @container finance (min-width: 1600px) {
-  app-accounts-tab,
-  app-people-tab,
-  app-portfolio-tab {
+  app-accounts-tab {
     display: grid;
     grid-template-columns: minmax(360px, 1fr) minmax(0, 2fr);
     align-content: start;
     overflow: visible;
   }
-  app-accounts-tab > *,
-  app-people-tab > fin-kpi-grid,
-  app-portfolio-tab > fin-kpi-grid {
+  app-accounts-tab > * {
     grid-column: 1 / -1;
   }
-  app-portfolio-tab > [data-responsive-charts] {
-    grid-column: 1;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-  }
-  app-accounts-tab > fin-table-zone,
-  app-portfolio-tab > fin-table-zone {
+  app-accounts-tab > fin-table-zone {
     grid-column: 2;
     min-height: 620px;
-  }
-  app-people-tab > fin-chart-card {
-    grid-column: 1;
-  }
-  app-people-tab > fin-table-zone {
-    grid-column: 2;
-    min-height: 480px;
   }
   app-calendar-tab > section {
     grid-template-columns: minmax(0, 1fr) minmax(360px, 24%);

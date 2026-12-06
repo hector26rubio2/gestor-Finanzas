@@ -17,14 +17,14 @@ export class PortfolioFachada {
   readonly hayInversiones = computed(() => this.store.data().investments.length > 0);
 
   readonly investmentColumns = computed(() => [
-    { key: 'name', label: this.i18n.t('portfolio.column.name') },
-    { key: 'type', label: this.i18n.t('portfolio.column.type'), facet: true },
-    { key: 'institution', label: this.i18n.t('portfolio.column.institution'), facet: true },
-    { key: 'risk', label: this.i18n.t('portfolio.column.risk'), facet: true },
-    { key: 'cost', label: this.i18n.t('portfolio.column.cost') },
-    { key: 'value', label: this.i18n.t('portfolio.column.value') },
-    { key: 'return', label: this.i18n.t('portfolio.column.return') },
-    { key: 'actions', label: this.i18n.t('portfolio.column.actions') },
+    { key: 'name', label: this.i18n.t('portfolio.column.name'), essential: true },
+    { key: 'type', label: this.i18n.t('portfolio.column.type'), facet: true, hidden: true },
+    { key: 'institution', label: this.i18n.t('portfolio.column.institution'), facet: true, hidden: true },
+    { key: 'risk', label: this.i18n.t('portfolio.column.risk'), facet: true, hidden: true },
+    { key: 'cost', label: this.i18n.t('portfolio.column.cost'), numerica: true },
+    { key: 'value', label: this.i18n.t('portfolio.column.value'), numerica: true },
+    { key: 'return', label: this.i18n.t('portfolio.column.return'), numerica: true },
+    { key: 'actions', label: this.i18n.t('portfolio.column.actions'), sortable: false },
   ]);
   readonly investmentRows = computed(() =>
     this.store.data().investments.map((i) => filaDeInversion(i, (valor, moneda) => this.store.money(valor, moneda))),

@@ -19,12 +19,13 @@ import { PersonasTablaComponent } from '../partes/tabla-de-personas';
     <div class="grid min-w-0 gap-4 pb-4">
       <fin-personas-indicadores [columnas]="4" />
       <fin-personas-aviso-monedas />
-      <div class="grid min-w-0 items-start gap-4 [grid-template-columns:minmax(0,8fr)_minmax(0,4fr)]">
-        <fin-personas-tabla />
-        <div class="grid min-w-0 gap-4" data-slot="panel-lateral">
-          <fin-personas-grafica data-responsive-charts />
-          <fin-persona-ficha />
-        </div>
+      <fin-personas-tabla />
+      <div
+        class="grid min-w-0 items-start gap-4 [grid-template-columns:minmax(0,1fr)_minmax(0,1fr)]"
+        data-slot="panel-lateral"
+      >
+        <fin-personas-grafica data-responsive-charts />
+        <fin-persona-ficha />
       </div>
     </div>
   `,

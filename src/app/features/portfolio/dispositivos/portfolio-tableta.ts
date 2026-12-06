@@ -23,7 +23,7 @@ import { PortfolioFachada } from '../portfolio-fachada';
   ],
   template: `
     <div class="grid min-w-0 gap-4 pb-4">
-      <div class="grid min-w-0 items-stretch gap-4 [grid-template-columns:minmax(0,4fr)_minmax(0,6fr)]">
+      <div class="grid min-w-0 items-stretch gap-4 [grid-template-columns:minmax(0,1fr)_minmax(0,1fr)]">
         <fin-tarjeta-destacada
           data-slot="patrimonio-neto"
           [etiqueta]="fachada.i18n.t('portfolio.overview.netWorth')"
