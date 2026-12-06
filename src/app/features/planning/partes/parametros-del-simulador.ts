@@ -29,7 +29,7 @@ import { FlujoDelPlanComponent } from './flujo-del-plan';
     FlujoDelPlanComponent,
   ],
   templateUrl: './parametros-del-simulador.html',
-  host: { class: 'flex min-w-0 flex-col gap-4', 'data-tour': 'planificacion-parametros', 'data-slot': 'parametros' },
+  host: { class: 'flex min-w-0 flex-col gap-4', 'data-slot': 'parametros' },
 })
 export class ParametrosDelSimuladorComponent {
   protected readonly f = inject(PlanningFachada);

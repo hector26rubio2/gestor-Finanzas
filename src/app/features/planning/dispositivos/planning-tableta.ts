@@ -60,7 +60,7 @@ import { SelectorDeObjetivoComponent } from '../partes/selector-de-objetivo';
         <fin-selector-de-objetivo />
         @if (f.visiblePlanningTabs().length) {
           <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-start gap-4">
-            <fin-parametros-del-simulador />
+            <fin-parametros-del-simulador data-tour="planificacion-parametros" />
             <div class="grid min-w-0 gap-4">
               <fin-metricas-del-simulador [columnas]="2" />
               <fin-graficas-del-simulador [columnas]="1" />

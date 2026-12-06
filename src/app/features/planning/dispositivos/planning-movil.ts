@@ -65,7 +65,7 @@ import { SelectorDeObjetivoComponent } from '../partes/selector-de-objetivo';
       <div class="grid gap-4" data-slot="simulador-en-hoja">
         <fin-selector-de-objetivo />
         @if (f.visiblePlanningTabs().length) {
-          <fin-parametros-del-simulador />
+          <fin-parametros-del-simulador data-tour="planificacion-parametros" />
           <fin-metricas-del-simulador [columnas]="2" />
           <fin-graficas-del-simulador [columnas]="1" />
           <p class="text-xs text-muted-foreground">{{ i18n.t('planning.disclaimer') }}</p>

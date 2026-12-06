@@ -5,7 +5,12 @@ import { ReportsFachada } from '../reports-fachada';
 @Component({
   selector: 'fin-rango-de-reportes',
   template: `
-    <div role="group" class="flex min-w-0 gap-1.5" [attr.aria-label]="i18n.t('reports.periodSelectAriaLabel')">
+    <div
+      role="group"
+      data-tour="reportes-periodo"
+      class="flex min-w-0 gap-1.5"
+      [attr.aria-label]="i18n.t('reports.periodSelectAriaLabel')"
+    >
       @for (opcion of f.reportPeriodOptions(); track opcion.value) {
         <button
           type="button"
@@ -23,7 +28,7 @@ import { ReportsFachada } from '../reports-fachada';
       }
     </div>
   `,
-  host: { class: 'block min-w-0', 'data-tour': 'reportes-periodo', 'data-slot': 'rango' },
+  host: { class: 'block min-w-0', 'data-slot': 'rango' },
 })
 export class RangoDeReportesComponent {
   protected readonly f = inject(ReportsFachada);

@@ -40,7 +40,7 @@ import { SelectorDeObjetivoComponent } from '../partes/selector-de-objetivo';
       >
         <fin-selector-de-objetivo />
         @if (f.visiblePlanningTabs().length) {
-          <fin-parametros-del-simulador />
+          <fin-parametros-del-simulador data-tour="planificacion-parametros" />
         }
       </section>
       <section

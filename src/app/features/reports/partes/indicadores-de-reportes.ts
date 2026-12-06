@@ -7,7 +7,7 @@ import { ReportsFachada } from '../reports-fachada';
   selector: 'fin-indicadores-de-reportes',
   imports: [KpiComponent],
   template: `
-    <div class="grid gap-2.5" [style.grid-template-columns]="plantillaDeColumnas()">
+    <div class="grid gap-2.5" data-tour="reportes-kpis" [style.grid-template-columns]="plantillaDeColumnas()">
       <fin-kpi
         [label]="i18n.t('reports.kpi.net.label')"
         icon="trendUp"
@@ -35,7 +35,7 @@ import { ReportsFachada } from '../reports-fachada';
       />
     </div>
   `,
-  host: { class: 'block min-w-0', 'data-tour': 'reportes-kpis', 'data-slot': 'indicadores' },
+  host: { class: 'block min-w-0', 'data-slot': 'indicadores' },
 })
 export class IndicadoresDeReportesComponent {
   protected readonly f = inject(ReportsFachada);
