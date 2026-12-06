@@ -4,7 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TutorialService } from '@shared/tutorial';
 import { ApiAdminRole, ApiCategory, ApiOrganizationMember, FinanceApiClient } from '@core/api';
-import { UiOption, UiSelectComponent } from '@ui/select';
+import { UiOption } from '@ui/select';
 import { P, RemoteBootstrap } from '@core/session';
 import {
   CAPABILITIES,
