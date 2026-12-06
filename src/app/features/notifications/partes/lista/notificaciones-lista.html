@@ -1,0 +1,124 @@
+<section class="grid gap-4">
+  <fin-segmented
+    estilo="acento"
+    data-tour="notificaciones-filtro"
+    [ariaLabel]="i18n.t('notifications.filter.label')"
+    [value]="f.filtro()"
+    [options]="f.opcionesSegmentadas()"
+    (valueChange)="f.cambiarFiltro($event)"
+  />
+
+  @if (f.fallo()) {
+  <div
+    role="alert"
+    data-testid="error-de-avisos"
+    class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm"
+  >
+    <span>{{ i18n.t('notifications.loadError') }}</span>
+    <button hlmBtn variant="outline" size="sm" type="button" data-testid="reintentar-avisos" (click)="f.reintentar()">
+      {{ i18n.t('notifications.retry') }}
+    </button>
+  </div>
+  }
+
+  <fin-zona-de-carga tipo="lista" [filas]="5" [cargando]="f.cargando()" [hayDatos]="f.grupos().length > 0">
+    <div class="grid gap-4">
+      @for (grupo of f.grupos(); track grupo.clave) {
+      <section
+        data-tour="notificaciones-lista"
+        class="grid gap-2"
+        [attr.aria-labelledby]="'notificaciones-' + grupo.clave"
+      >
+        <h2
+          [id]="'notificaciones-' + grupo.clave"
+          class="px-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+        >
+          {{ grupo.titulo }}
+        </h2>
+        <ul class="grid overflow-hidden rounded-xl border border-border bg-card">
+          @for (n of grupo.elementos; track n.id) {
+          <li
+            class="relative flex items-start gap-3.5 border-b border-border px-4 py-3.5 transition-colors last:border-b-0 hover:bg-accent/40"
+            [class.bg-primary/5]="!n.read"
+          >
+            @if (!n.read) {
+            <span class="notification-dot" aria-hidden="true"></span>
+            }
+            <span
+              class="grid size-10 flex-none place-items-center rounded-lg [--icon-size:18px]"
+              [class]="n.read ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary'"
+              aria-hidden="true"
+            >
+              <fin-icon [name]="f.icono(n)" />
+            </span>
+            <div class="grid min-w-0 flex-1 gap-0.5">
+              <div class="flex items-baseline justify-between gap-x-3">
+                <h3
+                  class="text-sm"
+                  [class]="n.read ? 'font-medium text-muted-foreground' : 'font-semibold text-foreground'"
+                >
+                  <button
+                    type="button"
+                    class="min-h-11 text-start focus-visible:outline-2 focus-visible:outline-primary"
+                    [attr.aria-pressed]="f.seleccionada()?.id === n.id"
+                    (click)="f.seleccionar(n.id)"
+                  >
+                    {{ n.title }}
+                  </button>
+                </h3>
+                <span class="sr-only"
+                  >{{ n.read ? i18n.t('notifications.state.read') : i18n.t('notifications.state.unread') }}</span
+                >
+                <time
+                  class="flex-none text-xs text-muted-foreground tabular-nums"
+                  [attr.datetime]="n.createdAt"
+                  [title]="f.fechaCompleta(n) + ' · ' + f.cuando(n)"
+                >
+                  {{ f.hora(n) }}<span class="sr-only"> · {{ f.cuando(n) }}</span>
+                </time>
+              </div>
+              <p class="text-sm text-muted-foreground [overflow-wrap:anywhere]" [class.line-clamp-2]="resumida()">
+                {{ n.detail }}
+              </p>
+            </div>
+            @if (!n.read && f.puedeMarcar) {
+            <button
+              hlmBtn
+              variant="ghost"
+              size="icon"
+              type="button"
+              class="size-10 flex-none"
+              [disabled]="f.marcando().has(n.id)"
+              [title]="i18n.t('notifications.markReadButton')"
+              [attr.aria-label]="i18n.t('notifications.markReadAria', { title: n.title })"
+              (click)="f.mark(n.id)"
+            >
+              <fin-icon name="check" />
+            </button>
+            }
+          </li>
+          }
+        </ul>
+      </section>
+      } @if (f.restantes() > 0) {
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="justify-self-center"
+        data-testid="mostrar-mas-avisos"
+        (click)="f.mostrarMas()"
+      >
+        {{ i18n.t('notifications.showMore', { n: f.restantes() }) }}
+      </button>
+      }
+    </div>
+    <fin-empty
+      finVacio
+      class="rounded-xl border border-dashed border-border bg-card"
+      icon="notifications"
+      [title]="i18n.t('notifications.empty.title')"
+      [detail]="f.filtro() === 'unread' ? i18n.t('notifications.emptyUnread') : i18n.t('notifications.empty')"
+    />
+  </fin-zona-de-carga>
+</section>

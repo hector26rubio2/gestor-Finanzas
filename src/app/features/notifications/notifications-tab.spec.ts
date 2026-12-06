@@ -59,6 +59,13 @@ describe('NotificationsTabComponent: marcar todas', () => {
     expect(cabecera.readAll()).not.toBeNull();
   });
 
+  it('sin permiso tampoco permite marcar un aviso individual', async () => {
+    const marcar = vi.fn(() => of(undefined));
+    const { componente } = montar(false, marcar);
+    await componente.mark('a');
+    expect(marcar).not.toHaveBeenCalled();
+  });
+
   it('si una falla marca solo las exitosas y avisa', async () => {
     const markNotificationRead = vi.fn((id: string) => (id === 'b' ? throwError(() => new Error('x')) : of(undefined)));
     const { componente, marcarLeidas, store } = montar(true, markNotificationRead);
