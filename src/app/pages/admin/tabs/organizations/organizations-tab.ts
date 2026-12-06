@@ -9,15 +9,20 @@ import { ApiAdminOrganization } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session';
 import { CAPABILITIES, AppStore } from '@core/state';
+import { ChipEstadoComponent } from '@ui/chips';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { DataTableComponent, TableColumn, FinTableCellDirective } from '@ui/data-table';
+import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon';
+import { OptionRowComponent } from '@ui/option-row';
+import { Pantalla } from '@ui/pantalla';
 import { SheetPanelComponent } from '@ui/sheet-panel';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminCommands } from '@pages/admin/stores/admin-commands';
 import { AdminGridComponent } from '@pages/admin/panel/admin-grid';
 import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
+import { FilaDeListaComponent } from '@pages/admin/partes/fila-de-lista';
 import { OrganizationSheetComponent } from './organization-sheet';
 
 const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
@@ -35,7 +40,11 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
     AdminPanelComponent,
     DataTableComponent,
     FinTableCellDirective,
+    ChipEstadoComponent,
+    FilaDeListaComponent,
+    HojaComponent,
     IconComponent,
+    OptionRowComponent,
     OrganizationSheetComponent,
     SheetPanelComponent,
     ConfirmDialogComponent,
@@ -44,6 +53,7 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
   host: { class: 'flex min-w-0 flex-col gap-4' },
   template: `
     <fin-confirm-dialog
+      class="contents"
       [open]="confirmingConsolidation()"
       [title]="i18n.t('admin.organizations.consolidate.title')"
       [description]="i18n.t('admin.organizations.consolidate.description')"
@@ -53,6 +63,7 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
       (dismissed)="confirmingConsolidation.set(false)"
     />
     <fin-confirm-dialog
+      class="contents"
       [open]="!!deleting()"
       [title]="i18n.t('admin.organizations.delete.title', { name: deleting()?.name ?? '' })"
       [description]="i18n.t('admin.organizations.delete.description')"
@@ -61,96 +72,200 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
       (confirmed)="confirmDelete()"
       (dismissed)="deleting.set(null)"
     />
-    <app-admin-panel
-      [title]="i18n.t('admin.organizations.title')"
-      [subtitle]="i18n.t('admin.organizations.subtitle')"
-      [fullWidthActions]="true"
-    >
-      <div panelActions class="ml-auto flex flex-wrap items-center gap-2">
-        @if (canConsolidate()) {
-          <button hlmBtn variant="outline" (click)="confirmingConsolidation.set(true)">
-            <fin-icon name="layers" /> {{ i18n.t('admin.organizations.consolidate.action') }}
-          </button>
-        }
-        <label class="flex items-center gap-2 text-xs text-muted-foreground">
+    @if (pantalla.dispositivo() === 'movil') {
+      <section class="flex min-w-0 flex-col gap-3" data-slot="organizaciones-movil">
+        <div class="flex flex-wrap items-center gap-2">
+          @if (caps.allows(P.administracion.organizaciones.crear)) {
+            <button hlmBtn class="min-h-11 flex-1" (click)="creating.set(true)">
+              <fin-icon name="plus" /> {{ i18n.t('admin.organizations.actions.create') }}
+            </button>
+          }
+          @if (canConsolidate()) {
+            <button hlmBtn variant="outline" class="min-h-11 flex-1" (click)="confirmingConsolidation.set(true)">
+              <fin-icon name="layers" /> {{ i18n.t('admin.organizations.consolidate.action') }}
+            </button>
+          }
+        </div>
+        <label class="flex min-h-11 items-center justify-between gap-3 px-1 text-sm">
+          {{ i18n.t('admin.organizations.showArchived') }}
           <hlm-switch
             [checked]="showArchived()"
             [aria-label]="i18n.t('admin.organizations.showArchived')"
             (checkedChange)="showArchived.set($event)"
           />
-          {{ i18n.t('admin.organizations.showArchived') }}
         </label>
-        @if (caps.allows(P.administracion.organizaciones.crear)) {
-          <button hlmBtn (click)="creating.set(true)">
-            <fin-icon name="plus" /> {{ i18n.t('admin.organizations.actions.create') }}
-          </button>
-        }
-      </div>
-      <app-admin-grid [cargando]="store.loading()" [hayDatos]="store.organizations().length > 0" [columnas]="4">
-        <fin-table
-          [columns]="columns()"
-          [rows]="rows()"
-          [selectable]="false"
-          [pageSize]="15"
-          [tableLabel]="i18n.t('admin.organizations.title')"
+        <ul
+          data-slot="lista-movil-organizations"
+          class="overflow-hidden rounded-2xl border border-border bg-card px-1"
+          [attr.aria-label]="i18n.t('admin.organizations.title')"
         >
-          <ng-template finCell="organization" let-row>
-            <div class="flex items-center gap-3">
-              <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-primary">
-                <fin-icon name="organization" />
-              </span>
-              <span class="flex min-w-0 flex-col">
-                <b class="text-sm">{{ row.raw.name }}</b>
-                <small class="text-xs text-muted-foreground">{{ row.raw.slug }}</small>
-              </span>
-            </div>
-          </ng-template>
-          <ng-template finCell="default" let-row>
-            @if (store.isDefaultOrganization(row.raw)) {
-              <span hlmBadge>{{ i18n.t('admin.organizations.defaultBadge') }}</span>
-            } @else if (canMakeDefault(row.raw)) {
-              <button hlmBtn variant="ghost" size="sm" (click)="store.setDefaultOrganization(row.raw)">
-                {{ i18n.t('admin.organizations.makeDefault') }}
-              </button>
+          @for (org of visibleOrganizations(); track org.id) {
+            <li class="border-b border-border last:border-b-0">
+              <app-fila-de-lista
+                [titulo]="org.name"
+                [detalle]="org.slug + ' · ' + org.baseCurrency"
+                icono="organization"
+                (abierta)="detalleId.set(org.id)"
+              >
+                <fin-chip-estado [tono]="store.isOrganizationActive(org) ? 'exito' : 'neutro'">
+                  {{
+                    store.isDefaultOrganization(org)
+                      ? i18n.t('admin.organizations.defaultBadge')
+                      : i18n.t(
+                          store.isOrganizationActive(org)
+                            ? 'admin.users.state.active'
+                            : 'admin.organizations.inactiveBadge'
+                        )
+                  }}
+                </fin-chip-estado>
+                <small class="text-xs text-muted-foreground">
+                  {{ i18n.t('admin.organizations.memberCount', { count: org.memberCount }) }}
+                </small>
+              </app-fila-de-lista>
+            </li>
+          }
+        </ul>
+      </section>
+      <fin-hoja
+        [abierta]="!!detalle()"
+        (abiertaChange)="!$event && detalleId.set(null)"
+        [titulo]="detalle()?.name ?? ''"
+      >
+        @if (detalle(); as org) {
+          <div class="flex min-w-0 flex-col gap-4" data-slot="detalle-movil-organizations">
+            <dl class="grid grid-cols-2 gap-3 text-sm">
+              <div class="min-w-0">
+                <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.organizations.column.currency') }}</dt>
+                <dd class="font-medium">{{ org.baseCurrency }}</dd>
+              </div>
+              <div class="min-w-0">
+                <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.organizations.column.members') }}</dt>
+                <dd class="font-medium">{{ org.memberCount }}</dd>
+              </div>
+              <div class="min-w-0">
+                <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.organizations.column.roles') }}</dt>
+                <dd class="font-medium">{{ store.roleCountOf(org.id) }}</dd>
+              </div>
+            </dl>
+            @if (caps.allows(P.administracion.organizaciones.editar)) {
+              <fin-option-row
+                class="rounded-xl border border-border"
+                [label]="i18n.t('admin.organizations.column.active')"
+                [checked]="store.isOrganizationActive(org)"
+                [disabled]="store.isDefaultOrganization(org)"
+                (toggled)="store.setOrganizationActive(org, $event)"
+              />
             }
-          </ng-template>
-          <ng-template finCell="active" let-row>
-            <span class="flex items-center gap-2">
-              @if (caps.allows(P.administracion.organizaciones.editar)) {
-                <hlm-switch
-                  [checked]="store.isOrganizationActive(row.raw)"
-                  [disabled]="store.isDefaultOrganization(row.raw)"
-                  [aria-label]="i18n.t('admin.organizations.activeToggle', { name: row.raw.name })"
-                  (checkedChange)="store.setOrganizationActive(row.raw, $event)"
-                />
-              }
-              <span class="text-xs text-muted-foreground">{{ row.active }}</span>
-            </span>
-          </ng-template>
-          <ng-template finCell="actions" let-row>
-            <span class="inline-flex items-center gap-2">
-              @if (canDelete(row.raw)) {
-                <button
-                  hlmBtn
-                  variant="ghost"
-                  size="icon-sm"
-                  type="button"
-                  class="text-destructive"
-                  [attr.aria-label]="i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
-                  [attr.title]="i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
-                  (click)="deleting.set(row.raw)"
-                >
-                  <fin-icon name="trash" />
+            <div class="flex flex-col gap-2">
+              @if (canMakeDefault(org) && !store.isDefaultOrganization(org)) {
+                <button hlmBtn variant="outline" class="min-h-11" (click)="store.setDefaultOrganization(org)">
+                  {{ i18n.t('admin.organizations.makeDefault') }}
                 </button>
               }
-              <button hlmBtn variant="outline" size="sm" (click)="managingId.set(row.raw.id)">
+              <button hlmBtn class="min-h-11" (click)="gestionarDesdeDetalle(org)">
                 {{ i18n.t('admin.organizations.manage') }}
               </button>
-            </span>
-          </ng-template>
-        </fin-table>
-      </app-admin-grid>
-    </app-admin-panel>
+              @if (canDelete(org)) {
+                <button hlmBtn variant="destructive" class="min-h-11" (click)="borrarDesdeDetalle(org)">
+                  <fin-icon name="trash" /> {{ i18n.t('admin.organizations.delete.action', { name: org.name }) }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </fin-hoja>
+    } @else {
+      <app-admin-panel
+        [title]="i18n.t('admin.organizations.title')"
+        [subtitle]="i18n.t('admin.organizations.subtitle')"
+        [fullWidthActions]="true"
+      >
+        <div panelActions class="ml-auto flex flex-wrap items-center gap-2">
+          @if (canConsolidate()) {
+            <button hlmBtn variant="outline" (click)="confirmingConsolidation.set(true)">
+              <fin-icon name="layers" /> {{ i18n.t('admin.organizations.consolidate.action') }}
+            </button>
+          }
+          <label class="flex items-center gap-2 text-xs text-muted-foreground">
+            <hlm-switch
+              [checked]="showArchived()"
+              [aria-label]="i18n.t('admin.organizations.showArchived')"
+              (checkedChange)="showArchived.set($event)"
+            />
+            {{ i18n.t('admin.organizations.showArchived') }}
+          </label>
+          @if (caps.allows(P.administracion.organizaciones.crear)) {
+            <button hlmBtn (click)="creating.set(true)">
+              <fin-icon name="plus" /> {{ i18n.t('admin.organizations.actions.create') }}
+            </button>
+          }
+        </div>
+        <app-admin-grid [cargando]="store.loading()" [hayDatos]="store.organizations().length > 0" [columnas]="4">
+          <fin-table
+            [columns]="columns()"
+            [rows]="rows()"
+            [selectable]="false"
+            [pageSize]="15"
+            [tableLabel]="i18n.t('admin.organizations.title')"
+          >
+            <ng-template finCell="organization" let-row>
+              <div class="flex items-center gap-3">
+                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-primary">
+                  <fin-icon name="organization" />
+                </span>
+                <span class="flex min-w-0 flex-col">
+                  <b class="text-sm">{{ row.raw.name }}</b>
+                  <small class="text-xs text-muted-foreground">{{ row.raw.slug }}</small>
+                </span>
+              </div>
+            </ng-template>
+            <ng-template finCell="default" let-row>
+              @if (store.isDefaultOrganization(row.raw)) {
+                <span hlmBadge>{{ i18n.t('admin.organizations.defaultBadge') }}</span>
+              } @else if (canMakeDefault(row.raw)) {
+                <button hlmBtn variant="ghost" size="sm" (click)="store.setDefaultOrganization(row.raw)">
+                  {{ i18n.t('admin.organizations.makeDefault') }}
+                </button>
+              }
+            </ng-template>
+            <ng-template finCell="active" let-row>
+              <span class="flex items-center gap-2">
+                @if (caps.allows(P.administracion.organizaciones.editar)) {
+                  <hlm-switch
+                    [checked]="store.isOrganizationActive(row.raw)"
+                    [disabled]="store.isDefaultOrganization(row.raw)"
+                    [aria-label]="i18n.t('admin.organizations.activeToggle', { name: row.raw.name })"
+                    (checkedChange)="store.setOrganizationActive(row.raw, $event)"
+                  />
+                }
+                <span class="text-xs text-muted-foreground">{{ row.active }}</span>
+              </span>
+            </ng-template>
+            <ng-template finCell="actions" let-row>
+              <span class="inline-flex items-center gap-2">
+                @if (canDelete(row.raw)) {
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="icon-sm"
+                    type="button"
+                    class="text-destructive"
+                    [attr.aria-label]="i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
+                    [attr.title]="i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
+                    (click)="deleting.set(row.raw)"
+                  >
+                    <fin-icon name="trash" />
+                  </button>
+                }
+                <button hlmBtn variant="outline" size="sm" (click)="managingId.set(row.raw.id)">
+                  {{ i18n.t('admin.organizations.manage') }}
+                </button>
+              </span>
+            </ng-template>
+          </fin-table>
+        </app-admin-grid>
+      </app-admin-panel>
+    }
 
     <app-organization-sheet [organization]="managing()" (closed)="managingId.set(null)" />
     <fin-sheet-panel
@@ -194,8 +309,13 @@ export class OrganizationsTabComponent {
   readonly i18n = inject(I18nService);
   readonly caps = inject(CAPABILITIES);
   private readonly app = inject(AppStore);
+  readonly pantalla = inject(Pantalla);
   readonly P = P;
 
+  readonly detalleId = signal<string | null>(null);
+  readonly detalle = computed<ApiAdminOrganization | null>(
+    () => this.store.organizations().find((org) => org.id === this.detalleId()) ?? null,
+  );
   readonly creating = signal(false);
   readonly showArchived = signal(false);
   readonly deleting = signal<ApiAdminOrganization | null>(null);
@@ -249,6 +369,16 @@ export class OrganizationsTabComponent {
       this.store.organizations().length > 1 &&
       this.store.organizations().some((org) => org.isDefault),
   );
+
+  gestionarDesdeDetalle(org: ApiAdminOrganization): void {
+    this.detalleId.set(null);
+    this.managingId.set(org.id);
+  }
+
+  borrarDesdeDetalle(org: ApiAdminOrganization): void {
+    this.detalleId.set(null);
+    this.deleting.set(org);
+  }
 
   canDelete(org: ApiAdminOrganization): boolean {
     return this.caps.allows(P.administracion.organizaciones.editar) && !org.isActive && !org.isDefault;
