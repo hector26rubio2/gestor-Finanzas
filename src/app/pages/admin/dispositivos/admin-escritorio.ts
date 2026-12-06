@@ -41,7 +41,7 @@ import { TablaDeUsuariosComponent } from '../partes/tabla-de-usuarios';
           class="-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent px-4 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring data-[activa=true]:border-primary data-[activa=true]:text-foreground"
           [attr.data-activa]="store.tab() === seccion.id"
           [attr.aria-current]="store.tab() === seccion.id ? 'page' : null"
-          [attr.data-tour]="seccion.id === 'users' ? 'admin-usuarios' : null"
+          [attr.data-seccion]="seccion.id"
           (click)="store.tab.set(seccion.id)"
         >
           <fin-icon [name]="seccion.icon" />

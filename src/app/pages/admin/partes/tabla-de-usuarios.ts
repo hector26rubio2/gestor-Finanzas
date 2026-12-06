@@ -17,7 +17,11 @@ import { ApiAdminUser } from '@core/api';
   },
   template: `
     <div class="min-w-0 overflow-x-auto">
-      <table class="w-full border-collapse text-sm" [attr.aria-label]="i18n.t('admin.users.title')">
+      <table
+        data-tour="admin-usuarios"
+        class="w-full border-collapse text-sm"
+        [attr.aria-label]="i18n.t('admin.users.title')"
+      >
         <thead>
           <tr
             class="border-b border-border bg-muted/40 text-start text-xs uppercase tracking-wide text-muted-foreground"

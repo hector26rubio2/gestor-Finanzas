@@ -39,7 +39,7 @@ import { SelectorDeOrganizacionComponent } from '../partes/selector-de-organizac
           class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring data-[activa=true]:bg-primary data-[activa=true]:text-primary-foreground"
           [attr.data-activa]="store.tab() === seccion.id"
           [attr.aria-current]="store.tab() === seccion.id ? 'page' : null"
-          [attr.data-tour]="seccion.id === 'users' ? 'admin-usuarios' : null"
+          [attr.data-seccion]="seccion.id"
           (click)="store.tab.set(seccion.id)"
         >
           <fin-icon [name]="seccion.icon" />

@@ -84,7 +84,7 @@ describe('Administración por dispositivo', () => {
   it('móvil: el acceso a Usuarios abre la lista de miembros con buscador y chips', async () => {
     const { raiz, hay, fixture } = await montar('compacto', 'movil');
 
-    (raiz.querySelector('[data-tour="admin-usuarios"]') as HTMLButtonElement).click();
+    (raiz.querySelector('[data-seccion="users"]') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     expect(hay('lista-de-miembros')).toBe(true);
@@ -98,7 +98,7 @@ describe('Administración por dispositivo', () => {
 
     expect(hay('admin-tableta')).toBe(true);
     expect(hay('riel-de-secciones')).toBe(true);
-    (raiz.querySelector('[data-slot="riel-de-secciones"] [data-tour="admin-usuarios"]') as HTMLButtonElement).click();
+    (raiz.querySelector('[data-slot="riel-de-secciones"] [data-seccion="users"]') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     expect(hay('usuarios-dos-paneles')).toBe(true);
@@ -112,7 +112,7 @@ describe('Administración por dispositivo', () => {
 
     expect(hay('admin-escritorio')).toBe(true);
     expect(hay('pestanas-de-admin')).toBe(true);
-    (raiz.querySelector('[data-slot="pestanas-de-admin"] [data-tour="admin-usuarios"]') as HTMLButtonElement).click();
+    (raiz.querySelector('[data-slot="pestanas-de-admin"] [data-seccion="users"]') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     expect(hay('barra-de-usuarios')).toBe(true);
@@ -125,7 +125,7 @@ describe('Administración por dispositivo', () => {
   it('ultrawide: tabla, ficha y permisos con actividad a la vez', async () => {
     const { raiz, hay, fixture } = await montar('ultra', 'ultra');
 
-    (raiz.querySelector('[data-slot="riel-de-admin"] [data-tour="admin-usuarios"]') as HTMLButtonElement).click();
+    (raiz.querySelector('[data-slot="riel-de-admin"] [data-seccion="users"]') as HTMLButtonElement).click();
     fixture.detectChanges();
     const fachada = fixture.debugElement.injector.get(AdminFachada);
     fachada.elegirUsuario('u1');

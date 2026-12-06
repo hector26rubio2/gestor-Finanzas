@@ -36,7 +36,7 @@ const MIEMBROS_EN_INICIO = 5;
               <button
                 type="button"
                 class="flex min-h-14 w-full items-center gap-3 px-4 text-start font-semibold hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-                [attr.data-tour]="seccion.id === 'users' ? 'admin-usuarios' : null"
+                [attr.data-seccion]="seccion.id"
                 (click)="fachada.abrirSeccion(seccion.id)"
               >
                 <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-primary">

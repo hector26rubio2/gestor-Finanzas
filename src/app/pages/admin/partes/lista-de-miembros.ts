@@ -18,7 +18,7 @@ import { FilaDeMiembroComponent } from './fila-de-miembro';
         (valueChange)="fachada.buscar($event)"
       />
     }
-    <ul class="flex flex-col" [attr.aria-label]="i18n.t('admin.overview.members')">
+    <ul data-tour="admin-usuarios" class="flex flex-col" [attr.aria-label]="i18n.t('admin.overview.members')">
       @for (usuario of fachada.miembros(); track usuario.id) {
         <li class="border-b border-border last:border-b-0">
           <app-fila-de-miembro
