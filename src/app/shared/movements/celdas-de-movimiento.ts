@@ -37,7 +37,7 @@ export class CeldaDescripcionComponent {
   selector: 'fin-celda-importe',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'block text-end font-semibold tabular-nums',
+    class: 'block text-end font-semibold whitespace-nowrap tabular-nums',
     'data-slot': 'celda-importe',
     '[class.text-success]': "tipo() === 'ingreso'",
     '[class.text-destructive]': "tipo() === 'gasto'",
