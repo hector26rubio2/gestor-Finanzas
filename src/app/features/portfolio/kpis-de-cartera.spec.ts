@@ -5,10 +5,11 @@ import { P } from '@core/session';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
 import { PortfolioTabComponent } from './portfolio-tab';
 
 describe('indicadores de la cartera', () => {
-  function montar() {
+  async function montar() {
     const montado = pruebaRender(PortfolioTabComponent, {
       session: sesionDe().conCapacidad(P.planificacion.inversiones.ver),
       data: datosDe({
@@ -25,22 +26,24 @@ describe('indicadores de la cartera', () => {
           },
         ],
       }),
-      providers: [provideRouter([]) as unknown as Provider],
+      providers: [provideRouter([]) as unknown as Provider, pantallaDe('expandido')],
     });
+    montado.cambios();
+    await montado.estable();
     montado.cambios();
     return montado.fixture.nativeElement as HTMLElement;
   }
 
-  it('el primer indicador dice patrimonio líquido neto, que es lo que valora', () => {
-    const textos = Array.from(montar().querySelectorAll('[data-tour="inversiones-kpis"] fin-kpi')).map(
+  it('el primer indicador dice patrimonio líquido neto, que es lo que valora', async () => {
+    const textos = Array.from((await montar()).querySelectorAll('[data-tour="inversiones-kpis"] fin-indicador')).map(
       (kpi) => kpi.textContent ?? '',
     );
     expect(textos[0]).toContain('Patrimonio líquido neto');
     expect(textos[0]).toContain('Disponible menos deudas');
   });
 
-  it('el rendimiento va dentro de la ganancia y no como indicador aparte', () => {
-    const kpis = Array.from(montar().querySelectorAll('[data-tour="inversiones-kpis"] fin-kpi'));
+  it('el rendimiento va dentro de la ganancia y no como indicador aparte', async () => {
+    const kpis = Array.from((await montar()).querySelectorAll('[data-tour="inversiones-kpis"] fin-indicador'));
     expect(kpis).toHaveLength(3);
     expect(kpis[2].textContent).toContain('Ganancia no realizada');
     expect(kpis[2].textContent).toContain('rendimiento 10.0 %');

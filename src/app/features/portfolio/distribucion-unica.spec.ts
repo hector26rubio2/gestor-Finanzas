@@ -10,7 +10,7 @@ import { sesionDe } from '@testing/sesion-de-prueba';
 import { PortfolioTabComponent } from './portfolio-tab';
 
 describe('Patrimonio, distribución por instrumento sin repetir', () => {
-  function montar(tamano: TamanoDePantalla) {
+  async function montar(tamano: TamanoDePantalla) {
     const montado = pruebaRender(PortfolioTabComponent, {
       session: sesionDe().conCapacidad(P.planificacion.inversiones.ver),
       data: datosDe({
@@ -30,13 +30,15 @@ describe('Patrimonio, distribución por instrumento sin repetir', () => {
       providers: [provideRouter([]) as unknown as Provider, pantallaDe(tamano)],
     });
     montado.cambios();
+    await montado.estable();
+    montado.cambios();
     return montado.fixture.nativeElement as HTMLElement;
   }
 
   it.each<TamanoDePantalla>(['compacto', 'medio', 'expandido', 'ultra'])(
     'en %s hay una sola gráfica de distribución y sigue el costo contra valor',
-    (tamano) => {
-      const raiz = montar(tamano);
+    async (tamano) => {
+      const raiz = await montar(tamano);
       const titulos = [...raiz.querySelectorAll('fin-chart-card')].map((tarjeta) => tarjeta.textContent ?? '');
       expect(titulos.filter((texto) => texto.includes('Distribución por instrumento'))).toHaveLength(1);
       expect(titulos.filter((texto) => texto.includes('Costo contra valor actual'))).toHaveLength(1);

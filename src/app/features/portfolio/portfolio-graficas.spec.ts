@@ -6,6 +6,7 @@ import type { Investment } from '@core/state';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
+import { PortfolioFachada } from './portfolio-fachada';
 import { PortfolioTabComponent } from './portfolio-tab';
 
 const inversion = (id: string, sobre: Partial<Investment> = {}): Investment =>
@@ -24,14 +25,16 @@ const inversion = (id: string, sobre: Partial<Investment> = {}): Investment =>
     ...sobre,
   }) as Investment;
 
-function montar(inversiones: Investment[]) {
+async function montar(inversiones: Investment[]) {
   const montado = pruebaRender(PortfolioTabComponent, {
     session: sesionDe().conCapacidad(P.patrimonio.ver),
     data: datosDe({ investments: inversiones }),
     providers: [provideRouter([]) as unknown as Provider],
   });
   montado.cambios();
-  return montado.component;
+  await montado.estable();
+  montado.cambios();
+  return montado.fixture.debugElement.injector.get(PortfolioFachada);
 }
 
 type Opcion = {
@@ -46,9 +49,9 @@ const nombres = (opcion: unknown) => {
 };
 
 describe('Patrimonio, gráficas frente a las inversiones reales', () => {
-  it('el costo contra valor ordena de mayor a menor valor y muestra a lo sumo ocho', () => {
+  it('el costo contra valor ordena de mayor a menor valor y muestra a lo sumo ocho', async () => {
     const inversiones = Array.from({ length: 10 }, (_, i) => inversion(`i${i}`, { value: (i + 1) * 100_000 }));
-    const componente = montar(inversiones);
+    const componente = await montar(inversiones);
 
     const lista = nombres(componente.costValueOption());
     expect(lista).toHaveLength(8);
@@ -56,8 +59,8 @@ describe('Patrimonio, gráficas frente a las inversiones reales', () => {
     expect(lista).not.toContain('Inversión i0');
   });
 
-  it('el costo contra valor no mezcla pesos con dólares', () => {
-    const componente = montar([
+  it('el costo contra valor no mezcla pesos con dólares', async () => {
+    const componente = await montar([
       inversion('cop', { value: 2_000_000 }),
       inversion('usd', { currency: 'USD', cost: 1000, value: 1500 }),
     ]);
@@ -65,8 +68,8 @@ describe('Patrimonio, gráficas frente a las inversiones reales', () => {
     expect(nombres(componente.costValueOption())).toEqual(['Inversión cop']);
   });
 
-  it('la distribución por tipo suma solo la moneda base y agrupa por tipo', () => {
-    const componente = montar([
+  it('la distribución por tipo suma solo la moneda base y agrupa por tipo', async () => {
+    const componente = await montar([
       inversion('a', { type: 'cdt', value: 500_000 }),
       inversion('b', { type: 'cdt', value: 300_000 }),
       inversion('c', { type: 'acciones', value: 200_000 }),
@@ -81,8 +84,8 @@ describe('Patrimonio, gráficas frente a las inversiones reales', () => {
     ]);
   });
 
-  it('sin inversiones no hay datos que graficar', () => {
-    const componente = montar([]);
+  it('sin inversiones no hay datos que graficar', async () => {
+    const componente = await montar([]);
 
     expect(componente.hayInversiones()).toBe(false);
     expect(componente.hasInvestments()).toBe(false);
