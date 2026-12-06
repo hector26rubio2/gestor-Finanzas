@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
 import { RUNTIME_CONFIG } from '@core/session';
 import { TutorialService } from '@shared/tutorial';
-import { PreferencesTabComponent } from './preferences-tab';
+import { PreferencesFachada } from './preferences-fachada';
 
 function montar() {
   TestBed.resetTestingModule();
@@ -17,7 +17,7 @@ function montar() {
   });
   const tutorial = TestBed.inject(TutorialService);
   const iniciar = vi.spyOn(tutorial, 'iniciar').mockResolvedValue();
-  const componente = TestBed.runInInjectionContext(() => new PreferencesTabComponent());
+  const componente = TestBed.runInInjectionContext(() => new PreferencesFachada());
   return { componente, tutorial, iniciar };
 }
 
