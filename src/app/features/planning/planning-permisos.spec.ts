@@ -3,10 +3,9 @@ import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { P } from '@core/session';
 import { datosDe } from '@testing/datos-de-prueba';
-import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
-import { PlanningTabComponent } from './planning-tab';
+import { pruebaConFachada } from './prueba-con-fachada';
 
 const transporte = () =>
   new TransportFalso()
@@ -15,7 +14,7 @@ const transporte = () =>
     .responder(/^GET \/api\/v1\/planning\/plans/, { body: [] });
 
 function montar(permisos: string[]) {
-  const montado = pruebaRender(PlanningTabComponent, {
+  const montado = pruebaConFachada({
     session: permisos.length ? sesionDe().conCapacidad(...permisos) : sesionDe().sinCapacidades(),
     data: datosDe(),
     providers: [provideRouter([]) as unknown as Provider],

@@ -1,0 +1,86 @@
+<section
+  class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] items-end gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5"
+  data-tour="planificacion-escenarios"
+  [attr.aria-label]="i18n.t('planning.sim.toolbar')"
+>
+  <fin-field data-tour="planificacion-vista" [label]="i18n.t('planning.sim.view.label')">
+    <fin-select
+      class="w-full"
+      [options]="f.vistas()"
+      [ngModel]="sim.vista()"
+      (ngModelChange)="sim.vista.set($event)"
+      [ariaLabel]="i18n.t('planning.sim.view.label')"
+    />
+  </fin-field>
+  <fin-field [label]="i18n.t('planning.sim.compare.measure')">
+    <fin-select
+      class="w-full"
+      [options]="f.medidas()"
+      [ngModel]="sim.medidaDeComparacion()"
+      (ngModelChange)="sim.medidaDeComparacion.set($event)"
+      [ariaLabel]="i18n.t('planning.sim.compare.measure')"
+    />
+  </fin-field>
+  <fin-field data-tour="planificacion-nombre-escenario" [label]="i18n.t('planning.sim.compare.name')">
+    <input
+      hlmInput
+      class="w-full"
+      [ngModel]="f.nombreDeEscenario()"
+      (ngModelChange)="f.nombreDeEscenario.set($event)"
+      [placeholder]="i18n.t('planning.sim.compare.placeholder')"
+    />
+  </fin-field>
+  <button
+    data-tour="planificacion-guardar-escenario"
+    hlmBtn
+    variant="outline"
+    type="button"
+    (click)="f.guardarEscenario()"
+  >
+    {{ i18n.t('planning.sim.compare.save') }}
+  </button>
+  <div class="col-span-full flex flex-wrap gap-1.5 empty:hidden">
+    @for (guardado of sim.escenariosGuardados(); track guardado.id) {
+    <span class="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs">
+      {{ guardado.nombre }}
+      <button
+        hlmBtn
+        variant="ghost"
+        size="sm"
+        type="button"
+        class="h-5 px-1"
+        [attr.aria-label]="i18n.t('planning.sim.remove')"
+        (click)="sim.quitarEscenario(guardado.id)"
+      >
+        ×
+      </button>
+    </span>
+    }
+  </div>
+</section>
+<fin-zona-de-carga
+  tipo="kpi"
+  [filas]="4"
+  [cargando]="sim.cargandoMovimientos()"
+  [hayDatos]="!sim.cargandoMovimientos()"
+>
+  <section
+    class="grid gap-2.5"
+    [style.grid-template-columns]="plantillaDeColumnas()"
+    data-tour="planificacion-resultados"
+    [attr.aria-label]="i18n.t('planning.comparisonAriaLabel')"
+  >
+    @for (metrica of f.metricas(); track metrica.label) {
+    <article class="grid min-w-0 gap-1 rounded-lg border border-border bg-card p-3.5">
+      <span class="text-xs text-muted-foreground">{{ metrica.label }}</span>
+      <strong
+        class="truncate text-[1.2rem]"
+        [class.text-success]="metrica.tono === 'bien'"
+        [class.text-destructive]="metrica.tono === 'mal'"
+        >{{ metrica.value }}</strong
+      >
+      <small class="text-xs text-muted-foreground">{{ metrica.hint }}</small>
+    </article>
+    }
+  </section>
+</fin-zona-de-carga>

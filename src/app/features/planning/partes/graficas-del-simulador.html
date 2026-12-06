@@ -1,0 +1,110 @@
+<fin-zona-de-carga tipo="grafica" [cargando]="sim.cargandoMovimientos()" [hayDatos]="!sim.cargandoMovimientos()">
+  @switch (f.planningTab()) { @case ('Compra') {
+  <div class="grid gap-3" [style.grid-template-columns]="plantillaDeColumnas()">
+    <fin-chart-card
+      class="col-span-full"
+      [title]="i18n.t('planning.sim.chart.balances')"
+      [description]="i18n.t('planning.sim.chart.balancesHint')"
+      [option]="f.graficaDeSaldos()"
+      [height]="280"
+      [hasData]="sim.hayDeudas()"
+      [empty]="i18n.t('planning.sim.empty.purchase')"
+    />
+    <fin-chart-card
+      [title]="i18n.t('planning.sim.chart.payments')"
+      [description]="i18n.t('planning.sim.chart.paymentsHint')"
+      [option]="f.graficaDeCuotas()"
+      [height]="240"
+      [hasData]="sim.hayDeudas()"
+      [empty]="i18n.t('planning.sim.empty.purchase')"
+    />
+    <fin-chart-card
+      [title]="i18n.t('planning.sim.chart.cashflow')"
+      [description]="i18n.t('planning.sim.chart.cashflowHint')"
+      [option]="f.graficaDeFlujo()"
+      [height]="240"
+    />
+  </div>
+  } @case ('Vacaciones') {
+  <fin-chart-card
+    [title]="i18n.t('planning.sim.chart.cashflow')"
+    [description]="i18n.t('planning.sim.chart.goalHint')"
+    [option]="f.graficaDeFlujo()"
+    [height]="340"
+  />
+  } @case ('Inversión') {
+  <fin-chart-card
+    [title]="i18n.t('planning.sim.chart.investment')"
+    [description]="i18n.t('planning.sim.chart.investmentHint')"
+    [option]="f.graficaDeInversion()"
+    [height]="340"
+  />
+  } @default {
+  <div class="grid gap-3" [style.grid-template-columns]="plantillaDeColumnas()">
+    <fin-chart-card
+      class="col-span-full"
+      [title]="i18n.t('planning.sim.chart.balances')"
+      [description]="i18n.t('planning.sim.chart.balancesHint')"
+      [option]="f.graficaDeSaldos()"
+      [height]="300"
+      [hasData]="sim.hayDeudas()"
+      [empty]="i18n.t('planning.sim.debt.none')"
+    />
+    <fin-chart-card
+      [title]="i18n.t('planning.sim.chart.payments')"
+      [description]="i18n.t('planning.sim.chart.paymentsHint')"
+      [option]="f.graficaDeCuotas()"
+      [height]="240"
+      [hasData]="sim.hayDeudas()"
+      [empty]="i18n.t('planning.sim.debt.none')"
+    />
+    <fin-chart-card
+      [title]="i18n.t('planning.sim.chart.interest')"
+      [description]="i18n.t('planning.sim.chart.interestHint')"
+      [option]="f.graficaDeIntereses()"
+      [height]="240"
+      [hasData]="sim.hayDeudas()"
+      [empty]="i18n.t('planning.sim.debt.none')"
+    />
+    <fin-chart-card
+      [title]="i18n.t('planning.sim.chart.timeline')"
+      [description]="i18n.t('planning.sim.chart.timelineHint')"
+      [option]="f.graficaDeLineaDeTiempo()"
+      [height]="240"
+      [hasData]="sim.hayDeudas()"
+      [empty]="i18n.t('planning.sim.debt.none')"
+    />
+    <fin-chart-card
+      [title]="i18n.t('planning.sim.chart.map')"
+      [description]="i18n.t('planning.sim.chart.mapHint')"
+      [option]="f.graficaDeMapa()"
+      [height]="240"
+      [hasData]="sim.hayDeudas()"
+      [empty]="i18n.t('planning.sim.debt.none')"
+    />
+    <fin-chart-card
+      class="col-span-full"
+      [title]="i18n.t('planning.sim.chart.cashflow')"
+      [description]="i18n.t('planning.sim.chart.cashflowHint')"
+      [option]="f.graficaDeFlujo()"
+      [height]="240"
+    />
+  </div>
+  } }
+  <div class="grid gap-3" [style.grid-template-columns]="plantillaDeColumnas()">
+    <fin-chart-card
+      class="col-span-full"
+      [title]="i18n.t('planning.sim.chart.monthByMonth')"
+      [description]="i18n.t('planning.sim.chart.monthByMonthHint')"
+      [option]="f.graficaMesAMes()"
+      [height]="300"
+    />
+    <fin-chart-card
+      class="col-span-full"
+      [title]="i18n.t('planning.sim.chart.compare')"
+      [description]="i18n.t('planning.sim.chart.compareHint')"
+      [option]="f.graficaDeComparacion()"
+      [height]="260"
+    />
+  </div>
+</fin-zona-de-carga>

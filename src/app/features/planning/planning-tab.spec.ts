@@ -4,10 +4,9 @@ import { By } from '@angular/platform-browser';
 import { describe, expect, it } from 'vitest';
 import { P } from '@core/session';
 import { datosDe } from '@testing/datos-de-prueba';
-import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
-import { PlanningTabComponent } from './planning-tab';
+import { pruebaConFachada } from './prueba-con-fachada';
 import { VistasGuardadasComponent } from '@shared/vistas-guardadas';
 
 const transportDePlanificacion = () =>
@@ -18,7 +17,7 @@ const transportDePlanificacion = () =>
 
 describe('la pestaña de planificación (smoke)', () => {
   it('renderiza con una sesión con permisos y las deudas de datosDe', async () => {
-    const { fixture, component, cambios, estable } = pruebaRender(PlanningTabComponent, {
+    const { fixture, component, cambios, estable } = pruebaConFachada({
       session: sesionDe().conCapacidad(
         P.planificacion.deudas.ver,
         P.planificacion.compras.ver,
@@ -56,7 +55,7 @@ describe('la pestaña de planificación (smoke)', () => {
   });
 
   it('sin permisos muestra el mensaje de sin acceso en vez de pestañas', async () => {
-    const { fixture, component, cambios, estable } = pruebaRender(PlanningTabComponent, {
+    const { fixture, component, cambios, estable } = pruebaConFachada({
       session: sesionDe().sinCapacidades(),
       data: datosDe(),
       providers: [provideRouter([]) as unknown as Provider],
@@ -70,7 +69,7 @@ describe('la pestaña de planificación (smoke)', () => {
   });
 
   it('entrar a la pantalla restaura el estado guardado que la vista entrega por (cargar)', async () => {
-    const { fixture, component, cambios, estable } = pruebaRender(PlanningTabComponent, {
+    const { fixture, component, cambios, estable } = pruebaConFachada({
       session: sesionDe().conCapacidad(
         P.planificacion.deudas.ver,
         P.planificacion.compras.ver,
@@ -83,9 +82,9 @@ describe('la pestaña de planificación (smoke)', () => {
     });
     cambios();
     await estable();
+    cambios();
     expect(component.sim.abonoMensual()).toBe(0);
 
-    // el guardado que la vista de planes entrega al cargar (EstadoGuardado v1)
     const guardado = JSON.stringify({
       version: 1,
       abonoMensual: 650_000,
@@ -105,9 +104,6 @@ describe('la pestaña de planificación (smoke)', () => {
   });
 
   it('salir y volver a la pantalla: el tab se destruye y recrea y el guardado se re-aplica en la instancia nueva', async () => {
-    // navegación simulada: destruir el componente (fixture.destroy()) y renderizarlo de nuevo
-    // con un TestBed fresco es lo que hace pruebaRender; el SimuladorDePlanificacion está
-    // scoped al componente (providers del PlanningTabComponent) así que cada instancia es nueva.
     const opciones = {
       session: sesionDe().conCapacidad(
         P.planificacion.deudas.ver,
@@ -120,12 +116,12 @@ describe('la pestaña de planificación (smoke)', () => {
       transport: transportDePlanificacion(),
     };
 
-    const pantalla = pruebaRender(PlanningTabComponent, opciones);
+    const pantalla = pruebaConFachada(opciones);
     pantalla.cambios();
     await pantalla.estable();
+    pantalla.cambios();
     expect(pantalla.component.sim.abonoMensual()).toBe(0);
 
-    // el usuario guarda el plan: EstadoGuardado v1 guardado en la vista de planes
     const guardado = JSON.stringify({
       version: 1,
       abonoMensual: 650_000,
@@ -139,20 +135,17 @@ describe('la pestaña de planificación (smoke)', () => {
     await pantalla.estable();
     expect(pantalla.component.sim.abonoMensual()).toBe(650_000);
 
-    // --- destructor del componente (como al navegar fuera del tab)
     pantalla.fixture.destroy();
     await pantalla.estable();
 
-    // --- re-render (como al volver al tab): instancia nueva, NO debe arrastrar estado
-    const regreso = pruebaRender(PlanningTabComponent, opciones);
+    const regreso = pruebaConFachada(opciones);
     regreso.cambios();
     await regreso.estable();
+    regreso.cambios();
     expect(regreso.component.sim.abonoMensual()).toBe(0);
     expect(regreso.component.sim.orden()).toBe('tasa');
     expect(regreso.component.sim.compraMonto()).toBe(0);
 
-    // al volver, la vista de planes entrega (cargar) el guardado otra vez — el binding
-    // de planning-tab.html `(cargar)="sim.restaurar($event.json)"` re-aplica el estado
     const vistaRegreso = regreso.fixture.debugElement
       .query(By.directive(VistasGuardadasComponent))
       .injector.get(VistasGuardadasComponent);
@@ -171,7 +164,7 @@ describe('la pestaña de planificación (smoke)', () => {
 
 describe('los montos de la planificación (separador de miles)', () => {
   async function montar() {
-    const pantalla = pruebaRender(PlanningTabComponent, {
+    const pantalla = pruebaConFachada({
       session: sesionDe().conCapacidad(
         P.planificacion.deudas.ver,
         P.planificacion.compras.ver,
@@ -201,6 +194,7 @@ describe('los montos de la planificación (separador de miles)', () => {
     });
     pantalla.cambios();
     await pantalla.estable();
+    pantalla.cambios();
     return pantalla;
   }
 
