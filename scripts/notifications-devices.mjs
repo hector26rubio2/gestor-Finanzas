@@ -28,7 +28,7 @@ try {
     await page.goto(`${process.env.UI_TEST_URL ?? 'http://127.0.0.1:4300'}/notifications`, {
       waitUntil: 'domcontentloaded',
     });
-    await page.locator('[data-slot="notificaciones-movil"] li h3 button').first().waitFor();
+    await page.locator('[data-slot="notificaciones-movil"] li h3').first().waitFor();
     const initialLoads = loads;
     for (const [width, device] of [
       [390, 'movil'],
@@ -38,10 +38,10 @@ try {
     ]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       await page.locator(`[data-slot="notificaciones-${device}"]`).waitFor();
-      const items = page.locator('fin-notificaciones-lista li h3 button');
+      const items = page.locator('fin-notificaciones-lista li h3');
       await items.first().waitFor();
-      await items.last().click();
       if (device !== 'movil') {
+        await items.last().getByRole('button').click();
         assert.equal(
           (await page.locator('[data-slot="aviso-detalle"] h2').textContent()).trim(),
           (await items.last().textContent()).trim(),
