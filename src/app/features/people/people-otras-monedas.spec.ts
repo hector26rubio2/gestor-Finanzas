@@ -52,10 +52,10 @@ async function montar(conOtrasMonedas: boolean) {
   });
   montado.store.organization.set({ id: 'o1', name: 'Personal' });
   montado.store.remoteState.set('ready');
-  montado.cambios();
-  await montado.estable();
-  montado.cambios();
-  await montado.estable();
+  for (let i = 0; i < 5; i++) {
+    montado.cambios();
+    await montado.estable();
+  }
   montado.cambios();
   return montado;
 }
