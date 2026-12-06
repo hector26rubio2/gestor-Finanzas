@@ -29,6 +29,7 @@ const DEUDA: DeudaConPersona = {
   pagos: 1,
   abonos: [],
   saldada: false,
+  abiertaEl: '2026-08-15',
 };
 
 const CUENTAS = [

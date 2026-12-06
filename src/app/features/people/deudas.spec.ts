@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ApiObligation } from '@core/api/obligations.api';
-import { comportamientoDePago, deudasDe, masAtrasado } from './deudas';
+import { comportamientoDePago, deudasDe, masAtrasado, ultimoMovimiento } from './deudas';
 
 function obligacion(extra: Partial<ApiObligation> = {}): ApiObligation {
   return {
@@ -134,5 +134,16 @@ describe('masAtrasado', () => {
 
   it('sin atrasos no señala a nadie', () => {
     expect(masAtrasado(deudasDe([obligacion({ openedOn: '2026-09-15' })], '2026-10-28'))).toBeNull();
+  });
+});
+
+describe('ultimoMovimiento', () => {
+  it('es el abono más reciente o, sin abonos, la fecha de apertura', () => {
+    const [conAbono] = deudasDe([obligacion()], '2026-10-28');
+    const [sinAbono] = deudasDe([obligacion({ id: 'o2', entries: [] })], '2026-10-28');
+
+    expect(ultimoMovimiento([conAbono, sinAbono])).toBe('2026-09-15');
+    expect(ultimoMovimiento([sinAbono])).toBe('2026-08-15');
+    expect(ultimoMovimiento([])).toBeNull();
   });
 });

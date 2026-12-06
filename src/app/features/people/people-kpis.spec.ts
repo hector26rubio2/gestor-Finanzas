@@ -7,6 +7,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
+import { PeopleFachada } from './people-fachada';
 import { PeopleTabComponent } from './people-tab';
 
 const dinero = (amount: string) => ({ amount, currency: 'COP' });
@@ -71,15 +72,15 @@ async function montar(obligaciones: unknown[]) {
     await montado.estable();
   }
   montado.cambios();
-  return montado;
+  return { ...montado, fachada: montado.fixture.debugElement.injector.get(PeopleFachada) };
 }
 
 describe('KPIs de Personas', () => {
   it('me deben y les debo suman las posiciones de todas las personas y entidades', async () => {
-    const { component } = await montar([]);
+    const { fachada } = await montar([]);
 
-    expect(component.peopleOwed()).toBe(650000);
-    expect(component.peopleOwing()).toBe(2040000);
+    expect(fachada.peopleOwed()).toBe(650000);
+    expect(fachada.peopleOwing()).toBe(2040000);
   });
 
   it('el total cuenta personas y entidades', async () => {
@@ -89,20 +90,20 @@ describe('KPIs de Personas', () => {
   });
 
   it('el mayor retraso es la persona o entidad con más cuotas atrasadas', async () => {
-    const { component } = await montar([
+    const { fachada } = await montar([
       credito('a', { id: 'banco', name: 'Banco Andino' }, 6, 12),
       credito('b', { id: 'ana', name: 'Ana' }, 2, 12),
     ]);
 
-    const peor = component.slowestPayer();
+    const peor = fachada.slowestPayer();
     expect(peor.name).toBe('Banco Andino');
     expect(peor.days).toBeGreaterThan(0);
   });
 
   it('sin cuotas atrasadas dice que todos están al día', async () => {
-    const { component } = await montar([credito('a', { id: 'ana', name: 'Ana' }, 0, 12)]);
+    const { fachada } = await montar([credito('a', { id: 'ana', name: 'Ana' }, 0, 12)]);
 
-    expect(component.slowestPayer().days).toBe(0);
-    expect(component.slowestPayer().hintKey).toBe('people.kpi.slowest.hint.upToDate');
+    expect(fachada.slowestPayer().days).toBe(0);
+    expect(fachada.slowestPayer().hintKey).toBe('people.kpi.slowest.hint.upToDate');
   });
 });

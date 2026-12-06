@@ -29,6 +29,7 @@ export interface DeudaConPersona {
   pagos: number;
   abonos: AbonoDeDeuda[];
   saldada: boolean;
+  abiertaEl: string;
 }
 
 export interface Comportamiento {
@@ -63,6 +64,7 @@ export function deudasDe(obligaciones: readonly ApiObligation[], hoy: string): D
         .map((a) => ({ fecha: a.date, monto: Math.abs(parseMoney(a.principalDelta)), nota: a.note?.trim() || null }))
         .sort((a, b) => b.fecha.localeCompare(a.fecha)),
       saldada: o.status === SALDADA,
+      abiertaEl: o.openedOn,
     };
   });
 }
@@ -85,4 +87,9 @@ export function masAtrasado(deudas: readonly DeudaConPersona[]): { persona: stri
     if (atrasadas > (peor?.atrasadas ?? 0)) peor = { persona, atrasadas };
   }
   return peor;
+}
+
+export function ultimoMovimiento(deudas: readonly DeudaConPersona[]): string | null {
+  const fechas = deudas.flatMap((d) => [d.abiertaEl, ...d.abonos.map((a) => a.fecha)]);
+  return fechas.length ? fechas.reduce((a, b) => (a > b ? a : b)) : null;
 }
