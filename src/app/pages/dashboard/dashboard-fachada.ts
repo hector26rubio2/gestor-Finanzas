@@ -1,3 +1,4 @@
+import type { TableColumn } from '@ui/data-table';
 import { BudgetsStore, crearGastoPorCategoria, rangoDelMes } from '@features/budgets';
 import { filasDePresupuesto } from '@shared/presupuestos';
 import { tasaDeAhorro as tasaDeAhorroDe } from '@shared/resumen-del-periodo';
@@ -329,15 +330,16 @@ export class DashboardFachada extends DashboardKpis {
     const s = this.store.inspector();
     return s?.type === 'movement' ? this.store.movimiento(s.id) : undefined;
   });
-  readonly columns = computed(() => [
+  readonly columns = computed<TableColumn[]>(() => [
     { key: 'date', label: this.i18n.t('dashboard.detail.date') },
-    { key: 'description', label: this.i18n.t('dashboard.table.description') },
-    { key: 'category', label: this.i18n.t('dashboard.detail.category'), facet: true },
-    { key: 'account', label: this.i18n.t('dashboard.detail.account'), facet: true },
-    { key: 'amount', label: this.i18n.t('dashboard.chart.amountAxis') },
+    { key: 'description', wrap: true, label: this.i18n.t('dashboard.table.description') },
+    { key: 'category', label: this.i18n.t('dashboard.detail.category'), facet: true, visibleEn: ['ultra'] },
+    { key: 'account', wrap: true, label: this.i18n.t('dashboard.detail.account'), facet: true },
+    { key: 'amount', numerica: true, label: this.i18n.t('dashboard.chart.amountAxis') },
   ]);
-  readonly rows = computed(() =>
-    this.movements()
+  readonly rows = computed(() => {
+    const categorias = new Map(this.store.categories().map((categoria) => [categoria.name, categoria]));
+    return this.movements()
       .slice()
       .sort((a, b) => b.date.localeCompare(a.date))
       .map((m) => ({
@@ -345,10 +347,14 @@ export class DashboardFachada extends DashboardKpis {
         date: m.date,
         description: m.description,
         category: m.category,
+        categoryIcon: categorias.get(m.category)?.icon ?? 'tag',
+        categoryColor: categorias.get(m.category)?.color ?? null,
         account: this.store.account(m.accountId)?.name,
         amount: this.store.money(m.amount),
-      })),
-  );
+        amountAbs: this.store.money(Math.abs(m.amount)),
+        tipo: tipoDeImporte(m),
+      }));
+  });
   alPulsarPunto(widget: Widget, nombre: string) {
     this.alPulsarDimension(widget.dimension ?? 'category', nombre);
   }

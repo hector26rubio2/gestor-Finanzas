@@ -58,32 +58,18 @@
       />
     </span>
     <ng-template finCell="description" let-fila>
-      <span class="flex min-w-40 items-center gap-2.5">
-        <span
-          class="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-primary"
-          [style.background]="f.colorDe(fila.raw.category) ? 'color-mix(in srgb, ' + f.colorDe(fila.raw.category) + ' 16%, var(--surface))' : null"
-          [style.color]="f.colorDe(fila.raw.category)"
-          ><fin-category-icon [icon]="f.iconoDe(fila.raw.category)"
-        /></span>
-        <span class="grid min-w-0">
-          <span class="truncate font-semibold" [attr.title]="fila.description">{{ fila.description }}</span>
-          <span class="truncate text-xs text-muted-foreground">{{ fila.category }}</span>
-        </span>
-      </span>
+      <fin-celda-descripcion
+        [descripcion]="fila.description"
+        [categoria]="fila.category"
+        [icono]="fila.categoryIcon"
+        [color]="fila.categoryColor"
+      />
     </ng-template>
     <ng-template finCell="category" let-fila>
       <fin-chip-estado tono="info">{{ fila.category }}</fin-chip-estado>
     </ng-template>
     <ng-template finCell="amount" let-fila>
-      <span
-        class="font-bold tabular-nums"
-        [class.text-success]="f.tipoDe(fila.raw) === 'ingreso'"
-        [class.text-destructive]="f.tipoDe(fila.raw) === 'gasto'"
-      >
-        @if (f.tipoDe(fila.raw) === 'neutro') { {{ fila.amount }} } @else {
-        <span class="sr-only">{{ f.tipoDe(fila.raw) === 'ingreso' ? '+' : '-' }}</span>
-        <span aria-hidden="true">{{ f.tipoDe(fila.raw) === 'ingreso' ? '+' : '−' }}</span> {{ f.importeDe(fila.raw) }} }
-      </span>
+      <fin-celda-importe [texto]="fila.tipo === 'neutro' ? fila.amount : fila.amountAbs" [tipo]="fila.tipo" />
     </ng-template>
     <ng-template finCell="status" let-fila>
       <fin-chip-estado [tono]="fila.raw.status === 'pending' ? 'aviso' : 'exito'">{{ fila.status }}</fin-chip-estado>
