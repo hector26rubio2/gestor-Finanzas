@@ -1,0 +1,76 @@
+import { Component, inject } from '@angular/core';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { I18nService } from '@core/i18n';
+import { IconComponent } from '@ui/icon';
+import { SegmentedComponent } from '@ui/segmented';
+import { SkeletonComponent } from '@ui/skeleton';
+import { ReportsFachada } from '../reports-fachada';
+import { IndicadoresDeReportesComponent } from '../partes/indicadores-de-reportes';
+import { PestanasDeReportesComponent } from '../partes/pestanas-de-reportes';
+import { ReporteComponent } from '../partes/reporte';
+import { SeccionExploradorComponent } from '../partes/seccion-explorador';
+
+@Component({
+  selector: 'app-reports-ultra',
+  imports: [
+    HlmButton,
+    IconComponent,
+    SegmentedComponent,
+    SkeletonComponent,
+    IndicadoresDeReportesComponent,
+    PestanasDeReportesComponent,
+    ReporteComponent,
+    SeccionExploradorComponent,
+  ],
+  template: `
+    <div
+      class="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl border border-border bg-card px-4 py-2"
+      data-slot="barra-de-filtros"
+    >
+      <fin-pestanas-de-reportes />
+      @if (f.seccion() === 'summary') {
+        <div class="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-3" data-tour="reportes-periodo">
+          <p class="text-xs text-muted-foreground">{{ i18n.t('reports.traceabilityNote') }}</p>
+          <fin-segmented
+            [value]="f.reportPeriod()"
+            [options]="f.reportPeriodSegments()"
+            [ariaLabel]="i18n.t('reports.periodSelectAriaLabel')"
+            (valueChange)="f.reportPeriod.set($event)"
+          />
+          @if (f.can(f.P.reportes.exportar)) {
+            <button
+              hlmBtn
+              variant="outline"
+              type="button"
+              class="min-h-11 border-primary text-primary"
+              data-slot="exportar"
+              (click)="f.exportReport()"
+            >
+              <fin-icon name="download" /> {{ i18n.t('reports.exportButton') }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+    @if (f.seccion() === 'summary') {
+      @if (f.cargando() && !f.reportMovements().length) {
+        <fin-skeleton tipo="kpi" [filas]="4" />
+        <fin-skeleton tipo="grafica" />
+      } @else {
+        <fin-indicadores-de-reportes [columnas]="4" />
+        <div class="grid items-start gap-4 grid-cols-3" data-slot="rejilla-de-reportes">
+          @for (clave of f.reportesVisibles(); track clave) {
+            <fin-reporte [clave]="clave" [altura]="260" [conTabla]="true" />
+          }
+        </div>
+      }
+    } @else {
+      <fin-seccion-explorador />
+    }
+  `,
+  host: { class: 'grid min-w-0 gap-4', 'data-slot': 'reportes-ultra' },
+})
+export class ReportsUltraComponent {
+  protected readonly f = inject(ReportsFachada);
+  protected readonly i18n = inject(I18nService);
+}
