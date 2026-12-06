@@ -655,7 +655,6 @@ export default {
   'admin.users.drawer.accessTitle': 'Acceso a la plataforma',
   'admin.users.drawer.accessDetail': 'Bloquea nuevas sesiones y acciones',
   'admin.users.drawer.organizationTitle': 'Organización',
-  'admin.users.drawer.organizationDetail': 'Solo un administrador puede moverla de aquí.',
   'admin.users.drawer.confirmMoveOrganization':
     '¿Mover a esta persona a "{name}"? Pierde sus roles actuales y entra con el piso Beta.',
   'admin.users.drawer.rolesTitle': 'Rol asignado',
@@ -983,15 +982,14 @@ export default {
   'reports.range.quarter': 'Últimos 3 meses',
   'reports.range.year': 'Este año',
   'admin.overview.members': 'Miembros',
+  'admin.overview.viewAll': 'Ver todos',
+  'admin.mobile.filters': 'Filtros',
   'admin.back': 'Volver a Administración',
   'admin.users.noResults': 'Ningún usuario coincide con la búsqueda',
   'admin.users.role.all': 'Todos los roles',
   'admin.users.clearFilters': 'Limpiar filtros',
   'admin.ficha.title': 'Ficha del usuario',
   'admin.ficha.selectHint': 'Elige un usuario para ver su ficha',
-  'admin.ficha.data': 'Datos',
-  'admin.ficha.role': 'Rol',
-  'admin.ficha.permissions': 'Permisos',
   'admin.ficha.activity': 'Actividad reciente',
   'admin.ficha.noActivity': 'Sin actividad registrada',
   'preferences.quick.theme': 'Tema',
@@ -1309,11 +1307,6 @@ export default {
   'admin.permissions.section.hidden':
     '{count} secciones ocultas porque su funcionalidad está desactivada para esta organización.',
   'admin.users.drawer.noRoles': 'Esta organización todavía no tiene roles. Crea uno en Roles y asígnalo desde aquí.',
-  'admin.users.drawer.effectiveTitle': 'Permisos efectivos',
-  'admin.users.drawer.effectiveHint':
-    'Vienen solo de los roles elegidos arriba. Para cambiarlos, cambia el rol de la persona o edita el rol en la pestaña Roles.',
-  'admin.users.drawer.effectiveEmpty':
-    'Sin roles asignados esta persona conserva solo el acceso básico con el que entró.',
   'admin.audit.actionName.account.created': 'Cuenta creada',
   'admin.audit.actionName.account.opened': 'Cuenta abierta con saldo inicial',
   'admin.audit.actionName.account.updated': 'Cuenta actualizada',

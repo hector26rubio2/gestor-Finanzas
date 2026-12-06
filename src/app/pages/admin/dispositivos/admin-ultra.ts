@@ -63,31 +63,28 @@ import { TablaDeUsuariosComponent } from '../partes/tabla-de-usuarios';
           data-slot="ficha-del-usuario"
         >
           @if (fachada.usuario(); as usuario) {
-            <app-ficha-usuario [usuario]="usuario" [secciones]="['datos', 'rol']" [cabecera]="true" />
+            <app-ficha-usuario [usuario]="usuario" />
           } @else {
             <p class="p-6 text-center text-sm text-muted-foreground">{{ i18n.t('admin.ficha.selectHint') }}</p>
           }
         </section>
         <section
-          class="flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-card p-4"
-          [attr.aria-label]="i18n.t('admin.ficha.permissions')"
-          data-slot="permisos-y-auditoria"
+          class="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-4"
+          [attr.aria-label]="i18n.t('admin.ficha.activity')"
+          data-slot="actividad-del-usuario"
         >
           @if (fachada.usuario(); as usuario) {
-            <app-ficha-usuario [usuario]="usuario" [secciones]="['permisos']" />
-            <section class="flex flex-col gap-2" data-slot="actividad-del-usuario">
-              <h3 class="text-sm font-semibold">{{ i18n.t('admin.ficha.activity') }}</h3>
-              <ul class="flex flex-col gap-1.5 text-sm">
-                @for (evento of fachada.actividad(); track evento.id) {
-                  <li class="flex items-baseline justify-between gap-3 border-b border-border pb-1.5 last:border-b-0">
-                    <span class="min-w-0 truncate">{{ evento.action }} · {{ evento.entityType }}</span>
-                    <time class="shrink-0 text-xs text-muted-foreground">{{ labels.dateTime(evento.createdAt) }}</time>
-                  </li>
-                } @empty {
-                  <li class="text-xs text-muted-foreground">{{ i18n.t('admin.ficha.noActivity') }}</li>
-                }
-              </ul>
-            </section>
+            <h3 class="text-sm font-semibold">{{ i18n.t('admin.ficha.activity') }}</h3>
+            <ul class="flex flex-col gap-1.5 text-sm">
+              @for (evento of fachada.actividad(); track evento.id) {
+                <li class="flex items-baseline justify-between gap-3 border-b border-border pb-1.5 last:border-b-0">
+                  <span class="min-w-0 truncate">{{ evento.action }} · {{ evento.entityType }}</span>
+                  <time class="shrink-0 text-xs text-muted-foreground">{{ labels.dateTime(evento.createdAt) }}</time>
+                </li>
+              } @empty {
+                <li class="text-xs text-muted-foreground">{{ i18n.t('admin.ficha.noActivity') }}</li>
+              }
+            </ul>
           } @else {
             <p class="p-6 text-center text-sm text-muted-foreground">{{ i18n.t('admin.ficha.selectHint') }}</p>
           }

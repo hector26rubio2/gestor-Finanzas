@@ -653,7 +653,6 @@ export default {
   'admin.users.drawer.accessTitle': 'Platform access',
   'admin.users.drawer.accessDetail': 'Blocks new sessions and actions',
   'admin.users.drawer.organizationTitle': 'Organization',
-  'admin.users.drawer.organizationDetail': 'Only an administrator can move it from here.',
   'admin.users.drawer.confirmMoveOrganization':
     'Move this person to "{name}"? They lose their current roles and start with the Beta floor.',
   'admin.users.drawer.rolesTitle': 'Assigned role',
@@ -982,15 +981,14 @@ export default {
   'reports.range.quarter': 'Last 3 months',
   'reports.range.year': 'This year',
   'admin.overview.members': 'Members',
+  'admin.overview.viewAll': 'View all',
+  'admin.mobile.filters': 'Filters',
   'admin.back': 'Back to Administration',
   'admin.users.noResults': 'No user matches the search',
   'admin.users.role.all': 'All roles',
   'admin.users.clearFilters': 'Clear filters',
   'admin.ficha.title': 'User profile',
   'admin.ficha.selectHint': 'Pick a user to see their profile',
-  'admin.ficha.data': 'Details',
-  'admin.ficha.role': 'Role',
-  'admin.ficha.permissions': 'Permissions',
   'admin.ficha.activity': 'Recent activity',
   'admin.ficha.noActivity': 'No activity recorded',
   'preferences.quick.theme': 'Theme',
@@ -1307,11 +1305,6 @@ export default {
   'admin.permissions.section.hidden':
     '{count} sections hidden because their feature is disabled for this organization.',
   'admin.users.drawer.noRoles': 'This organization has no roles yet. Create one under Roles and assign it here.',
-  'admin.users.drawer.effectiveTitle': 'Effective permissions',
-  'admin.users.drawer.effectiveHint':
-    "They come only from the roles chosen above. To change them, change the person's role or edit the role under Roles.",
-  'admin.users.drawer.effectiveEmpty':
-    'Without assigned roles this person keeps only the basic access they joined with.',
   'admin.audit.actionName.account.created': 'Account created',
   'admin.audit.actionName.account.opened': 'Account opened with opening balance',
   'admin.audit.actionName.account.updated': 'Account updated',

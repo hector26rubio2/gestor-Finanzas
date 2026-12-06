@@ -55,7 +55,7 @@ import { SelectorDeOrganizacionComponent } from '../partes/selector-de-organizac
         </section>
         <section class="min-w-0 rounded-2xl border border-border bg-card p-4" data-slot="detalle-de-miembro">
           @if (fachada.usuario(); as usuario) {
-            <app-ficha-usuario [usuario]="usuario" [cabecera]="true" />
+            <app-ficha-usuario [usuario]="usuario" />
           } @else {
             <p class="p-6 text-center text-sm text-muted-foreground">{{ i18n.t('admin.ficha.selectHint') }}</p>
           }

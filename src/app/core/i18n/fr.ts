@@ -662,7 +662,6 @@ export default {
   'admin.users.drawer.accessTitle': 'Accès à la plateforme',
   'admin.users.drawer.accessDetail': 'Bloque les nouvelles sessions et actions',
   'admin.users.drawer.organizationTitle': 'Organisation',
-  'admin.users.drawer.organizationDetail': "Seul un administrateur peut la déplacer d'ici.",
   'admin.users.drawer.confirmMoveOrganization':
     'Déplacer cette personne vers "{name}" ? Elle perd ses rôles actuels et repart avec le niveau Beta.',
   'admin.users.drawer.rolesTitle': 'Rôle attribué',
@@ -992,15 +991,14 @@ export default {
   'reports.range.quarter': '3 derniers mois',
   'reports.range.year': 'Cette année',
   'admin.overview.members': 'Membres',
+  'admin.overview.viewAll': 'Tout voir',
+  'admin.mobile.filters': 'Filtres',
   'admin.back': "Retour à l'administration",
   'admin.users.noResults': 'Aucun utilisateur ne correspond à la recherche',
   'admin.users.role.all': 'Tous les rôles',
   'admin.users.clearFilters': 'Effacer les filtres',
   'admin.ficha.title': "Fiche de l'utilisateur",
   'admin.ficha.selectHint': 'Choisissez un utilisateur pour voir sa fiche',
-  'admin.ficha.data': 'Données',
-  'admin.ficha.role': 'Rôle',
-  'admin.ficha.permissions': 'Permissions',
   'admin.ficha.activity': 'Activité récente',
   'admin.ficha.noActivity': 'Aucune activité enregistrée',
   'preferences.quick.theme': 'Thème',
@@ -1322,11 +1320,6 @@ export default {
     '{count} sections masquées car leur fonctionnalité est désactivée pour cette organisation.',
   'admin.users.drawer.noRoles':
     "Cette organisation n'a pas encore de rôles. Créez-en un dans Rôles et attribuez-le ici.",
-  'admin.users.drawer.effectiveTitle': 'Permissions effectives',
-  'admin.users.drawer.effectiveHint':
-    'Ils viennent uniquement des rôles choisis ci-dessus. Pour les modifier, changez le rôle de la personne ou modifiez le rôle dans Rôles.',
-  'admin.users.drawer.effectiveEmpty':
-    "Sans rôle attribué, cette personne ne conserve que l'accès de base avec lequel elle est arrivée.",
   'admin.audit.actionName.account.created': 'Compte créé',
   'admin.audit.actionName.account.opened': 'Compte ouvert avec solde initial',
   'admin.audit.actionName.account.updated': 'Compte mis à jour',

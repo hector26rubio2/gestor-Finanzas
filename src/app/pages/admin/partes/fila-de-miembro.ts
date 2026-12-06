@@ -21,15 +21,26 @@ import { AdminStore } from '@pages/admin/admin.store';
     >
       <fin-avatar [nombre]="usuario().displayName" tamano="md" />
       <span class="grid min-w-0 flex-1">
-        <strong class="truncate text-sm">{{ usuario().displayName }}</strong>
-        <small class="truncate text-xs text-muted-foreground">{{ usuario().email }}</small>
-        <small class="truncate text-xs text-muted-foreground">
-          {{ usuario().roles[0] || i18n.t('admin.users.directAccess') }}
+        <strong class="truncate text-sm" [attr.title]="usuario().displayName">{{ usuario().displayName }}</strong>
+        <small
+          class="truncate text-xs text-muted-foreground"
+          data-slot="correo-de-miembro"
+          [attr.title]="usuario().email"
+        >
+          {{ usuario().email }}
         </small>
       </span>
-      <fin-chip-estado [tono]="store.isUserActive(usuario()) ? 'exito' : 'neutro'">
-        {{ i18n.t(store.isUserActive(usuario()) ? 'admin.users.state.active' : 'admin.users.state.inactive') }}
-      </fin-chip-estado>
+      <span class="flex min-w-0 shrink-0 flex-col items-end gap-1">
+        <span
+          data-slot="chip-rol"
+          class="max-w-28 truncate rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground"
+        >
+          {{ usuario().roles[0] || i18n.t('admin.users.directAccess') }}
+        </span>
+        <fin-chip-estado [tono]="store.isUserActive(usuario()) ? 'exito' : 'neutro'">
+          {{ i18n.t(store.isUserActive(usuario()) ? 'admin.users.state.active' : 'admin.users.state.inactive') }}
+        </fin-chip-estado>
+      </span>
       @if (abrible()) {
         <fin-icon name="next" class="shrink-0 text-muted-foreground" />
       }

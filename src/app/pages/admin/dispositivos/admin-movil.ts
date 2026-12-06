@@ -50,21 +50,22 @@ const MIEMBROS_EN_INICIO = 5;
         </ul>
       </nav>
       @if (conUsuarios()) {
-        <section class="overflow-hidden rounded-2xl border border-border bg-card" data-slot="miembros-resumen">
-          <header class="flex items-center justify-between px-4 pt-3">
+        <section class="flex flex-col gap-1" data-slot="miembros-resumen">
+          <header class="flex items-center justify-between gap-3 px-1">
             <h2 class="text-base font-bold">{{ i18n.t('admin.overview.members') }}</h2>
             <button
               type="button"
-              class="grid size-11 place-items-center rounded-full text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-              [attr.aria-label]="i18n.t('admin.tabs.users')"
+              data-slot="miembros-ver-todos"
+              class="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-semibold text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
               (click)="fachada.abrirSeccion('users')"
             >
-              <fin-icon name="plus" />
+              {{ i18n.t('admin.overview.viewAll') }}
+              <fin-icon name="next" />
             </button>
           </header>
-          <ul class="px-1 pb-1">
+          <ul class="overflow-hidden rounded-2xl border border-border bg-card px-1">
             @for (usuario of primeros(); track usuario.id) {
-              <li>
+              <li class="border-b border-border last:border-b-0">
                 <app-fila-de-miembro
                   [usuario]="usuario"
                   [abrible]="fachada.puedeAbrirUsuario()"
@@ -100,7 +101,7 @@ const MIEMBROS_EN_INICIO = 5;
       [titulo]="fachada.usuario()?.displayName ?? ''"
     >
       @if (fachada.usuario(); as usuario) {
-        <app-ficha-usuario [usuario]="usuario" [cabecera]="true" />
+        <app-ficha-usuario [usuario]="usuario" />
       }
     </fin-hoja>
   `,
