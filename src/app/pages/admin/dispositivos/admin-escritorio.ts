@@ -52,7 +52,7 @@ import { TablaDeUsuariosComponent } from '../partes/tabla-de-usuarios';
     @if (store.tab() === 'users') {
       <app-barra-de-usuarios />
       <div class="grid min-w-0 grid-cols-[minmax(0,1fr)_24rem] items-start gap-4" data-slot="consola-de-usuarios">
-        <app-tabla-de-usuarios />
+        <app-tabla-de-usuarios [conOrganizacion]="false" />
         <app-panel-de-ficha class="sticky top-4" />
       </div>
     } @else {

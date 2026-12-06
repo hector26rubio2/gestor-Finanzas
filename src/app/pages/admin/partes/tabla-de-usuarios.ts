@@ -29,10 +29,12 @@ import { ApiAdminUser } from '@core/api';
             <th scope="col" class="px-4 py-2.5 text-start font-semibold">{{ i18n.t('admin.users.column.user') }}</th>
             <th scope="col" class="px-3 py-2.5 text-start font-semibold">{{ i18n.t('admin.users.column.roles') }}</th>
             <th scope="col" class="px-3 py-2.5 text-start font-semibold">{{ i18n.t('admin.users.column.status') }}</th>
-            @if (!compacta()) {
+            @if (conOrganizacion()) {
               <th scope="col" class="px-3 py-2.5 text-start font-semibold">
                 {{ i18n.t('admin.roles.drawer.organizationLabel') }}
               </th>
+            }
+            @if (conActividad()) {
               <th scope="col" class="px-3 py-2.5 text-start font-semibold">
                 {{ i18n.t('admin.users.column.lastAccess') }}
               </th>
@@ -70,10 +72,12 @@ import { ApiAdminUser } from '@core/api';
                   <span class="ms-1 text-xs text-warning">{{ i18n.t('admin.common.unsaved') }}</span>
                 }
               </td>
-              @if (!compacta()) {
+              @if (conOrganizacion()) {
                 <td class="max-w-[10rem] truncate px-3 py-1.5" [attr.title]="organizacion(usuario)">
                   {{ organizacion(usuario) }}
                 </td>
+              }
+              @if (conActividad()) {
                 <td class="px-3 py-1.5 whitespace-nowrap text-muted-foreground">
                   {{ usuario.lastSeenAt ? labels.dateTime(usuario.lastSeenAt) : i18n.t('admin.users.noAccess') }}
                 </td>
@@ -94,7 +98,10 @@ import { ApiAdminUser } from '@core/api';
             </tr>
           } @empty {
             <tr>
-              <td [attr.colspan]="compacta() ? 4 : 6" class="p-6 text-center text-muted-foreground">
+              <td
+                [attr.colspan]="4 + (conOrganizacion() ? 1 : 0) + (conActividad() ? 1 : 0)"
+                class="p-6 text-center text-muted-foreground"
+              >
                 {{ i18n.t('admin.users.noResults') }}
               </td>
             </tr>
@@ -119,7 +126,8 @@ export class TablaDeUsuariosComponent {
   protected readonly store = inject(AdminStore);
   protected readonly i18n = inject(I18nService);
   protected readonly labels = inject(AdminLabels);
-  readonly compacta = input(false);
+  readonly conOrganizacion = input(true);
+  readonly conActividad = input(true);
 
   protected organizacion(usuario: ApiAdminUser): string {
     const id = this.store.targetOrganizationId(usuario);

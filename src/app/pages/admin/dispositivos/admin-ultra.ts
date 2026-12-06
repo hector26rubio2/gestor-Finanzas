@@ -55,7 +55,7 @@ import { TablaDeUsuariosComponent } from '../partes/tabla-de-usuarios';
       >
         <div class="flex min-w-0 flex-col gap-3">
           <app-barra-de-usuarios />
-          <app-tabla-de-usuarios />
+          <app-tabla-de-usuarios [conOrganizacion]="false" />
         </div>
         <section
           class="rounded-xl border border-border bg-card p-4"
