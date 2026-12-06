@@ -19,6 +19,9 @@ import { PlanningFachada } from '../planning-fachada';
           <button [hlmTabsTrigger]="tab" class="min-h-11 flex-none px-3.5">{{ f.tabLabel(tab) }}</button>
         }
       </hlm-tabs-list>
+      @for (tab of f.visiblePlanningTabs(); track tab) {
+        <div [hlmTabsContent]="tab" class="hidden"></div>
+      }
     </hlm-tabs>
     @if (f.visiblePlanningTabs().length) {
       <fin-vistas-guardadas

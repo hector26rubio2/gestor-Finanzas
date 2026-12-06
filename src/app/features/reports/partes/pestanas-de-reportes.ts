@@ -22,6 +22,8 @@ import { ReportsFachada } from '../reports-fachada';
           <fin-icon name="portfolio" /> {{ i18n.t('reports.sections.explorer') }}
         </button>
       </hlm-tabs-list>
+      <div hlmTabsContent="summary" class="hidden"></div>
+      <div hlmTabsContent="explorer" class="hidden"></div>
     </hlm-tabs>
   `,
   host: { class: 'block min-w-0', 'data-slot': 'pestanas' },
