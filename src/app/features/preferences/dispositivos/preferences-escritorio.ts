@@ -29,7 +29,7 @@ import { PerfilDeUsuarioComponent } from '../partes/perfil-de-usuario';
         <h2 class="text-xs font-semibold tracking-wide text-muted-foreground">
           {{ fachada.i18n.t('preferences.preview.label') }}
         </h2>
-        <fin-theme-preview [palette]="fachada.paletaActual()" />
+        <div inert aria-hidden="true"><fin-theme-preview [palette]="fachada.paletaActual()" /></div>
       </aside>
     }
   `,

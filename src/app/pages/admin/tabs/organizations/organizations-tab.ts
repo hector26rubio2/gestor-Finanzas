@@ -219,9 +219,9 @@ export class OrganizationsTabComponent {
 
   readonly columns = computed<TableColumn[]>(() => [
     { key: 'organization', label: this.i18n.t('admin.organizations.column.organization') },
-    { key: 'currency', label: this.i18n.t('admin.organizations.column.currency'), facet: true },
+    { key: 'currency', label: this.i18n.t('admin.organizations.column.currency'), facet: true, hidden: true },
     { key: 'members', label: this.i18n.t('admin.organizations.column.members') },
-    { key: 'roles', label: this.i18n.t('admin.organizations.column.roles'), essential: false },
+    { key: 'roles', label: this.i18n.t('admin.organizations.column.roles'), essential: false, hidden: true },
     { key: 'default', label: this.i18n.t('admin.organizations.column.default'), sortKey: 'defaultSort' },
     { key: 'active', label: this.i18n.t('admin.organizations.column.active'), facet: true },
     { key: 'actions', label: this.i18n.t('admin.common.actions'), sortable: false, hideable: false },

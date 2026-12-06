@@ -171,7 +171,12 @@ export class RolesTabComponent {
     { key: 'role', label: this.i18n.t('admin.roles.column.role') },
     { key: 'organization', label: this.i18n.t('admin.roles.drawer.organizationLabel'), facet: true },
     { key: 'members', label: this.i18n.t('admin.roles.column.members') },
-    { key: 'permissions', label: this.i18n.t('admin.roles.column.permissions'), sortKey: 'permissionCount' },
+    {
+      key: 'permissions',
+      label: this.i18n.t('admin.roles.column.permissions'),
+      sortKey: 'permissionCount',
+      hidden: true,
+    },
     { key: 'active', label: this.i18n.t('admin.roles.column.active'), facet: true },
     { key: 'actions', label: this.i18n.t('admin.common.actions'), sortable: false, hideable: false },
   ]);

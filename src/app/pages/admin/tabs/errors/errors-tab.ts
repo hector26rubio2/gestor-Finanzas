@@ -207,10 +207,10 @@ export class ErrorsTabComponent {
 
   readonly columns = computed<TableColumn[]>(() => [
     { key: 'source', label: this.i18n.t('admin.errors.column.source') },
-    { key: 'message', label: this.i18n.t('admin.errors.column.message'), wrap: true },
+    { key: 'message', label: this.i18n.t('admin.errors.column.message') },
     { key: 'occurrences', label: this.i18n.t('admin.errors.column.occurrences') },
     { key: 'status', label: this.i18n.t('admin.errors.column.status') },
-    { key: 'lastSeen', label: this.i18n.t('admin.errors.drawer.lastSeen') },
+    { key: 'lastSeen', label: this.i18n.t('admin.errors.drawer.lastSeen'), hidden: true },
   ]);
 
   readonly rows = computed(() =>

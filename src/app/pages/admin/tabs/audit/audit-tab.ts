@@ -233,8 +233,8 @@ export class AuditTabComponent {
     { key: 'actor', label: this.i18n.t('admin.audit.column.actor') },
     { key: 'affected', label: this.i18n.t('admin.audit.column.affected') },
     { key: 'action', label: this.i18n.t('admin.audit.column.action') },
-    { key: 'entity', label: this.i18n.t('admin.audit.column.entity') },
-    { key: 'trace', label: this.i18n.t('admin.common.traceId'), sortable: false },
+    { key: 'entity', label: this.i18n.t('admin.audit.column.entity'), hidden: true },
+    { key: 'trace', label: this.i18n.t('admin.common.traceId'), sortable: false, hidden: true },
   ]);
 
   readonly rows = computed(() =>

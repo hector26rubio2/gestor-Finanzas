@@ -46,7 +46,7 @@ import { ApiAdminUser } from '@core/api';
               class="border-b border-border last:border-b-0 hover:bg-accent/40 data-[seleccionado=true]:bg-accent"
               [attr.data-seleccionado]="fachada.usuarioId() === usuario.id"
             >
-              <td class="min-w-[13rem] px-4 py-2">
+              <td class="min-w-[13rem] px-4 py-1.5">
                 <span class="flex min-w-0 items-center gap-3">
                   <fin-avatar [nombre]="usuario.displayName" tamano="sm" />
                   <span class="grid min-w-0">
@@ -55,8 +55,14 @@ import { ApiAdminUser } from '@core/api';
                   </span>
                 </span>
               </td>
-              <td class="px-3 py-2">{{ usuario.roles[0] || i18n.t('admin.users.directAccess') }}</td>
-              <td class="px-3 py-2">
+              <td class="max-w-[9rem] px-3 py-1.5">
+                <span
+                  class="inline-block max-w-full truncate rounded-md bg-muted px-2 py-0.5 align-middle text-xs font-medium"
+                  [attr.title]="usuario.roles[0] || i18n.t('admin.users.directAccess')"
+                  >{{ usuario.roles[0] || i18n.t('admin.users.directAccess') }}</span
+                >
+              </td>
+              <td class="px-3 py-1.5">
                 <fin-chip-estado [tono]="store.isUserActive(usuario) ? 'exito' : 'neutro'">
                   {{ i18n.t(store.isUserActive(usuario) ? 'admin.users.state.active' : 'admin.users.state.inactive') }}
                 </fin-chip-estado>
@@ -65,16 +71,18 @@ import { ApiAdminUser } from '@core/api';
                 }
               </td>
               @if (!compacta()) {
-                <td class="max-w-[10rem] truncate px-3 py-2">{{ organizacion(usuario) }}</td>
-                <td class="px-3 py-2 whitespace-nowrap text-muted-foreground">
+                <td class="max-w-[10rem] truncate px-3 py-1.5" [attr.title]="organizacion(usuario)">
+                  {{ organizacion(usuario) }}
+                </td>
+                <td class="px-3 py-1.5 whitespace-nowrap text-muted-foreground">
                   {{ usuario.lastSeenAt ? labels.dateTime(usuario.lastSeenAt) : i18n.t('admin.users.noAccess') }}
                 </td>
               }
-              <td class="px-3 py-2 text-end">
+              <td class="px-3 py-1.5 text-end">
                 @if (fachada.puedeAbrirUsuario()) {
                   <button
                     type="button"
-                    class="min-h-11 rounded-lg border border-border px-3 text-sm font-semibold hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                    class="min-h-8 rounded-lg border border-border px-3 text-sm font-semibold pointer-coarse:min-h-11 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
                     [attr.aria-label]="i18n.t('admin.organizations.manage') + ': ' + usuario.displayName"
                     [attr.aria-pressed]="fachada.usuarioId() === usuario.id"
                     (click)="fachada.elegirUsuario(usuario.id)"
