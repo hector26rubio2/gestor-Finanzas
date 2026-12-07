@@ -43,4 +43,17 @@ describe('diseño de patrimonio', () => {
     expect(lista?.classList).toContain('divide-y');
     expect(raiz.querySelectorAll('.portfolio-investments li')).toHaveLength(1);
   });
+
+  it('el bloque de inversiones es una tarjeta con borde, fondo y radio propios', () => {
+    const tarjeta = montar().querySelector('.portfolio-investments');
+    expect(tarjeta?.classList).toContain('bg-card');
+    expect(tarjeta?.classList).toContain('border');
+    expect(tarjeta?.classList).toContain('rounded-card');
+  });
+
+  it('el patrimonio neto se estira para no dejar hueco bajo el hero', () => {
+    const hero = montar().querySelector('fin-tarjeta-destacada');
+    expect(hero?.classList).toContain('flex');
+    expect(hero?.classList).toContain('justify-center');
+  });
 });

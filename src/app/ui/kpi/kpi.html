@@ -12,7 +12,7 @@
     <fin-icon [name]="icon()" class="[--icon-size:16px]" />
   </span>
   }
-  <span class="line-clamp-2 min-w-0 flex-1 text-xs leading-tight text-muted-foreground" [attr.title]="label()"
+  <span class="line-clamp-3 min-w-0 flex-1 text-xs leading-tight text-muted-foreground" [attr.title]="label()"
     >{{ label() }}</span
   >
   @if (delta() !== null) {
@@ -35,7 +35,7 @@
   class="relative z-10 flex min-w-0 shrink-0 items-center justify-between gap-2"
   [class.mb-1.5]="progress() !== null && !hasSeries()"
 >
-  <span class="line-clamp-2 min-w-0 text-xs text-muted-foreground" [attr.title]="hint()"
+  <span class="line-clamp-3 min-w-0 text-xs text-muted-foreground" [attr.title]="hint()"
     >{{ delta() !== null ? comparacionVisible() : hint() }}@if (caption() && delta() === null) {<span>
       · {{ caption() }}</span
     >}</span

@@ -12,7 +12,7 @@
     data-tour="movimientos-tabla"
     urlKey="pagina"
     recordarColumnas="movimientos"
-    [columns]="f.book.movementColumns()"
+    [columns]="f.columnasDeLaTabla()"
     [rows]="f.filasVisibles()"
     [error]="f.book.movementRows().length ? null : f.book.errorDeCarga()"
     (reintentar)="f.book.reintentarCarga()"
@@ -62,7 +62,7 @@
       />
     </span>
     <ng-template finCell="description" let-fila>
-      <span class="flex min-w-40 items-center gap-2.5">
+      <span class="flex min-w-56 items-center gap-2.5">
         <span
           class="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-primary"
           [style.background]="f.colorDe(fila.raw.category) ? 'color-mix(in srgb, ' + f.colorDe(fila.raw.category) + ' 16%, var(--surface))' : null"
@@ -70,7 +70,7 @@
           ><fin-category-icon [icon]="f.iconoDe(fila.raw.category)"
         /></span>
         <span class="grid min-w-0">
-          <span class="truncate font-semibold" [attr.title]="fila.description">{{ fila.description }}</span>
+          <span class="line-clamp-2 font-semibold" [attr.title]="fila.description">{{ fila.description }}</span>
           <span class="truncate text-xs text-muted-foreground">{{ fila.category }}</span>
         </span>
       </span>

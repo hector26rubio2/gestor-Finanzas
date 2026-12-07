@@ -6,7 +6,7 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
   imports: [ZonaDeCargaComponent],
   host: {
     class:
-      'flex min-h-0 min-w-0 flex-col [height:max(24rem,calc(100dvh-17rem))] min-[600px]:max-[1199px]:[height:max(28rem,calc(100dvh-19rem))] max-[599px]:h-auto max-[599px]:max-h-[calc(100dvh-15rem)] [&_fin-table]:rounded-none [&_fin-table]:border-0',
+      'flex min-h-0 min-w-0 flex-col [height:max(24rem,calc(100dvh-17rem))] min-[600px]:max-[1199px]:[height:max(28rem,calc(100dvh-19rem))] max-[599px]:h-auto max-[599px]:max-h-[calc(100dvh-15rem)] [&_fin-table]:rounded-none [&_fin-table]:border-0 [&_footer_fin-select]:min-w-28 max-[599px]:[&_[data-testid=table-scroll]]:p-0 max-[599px]:[&_tbody]:gap-0 max-[599px]:[&_tbody>tr]:rounded-none max-[599px]:[&_tbody>tr]:border-x-0 max-[599px]:[&_tbody>tr]:border-t-0 max-[599px]:[&_tbody>tr]:border-b max-[599px]:[&_tbody>tr:last-child]:border-b-0',
   },
   template: `
     <fin-zona-de-carga

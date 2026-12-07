@@ -34,4 +34,15 @@ describe('diseño de planificación', () => {
     expect(flujo).toContain('border-t border-border');
     expect(flujo).not.toContain('bg-accent');
   });
+
+  it.each([
+    'planning-tab.html',
+    'partes/deudas-del-plan.html',
+    'partes/eventos-del-plan.html',
+    'partes/flujo-del-plan.html',
+  ])('los botones de %s miden 44 px en móvil', (archivo) => {
+    const botones = leer(archivo).match(/<button[^>]*hlmBtn[^>]*>/gs) ?? [];
+    for (const boton of botones)
+      expect(boton.includes('max-[599px]:min-h-11') || boton.includes('max-[599px]:h-11')).toBe(true);
+  });
 });

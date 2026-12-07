@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { CAPABILITIES } from '@core/state';
 import { IconComponent } from '@ui/icon/icon';
+import { TiraDePestanasDirective } from '@ui/tira-de-pestanas';
 import { sincronizarConLaUrl } from '@core/routing/url-state';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { ADMIN_TABS, ADMIN_TAB_IDS } from './admin-tabs';
@@ -31,6 +32,7 @@ import { UsersTabComponent } from './tabs/users/users-tab';
     SummaryTabComponent,
     UsersTabComponent,
     IconComponent,
+    TiraDePestanasDirective,
     AdminOverviewComponent,
   ],
   providers: [ADMIN_STORE_PROVIDERS],
@@ -42,10 +44,7 @@ import { UsersTabComponent } from './tabs/users/users-tab';
         </h1>
         <p class="mt-1 text-muted-foreground">{{ i18n.t(currentLabel()) }} · {{ i18n.t('admin.subtitle') }}</p>
       </header>
-      @if (mostrarResumen()) {
-        <app-admin-overview />
-      }
-      <nav class="no-scrollbar flex gap-1 overflow-x-auto" [attr.aria-label]="i18n.t('admin.title')">
+      <nav finTiraDePestanas class="no-scrollbar flex gap-1 overflow-x-auto" [attr.aria-label]="i18n.t('admin.title')">
         @for (tab of visibleTabs(); track tab.id) {
           <button
             type="button"
@@ -59,6 +58,9 @@ import { UsersTabComponent } from './tabs/users/users-tab';
           </button>
         }
       </nav>
+      @if (mostrarResumen()) {
+        <app-admin-overview />
+      }
       <div class="flex flex-col gap-4">
         @switch (store.tab()) {
           @case ('summary') {

@@ -51,4 +51,19 @@ describe('Administración: bloque de organizaciones y miembros', () => {
     expect(nav.className).not.toContain('flex-wrap');
     expect(nav.className).not.toContain('border');
   });
+
+  it('la tira de pestañas va bajo el título y antes del bloque del resumen', () => {
+    const { fixture } = montar();
+    const pagina = (fixture.nativeElement as HTMLElement).querySelector('[data-page=admin]')!;
+    const hijos = [...pagina.children].map((hijo) => hijo.tagName.toLowerCase());
+    expect(hijos.indexOf('nav')).toBe(hijos.indexOf('header') + 1);
+    expect(hijos.indexOf('nav')).toBeLessThan(hijos.indexOf('app-admin-overview'));
+  });
+
+  it('la tira de pestañas usa la directiva que revela la pestaña activa', () => {
+    const { fixture } = montar();
+    const nav = (fixture.nativeElement as HTMLElement).querySelector('[data-page=admin] > nav')!;
+    expect(nav.hasAttribute('fintiradepestanas')).toBe(true);
+    expect(nav.querySelector('[data-active=true]')).not.toBeNull();
+  });
 });

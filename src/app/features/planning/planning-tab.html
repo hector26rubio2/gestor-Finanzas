@@ -260,7 +260,14 @@
       } }
 
       <fin-flujo-del-plan />
-      <button hlmBtn variant="ghost" size="sm" type="button" class="self-start" (click)="sim.restablecer()">
+      <button
+        hlmBtn
+        variant="ghost"
+        size="sm"
+        type="button"
+        class="self-start max-[599px]:min-h-11"
+        (click)="sim.restablecer()"
+      >
         {{ i18n.t('planning.sim.reset') }}
       </button>
     </aside>
@@ -303,6 +310,7 @@
           hlmBtn
           variant="outline"
           type="button"
+          class="max-[599px]:min-h-11"
           (click)="guardarEscenario()"
         >
           {{ i18n.t('planning.sim.compare.save') }}
@@ -316,7 +324,7 @@
               variant="ghost"
               size="sm"
               type="button"
-              class="h-5 px-1"
+              class="h-5 px-1 max-[599px]:h-11 max-[599px]:min-w-11"
               [attr.aria-label]="i18n.t('planning.sim.remove')"
               (click)="sim.quitarEscenario(guardado.id)"
             >

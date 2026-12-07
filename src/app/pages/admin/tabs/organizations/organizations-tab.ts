@@ -135,7 +135,7 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
                   variant="ghost"
                   size="icon-sm"
                   type="button"
-                  class="text-destructive"
+                  class="text-destructive max-[599px]:size-11"
                   [attr.aria-label]="i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
                   [attr.title]="i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
                   (click)="deleting.set(row.raw)"
@@ -147,10 +147,10 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
                 hlmBtn
                 variant="outline"
                 size="sm"
-                class="flex-none whitespace-nowrap"
+                class="flex-none whitespace-nowrap max-[599px]:min-h-11"
                 (click)="managingId.set(row.raw.id)"
               >
-                {{ i18n.t('admin.organizations.manage') }}
+                <fin-icon name="edit" /> {{ i18n.t('admin.organizations.manage') }}
               </button>
             </span>
           </ng-template>

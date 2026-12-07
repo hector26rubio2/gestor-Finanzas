@@ -151,4 +151,12 @@ describe('KPI: utilidades', () => {
     expect(tonoDeKpi('income')).toBe('success');
     expect(tonoDeKpi('count')).toBe('accent');
   });
+
+  it('las razones derivadas del gasto no usan el tono rojo decorativo', () => {
+    expect(tonoDeKpi('dailyExpense')).toBe('accent');
+    expect(tonoDeKpi('expenseShare')).toBe('accent');
+    expect(tonoDeKpi('expenseConcentration')).toBe('accent');
+    expect(tonoDeKpi('creditUtilization')).toBe('accent');
+    expect(subirEsBueno('expenseShare')).toBe(false);
+  });
 });

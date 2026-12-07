@@ -122,22 +122,20 @@ if (faltantesPorIdioma.length > 0) {
 if (sobrantesPorIdioma.length > 0) {
   fallaPorIdiomas(
     sobrantesPorIdioma,
-    `Error: claves que no existen en el maestro ${MASTER}.ts. ` +
-      'Elimínalas o agrégalas al maestro',
+    `Error: claves que no existen en el maestro ${MASTER}.ts. ` + 'Elimínalas o agrégalas al maestro',
   );
 }
 
 const prettier = await import('prettier');
-const prettierConfig =
-  (await prettier.resolveConfig(catalogos[MASTER].file)) ?? {
-    semi: true,
-    trailingComma: 'all',
-    singleQuote: true,
-    printWidth: 120,
-    tabWidth: 2,
-    arrowParens: 'always',
-    endOfLine: 'auto',
-  };
+const prettierConfig = (await prettier.resolveConfig(catalogos[MASTER].file)) ?? {
+  semi: true,
+  trailingComma: 'all',
+  singleQuote: true,
+  printWidth: 120,
+  tabWidth: 2,
+  arrowParens: 'always',
+  endOfLine: 'auto',
+};
 
 const modificados = [];
 for (const language of LANGUAGES) {

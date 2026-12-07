@@ -81,3 +81,26 @@ describe('ComparativosComponent', () => {
     expect(componente.claseDeVariacion(null, true)).toBe('text-muted-foreground');
   });
 });
+
+describe('ComparativosComponent en columnas angostas', () => {
+  it('no fuerza dos columnas por ancho de pantalla y no parte los textos de las celdas', () => {
+    window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'https://api.example.test' };
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } }],
+    });
+    TestBed.inject(AppStore).user.set({
+      ...USUARIO_DE_PRUEBA,
+      capabilities: [P.dashboard.kpi.ingresos, P.dashboard.tabla.ver],
+    });
+    const fixture = TestBed.createComponent(ComparativosComponent);
+    fixture.componentRef.setInput('datos', datosDeLaPantalla());
+    fixture.detectChanges();
+    const raiz = fixture.nativeElement as HTMLElement;
+    expect(raiz.className).not.toContain('md:grid-cols-2');
+    expect(raiz.className).toContain('minmax');
+    raiz.querySelectorAll('tbody td').forEach((celda) => {
+      expect(celda.className).toContain('whitespace-nowrap');
+    });
+  });
+});

@@ -1,5 +1,6 @@
 <section class="portfolio-overview" [attr.aria-label]="i18n.t('portfolio.kpi.available.label')">
   <fin-tarjeta-destacada
+    class="flex flex-col justify-center"
     [etiqueta]="i18n.t('portfolio.overview.netWorth')"
     [cifra]="store.money(store.available() + investmentValue() - store.debt())"
   />
@@ -11,7 +12,7 @@
       [hasData]="hasInvestments()"
       [empty]="i18n.t('portfolio.chart.empty')"
     />
-    <article class="portfolio-investments">
+    <article class="portfolio-investments overflow-hidden rounded-card border border-border bg-card">
       <h2>{{ i18n.t('portfolio.kpi.investments.label') }}</h2>
       <ul class="divide-y divide-border">
         @for (inversion of store.data().investments; track inversion.id) {

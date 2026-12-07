@@ -16,7 +16,14 @@
   <div hlmAlert variant="destructive" role="alert" data-slot="error-de-carga">
     <h3 hlmAlertTitle>{{ i18n.t('budgets.error.load') }}</h3>
     <div hlmAlertDescription>
-      <button hlmBtn variant="outline" size="sm" type="button" (click)="presupuestos.recargar()">
+      <button
+        class="max-[599px]:min-h-11"
+        hlmBtn
+        variant="outline"
+        size="sm"
+        type="button"
+        (click)="presupuestos.recargar()"
+      >
         {{ i18n.t('budgets.retry') }}
       </button>
     </div>
@@ -127,7 +134,7 @@
             variant="ghost"
             size="icon-sm"
             type="button"
-            class="max-[599px]:size-11"
+            class="max-[599px]:size-11 max-[599px]:min-h-11 max-[599px]:min-w-11"
             [attr.aria-label]="i18n.t('budgets.deleteAria', { name: fila.categoria.name })"
             [disabled]="presupuestos.guardando() === fila.categoria.id"
             (click)="porQuitar.set(fila)"

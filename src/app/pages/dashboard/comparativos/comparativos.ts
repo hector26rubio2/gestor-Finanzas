@@ -19,7 +19,7 @@ interface FilaDeVariacion {
   selector: 'fin-comparativos',
   imports: [HlmCard, IconComponent],
   templateUrl: './comparativos.html',
-  host: { class: 'grid min-w-0 gap-4 md:grid-cols-2' },
+  host: { class: 'grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-4' },
 })
 export class ComparativosComponent {
   readonly datos = input.required<DatosDelTablero>();

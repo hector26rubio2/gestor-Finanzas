@@ -18,6 +18,7 @@ import { CategoryIconComponent } from '@ui/category-icon';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { TAB_PAGE_HOST_CLASS } from '@shared/tab-page-layout';
 import { ApiAdminRole, ApiCategory, ApiOrganizationMember, FinanceApiClient } from '@core/api';
+import { TiraDePestanasDirective } from '@ui/tira-de-pestanas';
 import { IconComponent } from '@ui/icon';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { P, RemoteBootstrap } from '@core/session';
@@ -51,6 +52,7 @@ const MODOS: readonly string[] = ['system', 'light', 'dark'];
     HlmCard,
     HlmInput,
     HlmTabsImports,
+    TiraDePestanasDirective,
     HlmSwitchImports,
     FieldComponent,
     ThemeStudioComponent,

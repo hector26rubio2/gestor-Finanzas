@@ -157,7 +157,7 @@
 
   .portfolio-overview {
     grid-template-columns: minmax(20rem, 0.45fr) minmax(0, 1.55fr);
-    align-items: start;
+    align-items: stretch;
   }
 }
 

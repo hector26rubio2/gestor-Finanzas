@@ -149,6 +149,14 @@ describe('Inicio por dispositivo', () => {
     expect(raiz.innerHTML).toContain('grid-cols-[minmax(0,5fr)_minmax(0,4fr)]');
   });
 
+  it('tableta: Personalizar comparte fila con el segmentado Resumen/Explorar', async () => {
+    const { raiz } = await montar('medio', TODOS, 'tablero');
+    const personalizar = raiz.querySelector('[data-slot=personalizar]');
+    const segmentado = raiz.querySelector('fin-segmented');
+    expect(personalizar).not.toBeNull();
+    expect(personalizar?.parentElement).toBe(segmentado?.parentElement);
+  });
+
   it('móvil: los filtros y lo secundario van a hojas', async () => {
     const { raiz } = await montar('compacto');
     expect(raiz.querySelector('[data-slot=abrir-filtros]')).not.toBeNull();

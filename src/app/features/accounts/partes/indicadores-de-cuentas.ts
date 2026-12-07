@@ -25,7 +25,6 @@ import { AccountsFachada } from '../accounts-fachada';
         [disposicion]="disposicion()"
         [etiqueta]="fachada.i18n.t('accounts.kpi.debt.label')"
         icono="trendDown"
-        tono="peligro"
         [valor]="fachada.store.money(fachada.store.debt())"
         [pista]="fachada.i18n.t('accounts.kpi.debt.hint')"
         [serie]="fachada.debtSeries()"

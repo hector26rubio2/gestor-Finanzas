@@ -98,7 +98,7 @@ interface SummaryKpi {
           [rows]="userRows()"
           [selectable]="false"
           [toolbar]="false"
-          [pageSize]="6"
+          [pageSize]="10"
           [tableLabel]="i18n.t('admin.summary.users.title')"
         >
           <ng-template finCell="user" let-row>

@@ -69,6 +69,19 @@ export function columnasOcultasConDetalle(
   return ['account', ...secundarias];
 }
 
+const COLUMNAS_OCULTAS_EN_ESCRITORIO = ['product', 'effect', 'financing'];
+
+export function columnasConOcultasPorDefecto<T extends { key: string; hidden?: boolean }>(
+  columnas: readonly T[],
+  tamano: TamanoDePantalla,
+): T[] {
+  return columnas.map((columna) =>
+    esEscritorio(tamano) && COLUMNAS_OCULTAS_EN_ESCRITORIO.includes(columna.key)
+      ? { ...columna, hidden: true }
+      : columna,
+  );
+}
+
 export function filasDeLaPagina(tamano: TamanoDePantalla): number {
   if (tamano === 'compacto') return FILAS_EN_MOVIL;
   return tamano === 'medio' ? FILAS_EN_TABLETA_ANGOSTA : FILAS_POR_DEFECTO;
@@ -106,6 +119,9 @@ export class MovimientosFachada {
     const elegida = this.store.inspector();
     return elegida?.type === 'movement' ? elegida.id : null;
   });
+  readonly columnasDeLaTabla = computed(() =>
+    columnasConOcultasPorDefecto(this.book.movementColumns(), this.pantalla.tamano()),
+  );
   readonly columnasOcultas = computed(() =>
     columnasOcultasConDetalle(
       this.book.movementColumns(),

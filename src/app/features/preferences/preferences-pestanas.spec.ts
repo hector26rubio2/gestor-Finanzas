@@ -32,6 +32,12 @@ describe('Preferencias: la tira de secciones', () => {
     expect(clases).not.toContain('flex-wrap');
     tira.querySelectorAll('button').forEach((boton) => expect(boton.className).toContain('after:hidden'));
   });
+
+  it('usa la directiva que revela la pestaña activa', () => {
+    const { fixture } = montar();
+    const tira = raizDe(fixture).querySelector('[data-tour=preferencias-secciones]')!;
+    expect(tira.hasAttribute('fintiradepestanas')).toBe(true);
+  });
 });
 
 describe('Preferencias: apariencia', () => {
