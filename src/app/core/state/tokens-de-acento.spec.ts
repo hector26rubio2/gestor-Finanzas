@@ -13,8 +13,8 @@ import { TestBed } from '@angular/core/testing';
 describe('tokens derivados del acento', () => {
   afterEach(() => clearPaletteOverrides());
 
-  it('el acento por defecto es violeta y admite texto blanco con contraste AA', () => {
-    expect(DEFAULT_PALETTE.accent.toLowerCase()).toBe('#6d28d9');
+  it('el acento por defecto es verde tinta y admite texto blanco con contraste AA', () => {
+    expect(DEFAULT_PALETTE.accent.toLowerCase()).toBe('#115e59');
     expect(contraste('#ffffff', DEFAULT_PALETTE.accent)).toBeGreaterThanOrEqual(4.5);
     expect(TestBed.inject(PREFERENCES)().accent).toBe(DEFAULT_PALETTE.accent);
   });

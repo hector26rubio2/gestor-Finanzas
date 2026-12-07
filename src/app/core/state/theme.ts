@@ -48,18 +48,18 @@ export const PREFERENCES = new InjectionToken('Preferences', {
   factory: () =>
     signal<Preferences>({
       theme: 'system',
-      accent: '#6d28d9',
+      accent: '#115e59',
       font: 'Public Sans, system-ui, sans-serif',
       locale: idiomaInicial(),
       density: 'comfortable',
-      radius: 16,
-      name: 'Mi tema violeta',
-      primary: '#6d28d9',
+      radius: 10,
+      name: 'Verde tinta',
+      primary: '#115e59',
       secondary: '#d97706',
-      text: '#1e2130',
+      text: '#1a1f1e',
       surface: '#ffffff',
-      border: '#e4e7ec',
-      background: '#f7f8fb',
+      border: '#dfe3e2',
+      background: '#f6f7f6',
       custom: false,
     }),
 });
@@ -90,8 +90,21 @@ export interface StoredAppearance {
   density: string;
 }
 
+const sameColor = (a: unknown, b: string): boolean => typeof a === 'string' && a.toLowerCase() === b.toLowerCase();
+
 export const DEFAULT_PALETTE = {
-  name: 'Mi tema violeta',
+  name: 'Verde tinta',
+  accent: '#115e59',
+  primary: '#115e59',
+  secondary: '#d97706',
+  text: '#1a1f1e',
+  surface: '#ffffff',
+  border: '#dfe3e2',
+  background: '#f6f7f6',
+  radius: 10,
+} as const;
+
+const PALETA_DE_FABRICA_ANTERIOR = {
   accent: '#6d28d9',
   primary: '#6d28d9',
   secondary: '#d97706',
@@ -101,6 +114,12 @@ export const DEFAULT_PALETTE = {
   background: '#f7f8fb',
   radius: 16,
 } as const;
+
+const esColorDeFabrica = (key: keyof typeof PALETA_DE_FABRICA_ANTERIOR, value: unknown): boolean =>
+  key !== 'radius' && (sameColor(value, DEFAULT_PALETTE[key]) || sameColor(value, PALETA_DE_FABRICA_ANTERIOR[key]));
+
+const esRadioDeFabrica = (radius: number): boolean =>
+  radius === DEFAULT_PALETTE.radius || radius === PALETA_DE_FABRICA_ANTERIOR.radius;
 
 const THEME_IDS: readonly string[] = ['system', 'light', 'dark', 'ocean', 'sand', 'berry'];
 const HEX_COLOR = /^#[0-9a-fA-F]{3,8}$/;
@@ -144,8 +163,6 @@ export function parsePalette(json: string | null | undefined): StoredPalette | n
     return null;
   }
 }
-
-const sameColor = (a: unknown, b: string): boolean => typeof a === 'string' && a.toLowerCase() === b.toLowerCase();
 
 export function paletteOverrides(
   preferences: Pick<
@@ -204,8 +221,8 @@ export function contraste(a: string, b: string): number {
   return (claro + 0.05) / (oscuro + 0.05);
 }
 
-const SEMANTICOS_SOBRE_CLARO = { '--danger': '#be123c', '--warning': '#a55a05', '--success': '#047857' };
-const SEMANTICOS_SOBRE_OSCURO = { '--danger': '#fb7185', '--warning': '#e0a94a', '--success': '#51d3a9' };
+const SEMANTICOS_SOBRE_CLARO = { '--danger': '#be123c', '--warning': '#a55a05', '--success': '#157236' };
+const SEMANTICOS_SOBRE_OSCURO = { '--danger': '#fb7185', '--warning': '#e0a94a', '--success': '#86d993' };
 const CONTRASTE_DE_TEXTO = 4.5;
 const CONTRASTE_DE_BORDE = 3;
 const ATENUADO_DE_PARTIDA = 0.64;
@@ -258,7 +275,7 @@ export function variablesDePaleta(palette: StoredPalette): Record<string, string
   const variables: Record<string, string> = {};
   for (const [key, variable] of PALETTE_VARIABLES) {
     const value = palette[key];
-    const isDefault = !palette.custom && key !== 'name' && key !== 'radius' && sameColor(value, DEFAULT_PALETTE[key]);
+    const isDefault = !palette.custom && key !== 'name' && key !== 'radius' && esColorDeFabrica(key, value);
     if (typeof value === 'string' && HEX_COLOR.test(value) && !isDefault) variables[variable] = value;
   }
   const acento = variables['--accent'];
@@ -275,7 +292,7 @@ export function variablesDePaleta(palette: StoredPalette): Record<string, string
     typeof palette.radius === 'number' &&
     palette.radius >= 0 &&
     palette.radius <= 48 &&
-    (palette.custom || palette.radius !== DEFAULT_PALETTE.radius)
+    (palette.custom || !esRadioDeFabrica(palette.radius))
   )
     variables['--radius'] = `${palette.radius}px`;
   return variables;
