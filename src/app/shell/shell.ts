@@ -1,4 +1,4 @@
-import { Component, DestroyRef, afterNextRender, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { seccionesPermitidas } from '@app/shell/secciones-permitidas';
@@ -45,7 +45,6 @@ import {
 import { IconComponent } from '@ui/icon/icon';
 import { LogoComponent } from '@ui/logo';
 import { HlmSidebarService } from '@app/ui/helm/sidebar/src/lib/hlm-sidebar.service';
-import { Pantalla } from '@ui/pantalla';
 
 const FORM_KINDS_SIN_MOVIMIENTO: readonly string[] = [
   'account',
@@ -119,7 +118,6 @@ function guardarGruposCerrados(grupos: ReadonlySet<string>): void {
   templateUrl: './shell.html',
 })
 export class ShellComponent {
-  private readonly pantalla = inject(Pantalla);
   readonly store = inject(AppStore);
   readonly caps = inject(CAPABILITIES);
   readonly paleta = inject(CommandPaletteService);
@@ -145,9 +143,7 @@ export class ShellComponent {
     const seccion = this.rutaActual().split('/')[1];
     return navigation.some((item) => item.path === seccion) ? this.i18n.t('nav.' + seccion) : 'Finanzas';
   });
-  readonly ofreceReportar = computed(
-    () => this.pantalla.tamano() !== 'compacto' || !this.mostrarAccionMovimientoMovil(),
-  );
+  private readonly reporte = viewChild<BugReportButtonComponent>('reporte');
 
   constructor() {
     this.seguirRuta(this.router.url);
@@ -225,6 +221,9 @@ export class ShellComponent {
   }
   verTutorial(): void {
     setTimeout(() => this.tutorial.abrirCentro());
+  }
+  reportarProblema(): void {
+    void this.reporte()?.launch();
   }
   closeMobileMenu(): void {
     this.sidebar.setOpenMobile(false);

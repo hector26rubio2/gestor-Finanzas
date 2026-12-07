@@ -59,7 +59,7 @@
   <hlm-tabs-list
     data-tour="planificacion-pestanas"
     variant="line"
-    class="no-scrollbar w-full justify-start overflow-x-auto border-b border-border max-[599px]:sticky max-[599px]:top-[4rem] max-[599px]:z-[5] max-[599px]:rounded-xl max-[599px]:border max-[599px]:bg-card/95 max-[599px]:p-1 max-[599px]:backdrop-blur"
+    class="no-scrollbar w-full justify-start overflow-x-auto max-[599px]:sticky max-[599px]:top-[4rem] max-[599px]:z-[5] max-[599px]:rounded-xl max-[599px]:border max-[599px]:bg-card/95 max-[599px]:p-1 max-[599px]:backdrop-blur"
     [attr.aria-label]="i18n.t('planning.tabsAriaLabel')"
   >
     @for (tab of visiblePlanningTabs(); track tab) {
@@ -83,11 +83,11 @@
   <section
     [hlmTabsContent]="planningTab()"
     data-responsive-planning
-    class="grid min-h-0 flex-1 grid-cols-[340px_minmax(0,1fr)] gap-3.5 min-[600px]:max-[1199px]:grid-cols-[280px_minmax(0,1fr)] max-[599px]:grid-cols-1"
+    class="grid min-h-0 flex-1 grid-cols-[340px_minmax(0,1fr)] gap-3.5 max-[1023px]:grid-cols-1"
   >
     <aside
       data-tour="planificacion-parametros"
-      class="flex min-w-0 flex-col gap-4 rounded-lg border border-border bg-card p-4 min-[600px]:max-[1199px]:sticky min-[600px]:max-[1199px]:top-[5.5rem] min-[600px]:max-[1199px]:max-h-[calc(100dvh-7rem)] min-[600px]:max-[1199px]:overflow-y-auto max-[599px]:rounded-2xl max-[599px]:p-3.5"
+      class="flex min-w-0 flex-col gap-4 self-start rounded-card border border-border bg-card p-4 max-[599px]:p-3.5"
     >
       <header>
         <span class="text-xs font-bold tracking-widest text-primary">{{ i18n.t('planning.parametersLabel') }}</span>
@@ -260,14 +260,21 @@
       } }
 
       <fin-flujo-del-plan />
-      <button hlmBtn variant="ghost" size="sm" type="button" class="self-start" (click)="sim.restablecer()">
+      <button
+        hlmBtn
+        variant="ghost"
+        size="sm"
+        type="button"
+        class="self-start max-[599px]:min-h-11"
+        (click)="sim.restablecer()"
+      >
         {{ i18n.t('planning.sim.reset') }}
       </button>
     </aside>
 
     <div class="flex min-w-0 flex-col gap-3">
       <section
-        class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] items-end gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5 max-[599px]:grid-cols-1 max-[599px]:rounded-2xl"
+        class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] items-end gap-3 rounded-card border border-border bg-card px-3.5 py-2.5 max-[599px]:grid-cols-1"
         data-tour="planificacion-escenarios"
         [attr.aria-label]="i18n.t('planning.sim.toolbar')"
       >
@@ -303,20 +310,21 @@
           hlmBtn
           variant="outline"
           type="button"
+          class="max-[599px]:min-h-11"
           (click)="guardarEscenario()"
         >
           {{ i18n.t('planning.sim.compare.save') }}
         </button>
         <div class="col-span-full flex flex-wrap gap-1.5 empty:hidden">
           @for (guardado of sim.escenariosGuardados(); track guardado.id) {
-          <span class="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs">
+          <span class="inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-xs">
             {{ guardado.nombre }}
             <button
               hlmBtn
               variant="ghost"
               size="sm"
               type="button"
-              class="h-5 px-1"
+              class="h-5 px-1 max-[599px]:h-11 max-[599px]:min-w-11"
               [attr.aria-label]="i18n.t('planning.sim.remove')"
               (click)="sim.quitarEscenario(guardado.id)"
             >
@@ -338,17 +346,15 @@
           [attr.aria-label]="i18n.t('planning.comparisonAriaLabel')"
         >
           @for (metrica of metricas(); track metrica.label) {
-          <article
-            class="grid min-w-0 gap-1 rounded-lg border border-border bg-card p-3.5 max-[599px]:rounded-2xl max-[599px]:p-3"
-          >
-            <span class="text-xs text-muted-foreground">{{ metrica.label }}</span>
+          <article class="grid min-w-0 gap-1 rounded-card border border-border bg-card p-3.5 max-[599px]:p-3">
+            <span class="line-clamp-2 text-xs text-muted-foreground">{{ metrica.label }}</span>
             <strong
               class="truncate text-[1.2rem]"
               [class.text-success]="metrica.tono === 'bien'"
               [class.text-destructive]="metrica.tono === 'mal'"
               >{{ metrica.value }}</strong
             >
-            <small class="text-xs text-muted-foreground">{{ metrica.hint }}</small>
+            <small class="line-clamp-2 text-xs text-muted-foreground">{{ metrica.hint }}</small>
           </article>
           }
         </section>

@@ -247,7 +247,12 @@ async function exerciseInteractions(page) {
   await devuelveElFoco(modalTrigger, 'Modal did not restore trigger focus');
 
   await waitForRoute(page, 'settings');
-  await page.getByRole('button', { name: 'Noche índigo' }).click();
+  await page
+    .getByRole('tab', { name: 'Oscuro', exact: true })
+    .or(page.getByRole('button', { name: 'Oscuro', exact: true }))
+    .or(page.getByRole('radio', { name: 'Oscuro', exact: true }))
+    .first()
+    .click();
   assert((await page.locator('html').getAttribute('data-theme')) === 'dark', 'Dark theme was not applied');
 }
 

@@ -1,7 +1,5 @@
-import { HlmButton } from '@spartan-ng/helm/button';
-import { CategoryBadgeComponent } from '@ui/category-badge';
-import { HlmScrollAreaImports } from '@spartan-ng/helm/scroll-area';
 import { NgScrollbar } from 'ngx-scrollbar';
+import { HlmScrollAreaImports } from '@spartan-ng/helm/scroll-area';
 import { Component, inject, input, output } from '@angular/core';
 import { AppStore } from '@core/state';
 
@@ -13,9 +11,9 @@ export interface CategoryListItem {
 }
 
 @Component({
-  imports: [NgScrollbar, HlmScrollAreaImports, HlmButton, CategoryBadgeComponent],
+  imports: [NgScrollbar, HlmScrollAreaImports],
   selector: 'fin-category-list',
-  host: { class: 'flex min-h-0 flex-1' },
+  host: { class: 'flex min-h-0 min-w-0 flex-1' },
   templateUrl: './category-list.html',
 })
 export class CategoryListComponent {

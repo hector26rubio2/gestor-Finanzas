@@ -3,49 +3,59 @@
   <fin-bienvenida-beta />
   <fin-inicio-avisos />
   @if (!f.nadaQueMostrar()) {
-  <div class="flex flex-wrap items-center gap-3" data-slot="barra-tableta">
-    <fin-segmented
-      class="w-64 shrink-0"
-      data-tour="dashboard-vista"
-      [value]="f.pestana() === 'resumen' ? 'resumen' : 'tablero'"
-      [options]="f.opcionesDeVista()"
-      [ariaLabel]="f.i18n.t('dashboard.view.ariaLabel')"
-      (valueChange)="f.elegirPestana($event)"
-    />
-    <fin-selector-periodo
-      class="ms-auto"
-      data-tour="dashboard-periodo"
-      [conFlechas]="true"
-      [seleccion]="f.seleccionDePeriodo()"
-      (seleccionChange)="f.cambiarSeleccionDePeriodo($event)"
-    />
-    <button
-      hlmBtn
-      variant="outline"
-      type="button"
-      class="h-11 shrink-0 rounded-full px-4"
-      data-slot="abrir-filtros"
-      data-tour="dashboard-filtros"
-      (click)="f.abrirHoja('filtros')"
-    >
-      <fin-icon name="filter" />{{ f.i18n.t('dashboard.filters.open') }} @if (f.filtrosActivos()) {
-      <span class="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{{ f.filtrosActivos() }}</span>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2" data-slot="barra-tableta">
+    <div class="flex min-w-0 items-center gap-2">
+      <fin-segmented
+        class="w-56 shrink-0"
+        data-tour="dashboard-vista"
+        [value]="f.pestana() === 'resumen' ? 'resumen' : 'tablero'"
+        [options]="f.opcionesDeVista()"
+        [ariaLabel]="f.i18n.t('dashboard.view.ariaLabel')"
+        (valueChange)="f.elegirPestana($event)"
+      />
+      @if (f.puedePersonalizar() && !f.enResumen()) {
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="h-11 shrink-0 rounded-lg px-3 max-[899px]:w-11 max-[899px]:px-0 min-[900px]:px-4"
+        data-tour="dashboard-personalizar"
+        data-slot="personalizar"
+        [attr.aria-pressed]="f.customizing()"
+        [attr.title]="f.customizing() ? f.i18n.t('dashboard.actions.finish') : f.i18n.t('dashboard.actions.customize')"
+        (click)="alternarPersonalizacion()"
+      >
+        <fin-icon name="settings" /><span class="max-[899px]:sr-only"
+          >{{ f.customizing() ? f.i18n.t('dashboard.actions.finish') : f.i18n.t('dashboard.actions.customize') }}</span
+        >
+      </button>
       }
-    </button>
-    @if (f.puedePersonalizar() && !f.enResumen()) {
-    <button
-      hlmBtn
-      variant="outline"
-      type="button"
-      class="h-11 shrink-0 rounded-full px-4"
-      data-tour="dashboard-personalizar"
-      [attr.aria-pressed]="f.customizing()"
-      (click)="alternarPersonalizacion()"
-    >
-      <fin-icon name="settings" />{{ f.customizing() ? f.i18n.t('dashboard.actions.finish') :
-      f.i18n.t('dashboard.actions.customize') }}
-    </button>
-    }
+    </div>
+    <div class="ms-auto flex min-w-0 items-center gap-2">
+      <fin-selector-periodo
+        data-tour="dashboard-periodo"
+        [conFlechas]="true"
+        [seleccion]="f.seleccionDePeriodo()"
+        (seleccionChange)="f.cambiarSeleccionDePeriodo($event)"
+      />
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="h-11 shrink-0 rounded-lg px-3 max-[899px]:w-11 max-[899px]:px-0 min-[900px]:px-4"
+        data-slot="abrir-filtros"
+        data-tour="dashboard-filtros"
+        [attr.title]="f.i18n.t('dashboard.filters.open')"
+        (click)="f.abrirHoja('filtros')"
+      >
+        <fin-icon name="filter" /><span class="max-[899px]:sr-only">{{ f.i18n.t('dashboard.filters.open') }}</span> @if
+        (f.filtrosActivos()) {
+        <span class="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground"
+          >{{ f.filtrosActivos() }}</span
+        >
+        }
+      </button>
+    </div>
   </div>
   @if (f.enResumen()) {
   <div class="flex min-w-0 flex-col gap-4" data-slot="resumen-tableta">
@@ -107,7 +117,7 @@
       </div>
       } }
     </div>
-    <div class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-4">
+    <div class="grid grid-cols-[minmax(0,5fr)_minmax(0,4fr)] items-start gap-4">
       @if (paginasDeResumen().length) {
       <fin-carrusel-paginas
         data-slot="carrusel-graficas"
@@ -125,7 +135,7 @@
             [option]="f.graficaDelFlujo()"
             [hasData]="f.tramos().length > 0"
             [empty]="f.i18n.t('summary.flow.empty')"
-            [height]="260"
+            [height]="f.tramos().length > 0 ? 260 : 120"
           />
           }
         </section>
@@ -163,7 +173,7 @@
             [option]="f.tendenciaOption()"
             [hasData]="f.timeline().length > 0"
             [empty]="f.i18n.t('dashboard.widget.trend.empty')"
-            [height]="260"
+            [height]="f.timeline().length > 0 ? 260 : 120"
           />
         </section>
         }
@@ -187,7 +197,7 @@
   <div class="flex min-w-0 flex-col gap-4" data-slot="explorar-tableta">
     <fin-selector-de-tableros data-tour="tableros-selector" (elegido)="f.cambiarVista('tablero')" />
     <fin-inicio-kpis />
-    <div class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-4">
+    <div class="grid grid-cols-[minmax(0,5fr)_minmax(0,4fr)] items-start gap-4">
       @if (widgetsDelTablero().length) {
       <fin-carrusel-paginas
         data-slot="carrusel-tablero"
@@ -246,7 +256,7 @@
 >
   <div class="grid gap-3">
     <fin-inicio-personalizar data-tour="dashboard-panel" class="flex flex-wrap gap-2" />
-    <button hlmBtn type="button" class="h-11 rounded-full" (click)="f.customizing.set(false); f.cerrarHoja()">
+    <button hlmBtn type="button" class="h-11 rounded-lg" (click)="f.customizing.set(false); f.cerrarHoja()">
       {{ f.i18n.t('dashboard.customize.done') }}
     </button>
   </div>

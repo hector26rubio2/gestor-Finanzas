@@ -14,7 +14,9 @@
       (valueChange)="setKind($event)"
     />
     @if (!model['kind']) {
-    <p class="px-1 py-[22px] text-center text-sm text-muted-foreground">{{ i18n.t('form.movement.chooseTypeHint') }}</p>
+    <p class="-mt-2 px-1 text-center text-sm text-muted-foreground" data-slot="ayuda-de-tipo">
+      {{ i18n.t('form.movement.chooseTypeHint') }}
+    </p>
     } @else {
     <div class="flex flex-col gap-1.5">
       <fin-field data-tour="form-operacion" [label]="i18n.t('form.movement.field.operationType')">

@@ -100,7 +100,7 @@
         [option]="f.graficaDelFlujo()"
         [hasData]="f.tramos().length > 0"
         [empty]="f.i18n.t('summary.flow.empty')"
-        [height]="300"
+        [height]="f.tramos().length > 0 ? 300 : 120"
       />
       } } @if (f.visuales().categorias) {
       <section

@@ -49,12 +49,13 @@ export class FlowItemComponent {
   readonly item = input.required<FlowItem>();
   readonly editable = input(false);
   readonly minCols = input(2);
+  readonly columnasMinimasEnPantallaMedia = input(COLUMNAS_MINIMAS_EN_PANTALLA_MEDIA);
   readonly resized = output<FlowResize>();
   readonly moved = output<number>();
 
   protected readonly rows = computed(() => rowSpan(this.item().height));
   protected readonly columnasEnPantallaMedia = computed(() =>
-    Math.max(this.item().cols, COLUMNAS_MINIMAS_EN_PANTALLA_MEDIA),
+    Math.max(this.item().cols, this.columnasMinimasEnPantallaMedia()),
   );
 
   constructor() {

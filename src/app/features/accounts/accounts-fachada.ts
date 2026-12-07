@@ -34,6 +34,28 @@ import { P } from '@core/session';
 import { addDaysToIso } from '@core/utils';
 
 const CUENTAS_EN_COLUMNAS = 6;
+const LARGO_MAXIMO_POR_LINEA = 14;
+const SALTO = '\n';
+
+function recortar(texto: string): string {
+  return texto.length > LARGO_MAXIMO_POR_LINEA ? `${texto.slice(0, LARGO_MAXIMO_POR_LINEA - 1).trimEnd()}…` : texto;
+}
+
+export function partirEtiqueta(nombre: string): string {
+  if (nombre.length <= LARGO_MAXIMO_POR_LINEA) return nombre;
+  const palabras = nombre.split(' ');
+  let primera = '';
+  let usadas = 0;
+  while (usadas < palabras.length) {
+    const candidata = primera ? `${primera} ${palabras[usadas]}` : palabras[usadas];
+    if (candidata.length > LARGO_MAXIMO_POR_LINEA) break;
+    primera = candidata;
+    usadas++;
+  }
+  if (!primera)
+    return [nombre.slice(0, LARGO_MAXIMO_POR_LINEA), recortar(nombre.slice(LARGO_MAXIMO_POR_LINEA))].join(SALTO);
+  return [primera, recortar(palabras.slice(usadas).join(' '))].join(SALTO);
+}
 const MOVIMIENTOS_RECIENTES = 10;
 
 const NIVEL_DE_AVANCE: Readonly<Record<NivelDeUso, NivelDeAvance>> = {
@@ -100,7 +122,7 @@ export class AccountsFachada implements OnDestroy {
     const barras = cuentas.length <= CUENTAS_EN_COLUMNAS ? barrasAgrupadas : barrasHorizontales;
     return barras(
       palette,
-      cuentas.map((cuenta) => cuenta.nombre),
+      cuentas.map((cuenta) => partirEtiqueta(cuenta.nombre)),
       [
         {
           nombre: this.i18n.t('accounts.chart.balance'),

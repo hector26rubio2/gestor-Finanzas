@@ -13,6 +13,7 @@ import { AccountsFachada } from '../accounts-fachada';
       [option]="fachada.balancesOption()"
       [hasData]="fachada.cuentasConDatos()"
       [empty]="i18n.t('accounts.chart.empty')"
+      [height]="280"
     />
   `,
 })

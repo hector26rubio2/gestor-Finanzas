@@ -145,7 +145,7 @@
 </div>
 }
 <div
-  class="min-h-0 flex-1 overflow-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary compacto:max-h-[48dvh] compacto:overflow-x-hidden compacto:overflow-y-auto compacto:overscroll-contain compacto:p-2"
+  class="min-h-0 flex-1 overflow-auto [background:linear-gradient(to_right,var(--surface)_30%,transparent)_left_center/24px_100%_no-repeat_local,linear-gradient(to_left,var(--surface)_30%,transparent)_right_center/24px_100%_no-repeat_local,linear-gradient(to_right,rgb(0_0_0/0.14),transparent)_left_center/10px_100%_no-repeat_scroll,linear-gradient(to_left,rgb(0_0_0/0.14),transparent)_right_center/10px_100%_no-repeat_scroll] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary compacto:max-h-[48dvh] compacto:overflow-x-hidden compacto:overflow-y-auto compacto:overscroll-contain compacto:p-2"
   data-testid="table-scroll"
   tabindex="0"
   role="region"
@@ -231,9 +231,7 @@
             {{ display(row.original[key]) }}
           </button>
           } @else if (textoRecortado(columnOf(key))) {
-          <span class="line-clamp-2 tableta:line-clamp-1" [attr.title]="display(row.original[key])"
-            >{{ display(row.original[key]) }}</span
-          >
+          <span class="line-clamp-2" [attr.title]="display(row.original[key])">{{ display(row.original[key]) }}</span>
           } @else { {{ display(row.original[key]) }} } @if (key === firstColumnKey() && hasRowDetail(row.original)) {
           <button
             data-tour="tabla-detalle"

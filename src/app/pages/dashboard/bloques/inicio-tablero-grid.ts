@@ -34,6 +34,7 @@ import { InicioWidgetCuerpoComponent } from './inicio-widget-cuerpo';
             [item]="item"
             [editable]="f.customizing() && f.caps.allows(P.dashboard.widget.orden.editar)"
             [minCols]="f.widgetMinCols"
+            [columnasMinimasEnPantallaMedia]="12"
             (resized)="f.layout.resizeWidget(item.id, $event)"
             (moved)="f.layout.moveWidget(item.id, $event)"
           >

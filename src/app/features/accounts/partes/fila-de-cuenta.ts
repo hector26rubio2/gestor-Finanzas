@@ -21,7 +21,7 @@ import { AccountsFachada } from '../accounts-fachada';
         <fin-icon [name]="fachada.iconoDeCuenta(cuenta().type)" class="[--icon-size:22px]" />
       </span>
       <span class="grid min-w-0 flex-1">
-        <span class="truncate text-sm font-semibold">{{ cuenta().name }}</span>
+        <span class="line-clamp-2 text-sm font-semibold break-words">{{ cuenta().name }}</span>
         <span class="truncate text-xs text-muted-foreground">{{ subtitulo() }}</span>
       </span>
       <span class="shrink-0 text-end text-sm font-bold tabular-nums">{{

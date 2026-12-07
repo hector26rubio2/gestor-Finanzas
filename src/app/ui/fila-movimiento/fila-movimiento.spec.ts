@@ -48,3 +48,13 @@ describe('fila de movimiento', () => {
     expect(montar({}).querySelector('span.size-10')?.className).toContain('bg-accent');
   });
 });
+
+describe('fila de movimiento, nombres largos', () => {
+  it('el nombre se parte en dos líneas y el importe no se encoge', () => {
+    const raiz = montar({ tipo: 'gasto' });
+    const nombre = raiz.querySelector<HTMLElement>('.line-clamp-2');
+    expect(nombre?.textContent).toContain('Supermercado');
+    expect(nombre!.className).not.toContain('truncate');
+    expect(importe(raiz).className).toContain('flex-none');
+  });
+});

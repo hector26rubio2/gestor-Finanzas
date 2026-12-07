@@ -33,13 +33,16 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
   ],
   host: { class: 'flex min-w-0 flex-col gap-4' },
   template: `
-    <section class="rounded-xl border border-border bg-card">
+    <section class="rounded-card border border-border bg-card">
       <header class="flex flex-col gap-3 p-4">
         <div>
           <h2 class="text-base font-semibold">{{ i18n.t('admin.audit.title') }}</h2>
           <p class="text-sm text-muted-foreground">{{ i18n.t('admin.audit.subtitle') }}</p>
         </div>
-        <div data-tour="admin-auditoria-filtros" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <div
+          data-tour="admin-auditoria-filtros"
+          class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-6"
+        >
           <fin-select
             [ngModel]="action()"
             (ngModelChange)="update('action', $event)"

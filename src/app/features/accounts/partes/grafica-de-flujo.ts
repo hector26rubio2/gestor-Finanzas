@@ -14,6 +14,7 @@ import { AccountsFachada } from '../accounts-fachada';
       [option]="fachada.flujoOption()"
       [hasData]="fachada.flujoConDatos()"
       [empty]="fachada.flujoVacio()"
+      [height]="280"
     >
       <fin-segmented
         finChartAcciones

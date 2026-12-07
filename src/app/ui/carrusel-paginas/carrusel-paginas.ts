@@ -17,6 +17,7 @@ import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon/icon';
 
 const TOLERANCIA_DE_SCROLL = 2;
+const MAXIMO_DE_PUNTOS = 6;
 
 export function alturaDeLasPaginas(alturas: readonly number[], pagina: number, porVista: number): number | null {
   const primera = Math.max(0, Math.min(pagina, alturas.length - porVista));
@@ -82,7 +83,7 @@ export class PaginaDirective {
     </div>
     @if (total() > 1) {
       <div
-        class="mt-1 flex flex-wrap items-center justify-center"
+        class="mt-1 flex flex-nowrap items-center justify-center"
         data-slot="carrusel-controles"
         role="group"
         [attr.aria-label]="i18n.t('carousel.pages')"
@@ -90,32 +91,41 @@ export class PaginaDirective {
         <button
           type="button"
           data-slot="carrusel-anterior"
-          class="hidden size-11 items-center justify-center rounded-full text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-30 pointer-fine:flex"
+          class="hidden size-11 min-h-11 min-w-11 items-center justify-center rounded-lg text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-30 pointer-fine:flex"
           [disabled]="pagina() <= 0"
           [attr.aria-label]="i18n.t('carousel.previous')"
           (click)="ir(pagina() - 1)"
         >
           <fin-icon name="previous" />
         </button>
-        @for (punto of puntos(); track punto.indice) {
-          <button
-            type="button"
-            data-slot="carrusel-punto"
-            class="flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring"
-            [attr.aria-label]="punto.etiqueta"
-            [attr.aria-current]="punto.indice === pagina() ? 'true' : null"
-            (click)="ir(punto.indice)"
+        @if (comoContador()) {
+          <span
+            data-slot="carrusel-contador"
+            class="min-w-16 px-2 text-center text-sm font-medium tabular-nums text-muted-foreground"
+            role="status"
+            >{{ pagina() + 1 }} / {{ total() }}</span
           >
-            <span
-              class="block h-2 rounded-full transition-all motion-reduce:transition-none"
-              [class]="punto.indice === pagina() ? 'w-6 bg-primary' : 'w-2 bg-muted-foreground/40'"
-            ></span>
-          </button>
+        } @else {
+          @for (punto of puntos(); track punto.indice) {
+            <button
+              type="button"
+              data-slot="carrusel-punto"
+              class="flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring"
+              [attr.aria-label]="punto.etiqueta"
+              [attr.aria-current]="punto.indice === pagina() ? 'true' : null"
+              (click)="ir(punto.indice)"
+            >
+              <span
+                class="block h-2 rounded-full transition-all motion-reduce:transition-none"
+                [class]="punto.indice === pagina() ? 'w-6 bg-primary' : 'w-2 bg-muted-foreground/40'"
+              ></span>
+            </button>
+          }
         }
         <button
           type="button"
           data-slot="carrusel-siguiente"
-          class="hidden size-11 items-center justify-center rounded-full text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-30 pointer-fine:flex"
+          class="hidden size-11 min-h-11 min-w-11 items-center justify-center rounded-lg text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-30 pointer-fine:flex"
           [disabled]="pagina() >= total() - 1"
           [attr.aria-label]="i18n.t('carousel.next')"
           (click)="ir(pagina() + 1)"
@@ -136,6 +146,7 @@ export class CarruselPaginasComponent {
   private readonly pista = viewChild.required<ElementRef<HTMLElement>>('pista');
   private readonly paginas = contentChildren(PaginaDirective, { descendants: true });
   protected readonly total = computed(() => this.paginas().length);
+  protected readonly comoContador = computed(() => this.total() > MAXIMO_DE_PUNTOS);
   protected destino: number | null = null;
   protected readonly altura = signal<number | null>(null);
 

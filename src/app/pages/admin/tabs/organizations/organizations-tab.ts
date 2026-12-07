@@ -107,7 +107,7 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
           </ng-template>
           <ng-template finCell="default" let-row>
             @if (store.isDefaultOrganization(row.raw)) {
-              <span hlmBadge>{{ i18n.t('admin.organizations.defaultBadge') }}</span>
+              <span hlmBadge variant="secondary">{{ i18n.t('admin.organizations.defaultBadge') }}</span>
             } @else if (canMakeDefault(row.raw)) {
               <button hlmBtn variant="ghost" size="sm" (click)="store.setDefaultOrganization(row.raw)">
                 {{ i18n.t('admin.organizations.makeDefault') }}
@@ -135,7 +135,7 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
                   variant="ghost"
                   size="icon-sm"
                   type="button"
-                  class="text-destructive"
+                  class="text-destructive max-[599px]:size-11"
                   [attr.aria-label]="i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
                   [attr.title]="i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
                   (click)="deleting.set(row.raw)"
@@ -143,8 +143,14 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
                   <fin-icon name="trash" />
                 </button>
               }
-              <button hlmBtn variant="outline" size="sm" (click)="managingId.set(row.raw.id)">
-                {{ i18n.t('admin.organizations.manage') }}
+              <button
+                hlmBtn
+                variant="outline"
+                size="sm"
+                class="flex-none whitespace-nowrap max-[599px]:min-h-11"
+                (click)="managingId.set(row.raw.id)"
+              >
+                <fin-icon name="edit" /> {{ i18n.t('admin.organizations.manage') }}
               </button>
             </span>
           </ng-template>

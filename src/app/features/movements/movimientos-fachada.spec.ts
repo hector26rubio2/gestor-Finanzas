@@ -5,7 +5,12 @@ import fr from '@core/i18n/fr';
 import pt from '@core/i18n/pt';
 import type { SeleccionDePeriodo } from '@ui/selector-periodo/periodo';
 import { movimiento, montarMovimientos } from './montaje-de-prueba';
-import { columnasOcultasConDetalle, movementsKpiHintKey, type MovementsKpi } from './movimientos-fachada';
+import {
+  columnasConOcultasPorDefecto,
+  columnasOcultasConDetalle,
+  movementsKpiHintKey,
+  type MovementsKpi,
+} from './movimientos-fachada';
 
 describe('pistas de los KPI de movimientos', () => {
   it('en modo API la pista dice que el dato es de la página cargada', () => {
@@ -148,5 +153,23 @@ describe('periodo y filtros de la fachada', () => {
     expect(ids(fachada).sort()).toEqual(['a', 'c', 'd']);
     fachada.limpiarFiltros();
     expect(ids(fachada)).toHaveLength(4);
+  });
+});
+
+describe('columnas visibles por defecto en escritorio', () => {
+  const columnas = [{ key: 'date' }, { key: 'account' }, { key: 'product' }, { key: 'effect' }, { key: 'financing' }];
+
+  it('en escritorio oculta producto, efecto y financiación sin quitarlas de la lista', () => {
+    const resultado = columnasConOcultasPorDefecto(columnas, 'expandido');
+    expect(resultado.map((c) => c.key)).toEqual(['date', 'account', 'product', 'effect', 'financing']);
+    expect(resultado.filter((c) => (c as { hidden?: boolean }).hidden).map((c) => c.key)).toEqual([
+      'product',
+      'effect',
+      'financing',
+    ]);
+  });
+
+  it('fuera de escritorio las deja como vienen', () => {
+    expect(columnasConOcultasPorDefecto(columnas, 'compacto')).toEqual(columnas);
   });
 });

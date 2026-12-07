@@ -198,7 +198,7 @@ import { StatusBarsComponent } from '../widgets/status-bars/status-bars';
                 <dt>Estado</dt>
                 <dd>
                   <span
-                    class="inline-block rounded-full border-[1.5px] px-3 py-1 text-xs font-bold"
+                    class="inline-block rounded-md border-[1.5px] px-3 py-1 text-xs font-bold"
                     [style.color]="f.indicatorStatus(widget()).color"
                     [style.border-color]="f.indicatorStatus(widget()).color"
                   >

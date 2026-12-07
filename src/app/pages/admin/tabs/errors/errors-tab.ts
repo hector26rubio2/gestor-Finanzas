@@ -32,7 +32,7 @@ import { AdminErrorsStore } from '@pages/admin/stores/admin-errors.store';
   ],
   host: { class: 'flex min-w-0 flex-col gap-4' },
   template: `
-    <section class="rounded-xl border border-border bg-card">
+    <section class="rounded-card border border-border bg-card">
       <header class="flex flex-wrap items-end justify-between gap-3 p-4">
         <div>
           <h2 class="text-base font-semibold">{{ i18n.t('admin.errors.title') }}</h2>

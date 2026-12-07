@@ -52,21 +52,6 @@ describe('Armazón: el menú y los formularios', () => {
     expect(componente.abreFormularioDeMovimiento()).toBe(true);
   });
 
-  it.each<[TamanoDePantalla, string, boolean]>([
-    ['expandido', 'dashboard', true],
-    ['expandido', 'movements', true],
-    ['medio', 'dashboard', true],
-    ['compacto', 'dashboard', false],
-    ['compacto', 'movements', false],
-    ['compacto', 'calendar', true],
-  ])('en %s y en /%s el botón de reportar se ofrece: %s', async (tamano, ruta, seOfrece) => {
-    const componente = montar(tamano).componentInstance;
-
-    await TestBed.inject(Router).navigateByUrl(`/${ruta}`);
-
-    expect(componente.ofreceReportar()).toBe(seOfrece);
-  });
-
   it.each([
     ['dashboard', 'Inicio'],
     ['calendar', 'Calendario'],

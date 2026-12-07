@@ -197,7 +197,7 @@ export class DatosDelTablero {
       if (esGasto(m) && (this.localCategory() === 'all' || m.category === this.localCategory()))
         totals.set(m.category, (totals.get(m.category) ?? 0) + montoDeGasto(m));
     const total = sumBy([...totals.values()], (value) => value),
-      colors = ['#115e59', '#e11d48', '#d97706', '#0ea5e9', '#65a30d', '#64748b'];
+      colors = ['#115e59', '#b45309', '#4d6f7a', '#9a3412', '#5f6f3a', '#64748b'];
     return [...totals]
       .sort((a, b) => b[1] - a[1])
       .map(([name, value], i) => ({

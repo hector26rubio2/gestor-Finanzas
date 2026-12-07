@@ -224,3 +224,21 @@ describe('formulario de inversión', () => {
     expect(fixture.componentInstance.modelo().amount).toBe(2_350_000);
   });
 });
+
+describe('formulario de gestión: aspecto', () => {
+  beforeEach(() => TestBed.resetTestingModule());
+
+  it('el pie permite envolver y sus botones miden 44 px en móvil', async () => {
+    await abrir('person');
+    const pie = document.body.querySelector('footer')!;
+
+    expect(pie.className).toContain('flex-wrap');
+    pie.querySelectorAll('button').forEach((boton) => expect(boton.className).toContain('max-[599px]:min-h-11'));
+  });
+
+  it('el color de categoría por defecto es de la paleta sobria', async () => {
+    const { componente } = await abrir('person');
+
+    expect(componente.modelo().color).toBe('#115e59');
+  });
+});

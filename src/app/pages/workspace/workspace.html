@@ -1,5 +1,6 @@
 <article
-  class="flex h-[calc(100dvh-112px)] min-h-[560px] flex-col gap-4 max-[599px]:h-auto max-[599px]:min-h-[calc(100dvh-100px)] max-[599px]:gap-3"
+  class="flex flex-col gap-4 max-[599px]:h-auto max-[599px]:min-h-[calc(100dvh-100px)] max-[599px]:gap-3"
+  [class]="page() === 'calendar' ? 'min-h-[max(560px,calc(100dvh-112px))]' : 'h-[calc(100dvh-112px)] min-h-[560px]'"
   data-page="workspace"
   [attr.data-section]="page()"
 >
@@ -11,7 +12,7 @@
         hlmBtn
         size="icon"
         type="button"
-        class="rounded-full"
+        class="rounded-lg"
         [attr.aria-label]="i18n.t('workspace.actions.newAccount')"
         (click)="store.form.set({ kind: 'account' })"
       >
@@ -22,7 +23,7 @@
         hlmBtn
         size="icon"
         type="button"
-        class="rounded-full"
+        class="rounded-lg"
         [attr.aria-label]="i18n.t('workspace.actions.newPerson')"
         (click)="store.form.set({ kind: 'person' })"
       >
@@ -33,7 +34,7 @@
         hlmBtn
         size="icon"
         type="button"
-        class="rounded-full"
+        class="rounded-lg"
         [attr.aria-label]="i18n.t('workspace.actions.newInvestment')"
         (click)="store.form.set({ kind: 'investment' })"
       >
@@ -45,7 +46,7 @@
         variant="outline"
         size="icon"
         type="button"
-        class="rounded-full"
+        class="rounded-lg"
         [attr.aria-label]="i18n.t('workspace.actions.exportCsv')"
         (click)="exportReport()"
       >
@@ -57,7 +58,7 @@
         variant="outline"
         size="icon"
         type="button"
-        class="rounded-full"
+        class="rounded-lg"
         [disabled]="!puedeMarcarTodas()"
         [attr.aria-label]="i18n.t('workspace.actions.markAllRead')"
         (click)="readAll()"

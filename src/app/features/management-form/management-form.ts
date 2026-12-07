@@ -74,7 +74,7 @@ export class ManagementFormComponent {
   });
   readonly modelo = signal<DatosDeGestion>({
     name: '',
-    color: '#4f46e5',
+    color: '#115e59',
     categoryType: 'expense',
     email: '',
     relationship: 'Otro',

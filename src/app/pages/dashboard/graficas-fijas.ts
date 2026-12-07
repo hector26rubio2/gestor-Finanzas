@@ -177,6 +177,15 @@ export function opcionDeDispersion(ctx: ContextoDeGrafica, movimientos: readonly
   };
 }
 
+const UMBRAL_COMPACTO = 100_000;
+
+function totalDelCentro(ctx: ContextoDeGrafica, total: number): string {
+  if (Math.abs(total) < UMBRAL_COMPACTO) return ctx.money(total);
+  const simbolo = ctx.money(0).replace(/[\d.,\s]/g, '');
+  const separador = simbolo.length > 1 ? ' ' : '';
+  return `${simbolo}${separador}${cifraCorta(total)}`;
+}
+
 export function opcionDeAnillo(
   ctx: ContextoDeGrafica,
   distribucion: readonly CategorySlice[],
@@ -199,7 +208,7 @@ export function opcionDeAnillo(
         center: ['30%', '50%'],
         avoidLabelOverlap: true,
         itemStyle: { borderColor: palette.surface, borderWidth: 2, borderRadius: 6 },
-        label: etiquetaDeCentro(palette, ctx.money(totalGasto), ctx.t('dashboard.widget.donut.totalLabel')),
+        label: etiquetaDeCentro(palette, totalDelCentro(ctx, totalGasto), ctx.t('dashboard.widget.donut.totalLabel')),
         emphasis: { label: { show: true }, scaleSize: 6 },
         data: reparto.map((categoria) => ({ name: categoria.name, value: categoria.value })),
       },
@@ -361,6 +370,38 @@ export function opcionDeHistograma(ctx: ContextoDeGrafica, cubetas: CubetasDeHis
         barMaxWidth: 34,
         itemStyle: { color: palette.accent, borderRadius: [4, 4, 0, 0] as [number, number, number, number] },
         data: conteo,
+      },
+    ],
+  };
+}
+
+export function opcionDeCategoriasDelResumen(
+  ctx: ContextoDeGrafica,
+  distribucion: readonly CategorySlice[],
+): ChartOption {
+  const { palette } = ctx;
+  const total = distribucion.reduce((suma, categoria) => suma + categoria.value, 0);
+  return {
+    tooltip: {
+      trigger: 'item' as const,
+      formatter: (parametro: { name: string; value: number; percent: number }) =>
+        parametro.name + '<br/><b>' + ctx.money(parametro.value) + '</b> · ' + parametro.percent + '%',
+    },
+    legend: { show: false },
+    series: [
+      {
+        type: 'pie' as const,
+        radius: ['60%', '84%'],
+        center: ['50%', '50%'],
+        avoidLabelOverlap: true,
+        itemStyle: { borderColor: palette.surface, borderWidth: 2, borderRadius: 6 },
+        label: etiquetaDeCentro(palette, totalDelCentro(ctx, total), ctx.t('summary.kpi.expense')),
+        labelLine: { show: false },
+        data: distribucion.map((categoria) => ({
+          name: categoria.name,
+          value: categoria.value,
+          itemStyle: { color: categoria.color },
+        })),
       },
     ],
   };

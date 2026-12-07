@@ -14,7 +14,7 @@
           variant="outline"
           size="icon"
           type="button"
-          class="size-[34px] rounded-full p-0 pointer-coarse:size-11 max-[599px]:order-1 max-[599px]:size-11"
+          class="size-9 rounded-lg p-0 pointer-coarse:size-11 max-[599px]:order-1 max-[599px]:size-11"
           data-tour="calendario-anterior"
           [attr.aria-label]="i18n.t('calendar.nav.prevAriaLabel')"
           (click)="shiftCalendar(-1)"
@@ -37,7 +37,7 @@
             variant="ghost"
             size="sm"
             type="button"
-            class="rounded-md px-2.5 max-[599px]:min-h-11 max-[599px]:flex-1 data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary"
+            class="h-7 rounded-md px-2.5 max-[599px]:min-h-11 max-[599px]:flex-1 data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary"
             [attr.data-active]="calendarView() === view.value"
             (click)="setCalendarView(view.value)"
           >
@@ -57,7 +57,7 @@
           hlmBtn
           variant="outline"
           type="button"
-          class="rounded-lg border-primary/30 text-primary max-[599px]:order-6 max-[599px]:min-h-11"
+          class="h-9 rounded-lg border-primary/30 text-primary max-[599px]:order-6 max-[599px]:min-h-11"
           data-tour="calendario-hoy"
           (click)="goCalendarToday()"
         >
@@ -68,7 +68,7 @@
           variant="outline"
           size="icon"
           type="button"
-          class="size-[34px] rounded-full p-0 pointer-coarse:size-11 max-[599px]:order-3 max-[599px]:size-11"
+          class="size-9 rounded-lg p-0 pointer-coarse:size-11 max-[599px]:order-3 max-[599px]:size-11"
           data-tour="calendario-siguiente"
           [attr.aria-label]="i18n.t('calendar.nav.nextAriaLabel')"
           (click)="shiftCalendar(1)"

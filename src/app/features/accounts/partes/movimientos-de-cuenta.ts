@@ -11,11 +11,13 @@ import { AccountsFachada } from '../accounts-fachada';
   imports: [FilaMovimientoComponent, RouterLink],
   host: { 'data-slot': 'movimientos-de-cuenta', class: 'block min-w-0' },
   template: `
-    <header class="mb-1 flex items-center justify-between gap-2">
-      <h3 class="min-w-0 text-base font-bold">{{ fachada.tituloDeMovimientos() }}</h3>
+    <header
+      class="mb-1 flex flex-wrap items-center justify-between gap-x-2 max-[599px]:flex-col max-[599px]:items-start max-[599px]:gap-0"
+    >
+      <h3 class="min-w-0 text-base font-bold" data-slot="titulo-de-movimientos">{{ fachada.tituloDeMovimientos() }}</h3>
       @if (puedeVer()) {
         <a
-          class="inline-flex min-h-11 shrink-0 items-center rounded-full px-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-ring"
+          class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-0 text-sm min-[600px]:px-2 font-semibold text-primary focus-visible:outline-2 focus-visible:outline-ring"
           routerLink="/movements"
           [queryParams]="verTodosParams()"
           >{{ i18n.t('accounts.detail.seeAll') }}</a

@@ -1,4 +1,4 @@
-<details class="grid gap-3 rounded-md bg-accent p-3" open>
+<details class="grid gap-3 border-t border-border pt-3" open>
   <summary class="cursor-pointer">
     <span class="text-xs font-semibold">{{ i18n.t('planning.sim.cashflow') }}</span>
     <small class="block text-xs text-muted-foreground"
@@ -86,6 +86,7 @@
           variant="outline"
           size="sm"
           type="button"
+          class="max-[599px]:min-h-11"
           (click)="sim.agregarCambio('ingreso')"
         >
           {{ i18n.t('planning.sim.flow.addIncome') }}
@@ -96,6 +97,7 @@
           variant="outline"
           size="sm"
           type="button"
+          class="max-[599px]:min-h-11"
           (click)="sim.agregarCambio('gasto')"
         >
           {{ i18n.t('planning.sim.flow.addExpense') }}
@@ -143,7 +145,14 @@
       <small class="col-span-full flex items-center justify-between text-xs text-muted-foreground">
         {{ i18n.t(cambio.tipo === 'ingreso' ? 'planning.sim.flow.incomeTag' : 'planning.sim.flow.expenseTag') }} · {{
         sim.etiquetaDeMes(cambio.desde) }}
-        <button hlmBtn variant="ghost" size="sm" type="button" (click)="sim.quitarCambio(cambio.id)">
+        <button
+          hlmBtn
+          variant="ghost"
+          size="sm"
+          type="button"
+          class="max-[599px]:min-h-11"
+          (click)="sim.quitarCambio(cambio.id)"
+        >
           {{ i18n.t('planning.sim.remove') }}
         </button>
       </small>

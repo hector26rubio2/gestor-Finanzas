@@ -8,6 +8,7 @@
         variant="outline"
         size="sm"
         type="button"
+        class="max-[599px]:min-h-11"
         [disabled]="!sim.hayDeudas()"
         (click)="sim.agregarEvento('abono')"
       >
@@ -19,6 +20,7 @@
         variant="outline"
         size="sm"
         type="button"
+        class="max-[599px]:min-h-11"
         [disabled]="!sim.hayDeudas()"
         (click)="sim.agregarEvento('tasa')"
       >
@@ -73,7 +75,14 @@
     }
     <small class="col-span-full flex items-center justify-between text-xs text-muted-foreground">
       {{ sim.etiquetaDeMes(evento.mes) }}
-      <button hlmBtn variant="ghost" size="sm" type="button" (click)="sim.quitarEvento(evento.id)">
+      <button
+        hlmBtn
+        variant="ghost"
+        size="sm"
+        type="button"
+        class="max-[599px]:min-h-11"
+        (click)="sim.quitarEvento(evento.id)"
+      >
         {{ i18n.t('planning.sim.remove') }}
       </button>
     </small>

@@ -26,6 +26,7 @@ describe('rejilla de indicadores', () => {
   it('en teléfono reparte todos en dos columnas, sin desplazamiento lateral y con nombre', () => {
     const franja = rejilla('compacto');
     expect(franja.classList).toContain('compacto:grid-cols-2');
+    expect(franja.className).toContain('compacto:*:last:odd:col-span-full');
     expect(franja.className).not.toContain('overflow-x');
     expect(franja.children).toHaveLength(2);
     expect(franja.getAttribute('role')).toBe('group');

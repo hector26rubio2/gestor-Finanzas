@@ -140,4 +140,23 @@ describe('Cuentas por dispositivo', () => {
     expect(raiz.querySelector('[data-tour="cuentas-tabla"]')).not.toBeNull();
     expect(raiz.querySelector('fin-panel-derecho [data-tour="cuentas-kpis"]')).not.toBeNull();
   });
+
+  it('móvil: el título de movimientos y el enlace «Ver todos» se apilan en vez de partir el título', async () => {
+    const { raiz } = await montar('compacto', 'movil');
+
+    const cabecera = raiz.querySelector('[data-slot="movimientos-de-cuenta"] header');
+    expect(cabecera).not.toBeNull();
+    expect(cabecera?.className).toContain('max-[599px]:flex-col');
+    expect(cabecera?.className).toContain('max-[599px]:items-start');
+  });
+
+  it('la deuda en tarjetas usa el tono neutro y no el rojo decorativo', async () => {
+    const { raiz } = await montar('compacto', 'movil');
+
+    const etiquetas = [...raiz.querySelectorAll('fin-indicador')].filter((nodo) =>
+      (nodo.textContent ?? '').includes('Deuda'),
+    );
+    expect(etiquetas.length).toBeGreaterThan(0);
+    etiquetas.forEach((nodo) => expect(nodo.innerHTML).not.toContain('bg-danger-soft'));
+  });
 });

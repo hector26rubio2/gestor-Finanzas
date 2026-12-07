@@ -12,7 +12,7 @@
   <div
     role="alert"
     data-testid="error-de-avisos"
-    class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm"
+    class="flex flex-wrap items-center justify-between gap-3 rounded-card border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm"
   >
     <span>{{ i18n.t('notifications.loadError') }}</span>
     <button hlmBtn variant="outline" size="sm" type="button" data-testid="reintentar-avisos" (click)="f.reintentar()">
@@ -35,21 +35,21 @@
         >
           {{ grupo.titulo }}
         </h2>
-        <ul class="grid overflow-hidden rounded-xl border border-border bg-card">
+        <ul class="grid divide-y divide-border overflow-hidden rounded-card border border-border bg-card">
           @for (n of grupo.elementos; track n.id) {
-          <li
-            class="relative flex items-start gap-3.5 border-b border-border px-4 py-3.5 transition-colors last:border-b-0 hover:bg-accent/40"
-            [class.bg-primary/5]="!n.read"
-          >
-            @if (!n.read) {
-            <span class="notification-dot" aria-hidden="true"></span>
-            }
+          <li class="flex items-start gap-3.5 px-4 py-3.5 transition-colors hover:bg-accent/40">
             <span
-              class="grid size-10 flex-none place-items-center rounded-lg [--icon-size:18px]"
+              class="relative grid size-10 flex-none place-items-center rounded-lg [--icon-size:18px]"
               [class]="n.read ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary'"
               aria-hidden="true"
             >
               <fin-icon [name]="f.icono(n)" />
+              @if (!n.read) {
+              <span
+                data-slot="punto-no-leido"
+                class="absolute -end-1 -top-1 size-2.5 rounded-full bg-primary ring-2 ring-card"
+              ></span>
+              }
             </span>
             <div class="grid min-w-0 flex-1 gap-0.5">
               <div class="flex items-baseline justify-between gap-x-3">
@@ -89,7 +89,7 @@
               variant="ghost"
               size="icon"
               type="button"
-              class="size-10 flex-none"
+              class="size-11 flex-none min-[600px]:size-10"
               [disabled]="f.marcando().has(n.id)"
               [title]="i18n.t('notifications.markReadButton')"
               [attr.aria-label]="i18n.t('notifications.markReadAria', { title: n.title })"
@@ -117,7 +117,7 @@
     </div>
     <fin-empty
       finVacio
-      class="rounded-xl border border-dashed border-border bg-card"
+      class="rounded-card border border-dashed border-border bg-card"
       icon="notifications"
       [title]="i18n.t('notifications.empty.title')"
       [detail]="f.filtro() === 'unread' ? i18n.t('notifications.emptyUnread') : i18n.t('notifications.empty')"

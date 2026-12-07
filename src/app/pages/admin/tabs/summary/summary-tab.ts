@@ -38,14 +38,14 @@ interface SummaryKpi {
       tabindex="0"
       role="region"
       [attr.aria-label]="i18n.t('kpi.grid.label')"
-      class="no-scrollbar grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 max-[599px]:flex max-[599px]:snap-x max-[599px]:snap-mandatory max-[599px]:overflow-x-auto"
+      class="no-scrollbar grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 min-[600px]:max-[1279px]:grid-cols-6 xl:grid-cols-5 max-[599px]:flex max-[599px]:snap-x max-[599px]:snap-mandatory max-[599px]:overflow-x-auto"
     >
       @for (kpi of kpis(); track kpi.label) {
         <article
-          class="flex items-center gap-4 rounded-xl border border-border bg-card px-5 py-4 max-[599px]:min-w-[78%] max-[599px]:snap-center max-[599px]:px-4 max-[599px]:py-3"
+          class="flex items-center gap-4 rounded-card border border-border bg-card px-5 py-4 min-[600px]:max-[1279px]:col-span-2 min-[600px]:max-[1279px]:nth-[n+4]:col-span-3 max-[599px]:min-w-[78%] max-[599px]:snap-center max-[599px]:px-4 max-[599px]:py-3"
         >
           <span
-            class="grid size-11 shrink-0 place-items-center rounded-xl"
+            class="grid size-11 shrink-0 place-items-center rounded-lg"
             [class]="kpi.warn ? 'bg-warning/15 text-warning' : 'bg-accent text-primary'"
           >
             <fin-icon [name]="kpi.icon" class="[--icon-size:22px]" />
@@ -98,7 +98,7 @@ interface SummaryKpi {
           [rows]="userRows()"
           [selectable]="false"
           [toolbar]="false"
-          [pageSize]="6"
+          [pageSize]="10"
           [tableLabel]="i18n.t('admin.summary.users.title')"
         >
           <ng-template finCell="user" let-row>
@@ -120,11 +120,8 @@ interface SummaryKpi {
         </fin-table>
       </app-admin-grid>
     </app-admin-panel>
-    <section
-      class="grid items-stretch gap-4 xl:grid-cols-2 max-[599px]:hidden min-[600px]:max-[1199px]:flex min-[600px]:max-[1199px]:snap-x min-[600px]:max-[1199px]:overflow-x-auto"
-    >
+    <section class="grid items-stretch gap-4 xl:grid-cols-2 max-[599px]:hidden">
       <app-admin-panel
-        class="min-[600px]:max-[1199px]:min-w-[34rem] min-[600px]:max-[1199px]:snap-start"
         [title]="i18n.t('admin.summary.organizations.title')"
         [subtitle]="i18n.t('admin.summary.organizations.subtitle')"
       >
@@ -143,7 +140,7 @@ interface SummaryKpi {
             <ng-template finCell="organization" let-row>
               <b class="text-sm">{{ row.raw.name }}</b>
               @if (row.raw.isDefault) {
-                <span hlmBadge class="ms-2">{{ i18n.t('admin.organizations.defaultBadge') }}</span>
+                <span hlmBadge variant="secondary" class="ms-2">{{ i18n.t('admin.organizations.defaultBadge') }}</span>
               }
             </ng-template>
             <ng-template finCell="status" let-row>
@@ -153,7 +150,6 @@ interface SummaryKpi {
         </app-admin-grid>
       </app-admin-panel>
       <app-admin-panel
-        class="min-[600px]:max-[1199px]:min-w-[34rem] min-[600px]:max-[1199px]:snap-start"
         [title]="i18n.t('admin.summary.recentActivity.title')"
         [subtitle]="i18n.t('admin.summary.recentActivity.subtitle')"
       >

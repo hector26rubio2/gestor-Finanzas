@@ -12,7 +12,7 @@ import { I18nService } from '@core/i18n';
   templateUrl: './sin-seccion.html',
   host: {
     class:
-      'mx-auto my-12 grid max-w-[60ch] justify-items-start gap-3 rounded-lg border border-border bg-card p-8 text-foreground',
+      'mx-auto mt-6 mb-0 grid max-w-[60ch] justify-items-start gap-3 rounded-card border border-border bg-card p-8 text-foreground',
   },
 })
 export class SinSeccionComponent {

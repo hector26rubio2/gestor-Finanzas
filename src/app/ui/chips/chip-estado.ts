@@ -16,7 +16,7 @@ const CLASES: Readonly<Record<TonoDeEstado, string>> = {
   host: { class: 'inline-flex' },
   template: `<span
     data-slot="chip-estado"
-    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap"
+    class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap"
     [class]="clase()"
     ><ng-content
   /></span>`,

@@ -58,7 +58,7 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
           *hlmDialogPortal="let ctx"
           [showCloseButton]="false"
           data-superficie="dialogo"
-          class="finance-form-dialog flex max-h-[calc(100dvh-2rem)] w-[min(48rem,calc(100vw-2rem))] max-w-none flex-col gap-0 p-0 sm:max-w-none"
+          class="finance-form-dialog flex bg-card max-h-[calc(100dvh-2rem)] w-[min(48rem,calc(100vw-2rem))] max-w-none flex-col gap-0 p-0 sm:max-w-none"
         >
           <header class="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-5">
             <h2 hlmDialogTitle class="text-lg font-semibold">{{ title() }}</h2>
@@ -79,7 +79,7 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
           data-superficie="hoja"
           [style.width]="ladoDeHoja() === 'right' ? ANCHO_DE_HOJA : null"
           [style.height]="ladoDeHoja() === 'bottom' ? ALTO_DE_HOJA_INFERIOR : null"
-          class="w-full gap-0 p-0 data-[side=bottom]:rounded-t-2xl data-[side=right]:sm:max-w-none"
+          class="w-full gap-0 p-0 data-[side=bottom]:rounded-t-card data-[side=right]:sm:max-w-none"
         >
           <header class="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-4">
             <h2 hlmSheetTitle class="text-lg font-semibold">{{ title() }}</h2>

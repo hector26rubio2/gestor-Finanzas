@@ -8,7 +8,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { Pantalla } from '@ui/pantalla';
-import { AccountsFachada } from './accounts-fachada';
+import { AccountsFachada, partirEtiqueta } from './accounts-fachada';
 import { AccountsTabComponent } from './accounts-tab';
 
 const cuenta = (id: string, type: Account['type'], opening: number): Account => ({
@@ -126,5 +126,30 @@ describe('Cuentas, flujo de gasto', () => {
 
     expect(component.vistaDeFlujo()).toBe('debt');
     expect(component.flujoConDatos()).toBe(false);
+  });
+});
+
+const SALTO = String.fromCharCode(10);
+
+describe('etiquetas del gráfico de saldos', () => {
+  it('deja intactos los nombres cortos', () => {
+    expect(partirEtiqueta('Ahorros')).toBe('Ahorros');
+  });
+
+  it('parte los nombres largos en dos líneas en vez de cortarlos', () => {
+    expect(partirEtiqueta('Ahorros de prueba')).toBe(['Ahorros de', 'prueba'].join(SALTO));
+  });
+
+  it('solo abrevia la segunda línea si aun así no cabe', () => {
+    const partida = partirEtiqueta('Cuenta de ahorros programados para vacaciones');
+    const lineas = partida.split(SALTO);
+    expect(lineas).toHaveLength(2);
+    expect(lineas[0]).toBe('Cuenta de');
+    expect(lineas[1].length).toBeLessThanOrEqual(14);
+    expect(lineas[1].endsWith('…')).toBe(true);
+  });
+
+  it('corta una palabra única más larga que la línea', () => {
+    expect(partirEtiqueta('Superlongacuentadeahorros')).toBe(['Superlongacuen', 'tadeahorros'].join(SALTO));
   });
 });

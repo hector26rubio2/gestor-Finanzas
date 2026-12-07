@@ -288,3 +288,21 @@ describe('formulario de movimiento: errores por campo de la API', () => {
     expect(componente.errores.de('description')).toBe('Mal');
   });
 });
+
+describe('formulario de movimiento sin tipo elegido', () => {
+  it('el mensaje de ayuda queda pegado al segmentado y sin hueco propio', async () => {
+    prepararFormulario();
+    const store = TestBed.inject(AppStore);
+    store.form.set({ kind: '' } as never);
+    const fixture = TestBed.createComponent(MovementFormComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const ayuda = document.body.querySelector<HTMLElement>('[data-slot="ayuda-de-tipo"]');
+    expect(ayuda).not.toBeNull();
+    expect(ayuda!.className).not.toContain('py-[22px]');
+    expect(ayuda!.className).toContain('-mt-2');
+    fixture.destroy();
+  });
+});

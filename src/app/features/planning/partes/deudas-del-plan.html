@@ -7,6 +7,7 @@
       variant="outline"
       size="sm"
       type="button"
+      class="max-[599px]:min-h-11"
       (click)="sim.agregarDeuda()"
     >
       {{ i18n.t('planning.sim.debt.add') }}
@@ -70,7 +71,14 @@
         (ngModelChange)="sim.renombrarHipotetica(deuda.id, $event)"
         [attr.aria-label]="i18n.t('planning.sim.debt.name')"
       />
-      <button hlmBtn variant="ghost" size="sm" type="button" (click)="sim.quitarHipotetica(deuda.id)">
+      <button
+        hlmBtn
+        variant="ghost"
+        size="sm"
+        type="button"
+        class="max-[599px]:min-h-11"
+        (click)="sim.quitarHipotetica(deuda.id)"
+      >
         {{ i18n.t('planning.sim.remove') }}
       </button>
     </div>

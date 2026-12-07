@@ -100,7 +100,7 @@ export function iconoDeKpi(formula: KpiFormula): IconName {
 
 export function tonoDeKpi(formula: KpiFormula): 'accent' | 'success' | 'danger' {
   if (FORMULAS_DE_INGRESO.includes(formula)) return 'success';
-  if (FORMULAS_DE_GASTO.includes(formula)) return 'danger';
+  if (formula === 'expense') return 'danger';
   return 'accent';
 }
 

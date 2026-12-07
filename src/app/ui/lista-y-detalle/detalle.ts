@@ -35,7 +35,9 @@ import { ListaYDetalleComponent } from './lista-y-detalle';
             <fin-icon name="close" />
           </button>
         </header>
-        <div class="min-h-0 flex-1 overflow-y-auto p-4 [&_button]:min-h-11">
+        <div
+          class="min-h-0 flex-1 overflow-y-auto p-4 [&_button]:min-h-11 [&_dl]:grid [&_dl]:grid-cols-[minmax(0,auto)_minmax(0,1fr)] [&_dl]:items-baseline [&_dl]:gap-x-3 [&_dl]:gap-y-1.5 [&_dt]:text-xs [&_dt]:font-normal [&_dt]:text-muted-foreground [&_dd]:m-0 [&_dd]:min-w-0 [&_dd]:text-sm [&_dd]:font-medium [&_dd]:text-foreground"
+        >
           <ng-container [ngTemplateOutlet]="cuerpo" />
         </div>
       </aside>

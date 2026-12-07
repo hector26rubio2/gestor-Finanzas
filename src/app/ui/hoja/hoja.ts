@@ -13,7 +13,7 @@ import { IconComponent } from '@ui/icon/icon';
         *hlmSheetPortal="let ctx"
         [showCloseButton]="false"
         data-slot="hoja-contenido"
-        class="max-h-[90dvh] gap-0 rounded-t-3xl border-border bg-card p-0 text-card-foreground shadow-2xl"
+        class="max-h-[90dvh] gap-0 rounded-t-card border-t border-border bg-card p-0 text-card-foreground"
       >
         <div
           data-slot="hoja-asa"
@@ -29,7 +29,7 @@ import { IconComponent } from '@ui/icon/icon';
             type="button"
             hlmSheetClose
             data-slot="hoja-cerrar"
-            class="size-11 rounded-full"
+            class="size-11 rounded-lg"
             [attr.aria-label]="i18n.t('sheet.close')"
           >
             <fin-icon name="close" />

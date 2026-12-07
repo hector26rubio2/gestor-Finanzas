@@ -273,12 +273,12 @@ describe('tabla de datos: columnas con ajuste de texto', () => {
     expect(celda.classList).toContain('whitespace-normal');
   });
 
-  it('recorta el texto a una línea en tableta para que la fila no crezca', () => {
+  it('recorta el texto a dos líneas en lugar de una', () => {
     const fixture = TestBed.createComponent(WrapSecondHostComponent);
     fixture.detectChanges();
     const recorte = (fixture.nativeElement as HTMLElement).querySelector('tbody td span[title]') as HTMLElement;
     expect(recorte.classList).toContain('line-clamp-2');
-    expect(recorte.classList).toContain('tableta:line-clamp-1');
+    expect(recorte.classList).not.toContain('tableta:line-clamp-1');
     expect(recorte.getAttribute('title')).toBe(String(rows[0]['name']));
   });
 });
@@ -329,5 +329,13 @@ describe('tabla de datos: fallo de carga', () => {
     const raiz = fixture.nativeElement as HTMLElement;
     expect(raiz.querySelector('tbody [role=alert]')).toBeNull();
     expect(raiz.querySelector('tbody')!.textContent).toContain('No hay registros');
+  });
+
+  it('el contenedor de desplazamiento muestra sombra de borde cuando desborda', () => {
+    const fixture = TestBed.createComponent(WrapSecondHostComponent);
+    fixture.detectChanges();
+    const zona = (fixture.nativeElement as HTMLElement).querySelector('[data-testid=table-scroll]') as HTMLElement;
+    expect(zona.className).toContain('overflow-auto');
+    expect(zona.className).toContain('no-repeat_scroll');
   });
 });

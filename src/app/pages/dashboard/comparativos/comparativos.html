@@ -7,8 +7,8 @@
         <th scope="col" class="py-1 text-left font-medium">
           <span class="sr-only">{{ i18n.t('summary.variation.title') }}</span>
         </th>
-        <th scope="col" class="py-1 text-right font-medium">{{ i18n.t('summary.variation.previous') }}</th>
-        <th scope="col" class="py-1 text-right font-medium">{{ i18n.t('summary.variation.lastYear') }}</th>
+        <th scope="col" class="py-1 pl-2 text-right font-medium">{{ i18n.t('summary.variation.previous') }}</th>
+        <th scope="col" class="py-1 pl-2 text-right font-medium">{{ i18n.t('summary.variation.lastYear') }}</th>
       </tr>
     </thead>
     <tbody>
@@ -16,13 +16,13 @@
       <tr class="border-t border-border">
         <th scope="row" class="py-2 text-left text-sm font-medium">{{ fila.etiqueta }}</th>
         <td
-          class="py-2 text-right text-sm font-semibold tabular-nums"
+          class="py-2 pl-2 text-right text-sm font-semibold whitespace-nowrap tabular-nums"
           [class]="claseDeVariacion(fila.contraPeriodo, fila.subirEsBueno)"
         >
           {{ porcentajeConSigno(fila.contraPeriodo) }}
         </td>
         <td
-          class="py-2 text-right text-sm font-semibold tabular-nums"
+          class="py-2 pl-2 text-right text-sm font-semibold whitespace-nowrap tabular-nums"
           [class]="claseDeVariacion(fila.contraAnio, fila.subirEsBueno)"
         >
           {{ porcentajeConSigno(fila.contraAnio) }}

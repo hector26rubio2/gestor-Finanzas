@@ -23,7 +23,7 @@ import { DashboardFachada } from '../dashboard-fachada';
               hlmBtn
               variant="ghost"
               size="sm"
-              class="min-h-11 rounded-full text-primary"
+              class="min-h-11 rounded-lg text-primary"
               routerLink="/movements"
               [queryParams]="f.verTodosParams()"
               >{{ f.i18n.t('dashboard.recent.seeAll') }}<fin-icon name="next"
@@ -81,7 +81,7 @@ import { DashboardFachada } from '../dashboard-fachada';
                           [style.color]="fila.color"
                           ><fin-category-icon [icon]="fila.icon"
                         /></span>
-                        <span class="min-w-0 truncate">{{ fila.description }}</span>
+                        <span class="line-clamp-2 min-w-0 break-words">{{ fila.description }}</span>
                       </button>
                     </td>
                     <td class="px-2 py-2.5">{{ fila.account }}</td>

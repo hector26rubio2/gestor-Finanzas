@@ -105,7 +105,7 @@
       @for (desde of indicadores; track desde) {
       <div
         finPagina
-        class="grid grid-cols-2 items-start gap-3 [&_.truncate]:overflow-visible [&_.truncate]:text-clip [&_.truncate]:whitespace-normal [&_.truncate]:break-words"
+        class="grid grid-cols-2 items-start gap-3 [&_.truncate]:line-clamp-2 [&_.truncate]:whitespace-normal [&_.truncate]:break-words"
       >
         <fin-cuentas-indicadores [desde]="desde" [cantidad]="2" disposicion="apilada" />
       </div>

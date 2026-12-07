@@ -90,7 +90,7 @@
     } @if (modelo().type === 'credit') {
     <ng-container *ngTemplateOutlet="camposDeCredito" />
     } @if (modelo().type !== 'credit') {
-    <p class="col-span-full rounded-[10px] bg-accent p-3 text-xs max-[500px]:col-auto">
+    <p class="col-span-full rounded-lg border border-border bg-card p-3 text-xs max-[500px]:col-auto">
       {{ i18n.t('form.account.hint.opening') }}
     </p>
     } } @if (esTarjeta()) {
@@ -234,13 +234,14 @@
     } @if (error()) {
     <p class="col-span-full text-destructive max-[500px]:col-auto" role="alert">{{ error() }}</p>
     }
-    <footer finAcciones class="col-span-full flex justify-end gap-2.5 max-[500px]:col-auto">
-      <button hlmBtn variant="outline" size="lg" type="button" (click)="closed()">
+    <footer finAcciones class="col-span-full flex flex-wrap justify-end gap-2 max-[500px]:col-auto">
+      <button hlmBtn variant="outline" size="lg" class="max-[599px]:min-h-11" type="button" (click)="closed()">
         <fin-icon name="close" /> {{ i18n.t('form.actions.cancel') }}</button
       ><button
         data-tour="form-cuenta-guardar"
         hlmBtn
         size="lg"
+        class="max-[599px]:min-h-11"
         type="submit"
         [disabled]="actions.isRunning(saveActionKey)"
       >

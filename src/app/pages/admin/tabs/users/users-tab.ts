@@ -71,6 +71,7 @@ import { UserSheetComponent } from './user-sheet';
                 hlmBtn
                 variant="outline"
                 size="sm"
+                class="flex-none whitespace-nowrap max-[599px]:min-h-11"
                 [attr.aria-label]="i18n.t('admin.organizations.manage') + ': ' + row.raw.displayName"
                 (click)="$event.stopPropagation(); open(row.id)"
               >

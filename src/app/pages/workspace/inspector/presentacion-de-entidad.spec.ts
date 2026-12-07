@@ -90,10 +90,7 @@ describe('presentarEntidad', () => {
     expect(presentacion.titulo).toBe('workspace.inspector.title.day|{"date":"largo:2026-10-01"}');
     expect(presentacion.subtitulo).toBe('workspace.inspector.defaultSubtitle');
     expect(presentacion.monto).toBe('workspace.inspector.operationsCount|{"count":3}');
-    expect(presentacion.hechos).toEqual([
-      ['workspace.inspector.facts.date', '2026-10-01'],
-      ['workspace.inspector.facts.operations', '3'],
-    ]);
+    expect(presentacion.hechos).toEqual([]);
   });
 
   it('persona: nombre, balance a favor y hechos de deudas', () => {

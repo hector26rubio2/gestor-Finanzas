@@ -61,6 +61,22 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelector('[data-slot="panel-derecho"]')).toBeNull();
   });
 
+  it('móvil y tableta: buscador y botón de filtros usan rounded-lg, no rounded-full', async () => {
+    const movil = (await montarMovimientos('compacto')).raiz;
+    expect(movil.querySelector('[data-slot="abrir-filtros"]')!.className).toContain('rounded-lg');
+    expect(movil.querySelector('[data-slot="abrir-filtros"]')!.className).not.toContain('rounded-full');
+    expect(movil.querySelector('fin-search-field')!.className).not.toContain('rounded-full');
+    const tableta = (await montarMovimientos('medio')).raiz;
+    expect(tableta.querySelector('fin-search-field')!.className).not.toContain('rounded-full');
+  });
+
+  it('escritorio: la barra de filtros fija altura y radio homogéneos', async () => {
+    const { raiz } = await montarMovimientos('expandido');
+    const barra = raiz.querySelector('[data-slot="barra-de-herramientas"]')!;
+    expect(barra.className).toContain('[&_button]:min-h-10');
+    expect(barra.className).toContain('[&_button]:rounded-lg');
+  });
+
   it('escritorio: los indicadores completos se despliegan a pedido', async () => {
     const { raiz, cambios } = await montarMovimientos('expandido');
     expect(raiz.querySelector('[data-slot="indicadores-escritorio"]')).toBeNull();

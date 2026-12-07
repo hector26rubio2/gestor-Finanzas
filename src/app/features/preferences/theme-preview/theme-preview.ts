@@ -13,7 +13,7 @@ const BARRAS = [42, 68, 55, 80, 47, 90, 62];
   host: { class: 'block' },
   template: `
     <div
-      class="grid min-h-[340px] grid-cols-[132px_minmax(0,1fr)] overflow-hidden rounded-xl border border-border bg-background font-sans text-foreground shadow-sm max-[520px]:grid-cols-1"
+      class="grid min-h-[340px] grid-cols-[132px_minmax(0,1fr)] overflow-hidden rounded-lg bg-background font-sans text-foreground max-[520px]:grid-cols-1"
       [style]="estilo()"
       role="img"
       [attr.aria-label]="i18n.t('preferences.preview.ariaLabel')"
@@ -40,12 +40,12 @@ const BARRAS = [42, 68, 55, 80, 47, 90, 62];
           <div class="rounded-lg border border-border bg-card p-2.5">
             <small class="text-xs text-muted-foreground">{{ i18n.t('preferences.preview.balance') }}</small>
             <b class="block text-sm">$12,4 M</b>
-            <span hlmBadge class="mt-1 text-xs">+8,4 %</span>
+            <span hlmBadge class="mt-1 rounded-md text-xs">+8,4 %</span>
           </div>
           <div class="rounded-lg border border-border bg-card p-2.5">
             <small class="text-xs text-muted-foreground">{{ i18n.t('preferences.preview.expenses') }}</small>
             <b class="block text-sm text-destructive">$3,1 M</b>
-            <span hlmBadge variant="secondary" class="mt-1 text-xs">-2,1 %</span>
+            <span hlmBadge variant="secondary" class="mt-1 rounded-md text-xs">-2,1 %</span>
           </div>
           <div class="rounded-lg border border-border bg-muted p-2.5">
             <small class="text-xs text-muted-foreground">{{ i18n.t('preferences.preview.savings') }}</small>

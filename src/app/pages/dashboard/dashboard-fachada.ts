@@ -2,7 +2,8 @@ import { BudgetsStore, crearGastoPorCategoria, rangoDelMes } from '@features/bud
 import { filasDePresupuesto } from '@shared/presupuestos';
 import { tasaDeAhorro as tasaDeAhorroDe } from '@shared/resumen-del-periodo';
 import { compactMoney } from '@shared/utils';
-import { anillo, lineasDeFlujo } from '@ui/chart';
+import { lineasDeFlujo } from '@ui/chart';
+import { opcionDeCategoriasDelResumen } from './graficas-fijas';
 import { TipoDeImporte, agruparPorDia } from '@ui/fila-movimiento';
 import { aEscalaDelTablero, deEscalaDelTablero, type SeleccionDePeriodo } from '@ui/selector-periodo/periodo';
 import { esGasto, esIngreso } from '@core/state';
@@ -504,31 +505,9 @@ export class DashboardFachada extends DashboardKpis {
       (valor) => compactMoney(valor, this.store.preferences().locale),
     );
   });
-  readonly graficaDeCategorias = computed(() => {
-    const distribucion = this.categoryDistribution();
-    const total = distribucion.reduce((suma, categoria) => suma + categoria.value, 0);
-    const base = anillo(
-      this.temaGrafica.palette(),
-      distribucion.map((categoria) => ({ nombre: categoria.name, valor: categoria.value })),
-      (valor) => this.store.money(valor),
-      { valor: this.store.money(total), etiqueta: this.i18n.t('summary.kpi.expense') },
-    ) as unknown as { series: Record<string, unknown>[] } & Record<string, unknown>;
-    return {
-      ...base,
-      legend: { show: false },
-      media: undefined,
-      series: base.series.map((serie) => ({
-        ...serie,
-        center: ['50%', '50%'],
-        radius: ['60%', '84%'],
-        data: distribucion.map((categoria) => ({
-          name: categoria.name,
-          value: categoria.value,
-          itemStyle: { color: categoria.color },
-        })),
-      })),
-    };
-  });
+  readonly graficaDeCategorias = computed(() =>
+    opcionDeCategoriasDelResumen(this.contextoDeGrafica(), this.categoryDistribution()),
+  );
 
   private readonly inyector = inject(Injector);
   private almacenDePresupuestos?: BudgetsStore;

@@ -78,7 +78,7 @@ export class PeopleTabComponent {
     { key: 'payment', label: this.i18n.t('people.column.payment') },
   ]);
   readonly peopleRows = computed(() =>
-    this.people.personas().map((p) => ({
+    this.personasVisibles().map((p) => ({
       id: p.id,
       name: p.name,
       kind: this.i18n.t(p.kind === 'institution' ? 'people.kind.institution' : 'people.kind.person'),
