@@ -108,3 +108,25 @@ test('ningún texto de la aplicación baja de 12 px, tampoco en densidad compact
 test('la letra pequeña del navegador nunca baja de 12 px', () => {
   assert.match(estilos, /\bsmall\s*\{\s*font-size:\s*max\(12px,/);
 });
+
+const hojasDeEstilo = readdirSync(join(fuentes, 'app'), { recursive: true })
+  .map(String)
+  .filter((ruta) => ruta.endsWith('.css'))
+  .map((ruta) => ({ ruta, texto: readFileSync(join(fuentes, 'app', ruta), 'utf8') }));
+
+test('ningún estilo de módulo pinta degradados del acento ni sombras teñidas del acento', () => {
+  const hallazgos = hojasDeEstilo.flatMap(({ ruta, texto }) =>
+    [
+      ...texto.matchAll(/linear-gradient\([^;]*var\(--accent\)[^;]*;/g),
+      ...texto.matchAll(/box-shadow:\s*0\s+\d+px[^;]*var\(--accent\)[^;]*;/g),
+    ].map(([regla]) => `${ruta} ${regla}`),
+  );
+  assert.deepEqual(hallazgos, []);
+});
+
+test('los radios de los módulos salen del token de radio', () => {
+  const fijos = hojasDeEstilo.flatMap(({ ruta, texto }) =>
+    [...texto.matchAll(/border-radius:\s*[\d.]+rem/g)].map(([regla]) => `${ruta} ${regla}`),
+  );
+  assert.deepEqual(fijos, []);
+});

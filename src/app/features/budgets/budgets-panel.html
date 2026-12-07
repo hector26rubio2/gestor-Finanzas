@@ -35,10 +35,10 @@
       </div>
     </dl>
     }
-    <ul class="grid gap-2" [attr.aria-label]="i18n.t('budgets.title')">
+    <ul class="grid divide-y divide-border border-y border-border" [attr.aria-label]="i18n.t('budgets.title')">
       @for (fila of filas(); track fila.categoria.id) {
       <li
-        class="grid gap-3 rounded-md border border-border px-3 py-3 md:grid-cols-[minmax(11rem,15rem)_minmax(0,1fr)_auto] md:items-center"
+        class="grid gap-3 py-3.5 md:grid-cols-[minmax(11rem,15rem)_minmax(0,1fr)_auto] md:items-center"
         [attr.data-categoria]="fila.categoria.name"
       >
         <div class="flex min-w-0 items-center gap-2.5">

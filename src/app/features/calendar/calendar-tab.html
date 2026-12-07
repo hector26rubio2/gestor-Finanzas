@@ -26,7 +26,7 @@
           ><strong class="block font-display text-base first-letter:uppercase">{{ calendarTitle() }}</strong>
         </div>
         <div
-          class="no-scrollbar flex rounded-full border border-border bg-background p-[3px] max-[599px]:order-4 max-[599px]:col-span-3 max-[599px]:w-full max-[599px]:overflow-x-auto"
+          class="no-scrollbar flex rounded-lg border border-border bg-background p-[3px] max-[599px]:order-4 max-[599px]:col-span-3 max-[599px]:w-full max-[599px]:overflow-x-auto"
           role="group"
           data-tour="calendario-vistas"
           [attr.aria-label]="i18n.t('calendar.nav.scaleAriaLabel')"
@@ -37,7 +37,7 @@
             variant="ghost"
             size="sm"
             type="button"
-            class="rounded-full px-2.5 max-[599px]:min-h-11 max-[599px]:flex-1 data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary"
+            class="rounded-md px-2.5 max-[599px]:min-h-11 max-[599px]:flex-1 data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary"
             [attr.data-active]="calendarView() === view.value"
             (click)="setCalendarView(view.value)"
           >
@@ -57,7 +57,7 @@
           hlmBtn
           variant="outline"
           type="button"
-          class="rounded-full border-primary/30 text-primary max-[599px]:order-6 max-[599px]:min-h-11"
+          class="rounded-lg border-primary/30 text-primary max-[599px]:order-6 max-[599px]:min-h-11"
           data-tour="calendario-hoy"
           (click)="goCalendarToday()"
         >

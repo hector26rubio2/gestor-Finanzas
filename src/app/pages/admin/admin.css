@@ -23,7 +23,7 @@
   min-height: 3.25rem;
   padding: 0 0.875rem;
   border: 1px solid var(--border);
-  border-radius: 0.875rem;
+  border-radius: var(--radius);
   background: var(--card);
 }
 
@@ -39,9 +39,8 @@
 .admin-members {
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 1rem;
+  border-radius: calc(var(--radius) + 2px);
   background: var(--card);
-  box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 7%, transparent);
 }
 
 .admin-members > header {
@@ -100,14 +99,10 @@
   color: var(--muted-foreground);
 }
 
-[data-page='admin'] > nav {
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 5%, transparent);
-}
-
 [data-page='admin'] > nav button[data-active='true'] {
-  color: var(--accent-contrast);
-  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #a45cff));
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--text);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 @media (min-width: 600px) {
@@ -126,7 +121,7 @@
   }
 
   [data-page='admin'] > nav {
-    border-radius: 0.875rem;
+    border-radius: var(--radius);
   }
 }
 

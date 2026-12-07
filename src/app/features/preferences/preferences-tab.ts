@@ -142,9 +142,9 @@ export class PreferencesTabComponent implements OnInit {
   rolInvitado = '';
 
   private readonly themeDefs = [
-    { id: 'system', key: 'preferences.theme.system', preview: 'linear-gradient(135deg,#fff 50%,#191d33 50%)' },
-    { id: 'light', key: 'preferences.theme.light', preview: 'linear-gradient(135deg,#fff 50%,#6d28d9 50%)' },
-    { id: 'dark', key: 'preferences.theme.dark', preview: 'linear-gradient(135deg,#14172a 50%,#818cf8 50%)' },
+    { id: 'system', key: 'preferences.theme.system', preview: 'linear-gradient(135deg,#fff 50%,#161a1a 50%)' },
+    { id: 'light', key: 'preferences.theme.light', preview: 'linear-gradient(135deg,#fff 50%,#115e59 50%)' },
+    { id: 'dark', key: 'preferences.theme.dark', preview: 'linear-gradient(135deg,#161a1a 50%,#6cc7b8 50%)' },
     { id: 'ocean', key: 'preferences.theme.ocean', preview: 'linear-gradient(135deg,#0a2033 50%,#38bdf8 50%)' },
     { id: 'sand', key: 'preferences.theme.sand', preview: 'linear-gradient(135deg,#fffaf2 50%,#a24f2a 50%)' },
     { id: 'berry', key: 'preferences.theme.berry', preview: 'linear-gradient(135deg,#301a37 50%,#f0abfc 50%)' },
