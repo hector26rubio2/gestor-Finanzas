@@ -21,7 +21,7 @@ export function barras(pedido: Pedido, horizontal: boolean): ChartOption {
   const { palette } = entorno;
   const formato = formatoDe(pedido);
   const datos = agregar(movs, dimensionDe(config), medidaDe(config), entorno.ctx).slice(0, limiteDe(config, 14));
-  const variante = config.variant ?? 'gradient';
+  const variante = config.variant ?? 'rounded';
   const etiquetas = datos.map((d) => d.label);
   const color = palette.accent;
   return {

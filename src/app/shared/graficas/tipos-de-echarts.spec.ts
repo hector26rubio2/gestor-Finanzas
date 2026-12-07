@@ -169,6 +169,21 @@ describe('líneas de flujo (lines)', () => {
     expect(lineas.data[0]['coords']).toEqual([nodos.data[0]['value'], nodos.data[2]['value']]);
   });
 
+  it('las barras por defecto son de color sólido; el degradado solo si se elige', () => {
+    const relleno = (variant?: string) =>
+      (
+        construir({ tipo: 'bar', dimension: 'category', measure: 'expense', ...(variant ? { variant } : {}) })
+          .series[0]['itemStyle'] as { color: unknown }
+      ).color;
+    expect(relleno()).toBe(palette.accent);
+    expect(typeof relleno('gradient')).toBe('object');
+  });
+
+  it('los enlaces del sankey toman el color de su origen, sin degradado', () => {
+    const { series } = construir({ tipo: 'sankey', dimension: 'account', dimension2: 'category', measure: 'expense' });
+    expect((series[0]['lineStyle'] as { color: string }).color).toBe('source');
+  });
+
   it('la variante recta quita la curva', () => {
     const curva = (variant: string) =>
       (construir({ ...config, variant }).series[0]['lineStyle'] as { curveness: number }).curveness;
