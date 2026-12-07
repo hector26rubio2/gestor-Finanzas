@@ -106,7 +106,7 @@
           [option]="f.graficaDelFlujo()"
           [hasData]="f.tramos().length > 0"
           [empty]="f.i18n.t('summary.flow.empty')"
-          [height]="360"
+          [height]="f.tramos().length > 0 ? 360 : 120"
         />
         } } @if (f.visuales().categorias) {
         <section
@@ -143,7 +143,7 @@
           [option]="f.tendenciaOption()"
           [hasData]="f.timeline().length > 0"
           [empty]="f.i18n.t('dashboard.widget.trend.empty')"
-          [height]="300"
+          [height]="f.timeline().length > 0 ? 300 : 120"
         />
         }
       </div>

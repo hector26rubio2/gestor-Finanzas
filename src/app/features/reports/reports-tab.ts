@@ -16,7 +16,8 @@ import { Rango, crearMovimientosDelPeriodo } from '@shared/historia';
 import { formatoDeTasaDeAhorro, resumenDelPeriodo } from '@shared/resumen-del-periodo';
 import { TAB_PAGE_HOST_CLASS } from '@shared/tab-page-layout';
 import { compactMoney as formatCompactMoney, SIN_DATO } from '@shared/utils';
-import { ChartComponent, ChartThemeService, anillo, barrasAgrupadas, lineaConCero, medidor } from '@ui/chart';
+import { medidorDeUtilizacion } from './medidor-de-utilizacion';
+import { ChartComponent, ChartThemeService, anillo, barrasAgrupadas, lineaConCero } from '@ui/chart';
 import { IconComponent } from '@ui/icon';
 import { KpiComponent } from '@ui/kpi';
 import { KpiGridComponent } from '@ui/kpi-grid';
@@ -238,7 +239,7 @@ export class ReportsTabComponent implements OnInit, OnDestroy {
     return cupo > 0 ? (sumBy(this.tarjetas(), this.deudaDe) / cupo) * 100 : null;
   });
   readonly utilizationOption = computed(() =>
-    medidor(
+    medidorDeUtilizacion(
       this.temaGrafica.palette(),
       this.utilization() ?? 0,
       this.i18n.t('reports.debtHealth.utilization.label'),

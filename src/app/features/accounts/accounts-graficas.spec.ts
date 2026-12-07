@@ -8,7 +8,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { Pantalla } from '@ui/pantalla';
-import { AccountsFachada } from './accounts-fachada';
+import { AccountsFachada, abreviarEtiqueta } from './accounts-fachada';
 import { AccountsTabComponent } from './accounts-tab';
 
 const cuenta = (id: string, type: Account['type'], opening: number): Account => ({
@@ -126,5 +126,14 @@ describe('Cuentas, flujo de gasto', () => {
 
     expect(component.vistaDeFlujo()).toBe('debt');
     expect(component.flujoConDatos()).toBe(false);
+  });
+});
+
+describe('etiquetas del gráfico de saldos', () => {
+  it('deja intactos los nombres cortos y abrevia los largos con puntos suspensivos', () => {
+    expect(abreviarEtiqueta('Ahorros')).toBe('Ahorros');
+    const larga = abreviarEtiqueta('Cuenta de ahorros programados');
+    expect(larga.length).toBeLessThanOrEqual(14);
+    expect(larga.endsWith('…')).toBe(true);
   });
 });

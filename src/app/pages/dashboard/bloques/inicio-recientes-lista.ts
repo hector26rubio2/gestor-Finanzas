@@ -19,7 +19,7 @@ import { DashboardFachada } from '../dashboard-fachada';
               hlmBtn
               variant="ghost"
               size="sm"
-              class="min-h-11 rounded-full text-primary"
+              class="min-h-11 rounded-lg text-primary"
               routerLink="/movements"
               [queryParams]="f.verTodosParams()"
               >{{ f.i18n.t('dashboard.recent.seeAll') }}<fin-icon name="next"

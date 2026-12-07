@@ -2,7 +2,7 @@
   <hlm-tabs-list
     data-tour="reportes-pestanas"
     variant="line"
-    class="no-scrollbar w-full flex-none justify-start overflow-x-auto border-b border-border max-[599px]:sticky max-[599px]:top-[4rem] max-[599px]:z-[5] max-[599px]:rounded-xl max-[599px]:border max-[599px]:bg-card/95 max-[599px]:p-1 max-[599px]:backdrop-blur"
+    class="no-scrollbar w-full flex-none justify-start overflow-x-auto max-[599px]:sticky max-[599px]:top-[4rem] max-[599px]:z-[5] max-[599px]:rounded-xl max-[599px]:border max-[599px]:bg-card/95 max-[599px]:p-1 max-[599px]:backdrop-blur"
     [attr.aria-label]="i18n.t('reports.sections.ariaLabel')"
   >
     <button hlmTabsTrigger="summary" class="flex-none gap-2 px-3.5 py-2.5">
@@ -15,7 +15,7 @@
   <div hlmTabsContent="summary" class="flex flex-col gap-3.5">
     @if (seccion() === 'summary') {
     <section
-      class="flex items-end justify-between gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5 max-[599px]:grid"
+      class="grid grid-cols-1 items-end gap-3 rounded-card border border-border bg-card px-3.5 py-2.5"
       data-tour="reportes-periodo"
       [attr.aria-label]="i18n.t('reports.filtersAriaLabel')"
     >
@@ -27,11 +27,6 @@
         (valueChange)="reportPeriod.set($event)"
       />
       <p class="text-xs text-muted-foreground max-[599px]:hidden">{{ i18n.t('reports.traceabilityNote') }}</p>
-      @if (can(P.reportes.exportar)) {
-      <button hlmBtn variant="outline" type="button" class="reports-export" (click)="exportReport()">
-        <fin-icon name="download" /> {{ i18n.t('reports.exportButton') }}
-      </button>
-      }
     </section>
     @if (cargando() && !reportMovements().length) {
     <fin-skeleton tipo="kpi" [filas]="4" />

@@ -1,23 +1,38 @@
+import { Location } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
+import { IconComponent } from '@ui/icon';
 
 @Component({
   selector: 'fin-no-encontrada',
-  imports: [HlmButton, RouterLink],
+  imports: [HlmButton, RouterLink, IconComponent],
   host: {
     class:
-      'mx-auto my-12 grid max-w-[60ch] justify-items-start gap-3 rounded-lg border border-border bg-card p-8 text-foreground',
+      'mx-auto mt-6 mb-0 grid w-full max-w-[60ch] justify-items-start gap-3 rounded-card border border-border bg-card p-6 text-foreground max-[599px]:p-5',
   },
   template: `
     <section class="contents" role="status">
-      <h1 class="text-[1.2rem]">{{ i18n.t('notFound.title') }}</h1>
+      <span class="grid size-11 place-items-center rounded-lg bg-muted text-muted-foreground" aria-hidden="true">
+        <fin-icon name="info" />
+      </span>
+      <h1 class="text-[1.2rem] font-semibold">{{ i18n.t('notFound.title') }}</h1>
       <p class="leading-[1.6] text-muted-foreground">{{ i18n.t('notFound.detail') }}</p>
-      <a hlmBtn routerLink="/dashboard" class="mt-1.5">{{ i18n.t('notFound.goHome') }}</a>
+      <div class="mt-1.5 flex flex-wrap items-center gap-2">
+        <a hlmBtn routerLink="/dashboard" class="max-[599px]:min-h-11">{{ i18n.t('notFound.goHome') }}</a>
+        <button hlmBtn variant="ghost" type="button" class="max-[599px]:min-h-11" (click)="volver()">
+          {{ i18n.t('workspace.cardPayment.back') }}
+        </button>
+      </div>
     </section>
   `,
 })
 export class NoEncontradaComponent {
   readonly i18n = inject(I18nService);
+  private readonly ubicacion = inject(Location);
+
+  volver(): void {
+    this.ubicacion.back();
+  }
 }

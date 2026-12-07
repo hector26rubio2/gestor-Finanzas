@@ -91,4 +91,20 @@ describe('Navegación móvil', () => {
     expect(cerrar).toHaveBeenCalledOnce();
     expect(fixture.componentInstance.masAbierto()).toBe(false);
   });
+
+  it('Reportar un problema emite reportarProblema y cierra', async () => {
+    const fixture = montar(SECCIONES);
+    const reportar = vi.fn();
+    fixture.componentInstance.reportarProblema.subscribe(reportar);
+    fixture.componentInstance.abrirMas();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const boton = [...hojaMas()!.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Reportar un problema'),
+    );
+    boton?.click();
+    expect(reportar).toHaveBeenCalledOnce();
+    expect(fixture.componentInstance.masAbierto()).toBe(false);
+  });
 });

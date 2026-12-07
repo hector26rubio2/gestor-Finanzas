@@ -39,7 +39,7 @@ import { DashboardFachada } from '../dashboard-fachada';
     </label>
     @if (f.datos.seleccionEtiqueta()) {
       <span
-        class="inline-flex min-h-11 max-w-full items-center gap-1.5 self-end rounded-full border border-primary/40 bg-accent ps-3 pe-1 text-sm font-medium text-primary"
+        class="inline-flex min-h-11 max-w-full items-center gap-1.5 self-end rounded-lg border border-primary/40 bg-accent ps-3 pe-1 text-sm font-medium text-primary"
         data-testid="dashboard-selection-chip"
       >
         <fin-icon name="filter" /><span class="truncate">{{ f.datos.seleccionEtiqueta() }}</span>
@@ -48,7 +48,7 @@ import { DashboardFachada } from '../dashboard-fachada';
           variant="ghost"
           size="icon-sm"
           type="button"
-          class="size-11 rounded-full"
+          class="size-11 rounded-lg"
           [attr.aria-label]="f.i18n.t('filters.remove', { label: f.datos.seleccionEtiqueta() })"
           (click)="f.seleccion.set(null)"
         >

@@ -116,13 +116,6 @@ export function hechosDeInversion(i: Investment, { t, money }: InspectorFactsCon
   ];
 }
 
-export function hechosDelDia(fecha: string, operaciones: number, { t }: InspectorFactsContext): InspectorFact[] {
-  return [
-    [t('workspace.inspector.facts.date'), fecha],
-    [t('workspace.inspector.facts.operations'), String(operaciones)],
-  ];
-}
-
 function claveDePrestamo(rol: Movement['loanRole']): string {
   if (rol === 'lent') return 'workspace.inspector.facts.loanGiven';
   if (rol === 'borrowed') return 'workspace.inspector.facts.loanReceived';

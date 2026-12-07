@@ -1,6 +1,6 @@
 <div class="flex items-center gap-2" role="search" data-slot="busqueda-movil">
   <fin-search-field
-    class="min-w-0 flex-1 [&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-full"
+    class="min-w-0 flex-1 [&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-lg"
     [value]="f.busqueda()"
     (valueChange)="f.buscar($event)"
     [placeholder]="f.i18n.t('movements.search.placeholder')"
@@ -12,7 +12,7 @@
     size="icon"
     type="button"
     data-slot="abrir-filtros"
-    class="relative size-11 shrink-0 rounded-full"
+    class="relative size-11 shrink-0 rounded-lg"
     [attr.aria-label]="f.i18n.t('movements.filters.open')"
     (click)="f.filtrosAbiertos.set(true)"
   >

@@ -24,6 +24,7 @@ import { P, RemoteBootstrap } from '@core/session';
 import { CAPABILITIES, AppStore, CatalogCommands, FEATURES, PreferencesActions } from '@core/state';
 import { I18nService } from '@core/i18n';
 import { AvatarInicialesComponent } from '@ui/avatar';
+import { SegmentedComponent, SegmentedOption } from '@ui/segmented';
 
 const SECCIONES = [
   'appearance',
@@ -36,6 +37,7 @@ const SECCIONES = [
   'tutorial',
 ] as const;
 type Seccion = (typeof SECCIONES)[number];
+const MODOS: readonly string[] = ['system', 'light', 'dark'];
 
 @Component({
   selector: 'app-preferences-tab',
@@ -56,6 +58,7 @@ type Seccion = (typeof SECCIONES)[number];
     IconComponent,
     UiSelectComponent,
     AvatarInicialesComponent,
+    SegmentedComponent,
   ],
   templateUrl: './preferences-tab.html',
   styleUrl: './preferences-tab.css',
@@ -142,16 +145,27 @@ export class PreferencesTabComponent implements OnInit {
   rolInvitado = '';
 
   private readonly themeDefs = [
-    { id: 'system', key: 'preferences.theme.system', preview: 'linear-gradient(135deg,#fff 50%,#161a1a 50%)' },
-    { id: 'light', key: 'preferences.theme.light', preview: 'linear-gradient(135deg,#fff 50%,#115e59 50%)' },
-    { id: 'dark', key: 'preferences.theme.dark', preview: 'linear-gradient(135deg,#161a1a 50%,#6cc7b8 50%)' },
-    { id: 'ocean', key: 'preferences.theme.ocean', preview: 'linear-gradient(135deg,#0a2033 50%,#38bdf8 50%)' },
-    { id: 'sand', key: 'preferences.theme.sand', preview: 'linear-gradient(135deg,#fffaf2 50%,#a24f2a 50%)' },
-    { id: 'berry', key: 'preferences.theme.berry', preview: 'linear-gradient(135deg,#301a37 50%,#f0abfc 50%)' },
+    { id: 'system', key: 'preferences.theme.system', fondo: '#fff', acento: '#161a1a' },
+    { id: 'light', key: 'preferences.theme.light', fondo: '#fff', acento: '#115e59' },
+    { id: 'dark', key: 'preferences.theme.dark', fondo: '#161a1a', acento: '#6cc7b8' },
+    { id: 'ocean', key: 'preferences.theme.ocean', fondo: '#0a2033', acento: '#38bdf8' },
+    { id: 'sand', key: 'preferences.theme.sand', fondo: '#fffaf2', acento: '#a24f2a' },
+    { id: 'berry', key: 'preferences.theme.berry', fondo: '#301a37', acento: '#f0abfc' },
   ] as const;
   readonly themes = computed(() =>
-    this.themeDefs.map((theme) => ({ id: theme.id, label: this.i18n.t(theme.key), preview: theme.preview })),
+    this.themeDefs
+      .filter((theme) => !MODOS.includes(theme.id))
+      .map((theme) => ({ id: theme.id, label: this.i18n.t(theme.key), fondo: theme.fondo, acento: theme.acento })),
   );
+  readonly modoActual = computed(() => {
+    const { theme, custom } = this.store.preferences();
+    return !custom && MODOS.includes(theme) ? theme : '';
+  });
+  readonly modoOptions = computed<readonly SegmentedOption[]>(() => [
+    { value: 'light', label: this.i18n.t('preferences.quick.light') },
+    { value: 'dark', label: this.i18n.t('preferences.quick.dark') },
+    { value: 'system', label: this.i18n.t('preferences.quick.system') },
+  ]);
   readonly fonts = [
     { label: 'Inter', value: 'Inter, system-ui, sans-serif' },
     { label: 'DM Sans', value: "'DM Sans', system-ui, sans-serif" },
@@ -242,6 +256,9 @@ export class PreferencesTabComponent implements OnInit {
     } catch (error) {
       this.store.toast.set(error instanceof Error ? error.message : this.i18n.t('preferences.saveError'));
     }
+  }
+  elegirModo(modo: string): void {
+    if (MODOS.includes(modo)) this.setTheme(modo as (typeof this.themeDefs)[number]['id']);
   }
   setTheme(theme: (typeof this.themeDefs)[number]['id']): void {
     this.preferencesActions.usarTema(theme);

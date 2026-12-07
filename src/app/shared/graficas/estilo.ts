@@ -50,8 +50,10 @@ export function degradadoDeBarra(color: string, horizontal = false) {
   };
 }
 
+const PALETA_CATEGORICA = ['#115e59', '#b45309', '#4d6f7a', '#9a3412', '#5f6f3a', '#64748b'] as const;
+
 export function colores(palette: ChartPalette): string[] {
-  return [...palette.categorical, '#22c55e', '#f472b6', '#facc15', '#38bdf8'];
+  return [...palette.categorical, ...PALETA_CATEGORICA];
 }
 
 export function leyenda(palette: ChartPalette, extra: Record<string, unknown> = {}) {

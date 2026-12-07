@@ -177,6 +177,14 @@ export function opcionDeDispersion(ctx: ContextoDeGrafica, movimientos: readonly
   };
 }
 
+const UMBRAL_COMPACTO = 100_000;
+
+function totalDelCentro(ctx: ContextoDeGrafica, total: number): string {
+  if (Math.abs(total) < UMBRAL_COMPACTO) return ctx.money(total);
+  const simbolo = ctx.money(0).replace(/[\d.,\s]/g, '');
+  return `${simbolo}${cifraCorta(total)}`;
+}
+
 export function opcionDeAnillo(
   ctx: ContextoDeGrafica,
   distribucion: readonly CategorySlice[],
@@ -199,7 +207,7 @@ export function opcionDeAnillo(
         center: ['30%', '50%'],
         avoidLabelOverlap: true,
         itemStyle: { borderColor: palette.surface, borderWidth: 2, borderRadius: 6 },
-        label: etiquetaDeCentro(palette, ctx.money(totalGasto), ctx.t('dashboard.widget.donut.totalLabel')),
+        label: etiquetaDeCentro(palette, totalDelCentro(ctx, totalGasto), ctx.t('dashboard.widget.donut.totalLabel')),
         emphasis: { label: { show: true }, scaleSize: 6 },
         data: reparto.map((categoria) => ({ name: categoria.name, value: categoria.value })),
       },

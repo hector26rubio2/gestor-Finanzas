@@ -17,7 +17,7 @@
       hlmBtn
       variant="outline"
       type="button"
-      class="size-12 shrink-0 rounded-full p-0"
+      class="size-12 shrink-0 rounded-lg p-0"
       data-tour="dashboard-personalizar"
       [attr.aria-pressed]="f.customizing()"
       [attr.aria-label]="f.customizing() ? f.i18n.t('dashboard.actions.finish') : f.i18n.t('dashboard.actions.customize')"
@@ -38,7 +38,7 @@
       hlmBtn
       variant="outline"
       type="button"
-      class="h-11 shrink-0 rounded-full px-4"
+      class="h-11 shrink-0 rounded-lg px-4"
       data-slot="abrir-filtros"
       data-tour="dashboard-filtros"
       (click)="f.abrirHoja('filtros')"
@@ -98,7 +98,7 @@
           [option]="f.graficaDelFlujo()"
           [hasData]="f.tramos().length > 0"
           [empty]="f.i18n.t('summary.flow.empty')"
-          [height]="220"
+          [height]="f.tramos().length > 0 ? 220 : 120"
         />
         }
       </section>
@@ -136,7 +136,7 @@
           [option]="f.tendenciaOption()"
           [hasData]="f.timeline().length > 0"
           [empty]="f.i18n.t('dashboard.widget.trend.empty')"
-          [height]="220"
+          [height]="f.timeline().length > 0 ? 220 : 120"
         />
       </section>
       }
@@ -147,7 +147,7 @@
       hlmBtn
       variant="outline"
       type="button"
-      class="h-11 rounded-full"
+      class="h-11 rounded-lg"
       data-slot="abrir-mas"
       (click)="f.abrirHoja('mas')"
     >
@@ -245,7 +245,7 @@
 >
   <div class="grid gap-3">
     <fin-inicio-personalizar data-tour="dashboard-panel" class="grid gap-2" />
-    <button hlmBtn type="button" class="h-11 rounded-full" (click)="f.customizing.set(false); f.cerrarHoja()">
+    <button hlmBtn type="button" class="h-11 rounded-lg" (click)="f.customizing.set(false); f.cerrarHoja()">
       {{ f.i18n.t('dashboard.customize.done') }}
     </button>
   </div>

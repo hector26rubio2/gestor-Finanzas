@@ -26,10 +26,10 @@ const COLOR: Readonly<Record<TipoDeImporte, string>> = {
       <fin-category-icon [icon]="icono()" />
     </span>
     <span class="grid min-w-0 flex-1">
-      <span class="truncate text-sm font-semibold">{{ descripcion() }}</span>
+      <span class="line-clamp-2 text-sm font-semibold break-words">{{ descripcion() }}</span>
       <span class="truncate text-xs text-muted-foreground">{{ categoria() }}</span>
     </span>
-    <span class="shrink-0 text-end text-sm font-bold tabular-nums" [class]="colorDelImporte()">
+    <span class="flex-none text-end text-sm font-bold whitespace-nowrap tabular-nums" [class]="colorDelImporte()">
       <span class="sr-only">{{ tipo() === 'ingreso' ? '+' : tipo() === 'gasto' ? '-' : '' }}</span>
       <span aria-hidden="true">{{ signo() }}</span> {{ importe() }}
     </span>

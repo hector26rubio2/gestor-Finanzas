@@ -9,8 +9,6 @@ import { NotificationsFachada } from '../../notifications-fachada';
   selector: 'fin-notificaciones-lista',
   imports: [HlmButton, ZonaDeCargaComponent, IconComponent, EmptyStateComponent, SegmentedComponent],
   templateUrl: './notificaciones-lista.html',
-  styles:
-    '.notification-dot{position:absolute;top:1rem;left:.35rem;width:.45rem;height:.45rem;border-radius:999px;background:var(--accent)}',
   host: { class: 'block min-w-0' },
 })
 export class NotificacionesListaComponent {

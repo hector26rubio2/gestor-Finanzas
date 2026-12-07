@@ -15,7 +15,7 @@ import { AccountsFachada } from '../accounts-fachada';
       <h3 class="min-w-0 text-base font-bold">{{ fachada.tituloDeMovimientos() }}</h3>
       @if (puedeVer()) {
         <a
-          class="inline-flex min-h-11 shrink-0 items-center rounded-full px-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-ring"
+          class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-ring"
           routerLink="/movements"
           [queryParams]="verTodosParams()"
           >{{ i18n.t('accounts.detail.seeAll') }}</a

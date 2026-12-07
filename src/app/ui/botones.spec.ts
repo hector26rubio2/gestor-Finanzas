@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { buttonVariants } from '@spartan-ng/helm/button';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 @Component({
@@ -48,5 +49,16 @@ describe('variantes de boton', () => {
     expect(getComputedStyle(botones[0]).backgroundColor).toBe('rgb(41, 185, 143)');
     expect(getComputedStyle(botones[2]).backgroundColor).toBe('rgba(0, 0, 0, 0)');
     expect(getComputedStyle(botones[2]).borderTopColor).toBe('rgba(0, 0, 0, 0)');
+  });
+});
+
+describe('variante destructiva', () => {
+  it('es de contorno rojo sin relleno', () => {
+    const clases = buttonVariants({ variant: 'destructive' });
+    expect(clases).toContain('border-destructive/40');
+    expect(clases).toContain('bg-transparent');
+    expect(clases).toContain('hover:bg-destructive/10');
+    expect(clases).not.toMatch(/(^|\s)bg-destructive\/10(\s|$)/);
+    expect(clases).not.toContain('dark:bg-destructive/20');
   });
 });

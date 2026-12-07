@@ -1,6 +1,6 @@
-<main class="grid min-h-dvh grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] bg-background max-[760px]:block">
+<main class="grid min-h-dvh grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] bg-background max-[900px]:block">
   <section
-    class="flex flex-col justify-between border-r border-border bg-sidebar px-[clamp(30px,7vw,110px)] py-[52px] max-[760px]:hidden"
+    class="flex flex-col justify-between border-r border-border bg-sidebar px-[clamp(30px,7vw,110px)] py-[52px] max-[900px]:hidden"
   >
     <b class="text-[1.25rem] text-primary"><fin-icon name="dashboard" /> Finanzas</b>
     <div class="max-w-[600px]">
@@ -18,12 +18,12 @@
       </div>
     </div>
   </section>
-  <section class="grid place-items-center p-8 max-[760px]:min-h-dvh">
+  <section class="grid place-items-center p-8 max-[900px]:min-h-dvh max-[900px]:p-4">
     <div
-      class="w-[min(420px,100%)] rounded-[22px] border border-border bg-card p-[38px] shadow-pop max-[760px]:p-[26px]"
+      class="w-[min(420px,100%)] rounded-card border border-border bg-card p-[38px] shadow-card max-[900px]:p-6 max-[599px]:p-5"
     >
       <fin-icon name="dashboard" class="text-[2.2rem] text-primary" />
-      <h1 class="mt-[18px] mb-1 text-[1.8rem]">{{ i18n.t('login.welcome') }}</h1>
+      <h1 class="mt-[18px] mb-1 text-[1.8rem] max-[599px]:mt-3 max-[599px]:text-2xl">{{ i18n.t('login.welcome') }}</h1>
       @if (store.remoteState() === 'loading') {
       <p class="leading-[1.65] text-muted-foreground" role="status">{{ i18n.t('login.connecting') }}</p>
       } @else if (store.remoteState() === 'anonymous') {
@@ -32,7 +32,10 @@
       </p>
       @if (showGoogle()) {
       <a hlmBtn class="api-login mt-3 h-[45px] w-full" [href]="googleLoginUrl()"
-        ><b class="mr-2.5 rounded-[5px] bg-white px-[7px] py-1 text-[#356]">G</b> {{ i18n.t('login.google') }}</a
+        ><span class="mr-2.5 grid size-6 place-items-center rounded-md bg-muted text-xs font-bold text-foreground"
+          >G</span
+        >
+        {{ i18n.t('login.google') }}</a
       >
       } @if (showPassword()) { @if (showGoogle()) {
       <p class="my-4 flex items-center gap-3 text-xs text-muted-foreground">
@@ -72,7 +75,10 @@
       <p class="leading-[1.65] text-destructive" role="alert">{{ store.remoteError() }}</p>
       @if (showGoogle()) {
       <a hlmBtn class="api-login mt-3 h-[45px] w-full" [href]="googleLoginUrl()"
-        ><b class="mr-2.5 rounded-[5px] bg-white px-[7px] py-1 text-[#356]">G</b> {{ i18n.t('login.google') }}</a
+        ><span class="mr-2.5 grid size-6 place-items-center rounded-md bg-muted text-xs font-bold text-foreground"
+          >G</span
+        >
+        {{ i18n.t('login.google') }}</a
       >
       } @if (showPassword()) { @if (showGoogle()) {
       <p class="my-4 flex items-center gap-3 text-xs text-muted-foreground">
@@ -113,7 +119,7 @@
         <fin-icon name="undo" /> {{ i18n.t('login.retry') }}
       </button>
       }
-      <hr class="mt-6 mb-3.5 border-0 border-t border-border" />
+      <hr class="mt-6 mb-3.5 border-0 border-t border-border max-[599px]:mt-4 max-[599px]:mb-2" />
       <label hlmLabel class="mt-3 block text-xs text-muted-foreground"
         >{{ i18n.t('login.language') }}<fin-select
           class="mt-3"
@@ -128,7 +134,9 @@
           [(ngModel)]="selectedTheme"
           (ngModelChange)="theme($event)"
           [ariaLabel]="i18n.t('login.theme')" /></label
-      ><small class="mt-[22px] block text-center text-muted-foreground">{{ i18n.t('login.localAccessNote') }}</small>
+      ><small class="mt-[22px] block text-center max-[599px]:mt-4 text-muted-foreground"
+        >{{ i18n.t('login.localAccessNote') }}</small
+      >
     </div>
   </section>
 </main>

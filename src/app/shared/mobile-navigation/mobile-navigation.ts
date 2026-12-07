@@ -20,6 +20,7 @@ export class MobileNavigationComponent {
   readonly puedeInstalar = input(false);
   readonly verTutorial = output<void>();
   readonly instalar = output<void>();
+  readonly reportarProblema = output<void>();
   readonly cerrarSesion = output<void>();
   readonly composicion = computed(() => composicionBarraMovil(this.items()));
   readonly accesos = computed(() => this.composicion().accesos);

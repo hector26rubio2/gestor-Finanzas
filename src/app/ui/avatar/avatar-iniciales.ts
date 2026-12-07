@@ -1,11 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-const COLORES = [
-  'bg-accent text-primary',
-  'bg-success-soft text-success',
-  'bg-warning-soft text-warning',
-  'bg-danger-soft text-destructive',
-] as const;
+const COLORES = ['bg-accent text-primary', 'bg-muted text-foreground'] as const;
 
 const TAMANOS = { sm: 'size-8 text-xs', md: 'size-10 text-sm', lg: 'size-12 text-base' } as const;
 

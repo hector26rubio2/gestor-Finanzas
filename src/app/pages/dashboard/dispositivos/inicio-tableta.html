@@ -23,7 +23,7 @@
       hlmBtn
       variant="outline"
       type="button"
-      class="h-11 shrink-0 rounded-full px-4"
+      class="h-11 shrink-0 rounded-lg px-4"
       data-slot="abrir-filtros"
       data-tour="dashboard-filtros"
       (click)="f.abrirHoja('filtros')"
@@ -37,7 +37,7 @@
       hlmBtn
       variant="outline"
       type="button"
-      class="h-11 shrink-0 rounded-full px-4"
+      class="h-11 shrink-0 rounded-lg px-4"
       data-tour="dashboard-personalizar"
       [attr.aria-pressed]="f.customizing()"
       (click)="alternarPersonalizacion()"
@@ -107,7 +107,7 @@
       </div>
       } }
     </div>
-    <div class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-4">
+    <div class="grid grid-cols-[minmax(0,5fr)_minmax(0,4fr)] items-start gap-4">
       @if (paginasDeResumen().length) {
       <fin-carrusel-paginas
         data-slot="carrusel-graficas"
@@ -125,7 +125,7 @@
             [option]="f.graficaDelFlujo()"
             [hasData]="f.tramos().length > 0"
             [empty]="f.i18n.t('summary.flow.empty')"
-            [height]="260"
+            [height]="f.tramos().length > 0 ? 260 : 120"
           />
           }
         </section>
@@ -163,7 +163,7 @@
             [option]="f.tendenciaOption()"
             [hasData]="f.timeline().length > 0"
             [empty]="f.i18n.t('dashboard.widget.trend.empty')"
-            [height]="260"
+            [height]="f.timeline().length > 0 ? 260 : 120"
           />
         </section>
         }
@@ -187,7 +187,7 @@
   <div class="flex min-w-0 flex-col gap-4" data-slot="explorar-tableta">
     <fin-selector-de-tableros data-tour="tableros-selector" (elegido)="f.cambiarVista('tablero')" />
     <fin-inicio-kpis />
-    <div class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-4">
+    <div class="grid grid-cols-[minmax(0,5fr)_minmax(0,4fr)] items-start gap-4">
       @if (widgetsDelTablero().length) {
       <fin-carrusel-paginas
         data-slot="carrusel-tablero"
@@ -246,7 +246,7 @@
 >
   <div class="grid gap-3">
     <fin-inicio-personalizar data-tour="dashboard-panel" class="flex flex-wrap gap-2" />
-    <button hlmBtn type="button" class="h-11 rounded-full" (click)="f.customizing.set(false); f.cerrarHoja()">
+    <button hlmBtn type="button" class="h-11 rounded-lg" (click)="f.customizing.set(false); f.cerrarHoja()">
       {{ f.i18n.t('dashboard.customize.done') }}
     </button>
   </div>

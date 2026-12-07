@@ -277,6 +277,7 @@
       [puedeInstalar]="instalacion.puedeInstalar() || instalacion.instruccionIos()"
       (verTutorial)="verTutorial()"
       (instalar)="instalarApp()"
+      (reportarProblema)="reportarProblema()"
       (cerrarSesion)="logout()"
     />
     @if (caps.allows(P.movimientos.crear) && mostrarAccionMovimientoMovil()) {
@@ -293,6 +294,6 @@
 </div>
 @defer (when abreFormularioDeMovimiento()) { @if (abreFormularioDeMovimiento()) {
 <fin-movement-form />
-} } @defer (on idle) { @if (ofreceReportar()) {
-<app-bug-report />
-} }
+} } @defer (on idle) {
+<app-bug-report #reporte />
+}

@@ -28,6 +28,7 @@ function paginasVisibles(actual: number, total: number): Pagina[] {
               hlmBtn
               variant="ghost"
               size="icon"
+              class="rounded-lg max-[599px]:size-11"
               type="button"
               [attr.aria-label]="i18n.t('admin.roles.pager.previous')"
               [disabled]="page() <= 1"
@@ -45,6 +46,7 @@ function paginasVisibles(actual: number, total: number): Pagina[] {
                   hlmBtn
                   variant="ghost"
                   size="icon"
+                  class="rounded-lg max-[599px]:size-11"
                   type="button"
                   [attr.aria-current]="item === page() ? 'page' : null"
                   (click)="ir(item)"
@@ -59,6 +61,7 @@ function paginasVisibles(actual: number, total: number): Pagina[] {
               hlmBtn
               variant="ghost"
               size="icon"
+              class="rounded-lg max-[599px]:size-11"
               type="button"
               [attr.aria-label]="i18n.t('admin.roles.pager.next')"
               [disabled]="page() >= pages()"

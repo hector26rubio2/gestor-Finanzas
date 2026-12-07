@@ -131,10 +131,17 @@
     } @if (error()) {
     <p class="col-span-full text-destructive max-[500px]:col-auto" role="alert">{{ error() }}</p>
     }
-    <footer finAcciones class="col-span-full flex justify-end gap-2.5 max-[500px]:col-auto">
-      <button hlmBtn variant="outline" size="lg" type="button" (click)="store.form.set(null)">
+    <footer finAcciones class="col-span-full flex flex-wrap justify-end gap-2 max-[500px]:col-auto">
+      <button
+        hlmBtn
+        variant="outline"
+        size="lg"
+        class="max-[599px]:min-h-11"
+        type="button"
+        (click)="store.form.set(null)"
+      >
         <fin-icon name="close" /> {{ i18n.t('form.actions.cancel') }}</button
-      ><button data-tour="form-gestion-guardar" hlmBtn size="lg" type="submit">
+      ><button data-tour="form-gestion-guardar" hlmBtn size="lg" class="max-[599px]:min-h-11" type="submit">
         {{ i18n.t('form.actions.save') }}
       </button>
     </footer>

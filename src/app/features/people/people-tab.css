@@ -92,6 +92,10 @@ fin-table-zone {
   fin-kpi {
     min-height: 7.25rem;
   }
+
+  .people-list {
+    display: none;
+  }
 }
 
 @media (max-width: 599px) {
@@ -143,10 +147,6 @@ fin-table-zone {
     gap: 1rem;
   }
 
-  .people-layout {
-    grid-template-columns: minmax(20rem, 0.9fr) minmax(0, 1.1fr);
-  }
-
   .people-chart {
     display: block;
   }
@@ -164,10 +164,6 @@ fin-table-zone {
 
   :host > * {
     grid-column: 1 / -1;
-  }
-
-  .people-layout {
-    grid-template-columns: minmax(28rem, 0.8fr) minmax(0, 1.2fr);
   }
 
   fin-kpi-grid {

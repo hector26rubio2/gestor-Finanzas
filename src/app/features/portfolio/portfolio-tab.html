@@ -13,7 +13,7 @@
     />
     <article class="portfolio-investments">
       <h2>{{ i18n.t('portfolio.kpi.investments.label') }}</h2>
-      <ul>
+      <ul class="divide-y divide-border">
         @for (inversion of store.data().investments; track inversion.id) {
         <li>
           <button type="button" (click)="store.inspect('investment', inversion.id)">
@@ -46,7 +46,6 @@
 >
   <fin-kpi-grid data-tour="inversiones-kpis">
     <fin-kpi
-      class="portfolio-hero"
       [label]="i18n.t('portfolio.kpi.available.label')"
       icon="wallet"
       [value]="store.money(store.available() - store.debt())"

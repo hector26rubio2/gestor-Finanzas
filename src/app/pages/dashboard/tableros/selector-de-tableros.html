@@ -12,7 +12,7 @@
     [ariaLabel]="i18n.t('dashboard.boards.label')"
   />
   @if (layout.soloLectura()) {
-  <span class="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
+  <span class="rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground">
     {{ i18n.t('dashboard.boards.readOnly', { name: activo()?.owner?.name ?? '' }) }}
   </span>
   } @if (tableros.puedeCrear()) {

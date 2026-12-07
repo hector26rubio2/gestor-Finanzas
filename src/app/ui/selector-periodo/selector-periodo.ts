@@ -31,7 +31,7 @@ const CLAVE_DE_GRANULARIDAD: Record<Granularidad, string> = {
 };
 
 const BOTON_DE_PASO =
-  'inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 @Component({
   selector: 'fin-selector-periodo',
@@ -121,7 +121,7 @@ const BOTON_DE_PASO =
                   <button
                     type="button"
                     data-slot="selector-periodo-mes"
-                    class="h-11 rounded-full border border-border text-sm font-semibold capitalize hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                    class="h-11 rounded-lg border border-border text-sm font-semibold capitalize hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                     [attr.aria-pressed]="mes.numero === mesActual()"
                     (click)="elegirMes(mes.numero)"
                   >
@@ -136,7 +136,7 @@ const BOTON_DE_PASO =
           hlmBtn
           type="button"
           data-slot="selector-periodo-listo"
-          class="h-11 w-full rounded-full"
+          class="h-11 w-full rounded-lg"
           (click)="abierto.set(false)"
         >
           {{ i18n.t('periodSelector.apply') }}
@@ -226,7 +226,7 @@ export class SelectorPeriodoComponent {
   protected readonly abierto = signal(false);
   protected readonly botonDePaso = BOTON_DE_PASO;
   protected readonly claseDelChip =
-    'inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=open]:border-primary data-[state=open]:text-primary';
+    'inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=open]:border-primary data-[state=open]:text-primary';
 
   private readonly locale = computed(() => this.preferencias().locale);
 

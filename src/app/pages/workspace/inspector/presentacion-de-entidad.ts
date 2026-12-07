@@ -6,7 +6,6 @@ import {
   hechosDeInversion,
   hechosDeMovimiento,
   hechosDePersona,
-  hechosDelDia,
 } from './inspector-facts';
 
 type Persona = ViewData['people'][number];
@@ -76,7 +75,7 @@ export function presentarEntidad(entidad: EntidadResuelta, contexto: ContextoDeP
         titulo: t('workspace.inspector.title.day', { date: contexto.fechaLarga(entidad.fecha) }),
         subtitulo: subtituloPorDefecto(contexto),
         monto: t('workspace.inspector.operationsCount', { count: entidad.operaciones }),
-        hechos: hechosDelDia(entidad.fecha, entidad.operaciones, contexto),
+        hechos: SIN_HECHOS,
       };
     case 'persona': {
       const persona = entidad.persona;

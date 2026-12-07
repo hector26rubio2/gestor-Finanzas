@@ -34,6 +34,13 @@ import { P } from '@core/session';
 import { addDaysToIso } from '@core/utils';
 
 const CUENTAS_EN_COLUMNAS = 6;
+const LARGO_MAXIMO_DE_ETIQUETA = 14;
+
+export function abreviarEtiqueta(nombre: string): string {
+  return nombre.length > LARGO_MAXIMO_DE_ETIQUETA
+    ? `${nombre.slice(0, LARGO_MAXIMO_DE_ETIQUETA - 1).trimEnd()}…`
+    : nombre;
+}
 const MOVIMIENTOS_RECIENTES = 10;
 
 const NIVEL_DE_AVANCE: Readonly<Record<NivelDeUso, NivelDeAvance>> = {
@@ -100,7 +107,7 @@ export class AccountsFachada implements OnDestroy {
     const barras = cuentas.length <= CUENTAS_EN_COLUMNAS ? barrasAgrupadas : barrasHorizontales;
     return barras(
       palette,
-      cuentas.map((cuenta) => cuenta.nombre),
+      cuentas.map((cuenta) => abreviarEtiqueta(cuenta.nombre)),
       [
         {
           nombre: this.i18n.t('accounts.chart.balance'),

@@ -136,6 +136,19 @@ describe('Inicio por dispositivo', () => {
     expect(raiz.querySelector('table')).toBeNull();
   });
 
+  it('tableta: botones de texto y filtros usan rounded-lg y recientes tiene más ancho', async () => {
+    const { raiz } = await montar('medio');
+    const botones = [...raiz.querySelectorAll<HTMLElement>('button[class*="rounded-"]')].filter((b) =>
+      (b.textContent ?? '').trim(),
+    );
+    expect(botones.length).toBeGreaterThan(0);
+    for (const boton of botones) {
+      if (boton.querySelector('span.rounded-full') || boton.closest('fin-selector-periodo')) continue;
+      expect(boton.className).not.toContain('rounded-full');
+    }
+    expect(raiz.innerHTML).toContain('grid-cols-[minmax(0,5fr)_minmax(0,4fr)]');
+  });
+
   it('móvil: los filtros y lo secundario van a hojas', async () => {
     const { raiz } = await montar('compacto');
     expect(raiz.querySelector('[data-slot=abrir-filtros]')).not.toBeNull();

@@ -46,4 +46,19 @@ describe('pestañas segmentadas', () => {
     fixture.detectChanges();
     expect(elegidos).toEqual(['deben']);
   });
+
+  it('en ≥600 px usa ancho automático salvo que se pida ancho completo', () => {
+    const fixture = montar();
+    const lista = () => (fixture.nativeElement as HTMLElement).querySelector('[role=tablist]')!.className;
+    expect(lista()).toContain('min-[600px]:w-fit');
+    fixture.componentRef.setInput('anchoCompleto', true);
+    fixture.detectChanges();
+    expect(lista()).not.toContain('min-[600px]:w-fit');
+  });
+
+  it('las opciones permiten 2 líneas sin solapar', () => {
+    const boton = (montar().nativeElement as HTMLElement).querySelector('[role=tab]')!;
+    expect(boton.className).toContain('whitespace-normal');
+    expect(boton.className).not.toContain('whitespace-nowrap');
+  });
 });

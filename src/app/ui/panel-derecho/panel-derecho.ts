@@ -22,7 +22,10 @@ export class PanelDerechoComponent {
   selector: 'fin-panel-seccion',
   imports: [IconComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block min-w-0 rounded-card border border-border bg-card p-4 shadow-card' },
+  host: {
+    class:
+      'block min-w-0 rounded-card border border-border bg-card p-4 shadow-card [&_dl]:grid [&_dl]:grid-cols-[minmax(0,auto)_minmax(0,1fr)] [&_dl]:items-baseline [&_dl]:gap-x-3 [&_dl]:gap-y-1.5 [&_dt]:text-xs [&_dt]:font-normal [&_dt]:text-muted-foreground [&_dd]:m-0 [&_dd]:min-w-0 [&_dd]:text-sm [&_dd]:font-medium [&_dd]:text-foreground',
+  },
   template: `
     <header class="mb-3 flex items-center justify-between gap-2">
       <h2 class="flex min-w-0 items-center gap-2 text-sm font-bold">
@@ -34,7 +37,7 @@ export class PanelDerechoComponent {
       @if (enlace(); as ruta) {
         <a
           [routerLink]="ruta"
-          class="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-accent"
+          class="grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-accent"
           [attr.aria-label]="etiquetaDelEnlace()"
           ><fin-icon name="next" class="[--icon-size:18px]"
         /></a>

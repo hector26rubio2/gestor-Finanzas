@@ -5,66 +5,20 @@
     <strong id="preferences-profile-name" class="block truncate">{{ usuario.name }}</strong>
     <small class="block truncate text-muted-foreground">{{ usuario.email }}</small>
   </span>
-  <fin-icon name="next" class="preferences-chevron" />
+  <span class="preferences-currency" [attr.aria-label]="i18n.t('preferences.quick.currency')">
+    <fin-icon name="cash" /> {{ store.baseCurrency() }}
+  </span>
 </article>
 }
-<section class="preferences-quick" [attr.aria-label]="i18n.t('preferences.appearance.title')">
-  <div class="preferences-row">
-    <span class="preferences-row-icon"><fin-icon name="settings" /></span>
-    <strong>{{ i18n.t('preferences.language.label') }}</strong>
-    <fin-select
-      [options]="languageOptions"
-      [ngModel]="store.preferences().locale"
-      [disabled]="!can(P.preferencias.editar)"
-      (ngModelChange)="setLocale($event)"
-      [ariaLabel]="i18n.t('preferences.language.label')"
-    />
-  </div>
-  <div class="preferences-row preferences-theme-row">
-    <span class="preferences-row-icon"><fin-icon name="palette" /></span>
-    <strong>{{ i18n.t('preferences.quick.theme') }}</strong>
-    <div class="preferences-theme-options" role="group" [attr.aria-label]="i18n.t('preferences.quick.theme')">
-      <button
-        type="button"
-        [attr.aria-pressed]="store.preferences().theme === 'light'"
-        [disabled]="!can(P.preferencias.editar)"
-        (click)="setTheme('light')"
-      >
-        <fin-icon name="palette" />{{ i18n.t('preferences.quick.light') }}
-      </button>
-      <button
-        type="button"
-        [attr.aria-pressed]="store.preferences().theme === 'dark'"
-        [disabled]="!can(P.preferencias.editar)"
-        (click)="setTheme('dark')"
-      >
-        <fin-icon name="eye" />{{ i18n.t('preferences.quick.dark') }}
-      </button>
-      <button
-        type="button"
-        [attr.aria-pressed]="store.preferences().theme === 'system'"
-        [disabled]="!can(P.preferencias.editar)"
-        (click)="setTheme('system')"
-      >
-        <fin-icon name="dashboard" />{{ i18n.t('preferences.quick.system') }}
-      </button>
-    </div>
-  </div>
-  <div class="preferences-row">
-    <span class="preferences-row-icon"><fin-icon name="cash" /></span>
-    <strong>{{ i18n.t('preferences.quick.currency') }}</strong>
-    <span class="preferences-currency">{{ store.baseCurrency() }} <fin-icon name="chevronDown" /></span>
-  </div>
-</section>
 <hlm-tabs class="flex min-h-0 flex-1 flex-col gap-4" [tab]="seccion()" (tabActivated)="seccion.set($any($event))">
   <hlm-tabs-list
     data-tour="preferencias-secciones"
     variant="line"
-    class="no-scrollbar w-full flex-none justify-start overflow-x-auto overflow-y-hidden border-b border-border pb-1.5 group-data-horizontal/tabs:h-auto max-[599px]:sticky max-[599px]:top-[4rem] max-[599px]:z-[5] max-[599px]:rounded-xl max-[599px]:border max-[599px]:bg-card/95 max-[599px]:p-1 max-[599px]:pb-1.5 max-[599px]:backdrop-blur"
+    class="no-scrollbar w-full flex-none justify-start overflow-x-auto overflow-y-hidden group-data-horizontal/tabs:h-auto"
     [attr.aria-label]="i18n.t('preferences.sections.ariaLabel')"
   >
     @for (item of secciones(); track item.id) {
-    <button [hlmTabsTrigger]="item.id" class="flex-none gap-2 px-3.5 py-2.5 max-[599px]:rounded-lg max-[599px]:py-2">
+    <button [hlmTabsTrigger]="item.id" class="min-h-11 flex-none gap-2 rounded-lg px-3.5 py-2.5 after:hidden">
       <fin-icon [name]="item.icon" /> {{ i18n.t(item.label) }}
     </button>
     }
@@ -80,6 +34,13 @@
           </h2>
           <p class="text-xs text-muted-foreground">{{ i18n.t('preferences.appearance.description') }}</p>
         </header>
+        <fin-segmented
+          data-tour="preferencias-modo"
+          [value]="modoActual()"
+          [options]="modoOptions()"
+          [ariaLabel]="i18n.t('preferences.quick.theme')"
+          (valueChange)="elegirModo($event)"
+        />
         <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
           @for (theme of themes(); track theme.id) {
           <button
@@ -89,7 +50,14 @@
             [disabled]="!can(P.preferencias.editar)"
             (click)="setTheme(theme.id)"
           >
-            <i class="h-14 w-full rounded-md border border-border" [style.background]="theme.preview"></i>
+            <span
+              class="flex h-14 w-full overflow-hidden rounded-md border border-border"
+              aria-hidden="true"
+              data-slot="miniatura-tema"
+            >
+              <span class="flex-1" [style.background]="theme.fondo"></span>
+              <span class="flex-1" [style.background]="theme.acento"></span>
+            </span>
             {{ theme.label }}
           </button>
           } @if (store.preferences().customSaved; as miTema) {
@@ -100,10 +68,14 @@
             [disabled]="!canCustomize()"
             (click)="usarMiTema()"
           >
-            <i
-              class="h-14 w-full rounded-md border border-border"
-              [style.background]="'linear-gradient(135deg,' + miTema.background + ' 50%,' + miTema.primary + ' 50%)'"
-            ></i>
+            <span
+              class="flex h-14 w-full overflow-hidden rounded-md border border-border"
+              aria-hidden="true"
+              data-slot="miniatura-tema"
+            >
+              <span class="flex-1" [style.background]="miTema.background"></span>
+              <span class="flex-1" [style.background]="miTema.primary"></span>
+            </span>
             {{ miTema.name }}
           </button>
           <button
@@ -186,7 +158,7 @@
         <p class="text-xs text-muted-foreground">{{ i18n.t('preferences.members.description') }}</p>
       </header>
       <fin-zona-de-carga tipo="lista" [filas]="3" [cargando]="cargandoMiembros()" [hayDatos]="miembros().length > 0">
-        <ul class="grid divide-y divide-border rounded-xl border border-border">
+        <ul class="grid divide-y divide-border">
           @for (miembro of miembros(); track miembro.membershipId) {
           <li class="flex items-center justify-between gap-3.5 px-3.5 py-3">
             <span class="grid min-w-0">
@@ -270,9 +242,9 @@
       </div>
       @for (grupo of categoryGroups(); track grupo.type) {
       <h3 class="mt-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{{ grupo.label }}</h3>
-      <ul class="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2">
+      <ul class="grid divide-y divide-border" data-slot="lista-categorias">
         @for (category of grupo.items; track category.id) {
-        <li class="flex items-center gap-2.5 rounded-md border border-border px-3 py-2">
+        <li class="flex items-center gap-2.5 py-2">
           <span
             class="grid size-7 flex-none place-items-center rounded-full text-sm"
             [style.background]="category.color"
@@ -285,6 +257,7 @@
             hlmBtn
             variant="ghost"
             size="icon-sm"
+            class="max-[599px]:size-11"
             [attr.aria-label]="i18n.t('preferences.categories.editAria', { name: category.name })"
             (click)="store.form.set({ kind: 'category', targetId: category.id })"
           >
@@ -294,6 +267,7 @@
             hlmBtn
             variant="ghost"
             size="icon-sm"
+            class="max-[599px]:size-11"
             data-testid="desactivar-categoria"
             [attr.aria-label]="i18n.t('preferences.categories.deactivateAria', { name: category.name })"
             (click)="porDesactivar.set(category)"
@@ -319,7 +293,7 @@
 
   <div hlmTabsContent="data" class="no-scrollbar min-h-0 flex-1 overflow-auto">
     @if (seccion() === 'data') {
-    <article hlmCard class="max-w-2xl gap-3 p-5">
+    <article hlmCard class="gap-3 p-5">
       <header>
         <h2 data-tour="preferencias-datos" class="text-base font-semibold">
           {{ i18n.t('preferences.localData.title') }}
@@ -341,7 +315,7 @@
 
   <div hlmTabsContent="tutorial" class="no-scrollbar min-h-0 flex-1 overflow-auto">
     @if (seccion() === 'tutorial') {
-    <article hlmCard class="max-w-2xl gap-4 p-5" data-tour="preferencias-tutorial">
+    <article hlmCard class="gap-4 p-5" data-tour="preferencias-tutorial">
       <header>
         <h2 class="text-base font-semibold">{{ i18n.t('tutorial.settings.title') }}</h2>
         <p class="text-xs text-muted-foreground">{{ i18n.t('tutorial.settings.descriptionCenter') }}</p>

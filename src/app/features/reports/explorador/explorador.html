@@ -9,13 +9,13 @@
 />
 <section
   data-tour="explorador-filtros"
-  class="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-card px-3.5 py-3"
+  class="flex flex-wrap items-end gap-3 rounded-card border border-border bg-card px-3.5 py-3"
   [attr.aria-label]="i18n.t('reports.explorer.filtersAriaLabel')"
 >
-  <div class="w-48 flex-none">
+  <div class="w-48 flex-none max-[599px]:w-full">
     <fin-field [label]="i18n.t('reports.explorer.period')">
       <fin-select
-        class="w-44"
+        class="w-44 max-[599px]:w-full"
         [ngModel]="preset()"
         (ngModelChange)="preset.set($event)"
         [options]="presets()"
@@ -24,12 +24,12 @@
     </fin-field>
   </div>
   @if (preset() === 'custom') {
-  <div class="w-40 flex-none">
+  <div class="w-40 flex-none max-[599px]:w-full">
     <fin-field [label]="i18n.t('reports.explorer.from')">
       <fin-date-field class="w-full" [ngModel]="desde()" (ngModelChange)="desde.set($event)" />
     </fin-field>
   </div>
-  <div class="w-40 flex-none">
+  <div class="w-40 flex-none max-[599px]:w-full">
     <fin-field [label]="i18n.t('reports.explorer.to')">
       <fin-date-field class="w-full" [ngModel]="hasta()" (ngModelChange)="hasta.set($event)" />
     </fin-field>
@@ -59,10 +59,10 @@
     </button>
   </div>
   }
-  <div class="w-48 flex-none">
+  <div class="w-48 flex-none max-[599px]:w-full">
     <fin-field [label]="i18n.t('dashboard.dimension.account')">
       <fin-select
-        class="w-44"
+        class="w-44 max-[599px]:w-full"
         [ngModel]="cuenta()"
         (ngModelChange)="cuenta.set($event)"
         [options]="cuentas()"
@@ -70,10 +70,10 @@
       />
     </fin-field>
   </div>
-  <div class="w-48 flex-none">
+  <div class="w-48 flex-none max-[599px]:w-full">
     <fin-field [label]="i18n.t('dashboard.dimension.category')">
       <fin-select
-        class="w-44"
+        class="w-44 max-[599px]:w-full"
         [ngModel]="categoria()"
         (ngModelChange)="categoria.set($event)"
         [options]="categorias()"
@@ -81,10 +81,10 @@
       />
     </fin-field>
   </div>
-  <div class="w-36 flex-none">
+  <div class="w-36 flex-none max-[599px]:w-full">
     <fin-field [label]="i18n.t('dashboard.dimension.flow')">
       <fin-select
-        class="w-36"
+        class="w-36 max-[599px]:w-full"
         [ngModel]="flujo()"
         (ngModelChange)="flujo.set($event)"
         [options]="flujos()"

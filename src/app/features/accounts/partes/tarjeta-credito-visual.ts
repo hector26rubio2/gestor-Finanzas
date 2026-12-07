@@ -3,7 +3,7 @@ import { I18nService } from '@core/i18n';
 import { Account, AppStore } from '@core/state';
 import { AccountsFachada } from '../accounts-fachada';
 
-const COLORES_DE_TARJETA = ['#1f2a2e', '#0f766e', '#9a3412', '#9f1239', '#1d4ed8', '#3f4a1f'] as const;
+const COLORES_DE_TARJETA = ['#1f2a2e', '#115e59', '#9a3412', '#4d6f7a', '#5f6f3a', '#3b3f45'] as const;
 
 export function colorDeTarjeta(tarjeta: Pick<Account, 'id' | 'color'>, posicion: number): string {
   return tarjeta.color || COLORES_DE_TARJETA[posicion % COLORES_DE_TARJETA.length];
@@ -15,7 +15,7 @@ export function colorDeTarjeta(tarjeta: Pick<Account, 'id' | 'color'>, posicion:
     'data-slot': 'tarjeta-de-credito',
     '[style.--card-color]': 'color()',
     class:
-      'relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,color-mix(in_srgb,var(--card-color)_92%,#fff),color-mix(in_srgb,var(--card-color)_58%,#000))] p-4 text-start text-white shadow-hero after:pointer-events-none after:absolute after:inset-0 after:bg-[linear-gradient(120deg,color-mix(in_srgb,#fff_16%,transparent)_0%,transparent_45%)]',
+      'relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-card bg-[var(--card-color)] p-4 text-start text-white shadow-card',
     '[class.ring-2]': 'seleccionada()',
     '[class.ring-primary]': 'seleccionada()',
     '[class.ring-offset-2]': 'seleccionada()',

@@ -342,3 +342,22 @@ describe('calendario, botón Hoy', () => {
     },
   );
 });
+
+describe('calendario, controles del encabezado', () => {
+  it('las flechas y Hoy usan rounded-lg y comparten altura en escritorio', async () => {
+    const montado = montarCalendario();
+    montado.cambios();
+    await montado.estable();
+    const raiz = montado.fixture.nativeElement as HTMLElement;
+    const controles = ['calendario-anterior', 'calendario-siguiente', 'calendario-hoy'].map((tour) =>
+      raiz.querySelector<HTMLElement>(`[data-tour="${tour}"]`)!,
+    );
+
+    for (const control of controles) {
+      expect(control.className).toContain('rounded-lg');
+      expect(control.className).not.toContain('rounded-full');
+    }
+    expect(controles[0].className).toContain('size-9');
+    expect(controles[2].className).toContain('h-9');
+  });
+});

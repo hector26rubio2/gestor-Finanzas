@@ -3,7 +3,7 @@ import { Component, input } from '@angular/core';
 @Component({
   selector: 'app-admin-panel',
   host: {
-    class: 'flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card max-[599px]:rounded-2xl',
+    class: 'flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card',
   },
   template: `
     <header

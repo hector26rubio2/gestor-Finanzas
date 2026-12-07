@@ -1,7 +1,7 @@
 <div class="flex flex-wrap items-center gap-3" data-slot="tableta-filtros">
   <div role="search" class="min-w-56 flex-1">
     <fin-search-field
-      class="[&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-full"
+      class="[&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-lg"
       [value]="f.busqueda()"
       (valueChange)="f.buscar($event)"
       [placeholder]="f.i18n.t('movements.search.placeholder')"

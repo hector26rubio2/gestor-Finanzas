@@ -7,14 +7,14 @@ import { CarruselPaginasComponent, PaginaDirective, alturaDeLasPaginas, paginaMa
   imports: [CarruselPaginasComponent, PaginaDirective],
   template: `
     <fin-carrusel-paginas ariaLabel="Gráficas" [etiquetas]="etiquetas" [porVista]="porVista()" [(pagina)]="pagina">
-      @for (n of paginas; track n) {
+      @for (n of paginas(); track n) {
         <section finPagina>Contenido {{ n }}</section>
       }
     </fin-carrusel-paginas>
   `,
 })
 class Anfitrion {
-  paginas = [1, 2, 3];
+  readonly paginas = signal([1, 2, 3]);
   etiquetas = ['Tendencia', 'Categorías', 'Flujo'];
   readonly porVista = signal(1);
   readonly pagina = signal(0);
@@ -227,5 +227,26 @@ describe('fin-carrusel-paginas', () => {
     pista.dispatchEvent(new Event('scroll'));
     fixture.detectChanges();
     expect(fixture.componentInstance.pagina()).toBe(1);
+  });
+});
+
+describe('CarruselPaginas con muchas páginas', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('con más de 6 páginas muestra n / total en vez de puntos', () => {
+    const { fixture, raiz, puntos } = montar();
+    fixture.componentInstance.paginas.set([1, 2, 3, 4, 5, 6, 7]);
+    fixture.componentInstance.etiquetas = [];
+    fixture.detectChanges();
+    fixture.detectChanges();
+    expect(puntos()).toHaveLength(0);
+    expect(raiz.querySelector('[data-slot=carrusel-contador]')?.textContent?.trim()).toBe('1 / 7');
+  });
+
+  it('con 6 páginas o menos muestra puntos en una sola línea', () => {
+    const { raiz, puntos } = montar();
+    expect(puntos()).toHaveLength(3);
+    expect(raiz.querySelector('[data-slot=carrusel-contador]')).toBeNull();
+    expect(raiz.querySelector('[data-slot=carrusel-controles]')?.className).toContain('flex-nowrap');
   });
 });
