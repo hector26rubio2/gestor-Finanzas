@@ -8,11 +8,11 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
     <button
       type="button"
       data-slot="chip-filtro"
-      class="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       [class]="
         activo()
-          ? 'border-primary bg-primary text-primary-foreground'
-          : 'border-border bg-card text-foreground hover:bg-accent'
+          ? 'border-primary bg-accent text-foreground'
+          : 'border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted'
       "
       [attr.aria-pressed]="activo()"
       [disabled]="deshabilitado()"

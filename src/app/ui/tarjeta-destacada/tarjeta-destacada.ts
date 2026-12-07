@@ -13,16 +13,8 @@ export const CIFRA_OCULTA = '••••••';
     class: 'relative block min-w-0 overflow-hidden rounded-card bg-hero p-5 text-white shadow-hero',
   },
   template: `
-    <span
-      aria-hidden="true"
-      class="pointer-events-none absolute -end-10 -bottom-16 size-48 rounded-full bg-white/10"
-    ></span>
-    <span
-      aria-hidden="true"
-      class="pointer-events-none absolute -end-2 -bottom-24 size-40 rounded-full bg-white/10"
-    ></span>
     <div class="relative flex items-start justify-between gap-3">
-      <p class="min-w-0 text-sm font-semibold">{{ etiqueta() }}</p>
+      <p class="min-w-0 text-sm font-medium text-white/75">{{ etiqueta() }}</p>
       @if (ocultable()) {
         <button
           type="button"
@@ -38,7 +30,7 @@ export const CIFRA_OCULTA = '••••••';
     </div>
     <p
       data-slot="cifra-destacada"
-      class="relative mt-1 truncate text-[clamp(1.6rem,6vw,2.1rem)] leading-tight font-bold tabular-nums"
+      class="relative mt-1 truncate text-[clamp(1.6rem,6vw,2.1rem)] leading-tight font-semibold tracking-tight tabular-nums"
       [attr.title]="oculto() ? null : cifra()"
     >
       {{ cifraVisible() }}
