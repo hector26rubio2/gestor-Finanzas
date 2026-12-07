@@ -15,6 +15,15 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelector('table')).toBeNull();
   });
 
+  it('los días van en una sola tarjeta con separadores, no una tarjeta por día', async () => {
+    const { raiz } = await montarMovimientos('compacto');
+    const tarjetas = raiz.querySelectorAll('[data-slot="lista-por-dia"] .rounded-card');
+    expect(tarjetas.length).toBe(1);
+    expect(tarjetas[0].querySelectorAll('[data-slot="grupo-de-dia"]').length).toBe(2);
+    const resumen = raiz.querySelector('[data-slot="resumen-del-periodo"]');
+    expect(resumen?.querySelector('.bg-success-soft, .bg-danger-soft')).toBeFalsy();
+  });
+
   it('móvil: el chip de categoría deja solo esa categoría', async () => {
     const { raiz, cambios } = await montarMovimientos('compacto');
     const chips = [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="chips-de-categoria"] button')];

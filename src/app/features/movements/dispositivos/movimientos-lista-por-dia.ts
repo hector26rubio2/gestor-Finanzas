@@ -28,9 +28,7 @@ import { MovimientosFachada } from '../movimientos-fachada';
         }
       }
       @if (!f.movimientosVisibles().length) {
-        <div
-          class="rounded-card border border-border bg-card p-6 text-center text-sm text-muted-foreground shadow-card"
-        >
+        <div class="rounded-card border border-border bg-card p-6 text-center text-sm text-muted-foreground">
           @if (f.book.errorDeCarga(); as motivo) {
             <div role="alert" class="grid justify-items-center gap-3">
               <p class="font-medium text-foreground">{{ f.i18n.t('table.error.title') }}</p>
@@ -44,13 +42,10 @@ import { MovimientosFachada } from '../movimientos-fachada';
           }
         </div>
       } @else {
-        <div class="grid gap-3">
+        <div class="overflow-hidden rounded-card border border-border bg-card">
           @for (grupo of f.gruposDeDias(); track grupo.fecha) {
-            <div
-              data-slot="grupo-de-dia"
-              class="overflow-hidden rounded-card border border-border bg-card px-3 pb-1 shadow-card"
-            >
-              <h3 class="pt-3 pb-1 text-xs font-semibold text-muted-foreground">{{ grupo.etiqueta }}</h3>
+            <section data-slot="grupo-de-dia" class="border-border px-3 pb-1 not-first:border-t">
+              <h3 class="pt-3 pb-1 text-xs font-medium text-muted-foreground">{{ grupo.etiqueta }}</h3>
               <ul class="divide-y divide-border">
                 @for (movimiento of grupo.items; track movimiento.id) {
                   <li>
@@ -80,7 +75,7 @@ import { MovimientosFachada } from '../movimientos-fachada';
                   </li>
                 }
               </ul>
-            </div>
+            </section>
           }
         </div>
         <fin-pager
