@@ -15,7 +15,7 @@ export interface SegmentedOption {
     <hlm-tabs [tab]="value()" (tabActivated)="valueChange.emit($event)">
       <hlm-tabs-list
         class="grid h-11 w-full auto-cols-fr grid-flow-col"
-        [class]="estilo() === 'acento' ? 'h-12 rounded-full border border-border bg-card p-1' : ''"
+        [class]="estilo() === 'acento' ? 'h-12 rounded-lg border border-border bg-card p-1' : ''"
         [attr.aria-label]="ariaLabel()"
       >
         @for (opcion of options(); track opcion.value) {
@@ -25,7 +25,7 @@ export interface SegmentedOption {
             class="h-full gap-2 px-5 font-semibold whitespace-nowrap"
             [class]="
               estilo() === 'acento'
-                ? 'rounded-full data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none dark:data-active:bg-primary dark:data-active:text-primary-foreground'
+                ? 'rounded-md data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none dark:data-active:bg-primary dark:data-active:text-primary-foreground'
                 : ''
             "
           >

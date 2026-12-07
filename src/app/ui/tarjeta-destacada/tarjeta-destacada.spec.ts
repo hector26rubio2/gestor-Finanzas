@@ -18,11 +18,12 @@ const boton = (fixture: ReturnType<typeof montar>) =>
   (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('[data-slot=alternar-cifras]');
 
 describe('tarjeta destacada', () => {
-  it('muestra la etiqueta y la cifra con el degradado del acento', () => {
+  it('muestra la etiqueta y la cifra sobre la superficie destacada plana', () => {
     const fixture = montar();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Saldo total');
     expect(cifra(fixture)).toBe('COP 4.850.000');
     expect((fixture.nativeElement as HTMLElement).className).toContain('bg-hero');
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('span.rounded-full')).toHaveLength(0);
   });
 
   it('el botón oculta y vuelve a mostrar la cifra y comunica su estado', () => {

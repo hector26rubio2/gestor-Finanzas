@@ -24,7 +24,7 @@ function montar() {
 }
 
 describe('chips', () => {
-  it('el chip de filtro activo se rellena con el acento y comunica aria-pressed', () => {
+  it('el chip de filtro activo lleva fondo tenue y borde de acento y comunica aria-pressed', () => {
     const fixture = montar();
     const chip = () => fixture.nativeElement.querySelector('[data-slot=chip-filtro]') as HTMLButtonElement;
     expect(chip().getAttribute('aria-pressed')).toBe('false');
@@ -32,7 +32,10 @@ describe('chips', () => {
     fixture.componentInstance.activo.set(true);
     fixture.detectChanges();
     expect(chip().getAttribute('aria-pressed')).toBe('true');
-    expect(chip().className).toContain('bg-primary');
+    expect(chip().className).toContain('border-primary');
+    expect(chip().className).toContain('bg-accent');
+    expect(chip().className).not.toContain('bg-primary');
+    expect(chip().className).not.toContain('rounded-full');
   });
 
   it('el chip de filtro emite al pulsarse y mide al menos 44px', () => {

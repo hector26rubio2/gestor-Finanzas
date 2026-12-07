@@ -34,6 +34,12 @@ describe('botón flotante de reportes', () => {
       preventDefault: vi.fn(),
     }) as unknown as PointerEvent;
 
+  it('el botón flotante es secundario y no compite con el botón principal', () => {
+    const boton = (montar().fixture.nativeElement as HTMLElement).querySelector('[data-tour=reportar]') as HTMLElement;
+    expect(boton.className).toContain('bg-background');
+    expect(boton.className).not.toContain('bg-primary');
+  });
+
   it('arranca en la esquina inferior derecha, por encima de la barra inferior', () => {
     expect(montar().component.fab()).toEqual({ right: 68, bottom: 90 });
   });

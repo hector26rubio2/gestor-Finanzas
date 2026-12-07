@@ -88,6 +88,18 @@ describe('restaurar la apariencia guardada', () => {
     }
   });
 
+  it('una paleta guardada con los valores de fábrica nuevos tampoco pisa el tema oscuro', () => {
+    applyStoredAppearance(
+      { theme: 'dark', font: 'Inter', density: 'comfortable' },
+      parsePalette(JSON.stringify({ ...DEFAULT_PALETTE })),
+    );
+
+    expect(root.dataset['theme']).toBe('dark');
+    for (const variable of ['--accent', '--secondary', '--text', '--surface', '--line', '--radius']) {
+      expect(root.style.getPropertyValue(variable)).toBe('');
+    }
+  });
+
   it('solo se guardan los colores que la persona cambió', () => {
     const base = { ...DEFAULT_PALETTE, name: DEFAULT_PALETTE.name };
     expect(paletteOverrides(base)).toEqual({});

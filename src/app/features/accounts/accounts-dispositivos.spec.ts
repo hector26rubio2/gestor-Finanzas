@@ -75,6 +75,15 @@ describe('Cuentas por dispositivo', () => {
     expect(raiz.querySelector('[data-slot="indicadores"]')?.className).toContain('[&_.truncate]:whitespace-normal');
   });
 
+  it('escritorio: los indicadores van apilados y no parten las cifras a mitad de palabra', async () => {
+    const { raiz } = await montar('expandido', 'escritorio');
+    const grupo = raiz.querySelector('[data-slot="indicadores"]');
+    expect(grupo?.className).not.toContain('break-words');
+    grupo
+      ?.querySelectorAll('fin-indicador')
+      .forEach((indicador) => expect(indicador.getAttribute('data-disposicion')).toBe('apilada'));
+  });
+
   it('móvil: tocar una cuenta la selecciona y muestra sus acciones sin abrir el inspector', async () => {
     const { raiz, cambios, store } = await montar('compacto', 'movil');
 

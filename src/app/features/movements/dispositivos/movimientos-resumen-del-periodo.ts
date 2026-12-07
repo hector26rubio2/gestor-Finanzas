@@ -9,18 +9,18 @@ import { MovimientosFachada } from '../movimientos-fachada';
   host: { class: 'contents' },
   template: `
     <fin-panel-seccion [titulo]="f.i18n.t('movements.panel.label')" icono="movements">
-      <dl class="grid gap-2" data-slot="resumen-del-periodo">
-        <div class="flex items-baseline justify-between gap-3 rounded-xl bg-success-soft px-3 py-2.5">
-          <dt class="text-xs font-semibold text-success">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
-          <dd class="truncate font-bold text-success tabular-nums">{{ f.store.money(f.ingresosMostrados()) }}</dd>
+      <dl class="grid divide-y divide-border" data-slot="resumen-del-periodo">
+        <div class="flex items-baseline justify-between gap-3 py-2">
+          <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
+          <dd class="truncate font-semibold text-success tabular-nums">{{ f.store.money(f.ingresosMostrados()) }}</dd>
         </div>
-        <div class="flex items-baseline justify-between gap-3 rounded-xl bg-danger-soft px-3 py-2.5">
-          <dt class="text-xs font-semibold text-destructive">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
-          <dd class="truncate font-bold text-destructive tabular-nums">{{ f.store.money(f.gastosMostrados()) }}</dd>
+        <div class="flex items-baseline justify-between gap-3 py-2">
+          <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
+          <dd class="truncate font-semibold text-destructive tabular-nums">{{ f.store.money(f.gastosMostrados()) }}</dd>
         </div>
-        <div class="flex items-baseline justify-between gap-3 rounded-xl bg-accent px-3 py-2.5">
-          <dt class="text-xs font-semibold text-primary">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
-          <dd class="truncate font-bold tabular-nums">{{ f.store.money(f.netoMostrado()) }}</dd>
+        <div class="flex items-baseline justify-between gap-3 py-2">
+          <dt class="text-sm font-medium text-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
+          <dd class="truncate font-semibold tabular-nums">{{ f.store.money(f.netoMostrado()) }}</dd>
         </div>
       </dl>
     </fin-panel-seccion>

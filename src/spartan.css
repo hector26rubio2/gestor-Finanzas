@@ -67,7 +67,7 @@
   --shadow-pop: var(--shadow);
   --shadow-card: var(--elevation-card);
   --shadow-hero: var(--elevation-hero);
-  --radius-card: calc(var(--radius) + 4px);
+  --radius-card: calc(var(--radius) + 2px);
   --background-image-hero: var(--hero-gradient);
 }
 

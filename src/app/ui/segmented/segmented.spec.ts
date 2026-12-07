@@ -26,9 +26,10 @@ describe('pestañas segmentadas', () => {
     expect(raiz.querySelector('[role=tablist]')?.getAttribute('aria-label')).toBe('Vista');
   });
 
-  it('con estilo acento rellena la activa con el acento y redondea el grupo', () => {
+  it('con estilo acento rellena la activa con el acento sin forma de pastilla', () => {
     const raiz = montar('acento').nativeElement as HTMLElement;
-    expect(raiz.querySelector('[role=tablist]')?.className).toContain('rounded-full');
+    expect(raiz.querySelector('[role=tablist]')?.className).toContain('rounded-lg');
+    expect(raiz.querySelector('[role=tablist]')?.className).not.toContain('rounded-full');
     expect(raiz.querySelector('[role=tab]')?.className).toContain('data-active:bg-primary');
   });
 

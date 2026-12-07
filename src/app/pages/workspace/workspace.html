@@ -3,12 +3,9 @@
   data-page="workspace"
   [attr.data-section]="page()"
 >
-  <header class="hidden items-center justify-between gap-3 max-[599px]:flex">
-    <div class="min-w-0">
-      <span class="text-xs font-bold tracking-[0.14em] text-primary uppercase">{{ i18n.t('shell.personal') }}</span>
-      <h1 class="mt-0.5 truncate font-display text-[1.45rem] leading-tight">{{ meta().title }}</h1>
-    </div>
-    <div class="flex shrink-0 items-center gap-2">
+  <header class="hidden items-center justify-end gap-3 empty:hidden max-[599px]:flex">
+    <h1 class="sr-only">{{ meta().title }}</h1>
+    <div class="flex shrink-0 items-center gap-2 empty:hidden">
       @if (page() === 'accounts' && can(P.cuentas.crear)) {
       <button
         hlmBtn
