@@ -6,7 +6,6 @@ import {
   colores,
   conAlfa,
   degradado,
-  degradadoDeBarra,
   ejeCategoria,
   ejeValor,
   herramientas,
@@ -203,7 +202,7 @@ export function histograma(pedido: Pedido): ChartOption {
             type: 'bar' as const,
             barCategoryGap: '4%',
             itemStyle: {
-              color: degradadoDeBarra(palette.accent),
+              color: palette.accent,
               borderRadius: [4, 4, 0, 0] as [number, number, number, number],
             },
             data: conteo.map((valor, i) => ({ value: valor, id: `${etiquetas[i][0]}|${etiquetas[i][1]}` })),

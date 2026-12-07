@@ -18,9 +18,8 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 1rem;
+  border-radius: calc(var(--radius) + 2px);
   background: var(--card);
-  box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 7%, transparent);
 }
 
 .people-list li + li {
@@ -107,14 +106,13 @@ fin-table-zone {
   }
 
   fin-chart-card {
-    border-radius: 1rem;
+    border-radius: calc(var(--radius) + 2px);
     overflow: hidden;
   }
 
   fin-table-zone {
     min-height: 0;
-    border-radius: 1rem;
-    box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 8%, transparent);
+    border-radius: calc(var(--radius) + 2px);
   }
 
   section > h2 {

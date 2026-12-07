@@ -11,9 +11,8 @@
 .planning-goals {
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 1rem;
+  border-radius: calc(var(--radius) + 2px);
   background: var(--card);
-  box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 7%, transparent);
 }
 
 .planning-goals h2 {
@@ -79,7 +78,7 @@
   min-height: 2.75rem;
   margin-top: 0.5rem;
   padding: 0 0.75rem;
-  border-radius: 0.75rem;
+  border-radius: calc(var(--radius) - 2px);
   font-weight: 700;
 }
 
@@ -93,20 +92,20 @@ hlm-tabs {
 
 :host ::ng-deep [data-tour='planificacion-pestanas'] {
   border: 1px solid var(--border);
-  border-radius: 0.875rem;
+  border-radius: var(--radius);
   background: var(--card);
   padding: 0.25rem;
 }
 
 :host ::ng-deep [data-tour='planificacion-pestanas'] button {
   min-height: 2.75rem;
-  border-radius: 0.65rem;
+  border-radius: calc(var(--radius) - 2px);
 }
 
 :host ::ng-deep [data-tour='planificacion-pestanas'] button[data-state='active'] {
-  color: var(--accent-contrast);
-  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #a45cff));
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--text);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 @media (max-width: 599px) {
@@ -118,13 +117,12 @@ hlm-tabs {
   }
 
   :host ::ng-deep [data-tour='planificacion-parametros'] {
-    border-radius: 1rem;
-    box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 7%, transparent);
+    border-radius: calc(var(--radius) + 2px);
   }
 
   :host ::ng-deep [data-tour='planificacion-resultados'] article {
     min-height: 7rem;
-    border-radius: 1rem;
+    border-radius: calc(var(--radius) + 2px);
   }
 
   .goal-heading {

@@ -47,7 +47,7 @@ export function sankey(pedido: Pedido): ChartOption {
         draggable: true,
         emphasis: { focus: 'adjacency' as const },
         label: { color: palette.text, fontSize: 12, formatter: (p: { name: string }) => sinPrefijo(p.name) },
-        lineStyle: { color: 'gradient' as const, curveness: 0.5, opacity: 0.35 },
+        lineStyle: { color: 'source' as const, curveness: 0.5, opacity: 0.3 },
         itemStyle: { borderWidth: 0, borderRadius: 3 },
         data: red.nodos.map((nombre, i) => ({ name: nombre, itemStyle: { color: paleta[i % paleta.length] } })),
         links: red.enlaces,

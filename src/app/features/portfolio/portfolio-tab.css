@@ -13,9 +13,8 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 1rem;
+  border-radius: calc(var(--radius) + 2px);
   background: var(--card);
-  box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 7%, transparent);
 }
 
 .portfolio-investments h2 {
@@ -71,6 +70,15 @@
   white-space: nowrap;
 }
 
+.portfolio-name strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
 .portfolio-name small {
   color: var(--muted-foreground);
 }
@@ -92,16 +100,13 @@
 }
 
 .portfolio-hero {
-  color: var(--accent-contrast);
-  background:
-    radial-gradient(circle at 88% 18%, color-mix(in srgb, white 24%, transparent) 0 18%, transparent 19%),
-    linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 68%, #9d55ff));
+  color: #fff;
+  background: var(--hero-from);
   border-color: transparent;
-  box-shadow: 0 16px 38px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 :host ::ng-deep .portfolio-hero .text-muted-foreground {
-  color: color-mix(in srgb, var(--accent-contrast) 82%, transparent);
+  color: color-mix(in srgb, #fff 75%, transparent);
 }
 
 @media (min-width: 600px) {
@@ -120,12 +125,12 @@
   .portfolio-hero {
     grid-column: 1 / -1;
     min-height: 7.25rem;
-    border-radius: 1rem;
+    border-radius: calc(var(--radius) + 2px);
   }
 
   fin-table-zone,
   fin-chart-card {
-    border-radius: 1rem;
+    border-radius: calc(var(--radius) + 2px);
     overflow: hidden;
   }
 

@@ -4,18 +4,12 @@
 }
 
 [data-slot='presupuestos'] {
-  border-radius: 1rem;
-  box-shadow: 0 14px 36px color-mix(in srgb, var(--accent) 7%, transparent);
+  border-radius: calc(var(--radius) + 2px);
 }
 
 @media (max-width: 599px) {
   [data-slot='presupuestos'] {
     padding: 1rem;
-  }
-
-  li[data-categoria] {
-    border-radius: 0.875rem;
-    background: color-mix(in srgb, var(--card) 92%, var(--accent-soft));
   }
 }
 
@@ -23,6 +17,6 @@
   ul[aria-label] {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    column-gap: 1.5rem;
   }
 }
