@@ -136,6 +136,19 @@ describe('Inicio por dispositivo', () => {
     expect(raiz.querySelector('table')).toBeNull();
   });
 
+  it('móvil: el periodo con flechas ocupa el ancho y el botón de filtros comparte la fila', async () => {
+    const { raiz } = await montar('compacto');
+    const barra = ranura(raiz, 'barra-periodo')!;
+    const selector = barra.querySelector('fin-selector-periodo')!;
+    expect(selector.className).toContain('flex-1');
+    expect(selector.className).toContain('selector-periodo-chip]]:flex-1');
+    expect(selector.querySelector('[data-slot="selector-periodo-anterior"]')).not.toBeNull();
+    expect(selector.querySelector('[data-slot="selector-periodo-siguiente"]')).not.toBeNull();
+    const filtros = barra.querySelector<HTMLElement>('[data-slot="abrir-filtros"]')!;
+    expect(filtros.className).toContain('size-11');
+    expect(filtros.getAttribute('aria-label')).toBeTruthy();
+  });
+
   it('tableta: botones de texto y filtros usan rounded-lg y recientes tiene más ancho', async () => {
     const { raiz } = await montar('medio');
     const botones = [...raiz.querySelectorAll<HTMLElement>('button[class*="rounded-"]')].filter((b) =>

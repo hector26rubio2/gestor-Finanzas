@@ -17,7 +17,7 @@
       hlmBtn
       variant="outline"
       type="button"
-      class="size-12 shrink-0 rounded-lg p-0"
+      class="size-11 shrink-0 rounded-lg p-0"
       data-tour="dashboard-personalizar"
       [attr.aria-pressed]="f.customizing()"
       [attr.aria-label]="f.customizing() ? f.i18n.t('dashboard.actions.finish') : f.i18n.t('dashboard.actions.customize')"
@@ -29,22 +29,29 @@
   </div>
   <div class="flex items-center gap-2" data-slot="barra-periodo">
     <fin-selector-periodo
-      class="min-w-0 flex-1"
+      class="min-w-0 flex-1 [&_[data-slot=selector-periodo-chip]]:flex-1"
       data-tour="dashboard-periodo"
+      [conFlechas]="true"
       [seleccion]="f.seleccionDePeriodo()"
       (seleccionChange)="f.cambiarSeleccionDePeriodo($event)"
     />
     <button
       hlmBtn
       variant="outline"
+      size="icon"
       type="button"
-      class="h-11 shrink-0 rounded-lg px-4"
+      class="relative size-11 shrink-0 rounded-lg"
       data-slot="abrir-filtros"
       data-tour="dashboard-filtros"
+      [attr.aria-label]="f.i18n.t('dashboard.filters.open')"
       (click)="f.abrirHoja('filtros')"
     >
-      <fin-icon name="filter" />{{ f.i18n.t('dashboard.filters.open') }} @if (f.filtrosActivos()) {
-      <span class="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{{ f.filtrosActivos() }}</span>
+      <fin-icon name="filter" />
+      @if (f.filtrosActivos()) {
+      <span
+        class="absolute -top-0.5 -right-0.5 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-xs leading-5 text-primary-foreground"
+        >{{ f.filtrosActivos() }}</span
+      >
       }
     </button>
   </div>
