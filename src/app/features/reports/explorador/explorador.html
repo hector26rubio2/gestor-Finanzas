@@ -188,7 +188,11 @@
       [ariaLabel]="vista.title"
     />
     } @else {
-    <p class="grid min-h-60 place-items-center text-sm text-muted-foreground">{{ i18n.t('reports.empty') }}</p>
+    <fin-grafica-fantasma
+      [tipo]="tipoFantasmaDe(opcionesDeVistas().get(vista.id)!)"
+      [mensaje]="i18n.t('reports.empty')"
+      [alto]="240"
+    />
     }
   </article>
   }

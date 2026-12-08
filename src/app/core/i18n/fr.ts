@@ -1471,6 +1471,7 @@ export default {
   'portfolio.chart.costValue': 'Coût face à la valeur actuelle',
   'portfolio.chart.total': 'valeur totale',
   'portfolio.chart.empty': 'Aucun investissement valorisé pour l’instant.',
+  'people.overview.title': 'Aperçu des personnes',
   'people.chart.balances': 'Qui vous doit et à qui vous devez',
   'people.chart.balancesHint': 'Les huit personnes au solde en attente le plus élevé.',
   'people.chart.empty': 'Personne n’a de solde en attente.',

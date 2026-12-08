@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLAVE_DE_ARRANQUE, guardarPreferenciaDeArranque, retirarPantallaDeArranque } from './pantalla-de-arranque';
+import {
+  CLAVE_DE_ARRANQUE,
+  guardarPreferenciaDeArranque,
+  recordarColoresDeArranque,
+  retirarPantallaDeArranque,
+} from './pantalla-de-arranque';
 
 describe('preferencias de arranque', () => {
   beforeEach(() => localStorage.removeItem(CLAVE_DE_ARRANQUE));
@@ -9,6 +14,33 @@ describe('preferencias de arranque', () => {
     guardarPreferenciaDeArranque({ theme: 'dark' });
     guardarPreferenciaDeArranque({ locale: 'fr' });
     expect(JSON.parse(localStorage.getItem(CLAVE_DE_ARRANQUE) ?? '{}')).toEqual({ theme: 'dark', locale: 'fr' });
+  });
+
+  it('recuerda los colores efectivos del tema para pintar el arranque', () => {
+    const raiz = document.documentElement.style;
+    raiz.setProperty('--bg', '#0c0e0e');
+    raiz.setProperty('--text', '#eef2f1');
+    raiz.setProperty('--muted', '#a2acaa');
+    raiz.setProperty('--accent', '#6cc7b8');
+    raiz.setProperty('--line', '#2a3030');
+    raiz.setProperty('color-scheme', 'dark');
+    recordarColoresDeArranque();
+    const guardado = JSON.parse(localStorage.getItem(CLAVE_DE_ARRANQUE) ?? '{}');
+    expect(guardado.colores).toEqual({
+      bg: '#0c0e0e',
+      text: '#eef2f1',
+      muted: '#a2acaa',
+      accent: '#6cc7b8',
+      line: '#2a3030',
+    });
+    expect(guardado.esquema).toBe('dark');
+    for (const nombre of ['--bg', '--text', '--muted', '--accent', '--line', 'color-scheme'])
+      raiz.removeProperty(nombre);
+  });
+
+  it('no guarda colores si el tema aún no tiene fondo ni acento', () => {
+    recordarColoresDeArranque();
+    expect(JSON.parse(localStorage.getItem(CLAVE_DE_ARRANQUE) ?? '{}').colores).toBeUndefined();
   });
 
   it('no falla si el almacenamiento no está disponible', () => {

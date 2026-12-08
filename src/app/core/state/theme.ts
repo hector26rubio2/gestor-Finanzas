@@ -1,5 +1,5 @@
 import { InjectionToken, signal } from '@angular/core';
-import { guardarPreferenciaDeArranque } from '@core/arranque/pantalla-de-arranque';
+import { guardarPreferenciaDeArranque, recordarColoresDeArranque } from '@core/arranque/pantalla-de-arranque';
 
 export interface TemaPropio {
   name: string;
@@ -68,6 +68,7 @@ export function applyTheme(theme: Preferences['theme']): void {
   if (theme === 'system') delete document.documentElement.dataset['theme'];
   else document.documentElement.dataset['theme'] = theme;
   guardarPreferenciaDeArranque({ theme });
+  recordarColoresDeArranque();
 }
 
 export interface StoredPalette {
@@ -319,4 +320,5 @@ export function aplicarPaleta(palette: StoredPalette): void {
   const style = document.documentElement.style;
   for (const variable of PALETTE_CSS_VARIABLES) style.removeProperty(variable);
   for (const [variable, value] of Object.entries(variablesDePaleta(palette))) style.setProperty(variable, value);
+  recordarColoresDeArranque();
 }

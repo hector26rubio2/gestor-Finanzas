@@ -17,6 +17,12 @@ describe('diseño de personas', () => {
     expect(hoja).toMatch(/@media \(min-width: 600px\)[^@]*\.people-list\s*\{\s*display: none/);
   });
 
+  it('el resumen y la tabla son regiones con nombres distintos', () => {
+    const nombres = [...plantilla.matchAll(/aria-label\]="i18n\.t\('([^']+)'\)"/g)].map((m) => m[1]);
+    expect(nombres).toContain('people.overview.title');
+    expect(nombres.filter((nombre) => nombre === 'people.table.title')).toHaveLength(1);
+  });
+
   it('la tabla respeta la vista elegida para no perder el filtro', () => {
     expect(leer('people-tab.ts')).toContain('this.personasVisibles().map');
   });

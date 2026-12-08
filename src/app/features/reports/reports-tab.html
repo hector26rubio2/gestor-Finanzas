@@ -71,7 +71,7 @@
           [ariaLabel]="i18n.t('reports.incomeExpense.ariaLabel')"
         />
         } @else {
-        <p class="m-auto py-10 text-center text-muted-foreground">{{ i18n.t('reports.empty') }}</p>
+        <fin-grafica-fantasma tipo="barras" [mensaje]="i18n.t('reports.empty')" [alto]="200" />
         }
       </div>
       } @if (can(P.reportes.categorias.ver)) {
@@ -81,7 +81,7 @@
         @if (reportCategories().length) {
         <fin-chart [option]="categoriesOption()" [height]="240" [ariaLabel]="i18n.t('reports.categories.title')" />
         } @else {
-        <p class="m-auto py-10 text-center text-muted-foreground">{{ i18n.t('reports.empty') }}</p>
+        <fin-grafica-fantasma tipo="barras" [mensaje]="i18n.t('reports.empty')" [alto]="200" />
         }
       </div>
       } @if (can(P.reportes.tendencia.ver)) {
@@ -91,7 +91,7 @@
         @if (reportSeries().length) {
         <fin-chart [option]="trendOption()" [height]="220" [ariaLabel]="i18n.t('reports.trend.ariaLabel')" />
         } @else {
-        <p class="m-auto py-10 text-center text-muted-foreground">{{ i18n.t('reports.empty') }}</p>
+        <fin-grafica-fantasma tipo="area" [mensaje]="i18n.t('reports.empty')" [alto]="200" />
         }
       </div>
       } @if (can(P.reportes.deuda.ver)) {

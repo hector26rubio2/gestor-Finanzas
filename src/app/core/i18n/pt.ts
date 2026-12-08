@@ -1454,6 +1454,7 @@ export default {
   'portfolio.chart.costValue': 'Custo versus valor atual',
   'portfolio.chart.total': 'valor total',
   'portfolio.chart.empty': 'Ainda não há investimentos com valor.',
+  'people.overview.title': 'Resumo de pessoas',
   'people.chart.balances': 'Quem te deve e a quem você deve',
   'people.chart.balancesHint': 'As oito pessoas com mais saldo pendente.',
   'people.chart.empty': 'Ninguém tem saldo pendente.',

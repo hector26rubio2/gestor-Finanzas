@@ -4,6 +4,7 @@ import { CanvasRenderer } from 'echarts/renderers';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
 import { ChartTablaComponent } from './chart-tabla';
+import { GraficaFantasmaComponent, tipoFantasmaDe } from './grafica-fantasma';
 import { ChartThemeService } from './chart-theme';
 import { cargarModulos, generacionDeModulos, modulosFaltantes } from './chart-modulos';
 import type { ChartOption } from './tabla-alternativa';
@@ -14,13 +15,12 @@ export type { ChartOption };
 
 @Component({
   selector: 'fin-chart',
-  imports: [ChartTablaComponent, HlmButton],
+  imports: [ChartTablaComponent, GraficaFantasmaComponent, HlmButton],
   host: {
-    class: 'w-full overflow-hidden',
+    class: 'relative w-full overflow-hidden',
     '[class.block]': '!tabla()',
     '[class.flex]': '!!tabla()',
     '[class.flex-col]': '!!tabla()',
-    '[class.relative]': '!!tabla()',
     '[class.h-full]': 'llena()',
     '[class.min-h-40]': 'llena()',
     '[class.flex-1]': 'llena()',
@@ -33,9 +33,15 @@ export type { ChartOption };
         </button>
       </div>
     }
+    @if (!pintada()) {
+      <div class="pointer-events-none absolute inset-0 z-10">
+        <fin-grafica-fantasma class="h-full" [tipo]="tipoFantasma()" [alto]="altoFijo() ?? 160" [cargando]="true" />
+      </div>
+    }
     <div
       class="lienzo w-full"
       role="img"
+      [style.min-height.px]="altoFijo()"
       [class.min-h-0]="llena()"
       [class.invisible]="enTabla()"
       [style.position]="enTabla() ? 'absolute' : 'relative'"
@@ -72,6 +78,8 @@ export class ChartComponent implements OnDestroy {
   private observador: ResizeObserver | null = null;
   private generacionDeLaGrafica = 0;
   private readonly modulosListos = signal(0);
+  protected readonly pintada = signal(false);
+  protected readonly tipoFantasma = computed(() => tipoFantasmaDe(this.option()));
 
   private readonly base = computed(() => {
     const p = this.tema.palette();
@@ -109,7 +117,10 @@ export class ChartComponent implements OnDestroy {
       const lienzo = this.host.nativeElement.querySelector('.lienzo') as HTMLElement | null;
       if (!lienzo) return;
       lienzo.style.height = alto === 'fill' ? '100%' : `${alto}px`;
-      if (!this.hayLienzo2d()) return;
+      if (!this.hayLienzo2d()) {
+        this.pintada.set(true);
+        return;
+      }
       if (this.generacionDeLaGrafica !== generacionDeModulos()) this.soltarGrafica();
       this.grafica ??= this.crearGrafica(lienzo);
       this.grafica.resize();
@@ -125,6 +136,7 @@ export class ChartComponent implements OnDestroy {
         },
         true,
       );
+      this.pintada.set(true);
     });
   }
 

@@ -2,6 +2,7 @@ import { NgScrollbar } from 'ngx-scrollbar';
 import { HlmScrollAreaImports } from '@spartan-ng/helm/scroll-area';
 import { Component, inject, input, output } from '@angular/core';
 import { AppStore } from '@core/state';
+import { GraficaFantasmaComponent } from '@ui/chart';
 
 export interface CategoryListItem {
   name: string;
@@ -11,7 +12,7 @@ export interface CategoryListItem {
 }
 
 @Component({
-  imports: [NgScrollbar, HlmScrollAreaImports],
+  imports: [NgScrollbar, HlmScrollAreaImports, GraficaFantasmaComponent],
   selector: 'fin-category-list',
   host: { class: 'flex min-h-0 min-w-0 flex-1' },
   templateUrl: './category-list.html',
