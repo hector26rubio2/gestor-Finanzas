@@ -161,4 +161,39 @@ describe('Administración: roles', () => {
     expect(pestana.editing()).toBeNull();
     expect(pestana.creating()).toBe(false);
   });
+
+  it('filtrar por organización pide la primera página de esa organización', () => {
+    const { store, pestana } = montar();
+    const cargar = vi.spyOn(store, 'cargarRoles').mockResolvedValue();
+
+    pestana.filtrarPorOrganizacion('o2');
+
+    expect(cargar).toHaveBeenCalledWith(1, 'o2');
+  });
+
+  it('las opciones del filtro empiezan por todas las organizaciones', () => {
+    const { store, pestana } = montar();
+    store.organizations.set([{ id: 'o1', name: 'Alfa', isDefault: false } as never]);
+
+    const opciones = pestana.opcionesDeOrganizacion();
+
+    expect(opciones[0].value).toBe('');
+    expect(opciones.map((o) => o.value)).toEqual(['', 'o1']);
+  });
+
+  it('la fila móvil muestra la organización para distinguir roles homónimos', () => {
+    const { store, pestana } = montar();
+    store.roles.set([rol('r1', { name: 'Beta', description: 'Acceso total', organizationName: 'Alfa' })]);
+
+    expect(pestana.filasMovil()[0].subtitulo).toContain('Alfa');
+    expect(pestana.filasMovil()[0].subtitulo).toContain('Acceso total');
+  });
+
+  it('el resumen del paginador cuenta el total de roles y no los de la página', () => {
+    const { store, pestana } = montar();
+    store.roles.set([rol('r1'), rol('r2')]);
+    store.rolesTotal.set(48);
+
+    expect(pestana.resumen()).toContain('48');
+  });
 });

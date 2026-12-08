@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSwitch } from '@spartan-ng/helm/switch';
@@ -8,10 +9,13 @@ import { P } from '@core/session';
 import { CAPABILITIES, AppStore, FEATURES } from '@core/state';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { DataTableComponent, TableColumn, FinTableCellDirective } from '@ui/data-table';
+import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon';
 import { PagerComponent } from '@ui/pager';
+import { UiOption, UiSelectComponent } from '@ui/select';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminCommands } from '@pages/admin/stores/admin-commands';
+import { AdminBotonFiltrosComponent } from '@pages/admin/panel/admin-boton-filtros';
 import { AdminGridComponent } from '@pages/admin/panel/admin-grid';
 import { AdminListaMovilComponent, FilaMovilAdmin } from '@pages/admin/panel/admin-lista-movil';
 import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
@@ -22,6 +26,10 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
 @Component({
   selector: 'app-admin-roles-tab',
   imports: [
+    FormsModule,
+    HojaComponent,
+    UiSelectComponent,
+    AdminBotonFiltrosComponent,
     HlmBadge,
     HlmButton,
     HlmSwitch,
@@ -39,13 +47,44 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
   host: { class: 'flex min-w-0 flex-col gap-4' },
   template: `
     <app-admin-panel [title]="i18n.t('admin.roles.title')" [subtitle]="i18n.t('admin.roles.subtitle')">
-      <div panelActions class="flex flex-wrap items-center gap-2 max-[599px]:flex-col max-[599px]:items-stretch">
+      <div panelActions class="flex flex-wrap items-center gap-2 max-[599px]:hidden">
+        <fin-select
+          class="w-64"
+          [ngModel]="store.rolesOrganizationFilter()"
+          (ngModelChange)="filtrarPorOrganizacion($event)"
+          [options]="opcionesDeOrganizacion()"
+          [ariaLabel]="i18n.t('admin.roles.filter.ariaLabel')"
+        />
         @if (caps.allows(P.administracion.roles.crear)) {
           <button data-tour="admin-roles-crear" hlmBtn (click)="creating.set(true)">
             <fin-icon name="plus" /> {{ i18n.t('admin.roles.actions.create') }}
           </button>
         }
       </div>
+      <div class="flex items-center justify-end gap-2 px-1 pb-2 min-[600px]:hidden">
+        @if (caps.allows(P.administracion.roles.crear)) {
+          <button hlmBtn class="min-h-11 flex-1" (click)="creating.set(true)">
+            <fin-icon name="plus" /> {{ i18n.t('admin.roles.actions.create') }}
+          </button>
+        }
+        <app-admin-boton-filtros
+          [activos]="store.rolesOrganizationFilter() ? 1 : 0"
+          (abrir)="hojaDeFiltros.set(true)"
+        />
+      </div>
+      <fin-hoja [(abierta)]="hojaDeFiltros" [titulo]="i18n.t('admin.filters.sheetTitle')">
+        <div class="grid gap-3">
+          <fin-select
+            [ngModel]="store.rolesOrganizationFilter()"
+            (ngModelChange)="filtrarPorOrganizacion($event)"
+            [options]="opcionesDeOrganizacion()"
+            [ariaLabel]="i18n.t('admin.roles.filter.ariaLabel')"
+          />
+          <button hlmBtn type="button" class="min-h-11" (click)="hojaDeFiltros.set(false)">
+            {{ i18n.t('admin.filters.done') }}
+          </button>
+        </div>
+      </fin-hoja>
       <app-admin-lista-movil
         [filas]="filasMovil()"
         [cargando]="store.loading()"
@@ -142,7 +181,7 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
           [page]="store.rolesPage()"
           [size]="store.rolesSize"
           [total]="store.rolesTotal()"
-          [summary]="i18n.t('admin.roles.countLabel', { count: store.roles().length })"
+          [summary]="resumen()"
           (pageChange)="store.cargarRoles($event)"
         />
       }
@@ -185,6 +224,14 @@ export class RolesTabComponent {
   readonly editing = signal<ApiAdminRole | null>(null);
   readonly creating = signal(false);
   readonly deleting = signal<ApiAdminRole | null>(null);
+  readonly hojaDeFiltros = signal(false);
+
+  readonly opcionesDeOrganizacion = computed<readonly UiOption[]>(() => [
+    { value: '', label: this.i18n.t('admin.roles.filter.all') },
+    ...this.store.organizations().map((org) => ({ value: org.id, label: org.name })),
+  ]);
+
+  readonly resumen = computed(() => this.i18n.t('admin.roles.countLabel', { count: this.store.rolesTotal() }));
 
   readonly columns = computed<TableColumn[]>(() => [
     { key: 'role', label: this.i18n.t('admin.roles.column.role') },
@@ -214,7 +261,9 @@ export class RolesTabComponent {
     this.store.roles().map((role) => ({
       id: role.id,
       titulo: role.name,
-      subtitulo: role.description || role.organizationName || this.i18n.t('admin.roles.noDescription'),
+      subtitulo:
+        [role.organizationName, role.description].filter(Boolean).join(' · ') ||
+        this.i18n.t('admin.roles.noDescription'),
       icono: 'shield',
       chip: this.store.isRoleActive(role)
         ? this.i18n.t('admin.users.state.active')
@@ -222,6 +271,10 @@ export class RolesTabComponent {
       tono: this.store.isRoleActive(role) ? 'exito' : 'neutro',
     })),
   );
+
+  filtrarPorOrganizacion(organizationId: string): void {
+    void this.store.cargarRoles(1, organizationId);
+  }
 
   editarPorId(id: string): void {
     const role = this.store.roles().find((candidate) => candidate.id === id);
