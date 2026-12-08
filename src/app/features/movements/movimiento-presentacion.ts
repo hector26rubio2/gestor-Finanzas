@@ -1,0 +1,51 @@
+import { Movement, esGasto, esIngreso } from '@core/state';
+import type { TipoDeImporte } from '@ui/fila-movimiento';
+
+export type ClaseDeMovimiento = 'ingreso' | 'gasto' | 'transferencia' | 'pago' | 'prestamo';
+
+export interface PresentacionDeClase {
+  icono: string;
+  tono: string;
+}
+
+const PRESENTACION: Readonly<Record<ClaseDeMovimiento, PresentacionDeClase>> = {
+  ingreso: { icono: 'arrowDown', tono: 'bg-success-soft text-success' },
+  gasto: { icono: 'arrowUp', tono: 'bg-danger-soft text-destructive' },
+  transferencia: { icono: 'movements', tono: 'bg-info-soft text-primary' },
+  pago: { icono: 'accounts', tono: 'bg-warning-soft text-warning' },
+  prestamo: { icono: 'cash', tono: 'bg-info-soft text-primary' },
+};
+
+export function claseDeMovimiento(movimiento: Movement): ClaseDeMovimiento {
+  if (movimiento.movementSubtype === 'transfer') return 'transferencia';
+  if (movimiento.movementSubtype === 'advance' || movimiento.loanRole) return 'prestamo';
+  if (movimiento.kind === 'payment') return 'pago';
+  if (esIngreso(movimiento)) return 'ingreso';
+  if (esGasto(movimiento)) return 'gasto';
+  return 'transferencia';
+}
+
+export const presentacionDeClase = (clase: ClaseDeMovimiento): PresentacionDeClase => PRESENTACION[clase];
+
+export function subtituloDeMovimiento(
+  movimiento: Pick<Movement, 'category' | 'person'>,
+  cuenta: string,
+  categoriaConocida: boolean,
+): string {
+  const partes = [categoriaConocida ? movimiento.category : '', cuenta, movimiento.person ?? ''];
+  return partes.filter((parte) => parte.trim() !== '').join(' · ');
+}
+
+export function netoDelDia(movimientos: readonly Movement[]): number {
+  return movimientos.reduce(
+    (total, movimiento) =>
+      total + (esIngreso(movimiento) ? movimiento.amount : esGasto(movimiento) ? -Math.abs(movimiento.amount) : 0),
+    0,
+  );
+}
+
+export function tipoDeNeto(neto: number): TipoDeImporte {
+  if (neto > 0) return 'ingreso';
+  if (neto < 0) return 'gasto';
+  return 'neutro';
+}

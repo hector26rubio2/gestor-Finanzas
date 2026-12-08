@@ -3263,6 +3263,7 @@ export default {
   'movements.chips.categoryLabel': 'Categoria',
   'movements.chips.category.all': 'Todas',
   'movements.list.label': 'Lista de movimentos',
+  'movements.day.count': '{count} movimentos',
   'movements.panel.label': 'Resumo do período',
   'movements.panel.topCategories': 'Principais categorias',
   'movements.panel.noCategories': 'Sem gastos por categoria nesta página.',

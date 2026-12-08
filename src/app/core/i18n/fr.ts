@@ -3307,6 +3307,7 @@ export default {
   'movements.chips.categoryLabel': 'Catégorie',
   'movements.chips.category.all': 'Toutes',
   'movements.list.label': 'Liste des opérations',
+  'movements.day.count': '{count} opérations',
   'movements.panel.label': 'Résumé de la période',
   'movements.panel.topCategories': 'Principales catégories',
   'movements.panel.noCategories': 'Aucune dépense par catégorie sur cette page.',

@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import { movimiento } from './montaje-de-prueba';
+import { claseDeMovimiento, netoDelDia, presentacionDeClase, subtituloDeMovimiento } from './movimiento-presentacion';
+
+describe('presentación de movimientos', () => {
+  it('clasifica por tipo y da un ícono distinto a cada clase', () => {
+    const clases = [
+      claseDeMovimiento(movimiento('a', { kind: 'income', amount: 10 })),
+      claseDeMovimiento(movimiento('b', {})),
+      claseDeMovimiento(movimiento('c', { movementSubtype: 'transfer' })),
+      claseDeMovimiento(movimiento('d', { kind: 'payment' })),
+      claseDeMovimiento(movimiento('e', { loanRole: 'lent' })),
+    ];
+    expect(clases).toEqual(['ingreso', 'gasto', 'transferencia', 'pago', 'prestamo']);
+    expect(new Set(clases.map((clase) => presentacionDeClase(clase).icono)).size).toBe(5);
+  });
+
+  it('el subtítulo une categoría y cuenta y omite la categoría desconocida', () => {
+    const base = movimiento('a', { person: 'Ana' });
+    expect(subtituloDeMovimiento(base, 'Nequi', true)).toBe('Mercado · Nequi · Ana');
+    expect(subtituloDeMovimiento({ ...base, category: 'Sin categoría' }, 'Nequi', false)).toBe('Nequi · Ana');
+  });
+
+  it('el neto del día suma ingresos, resta gastos e ignora neutros', () => {
+    const dia = [
+      movimiento('a', { kind: 'income', amount: 500 }),
+      movimiento('b', { amount: -200 }),
+      movimiento('c', { movementSubtype: 'transfer', amount: -900 }),
+    ];
+    expect(netoDelDia(dia)).toBe(300);
+  });
+});

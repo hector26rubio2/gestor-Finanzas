@@ -358,6 +358,16 @@ export class MovimientosFachada {
   iconoDe(categoria: string): string {
     return this.categoriasPorNombre().get(categoria)?.icon ?? 'tag';
   }
+  categoriaConocida(categoria: string): boolean {
+    return this.categoriasPorNombre().has(categoria);
+  }
+  cuentaDe(movimiento: Movement): string {
+    return (
+      movimiento.accountName ??
+      this.store.data().accounts.find((cuenta) => cuenta.id === movimiento.accountId)?.name ??
+      ''
+    );
+  }
   colorDe(categoria: string): string | null {
     return this.categoriasPorNombre().get(categoria)?.color ?? null;
   }

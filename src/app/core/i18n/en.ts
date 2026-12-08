@@ -3264,6 +3264,7 @@ export default {
   'movements.chips.categoryLabel': 'Category',
   'movements.chips.category.all': 'All',
   'movements.list.label': 'Transaction list',
+  'movements.day.count': '{count} transactions',
   'movements.panel.label': 'Period summary',
   'movements.panel.topCategories': 'Top categories',
   'movements.panel.noCategories': 'No spending by category on this page.',

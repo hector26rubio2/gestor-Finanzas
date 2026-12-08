@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { montarMovimientos } from './montaje-de-prueba';
+import { todayIso } from '@core/utils/dates';
+import { montarMovimientos, movimiento } from './montaje-de-prueba';
 
 describe('Movimientos según el dispositivo', () => {
   it('móvil: búsqueda, selector de periodo, chips, resumen compacto y lista por día sin tabla', async () => {
@@ -11,8 +12,82 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelector('[data-slot="chips-de-categoria"]')).not.toBeNull();
     expect(raiz.querySelector('[data-slot="resumen-movil"]')).not.toBeNull();
     expect(raiz.querySelectorAll('[data-slot="grupo-de-dia"]').length).toBe(2);
-    expect(raiz.querySelectorAll('fin-fila-movimiento').length).toBe(3);
+    expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(3);
     expect(raiz.querySelector('table')).toBeNull();
+  });
+
+  it('móvil: el periodo ocupa el ancho completo con el selector flexible en medio', async () => {
+    const { raiz } = await montarMovimientos('compacto');
+    const periodo = raiz.querySelector('[data-slot="periodo-movil"]')!;
+    expect(periodo.className).toContain('w-full');
+    expect(periodo.querySelector('fin-selector-periodo')!.className).toContain('w-full');
+    expect(periodo.querySelector('fin-selector-periodo')!.className).toContain('selector-periodo-chip]]:flex-1');
+  });
+
+  it('móvil: chips con scroll horizontal sin barra y resumen con Neto en fila propia sin truncar', async () => {
+    const { raiz } = await montarMovimientos('compacto');
+    const chips = raiz.querySelector('[data-slot="chips-de-categoria"]')!;
+    expect(chips.className).toContain('overflow-x-auto');
+    expect(chips.className).toContain('no-scrollbar');
+    const resumen = raiz.querySelector('[data-slot="resumen-movil"]')!;
+    expect(resumen.className).toContain('grid-cols-2');
+    expect(resumen.querySelector('[data-slot="resumen-neto"]')!.className).toContain('col-span-2');
+    expect(resumen.querySelector('[data-slot="resumen-neto"]')!.className).toContain('border-t');
+    expect(resumen.querySelector('.truncate')).toBeNull();
+    expect(resumen.querySelectorAll('dd.tabular-nums').length).toBe(3);
+  });
+
+  it('móvil: cada día es un botón plegable con aria-expanded y los más antiguos arrancan plegados', async () => {
+    const mesActual = todayIso().slice(0, 7);
+    const dias = ['01', '02', '03', '04', '05'].map((dia) =>
+      movimiento(`m${dia}`, { date: `${mesActual}-${dia}`, amount: -100 }),
+    );
+    const { raiz, cambios } = await montarMovimientos('compacto', dias);
+    const cabeceras = [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="cabecera-de-dia"]')];
+    expect(cabeceras.length).toBe(5);
+    expect(cabeceras.map((cabecera) => cabecera.getAttribute('aria-expanded'))).toEqual([
+      'true',
+      'true',
+      'true',
+      'false',
+      'false',
+    ]);
+    expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(3);
+    cabeceras[0].click();
+    cambios();
+    expect(
+      raiz.querySelectorAll<HTMLButtonElement>('[data-slot="cabecera-de-dia"]')[0].getAttribute('aria-expanded'),
+    ).toBe('false');
+    cabeceras[4].click();
+    cambios();
+    expect(
+      raiz.querySelectorAll<HTMLButtonElement>('[data-slot="cabecera-de-dia"]')[4].getAttribute('aria-expanded'),
+    ).toBe('true');
+  });
+
+  it('móvil: filas con ícono por clase, subtítulo con cuenta y montos con signo sin truncar', async () => {
+    const { raiz } = await montarMovimientos('compacto', [
+      movimiento('i', {
+        date: `${todayIso().slice(0, 7)}-01`,
+        kind: 'income',
+        amount: 5000,
+        category: 'Sin categoría',
+      }),
+      movimiento('t', {
+        date: `${todayIso().slice(0, 7)}-01`,
+        movementSubtype: 'transfer',
+        amount: -300,
+        category: 'Sin categoría',
+      }),
+    ]);
+    const filas = [...raiz.querySelectorAll<HTMLElement>('[data-slot="fila-de-movimiento"]')];
+    expect(filas.length).toBe(2);
+    const deClase = (clase: string) => filas.find((fila) => fila.querySelector(`[data-clase="${clase}"]`))!;
+    const ingreso = deClase('ingreso');
+    expect(deClase('transferencia')).toBeTruthy();
+    expect(ingreso.querySelector('.tabular-nums.text-success')!.textContent).toContain('+');
+    expect(ingreso.querySelector('.truncate')).toBeNull();
+    expect(ingreso.textContent).not.toContain('Sin categoría');
   });
 
   it('los días van en una sola tarjeta con separadores, no una tarjeta por día', async () => {
@@ -29,7 +104,7 @@ describe('Movimientos según el dispositivo', () => {
     const chips = [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="chips-de-categoria"] button')];
     chips.find((chip) => chip.textContent?.trim() === 'Sueldo')?.click();
     cambios();
-    expect(raiz.querySelectorAll('fin-fila-movimiento').length).toBe(1);
+    expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(1);
   });
 
   it('móvil: el botón de filtros abre la hoja con filtros, importar y exportar', async () => {

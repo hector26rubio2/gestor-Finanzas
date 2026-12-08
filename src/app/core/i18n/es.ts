@@ -3286,6 +3286,7 @@ export default {
   'movements.chips.categoryLabel': 'Categoría',
   'movements.chips.category.all': 'Todas',
   'movements.list.label': 'Lista de movimientos',
+  'movements.day.count': '{count} movimientos',
   'movements.panel.label': 'Resumen del periodo',
   'movements.panel.topCategories': 'Categorías principales',
   'movements.panel.noCategories': 'Sin gastos por categoría en esta página.',
