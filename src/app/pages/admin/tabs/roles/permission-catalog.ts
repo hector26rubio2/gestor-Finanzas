@@ -117,7 +117,9 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
           ></textarea>
         </label>
         <p class="text-xs text-muted-foreground">{{ i18n.t('admin.permissions.catalog.resetHint') }}</p>
-        <div sheetFooter class="flex w-full flex-wrap gap-2 sm:w-auto">
+      }
+      <div sheetFooter class="flex w-full flex-wrap gap-2 sm:w-auto">
+        @if (editando(); as permiso) {
           <button hlmBtn variant="outline" type="button" class="min-h-11 max-[599px]:flex-1" (click)="cancelar()">
             {{ i18n.t('admin.common.cancel') }}
           </button>
@@ -140,8 +142,8 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
           >
             <fin-icon name="check" aria-hidden="true" /> {{ i18n.t('form.actions.save') }}
           </button>
-        </div>
-      }
+        }
+      </div>
     </fin-sheet-panel>
   `,
 })

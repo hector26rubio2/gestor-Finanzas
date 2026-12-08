@@ -1,6 +1,5 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { ExploradorDeReportesComponent } from './explorador/explorador';
@@ -40,7 +39,6 @@ import { SegmentedComponent, SegmentedOption } from '@ui/segmented';
   imports: [
     SaldoNoConfirmadoComponent,
     FormsModule,
-    HlmButton,
     HlmCard,
     HlmTabsImports,
     ExploradorDeReportesComponent,
