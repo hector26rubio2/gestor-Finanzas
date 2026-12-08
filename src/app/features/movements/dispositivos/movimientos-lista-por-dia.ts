@@ -1,32 +1,25 @@
 import { Component, inject, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { Movement } from '@core/state';
-import { CategoryIconComponent } from '@ui/category-icon';
 import { ChipEstadoComponent } from '@ui/chips';
-import { TipoDeImporte } from '@ui/fila-movimiento';
 import { IconComponent } from '@ui/icon/icon';
 import { PagerComponent } from '@ui/pager';
 import { SkeletonComponent } from '@ui/skeleton';
-import { MovimientosFachada } from '../movimientos-fachada';
 import {
   ClaseDeMovimiento,
+  FilaClasificadaComponent,
   claseDeMovimiento,
   netoDelDia,
-  presentacionDeClase,
   subtituloDeMovimiento,
-} from '../movimiento-presentacion';
+  tipoDeMovimiento,
+} from '@shared/movements';
+import { MovimientosFachada } from '../movimientos-fachada';
 
 const DIAS_ABIERTOS_POR_DEFECTO = 3;
-const SIGNO: Readonly<Record<TipoDeImporte, string>> = { ingreso: '+', gasto: '−', neutro: '' };
-const COLOR: Readonly<Record<TipoDeImporte, string>> = {
-  ingreso: 'text-success',
-  gasto: 'text-destructive',
-  neutro: 'text-foreground',
-};
 
 @Component({
   selector: 'app-movimientos-lista-por-dia',
-  imports: [HlmButton, CategoryIconComponent, ChipEstadoComponent, IconComponent, PagerComponent, SkeletonComponent],
+  imports: [HlmButton, ChipEstadoComponent, FilaClasificadaComponent, IconComponent, PagerComponent, SkeletonComponent],
   host: { class: 'relative block min-w-0', 'data-slot': 'lista-por-dia' },
   template: `
     <section
@@ -92,39 +85,26 @@ const COLOR: Readonly<Record<TipoDeImporte, string>> = {
                 <ul class="divide-y divide-border px-3">
                   @for (movimiento of grupo.items; track movimiento.id) {
                     @let clase = claseDe(movimiento);
-                    @let tipo = f.tipoDe(movimiento);
+                    @let tipo = tipoDe(movimiento);
                     <li>
                       <button
                         type="button"
                         data-slot="fila-de-movimiento"
-                        class="flex min-h-14 w-full items-center gap-3 rounded-lg py-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        class="block min-h-14 w-full rounded-lg text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         [class.bg-accent]="f.filaActivaId() === movimiento.id"
                         [attr.aria-current]="f.filaActivaId() === movimiento.id ? 'true' : null"
                         (click)="f.abrirMovimiento(movimiento.id)"
                       >
-                        @if (usaCategoria(movimiento, clase)) {
-                          <span
-                            class="grid size-10 shrink-0 place-items-center rounded-full text-lg"
-                            [attr.data-clase]="clase"
-                            [style.background]="fondoDe(movimiento.category)"
-                            [style.color]="f.colorDe(movimiento.category)"
-                          >
-                            <fin-category-icon [icon]="f.iconoDe(movimiento.category)" />
-                          </span>
-                        } @else {
-                          <span
-                            class="grid size-10 shrink-0 place-items-center rounded-full text-lg"
-                            [attr.data-clase]="clase"
-                            [class]="presentacion(clase).tono"
-                          >
-                            <fin-icon [name]="presentacion(clase).icono" />
-                          </span>
-                        }
-                        <span class="grid min-w-0 flex-1">
-                          <span class="line-clamp-2 text-sm font-semibold break-words">{{
-                            movimiento.description
-                          }}</span>
-                          <span class="line-clamp-1 text-xs text-muted-foreground">{{ subtituloDe(movimiento) }}</span>
+                        <fin-fila-clasificada
+                          class="w-full"
+                          [clase]="clase"
+                          [descripcion]="movimiento.description"
+                          [subtitulo]="subtituloDe(movimiento)"
+                          [importe]="f.importeDe(movimiento)"
+                          [tipo]="tipo"
+                          [icono]="f.categoriaConocida(movimiento.category) ? f.iconoDe(movimiento.category) : null"
+                          [color]="f.colorDe(movimiento.category)"
+                        >
                           @if (movimiento.status === 'pending') {
                             <span class="mt-1">
                               <fin-chip-estado tono="aviso">{{
@@ -132,14 +112,7 @@ const COLOR: Readonly<Record<TipoDeImporte, string>> = {
                               }}</fin-chip-estado>
                             </span>
                           }
-                        </span>
-                        <span
-                          class="flex-none text-end text-sm font-bold whitespace-nowrap tabular-nums"
-                          [class]="colorDe(tipo)"
-                        >
-                          <span class="sr-only">{{ tipo === 'ingreso' ? '+' : tipo === 'gasto' ? '-' : '' }}</span>
-                          <span aria-hidden="true">{{ signoDe(tipo) }}</span>{{ f.importeDe(movimiento) }}
-                        </span>
+                        </fin-fila-clasificada>
                       </button>
                     </li>
                   }
@@ -187,15 +160,8 @@ export class MovimientosListaPorDiaComponent {
   protected claseDe(movimiento: Movement): ClaseDeMovimiento {
     return claseDeMovimiento(movimiento);
   }
-  protected presentacion(clase: ClaseDeMovimiento) {
-    return presentacionDeClase(clase);
-  }
-  protected usaCategoria(movimiento: Movement, clase: ClaseDeMovimiento): boolean {
-    return (clase === 'ingreso' || clase === 'gasto') && this.f.categoriaConocida(movimiento.category);
-  }
-  protected fondoDe(categoria: string): string | null {
-    const color = this.f.colorDe(categoria);
-    return color ? `color-mix(in srgb, ${color} 16%, var(--surface))` : null;
+  protected tipoDe(movimiento: Movement) {
+    return tipoDeMovimiento(movimiento);
   }
   protected subtituloDe(movimiento: Movement): string {
     return subtituloDeMovimiento(
@@ -203,11 +169,5 @@ export class MovimientosListaPorDiaComponent {
       this.f.cuentaDe(movimiento),
       this.f.categoriaConocida(movimiento.category),
     );
-  }
-  protected signoDe(tipo: TipoDeImporte): string {
-    return SIGNO[tipo];
-  }
-  protected colorDe(tipo: TipoDeImporte): string {
-    return COLOR[tipo];
   }
 }

@@ -1,5 +1,4 @@
 import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
-import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmSwitch } from '@spartan-ng/helm/switch';
 import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon';
@@ -23,47 +22,42 @@ export const RESOURCE_FEATURE: Readonly<Record<string, string>> = {
 
 @Component({
   selector: 'app-permission-sections',
-  imports: [HlmBadge, HlmSwitch, IconComponent, PermissionPickerComponent],
-  host: { class: 'flex flex-col gap-3' },
+  imports: [HlmSwitch, IconComponent, PermissionPickerComponent],
+  host: { class: 'flex min-w-0 flex-col gap-3' },
   template: `
-    @for (group of visibleGroups(); track group.name) {
-      <section class="rounded-lg border border-border" [class.bg-muted]="!enabled(group)">
-        <header class="flex items-center gap-3 p-3">
-          <hlm-switch
-            [checked]="enabled(group)"
-            [disabled]="disabled()"
-            [aria-label]="i18n.t('admin.permissions.section.toggle', { name: labels.resource(group.name) })"
-            (checkedChange)="setEnabled(group, $event)"
-          />
-          <span class="flex min-w-0 flex-1 flex-col">
-            <b class="text-sm">{{ labels.resource(group.name) }}</b>
-            <small class="text-xs text-muted-foreground">{{
-              i18n.t('admin.permissions.section.count', { selected: countIn(group), total: group.items.length })
-            }}</small>
-          </span>
-          @if (enabled(group)) {
-            <span hlmBadge variant="secondary"
-              ><fin-icon name="check" class="[--icon-size:12px]" />{{
-                i18n.t('admin.permissions.section.active')
-              }}</span
-            >
-          }
-        </header>
-        @if (enabled(group)) {
-          <div class="border-t border-border p-3">
-            <app-permission-picker
-              [groups]="[group]"
-              [checked]="checked()"
-              [changed]="changed()"
+    <div class="flex min-w-0 flex-col divide-y divide-border">
+      @for (group of visibleGroups(); track group.name) {
+        <section data-slot="seccion-permisos" class="flex min-w-0 flex-col" [class.opacity-70]="!enabled(group)">
+          <header class="flex min-h-11 items-center gap-3 py-2">
+            <hlm-switch
+              [checked]="enabled(group)"
               [disabled]="disabled()"
-              [showLevel]="showLevel()"
-              [hideSummary]="true"
-              (toggled)="toggled.emit($event)"
+              [aria-label]="i18n.t('admin.permissions.section.toggle', { name: labels.resource(group.name) })"
+              (checkedChange)="setEnabled(group, $event)"
             />
-          </div>
-        }
-      </section>
-    }
+            <span class="flex min-w-0 flex-1 flex-col">
+              <b class="text-sm [overflow-wrap:anywhere]">{{ labels.resource(group.name) }}</b>
+              <small class="text-xs text-muted-foreground">{{
+                i18n.t('admin.permissions.section.count', { selected: countIn(group), total: group.items.length })
+              }}</small>
+            </span>
+          </header>
+          @if (enabled(group)) {
+            <div class="pb-3 ps-1">
+              <app-permission-picker
+                [groups]="[group]"
+                [checked]="checked()"
+                [changed]="changed()"
+                [disabled]="disabled()"
+                [showLevel]="showLevel()"
+                [hideSummary]="true"
+                (toggled)="toggled.emit($event)"
+              />
+            </div>
+          }
+        </section>
+      }
+    </div>
     @if (hiddenCount() > 0) {
       <p class="flex items-center gap-2 text-xs text-muted-foreground">
         <fin-icon name="info" />{{ i18n.t('admin.permissions.section.hidden', { count: hiddenCount() }) }}

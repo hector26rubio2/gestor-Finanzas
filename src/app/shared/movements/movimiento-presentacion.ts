@@ -20,9 +20,16 @@ export function claseDeMovimiento(movimiento: Movement): ClaseDeMovimiento {
   if (movimiento.movementSubtype === 'transfer') return 'transferencia';
   if (movimiento.movementSubtype === 'advance' || movimiento.loanRole) return 'prestamo';
   if (movimiento.kind === 'payment') return 'pago';
-  if (esIngreso(movimiento)) return 'ingreso';
+  const tipo = tipoDeMovimiento(movimiento);
+  if (tipo === 'gasto') return 'gasto';
+  return tipo === 'ingreso' ? 'ingreso' : 'transferencia';
+}
+
+export function tipoDeMovimiento(movimiento: Movement): TipoDeImporte {
+  if (movimiento.movementSubtype === 'transfer') return 'neutro';
   if (esGasto(movimiento)) return 'gasto';
-  return 'transferencia';
+  if (esIngreso(movimiento) || movimiento.amount > 0) return 'ingreso';
+  return 'neutro';
 }
 
 export const presentacionDeClase = (clase: ClaseDeMovimiento): PresentacionDeClase => PRESENTACION[clase];
@@ -37,11 +44,12 @@ export function subtituloDeMovimiento(
 }
 
 export function netoDelDia(movimientos: readonly Movement[]): number {
-  return movimientos.reduce(
-    (total, movimiento) =>
-      total + (esIngreso(movimiento) ? movimiento.amount : esGasto(movimiento) ? -Math.abs(movimiento.amount) : 0),
-    0,
-  );
+  return movimientos.reduce((total, movimiento) => {
+    const tipo = tipoDeMovimiento(movimiento);
+    if (tipo === 'ingreso') return total + Math.abs(movimiento.amount);
+    if (tipo === 'gasto') return total - Math.abs(movimiento.amount);
+    return total;
+  }, 0);
 }
 
 export function tipoDeNeto(neto: number): TipoDeImporte {

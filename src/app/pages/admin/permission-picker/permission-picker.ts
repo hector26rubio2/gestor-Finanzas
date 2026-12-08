@@ -2,7 +2,7 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
+import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
 import { ApiPermissionDescriptor } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon';
@@ -21,54 +21,49 @@ export interface BulkChange {
 
 @Component({
   selector: 'app-permission-picker',
-  imports: [FormsModule, HlmBadgeImports, HlmButton, HlmComboboxImports, IconComponent, UiSelectComponent],
-  host: { class: 'flex flex-col gap-3' },
+  imports: [FormsModule, HlmBadgeImports, HlmButton, HlmCheckbox, IconComponent, UiSelectComponent],
+  host: { class: 'flex min-w-0 flex-col gap-3' },
   template: `
-    <hlm-combobox-multiple
-      [value]="selected()"
-      [disabled]="disabled()"
-      [itemToString]="searchText"
-      (valueChange)="selectionChanged($event)"
-    >
-      <hlm-combobox-chips class="max-h-44 w-full overflow-auto">
-        <ng-template hlmComboboxValues let-values>
-          @for (code of values; track code) {
-            <hlm-combobox-chip [value]="code" [showRemove]="!disabled()">{{ describe(code) }}</hlm-combobox-chip>
+    @for (group of groups(); track group.name) {
+      <div data-slot="grupo-permisos" class="flex min-w-0 flex-col">
+        @if (groups().length > 1) {
+          <h4 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            {{ labels.resource(group.name) }}
+          </h4>
+        }
+        <ul class="divide-y divide-border">
+          @for (permission of group.items; track permission.code) {
+            <li>
+              <label
+                data-slot="fila-permiso"
+                class="flex min-h-11 min-w-0 cursor-pointer items-start gap-3 py-2"
+                [class.cursor-not-allowed]="disabled()"
+              >
+                <hlm-checkbox
+                  class="mt-0.5"
+                  [checked]="isChecked(permission.code)"
+                  [disabled]="disabled()"
+                  [aria-label]="permission.description"
+                  (checkedChange)="toggled.emit(permission.code)"
+                />
+                <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span class="text-sm [overflow-wrap:anywhere]">{{ permission.description }}</span>
+                  <small class="text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                    {{ labels.action(permission) }} · {{ permission.code }}
+                    @if (showLevel()) {
+                      · {{ labels.level(permission) }}
+                    }
+                  </small>
+                </span>
+                @if (changed()(permission.code)) {
+                  <span hlmBadge variant="outline">{{ i18n.t('admin.permissions.picker.pending') }}</span>
+                }
+              </label>
+            </li>
           }
-        </ng-template>
-        <input
-          hlmComboboxChipInput
-          [placeholder]="i18n.t('admin.permissions.picker.placeholder')"
-          [attr.aria-label]="i18n.t('admin.permissions.picker.ariaLabel')"
-        />
-      </hlm-combobox-chips>
-      <hlm-combobox-content *hlmComboboxPortal>
-        <hlm-combobox-empty>{{ i18n.t('admin.permissions.picker.empty') }}</hlm-combobox-empty>
-        <div hlmComboboxList>
-          @for (group of groups(); track group.name) {
-            <div hlmComboboxGroup>
-              <div hlmComboboxLabel class="font-semibold text-foreground">{{ labels.resource(group.name) }}</div>
-              @for (permission of group.items; track permission.code) {
-                <hlm-combobox-item [value]="permission.code">
-                  <span class="flex min-w-0 flex-1 flex-col">
-                    <span>{{ permission.description }}</span>
-                    <small class="text-xs text-muted-foreground">
-                      {{ labels.action(permission) }} · {{ permission.code }}
-                      @if (showLevel()) {
-                        · {{ labels.level(permission) }}
-                      }
-                    </small>
-                  </span>
-                  @if (changed()(permission.code)) {
-                    <span hlmBadge variant="outline">{{ i18n.t('admin.permissions.picker.pending') }}</span>
-                  }
-                </hlm-combobox-item>
-              }
-            </div>
-          }
-        </div>
-      </hlm-combobox-content>
-    </hlm-combobox-multiple>
+        </ul>
+      </div>
+    }
     @if (bulk() && !disabled()) {
       <div
         class="flex flex-wrap items-center gap-2"
@@ -133,6 +128,10 @@ export class PermissionPickerComponent {
   applyBulk(value: boolean): void {
     const group = this.groups().find((item) => item.name === (this.bulkGroup() || this.groups()[0]?.name));
     if (group) this.bulkChange.emit({ items: group.items, value });
+  }
+
+  isChecked(code: string): boolean {
+    return this.checked()(code);
   }
 
   describe(code: string): string {

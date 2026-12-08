@@ -138,17 +138,23 @@ import { AdminErrorsStore } from '@pages/admin/stores/admin-errors.store';
       (closed)="selected.set(null)"
     >
       @if (selectedError(); as error) {
-        <div class="flex flex-col gap-1">
-          <b>{{ error.title || error.message }}</b>
-          <small class="text-muted-foreground">{{ error.source }} · {{ error.version }}</small>
+        <div class="flex min-w-0 flex-col gap-1">
+          <b class="text-sm [overflow-wrap:anywhere]">{{ error.title || error.message }}</b>
+          <small class="text-xs text-muted-foreground [overflow-wrap:anywhere]"
+            >{{ error.source }} · {{ error.version }}</small
+          >
         </div>
         @if (error.title) {
-          <p class="text-sm">{{ error.message }}</p>
+          <pre
+            data-slot="payload"
+            class="max-w-full overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs whitespace-pre-wrap [overflow-wrap:anywhere]"
+            >{{ error.message }}</pre>
         }
         @if (error.stepsToReproduce) {
-          <p class="text-sm">
-            <b>{{ i18n.t('admin.errors.drawer.steps') }}:</b> {{ error.stepsToReproduce }}
-          </p>
+          <section data-slot="seccion" class="flex min-w-0 flex-col gap-1">
+            <h3 class="text-sm font-semibold">{{ i18n.t('admin.errors.drawer.steps') }}</h3>
+            <p class="text-sm [overflow-wrap:anywhere]">{{ error.stepsToReproduce }}</p>
+          </section>
         }
         @if (error.hasScreenshot) {
           <button
@@ -182,39 +188,41 @@ import { AdminErrorsStore } from '@pages/admin/stores/admin-errors.store';
             </hlm-dialog-content>
           </hlm-dialog>
         }
-        <dl class="grid grid-cols-2 gap-3 text-sm">
-          <div>
-            <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.errors.drawer.occurrences') }}</dt>
-            <dd>{{ error.occurrences }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.errors.drawer.affectedUsers') }}</dt>
-            <dd>{{ error.affectedUsers }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.errors.drawer.lastSeen') }}</dt>
-            <dd>{{ labels.dateTimeLong(error.lastSeenAt) }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.common.traceId') }}</dt>
-            <dd>
-              <code class="[overflow-wrap:anywhere]">{{
-                error.traceId || i18n.t('admin.errors.drawer.traceIdMissing')
-              }}</code>
-            </dd>
-          </div>
+        <dl
+          data-slot="detalle"
+          class="grid w-full grid-cols-[minmax(6rem,auto)_minmax(0,1fr)] items-baseline gap-x-4 gap-y-3 text-sm"
+        >
+          <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.errors.drawer.occurrences') }}</dt>
+          <dd>{{ error.occurrences }}</dd>
+          <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.errors.drawer.affectedUsers') }}</dt>
+          <dd>{{ error.affectedUsers }}</dd>
+          <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.errors.drawer.lastSeen') }}</dt>
+          <dd class="min-w-0">{{ labels.dateTimeLong(error.lastSeenAt) }}</dd>
+          <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.common.traceId') }}</dt>
+          <dd class="min-w-0">
+            <code class="font-mono text-xs [overflow-wrap:anywhere]">{{
+              error.traceId || i18n.t('admin.errors.drawer.traceIdMissing')
+            }}</code>
+          </dd>
         </dl>
         @if (error.traceId && caps.allows(P.administracion.auditoria.listar)) {
-          <button hlmBtn variant="outline" type="button" class="self-start" (click)="verAccion(error.traceId)">
+          <button hlmBtn variant="outline" type="button" class="min-h-11 self-start" (click)="verAccion(error.traceId)">
             <fin-icon name="filter" /> {{ i18n.t('admin.errors.drawer.viewAction') }}
           </button>
         }
         @if (error.githubIssueUrl) {
-          <a hlmBtn [href]="error.githubIssueUrl" target="_blank" rel="noopener">
+          <a hlmBtn class="min-h-11 self-start" [href]="error.githubIssueUrl" target="_blank" rel="noopener">
             {{ i18n.t('admin.errors.drawer.githubLink') }} ↗
           </a>
         } @else if (error.title && caps.allows(P.administracion.errores.editar)) {
-          <button hlmBtn variant="outline" type="button" [disabled]="creatingIssue()" (click)="createIssue(error)">
+          <button
+            hlmBtn
+            variant="outline"
+            type="button"
+            class="min-h-11 self-start"
+            [disabled]="creatingIssue()"
+            (click)="createIssue(error)"
+          >
             <fin-icon name="flag" /> {{ i18n.t('admin.errors.createIssue') }}
           </button>
         }

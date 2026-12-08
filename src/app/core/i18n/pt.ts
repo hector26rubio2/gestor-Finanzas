@@ -3343,4 +3343,9 @@ export default {
   'admin.permissions.catalog.actionLabel': 'Ação',
   'admin.permissions.catalog.nameLabel': 'Nome visível',
   'admin.permissions.catalog.resetText': 'Restaurar texto original',
+  'admin.common.permissionsCount': '{count} permissões',
+  'admin.roles.drawer.permissionsTitle': 'Permissões',
+  'admin.organizations.members.search': 'Buscar por nome ou e-mail',
+  'admin.organizations.members.viewAll': 'Ver os {count} membros',
+  'admin.organizations.members.noResults': 'Sem resultados',
 } as const;

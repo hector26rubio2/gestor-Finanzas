@@ -9,9 +9,9 @@ import { ApiAdminRole } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session';
 import { AppStore, CAPABILITIES } from '@core/state';
-import { OptionRowComponent } from '@ui/option-row';
 import { SheetPanelComponent } from '@ui/sheet-panel';
 import { UiSelectComponent } from '@ui/select';
+import { AdminFilaInterruptorComponent } from '@pages/admin/panel/admin-fila-interruptor';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminCommands } from '@pages/admin/stores/admin-commands';
 import { BulkChange } from '@pages/admin/permission-picker/permission-picker';
@@ -27,7 +27,7 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
     HlmInput,
     HlmLabel,
     HlmTextarea,
-    OptionRowComponent,
+    AdminFilaInterruptorComponent,
     PermissionSectionsComponent,
     SheetPanelComponent,
     UiSelectComponent,
@@ -41,60 +41,77 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
       [footer]="true"
       (closed)="closed.emit()"
     >
-      <label hlmLabel class="flex items-start flex-col gap-1.5">
-        {{ i18n.t('admin.roles.drawer.nameLabel') }}
-        <input hlmInput [ngModel]="name()" (ngModelChange)="name.set($event)" />
-      </label>
-      <label hlmLabel class="flex items-start flex-col gap-1.5">
-        {{ i18n.t('admin.roles.drawer.descriptionLabel') }}
-        <textarea hlmTextarea rows="2" [ngModel]="description()" (ngModelChange)="description.set($event)"></textarea>
-      </label>
-      @if (!role()) {
-        <label hlmLabel class="flex items-start flex-col gap-1.5">
-          {{ i18n.t('admin.roles.drawer.organizationLabel') }}
-          <fin-select
-            [ngModel]="organizationId()"
-            (ngModelChange)="organizationId.set($event)"
-            [options]="store.organizationOptions()"
-            [ariaLabel]="i18n.t('admin.roles.drawer.organizationAriaLabel')"
-          />
-        </label>
-      }
-      @if (role(); as current) {
-        <section data-slot="estado-movil" class="flex flex-col gap-2 min-[600px]:hidden">
-          @if (caps.allows(P.administracion.roles.editar)) {
-            <fin-option-row
-              [label]="i18n.t('admin.roles.column.active')"
-              [checked]="store.isRoleActive(current)"
-              (toggled)="store.setRoleActive(current, $event)"
-            />
-          }
-          @if (caps.allows(P.administracion.roles.eliminar) && !current.isSystem) {
-            <button
-              hlmBtn
-              variant="outline"
-              type="button"
-              class="min-h-11 border-destructive text-destructive"
-              (click)="deleteRequested.emit(current)"
-            >
-              <fin-icon name="trash" /> {{ i18n.t('admin.roles.deleteAriaLabel') }}
-            </button>
+      <div class="flex min-w-0 flex-col divide-y divide-border">
+        <section data-slot="seccion" class="flex min-w-0 flex-col gap-4 pb-5">
+          <label hlmLabel class="flex flex-col items-start gap-1.5">
+            {{ i18n.t('admin.roles.drawer.nameLabel') }}
+            <input hlmInput class="min-h-11 w-full" [ngModel]="name()" (ngModelChange)="name.set($event)" />
+          </label>
+          <label hlmLabel class="flex flex-col items-start gap-1.5">
+            {{ i18n.t('admin.roles.drawer.descriptionLabel') }}
+            <textarea
+              hlmTextarea
+              rows="2"
+              class="w-full"
+              [ngModel]="description()"
+              (ngModelChange)="description.set($event)"
+            ></textarea>
+          </label>
+          @if (!role()) {
+            <label hlmLabel class="flex flex-col items-start gap-1.5">
+              {{ i18n.t('admin.roles.drawer.organizationLabel') }}
+              <fin-select
+                class="w-full"
+                [ngModel]="organizationId()"
+                (ngModelChange)="organizationId.set($event)"
+                [options]="store.organizationOptions()"
+                [ariaLabel]="i18n.t('admin.roles.drawer.organizationAriaLabel')"
+              />
+            </label>
           }
         </section>
-      }
-      <app-permission-sections
-        [groups]="permisos.groups()"
-        [checked]="isChecked"
-        [organizationId]="organizationId()"
-        [showLevel]="true"
-        (toggled)="toggle($event)"
-        (bulkChange)="markGroup($event)"
-      />
-      <div sheetFooter class="flex gap-2 max-[599px]:w-full">
-        <button hlmBtn variant="outline" class="max-[599px]:min-h-11 max-[599px]:flex-1" (click)="closed.emit()">
+        @if (role(); as current) {
+          <section data-slot="estado-movil" class="flex flex-col gap-2 py-5 min-[600px]:hidden">
+            @if (caps.allows(P.administracion.roles.editar)) {
+              <app-admin-fila-interruptor
+                [label]="i18n.t('admin.roles.column.active')"
+                [checked]="store.isRoleActive(current)"
+                (toggled)="store.setRoleActive(current, $event)"
+              />
+            }
+            @if (caps.allows(P.administracion.roles.eliminar) && !current.isSystem) {
+              <button
+                hlmBtn
+                variant="outline"
+                type="button"
+                class="min-h-11 border-destructive text-destructive"
+                (click)="deleteRequested.emit(current)"
+              >
+                <fin-icon name="trash" /> {{ i18n.t('admin.roles.deleteAriaLabel') }}
+              </button>
+            }
+          </section>
+        }
+        <section data-slot="seccion" class="flex min-w-0 flex-col gap-3 pt-5">
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="text-sm font-semibold">{{ i18n.t('admin.roles.drawer.permissionsTitle') }}</h3>
+            <span class="text-sm font-semibold text-muted-foreground tabular-nums">{{ permissions().length }}</span>
+          </div>
+          <app-permission-sections
+            [groups]="permisos.groups()"
+            [checked]="isChecked"
+            [organizationId]="organizationId()"
+            [showLevel]="true"
+            (toggled)="toggle($event)"
+            (bulkChange)="markGroup($event)"
+          />
+        </section>
+      </div>
+      <div sheetFooter class="flex w-full gap-2 min-[600px]:w-auto">
+        <button hlmBtn variant="outline" class="min-h-11 max-[599px]:flex-1" (click)="closed.emit()">
           <fin-icon name="close" /> {{ i18n.t('admin.common.cancel') }}
         </button>
-        <button hlmBtn class="max-[599px]:min-h-11 max-[599px]:flex-1" [disabled]="saving()" (click)="save()">
+        <button hlmBtn class="min-h-11 max-[599px]:flex-1" [disabled]="saving()" (click)="save()">
           <fin-icon name="check" /> {{ i18n.t('admin.roles.drawer.save') }}
         </button>
       </div>

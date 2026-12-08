@@ -1,13 +1,13 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { FilaMovimientoComponent } from '@ui/fila-movimiento';
+import { FilaClasificadaComponent } from '@shared/movements';
 import { IconComponent } from '@ui/icon';
 import { DashboardFachada } from '../dashboard-fachada';
 
 @Component({
   selector: 'fin-inicio-recientes-lista',
-  imports: [FilaMovimientoComponent, HlmButton, IconComponent, RouterLink],
+  imports: [FilaClasificadaComponent, HlmButton, IconComponent, RouterLink],
   host: { class: 'block min-w-0', 'data-slot': 'recientes' },
   template: `
     @if (f.puedeVerRecientes()) {
@@ -41,13 +41,14 @@ import { DashboardFachada } from '../dashboard-fachada';
                     [disabled]="!f.puedeAbrirDetalle()"
                     (click)="f.abrirMovimiento(fila.id)"
                   >
-                    <fin-fila-movimiento
+                    <fin-fila-clasificada
+                      [clase]="fila.clase"
                       [descripcion]="fila.description"
-                      [categoria]="fila.category"
-                      [icono]="fila.icon"
-                      [color]="fila.color"
+                      [subtitulo]="fila.subtitulo"
                       [importe]="fila.importe"
                       [tipo]="fila.tipo"
+                      [icono]="fila.categoriaConocida ? fila.icon : null"
+                      [color]="fila.color"
                     />
                   </button>
                 </li>

@@ -245,46 +245,43 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
       (closed)="selected.set(null)"
     >
       @if (selected(); as event) {
-        <dl class="grid gap-3 text-sm">
-          <div>
-            <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.audit.column.actor') }}</dt>
-            <dd>{{ actorName(event) }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.audit.affected') }}</dt>
-            <dd>{{ event.userId ? store.userName(event.userId) : '—' }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.audit.column.action') }}</dt>
-            <dd>
-              {{ labels.auditAction(event.action) }}
-              <small class="block text-xs text-muted-foreground">{{ event.action }}</small>
-            </dd>
-          </div>
-          <div>
-            <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.audit.column.entity') }}</dt>
-            <dd>{{ labels.auditEntity(event.entityType) }} / {{ entityDetail(event) }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.common.traceId') }}</dt>
-            <dd class="flex flex-wrap items-center gap-2">
-              <code>{{ event.traceId }}</code>
-              <button
-                hlmBtn
-                variant="outline"
-                size="xs"
-                type="button"
-                (click)="filterByTrace(event.traceId); selected.set(null)"
-              >
-                <fin-icon name="filter" /> {{ i18n.t('admin.audit.trace.filterBy') }}
-              </button>
-            </dd>
-          </div>
+        <dl
+          data-slot="detalle"
+          class="grid w-full grid-cols-[minmax(6rem,auto)_minmax(0,1fr)] items-baseline gap-x-4 gap-y-3 text-sm"
+        >
+          <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.audit.column.actor') }}</dt>
+          <dd class="min-w-0 [overflow-wrap:anywhere]">{{ actorName(event) }}</dd>
+          <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.audit.affected') }}</dt>
+          <dd class="min-w-0 [overflow-wrap:anywhere]">{{ event.userId ? store.userName(event.userId) : '—' }}</dd>
+          <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.audit.column.action') }}</dt>
+          <dd class="min-w-0 [overflow-wrap:anywhere]">
+            {{ labels.auditAction(event.action) }}
+            <small class="block font-mono text-xs text-muted-foreground">{{ event.action }}</small>
+          </dd>
+          <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.audit.column.entity') }}</dt>
+          <dd class="min-w-0 [overflow-wrap:anywhere]">
+            {{ labels.auditEntity(event.entityType) }} / {{ entityDetail(event) }}
+          </dd>
+          <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.common.traceId') }}</dt>
+          <dd class="flex min-w-0 flex-col items-start gap-2">
+            <code class="font-mono text-xs [overflow-wrap:anywhere]">{{ event.traceId }}</code>
+            <button
+              hlmBtn
+              variant="outline"
+              type="button"
+              class="min-h-11"
+              (click)="filterByTrace(event.traceId); selected.set(null)"
+            >
+              <fin-icon name="filter" /> {{ i18n.t('admin.audit.trace.filterBy') }}
+            </button>
+          </dd>
         </dl>
-        <h3 class="text-sm font-semibold">{{ i18n.t('admin.audit.drawer.changesTitle') }}</h3>
-        <pre class="overflow-x-auto rounded-lg bg-muted p-3 text-xs">{{
-          changes(event) || i18n.t('admin.audit.drawer.noChanges')
-        }}</pre>
+        <section data-slot="seccion" class="flex min-w-0 flex-col gap-2 border-t border-border pt-4">
+          <h3 class="text-sm font-semibold">{{ i18n.t('admin.audit.drawer.changesTitle') }}</h3>
+          <pre data-slot="payload" class="max-w-full overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">{{
+            changes(event) || i18n.t('admin.audit.drawer.noChanges')
+          }}</pre>
+        </section>
       }
     </fin-sheet-panel>
   `,

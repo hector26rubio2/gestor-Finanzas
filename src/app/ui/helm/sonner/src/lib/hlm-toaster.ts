@@ -74,7 +74,11 @@ export class HlmToaster {
       ...options,
       classes: {
         ...options?.classes,
-        toast: hlm('rounded-2xl!', options?.classes?.toast),
+        toast: hlm('rounded-card! pe-12!', options?.classes?.toast),
+        closeButton: hlm(
+          'start-auto! end-2! top-1/2! size-9! -translate-y-1/2! transform-none! rounded-md! border-0! bg-transparent! text-muted-foreground! hover:bg-muted!',
+          options?.classes?.closeButton,
+        ),
       },
     };
   });
@@ -82,9 +86,9 @@ export class HlmToaster {
   public readonly userClass = input<ClassValue>('', { alias: 'class' });
   public readonly userStyle = input<Record<string, string>>(
     {
-      '--normal-bg': 'var(--popover)',
-      '--normal-text': 'var(--popover-foreground)',
-      '--normal-border': 'var(--border)',
+      '--normal-bg': 'var(--surface)',
+      '--normal-text': 'var(--text)',
+      '--normal-border': 'var(--line)',
       '--border-radius': 'var(--radius)',
     },
     { alias: 'style' },

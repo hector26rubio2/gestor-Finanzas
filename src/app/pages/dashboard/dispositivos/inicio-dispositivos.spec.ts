@@ -149,6 +149,19 @@ describe('Inicio por dispositivo', () => {
     expect(filtros.getAttribute('aria-label')).toBeTruthy();
   });
 
+  it('móvil: recientes con ícono por clase, subtítulo con cuenta y monto con signo', async () => {
+    const { raiz } = await montar('compacto');
+    const filas = [
+      ...raiz.querySelectorAll<HTMLElement>('[data-slot="recientes-lista"] [data-slot="fila-clasificada"]'),
+    ];
+    expect(filas.length).toBeGreaterThan(0);
+    expect(raiz.querySelector('[data-slot="recientes-lista"] fin-fila-movimiento')).toBeNull();
+    for (const fila of filas) {
+      expect(fila.querySelector('[data-clase]')).not.toBeNull();
+      expect(fila.querySelector('.tabular-nums')!.textContent).toMatch(/[+−]/);
+    }
+  });
+
   it('tableta: botones de texto y filtros usan rounded-lg y recientes tiene más ancho', async () => {
     const { raiz } = await montar('medio');
     const botones = [...raiz.querySelectorAll<HTMLElement>('button[class*="rounded-"]')].filter((b) =>

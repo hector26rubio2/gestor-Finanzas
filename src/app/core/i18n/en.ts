@@ -3344,4 +3344,9 @@ export default {
   'admin.permissions.catalog.actionLabel': 'Action',
   'admin.permissions.catalog.nameLabel': 'Visible name',
   'admin.permissions.catalog.resetText': 'Restore original text',
+  'admin.common.permissionsCount': '{count} permissions',
+  'admin.roles.drawer.permissionsTitle': 'Permissions',
+  'admin.organizations.members.search': 'Search by name or email',
+  'admin.organizations.members.viewAll': 'View all {count} members',
+  'admin.organizations.members.noResults': 'No results',
 } as const;

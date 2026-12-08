@@ -1,4 +1,5 @@
 import { BudgetsStore, crearGastoPorCategoria, rangoDelMes } from '@features/budgets';
+import { ClaseDeMovimiento, claseDeMovimiento, subtituloDeMovimiento, tipoDeMovimiento } from '@shared/movements';
 import { filasDePresupuesto } from '@shared/presupuestos';
 import { tasaDeAhorro as tasaDeAhorroDe } from '@shared/resumen-del-periodo';
 import { compactMoney } from '@shared/utils';
@@ -42,6 +43,9 @@ export interface FilaReciente {
   icon: string;
   color: string | null;
   tipo: TipoDeImporte;
+  clase: ClaseDeMovimiento;
+  subtitulo: string;
+  categoriaConocida: boolean;
   importe: string;
   confirmado: boolean;
 }
@@ -561,7 +565,14 @@ export class DashboardFachada extends DashboardKpis {
           account: this.store.account(movimiento.accountId)?.name ?? '',
           icon: categoria?.icon ?? 'tag',
           color: categoria?.color ?? null,
-          tipo: tipoDeImporte(movimiento),
+          tipo: tipoDeMovimiento(movimiento),
+          clase: claseDeMovimiento(movimiento),
+          subtitulo: subtituloDeMovimiento(
+            movimiento,
+            this.store.account(movimiento.accountId)?.name ?? '',
+            categoria !== undefined,
+          ),
+          categoriaConocida: categoria !== undefined,
           importe: this.store.money(Math.abs(movimiento.amount)),
           confirmado: movimiento.status === 'confirmed',
         };

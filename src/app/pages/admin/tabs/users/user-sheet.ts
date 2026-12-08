@@ -1,15 +1,14 @@
 import { Component, computed, effect, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmBadge } from '@spartan-ng/helm/badge';
-import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group';
 import { IconComponent } from '@ui/icon';
 import { ApiAdminUser } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session';
 import { CAPABILITIES } from '@core/state';
-import { OptionRowComponent } from '@ui/option-row';
 import { SheetPanelComponent } from '@ui/sheet-panel';
 import { UiSelectComponent } from '@ui/select';
+import { AdminFilaInterruptorComponent } from '@pages/admin/panel/admin-fila-interruptor';
 import { AdminLabels } from '@pages/admin/admin-labels';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminFlagsStore } from '@pages/admin/stores/admin-flags.store';
@@ -21,112 +20,136 @@ import { RESOURCE_FEATURE } from '@pages/admin/permission-picker/permission-sect
   imports: [
     FormsModule,
     HlmBadge,
-    HlmRadioGroupImports,
     IconComponent,
-    OptionRowComponent,
+    AdminFilaInterruptorComponent,
     SheetPanelComponent,
     UiSelectComponent,
   ],
   template: `
-    <fin-sheet-panel
-      [open]="!!user()"
-      [title]="user()?.displayName ?? ''"
-      [subtitle]="user()?.email ?? ''"
-      (closed)="closed.emit()"
-    >
+    <fin-sheet-panel [open]="!!user()" [title]="user()?.displayName ?? ''" (closed)="closed.emit()">
       @if (user(); as u) {
-        @if (caps.allows(P.administracion.usuarios.deshabilitar)) {
-          <fin-option-row
-            [label]="i18n.t('admin.users.drawer.accessTitle')"
-            [description]="i18n.t('admin.users.drawer.accessDetail')"
-            [checked]="store.isUserActive(u)"
-            [changed]="store.isUserActive(u) !== u.isActive"
-            (toggled)="store.setUserActive(u, $event)"
-          />
-        }
-        @if (caps.allows(P.administracion.usuarios.organizacion.editar) && store.organizationOptions().length > 1) {
-          <section class="flex flex-col gap-2 rounded-lg border border-border p-3">
-            <div>
-              <b class="text-sm">{{ i18n.t('admin.users.drawer.organizationTitle') }}</b>
-              <p class="text-xs text-muted-foreground">{{ i18n.t('admin.users.drawer.organizationDetail') }}</p>
+        <p data-slot="subtitulo" class="-mt-2 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+          {{ u.email }}
+        </p>
+        <div class="flex min-w-0 flex-col divide-y divide-border">
+          @if (caps.allows(P.administracion.usuarios.deshabilitar)) {
+            <section data-slot="seccion" class="flex flex-col gap-2 pb-5">
+              <app-admin-fila-interruptor
+                [label]="i18n.t('admin.users.drawer.accessTitle')"
+                [description]="i18n.t('admin.users.drawer.accessDetail')"
+                [checked]="store.isUserActive(u)"
+                [changed]="store.isUserActive(u) !== u.isActive"
+                (toggled)="store.setUserActive(u, $event)"
+              />
+            </section>
+          }
+          @if (caps.allows(P.administracion.usuarios.organizacion.editar) && store.organizationOptions().length > 1) {
+            <section data-slot="seccion" class="flex flex-col gap-2 py-5">
+              <div class="flex flex-col gap-0.5">
+                <h3 class="text-sm font-semibold">{{ i18n.t('admin.users.drawer.organizationTitle') }}</h3>
+                <p class="line-clamp-2 text-xs text-muted-foreground">
+                  {{ i18n.t('admin.users.drawer.organizationDetail') }}
+                </p>
+              </div>
+              <div class="min-w-0" [attr.title]="organizationName()">
+                <fin-select
+                  class="w-full min-w-0"
+                  [ngModel]="store.targetOrganizationId(u) ?? ''"
+                  (ngModelChange)="store.setUserOrganization(u, $event)"
+                  [options]="store.organizationOptions()"
+                  [ariaLabel]="i18n.t('admin.users.drawer.organizationTitle')"
+                />
+              </div>
+              @if (store.hasPendingMove(u)) {
+                <p class="text-xs text-warning">{{ i18n.t('admin.users.drawer.pendingMove') }}</p>
+              }
+            </section>
+          }
+          <section data-slot="seccion" class="flex flex-col gap-2 py-5">
+            <div class="flex flex-col gap-0.5">
+              <h3 class="text-sm font-semibold">{{ i18n.t('admin.users.drawer.rolesTitle') }}</h3>
+              <p class="line-clamp-2 text-xs text-muted-foreground">{{ i18n.t('admin.users.drawer.rolesHint') }}</p>
             </div>
-            <fin-select
-              [ngModel]="store.targetOrganizationId(u) ?? ''"
-              (ngModelChange)="store.setUserOrganization(u, $event)"
-              [options]="store.organizationOptions()"
-              [ariaLabel]="i18n.t('admin.users.drawer.organizationTitle')"
-            />
-            @if (store.hasPendingMove(u)) {
-              <p class="text-xs text-warning">{{ i18n.t('admin.users.drawer.pendingMove') }}</p>
-            }
-          </section>
-        }
-        <section class="flex flex-col gap-1">
-          <h3 class="text-sm font-semibold">{{ i18n.t('admin.users.drawer.rolesTitle') }}</h3>
-          <p class="text-xs text-muted-foreground">{{ i18n.t('admin.users.drawer.rolesHint') }}</p>
-          <hlm-radio-group
-            class="gap-1"
-            [name]="'role-' + u.id"
-            [value]="selectedRoleId(u)"
-            [disabled]="store.hasPendingMove(u)"
-            (valueChange)="pickRole(u, $event)"
-          >
-            @for (role of roles(); track role.id) {
-              <label
-                class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-accent/60"
-                [class.opacity-60]="!role.isActive"
-              >
-                <span class="flex min-w-0 flex-col gap-0.5">
-                  <span class="flex items-center gap-2 text-sm font-medium">
-                    {{ role.name }}
-                    @if (rolesChanged(u) && selectedRoleId(u) === role.id) {
-                      <span hlmBadge variant="secondary">{{ i18n.t('admin.common.unsaved') }}</span>
+            <div
+              role="radiogroup"
+              class="flex min-w-0 flex-col gap-1"
+              [attr.aria-label]="i18n.t('admin.users.drawer.rolesTitle')"
+            >
+              @for (role of roles(); track role.id; let i = $index) {
+                <button
+                  type="button"
+                  role="radio"
+                  data-slot="opcion-rol"
+                  class="flex min-h-11 w-full min-w-0 items-start gap-3 rounded-md border border-transparent px-3 py-2 text-start hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                  [class.bg-[var(--accent-soft)]]="selectedRoleId(u) === role.id"
+                  [class.border-primary]="selectedRoleId(u) === role.id"
+                  [attr.aria-checked]="selectedRoleId(u) === role.id"
+                  [attr.tabindex]="tabIndexOf(u, role.id, i)"
+                  [disabled]="!role.isActive || store.hasPendingMove(u)"
+                  (click)="pickRole(u, role.id)"
+                  (keydown)="onRoleKey($event, u, i)"
+                >
+                  <span
+                    aria-hidden="true"
+                    class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2"
+                    [class.border-primary]="selectedRoleId(u) === role.id"
+                    [class.border-muted-foreground]="selectedRoleId(u) !== role.id"
+                  >
+                    @if (selectedRoleId(u) === role.id) {
+                      <span class="size-2.5 rounded-full bg-primary"></span>
                     }
                   </span>
-                  @if (role.description) {
-                    <small class="truncate text-xs text-muted-foreground">{{ role.description }}</small>
-                  }
-                </span>
-                <hlm-radio [value]="role.id" [disabled]="!role.isActive" [attr.aria-label]="role.name">
-                  <hlm-radio-indicator indicator />
-                </hlm-radio>
-              </label>
-            }
-          </hlm-radio-group>
-          @if (!roles().length) {
-            <p class="rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">
-              {{ i18n.t('admin.users.drawer.noRoles') }}
-            </p>
-          }
-        </section>
-        <section class="flex flex-col gap-2">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-semibold">{{ i18n.t('admin.users.drawer.effectiveTitle') }}</h3>
-              <p class="text-xs text-muted-foreground">{{ i18n.t('admin.users.drawer.effectiveHint') }}</p>
-            </div>
-            <span hlmBadge variant="secondary">{{ effective().length }}</span>
-          </div>
-          @for (group of effectiveGroups(); track group.name) {
-            <div class="flex flex-col gap-1.5 rounded-lg border border-border p-3">
-              <b class="text-xs uppercase tracking-wide text-muted-foreground">{{ labels.resource(group.name) }}</b>
-              <div class="flex flex-wrap gap-1.5">
-                @for (permission of group.items; track permission.code) {
-                  <span
-                    hlmBadge
-                    variant="outline"
-                    class="max-w-full whitespace-normal [overflow-wrap:anywhere]"
-                    [attr.title]="permission.code"
-                  >
-                    <fin-icon name="check" class="[--icon-size:12px]" />{{ permission.description }}
+                  <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span class="flex flex-wrap items-center gap-2 text-sm font-medium [overflow-wrap:anywhere]">
+                      {{ role.name }}
+                      @if (rolesChanged(u) && selectedRoleId(u) === role.id) {
+                        <span hlmBadge variant="secondary">{{ i18n.t('admin.common.unsaved') }}</span>
+                      }
+                    </span>
+                    @if (role.description) {
+                      <small class="line-clamp-2 text-xs text-muted-foreground [overflow-wrap:anywhere]">{{
+                        role.description
+                      }}</small>
+                    }
                   </span>
-                }
-              </div>
+                </button>
+              }
             </div>
-          } @empty {
-            <p class="text-xs text-muted-foreground">{{ i18n.t('admin.users.drawer.effectiveEmpty') }}</p>
-          }
-        </section>
+            @if (!roles().length) {
+              <p class="text-xs text-muted-foreground">{{ i18n.t('admin.users.drawer.noRoles') }}</p>
+            }
+          </section>
+          <section data-slot="seccion" class="flex flex-col gap-3 pt-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex min-w-0 flex-col gap-0.5">
+                <h3 class="text-sm font-semibold">{{ i18n.t('admin.users.drawer.effectiveTitle') }}</h3>
+                <p class="line-clamp-2 text-xs text-muted-foreground">
+                  {{ i18n.t('admin.users.drawer.effectiveHint') }}
+                </p>
+              </div>
+              <span class="text-sm font-semibold text-muted-foreground tabular-nums">{{ effective().length }}</span>
+            </div>
+            <div data-slot="permisos-efectivos" class="flex min-w-0 flex-col gap-4">
+              @for (group of effectiveGroups(); track group.name) {
+                <div data-slot="permiso-seccion" class="flex min-w-0 flex-col">
+                  <h4 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    {{ labels.resource(group.name) }}
+                  </h4>
+                  <ul class="divide-y divide-border">
+                    @for (permission of group.items; track permission.code) {
+                      <li class="flex min-h-11 items-start gap-2 py-2 text-sm" [attr.title]="permission.code">
+                        <fin-icon name="check" class="mt-0.5 shrink-0 text-success [--icon-size:14px]" />
+                        <span class="min-w-0 [overflow-wrap:anywhere]">{{ permission.description }}</span>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              } @empty {
+                <p class="text-xs text-muted-foreground">{{ i18n.t('admin.users.drawer.effectiveEmpty') }}</p>
+              }
+            </div>
+          </section>
+        </div>
       }
     </fin-sheet-panel>
   `,
@@ -146,6 +169,11 @@ export class UserSheetComponent {
   readonly organizationId = computed(() => {
     const user = this.user();
     return user ? (this.store.userOrganizationId(user) ?? null) : null;
+  });
+
+  readonly organizationName = computed(() => {
+    const id = this.organizationId();
+    return this.store.organizationOptions().find((option) => option.value === id)?.label ?? '';
   });
 
   readonly roles = computed(() => this.store.rolesOf(this.organizationId() ?? undefined));
@@ -183,6 +211,32 @@ export class UserSheetComponent {
 
   pickRole(user: ApiAdminUser, roleId: unknown): void {
     if (typeof roleId === 'string') this.store.setUserRole(user, roleId);
+  }
+
+  tabIndexOf(user: ApiAdminUser, roleId: string, index: number): number {
+    const selected = this.selectedRoleId(user);
+    const hasSelected = this.roles().some((role) => role.id === selected);
+    return selected === roleId || (!hasSelected && index === 0) ? 0 : -1;
+  }
+
+  onRoleKey(event: KeyboardEvent, user: ApiAdminUser, index: number): void {
+    const step = ['ArrowDown', 'ArrowRight'].includes(event.key)
+      ? 1
+      : ['ArrowUp', 'ArrowLeft'].includes(event.key)
+        ? -1
+        : 0;
+    if (!step) return;
+    event.preventDefault();
+    const roles = this.roles();
+    for (let offset = 1; offset <= roles.length; offset++) {
+      const next = roles[(index + step * offset + roles.length * offset) % roles.length];
+      if (next.isActive) {
+        this.pickRole(user, next.id);
+        const buttons = (event.currentTarget as HTMLElement).parentElement?.querySelectorAll('button');
+        buttons?.[roles.indexOf(next)]?.focus();
+        return;
+      }
+    }
   }
 
   rolesChanged(user: ApiAdminUser): boolean {

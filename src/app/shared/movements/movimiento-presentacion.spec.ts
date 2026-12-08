@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { movimiento } from './montaje-de-prueba';
-import { claseDeMovimiento, netoDelDia, presentacionDeClase, subtituloDeMovimiento } from './movimiento-presentacion';
+import { movimiento } from '../../features/movements/montaje-de-prueba';
+import {
+  claseDeMovimiento,
+  netoDelDia,
+  tipoDeMovimiento,
+  presentacionDeClase,
+  subtituloDeMovimiento,
+} from './movimiento-presentacion';
 
 describe('presentación de movimientos', () => {
   it('clasifica por tipo y da un ícono distinto a cada clase', () => {
@@ -28,5 +34,12 @@ describe('presentación de movimientos', () => {
       movimiento('c', { movementSubtype: 'transfer', amount: -900 }),
     ];
     expect(netoDelDia(dia)).toBe(300);
+  });
+
+  it('un movimiento positivo sin efecto de entrada cuenta como ingreso y solo la transferencia es neutra', () => {
+    const positivo = movimiento('a', { kind: 'payment', amount: 20000 });
+    expect(tipoDeMovimiento(positivo)).toBe('ingreso');
+    expect(tipoDeMovimiento(movimiento('b', { movementSubtype: 'transfer', amount: 20000 }))).toBe('neutro');
+    expect(netoDelDia([positivo, movimiento('c', { kind: 'payment', amount: 15000 })])).toBe(35000);
   });
 });
