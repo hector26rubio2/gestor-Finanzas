@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CategoryIconComponent } from '@ui/category-icon';
+import { CeldaDescripcionComponent, CeldaImporteComponent } from '@shared/movements';
 import { ChipEstadoComponent } from '@ui/chips';
 import { DataTableComponent, FinTableCellDirective } from '@ui/data-table';
 import { SelectorPeriodoComponent } from '@ui/selector-periodo';
@@ -13,7 +13,8 @@ import { MovimientosFachada } from '../movimientos-fachada';
   selector: 'app-movimientos-tabla',
   imports: [
     FormsModule,
-    CategoryIconComponent,
+    CeldaDescripcionComponent,
+    CeldaImporteComponent,
     ChipEstadoComponent,
     DataTableComponent,
     FinTableCellDirective,

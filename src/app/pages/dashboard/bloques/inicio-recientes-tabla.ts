@@ -34,7 +34,7 @@ import { DashboardFachada } from '../dashboard-fachada';
           <p class="py-4 text-center text-sm text-muted-foreground">{{ f.i18n.t('summary.flow.empty') }}</p>
         } @else {
           <div class="overflow-x-auto">
-            <table class="w-full min-w-[40rem] border-collapse text-sm" data-slot="tabla-reciente">
+            <table class="w-full min-w-[36rem] border-collapse text-sm" data-slot="tabla-reciente">
               <caption class="sr-only">
                 {{
                   titulo()
@@ -51,9 +51,6 @@ import { DashboardFachada } from '../dashboard-fachada';
                   <th scope="col" class="px-2 py-2 text-start font-semibold">
                     {{ f.i18n.t('dashboard.detail.account') }}
                   </th>
-                  <th scope="col" class="px-2 py-2 text-start font-semibold">
-                    {{ f.i18n.t('dashboard.detail.category') }}
-                  </th>
                   <th scope="col" class="px-2 py-2 text-end font-semibold">
                     {{ f.i18n.t('dashboard.chart.amountAxis') }}
                   </th>
@@ -65,31 +62,31 @@ import { DashboardFachada } from '../dashboard-fachada';
               <tbody>
                 @for (fila of filas(); track fila.id) {
                   <tr class="border-b border-border last:border-0">
-                    <td class="px-2 py-2.5 whitespace-nowrap">{{ f.fechaCorta(fila.date) }}</td>
-                    <td class="px-2 py-2.5">
+                    <td class="px-2 py-1.5 whitespace-nowrap">{{ f.fechaCorta(fila.date) }}</td>
+                    <td class="max-w-0 w-full px-2 py-1.5">
                       <button
                         type="button"
-                        class="flex min-h-11 items-center gap-2.5 rounded-lg text-start font-semibold"
+                        class="flex max-w-full min-w-0 items-center gap-2.5 rounded-lg text-start font-medium"
                         [disabled]="!f.puedeAbrirDetalle()"
                         (click)="f.abrirMovimiento(fila.id)"
                       >
                         <span
-                          class="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-primary"
+                          class="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-primary"
                           [style.background]="
                             fila.color ? 'color-mix(in srgb, ' + fila.color + ' 16%, var(--surface))' : null
                           "
                           [style.color]="fila.color"
                           ><fin-category-icon [icon]="fila.icon"
                         /></span>
-                        <span class="line-clamp-2 min-w-0 break-words">{{ fila.description }}</span>
+                        <span class="grid min-w-0">
+                          <span class="truncate" [attr.title]="fila.description">{{ fila.description }}</span>
+                          <span class="truncate text-xs font-normal text-muted-foreground">{{ fila.category }}</span>
+                        </span>
                       </button>
                     </td>
-                    <td class="px-2 py-2.5">{{ fila.account }}</td>
-                    <td class="px-2 py-2.5">
-                      <fin-chip-estado tono="info">{{ fila.category }}</fin-chip-estado>
-                    </td>
+                    <td class="max-w-48 truncate px-2 py-1.5" [attr.title]="fila.account">{{ fila.account }}</td>
                     <td
-                      class="px-2 py-2.5 text-end font-bold tabular-nums"
+                      class="px-2 py-1.5 text-end font-semibold whitespace-nowrap tabular-nums"
                       [class.text-success]="fila.tipo === 'ingreso'"
                       [class.text-destructive]="fila.tipo === 'gasto'"
                     >
@@ -101,7 +98,7 @@ import { DashboardFachada } from '../dashboard-fachada';
                       }}</span>
                       {{ fila.importe }}
                     </td>
-                    <td class="px-2 py-2.5">
+                    <td class="px-2 py-1.5">
                       <fin-chip-estado [tono]="fila.confirmado ? 'exito' : 'aviso'">{{
                         fila.confirmado
                           ? f.i18n.t('dashboard.detailModal.confirmed')

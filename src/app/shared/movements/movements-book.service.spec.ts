@@ -118,9 +118,56 @@ describe('MovementsBookService — columnas de entrada/salida y cuotas', () => {
     cambios();
     const ocultas = component.book
       .movementColumns()
-      .filter((columna) => 'hidden' in columna && columna.hidden)
+      .filter((columna) => columna.hidden)
       .map((columna) => columna.key);
     expect(ocultas).toEqual(['currency']);
+  });
+
+  it('en escritorio muestra fecha, descripción, cuenta, estado e importe y deja el resto en Columnas', () => {
+    const { component, cambios } = pruebaRender(ComponenteLibro, { data: datosDe(), session: sesionConPermisos });
+    cambios();
+    const columnas = component.book.movementColumns();
+    const visibles = (dispositivo: 'escritorio' | 'ultra') =>
+      columnas
+        .filter((columna) => !columna.visibleEn || columna.visibleEn.includes(dispositivo))
+        .map((columna) => columna.key);
+    expect(visibles('escritorio')).toEqual(['date', 'description', 'account', 'status', 'amount']);
+    expect(visibles('ultra')).toEqual([
+      'date',
+      'description',
+      'category',
+      'account',
+      'responsibility',
+      'status',
+      'amount',
+    ]);
+  });
+
+  it('cada fila trae el tipo del importe, su valor absoluto y el icono y color de la categoría', () => {
+    const { store, component } = pruebaRender(ComponenteLibro, {
+      data: datosDe(),
+      transport: new TransportFalso(),
+      session: sesionConPermisos,
+    });
+    store.data.update((data) => ({
+      ...data,
+      movements: [
+        {
+          id: 'cafe',
+          date: '2026-10-01',
+          description: 'Café',
+          accountId: data.accounts[0]?.id ?? '',
+          category: 'Alimentación',
+          kind: 'expense',
+          status: 'confirmed',
+          amount: -12_000,
+        },
+      ],
+    }));
+    const fila = component.book.movementRows().find((f) => f.id === 'cafe')!;
+    expect(fila['tipo']).toBe('gasto');
+    expect(fila['amountAbs']).toBe(store.money(12_000));
+    expect(typeof fila['categoryIcon']).toBe('string');
   });
 
   it('un movimiento recurrente muestra el chulito con su frecuencia', () => {

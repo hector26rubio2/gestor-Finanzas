@@ -55,7 +55,7 @@ const ALTO_DE_MINIGRAFICA = 44;
         }
         <p
           data-slot="cifra-del-indicador"
-          class="truncate text-base leading-tight font-bold tabular-nums @[14rem]:text-lg"
+          class="truncate text-base leading-tight font-bold whitespace-nowrap tabular-nums @[14rem]:text-lg"
           [attr.title]="valor()"
         >
           {{ valor() }}
@@ -73,7 +73,13 @@ const ALTO_DE_MINIGRAFICA = 44;
           </p>
         }
         @if (pista()) {
-          <p class="mt-0.5 truncate text-xs text-muted-foreground">{{ pista() }}</p>
+          <p
+            data-slot="pista-del-indicador"
+            class="mt-0.5 line-clamp-2 text-xs text-muted-foreground"
+            [attr.title]="pista()"
+          >
+            {{ pista() }}
+          </p>
         }
       </div>
       @if (rutas(); as dibujo) {

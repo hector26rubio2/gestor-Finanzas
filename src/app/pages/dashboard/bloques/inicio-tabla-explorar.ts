@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { CeldaDescripcionComponent, CeldaImporteComponent } from '@shared/movements';
 import { CategoryBadgeComponent } from '@ui/category-badge';
 import { DataTableComponent, FinTableCellDirective } from '@ui/data-table';
 import { IconComponent } from '@ui/icon';
@@ -8,7 +9,16 @@ import { DashboardFachada } from '../dashboard-fachada';
 
 @Component({
   selector: 'fin-inicio-tabla-explorar',
-  imports: [CategoryBadgeComponent, DataTableComponent, FinTableCellDirective, HlmButton, IconComponent, RouterLink],
+  imports: [
+    CategoryBadgeComponent,
+    CeldaDescripcionComponent,
+    CeldaImporteComponent,
+    DataTableComponent,
+    FinTableCellDirective,
+    HlmButton,
+    IconComponent,
+    RouterLink,
+  ],
   host: { class: 'block min-w-0', 'data-slot': 'tabla-explorar' },
   template: `
     @if (f.puedeVerRecientes()) {
@@ -34,9 +44,21 @@ import { DashboardFachada } from '../dashboard-fachada';
           [rows]="f.rows()"
           [pageSize]="f.filasDeMovimientosRecientes()"
           [tableLabel]="f.i18n.t('dashboard.recent.title')"
+          recordarColumnas="inicio-recientes"
           (rowSelected)="f.inspect($event)"
         >
+          <ng-template finCell="description" let-row>
+            <fin-celda-descripcion
+              [descripcion]="row.description"
+              [categoria]="row.category"
+              [icono]="row.categoryIcon"
+              [color]="row.categoryColor"
+            />
+          </ng-template>
           <ng-template finCell="category" let-row><fin-category-badge [name]="row.category" /></ng-template>
+          <ng-template finCell="amount" let-row>
+            <fin-celda-importe [texto]="row.tipo === 'neutro' ? row.amount : row.amountAbs" [tipo]="row.tipo" />
+          </ng-template>
         </fin-table>
       </section>
     }

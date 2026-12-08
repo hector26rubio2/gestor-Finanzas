@@ -24,7 +24,7 @@ import { guardarColumnasOcultas, leerColumnasOcultas } from './columnas-recordad
 import { I18nService } from '@core/i18n';
 import { sincronizarPaginaConLaUrl } from '@core/routing/url-state';
 import { IconComponent, IconName } from '@ui/icon/icon';
-import { Pantalla } from '@ui/pantalla';
+import { Pantalla, dispositivoDe } from '@ui/pantalla';
 import { SearchFieldComponent } from '@ui/search-field/search-field';
 import { DateFieldComponent } from '@ui/date-field/date-field';
 import { UiOption, UiSelectComponent } from '@ui/select/select';
@@ -37,7 +37,9 @@ import {
   iconoDeOrden,
   mostrarValor,
   SELECT_COLUMN,
+  claveDeMemoria,
   claveOcultaPorPrioridad,
+  columnasOcultasIniciales,
   SortDirection,
   TABLE_ALL_FIELDS,
   TableColumn,
@@ -210,7 +212,7 @@ export class DataTableComponent {
     return id !== null && String(fila['id']) === id;
   }
   alineacion(key: string): string {
-    return this.columnOf(key)?.numerica ? 'tableta:text-end tableta:tabular-nums' : '';
+    return this.columnOf(key)?.numerica ? 'tableta:text-end expandido:text-end tabular-nums' : '';
   }
   columnaFijadaPorTamano(key: string): boolean {
     return this.clavesOcultasPorPrioridad().has(key);
@@ -252,16 +254,19 @@ export class DataTableComponent {
     if (inject(Router, { optional: true })) {
       sincronizarPaginaConLaUrl(() => this.urlKey(), this.page);
     }
-    let visibilityApplied = false;
+    let dispositivoAplicado: string | null = null;
     effect(() => {
       const columns = this.columns();
+      const dispositivo = this.dispositivo();
       untracked(() => {
-        if (visibilityApplied || !columns.length) return;
-        visibilityApplied = true;
+        if (!columns.length || dispositivoAplicado === dispositivo) return;
+        dispositivoAplicado = dispositivo;
         const clave = this.recordarColumnas();
-        const guardadas = clave ? leerColumnasOcultas(clave) : null;
-        const ocultas = guardadas ?? columns.filter((column) => column.hidden).map((column) => column.key);
-        if (ocultas.length) this.table.setColumnVisibility(Object.fromEntries(ocultas.map((key) => [key, false])));
+        const guardadas = clave ? leerColumnasOcultas(claveDeMemoria(clave, columns, dispositivo)) : null;
+        const ocultas = new Set(columnasOcultasIniciales(columns, dispositivo, guardadas));
+        this.table.setColumnVisibility(
+          Object.fromEntries(columns.map((column) => [column.key, !ocultas.has(column.key)])),
+        );
       });
     });
     let primerCalculo = true;
@@ -287,7 +292,7 @@ export class DataTableComponent {
       .getAllLeafColumns()
       .filter((columna) => columna.id !== SELECT_COLUMN && !columna.getIsVisible())
       .map((columna) => columna.id);
-    guardarColumnasOcultas(clave, ocultas);
+    guardarColumnasOcultas(claveDeMemoria(clave, this.columns(), this.dispositivo()), ocultas);
   }
 
   isRowExpanded(index: number): boolean {
@@ -464,9 +469,14 @@ export class DataTableComponent {
     this.setPage(Number(value));
   }
 
+  private readonly dispositivo = computed(() => dispositivoDe(this.pantalla.tamano()));
+  readonly primeraColumnaDeTexto = computed(() => this.columns().find((column) => column.wrap)?.key ?? null);
+
   detailClass(column: TableColumn, rowIndex: number): string {
     const ajuste = column.wrap
-      ? 'max-w-[28rem] min-w-40 tableta:max-w-60 tableta:min-w-36 whitespace-normal [overflow-wrap:anywhere]'
+      ? column.key === this.primeraColumnaDeTexto()
+        ? 'tableta:w-full tableta:max-w-0 tableta:min-w-48 tableta:overflow-hidden expandido:w-full expandido:max-w-0 expandido:min-w-48 expandido:overflow-hidden whitespace-normal [overflow-wrap:anywhere]'
+        : 'tableta:max-w-60 tableta:min-w-28 tableta:overflow-hidden expandido:max-w-60 expandido:min-w-28 expandido:overflow-hidden whitespace-normal [overflow-wrap:anywhere]'
       : '';
     if (column.essential !== false) return ajuste;
     return `${ajuste} ${this.isRowExpanded(rowIndex) ? 'compacto:grid' : 'compacto:hidden'}`;

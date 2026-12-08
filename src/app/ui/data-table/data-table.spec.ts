@@ -269,16 +269,17 @@ describe('tabla de datos: columnas con ajuste de texto', () => {
     const fixture = TestBed.createComponent(WrapHostComponent);
     fixture.detectChanges();
     const celda = (fixture.nativeElement as HTMLElement).querySelector('tbody td') as HTMLElement;
-    expect(celda.classList).toContain('tableta:max-w-60');
+    expect(celda.classList).toContain('tableta:max-w-0');
+    expect(celda.classList).toContain('tableta:overflow-hidden');
     expect(celda.classList).toContain('whitespace-normal');
   });
 
-  it('recorta el texto a dos líneas en lugar de una', () => {
+  it('recorta el texto a una línea con el texto completo en el título para que la fila no crezca', () => {
     const fixture = TestBed.createComponent(WrapSecondHostComponent);
     fixture.detectChanges();
     const recorte = (fixture.nativeElement as HTMLElement).querySelector('tbody td span[title]') as HTMLElement;
-    expect(recorte.classList).toContain('line-clamp-2');
-    expect(recorte.classList).not.toContain('tableta:line-clamp-1');
+    expect(recorte.classList).toContain('truncate');
+    expect(recorte.classList).toContain('block');
     expect(recorte.getAttribute('title')).toBe(String(rows[0]['name']));
   });
 });
@@ -337,5 +338,61 @@ describe('tabla de datos: fallo de carga', () => {
     const zona = (fixture.nativeElement as HTMLElement).querySelector('[data-testid=table-scroll]') as HTMLElement;
     expect(zona.className).toContain('overflow-auto');
     expect(zona.className).toContain('no-repeat_scroll');
+  });
+});
+
+@Component({
+  imports: [DataTableComponent],
+  template: `<fin-table [columns]="columns" [rows]="data" recordarColumnas="prueba-visible-en" />`,
+})
+class VisibleEnHostComponent {
+  columns: TableColumn[] = [
+    { key: 'name', label: 'Nombre' },
+    { key: 'category', label: 'Categoría', visibleEn: ['ultra'] },
+    { key: 'amount', label: 'Importe', numerica: true },
+  ];
+  data = rows;
+}
+
+describe('tabla de datos: columnas por dispositivo', () => {
+  const encabezados = (fixture: { nativeElement: unknown }) =>
+    [...(fixture.nativeElement as HTMLElement).querySelectorAll('thead th')].map((th) => th.textContent?.trim());
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.resetTestingModule();
+  });
+
+  it('en escritorio oculta las columnas que solo declaran ultra y las deja en Columnas', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([]), pantallaDe('expandido')] });
+    const fixture = TestBed.createComponent(VisibleEnHostComponent);
+    fixture.detectChanges();
+    expect(encabezados(fixture)).toEqual(['Nombre', 'Importe']);
+    const tabla = fixture.debugElement.children[0].componentInstance as DataTableComponent;
+    expect(tabla.hideableColumns().map((columna) => columna.id)).toContain('category');
+  });
+
+  it('en ultra muestra la columna', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([]), pantallaDe('ultra')] });
+    const fixture = TestBed.createComponent(VisibleEnHostComponent);
+    fixture.detectChanges();
+    expect(encabezados(fixture)).toEqual(['Nombre', 'Categoría', 'Importe']);
+  });
+
+  it('la columna elegida por la persona se recuerda por dispositivo', () => {
+    localStorage.setItem('finanzas.tabla.columnas-ocultas.prueba-visible-en.escritorio', JSON.stringify(['name']));
+    TestBed.configureTestingModule({ providers: [provideRouter([]), pantallaDe('expandido')] });
+    const fixture = TestBed.createComponent(VisibleEnHostComponent);
+    fixture.detectChanges();
+    expect(encabezados(fixture)).toEqual(['Categoría', 'Importe']);
+  });
+
+  it('alinea a la derecha las celdas numéricas', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([]), pantallaDe('expandido')] });
+    const fixture = TestBed.createComponent(VisibleEnHostComponent);
+    fixture.detectChanges();
+    const celda = (fixture.nativeElement as HTMLElement).querySelector('tbody td[data-key="amount"]') as HTMLElement;
+    expect(celda.classList).toContain('expandido:text-end');
+    expect(celda.classList).toContain('tabular-nums');
   });
 });
