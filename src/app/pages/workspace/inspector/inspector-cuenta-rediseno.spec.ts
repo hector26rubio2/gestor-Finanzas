@@ -1,0 +1,104 @@
+import { signal, type Provider } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { afterEach, describe, expect, it } from 'vitest';
+import { P } from '@core/session';
+import type { Account } from '@core/state';
+import { datosDe } from '@testing/datos-de-prueba';
+import { pruebaRender } from '@testing/prueba-render';
+import { sesionDe } from '@testing/sesion-de-prueba';
+import { TransportFalso } from '@testing/transport-falso';
+import { Pantalla, type TamanoDePantalla } from '@ui/pantalla';
+import { InspectorComponent } from './inspector';
+
+const AHORROS: Account = {
+  id: 'ahorros',
+  name: 'Ahorros Personal',
+  type: 'savings',
+  currency: 'COP',
+  openingBalance: 500_000,
+};
+
+async function abrir(tamano: TamanoDePantalla, cuenta: Account = AHORROS, tipo: 'account' | 'card' = 'account') {
+  const montado = pruebaRender(InspectorComponent, {
+    session: sesionDe().conCapacidad(P.cuentas.ver, P.movimientos.ver, P.cuentas.editar, P.cuentas.deshabilitar),
+    data: datosDe({ accounts: [cuenta] }),
+    providers: [
+      provideRouter([{ path: '**', children: [] }]) as unknown as Provider,
+      { provide: Pantalla, useValue: { tamano: signal(tamano) } },
+    ],
+    transport: new TransportFalso(),
+  });
+  montado.store.inspector.set({ type: tipo, id: cuenta.id });
+  montado.cambios();
+  await montado.estable();
+  montado.cambios();
+  return montado;
+}
+
+const hoja = () => document.body.querySelector<HTMLElement>('[data-superficie="inspector"]');
+const cuerpo = () => hoja()?.textContent ?? '';
+const ocurrencias = (texto: string, buscado: string) => texto.split(buscado).length - 1;
+
+describe('detalle de cuenta rediseñado', () => {
+  afterEach(() => {
+    document.body.querySelectorAll('.cdk-overlay-container *').forEach((nodo) => nodo.remove());
+  });
+
+  it('en compacto el inspector sube como hoja inferior', async () => {
+    await abrir('compacto');
+    expect(hoja()?.getAttribute('data-side')).toBe('bottom');
+    expect(hoja()?.style.height).toBe('90dvh');
+    expect(hoja()?.getAttribute('data-slot')).toBe('sheet-content');
+  });
+
+  it.each<TamanoDePantalla>(['medio', 'amplio'])('en %s el inspector sigue lateral derecho', async (tamano) => {
+    await abrir(tamano);
+    expect(hoja()?.getAttribute('data-side')).toBe('right');
+  });
+
+  it('el saldo aparece una sola vez', async () => {
+    const { store } = await abrir('amplio');
+    expect(ocurrencias(cuerpo(), store.money(500_000))).toBe(1);
+  });
+
+  it('el nombre de la cuenta aparece una sola vez', async () => {
+    await abrir('amplio');
+    expect(ocurrencias(cuerpo(), AHORROS.name)).toBe(1);
+  });
+
+  it('sin terminación no muestra el texto ni filas vacías', async () => {
+    await abrir('amplio');
+    expect(cuerpo()).not.toContain('Sin terminación');
+    expect(hoja()!.querySelectorAll('dd').length).toBeGreaterThan(0);
+    hoja()!
+      .querySelectorAll('dd')
+      .forEach((dd) => expect(dd.textContent?.trim()).not.toBe('—'));
+  });
+
+  it('los datos ocupan todo el ancho en dos columnas', async () => {
+    await abrir('amplio');
+    const datos = hoja()!.querySelector<HTMLElement>('dl[data-tour="detalle-datos"]')!;
+    expect(datos.className).toContain('w-full');
+    expect(datos.className).toContain('grid-cols-2');
+  });
+
+  it('con terminación la muestra solo en la tarjeta', async () => {
+    await abrir('amplio', { ...AHORROS, lastFour: '4321' });
+    expect(ocurrencias(cuerpo(), '4321')).toBe(1);
+  });
+
+  it('las acciones quedan en un pie fijo con botones de 44px', async () => {
+    await abrir('compacto');
+    const pie = hoja()!.querySelector<HTMLElement>('[data-slot="acciones-del-detalle"]')!;
+    expect(pie).not.toBeNull();
+    const botones = pie.querySelectorAll('button');
+    expect(botones.length).toBe(2);
+    botones.forEach((boton) => expect(boton.className).toContain('min-h-11'));
+  });
+
+  it('los movimientos recientes alinean encabezado y lista con el mismo padding', async () => {
+    await abrir('amplio');
+    const lista = hoja()!.querySelector<HTMLElement>('[data-slot="movimientos-recientes"] ul')!;
+    expect(lista.className).toContain('divide-y');
+  });
+});

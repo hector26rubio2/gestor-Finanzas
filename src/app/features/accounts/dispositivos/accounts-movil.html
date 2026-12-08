@@ -45,51 +45,23 @@
     data-tour="cuentas-tarjetas"
     data-slot="carrusel-de-tarjetas"
     class="grid min-w-0 gap-2"
-    [attr.aria-label]="i18n.t('accounts.section.cards')"
+    [attr.aria-label]="i18n.t('accounts.section.all')"
   >
-    <h2 class="text-base font-bold">{{ i18n.t('accounts.section.cards') }}</h2>
-    @if (!fachada.tarjetasListadas().length) {
+    <h2 class="text-base font-bold">{{ i18n.t('accounts.section.all') }}</h2>
+    @if (!tarjetas().length) {
     <p class="rounded-card border border-border bg-card p-4 text-sm text-muted-foreground shadow-card">
-      {{ i18n.t('accounts.section.cardsEmpty') }}
+      {{ i18n.t('accounts.section.allEmpty') }}
     </p>
     } @else {
-    <fin-carrusel-paginas [ariaLabel]="i18n.t('accounts.carousel.cards')">
-      @for (tarjeta of fachada.tarjetasListadas(); track tarjeta.id; let posicion = $index) {
+    <fin-carrusel-paginas [ariaLabel]="i18n.t('accounts.section.all')">
+      @for (tarjeta of tarjetas(); track tarjeta.id; let posicion = $index) {
       <div finPagina class="p-1">
-        <fin-tarjeta-credito [tarjeta]="tarjeta" [posicion]="posicion" (elegir)="fachada.elegirCuenta($event.id)" />
+        <fin-tarjeta-credito [tarjeta]="tarjeta" [posicion]="posicion" (elegir)="fachada.verDetalle($event)" />
       </div>
       }
     </fin-carrusel-paginas>
     }
   </section>
-
-  <section
-    data-slot="lista-de-cuentas"
-    class="grid min-w-0 gap-2"
-    [attr.aria-label]="i18n.t('accounts.section.accounts')"
-  >
-    <h2 class="text-base font-bold">{{ i18n.t('accounts.section.accounts') }}</h2>
-    @if (!fachada.cuentasListadas().length) {
-    <p class="rounded-card border border-border bg-card p-4 text-sm text-muted-foreground shadow-card">
-      {{ i18n.t('accounts.section.accountsEmpty') }}
-    </p>
-    } @else {
-    <fin-carrusel-paginas [ariaLabel]="i18n.t('accounts.carousel.accounts')" [etiquetas]="etiquetasDeCuentas()">
-      @for (pagina of paginasDeCuentas(); track $index) {
-      <div finPagina>
-        <ul class="divide-y divide-border overflow-hidden rounded-card border border-border bg-card shadow-card">
-          @for (cuenta of pagina; track cuenta.id) {
-          <li><fin-cuenta-fila [cuenta]="cuenta" (elegir)="fachada.elegirCuenta($event.id)" /></li>
-          }
-        </ul>
-      </div>
-      }
-    </fin-carrusel-paginas>
-    }
-  </section>
-
-  <fin-cuentas-detalle [maximo]="5" />
-
   <section data-responsive-charts data-slot="graficas" class="min-w-0">
     <fin-carrusel-paginas
       [ariaLabel]="i18n.t('accounts.carousel.charts')"
@@ -105,7 +77,7 @@
       @for (desde of indicadores; track desde) {
       <div
         finPagina
-        class="grid grid-cols-2 items-start gap-3 [&_.truncate]:line-clamp-2 [&_.truncate]:whitespace-normal [&_.truncate]:break-words"
+        class="grid grid-cols-2 items-stretch gap-3 text-center [&_.truncate]:line-clamp-2 [&_.truncate]:whitespace-normal [&_.truncate]:break-words [&_fin-indicador]:flex [&_fin-indicador]:items-center [&_fin-indicador]:justify-center [&_fin-indicador>div]:items-center [&_fin-indicador>div>div]:justify-center"
       >
         <fin-cuentas-indicadores [desde]="desde" [cantidad]="2" disposicion="apilada" />
       </div>

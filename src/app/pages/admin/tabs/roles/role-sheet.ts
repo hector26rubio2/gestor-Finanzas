@@ -7,7 +7,9 @@ import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { ApiAdminRole } from '@core/api';
 import { I18nService } from '@core/i18n';
-import { AppStore } from '@core/state';
+import { P } from '@core/session';
+import { AppStore, CAPABILITIES } from '@core/state';
+import { OptionRowComponent } from '@ui/option-row';
 import { SheetPanelComponent } from '@ui/sheet-panel';
 import { UiSelectComponent } from '@ui/select';
 import { AdminStore } from '@pages/admin/admin.store';
@@ -25,6 +27,7 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
     HlmInput,
     HlmLabel,
     HlmTextarea,
+    OptionRowComponent,
     PermissionSectionsComponent,
     SheetPanelComponent,
     UiSelectComponent,
@@ -57,6 +60,28 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
           />
         </label>
       }
+      @if (role(); as current) {
+        <section data-slot="estado-movil" class="flex flex-col gap-2 min-[600px]:hidden">
+          @if (caps.allows(P.administracion.roles.editar)) {
+            <fin-option-row
+              [label]="i18n.t('admin.roles.column.active')"
+              [checked]="store.isRoleActive(current)"
+              (toggled)="store.setRoleActive(current, $event)"
+            />
+          }
+          @if (caps.allows(P.administracion.roles.eliminar) && !current.isSystem) {
+            <button
+              hlmBtn
+              variant="outline"
+              type="button"
+              class="min-h-11 border-destructive text-destructive"
+              (click)="deleteRequested.emit(current)"
+            >
+              <fin-icon name="trash" /> {{ i18n.t('admin.roles.deleteAriaLabel') }}
+            </button>
+          }
+        </section>
+      }
       <app-permission-sections
         [groups]="permisos.groups()"
         [checked]="isChecked"
@@ -65,11 +90,11 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
         (toggled)="toggle($event)"
         (bulkChange)="markGroup($event)"
       />
-      <div sheetFooter class="flex gap-2">
-        <button hlmBtn variant="outline" (click)="closed.emit()">
+      <div sheetFooter class="flex gap-2 max-[599px]:w-full">
+        <button hlmBtn variant="outline" class="max-[599px]:min-h-11 max-[599px]:flex-1" (click)="closed.emit()">
           <fin-icon name="close" /> {{ i18n.t('admin.common.cancel') }}
         </button>
-        <button hlmBtn [disabled]="saving()" (click)="save()">
+        <button hlmBtn class="max-[599px]:min-h-11 max-[599px]:flex-1" [disabled]="saving()" (click)="save()">
           <fin-icon name="check" /> {{ i18n.t('admin.roles.drawer.save') }}
         </button>
       </div>
@@ -82,10 +107,13 @@ export class RoleSheetComponent {
   readonly permisos = inject(AdminPermissionsStore);
   readonly i18n = inject(I18nService);
   private readonly app = inject(AppStore);
+  readonly caps = inject(CAPABILITIES);
+  readonly P = P;
 
   readonly role = input<ApiAdminRole | null>(null);
   readonly creating = input(false);
   readonly closed = output<void>();
+  readonly deleteRequested = output<ApiAdminRole>();
   readonly open = computed(() => this.creating() || !!this.role());
 
   readonly name = signal('');

@@ -8,7 +8,7 @@ import { AdminCommands } from '@pages/admin/stores/admin-commands';
 @Component({
   selector: 'app-admin-save-bar',
   imports: [HlmButton, IconComponent],
-  host: { class: 'sticky bottom-4 z-30 block' },
+  host: { class: 'sticky bottom-4 z-30 block max-[599px]:bottom-[calc(4.75rem+env(safe-area-inset-bottom))]' },
   template: `
     @if (store.dirty() || store.failures().length) {
       <section
@@ -41,12 +41,21 @@ import { AdminCommands } from '@pages/admin/stores/admin-commands';
             }
           </ul>
         }
-        <div class="flex flex-wrap items-center justify-between gap-3 p-3">
-          <button hlmBtn variant="ghost" size="sm" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 p-3 max-[599px]:flex-col max-[599px]:items-stretch"
+        >
+          <button
+            hlmBtn
+            variant="ghost"
+            size="sm"
+            class="max-[599px]:min-h-11"
+            [attr.aria-expanded]="open()"
+            (click)="open.set(!open())"
+          >
             <span aria-live="polite">{{ pendingLabel() }}</span>
             <fin-icon [name]="open() ? 'chevronDown' : 'chevronUp'" />
           </button>
-          <div class="flex gap-2">
+          <div class="flex gap-2 max-[599px]:[&>button]:min-h-11 max-[599px]:[&>button]:flex-1">
             <button hlmBtn variant="outline" [disabled]="store.saving()" (click)="store.descartar()">
               <fin-icon name="close" /> {{ i18n.t('admin.save.discard') }}
             </button>

@@ -38,11 +38,11 @@ interface SummaryKpi {
       tabindex="0"
       role="region"
       [attr.aria-label]="i18n.t('kpi.grid.label')"
-      class="no-scrollbar grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 min-[600px]:max-[1279px]:grid-cols-6 xl:grid-cols-5 max-[599px]:flex max-[599px]:snap-x max-[599px]:snap-mandatory max-[599px]:overflow-x-auto"
+      class="grid grid-cols-2 gap-4 max-[599px]:gap-3 min-[600px]:max-[1279px]:grid-cols-6 xl:grid-cols-5"
     >
       @for (kpi of kpis(); track kpi.label) {
         <article
-          class="flex items-center gap-4 rounded-card border border-border bg-card px-5 py-4 min-[600px]:max-[1279px]:col-span-2 min-[600px]:max-[1279px]:nth-[n+4]:col-span-3 max-[599px]:min-w-[78%] max-[599px]:snap-center max-[599px]:px-4 max-[599px]:py-3"
+          class="flex items-center gap-4 rounded-card border border-border bg-card px-5 py-4 min-[600px]:max-[1279px]:col-span-2 min-[600px]:max-[1279px]:nth-[n+4]:col-span-3 max-[599px]:flex-col max-[599px]:items-start max-[599px]:gap-2 max-[599px]:px-3 max-[599px]:py-3 max-[599px]:last:odd:col-span-2"
         >
           <span
             class="grid size-11 shrink-0 place-items-center rounded-lg"

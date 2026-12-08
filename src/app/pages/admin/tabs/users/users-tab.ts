@@ -11,6 +11,7 @@ import { DataTableComponent, TableColumn, FinTableCellDirective } from '@ui/data
 import { AdminLabels } from '@pages/admin/admin-labels';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminGridComponent } from '@pages/admin/panel/admin-grid';
+import { AdminListaMovilComponent, FilaMovilAdmin } from '@pages/admin/panel/admin-lista-movil';
 import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
 import { UserSheetComponent } from './user-sheet';
 
@@ -20,6 +21,7 @@ import { UserSheetComponent } from './user-sheet';
     HlmBadge,
     HlmButton,
     AdminGridComponent,
+    AdminListaMovilComponent,
     AdminPanelComponent,
     DataTableComponent,
     FinTableCellDirective,
@@ -30,7 +32,19 @@ import { UserSheetComponent } from './user-sheet';
   host: { class: 'flex min-w-0 flex-col gap-4' },
   template: `
     <app-admin-panel [title]="i18n.t('admin.users.title')" [subtitle]="i18n.t('admin.users.subtitle')">
-      <app-admin-grid [cargando]="store.loading()" [hayDatos]="store.users().length > 0" [columnas]="5">
+      <app-admin-lista-movil
+        [filas]="filasMovil()"
+        [cargando]="store.loading()"
+        [interactiva]="caps.allows(P.administracion.usuarios.editar)"
+        [etiqueta]="i18n.t('admin.users.title')"
+        (elegida)="open($event)"
+      />
+      <app-admin-grid
+        class="max-[599px]:hidden"
+        [cargando]="store.loading()"
+        [hayDatos]="store.users().length > 0"
+        [columnas]="5"
+      >
         <fin-table
           data-tour="admin-usuarios"
           [columns]="columns()"
@@ -138,6 +152,19 @@ export class UsersTabComponent {
       lastAccess: user.lastSeenAt ? this.labels.dateTime(user.lastSeenAt) : this.i18n.t('admin.users.noAccess'),
       lastAccessSort: user.lastSeenAt ?? '',
       raw: user,
+    })),
+  );
+
+  readonly filasMovil = computed<readonly FilaMovilAdmin[]>(() =>
+    this.store.users().map((user) => ({
+      id: user.id,
+      titulo: user.displayName,
+      subtitulo: user.email,
+      avatar: user.displayName,
+      chip: this.store.userHasChanges(user)
+        ? this.i18n.t('admin.common.unsaved')
+        : this.i18n.t(this.store.isUserActive(user) ? 'admin.users.state.active' : 'admin.users.state.inactive'),
+      tono: this.store.userHasChanges(user) ? 'aviso' : this.store.isUserActive(user) ? 'exito' : 'neutro',
     })),
   );
 

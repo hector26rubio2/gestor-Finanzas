@@ -103,7 +103,7 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
         </hlm-sheet-content>
       </hlm-sheet>
     } @else {
-      <hlm-sheet side="right" state="open" (stateChanged)="onStateChanged($event)">
+      <hlm-sheet [side]="ladoDeHoja()" state="open" (stateChanged)="onStateChanged($event)">
         <hlm-sheet-content
           *hlmSheetPortal="let ctx"
           [showCloseButton]="false"
@@ -115,33 +115,44 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
                 ? 'data-[side=right]:sm:max-w-3xl'
                 : 'data-[side=right]:sm:max-w-xl'
           "
-          [style.width.px]="ancho()"
-          class="finance-inspector w-full gap-0 p-0 max-[599px]:!w-screen max-[599px]:!max-w-none"
+          [style.width.px]="ladoDeHoja() === 'right' ? ancho() : null"
+          [style.height]="ladoDeHoja() === 'bottom' ? ALTO_DE_HOJA_INFERIOR : null"
+          class="finance-inspector w-full gap-0 p-0 data-[side=bottom]:rounded-t-card"
         >
-          <div
-            role="separator"
-            tabindex="0"
-            aria-orientation="vertical"
-            [attr.aria-label]="i18n.t('overlay.resize')"
-            [attr.aria-valuemin]="minimo()"
-            [attr.aria-valuenow]="ancho() ?? minimo()"
-            class="absolute inset-y-0 -left-1 z-10 hidden w-2 cursor-col-resize touch-none pointer-coarse:-left-[22px] pointer-coarse:w-11 pointer-coarse:after:left-[21px] after:absolute after:inset-y-0 after:left-[3px] after:w-0.5 after:rounded-full after:bg-transparent after:transition-colors hover:after:bg-primary/60 focus-visible:outline-none focus-visible:after:bg-primary sm:block"
-            (pointerdown)="empezarArrastre($event)"
-            (pointermove)="arrastrar($event)"
-            (pointerup)="terminarArrastre($event)"
-            (pointercancel)="terminarArrastre($event)"
-            (dblclick)="restablecerAncho()"
-            (keydown.arrowleft)="$event.preventDefault(); moverAncho(PASO_DE_TECLADO)"
-            (keydown.arrowright)="$event.preventDefault(); moverAncho(-PASO_DE_TECLADO)"
-          ></div>
+          @if (ladoDeHoja() === 'right') {
+            <div
+              role="separator"
+              tabindex="0"
+              aria-orientation="vertical"
+              [attr.aria-label]="i18n.t('overlay.resize')"
+              [attr.aria-valuemin]="minimo()"
+              [attr.aria-valuenow]="ancho() ?? minimo()"
+              class="absolute inset-y-0 -left-1 z-10 hidden w-2 cursor-col-resize touch-none pointer-coarse:-left-[22px] pointer-coarse:w-11 pointer-coarse:after:left-[21px] after:absolute after:inset-y-0 after:left-[3px] after:w-0.5 after:rounded-full after:bg-transparent after:transition-colors hover:after:bg-primary/60 focus-visible:outline-none focus-visible:after:bg-primary sm:block"
+              (pointerdown)="empezarArrastre($event)"
+              (pointermove)="arrastrar($event)"
+              (pointerup)="terminarArrastre($event)"
+              (pointercancel)="terminarArrastre($event)"
+              (dblclick)="restablecerAncho()"
+              (keydown.arrowleft)="$event.preventDefault(); moverAncho(PASO_DE_TECLADO)"
+              (keydown.arrowright)="$event.preventDefault(); moverAncho(-PASO_DE_TECLADO)"
+            ></div>
+          }
           <header class="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-5">
             <h2 hlmSheetTitle class="text-lg font-semibold">{{ title() }}</h2>
-            <button hlmBtn variant="ghost" size="icon-sm" hlmSheetClose [attr.aria-label]="i18n.t('overlay.close')">
+            <button
+              hlmBtn
+              variant="ghost"
+              size="icon-sm"
+              class="tactil:size-11"
+              hlmSheetClose
+              [attr.aria-label]="i18n.t('overlay.close')"
+            >
               <fin-icon name="close" />
             </button>
           </header>
           <ng-scrollbar hlm orientation="vertical" class="min-h-0 flex-1"
-            ><div data-form-body class="p-6"><ng-container [ngTemplateOutlet]="body" /></div
+            ><div data-form-body class="p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+              <ng-container [ngTemplateOutlet]="body" /></div
           ></ng-scrollbar>
         </hlm-sheet-content>
       </hlm-sheet>

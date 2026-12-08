@@ -3,20 +3,21 @@ import { Component, input } from '@angular/core';
 @Component({
   selector: 'app-admin-panel',
   host: {
-    class: 'flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card',
+    class:
+      'flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card max-[599px]:rounded-none max-[599px]:border-0 max-[599px]:bg-transparent',
   },
   template: `
     <header
-      class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border px-5 py-4 max-[599px]:px-4 max-[599px]:py-3.5"
+      class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border px-5 py-4 max-[599px]:border-b-0 max-[599px]:px-1 max-[599px]:pt-1 max-[599px]:pb-3"
     >
-      <div class="min-w-0">
+      <div class="min-w-0 max-[599px]:w-full">
         <h2 class="text-base font-semibold">{{ title() }}</h2>
         @if (subtitle()) {
-          <p class="text-sm text-muted-foreground">{{ subtitle() }}</p>
+          <p class="text-sm text-muted-foreground max-[599px]:line-clamp-2">{{ subtitle() }}</p>
         }
       </div>
       <div
-        class="no-scrollbar flex max-w-full flex-wrap items-center gap-2 max-[599px]:flex-nowrap max-[599px]:overflow-x-auto"
+        class="flex max-w-full flex-wrap items-center gap-2 max-[599px]:w-full max-[599px]:flex-col max-[599px]:items-stretch max-[599px]:[&_button]:min-h-11 max-[599px]:empty:hidden"
         [class.w-full]="fullWidthActions()"
       >
         <ng-content select="[panelActions]" />

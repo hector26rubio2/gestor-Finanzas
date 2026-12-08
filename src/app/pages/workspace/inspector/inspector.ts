@@ -27,6 +27,7 @@ import {
 } from '@core/state';
 import { puedeReversar } from '@core/state/operacion/reverso';
 import { MovementsBookService } from '@shared/movements';
+import { SIN_DATO } from '@shared/utils';
 import { BankCardComponent } from '@ui/bank-card';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { DetalleComponent } from '@ui/lista-y-detalle';
@@ -193,6 +194,10 @@ export class InspectorComponent {
   readonly inspectorAmount = computed(() => this.presentacion().monto);
   readonly inspectorSubtitle = computed(() => this.presentacion().subtitulo);
   readonly inspectorFacts = computed(() => this.presentacion().hechos);
+  readonly datosDeCuenta = computed(() => {
+    const terminacion = this.i18n.t('workspace.inspector.facts.lastFour');
+    return this.inspectorFacts().filter(([etiqueta, valor]) => valor !== SIN_DATO && etiqueta !== terminacion);
+  });
   editSelected() {
     const m = this.selectedMovement();
     if (m) this.store.open(m.kind, m.accountId, m);

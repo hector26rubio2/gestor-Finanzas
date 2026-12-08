@@ -48,6 +48,39 @@ import { AdminFlagsStore } from '@pages/admin/stores/admin-flags.store';
           </section>
         }
 
+        @if (caps.allows(P.administracion.organizaciones.editar)) {
+          <section data-slot="estado-movil" class="flex flex-col gap-2 min-[600px]:hidden">
+            <fin-option-row
+              [label]="i18n.t('admin.organizations.column.active')"
+              [checked]="store.isOrganizationActive(org)"
+              [disabled]="store.isDefaultOrganization(org)"
+              (toggled)="store.setOrganizationActive(org, $event)"
+            />
+            @if (!store.isDefaultOrganization(org) && store.isOrganizationActive(org)) {
+              <button
+                hlmBtn
+                variant="outline"
+                type="button"
+                class="min-h-11"
+                (click)="store.setDefaultOrganization(org)"
+              >
+                {{ i18n.t('admin.organizations.makeDefault') }}
+              </button>
+            }
+            @if (!org.isActive && !org.isDefault) {
+              <button
+                hlmBtn
+                variant="outline"
+                type="button"
+                class="min-h-11 border-destructive text-destructive"
+                (click)="deleteRequested.emit(org)"
+              >
+                <fin-icon name="trash" /> {{ i18n.t('admin.organizations.delete.action', { name: org.name }) }}
+              </button>
+            }
+          </section>
+        }
+
         <section class="flex flex-col gap-2">
           <h3 class="text-sm font-semibold">{{ i18n.t('admin.organizations.members.title') }}</h3>
           <p class="text-xs text-muted-foreground">{{ i18n.t('admin.organizations.members.hint') }}</p>
@@ -161,6 +194,7 @@ export class OrganizationSheetComponent {
 
   readonly organization = input.required<ApiAdminOrganization | null>();
   readonly closed = output<void>();
+  readonly deleteRequested = output<ApiAdminOrganization>();
 
   readonly name = signal('');
   readonly renaming = signal(false);
