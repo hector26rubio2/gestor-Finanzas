@@ -49,7 +49,7 @@ const movimiento = (id: string, cambios: Partial<Movement> = {}): Movement => ({
   ...cambios,
 });
 
-async function montar(tamano: TamanoDePantalla, permisos: string[] = TODOS, vista = '') {
+async function montar(tamano: TamanoDePantalla, permisos: string[] = TODOS, vista = '', conRecientes = false) {
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'https://api.example.test' };
   TestBed.resetTestingModule();
   const parametros = vista ? { vista } : {};
@@ -74,7 +74,30 @@ async function montar(tamano: TamanoDePantalla, permisos: string[] = TODOS, vist
       {
         provide: FinanceApiClient,
         useValue: {
-          movements: vi.fn(() => of(sinMovimientos)),
+          movements: vi.fn(() =>
+            of(
+              conRecientes
+                ? {
+                    ...sinMovimientos,
+                    total: 1,
+                    totalPages: 1,
+                    items: [
+                      {
+                        id: 'a',
+                        date: todayIso(),
+                        description: 'Mercado',
+                        kind: 2,
+                        effect: 2,
+                        flow: 2,
+                        links: { account: 'a1' },
+                        linkNames: {},
+                        amount: { base: dinero('1000'), original: dinero('1000'), rate: '1' },
+                      },
+                    ],
+                  }
+                : sinMovimientos,
+            ),
+          ),
           projectedCalendar: vi.fn(() => of([])),
           saveDashboardLayout: vi.fn(() => of(null)),
           dashboard: vi.fn(() =>
@@ -150,7 +173,7 @@ describe('Inicio por dispositivo', () => {
   });
 
   it('móvil: recientes con ícono por clase, subtítulo con cuenta y monto con signo', async () => {
-    const { raiz } = await montar('compacto');
+    const { raiz } = await montar('compacto', TODOS, '', true);
     const filas = [
       ...raiz.querySelectorAll<HTMLElement>('[data-slot="recientes-lista"] [data-slot="fila-clasificada"]'),
     ];
