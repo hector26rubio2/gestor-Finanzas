@@ -1,6 +1,6 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdministrationApi, ApiPermissionDescriptor } from '@core/api';
 import { RemoteBootstrap } from '@core/session';
 import { AppStore, CAPABILITIES } from '@core/state';
@@ -41,8 +41,9 @@ function montar(puedeEditar = true) {
   });
   const permisos = TestBed.inject(AdminPermissionsStore);
   permisos.catalog.set(CATALOGO);
-  const catalogo = TestBed.createComponent(PermissionCatalogComponent).componentInstance;
-  return { permisos, catalogo };
+  const fixture = TestBed.createComponent(PermissionCatalogComponent);
+  fixture.detectChanges();
+  return { permisos, catalogo: fixture.componentInstance, fixture };
 }
 
 describe('Administración: catálogo de capacidades', () => {
@@ -172,6 +173,74 @@ describe('Administración: catálogo de capacidades', () => {
       await permisos.guardarDescripcion('cuentas.ver', 'Mirar las cuentas');
 
       expect(permisos.groups()[0].items[0].description).toBe('Mirar las cuentas');
+    });
+  });
+
+  describe('presentación', () => {
+    afterEach(() => {
+      document.body.querySelectorAll('.cdk-overlay-container *').forEach((nodo) => nodo.remove());
+    });
+
+    const raiz = (fixture: ComponentFixture<unknown>) => fixture.nativeElement as HTMLElement;
+    const hojaAbierta = () => document.body.querySelector<HTMLElement>('.cdk-overlay-container');
+    const textos = (nodos: Iterable<Element>) => [...nodos].map((n) => (n.textContent ?? '').trim());
+
+    it('arranca colapsado: sin lista de permisos y con un botón que la abre', () => {
+      const { fixture } = montar();
+
+      const boton = raiz(fixture).querySelector<HTMLButtonElement>('[data-slot=abrir-catalogo]')!;
+      expect(boton.getAttribute('aria-expanded')).toBe('false');
+      expect(raiz(fixture).querySelectorAll('li').length).toBe(0);
+    });
+
+    it('al abrirlo agrupa por sección, con el texto completo y el código de cada permiso', () => {
+      const { fixture, catalogo } = montar();
+      catalogo.abierto.set(true);
+      fixture.detectChanges();
+
+      const el = raiz(fixture);
+      expect(el.querySelectorAll('[data-slot=catalogo-seccion]').length).toBe(2);
+      const fila = el.querySelector<HTMLElement>('[data-slot=catalogo-fila]')!;
+      expect(fila.textContent).toContain('Ver cuentas');
+      expect(fila.textContent).toContain('cuentas.ver');
+      expect(fila.querySelector('code')!.className).toContain('font-mono');
+      expect(fila.className).toContain('min-h-11');
+      expect(el.querySelector('ul')!.className).toContain('divide-y');
+    });
+
+    it('la lista no tiene campos de texto en línea', () => {
+      const { fixture, catalogo } = montar();
+      catalogo.abierto.set(true);
+      fixture.detectChanges();
+
+      expect(raiz(fixture).querySelectorAll('li input, li textarea').length).toBe(0);
+    });
+
+    it('tocar una fila abre la hoja con el campo, Guardar y Restaurar con texto', async () => {
+      const { fixture, catalogo } = montar();
+      catalogo.abierto.set(true);
+      fixture.detectChanges();
+
+      raiz(fixture).querySelector<HTMLButtonElement>('[data-slot=catalogo-fila]')!.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const hoja = hojaAbierta()!;
+      expect(hoja.querySelector('textarea')).not.toBeNull();
+      const botones = textos(hoja.querySelectorAll('button'));
+      expect(botones.some((t) => t.includes('Guardar'))).toBe(true);
+      expect(botones.some((t) => t.includes('Restaurar texto original'))).toBe(true);
+      expect(botones.some((t) => t.includes('Cancelar'))).toBe(true);
+    });
+
+    it('sin permiso de editar la fila no abre la hoja', () => {
+      const { fixture, catalogo } = montar(false);
+      catalogo.abierto.set(true);
+      fixture.detectChanges();
+
+      const fila = raiz(fixture).querySelector<HTMLButtonElement>('[data-slot=catalogo-fila]')!;
+      expect(fila.disabled).toBe(true);
     });
   });
 });

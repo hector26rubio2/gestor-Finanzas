@@ -1415,9 +1415,8 @@ export default {
   'preferences.categories.empty': 'Todavía no hay categorías.',
   'preferences.categories.expense': 'Gastos',
   'preferences.categories.income': 'Ingresos',
-  'admin.permissions.catalog.title': 'Catálogo de permisos',
-  'admin.permissions.catalog.subtitle':
-    'El texto que ve quien arma un rol. El código y lo que exige cada endpoint no cambian.',
+  'admin.permissions.catalog.title': 'Nombres de los permisos',
+  'admin.permissions.catalog.subtitle': 'Cambia cómo se llama cada permiso al armar un rol. No cambia lo que permite.',
   'admin.permissions.catalog.search': 'Buscar permiso',
   'admin.permissions.catalog.count': '{count} permisos',
   'admin.permissions.catalog.descriptionAria': 'Descripción de {code}',
@@ -3359,4 +3358,11 @@ export default {
   'periodSelector.apply': 'Listo',
   'carousel.roleCarousel': 'carrusel',
   'carousel.roleSlide': 'diapositiva',
+  'admin.permissions.catalog.open': 'Editar nombres de permisos',
+  'admin.permissions.catalog.close': 'Ocultar',
+  'admin.permissions.catalog.editTitle': 'Editar nombre del permiso',
+  'admin.permissions.catalog.codeLabel': 'Código',
+  'admin.permissions.catalog.actionLabel': 'Acción',
+  'admin.permissions.catalog.nameLabel': 'Nombre visible',
+  'admin.permissions.catalog.resetText': 'Restaurar texto original',
 } as const;

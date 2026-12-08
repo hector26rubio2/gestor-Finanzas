@@ -1412,9 +1412,9 @@ export default {
   'preferences.categories.empty': 'There are no categories yet.',
   'preferences.categories.expense': 'Expenses',
   'preferences.categories.income': 'Income',
-  'admin.permissions.catalog.title': 'Permission catalog',
+  'admin.permissions.catalog.title': 'Permission names',
   'admin.permissions.catalog.subtitle':
-    'The text seen by whoever builds a role. The code and what each endpoint requires do not change.',
+    'Change how each permission is named when building a role. It does not change what it allows.',
   'admin.permissions.catalog.search': 'Search permission',
   'admin.permissions.catalog.count': '{count} permissions',
   'admin.permissions.catalog.descriptionAria': 'Description of {code}',
@@ -3336,4 +3336,11 @@ export default {
   'periodSelector.apply': 'Done',
   'carousel.roleCarousel': 'carousel',
   'carousel.roleSlide': 'slide',
+  'admin.permissions.catalog.open': 'Edit permission names',
+  'admin.permissions.catalog.close': 'Hide',
+  'admin.permissions.catalog.editTitle': 'Edit permission name',
+  'admin.permissions.catalog.codeLabel': 'Code',
+  'admin.permissions.catalog.actionLabel': 'Action',
+  'admin.permissions.catalog.nameLabel': 'Visible name',
+  'admin.permissions.catalog.resetText': 'Restore original text',
 } as const;

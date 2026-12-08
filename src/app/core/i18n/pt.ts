@@ -1411,9 +1411,9 @@ export default {
   'preferences.categories.empty': 'Ainda não há categorias.',
   'preferences.categories.expense': 'Despesas',
   'preferences.categories.income': 'Receitas',
-  'admin.permissions.catalog.title': 'Catálogo de permissões',
+  'admin.permissions.catalog.title': 'Nomes das permissões',
   'admin.permissions.catalog.subtitle':
-    'O texto que vê quem monta um papel. O código e o que cada endpoint exige não mudam.',
+    'Muda como cada permissão se chama ao montar uma função. Não muda o que ela permite.',
   'admin.permissions.catalog.search': 'Buscar permissão',
   'admin.permissions.catalog.count': '{count} permissões',
   'admin.permissions.catalog.descriptionAria': 'Descrição de {code}',
@@ -3335,4 +3335,11 @@ export default {
   'periodSelector.apply': 'Concluir',
   'carousel.roleCarousel': 'carrossel',
   'carousel.roleSlide': 'slide',
+  'admin.permissions.catalog.open': 'Editar nomes das permissões',
+  'admin.permissions.catalog.close': 'Ocultar',
+  'admin.permissions.catalog.editTitle': 'Editar nome da permissão',
+  'admin.permissions.catalog.codeLabel': 'Código',
+  'admin.permissions.catalog.actionLabel': 'Ação',
+  'admin.permissions.catalog.nameLabel': 'Nome visível',
+  'admin.permissions.catalog.resetText': 'Restaurar texto original',
 } as const;
