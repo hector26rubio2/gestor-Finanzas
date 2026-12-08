@@ -30,31 +30,42 @@ export function colorDeTarjeta(tarjeta: Pick<Account, 'id' | 'color'>, posicion:
         [attr.aria-pressed]="seleccionada()"
         (click)="elegir.emit(tarjeta())"
       >
-        {{ tarjeta().name }}<span class="sr-only"> · {{ i18n.t('accounts.card.credit') }}</span>
+        {{ tarjeta().name }}<span class="sr-only"> · {{ etiquetaDeTipo() }}</span>
       </button>
-      <span class="shrink-0 rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">{{
-        i18n.t('accounts.card.credit')
-      }}</span>
+      <span class="shrink-0 rounded-full bg-black/35 px-2.5 py-0.5 text-xs font-semibold">{{ etiquetaDeTipo() }}</span>
     </div>
-    <p class="text-lg font-semibold tracking-[0.14em] tabular-nums">
-      {{ tarjeta().lastFour ? '•••• ' + tarjeta().lastFour : tarjeta().name }}
-    </p>
-    <dl class="grid grid-cols-2 gap-3 text-xs">
-      <div class="min-w-0">
-        <dt class="opacity-85">{{ i18n.t('accounts.card.debt') }}</dt>
-        <dd class="truncate text-sm font-bold tabular-nums">{{ store.money(deuda(), tarjeta().currency) }}</dd>
-      </div>
-      <div class="min-w-0">
-        <dt class="opacity-85">{{ i18n.t('accounts.card.available') }}</dt>
-        <dd class="truncate text-sm font-bold tabular-nums">{{ store.money(uso().disponible, tarjeta().currency) }}</dd>
-      </div>
-    </dl>
-    @if (tarjeta().limit) {
-      <div class="grid gap-1">
-        <div class="h-1.5 overflow-hidden rounded-full bg-white/25" aria-hidden="true">
-          <i class="block h-full rounded-full bg-white" [style.width.%]="uso().porcentaje"></i>
+    @if (esCredito()) {
+      <p class="text-lg font-semibold tracking-[0.14em] tabular-nums">
+        {{ tarjeta().lastFour ? '•••• ' + tarjeta().lastFour : tarjeta().name }}
+      </p>
+      <dl class="grid grid-cols-2 gap-3 text-xs">
+        <div class="min-w-0">
+          <dt class="font-medium">{{ i18n.t('accounts.card.debt') }}</dt>
+          <dd class="truncate text-sm font-bold tabular-nums">{{ store.money(deuda(), tarjeta().currency) }}</dd>
         </div>
-        <span class="text-xs opacity-90">{{ i18n.t('accounts.card.usageValue', { percent: uso().porcentaje }) }}</span>
+        <div class="min-w-0">
+          <dt class="font-medium">{{ i18n.t('accounts.card.available') }}</dt>
+          <dd class="truncate text-sm font-bold tabular-nums">
+            {{ store.money(uso().disponible, tarjeta().currency) }}
+          </dd>
+        </div>
+      </dl>
+      @if (tarjeta().limit) {
+        <div class="grid gap-1">
+          <div class="h-1.5 overflow-hidden rounded-full bg-white/25" aria-hidden="true">
+            <i class="block h-full rounded-full bg-white" [style.width.%]="uso().porcentaje"></i>
+          </div>
+          <span class="text-xs">{{ i18n.t('accounts.card.usageValue', { percent: uso().porcentaje }) }}</span>
+        </div>
+      }
+    } @else {
+      <p class="line-clamp-2 text-sm">
+        {{ i18n.t('form.account.type.' + tarjeta().type)
+        }}{{ tarjeta().lastFour ? ' · •••• ' + tarjeta().lastFour : '' }}
+      </p>
+      <div class="grid min-w-0 gap-0.5">
+        <span class="text-xs">{{ i18n.t('accounts.selected.balance') }}</span>
+        <strong class="truncate text-2xl font-bold tabular-nums">{{ store.money(saldo(), tarjeta().currency) }}</strong>
       </div>
     }
   `,
@@ -67,6 +78,11 @@ export class TarjetaCreditoVisualComponent {
   readonly posicion = input(0);
   readonly elegir = output<Account>();
   protected readonly color = computed(() => colorDeTarjeta(this.tarjeta(), this.posicion()));
+  protected readonly esCredito = computed(() => this.tarjeta().type === 'credit');
+  protected readonly etiquetaDeTipo = computed(() =>
+    this.i18n.t(this.esCredito() ? 'accounts.card.credit' : 'accounts.card.debit'),
+  );
+  protected readonly saldo = computed(() => this.store.balance(this.tarjeta()));
   protected readonly deuda = computed(() => this.fachada.deudaDe(this.tarjeta()));
   protected readonly uso = computed(() => this.fachada.usoDe(this.tarjeta()));
   protected readonly seleccionada = computed(() => this.fachada.selectedAccountFilter() === this.tarjeta().id);

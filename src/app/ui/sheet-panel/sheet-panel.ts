@@ -1,16 +1,18 @@
 import { HlmScrollAreaImports } from '@spartan-ng/helm/scroll-area';
 import { NgScrollbar } from 'ngx-scrollbar';
-import { Component, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
+import { Pantalla } from '@ui/pantalla';
 
 @Component({
   selector: 'fin-sheet-panel',
   imports: [HlmSheetImports, NgScrollbar, HlmScrollAreaImports],
   template: `
-    <hlm-sheet side="right" [state]="open() ? 'open' : 'closed'" (stateChanged)="onStateChanged($event)">
+    <hlm-sheet [side]="lado()" [state]="open() ? 'open' : 'closed'" (stateChanged)="onStateChanged($event)">
       <hlm-sheet-content
         *hlmSheetPortal="let ctx"
-        class="w-full gap-0 p-0 max-[599px]:!w-screen max-[599px]:!max-w-none"
+        class="w-full gap-0 p-0 data-[side=bottom]:rounded-t-card"
+        [style.height]="lado() === 'bottom' ? ALTO_DE_HOJA_INFERIOR : null"
         [class]="wide() ? 'data-[side=right]:sm:max-w-3xl' : 'data-[side=right]:sm:max-w-xl'"
       >
         <hlm-sheet-header class="border-b border-border pe-14">
@@ -42,6 +44,11 @@ export class SheetPanelComponent {
   readonly footer = input(false);
   readonly wide = input(false);
   readonly closed = output<void>();
+  private readonly pantalla = inject(Pantalla);
+  protected readonly ALTO_DE_HOJA_INFERIOR = '90dvh';
+  protected readonly lado = computed<'right' | 'bottom'>(() =>
+    this.pantalla.tamano() === 'compacto' ? 'bottom' : 'right',
+  );
 
   protected onStateChanged(state: 'open' | 'closed'): void {
     if (state === 'closed') this.closed.emit();

@@ -17,6 +17,7 @@ import { UiOption, UiSelectComponent } from '@ui/select';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminCommands } from '@pages/admin/stores/admin-commands';
 import { AdminGridComponent } from '@pages/admin/panel/admin-grid';
+import { AdminListaMovilComponent, FilaMovilAdmin } from '@pages/admin/panel/admin-lista-movil';
 import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
 import { OrganizationSheetComponent } from './organization-sheet';
 
@@ -32,6 +33,7 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
     HlmLabel,
     HlmSwitch,
     AdminGridComponent,
+    AdminListaMovilComponent,
     AdminPanelComponent,
     DataTableComponent,
     FinTableCellDirective,
@@ -66,13 +68,16 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
       [subtitle]="i18n.t('admin.organizations.subtitle')"
       [fullWidthActions]="true"
     >
-      <div panelActions class="ml-auto flex flex-wrap items-center gap-2">
+      <div
+        panelActions
+        class="ml-auto flex flex-wrap items-center gap-2 max-[599px]:flex-col max-[599px]:items-stretch"
+      >
         @if (canConsolidate()) {
           <button hlmBtn variant="outline" (click)="confirmingConsolidation.set(true)">
             <fin-icon name="layers" /> {{ i18n.t('admin.organizations.consolidate.action') }}
           </button>
         }
-        <label class="flex items-center gap-2 text-xs text-muted-foreground">
+        <label class="flex items-center gap-2 text-xs text-muted-foreground max-[599px]:min-h-11 max-[599px]:text-sm">
           <hlm-switch
             [checked]="showArchived()"
             [aria-label]="i18n.t('admin.organizations.showArchived')"
@@ -86,7 +91,18 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
           </button>
         }
       </div>
-      <app-admin-grid [cargando]="store.loading()" [hayDatos]="store.organizations().length > 0" [columnas]="4">
+      <app-admin-lista-movil
+        [filas]="filasMovil()"
+        [cargando]="store.loading()"
+        [etiqueta]="i18n.t('admin.organizations.title')"
+        (elegida)="managingId.set($event)"
+      />
+      <app-admin-grid
+        class="max-[599px]:hidden"
+        [cargando]="store.loading()"
+        [hayDatos]="store.organizations().length > 0"
+        [columnas]="4"
+      >
         <fin-table
           [columns]="columns()"
           [rows]="rows()"
@@ -158,7 +174,11 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
       </app-admin-grid>
     </app-admin-panel>
 
-    <app-organization-sheet [organization]="managing()" (closed)="managingId.set(null)" />
+    <app-organization-sheet
+      [organization]="managing()"
+      (closed)="managingId.set(null)"
+      (deleteRequested)="managingId.set(null); deleting.set($event)"
+    />
     <fin-sheet-panel
       [open]="creating()"
       [title]="i18n.t('admin.organizations.actions.create')"
@@ -183,11 +203,16 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
           <small class="text-destructive" role="alert">{{ i18n.t('admin.organizations.error.currencyInvalid') }}</small>
         }
       </label>
-      <div sheetFooter class="flex gap-2">
-        <button hlmBtn variant="outline" (click)="creating.set(false)">
+      <div sheetFooter class="flex gap-2 max-[599px]:w-full">
+        <button hlmBtn variant="outline" class="max-[599px]:min-h-11" (click)="creating.set(false)">
           <fin-icon name="close" /> {{ i18n.t('admin.common.cancel') }}
         </button>
-        <button hlmBtn [disabled]="saving() || !name().trim() || !monedaValida()" (click)="create()">
+        <button
+          hlmBtn
+          class="max-[599px]:min-h-11"
+          [disabled]="saving() || !name().trim() || !monedaValida()"
+          (click)="create()"
+        >
           <fin-icon name="check" /> {{ i18n.t('admin.roles.drawer.save') }}
         </button>
       </div>
@@ -246,6 +271,21 @@ export class OrganizationsTabComponent {
         ? this.i18n.t('admin.users.state.active')
         : this.i18n.t('admin.organizations.inactiveBadge'),
       raw: org,
+    })),
+  );
+
+  readonly filasMovil = computed<readonly FilaMovilAdmin[]>(() =>
+    this.visibleOrganizations().map((org) => ({
+      id: org.id,
+      titulo: org.name,
+      subtitulo: `${org.slug} · ${org.baseCurrency}`,
+      icono: 'organization',
+      chip: this.store.isDefaultOrganization(org)
+        ? this.i18n.t('admin.organizations.defaultBadge')
+        : this.store.isOrganizationActive(org)
+          ? this.i18n.t('admin.users.state.active')
+          : this.i18n.t('admin.organizations.inactiveBadge'),
+      tono: this.store.isOrganizationActive(org) ? 'exito' : 'neutro',
     })),
   );
 

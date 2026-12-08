@@ -13,28 +13,35 @@
     <button hlmBtn variant="outline" size="sm" class="self-start" type="button" (click)="origenDelMovimiento.volver()">
       {{ i18n.t('workspace.inspector.backTo', { name: cuenta.name }) }}
     </button>
-    } @if (!store.cardPaymentMode()) {
-    <div
-      [class]="isAccountInspector() && selectedAccount() ? 'flex items-start gap-6 max-[700px]:flex-col' : 'flex flex-col gap-4'"
-    >
-      @if (isAccountInspector() && selectedAccount(); as a) {
-      <div
-        class="flex max-w-[300px] flex-[0_0_300px] flex-col gap-3 max-[700px]:w-full max-[700px]:max-w-none max-[700px]:items-center"
-      >
+    } @if (!store.cardPaymentMode()) { @if (isAccountInspector() && selectedAccount(); as a) {
+    <div class="grid gap-4 min-[700px]:grid-cols-[300px_minmax(0,1fr)] min-[700px]:items-start min-[700px]:gap-6">
+      <div class="flex flex-col items-center gap-3 min-[700px]:items-stretch">
         <fin-bank-card
-          class="w-full max-[700px]:max-w-[320px]"
+          class="w-full max-w-[320px] min-[700px]:max-w-none"
           [color]="a.color ?? 'var(--accent)'"
           [typeLabel]="typeCardLabel(a.type)"
-          [numberLabel]="a.lastFour ? '•••• •••• •••• ' + a.lastFour : i18n.t('accounts.cards.noLastFour')"
+          [numberLabel]="a.lastFour ? '•••• •••• •••• ' + a.lastFour : ''"
           [name]="a.name"
           [balanceLabel]="a.type === 'credit' ? i18n.t('accounts.cards.debtLabel') : i18n.t('accounts.cards.balanceLabel')"
           [balance]="store.money(displayBalance(a))"
         />
-        @if (store.inspector()?.type === 'card' && !store.cardPaymentMode()) {
+        @if (store.inspector()?.type === 'card') {
         <ng-container *ngTemplateOutlet="extractoCompacto" />
         }
       </div>
+      @if (datosDeCuenta().length) {
+      <dl data-tour="detalle-datos" class="grid w-full min-w-0 grid-cols-2 gap-x-6 gap-y-4">
+        @for (item of datosDeCuenta(); track item[0]) {
+        <div class="grid min-w-0 content-start gap-0.5">
+          <dt class="text-xs text-muted-foreground">{{ item[0] }}</dt>
+          <dd class="text-sm font-semibold break-words">{{ item[1] }}</dd>
+        </div>
+        }
+      </dl>
       }
+    </div>
+    } @else {
+    <div class="flex flex-col gap-4">
       <div class="min-w-0 flex-1">
         @if (store.inspector()?.type === 'movement') {
         <p class="line-clamp-2 text-lg font-semibold break-words text-foreground" data-slot="concepto">
@@ -55,23 +62,23 @@
         </dl>
       </div>
     </div>
-    } @if (isAccountInspector() && !store.cardPaymentMode() && selectedAccount(); as a) {
-    <section class="grid gap-1" [attr.aria-label]="i18n.t('workspace.recent.title')">
-      <header class="flex items-center justify-between gap-2">
+    } } @if (isAccountInspector() && !store.cardPaymentMode() && selectedAccount(); as a) {
+    <section data-slot="movimientos-recientes" class="grid gap-1" [attr.aria-label]="i18n.t('workspace.recent.title')">
+      <div class="flex items-center justify-between gap-2">
         <h3 class="text-sm font-semibold">{{ i18n.t('workspace.recent.title') }}</h3>
-        <button hlmBtn variant="link" size="sm" type="button" (click)="verTodosLosMovimientos(a.id)">
+        <button hlmBtn variant="link" size="sm" class="min-h-11" type="button" (click)="verTodosLosMovimientos(a.id)">
           {{ i18n.t('workspace.recent.seeAll') }}
         </button>
-      </header>
-      <ul class="grid">
+      </div>
+      <ul class="-mx-2 divide-y divide-border">
         @for (m of recientes.movimientos(); track m.id) {
         <li>
           <button
             type="button"
-            class="flex w-full items-baseline justify-between gap-3 border-b border-border px-1 py-2 text-start text-sm hover:bg-accent/60"
+            class="flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-2 py-2 text-start text-sm hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             (click)="origenDelMovimiento.abrirMovimiento(m.id)"
           >
-            <span class="min-w-0"
+            <span class="grid min-w-0 gap-0.5"
               ><b class="line-clamp-2 break-words">{{ m.description }}</b
               ><small class="text-muted-foreground">{{ fechaCorta(m.date) }}</small></span
             >
@@ -81,7 +88,7 @@
           </button>
         </li>
         } @empty {
-        <li class="py-2 text-xs text-muted-foreground">
+        <li class="px-2 py-2 text-xs text-muted-foreground">
           {{ i18n.t(recientes.cargando() ? 'workspace.recent.loading' : 'workspace.recent.empty') }}
         </li>
         }
@@ -229,7 +236,14 @@
       }
     </section>
     }
-    <footer class="mt-[22px] flex flex-wrap gap-2">
+    <footer
+      [attr.data-slot]="isAccountInspector() ? 'acciones-del-detalle' : null"
+      [class]="
+        isAccountInspector()
+          ? 'sticky bottom-0 z-10 -mx-6 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] flex flex-wrap gap-2 border-t border-border bg-card px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] empty:hidden'
+          : 'mt-[22px] flex flex-wrap gap-2'
+      "
+    >
       @if (store.inspector()?.type === 'movement') { @if (can(P.movimientos.editar)) {
       <button
         data-tour="detalle-editar"
@@ -469,11 +483,7 @@
       </span>
       <b class="text-xl leading-tight tabular-nums">{{ store.money(tarjeta.cardStatementTotal()) }}</b>
     </header>
-    <dl class="grid grid-cols-3 gap-2 text-xs [&_dd]:font-semibold [&_dd]:tabular-nums [&_dt]:text-muted-foreground">
-      <div class="min-w-0">
-        <dt>{{ i18n.t('workspace.statement.totalDebt') }}</dt>
-        <dd>{{ store.money(tarjeta.cardDebt()) }}</dd>
-      </div>
+    <dl class="grid grid-cols-2 gap-2 text-xs [&_dd]:font-semibold [&_dd]:tabular-nums [&_dt]:text-muted-foreground">
       <div class="min-w-0">
         <dt>{{ i18n.t('workspace.statement.minimumPayment') }}</dt>
         <dd>{{ tarjeta.pagoMinimo() !== null ? store.money(tarjeta.pagoMinimo()!) : '—' }}</dd>

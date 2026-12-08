@@ -112,3 +112,26 @@ describe('fin-overlay en modo formulario', () => {
     expect(cerrado).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('fin-overlay en modo inspector', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    document.body.querySelectorAll('.cdk-overlay-container *').forEach((nodo) => nodo.remove());
+  });
+
+  it('en compacto sube como hoja inferior al 90 % sin agarradera de ancho', async () => {
+    await abrir('compacto', 'inspector');
+    const hoja = superficie()!;
+    expect(hoja.dataset['superficie']).toBe('inspector');
+    expect(hoja.getAttribute('data-side')).toBe('bottom');
+    expect(hoja.style.height).toBe('90dvh');
+    expect(hoja.querySelector('[role=separator]')).toBeNull();
+  });
+
+  it.each<TamanoDePantalla>(['medio', 'amplio', 'expandido'])('en %s sigue lateral con agarradera', async (tamano) => {
+    await abrir(tamano, 'inspector');
+    expect(superficie()?.getAttribute('data-side')).toBe('right');
+    expect(superficie()?.style.height).toBe('');
+    expect(superficie()?.querySelector('[role=separator]')).not.toBeNull();
+  });
+});

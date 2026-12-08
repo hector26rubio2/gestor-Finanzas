@@ -1,11 +1,13 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmBadge } from '@spartan-ng/helm/badge';
+import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSwitch } from '@spartan-ng/helm/switch';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session';
 import { CAPABILITIES } from '@core/state';
+import { HojaComponent } from '@ui/hoja';
 import { PagerComponent } from '@ui/pager';
 import { SearchFieldComponent } from '@ui/search-field';
 import { IconComponent } from '@ui/icon';
@@ -14,6 +16,7 @@ import { UiOption, UiSelectComponent } from '@ui/select';
 import { AdminLabels } from '@pages/admin/admin-labels';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminFlagsStore } from '@pages/admin/stores/admin-flags.store';
+import { AdminBotonFiltrosComponent } from '@pages/admin/panel/admin-boton-filtros';
 import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
 
 @Component({
@@ -21,9 +24,12 @@ import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
   imports: [
     FormsModule,
     HlmBadge,
+    HlmButton,
     HlmSwitch,
     HlmTableImports,
+    AdminBotonFiltrosComponent,
     AdminPanelComponent,
+    HojaComponent,
     PagerComponent,
     ZonaDeCargaComponent,
     SearchFieldComponent,
@@ -33,7 +39,7 @@ import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
   host: { class: 'flex min-w-0 flex-col gap-4' },
   template: `
     <app-admin-panel [title]="i18n.t('admin.flags.title')" [subtitle]="i18n.t('admin.flags.hierarchyNote')">
-      <div panelActions class="flex flex-wrap items-center gap-2">
+      <div panelActions class="flex flex-wrap items-center gap-2 max-[599px]:hidden">
         <fin-search-field
           data-tour="admin-banderas-buscar"
           class="w-64"
@@ -50,7 +56,92 @@ import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
           [ariaLabel]="i18n.t('admin.flags.organizationAriaLabel')"
         />
       </div>
+      <div class="flex items-center gap-2 px-1 pb-2 min-[600px]:hidden">
+        <fin-search-field
+          class="min-w-0 flex-1"
+          [value]="search()"
+          (valueChange)="buscar($event)"
+          [placeholder]="i18n.t('admin.flags.searchPlaceholder')"
+          [ariaLabel]="i18n.t('admin.flags.searchPlaceholder')"
+        />
+        <app-admin-boton-filtros [activos]="selectedOrganizationId() ? 1 : 0" (abrir)="hojaDeFiltros.set(true)" />
+      </div>
+      <fin-hoja [(abierta)]="hojaDeFiltros" [titulo]="i18n.t('admin.filters.sheetTitle')">
+        <div class="grid gap-3">
+          <fin-select
+            [ngModel]="organizationId()"
+            (ngModelChange)="selectedOrganizationId.set($event)"
+            [options]="organizationOptions()"
+            [ariaLabel]="i18n.t('admin.flags.organizationAriaLabel')"
+          />
+          <button hlmBtn type="button" class="min-h-11" (click)="hojaDeFiltros.set(false)">
+            {{ i18n.t('admin.filters.done') }}
+          </button>
+        </div>
+      </fin-hoja>
+      <div class="min-[600px]:hidden">
+        @if (store.loading()) {
+          <ul class="divide-y divide-border" aria-busy="true">
+            @for (n of esqueleto; track n) {
+              <li class="flex min-h-14 items-center gap-3 px-4 py-2.5">
+                <span class="size-10 shrink-0 animate-pulse rounded-lg bg-muted"></span>
+                <span class="grid flex-1 gap-1.5">
+                  <span class="h-3.5 w-2/3 animate-pulse rounded-md bg-muted"></span>
+                  <span class="h-3 w-1/2 animate-pulse rounded-md bg-muted"></span>
+                </span>
+              </li>
+            }
+          </ul>
+        } @else if (!paginaActual().length) {
+          <p class="px-4 py-8 text-center text-sm text-muted-foreground">{{ i18n.t('table.empty') }}</p>
+        } @else {
+          <ul data-slot="lista-movil" class="divide-y divide-border" [attr.aria-label]="i18n.t('admin.flags.title')">
+            @for (row of paginaActual(); track row.key) {
+              <li class="flex flex-col gap-2 px-4 py-3">
+                <div class="flex min-h-11 items-center gap-3">
+                  <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-primary">
+                    <fin-icon name="flag" />
+                  </span>
+                  <span class="grid min-w-0 flex-1">
+                    <strong class="line-clamp-2 text-sm font-semibold [overflow-wrap:anywhere]">{{
+                      labels.feature(row.key)
+                    }}</strong>
+                    <small class="line-clamp-1 text-xs text-muted-foreground [overflow-wrap:anywhere]">{{
+                      row.key
+                    }}</small>
+                  </span>
+                  <hlm-switch
+                    [checked]="banderas.flagValue(row.key, null, null)"
+                    [disabled]="!canEdit()"
+                    [aria-label]="row.key + ' · ' + i18n.t('admin.flags.audience.global')"
+                    (checkedChange)="banderas.setFlag(row.key, null, null, $event)"
+                  />
+                </div>
+                @if (organizationId()) {
+                  <div class="flex min-h-11 items-center justify-between gap-3 ps-[3.25rem]">
+                    <span class="min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                      {{ organizationName() }} ·
+                      @if (!banderas.globalFlagValue(row.key)) {
+                        {{ i18n.t('admin.flags.blockedByGlobal') }}
+                      } @else {
+                        {{ sourceLabel(row.key) }}
+                      }
+                    </span>
+                    <hlm-switch
+                      [checked]="banderas.flagValue(row.key, organizationId(), null)"
+                      [disabled]="!canEdit() || !banderas.globalFlagValue(row.key)"
+                      [aria-label]="row.key + ' · ' + organizationName()"
+                      (checkedChange)="banderas.setFlag(row.key, organizationId(), null, $event)"
+                    />
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </div>
       <fin-zona-de-carga
+        class="max-[599px]:hidden"
         tipo="tabla"
         [cargando]="store.loading()"
         [hayDatos]="banderas.flags().length > 0"
@@ -153,6 +244,8 @@ export class FlagsTabComponent {
 
   readonly search = signal('');
   readonly pagina = signal(1);
+  readonly hojaDeFiltros = signal(false);
+  readonly esqueleto = [0, 1, 2, 3, 4];
   readonly tamano = 10;
   readonly selectedOrganizationId = signal('');
 

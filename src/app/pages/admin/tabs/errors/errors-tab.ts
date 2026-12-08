@@ -7,6 +7,10 @@ import { I18nService } from '@core/i18n';
 import { P } from '@core/session';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HojaComponent } from '@ui/hoja';
+import { PagerComponent } from '@ui/pager';
+import { AdminBotonFiltrosComponent } from '@pages/admin/panel/admin-boton-filtros';
+import { AdminListaMovilComponent, FilaMovilAdmin } from '@pages/admin/panel/admin-lista-movil';
 import { DataTableComponent, TableColumn, FinTableCellDirective } from '@ui/data-table';
 import { IconComponent } from '@ui/icon';
 import { SheetPanelComponent } from '@ui/sheet-panel';
@@ -22,7 +26,11 @@ import { AdminErrorsStore } from '@pages/admin/stores/admin-errors.store';
     FormsModule,
     HlmBadge,
     HlmButton,
+    AdminBotonFiltrosComponent,
     AdminGridComponent,
+    AdminListaMovilComponent,
+    HojaComponent,
+    PagerComponent,
     DataTableComponent,
     FinTableCellDirective,
     HlmDialogImports,
@@ -32,22 +40,55 @@ import { AdminErrorsStore } from '@pages/admin/stores/admin-errors.store';
   ],
   host: { class: 'flex min-w-0 flex-col gap-4' },
   template: `
-    <section class="rounded-card border border-border bg-card">
-      <header class="flex flex-wrap items-end justify-between gap-3 p-4">
+    <section
+      class="rounded-card border border-border bg-card max-[599px]:rounded-none max-[599px]:border-0 max-[599px]:bg-transparent"
+    >
+      <header class="flex flex-wrap items-end justify-between gap-3 p-4 max-[599px]:px-1 max-[599px]:pt-1">
         <div>
           <h2 class="text-base font-semibold">{{ i18n.t('admin.errors.title') }}</h2>
-          <p class="text-sm text-muted-foreground">{{ i18n.t('admin.errors.subtitle') }}</p>
+          <p class="text-sm text-muted-foreground max-[599px]:line-clamp-2">{{ i18n.t('admin.errors.subtitle') }}</p>
         </div>
         <fin-select
           data-tour="admin-errores-estado"
-          class="w-52"
+          class="w-52 max-[599px]:hidden"
           [ngModel]="errores.status()"
           (ngModelChange)="errores.cargar(1, $event)"
           [options]="statusOptions()"
           [ariaLabel]="i18n.t('admin.errors.statusFilterAriaLabel')"
         />
+        <app-admin-boton-filtros [activos]="errores.status() ? 1 : 0" (abrir)="hojaDeFiltros.set(true)" />
+        <fin-hoja [(abierta)]="hojaDeFiltros" [titulo]="i18n.t('admin.filters.sheetTitle')">
+          <div class="grid gap-3">
+            <fin-select
+              [ngModel]="errores.status()"
+              (ngModelChange)="errores.cargar(1, $event)"
+              [options]="statusOptions()"
+              [ariaLabel]="i18n.t('admin.errors.statusFilterAriaLabel')"
+            />
+            <button hlmBtn type="button" class="min-h-11" (click)="hojaDeFiltros.set(false)">
+              {{ i18n.t('admin.filters.done') }}
+            </button>
+          </div>
+        </fin-hoja>
       </header>
+      <app-admin-lista-movil
+        [filas]="filasMovil()"
+        [cargando]="store.loading() || errores.cargando()"
+        [etiqueta]="i18n.t('admin.errors.title')"
+        (elegida)="abrirError($event)"
+      />
+      @if (errores.total() > errores.size()) {
+        <fin-pager
+          class="border-t border-border px-1 py-3 min-[600px]:hidden"
+          [page]="errores.page()"
+          [size]="errores.size()"
+          [total]="errores.total()"
+          [summary]="i18n.t('admin.errors.title') + ': ' + errores.total()"
+          (pageChange)="errores.cargar($event)"
+        />
+      }
       <app-admin-grid
+        class="max-[599px]:hidden"
         [cargando]="store.loading() || errores.cargando()"
         [hayDatos]="errores.items().length > 0"
         [columnas]="5"
@@ -204,6 +245,23 @@ export class ErrorsTabComponent {
 
   readonly selected = signal<ApiClientError | null>(null);
   readonly zoomed = signal(false);
+
+  readonly hojaDeFiltros = signal(false);
+
+  readonly filasMovil = computed<readonly FilaMovilAdmin[]>(() =>
+    this.errores.items().map((error) => ({
+      id: error.id,
+      titulo: error.title || error.message,
+      subtitulo: `${error.source} · ${error.version} · ${this.labels.dateTime(error.lastSeenAt)}`,
+      icono: 'warning',
+      chip: this.labels.errorState(error.status),
+      tono: error.status === 'resolved' ? 'exito' : 'peligro',
+    })),
+  );
+
+  abrirError(id: string): void {
+    this.selected.set(this.errores.items().find((error) => error.id === id) ?? null);
+  }
 
   readonly columns = computed<TableColumn[]>(() => [
     { key: 'source', label: this.i18n.t('admin.errors.column.source') },

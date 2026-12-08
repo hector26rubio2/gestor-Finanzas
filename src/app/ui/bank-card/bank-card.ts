@@ -12,7 +12,9 @@ import { Component, input } from '@angular/core';
       <span class="text-xs font-bold tracking-widest opacity-85">{{ typeLabel() }}</span>
       <i class="h-[22px] w-[30px] rounded-md bg-white/25" aria-hidden="true"></i>
     </span>
-    <em class="text-[1.02rem] font-semibold tracking-[0.12em] not-italic">{{ numberLabel() }}</em>
+    @if (numberLabel()) {
+      <em class="text-[1.02rem] font-semibold tracking-[0.12em] not-italic">{{ numberLabel() }}</em>
+    }
     <span class="flex flex-col gap-1.5">
       <b class="text-sm font-bold">{{ name() }}</b>
       <small class="flex justify-between gap-2 opacity-90">

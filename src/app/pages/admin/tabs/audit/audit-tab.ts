@@ -6,6 +6,10 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { ApiAuditEvent, ApiAuditFilter } from '@core/api';
 import { I18nService } from '@core/i18n';
+import { HojaComponent } from '@ui/hoja';
+import { PagerComponent } from '@ui/pager';
+import { AdminBotonFiltrosComponent } from '@pages/admin/panel/admin-boton-filtros';
+import { AdminListaMovilComponent, FilaMovilAdmin } from '@pages/admin/panel/admin-lista-movil';
 import { DataTableComponent, TableColumn, FinTableCellDirective } from '@ui/data-table';
 import { IconComponent } from '@ui/icon';
 import { SheetPanelComponent } from '@ui/sheet-panel';
@@ -19,7 +23,11 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
 @Component({
   selector: 'app-admin-audit-tab',
   imports: [
+    AdminBotonFiltrosComponent,
     AdminGridComponent,
+    AdminListaMovilComponent,
+    HojaComponent,
+    PagerComponent,
     DataTableComponent,
     FinTableCellDirective,
     DateFieldComponent,
@@ -33,15 +41,17 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
   ],
   host: { class: 'flex min-w-0 flex-col gap-4' },
   template: `
-    <section class="rounded-card border border-border bg-card">
-      <header class="flex flex-col gap-3 p-4">
+    <section
+      class="rounded-card border border-border bg-card max-[599px]:rounded-none max-[599px]:border-0 max-[599px]:bg-transparent"
+    >
+      <header class="flex flex-col gap-3 p-4 max-[599px]:px-1 max-[599px]:pt-1">
         <div>
           <h2 class="text-base font-semibold">{{ i18n.t('admin.audit.title') }}</h2>
-          <p class="text-sm text-muted-foreground">{{ i18n.t('admin.audit.subtitle') }}</p>
+          <p class="text-sm text-muted-foreground max-[599px]:line-clamp-2">{{ i18n.t('admin.audit.subtitle') }}</p>
         </div>
         <div
           data-tour="admin-auditoria-filtros"
-          class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-6"
+          class="grid gap-3 max-[599px]:hidden sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-6"
         >
           <fin-select
             [ngModel]="action()"
@@ -76,6 +86,53 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
             <fin-date-field [ngModel]="to()" (ngModelChange)="update('to', $event)" />
           </label>
         </div>
+        <app-admin-boton-filtros class="self-start" [activos]="activeFilters()" (abrir)="hojaDeFiltros.set(true)" />
+        <fin-hoja [(abierta)]="hojaDeFiltros" [titulo]="i18n.t('admin.filters.sheetTitle')">
+          <div class="grid gap-3">
+            <fin-select
+              [ngModel]="action()"
+              (ngModelChange)="update('action', $event)"
+              [options]="actionOptions()"
+              [ariaLabel]="i18n.t('admin.audit.actionFilterAriaLabel')"
+            />
+            <fin-select
+              [ngModel]="entityType()"
+              (ngModelChange)="update('entityType', $event)"
+              [options]="entityOptions()"
+              [ariaLabel]="i18n.t('admin.audit.entityFilterAriaLabel')"
+            />
+            <fin-select
+              [ngModel]="actor()"
+              (ngModelChange)="update('actor', $event)"
+              [options]="actorOptions()"
+              [ariaLabel]="i18n.t('admin.audit.actorFilterAriaLabel')"
+            />
+            <fin-select
+              [ngModel]="affected()"
+              (ngModelChange)="update('affected', $event)"
+              [options]="affectedOptions()"
+              [ariaLabel]="i18n.t('admin.audit.affectedFilterAriaLabel')"
+            />
+            <div class="grid grid-cols-2 gap-3">
+              <label hlmLabel class="flex flex-col items-start gap-1">
+                <span class="text-xs text-muted-foreground">{{ i18n.t('admin.audit.from') }}</span>
+                <fin-date-field [ngModel]="from()" (ngModelChange)="update('from', $event)" />
+              </label>
+              <label hlmLabel class="flex flex-col items-start gap-1">
+                <span class="text-xs text-muted-foreground">{{ i18n.t('admin.audit.to') }}</span>
+                <fin-date-field [ngModel]="to()" (ngModelChange)="update('to', $event)" />
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button hlmBtn variant="outline" type="button" class="min-h-11" (click)="clear()">
+                {{ i18n.t('admin.audit.clearFilters') }}
+              </button>
+              <button hlmBtn type="button" class="min-h-11" (click)="hojaDeFiltros.set(false)">
+                {{ i18n.t('admin.filters.done') }}
+              </button>
+            </div>
+          </div>
+        </fin-hoja>
         @if (traceId(); as trace) {
           <div
             class="flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-accent px-3 py-2 text-sm"
@@ -114,17 +171,33 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
         }
         @if (hasFilters()) {
           <div>
-            <button hlmBtn variant="ghost" size="sm" (click)="clear()">
+            <button hlmBtn variant="ghost" size="sm" class="max-[599px]:min-h-11" (click)="clear()">
               <fin-icon name="close" /> {{ i18n.t('admin.audit.clearFilters') }}
             </button>
           </div>
         }
       </header>
+      <app-admin-lista-movil
+        [filas]="filasMovil()"
+        [cargando]="store.loading() || auditoria.cargando()"
+        [etiqueta]="i18n.t('admin.audit.title')"
+        (elegida)="abrirEvento($event)"
+      />
+      @if (auditoria.total() > auditoria.size()) {
+        <fin-pager
+          class="border-t border-border px-1 py-3 min-[600px]:hidden"
+          [page]="auditoria.page()"
+          [size]="auditoria.size()"
+          [total]="auditoria.total()"
+          [summary]="i18n.t('admin.audit.title') + ': ' + auditoria.total()"
+          (pageChange)="auditoria.cargar($event)"
+        />
+      }
       <app-admin-grid
         [cargando]="store.loading() || auditoria.cargando()"
         [hayDatos]="auditoria.events().length > 0"
         [columnas]="5"
-        class="[height:max(22rem,calc(100dvh-26rem))]! max-[700px]:[height:min(34rem,calc(100dvh-12rem))]!"
+        class="[height:max(22rem,calc(100dvh-26rem))]! max-[599px]:hidden"
       >
         <fin-table
           data-tour="admin-auditoria"
@@ -230,6 +303,28 @@ export class AuditTabComponent {
   readonly from = signal('');
   readonly to = signal('');
   readonly selected = signal<ApiAuditEvent | null>(null);
+
+  readonly hojaDeFiltros = signal(false);
+
+  readonly activeFilters = computed(
+    () =>
+      [this.action(), this.entityType(), this.actor(), this.affected(), this.from(), this.to()].filter(Boolean).length,
+  );
+
+  readonly filasMovil = computed<readonly FilaMovilAdmin[]>(() =>
+    this.auditoria.events().map((event) => ({
+      id: event.id,
+      titulo: this.labels.auditAction(event.action),
+      subtitulo: `${this.actorName(event)} · ${this.labels.dateTime(event.createdAt)}`,
+      icono: 'list',
+      chip: this.labels.auditEntity(event.entityType),
+      tono: 'neutro',
+    })),
+  );
+
+  abrirEvento(id: string): void {
+    this.selected.set(this.auditoria.events().find((event) => event.id === id) ?? null);
+  }
 
   readonly columns = computed<TableColumn[]>(() => [
     { key: 'date', label: this.i18n.t('admin.audit.column.date') },

@@ -13,6 +13,7 @@ import { PagerComponent } from '@ui/pager';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminCommands } from '@pages/admin/stores/admin-commands';
 import { AdminGridComponent } from '@pages/admin/panel/admin-grid';
+import { AdminListaMovilComponent, FilaMovilAdmin } from '@pages/admin/panel/admin-lista-movil';
 import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
 import { PermissionCatalogComponent } from './permission-catalog';
 import { RoleSheetComponent } from './role-sheet';
@@ -25,6 +26,7 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
     HlmButton,
     HlmSwitch,
     AdminGridComponent,
+    AdminListaMovilComponent,
     AdminPanelComponent,
     DataTableComponent,
     FinTableCellDirective,
@@ -37,14 +39,26 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
   host: { class: 'flex min-w-0 flex-col gap-4' },
   template: `
     <app-admin-panel [title]="i18n.t('admin.roles.title')" [subtitle]="i18n.t('admin.roles.subtitle')">
-      <div panelActions class="flex flex-wrap items-center gap-2">
+      <div panelActions class="flex flex-wrap items-center gap-2 max-[599px]:flex-col max-[599px]:items-stretch">
         @if (caps.allows(P.administracion.roles.crear)) {
           <button data-tour="admin-roles-crear" hlmBtn (click)="creating.set(true)">
             <fin-icon name="plus" /> {{ i18n.t('admin.roles.actions.create') }}
           </button>
         }
       </div>
-      <app-admin-grid [cargando]="store.loading()" [hayDatos]="store.roles().length > 0" [columnas]="5">
+      <app-admin-lista-movil
+        [filas]="filasMovil()"
+        [cargando]="store.loading()"
+        [interactiva]="caps.allows(P.administracion.roles.editar)"
+        [etiqueta]="i18n.t('admin.roles.title')"
+        (elegida)="editarPorId($event)"
+      />
+      <app-admin-grid
+        class="max-[599px]:hidden"
+        [cargando]="store.loading()"
+        [hayDatos]="store.roles().length > 0"
+        [columnas]="5"
+      >
         <fin-table
           data-tour="admin-roles"
           [columns]="columns()"
@@ -141,7 +155,12 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
       <app-admin-permission-catalog />
     }
 
-    <app-role-sheet [role]="editing()" [creating]="creating()" (closed)="closeSheet()" />
+    <app-role-sheet
+      [role]="editing()"
+      [creating]="creating()"
+      (closed)="closeSheet()"
+      (deleteRequested)="closeSheet(); pedirBorrado($event)"
+    />
     <fin-confirm-dialog
       [open]="!!deleting()"
       [title]="i18n.t('admin.roles.confirmDeleteTitle')"
@@ -190,6 +209,24 @@ export class RolesTabComponent {
       raw: role,
     })),
   );
+
+  readonly filasMovil = computed<readonly FilaMovilAdmin[]>(() =>
+    this.store.roles().map((role) => ({
+      id: role.id,
+      titulo: role.name,
+      subtitulo: role.description || role.organizationName || this.i18n.t('admin.roles.noDescription'),
+      icono: 'shield',
+      chip: this.store.isRoleActive(role)
+        ? this.i18n.t('admin.users.state.active')
+        : this.i18n.t('admin.roles.inactiveBadge'),
+      tono: this.store.isRoleActive(role) ? 'exito' : 'neutro',
+    })),
+  );
+
+  editarPorId(id: string): void {
+    const role = this.store.roles().find((candidate) => candidate.id === id);
+    if (role) this.editing.set(role);
+  }
 
   resourcesOf(role: ApiAdminRole): readonly string[] {
     return [...new Set((role.permissions ?? []).map((code) => code.split('.')[0]))].sort();

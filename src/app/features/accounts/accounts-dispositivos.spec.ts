@@ -84,15 +84,43 @@ describe('Cuentas por dispositivo', () => {
       .forEach((indicador) => expect(indicador.getAttribute('data-disposicion')).toBe('apilada'));
   });
 
-  it('móvil: tocar una cuenta la selecciona y muestra sus acciones sin abrir el inspector', async () => {
-    const { raiz, cambios, store } = await montar('compacto', 'movil');
+  it('móvil: un solo carrusel con débito y crédito, sin lista de cuentas ni detalle en línea', async () => {
+    const { raiz, hay } = await montar('compacto', 'movil');
 
-    (raiz.querySelector('[data-slot="fila-de-cuenta"]') as HTMLButtonElement).click();
+    expect(hay('lista-de-cuentas')).toBe(false);
+    expect(hay('fila-de-cuenta')).toBe(false);
+    expect(raiz.querySelector('[data-slot="cuentas-movil"] fin-cuentas-detalle')).toBeNull();
+    const tarjetas = [...raiz.querySelectorAll('[data-slot="carrusel-de-tarjetas"] [data-slot="tarjeta-de-credito"]')];
+    expect(tarjetas.length).toBe(3);
+    expect(tarjetas.map((tarjeta) => tarjeta.textContent?.includes('Débito'))).toEqual([true, true, false]);
+    expect(tarjetas[2].textContent).toContain('Crédito');
+    expect(raiz.querySelectorAll('[data-slot="carrusel-de-tarjetas"] [finPagina]').length).toBe(3);
+  });
+
+  it('móvil: tocar una tarjeta abre directo el extracto y detalle de esa cuenta', async () => {
+    const { raiz, cambios, estable, store } = await montar('compacto', 'movil');
+
+    (raiz.querySelector('[data-slot="tarjeta-seleccionar"]') as HTMLButtonElement).click();
     cambios();
+    await estable();
 
-    expect(store.accountFilter()).toBe('a');
-    expect(store.inspector()).toBeNull();
-    expect(raiz.querySelector('[data-slot="acciones-de-cuenta"]')?.textContent).toContain('Ver extracto y detalle');
+    expect(store.inspector()).toMatchObject({ type: 'account', id: 'a' });
+    expect(document.body.querySelector('fin-cuentas-detalle')).toBeNull();
+  });
+
+  it('móvil: los indicadores igualan altura y centran su contenido', async () => {
+    const { raiz } = await montar('compacto', 'movil');
+
+    const paginas = raiz.querySelectorAll('[data-slot="indicadores"] [finPagina]');
+    paginas.forEach((pagina) => {
+      expect(pagina.className).toContain('items-stretch');
+      expect(pagina.className).not.toContain('items-start');
+      expect(pagina.className).toContain('text-center');
+      expect(pagina.className).toContain('[&_fin-indicador]:flex');
+      expect(pagina.className).toContain('[&_fin-indicador]:items-center');
+      expect(pagina.className).toContain('[&_fin-indicador]:justify-center');
+      expect(pagina.className).toContain('[&_fin-indicador>div]:items-center');
+    });
   });
 
   it('tableta: tarjetas en carrusel de dos por vista, cuentas a la izquierda y detalle a la derecha', async () => {
@@ -139,15 +167,6 @@ describe('Cuentas por dispositivo', () => {
     expect(hay('detalle-de-cuenta')).toBe(true);
     expect(raiz.querySelector('[data-tour="cuentas-tabla"]')).not.toBeNull();
     expect(raiz.querySelector('fin-panel-derecho [data-tour="cuentas-kpis"]')).not.toBeNull();
-  });
-
-  it('móvil: el título de movimientos y el enlace «Ver todos» se apilan en vez de partir el título', async () => {
-    const { raiz } = await montar('compacto', 'movil');
-
-    const cabecera = raiz.querySelector('[data-slot="movimientos-de-cuenta"] header');
-    expect(cabecera).not.toBeNull();
-    expect(cabecera?.className).toContain('max-[599px]:flex-col');
-    expect(cabecera?.className).toContain('max-[599px]:items-start');
   });
 
   it('la deuda en tarjetas usa el tono neutro y no el rojo decorativo', async () => {
