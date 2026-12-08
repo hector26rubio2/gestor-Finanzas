@@ -10,6 +10,7 @@ export interface FilaMovilAdmin {
   readonly subtitulo?: string;
   readonly avatar?: string;
   readonly icono?: IconName;
+  readonly subtituloCompleto?: boolean;
   readonly chip?: string;
   readonly tono?: TonoDeEstado;
 }
@@ -53,9 +54,11 @@ export interface FilaMovilAdmin {
               <span class="grid min-w-0 flex-1">
                 <strong class="line-clamp-2 text-sm font-semibold [overflow-wrap:anywhere]">{{ fila.titulo }}</strong>
                 @if (fila.subtitulo) {
-                  <small class="line-clamp-1 text-xs text-muted-foreground [overflow-wrap:anywhere]">{{
-                    fila.subtitulo
-                  }}</small>
+                  <small
+                    class="text-xs text-muted-foreground [overflow-wrap:anywhere]"
+                    [class.line-clamp-1]="!fila.subtituloCompleto"
+                    >{{ fila.subtitulo }}</small
+                  >
                 }
               </span>
               @if (fila.chip) {

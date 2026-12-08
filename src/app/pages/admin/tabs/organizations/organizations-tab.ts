@@ -11,11 +11,13 @@ import { P } from '@core/session';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { DataTableComponent, TableColumn, FinTableCellDirective } from '@ui/data-table';
+import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon';
 import { SheetPanelComponent } from '@ui/sheet-panel';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminCommands } from '@pages/admin/stores/admin-commands';
+import { AdminBotonFiltrosComponent } from '@pages/admin/panel/admin-boton-filtros';
 import { AdminGridComponent } from '@pages/admin/panel/admin-grid';
 import { AdminListaMovilComponent, FilaMovilAdmin } from '@pages/admin/panel/admin-lista-movil';
 import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
@@ -32,6 +34,8 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
     HlmInput,
     HlmLabel,
     HlmSwitch,
+    AdminBotonFiltrosComponent,
+    HojaComponent,
     AdminGridComponent,
     AdminListaMovilComponent,
     AdminPanelComponent,
@@ -70,14 +74,15 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
     >
       <div
         panelActions
-        class="ml-auto flex flex-wrap items-center gap-2 max-[599px]:flex-col max-[599px]:items-stretch"
+        data-slot="acciones-escritorio"
+        class="ml-auto flex flex-wrap items-center gap-2 max-[599px]:hidden"
       >
         @if (canConsolidate()) {
           <button hlmBtn variant="outline" (click)="confirmingConsolidation.set(true)">
             <fin-icon name="layers" /> {{ i18n.t('admin.organizations.consolidate.action') }}
           </button>
         }
-        <label class="flex items-center gap-2 text-xs text-muted-foreground max-[599px]:min-h-11 max-[599px]:text-sm">
+        <label class="flex min-h-9 items-center gap-2 text-sm text-muted-foreground">
           <hlm-switch
             [checked]="showArchived()"
             [aria-label]="i18n.t('admin.organizations.showArchived')"
@@ -91,6 +96,45 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
           </button>
         }
       </div>
+      <div panelActions data-slot="acciones-movil" class="flex w-full flex-col gap-2 min-[600px]:hidden">
+        @if (caps.allows(P.administracion.organizaciones.crear)) {
+          <button hlmBtn data-slot="crear-organizacion" class="min-h-11 w-full" (click)="creating.set(true)">
+            <fin-icon name="plus" /> {{ i18n.t('admin.organizations.actions.create') }}
+          </button>
+        }
+        <app-admin-boton-filtros
+          class="w-full [&>button]:w-full"
+          [activos]="showArchived() ? 1 : 0"
+          (abrir)="hojaDeFiltros.set(true)"
+        />
+      </div>
+      <fin-hoja [(abierta)]="hojaDeFiltros" [titulo]="i18n.t('admin.filters.sheetTitle')">
+        <div class="grid gap-3">
+          <label data-slot="fila-archivadas" class="flex min-h-11 items-center justify-between gap-3 text-sm">
+            {{ i18n.t('admin.organizations.showArchived') }}
+            <hlm-switch
+              [checked]="showArchived()"
+              [aria-label]="i18n.t('admin.organizations.showArchived')"
+              (checkedChange)="showArchived.set($event)"
+            />
+          </label>
+          @if (canConsolidate()) {
+            <button
+              hlmBtn
+              data-slot="consolidar"
+              variant="outline"
+              type="button"
+              class="min-h-11"
+              (click)="hojaDeFiltros.set(false); confirmingConsolidation.set(true)"
+            >
+              <fin-icon name="layers" /> {{ i18n.t('admin.organizations.consolidate.action') }}
+            </button>
+          }
+          <button hlmBtn type="button" class="min-h-11" (click)="hojaDeFiltros.set(false)">
+            {{ i18n.t('admin.filters.done') }}
+          </button>
+        </div>
+      </fin-hoja>
       <app-admin-lista-movil
         [filas]="filasMovil()"
         [cargando]="store.loading()"
@@ -229,6 +273,7 @@ export class OrganizationsTabComponent {
 
   readonly creating = signal(false);
   readonly showArchived = signal(false);
+  readonly hojaDeFiltros = signal(false);
   readonly deleting = signal<ApiAdminOrganization | null>(null);
   readonly confirmingConsolidation = signal(false);
   readonly search = signal('');
@@ -278,7 +323,8 @@ export class OrganizationsTabComponent {
     this.visibleOrganizations().map((org) => ({
       id: org.id,
       titulo: org.name,
-      subtitulo: `${org.slug} · ${org.baseCurrency}`,
+      subtitulo: `${org.slug} · ${org.baseCurrency} · ${this.i18n.t('admin.organizations.memberCount', { count: org.memberCount })}`,
+      subtituloCompleto: true,
       icono: 'organization',
       chip: this.store.isDefaultOrganization(org)
         ? this.i18n.t('admin.organizations.defaultBadge')
