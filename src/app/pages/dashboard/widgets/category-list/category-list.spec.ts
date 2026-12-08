@@ -3,17 +3,20 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { RUNTIME_CONFIG } from '@core/session';
 import { CategoryListComponent } from './category-list';
 
-function montar() {
+function montar(
+  items: unknown[] = [
+    { name: 'Mercado', value: 500_000, percent: 70, color: '#115e59' },
+    { name: 'Hogar', value: 220_000, percent: 30, color: '#b45309' },
+  ],
+) {
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'https://api.example.test' };
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [{ provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } }],
   });
   const fixture = TestBed.createComponent(CategoryListComponent);
-  fixture.componentRef.setInput('items', [
-    { name: 'Mercado', value: 500_000, percent: 70, color: '#115e59' },
-    { name: 'Hogar', value: 220_000, percent: 30, color: '#b45309' },
-  ]);
+  fixture.componentRef.setInput('items', items);
+  fixture.componentRef.setInput('emptyText', 'Sin gastos');
   fixture.componentRef.setInput('selected', 'Hogar');
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
@@ -34,6 +37,12 @@ describe('lista de categorías', () => {
     expect(raiz.querySelector('ul')?.className).toContain('divide-y');
     expect(raiz.querySelectorAll('i').length).toBe(0);
     expect(raiz.querySelectorAll('button.border').length).toBe(0);
+  });
+
+  it('sin datos muestra el anillo fantasma con el mensaje', () => {
+    const fantasma = montar([]).querySelector('fin-grafica-fantasma');
+    expect(fantasma).not.toBeNull();
+    expect(fantasma?.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('Sin gastos');
   });
 
   it('marca la categoría elegida', () => {

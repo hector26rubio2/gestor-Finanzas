@@ -19,7 +19,9 @@
       </button>
     </li>
     } @empty {
-    <li class="m-auto text-center text-muted-foreground">{{ emptyText() }}</li>
+    <li class="flex min-h-40 w-full">
+      <fin-grafica-fantasma class="min-h-40 flex-1" tipo="anillo" [mensaje]="emptyText()" [alto]="160" />
+    </li>
     }
   </ul>
 </ng-scrollbar>

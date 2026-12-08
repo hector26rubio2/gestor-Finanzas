@@ -17,8 +17,8 @@
       content="Gestiona tus cuentas, tarjetas y movimientos en un espacio financiero organizado."
     />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#f7f8fb" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b0b10" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f7f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0e0e" media="(prefers-color-scheme: dark)" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -33,23 +33,23 @@
     />
     <link
       rel="icon"
-      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%236d28d9%22/><path d=%22M18 39h28M22 31l8 8 14-17%22 fill=%22none%22 stroke=%22white%22 stroke-width=%226%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%23115e59%22/><path d=%22M18 39h28M22 31l8 8 14-17%22 fill=%22none%22 stroke=%22white%22 stroke-width=%226%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>"
     />
     <style>
       :root {
-        --arr-bg: #f7f8fb;
-        --arr-text: #1e2130;
-        --arr-muted: #5a6a80;
-        --arr-accent: #6d28d9;
-        --arr-line: #e4e7ec;
+        --arr-bg: #f6f7f6;
+        --arr-text: #1a1f1e;
+        --arr-muted: #5b6664;
+        --arr-accent: #115e59;
+        --arr-line: #d5dad9;
         color-scheme: light;
       }
       :root[data-theme='dark'] {
-        --arr-bg: #0b0b10;
-        --arr-text: #f1f1f7;
-        --arr-muted: #9ea3bd;
-        --arr-accent: #a78bfa;
-        --arr-line: #2b2f4a;
+        --arr-bg: #0c0e0e;
+        --arr-text: #eef2f1;
+        --arr-muted: #a2acaa;
+        --arr-accent: #6cc7b8;
+        --arr-line: #2a3030;
         color-scheme: dark;
       }
       :root[data-theme='ocean'] {
@@ -77,11 +77,11 @@
       }
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme]) {
-          --arr-bg: #0b0b10;
-          --arr-text: #f1f1f7;
-          --arr-muted: #9ea3bd;
-          --arr-accent: #a78bfa;
-          --arr-line: #2b2f4a;
+          --arr-bg: #0c0e0e;
+          --arr-text: #eef2f1;
+          --arr-muted: #a2acaa;
+          --arr-accent: #6cc7b8;
+          --arr-line: #2a3030;
           color-scheme: dark;
         }
       }
@@ -151,6 +151,19 @@
           guardado = JSON.parse(localStorage.getItem('finanzas.arranque') || '{}') || {};
         } catch (e) {}
         if (temas.indexOf(guardado.theme) >= 0) document.documentElement.setAttribute('data-theme', guardado.theme);
+        var colores = guardado.colores;
+        var seguro = /^[#a-z0-9(),.%\s-]{1,64}$/i;
+        var oscuro = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var esquemaVigente =
+          !guardado.theme || guardado.theme === 'system' ? (oscuro ? 'dark' : 'light') : guardado.esquema;
+        if (colores && typeof colores === 'object' && guardado.esquema === esquemaVigente) {
+          var raiz = document.documentElement.style;
+          ['bg', 'text', 'muted', 'accent', 'line'].forEach(function (nombre) {
+            if (typeof colores[nombre] === 'string' && seguro.test(colores[nombre]))
+              raiz.setProperty('--arr-' + nombre, colores[nombre]);
+          });
+          raiz.setProperty('color-scheme', guardado.esquema);
+        }
         var idioma = textos[guardado.locale] ? guardado.locale : 'es';
         document.documentElement.setAttribute('data-arranque-idioma', idioma);
         document.documentElement.setAttribute('data-arranque-texto', textos[idioma]);

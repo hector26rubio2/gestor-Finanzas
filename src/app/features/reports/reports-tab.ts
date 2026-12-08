@@ -17,7 +17,14 @@ import { formatoDeTasaDeAhorro, resumenDelPeriodo } from '@shared/resumen-del-pe
 import { TAB_PAGE_HOST_CLASS } from '@shared/tab-page-layout';
 import { compactMoney as formatCompactMoney, SIN_DATO } from '@shared/utils';
 import { medidorDeUtilizacion } from './medidor-de-utilizacion';
-import { ChartComponent, ChartThemeService, anillo, barrasAgrupadas, lineaConCero } from '@ui/chart';
+import {
+  ChartComponent,
+  ChartThemeService,
+  GraficaFantasmaComponent,
+  anillo,
+  barrasAgrupadas,
+  lineaConCero,
+} from '@ui/chart';
 import { IconComponent } from '@ui/icon';
 import { KpiComponent } from '@ui/kpi';
 import { KpiGridComponent } from '@ui/kpi-grid';
@@ -38,6 +45,7 @@ import { SegmentedComponent, SegmentedOption } from '@ui/segmented';
     HlmTabsImports,
     ExploradorDeReportesComponent,
     ChartComponent,
+    GraficaFantasmaComponent,
     IconComponent,
     KpiComponent,
     KpiGridComponent,

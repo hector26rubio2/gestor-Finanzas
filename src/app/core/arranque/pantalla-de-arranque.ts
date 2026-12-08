@@ -1,9 +1,19 @@
 export const CLAVE_DE_ARRANQUE = 'finanzas.arranque';
 const DURACION_DE_SALIDA_MS = 240;
 
+export interface ColoresDeArranque {
+  readonly bg: string;
+  readonly text: string;
+  readonly muted: string;
+  readonly accent: string;
+  readonly line: string;
+}
+
 export interface PreferenciaDeArranque {
   readonly theme?: string;
   readonly locale?: string;
+  readonly colores?: ColoresDeArranque;
+  readonly esquema?: 'light' | 'dark';
 }
 
 function leer(): PreferenciaDeArranque {
@@ -21,6 +31,23 @@ export function guardarPreferenciaDeArranque(parcial: PreferenciaDeArranque): vo
   } catch {
     return;
   }
+}
+
+export function recordarColoresDeArranque(documento: Document = document): void {
+  const estilo = getComputedStyle(documento.documentElement);
+  const variable = (nombre: string) => estilo.getPropertyValue(nombre).trim();
+  const colores: ColoresDeArranque = {
+    bg: variable('--bg'),
+    text: variable('--text'),
+    muted: variable('--muted'),
+    accent: variable('--accent'),
+    line: variable('--line'),
+  };
+  if (!colores.bg || !colores.accent) return;
+  const esquema = (estilo.getPropertyValue('color-scheme') || estilo.colorScheme || '').includes('dark')
+    ? 'dark'
+    : 'light';
+  guardarPreferenciaDeArranque({ colores, esquema });
 }
 
 export function retirarPantallaDeArranque(documento: Document = document): void {

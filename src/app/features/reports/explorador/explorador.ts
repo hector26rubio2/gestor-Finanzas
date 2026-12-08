@@ -14,7 +14,7 @@ import {
   construirVisual,
 } from '@shared/graficas';
 import { crearMovimientosDelPeriodo } from '@shared/historia';
-import { ChartComponent, ChartThemeService } from '@ui/chart';
+import { ChartComponent, ChartThemeService, GraficaFantasmaComponent, tipoFantasmaDe } from '@ui/chart';
 import { DateFieldComponent } from '@ui/date-field';
 import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';
@@ -68,6 +68,7 @@ const PLANTILLAS: readonly { id: string; preset: PresetDePeriodo }[] = [
     HlmButton,
     HlmCard,
     ChartComponent,
+    GraficaFantasmaComponent,
     DateFieldComponent,
     EditorDeVistaComponent,
     FieldComponent,
@@ -79,6 +80,7 @@ const PLANTILLAS: readonly { id: string; preset: PresetDePeriodo }[] = [
   host: { class: 'flex flex-col gap-3.5' },
 })
 export class ExploradorDeReportesComponent {
+  protected readonly tipoFantasmaDe = tipoFantasmaDe;
   readonly i18n = inject(I18nService);
   readonly store = inject(AppStore);
   private readonly tema = inject(ChartThemeService);

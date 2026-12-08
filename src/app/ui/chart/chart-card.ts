@@ -1,10 +1,11 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { ChartComponent, ChartOption } from './chart';
+import { GraficaFantasmaComponent, TipoFantasma, tipoFantasmaDe } from './grafica-fantasma';
 
 @Component({
   selector: 'fin-chart-card',
-  imports: [ChartComponent, HlmCard],
+  imports: [ChartComponent, GraficaFantasmaComponent, HlmCard],
   host: { class: 'block min-w-0' },
   template: `
     <div hlmCard class="h-full gap-0 p-4">
@@ -20,9 +21,7 @@ import { ChartComponent, ChartOption } from './chart';
       @if (hasData()) {
         <fin-chart class="mt-2" [option]="option()" [height]="height()" [ariaLabel]="title()" />
       } @else {
-        <p class="grid place-items-center text-center text-sm text-muted-foreground" [style.min-height.px]="height()">
-          {{ empty() }}
-        </p>
+        <fin-grafica-fantasma class="mt-2" [tipo]="tipoEfectivo()" [mensaje]="empty()" [alto]="height()" />
       }
     </div>
   `,
@@ -34,4 +33,6 @@ export class ChartCardComponent {
   readonly hasData = input(true);
   readonly empty = input('');
   readonly height = input(200);
+  readonly tipoFantasma = input<TipoFantasma | null>(null);
+  protected readonly tipoEfectivo = computed(() => this.tipoFantasma() ?? tipoFantasmaDe(this.option()));
 }

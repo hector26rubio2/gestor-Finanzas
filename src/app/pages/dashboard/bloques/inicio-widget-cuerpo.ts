@@ -1,5 +1,5 @@
 import { Component, inject, input } from '@angular/core';
-import { ChartComponent } from '@ui/chart';
+import { ChartComponent, GraficaFantasmaComponent } from '@ui/chart';
 import { DataTableComponent } from '@ui/data-table';
 import { KpiComponent } from '@ui/kpi';
 import { Widget } from '@shared/tablero/dashboard.model';
@@ -17,6 +17,7 @@ import { StatusBarsComponent } from '../widgets/status-bars/status-bars';
     ChartComponent,
     ColorScaleComponent,
     DataTableComponent,
+    GraficaFantasmaComponent,
     KpiComponent,
     StatusBarsComponent,
   ],
@@ -38,7 +39,12 @@ import { StatusBarsComponent } from '../widgets/status-bars/status-bars';
             "
           />
         } @else {
-          <p class="m-auto text-center text-muted-foreground">{{ f.i18n.t('dashboard.widget.empty.generic') }}</p>
+          <fin-grafica-fantasma
+            class="min-h-32 flex-1"
+            tipo="barras"
+            [mensaje]="f.i18n.t('dashboard.widget.empty.generic')"
+            [alto]="120"
+          />
         }
       }
       @case ('categories') {
@@ -67,7 +73,12 @@ import { StatusBarsComponent } from '../widgets/status-bars/status-bars';
             [ariaLabel]="f.i18n.t('dashboard.widget.trend.ariaLabel', { total: f.store.money(f.expense()) })"
           />
         } @else {
-          <p class="m-auto text-center text-muted-foreground">{{ f.i18n.t('dashboard.widget.trend.empty') }}</p>
+          <fin-grafica-fantasma
+            class="min-h-32 flex-1"
+            tipo="area"
+            [mensaje]="f.i18n.t('dashboard.widget.trend.empty')"
+            [alto]="120"
+          />
         }
       }
       @case ('scatter') {
@@ -79,7 +90,12 @@ import { StatusBarsComponent } from '../widgets/status-bars/status-bars';
             [ariaLabel]="f.i18n.t('dashboard.widget.scatter.ariaLabel')"
           />
         } @else {
-          <p class="m-auto text-center text-muted-foreground">{{ f.i18n.t('dashboard.widget.scatter.empty') }}</p>
+          <fin-grafica-fantasma
+            class="min-h-32 flex-1"
+            tipo="linea"
+            [mensaje]="f.i18n.t('dashboard.widget.scatter.empty')"
+            [alto]="120"
+          />
         }
       }
       @case ('donut') {
@@ -91,7 +107,12 @@ import { StatusBarsComponent } from '../widgets/status-bars/status-bars';
             [ariaLabel]="f.i18n.t('dashboard.widget.donut.ariaLabel', { total: f.store.money(f.expense()) })"
           />
         } @else {
-          <p class="m-auto text-center text-muted-foreground">{{ f.i18n.t('dashboard.widget.donut.empty') }}</p>
+          <fin-grafica-fantasma
+            class="min-h-32 flex-1"
+            tipo="anillo"
+            [mensaje]="f.i18n.t('dashboard.widget.donut.empty')"
+            [alto]="120"
+          />
         }
       }
       @case ('stacked') {
@@ -103,7 +124,12 @@ import { StatusBarsComponent } from '../widgets/status-bars/status-bars';
             [ariaLabel]="f.i18n.t('dashboard.widget.stacked.ariaLabel')"
           />
         } @else {
-          <p class="m-auto text-center text-muted-foreground">{{ f.i18n.t('dashboard.widget.empty.generic') }}</p>
+          <fin-grafica-fantasma
+            class="min-h-32 flex-1"
+            tipo="barras"
+            [mensaje]="f.i18n.t('dashboard.widget.empty.generic')"
+            [alto]="120"
+          />
         }
       }
       @case ('gauge') {
@@ -120,7 +146,12 @@ import { StatusBarsComponent } from '../widgets/status-bars/status-bars';
             "
           />
         } @else {
-          <p class="m-auto text-center text-muted-foreground">{{ f.i18n.t('dashboard.widget.gauge.empty') }}</p>
+          <fin-grafica-fantasma
+            class="min-h-32 flex-1"
+            tipo="anillo"
+            [mensaje]="f.i18n.t('dashboard.widget.gauge.empty')"
+            [alto]="120"
+          />
         }
       }
       @case ('heatmap') {
@@ -131,7 +162,12 @@ import { StatusBarsComponent } from '../widgets/status-bars/status-bars';
             [ariaLabel]="f.i18n.t('dashboard.widget.heatmap.ariaLabel')"
           />
         } @else {
-          <p class="m-auto text-center text-muted-foreground">{{ f.i18n.t('dashboard.widget.empty.generic') }}</p>
+          <fin-grafica-fantasma
+            class="min-h-32 flex-1"
+            tipo="barras"
+            [mensaje]="f.i18n.t('dashboard.widget.empty.generic')"
+            [alto]="120"
+          />
         }
       }
       @case ('histogram') {
@@ -143,7 +179,12 @@ import { StatusBarsComponent } from '../widgets/status-bars/status-bars';
             [ariaLabel]="f.i18n.t('dashboard.widget.histogram.ariaLabel')"
           />
         } @else {
-          <p class="m-auto text-center text-muted-foreground">{{ f.i18n.t('dashboard.widget.empty.generic') }}</p>
+          <fin-grafica-fantasma
+            class="min-h-32 flex-1"
+            tipo="barras"
+            [mensaje]="f.i18n.t('dashboard.widget.empty.generic')"
+            [alto]="120"
+          />
         }
       }
       @case ('card') {
@@ -209,7 +250,12 @@ import { StatusBarsComponent } from '../widgets/status-bars/status-bars';
             </dl>
           </div>
         } @else {
-          <p class="m-auto text-center text-muted-foreground">{{ f.i18n.t('dashboard.widget.empty.generic') }}</p>
+          <fin-grafica-fantasma
+            class="min-h-32 flex-1"
+            tipo="barras-horizontales"
+            [mensaje]="f.i18n.t('dashboard.widget.empty.generic')"
+            [alto]="120"
+          />
         }
       }
       @case ('colorScale') {
@@ -243,7 +289,12 @@ import { StatusBarsComponent } from '../widgets/status-bars/status-bars';
             />
           </div>
         } @else {
-          <p class="m-auto text-center text-muted-foreground">{{ f.i18n.t('dashboard.widget.empty.generic') }}</p>
+          <fin-grafica-fantasma
+            class="min-h-32 flex-1"
+            tipo="barras"
+            [mensaje]="f.i18n.t('dashboard.widget.empty.generic')"
+            [alto]="120"
+          />
         }
       }
     }

@@ -1455,6 +1455,7 @@ export default {
   'portfolio.chart.costValue': 'Cost versus current value',
   'portfolio.chart.total': 'total value',
   'portfolio.chart.empty': 'There are no valued investments yet.',
+  'people.overview.title': 'People overview',
   'people.chart.balances': 'Who owes you and whom you owe',
   'people.chart.balancesHint': 'The eight people with the largest pending balance.',
   'people.chart.empty': 'Nobody has a pending balance.',
