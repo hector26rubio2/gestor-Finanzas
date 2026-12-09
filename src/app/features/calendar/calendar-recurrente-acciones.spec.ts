@@ -6,6 +6,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
+import { pantallaDe } from './pantalla-de-prueba';
 import { CalendarTabComponent } from './calendar-tab';
 
 const RECURRENTE = {
@@ -31,7 +32,7 @@ const OCURRENCIA = {
   kind: 2,
 };
 
-const proveedores: Provider[] = [provideRouter([]) as unknown as Provider];
+const proveedores: Provider[] = [provideRouter([]) as unknown as Provider, pantallaDe('expandido')];
 
 function montar(ajustar: (transport: TransportFalso) => TransportFalso) {
   const transport = ajustar(
@@ -70,15 +71,15 @@ describe('calendario, eliminar un recurrente', () => {
     const { component, transport, store, estable } = await cargado(
       montar((t) => t.responder('DELETE /api/v1/recurrences/rec-1', { body: null })),
     );
-    component.porEliminar.set(RECURRENTE as never);
+    component.fachada.porEliminar.set(RECURRENTE as never);
 
-    await component.eliminarRecurrente();
+    await component.fachada.eliminarRecurrente();
     await estable();
 
     const llamadas = rutas(transport);
     expect(llamadas[0]).toBe('DELETE /api/v1/recurrences/rec-1');
     expect(llamadas).toContain('GET /api/v1/recurrences');
-    expect(component.porEliminar()).toBeNull();
+    expect(component.fachada.porEliminar()).toBeNull();
     expect(store.toast.texto()).toContain('Arriendo');
   });
 
@@ -86,9 +87,9 @@ describe('calendario, eliminar un recurrente', () => {
     const { component, transport, store } = await cargado(
       montar((t) => t.responder('DELETE /api/v1/recurrences/rec-1', { error: { status: 500 } })),
     );
-    component.porEliminar.set(RECURRENTE as never);
+    component.fachada.porEliminar.set(RECURRENTE as never);
 
-    await component.eliminarRecurrente();
+    await component.fachada.eliminarRecurrente();
 
     expect(rutas(transport)).toEqual(['DELETE /api/v1/recurrences/rec-1']);
     expect(store.toast.texto()).not.toContain('Arriendo');
@@ -98,7 +99,7 @@ describe('calendario, eliminar un recurrente', () => {
   it('sin una serie elegida no llama a la API', async () => {
     const { component, transport } = await cargado(montar((t) => t));
 
-    await component.eliminarRecurrente();
+    await component.fachada.eliminarRecurrente();
 
     expect(transport.peticiones).toEqual([]);
   });
@@ -112,7 +113,7 @@ describe('calendario, materializar una ocurrencia', () => {
       ),
     );
 
-    await component.materialize(OCURRENCIA as never);
+    await component.fachada.materialize(OCURRENCIA as never);
 
     const post = transport.peticiones.find((p) => p.method === 'POST' && p.path.endsWith('/materializations'));
     expect(post?.body).toMatchObject({ occurrence: '2026-12-05' });
@@ -126,8 +127,8 @@ describe('calendario, materializar una ocurrencia', () => {
       montar((t) => t.responder('POST /api/v1/recurrences/rec-1/materializations', { body: {} })),
     );
 
-    await component.materialize(OCURRENCIA as never);
-    await component.materialize(OCURRENCIA as never);
+    await component.fachada.materialize(OCURRENCIA as never);
+    await component.fachada.materialize(OCURRENCIA as never);
 
     const claves = transport.peticiones
       .filter((p) => p.path.endsWith('/materializations'))
@@ -144,7 +145,7 @@ describe('calendario, materializar una ocurrencia', () => {
       ),
     );
 
-    await component.materialize(OCURRENCIA as never);
+    await component.fachada.materialize(OCURRENCIA as never);
 
     expect(rutas(transport)).toEqual(['POST /api/v1/recurrences/rec-1/materializations']);
     expect(store.toast.texto()).not.toBe('');

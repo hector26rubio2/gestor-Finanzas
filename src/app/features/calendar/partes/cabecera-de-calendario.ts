@@ -1,0 +1,87 @@
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { DateFieldComponent } from '@ui/date-field';
+import { CalendarFachada } from '../calendar-fachada';
+
+@Component({
+  selector: 'app-cabecera-de-calendario',
+  imports: [FormsModule, HlmButton, DateFieldComponent],
+  host: { class: 'block min-w-0', 'data-slot': 'cabecera-de-calendario' },
+  template: `
+    <header class="flex flex-wrap items-center justify-between gap-[9px] px-3.5 py-2.5">
+      <button
+        hlmBtn
+        variant="outline"
+        size="icon"
+        type="button"
+        class="size-9 rounded-lg p-0 pointer-coarse:size-11"
+        data-tour="calendario-anterior"
+        [attr.aria-label]="fachada.i18n.t('calendar.nav.prevAriaLabel')"
+        (click)="fachada.shiftCalendar(-1)"
+      >
+        ‹
+      </button>
+      <div class="grid min-w-[170px]">
+        <span class="text-xs tracking-[0.12em] text-muted-foreground">{{
+          fachada.i18n.t('calendar.nav.periodLabel')
+        }}</span><strong class="block font-display text-base first-letter:uppercase">{{
+          fachada.calendarTitle()
+        }}</strong>
+      </div>
+      <div
+        class="no-scrollbar flex rounded-lg border border-border bg-background p-[3px]"
+        role="group"
+        data-tour="calendario-vistas"
+        [attr.aria-label]="fachada.i18n.t('calendar.nav.scaleAriaLabel')"
+      >
+        @for (view of fachada.calendarViews(); track view.value) {
+          <button
+            hlmBtn
+            variant="ghost"
+            size="sm"
+            type="button"
+            class="rounded-lg px-2.5 data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary"
+            [attr.data-active]="fachada.calendarView() === view.value"
+            (click)="fachada.setCalendarView(view.value)"
+          >
+            {{ fachada.i18n.t('calendar.view.' + view.value) }}
+          </button>
+        }
+      </div>
+      <fin-date-field
+        class="w-40"
+        data-tour="calendario-ir-a-fecha"
+        [attr.aria-label]="fachada.i18n.t('calendar.nav.goToDate')"
+        [placeholder]="fachada.i18n.t('calendar.nav.goToDate')"
+        [ngModel]="fachada.store.selectedCalendarDate()"
+        (ngModelChange)="fachada.irAFecha($event)"
+      />
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="h-9 rounded-lg border-primary/30 text-primary pointer-coarse:h-11"
+        data-tour="calendario-hoy"
+        (click)="fachada.goCalendarToday()"
+      >
+        {{ fachada.i18n.t('calendar.nav.today') }}
+      </button>
+      <button
+        hlmBtn
+        variant="outline"
+        size="icon"
+        type="button"
+        class="size-9 rounded-lg p-0 pointer-coarse:size-11"
+        data-tour="calendario-siguiente"
+        [attr.aria-label]="fachada.i18n.t('calendar.nav.nextAriaLabel')"
+        (click)="fachada.shiftCalendar(1)"
+      >
+        ›
+      </button>
+    </header>
+  `,
+})
+export class CabeceraDeCalendarioComponent {
+  protected readonly fachada = inject(CalendarFachada);
+}

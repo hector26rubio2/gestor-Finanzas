@@ -3,7 +3,7 @@ import { type Provider } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { P } from '@core/session';
 import { datosDe } from '@testing/datos-de-prueba';
-import { pantallaDe } from '@testing/pantalla-de-prueba';
+import { pantallaDe } from './pantalla-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
@@ -102,8 +102,8 @@ describe('calendario, recurrentes y compromisos según el periodo', () => {
   it('en el día muestra solo lo de ese día y como próximo lo del día siguiente', async () => {
     const { fixture, component, cambios, estable } = await montar();
 
-    component.setCalendarView('day');
-    component.irAFecha('2026-12-01');
+    component.fachada.setCalendarView('day');
+    component.fachada.irAFecha('2026-12-01');
     cambios();
     await estable();
     cambios();
@@ -116,7 +116,7 @@ describe('calendario, recurrentes y compromisos según el periodo', () => {
   it('en el año lista los recurrentes del año y como próximos los del año siguiente', async () => {
     const { fixture, component, cambios, estable } = await montar();
 
-    component.setCalendarView('year');
+    component.fachada.setCalendarView('year');
     cambios();
     await estable();
     cambios();
@@ -133,23 +133,23 @@ describe('calendario, recurrentes y compromisos según el periodo', () => {
   it('en la semana que cruza de mes el título nombra ambos meses y el año', async () => {
     const { component, cambios, estable } = await montar();
 
-    component.setCalendarView('week');
-    component.irAFecha('2026-07-01');
+    component.fachada.setCalendarView('week');
+    component.fachada.irAFecha('2026-07-01');
     cambios();
     await estable();
 
-    expect(component.calendarTitle()).toMatch(/29.*jun.*5.*jul.*2026/);
+    expect(component.fachada.calendarTitle()).toMatch(/29.*jun.*5.*jul.*2026/);
   });
 
   it('en la semana que cruza de año el título nombra los dos años', async () => {
     const { component, cambios, estable } = await montar();
 
-    component.setCalendarView('week');
-    component.irAFecha('2027-01-01');
+    component.fachada.setCalendarView('week');
+    component.fachada.irAFecha('2027-01-01');
     cambios();
     await estable();
 
-    expect(component.calendarTitle()).toMatch(/28.*dic.*2026.*3.*ene.*2027/);
+    expect(component.fachada.calendarTitle()).toMatch(/28.*dic.*2026.*3.*ene.*2027/);
   });
 
   it('pide a la API las proyecciones del periodo visible y del siguiente', async () => {

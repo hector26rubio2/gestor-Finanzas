@@ -8,7 +8,7 @@ import type { ApiMovement } from '@core/api';
 import type { Movement } from '@core/state';
 import type { TamanoDePantalla } from '@ui/pantalla';
 import { datosDe } from '@testing/datos-de-prueba';
-import { pantallaDe } from '@testing/pantalla-de-prueba';
+import { pantallaDe } from './pantalla-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
@@ -146,9 +146,9 @@ function montarCalendario(transport = transportDeCalendario(), movements = SEMIL
 }
 
 function verAnio(component: CalendarTabComponent): void {
-  component.setCalendarView('year');
-  component.calendarYear.set(ANIO);
-  component.calendarMonth.set(9);
+  component.fachada.setCalendarView('year');
+  component.fachada.calendarYear.set(ANIO);
+  component.fachada.calendarMonth.set(9);
 }
 
 describe('calendario, vista anual (ticket 25)', () => {
@@ -172,7 +172,7 @@ describe('calendario, vista anual (ticket 25)', () => {
     expect(rangoDe(peticionesDelAnio.at(-1) ?? {})).toEqual({ start: `${ANIO}-01-01`, end: `${ANIO}-12-31` });
 
     // 2) paridad de los 12 mosaicos: semillas de enero, mayo y diciembre cuentan
-    const conteos = component.calendarMonths().map((mes) => component.monthMovementCount(mes.value));
+    const conteos = component.fachada.calendarMonths().map((mes) => component.fachada.monthMovementCount(mes.value));
     const esperado = Array.from({ length: 12 }, () => 25);
     esperado[0] = 26; // enero: 25 sintéticos + remoto-ene-2
     esperado[4] = 26; // mayo: 25 sintéticos + remoto-may-15
@@ -180,13 +180,13 @@ describe('calendario, vista anual (ticket 25)', () => {
     expect(conteos).toEqual(esperado);
 
     // 3) paridad de la agenda: los próximos posteriores a hoy provienen del año (30/12 incluido)
-    const hoy = component.store.hoy();
+    const hoy = component.fachada.store.hoy();
     const oracle = anioDeEstres()
       .filter((m) => m.date > hoy)
       .sort((a, b) => a.date.localeCompare(b.date))
       .slice(0, 7)
       .map((m) => toMovement({ t: (k: string) => k } as unknown as I18nService, EMPTY_KIND_CATALOG, m));
-    const proximos = component.proximosMovimientos();
+    const proximos = component.fachada.proximosMovimientos();
     expect(proximos.map((m) => m.id)).toEqual(oracle.map((m) => m.id));
     expect(proximos.map((m) => m.date)).toEqual(oracle.map((m) => m.date));
     expect(proximos.length).toBeGreaterThanOrEqual(1);
@@ -227,10 +227,10 @@ describe('calendario, vista anual (ticket 25)', () => {
     const busquedas = t.peticiones.filter((p) => p.path === '/api/v1/movements/search');
     expect(busquedas.length).toBe(1);
     const rango = rangoDe(busquedas[0]);
-    const dias = component.calendarDays();
+    const dias = component.fachada.calendarDays();
     expect(rango?.start).toBe(dias[0].iso);
     expect(rango?.end).toBe(dias.at(-1)?.iso);
-    expect(component.store.dayMoves(component.store.hoy()).length).toBe(0);
+    expect(component.fachada.store.dayMoves(component.fachada.store.hoy()).length).toBe(0);
   });
 });
 
@@ -247,7 +247,7 @@ describe('calendario, vista inicial según el tamaño de pantalla', () => {
       transport: transportDeCalendario(),
     });
 
-    expect(component.calendarView()).toBe(vista);
+    expect(component.fachada.calendarView()).toBe(vista);
   });
 });
 
@@ -262,21 +262,21 @@ describe('calendario, botón Hoy', () => {
   }
 
   const estado = (component: CalendarTabComponent) => ({
-    anio: component.calendarYear(),
-    mes: component.calendarMonth(),
-    seleccionado: component.store.selectedCalendarDate(),
+    anio: component.fachada.calendarYear(),
+    mes: component.fachada.calendarMonth(),
+    seleccionado: component.fachada.store.selectedCalendarDate(),
   });
 
   afterEach(() => vi.useRealTimers());
 
   it('tras avanzar varios meses vuelve al mes y al día de hoy', async () => {
     const { component } = await montarEnFecha(new Date(2026, 10, 9, 12));
-    component.shiftCalendar(1);
-    component.shiftCalendar(1);
-    component.shiftCalendar(1);
+    component.fachada.shiftCalendar(1);
+    component.fachada.shiftCalendar(1);
+    component.fachada.shiftCalendar(1);
     expect(estado(component)).toEqual({ anio: 2027, mes: 1, seleccionado: '2027-02-09' });
 
-    component.goCalendarToday();
+    component.fachada.goCalendarToday();
 
     expect(estado(component)).toEqual({ anio: 2026, mes: 10, seleccionado: '2026-11-09' });
   });
@@ -284,7 +284,7 @@ describe('calendario, botón Hoy', () => {
   it('ir a una fecha concreta mueve el periodo y selecciona ese día', async () => {
     const { component, fixture, cambios } = await montarEnFecha(new Date(2026, 10, 9, 12));
 
-    component.irAFecha('2024-02-29');
+    component.fachada.irAFecha('2024-02-29');
     cambios();
 
     expect(estado(component)).toEqual({ anio: 2024, mes: 1, seleccionado: '2024-02-29' });
@@ -295,32 +295,32 @@ describe('calendario, botón Hoy', () => {
   it('ir a una fecha vacía o inválida no mueve el calendario', async () => {
     const { component } = await montarEnFecha(new Date(2026, 10, 9, 12));
 
-    component.irAFecha('');
-    component.irAFecha('no-es-fecha');
+    component.fachada.irAFecha('');
+    component.fachada.irAFecha('no-es-fecha');
 
     expect(estado(component)).toEqual({ anio: 2026, mes: 10, seleccionado: '2026-11-09' });
   });
 
   it('cruza el año hacia atrás y hacia delante', async () => {
     const { component } = await montarEnFecha(new Date(2026, 11, 31, 12));
-    component.shiftCalendar(1);
+    component.fachada.shiftCalendar(1);
     expect(estado(component).anio).toBe(2027);
 
-    component.goCalendarToday();
+    component.fachada.goCalendarToday();
     expect(estado(component)).toEqual({ anio: 2026, mes: 11, seleccionado: '2026-12-31' });
 
-    component.setCalendarView('year');
-    component.shiftCalendar(-1);
-    component.goCalendarToday();
+    component.fachada.setCalendarView('year');
+    component.fachada.shiftCalendar(-1);
+    component.fachada.goCalendarToday();
     expect(estado(component)).toEqual({ anio: 2026, mes: 11, seleccionado: '2026-12-31' });
   });
 
   it('usa la fecha local de hoy aunque en UTC ya sea otro día', async () => {
     const instante = new Date(2026, 11, 31, 23, 30);
     const { component } = await montarEnFecha(instante);
-    component.shiftCalendar(-1);
+    component.fachada.shiftCalendar(-1);
 
-    component.goCalendarToday();
+    component.fachada.goCalendarToday();
 
     const local = `${instante.getFullYear()}-${String(instante.getMonth() + 1).padStart(2, '0')}-${String(instante.getDate()).padStart(2, '0')}`;
     expect(local).toBe('2026-12-31');
@@ -331,13 +331,13 @@ describe('calendario, botón Hoy', () => {
     'en la vista %s conserva la vista y vuelve a hoy',
     async (vista) => {
       const { component } = await montarEnFecha(new Date(2026, 10, 9, 12));
-      component.setCalendarView(vista);
-      component.shiftCalendar(1);
-      component.shiftCalendar(1);
+      component.fachada.setCalendarView(vista);
+      component.fachada.shiftCalendar(1);
+      component.fachada.shiftCalendar(1);
 
-      component.goCalendarToday();
+      component.fachada.goCalendarToday();
 
-      expect(component.calendarView()).toBe(vista);
+      expect(component.fachada.calendarView()).toBe(vista);
       expect(estado(component)).toEqual({ anio: 2026, mes: 10, seleccionado: '2026-11-09' });
     },
   );

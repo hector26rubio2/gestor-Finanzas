@@ -1,0 +1,14 @@
+import { Component, inject } from '@angular/core';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
+import { CalendarFachada } from '../calendar-fachada';
+
+@Component({
+  selector: 'app-calendario-horas',
+  imports: [HlmButton, ZonaDeCargaComponent],
+  templateUrl: './calendario-horas.html',
+  host: { class: 'flex min-h-0 min-w-0 flex-1 flex-col', 'data-slot': 'calendario-horas' },
+})
+export class CalendarioHorasComponent {
+  protected readonly fachada = inject(CalendarFachada);
+}

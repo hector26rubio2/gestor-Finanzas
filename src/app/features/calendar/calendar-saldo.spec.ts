@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { P } from '@core/session';
 import { MovementKind } from '@core/utils/movement-kinds';
 import { datosDe } from '@testing/datos-de-prueba';
-import { pantallaDe } from '@testing/pantalla-de-prueba';
+import { pantallaDe } from './pantalla-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
@@ -112,7 +112,7 @@ describe('calendario, saldo proyectado día a día', () => {
   it('al ver un mes futuro pide las proyecciones desde hoy para acumular bien', async () => {
     const { component, transport, cambios, estable } = await montar();
 
-    component.shiftCalendar(1);
+    component.fachada.shiftCalendar(1);
     cambios();
     await estable();
 

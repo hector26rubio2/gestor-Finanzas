@@ -6,6 +6,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
+import { pantallaDe } from './pantalla-de-prueba';
 import { CalendarTabComponent } from './calendar-tab';
 
 const DESACTIVADO = {
@@ -29,7 +30,7 @@ function hoyIso(): string {
   return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
 }
 
-const proveedores: Provider[] = [provideRouter([]) as unknown as Provider];
+const proveedores: Provider[] = [provideRouter([]) as unknown as Provider, pantallaDe('expandido')];
 
 function transporteCon(desactivados: unknown) {
   return new TransportFalso()
@@ -84,7 +85,7 @@ describe('calendario, reactivar un recurrente', () => {
       })
       .responder('GET /api/v1/recurrences/inactive', { body: [] });
 
-    await fixture.componentInstance.reactivarRecurrente(DESACTIVADO);
+    await fixture.componentInstance.fachada.reactivarRecurrente(DESACTIVADO);
     cambios();
     await estable();
     cambios();

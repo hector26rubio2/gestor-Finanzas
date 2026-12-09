@@ -1,0 +1,84 @@
+<fin-zona-de-carga class="flex min-h-0 flex-1 flex-col" [cargando]="fachada.cargandoRango()" [hayDatos]="true">
+  <div class="min-h-0 flex-1 overflow-auto border-t border-border" data-tour="calendario-horas">
+    <div class="grid min-w-full" [style.grid-template-columns]="fachada.columnasDeHoras()">
+      <span
+        class="sticky top-0 z-[1] border-e border-b border-border bg-card px-2 py-2 text-end text-xs text-muted-foreground"
+        >{{ fachada.i18n.t('calendar.hours.allDay') }}</span
+      >
+      @for (day of fachada.diasConFranjas(); track day.iso) {
+      <div
+        class="sticky top-0 z-[1] flex min-w-0 flex-col gap-1 border-e border-b border-border bg-card p-1.5"
+        data-slot="calendar-all-day"
+      >
+        <button
+          data-tour="calendario-dia"
+          hlmBtn
+          variant="ghost"
+          size="sm"
+          type="button"
+          data-slot="calendar-day"
+          class="h-auto justify-start px-1.5 py-1 text-start text-xs font-semibold capitalize"
+          [class]="day.iso === fachada.store.selectedCalendarDate() ? 'text-primary' : ''"
+          [attr.aria-pressed]="day.iso === fachada.store.selectedCalendarDate()"
+          [attr.aria-label]="day.titulo + ', ' + fachada.i18n.t('calendar.day.ariaLabel', { label: day.label, count: day.total })"
+          (click)="fachada.selectCalendarDay(day.iso)"
+        >
+          {{ day.titulo }}
+        </button>
+        @if (fachada.saldoProyectado(day.iso) !== null) { @let saldo = fachada.saldoProyectado(day.iso) ?? 0;
+        <small
+          data-slot="calendar-balance"
+          class="px-1.5 text-xs text-muted-foreground tabular-nums"
+          [class]="saldo < 0 ? 'text-destructive' : ''"
+          >{{ fachada.i18n.t('calendar.balance.projected', { amount: fachada.store.money(saldo) }) }}</small
+        >
+        } @for (fecha of fachada.tarjetasDelDia(day.iso); track fecha.tarjetaId + fecha.tipo) {
+        <button
+          type="button"
+          data-slot="calendar-card-date"
+          class="block w-full rounded-md border border-warning/40 px-1.5 py-1 text-start text-xs font-medium break-words text-warning"
+          [attr.title]="fachada.etiquetaDeTarjeta(fecha)"
+          (click)="fachada.store.inspect('account', fecha.tarjetaId)"
+        >
+          {{ fachada.etiquetaDeTarjeta(fecha) }}
+        </button>
+        } @for (m of day.sinHora; track m.id) {
+        <button
+          type="button"
+          data-slot="calendar-event"
+          class="block w-full rounded-md bg-muted px-1.5 py-1 text-start text-xs break-words"
+          [class]="m.amount > 0 ? 'text-success' : 'text-destructive'"
+          [attr.title]="m.description"
+          (click)="fachada.abrirMovimiento(day.iso, m.id)"
+        >
+          {{ m.description }}
+        </button>
+        }
+      </div>
+      } @for (hora of fachada.horasDeLaVista(); track hora) {
+      <span class="border-e border-b border-border px-2 py-1.5 text-end text-xs text-muted-foreground tabular-nums"
+        >{{ fachada.etiquetaDeHora(hora) }}</span
+      >
+      @for (day of fachada.diasConFranjas(); track day.iso) {
+      <div
+        class="flex min-h-11 min-w-0 flex-col gap-1 border-e border-b border-border p-1"
+        data-slot="calendar-hour"
+        [attr.data-hora]="hora"
+      >
+        @for (m of day.porHora.get(hora) ?? []; track m.id) {
+        <button
+          type="button"
+          data-slot="calendar-event"
+          class="block w-full rounded-md bg-muted px-1.5 py-1 text-start text-xs break-words"
+          [class]="m.amount > 0 ? 'text-success' : 'text-destructive'"
+          [attr.title]="m.description"
+          (click)="fachada.abrirMovimiento(day.iso, m.id)"
+        >
+          {{ m.description }}
+        </button>
+        }
+      </div>
+      } }
+    </div>
+  </div>
+</fin-zona-de-carga>
