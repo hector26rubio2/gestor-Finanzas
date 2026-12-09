@@ -118,7 +118,13 @@ export class BugReportButtonComponent {
   readonly i18n = inject(I18nService);
 
   readonly fab = signal<FabPosition>(readFab());
-  private fabDrag: { pointerX: number; pointerY: number; origin: FabPosition; moved: boolean } | null = null;
+  private fabDrag: {
+    pointerId: number;
+    pointerX: number;
+    pointerY: number;
+    origin: FabPosition;
+    moved: boolean;
+  } | null = null;
   private suppressClick = false;
 
   readonly open = signal(false);
@@ -151,14 +157,32 @@ export class BugReportButtonComponent {
   readonly consoleTail = () => this.consoleBuffer.snapshot().slice(-10);
 
   startFabDrag(event: PointerEvent): void {
+    if (this.fabDrag || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    this.suppressClick = false;
     event.preventDefault();
-    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-    this.fabDrag = { pointerX: event.clientX, pointerY: event.clientY, origin: this.fab(), moved: false };
+    this.capturePointer(event, true);
+    this.fabDrag = {
+      pointerId: event.pointerId,
+      pointerX: event.clientX,
+      pointerY: event.clientY,
+      origin: this.fab(),
+      moved: false,
+    };
+  }
+
+  private capturePointer(event: PointerEvent, capture: boolean): void {
+    const target = event.currentTarget as HTMLElement | null;
+    try {
+      if (capture) target?.setPointerCapture?.(event.pointerId);
+      else target?.releasePointerCapture?.(event.pointerId);
+    } catch {
+      // El navegador puede haber cancelado el puntero antes de liberar la captura.
+    }
   }
 
   moveFab(event: PointerEvent): void {
     const drag = this.fabDrag;
-    if (!drag) return;
+    if (!drag || drag.pointerId !== event.pointerId) return;
     event.preventDefault();
     const dx = event.clientX - drag.pointerX;
     const dy = event.clientY - drag.pointerY;
@@ -169,8 +193,9 @@ export class BugReportButtonComponent {
 
   endFabDrag(event?: PointerEvent): void {
     const drag = this.fabDrag;
+    if (!drag || (event && drag.pointerId !== event.pointerId)) return;
     this.fabDrag = null;
-    if (event) (event.currentTarget as HTMLElement).releasePointerCapture?.(event.pointerId);
+    if (event) this.capturePointer(event, false);
     if (!drag?.moved) return;
     this.suppressClick = true;
     writeFab(this.fab());

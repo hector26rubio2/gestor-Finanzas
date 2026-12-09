@@ -1,4 +1,4 @@
-import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 
 interface EventoDeInstalacion extends Event {
   prompt(): Promise<void>;
@@ -27,6 +27,7 @@ export const ENTORNO_INSTALACION = new InjectionToken<EntornoInstalacion>('ENTOR
 
 @Injectable({ providedIn: 'root' })
 export class InstalacionPwa {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly entorno = inject(ENTORNO_INSTALACION);
   private readonly evento = signal<EventoDeInstalacion | null>(null);
   private readonly instalada = signal(false);
@@ -40,15 +41,22 @@ export class InstalacionPwa {
     this.iniciado = true;
     this.instalada.set(this.entorno.esInstalada());
     this.instruccionIos.set(this.entorno.esIos() && !this.instalada());
-    window.addEventListener('beforeinstallprompt', (evento) => {
+    const antesDeInstalar = (evento: Event) => {
       evento.preventDefault();
       if (this.instalada()) return;
       this.evento.set(evento as EventoDeInstalacion);
-    });
-    window.addEventListener('appinstalled', () => {
+    };
+    const alInstalar = () => {
       this.instalada.set(true);
       this.evento.set(null);
       this.instruccionIos.set(false);
+    };
+    window.addEventListener('beforeinstallprompt', antesDeInstalar);
+    window.addEventListener('appinstalled', alInstalar);
+    this.destroyRef.onDestroy(() => {
+      window.removeEventListener('beforeinstallprompt', antesDeInstalar);
+      window.removeEventListener('appinstalled', alInstalar);
+      this.evento.set(null);
     });
   }
 

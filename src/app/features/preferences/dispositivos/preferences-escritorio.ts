@@ -9,7 +9,8 @@ import { PerfilDeUsuarioComponent } from '../partes/perfil-de-usuario';
   selector: 'app-preferences-escritorio',
   imports: [DetalleDeSeccionComponent, ListaDeSeccionesComponent, PerfilDeUsuarioComponent, ThemePreviewComponent],
   host: {
-    class: 'grid min-w-0 grid-cols-[15rem_minmax(0,1fr)_22rem] items-start gap-5',
+    class:
+      'grid min-w-0 grid-cols-[13rem_minmax(0,1fr)] min-[1600px]:grid-cols-[15rem_minmax(0,1fr)_22rem] items-start gap-5',
     'data-slot': 'preferencias-escritorio',
   },
   template: `
@@ -17,12 +18,12 @@ import { PerfilDeUsuarioComponent } from '../partes/perfil-de-usuario';
       <app-perfil-de-usuario [grande]="false" />
       <app-lista-de-secciones [marcarActiva]="true" [conChevron]="false" (elegida)="fachada.seccion.set($event)" />
     </div>
-    <div class="min-w-0" [class.col-span-2]="fachada.seccion() === 'studio'">
+    <div class="min-w-0" [class.min-[1600px]:col-span-2]="fachada.seccion() === 'studio'">
       <app-detalle-de-seccion [seccion]="fachada.seccion()" />
     </div>
     @if (fachada.seccion() !== 'studio') {
       <aside
-        class="sticky top-4 flex min-w-0 flex-col gap-3"
+        class="flex min-w-0 flex-col gap-3 col-start-2 min-[1600px]:col-start-auto min-[1600px]:sticky min-[1600px]:top-4"
         data-slot="vista-previa-del-tema"
         [attr.aria-label]="fachada.i18n.t('preferences.preview.label')"
       >

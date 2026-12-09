@@ -86,5 +86,7 @@ export class ThemePreviewComponent {
   readonly palette = input.required<StoredPalette>();
   readonly nombre = computed(() => this.palette().name ?? '');
   readonly barras = BARRAS;
-  readonly estilo = computed(() => variablesDePaleta({ ...this.palette(), custom: true }));
+  readonly estilo = computed(() =>
+    this.palette().custom === false ? {} : variablesDePaleta({ ...this.palette(), custom: true }),
+  );
 }

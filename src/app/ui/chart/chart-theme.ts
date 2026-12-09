@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 
 export interface ChartPalette {
   accent: string;
@@ -21,14 +21,20 @@ export class ChartThemeService {
   readonly palette = this.interna.asReadonly();
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
     if (typeof document === 'undefined') return;
-    new MutationObserver(() => this.interna.set(this.medir())).observe(document.documentElement, {
+    const actualizar = () => this.interna.set(this.medir());
+    const observer = new MutationObserver(actualizar);
+    observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme', 'style', 'data-density'],
     });
-    window
-      .matchMedia?.('(prefers-color-scheme: dark)')
-      .addEventListener('change', () => this.interna.set(this.medir()));
+    const consulta = window.matchMedia?.('(prefers-color-scheme: dark)');
+    consulta?.addEventListener('change', actualizar);
+    destroyRef.onDestroy(() => {
+      observer.disconnect();
+      consulta?.removeEventListener('change', actualizar);
+    });
   }
 
   private medir(): ChartPalette {

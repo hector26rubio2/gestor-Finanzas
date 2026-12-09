@@ -8,7 +8,8 @@ import { PerfilDeUsuarioComponent } from '../partes/perfil-de-usuario';
   selector: 'app-preferences-tableta',
   imports: [DetalleDeSeccionComponent, ListaDeSeccionesComponent, PerfilDeUsuarioComponent],
   host: {
-    class: 'grid min-w-0 grid-cols-[18rem_minmax(0,1fr)] items-start gap-4',
+    class:
+      'grid min-w-0 grid-cols-[minmax(10rem,0.65fr)_minmax(0,1.35fr)] min-[1024px]:grid-cols-[18rem_minmax(0,1fr)] items-start gap-4',
     'data-slot': 'preferencias-tableta',
   },
   template: `

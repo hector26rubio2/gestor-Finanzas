@@ -1,5 +1,5 @@
 import { Signal, computed, effect, inject, signal, untracked } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { Subject, firstValueFrom, takeUntil } from 'rxjs';
 import { FinanceApiClient, ApiWritesBus } from '@core/api';
 import type { ApiMovement } from '@core/api';
 import { I18nService } from '@core/i18n';
@@ -26,15 +26,24 @@ export function crearMovimientosDelPeriodo(rango: Signal<Rango | null>): Movimie
   const cargando = signal(false);
   let pedido = 0;
 
-  effect(() => {
+  effect((onCleanup) => {
     const actual = rango();
     escrituras.version();
-    if (!actual || store.remoteState() !== 'ready') return;
+    if (!actual || store.remoteState() !== 'ready') {
+      cargando.set(false);
+      return;
+    }
     const clave = `${actual.start}|${actual.end}`;
     const numero = ++pedido;
+    const cancelar = new Subject<void>();
+    onCleanup(() => {
+      ++pedido;
+      cancelar.next();
+      cancelar.complete();
+    });
     untracked(() => {
       cargando.set(true);
-      void traerTodos(api, actual)
+      void traerTodos(api, actual, cancelar)
         .then(({ movs, completos }) => {
           if (numero === pedido) remotos.set({ clave, movs, completos });
         })
@@ -74,18 +83,18 @@ export function crearMovimientosDelPeriodo(rango: Signal<Rango | null>): Movimie
 export async function traerTodos(
   api: FinanceApiClient,
   rango: Rango,
+  cancelar?: Subject<void>,
 ): Promise<{ movs: ApiMovement[]; completos: boolean }> {
   const movs: ApiMovement[] = [];
   let cursor: string | undefined;
   for (let pagina = 1; pagina <= PAGINAS_MAXIMAS; pagina++) {
-    const respuesta = await firstValueFrom(
-      api.movements({
-        page: pagina,
-        pageSize: TAMANO_DE_PAGINA,
-        after: cursor,
-        filter: { range: { start: rango.start, end: rango.end } },
-      }),
-    );
+    const consulta = api.movements({
+      page: pagina,
+      pageSize: TAMANO_DE_PAGINA,
+      after: cursor,
+      filter: { range: { start: rango.start, end: rango.end } },
+    });
+    const respuesta = await firstValueFrom(cancelar ? consulta.pipe(takeUntil(cancelar)) : consulta);
     movs.push(...respuesta.items);
     if (!respuesta.hasNext) return { movs, completos: true };
     cursor = respuesta.nextCursor ?? undefined;

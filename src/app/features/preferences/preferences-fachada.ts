@@ -172,7 +172,9 @@ export class PreferencesFachada {
   );
   readonly paletaActual = computed<StoredPalette>(() => {
     const p = this.store.preferences();
+    if (!p.custom) return { custom: false, name: this.i18n.t(`preferences.theme.${p.theme}`) };
     return {
+      custom: true,
       name: p.name,
       primary: p.primary,
       accent: p.primary,
