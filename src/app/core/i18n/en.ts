@@ -655,6 +655,12 @@ export default {
   'admin.users.drawer.organizationTitle': 'Organization',
   'admin.users.drawer.confirmMoveOrganization':
     'Move this person to "{name}"? They lose their current roles and start with the Beta floor.',
+  'admin.users.drawer.organizationDetail': 'Only an administrator can move it from here.',
+  'admin.users.drawer.effectiveTitle': 'Effective permissions',
+  'admin.users.drawer.effectiveHint':
+    "They come only from the roles chosen above. To change them, change the person's role or edit the role under Roles.",
+  'admin.users.drawer.effectiveEmpty':
+    'Without assigned roles this person keeps only the basic access they joined with.',
   'admin.users.drawer.rolesTitle': 'Assigned role',
   'admin.users.drawer.rolesHint':
     'Each person has a single role in the organization; choosing another replaces the current one.',

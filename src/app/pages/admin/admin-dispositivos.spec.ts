@@ -147,7 +147,7 @@ describe('Administración por dispositivo', () => {
     expect(raiz.querySelector('[data-slot="miembros-ver-todos"]')).not.toBeNull();
   });
 
-  it('móvil: ficha en hoja con acceso, organización y rol en tarjetas, sin permisos efectivos', async () => {
+  it('móvil: ficha en hoja con acceso, roles y permisos efectivos agrupados', async () => {
     const { fixture, hay } = await montar('compacto', 'movil');
     fixture.debugElement.injector.get(AdminFachada).elegirUsuario('u1');
     fixture.detectChanges();
@@ -155,34 +155,38 @@ describe('Administración por dispositivo', () => {
     fixture.detectChanges();
 
     const cuerpo = document.body;
-    expect(cuerpo.querySelector('[data-slot="ficha-cabecera"]')).not.toBeNull();
-    expect(cuerpo.querySelector('[data-slot="ficha-acceso"]')).not.toBeNull();
-    expect(cuerpo.querySelector('[data-slot="ficha-organizacion"]')).not.toBeNull();
-    expect(cuerpo.querySelector('[data-slot="ficha-rol"]')).not.toBeNull();
-    expect(cuerpo.querySelectorAll('[data-slot="tarjeta-de-rol"]').length).toBe(1);
+    expect(cuerpo.querySelector('[data-slot="subtitulo"]')?.textContent).toContain('u1@ejemplo.test');
+    expect(cuerpo.querySelector('app-admin-fila-interruptor')).not.toBeNull();
+    expect(cuerpo.querySelector('fin-select')).toBeNull();
+    expect(cuerpo.querySelector('[role="radiogroup"]')).not.toBeNull();
+    expect(cuerpo.querySelectorAll('[data-slot="opcion-rol"]').length).toBe(1);
     expect(cuerpo.querySelector('[data-slot="ficha-permisos"]')).toBeNull();
-    expect(cuerpo.textContent).not.toContain('Permisos efectivos');
+    expect(cuerpo.querySelector('[data-slot="permisos-efectivos"]')).not.toBeNull();
     expect(hay('admin-movil')).toBe(true);
   });
 
-  it.each(['roles', 'organizations', 'audit'])('móvil: %s son filas con hoja de detalle y sin tablas', async (id) => {
-    const { raiz, fixture } = await montar('compacto', 'movil');
+  it.each(['roles', 'organizations', 'audit'])(
+    'móvil: %s conserva la lista táctil y la hoja de detalle',
+    async (id) => {
+      const { raiz, fixture } = await montar('compacto', 'movil');
 
-    (raiz.querySelector(`[data-seccion="${id}"]`) as HTMLButtonElement).click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
+      (raiz.querySelector(`[data-seccion="${id}"]`) as HTMLButtonElement).click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
 
-    expect(raiz.querySelector('table')).toBeNull();
-    const lista = raiz.querySelector(`[data-slot="lista-movil-${id}"]`);
-    expect(lista).not.toBeNull();
-    expect(lista?.querySelectorAll('app-fila-de-lista').length).toBe(1);
-    (lista?.querySelector('app-fila-de-lista button') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(document.body.querySelector(`[data-slot="detalle-movil-${id}"]`)).not.toBeNull();
-  });
+      const tabla = raiz.querySelector('table');
+      expect(tabla?.closest('[class*="max-[599px]:hidden"]')).not.toBeNull();
+      const lista = raiz.querySelector('app-admin-lista-movil [data-slot="lista-movil"]');
+      expect(lista).not.toBeNull();
+      expect(lista?.querySelectorAll('li').length).toBe(1);
+      (lista?.querySelector('li button') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(document.body.querySelector('.cdk-overlay-container [role="dialog"]')).not.toBeNull();
+    },
+  );
 
   it('tableta: riel de secciones, lista de miembros a la izquierda y detalle a la derecha', async () => {
     const { raiz, hay, fixture } = await montar('medio', 'tableta');
@@ -214,14 +218,14 @@ describe('Administración por dispositivo', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(hay('ficha-acceso')).toBe(true);
-    expect(hay('ficha-rol')).toBe(true);
+    expect(raiz.querySelector('app-admin-fila-interruptor')).not.toBeNull();
+    expect(hay('opcion-rol')).toBe(true);
     expect(hay('ficha-permisos')).toBe(false);
-    expect(raiz.querySelector('[data-slot="panel-de-ficha"]')?.textContent).not.toContain('Permisos efectivos');
+    expect(raiz.querySelector('[data-slot="panel-de-ficha"] [data-slot="permisos-efectivos"]')).not.toBeNull();
     expect(raiz.querySelectorAll('[data-slot="tabla-de-usuarios"] fin-chip-estado').length).toBe(2);
   });
 
-  it('ultrawide: tabla, ficha del usuario y actividad a la vez, sin permisos efectivos', async () => {
+  it('ultrawide: tabla, ficha del usuario con permisos y actividad a la vez', async () => {
     const { raiz, hay, fixture } = await montar('ultra', 'ultra');
 
     (raiz.querySelector('[data-slot="riel-de-admin"] [data-seccion="users"]') as HTMLButtonElement).click();
@@ -235,11 +239,11 @@ describe('Administración por dispositivo', () => {
     expect(hay('admin-ultra')).toBe(true);
     expect(hay('tabla-de-usuarios')).toBe(true);
     expect(hay('ficha-del-usuario')).toBe(true);
-    expect(hay('ficha-rol')).toBe(true);
+    expect(hay('opcion-rol')).toBe(true);
     expect(hay('ficha-permisos')).toBe(false);
     expect(hay('permisos-y-auditoria')).toBe(false);
     expect(hay('actividad-del-usuario')).toBe(true);
-    expect(raiz.textContent).not.toContain('Permisos efectivos');
+    expect(hay('permisos-efectivos')).toBe(true);
     expect(api.superAdminAudit).toHaveBeenCalledWith(1, 8, { userId: 'u1' });
   });
 });

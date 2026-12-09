@@ -655,6 +655,12 @@ export default {
   'admin.users.drawer.organizationTitle': 'Organização',
   'admin.users.drawer.confirmMoveOrganization':
     'Mover esta pessoa para "{name}"? Ela perde suas funções atuais e entra com o piso Beta.',
+  'admin.users.drawer.organizationDetail': 'Só um administrador pode movê-la daqui.',
+  'admin.users.drawer.effectiveTitle': 'Permissões efetivas',
+  'admin.users.drawer.effectiveHint':
+    'Vêm apenas das funções escolhidas acima. Para alterá-las, mude a função da pessoa ou edite a função em Funções.',
+  'admin.users.drawer.effectiveEmpty':
+    'Sem funções atribuídas, esta pessoa mantém apenas o acesso básico com o qual entrou.',
   'admin.users.drawer.rolesTitle': 'Função atribuída',
   'admin.users.drawer.rolesHint': 'Cada pessoa tem uma única função na organização; escolher outra substitui a atual.',
   'admin.users.drawer.featuresTitle': 'Funcionalidades',

@@ -657,6 +657,12 @@ export default {
   'admin.users.drawer.organizationTitle': 'Organización',
   'admin.users.drawer.confirmMoveOrganization':
     '¿Mover a esta persona a "{name}"? Pierde sus roles actuales y entra con el piso Beta.',
+  'admin.users.drawer.organizationDetail': 'Solo un administrador puede moverla de aquí.',
+  'admin.users.drawer.effectiveTitle': 'Permisos efectivos',
+  'admin.users.drawer.effectiveHint':
+    'Vienen solo de los roles elegidos arriba. Para cambiarlos, cambia el rol de la persona o edita el rol en la pestaña Roles.',
+  'admin.users.drawer.effectiveEmpty':
+    'Sin roles asignados esta persona conserva solo el acceso básico con el que entró.',
   'admin.users.drawer.rolesTitle': 'Rol asignado',
   'admin.users.drawer.rolesHint': 'Cada persona tiene un solo rol en la organización; elegir otro reemplaza al actual.',
   'admin.users.drawer.featuresTitle': 'Funcionalidades',

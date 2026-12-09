@@ -664,6 +664,12 @@ export default {
   'admin.users.drawer.organizationTitle': 'Organisation',
   'admin.users.drawer.confirmMoveOrganization':
     'Déplacer cette personne vers "{name}" ? Elle perd ses rôles actuels et repart avec le niveau Beta.',
+  'admin.users.drawer.organizationDetail': "Seul un administrateur peut la déplacer d'ici.",
+  'admin.users.drawer.effectiveTitle': 'Permissions effectives',
+  'admin.users.drawer.effectiveHint':
+    'Ils viennent uniquement des rôles choisis ci-dessus. Pour les modifier, changez le rôle de la personne ou modifiez le rôle dans Rôles.',
+  'admin.users.drawer.effectiveEmpty':
+    "Sans rôle attribué, cette personne ne conserve que l'accès de base avec lequel elle est arrivée.",
   'admin.users.drawer.rolesTitle': 'Rôle attribué',
   'admin.users.drawer.rolesHint':
     "Chaque personne a un seul rôle dans l'organisation ; en choisir un autre remplace l'actuel.",
