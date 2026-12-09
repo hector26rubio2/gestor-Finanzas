@@ -12,4 +12,5 @@ export const filaDeInversion = (i: Investment, money: (valor: number, moneda: st
   value: money(i.value, i.currency),
   return: formatReturnRate(i.value, i.cost),
   sinValoracion: i.sinValoracion,
+  ganancia: i.value - i.cost,
 });

@@ -1,4 +1,4 @@
-import { type Provider } from '@angular/core';
+import { type Provider, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { P } from '@core/session';
@@ -6,6 +6,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
+import { Pantalla } from '@ui/pantalla';
 import { PeopleTabComponent } from './people-tab';
 
 const dinero = (amount: string, currency = 'COP') => ({ amount, currency });
@@ -43,15 +44,18 @@ async function montar(conOtrasMonedas: boolean) {
   const montado = pruebaRender(PeopleTabComponent, {
     session: sesionDe().conCapacidad(P.personas.ver, P.personas.deudas.listar, P.personas.obligaciones.listar),
     data: datosDe({ people: [ANA, BETO] }),
-    providers: [provideRouter([]) as unknown as Provider],
+    providers: [
+      provideRouter([]) as unknown as Provider,
+      { provide: Pantalla, useValue: { tamano: signal('expandido'), dispositivo: signal('escritorio') } },
+    ],
     transport,
   });
   montado.store.organization.set({ id: 'o1', name: 'Personal' });
   montado.store.remoteState.set('ready');
-  montado.cambios();
-  await montado.estable();
-  montado.cambios();
-  await montado.estable();
+  for (let i = 0; i < 5; i++) {
+    montado.cambios();
+    await montado.estable();
+  }
   montado.cambios();
   return montado;
 }

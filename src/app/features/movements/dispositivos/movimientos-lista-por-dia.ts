@@ -63,7 +63,6 @@ const DIAS_ABIERTOS_POR_DEFECTO = 3;
                 data-slot="cabecera-de-dia"
                 class="flex min-h-11 w-full items-center gap-2 px-3 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 [attr.aria-expanded]="abierto"
-                [attr.aria-label]="grupo.etiqueta"
                 (click)="alternar(grupo.fecha)"
               >
                 <fin-icon

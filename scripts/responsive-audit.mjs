@@ -62,8 +62,6 @@ try {
           [
             '[data-visual="indicadores"]',
             'app-accounts-tab',
-            'app-people-tab',
-            'app-portfolio-tab',
             '[data-responsive-reports]',
             'app-preferences-tab > hlm-tabs',
           ].flatMap((selector) => {

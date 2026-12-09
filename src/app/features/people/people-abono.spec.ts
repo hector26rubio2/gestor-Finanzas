@@ -1,4 +1,4 @@
-import { type Provider } from '@angular/core';
+import { type Provider, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { P } from '@core/session';
@@ -6,6 +6,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
+import { Pantalla } from '@ui/pantalla';
 import { PeopleTabComponent } from './people-tab';
 
 const dinero = (amount: string) => ({ amount, currency: 'COP' });
@@ -55,7 +56,10 @@ async function montar(capacidades: string[]) {
       ...capacidades,
     ),
     data: datosDe({ people: [{ id: 'ana', name: 'Ana', owed: 0, owing: 0 }] }),
-    providers: [provideRouter([]) as unknown as Provider],
+    providers: [
+      provideRouter([]) as unknown as Provider,
+      { provide: Pantalla, useValue: { tamano: signal('expandido'), dispositivo: signal('escritorio') } },
+    ],
     transport,
   });
   montado.store.organization.set({ id: 'o1', name: 'Personal' });
