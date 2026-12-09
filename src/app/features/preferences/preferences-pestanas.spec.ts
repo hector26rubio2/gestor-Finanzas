@@ -6,43 +6,38 @@ import { pruebaRender } from '@testing/prueba-render';
 import { datosDe } from '@testing/datos-de-prueba';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { PreferencesTabComponent } from './preferences-tab';
+import { PreferencesFachada } from './preferences-fachada';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
 
-function montar() {
+async function montar() {
   const resultado = pruebaRender(PreferencesTabComponent, {
-    providers: [provideRouter([]) as unknown as Provider],
+    providers: [provideRouter([]) as unknown as Provider, pantallaDe('expandido')],
     session: sesionDe().conCapacidad(P.preferencias.editar, P.preferencias.tema.editar, P.cuentas.categorias.listar),
     data: datosDe(),
   });
   resultado.cambios();
-  return resultado;
+  await resultado.estable();
+  resultado.cambios();
+  return { ...resultado, component: resultado.fixture.debugElement.injector.get(PreferencesFachada) };
 }
 
 const raizDe = (fixture: { nativeElement: unknown }) => fixture.nativeElement as HTMLElement;
 
-describe('Preferencias: la tira de secciones', () => {
-  it('es una sola línea con scroll horizontal, sin borde ni subrayado extra', () => {
-    const { fixture } = montar();
-    const tira = raizDe(fixture).querySelector('[data-tour=preferencias-secciones]')!;
-    const clases = [...tira.classList];
-
-    expect(clases).toContain('overflow-x-auto');
-    expect(clases).toContain('overflow-y-hidden');
-    expect(clases).toContain('group-data-horizontal/tabs:h-auto');
-    expect(clases).not.toContain('border-b');
-    expect(clases).not.toContain('flex-wrap');
-    tira.querySelectorAll('button').forEach((boton) => expect(boton.className).toContain('after:hidden'));
+describe('Preferencias: navegación de secciones', () => {
+  it('presenta navegación separada del detalle en escritorio', async () => {
+    const { fixture } = await montar();
+    const raiz = raizDe(fixture);
+    expect(raiz.querySelector('[data-tour=preferencias-secciones]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot=detalle-de-seccion]')).not.toBeNull();
   });
-
-  it('usa la directiva que revela la pestaña activa', () => {
-    const { fixture } = montar();
-    const tira = raizDe(fixture).querySelector('[data-tour=preferencias-secciones]')!;
-    expect(tira.hasAttribute('fintiradepestanas')).toBe(true);
+  it('indica la sección activa', async () => {
+    const { fixture } = await montar();
+    expect(raizDe(fixture).querySelector('[data-tour=preferencias-secciones] [aria-current=page]')).not.toBeNull();
   });
 });
-
-describe('Preferencias: apariencia', () => {
-  it('Idioma tiene una sola ubicación', () => {
-    const { fixture } = montar();
+describe('Preferencias: apariencia', async () => {
+  it('Idioma tiene una sola ubicación', async () => {
+    const { fixture } = await montar();
     const raiz = raizDe(fixture);
 
     expect(raiz.querySelectorAll('[data-tour=preferencias-idioma]')).toHaveLength(1);
@@ -53,8 +48,8 @@ describe('Preferencias: apariencia', () => {
     expect(etiquetas.length).toBeLessThanOrEqual(1);
   });
 
-  it('el tema claro, oscuro y sistema es un segmentado', () => {
-    const { fixture } = montar();
+  it('el tema claro, oscuro y sistema es un segmentado', async () => {
+    const { fixture } = await montar();
     const segmentado = raizDe(fixture).querySelector('fin-segmented[data-tour=preferencias-modo]')!;
 
     expect([...segmentado.querySelectorAll('[role=tab]')].map((tab) => tab.textContent?.trim())).toEqual([
@@ -64,8 +59,8 @@ describe('Preferencias: apariencia', () => {
     ]);
   });
 
-  it('elegir un modo guarda ese tema', () => {
-    const { fixture, component, store } = montar();
+  it('elegir un modo guarda ese tema', async () => {
+    const { fixture, component, store } = await montar();
     const segmentado = raizDe(fixture).querySelector('fin-segmented[data-tour=preferencias-modo]')!;
 
     (segmentado.querySelectorAll('[role=tab]')[1] as HTMLElement).click();
@@ -75,8 +70,8 @@ describe('Preferencias: apariencia', () => {
     expect(component.modoActual()).toBe('dark');
   });
 
-  it('las miniaturas de tema son dos bloques planos, sin degradado', () => {
-    const { fixture } = montar();
+  it('las miniaturas de tema son dos bloques planos, sin degradado', async () => {
+    const { fixture } = await montar();
     const miniaturas = raizDe(fixture).querySelectorAll('[data-slot=miniatura-tema]');
 
     expect(miniaturas.length).toBeGreaterThan(0);
@@ -87,9 +82,9 @@ describe('Preferencias: apariencia', () => {
   });
 });
 
-describe('Preferencias: categorías', () => {
-  it('son una lista plana con separadores y acciones de 44 px en móvil', () => {
-    const { fixture, component, cambios } = montar();
+describe('Preferencias: categorías', async () => {
+  it('son una lista plana con separadores y acciones de 44 px en móvil', async () => {
+    const { fixture, component, cambios } = await montar();
     component.seccion.set('categories');
     cambios();
     const lista = raizDe(fixture).querySelector('[data-slot=lista-categorias]')!;

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
 import { RUNTIME_CONFIG } from '@core/session';
 import { AppStore, CatalogCommands } from '@core/state';
-import { PreferencesTabComponent } from './preferences-tab';
+import { PreferencesFachada } from './preferences-fachada';
 
 type Pedido = { language: string; theme: string; font: string; density: string; customThemeJson?: string | null };
 
@@ -18,7 +18,7 @@ function montar(actualizar = vi.fn((pedido: Pedido) => of(pedido))) {
       { provide: FinanceApiClient, useValue: { updatePreferences: actualizar } },
     ],
   });
-  const componente = TestBed.runInInjectionContext(() => new PreferencesTabComponent());
+  const componente = TestBed.runInInjectionContext(() => new PreferencesFachada());
   return { componente, actualizar, store: TestBed.inject(AppStore) };
 }
 

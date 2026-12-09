@@ -6,7 +6,7 @@ import { FinanceApiClient } from '@core/api';
 import { P, RUNTIME_CONFIG } from '@core/session';
 import { AppStore } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
-import { PreferencesTabComponent } from './preferences-tab';
+import { PreferencesFachada } from './preferences-fachada';
 
 const miembro = (cambios: Record<string, unknown> = {}) => ({
   membershipId: 'm1',
@@ -57,7 +57,7 @@ function montar(opciones: { capacidades?: string[]; invitar?: ReturnType<typeof 
     ...USUARIO_DE_PRUEBA,
     capabilities: opciones.capacidades ?? [P.organizacion.miembros.listar, P.administracion.roles.listar],
   });
-  const componente = TestBed.runInInjectionContext(() => new PreferencesTabComponent());
+  const componente = TestBed.runInInjectionContext(() => new PreferencesFachada());
   return { componente, api, store };
 }
 

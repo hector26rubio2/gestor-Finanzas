@@ -43,7 +43,7 @@ export class AdminStore {
   readonly users = signal<readonly ApiAdminUser[]>([]);
   readonly usersPage = signal(1);
   readonly usersTotal = signal(0);
-  readonly usersSize = 5;
+  readonly usersSize = 10;
   readonly userSearch = signal('');
   readonly roles = signal<readonly ApiAdminRole[]>([]);
   readonly rolesPage = signal(1);
