@@ -4,9 +4,8 @@ import { describe, expect, it } from 'vitest';
 import type { Movement } from '@core/state';
 import { addMonthsToIso, todayIso } from '@core/utils/dates';
 import { datosDe } from '@testing/datos-de-prueba';
-import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
-import { ReportsTabComponent } from './reports-tab';
+import { pruebaConFachada } from './prueba-con-fachada';
 
 const PROVEEDORES: Provider[] = [provideRouter([]) as unknown as Provider];
 
@@ -49,7 +48,7 @@ const movimientos = (): Movement[] =>
   }).flat();
 
 function montar() {
-  const montado = pruebaRender(ReportsTabComponent, {
+  const montado = pruebaConFachada({
     session: sesionDe(),
     data: datosDe({ movements: movimientos() }),
     providers: PROVEEDORES,
@@ -144,7 +143,7 @@ describe('Reportes: cambiar el período actualiza todas las secciones', () => {
 
 describe('Reportes: hallazgos según el período', () => {
   function montarSoloAntiguos() {
-    const montado = pruebaRender(ReportsTabComponent, {
+    const montado = pruebaConFachada({
       session: sesionDe(),
       data: datosDe({ movements: [gasto('viejo', primerDiaDeHaceMeses(5), 'Antigua', 2000)] }),
       providers: PROVEEDORES,

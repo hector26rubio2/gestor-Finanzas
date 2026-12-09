@@ -4,9 +4,8 @@ import { describe, expect, it } from 'vitest';
 import type { Account, Movement } from '@core/state';
 import { addMonthsToIso, todayIso } from '@core/utils/dates';
 import { datosDe } from '@testing/datos-de-prueba';
-import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
-import { ReportsTabComponent } from './reports-tab';
+import { pruebaConFachada } from './prueba-con-fachada';
 
 const PROVEEDORES: Provider[] = [provideRouter([]) as unknown as Provider];
 
@@ -66,7 +65,7 @@ const SEMBRADO: Movement[] = [
 ];
 
 function montar() {
-  const montado = pruebaRender(ReportsTabComponent, {
+  const montado = pruebaConFachada({
     session: sesionDe(),
     data: datosDe({
       accounts: cuentas,

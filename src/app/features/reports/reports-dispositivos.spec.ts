@@ -1,0 +1,94 @@
+import { type Provider, signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { describe, expect, it } from 'vitest';
+import { datosDe } from '@testing/datos-de-prueba';
+import { pruebaRender } from '@testing/prueba-render';
+import { sesionDe } from '@testing/sesion-de-prueba';
+import { TransportFalso } from '@testing/transport-falso';
+import { P } from '@core/session';
+import { type Dispositivo, Pantalla, type TamanoDePantalla } from '@ui/pantalla';
+import { ReportsFachada } from './reports-fachada';
+import { ReportsTabComponent } from './reports-tab';
+
+const transporte = () =>
+  new TransportFalso().responder('POST /api/v1/movements/search', {
+    body: { items: [], page: 1, size: 100, total: 0, totalPages: 0, hasNext: false },
+  });
+
+async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
+  const montado = pruebaRender(ReportsTabComponent, {
+    session: sesionDe().conCapacidad(
+      P.reportes.comparativo.ver,
+      P.reportes.categorias.ver,
+      P.reportes.tendencia.ver,
+      P.reportes.deuda.ver,
+      P.reportes.patrimonio.ver,
+      P.reportes.hallazgos.ver,
+      P.reportes.exportar,
+    ),
+    data: datosDe({ movements: [] }),
+    transport: transporte(),
+    providers: [
+      provideRouter([]) as unknown as Provider,
+      { provide: Pantalla, useValue: { tamano: signal(tamano), dispositivo: signal(dispositivo) } },
+    ],
+  });
+  montado.cambios();
+  await montado.estable();
+  montado.cambios();
+  const raiz = montado.fixture.nativeElement as HTMLElement;
+  return { ...montado, raiz, hay: (slot: string) => raiz.querySelector(`[data-slot="${slot}"]`) !== null };
+}
+
+describe('Reportes por dispositivo', () => {
+  it('móvil: chips de rango, reportes en carrusel con ingresos vs gastos primero y botón de exportar', async () => {
+    const { raiz, hay } = await montar('compacto', 'movil');
+
+    expect(hay('reportes-movil')).toBe(true);
+    expect(hay('rango')).toBe(true);
+    const paginas = raiz.querySelectorAll('fin-carrusel-paginas [finPagina]');
+    expect(paginas.length).toBe(6);
+    expect(paginas[0].querySelector('[data-reporte="ingresos"]')).not.toBeNull();
+    expect(hay('exportar')).toBe(true);
+    expect(raiz.querySelectorAll('[data-slot="rango"] button').length).toBe(4);
+    expect(hay('reportes-escritorio')).toBe(false);
+  });
+
+  it('móvil: elegir 3 o 6 meses cambia el rango', async () => {
+    const { raiz, cambios, fixture } = await montar('compacto', 'movil');
+    const fachada = fixture.debugElement.injector.get(ReportsFachada);
+    const botones = [...raiz.querySelectorAll<HTMLElement>('[data-slot="rango"] button')];
+
+    botones[2].click();
+    cambios();
+    expect(fachada.reportPeriod()).toBe('6');
+    botones[1].click();
+    cambios();
+    expect(fachada.reportPeriod()).toBe('3');
+  });
+
+  it('tableta: carrusel de dos por vista y detalle', async () => {
+    const { raiz, hay } = await montar('medio', 'tableta');
+
+    expect(hay('reportes-tableta')).toBe(true);
+    expect(raiz.querySelector('fin-carrusel-paginas')).not.toBeNull();
+    expect(hay('detalle')).toBe(true);
+    expect(hay('exportar')).toBe(true);
+  });
+
+  it('escritorio: barra de filtros arriba y rejilla de reportes con tabla equivalente', async () => {
+    const { raiz, hay } = await montar('expandido', 'escritorio');
+
+    expect(hay('reportes-escritorio')).toBe(true);
+    expect(hay('barra-de-filtros')).toBe(true);
+    expect(hay('rejilla-de-reportes')).toBe(true);
+    expect(raiz.querySelector('fin-carrusel-paginas')).toBeNull();
+  });
+
+  it('ultra: rejilla de tres columnas con todos los reportes', async () => {
+    const { raiz, hay } = await montar('ultra', 'ultra');
+
+    expect(hay('reportes-ultra')).toBe(true);
+    expect(raiz.querySelectorAll('[data-slot="rejilla-de-reportes"] fin-reporte').length).toBe(6);
+  });
+});

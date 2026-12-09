@@ -9,7 +9,7 @@ import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
 import { ExploradorDeReportesComponent } from './explorador/explorador';
-import { ReportsTabComponent } from './reports-tab';
+import { pruebaConFachada } from './prueba-con-fachada';
 
 const RUTA_BUSQUEDA = 'POST /api/v1/movements/search';
 const PAGINA_VACIA = { items: [], page: 1, size: 100, total: 0, totalPages: 0, hasNext: false };
@@ -61,7 +61,7 @@ function movimientoRemoto(fecha: string, monto = '45900.00'): ApiMovement {
  */
 describe('reports-tab: peticiones de datos al servidor', () => {
   function montar(transport: TransportFalso) {
-    return pruebaRender(ReportsTabComponent, {
+    return pruebaConFachada({
       session: sesionDe(),
       data: datosDe({ movements: [] }),
       transport,
@@ -201,7 +201,7 @@ describe('explorador de reportes: peticiones al cambiar el rango', () => {
 
 describe('reports-tab: render mínimo', () => {
   function montarResumen(transport: TransportFalso, datos = datosDe({ movements: [] })) {
-    return pruebaRender(ReportsTabComponent, {
+    return pruebaConFachada({
       session: sesionDe().conCapacidad(P.reportes.comparativo.ver, P.reportes.categorias.ver, P.reportes.tendencia.ver),
       data: datos,
       transport,
@@ -239,7 +239,7 @@ describe('reports-tab: render mínimo', () => {
     expect(component.cargando()).toBe(false);
     const raiz = fixture.nativeElement as HTMLElement;
     expect(raiz.querySelector('fin-skeleton')).toBeNull();
-    expect(raiz.querySelector('fin-kpi-grid')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="indicadores"]')).not.toBeNull();
     expect(raiz.textContent).toContain(store.money(-45900));
     // Con gasto del periodo, los hallazgos reemplazan el aviso de "sin gastos".
     expect(raiz.textContent).not.toContain('No hay movimientos en el periodo');

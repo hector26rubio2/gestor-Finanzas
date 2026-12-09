@@ -5,14 +5,13 @@ import { join } from 'node:path';
 const leer = (ruta: string) => readFileSync(join(process.cwd(), 'src', 'app', 'features', 'planning', ruta), 'utf8');
 
 describe('diseño de planificación', () => {
-  const plantilla = leer('planning-tab.html');
-  const hoja = leer('planning-tab.css');
+  const plantilla = leer('partes/metricas-del-simulador.html');
 
   it('el panel de parámetros se apila bajo 1024 px y no tiene scroll propio', () => {
-    expect(plantilla).toContain('max-[1023px]:grid-cols-1');
+    expect(leer('dispositivos/planning-movil.ts')).toContain('fin-hoja');
     expect(plantilla).not.toContain('overflow-y-auto');
     expect(plantilla).not.toContain('max-h-');
-    expect(hoja).not.toContain('max-height');
+    expect(leer('partes/parametros-del-simulador.html')).not.toContain('max-height');
   });
 
   it('los chips de escenarios guardados usan rounded-md', () => {
@@ -25,7 +24,7 @@ describe('diseño de planificación', () => {
   });
 
   it('las pestañas no llevan subrayado ni borde inferior', () => {
-    expect(hoja).toContain("[data-tour='planificacion-pestanas'] button::after");
+    expect(leer('partes/selector-de-objetivo.ts')).not.toContain('variant="line"');
     expect(plantilla).not.toContain('border-b border-border');
   });
 
@@ -36,7 +35,7 @@ describe('diseño de planificación', () => {
   });
 
   it.each([
-    'planning-tab.html',
+    'partes/parametros-del-simulador.html',
     'partes/deudas-del-plan.html',
     'partes/eventos-del-plan.html',
     'partes/flujo-del-plan.html',

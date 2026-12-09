@@ -3,17 +3,16 @@ import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { P } from '@core/session';
 import { datosDe } from '@testing/datos-de-prueba';
-import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
-import { PlanningTabComponent } from './planning-tab';
+import { pruebaConFachada } from './prueba-con-fachada';
 
 function montar() {
   const transport = new TransportFalso()
     .responder(/^POST \/api\/v1\/movements\/search/, { body: { items: [], hasNext: false } })
     .responder(/^GET \/api\/v1\/people\/debt-positions/, { body: [] })
     .responder(/^GET \/api\/v1\/planning\/plans/, { body: [] });
-  const montado = pruebaRender(PlanningTabComponent, {
+  const montado = pruebaConFachada({
     session: sesionDe().conCapacidad(
       P.planificacion.deudas.ver,
       P.planificacion.compras.ver,

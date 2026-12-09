@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const leer = (ruta: string) => readFileSync(join(process.cwd(), 'src', 'app', 'features', 'reports', ruta), 'utf8');
 
 describe('diseño de reportes', () => {
-  const plantilla = leer('reports-tab.html');
+  const plantilla = leer('partes/reporte.html');
 
   it('la exportación vive solo en la cabecera del espacio de trabajo', () => {
     expect(plantilla).not.toContain('exportButton');
@@ -13,12 +13,12 @@ describe('diseño de reportes', () => {
   });
 
   it('la barra de periodo apila el segmentado en su propia fila', () => {
-    expect(plantilla).toContain('grid grid-cols-1');
+    expect(leer('partes/rango-de-reportes.ts')).toContain('flex min-w-0');
   });
 
   it('las pestañas no llevan subrayado extra', () => {
-    expect(leer('reports-tab.css')).toContain("[data-tour='reportes-pestanas'] button::after");
-    expect(plantilla).not.toContain('border-b border-border');
+    expect(leer('partes/pestanas-de-reportes.ts')).not.toContain('variant="line"');
+    expect(leer('partes/pestanas-de-reportes.ts')).not.toContain('border-b border-border');
   });
 
   it('los filtros del explorador ocupan todo el ancho en móvil', () => {
