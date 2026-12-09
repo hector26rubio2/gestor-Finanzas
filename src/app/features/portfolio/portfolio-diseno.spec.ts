@@ -33,7 +33,7 @@ async function montar(): Promise<HTMLElement> {
   return montado.fixture.nativeElement as HTMLElement;
 }
 
-describe('diseño de patrimonio', async () => {
+describe('diseño de patrimonio', () => {
   it('solo hay un bloque tinta: el patrimonio líquido neto es una tarjeta normal', async () => {
     const raiz = await montar();
     expect(raiz.querySelectorAll('.portfolio-hero')).toHaveLength(0);

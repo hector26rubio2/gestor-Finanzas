@@ -35,7 +35,7 @@ describe('Preferencias: navegación de secciones', () => {
     expect(raizDe(fixture).querySelector('[data-tour=preferencias-secciones] [aria-current=page]')).not.toBeNull();
   });
 });
-describe('Preferencias: apariencia', async () => {
+describe('Preferencias: apariencia', () => {
   it('Idioma tiene una sola ubicación', async () => {
     const { fixture } = await montar();
     const raiz = raizDe(fixture);
@@ -82,7 +82,7 @@ describe('Preferencias: apariencia', async () => {
   });
 });
 
-describe('Preferencias: categorías', async () => {
+describe('Preferencias: categorías', () => {
   it('son una lista plana con separadores y acciones de 44 px en móvil', async () => {
     const { fixture, component, cambios } = await montar();
     component.seccion.set('categories');
