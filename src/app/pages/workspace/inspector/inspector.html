@@ -47,9 +47,14 @@
         <p class="line-clamp-2 text-lg font-semibold break-words text-foreground" data-slot="concepto">
           {{ inspectorSubtitle() }}
         </p>
-        <span class="block text-[2rem] leading-tight font-bold text-primary tabular-nums">{{ inspectorAmount() }}</span>
+        <span
+          class="block max-w-full text-[2rem] leading-tight font-bold text-primary tabular-nums [overflow-wrap:anywhere]"
+          >{{ inspectorAmount() }}</span
+        >
         } @else {
-        <span class="block text-[2rem] font-bold text-primary">{{ inspectorAmount() }}</span>
+        <span class="block max-w-full text-[2rem] font-bold text-primary [overflow-wrap:anywhere]"
+          >{{ inspectorAmount() }}</span
+        >
         <p class="text-muted-foreground">{{ inspectorSubtitle() }}</p>
         }
         <dl data-tour="detalle-datos">

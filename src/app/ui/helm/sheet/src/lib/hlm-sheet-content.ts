@@ -4,6 +4,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
 import { injectExposedSideProvider, injectExposesStateProvider } from '@spartan-ng/brain/core';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { I18nService } from '@core/i18n';
 
 import { classes } from '@spartan-ng/helm/utils';
 import { HlmSheetClose } from './hlm-sheet-close';
@@ -21,14 +22,21 @@ import { HlmSheetClose } from './hlm-sheet-close';
     <ng-content />
 
     @if (showCloseButton()) {
-      <button hlmBtn variant="ghost" size="icon-sm" class="absolute end-4 top-4" hlmSheetClose>
-        <span class="sr-only">Close</span>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        class="absolute end-4 top-4 compacto:size-11 tactil:size-11"
+        hlmSheetClose
+      >
+        <span class="sr-only">{{ i18n.t('sheet.close') }}</span>
         <ng-icon name="lucideX" />
       </button>
     }
   `,
 })
 export class HlmSheetContent {
+  protected readonly i18n = inject(I18nService);
   private readonly _stateProvider = injectExposesStateProvider({ host: true });
   protected readonly _sideProvider = injectExposedSideProvider({ host: true });
   public readonly state = this._stateProvider.state ?? signal('closed');

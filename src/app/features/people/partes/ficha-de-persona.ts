@@ -15,7 +15,7 @@ import { PersonaHistorialComponent } from './historial-de-persona';
       <header class="flex items-center gap-3 rounded-card border border-border bg-card p-3.5 shadow-card">
         <fin-avatar [nombre]="persona.name" tamano="lg" />
         <div class="grid min-w-0 flex-1 justify-items-start gap-0.5">
-          <h3 class="max-w-full truncate text-base font-bold">{{ persona.name }}</h3>
+          <h3 class="max-w-full text-base font-bold [overflow-wrap:anywhere]">{{ persona.name }}</h3>
           <small class="max-w-full truncate text-xs text-muted-foreground">{{
             persona.relationship ||
               fachada.i18n.t(persona.kind === 'institution' ? 'people.kind.institution' : 'people.kind.person')
@@ -34,10 +34,12 @@ import { PersonaHistorialComponent } from './historial-de-persona';
           data-slot="editar-persona"
           (click)="fachada.editar(persona.id)"
         >
-          <fin-icon name="edit" />{{ fachada.i18n.t('people.ficha.edit') }}
+          <fin-icon name="next" />{{ fachada.i18n.t('table.rowDetail.show') }}
         </button>
       </header>
-      <dl class="grid grid-cols-3 gap-2 text-center">
+      <dl
+        class="grid grid-cols-3 compacto:grid-cols-2 compacto:[&>div:last-child]:col-span-2 gap-2 text-center [&_dd]:[overflow-wrap:anywhere]"
+      >
         <div class="rounded-card border border-border bg-card p-2.5 shadow-card">
           <dt class="text-xs text-muted-foreground">{{ fachada.i18n.t('people.kpi.owed.label') }}</dt>
           <dd class="text-sm font-bold text-success tabular-nums">{{ fachada.store.money(persona.owed) }}</dd>

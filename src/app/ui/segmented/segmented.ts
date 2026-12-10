@@ -24,7 +24,7 @@ export interface SegmentedOption {
           <button
             [hlmTabsTrigger]="opcion.value"
             type="button"
-            class="h-auto min-h-9 gap-2 px-3 py-1 text-center leading-tight font-semibold whitespace-normal min-[600px]:px-5"
+            class="h-auto min-h-9 compacto:min-h-11 tactil:min-h-11 gap-2 px-3 py-1 text-center leading-tight font-semibold whitespace-normal min-[600px]:px-5"
             [class]="
               estilo() === 'acento'
                 ? 'rounded-md data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none dark:data-active:bg-primary dark:data-active:text-primary-foreground'

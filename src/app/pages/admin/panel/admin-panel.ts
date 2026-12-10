@@ -11,7 +11,7 @@ import { Component, input } from '@angular/core';
       class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border px-5 py-4 max-[599px]:border-b-0 max-[599px]:px-1 max-[599px]:pt-1 max-[599px]:pb-3"
     >
       <div class="min-w-0 max-[599px]:w-full">
-        <h2 class="text-base font-semibold">{{ title() }}</h2>
+        <h2 class="text-base font-semibold compacto:sr-only">{{ title() }}</h2>
         @if (subtitle()) {
           <p class="text-sm text-muted-foreground max-[599px]:line-clamp-2">{{ subtitle() }}</p>
         }

@@ -46,7 +46,7 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
     >
       <header class="flex flex-col gap-3 p-4 max-[599px]:px-1 max-[599px]:pt-1">
         <div>
-          <h2 class="text-base font-semibold">{{ i18n.t('admin.audit.title') }}</h2>
+          <h2 class="text-base font-semibold compacto:sr-only">{{ i18n.t('admin.audit.title') }}</h2>
           <p class="text-sm text-muted-foreground max-[599px]:line-clamp-2">{{ i18n.t('admin.audit.subtitle') }}</p>
         </div>
         <div

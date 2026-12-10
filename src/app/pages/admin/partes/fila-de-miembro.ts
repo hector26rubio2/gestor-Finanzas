@@ -13,7 +13,7 @@ import { AdminStore } from '@pages/admin/admin.store';
   template: `
     <button
       type="button"
-      class="flex min-h-[4.5rem] w-full min-w-0 items-center gap-3 rounded-xl px-3 py-2 text-start transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[seleccionado=true]:bg-accent"
+      class="flex compacto:grid compacto:grid-cols-[2.5rem_minmax(0,1fr)_1rem] min-h-[4.5rem] w-full min-w-0 items-center gap-3 rounded-xl px-3 py-2 text-start transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[seleccionado=true]:bg-accent"
       [attr.data-seleccionado]="seleccionado()"
       [attr.aria-current]="seleccionado() ? 'true' : null"
       [disabled]="!abrible()"
@@ -21,7 +21,11 @@ import { AdminStore } from '@pages/admin/admin.store';
     >
       <fin-avatar [nombre]="usuario().displayName" tamano="md" />
       <span class="grid min-w-0 flex-1">
-        <strong class="truncate text-sm" [attr.title]="usuario().displayName">{{ usuario().displayName }}</strong>
+        <strong
+          class="text-sm min-[600px]:truncate compacto:line-clamp-2 compacto:[overflow-wrap:anywhere]"
+          [attr.title]="usuario().displayName"
+          >{{ usuario().displayName }}</strong
+        >
         <small
           class="truncate text-xs text-muted-foreground"
           data-slot="correo-de-miembro"
@@ -30,10 +34,12 @@ import { AdminStore } from '@pages/admin/admin.store';
           {{ usuario().email }}
         </small>
       </span>
-      <span class="flex min-w-0 shrink-0 flex-col items-end gap-1">
+      <span
+        class="flex min-w-0 shrink-0 flex-col items-end gap-1 compacto:col-start-2 compacto:row-start-2 compacto:flex-row compacto:flex-wrap compacto:items-start"
+      >
         <span
           data-slot="chip-rol"
-          class="max-w-28 truncate rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground"
+          class="max-w-28 truncate compacto:max-w-full compacto:whitespace-normal compacto:[overflow-wrap:anywhere] rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground"
         >
           {{ usuario().roles[0] || i18n.t('admin.users.directAccess') }}
         </span>
@@ -42,7 +48,7 @@ import { AdminStore } from '@pages/admin/admin.store';
         </fin-chip-estado>
       </span>
       @if (abrible()) {
-        <fin-icon name="next" class="shrink-0 text-muted-foreground" />
+        <fin-icon name="next" class="shrink-0 text-muted-foreground compacto:col-start-3 compacto:row-start-1" />
       }
     </button>
   `,

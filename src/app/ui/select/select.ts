@@ -20,12 +20,12 @@ export interface UiOption {
   host: { class: 'block' },
   template: `
     <hlm-select [value]="bound()" [disabled]="isDisabled()" [itemToString]="labelOf" (valueChange)="choose($event)">
-      <hlm-select-trigger class="w-full">
+      <hlm-select-trigger class="w-full compacto:min-h-11 tactil:min-h-11">
         <hlm-select-value [placeholder]="i18n.t('select.placeholder')" />
       </hlm-select-trigger>
       <hlm-select-content *hlmSelectPortal>
         @for (option of options(); track option.value) {
-          <hlm-select-item [value]="encode(option.value)">
+          <hlm-select-item class="compacto:min-h-11 tactil:min-h-11" [value]="encode(option.value)">
             <span class="flex flex-col">
               <span>{{ option.label }}</span>
               @if (option.description) {

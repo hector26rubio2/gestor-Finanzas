@@ -29,7 +29,9 @@ import { Pantalla } from '@ui/pantalla';
           </div>
         </ng-scrollbar>
         @if (footer()) {
-          <hlm-sheet-footer class="flex-row justify-end border-t border-border">
+          <hlm-sheet-footer
+            class="flex-row flex-wrap justify-end border-t border-border compacto:pb-[calc(1rem+env(safe-area-inset-bottom))] compacto:[&_button]:min-h-11"
+          >
             <ng-content select="[sheetFooter]" />
           </hlm-sheet-footer>
         }

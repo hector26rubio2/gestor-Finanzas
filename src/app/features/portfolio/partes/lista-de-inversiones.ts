@@ -24,7 +24,7 @@ import { PortfolioFachada } from '../portfolio-fachada';
               <fin-icon name="trendUp" class="[--icon-size:22px]" />
             </span>
             <span class="grid min-w-0 flex-1">
-              <strong class="truncate text-sm">{{ inversion.name }}</strong>
+              <strong class="line-clamp-2 text-sm [overflow-wrap:anywhere]">{{ inversion.name }}</strong>
               <small class="truncate text-xs text-muted-foreground">{{ inversion.type }}</small>
             </span>
             <span class="grid shrink-0 justify-items-end">

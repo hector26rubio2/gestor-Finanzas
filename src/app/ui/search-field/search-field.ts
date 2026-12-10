@@ -9,7 +9,7 @@ import { IconComponent } from '@ui/icon/icon';
   imports: [FormsModule, HlmInputGroupImports, IconComponent],
   host: { class: 'block' },
   template: `
-    <div hlmInputGroup>
+    <div hlmInputGroup class="compacto:min-h-11 tactil:min-h-11">
       <div hlmInputGroupAddon><fin-icon name="search" /></div>
       <input
         hlmInputGroupInput
@@ -26,6 +26,7 @@ import { IconComponent } from '@ui/icon/icon';
             type="button"
             variant="ghost"
             size="icon-xs"
+            class="compacto:size-11 tactil:size-11"
             [attr.aria-label]="clearLabel()"
             (click)="value.set('')"
           >

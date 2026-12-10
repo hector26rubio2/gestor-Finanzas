@@ -15,7 +15,7 @@ import { PortfolioFachada } from '../portfolio-fachada';
           <fin-icon name="trendUp" class="[--icon-size:24px]" />
         </span>
         <div class="grid min-w-0 flex-1">
-          <h3 class="truncate text-base font-bold">{{ inversion.name }}</h3>
+          <h3 class="text-base font-bold [overflow-wrap:anywhere]">{{ inversion.name }}</h3>
           <small class="truncate text-xs text-muted-foreground">{{ inversion.type }}</small>
         </div>
         <button
@@ -26,10 +26,10 @@ import { PortfolioFachada } from '../portfolio-fachada';
           data-slot="editar-inversion"
           (click)="fachada.editar(inversion.id)"
         >
-          <fin-icon name="edit" />{{ fachada.i18n.t('portfolio.detail.edit') }}
+          <fin-icon name="next" />{{ fachada.i18n.t('table.rowDetail.show') }}
         </button>
       </header>
-      <dl class="grid grid-cols-2 gap-2 text-sm">
+      <dl class="grid grid-cols-2 gap-2 text-sm [&>div]:min-w-0 [&_dd]:[overflow-wrap:anywhere]">
         <div class="rounded-card border border-border bg-card p-3 shadow-card">
           <dt class="text-xs text-muted-foreground">{{ fachada.i18n.t('portfolio.column.value') }}</dt>
           <dd class="font-bold tabular-nums">{{ fachada.store.money(inversion.value, inversion.currency) }}</dd>

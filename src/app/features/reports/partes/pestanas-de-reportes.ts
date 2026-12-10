@@ -11,7 +11,7 @@ import { ReportsFachada } from '../reports-fachada';
     <hlm-tabs [tab]="f.seccion()" (tabActivated)="f.seccion.set($any($event))">
       <hlm-tabs-list
         data-tour="reportes-pestanas"
-        class="no-scrollbar w-full justify-start overflow-x-auto"
+        class="no-scrollbar h-auto min-h-12 w-full justify-start overflow-x-auto"
         [attr.aria-label]="i18n.t('reports.sections.ariaLabel')"
       >
         <button hlmTabsTrigger="summary" class="min-h-11 flex-none gap-2 px-3.5">
