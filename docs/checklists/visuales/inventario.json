@@ -1,0 +1,2596 @@
+{
+  "date": "2026-12-09",
+  "commit": "97612bd",
+  "items": [
+    {
+      "file": "src/app/app.ts",
+      "name": "AppComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/account-form/account-form.ts",
+      "name": "AccountFormComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/account-form/crear-cuenta-al-vuelo.ts",
+      "name": "CrearCuentaAlVueloComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/accounts-tab.ts",
+      "name": "AccountsTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/dispositivos/accounts-escritorio.ts",
+      "name": "AccountsEscritorioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/dispositivos/accounts-movil.ts",
+      "name": "AccountsMovilComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/dispositivos/accounts-tableta.ts",
+      "name": "AccountsTabletaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/dispositivos/accounts-ultra.ts",
+      "name": "AccountsUltraComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/partes/acciones-de-cuenta.ts",
+      "name": "AccionesDeCuentaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/partes/detalle-de-cuenta.ts",
+      "name": "DetalleDeCuentaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/partes/fila-de-cuenta.ts",
+      "name": "FilaDeCuentaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/partes/filtros-de-cuentas.ts",
+      "name": "FiltrosDeCuentasComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/partes/grafica-de-flujo.ts",
+      "name": "GraficaDeFlujoComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/partes/grafica-de-saldos.ts",
+      "name": "GraficaDeSaldosComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/partes/indicadores-de-cuentas.ts",
+      "name": "IndicadoresDeCuentasComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/partes/movimientos-de-cuenta.ts",
+      "name": "MovimientosDeCuentaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/partes/tabla-de-movimientos.ts",
+      "name": "TablaDeMovimientosComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/partes/tarjeta-credito-visual.ts",
+      "name": "TarjetaCreditoVisualComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/bienvenida-beta/bienvenida-beta.ts",
+      "name": "BienvenidaBetaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/budgets/budgets-panel.ts",
+      "name": "BudgetsPanelComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/bug-report/bug-report.ts",
+      "name": "BugReportButtonComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/calendar-tab.ts",
+      "name": "CalendarTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/dispositivos/calendar-escritorio.ts",
+      "name": "CalendarEscritorioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/dispositivos/calendar-movil.ts",
+      "name": "CalendarMovilComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/dispositivos/calendar-tableta.ts",
+      "name": "CalendarTabletaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/dispositivos/calendar-ultra.ts",
+      "name": "CalendarUltraComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/partes/cabecera-de-calendario.ts",
+      "name": "CabeceraDeCalendarioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/partes/calendario-anio.ts",
+      "name": "CalendarioAnioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/partes/calendario-horas.ts",
+      "name": "CalendarioHorasComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/partes/calendario-mes-compacto.ts",
+      "name": "CalendarioMesCompactoComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/partes/calendario-mes-grande.ts",
+      "name": "CalendarioMesGrandeComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/partes/dia-elegido.ts",
+      "name": "DiaElegidoComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/partes/obligaciones-de-calendario.ts",
+      "name": "ObligacionesDeCalendarioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/partes/recurrentes-de-calendario.ts",
+      "name": "RecurrentesDeCalendarioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/partes/vista-de-calendario.ts",
+      "name": "VistaDeCalendarioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/cambiar-organizacion/selector-de-organizacion.ts",
+      "name": "SelectorDeOrganizacionComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/debt-payment/debt-payment.ts",
+      "name": "DebtPaymentComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/investment-operation/investment-operation.ts",
+      "name": "InvestmentOperationComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/investment-valuation/investment-valuation.ts",
+      "name": "InvestmentValuationComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/management-form/management-form.ts",
+      "name": "ManagementFormComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movement-form/attribution-field/attribution-field.ts",
+      "name": "MovementAttributionFieldComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movement-form/category-field/category-field.ts",
+      "name": "MovementCategoryFieldComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movement-form/core-fields/core-fields.ts",
+      "name": "MovementCoreFieldsComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movement-form/counterparty-field/counterparty-field.ts",
+      "name": "MovementCounterpartyFieldComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movement-form/currency-fields/currency-fields.ts",
+      "name": "MovementCurrencyFieldsComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movement-form/financing-fields/financing-fields.ts",
+      "name": "MovementFinancingFieldsComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movement-form/installment-fields/installment-fields.ts",
+      "name": "MovementInstallmentFieldsComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movement-form/movement-form.ts",
+      "name": "MovementFormComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movement-form/recurrence-fields/recurrence-fields.ts",
+      "name": "MovementRecurrenceFieldsComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movements/dispositivos/movimientos-escritorio.ts",
+      "name": "MovimientosEscritorioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movements/dispositivos/movimientos-hoja-filtros.ts",
+      "name": "MovimientosHojaFiltrosComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movements/dispositivos/movimientos-lista-por-dia.ts",
+      "name": "MovimientosListaPorDiaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movements/dispositivos/movimientos-movil.ts",
+      "name": "MovimientosMovilComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movements/dispositivos/movimientos-resumen-del-periodo.ts",
+      "name": "MovimientosResumenDelPeriodoComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movements/dispositivos/movimientos-tabla.ts",
+      "name": "MovimientosTablaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movements/dispositivos/movimientos-tableta.ts",
+      "name": "MovimientosTabletaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movements/dispositivos/movimientos-ultra.ts",
+      "name": "MovimientosUltraComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movements/importar/importar-movimientos.ts",
+      "name": "ImportarMovimientosComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movements/movements-tab.ts",
+      "name": "MovementsTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/notifications/dispositivos/escritorio/notificaciones-escritorio.ts",
+      "name": "NotificacionesEscritorioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/notifications/dispositivos/movil/notificaciones-movil.ts",
+      "name": "NotificacionesMovilComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/notifications/dispositivos/tableta/notificaciones-tableta.ts",
+      "name": "NotificacionesTabletaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/notifications/dispositivos/ultra/notificaciones-ultra.ts",
+      "name": "NotificacionesUltraComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/notifications/notifications-tab.ts",
+      "name": "NotificationsTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/notifications/partes/detalle/notificaciones-detalle.ts",
+      "name": "NotificacionesDetalleComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/notifications/partes/lista/notificaciones-lista.ts",
+      "name": "NotificacionesListaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/people/dispositivos/people-escritorio.ts",
+      "name": "PeopleEscritorioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/people/dispositivos/people-movil.ts",
+      "name": "PeopleMovilComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/people/dispositivos/people-tableta.ts",
+      "name": "PeopleTabletaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/people/dispositivos/people-ultra.ts",
+      "name": "PeopleUltraComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/people/partes/aviso-otras-monedas.ts",
+      "name": "AvisoOtrasMonedasComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/people/partes/ficha-de-persona.ts",
+      "name": "PersonaFichaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/people/partes/grafica-de-saldos.ts",
+      "name": "PersonasGraficaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/people/partes/historial-de-persona.ts",
+      "name": "PersonaHistorialComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/people/partes/indicadores-de-personas.ts",
+      "name": "IndicadoresDePersonasComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/people/partes/lista-de-personas.ts",
+      "name": "PersonasListaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/people/partes/tabla-de-personas.ts",
+      "name": "PersonasTablaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/people/people-tab.ts",
+      "name": "PeopleTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/planning/dispositivos/planning-escritorio.ts",
+      "name": "PlanningEscritorioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/planning/dispositivos/planning-movil.ts",
+      "name": "PlanningMovilComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/planning/dispositivos/planning-tableta.ts",
+      "name": "PlanningTabletaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/planning/dispositivos/planning-ultra.ts",
+      "name": "PlanningUltraComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/planning/partes/deudas-del-plan.ts",
+      "name": "DeudasDelPlanComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/planning/partes/eventos-del-plan.ts",
+      "name": "EventosDelPlanComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/planning/partes/flujo-del-plan.ts",
+      "name": "FlujoDelPlanComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/planning/partes/graficas-del-simulador.ts",
+      "name": "GraficasDelSimuladorComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/planning/partes/metas-del-plan.ts",
+      "name": "MetasDelPlanComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/planning/partes/metricas-del-simulador.ts",
+      "name": "MetricasDelSimuladorComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/planning/partes/parametros-del-simulador.ts",
+      "name": "ParametrosDelSimuladorComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/planning/partes/presupuestos-del-plan.ts",
+      "name": "PresupuestosDelPlanComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/planning/partes/selector-de-objetivo.ts",
+      "name": "SelectorDeObjetivoComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/planning/planning-tab.ts",
+      "name": "PlanningTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/portfolio/dispositivos/portfolio-escritorio.ts",
+      "name": "PortfolioEscritorioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/portfolio/dispositivos/portfolio-movil.ts",
+      "name": "PortfolioMovilComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/portfolio/dispositivos/portfolio-tableta.ts",
+      "name": "PortfolioTabletaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/portfolio/dispositivos/portfolio-ultra.ts",
+      "name": "PortfolioUltraComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/portfolio/partes/detalle-de-inversion.ts",
+      "name": "CarteraDetalleComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/portfolio/partes/distribucion.ts",
+      "name": "CarteraDistribucionComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/portfolio/partes/grafica-costo-valor.ts",
+      "name": "CarteraCostoValorComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/portfolio/partes/indicadores-de-cartera.ts",
+      "name": "IndicadoresDeCarteraComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/portfolio/partes/lista-de-inversiones.ts",
+      "name": "CarteraListaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/portfolio/partes/tabla-de-inversiones.ts",
+      "name": "CarteraTablaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/portfolio/portfolio-tab.ts",
+      "name": "PortfolioTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/dispositivos/preferences-escritorio.ts",
+      "name": "PreferencesEscritorioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/dispositivos/preferences-movil.ts",
+      "name": "PreferencesMovilComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/dispositivos/preferences-tableta.ts",
+      "name": "PreferencesTabletaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/dispositivos/preferences-ultra.ts",
+      "name": "PreferencesUltraComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/partes/ajuste-de-idioma-y-fuente.ts",
+      "name": "AjusteDeIdiomaYFuenteComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/partes/ajuste-de-temas.ts",
+      "name": "AjusteDeTemasComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/partes/detalle-de-seccion.ts",
+      "name": "DetalleDeSeccionComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/partes/lista-de-secciones.ts",
+      "name": "ListaDeSeccionesComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/partes/perfil-de-usuario.ts",
+      "name": "PerfilDeUsuarioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/partes/seccion-de-categorias.ts",
+      "name": "SeccionDeCategoriasComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/partes/seccion-de-datos.ts",
+      "name": "SeccionDeDatosComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/partes/seccion-de-miembros.ts",
+      "name": "SeccionDeMiembrosComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/partes/seccion-de-tutorial.ts",
+      "name": "SeccionDeTutorialComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/partes/selector-de-tema.ts",
+      "name": "SelectorDeTemaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/preferences-tab.ts",
+      "name": "PreferencesTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/privacy/privacy-section.ts",
+      "name": "PrivacySectionComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/theme-preview/theme-preview.ts",
+      "name": "ThemePreviewComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/theme-studio/theme-studio.ts",
+      "name": "ThemeStudioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/dispositivos/reports-escritorio.ts",
+      "name": "ReportsEscritorioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/dispositivos/reports-movil.ts",
+      "name": "ReportsMovilComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/dispositivos/reports-tableta.ts",
+      "name": "ReportsTabletaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/dispositivos/reports-ultra.ts",
+      "name": "ReportsUltraComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/explorador/explorador.ts",
+      "name": "ExploradorDeReportesComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/partes/detalle-de-reportes.ts",
+      "name": "DetalleDeReportesComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/partes/indicadores-de-reportes.ts",
+      "name": "IndicadoresDeReportesComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/partes/pestanas-de-reportes.ts",
+      "name": "PestanasDeReportesComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/partes/rango-de-reportes.ts",
+      "name": "RangoDeReportesComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/partes/reporte.ts",
+      "name": "ReporteComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/partes/seccion-explorador.ts",
+      "name": "SeccionExploradorComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/reports-tab.ts",
+      "name": "ReportsTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/admin.ts",
+      "name": "AdminComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/dispositivos/admin-escritorio.ts",
+      "name": "AdminEscritorioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/dispositivos/admin-movil.ts",
+      "name": "AdminMovilComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/dispositivos/admin-tableta.ts",
+      "name": "AdminTabletaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/dispositivos/admin-ultra.ts",
+      "name": "AdminUltraComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/overview/admin-overview.ts",
+      "name": "AdminOverviewComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/panel/admin-boton-filtros.ts",
+      "name": "AdminBotonFiltrosComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/panel/admin-fila-interruptor.ts",
+      "name": "AdminFilaInterruptorComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/panel/admin-grid.ts",
+      "name": "AdminGridComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/panel/admin-lista-movil.ts",
+      "name": "AdminListaMovilComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/panel/admin-panel.ts",
+      "name": "AdminPanelComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/partes/barra-de-usuarios.ts",
+      "name": "BarraDeUsuariosComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/partes/chips-de-miembros.ts",
+      "name": "ChipsDeMiembrosComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/partes/ficha-usuario.ts",
+      "name": "FichaUsuarioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/partes/fila-de-lista.ts",
+      "name": "FilaDeListaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/partes/fila-de-miembro.ts",
+      "name": "FilaDeMiembroComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/partes/lista-de-miembros.ts",
+      "name": "ListaDeMiembrosComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/partes/panel-de-ficha.ts",
+      "name": "PanelDeFichaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/partes/seccion-de-admin.ts",
+      "name": "SeccionDeAdminComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/partes/selector-de-organizacion.ts",
+      "name": "SelectorDeOrganizacionComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/partes/tabla-de-usuarios.ts",
+      "name": "TablaDeUsuariosComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/permission-picker/permission-picker.ts",
+      "name": "PermissionPickerComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/permission-picker/permission-sections.ts",
+      "name": "PermissionSectionsComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/save-bar/admin-save-bar.ts",
+      "name": "AdminSaveBarComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/tabs/audit/audit-tab.ts",
+      "name": "AuditTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/tabs/errors/errors-tab.ts",
+      "name": "ErrorsTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/tabs/flags/flags-tab.ts",
+      "name": "FlagsTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/tabs/organizations/organization-sheet.ts",
+      "name": "OrganizationSheetComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/tabs/organizations/organizations-tab.ts",
+      "name": "OrganizationsTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/tabs/roles/permission-catalog.ts",
+      "name": "PermissionCatalogComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/tabs/roles/role-sheet.ts",
+      "name": "RoleSheetComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/tabs/roles/roles-tab.ts",
+      "name": "RolesTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/tabs/summary/summary-tab.ts",
+      "name": "SummaryTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/tabs/users/user-sheet.ts",
+      "name": "UserSheetComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/admin/tabs/users/users-tab.ts",
+      "name": "UsersTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/bloques/inicio-avisos.ts",
+      "name": "InicioAvisosComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/bloques/inicio-categoria-local.ts",
+      "name": "InicioCategoriaLocalComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/bloques/inicio-filtros.ts",
+      "name": "InicioFiltrosComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/bloques/inicio-kpis.ts",
+      "name": "InicioKpisComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/bloques/inicio-overlays.ts",
+      "name": "InicioOverlaysComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/bloques/inicio-personalizar.ts",
+      "name": "InicioPersonalizarComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/bloques/inicio-presupuestos.ts",
+      "name": "InicioPresupuestosComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/bloques/inicio-recientes-lista.ts",
+      "name": "InicioRecientesListaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/bloques/inicio-recientes-tabla.ts",
+      "name": "InicioRecientesTablaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/bloques/inicio-tabla-explorar.ts",
+      "name": "InicioTablaExplorarComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/bloques/inicio-tablero-grid.ts",
+      "name": "InicioTableroGridComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/bloques/inicio-widget-controles.ts",
+      "name": "InicioWidgetControlesComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/bloques/inicio-widget-cuerpo.ts",
+      "name": "InicioWidgetCuerpoComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/comparativos/comparativos.ts",
+      "name": "ComparativosComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/dashboard.ts",
+      "name": "DashboardComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/dispositivos/inicio-escritorio.ts",
+      "name": "InicioEscritorioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/dispositivos/inicio-movil.ts",
+      "name": "InicioMovilComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/dispositivos/inicio-tableta.ts",
+      "name": "InicioTabletaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/dispositivos/inicio-ultra.ts",
+      "name": "InicioUltraComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/kpis/kpi-ranges-editor/kpi-ranges-editor.ts",
+      "name": "KpiRangesEditorComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/kpis/kpi-strip/kpi-strip.ts",
+      "name": "KpiStripComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/layout/flow-item/flow-item.ts",
+      "name": "FlowItemComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/resumen/agenda/agenda.ts",
+      "name": "ResumenAgendaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/resumen/cuentas/cuentas.ts",
+      "name": "ResumenCuentasComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/resumen/deudores/deudores.ts",
+      "name": "ResumenDeudoresComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/resumen/tarjetas/tarjetas.ts",
+      "name": "ResumenTarjetasComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/tableros/selector-de-tableros.ts",
+      "name": "SelectorDeTablerosComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/widgets/account-list/account-list.ts",
+      "name": "AccountListComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/widgets/category-list/category-list.ts",
+      "name": "CategoryListComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/widgets/color-scale/color-scale.ts",
+      "name": "ColorScaleComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/widgets/creador-de-widget/creador-de-widget.ts",
+      "name": "CreadorDeWidgetComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/widgets/status-bars/status-bars.ts",
+      "name": "StatusBarsComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/widgets/widget-card/widget-card.ts",
+      "name": "WidgetCardComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/dashboard/widgets/widget-controls/widget-controls.ts",
+      "name": "WidgetControlsComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/login/login.ts",
+      "name": "LoginComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/no-encontrada/no-encontrada.ts",
+      "name": "NoEncontradaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/sin-seccion/sin-seccion.ts",
+      "name": "SinSeccionComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/workspace/inspector/inspector.ts",
+      "name": "InspectorComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/pages/workspace/workspace.ts",
+      "name": "WorkspaceComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/shared/command-palette/command-palette.ts",
+      "name": "CommandPaletteComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/shared/graficas/configurador/configurador.ts",
+      "name": "ConfiguradorVisualComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/shared/graficas/editor-de-vista/editor-de-vista.ts",
+      "name": "EditorDeVistaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/shared/graficas/galeria-visual/galeria-visual.ts",
+      "name": "GaleriaVisualComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/shared/mobile-navigation/mobile-navigation.ts",
+      "name": "MobileNavigationComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/shared/movements/celdas-de-movimiento.ts",
+      "name": "CeldaDescripcionComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/shared/movements/celdas-de-movimiento.ts",
+      "name": "CeldaImporteComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/shared/movements/fila-clasificada.ts",
+      "name": "FilaClasificadaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/shared/pwa/aviso-pwa.ts",
+      "name": "AvisoPwaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/shared/tasas/estado-de-tasa.ts",
+      "name": "EstadoDeTasaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/shared/tutorial/centro-de-tutoriales.ts",
+      "name": "CentroDeTutorialesComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/shared/tutorial/oferta-del-tutorial.ts",
+      "name": "OfertaDelTutorialComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/shared/tutorial/selector-de-idioma.ts",
+      "name": "SelectorDeIdiomaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/shared/vistas-guardadas/vistas-guardadas.ts",
+      "name": "VistasGuardadasComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/shell/shell.ts",
+      "name": "ShellComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/avatar/avatar-iniciales.ts",
+      "name": "AvatarInicialesComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/bank-card/bank-card.ts",
+      "name": "BankCardComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/barra-de-avance/barra-de-avance.ts",
+      "name": "BarraDeAvanceComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/carrusel/carrusel.ts",
+      "name": "CarruselComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/carrusel-paginas/carrusel-paginas.ts",
+      "name": "PaginaDirective",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/carrusel-paginas/carrusel-paginas.ts",
+      "name": "CarruselPaginasComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/category-badge/category-badge.ts",
+      "name": "CategoryBadgeComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/category-icon/category-icon.ts",
+      "name": "CategoryIconComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/chart/chart-card.ts",
+      "name": "ChartCardComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/chart/chart-tabla.ts",
+      "name": "ChartTablaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/chart/chart.ts",
+      "name": "ChartComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/chart/grafica-fantasma.ts",
+      "name": "GraficaFantasmaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/chips/chip-estado.ts",
+      "name": "ChipEstadoComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/chips/chip-filtro.ts",
+      "name": "ChipFiltroComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/confirm-dialog/confirm-dialog.ts",
+      "name": "ConfirmDialogComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/data-table/data-table.ts",
+      "name": "DataTableComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/data-table/table-cell.directive.ts",
+      "name": "FinTableCellDirective",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/data-table/table-row-detail.directive.ts",
+      "name": "FinTableRowDetailDirective",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/date-field/date-field.ts",
+      "name": "DateFieldComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/empty-state/empty-state.ts",
+      "name": "EmptyStateComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/field/field.ts",
+      "name": "FieldComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/fila-movimiento/fila-movimiento.ts",
+      "name": "FilaMovimientoComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/alert/src/lib/hlm-alert-action.ts",
+      "name": "HlmAlertAction",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert/src/lib/hlm-alert-description.ts",
+      "name": "HlmAlertDescription",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert/src/lib/hlm-alert-title.ts",
+      "name": "HlmAlertTitle",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert/src/lib/hlm-alert.ts",
+      "name": "HlmAlert",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert-dialog/src/lib/hlm-alert-dialog-action.ts",
+      "name": "HlmAlertDialogAction",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert-dialog/src/lib/hlm-alert-dialog-cancel.ts",
+      "name": "HlmAlertDialogCancel",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert-dialog/src/lib/hlm-alert-dialog-content.ts",
+      "name": "HlmAlertDialogContent",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert-dialog/src/lib/hlm-alert-dialog-description.ts",
+      "name": "HlmAlertDialogDescription",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert-dialog/src/lib/hlm-alert-dialog-footer.ts",
+      "name": "HlmAlertDialogFooter",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert-dialog/src/lib/hlm-alert-dialog-header.ts",
+      "name": "HlmAlertDialogHeader",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert-dialog/src/lib/hlm-alert-dialog-media.ts",
+      "name": "HlmAlertDialogMedia",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert-dialog/src/lib/hlm-alert-dialog-overlay.ts",
+      "name": "HlmAlertDialogOverlay",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert-dialog/src/lib/hlm-alert-dialog-portal.ts",
+      "name": "HlmAlertDialogPortal",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert-dialog/src/lib/hlm-alert-dialog-title.ts",
+      "name": "HlmAlertDialogTitle",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert-dialog/src/lib/hlm-alert-dialog-trigger.ts",
+      "name": "HlmAlertDialogTrigger",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert-dialog/src/lib/hlm-alert-dialog.ts",
+      "name": "HlmAlertDialog",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/autocomplete/src/lib/hlm-autocomplete-content.ts",
+      "name": "HlmAutocompleteContent",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/autocomplete/src/lib/hlm-autocomplete-empty.ts",
+      "name": "HlmAutocompleteEmpty",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/autocomplete/src/lib/hlm-autocomplete-group.ts",
+      "name": "HlmAutocompleteGroup",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/autocomplete/src/lib/hlm-autocomplete-input.ts",
+      "name": "HlmAutocompleteInput",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/autocomplete/src/lib/hlm-autocomplete-item.ts",
+      "name": "HlmAutocompleteItem",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/autocomplete/src/lib/hlm-autocomplete-label.ts",
+      "name": "HlmAutocompleteLabel",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/autocomplete/src/lib/hlm-autocomplete-list.ts",
+      "name": "HlmAutocompleteList",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/autocomplete/src/lib/hlm-autocomplete-portal.ts",
+      "name": "HlmAutocompletePortal",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/autocomplete/src/lib/hlm-autocomplete-search.ts",
+      "name": "HlmAutocompleteSearch",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/autocomplete/src/lib/hlm-autocomplete-separator.ts",
+      "name": "HlmAutocompleteSeparator",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/autocomplete/src/lib/hlm-autocomplete-status.ts",
+      "name": "HlmAutocompleteStatus",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/autocomplete/src/lib/hlm-autocomplete.ts",
+      "name": "HlmAutocomplete",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/avatar/src/lib/hlm-avatar-badge.ts",
+      "name": "HlmAvatarBadge",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/avatar/src/lib/hlm-avatar-fallback.ts",
+      "name": "HlmAvatarFallback",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/avatar/src/lib/hlm-avatar-group-count.ts",
+      "name": "HlmAvatarGroupCount",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/avatar/src/lib/hlm-avatar-group.ts",
+      "name": "HlmAvatarGroup",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/avatar/src/lib/hlm-avatar-image.ts",
+      "name": "HlmAvatarImage",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/avatar/src/lib/hlm-avatar.ts",
+      "name": "HlmAvatar",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/badge/src/lib/hlm-badge.ts",
+      "name": "HlmBadge",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/button/src/lib/hlm-button.ts",
+      "name": "HlmButton",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/calendar/src/lib/hlm-calendar-multi.ts",
+      "name": "HlmCalendarMulti",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/calendar/src/lib/hlm-calendar-range.ts",
+      "name": "HlmCalendarRange",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/calendar/src/lib/hlm-calendar.ts",
+      "name": "HlmCalendar",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/calendar/src/lib/hlm-month-year-calendar.ts",
+      "name": "HlmMonthYearCalendar",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/card/src/lib/hlm-card-action.ts",
+      "name": "HlmCardAction",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/card/src/lib/hlm-card-content.ts",
+      "name": "HlmCardContent",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/card/src/lib/hlm-card-description.ts",
+      "name": "HlmCardDescription",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/card/src/lib/hlm-card-footer.ts",
+      "name": "HlmCardFooter",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/card/src/lib/hlm-card-header.ts",
+      "name": "HlmCardHeader",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/card/src/lib/hlm-card-title.ts",
+      "name": "HlmCardTitle",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/card/src/lib/hlm-card.ts",
+      "name": "HlmCard",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/checkbox/src/lib/hlm-checkbox.ts",
+      "name": "HlmCheckbox",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-chip-input.ts",
+      "name": "HlmComboboxChipInput",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-chip-remove.ts",
+      "name": "HlmComboboxChipRemove",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-chip.ts",
+      "name": "HlmComboboxChip",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-chips.ts",
+      "name": "HlmComboboxChips",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-content.ts",
+      "name": "HlmComboboxContent",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-empty.ts",
+      "name": "HlmComboboxEmpty",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-group.ts",
+      "name": "HlmComboboxGroup",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-input.ts",
+      "name": "HlmComboboxInput",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-item.ts",
+      "name": "HlmComboboxItem",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-label.ts",
+      "name": "HlmComboboxLabel",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-list.ts",
+      "name": "HlmComboboxList",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-multiple.ts",
+      "name": "HlmComboboxMultiple",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-placeholder.ts",
+      "name": "HlmComboboxPlaceholder",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-portal.ts",
+      "name": "HlmComboboxPortal",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-separator.ts",
+      "name": "HlmComboboxSeparator",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-status.ts",
+      "name": "HlmComboboxStatus",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-trigger.ts",
+      "name": "HlmComboboxTrigger",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-value-template.ts",
+      "name": "HlmComboboxValueTemplate",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-value.ts",
+      "name": "HlmComboboxValue",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox-values.ts",
+      "name": "HlmComboboxValues",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/combobox/src/lib/hlm-combobox.ts",
+      "name": "HlmCombobox",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/command/src/lib/hlm-command-dialog.ts",
+      "name": "HlmCommandDialog",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/command/src/lib/hlm-command-empty-state.ts",
+      "name": "HlmCommandEmptyState",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/command/src/lib/hlm-command-empty.ts",
+      "name": "HlmCommandEmpty",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/command/src/lib/hlm-command-group-label.ts",
+      "name": "HlmCommandGroupLabel",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/command/src/lib/hlm-command-group.ts",
+      "name": "HlmCommandGroup",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/command/src/lib/hlm-command-input.ts",
+      "name": "HlmCommandInput",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/command/src/lib/hlm-command-item.ts",
+      "name": "HlmCommandItem",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/command/src/lib/hlm-command-list.ts",
+      "name": "HlmCommandList",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/command/src/lib/hlm-command-separator.ts",
+      "name": "HlmCommandSeparator",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/command/src/lib/hlm-command-shortcut.ts",
+      "name": "HlmCommandShortcut",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/command/src/lib/hlm-command.ts",
+      "name": "HlmCommand",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/date-picker/src/lib/hlm-date-multi-input.ts",
+      "name": "HlmDateMultiInput",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/date-picker/src/lib/hlm-date-picker-anchor.ts",
+      "name": "HlmDatePickerAnchor",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/date-picker/src/lib/hlm-date-picker-input.ts",
+      "name": "HlmDatePickerInput",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/date-picker/src/lib/hlm-date-picker-multi.ts",
+      "name": "HlmDatePickerMulti",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/date-picker/src/lib/hlm-date-picker-trigger.ts",
+      "name": "HlmDatePickerTrigger",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/date-picker/src/lib/hlm-date-picker.ts",
+      "name": "HlmDatePicker",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/date-picker/src/lib/hlm-date-range-input.ts",
+      "name": "HlmDateRangeInput",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/date-picker/src/lib/hlm-date-range-picker.ts",
+      "name": "HlmDateRangePicker",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/date-picker/src/lib/hlm-month-year-input.ts",
+      "name": "HlmMonthYearInput",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/date-picker/src/lib/hlm-month-year-picker.ts",
+      "name": "HlmMonthYearPicker",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/dialog/src/lib/hlm-dialog-close.ts",
+      "name": "HlmDialogClose",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dialog/src/lib/hlm-dialog-content.ts",
+      "name": "HlmDialogContent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/dialog/src/lib/hlm-dialog-description.ts",
+      "name": "HlmDialogDescription",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dialog/src/lib/hlm-dialog-footer.ts",
+      "name": "HlmDialogFooter",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dialog/src/lib/hlm-dialog-header.ts",
+      "name": "HlmDialogHeader",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dialog/src/lib/hlm-dialog-overlay.ts",
+      "name": "HlmDialogOverlay",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dialog/src/lib/hlm-dialog-portal.ts",
+      "name": "HlmDialogPortal",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dialog/src/lib/hlm-dialog-title.ts",
+      "name": "HlmDialogTitle",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dialog/src/lib/hlm-dialog-trigger.ts",
+      "name": "HlmDialogTrigger",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dialog/src/lib/hlm-dialog.ts",
+      "name": "HlmDialog",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-checkbox-indicator.ts",
+      "name": "HlmDropdownMenuCheckboxIndicator",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-checkbox.ts",
+      "name": "HlmDropdownMenuCheckboxCdk",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-checkbox.ts",
+      "name": "HlmDropdownMenuCheckbox",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-focus-on-hover.ts",
+      "name": "HlmDropdownMenuFocusOnHover",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-group.ts",
+      "name": "HlmDropdownMenuGroup",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-item-sub-indicator.ts",
+      "name": "HlmDropdownMenuItemSubIndicator",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-item.ts",
+      "name": "HlmDropdownMenuItem",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-label.ts",
+      "name": "HlmDropdownMenuLabel",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-radio-indicator.ts",
+      "name": "HlmDropdownMenuRadioIndicator",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-radio.ts",
+      "name": "HlmDropdownMenuRadioCdk",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-radio.ts",
+      "name": "HlmDropdownMenuRadio",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-separator.ts",
+      "name": "HlmDropdownMenuSeparator",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-shortcut.ts",
+      "name": "HlmDropdownMenuShortcut",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-sub-trigger.ts",
+      "name": "HlmDropdownMenuSubTrigger",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-sub.ts",
+      "name": "HlmDropdownMenuSub",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-trigger.ts",
+      "name": "HlmDropdownMenuTrigger",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu.ts",
+      "name": "HlmDropdownMenu",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/empty/src/lib/hlm-empty-content.ts",
+      "name": "HlmEmptyContent",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/empty/src/lib/hlm-empty-description.ts",
+      "name": "HlmEmptyDescription",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/empty/src/lib/hlm-empty-header.ts",
+      "name": "HlmEmptyHeader",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/empty/src/lib/hlm-empty-media.ts",
+      "name": "HlmEmptyMedia",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/empty/src/lib/hlm-empty-title.ts",
+      "name": "HlmEmptyTitle",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/empty/src/lib/hlm-empty.ts",
+      "name": "HlmEmpty",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/field/src/lib/hlm-field-content.ts",
+      "name": "HlmFieldContent",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/field/src/lib/hlm-field-description.ts",
+      "name": "HlmFieldDescription",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/field/src/lib/hlm-field-error.ts",
+      "name": "HlmFieldError",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/field/src/lib/hlm-field-group.ts",
+      "name": "HlmFieldGroup",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/field/src/lib/hlm-field-label.ts",
+      "name": "HlmFieldLabel",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/field/src/lib/hlm-field-legend.ts",
+      "name": "HlmFieldLegend",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/field/src/lib/hlm-field-separator.ts",
+      "name": "HlmFieldSeparator",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/field/src/lib/hlm-field-set.ts",
+      "name": "HlmFieldSet",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/field/src/lib/hlm-field-title.ts",
+      "name": "HlmFieldTitle",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/field/src/lib/hlm-field.ts",
+      "name": "HlmField",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/input/src/lib/hlm-input.ts",
+      "name": "HlmInput",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/input-group/src/lib/hlm-input-group-addon.ts",
+      "name": "HlmInputGroupAddon",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/input-group/src/lib/hlm-input-group-button.ts",
+      "name": "HlmInputGroupButton",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/input-group/src/lib/hlm-input-group-input.ts",
+      "name": "HlmInputGroupInput",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/input-group/src/lib/hlm-input-group-text.ts",
+      "name": "HlmInputGroupText",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/input-group/src/lib/hlm-input-group-textarea.ts",
+      "name": "HlmInputGroupTextarea",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/input-group/src/lib/hlm-input-group.ts",
+      "name": "HlmInputGroup",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/kbd/src/lib/hlm-kbd-group.ts",
+      "name": "HlmKbdGroup",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/kbd/src/lib/hlm-kbd.ts",
+      "name": "HlmKbd",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/label/src/lib/hlm-label.ts",
+      "name": "HlmLabel",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/pagination/src/lib/hlm-numbered-pagination-query-params.ts",
+      "name": "HlmNumberedPaginationQueryParams",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/pagination/src/lib/hlm-numbered-pagination.ts",
+      "name": "HlmNumberedPagination",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/pagination/src/lib/hlm-pagination-content.ts",
+      "name": "HlmPaginationContent",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/pagination/src/lib/hlm-pagination-ellipsis.ts",
+      "name": "HlmPaginationEllipsis",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/pagination/src/lib/hlm-pagination-item.ts",
+      "name": "HlmPaginationItem",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/pagination/src/lib/hlm-pagination-link.ts",
+      "name": "HlmPaginationLink",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/pagination/src/lib/hlm-pagination-next.ts",
+      "name": "HlmPaginationNext",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/pagination/src/lib/hlm-pagination-previous.ts",
+      "name": "HlmPaginationPrevious",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/pagination/src/lib/hlm-pagination.ts",
+      "name": "HlmPagination",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/popover/src/lib/hlm-popover-content.ts",
+      "name": "HlmPopoverContent",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/popover/src/lib/hlm-popover-description.ts",
+      "name": "HlmPopoverDescription",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/popover/src/lib/hlm-popover-header.ts",
+      "name": "HlmPopoverHeader",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/popover/src/lib/hlm-popover-portal.ts",
+      "name": "HlmPopoverPortal",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/popover/src/lib/hlm-popover-title.ts",
+      "name": "HlmPopoverTitle",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/popover/src/lib/hlm-popover-trigger.ts",
+      "name": "HlmPopoverTrigger",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/popover/src/lib/hlm-popover.ts",
+      "name": "HlmPopover",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/progress/src/lib/hlm-progress-indicator.ts",
+      "name": "HlmProgressIndicator",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/progress/src/lib/hlm-progress.ts",
+      "name": "HlmProgress",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/radio-group/src/lib/hlm-radio-group.ts",
+      "name": "HlmRadioGroup",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/radio-group/src/lib/hlm-radio-indicator.ts",
+      "name": "HlmRadioIndicator",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/radio-group/src/lib/hlm-radio.ts",
+      "name": "HlmRadio",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/scroll-area/src/lib/hlm-scroll-area.ts",
+      "name": "HlmScrollArea",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/select/src/lib/hlm-select-content.ts",
+      "name": "HlmSelectContent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/select/src/lib/hlm-select-group.ts",
+      "name": "HlmSelectGroup",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/select/src/lib/hlm-select-item.ts",
+      "name": "HlmSelectItem",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/select/src/lib/hlm-select-label.ts",
+      "name": "HlmSelectLabel",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/select/src/lib/hlm-select-multiple.ts",
+      "name": "HlmSelectMultiple",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/select/src/lib/hlm-select-placeholder.ts",
+      "name": "HlmSelectPlaceholder",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/select/src/lib/hlm-select-portal.ts",
+      "name": "HlmSelectPortal",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/select/src/lib/hlm-select-scroll-down.ts",
+      "name": "HlmSelectScrollDown",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/select/src/lib/hlm-select-scroll-up.ts",
+      "name": "HlmSelectScrollUp",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/select/src/lib/hlm-select-separator.ts",
+      "name": "HlmSelectSeparator",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/select/src/lib/hlm-select-trigger.ts",
+      "name": "HlmSelectTrigger",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/select/src/lib/hlm-select-value-template.ts",
+      "name": "HlmSelectValueTemplate",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/select/src/lib/hlm-select-value.ts",
+      "name": "HlmSelectValue",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/select/src/lib/hlm-select-values-content.ts",
+      "name": "HlmSelectValuesContent",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/select/src/lib/hlm-select-values.ts",
+      "name": "HlmSelectValues",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/select/src/lib/hlm-select.ts",
+      "name": "HlmSelect",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/separator/src/lib/hlm-separator.ts",
+      "name": "HlmSeparator",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sheet/src/lib/hlm-sheet-close.ts",
+      "name": "HlmSheetClose",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sheet/src/lib/hlm-sheet-content.ts",
+      "name": "HlmSheetContent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/sheet/src/lib/hlm-sheet-description.ts",
+      "name": "HlmSheetDescription",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sheet/src/lib/hlm-sheet-footer.ts",
+      "name": "HlmSheetFooter",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sheet/src/lib/hlm-sheet-header.ts",
+      "name": "HlmSheetHeader",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sheet/src/lib/hlm-sheet-overlay.ts",
+      "name": "HlmSheetOverlay",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sheet/src/lib/hlm-sheet-portal.ts",
+      "name": "HlmSheetPortal",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sheet/src/lib/hlm-sheet-title.ts",
+      "name": "HlmSheetTitle",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sheet/src/lib/hlm-sheet-trigger.ts",
+      "name": "HlmSheetTrigger",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sheet/src/lib/hlm-sheet.ts",
+      "name": "HlmSheet",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-content.ts",
+      "name": "HlmSidebarContent",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-footer.ts",
+      "name": "HlmSidebarFooter",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-group-action.ts",
+      "name": "HlmSidebarGroupAction",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-group-content.ts",
+      "name": "HlmSidebarGroupContent",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-group-label.ts",
+      "name": "HlmSidebarGroupLabel",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-group.ts",
+      "name": "HlmSidebarGroup",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-header.ts",
+      "name": "HlmSidebarHeader",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-input.ts",
+      "name": "HlmSidebarInput",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-inset.ts",
+      "name": "HlmSidebarInset",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-menu-action.ts",
+      "name": "HlmSidebarMenuAction",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-menu-badge.ts",
+      "name": "HlmSidebarMenuBadge",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-menu-button.ts",
+      "name": "HlmSidebarMenuButton",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-menu-item.ts",
+      "name": "HlmSidebarMenuItem",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-menu-skeleton.ts",
+      "name": "HlmSidebarMenuSkeleton",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-menu-sub-button.ts",
+      "name": "HlmSidebarMenuSubButton",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-menu-sub-item.ts",
+      "name": "HlmSidebarMenuSubItem",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-menu-sub.ts",
+      "name": "HlmSidebarMenuSub",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-menu.ts",
+      "name": "HlmSidebarMenu",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-rail.ts",
+      "name": "HlmSidebarRail",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-separator.ts",
+      "name": "HlmSidebarSeparator",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-trigger.ts",
+      "name": "HlmSidebarTrigger",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar-wrapper.ts",
+      "name": "HlmSidebarWrapper",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/sidebar/src/lib/hlm-sidebar.ts",
+      "name": "HlmSidebar",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/skeleton/src/lib/hlm-skeleton.ts",
+      "name": "HlmSkeleton",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/slider/src/lib/hlm-slider.ts",
+      "name": "HlmSlider",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/sonner/src/lib/hlm-toaster.ts",
+      "name": "HlmToaster",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/spinner/src/lib/hlm-spinner.ts",
+      "name": "HlmSpinner",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/switch/src/lib/hlm-switch-thumb.ts",
+      "name": "HlmSwitchThumb",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/switch/src/lib/hlm-switch.ts",
+      "name": "HlmSwitch",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
+      "name": "HlmTableContainer",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
+      "name": "HlmTable",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
+      "name": "HlmTHead",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
+      "name": "HlmTBody",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
+      "name": "HlmTFoot",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
+      "name": "HlmTr",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
+      "name": "HlmTh",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
+      "name": "HlmTd",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
+      "name": "HlmCaption",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/tabs/src/lib/hlm-tabs-content-lazy.ts",
+      "name": "HlmTabsContentLazy",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/tabs/src/lib/hlm-tabs-content.ts",
+      "name": "HlmTabsContent",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/tabs/src/lib/hlm-tabs-list.ts",
+      "name": "HlmTabsList",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/tabs/src/lib/hlm-tabs-paginated-list.ts",
+      "name": "HlmTabsPaginatedList",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/tabs/src/lib/hlm-tabs-trigger.ts",
+      "name": "HlmTabsTrigger",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/tabs/src/lib/hlm-tabs.ts",
+      "name": "HlmTabs",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/textarea/src/lib/hlm-textarea.ts",
+      "name": "HlmTextarea",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/toggle/src/lib/hlm-toggle.ts",
+      "name": "HlmToggle",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/toggle-group/src/lib/hlm-toggle-group-item.ts",
+      "name": "HlmToggleGroupItem",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/toggle-group/src/lib/hlm-toggle-group.ts",
+      "name": "HlmToggleGroup",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/tooltip/src/lib/hlm-tooltip.ts",
+      "name": "HlmTooltip",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/hoja/hoja.ts",
+      "name": "HojaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/icon/icon.ts",
+      "name": "IconComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/icon/logo-de-arranque.ts",
+      "name": "LogoDeArranqueComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/icon-picker/icon-picker.ts",
+      "name": "IconPickerComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/indicador/indicador.ts",
+      "name": "IndicadorComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/kpi/kpi.ts",
+      "name": "KpiComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/kpi-grid/kpi-grid.ts",
+      "name": "KpiGridComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/lista-y-detalle/detalle.ts",
+      "name": "DetalleComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/lista-y-detalle/lista-y-detalle.ts",
+      "name": "ListaYDetalleComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/logo/logo.ts",
+      "name": "LogoComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/monto-input/monto-input.directive.ts",
+      "name": "MontoInputDirective",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/numeric-input/numeric-input.directive.ts",
+      "name": "NumericInputDirective",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/option-row/option-row.ts",
+      "name": "OptionRowComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/overlay/fin-acciones.ts",
+      "name": "FinAcciones",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/overlay/overlay.ts",
+      "name": "OverlayComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/pager/pager.ts",
+      "name": "PagerComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/panel-derecho/panel-derecho.ts",
+      "name": "PanelDerechoComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/panel-derecho/panel-derecho.ts",
+      "name": "PanelSeccionComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/saldo-no-confirmado/saldo-no-confirmado.ts",
+      "name": "SaldoNoConfirmadoComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/search-field/search-field.ts",
+      "name": "SearchFieldComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/segmented/segmented.ts",
+      "name": "SegmentedComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/select/select.ts",
+      "name": "UiSelectComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/select-or-create/boton-de-alta.ts",
+      "name": "BotonDeAltaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/select-or-create/boton-de-alta.ts",
+      "name": "CancelarConEscape",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/select-or-create/select-or-create.ts",
+      "name": "UiSelectOrCreateComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/selector-periodo/selector-periodo.ts",
+      "name": "SelectorPeriodoComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/sheet-panel/sheet-panel.ts",
+      "name": "SheetPanelComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/sin-acceso/sin-acceso.ts",
+      "name": "SinAccesoComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/skeleton/skeleton.ts",
+      "name": "SkeletonComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/table-zone/table-zone.ts",
+      "name": "TableZoneComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/tarjeta-destacada/tarjeta-destacada.ts",
+      "name": "TarjetaDestacadaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/tira-de-pestanas/tira-de-pestanas.ts",
+      "name": "TiraDePestanasDirective",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/zona-de-carga/zona-de-carga.ts",
+      "name": "ZonaDeCargaComponent",
+      "kind": "Component"
+    }
+  ]
+}
