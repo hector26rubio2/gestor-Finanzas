@@ -1,6 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideGlobe, lucideMonitor, lucideMoon, lucideSun, lucideSunMoon } from '@ng-icons/lucide';
 import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon';
 import { PreferencesFachada, type Seccion } from '../preferences-fachada';
@@ -16,9 +14,7 @@ import { PerfilDeUsuarioComponent } from '../partes/perfil-de-usuario';
     IconComponent,
     ListaDeSeccionesComponent,
     PerfilDeUsuarioComponent,
-    NgIcon,
   ],
-  providers: [provideIcons({ lucideGlobe, lucideMonitor, lucideMoon, lucideSun, lucideSunMoon })],
   host: { class: 'flex min-w-0 flex-col gap-4', 'data-slot': 'preferencias-movil' },
   template: `
     <app-perfil-de-usuario [conChevron]="true" />
@@ -34,7 +30,7 @@ import { PerfilDeUsuarioComponent } from '../partes/perfil-de-usuario';
         (click)="hojaDeIdioma.set(true)"
       >
         <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary">
-          <ng-icon name="lucideGlobe" size="20" />
+          <fin-icon name="globe" class="[--icon-size:20px]" />
         </span>
         <strong class="min-w-0 flex-1 truncate">{{ fachada.i18n.t('preferences.language.label') }}</strong>
         <span class="max-w-[9rem] truncate text-sm font-semibold text-muted-foreground">
@@ -45,7 +41,7 @@ import { PerfilDeUsuarioComponent } from '../partes/perfil-de-usuario';
       <div class="flex flex-col gap-3 border-t border-border px-4 py-3" data-tour="preferencias-tema">
         <div class="flex items-center gap-3">
           <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary">
-            <ng-icon name="lucideSunMoon" size="20" />
+            <fin-icon name="sunMoon" class="[--icon-size:20px]" />
           </span>
           <strong>{{ fachada.i18n.t('preferences.quick.theme') }}</strong>
         </div>
@@ -66,7 +62,7 @@ import { PerfilDeUsuarioComponent } from '../partes/perfil-de-usuario';
               [disabled]="!fachada.can(fachada.P.preferencias.editar)"
               (click)="elegirModo(modo.valor)"
             >
-              <ng-icon [name]="modo.icono" size="20" />
+              <fin-icon [name]="modo.icono" class="[--icon-size:20px]" />
               {{ fachada.i18n.t(modo.etiqueta) }}
             </button>
           }
@@ -121,9 +117,9 @@ export class PreferencesMovilComponent {
   protected readonly fachada = inject(PreferencesFachada);
   protected readonly hojaDeIdioma = signal(false);
   protected readonly modos = [
-    { valor: 'light', icono: 'lucideSun', etiqueta: 'preferences.quick.light' },
-    { valor: 'dark', icono: 'lucideMoon', etiqueta: 'preferences.quick.dark' },
-    { valor: 'system', icono: 'lucideMonitor', etiqueta: 'preferences.quick.system' },
+    { valor: 'light', icono: 'sun', etiqueta: 'preferences.quick.light' },
+    { valor: 'dark', icono: 'moon', etiqueta: 'preferences.quick.dark' },
+    { valor: 'system', icono: 'monitor', etiqueta: 'preferences.quick.system' },
   ] as const;
   protected readonly seccionesVisuales: readonly Seccion[] = ['appearance', 'studio'];
   protected readonly seccionesNoVisuales: readonly Seccion[] = [

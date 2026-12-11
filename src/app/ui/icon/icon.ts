@@ -69,6 +69,14 @@ import {
   lucideUtensils,
   lucideWallet,
   lucidePalette,
+  lucideDatabase,
+  lucideGlobe,
+  lucideMonitor,
+  lucideMoon,
+  lucidePaintbrush,
+  lucideRuler,
+  lucideSun,
+  lucideSunMoon,
   lucideX,
 } from '@ng-icons/lucide';
 
@@ -146,6 +154,16 @@ const ICONOS = {
   eyeOff: 'lucideEyeOff',
   arrowDown: 'lucideArrowDown',
   arrowUp: 'lucideArrowUp',
+  globe: 'lucideGlobe',
+  sun: 'lucideSun',
+  moon: 'lucideMoon',
+  monitor: 'lucideMonitor',
+  sunMoon: 'lucideSunMoon',
+  database: 'lucideDatabase',
+  piggyBank: 'lucidePiggyBank',
+  graduationCap: 'lucideGraduationCap',
+  paintbrush: 'lucidePaintbrush',
+  ruler: 'lucideRuler',
 } as const;
 
 export type IconName = keyof typeof ICONOS;
@@ -219,6 +237,14 @@ const REGISTRO = {
   lucideUtensils,
   lucideWallet,
   lucidePalette,
+  lucideDatabase,
+  lucideGlobe,
+  lucideMonitor,
+  lucideMoon,
+  lucidePaintbrush,
+  lucideRuler,
+  lucideSun,
+  lucideSunMoon,
   lucideX,
 };
 

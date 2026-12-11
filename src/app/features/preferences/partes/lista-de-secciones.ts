@@ -1,29 +1,18 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import {
-  lucideDatabase,
-  lucideGraduationCap,
-  lucidePencilRuler,
-  lucidePiggyBank,
-  lucideSwatchBook,
-} from '@ng-icons/lucide';
-import { IconComponent } from '@ui/icon';
+import { IconComponent, type IconName } from '@ui/icon';
 import { PreferencesFachada, Seccion } from '../preferences-fachada';
 
-const ICONO_MOVIL: Readonly<Record<string, string>> = {
-  appearance: 'lucideSwatchBook',
-  studio: 'lucidePencilRuler',
-  budgets: 'lucidePiggyBank',
-  data: 'lucideDatabase',
-  tutorial: 'lucideGraduationCap',
+const ICONO_MOVIL: Readonly<Record<string, IconName>> = {
+  appearance: 'paintbrush',
+  studio: 'ruler',
+  budgets: 'piggyBank',
+  data: 'database',
+  tutorial: 'graduationCap',
 };
 
 @Component({
   selector: 'app-lista-de-secciones',
-  imports: [IconComponent, NgIcon],
-  providers: [
-    provideIcons({ lucideDatabase, lucideGraduationCap, lucidePencilRuler, lucidePiggyBank, lucideSwatchBook }),
-  ],
+  imports: [IconComponent],
   host: { class: 'block min-w-0', 'data-slot': 'lista-de-secciones' },
   template: `
     <nav [attr.aria-label]="fachada.i18n.t('preferences.sections.ariaLabel')" data-tour="preferencias-secciones">
@@ -39,7 +28,7 @@ const ICONO_MOVIL: Readonly<Record<string, string>> = {
             >
               <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-primary">
                 @if (movil() && iconoPropio(item.id); as propio) {
-                  <ng-icon [name]="propio" size="20" />
+                  <fin-icon [name]="propio" class="[--icon-size:20px]" />
                 } @else {
                   <fin-icon [name]="item.icon" />
                 }
@@ -66,7 +55,7 @@ export class ListaDeSeccionesComponent {
     this.fachada.secciones().filter((item) => !this.ocultas().includes(item.id as Seccion)),
   );
 
-  protected iconoPropio(id: string): string | null {
+  protected iconoPropio(id: string): IconName | null {
     return ICONO_MOVIL[id] ?? null;
   }
 }
