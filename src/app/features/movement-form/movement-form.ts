@@ -1,7 +1,7 @@
 import { IconComponent } from '@ui/icon/icon';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
-import { Component, ElementRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session/permissions';
@@ -26,6 +26,8 @@ import { AsyncActionService } from '@core/utils/async-action.service';
 import { baseCurrency, opcionesDeMoneda } from '@core/utils/money';
 import { Movement } from '@core/state/view-model';
 import { intencionDelFormulario } from './intencion-del-formulario';
+import { masOpcionesAbiertas } from './mas-opciones';
+import { tipoInicial } from './tipo-inicial';
 
 const MOVEMENT_KINDS = ['', 'income', 'expense', 'payment'] as const;
 const MOVEMENT_OPERATION_TYPES = [
@@ -144,6 +146,7 @@ export class MovementFormComponent {
   readonly saveActionKey = 'movement:save';
   private readonly pantalla = inject(Pantalla);
   readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
+  readonly masAbierto = signal(false);
 
   readonly types = computed<readonly SegmentedOption[]>(() =>
     [
@@ -175,8 +178,9 @@ export class MovementFormComponent {
   constructor() {
     const context = this.store.form()!;
     const m = context.movement;
+    const kindInicial = tipoInicial(context.kind, !!m, this.movil());
     this.model = {
-      kind: isMovementKind(context.kind) ? context.kind : '',
+      kind: isMovementKind(kindInicial) ? kindInicial : '',
       date: m?.date ?? this.store.hoy(),
       time: m?.hora ?? '',
       accountId: context.accountId ?? m?.accountId ?? this.cuentaPredeterminada(),
@@ -202,6 +206,14 @@ export class MovementFormComponent {
       originalAmount: m?.originalAmount ?? 0,
       ...tasaGuardada(m),
     };
+    this.masAbierto.set(masOpcionesAbiertas(this.model, {}));
+    effect(() => {
+      if (masOpcionesAbiertas({}, this.errores.porCampo())) this.masAbierto.set(true);
+    });
+  }
+
+  alAlternarMasOpciones(evento: Event): void {
+    if (evento.target instanceof HTMLDetailsElement) this.masAbierto.set(evento.target.open);
   }
 
   private permitida(operacion: MovementOperationType): boolean {

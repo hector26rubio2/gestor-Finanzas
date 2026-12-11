@@ -1,4 +1,4 @@
-import { Component, Input, inject, signal } from '@angular/core';
+import { Component, Input, computed, inject, signal } from '@angular/core';
 import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
 import { I18nService } from '@core/i18n';
 import { AppStore } from '@core/state/store';
@@ -11,6 +11,11 @@ import { BotonDeAltaComponent, CancelarConEscape } from '@ui/select-or-create';
 import { P } from '@core/session/permissions';
 import { CAPABILITIES } from '@core/state/store';
 import { CatalogCommands } from '@core/state/catalog-commands';
+import { ErroresDeFormulario } from '@ui/field';
+import { IconComponent } from '@ui/icon/icon';
+import { Pantalla } from '@ui/pantalla';
+import { IconoDeMovimientoComponent, ClaseDeMovimiento } from '@shared/movements';
+import { categoriasDeAtajo } from '../categorias-de-atajo';
 
 @Component({
   selector: 'fin-movement-category-field',
@@ -22,6 +27,8 @@ import { CatalogCommands } from '@core/state/catalog-commands';
     HlmInput,
     BotonDeAltaComponent,
     CancelarConEscape,
+    IconComponent,
+    IconoDeMovimientoComponent,
   ],
   templateUrl: './category-field.html',
   host: { style: 'display: contents' },
@@ -38,6 +45,36 @@ export class MovementCategoryFieldComponent {
   readonly creando = signal(false);
   readonly nombreNuevo = signal('');
   readonly guardando = signal(false);
+  readonly mostrarTodas = signal(false);
+  private readonly pantalla = inject(Pantalla);
+  private readonly errores = inject(ErroresDeFormulario, { optional: true });
+  readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
+
+  clase(): ClaseDeMovimiento {
+    return this.kind === 'income' ? 'ingreso' : 'gasto';
+  }
+
+  atajo(): readonly string[] {
+    const disponibles = buildCategoryOptions(this.kind, this.store.categories()).map((opcion) => opcion.value);
+    return categoriasDeAtajo(disponibles, this.store.data().movements, this.kind, String(this.model['category'] ?? ''));
+  }
+
+  iconoDe(nombre: string): string {
+    return this.store.categories().find((categoria) => categoria.name === nombre)?.icon ?? 'tag';
+  }
+
+  colorDe(nombre: string): string | null {
+    return this.store.categories().find((categoria) => categoria.name === nombre)?.color ?? null;
+  }
+
+  mensaje(): string {
+    return this.errores?.de('category') ?? '';
+  }
+
+  elegir(nombre: string): void {
+    this.errores?.limpiar('category');
+    this.model['category'] = nombre;
+  }
 
   puedeCrear(): boolean {
     return this.caps.allows(P.cuentas.categorias.crear);

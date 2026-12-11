@@ -1,3 +1,70 @@
+@if (movil()) {
+<div class="flex min-w-0 flex-col gap-3" data-tour="form-categoria" data-slot="categorias-iconos">
+  <div class="flex items-center justify-between gap-2">
+    <span class="text-xs font-medium text-muted-foreground" id="categoria-movil-etiqueta"
+      >{{ i18n.t('form.movement.field.category') }}</span
+    >
+    @if (puedeCrear()) {
+    <fin-boton-de-alta
+      class="[&_button]:size-11"
+      data-tour="form-categoria-nueva"
+      [etiqueta]="i18n.t('form.movement.category.add')"
+      [abierto]="creando()"
+      (alternar)="creando.set(!creando())"
+    />
+    }
+  </div>
+  <div
+    role="radiogroup"
+    aria-labelledby="categoria-movil-etiqueta"
+    class="grid grid-cols-4 gap-x-2 gap-y-3"
+    [attr.aria-invalid]="mensaje() ? true : null"
+  >
+    @for (nombre of atajo(); track nombre) { @let activa = model['category'] === nombre;
+    <button
+      type="button"
+      role="radio"
+      class="flex min-h-11 min-w-0 flex-col items-center gap-1.5 rounded-xl p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      [class]="activa ? 'bg-accent ring-2 ring-primary' : 'hover:bg-muted'"
+      [attr.aria-checked]="activa"
+      data-slot="categoria-icono"
+      (click)="elegir(nombre)"
+    >
+      <fin-icono-de-movimiento
+        [clase]="clase()"
+        [icono]="iconoDe(nombre)"
+        [color]="colorDe(nombre)"
+        [cuadrado]="true"
+        [grande]="true"
+      />
+      <span class="line-clamp-2 w-full text-center text-xs leading-tight break-words">{{ nombre }}</span>
+    </button>
+    }
+    <button
+      type="button"
+      class="flex min-h-11 min-w-0 flex-col items-center gap-1.5 rounded-xl p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring hover:bg-muted"
+      data-slot="categoria-mas"
+      [attr.aria-expanded]="mostrarTodas()"
+      (click)="mostrarTodas.set(!mostrarTodas())"
+    >
+      <span class="grid size-12 place-items-center rounded-xl bg-muted text-lg text-muted-foreground"
+        ><fin-icon name="more"
+      /></span>
+      <span class="w-full text-center text-xs leading-tight">{{ i18n.t('form.movement.category.more') }}</span>
+    </button>
+  </div>
+  @if (mostrarTodas()) {
+  <fin-select
+    name="category"
+    [(ngModel)]="model['category']"
+    [options]="categoryOptions()"
+    [ariaLabel]="i18n.t('form.movement.field.category')"
+  />
+  } @if (mensaje()) {
+  <p class="text-xs text-destructive" role="alert">{{ mensaje() }}</p>
+  }
+</div>
+} @else {
 <fin-field data-tour="form-categoria" campo="category" [label]="i18n.t('form.movement.field.category')">
   <div class="flex items-center gap-2">
     <fin-select
@@ -17,7 +84,7 @@
     }
   </div>
 </fin-field>
-@if (creando()) {
+} @if (creando()) {
 <fin-field
   finCancelarConEscape
   (cancelar)="creando.set(false)"

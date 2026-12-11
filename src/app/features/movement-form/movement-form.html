@@ -58,7 +58,7 @@
       <fin-movement-counterparty-field [model]="model" [scope]="alcance" />
       } @if (vis.showCategory) {
       <fin-movement-category-field [model]="model" [kind]="model['kind']" />
-      } @if (vis.showAttribution) {
+      } @if (vis.showAttribution && !movil()) {
       <fin-movement-attribution-field [model]="model" />
       } @if (vis.showBorrowedCardName) {
       <fin-field data-tour="form-tarjeta-prestada" [label]="i18n.t('form.movement.field.borrowedCardName')">
@@ -76,9 +76,9 @@
         [showProduct]="vis.showLoanProduct"
         [showCardMode]="vis.showCardMode"
       />
-      } @if (vis.showRecurrence) {
+      } @if (vis.showRecurrence && !movil()) {
       <fin-movement-recurrence-fields [model]="model" />
-      } @if (vis.showInstallments) {
+      } @if (vis.showInstallments && !movil()) {
       <fin-movement-installment-fields [model]="model" [currentEditable]="vis.installmentCurrentEditable" />
       } @if (vis.showPurchaseCurrency) {
       <fin-field data-tour="form-moneda-compra" [label]="i18n.t('form.movement.field.purchaseCurrency')">
@@ -101,6 +101,30 @@
       >
         <input hlmInput type="text" name="description" [(ngModel)]="model['description']" required />
       </fin-field>
+      @if (movil() && (vis.showAttribution || vis.showRecurrence || vis.showInstallments)) {
+      <details
+        class="group col-span-full rounded-card border border-border bg-card"
+        data-slot="mas-opciones"
+        [open]="masAbierto()"
+        (toggle)="alAlternarMasOpciones($event)"
+      >
+        <summary
+          class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+        >
+          {{ i18n.t('form.movement.moreOptions') }}
+          <fin-icon name="chevronDown" class="transition-transform group-open:rotate-180" />
+        </summary>
+        <div class="grid grid-cols-1 gap-4 p-3 pt-1">
+          @if (vis.showAttribution) {
+          <fin-movement-attribution-field [model]="model" />
+          } @if (vis.showRecurrence) {
+          <fin-movement-recurrence-fields [model]="model" />
+          } @if (vis.showInstallments) {
+          <fin-movement-installment-fields [model]="model" [currentEditable]="vis.installmentCurrentEditable" />
+          }
+        </div>
+      </details>
+      }
     </div>
     } @if (error()) {
     <p class="text-destructive" role="alert">{{ error() }}</p>

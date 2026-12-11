@@ -11,6 +11,7 @@ import { AppStore, CatalogCommands, MovementCommands, type Movement } from '@cor
 import { ApiRequestError } from '@core/http/api-http-client';
 import { MovementFormComponent } from './movement-form';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
 
 function prepararFormulario() {
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'http://api.test' };
@@ -18,6 +19,7 @@ function prepararFormulario() {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
+      pantallaDe('amplio'),
       { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
       { provide: FinanceApiClient, useValue: { dashboard: vi.fn(() => of(null)) } },
     ],
@@ -122,6 +124,7 @@ describe('formulario de movimiento: crear cuenta al vuelo', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        pantallaDe('amplio'),
         { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
         { provide: FinanceApiClient, useValue: { dashboard: vi.fn(() => of(null)) } },
         { provide: ExchangeRatesApi, useValue: { exchangeRate: () => of(null) } },

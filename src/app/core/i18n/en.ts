@@ -2415,6 +2415,10 @@ export default {
   'form.movement.placeholder.borrowedCardName': "E.g. Andrés's Davivienda Mastercard",
   'form.movement.account.addAccount': 'New account',
   'form.movement.account.addCard': 'New card',
+  'form.movement.date.other': 'Other date',
+  'form.movement.time.add': '+ Add time',
+  'form.movement.category.more': 'More',
+  'form.movement.moreOptions': 'More options',
   'form.movement.category.add': 'New category',
   'form.movement.operationType.expense.borrowedCard': 'Purchase with a borrowed card',
   'form.movement.operationHint.expense.borrowedCard':

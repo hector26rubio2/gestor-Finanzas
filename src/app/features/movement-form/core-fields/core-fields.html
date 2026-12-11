@@ -1,3 +1,90 @@
+@if (movil()) {
+<div
+  class="order-first rounded-card bg-accent p-4 [&_label]:items-center [&_[role=alert]]:text-center"
+  data-slot="monto-destacado"
+>
+  <fin-field data-tour="form-monto" campo="amount" [label]="i18n.t('form.field.amount')">
+    <span class="flex min-w-0 items-baseline justify-center gap-2">
+      <span class="text-sm font-medium text-muted-foreground" data-slot="moneda-del-monto">{{ monedaDelMonto() }}</span>
+      <input
+        hlmInput
+        finMonto
+        name="amount"
+        placeholder="0"
+        class="h-14 w-auto max-w-full min-w-[1ch] border-0! bg-transparent! p-0 text-center text-4xl! font-bold! tabular-nums shadow-none! [field-sizing:content] focus-visible:ring-0!"
+        [(ngModel)]="model['amount']"
+        required
+      />
+    </span>
+  </fin-field>
+</div>
+<div class="flex min-w-0 flex-col gap-2" data-tour="form-fecha" data-slot="fecha-y-hora">
+  <span class="text-xs font-medium text-muted-foreground" id="fecha-movil-etiqueta"
+    >{{ i18n.t('form.movement.field.date') }}</span
+  >
+  <div role="group" aria-labelledby="fecha-movil-etiqueta" class="flex flex-wrap gap-2" data-slot="chips-de-fecha">
+    <fin-chip-filtro [activo]="chipActivo() === 'hoy'" (pulsado)="elegirChip('hoy')"
+      >{{ i18n.t('day.today') }}</fin-chip-filtro
+    >
+    <fin-chip-filtro [activo]="chipActivo() === 'ayer'" (pulsado)="elegirChip('ayer')"
+      >{{ i18n.t('day.yesterday') }}</fin-chip-filtro
+    >
+    <fin-chip-filtro [activo]="chipActivo() === 'otra'" (pulsado)="elegirOtraFecha()"
+      >{{ i18n.t('form.movement.date.other') }}</fin-chip-filtro
+    >
+  </div>
+  @if (chipActivo() === 'otra') {
+  <fin-field campo="date" [label]="i18n.t('form.movement.date.other')">
+    <fin-date-field name="date" [max]="hoy" [(ngModel)]="model['date']" required />
+  </fin-field>
+  } @if (admiteHora()) { @if (horaVisible()) {
+  <fin-field data-tour="form-hora" [label]="i18n.t('form.movement.field.time')">
+    <input hlmInput type="time" name="time" class="w-full" [(ngModel)]="model['time']" />
+  </fin-field>
+  } @else {
+  <button
+    hlmBtn
+    variant="ghost"
+    type="button"
+    class="min-h-11 justify-start px-0 text-primary"
+    data-slot="anadir-hora"
+    (click)="mostrarHora()"
+  >
+    {{ i18n.t('form.movement.time.add') }}
+  </button>
+  } }
+</div>
+@if (showAccount()) {
+<fin-chips-de-cuenta
+  data-tour="form-cuenta"
+  campo="accountId"
+  [etiqueta]="sourceAccountLabel()"
+  [opciones]="cuentasElegibles()"
+  [valor]="model['accountId']"
+  (elegida)="model['accountId'] = $event"
+>
+  <fin-crear-cuenta-al-vuelo
+    dataTour="form-cuenta-nueva"
+    [propuesta]="propuestaOrigen()"
+    (creada)="elegirCuenta('accountId', $event)"
+  />
+</fin-chips-de-cuenta>
+} @if (showTargetAccount()) {
+<fin-chips-de-cuenta
+  data-tour="form-cuenta-destino"
+  campo="targetId"
+  [etiqueta]="targetAccountLabel()"
+  [opciones]="cuentasDestino()"
+  [valor]="model['targetId']"
+  (elegida)="model['targetId'] = $event"
+>
+  <fin-crear-cuenta-al-vuelo
+    dataTour="form-cuenta-destino-nueva"
+    [propuesta]="propuestaDestino()"
+    (creada)="elegirCuenta('targetId', $event)"
+  />
+</fin-chips-de-cuenta>
+} } @else {
 <div class="flex min-w-0 items-start gap-3" data-slot="fecha-y-hora">
   <div class="min-w-0 flex-1">
     <fin-field data-tour="form-fecha" campo="date" [label]="i18n.t('form.movement.field.date')">
@@ -12,10 +99,7 @@
   </div>
   }
 </div>
-<div
-  [class]="movil() ? 'order-first rounded-card bg-accent p-4 [&_input]:h-14 [&_input]:text-center [&_input]:text-3xl! [&_input]:font-bold! [&_input]:tabular-nums' : 'contents'"
-  [attr.data-slot]="movil() ? 'monto-destacado' : null"
->
+<div class="contents">
   <fin-field data-tour="form-monto" campo="amount" [label]="i18n.t('form.field.amount')">
     <input hlmInput finMonto name="amount" [(ngModel)]="model['amount']" required />
   </fin-field>
@@ -54,4 +138,4 @@
     />
   </div>
 </fin-field>
-}
+} }
