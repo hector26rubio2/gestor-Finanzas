@@ -1,7 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { ponerAccionDeCabecera } from '@shared/header-actions.service';
 import { DateFieldComponent } from '@ui/date-field';
+import { EncabezadoSeccionComponent } from '@ui/encabezado-seccion';
 import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon/icon';
 import { SegmentedComponent } from '@ui/segmented';
@@ -18,6 +20,7 @@ import { VistaDeCalendarioComponent } from '../partes/vista-de-calendario';
     FormsModule,
     HlmButton,
     DateFieldComponent,
+    EncabezadoSeccionComponent,
     HojaComponent,
     IconComponent,
     SegmentedComponent,
@@ -37,6 +40,14 @@ export class CalendarMovilComponent {
   protected readonly opcionesDeVista = computed(() =>
     this.fachada.calendarViews().map((vista) => ({ value: vista.value, label: vista.label })),
   );
+  constructor() {
+    ponerAccionDeCabecera(() => ({
+      icono: 'filter',
+      etiqueta: this.fachada.i18n.t('calendar.mobile.viewOptions'),
+      ejecutar: () => this.hojaDeVista.set(true),
+    }));
+  }
+
   protected elegirVista(valor: string): void {
     this.fachada.setCalendarView(valor as 'day' | 'week' | 'month' | 'year');
   }

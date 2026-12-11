@@ -27,22 +27,10 @@
     >
       <fin-icon name="next" />
     </button>
-    <button
-      hlmBtn
-      variant="outline"
-      size="icon"
-      type="button"
-      class="size-11 shrink-0 rounded-full p-0"
-      data-slot="abrir-vista"
-      [attr.aria-label]="fachada.i18n.t('calendar.mobile.viewOptions')"
-      (click)="hojaDeVista.set(true)"
-    >
-      <fin-icon name="settings" />
-    </button>
   </header>
 
   <section
-    class="flex min-h-0 min-w-0 flex-col rounded-card border border-border bg-card p-2 shadow-card"
+    class="flex min-h-0 min-w-0 flex-col rounded-card bg-card p-2 shadow-card"
     [class]="fachada.calendarView() === 'day' || fachada.calendarView() === 'week' ? 'h-[min(58dvh,480px)]' : ''"
     data-slot="calendario"
   >
@@ -50,9 +38,11 @@
   </section>
 
   @if (fachada.calendarView() === 'month') {
-  <section class="grid min-w-0 gap-2" data-slot="dia-del-mes">
-    <h2 class="text-base font-bold">{{ fachada.i18n.t('calendar.panel.label') }}</h2>
-    <app-dia-elegido [limite]="3" />
+  <section class="grid min-w-0 gap-1" data-slot="dia-del-mes">
+    <fin-encabezado-seccion [titulo]="fachada.i18n.t('calendar.panel.label')" />
+    <div class="rounded-card bg-card p-3 shadow-card">
+      <app-dia-elegido [limite]="3" [estadoVacio]="true" />
+    </div>
   </section>
   }
 
@@ -63,13 +53,14 @@
     [hayDatos]="fachada.hayAgenda()"
     [vacioEnContenido]="true"
   >
-    <div data-tour="calendario-agenda" class="grid min-w-0" data-slot="obligaciones">
+    <div data-tour="calendario-agenda" class="grid min-w-0 gap-4" data-slot="obligaciones">
       @if (fachada.hayPendientes()) {
       <app-obligaciones-de-calendario
         tour="calendario-pendientes"
         [titulo]="fachada.i18n.t('calendar.agenda.pending')"
         [entradas]="fachada.agendaPendiente()"
         [limite]="3"
+        [tarjeta]="true"
       />
       }
       <app-obligaciones-de-calendario
@@ -79,22 +70,22 @@
         [entradas]="fachada.agendaProxima()"
         [limite]="4"
         [textoVacio]="fachada.hayProximos() ? '' : fachada.i18n.t('calendar.agenda.empty')"
+        [tarjeta]="true"
       />
     </div>
   </fin-zona-de-carga>
 
   <button
-    hlmBtn
-    variant="outline"
     type="button"
-    class="min-h-11 justify-between"
+    class="flex min-h-14 w-full items-center gap-3 rounded-card bg-card px-3 py-2 text-start shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     data-slot="abrir-recurrentes"
     (click)="hojaDeRecurrentes.set(true)"
   >
-    <span class="flex items-center gap-2"
-      ><fin-icon name="repeat" />{{ fachada.i18n.t('calendar.recurring.title') }}</span
-    >
-    <fin-icon name="next" />
+    <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary" aria-hidden="true"
+      ><fin-icon name="repeat" class="[--icon-size:20px]"
+    /></span>
+    <span class="min-w-0 flex-1 text-sm font-semibold">{{ fachada.i18n.t('calendar.recurring.title') }}</span>
+    <fin-icon name="next" class="shrink-0 text-muted-foreground [--icon-size:18px]" />
   </button>
 </div>
 

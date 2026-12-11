@@ -44,6 +44,14 @@ describe('Calendario por dispositivo', () => {
     expect(hay('calendario-escritorio')).toBe(false);
   });
 
+  it('móvil: los estados vacíos usan el estado vacío dentro de su tarjeta y la acción de vista va a la cabecera', async () => {
+    const { raiz } = await montar('compacto', 'movil');
+
+    expect(raiz.querySelectorAll('[data-slot="dia-del-mes"] fin-empty').length).toBe(1);
+    expect(raiz.querySelectorAll('[data-slot="obligaciones"] fin-empty').length).toBeGreaterThanOrEqual(1);
+    expect(raiz.querySelector('[data-slot="abrir-vista"]')).toBeNull();
+  });
+
   it('móvil: elegir un día solo cambia la selección y no abre el inspector', async () => {
     const { raiz, cambios, store } = await montar('compacto', 'movil');
 

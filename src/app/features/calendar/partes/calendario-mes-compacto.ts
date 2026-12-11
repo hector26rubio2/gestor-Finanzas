@@ -25,7 +25,7 @@ import { CalendarFachada } from '../calendar-fachada';
             (click)="fachada.elegirDia(day.iso)"
           >
             <b
-              class="grid size-9 shrink-0 place-items-center rounded-full text-sm font-medium"
+              class="grid size-8 shrink-0 place-items-center rounded-full text-sm font-medium"
               [class]="fachada.numeroDelDia(day)"
               aria-hidden="true"
               >{{ day.day }}</b

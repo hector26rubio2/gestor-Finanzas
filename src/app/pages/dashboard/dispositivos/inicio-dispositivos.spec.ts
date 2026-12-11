@@ -159,17 +159,27 @@ describe('Inicio por dispositivo', () => {
     expect(raiz.querySelector('table')).toBeNull();
   });
 
-  it('móvil: el periodo con flechas ocupa el ancho y el botón de filtros comparte la fila', async () => {
+  it('móvil: una sola fila con chip de periodo, vista Resumen/Explorar y filtros', async () => {
     const { raiz } = await montar('compacto');
     const barra = ranura(raiz, 'barra-periodo')!;
-    const selector = barra.querySelector('fin-selector-periodo')!;
-    expect(selector.className).toContain('flex-1');
-    expect(selector.className).toContain('selector-periodo-chip]]:flex-1');
-    expect(selector.querySelector('[data-slot="selector-periodo-anterior"]')).not.toBeNull();
-    expect(selector.querySelector('[data-slot="selector-periodo-siguiente"]')).not.toBeNull();
+    expect(barra.querySelector('fin-selector-periodo')).not.toBeNull();
+    expect(barra.querySelector('[data-slot="selector-periodo-anterior"]')).toBeNull();
+    expect(barra.querySelector('[data-slot="selector-periodo-siguiente"]')).toBeNull();
+    const vista = barra.querySelector('[data-slot="barra-movil"]')!;
+    expect(vista.querySelectorAll('button[aria-pressed]')).toHaveLength(2);
+    expect(raiz.querySelector('fin-segmented')).toBeNull();
     const filtros = barra.querySelector<HTMLElement>('[data-slot="abrir-filtros"]')!;
     expect(filtros.className).toContain('size-11');
     expect(filtros.getAttribute('aria-label')).toBeTruthy();
+  });
+
+  it('móvil: los indicadores llevan la pista del periodo y los recientes son una lista plana por día', async () => {
+    const { raiz } = await montar('compacto', TODOS, '', true);
+    expect(raiz.querySelectorAll('[data-visual=indicadores] [data-slot="pista-del-indicador"]')).toHaveLength(2);
+    const lista = ranura(raiz, 'recientes-lista')!;
+    expect(lista.querySelector('[data-slot="encabezado-seccion"] [data-slot="accion-de-seccion"]')).not.toBeNull();
+    expect(lista.querySelectorAll('[data-slot="grupo-de-dia"]').length).toBeGreaterThan(0);
+    expect(lista.querySelector('.border-border.bg-card')).toBeNull();
   });
 
   it('móvil: recientes con ícono por clase, subtítulo con cuenta y monto con signo', async () => {

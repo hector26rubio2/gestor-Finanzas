@@ -1,15 +1,25 @@
 import { Component, inject, input } from '@angular/core';
+import { EmptyStateComponent } from '@ui/empty-state/empty-state';
 import { FilaMovimientoComponent } from '@ui/fila-movimiento';
 import { CalendarFachada } from '../calendar-fachada';
 
 @Component({
   selector: 'app-dia-elegido',
-  imports: [FilaMovimientoComponent],
+  imports: [EmptyStateComponent, FilaMovimientoComponent],
   host: { class: 'block min-w-0', 'data-slot': 'dia-elegido' },
   template: `
     <p class="mb-2 text-xs text-muted-foreground first-letter:uppercase">{{ fachada.tituloDelDiaElegido() }}</p>
     @if (!fachada.movimientosDelDiaElegido().length) {
-      <p class="text-sm text-muted-foreground">{{ fachada.i18n.t('calendar.panel.empty') }}</p>
+      @if (estadoVacio()) {
+        <fin-empty
+          class="[&>div]:min-h-0 [&>div]:p-2"
+          icon="calendar"
+          [title]="fachada.i18n.t('calendar.panel.empty')"
+          detail=""
+        />
+      } @else {
+        <p class="text-sm text-muted-foreground">{{ fachada.i18n.t('calendar.panel.empty') }}</p>
+      }
     } @else {
       <ul class="divide-y divide-border" data-slot="movimientos-del-dia">
         @for (m of fachada.movimientosDelDiaElegido().slice(0, limite()); track m.id) {
@@ -47,4 +57,5 @@ import { CalendarFachada } from '../calendar-fachada';
 export class DiaElegidoComponent {
   protected readonly fachada = inject(CalendarFachada);
   readonly limite = input(1000);
+  readonly estadoVacio = input(false);
 }
