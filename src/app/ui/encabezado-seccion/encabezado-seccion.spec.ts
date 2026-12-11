@@ -11,6 +11,7 @@ import { EncabezadoSeccionComponent } from './encabezado-seccion';
     [nivel]="nivel()"
     [accion]="accion()"
     [enlace]="enlace()"
+    [consulta]="consulta()"
     (accionPulsada)="veces.set(veces() + 1)"
   />`,
 })
@@ -18,6 +19,7 @@ class Anfitrion {
   nivel = signal<2 | 3>(2);
   accion = signal<string | undefined>('Ver todos');
   enlace = signal<string | undefined>(undefined);
+  consulta = signal<Record<string, string> | undefined>(undefined);
   veces = signal(0);
 }
 
@@ -66,5 +68,14 @@ describe('encabezado de sección', () => {
     expect(enlace.getAttribute('href')).toBe('/movements');
     expect(enlace.className).toContain('min-h-11');
     expect(raiz(fixture).querySelector('button')).toBeNull();
+  });
+
+  it('con consulta agrega los parámetros al href', () => {
+    const fixture = montar();
+    fixture.componentInstance.enlace.set('/movements');
+    fixture.componentInstance.consulta.set({ desde: '2026-12-01', hasta: '2026-12-31' });
+    fixture.detectChanges();
+    const enlace = raiz(fixture).querySelector<HTMLAnchorElement>('a[data-slot=accion-de-seccion]')!;
+    expect(enlace.getAttribute('href')).toBe('/movements?desde=2026-12-01&hasta=2026-12-31');
   });
 });

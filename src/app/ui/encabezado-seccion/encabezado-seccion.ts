@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Params, RouterLink } from '@angular/router';
 import { IconComponent } from '@ui/icon/icon';
 
 const CLASE_ACCION =
@@ -18,7 +18,7 @@ const CLASE_ACCION =
     }
     @if (accion(); as texto) {
       @if (enlace(); as ruta) {
-        <a data-slot="accion-de-seccion" [class]="claseAccion" [routerLink]="ruta">
+        <a data-slot="accion-de-seccion" [class]="claseAccion" [routerLink]="ruta" [queryParams]="consulta()">
           {{ texto }}<fin-icon name="next" class="[--icon-size:16px]" />
         </a>
       } @else {
@@ -34,6 +34,7 @@ export class EncabezadoSeccionComponent {
   readonly nivel = input<2 | 3>(2);
   readonly accion = input<string>();
   readonly enlace = input<string>();
+  readonly consulta = input<Params>();
   readonly accionPulsada = output<void>();
   readonly claseAccion = CLASE_ACCION;
 }
