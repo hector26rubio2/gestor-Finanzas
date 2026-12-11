@@ -26,22 +26,22 @@
   }
 </div>
 <strong
-  class="relative z-10 shrink-0 truncate text-[clamp(1.1rem,7cqi,1.6rem)] leading-[1.15] font-semibold tracking-[-0.03em] tabular-nums"
+  class="relative z-10 shrink-0 truncate text-[clamp(1.1rem,7cqi,1.6rem)] leading-[1.15] font-semibold tracking-[-0.03em] tabular-nums max-[599px]:text-[clamp(1rem,6cqi,1.3rem)] max-[599px]:break-words max-[599px]:whitespace-normal"
   [attr.title]="value()"
   >{{ value() }}</strong
 >
 @if (hint() || caption() || delta() !== null || hasSeries()) {
 <div
-  class="relative z-10 flex min-w-0 shrink-0 items-center justify-between gap-2"
+  class="relative z-10 flex min-w-0 shrink-0 items-center justify-between gap-2 max-[599px]:flex-col max-[599px]:items-stretch max-[599px]:justify-start"
   [class.mb-1.5]="progress() !== null && !hasSeries()"
 >
-  <span class="line-clamp-3 min-w-0 text-xs text-muted-foreground" [attr.title]="hint()"
+  <span class="line-clamp-3 min-w-0 text-xs text-muted-foreground max-[599px]:line-clamp-2" [attr.title]="hint()"
     >{{ delta() !== null ? comparacionVisible() : hint() }}@if (caption() && delta() === null) {<span>
       · {{ caption() }}</span
     >}</span
   >
   @if (hasSeries()) {
-  <div class="pointer-events-none h-6 w-20 flex-none" aria-hidden="true">
+  <div class="pointer-events-none h-6 w-20 flex-none max-[599px]:h-8 max-[599px]:w-full" aria-hidden="true">
     @defer (on viewport) {
     <fin-chart class="block h-full w-full !min-h-0" [option]="chispaOption()" height="fill" />
     } @placeholder {
