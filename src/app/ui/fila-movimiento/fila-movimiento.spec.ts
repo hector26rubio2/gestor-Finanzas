@@ -50,11 +50,11 @@ describe('fila de movimiento', () => {
 });
 
 describe('fila de movimiento, nombres largos', () => {
-  it('el nombre se parte en dos líneas y el importe no se encoge', () => {
+  it('el nombre se trunca en una línea y el importe no se encoge', () => {
     const raiz = montar({ tipo: 'gasto' });
-    const nombre = raiz.querySelector<HTMLElement>('.line-clamp-2');
+    const nombre = raiz.querySelector<HTMLElement>('.truncate.font-semibold');
     expect(nombre?.textContent).toContain('Supermercado');
-    expect(nombre!.className).not.toContain('truncate');
+    expect(nombre!.className).not.toContain('line-clamp');
     expect(importe(raiz).className).toContain('flex-none');
   });
 });

@@ -10,7 +10,9 @@ import { IconComponent, IconName } from '@ui/icon/icon';
   template: `
     <div hlmEmpty class="min-h-[180px]">
       <div hlmEmptyHeader>
-        <div hlmEmptyMedia variant="icon"><fin-icon [name]="icon()" /></div>
+        <div hlmEmptyMedia variant="icon" class="size-12 rounded-full bg-accent text-primary">
+          <fin-icon [name]="icon()" />
+        </div>
         <div hlmEmptyTitle>{{ title() }}</div>
         <p hlmEmptyDescription>{{ detail() }}</p>
       </div>
