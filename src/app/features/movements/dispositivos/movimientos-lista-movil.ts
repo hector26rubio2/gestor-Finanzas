@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { Movement } from '@core/state';
 import { ChipEstadoComponent } from '@ui/chips';
@@ -38,6 +38,20 @@ import { MovimientosFachada } from '../movimientos-fachada';
               [title]="f.hayFiltrosLocales() ? f.i18n.t('table.emptyFiltered') : f.i18n.t('table.empty')"
               [detail]="''"
             />
+            @if (hayFiltrosActivos()) {
+              <div class="mt-3 grid">
+                <button
+                  hlmBtn
+                  variant="outline"
+                  type="button"
+                  class="min-h-11 w-full"
+                  data-slot="limpiar-filtros-vacio"
+                  (click)="limpiarFiltros()"
+                >
+                  {{ f.i18n.t('movements.filters.clear') }}
+                </button>
+              </div>
+            }
           }
         </div>
       } @else {
@@ -127,6 +141,15 @@ import { MovimientosFachada } from '../movimientos-fachada';
 })
 export class MovimientosListaMovilComponent {
   protected readonly f = inject(MovimientosFachada);
+
+  protected readonly hayFiltrosActivos = computed(
+    () => this.f.hayFiltrosLocales() || this.f.store.accountFilter() !== 'all',
+  );
+
+  protected limpiarFiltros(): void {
+    this.f.limpiarFiltros();
+    this.f.buscar('');
+  }
 
   protected netoDe(movimientos: readonly Movement[]): number {
     return netoDelDia(movimientos);

@@ -132,6 +132,21 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(1);
   });
 
+  it('móvil: sin resultados por una búsqueda ofrece Limpiar filtros y recupera la lista', async () => {
+    const { raiz, cambios, fachada } = await montarMovimientos('compacto');
+    expect(raiz.querySelector('[data-slot="limpiar-filtros-vacio"]')).toBeNull();
+    fachada.busqueda.set('zzz-sin-coincidencias');
+    cambios();
+    const boton = raiz.querySelector<HTMLButtonElement>('[data-slot="limpiar-filtros-vacio"]');
+    expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(0);
+    expect(boton?.textContent?.trim()).toBe('Limpiar filtros');
+    boton?.click();
+    cambios();
+    expect(fachada.busqueda()).toBe('');
+    expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(3);
+    expect(raiz.querySelector('[data-slot="limpiar-filtros-vacio"]')).toBeNull();
+  });
+
   it('móvil: el botón de filtros abre la hoja con filtros, cuenta en select y sin importar ni exportar', async () => {
     const { raiz, cambios, fachada } = await montarMovimientos('compacto');
     raiz.querySelector<HTMLButtonElement>('[data-slot="abrir-filtros"]')?.click();
