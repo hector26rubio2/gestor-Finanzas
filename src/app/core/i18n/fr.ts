@@ -1633,6 +1633,7 @@ export default {
   'preferences.studio.start.light': 'Clair',
   'preferences.studio.start.dark': 'Sombre',
   'preferences.studio.start.forest': 'Forêt',
+  'preferences.studio.start.ink': 'Vert encre',
   'preferences.studio.start.graphite': 'Graphite',
   'preferences.studio.color.primary': 'Principale',
   'preferences.studio.color.background': 'Fond',

@@ -1616,6 +1616,7 @@ export default {
   'preferences.studio.start.light': 'Claro',
   'preferences.studio.start.dark': 'Escuro',
   'preferences.studio.start.forest': 'Floresta',
+  'preferences.studio.start.ink': 'Verde tinta',
   'preferences.studio.start.graphite': 'Grafite',
   'preferences.studio.color.primary': 'Principal',
   'preferences.studio.color.background': 'Fundo',

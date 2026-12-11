@@ -3,7 +3,7 @@ import { I18nService } from '@core/i18n';
 import { Account, AppStore } from '@core/state';
 import { AccountsFachada } from '../accounts-fachada';
 
-const COLORES_DE_TARJETA = ['#1f2a2e', '#115e59', '#9a3412', '#4d6f7a', '#5f6f3a', '#3b3f45'] as const;
+const COLORES_DE_TARJETA = ['#4338ca', '#0f766e', '#9a3412', '#9f1239', '#1d4ed8', '#6d28d9'] as const;
 
 export function colorDeTarjeta(tarjeta: Pick<Account, 'id' | 'color'>, posicion: number): string {
   return tarjeta.color || COLORES_DE_TARJETA[posicion % COLORES_DE_TARJETA.length];
