@@ -8,6 +8,7 @@ import { P } from '@core/session/permissions';
 import { CAPABILITIES, CapabilitiesProvider, AppStore, FEATURES } from '@core/state/store';
 import { MovementCommands } from '@core/state/movement-commands';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
+import { Pantalla } from '@ui/pantalla';
 import { MovementCategoryFieldComponent } from './category-field/category-field';
 import { MovementCoreFieldsComponent } from './core-fields/core-fields';
 import { MovementCurrencyFieldsComponent } from './currency-fields/currency-fields';
@@ -141,6 +142,8 @@ export class MovementFormComponent {
   private readonly injector = inject(Injector);
   readonly actions = inject(AsyncActionService);
   readonly saveActionKey = 'movement:save';
+  private readonly pantalla = inject(Pantalla);
+  readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
 
   readonly types = computed<readonly SegmentedOption[]>(() =>
     [

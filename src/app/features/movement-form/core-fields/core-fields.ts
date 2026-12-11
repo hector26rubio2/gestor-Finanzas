@@ -1,6 +1,6 @@
 import { DateFieldComponent } from '@ui/date-field/date-field';
 import { HlmInput } from '@spartan-ng/helm/input';
-import { Component, Input, inject, input } from '@angular/core';
+import { Component, Input, computed, inject, input } from '@angular/core';
 import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session/permissions';
@@ -9,6 +9,7 @@ import { Account } from '@core/state/view-model';
 import { UiOption, UiSelectComponent } from '@ui/select/select';
 import { MontoInputDirective } from '@ui/monto-input';
 import { FieldComponent } from '@ui/field/field';
+import { Pantalla } from '@ui/pantalla';
 import { CrearCuentaAlVueloComponent } from '@features/account-form/crear-cuenta-al-vuelo';
 import { propuestaDeCuenta, type PropuestaDeCuenta } from '@features/account-form/propuesta-de-cuenta';
 
@@ -38,6 +39,8 @@ export class MovementCoreFieldsComponent {
   readonly hoy = this.store.hoy();
   private readonly caps = inject(CAPABILITIES);
   readonly i18n = inject(I18nService);
+  private readonly pantalla = inject(Pantalla);
+  readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
 
   admiteHora(): boolean {
     const operation = this.operation();

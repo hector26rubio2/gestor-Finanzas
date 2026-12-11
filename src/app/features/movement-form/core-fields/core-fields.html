@@ -12,9 +12,14 @@
   </div>
   }
 </div>
-<fin-field data-tour="form-monto" campo="amount" [label]="i18n.t('form.field.amount')">
-  <input hlmInput finMonto name="amount" [(ngModel)]="model['amount']" required />
-</fin-field>
+<div
+  [class]="movil() ? 'order-first rounded-card bg-accent p-4 [&_input]:h-14 [&_input]:text-center [&_input]:text-3xl! [&_input]:font-bold! [&_input]:tabular-nums' : 'contents'"
+  [attr.data-slot]="movil() ? 'monto-destacado' : null"
+>
+  <fin-field data-tour="form-monto" campo="amount" [label]="i18n.t('form.field.amount')">
+    <input hlmInput finMonto name="amount" [(ngModel)]="model['amount']" required />
+  </fin-field>
+</div>
 @if (showAccount()) {
 <fin-field data-tour="form-cuenta" campo="accountId" [label]="sourceAccountLabel()">
   <div class="flex items-center gap-2">
