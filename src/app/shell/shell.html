@@ -265,7 +265,7 @@
       id="contenido-principal"
       data-responsive-content
       tabindex="-1"
-      class="no-scrollbar min-w-0 flex-1 px-7 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] transition-opacity min-[600px]:max-[1279px]:px-5 min-[600px]:max-[1279px]:pt-5 max-[599px]:px-4 max-[599px]:pt-3 max-[599px]:pb-[calc(7.25rem+env(safe-area-inset-bottom))]"
+      class="no-scrollbar min-w-0 flex-1 px-7 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] transition-opacity min-[600px]:max-[1279px]:px-5 min-[600px]:max-[1279px]:pt-5 max-[599px]:px-4 max-[599px]:pt-3 max-[599px]:pb-[calc(9.5rem+env(safe-area-inset-bottom))]"
       [class.opacity-60]="carga.navegando()"
       [attr.aria-busy]="carga.navegando() ? 'true' : null"
     >
@@ -283,7 +283,7 @@
     @if (caps.allows(P.movimientos.crear) && mostrarAccionMovimientoMovil()) {
     <button
       type="button"
-      class="fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 hidden size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-hero max-[599px]:flex"
+      class="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 hidden size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-hero max-[599px]:flex"
       [attr.aria-label]="i18n.t('shell.newMovement')"
       (click)="store.open()"
     >

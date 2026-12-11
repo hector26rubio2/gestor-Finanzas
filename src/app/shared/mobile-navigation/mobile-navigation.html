@@ -6,18 +6,21 @@
   @for (item of accesos(); track item.path) {
   <a
     [routerLink]="'/' + item.path"
-    routerLinkActive="text-primary font-bold"
+    routerLinkActive="text-primary font-bold activo"
     ariaCurrentWhenActive="page"
-    class="relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium text-muted-foreground no-underline transition-colors"
+    class="group relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium text-muted-foreground no-underline transition-colors"
     [attr.aria-label]="i18n.t('nav.' + item.path)"
   >
-    <fin-icon [name]="item.icon" class="[--icon-size:22px]" />
+    <span class="grid h-7 w-14 place-items-center rounded-full transition-colors group-[.activo]:bg-accent">
+      <fin-icon [name]="item.icon" class="[--icon-size:22px]" />
+    </span>
     <span class="w-full truncate text-center leading-tight">{{ etiqueta(item.path) }}</span>
   </a>
   }
   <button
     type="button"
-    class="relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium text-muted-foreground transition-colors"
+    class="group relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium text-muted-foreground transition-colors"
+    [class.activo]="masAbierto() || masActivo()"
     [class.text-primary]="masAbierto() || masActivo()"
     [class.font-bold]="masAbierto() || masActivo()"
     aria-haspopup="dialog"
@@ -25,7 +28,9 @@
     [attr.aria-label]="i18n.t('shell.more')"
     (click)="abrirMas()"
   >
-    <fin-icon name="more" class="[--icon-size:22px]" />
+    <span class="grid h-7 w-14 place-items-center rounded-full transition-colors group-[.activo]:bg-accent">
+      <fin-icon name="more" class="[--icon-size:22px]" />
+    </span>
     <span class="w-full truncate text-center leading-tight">{{ i18n.t('shell.more') }}</span>
   </button>
 </nav>

@@ -370,6 +370,11 @@ body {
 #contenido-principal {
   padding-bottom: calc(6rem + var(--safe-bottom));
 }
+@media (max-width: 599.98px) {
+  #contenido-principal {
+    padding-bottom: calc(9.5rem + var(--safe-bottom));
+  }
+}
 .pwa-safe-bottom {
   padding-bottom: calc(0.75rem + var(--safe-bottom));
 }
