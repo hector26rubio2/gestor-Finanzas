@@ -130,19 +130,31 @@
           @if (f.categoryDistribution().length) {
           <fin-chart
             [option]="f.graficaDeCategorias()"
-            [height]="150"
+            [height]="180"
             [ariaLabel]="f.i18n.t('summary.categories.title')"
             (pick)="f.datos.alternarCategoria($event)"
           />
           }
-          <div class="max-h-24 overflow-y-auto">
+          <div>
             <fin-category-list
-              [items]="f.categoryDistribution()"
+              [items]="categoriasVisibles()"
               [selected]="f.globalCategory()"
               [emptyText]="f.i18n.t('dashboard.widget.categories.empty')"
               [ariaLabel]="f.i18n.t('dashboard.category.list.ariaLabel')"
               (pick)="f.datos.alternarCategoria($event)"
             />
+            @if (hayMasCategorias()) {
+            <button
+              hlmBtn
+              variant="ghost"
+              type="button"
+              class="h-11 w-full rounded-full text-primary"
+              data-slot="categorias-ver-todas"
+              (click)="categoriasAbiertas.set(true)"
+            >
+              {{ f.i18n.t('summary.categories.seeAll') }}<fin-icon name="next" />
+            </button>
+            }
           </div>
         </div>
         }
@@ -216,6 +228,17 @@
   (abiertaChange)="alCambiarHoja($event, 'filtros')"
 >
   <fin-inicio-filtros class="grid gap-3" />
+</fin-hoja>
+
+<fin-hoja [titulo]="f.i18n.t('summary.categories.title')" [(abierta)]="categoriasAbiertas">
+  <fin-category-list
+    data-slot="categorias-completas"
+    [items]="f.categoryDistribution()"
+    [selected]="f.globalCategory()"
+    [emptyText]="f.i18n.t('dashboard.widget.categories.empty')"
+    [ariaLabel]="f.i18n.t('dashboard.category.list.ariaLabel')"
+    (pick)="f.datos.alternarCategoria($event); categoriasAbiertas.set(false)"
+  />
 </fin-hoja>
 
 <fin-hoja

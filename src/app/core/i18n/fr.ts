@@ -2169,6 +2169,7 @@ export default {
   'summary.variation.previous': 'Période précédente',
   'summary.variation.lastYear': 'Année précédente',
   'summary.variation.none': 'pas de données',
+  'summary.categories.seeAll': 'Tout voir',
   'summary.categories.title': 'Dépenses par catégorie',
   'nav.notificationsUnread': 'Notifications, {count} non lues',
   'shell.organization.switch': 'Changer d’organisation',

@@ -2147,6 +2147,7 @@ export default {
   'summary.variation.previous': 'Previous period',
   'summary.variation.lastYear': 'Last year',
   'summary.variation.none': 'no data',
+  'summary.categories.seeAll': 'See all',
   'summary.categories.title': 'Spending by category',
   'nav.notificationsUnread': 'Notifications, {count} unread',
   'shell.organization.switch': 'Switch organization',

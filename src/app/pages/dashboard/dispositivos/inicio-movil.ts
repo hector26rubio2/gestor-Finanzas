@@ -27,6 +27,8 @@ import { ResumenDeudoresComponent } from '../resumen/deudores/deudores';
 import { ResumenTarjetasComponent } from '../resumen/tarjetas/tarjetas';
 import { SelectorDeTablerosComponent } from '../tableros/selector-de-tableros';
 
+const CATEGORIAS_VISIBLES = 4;
+
 @Component({
   selector: 'fin-inicio-movil',
   imports: [
@@ -64,6 +66,9 @@ import { SelectorDeTablerosComponent } from '../tableros/selector-de-tableros';
 export class InicioMovilComponent {
   readonly f = inject(DashboardFachada);
   readonly cifrasOcultas = signal(false);
+  readonly categoriasAbiertas = signal(false);
+  readonly categoriasVisibles = computed(() => this.f.categoryDistribution().slice(0, CATEGORIAS_VISIBLES));
+  readonly hayMasCategorias = computed(() => this.f.categoryDistribution().length > CATEGORIAS_VISIBLES);
   readonly pistaDelPeriodo = computed(() =>
     textoDelPeriodo(this.f.seleccionDePeriodo(), this.f.store.preferences().locale, (numero) =>
       this.f.i18n.t('periodSelector.weekLabel', { n: numero }),

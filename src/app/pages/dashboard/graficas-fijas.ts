@@ -398,11 +398,11 @@ export function opcionDeCategoriasDelResumen(
     series: [
       {
         type: 'pie' as const,
-        radius: ['60%', '84%'],
+        radius: ['62%', '86%'],
         center: ['50%', '50%'],
         avoidLabelOverlap: true,
         itemStyle: { borderColor: palette.surface, borderWidth: 2, borderRadius: 6 },
-        label: etiquetaDeCentro(palette, totalDelCentro(ctx, total), ctx.t('summary.kpi.expense')),
+        label: etiquetaDeCentro(palette, totalDelCentro(ctx, total), ctx.t('summary.kpi.expense'), true),
         labelLine: { show: false },
         data: distribucion.map((categoria) => ({
           name: categoria.name,

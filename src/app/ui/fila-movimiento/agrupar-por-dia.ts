@@ -15,14 +15,18 @@ function diaAnterior(fecha: string): string {
   return base.toISOString().slice(0, 10);
 }
 
-function fechaLarga(fecha: string, idioma: string): string {
-  return new Intl.DateTimeFormat(idioma, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
-    new Date(`${fecha}T12:00:00Z`),
-  );
+function fechaLarga(fecha: string, hoy: string, idioma: string): string {
+  const conAnio = fecha.slice(0, 4) !== hoy.slice(0, 4);
+  return new Intl.DateTimeFormat(idioma, {
+    day: 'numeric',
+    month: 'long',
+    ...(conAnio ? { year: 'numeric' as const } : {}),
+    timeZone: 'UTC',
+  }).format(new Date(`${fecha}T12:00:00Z`));
 }
 
 export function etiquetaDeDia(fecha: string, hoy: string, idioma: string, textos: TextosDeDia): string {
-  const larga = fechaLarga(fecha, idioma);
+  const larga = fechaLarga(fecha, hoy, idioma);
   if (fecha === hoy) return `${textos.hoy} · ${larga}`;
   if (fecha === diaAnterior(hoy)) return `${textos.ayer} · ${larga}`;
   return larga;
