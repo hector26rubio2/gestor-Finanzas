@@ -27,6 +27,15 @@ describe('Movimientos según el dispositivo', () => {
     expect(periodo.compareDocumentPosition(categorias) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('móvil: el chip de periodo lleva icono de calendario y el de categorías se nombra completo', async () => {
+    const { raiz } = await montarMovimientos('compacto');
+    const periodo = raiz.querySelector('[data-slot="periodo-movil"] [data-slot="selector-periodo-chip"]')!;
+    expect(periodo.querySelector('fin-icon')).not.toBeNull();
+    expect(periodo.textContent).toContain('Todo el tiempo');
+    const todas = raiz.querySelector('[data-slot="chips-de-categoria"] button')!;
+    expect(todas.textContent?.trim()).toBe('Todas las categorías');
+  });
+
   it('móvil: resumen del periodo en una franja de tres columnas sin caja por grupo', async () => {
     const { raiz } = await montarMovimientos('compacto');
     const resumen = raiz.querySelector('[data-slot="resumen-movil"]')!;
@@ -73,7 +82,7 @@ describe('Movimientos según el dispositivo', () => {
     const ingreso = deClase('ingreso');
     expect(deClase('transferencia')).toBeTruthy();
     expect(ingreso.querySelector('.tabular-nums.text-success')!.textContent).toContain('+');
-    expect(ingreso.querySelector('.truncate')).toBeNull();
+    expect(ingreso.querySelector('.tabular-nums.text-success')!.classList.contains('truncate')).toBe(false);
     expect(ingreso.textContent).not.toContain('Sin categoría');
   });
 

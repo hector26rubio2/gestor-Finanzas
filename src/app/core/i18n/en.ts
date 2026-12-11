@@ -3368,6 +3368,7 @@ export default {
   'periodSelector.to': 'To',
   'periodSelector.date': 'Date',
   'periodSelector.all': 'All',
+  'periodSelector.allTime': 'All time',
   'periodSelector.apply': 'Done',
   'carousel.roleCarousel': 'carousel',
   'carousel.roleSlide': 'slide',

@@ -29,6 +29,7 @@
   <fin-selector-periodo
     class="shrink-0"
     data-slot="periodo-movil"
+    [conIcono]="true"
     [sinPeriodo]="f.sinPeriodo()"
     [seleccion]="f.seleccion()"
     (seleccionChange)="f.elegirSeleccion($event)"
@@ -40,7 +41,7 @@
     [attr.aria-label]="f.i18n.t('movements.chips.categoryLabel')"
   >
     <fin-chip-filtro [activo]="f.categoriaElegida() === null" (pulsado)="f.elegirCategoria(null)"
-      >{{ f.i18n.t('movements.chips.category.all') }}</fin-chip-filtro
+      >{{ f.i18n.t('dashboard.filters.allCategories') }}</fin-chip-filtro
     >
     @for (categoria of f.categoriasDeChips(); track categoria) {
     <fin-chip-filtro [activo]="f.categoriaElegida() === categoria" (pulsado)="f.elegirCategoria(categoria)"

@@ -3390,6 +3390,7 @@ export default {
   'periodSelector.to': 'Hasta',
   'periodSelector.date': 'Fecha',
   'periodSelector.all': 'Todo',
+  'periodSelector.allTime': 'Todo el tiempo',
   'periodSelector.apply': 'Listo',
   'carousel.roleCarousel': 'carrusel',
   'carousel.roleSlide': 'diapositiva',

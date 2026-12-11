@@ -48,6 +48,9 @@ const BOTON_DE_PASO =
   host: { class: 'inline-flex max-w-full min-w-0 items-center gap-1.5', 'data-slot': 'selector-periodo' },
   template: `
     <ng-template #chipContenido>
+      @if (conIcono()) {
+        <fin-icon name="calendar" class="[--icon-size:16px]" />
+      }
       <span class="truncate">{{ texto() }}</span>
       <fin-icon name="chevronDown" />
     </ng-template>
@@ -222,6 +225,7 @@ export class SelectorPeriodoComponent {
   readonly seleccion = model.required<SeleccionDePeriodo>();
   readonly conFlechas = input(false);
   readonly sinPeriodo = input(false);
+  readonly conIcono = input(false);
 
   protected readonly abierto = signal(false);
   protected readonly botonDePaso = BOTON_DE_PASO;
@@ -236,7 +240,9 @@ export class SelectorPeriodoComponent {
   private readonly locale = computed(() => this.preferencias().locale);
 
   protected readonly texto = computed(() =>
-    this.sinPeriodo() ? this.i18n.t('periodSelector.all') : this.textoDe(this.seleccion()),
+    this.sinPeriodo()
+      ? this.i18n.t(this.conIcono() ? 'periodSelector.allTime' : 'periodSelector.all')
+      : this.textoDe(this.seleccion()),
   );
 
   protected readonly etiquetaDelChip = computed(() => `${this.i18n.t('periodSelector.open')}: ${this.texto()}`);
