@@ -113,9 +113,9 @@
           [title]="f.tituloDelFlujo()"
           [description]="f.i18n.t('summary.flow.description')"
           [option]="f.graficaDelFlujo()"
-          [hasData]="f.tramos().length > 0"
+          [hasData]="f.flujoConDatos()"
           [empty]="f.i18n.t('summary.flow.empty')"
-          [height]="f.tramos().length > 0 ? 220 : 120"
+          [height]="f.flujoConDatos() ? 220 : 120"
           [plana]="true"
         />
         }
@@ -152,9 +152,9 @@
         <fin-chart-card
           [title]="f.i18n.t('dashboard.widget.trend.title')"
           [option]="f.tendenciaOption()"
-          [hasData]="f.timeline().length > 0"
+          [hasData]="f.tendenciaConDatos()"
           [empty]="f.i18n.t('dashboard.widget.trend.empty')"
-          [height]="f.timeline().length > 0 ? 220 : 120"
+          [height]="f.tendenciaConDatos() ? 220 : 120"
           [plana]="true"
         />
       </section>

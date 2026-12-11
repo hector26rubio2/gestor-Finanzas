@@ -65,7 +65,7 @@ import { StatusBarsComponent } from '../widgets/status-bars/status-bars';
         />
       }
       @case ('trend') {
-        @if (f.timeline().length) {
+        @if (f.tendenciaConDatos()) {
           <fin-chart
             [option]="f.tendenciaOption()"
             (pick)="f.alPulsarDimension('date', $event)"

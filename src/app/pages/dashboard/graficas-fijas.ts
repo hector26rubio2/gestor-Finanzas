@@ -15,6 +15,7 @@ export interface ContextoDeGrafica {
   palette: ChartPalette;
   t: (key: string, params?: Record<string, string | number>) => string;
   money: (value: number) => string;
+  compact?: (value: number) => string;
 }
 
 export interface CubetasDeHistograma {
@@ -44,6 +45,8 @@ export function opcionDeFlujo(ctx: ContextoDeGrafica, puntos: readonly TimelineP
     ...ejesDeIntervalo(
       palette,
       puntos.map((p) => p.label),
+      false,
+      ctx.compact,
     ),
     legend: leyendaDeGrafica(palette, {
       data: [ctx.t('dashboard.series.income'), ctx.t('dashboard.series.expense')],
@@ -103,17 +106,19 @@ export function opcionDeTendencia(ctx: ContextoDeGrafica, puntos: readonly Timel
     ...ejesDeIntervalo(
       palette,
       puntos.map((p) => p.label),
+      false,
+      ctx.compact,
     ),
     tooltip: { trigger: 'axis' as const, valueFormatter: (valor: unknown) => ctx.money(Number(valor)) },
     series: [
       {
         name: ctx.t('dashboard.series.expense'),
         type: 'line' as const,
-        smooth: 0.24,
+        smooth: 0.4,
         showSymbol: false,
-        lineStyle: { width: 2.4, color: palette.accent },
+        lineStyle: { width: 2.6, color: palette.accent },
         itemStyle: { color: palette.accent },
-        areaStyle: { color: degradado(palette.accent) },
+        areaStyle: { color: degradado(palette.accent, 0.4, 0) },
         data: gastos,
         markLine: {
           silent: true,
@@ -231,6 +236,8 @@ export function opcionApilada(ctx: ContextoDeGrafica, puntos: readonly TimelineP
     ...ejesDeIntervalo(
       palette,
       puntos.map((p) => p.label),
+      false,
+      ctx.compact,
     ),
     legend: leyendaDeGrafica(palette, {
       data: [ctx.t('dashboard.series.income'), ctx.t('dashboard.series.expense')],

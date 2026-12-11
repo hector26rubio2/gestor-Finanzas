@@ -1,10 +1,14 @@
-import { etiquetaDeEjeRecortada, leyendaDeGrafica, type ChartPalette } from '@ui/chart';
+import { etiquetaDeEjeRecortada, leyendaDeGrafica, marcasDeEjeEnMovil, type ChartPalette } from '@ui/chart';
 
 export function cifraCorta(valor: number): string {
   const absoluto = Math.abs(valor);
   if (absoluto >= 1_000_000) return `${(valor / 1_000_000).toFixed(absoluto >= 10_000_000 ? 0 : 1)} M`;
   if (absoluto >= 1_000) return `${Math.round(valor / 1_000)} k`;
   return String(Math.round(valor * 100) / 100);
+}
+
+export function hayValoresNoNulos(valores: readonly number[]): boolean {
+  return valores.some((valor) => valor !== 0);
 }
 
 export function conAlfa(color: string, alfa: number): string {
@@ -78,17 +82,24 @@ export function ejeValor(
 ) {
   return {
     type: 'value' as const,
+    minInterval: 1,
     splitLine: { lineStyle: { color: palette.line, type: 'dashed' as const } },
     axisLabel: { color: palette.muted, formatter: formato },
     ...extra,
   };
 }
 
-export function ejesDeIntervalo(palette: ChartPalette, etiquetas: readonly string[], separado = false) {
+export function ejesDeIntervalo(
+  palette: ChartPalette,
+  etiquetas: readonly string[],
+  separado = false,
+  formato?: (valor: number) => string,
+) {
   return {
     grid: { top: 36, right: 18, bottom: 34, left: 12, containLabel: true },
     xAxis: ejeCategoria(palette, etiquetas, { boundaryGap: separado }),
-    yAxis: ejeValor(palette),
+    yAxis: ejeValor(palette, formato),
+    media: marcasDeEjeEnMovil(),
   };
 }
 

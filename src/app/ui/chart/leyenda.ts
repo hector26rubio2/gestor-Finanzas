@@ -81,3 +81,7 @@ export function etiquetaDeCentro(palette: ChartPalette, valor: string, etiqueta:
     },
   };
 }
+
+export function marcasDeEjeEnMovil(marcas = 4) {
+  return [{ query: { maxWidth: 599 }, option: { yAxis: { splitNumber: marcas } } }];
+}

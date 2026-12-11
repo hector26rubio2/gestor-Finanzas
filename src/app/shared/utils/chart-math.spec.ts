@@ -18,6 +18,12 @@ describe('compactMoney', () => {
     expect(plano(compactMoney(14_000_000, 'en-US'))).toContain('USD');
   });
 
+  it('nunca muestra decimales de peso por debajo de uno', () => {
+    expect(plano(compactMoney(0.8, 'es-CO'))).toBe(plano(compactMoney(0, 'es-CO')));
+    expect(plano(compactMoney(0.4, 'es-CO'))).not.toMatch(/[.,]\d/);
+    expect(plano(compactMoney(-0.2, 'es-CO'))).not.toContain('-');
+  });
+
   it('COP y USD se distinguen', () => {
     const cop = compactMoney(1500, 'es-CO');
     baseCurrency.set('USD');
