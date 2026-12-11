@@ -12,6 +12,7 @@ export interface InspectorFactsContext {
   number: (value: number, maximumFractionDigits?: number) => string;
   accountName: (id: string) => string | undefined;
   accountType?: (id: string) => Account['type'] | undefined;
+  fechaLarga?: (iso: string) => string;
 }
 
 export type InspectorFact = readonly [string, string];
@@ -35,10 +36,10 @@ function recurrenciaDe(m: Movement, t: Translate): string {
 
 export function hechosDeMovimiento(
   m: Movement,
-  { t, accountName, accountType, number }: InspectorFactsContext,
+  { t, accountName, accountType, number, fechaLarga }: InspectorFactsContext,
 ): InspectorFact[] {
   return [
-    [t('workspace.inspector.facts.date'), m.date],
+    [t('workspace.inspector.facts.date'), fechaLarga ? fechaLarga(m.date.slice(0, 10)) : m.date],
     [t('workspace.inspector.facts.account'), accountName(m.accountId) ?? SIN_DATO],
     [
       t('workspace.inspector.facts.product'),
@@ -71,6 +72,11 @@ export function hechosDeMovimiento(
         : (m.originalCurrency ?? baseCurrency()),
     ],
   ];
+}
+
+export function hechosConDato(hechos: readonly InspectorFact[], noAplica: readonly string[] = []): InspectorFact[] {
+  const vacios = new Set<string>(['', SIN_DATO, ...noAplica]);
+  return hechos.filter(([, valor]) => !vacios.has(valor.trim()));
 }
 
 export function hechosDeCuenta(a: Account, { t, money, number }: InspectorFactsContext): InspectorFact[] {

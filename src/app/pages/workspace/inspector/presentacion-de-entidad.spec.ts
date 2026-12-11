@@ -56,7 +56,7 @@ describe('presentarEntidad', () => {
     expect(presentacion.titulo).toBe('workspace.inspector.title.movement');
     expect(presentacion.subtitulo).toBe('Mercado');
     expect(presentacion.monto).toBe('COP -45900');
-    expect(presentacion.hechos[0]).toEqual(['workspace.inspector.facts.date', '2026-10-01']);
+    expect(presentacion.hechos[0]).toEqual(['workspace.inspector.facts.date', 'largo:2026-10-01']);
     expect(presentacion.hechos.map(([clave]) => clave)).toContain('workspace.inspector.facts.installments');
   });
 

@@ -26,7 +26,13 @@ import {
   PeopleCommands,
 } from '@core/state';
 import { puedeReversar } from '@core/state/operacion/reverso';
-import { MovementsBookService } from '@shared/movements';
+import {
+  IconoDeMovimientoComponent,
+  MovementsBookService,
+  claseDeMovimiento,
+  colorDeImporte,
+  tipoDeMovimiento,
+} from '@shared/movements';
 import { SIN_DATO } from '@shared/utils';
 import { BankCardComponent } from '@ui/bank-card';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
@@ -60,6 +66,7 @@ const FUENTES_DE_VALORIZACION: Readonly<Record<number, string>> = { 1: 'marketPr
     BankCardComponent,
     ConfirmDialogComponent,
     DetalleComponent,
+    IconoDeMovimientoComponent,
     UiSelectComponent,
   ],
   templateUrl: './inspector.html',
@@ -116,6 +123,20 @@ export class InspectorComponent {
     if (date) this.store.inspect('day', date);
   }
   readonly selectedMovement = computed(() => this.store.movimiento(this.store.inspector()?.id));
+  readonly claseDelMovimiento = computed(() => {
+    const movimiento = this.selectedMovement();
+    return movimiento ? claseDeMovimiento(movimiento) : 'transferencia';
+  });
+  readonly colorDelMonto = computed(() => {
+    const movimiento = this.selectedMovement();
+    return movimiento ? colorDeImporte(tipoDeMovimiento(movimiento)) : 'text-foreground';
+  });
+  private readonly categoriaDelMovimiento = computed(() => {
+    const nombre = this.selectedMovement()?.category;
+    return nombre ? this.store.categories().find((categoria) => categoria.name === nombre) : undefined;
+  });
+  readonly iconoDeCategoria = computed(() => this.categoriaDelMovimiento()?.icon ?? null);
+  readonly colorDeCategoria = computed(() => this.categoriaDelMovimiento()?.color ?? null);
   readonly selectedAccount = computed(() => this.store.account(this.store.inspector()?.id ?? ''));
   readonly isAccountInspector = computed(() => {
     const type = this.store.inspector()?.type;

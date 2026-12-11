@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { movimiento } from '../../features/movements/montaje-de-prueba';
 import {
   claseDeMovimiento,
+  colorDeImporte,
   netoDelDia,
   tipoDeMovimiento,
   presentacionDeClase,
@@ -41,5 +42,13 @@ describe('presentación de movimientos', () => {
     expect(tipoDeMovimiento(positivo)).toBe('ingreso');
     expect(tipoDeMovimiento(movimiento('b', { movementSubtype: 'transfer', amount: 20000 }))).toBe('neutro');
     expect(netoDelDia([positivo, movimiento('c', { kind: 'payment', amount: 15000 })])).toBe(35000);
+  });
+});
+
+describe('color del importe', () => {
+  it('rojo para gasto, verde para ingreso y neutro para transferencia', () => {
+    expect(colorDeImporte('gasto')).toBe('text-destructive');
+    expect(colorDeImporte('ingreso')).toBe('text-success');
+    expect(colorDeImporte('neutro')).toBe('text-foreground');
   });
 });
