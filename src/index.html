@@ -85,8 +85,8 @@
           color-scheme: dark;
         }
       }
-      html,
-      body {
+      html:has(#arranque),
+      body:has(> #arranque) {
         margin: 0;
         background: var(--arr-bg);
       }
