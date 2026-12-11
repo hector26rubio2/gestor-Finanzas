@@ -35,7 +35,7 @@ describe('chips', () => {
     expect(chip().className).toContain('border-primary');
     expect(chip().className).toContain('bg-accent');
     expect(chip().className).not.toContain('bg-primary');
-    expect(chip().className).not.toContain('rounded-full');
+    expect(chip().className).toContain('rounded-full');
   });
 
   it('el chip de filtro emite al pulsarse y mide al menos 44px', () => {
