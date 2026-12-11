@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { ChartCardComponent } from '@ui/chart';
 import { AccountsFachada } from '../accounts-fachada';
@@ -13,11 +13,12 @@ import { AccountsFachada } from '../accounts-fachada';
       [option]="fachada.balancesOption()"
       [hasData]="fachada.cuentasConDatos()"
       [empty]="i18n.t('accounts.chart.empty')"
-      [height]="280"
+      [height]="alto()"
     />
   `,
 })
 export class GraficaDeSaldosComponent {
   protected readonly fachada = inject(AccountsFachada);
   protected readonly i18n = inject(I18nService);
+  readonly alto = input(280);
 }

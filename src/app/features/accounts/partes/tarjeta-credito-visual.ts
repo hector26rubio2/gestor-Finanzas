@@ -38,25 +38,27 @@ export function colorDeTarjeta(tarjeta: Pick<Account, 'id' | 'color'>, posicion:
       <p class="text-lg font-semibold tracking-[0.14em] tabular-nums">
         {{ tarjeta().lastFour ? '•••• ' + tarjeta().lastFour : tarjeta().name }}
       </p>
-      <dl class="grid grid-cols-2 gap-3 text-xs">
-        <div class="min-w-0">
-          <dt class="font-medium">{{ i18n.t('accounts.card.debt') }}</dt>
-          <dd class="truncate text-sm font-bold tabular-nums">{{ store.money(deuda(), tarjeta().currency) }}</dd>
-        </div>
-        <div class="min-w-0">
-          <dt class="font-medium">{{ i18n.t('accounts.card.available') }}</dt>
-          <dd class="truncate text-sm font-bold tabular-nums">
-            {{ store.money(uso().disponible, tarjeta().currency) }}
-          </dd>
-        </div>
-      </dl>
-      @if (tarjeta().limit) {
-        <div class="grid gap-1">
-          <div class="h-1.5 overflow-hidden rounded-full bg-white/25" aria-hidden="true">
-            <i class="block h-full rounded-full bg-white" [style.width.%]="uso().porcentaje"></i>
+      @if (resumen()) {
+        <dl class="grid grid-cols-2 gap-3 text-xs">
+          <div class="min-w-0">
+            <dt class="font-medium">{{ i18n.t('accounts.card.debt') }}</dt>
+            <dd class="truncate text-sm font-bold tabular-nums">{{ store.money(deuda(), tarjeta().currency) }}</dd>
           </div>
-          <span class="text-xs">{{ i18n.t('accounts.card.usageValue', { percent: uso().porcentaje }) }}</span>
-        </div>
+          <div class="min-w-0">
+            <dt class="font-medium">{{ i18n.t('accounts.card.available') }}</dt>
+            <dd class="truncate text-sm font-bold tabular-nums">
+              {{ store.money(uso().disponible, tarjeta().currency) }}
+            </dd>
+          </div>
+        </dl>
+        @if (tarjeta().limit) {
+          <div class="grid gap-1">
+            <div class="h-1.5 overflow-hidden rounded-full bg-white/25" aria-hidden="true">
+              <i class="block h-full rounded-full bg-white" [style.width.%]="uso().porcentaje"></i>
+            </div>
+            <span class="text-xs">{{ i18n.t('accounts.card.usageValue', { percent: uso().porcentaje }) }}</span>
+          </div>
+        }
       }
     } @else {
       <p class="line-clamp-2 text-sm">
@@ -76,6 +78,7 @@ export class TarjetaCreditoVisualComponent {
   private readonly fachada = inject(AccountsFachada);
   readonly tarjeta = input.required<Account>();
   readonly posicion = input(0);
+  readonly resumen = input(true);
   readonly elegir = output<Account>();
   protected readonly color = computed(() => colorDeTarjeta(this.tarjeta(), this.posicion()));
   protected readonly esCredito = computed(() => this.tarjeta().type === 'credit');

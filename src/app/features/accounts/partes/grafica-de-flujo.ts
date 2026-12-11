@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { ChartCardComponent } from '@ui/chart';
 import { SegmentedComponent } from '@ui/segmented';
@@ -14,7 +14,7 @@ import { AccountsFachada } from '../accounts-fachada';
       [option]="fachada.flujoOption()"
       [hasData]="fachada.flujoConDatos()"
       [empty]="fachada.flujoVacio()"
-      [height]="280"
+      [height]="alto()"
     >
       <fin-segmented
         finChartAcciones
@@ -29,4 +29,5 @@ import { AccountsFachada } from '../accounts-fachada';
 export class GraficaDeFlujoComponent {
   protected readonly fachada = inject(AccountsFachada);
   protected readonly i18n = inject(I18nService);
+  readonly alto = input(280);
 }
