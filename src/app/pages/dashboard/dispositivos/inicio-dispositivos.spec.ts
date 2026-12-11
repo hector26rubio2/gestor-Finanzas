@@ -167,6 +167,11 @@ describe('Inicio por dispositivo', () => {
     expect(barra.querySelector('[data-slot="selector-periodo-siguiente"]')).toBeNull();
     const vista = barra.querySelector('[data-slot="barra-movil"]')!;
     expect(vista.querySelectorAll('button[aria-pressed]')).toHaveLength(2);
+    expect(vista.className).toContain('bg-muted');
+    expect(vista.className).not.toContain('border-');
+    vista
+      .querySelectorAll('button')
+      .forEach((boton) => expect(boton.className).not.toContain('aria-pressed:bg-primary'));
     expect(raiz.querySelector('fin-segmented')).toBeNull();
     const filtros = barra.querySelector<HTMLElement>('[data-slot="abrir-filtros"]')!;
     expect(filtros.className).toContain('size-11');
