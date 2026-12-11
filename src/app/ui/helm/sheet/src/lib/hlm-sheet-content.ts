@@ -19,6 +19,13 @@ import { HlmSheetClose } from './hlm-sheet-close';
     '[attr.data-state]': 'state()',
   },
   template: `
+    @if (_sideProvider.side() === 'bottom') {
+      <div
+        data-slot="hoja-asa"
+        aria-hidden="true"
+        class="mx-auto mt-3 h-1.5 w-10 shrink-0 rounded-full bg-border"
+      ></div>
+    }
     <ng-content />
 
     @if (showCloseButton()) {

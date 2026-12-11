@@ -15,11 +15,6 @@ import { IconComponent } from '@ui/icon/icon';
         data-slot="hoja-contenido"
         class="max-h-[90dvh] gap-0 rounded-t-card border-t border-border bg-card p-0 text-card-foreground"
       >
-        <div
-          data-slot="hoja-asa"
-          aria-hidden="true"
-          class="mx-auto mt-3 h-1.5 w-10 shrink-0 rounded-full bg-border"
-        ></div>
         <header class="flex shrink-0 items-center justify-between gap-4 px-5 pt-2 pb-3">
           <h2 hlmSheetTitle class="text-lg font-semibold">{{ titulo() }}</h2>
           <button

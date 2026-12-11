@@ -135,15 +135,17 @@ const BOTON_DE_PASO =
             }
           }
         }
-        <button
-          hlmBtn
-          type="button"
-          data-slot="selector-periodo-listo"
-          class="h-11 w-full rounded-lg"
-          (click)="abierto.set(false)"
-        >
-          {{ i18n.t('periodSelector.apply') }}
-        </button>
+        @if (conBotonListo()) {
+          <button
+            hlmBtn
+            type="button"
+            data-slot="selector-periodo-listo"
+            class="h-11 w-full rounded-lg"
+            (click)="abierto.set(false)"
+          >
+            {{ i18n.t('periodSelector.apply') }}
+          </button>
+        }
       </div>
     </ng-template>
 
@@ -254,6 +256,14 @@ export class SelectorPeriodoComponent {
     })),
   );
 
+  protected readonly cierraAlElegir = computed(() => {
+    if (this.dispositivo() !== 'movil') return false;
+    const { granularidad } = this.seleccion();
+    return granularidad === 'mes' || granularidad === 'dia';
+  });
+
+  protected readonly conBotonListo = computed(() => !this.cierraAlElegir());
+
   protected readonly anioActual = computed(() => this.seleccion().desde.slice(0, 4));
 
   protected readonly mesActual = computed(() => Number(this.seleccion().desde.slice(5, 7)));
@@ -292,11 +302,17 @@ export class SelectorPeriodoComponent {
   protected elegirMes(numero: number): void {
     const mes = String(numero).padStart(2, '0');
     this.seleccion.set(seleccionDeAncla(`${this.anioActual()}-${mes}-01`, 'mes'));
+    this.cerrarSiAplica();
   }
 
   protected elegirFecha(fecha: string): void {
     if (!fecha) return;
     this.seleccion.set(seleccionDeAncla(fecha, this.seleccion().granularidad as GranularidadSimple));
+    this.cerrarSiAplica();
+  }
+
+  private cerrarSiAplica(): void {
+    if (this.cierraAlElegir()) this.abierto.set(false);
   }
 
   protected elegirDesde(fecha: string): void {

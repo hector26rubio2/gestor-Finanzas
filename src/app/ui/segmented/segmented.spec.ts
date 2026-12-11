@@ -63,6 +63,8 @@ describe('pestañas segmentadas', () => {
     const boton = raiz.querySelector('[role=tab]')!;
     expect(boton.className).toContain('whitespace-nowrap');
     expect(boton.className).not.toContain('whitespace-normal');
-    expect(boton.querySelector('span')?.className).toContain('truncate');
+    expect(boton.querySelector('span')?.className).not.toContain('truncate');
+    expect(boton.className).toContain('px-2');
+    expect(lista.className).toContain('overflow-x-auto');
   });
 });

@@ -164,12 +164,46 @@ describe('fin-selector-periodo', () => {
     expect(fixture.componentInstance.seleccion().desde).toBe('2027-12-01');
   });
 
-  it('Listo cierra el panel', async () => {
+  it('en móvil, tocar un mes aplica y cierra la hoja sin botón Listo', async () => {
     const fixture = await montar('movil');
     chip().click();
+    await asentar(fixture);
+    expect(document.body.querySelector('[data-slot=selector-periodo-listo]')).toBeNull();
+    document.body.querySelectorAll<HTMLButtonElement>('[data-slot=selector-periodo-mes]')[4].click();
+    await asentar(fixture);
+    expect(fixture.componentInstance.seleccion().desde).toBe('2026-05-01');
+    expect(hoja()).toBeNull();
+  });
+
+  it('en móvil, año, semana y rango conservan Listo', async () => {
+    const fixture = await montar('movil');
+    chip().click();
+    await asentar(fixture);
+    for (const indice of [1, 3, 4]) {
+      pestanas()[indice].click();
+      await asentar(fixture);
+      expect(document.body.querySelector('[data-slot=selector-periodo-listo]')).not.toBeNull();
+    }
+  });
+
+  it('Listo cierra el panel en modo rango', async () => {
+    const fixture = await montar('movil');
+    chip().click();
+    await asentar(fixture);
+    pestanas()[4].click();
     await asentar(fixture);
     document.body.querySelector<HTMLButtonElement>('[data-slot=selector-periodo-listo]')!.click();
     await asentar(fixture);
     expect(hoja()).toBeNull();
+  });
+
+  it('fuera de móvil, tocar un mes no cierra el popover y Listo sigue', async () => {
+    const fixture = await montar('escritorio');
+    chip().click();
+    await asentar(fixture);
+    document.body.querySelectorAll<HTMLButtonElement>('[data-slot=selector-periodo-mes]')[4].click();
+    await asentar(fixture);
+    expect(popover()).not.toBeNull();
+    expect(document.body.querySelector('[data-slot=selector-periodo-listo]')).not.toBeNull();
   });
 });
