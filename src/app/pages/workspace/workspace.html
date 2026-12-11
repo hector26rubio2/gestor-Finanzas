@@ -4,45 +4,7 @@
   data-page="workspace"
   [attr.data-section]="page()"
 >
-  <header class="hidden items-center justify-end gap-3 empty:hidden max-[599px]:flex">
-    <h1 class="sr-only">{{ meta().title }}</h1>
-    <div class="flex shrink-0 items-center gap-2 empty:hidden">
-      @if (page() === 'accounts' && can(P.cuentas.crear)) {
-      <button
-        hlmBtn
-        size="icon"
-        type="button"
-        class="rounded-lg"
-        [attr.aria-label]="i18n.t('workspace.actions.newAccount')"
-        (click)="store.form.set({ kind: 'account' })"
-      >
-        <fin-icon name="plus" />
-      </button>
-      } @if (page() === 'people' && can(P.personas.crear)) {
-      <button
-        hlmBtn
-        size="icon"
-        type="button"
-        class="rounded-lg"
-        [attr.aria-label]="i18n.t('workspace.actions.newPerson')"
-        (click)="store.form.set({ kind: 'person' })"
-      >
-        <fin-icon name="plus" />
-      </button>
-      } @if (page() === 'portfolio' && can(P.patrimonio.inversiones.crear)) {
-      <button
-        hlmBtn
-        size="icon"
-        type="button"
-        class="rounded-lg"
-        [attr.aria-label]="i18n.t('workspace.actions.newInvestment')"
-        (click)="store.form.set({ kind: 'investment' })"
-      >
-        <fin-icon name="plus" />
-      </button>
-      }
-    </div>
-  </header>
+  <h1 class="sr-only min-[600px]:hidden">{{ meta().title }}</h1>
   <header class="flex flex-none flex-wrap items-end justify-between gap-x-[18px] gap-y-3 max-[599px]:hidden">
     <div>
       <h1 class="my-1 font-display text-[clamp(1.5rem,2vw,2rem)]">{{ meta().title }}</h1>
