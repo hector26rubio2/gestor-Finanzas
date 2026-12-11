@@ -299,7 +299,8 @@
     @if (caps.allows(P.movimientos.crear) && mostrarAccionMovimientoMovil()) {
     <button
       type="button"
-      class="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 hidden size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-hero max-[599px]:flex"
+      class="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 hidden size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-hero transition-[transform,opacity] duration-200 focus-visible:translate-y-0 focus-visible:opacity-100 max-[599px]:flex motion-reduce:transition-none"
+      [class]="fabVisible() ? '' : 'pointer-events-none translate-y-[calc(100%+6rem)] opacity-0'"
       [attr.aria-label]="i18n.t('shell.newMovement')"
       (click)="store.open()"
     >

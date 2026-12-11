@@ -74,4 +74,25 @@ describe('Armazón: el menú y los formularios', () => {
     expect(fixture.nativeElement.querySelector('fin-mobile-navigation')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('[data-slot=topbar] fin-logo')).not.toBeNull();
   });
+
+  it('el botón flotante se oculta al bajar, reaparece al subir y al cambiar de ruta', async () => {
+    const fixture = montar('compacto');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const componente = fixture.componentInstance;
+    const desplazarA = (y: number) => {
+      Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+      window.dispatchEvent(new Event('scroll'));
+    };
+
+    desplazarA(400);
+    expect(componente.fabVisible()).toBe(false);
+    desplazarA(300);
+    expect(componente.fabVisible()).toBe(true);
+    desplazarA(500);
+    expect(componente.fabVisible()).toBe(false);
+    await TestBed.inject(Router).navigateByUrl('/movements');
+    expect(componente.fabVisible()).toBe(true);
+    desplazarA(0);
+  });
 });
