@@ -229,6 +229,16 @@ export class MovimientosFachada {
     { value: 'all', label: this.i18n.t('movements.filters.accountType.all') },
     ...this.store.data().accounts.map((cuenta) => ({ value: cuenta.id, label: cuenta.name })),
   ]);
+  readonly opcionesDeCuentaEnHoja = computed<readonly UiOption[]>(() => [
+    { value: 'all', label: this.i18n.t('movements.filters.allAccounts') },
+    ...this.store.data().accounts.map((cuenta) => ({ value: cuenta.id, label: cuenta.name })),
+  ]);
+  readonly categoriasDeLaHoja = computed(() => categoriasFrecuentes(this.movimientosCargados(), Infinity));
+  readonly categoriasDeLaHojaEnLista = computed(() => this.categoriasDeLaHoja().length > CATEGORIAS_EN_CHIPS);
+  readonly opcionesDeCategoriaEnHoja = computed<readonly UiOption[]>(() => [
+    { value: 'all', label: this.i18n.t('movements.chips.category.all') },
+    ...this.categoriasDeLaHoja().map((categoria) => ({ value: categoria, label: categoria })),
+  ]);
   readonly opcionesDeCategoria = computed<readonly UiOption[]>(() => [
     { value: 'all', label: this.i18n.t('movements.chips.category.all') },
     ...this.categoriasDeChips().map((categoria) => ({ value: categoria, label: categoria })),

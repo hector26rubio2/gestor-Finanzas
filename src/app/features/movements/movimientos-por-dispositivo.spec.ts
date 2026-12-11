@@ -1,4 +1,6 @@
+import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { HeaderActionsService } from '@shared/header-actions.service';
 import { todayIso } from '@core/utils/dates';
 import { montarMovimientos, movimiento } from './montaje-de-prueba';
 
@@ -130,14 +132,36 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(1);
   });
 
-  it('móvil: el botón de filtros abre la hoja con filtros, importar y exportar', async () => {
+  it('móvil: el botón de filtros abre la hoja con filtros, cuenta en select y sin importar ni exportar', async () => {
     const { raiz, cambios, fachada } = await montarMovimientos('compacto');
     raiz.querySelector<HTMLButtonElement>('[data-slot="abrir-filtros"]')?.click();
     cambios();
     expect(fachada.filtrosAbiertos()).toBe(true);
     const hoja = document.querySelector('[data-slot="hoja-filtros"]');
     expect(hoja).not.toBeNull();
-    expect(document.querySelector('[data-slot="hoja-acciones"]')?.textContent).toContain('CSV');
+    expect(document.querySelector('[data-slot="select-de-cuenta"]')).not.toBeNull();
+    expect(document.querySelector('[data-slot="chips-de-categoria-en-hoja"]')).not.toBeNull();
+    expect(hoja?.textContent).not.toContain('CSV');
+    expect(hoja?.textContent).not.toContain('Nueva categoría');
+  });
+
+  it('móvil: la cabecera ofrece un menú con las acciones permitidas y sin permiso no aparecen', async () => {
+    await montarMovimientos('compacto');
+    const accion = TestBed.inject(HeaderActionsService).accionMovil();
+    expect(accion?.icono).toBe('more');
+    expect(accion?.opciones?.map((opcion) => opcion.etiqueta)).toEqual(['Exportar CSV']);
+  });
+
+  it('móvil: con muchas categorías la hoja usa un select en vez de chips', async () => {
+    const mesActual = todayIso().slice(0, 7);
+    const muchas = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((categoria, i) =>
+      movimiento(`c${i}`, { date: `${mesActual}-02`, category: categoria }),
+    );
+    const { raiz, cambios } = await montarMovimientos('compacto', muchas);
+    raiz.querySelector<HTMLButtonElement>('[data-slot="abrir-filtros"]')?.click();
+    cambios();
+    expect(document.querySelector('[data-slot="select-de-categoria"]')).not.toBeNull();
+    expect(document.querySelector('[data-slot="chips-de-categoria-en-hoja"]')).toBeNull();
   });
 
   it('tableta: barra compacta con selector de periodo y lista por día con resumen al lado, sin tabla', async () => {

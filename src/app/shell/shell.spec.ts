@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ShellComponent } from './shell';
 import { FinanceApiClient } from '@core/api';
 import { RUNTIME_CONFIG } from '@core/session';
+import { HeaderActionsService } from '@shared/header-actions.service';
 import { provideServiceWorker } from '@angular/service-worker';
 import { pantallaDe } from '@testing/pantalla-de-prueba';
 import type { TamanoDePantalla } from '@ui/pantalla';
@@ -73,6 +74,43 @@ describe('Armazón: el menú y los formularios', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('fin-mobile-navigation')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('[data-slot=topbar] fin-logo')).not.toBeNull();
+  });
+
+  it('una acción de cabecera con opciones abre un menú y ejecuta la opción elegida', async () => {
+    const fixture = montar('compacto');
+    const ejecutada = vi.fn();
+    TestBed.inject(HeaderActionsService).accionMovil.set({
+      icono: 'more',
+      etiqueta: 'Más acciones',
+      ejecutar: () => undefined,
+      opciones: [{ icono: 'download', etiqueta: 'Exportar CSV', ejecutar: ejecutada }],
+    });
+    fixture.detectChanges();
+    const boton = fixture.nativeElement.querySelector('[data-slot=accion-de-cabecera]') as HTMLButtonElement;
+    expect(boton.getAttribute('aria-haspopup')).toBe('menu');
+    expect(boton.getAttribute('aria-label')).toBe('Más acciones');
+    boton.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const opcion = [...document.querySelectorAll<HTMLElement>('[role=menuitem]')].find((item) =>
+      item.textContent?.includes('Exportar CSV'),
+    );
+    expect(opcion).toBeDefined();
+    opcion!.click();
+    expect(ejecutada).toHaveBeenCalledTimes(1);
+    TestBed.inject(HeaderActionsService).accionMovil.set(null);
+  });
+
+  it('una acción de cabecera sin opciones sigue siendo un botón directo', () => {
+    const fixture = montar('compacto');
+    const ejecutar = vi.fn();
+    TestBed.inject(HeaderActionsService).accionMovil.set({ icono: 'plus', etiqueta: 'Nueva', ejecutar });
+    fixture.detectChanges();
+    const boton = fixture.nativeElement.querySelector('[data-slot=accion-de-cabecera]') as HTMLButtonElement;
+    expect(boton.getAttribute('aria-haspopup')).toBeNull();
+    boton.click();
+    expect(ejecutar).toHaveBeenCalledTimes(1);
+    TestBed.inject(HeaderActionsService).accionMovil.set(null);
   });
 
   it('el botón flotante se oculta al bajar, reaparece al subir y al cambiar de ruta', async () => {

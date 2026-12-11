@@ -55,6 +55,22 @@ describe('acciones del encabezado', () => {
       servicio().accionMovil.set(null);
     });
 
+    it('la acción puede traer opciones de menú con icono, etiqueta y ejecución', () => {
+      let ejecutadas = 0;
+      const conMenu: AccionDeCabecera = {
+        icono: 'more',
+        etiqueta: 'Más',
+        ejecutar: () => undefined,
+        opciones: [{ icono: 'download', etiqueta: 'Exportar', ejecutar: () => ejecutadas++ }],
+      };
+      visible.set(true);
+      servicio().accionMovil.set(conMenu);
+      servicio().accionMovil()?.opciones?.[0].ejecutar();
+      expect(servicio().accionMovil()?.opciones?.[0].etiqueta).toBe('Exportar');
+      expect(ejecutadas).toBe(1);
+      servicio().accionMovil.set(null);
+    });
+
     it('sin permiso la vista no registra acción', () => {
       visible.set(false);
       const fixture = TestBed.createComponent(VistaConAccion);

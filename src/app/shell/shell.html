@@ -209,7 +209,32 @@
       <p data-slot="titulo-de-seccion" class="min-w-0 flex-1 truncate text-lg font-bold min-[600px]:hidden">
         {{ tituloMovil() }}
       </p>
-      @if (accionesDeCabecera.accionMovil(); as accion) {
+      @if (accionesDeCabecera.accionMovil(); as accion) { @if (accion.opciones?.length) {
+      <ng-template #opcionesDeCabecera>
+        <div hlmDropdownMenu class="min-w-[220px]" data-slot="menu-de-cabecera">
+          @for (opcion of accion.opciones; track opcion.etiqueta) {
+          <button hlmDropdownMenuItem type="button" class="min-h-11" (triggered)="opcion.ejecutar()">
+            <fin-icon [name]="opcion.icono" /> {{ opcion.etiqueta }}
+          </button>
+          }
+        </div>
+      </ng-template>
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="icon"
+        data-slot="accion-de-cabecera"
+        aria-haspopup="menu"
+        [attr.data-tour]="accion.tour ?? null"
+        class="size-11 shrink-0 rounded-full text-primary hover:bg-accent min-[600px]:hidden"
+        [attr.aria-label]="accion.etiqueta"
+        [hlmDropdownMenuTrigger]="opcionesDeCabecera"
+        align="end"
+      >
+        <fin-icon [name]="accion.icono" class="[--icon-size:20px]" />
+      </button>
+      } @else {
       <button
         hlmBtn
         type="button"
@@ -224,7 +249,7 @@
       >
         <fin-icon [name]="accion.icono" class="[--icon-size:20px]" />
       </button>
-      }
+      } }
       <app-selector-de-organizacion />
       <div class="hidden min-w-0 flex-1 justify-end min-[600px]:flex min-[1280px]:justify-center">
         <button

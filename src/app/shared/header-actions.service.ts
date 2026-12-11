@@ -1,12 +1,19 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
 import type { IconName } from '@ui/icon/icon';
 
+export interface OpcionDeCabecera {
+  readonly icono: IconName;
+  readonly etiqueta: string;
+  readonly ejecutar: () => void;
+}
+
 export interface AccionDeCabecera {
   readonly icono: IconName;
   readonly etiqueta: string;
   readonly ejecutar: () => void;
   readonly tour?: string;
   readonly presionada?: boolean;
+  readonly opciones?: readonly OpcionDeCabecera[];
 }
 
 @Injectable({ providedIn: 'root' })
