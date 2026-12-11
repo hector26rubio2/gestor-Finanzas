@@ -172,7 +172,7 @@ const BOTON_DE_PASO =
         type="button"
         data-slot="selector-periodo-chip"
         aria-haspopup="dialog"
-        [class]="claseDelChip"
+        [class]="claseDelChip()"
         [attr.aria-expanded]="abierto()"
         [attr.aria-label]="etiquetaDelChip()"
         (click)="abierto.set(true)"
@@ -189,7 +189,7 @@ const BOTON_DE_PASO =
           type="button"
           data-slot="selector-periodo-chip"
           aria-haspopup="dialog"
-          [class]="claseDelChip"
+          [class]="claseDelChip()"
           [attr.aria-expanded]="abierto()"
           [attr.aria-label]="etiquetaDelChip()"
         >
@@ -225,8 +225,13 @@ export class SelectorPeriodoComponent {
 
   protected readonly abierto = signal(false);
   protected readonly botonDePaso = BOTON_DE_PASO;
-  protected readonly claseDelChip =
-    'inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=open]:border-primary data-[state=open]:text-primary';
+  private readonly claseBaseDelChip =
+    'inline-flex h-11 min-w-0 items-center justify-center gap-1.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  protected readonly claseDelChip = computed(() =>
+    this.dispositivo() === 'movil'
+      ? `${this.claseBaseDelChip} rounded-full border border-primary bg-accent px-3.5 text-primary`
+      : `${this.claseBaseDelChip} rounded-lg border border-border bg-card px-4 text-foreground hover:bg-accent data-[state=open]:border-primary data-[state=open]:text-primary`,
+  );
 
   private readonly locale = computed(() => this.preferencias().locale);
 

@@ -1,46 +1,39 @@
-<div class="flex min-w-0 flex-col gap-3">
+<div class="flex min-w-0 flex-col gap-4">
   <h1 class="sr-only">{{ f.i18n.t('dashboard.greeting', { name: f.store.user()?.name?.split(' ')?.[0] ?? '' }) }}</h1>
-  <fin-bienvenida-beta />
-  <fin-inicio-avisos />
+  <fin-bienvenida-beta class="empty:hidden" />
+  <fin-inicio-avisos class="empty:hidden" />
   @if (!f.nadaQueMostrar()) {
-  <div class="flex items-center gap-2" data-slot="barra-movil">
-    <fin-segmented
-      class="min-w-0 flex-1"
-      data-tour="dashboard-vista"
-      [value]="f.pestana() === 'resumen' ? 'resumen' : 'tablero'"
-      [options]="f.opcionesDeVista()"
-      [ariaLabel]="f.i18n.t('dashboard.view.ariaLabel')"
-      (valueChange)="f.elegirPestana($event)"
-    />
-    @if (f.puedePersonalizar() && !f.enResumen()) {
-    <button
-      hlmBtn
-      variant="outline"
-      type="button"
-      class="size-11 shrink-0 rounded-lg p-0"
-      data-tour="dashboard-personalizar"
-      [attr.aria-pressed]="f.customizing()"
-      [attr.aria-label]="f.customizing() ? f.i18n.t('dashboard.actions.finish') : f.i18n.t('dashboard.actions.customize')"
-      (click)="alternarPersonalizacion()"
-    >
-      <fin-icon name="settings" />
-    </button>
-    }
-  </div>
-  <div class="flex items-center gap-2" data-slot="barra-periodo">
+  <div class="flex flex-wrap items-center gap-x-1.5 gap-y-2" data-slot="barra-periodo">
     <fin-selector-periodo
-      class="min-w-0 flex-1 [&_[data-slot=selector-periodo-chip]]:flex-1"
+      class="shrink-0"
       data-tour="dashboard-periodo"
-      [conFlechas]="true"
       [seleccion]="f.seleccionDePeriodo()"
       (seleccionChange)="f.cambiarSeleccionDePeriodo($event)"
     />
+    <div
+      class="ms-auto inline-flex h-11 shrink-0 items-center rounded-full border border-border bg-card p-0.5"
+      role="group"
+      data-slot="barra-movil"
+      data-tour="dashboard-vista"
+      [attr.aria-label]="f.i18n.t('dashboard.view.ariaLabel')"
+    >
+      @for (opcion of f.opcionesDeVista(); track opcion.value) {
+      <button
+        type="button"
+        class="h-full rounded-full px-2.5 text-xs font-semibold text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+        [attr.aria-pressed]="opcion.value === (f.pestana() === 'resumen' ? 'resumen' : 'tablero')"
+        (click)="f.elegirPestana(opcion.value)"
+      >
+        {{ opcion.label }}
+      </button>
+      }
+    </div>
     <button
       hlmBtn
       variant="outline"
       size="icon"
       type="button"
-      class="relative size-11 shrink-0 rounded-lg"
+      class="relative size-11 shrink-0 rounded-full"
       data-slot="abrir-filtros"
       data-tour="dashboard-filtros"
       [attr.aria-label]="f.i18n.t('dashboard.filters.open')"
@@ -54,9 +47,24 @@
       >
       }
     </button>
+    @if (f.puedePersonalizar() && !f.enResumen()) {
+    <button
+      hlmBtn
+      variant="outline"
+      size="icon"
+      type="button"
+      class="size-11 shrink-0 rounded-full"
+      data-tour="dashboard-personalizar"
+      [attr.aria-pressed]="f.customizing()"
+      [attr.aria-label]="f.customizing() ? f.i18n.t('dashboard.actions.finish') : f.i18n.t('dashboard.actions.customize')"
+      (click)="alternarPersonalizacion()"
+    >
+      <fin-icon name="settings" />
+    </button>
+    }
   </div>
   @if (f.enResumen()) {
-  <div class="flex min-w-0 flex-col gap-3" data-slot="resumen-movil">
+  <div class="flex min-w-0 flex-col gap-4" data-slot="resumen-movil">
     @if (f.puedeVerSaldo()) {
     <fin-tarjeta-destacada
       [etiqueta]="f.i18n.t('home.totalBalance')"
@@ -74,6 +82,7 @@
         disposicion="apilada"
         [etiqueta]="f.i18n.t('summary.kpi.income')"
         [valor]="f.dinero(f.income())"
+        [pista]="pistaDelPeriodo()"
         [variacion]="f.cambioDeIngresos()"
       />
       } @if (f.verKpis().gastos) {
@@ -83,6 +92,7 @@
         disposicion="apilada"
         [etiqueta]="f.i18n.t('summary.kpi.expense')"
         [valor]="f.dinero(f.expense())"
+        [pista]="pistaDelPeriodo()"
         [variacion]="f.cambioDeGastos()"
         [subirEsBueno]="false"
       />
@@ -106,6 +116,7 @@
           [hasData]="f.tramos().length > 0"
           [empty]="f.i18n.t('summary.flow.empty')"
           [height]="f.tramos().length > 0 ? 220 : 120"
+          [plana]="true"
         />
         }
       </section>
@@ -114,8 +125,8 @@
         @if (f.cargandoSinDatos()) {
         <fin-skeleton tipo="lista" />
         } @else {
-        <div class="grid h-full gap-2 rounded-card border border-border bg-card p-4 shadow-card">
-          <h2 class="text-sm font-bold">{{ f.i18n.t('summary.categories.title') }}</h2>
+        <div class="grid h-full gap-2 rounded-card bg-card p-4 shadow-card">
+          <h2 class="text-base font-bold">{{ f.i18n.t('summary.categories.title') }}</h2>
           @if (f.categoryDistribution().length) {
           <fin-chart
             [option]="f.graficaDeCategorias()"
@@ -144,17 +155,18 @@
           [hasData]="f.timeline().length > 0"
           [empty]="f.i18n.t('dashboard.widget.trend.empty')"
           [height]="f.timeline().length > 0 ? 220 : 120"
+          [plana]="true"
         />
       </section>
       }
     </fin-carrusel-paginas>
     }
-    <fin-inicio-recientes-lista [cantidad]="5" />
+    <fin-inicio-recientes-lista [cantidad]="5" [plana]="true" />
     <button
       hlmBtn
-      variant="outline"
+      variant="ghost"
       type="button"
-      class="h-11 rounded-lg"
+      class="h-11 rounded-full text-primary"
       data-slot="abrir-mas"
       (click)="f.abrirHoja('mas')"
     >
@@ -172,10 +184,7 @@
       [etiquetas]="etiquetasDelTablero()"
     >
       @for (widget of widgetsDelTablero(); track widget.id) {
-      <section
-        finPagina
-        class="grid min-h-72 content-start gap-2 rounded-card border border-border bg-card p-4 shadow-card"
-      >
+      <section finPagina class="grid min-h-72 content-start gap-2 rounded-card bg-card p-4 shadow-card">
         <header class="flex items-baseline justify-between gap-2">
           <h2 class="min-w-0 truncate text-sm font-bold">{{ widget.title }}</h2>
         </header>
@@ -196,7 +205,7 @@
       }
     </fin-carrusel-paginas>
     }
-    <fin-inicio-recientes-lista [cantidad]="8" />
+    <fin-inicio-recientes-lista [cantidad]="8" [plana]="true" />
   </div>
   } }
 </div>

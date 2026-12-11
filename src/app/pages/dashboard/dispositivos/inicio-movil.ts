@@ -8,6 +8,7 @@ import { IconComponent } from '@ui/icon';
 import { IndicadorComponent } from '@ui/indicador';
 import { SegmentedComponent } from '@ui/segmented/segmented';
 import { SelectorPeriodoComponent } from '@ui/selector-periodo';
+import { textoDelPeriodo } from '@ui/selector-periodo/periodo';
 import { SkeletonComponent } from '@ui/skeleton';
 import { TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
 import { InicioAvisosComponent } from '../bloques/inicio-avisos';
@@ -65,6 +66,11 @@ import { SelectorDeTablerosComponent } from '../tableros/selector-de-tableros';
 export class InicioMovilComponent {
   readonly f = inject(DashboardFachada);
   readonly cifrasOcultas = signal(false);
+  readonly pistaDelPeriodo = computed(() =>
+    textoDelPeriodo(this.f.seleccionDePeriodo(), this.f.store.preferences().locale, (numero) =>
+      this.f.i18n.t('periodSelector.weekLabel', { n: numero }),
+    ),
+  );
   readonly paginasDeResumen = computed(() => {
     const visuales = this.f.visuales();
     return [

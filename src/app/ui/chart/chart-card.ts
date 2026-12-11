@@ -8,10 +8,10 @@ import { GraficaFantasmaComponent, TipoFantasma, tipoFantasmaDe } from './grafic
   imports: [ChartComponent, GraficaFantasmaComponent, HlmCard],
   host: { class: 'block min-w-0' },
   template: `
-    <div hlmCard class="h-full gap-0 p-4">
+    <div hlmCard class="h-full gap-0 p-4" [class.border-transparent]="plana()" [class.shadow-card]="plana()">
       <header class="flex flex-wrap items-start justify-between gap-2">
         <div class="min-w-0">
-          <h2 class="text-sm font-semibold">{{ title() }}</h2>
+          <h2 [class]="plana() ? 'text-base font-bold' : 'text-sm font-semibold'">{{ title() }}</h2>
           @if (description()) {
             <p class="mt-0.5 text-xs text-muted-foreground">{{ description() }}</p>
           }
@@ -33,6 +33,7 @@ export class ChartCardComponent {
   readonly hasData = input(true);
   readonly empty = input('');
   readonly height = input(200);
+  readonly plana = input(false);
   readonly tipoFantasma = input<TipoFantasma | null>(null);
   protected readonly tipoEfectivo = computed(() => this.tipoFantasma() ?? tipoFantasmaDe(this.option()));
 }
