@@ -45,6 +45,19 @@ describe('Movimientos según el dispositivo', () => {
     expect(resumen.querySelectorAll('dd.tabular-nums').length).toBe(3);
   });
 
+  it('móvil: las cifras del resumen no se parten y pasan a compacta desde un millón con el valor completo en title', async () => {
+    const mesActual = todayIso().slice(0, 7);
+    const { raiz } = await montarMovimientos('compacto', [
+      movimiento('grande', { date: `${mesActual}-02`, category: 'Sueldo', kind: 'income', amount: 2_270_000 }),
+    ]);
+    const ingresos = raiz.querySelector<HTMLElement>('[data-slot="resumen-movil"] dd')!;
+    expect(ingresos.className).toContain('whitespace-nowrap');
+    expect(ingresos.textContent).not.toContain('270.000');
+    expect(ingresos.textContent).toMatch(/M/);
+    expect(ingresos.getAttribute('title')).toContain('2.270.000');
+    expect(ingresos.getAttribute('aria-label')).toContain('2.270.000');
+  });
+
   it('móvil: los días son rótulos fijos sin chevron ni botón plegable', async () => {
     const mesActual = todayIso().slice(0, 7);
     const dias = ['01', '02', '03', '04', '05'].map((dia) =>

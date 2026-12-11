@@ -25,7 +25,11 @@
     }
   </button>
 </div>
-<div class="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5" data-slot="fila-de-chips">
+<div
+  finTiraDePestanas
+  class="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5"
+  data-slot="fila-de-chips"
+>
   <fin-selector-periodo
     class="shrink-0"
     data-slot="periodo-movil"
@@ -58,19 +62,33 @@
 >
   <div class="grid min-w-0 gap-0.5 px-3">
     <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
-    <dd class="text-sm font-bold text-success tabular-nums [overflow-wrap:anywhere]">
-      {{ f.store.money(f.ingresosMostrados()) }}
+    <dd
+      class="text-sm font-bold whitespace-nowrap text-success tabular-nums"
+      [attr.title]="f.store.money(f.ingresosMostrados())"
+      [attr.aria-label]="f.store.money(f.ingresosMostrados())"
+    >
+      {{ f.cifraDelResumen(f.ingresosMostrados()) }}
     </dd>
   </div>
   <div class="grid min-w-0 gap-0.5 px-3">
     <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
-    <dd class="text-sm font-bold text-destructive tabular-nums [overflow-wrap:anywhere]">
-      {{ f.store.money(f.gastosMostrados()) }}
+    <dd
+      class="text-sm font-bold whitespace-nowrap text-destructive tabular-nums"
+      [attr.title]="f.store.money(f.gastosMostrados())"
+      [attr.aria-label]="f.store.money(f.gastosMostrados())"
+    >
+      {{ f.cifraDelResumen(f.gastosMostrados()) }}
     </dd>
   </div>
   <div class="grid min-w-0 gap-0.5 px-3" data-slot="resumen-neto">
     <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
-    <dd class="text-sm font-bold tabular-nums [overflow-wrap:anywhere]">{{ f.store.money(f.netoMostrado()) }}</dd>
+    <dd
+      class="text-sm font-bold whitespace-nowrap tabular-nums"
+      [attr.title]="f.store.money(f.netoMostrado())"
+      [attr.aria-label]="f.store.money(f.netoMostrado())"
+    >
+      {{ f.cifraDelResumen(f.netoMostrado()) }}
+    </dd>
   </div>
 </dl>
 <app-movimientos-lista-movil />

@@ -4,6 +4,7 @@ import { ChipFiltroComponent } from '@ui/chips';
 import { IconComponent } from '@ui/icon/icon';
 import { SearchFieldComponent } from '@ui/search-field';
 import { SelectorPeriodoComponent } from '@ui/selector-periodo';
+import { TiraDePestanasDirective } from '@ui/tira-de-pestanas';
 import { MovimientosFachada, enfocarBusquedaSiPiden } from '../movimientos-fachada';
 import { MovimientosHojaFiltrosComponent } from './movimientos-hoja-filtros';
 import { MovimientosListaMovilComponent } from './movimientos-lista-movil';
@@ -16,6 +17,7 @@ import { MovimientosListaMovilComponent } from './movimientos-lista-movil';
     IconComponent,
     SearchFieldComponent,
     SelectorPeriodoComponent,
+    TiraDePestanasDirective,
     MovimientosHojaFiltrosComponent,
     MovimientosListaMovilComponent,
   ],

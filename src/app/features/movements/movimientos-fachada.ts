@@ -17,6 +17,7 @@ import {
   variacion,
 } from '@shared/historia';
 import { MovementsBookService } from '@shared/movements';
+import { compactMoney } from '@shared/utils';
 import { formatoDeTasaDeAhorro, resumenDeTotales } from '@shared/resumen-del-periodo';
 import { TABLE_ALL_FIELDS, TableFilter } from '@ui/data-table';
 import { TipoDeImporte, agruparPorDia } from '@ui/fila-movimiento';
@@ -28,6 +29,7 @@ import { esCuentaValida, esPeriodoValido } from './filtros-por-url';
 import {
   TipoFiltrado,
   categoriasFrecuentes,
+  cifraDelResumen,
   filtrarPorCategoria,
   filtrarPorTexto,
   filtrarPorTipo,
@@ -313,6 +315,14 @@ export class MovimientosFachada {
     if (totalesExactos && (kpi === 'income' || kpi === 'expense')) return 'movements.kpi.selectionHint';
     if (kpi === 'records') return 'movements.kpi.selectionHint';
     return movementsKpiHintKey(kpi);
+  }
+
+  cifraDelResumen(valor: number): string {
+    return cifraDelResumen(
+      valor,
+      (v) => this.store.money(v),
+      (v) => compactMoney(v, this.store.preferences().locale),
+    );
   }
 
   elegirSeleccion(seleccion: SeleccionDePeriodo): void {
