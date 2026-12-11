@@ -46,6 +46,15 @@ describe('acciones del encabezado', () => {
       expect(servicio().accionMovil()).toBeNull();
     });
 
+    it('la acción puede llevar el paso del tutorial y el estado presionado', () => {
+      const conTour: AccionDeCabecera = { ...nueva, tour: 'dashboard-personalizar', presionada: true };
+      visible.set(true);
+      TestBed.inject(HeaderActionsService).accionMovil.set(conTour);
+      expect(servicio().accionMovil()?.tour).toBe('dashboard-personalizar');
+      expect(servicio().accionMovil()?.presionada).toBe(true);
+      servicio().accionMovil.set(null);
+    });
+
     it('sin permiso la vista no registra acción', () => {
       visible.set(false);
       const fixture = TestBed.createComponent(VistaConAccion);

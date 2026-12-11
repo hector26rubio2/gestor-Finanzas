@@ -47,21 +47,6 @@
       >
       }
     </button>
-    @if (f.puedePersonalizar() && !f.enResumen()) {
-    <button
-      hlmBtn
-      variant="outline"
-      size="icon"
-      type="button"
-      class="size-11 shrink-0 rounded-full"
-      data-tour="dashboard-personalizar"
-      [attr.aria-pressed]="f.customizing()"
-      [attr.aria-label]="f.customizing() ? f.i18n.t('dashboard.actions.finish') : f.i18n.t('dashboard.actions.customize')"
-      (click)="alternarPersonalizacion()"
-    >
-      <fin-icon name="settings" />
-    </button>
-    }
   </div>
   @if (f.enResumen()) {
   <div class="flex min-w-0 flex-col gap-4" data-slot="resumen-movil">

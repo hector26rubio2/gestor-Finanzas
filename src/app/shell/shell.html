@@ -216,6 +216,8 @@
         variant="ghost"
         size="icon"
         data-slot="accion-de-cabecera"
+        [attr.data-tour]="accion.tour ?? null"
+        [attr.aria-pressed]="accion.presionada ?? null"
         class="size-11 shrink-0 rounded-full text-primary hover:bg-accent min-[600px]:hidden"
         [attr.aria-label]="accion.etiqueta"
         (click)="accion.ejecutar()"

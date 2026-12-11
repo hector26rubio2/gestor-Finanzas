@@ -10,6 +10,7 @@ import type { Account, Movement } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { Dispositivo, Pantalla, TamanoDePantalla, dispositivoDe } from '@ui/pantalla';
 import { todayIso } from '@core/utils';
+import { HeaderActionsService } from '@shared/header-actions.service';
 import { DashboardComponent } from '../dashboard';
 import { tipoDeImporte } from '../dashboard-fachada';
 import { esperarDiseno } from './esperar-diseno';
@@ -233,6 +234,20 @@ describe('Inicio por dispositivo', () => {
     expect(ranura(raiz, 'explorar-movil')).not.toBeNull();
     expect(ranura(raiz, 'carrusel-tablero')).not.toBeNull();
     expect(raiz.querySelector('fin-kpi-strip')).not.toBeNull();
+  });
+
+  it('móvil: en Explorar el botón de personalizar va a la cabecera y no hay fila propia', async () => {
+    const { fixture, raiz } = await montar('compacto', TODOS, 'tablero');
+    const accion = TestBed.inject(HeaderActionsService).accionMovil();
+    expect(accion?.tour).toBe('dashboard-personalizar');
+    expect(raiz.querySelector('[data-tour=dashboard-personalizar]')).toBeNull();
+    fixture.destroy();
+    expect(TestBed.inject(HeaderActionsService).accionMovil()).toBeNull();
+  });
+
+  it('móvil: en Resumen no hay acción de personalizar en la cabecera', async () => {
+    await montar('compacto');
+    expect(TestBed.inject(HeaderActionsService).accionMovil()).toBeNull();
   });
 
   it.each<TamanoDePantalla>(['medio', 'amplio'])(

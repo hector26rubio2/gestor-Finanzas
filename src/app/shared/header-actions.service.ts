@@ -5,6 +5,8 @@ export interface AccionDeCabecera {
   readonly icono: IconName;
   readonly etiqueta: string;
   readonly ejecutar: () => void;
+  readonly tour?: string;
+  readonly presionada?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { ponerAccionDeCabecera } from '@shared/header-actions.service';
 import { BienvenidaBetaComponent } from '@features/bienvenida-beta';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ChartCardComponent, ChartComponent } from '@ui/chart';
@@ -92,6 +93,22 @@ export class InicioMovilComponent {
     ...this.widgetsDelTablero().map((widget) => widget.title),
     ...(this.f.hayComparativos() ? [this.f.i18n.t('summary.variation.title')] : []),
   ]);
+
+  constructor() {
+    ponerAccionDeCabecera(() =>
+      this.f.puedePersonalizar() && !this.f.enResumen() && !this.f.nadaQueMostrar()
+        ? {
+            icono: 'settings',
+            etiqueta: this.f.customizing()
+              ? this.f.i18n.t('dashboard.actions.finish')
+              : this.f.i18n.t('dashboard.actions.customize'),
+            ejecutar: () => this.alternarPersonalizacion(),
+            tour: 'dashboard-personalizar',
+            presionada: this.f.customizing(),
+          }
+        : null,
+    );
+  }
 
   alternarPersonalizacion(): void {
     const activa = !this.f.customizing();
