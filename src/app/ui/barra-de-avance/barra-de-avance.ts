@@ -22,15 +22,21 @@ const COLOR_POR_NIVEL: Readonly<Record<NivelDeAvance, string>> = {
       [attr.aria-valuenow]="ancho()"
       [attr.aria-label]="etiqueta()"
     >
-      <i class="block h-full rounded-full" [class]="color()" [style.width.%]="ancho()"></i>
+      <i
+        class="block h-full rounded-full"
+        [class]="color() ? '' : clasePorNivel()"
+        [style.background-color]="color()"
+        [style.width.%]="ancho()"
+      ></i>
     </div>
   `,
 })
 export class BarraDeAvanceComponent {
   readonly porcentaje = input.required<number>();
-  readonly nivel = input<NivelDeAvance>('ok');
+  readonly nivel = input<NivelDeAvance>('acento');
   readonly etiqueta = input.required<string>();
   readonly grosor = input<'normal' | 'fina'>('normal');
   readonly ancho = computed(() => Math.min(100, Math.max(0, this.porcentaje())));
-  readonly color = computed(() => COLOR_POR_NIVEL[this.nivel()]);
+  readonly color = input<string | null>(null);
+  readonly clasePorNivel = computed(() => COLOR_POR_NIVEL[this.nivel()]);
 }
