@@ -76,6 +76,7 @@ function guardarGruposCerrados(grupos: ReadonlySet<string>): void {
   }
 }
 
+import { HeaderActionsService } from '@shared/header-actions.service';
 @Component({
   selector: 'fin-shell',
   host: {
@@ -121,6 +122,7 @@ export class ShellComponent {
   readonly store = inject(AppStore);
   readonly caps = inject(CAPABILITIES);
   readonly paleta = inject(CommandPaletteService);
+  readonly accionesDeCabecera = inject(HeaderActionsService);
   readonly tutorial = inject(TutorialService);
   readonly precarga = inject(PrecargaBajoDemanda);
   readonly carga = inject(CargaDePagina);

@@ -1,4 +1,11 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
+import type { IconName } from '@ui/icon/icon';
+
+export interface AccionDeCabecera {
+  readonly icono: IconName;
+  readonly etiqueta: string;
+  readonly ejecutar: () => void;
+}
 
 @Injectable({ providedIn: 'root' })
 export class HeaderActionsService {
@@ -8,4 +15,17 @@ export class HeaderActionsService {
   readonly readAll = signal<(() => void) | null>(null);
   readonly sinLeer = signal(0);
   readonly puedeMarcarTodas = computed(() => this.readAll() !== null && this.sinLeer() > 0);
+  readonly accionMovil = signal<AccionDeCabecera | null>(null);
+}
+
+export function ponerAccionDeCabecera(fuente: () => AccionDeCabecera | null): void {
+  const servicio = inject(HeaderActionsService);
+  let propia: AccionDeCabecera | null = null;
+  effect(() => {
+    propia = fuente();
+    servicio.accionMovil.set(propia);
+  });
+  inject(DestroyRef).onDestroy(() => {
+    if (servicio.accionMovil() === propia) servicio.accionMovil.set(null);
+  });
 }
