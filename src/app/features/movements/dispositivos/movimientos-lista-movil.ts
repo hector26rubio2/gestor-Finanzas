@@ -3,7 +3,6 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { Movement } from '@core/state';
 import { ChipEstadoComponent } from '@ui/chips';
 import { EmptyStateComponent } from '@ui/empty-state';
-import { PagerComponent } from '@ui/pager';
 import { SkeletonComponent } from '@ui/skeleton';
 import {
   ClaseDeMovimiento,
@@ -17,14 +16,7 @@ import { MovimientosFachada } from '../movimientos-fachada';
 
 @Component({
   selector: 'app-movimientos-lista-movil',
-  imports: [
-    HlmButton,
-    ChipEstadoComponent,
-    EmptyStateComponent,
-    FilaClasificadaComponent,
-    PagerComponent,
-    SkeletonComponent,
-  ],
+  imports: [HlmButton, ChipEstadoComponent, EmptyStateComponent, FilaClasificadaComponent, SkeletonComponent],
   host: { class: 'relative block min-w-0 pb-24', 'data-slot': 'lista-por-dia' },
   template: `
     <section [attr.aria-busy]="f.book.movementsLoading()" [attr.aria-label]="f.i18n.t('movements.list.label')">
@@ -106,20 +98,29 @@ import { MovimientosFachada } from '../movimientos-fachada';
             </section>
           }
         </div>
-        <fin-pager
-          class="mt-3 justify-center"
-          [page]="f.store.remoteMovementPage()"
-          [size]="f.store.remoteMovementSize()"
-          [total]="f.store.remoteMovementTotal()"
-          [summary]="
-            f.i18n.t('table.showingRange', {
-              from: f.desdeMovil(),
-              to: f.hastaMovil(),
-              total: f.store.remoteMovementTotal(),
-            })
-          "
-          (pageChange)="f.loadMovementPage($event)"
-        />
+        <div class="mt-3 grid justify-items-center gap-2" data-slot="cargar-mas">
+          <p class="text-xs text-muted-foreground tabular-nums" role="status">
+            {{
+              f.i18n.t('movements.loadMore.shown', {
+                shown: f.cargadosMovil(),
+                total: f.store.remoteMovementTotal() || f.cargadosMovil(),
+              })
+            }}
+          </p>
+          @if (f.hayMasMovil()) {
+            <button
+              hlmBtn
+              variant="outline"
+              type="button"
+              class="min-h-11 w-full"
+              data-slot="cargar-mas-boton"
+              [disabled]="f.book.movementsLoading()"
+              (click)="f.cargarMasMovil()"
+            >
+              {{ f.i18n.t('movements.loadMore.action') }}
+            </button>
+          }
+        </div>
       }
     </section>
   `,

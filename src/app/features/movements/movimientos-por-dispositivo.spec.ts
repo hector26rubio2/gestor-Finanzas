@@ -58,6 +58,20 @@ describe('Movimientos según el dispositivo', () => {
     expect(ingresos.getAttribute('aria-label')).toContain('2.270.000');
   });
 
+  it('móvil: sin paginador numérico; botón Cargar más con cuántos se muestran mientras haya más', async () => {
+    const { raiz, store, cambios } = await montarMovimientos('compacto');
+    expect(raiz.querySelector('fin-pager')).toBeNull();
+    expect(raiz.querySelector('[data-slot="cargar-mas-boton"]')).toBeNull();
+    expect(raiz.querySelector('[data-slot="cargar-mas"]')?.textContent).toContain('3 de 3');
+
+    store.remoteMovementTotal.set(30);
+    cambios();
+    const boton = raiz.querySelector<HTMLButtonElement>('[data-slot="cargar-mas-boton"]');
+    expect(boton?.textContent).toContain('Cargar más');
+    expect(boton?.className).toContain('w-full');
+    expect(raiz.querySelector('[data-slot="cargar-mas"]')?.textContent).toContain('3 de 30');
+  });
+
   it('móvil: los días son rótulos fijos sin chevron ni botón plegable', async () => {
     const mesActual = todayIso().slice(0, 7);
     const dias = ['01', '02', '03', '04', '05'].map((dia) =>

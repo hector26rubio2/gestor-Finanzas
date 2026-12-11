@@ -309,3 +309,60 @@ describe('MovementsBookService — fallo al cargar una página', () => {
     expect(ids).toEqual(['mov-grupo-2']);
   });
 });
+
+describe('MovementsBookService — cargar más (acumulativo)', () => {
+  const idsDe = (component: ComponenteLibro) =>
+    component.book.movementRows().map((fila) => (fila['raw'] as { id: string }).id);
+
+  it('la siguiente página se suma a la lista y avanza la página remota', async () => {
+    const transport = new TransportFalso().responder('POST /api/v1/movements/search', paginaCon(['mov-1'], 2));
+    const { store, component, cambios } = pruebaRender(ComponenteLibro, {
+      data: datosDe(),
+      transport,
+      session: sesionConPermisos,
+    });
+    cambios();
+    await component.book.loadMovementPage(1);
+    expect(idsDe(component)).toEqual(['mov-1']);
+
+    transport.responder('POST /api/v1/movements/search', paginaCon(['mov-2'], 2));
+    await component.book.cargarMasMovimientos();
+
+    expect(idsDe(component).sort()).toEqual(['mov-1', 'mov-2']);
+    expect(store.remoteMovementPage()).toBe(2);
+  });
+
+  it('no duplica un movimiento que ya estaba cargado', async () => {
+    const transport = new TransportFalso().responder('POST /api/v1/movements/search', paginaCon(['mov-1'], 2));
+    const { component, cambios } = pruebaRender(ComponenteLibro, {
+      data: datosDe(),
+      transport,
+      session: sesionConPermisos,
+    });
+    cambios();
+    await component.book.loadMovementPage(1);
+
+    transport.responder('POST /api/v1/movements/search', paginaCon(['mov-1', 'mov-2'], 2));
+    await component.book.cargarMasMovimientos();
+
+    expect(idsDe(component).sort()).toEqual(['mov-1', 'mov-2']);
+  });
+
+  it('volver a la página 1 reemplaza lo acumulado', async () => {
+    const transport = new TransportFalso().responder('POST /api/v1/movements/search', paginaCon(['mov-1'], 2));
+    const { component, cambios } = pruebaRender(ComponenteLibro, {
+      data: datosDe(),
+      transport,
+      session: sesionConPermisos,
+    });
+    cambios();
+    await component.book.loadMovementPage(1);
+    transport.responder('POST /api/v1/movements/search', paginaCon(['mov-2'], 2));
+    await component.book.cargarMasMovimientos();
+
+    transport.responder('POST /api/v1/movements/search', paginaCon(['mov-3'], 2));
+    await component.book.loadMovementPage(1);
+
+    expect(idsDe(component)).toEqual(['mov-3']);
+  });
+});

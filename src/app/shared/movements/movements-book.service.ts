@@ -258,6 +258,7 @@ export class MovementsBookService {
   readonly movementsLoading = signal(false);
   readonly errorDeCarga = signal<string | null>(null);
   private ultimaPaginaPedida = 1;
+  private ultimaAcumulaba = false;
   private cuentaFiltrada() {
     const id = this.store.accountFilter();
     return id === 'all' ? null : (this.store.account(id) ?? { id, type: 'savings' as const });
@@ -268,12 +269,13 @@ export class MovementsBookService {
     return this.cursores.get(page) ?? siguiente ?? undefined;
   }
 
-  async loadMovementPage(page: number): Promise<void> {
+  async loadMovementPage(page: number, acumular = false): Promise<void> {
     if (!this.can(P.movimientos.ver)) return;
     const request = ++this.movementRequest;
     this.movementsLoading.set(true);
     this.errorDeCarga.set(null);
     this.ultimaPaginaPedida = page;
+    this.ultimaAcumulaba = acumular;
     if (page === 1) this.cursores.clear();
     try {
       const period = this.store.period();
@@ -296,7 +298,9 @@ export class MovementsBookService {
       const pagina = result.items.map((item) => toMovement(this.i18n, catalogo, item));
       this.store.data.update((data) => ({
         ...data,
-        movements: this.fusionarSiRefetchInvalidado(data.movements, pagina),
+        movements: acumular
+          ? this.sumarPagina(data.movements, pagina)
+          : this.fusionarSiRefetchInvalidado(data.movements, pagina),
       }));
       if (result.nextCursor) this.cursores.set(page + 1, result.nextCursor);
       this.store.remoteMovementCursor.set(result.nextCursor ?? null);
@@ -320,8 +324,16 @@ export class MovementsBookService {
     }
   }
 
+  cargarMasMovimientos(): Promise<void> {
+    return this.loadMovementPage(this.store.remoteMovementPage() + 1, true);
+  }
+  private sumarPagina(actuales: readonly Movement[], pagina: readonly Movement[]): Movement[] {
+    const enPagina = new Set(pagina.map((movimiento) => movimiento.id));
+    return [...actuales.filter((movimiento) => !enPagina.has(movimiento.id)), ...pagina];
+  }
+
   reintentarCarga(): Promise<void> {
-    return this.loadMovementPage(this.ultimaPaginaPedida);
+    return this.loadMovementPage(this.ultimaPaginaPedida, this.ultimaAcumulaba);
   }
   /**
    * Ticket 27: un refetch NUNCA debe borrar del libro un movimiento que acababa de

@@ -252,6 +252,11 @@ export class MovimientosFachada {
     Math.min(this.store.remoteMovementPage() * this.store.remoteMovementSize(), this.store.remoteMovementTotal()),
   );
 
+  readonly cargadosMovil = computed(() => this.book.movementRows().length);
+  readonly hayMasMovil = computed(
+    () => this.store.remoteMovementCursor() !== null || this.cargadosMovil() < this.store.remoteMovementTotal(),
+  );
+
   private temporizadorDeBusqueda: ReturnType<typeof setTimeout> | undefined;
   private claveDelListado = this.claveActual();
 
@@ -397,6 +402,10 @@ export class MovimientosFachada {
   loadMovementPage(page: number): void {
     if (page === 1) this.claveDelListado = this.claveActual();
     void this.book.loadMovementPage(page);
+  }
+  cargarMasMovil(): void {
+    if (this.book.movementsLoading() || !this.hayMasMovil()) return;
+    void this.book.cargarMasMovimientos();
   }
   changeMovementPageSize(size: number): void {
     this.book.changeMovementPageSize(size);
