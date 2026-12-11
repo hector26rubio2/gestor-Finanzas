@@ -14,6 +14,9 @@
     />
     }
   </div>
+  @if (atajo().length === 0) {
+  <p class="text-sm text-muted-foreground" data-slot="categorias-vacias">{{ i18n.t('form.movement.category.none') }}</p>
+  } @else {
   <div
     role="radiogroup"
     aria-labelledby="categoria-movil-etiqueta"
@@ -24,7 +27,7 @@
     <button
       type="button"
       role="radio"
-      class="flex min-h-11 min-w-0 flex-col items-center gap-1.5 rounded-xl p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      class="flex min-h-11 min-w-0 flex-col items-center gap-1.5 rounded-xl px-0.5 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       [class]="activa ? 'bg-accent ring-2 ring-primary' : 'hover:bg-muted'"
       [attr.aria-checked]="activa"
       data-slot="categoria-icono"
@@ -37,12 +40,12 @@
         [cuadrado]="true"
         [grande]="true"
       />
-      <span class="line-clamp-2 w-full text-center text-xs leading-tight break-words">{{ nombre }}</span>
+      <span class="w-full truncate text-center text-[0.6875rem] leading-tight" [attr.title]="nombre">{{ nombre }}</span>
     </button>
     }
     <button
       type="button"
-      class="flex min-h-11 min-w-0 flex-col items-center gap-1.5 rounded-xl p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring hover:bg-muted"
+      class="flex min-h-11 min-w-0 flex-col items-center gap-1.5 rounded-xl px-0.5 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring hover:bg-muted"
       data-slot="categoria-mas"
       [attr.aria-expanded]="mostrarTodas()"
       (click)="mostrarTodas.set(!mostrarTodas())"
@@ -53,7 +56,7 @@
       <span class="w-full text-center text-xs leading-tight">{{ i18n.t('form.movement.category.more') }}</span>
     </button>
   </div>
-  @if (mostrarTodas()) {
+  } @if (mostrarTodas()) {
   <fin-select
     name="category"
     [(ngModel)]="model['category']"

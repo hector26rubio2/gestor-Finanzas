@@ -2418,6 +2418,7 @@ export default {
   'form.movement.date.other': 'Other date',
   'form.movement.time.add': '+ Add time',
   'form.movement.category.more': 'More',
+  'form.movement.category.none': 'No categories of this type yet. Create one with +.',
   'form.movement.moreOptions': 'More options',
   'form.movement.category.add': 'New category',
   'form.movement.operationType.expense.borrowedCard': 'Purchase with a borrowed card',

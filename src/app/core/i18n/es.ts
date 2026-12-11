@@ -2424,6 +2424,7 @@ export default {
   'form.movement.date.other': 'Otra fecha',
   'form.movement.time.add': '+ Añadir hora',
   'form.movement.category.more': 'Más',
+  'form.movement.category.none': 'Aún no tienes categorías de este tipo. Crea una con +.',
   'form.movement.moreOptions': 'Más opciones',
   'form.movement.category.add': 'Nueva categoría',
   'form.movement.operationType.expense.borrowedCard': 'Compra con tarjeta prestada',
