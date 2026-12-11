@@ -6,7 +6,6 @@ import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas'
 import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon';
 import { IndicadorComponent } from '@ui/indicador';
-import { SegmentedComponent } from '@ui/segmented/segmented';
 import { SelectorPeriodoComponent } from '@ui/selector-periodo';
 import { textoDelPeriodo } from '@ui/selector-periodo/periodo';
 import { SkeletonComponent } from '@ui/skeleton';
@@ -54,7 +53,6 @@ import { SelectorDeTablerosComponent } from '../tableros/selector-de-tableros';
     ResumenAgendaComponent,
     ResumenDeudoresComponent,
     ResumenTarjetasComponent,
-    SegmentedComponent,
     SelectorDeTablerosComponent,
     SelectorPeriodoComponent,
     SkeletonComponent,
