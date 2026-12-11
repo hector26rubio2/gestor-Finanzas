@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { HlmPaginationImports } from '@spartan-ng/helm/pagination';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { IconComponent } from '@ui/icon/icon';
 import { I18nService } from '@core/i18n';
 
 type Pagina = number | 'hueco';
@@ -16,7 +17,7 @@ function paginasVisibles(actual: number, total: number): Pagina[] {
 
 @Component({
   selector: 'fin-pager',
-  imports: [HlmPaginationImports, HlmButton],
+  imports: [HlmPaginationImports, HlmButton, IconComponent],
   host: { class: 'flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground' },
   template: `
     <span>{{ summary() }}</span>
@@ -34,7 +35,7 @@ function paginasVisibles(actual: number, total: number): Pagina[] {
               [disabled]="page() <= 1"
               (click)="ir(page() - 1)"
             >
-              ‹
+              <fin-icon name="previous" class="[--icon-size:20px]" />
             </button>
           </li>
           @for (item of visibles(); track $index) {
@@ -67,7 +68,7 @@ function paginasVisibles(actual: number, total: number): Pagina[] {
               [disabled]="page() >= pages()"
               (click)="ir(page() + 1)"
             >
-              ›
+              <fin-icon name="next" class="[--icon-size:20px]" />
             </button>
           </li>
         </ul>
