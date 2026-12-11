@@ -47,10 +47,10 @@ describe('diseño de patrimonio', () => {
     expect(raiz.querySelectorAll('[data-slot="lista-de-inversiones"] li')).toHaveLength(1);
   });
 
-  it('el bloque de inversiones es una tarjeta con borde, fondo y radio propios', async () => {
+  it('el bloque de inversiones es una tarjeta con sombra, fondo y radio propios', async () => {
     const tarjeta = (await montar()).querySelector('[data-slot="lista-de-inversiones"] ul');
     expect(tarjeta?.classList).toContain('bg-card');
-    expect(tarjeta?.classList).toContain('border');
+    expect(tarjeta?.classList).toContain('shadow-card');
     expect(tarjeta?.classList).toContain('rounded-card');
   });
 

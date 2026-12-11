@@ -1,27 +1,25 @@
 import { Component, inject, signal } from '@angular/core';
 import type { Investment } from '@core/state';
-import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas';
+import { ponerAccionDeCabecera } from '@shared/header-actions.service';
 import { HojaComponent } from '@ui/hoja';
 import { TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
-import { CarteraDetalleComponent } from '../partes/detalle-de-inversion';
-import { CarteraDistribucionComponent } from '../partes/distribucion';
+import { CarteraDetalleMovilComponent } from '../partes/detalle-de-inversion-movil';
+import { CarteraDistribucionMovilComponent } from '../partes/distribucion-movil';
 import { CarteraCostoValorComponent } from '../partes/grafica-costo-valor';
 import { IndicadoresDeCarteraComponent } from '../partes/indicadores-de-cartera';
-import { CarteraListaComponent } from '../partes/lista-de-inversiones';
+import { CarteraListaMovilComponent } from '../partes/lista-de-inversiones-movil';
 import { PortfolioFachada } from '../portfolio-fachada';
 
 @Component({
   selector: 'app-portfolio-movil',
   imports: [
-    CarruselPaginasComponent,
-    PaginaDirective,
     HojaComponent,
     TarjetaDestacadaComponent,
-    CarteraDetalleComponent,
-    CarteraDistribucionComponent,
+    CarteraDetalleMovilComponent,
     CarteraCostoValorComponent,
+    CarteraDistribucionMovilComponent,
     IndicadoresDeCarteraComponent,
-    CarteraListaComponent,
+    CarteraListaMovilComponent,
   ],
   template: `
     <div class="grid min-w-0 gap-4 pb-4">
@@ -31,20 +29,13 @@ import { PortfolioFachada } from '../portfolio-fachada';
         [etiqueta]="fachada.i18n.t('portfolio.overview.netWorth')"
         [cifra]="fachada.store.money(fachada.patrimonioNeto())"
       />
-      <fin-cartera-distribucion />
-      <fin-cartera-lista [seleccionadaId]="fachada.inversionElegidaId()" (elegir)="abrir($event)" />
-      <section data-slot="graficas" data-responsive-charts class="min-w-0">
-        <fin-carrusel-paginas
-          [ariaLabel]="fachada.i18n.t('portfolio.carousel.charts')"
-          [etiquetas]="[fachada.i18n.t('portfolio.chart.costValue'), fachada.i18n.t('portfolio.carousel.summary')]"
-        >
-          <fin-cartera-costo-valor finPagina class="p-1" />
-          <fin-cartera-indicadores finPagina class="p-1" [columnas]="1" />
-        </fin-carrusel-paginas>
-      </section>
+      <fin-cartera-distribucion-movil />
+      <fin-cartera-lista-movil [seleccionadaId]="fachada.inversionElegidaId()" (elegir)="abrir($event)" />
+      <fin-cartera-costo-valor data-responsive-charts />
+      <fin-cartera-indicadores [columnas]="1" />
     </div>
     <fin-hoja [(abierta)]="hojaAbierta" [titulo]="fachada.inversionElegida()?.name ?? ''">
-      <fin-cartera-detalle />
+      <fin-cartera-detalle-movil />
     </fin-hoja>
   `,
   host: { class: 'block min-w-0', 'data-slot': 'patrimonio-movil' },
@@ -52,6 +43,18 @@ import { PortfolioFachada } from '../portfolio-fachada';
 export class PortfolioMovilComponent {
   protected readonly fachada = inject(PortfolioFachada);
   protected readonly hojaAbierta = signal(false);
+
+  constructor() {
+    ponerAccionDeCabecera(() =>
+      this.fachada.puedeCrear()
+        ? {
+            icono: 'plus',
+            etiqueta: this.fachada.i18n.t('workspace.actions.newInvestment'),
+            ejecutar: () => this.fachada.store.form.set({ kind: 'investment' }),
+          }
+        : null,
+    );
+  }
 
   protected abrir(inversion: Investment): void {
     this.fachada.elegir(inversion.id);

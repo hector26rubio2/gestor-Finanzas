@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { RemoteBootstrap } from '@core/session/remote-bootstrap';
-import { AppStore } from '@core/state';
+import { P } from '@core/session';
+import { AppStore, CAPABILITIES } from '@core/state';
 import { formatReturnRate } from '@core/utils';
 import { I18nService } from '@core/i18n';
 import { compactMoney } from '@shared/utils';
@@ -12,6 +13,8 @@ import { resumenCartera } from './resumen-cartera';
 export class PortfolioFachada {
   readonly store = inject(AppStore);
   readonly i18n = inject(I18nService);
+  private readonly capabilities = inject(CAPABILITIES);
+  readonly puedeCrear = computed(() => this.capabilities.allows(P.patrimonio.inversiones.crear));
   private readonly arranque = inject(RemoteBootstrap);
   readonly cargando = computed(() => this.arranque.cargando('investments'));
   readonly hayInversiones = computed(() => this.store.data().investments.length > 0);
@@ -101,6 +104,19 @@ export class PortfolioFachada {
     return [...porTipo.entries()]
       .map(([tipo, valor]) => ({ tipo, valor, porcentaje: total > 0 ? (valor / total) * 100 : 0 }))
       .sort((a, b) => b.valor - a.valor);
+  });
+  readonly leyendaDelAnillo = computed(() => {
+    const colores = this.temaGrafica.palette().categorical;
+    const porTipo = new Map<string, number>();
+    for (const inversion of this.inversiones().filter((i) => i.currency === this.store.baseCurrency()))
+      porTipo.set(inversion.type, (porTipo.get(inversion.type) ?? 0) + inversion.value);
+    const total = [...porTipo.values()].reduce((suma, valor) => suma + valor, 0);
+    return [...porTipo.entries()].map(([tipo, valor], indice) => ({
+      tipo,
+      valor,
+      porcentaje: total > 0 ? (valor / total) * 100 : 0,
+      color: colores[indice % colores.length],
+    }));
   });
   porcentaje(valor: number): string {
     return `${valor.toFixed(1)} %`;

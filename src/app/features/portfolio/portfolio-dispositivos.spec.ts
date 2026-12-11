@@ -50,14 +50,14 @@ async function montar(tamano: TamanoDePantalla) {
 }
 
 describe('Patrimonio por dispositivo', () => {
-  it('móvil: tarjeta de patrimonio neto, dona con porcentajes, lista y carrusel, sin tabla', async () => {
+  it('móvil: tarjeta de patrimonio neto, dona con porcentajes, lista y gráfica, sin tabla', async () => {
     const { raiz, hay } = await montar('compacto');
 
     expect(hay('patrimonio-movil')).toBe(true);
     expect(hay('patrimonio-neto')).toBe(true);
     expect(hay('porcentajes')).toBe(true);
     expect(raiz.querySelectorAll('[data-slot="fila-de-inversion"]').length).toBe(2);
-    expect(raiz.querySelectorAll('fin-carrusel-paginas').length).toBe(1);
+    expect(raiz.querySelectorAll('fin-carrusel-paginas').length).toBe(0);
     expect(raiz.querySelector('table')).toBeNull();
   });
 
