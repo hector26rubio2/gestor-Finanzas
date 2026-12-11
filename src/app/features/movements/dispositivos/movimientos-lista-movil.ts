@@ -1,0 +1,152 @@
+import { Component, inject } from '@angular/core';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { Movement } from '@core/state';
+import { ChipEstadoComponent } from '@ui/chips';
+import { EmptyStateComponent } from '@ui/empty-state';
+import { PagerComponent } from '@ui/pager';
+import { SkeletonComponent } from '@ui/skeleton';
+import {
+  ClaseDeMovimiento,
+  FilaClasificadaComponent,
+  claseDeMovimiento,
+  netoDelDia,
+  subtituloDeMovimiento,
+  tipoDeMovimiento,
+} from '@shared/movements';
+import { MovimientosFachada } from '../movimientos-fachada';
+
+const FILA_COMPACTA = '[&_[data-clase]]:rounded-xl [&_.line-clamp-2]:line-clamp-1';
+
+@Component({
+  selector: 'app-movimientos-lista-movil',
+  imports: [
+    HlmButton,
+    ChipEstadoComponent,
+    EmptyStateComponent,
+    FilaClasificadaComponent,
+    PagerComponent,
+    SkeletonComponent,
+  ],
+  host: { class: 'relative block min-w-0 pb-24', 'data-slot': 'lista-por-dia' },
+  template: `
+    <section [attr.aria-busy]="f.book.movementsLoading()" [attr.aria-label]="f.i18n.t('movements.list.label')">
+      @if (f.book.movementsLoading() && f.book.movementRows().length === 0) {
+        <fin-skeleton tipo="lista" class="rounded-card shadow-card" />
+      } @else if (!f.movimientosVisibles().length) {
+        <div class="rounded-card bg-card p-4 shadow-card">
+          @if (f.book.errorDeCarga(); as motivo) {
+            <div role="alert" class="grid justify-items-center gap-3 p-4 text-center text-sm text-muted-foreground">
+              <p class="font-medium text-foreground">{{ f.i18n.t('table.error.title') }}</p>
+              <p>{{ motivo }}</p>
+              <button hlmBtn variant="outline" type="button" class="min-h-11" (click)="f.book.reintentarCarga()">
+                {{ f.i18n.t('table.error.retry') }}
+              </button>
+            </div>
+          } @else {
+            <fin-empty
+              icon="movements"
+              [title]="f.hayFiltrosLocales() ? f.i18n.t('table.emptyFiltered') : f.i18n.t('table.empty')"
+              [detail]="''"
+            />
+          }
+        </div>
+      } @else {
+        <div class="relative overflow-hidden rounded-card bg-card shadow-card">
+          @if (f.book.movementsLoading()) {
+            <div
+              class="pointer-events-none absolute inset-x-0 top-0 z-[2] h-0.5 animate-pulse bg-primary"
+              role="progressbar"
+              [attr.aria-label]="f.i18n.t('skeleton.loading')"
+            ></div>
+          }
+          @for (grupo of f.gruposDeDias(); track grupo.fecha) {
+            @let neto = netoDe(grupo.items);
+            <section data-slot="grupo-de-dia">
+              <h3
+                data-slot="cabecera-de-dia"
+                class="flex items-baseline justify-between gap-3 bg-muted/60 px-4 py-1.5 text-xs font-semibold text-muted-foreground"
+              >
+                <span class="min-w-0 truncate">{{ grupo.etiqueta }}</span>
+                <span class="shrink-0 whitespace-nowrap tabular-nums"
+                  >{{ neto < 0 ? '−' : neto > 0 ? '+' : '' }}{{ f.store.money(abs(neto)) }}</span
+                >
+              </h3>
+              <ul class="divide-y divide-border px-4">
+                @for (movimiento of grupo.items; track movimiento.id) {
+                  @let clase = claseDe(movimiento);
+                  @let tipo = tipoDe(movimiento);
+                  <li>
+                    <button
+                      type="button"
+                      data-slot="fila-de-movimiento"
+                      class="block min-h-14 w-full text-start focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
+                      [class]="filaCompacta"
+                      (click)="f.abrirMovimiento(movimiento.id)"
+                    >
+                      <fin-fila-clasificada
+                        class="w-full"
+                        [clase]="clase"
+                        [descripcion]="movimiento.description"
+                        [subtitulo]="subtituloDe(movimiento)"
+                        [importe]="f.importeDe(movimiento)"
+                        [tipo]="tipo"
+                        [icono]="f.categoriaConocida(movimiento.category) ? f.iconoDe(movimiento.category) : null"
+                        [color]="f.colorDe(movimiento.category)"
+                      >
+                        @if (movimiento.status === 'pending') {
+                          <span class="mt-1">
+                            <fin-chip-estado tono="aviso">{{
+                              f.i18n.t('movements.column.status.pending')
+                            }}</fin-chip-estado>
+                          </span>
+                        }
+                      </fin-fila-clasificada>
+                    </button>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+        <fin-pager
+          class="mt-3 justify-center"
+          [page]="f.store.remoteMovementPage()"
+          [size]="f.store.remoteMovementSize()"
+          [total]="f.store.remoteMovementTotal()"
+          [summary]="
+            f.i18n.t('table.showingRange', {
+              from: f.desdeMovil(),
+              to: f.hastaMovil(),
+              total: f.store.remoteMovementTotal(),
+            })
+          "
+          (pageChange)="f.loadMovementPage($event)"
+        />
+      }
+    </section>
+  `,
+})
+export class MovimientosListaMovilComponent {
+  protected readonly f = inject(MovimientosFachada);
+  protected readonly filaCompacta = FILA_COMPACTA;
+
+  protected netoDe(movimientos: readonly Movement[]): number {
+    return netoDelDia(movimientos);
+  }
+  protected abs(valor: number): number {
+    return Math.abs(valor);
+  }
+  protected claseDe(movimiento: Movement): ClaseDeMovimiento {
+    return claseDeMovimiento(movimiento);
+  }
+  protected tipoDe(movimiento: Movement) {
+    return tipoDeMovimiento(movimiento);
+  }
+  protected subtituloDe(movimiento: Movement): string {
+    return subtituloDeMovimiento(
+      movimiento,
+      this.f.cuentaDe(movimiento),
+      this.f.categoriaConocida(movimiento.category),
+    );
+  }
+}

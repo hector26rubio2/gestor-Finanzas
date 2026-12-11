@@ -6,7 +6,7 @@ import { SearchFieldComponent } from '@ui/search-field';
 import { SelectorPeriodoComponent } from '@ui/selector-periodo';
 import { MovimientosFachada, enfocarBusquedaSiPiden } from '../movimientos-fachada';
 import { MovimientosHojaFiltrosComponent } from './movimientos-hoja-filtros';
-import { MovimientosListaPorDiaComponent } from './movimientos-lista-por-dia';
+import { MovimientosListaMovilComponent } from './movimientos-lista-movil';
 
 @Component({
   selector: 'app-movimientos-movil',
@@ -17,7 +17,7 @@ import { MovimientosListaPorDiaComponent } from './movimientos-lista-por-dia';
     SearchFieldComponent,
     SelectorPeriodoComponent,
     MovimientosHojaFiltrosComponent,
-    MovimientosListaPorDiaComponent,
+    MovimientosListaMovilComponent,
   ],
   templateUrl: './movimientos-movil.html',
   host: { class: 'flex min-w-0 flex-col gap-3', 'data-slot': 'movimientos-movil' },

@@ -16,53 +16,40 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelector('table')).toBeNull();
   });
 
-  it('móvil: el periodo ocupa el ancho completo con el selector flexible en medio', async () => {
+  it('móvil: el chip de periodo abre la fila de chips y va antes que las categorías', async () => {
     const { raiz } = await montarMovimientos('compacto');
-    const periodo = raiz.querySelector('[data-slot="periodo-movil"]')!;
-    expect(periodo.className).toContain('w-full');
-    expect(periodo.querySelector('fin-selector-periodo')!.className).toContain('w-full');
-    expect(periodo.querySelector('fin-selector-periodo')!.className).toContain('selector-periodo-chip]]:flex-1');
+    const fila = raiz.querySelector('[data-slot="fila-de-chips"]')!;
+    expect(fila.className).toContain('overflow-x-auto');
+    expect(fila.className).toContain('no-scrollbar');
+    const periodo = fila.querySelector('[data-slot="periodo-movil"]')!;
+    const categorias = fila.querySelector('[data-slot="chips-de-categoria"]')!;
+    expect(periodo.querySelector('[data-slot="selector-periodo-anterior"]')).toBeNull();
+    expect(periodo.compareDocumentPosition(categorias) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('móvil: chips con scroll horizontal sin barra y resumen con Neto en fila propia sin truncar', async () => {
+  it('móvil: resumen del periodo en una franja de tres columnas sin caja por grupo', async () => {
     const { raiz } = await montarMovimientos('compacto');
-    const chips = raiz.querySelector('[data-slot="chips-de-categoria"]')!;
-    expect(chips.className).toContain('overflow-x-auto');
-    expect(chips.className).toContain('no-scrollbar');
     const resumen = raiz.querySelector('[data-slot="resumen-movil"]')!;
-    expect(resumen.className).toContain('grid-cols-2');
-    expect(resumen.querySelector('[data-slot="resumen-neto"]')!.className).toContain('col-span-2');
-    expect(resumen.querySelector('[data-slot="resumen-neto"]')!.className).toContain('border-t');
+    expect(resumen.className).toContain('grid-cols-3');
+    expect(resumen.querySelector('[data-slot="resumen-neto"]')).not.toBeNull();
     expect(resumen.querySelector('.truncate')).toBeNull();
     expect(resumen.querySelectorAll('dd.tabular-nums').length).toBe(3);
   });
 
-  it('móvil: cada día es un botón plegable con aria-expanded y los más antiguos arrancan plegados', async () => {
+  it('móvil: los días son rótulos fijos sin chevron ni botón plegable', async () => {
     const mesActual = todayIso().slice(0, 7);
     const dias = ['01', '02', '03', '04', '05'].map((dia) =>
       movimiento(`m${dia}`, { date: `${mesActual}-${dia}`, amount: -100 }),
     );
-    const { raiz, cambios } = await montarMovimientos('compacto', dias);
-    const cabeceras = [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="cabecera-de-dia"]')];
+    const { raiz } = await montarMovimientos('compacto', dias);
+    const cabeceras = [...raiz.querySelectorAll<HTMLElement>('[data-slot="cabecera-de-dia"]')];
     expect(cabeceras.length).toBe(5);
-    expect(cabeceras.map((cabecera) => cabecera.getAttribute('aria-expanded'))).toEqual([
-      'true',
-      'true',
-      'true',
-      'false',
-      'false',
-    ]);
-    expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(3);
-    cabeceras[0].click();
-    cambios();
-    expect(
-      raiz.querySelectorAll<HTMLButtonElement>('[data-slot="cabecera-de-dia"]')[0].getAttribute('aria-expanded'),
-    ).toBe('false');
-    cabeceras[4].click();
-    cambios();
-    expect(
-      raiz.querySelectorAll<HTMLButtonElement>('[data-slot="cabecera-de-dia"]')[4].getAttribute('aria-expanded'),
-    ).toBe('true');
+    for (const cabecera of cabeceras) {
+      expect(cabecera.tagName).toBe('H3');
+      expect(cabecera.querySelector('fin-icon')).toBeNull();
+    }
+    expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(5);
+    expect(raiz.querySelector('[data-slot="lista-por-dia"]')!.className).toContain('pb-24');
   });
 
   it('móvil: filas con ícono por clase, subtítulo con cuenta y montos con signo sin truncar', async () => {
