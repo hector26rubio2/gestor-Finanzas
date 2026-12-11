@@ -173,7 +173,7 @@ describe('fin-carrusel-paginas', () => {
     const { fixture, raiz } = montar();
     const anterior = raiz.querySelector('[data-slot=carrusel-anterior]') as HTMLButtonElement;
     const siguiente = raiz.querySelector('[data-slot=carrusel-siguiente]') as HTMLButtonElement;
-    expect(anterior.className).toContain('pointer-fine:flex');
+    expect(anterior.className).toContain('fino:flex');
     expect(anterior.className).toContain('hidden');
     expect(anterior.disabled).toBe(true);
     expect(siguiente.disabled).toBe(false);

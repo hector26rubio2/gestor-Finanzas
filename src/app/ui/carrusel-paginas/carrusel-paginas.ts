@@ -91,7 +91,7 @@ export class PaginaDirective {
         <button
           type="button"
           data-slot="carrusel-anterior"
-          class="hidden size-11 min-h-11 min-w-11 items-center justify-center rounded-lg text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-30 pointer-fine:flex"
+          class="hidden size-11 min-h-11 min-w-11 items-center justify-center rounded-lg text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-30 fino:flex"
           [disabled]="pagina() <= 0"
           [attr.aria-label]="i18n.t('carousel.previous')"
           (click)="ir(pagina() - 1)"
@@ -125,7 +125,7 @@ export class PaginaDirective {
         <button
           type="button"
           data-slot="carrusel-siguiente"
-          class="hidden size-11 min-h-11 min-w-11 items-center justify-center rounded-lg text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-30 pointer-fine:flex"
+          class="hidden size-11 min-h-11 min-w-11 items-center justify-center rounded-lg text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-30 fino:flex"
           [disabled]="pagina() >= total() - 1"
           [attr.aria-label]="i18n.t('carousel.next')"
           (click)="ir(pagina() + 1)"
