@@ -20,7 +20,8 @@ const COLOR: Readonly<Record<TipoDeImporte, string>> = {
   template: `
     @if (iconoDeCategoria(); as icono) {
       <span
-        class="grid size-10 shrink-0 place-items-center rounded-full text-lg"
+        class="grid size-10 shrink-0 place-items-center text-lg"
+        [class]="formaIcono()"
         [attr.data-clase]="clase()"
         [style.background]="fondo()"
         [style.color]="color()"
@@ -29,15 +30,17 @@ const COLOR: Readonly<Record<TipoDeImporte, string>> = {
       </span>
     } @else {
       <span
-        class="grid size-10 shrink-0 place-items-center rounded-full text-lg"
+        class="grid size-10 shrink-0 place-items-center text-lg"
         [attr.data-clase]="clase()"
-        [class]="presentacion().tono"
+        [class]="formaIcono() + ' ' + presentacion().tono"
       >
         <fin-icon [name]="presentacion().icono" />
       </span>
     }
     <span class="grid min-w-0 flex-1">
-      <span class="line-clamp-2 text-sm font-semibold break-words">{{ descripcion() }}</span>
+      <span data-slot="descripcion" class="text-sm font-semibold" [class]="claseDescripcion()">{{
+        descripcion()
+      }}</span>
       <span class="line-clamp-1 text-xs text-muted-foreground">{{ subtitulo() }}</span>
       <ng-content />
     </span>
@@ -55,10 +58,13 @@ export class FilaClasificadaComponent {
   readonly tipo = input<TipoDeImporte>('neutro');
   readonly icono = input<string | null>(null);
   readonly color = input<string | null>(null);
+  readonly compacta = input(false);
 
   protected readonly iconoDeCategoria = computed(() =>
     this.clase() === 'ingreso' || this.clase() === 'gasto' ? this.icono() : null,
   );
+  protected readonly formaIcono = computed(() => (this.compacta() ? 'rounded-xl' : 'rounded-full'));
+  protected readonly claseDescripcion = computed(() => (this.compacta() ? 'truncate' : 'line-clamp-2 break-words'));
   protected readonly presentacion = computed(() => presentacionDeClase(this.clase()));
   protected readonly signo = computed(() => SIGNO[this.tipo()]);
   protected readonly signoAccesible = computed(() => SIGNO_ACCESIBLE[this.tipo()]);

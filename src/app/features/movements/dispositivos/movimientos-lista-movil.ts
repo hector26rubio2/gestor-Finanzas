@@ -15,8 +15,6 @@ import {
 } from '@shared/movements';
 import { MovimientosFachada } from '../movimientos-fachada';
 
-const FILA_COMPACTA = '[&_[data-clase]]:rounded-xl [&_.line-clamp-2]:line-clamp-1';
-
 @Component({
   selector: 'app-movimientos-lista-movil',
   imports: [
@@ -80,11 +78,11 @@ const FILA_COMPACTA = '[&_[data-clase]]:rounded-xl [&_.line-clamp-2]:line-clamp-
                       type="button"
                       data-slot="fila-de-movimiento"
                       class="block min-h-14 w-full text-start focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
-                      [class]="filaCompacta"
                       (click)="f.abrirMovimiento(movimiento.id)"
                     >
                       <fin-fila-clasificada
                         class="w-full"
+                        [compacta]="true"
                         [clase]="clase"
                         [descripcion]="movimiento.description"
                         [subtitulo]="subtituloDe(movimiento)"
@@ -128,7 +126,6 @@ const FILA_COMPACTA = '[&_[data-clase]]:rounded-xl [&_.line-clamp-2]:line-clamp-
 })
 export class MovimientosListaMovilComponent {
   protected readonly f = inject(MovimientosFachada);
-  protected readonly filaCompacta = FILA_COMPACTA;
 
   protected netoDe(movimientos: readonly Movement[]): number {
     return netoDelDia(movimientos);

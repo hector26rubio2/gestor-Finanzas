@@ -2,31 +2,24 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { FilaClasificadaComponent } from '@shared/movements';
+import { EncabezadoSeccionComponent } from '@ui/encabezado-seccion';
 import { IconComponent } from '@ui/icon';
 import { DashboardFachada } from '../dashboard-fachada';
 
-const FILA_COMPACTA = '[&_[data-clase]]:rounded-xl [&_.line-clamp-2]:line-clamp-1';
-
 @Component({
   selector: 'fin-inicio-recientes-lista',
-  imports: [FilaClasificadaComponent, HlmButton, IconComponent, RouterLink],
+  imports: [EncabezadoSeccionComponent, FilaClasificadaComponent, HlmButton, IconComponent, RouterLink],
   host: { class: 'block min-w-0', 'data-slot': 'recientes' },
   template: `
     @if (f.puedeVerRecientes()) {
       <section class="grid min-w-0 gap-2" data-slot="recientes-lista">
         @if (plana()) {
-          <header class="flex min-w-0 items-center justify-between gap-3" data-slot="encabezado-seccion">
-            <h2 class="min-w-0 truncate text-base font-bold">{{ f.i18n.t('home.recent.title') }}</h2>
-            @if (f.puedeVerMovimientos()) {
-              <a
-                data-slot="accion-de-seccion"
-                class="inline-flex min-h-11 items-center gap-0.5 rounded-lg ps-2 text-sm font-semibold text-primary no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                routerLink="/movements"
-                [queryParams]="f.verTodosParams()"
-                >{{ f.i18n.t('dashboard.recent.seeAll') }}<fin-icon name="next" class="[--icon-size:16px]"
-              /></a>
-            }
-          </header>
+          <fin-encabezado-seccion
+            [titulo]="f.i18n.t('home.recent.title')"
+            [accion]="f.puedeVerMovimientos() ? f.i18n.t('dashboard.recent.seeAll') : undefined"
+            enlace="/movements"
+            [consulta]="f.verTodosParams()"
+          />
         } @else {
           <header class="flex items-center justify-between gap-2">
             <h2 class="text-base font-bold">{{ f.i18n.t('home.recent.title') }}</h2>
@@ -68,11 +61,11 @@ const FILA_COMPACTA = '[&_[data-clase]]:rounded-xl [&_.line-clamp-2]:line-clamp-
                       <button
                         type="button"
                         class="block min-h-14 w-full text-start focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring disabled:cursor-default"
-                        [class]="filaCompacta"
                         [disabled]="!f.puedeAbrirDetalle()"
                         (click)="f.abrirMovimiento(fila.id)"
                       >
                         <fin-fila-clasificada
+                          [compacta]="true"
                           [clase]="fila.clase"
                           [descripcion]="fila.description"
                           [subtitulo]="fila.subtitulo"
@@ -125,6 +118,5 @@ export class InicioRecientesListaComponent {
   readonly f = inject(DashboardFachada);
   readonly cantidad = input(5);
   readonly plana = input(false);
-  readonly filaCompacta = FILA_COMPACTA;
   readonly grupos = computed(() => this.f.agruparRecientes(this.f.recientes().slice(0, this.cantidad())));
 }
