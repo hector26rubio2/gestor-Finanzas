@@ -32,7 +32,7 @@ describe('Preferencias por dispositivo', () => {
     expect(hay('preferencias-movil')).toBe(true);
     expect(hay('perfil-de-usuario')).toBe(true);
     expect(hay('ajustes-rapidos')).toBe(true);
-    expect(raiz.querySelectorAll('[data-slot="selector-de-tema"] button').length).toBe(3);
+    expect(raiz.querySelectorAll('[data-tour="preferencias-modo"] button').length).toBe(3);
     expect(raiz.querySelectorAll('[data-slot="lista-de-secciones"] li').length).toBeGreaterThanOrEqual(5);
     expect(hay('detalle-de-seccion')).toBe(false);
     expect(hay('preferencias-escritorio')).toBe(false);

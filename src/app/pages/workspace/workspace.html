@@ -40,31 +40,6 @@
       >
         <fin-icon name="plus" />
       </button>
-      } @if (page() === 'reports' && can(P.reportes.exportar)) {
-      <button
-        hlmBtn
-        variant="outline"
-        size="icon"
-        type="button"
-        class="rounded-lg"
-        [attr.aria-label]="i18n.t('workspace.actions.exportCsv')"
-        (click)="exportReport()"
-      >
-        <fin-icon name="download" />
-      </button>
-      } @if (page() === 'notifications' && can(P.notificaciones.editar)) {
-      <button
-        hlmBtn
-        variant="outline"
-        size="icon"
-        type="button"
-        class="rounded-lg"
-        [disabled]="!puedeMarcarTodas()"
-        [attr.aria-label]="i18n.t('workspace.actions.markAllRead')"
-        (click)="readAll()"
-      >
-        <fin-icon name="check" />
-      </button>
       }
     </div>
   </header>

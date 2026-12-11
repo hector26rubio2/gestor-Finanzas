@@ -18,13 +18,19 @@ import { FilaDeMiembroComponent } from './fila-de-miembro';
         (valueChange)="fachada.buscar($event)"
       />
     }
-    <ul data-tour="admin-usuarios" class="flex flex-col" [attr.aria-label]="i18n.t('admin.overview.members')">
+    <ul
+      data-tour="admin-usuarios"
+      class="flex flex-col"
+      [class]="movil() ? 'rounded-2xl bg-card px-1 shadow-card' : ''"
+      [attr.aria-label]="i18n.t('admin.overview.members')"
+    >
       @for (usuario of fachada.miembros(); track usuario.id) {
         <li class="border-b border-border last:border-b-0">
           <app-fila-de-miembro
             [usuario]="usuario"
             [abrible]="fachada.puedeAbrirUsuario()"
             [seleccionado]="fachada.usuarioId() === usuario.id"
+            [movil]="movil()"
             (elegido)="fachada.elegirUsuario($event)"
           />
         </li>
@@ -50,4 +56,5 @@ export class ListaDeMiembrosComponent {
   protected readonly store = inject(AdminStore);
   protected readonly i18n = inject(I18nService);
   readonly conBuscador = input(true);
+  readonly movil = input(false);
 }

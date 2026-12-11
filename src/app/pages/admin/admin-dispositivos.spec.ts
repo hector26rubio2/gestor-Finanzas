@@ -124,7 +124,7 @@ describe('Administración por dispositivo', () => {
     expect(raiz.querySelector('table')).toBeNull();
   });
 
-  it('móvil: la lista de miembros trae avatar, correo, chip de rol y chip de estado por fila', async () => {
+  it('móvil: la lista de miembros trae avatar, correo, rol secundario y chip de estado por fila', async () => {
     const { raiz, fixture } = await montar('compacto', 'movil');
 
     (raiz.querySelector('[data-seccion="users"]') as HTMLButtonElement).click();
@@ -135,7 +135,7 @@ describe('Administración por dispositivo', () => {
     const primera = filas[0] as HTMLElement;
     expect(primera.querySelector('fin-avatar')).not.toBeNull();
     expect(primera.querySelector('[data-slot="correo-de-miembro"]')?.getAttribute('title')).toBe('u1@ejemplo.test');
-    expect(primera.querySelector('[data-slot="chip-rol"]')?.textContent?.trim()).toBe('Editor');
+    expect(primera.querySelector('[data-slot="rol-de-miembro"]')?.textContent?.trim()).toBe('Editor');
     expect(primera.querySelector('[data-slot="chip-estado"]')).not.toBeNull();
     expect(raiz.querySelector('[data-slot="lista-de-miembros"] [class*="overflow-y-auto"]')).toBeNull();
   });

@@ -30,7 +30,7 @@ const MIEMBROS_EN_INICIO = 5;
     @if (!fachada.seccionAbierta()) {
       <app-selector-de-organizacion />
       <nav [attr.aria-label]="i18n.t('admin.title')" data-slot="secciones-de-admin">
-        <ul class="overflow-hidden rounded-2xl border border-border bg-card">
+        <ul class="overflow-hidden rounded-2xl bg-card shadow-card">
           @for (seccion of fachada.secciones(); track seccion.id) {
             <li class="border-b border-border last:border-b-0">
               <button
@@ -63,12 +63,13 @@ const MIEMBROS_EN_INICIO = 5;
               <fin-icon name="next" />
             </button>
           </header>
-          <ul class="overflow-hidden rounded-2xl border border-border bg-card px-1">
+          <ul class="overflow-hidden rounded-2xl bg-card px-1 shadow-card">
             @for (usuario of primeros(); track usuario.id) {
               <li class="border-b border-border last:border-b-0">
                 <app-fila-de-miembro
                   [usuario]="usuario"
                   [abrible]="fachada.puedeAbrirUsuario()"
+                  [movil]="true"
                   (elegido)="fachada.elegirUsuario($event)"
                 />
               </li>
@@ -77,7 +78,7 @@ const MIEMBROS_EN_INICIO = 5;
         </section>
       }
     } @else {
-      <header class="flex items-center gap-2" data-slot="cabecera-de-seccion">
+      <header class="-ms-2 flex items-center gap-1" data-slot="cabecera-de-seccion">
         <button
           type="button"
           class="grid size-11 place-items-center rounded-full hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
@@ -86,11 +87,11 @@ const MIEMBROS_EN_INICIO = 5;
         >
           <fin-icon name="previous" />
         </button>
-        <h1 class="min-w-0 truncate font-display text-xl font-semibold">{{ i18n.t(fachada.etiquetaActual()) }}</h1>
+        <h1 class="min-w-0 truncate text-lg font-bold">{{ i18n.t(fachada.etiquetaActual()) }}</h1>
       </header>
       @if (store.tab() === 'users') {
         <app-chips-de-miembros />
-        <app-lista-de-miembros />
+        <app-lista-de-miembros [movil]="true" />
       } @else {
         <app-seccion-de-admin />
       }
