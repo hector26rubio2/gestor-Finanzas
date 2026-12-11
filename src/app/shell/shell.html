@@ -213,9 +213,10 @@
       <button
         hlmBtn
         type="button"
+        variant="ghost"
         size="icon"
         data-slot="accion-de-cabecera"
-        class="size-11 shrink-0 rounded-full min-[600px]:hidden"
+        class="size-11 shrink-0 rounded-full text-primary hover:bg-accent min-[600px]:hidden"
         [attr.aria-label]="accion.etiqueta"
         (click)="accion.ejecutar()"
       >
