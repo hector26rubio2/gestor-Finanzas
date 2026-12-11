@@ -1,5 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { HlmButton } from '@spartan-ng/helm/button';
 import { BudgetsFachada } from '@features/budgets/budgets-fachada';
 import { I18nService } from '@core/i18n';
 import { HojaComponent } from '@ui/hoja';
@@ -7,59 +6,67 @@ import { IconComponent } from '@ui/icon';
 import { SegmentedComponent } from '@ui/segmented';
 import { PlanningFachada } from '../planning-fachada';
 import { GraficasDelSimuladorComponent } from '../partes/graficas-del-simulador';
-import { MetasDelPlanComponent } from '../partes/metas-del-plan';
+import { MetasMovilComponent } from '../partes/metas-movil';
 import { MetricasDelSimuladorComponent } from '../partes/metricas-del-simulador';
 import { ParametrosDelSimuladorComponent } from '../partes/parametros-del-simulador';
-import { PresupuestosDelPlanComponent } from '../partes/presupuestos-del-plan';
+import { PresupuestosMovilComponent } from '../partes/presupuestos-movil';
 import { SelectorDeObjetivoComponent } from '../partes/selector-de-objetivo';
 
 @Component({
   selector: 'app-planning-movil',
   imports: [
-    HlmButton,
     HojaComponent,
     IconComponent,
     SegmentedComponent,
     GraficasDelSimuladorComponent,
-    MetasDelPlanComponent,
+    MetasMovilComponent,
     MetricasDelSimuladorComponent,
     ParametrosDelSimuladorComponent,
-    PresupuestosDelPlanComponent,
+    PresupuestosMovilComponent,
     SelectorDeObjetivoComponent,
   ],
   template: `
-    <div class="flex items-center justify-between gap-3">
+    <div class="flex items-center">
       <span
-        class="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold"
+        class="inline-flex min-h-9 items-center gap-2 rounded-full border border-border bg-card px-3.5 text-sm font-semibold"
         data-slot="periodo"
       >
-        <fin-icon name="calendar" /><span class="block first-letter:uppercase">{{
+        <fin-icon name="calendar" class="[--icon-size:16px]" /><span class="block first-letter:uppercase">{{
           presupuestos.etiquetaDelMes()
         }}</span>
+        <fin-icon name="chevronDown" class="text-muted-foreground [--icon-size:16px]" />
       </span>
     </div>
     <fin-segmented
+      class="block"
       estilo="acento"
+      [anchoCompleto]="true"
       [value]="f.vistaPrincipal()"
       [options]="f.opcionesPrincipales()"
       [ariaLabel]="i18n.t('planning.overview.label')"
       (valueChange)="f.vistaPrincipal.set($any($event))"
     />
     @if (f.vistaPrincipal() === 'presupuesto') {
-      <fin-presupuestos-del-plan [columnas]="1" />
+      <h2 class="text-base font-bold">
+        {{ i18n.t('planning.overview.budget') }} ·
+        <span class="inline-block first-letter:uppercase">{{ presupuestos.etiquetaDelMes() }}</span>
+      </h2>
+      <fin-presupuestos-movil />
     } @else {
-      <fin-metas-del-plan />
+      <h2 class="text-base font-bold">{{ i18n.t('planning.overview.goals') }}</h2>
+      <fin-metas-movil />
     }
     <button
-      hlmBtn
-      variant="outline"
       type="button"
-      class="min-h-12 w-full justify-between rounded-2xl border-primary"
+      class="flex min-h-14 w-full items-center gap-3 rounded-card bg-card px-4 text-start shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       data-slot="abrir-simulador"
       (click)="f.simuladorAbierto.set(true)"
     >
-      <span>{{ i18n.t('planning.overview.advanced') }}</span>
-      <fin-icon name="chevronUp" />
+      <span class="grid size-10 flex-none place-items-center rounded-xl bg-accent text-primary">
+        <fin-icon name="planning" />
+      </span>
+      <span class="min-w-0 flex-1 truncate text-sm font-semibold">{{ i18n.t('planning.overview.advanced') }}</span>
+      <fin-icon name="next" class="shrink-0 text-muted-foreground [--icon-size:18px]" />
     </button>
     <fin-hoja [(abierta)]="f.simuladorAbierto" [titulo]="i18n.t('planning.overview.advanced')">
       <div class="grid gap-4" data-slot="simulador-en-hoja">

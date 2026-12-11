@@ -1,0 +1,186 @@
+@if (!b.puedeEditar()) {
+<div hlmAlert role="status" data-slot="solo-lectura" class="mb-3">
+  <fin-icon name="shield" />
+  <p hlmAlertDescription>{{ b.i18n.t('budgets.readOnly') }}</p>
+</div>
+} @if (b.presupuestos.errorDeGuardado()) {
+<div hlmAlert variant="destructive" role="alert" data-slot="error-de-guardado" class="mb-3">
+  <p hlmAlertDescription>{{ b.presupuestos.errorDeGuardado() }}</p>
+</div>
+} @if (b.presupuestos.estado() === 'error') {
+<div hlmAlert variant="destructive" role="alert" data-slot="error-de-carga">
+  <h3 hlmAlertTitle>{{ b.i18n.t('budgets.error.load') }}</h3>
+  <div hlmAlertDescription>
+    <button hlmBtn variant="outline" type="button" class="min-h-11" (click)="b.presupuestos.recargar()">
+      {{ b.i18n.t('budgets.retry') }}
+    </button>
+  </div>
+</div>
+} @else {
+<fin-zona-de-carga tipo="lista" [filas]="4" [cargando]="b.presupuestos.cargando()" [hayDatos]="b.hayPresupuestos()">
+  @if (b.resumen().cantidad) {
+  <section class="mb-3 grid gap-2 rounded-card bg-card p-4 shadow-card" data-slot="resumen">
+    <dl class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      <div class="grid gap-0.5">
+        <dt>{{ b.i18n.t('budgets.summary.spent') }}</dt>
+        <dd class="text-base font-bold text-foreground tabular-nums">{{ b.dinero(b.resumen().gastado) }}</dd>
+      </div>
+      <div class="grid justify-items-end gap-0.5">
+        <dt>{{ b.i18n.t('budgets.summary.limit') }}</dt>
+        <dd class="text-base font-bold text-foreground tabular-nums">{{ b.dinero(b.resumen().limite) }}</dd>
+      </div>
+    </dl>
+    <div
+      class="h-2 overflow-hidden rounded-full bg-muted"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="porcentajeTotal()"
+      [attr.aria-label]="b.i18n.t('budgets.title') + ' ' + porcentajeTotal() + ' %'"
+    >
+      <i class="block h-full rounded-full bg-primary" [style.width.%]="porcentajeTotal()"></i>
+    </div>
+  </section>
+  }
+  <ul
+    class="divide-y divide-border overflow-hidden rounded-card bg-card px-1 shadow-card empty:hidden"
+    [attr.aria-label]="b.i18n.t('budgets.title')"
+  >
+    @for (fila of b.filas(); track fila.categoria.id) {
+    <li class="min-w-0" [attr.data-categoria]="fila.categoria.name">
+      @if (b.editando() === fila.categoria.id) {
+      <div class="grid gap-3 px-3 py-3">
+        <div class="flex min-w-0 items-center gap-3">
+          <span
+            class="grid size-10 flex-none place-items-center rounded-xl text-lg"
+            [style.background]="fondoDe(fila)"
+            [style.color]="fila.categoria.color"
+            aria-hidden="true"
+            ><fin-category-icon [icon]="fila.categoria.icon"
+          /></span>
+          <span class="min-w-0 flex-1 truncate text-sm font-semibold">{{ fila.categoria.name }}</span>
+        </div>
+        <form class="grid gap-3" [formRoot]="b.formulario">
+          <fin-field
+            [label]="b.i18n.t('budgets.field.limit', { currency: b.store.baseCurrency() })"
+            [error]="b.errorDeCampo()"
+          >
+            <input hlmInput data-slot="limite" finMonto step="any" [formField]="b.formulario.limite" />
+          </fin-field>
+          <div class="flex flex-wrap justify-end gap-2">
+            @if (b.tieneLimite(fila)) {
+            <button
+              hlmBtn
+              variant="ghost"
+              type="button"
+              class="me-auto min-h-11 text-destructive"
+              data-slot="quitar-limite"
+              [attr.aria-label]="b.i18n.t('budgets.deleteAria', { name: fila.categoria.name })"
+              [disabled]="b.presupuestos.guardando() === fila.categoria.id"
+              (click)="b.porQuitar.set(fila)"
+            >
+              <fin-icon name="trash" />{{ b.i18n.t('budgets.delete') }}
+            </button>
+            }
+            <button hlmBtn variant="outline" type="button" class="min-h-11" (click)="b.cancelar()">
+              {{ b.i18n.t('budgets.cancel') }}
+            </button>
+            <button hlmBtn type="submit" class="min-h-11" [disabled]="b.presupuestos.guardando() === fila.categoria.id">
+              {{ b.i18n.t('budgets.save') }}
+            </button>
+          </div>
+        </form>
+      </div>
+      } @else if (b.puedeEditar()) {
+      <button
+        type="button"
+        data-slot="editar-presupuesto"
+        class="flex min-h-16 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        [attr.aria-label]="
+            b.i18n.t(b.tieneLimite(fila) ? 'budgets.editAria' : 'budgets.setAria', { name: fila.categoria.name })
+          "
+        (click)="b.editar(fila)"
+      >
+        <ng-container *ngTemplateOutlet="contenido; context: { $implicit: fila }" />
+        <fin-icon
+          [name]="b.tieneLimite(fila) ? 'next' : 'plus'"
+          class="shrink-0 text-muted-foreground [--icon-size:18px]"
+        />
+      </button>
+      } @else {
+      <div class="flex min-h-16 w-full items-center gap-3 px-3 py-2.5">
+        <ng-container *ngTemplateOutlet="contenido; context: { $implicit: fila }" />
+      </div>
+      }
+    </li>
+    }
+  </ul>
+  <fin-empty
+    finVacio
+    icon="tag"
+    [title]="b.i18n.t('budgets.empty.title')"
+    [detail]="b.i18n.t('budgets.empty.detail')"
+  />
+</fin-zona-de-carga>
+}
+<ng-template #contenido let-fila>
+  <span
+    class="grid size-10 flex-none place-items-center rounded-xl text-lg"
+    [style.background]="fondoDe(fila)"
+    [style.color]="fila.categoria.color"
+    aria-hidden="true"
+    ><fin-category-icon [icon]="fila.categoria.icon"
+  /></span>
+  <span class="grid min-w-0 flex-1 gap-1">
+    @if (fila.estado; as estado) {
+    <span class="flex items-baseline justify-between gap-2">
+      <span class="truncate text-sm font-semibold">{{ fila.categoria.name }}</span>
+      <span class="flex-none text-xs text-muted-foreground tabular-nums"
+        ><b class="text-foreground">{{ b.dinero(fila.gastado) }}</b> / {{ b.dinero(fila.limite ?? 0) }}</span
+      >
+    </span>
+    <span class="flex items-center gap-2">
+      <span
+        class="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="estado.porcentaje"
+        [attr.aria-label]="b.i18n.t('budgets.progress.aria', { name: fila.categoria.name, percent: estado.porcentaje })"
+        ><i
+          class="block h-full rounded-full"
+          [style.background]="estado.nivel === 'excedido' ? 'var(--danger)' : fila.categoria.color"
+          [style.width.%]="tope(estado.porcentaje)"
+        ></i
+      ></span>
+      <b
+        class="w-10 flex-none text-end text-xs tabular-nums"
+        [class.text-destructive]="estado.nivel === 'excedido'"
+        [class.text-warning]="estado.nivel === 'alerta'"
+        >{{ estado.porcentaje }} %</b
+      >
+    </span>
+    <span class="truncate text-xs text-muted-foreground">{{ b.textoDeEstado(fila) }}</span>
+    } @else {
+    <span class="truncate text-sm font-semibold">{{ fila.categoria.name }}</span>
+    @if (fila.monedaAjena) {
+    <span class="text-xs text-warning" role="status"
+      >{{ b.i18n.t('budgets.otherCurrency', { currency: fila.monedaAjena, base: b.store.baseCurrency() }) }}</span
+    >
+    } @else {
+    <span class="truncate text-xs text-muted-foreground"
+      >{{ b.i18n.t('budgets.noLimit') }} @if (fila.gastado > 0) { · {{ b.i18n.t('budgets.spentThisMonth', { amount:
+      b.dinero(fila.gastado) }) }} }</span
+    >
+    } }
+  </span>
+</ng-template>
+<fin-confirm-dialog
+  [open]="b.porQuitar() !== null"
+  [title]="b.i18n.t('budgets.confirm.title', { name: b.porQuitar()?.categoria?.name ?? '' })"
+  [description]="b.i18n.t('budgets.confirm.detail')"
+  [confirmLabel]="b.i18n.t('budgets.delete')"
+  [cancelLabel]="b.i18n.t('budgets.cancel')"
+  (confirmed)="b.quitar()"
+  (dismissed)="b.porQuitar.set(null)"
+/>
