@@ -1,27 +1,25 @@
 import { Component, inject, signal } from '@angular/core';
 import type { Person } from '@core/state';
-import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas';
 import { HojaComponent } from '@ui/hoja';
+import { IndicadorComponent } from '@ui/indicador';
 import { TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
+import { ponerAccionDeCabecera } from '@shared/header-actions.service';
 import { PeopleFachada } from '../people-fachada';
 import { AvisoOtrasMonedasComponent } from '../partes/aviso-otras-monedas';
-import { PersonaFichaComponent } from '../partes/ficha-de-persona';
 import { PersonasGraficaComponent } from '../partes/grafica-de-saldos';
-import { IndicadoresDePersonasComponent } from '../partes/indicadores-de-personas';
-import { PersonasListaComponent } from '../partes/lista-de-personas';
+import { PersonaFichaMovilComponent } from '../partes/ficha-de-persona-movil';
+import { PersonasListaMovilComponent } from '../partes/lista-de-personas-movil';
 
 @Component({
   selector: 'app-people-movil',
   imports: [
-    CarruselPaginasComponent,
-    PaginaDirective,
     HojaComponent,
     TarjetaDestacadaComponent,
     AvisoOtrasMonedasComponent,
-    PersonaFichaComponent,
+    PersonaFichaMovilComponent,
     PersonasGraficaComponent,
-    IndicadoresDePersonasComponent,
-    PersonasListaComponent,
+    IndicadorComponent,
+    PersonasListaMovilComponent,
   ],
   template: `
     <div class="grid min-w-0 gap-4 pb-4">
@@ -32,29 +30,42 @@ import { PersonasListaComponent } from '../partes/lista-de-personas';
       >
         <dl class="mt-3 grid grid-cols-2 gap-3 text-xs">
           <div>
-            <dt class="opacity-90">{{ fachada.i18n.t('people.kpi.owed.label') }}</dt>
+            <dt class="text-white/75">{{ fachada.i18n.t('people.kpi.owed.label') }}</dt>
             <dd class="text-sm font-bold tabular-nums">{{ fachada.store.money(fachada.peopleOwed()) }}</dd>
           </div>
           <div>
-            <dt class="opacity-90">{{ fachada.i18n.t('people.kpi.owing.label') }}</dt>
+            <dt class="text-white/75">{{ fachada.i18n.t('people.kpi.owing.label') }}</dt>
             <dd class="text-sm font-bold tabular-nums">{{ fachada.store.money(fachada.peopleOwing()) }}</dd>
           </div>
         </dl>
       </fin-tarjeta-destacada>
       <fin-personas-aviso-monedas />
-      <fin-personas-lista [seleccionadaId]="fachada.personaElegidaId()" (elegir)="abrir($event)" />
-      <section data-slot="graficas" data-responsive-charts class="min-w-0">
-        <fin-carrusel-paginas
-          [ariaLabel]="fachada.i18n.t('people.carousel.charts')"
-          [etiquetas]="[fachada.i18n.t('people.chart.balances'), fachada.i18n.t('people.carousel.summary')]"
-        >
-          <fin-personas-grafica finPagina class="p-1" />
-          <fin-personas-indicadores finPagina class="p-1" />
-        </fin-carrusel-paginas>
+      <fin-personas-lista-movil [seleccionadaId]="fachada.personaElegidaId()" (elegir)="abrir($event)" />
+      <fin-personas-grafica data-responsive-charts />
+      <section
+        data-slot="indicadores"
+        class="grid grid-cols-2 gap-3"
+        [attr.aria-label]="fachada.i18n.t('people.overview.title')"
+      >
+        <fin-indicador
+          [etiqueta]="fachada.i18n.t('people.kpi.count.label')"
+          icono="people"
+          disposicion="apilada"
+          [valor]="fachada.store.data().people.length.toString()"
+          [pista]="fachada.i18n.t('people.kpi.count.hint')"
+        />
+        <fin-indicador
+          [etiqueta]="fachada.i18n.t('people.kpi.slowest.label')"
+          icono="clock"
+          tono="aviso"
+          disposicion="apilada"
+          [valor]="fachada.slowestPayer().name"
+          [pista]="fachada.i18n.t(fachada.slowestPayer().hintKey, { days: fachada.slowestPayer().days })"
+        />
       </section>
     </div>
     <fin-hoja [(abierta)]="hojaAbierta" [titulo]="fachada.personaElegida()?.name ?? ''">
-      <fin-persona-ficha />
+      <fin-persona-ficha-movil />
     </fin-hoja>
   `,
   host: { class: 'block min-w-0', 'data-slot': 'personas-movil' },
@@ -62,6 +73,18 @@ import { PersonasListaComponent } from '../partes/lista-de-personas';
 export class PeopleMovilComponent {
   protected readonly fachada = inject(PeopleFachada);
   protected readonly hojaAbierta = signal(false);
+
+  constructor() {
+    ponerAccionDeCabecera(() =>
+      this.fachada.can(this.fachada.P.personas.crear)
+        ? {
+            icono: 'plus',
+            etiqueta: this.fachada.i18n.t('workspace.actions.newPerson'),
+            ejecutar: () => this.fachada.store.form.set({ kind: 'person' }),
+          }
+        : null,
+    );
+  }
 
   protected abrir(persona: Person): void {
     this.fachada.elegir(persona.id);

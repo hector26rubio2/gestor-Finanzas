@@ -57,13 +57,14 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
 }
 
 describe('Personas por dispositivo', () => {
-  it('móvil: resumen, lista y carrusel, sin tabla', async () => {
+  it('móvil: resumen, lista y gráfica, sin tabla', async () => {
     const { raiz, hay } = await montar('compacto', 'movil');
 
     expect(hay('personas-movil')).toBe(true);
     expect(hay('resumen-de-personas')).toBe(true);
     expect(hay('lista-de-personas')).toBe(true);
-    expect(raiz.querySelectorAll('fin-carrusel-paginas').length).toBe(1);
+    expect(raiz.querySelectorAll('fin-carrusel-paginas').length).toBe(0);
+    expect(hay('grafica-de-saldos')).toBe(true);
     expect(raiz.querySelector('table')).toBeNull();
     expect(hay('personas-escritorio')).toBe(false);
   });
