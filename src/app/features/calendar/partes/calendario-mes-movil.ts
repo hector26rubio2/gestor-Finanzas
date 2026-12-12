@@ -35,7 +35,7 @@ const PAUSA_TRAS_GESTO_MS = 400;
                   data-tour="calendario-dia"
                   data-slot="calendar-day"
                   class="flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  [class]="day.current ? '' : 'text-muted-foreground/50'"
+                  [class]="day.current ? '' : 'text-muted-foreground'"
                   [attr.data-current]="day.current"
                   [attr.aria-pressed]="day.iso === fachada.store.selectedCalendarDate()"
                   [attr.aria-label]="fachada.etiquetaDelDia(day)"

@@ -84,7 +84,7 @@ describe('calendario móvil', () => {
     const { diaNumero } = await montar();
 
     const otroMes = diaNumero('30', false);
-    expect(otroMes.className).toContain('text-muted-foreground/50');
+    expect(otroMes.className).toContain('text-muted-foreground');
     expect(otroMes.querySelectorAll('i').length).toBe(0);
   });
 
