@@ -233,7 +233,9 @@ export class InspectorComponent {
     montoDe: (cuenta) => (cuenta.type === 'credit' ? this.store.deudaDe(cuenta) : this.store.balance(cuenta)),
   }));
   private readonly presentacion = computed(() => presentarEntidad(this.entidad(), this.contextoDePresentacion()));
-  readonly inspectorTitle = computed(() => this.presentacion().titulo);
+  readonly inspectorTitle = computed(() =>
+    this.inversionEnMovil() ? this.i18n.t('workspace.inspector.title.investment') : this.presentacion().titulo,
+  );
   readonly inspectorAmount = computed(() => this.presentacion().monto);
   readonly inspectorSubtitle = computed(() => this.presentacion().subtitulo);
   readonly inspectorFacts = computed(() => this.presentacion().hechos);

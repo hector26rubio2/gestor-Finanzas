@@ -27,21 +27,21 @@ import { PortfolioFachada } from '../portfolio-fachada';
         [cifra]="fachada.store.money(fachada.patrimonioNeto())"
         [(oculto)]="cifrasOcultas"
       >
-        <dl class="mt-3 grid grid-cols-3 gap-2 text-xs [&>div]:min-w-0" data-slot="cifras-del-patrimonio">
+        <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs [&>div]:min-w-0" data-slot="cifras-del-patrimonio">
           <div data-slot="kpi-patrimonio-liquido">
-            <dt class="truncate text-white/75">{{ fachada.i18n.t('portfolio.kpi.available.label') }}</dt>
+            <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.available.label') }}</dt>
             <dd class="truncate text-sm font-bold tabular-nums">
               {{ visible(fachada.store.money(fachada.store.available() - fachada.store.debt())) }}
             </dd>
           </div>
           <div>
-            <dt class="truncate text-white/75">{{ fachada.i18n.t('portfolio.kpi.investments.label') }}</dt>
+            <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.investments.label') }}</dt>
             <dd class="truncate text-sm font-bold tabular-nums">
               {{ visible(fachada.store.money(fachada.investmentValue())) }}
             </dd>
           </div>
-          <div>
-            <dt class="truncate text-white/75">{{ fachada.i18n.t('portfolio.kpi.gain.label') }}</dt>
+          <div class="col-span-2">
+            <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.gain.label') }}</dt>
             <dd class="inline-flex max-w-full items-center gap-0.5 truncate text-sm font-bold tabular-nums">
               <fin-icon [name]="fachada.gainIcon()" class="shrink-0 [--icon-size:14px]" />
               {{ visible(fachada.store.money(fachada.investmentGain())) }}
