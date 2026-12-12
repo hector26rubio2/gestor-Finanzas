@@ -217,12 +217,12 @@ Cierre del módulo: sin scroll horizontal, héroe de flujo neto, gráfica con es
 
 ### Notificaciones
 
-- [ ] [NotificacionesMovilComponent](../../../src/app/features/notifications/dispositivos/movil/notificaciones-movil.ts) — Propio implementado. Revisión pendiente.
-- [ ] [NotificationsTabComponent](../../../src/app/features/notifications/notifications-tab.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [NotificacionesDetalleComponent](../../../src/app/features/notifications/partes/detalle/notificaciones-detalle.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [NotificacionesListaComponent](../../../src/app/features/notifications/partes/lista/notificaciones-lista.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [NotificacionesMovilComponent](../../../src/app/features/notifications/dispositivos/movil/notificaciones-movil.ts) — Propio implementado. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [NotificationsTabComponent](../../../src/app/features/notifications/notifications-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [NotificacionesDetalleComponent](../../../src/app/features/notifications/partes/detalle/notificaciones-detalle.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [NotificacionesListaComponent](../../../src/app/features/notifications/partes/lista/notificaciones-lista.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: sin campana propia, «⋯» marcar todas, insignia en «Sin leer», vacío sin caja, lista por día con icono tintado, hoja de detalle con ir al origen y «Marcar como no leída» aprobados 2026-12-12 (62376ce, f3547de). Abrir el detalle marca como leída.
 
 ### Administración
 
@@ -252,23 +252,23 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Preferencias
 
-- [ ] [PreferencesMovilComponent](../../../src/app/features/preferences/dispositivos/preferences-movil.ts) — Propio implementado. Revisión pendiente.
-- [ ] [AjusteDeIdiomaYFuenteComponent](../../../src/app/features/preferences/partes/ajuste-de-idioma-y-fuente.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AjusteDeTemasComponent](../../../src/app/features/preferences/partes/ajuste-de-temas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [DetalleDeSeccionComponent](../../../src/app/features/preferences/partes/detalle-de-seccion.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ListaDeSeccionesComponent](../../../src/app/features/preferences/partes/lista-de-secciones.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PerfilDeUsuarioComponent](../../../src/app/features/preferences/partes/perfil-de-usuario.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SeccionDeCategoriasComponent](../../../src/app/features/preferences/partes/seccion-de-categorias.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SeccionDeDatosComponent](../../../src/app/features/preferences/partes/seccion-de-datos.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SeccionDeMiembrosComponent](../../../src/app/features/preferences/partes/seccion-de-miembros.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SeccionDeTutorialComponent](../../../src/app/features/preferences/partes/seccion-de-tutorial.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SelectorDeTemaComponent](../../../src/app/features/preferences/partes/selector-de-tema.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PreferencesTabComponent](../../../src/app/features/preferences/preferences-tab.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PrivacySectionComponent](../../../src/app/features/preferences/privacy/privacy-section.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ThemePreviewComponent](../../../src/app/features/preferences/theme-preview/theme-preview.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ThemeStudioComponent](../../../src/app/features/preferences/theme-studio/theme-studio.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [PreferencesMovilComponent](../../../src/app/features/preferences/dispositivos/preferences-movil.ts) — Propio implementado. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [AjusteDeIdiomaYFuenteComponent](../../../src/app/features/preferences/partes/ajuste-de-idioma-y-fuente.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [AjusteDeTemasComponent](../../../src/app/features/preferences/partes/ajuste-de-temas.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [DetalleDeSeccionComponent](../../../src/app/features/preferences/partes/detalle-de-seccion.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [ListaDeSeccionesComponent](../../../src/app/features/preferences/partes/lista-de-secciones.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [PerfilDeUsuarioComponent](../../../src/app/features/preferences/partes/perfil-de-usuario.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [SeccionDeCategoriasComponent](../../../src/app/features/preferences/partes/seccion-de-categorias.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [SeccionDeDatosComponent](../../../src/app/features/preferences/partes/seccion-de-datos.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [SeccionDeMiembrosComponent](../../../src/app/features/preferences/partes/seccion-de-miembros.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [SeccionDeTutorialComponent](../../../src/app/features/preferences/partes/seccion-de-tutorial.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [SelectorDeTemaComponent](../../../src/app/features/preferences/partes/selector-de-tema.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [PreferencesTabComponent](../../../src/app/features/preferences/preferences-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [PrivacySectionComponent](../../../src/app/features/preferences/privacy/privacy-section.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [ThemePreviewComponent](../../../src/app/features/preferences/theme-preview/theme-preview.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [ThemeStudioComponent](../../../src/app/features/preferences/theme-studio/theme-studio.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: lista con rótulos de grupo, fila única de tema con hoja (modo + rejilla + crear), idioma/moneda/tipografía/densidad como filas con hoja, hojas planas sin título repetido, categorías con pestañas Gastos/Ingresos y botón fijo aprobados 2026-12-12 (1f6e602, f6f41b6). Pendiente: guía tutorial apunta a filas movidas a la hoja de tema.
 
 ### Acceso
 
