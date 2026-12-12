@@ -340,6 +340,7 @@
       [option]="opcionDeVista(vista)"
       [height]="movil() ? altoMovil(vista) : vista.wide ? 320 : 280"
       [tablaForzada]="forzarTabla(vista)"
+      [tablaCompacta]="movil()"
       [ariaLabel]="vista.title"
     />
     } @else {

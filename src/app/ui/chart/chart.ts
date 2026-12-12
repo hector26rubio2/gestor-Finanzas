@@ -50,7 +50,8 @@ export type { ChartOption };
     @if (enTabla()) {
       <fin-chart-tabla
         [class.flex-1]="llena()"
-        [style.max-height.px]="altoFijo()"
+        [style.max-height.px]="tablaCompacta() ? null : altoFijo()"
+        [compacta]="tablaCompacta()"
         [tabla]="tabla()!"
         [titulo]="ariaLabel()"
       />
@@ -64,6 +65,7 @@ export class ChartComponent implements OnDestroy {
   readonly llena = computed(() => this.height() === 'fill');
   readonly ariaLabel = input(this.i18n.t('chart.defaultAriaLabel'));
   readonly tablaForzada = input<boolean | null>(null);
+  readonly tablaCompacta = input(false);
   readonly pick = output<string>();
   protected readonly tabla = computed(() => this.option().tablaAlternativa);
   private readonly tablaPedida = signal(false);
