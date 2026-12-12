@@ -112,31 +112,33 @@ const inversiones = [
   createdAt: ahora,
 }));
 
-const avisos = [
+const haceHoras = (horas) => new Date(Date.now() - horas * 3_600_000).toISOString();
+
+export const avisos = [
+  ['payment.due', 'Próximo pago', 'Tu pago de servicios vence el 8 de diciembre por COP 320.000.', haceHoras(1), false],
   [
-    '50000000-0000-0000-0000-000000000001',
-    'Próximo pago',
-    'Tu pago de servicios vence el 8 de diciembre por COP 320.000.',
-    '2026-12-05T10:24:00Z',
-  ],
-  [
-    '50000000-0000-0000-0000-000000000002',
+    'budget.limit',
     'Límite de presupuesto',
     'Alimentación ha alcanzado el 80 % de tu presupuesto mensual.',
-    '2026-12-05T09:17:00Z',
+    haceHoras(3),
+    false,
   ],
+  ['general.report', 'Reporte disponible', 'Tu reporte mensual ya está listo para consultar.', haceHoras(26), true],
   [
-    '50000000-0000-0000-0000-000000000003',
-    'Reporte disponible',
-    'Tu reporte mensual ya está listo para consultar.',
-    '2026-12-05T08:41:00Z',
+    'debt.overdue',
+    'Deuda vencida',
+    'Carolina Torres tiene un abono atrasado de COP 150.000 con 5 días de retraso.',
+    haceHoras(30),
+    false,
   ],
-].map(([id, title, detail, createdAt]) => ({
-  id,
-  kind: 'general.test',
+  ['roles.updated', 'Tus roles se actualizaron', 'Tus roles ahora son: Editor.', haceHoras(24 * 4), true],
+  ['payment.due', 'Pago de tarjeta', 'El pago mínimo de tu tarjeta vence pronto.', haceHoras(24 * 20), true],
+].map(([kind, title, detail, createdAt, leido], indice) => ({
+  id: `50000000-0000-0000-0000-00000000000${indice + 1}`,
+  kind,
   title,
   payloadJson: JSON.stringify({ detail }),
-  readAt: null,
+  readAt: leido ? createdAt : null,
   createdAt,
 }));
 
@@ -253,7 +255,10 @@ export function construirArranque(sesion, banderas, datos = {}) {
     categories: parte('categories', datos.categories ?? []),
     people: parte('people', datos.people ?? []),
     preferences: parte('preferences', null),
-    notifications: { unreadCount: datos.notifications?.length ?? 0, latest: datos.notifications ?? [] },
+    notifications: {
+      unreadCount: datos.notifications?.filter((aviso) => aviso.readAt === null).length ?? 0,
+      latest: datos.notifications ?? [],
+    },
     balances:
       conCuentas || conTarjetas
         ? { asOf: '2026-01-31', accounts: conCuentas ? [] : null, cards: conTarjetas ? [] : null }
