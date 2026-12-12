@@ -21,6 +21,8 @@ export interface DeudaConPersona {
   moneda: string;
   valor: number;
   cuota: number | null;
+  producto: number | null;
+  tasaMensual: number | null;
   cuotaActual: number | null;
   totalCuotas: number | null;
   cuotasRestantes: number | null;
@@ -53,6 +55,8 @@ export function deudasDe(obligaciones: readonly ApiObligation[], hoy: string): D
       direccion: o.direction === 1 ? 'owed' : 'owing',
       moneda: o.currency,
       valor,
+      producto: o.terms?.product ?? null,
+      tasaMensual: o.terms?.monthlyRate == null ? null : Math.round(o.terms.monthlyRate * 1e6) / 1e4,
       cuota: totalCuotas ? Math.round(cuotaFija(valor, enFraccion(o.terms?.monthlyRate ?? 0), totalCuotas)) : null,
       cuotaActual: totalCuotas ? cuotaEnCurso(o.openedOn, totalCuotas, hoy) : null,
       totalCuotas,

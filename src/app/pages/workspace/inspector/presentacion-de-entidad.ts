@@ -1,8 +1,10 @@
 import type { Account, Movement, ViewData } from '@core/state';
+import type { DeudaConPersona } from '@features/people';
 import {
   type InspectorFact,
   type InspectorFactsContext,
   hechosConDato,
+  hechosDeCredito,
   hechosDeCuenta,
   hechosDeInversion,
   hechosDeMovimiento,
@@ -13,7 +15,7 @@ type Persona = ViewData['people'][number];
 type Inversion = ViewData['investments'][number];
 
 export type EntidadResuelta =
-  | { readonly tipo: 'movimiento'; readonly movimiento?: Movement }
+  | { readonly tipo: 'movimiento'; readonly movimiento?: Movement; readonly deuda?: DeudaConPersona }
   | { readonly tipo: 'cuenta'; readonly cuenta?: Account }
   | { readonly tipo: 'tarjeta'; readonly cuenta?: Account }
   | { readonly tipo: 'dia'; readonly fecha: string; readonly operaciones: number }
@@ -64,7 +66,13 @@ export function presentarEntidad(entidad: EntidadResuelta, contexto: ContextoDeP
         titulo,
         subtitulo: movimiento.description,
         monto: money(movimiento.amount),
-        hechos: hechosConDato(hechosDeMovimiento(movimiento, contexto), [t('workspace.inspector.facts.notApplicable')]),
+        hechos: hechosConDato(
+          [
+            ...hechosDeMovimiento(movimiento, contexto),
+            ...(entidad.deuda ? hechosDeCredito(entidad.deuda, contexto) : []),
+          ],
+          [t('workspace.inspector.facts.notApplicable')],
+        ),
       };
     }
     case 'cuenta':

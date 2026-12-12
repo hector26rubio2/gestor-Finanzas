@@ -1,5 +1,7 @@
 import type { Account, Movement, ViewData } from '@core/state';
 import { baseCurrency, formatReturnRate, isForeignCurrency } from '@core/utils';
+import type { DeudaConPersona } from '@features/people';
+import { anualDesdeMensual } from '@core/utils/tasas';
 import { SIN_DATO, hechosConDato } from '@shared/utils';
 
 export { hechosConDato };
@@ -124,4 +126,32 @@ function claveDePrestamo(rol: Movement['loanRole']): string {
   if (rol === 'borrowed') return 'workspace.inspector.facts.loanReceived';
   if (rol === 'repayment') return 'workspace.inspector.facts.loanRepayment';
   return 'workspace.inspector.facts.notApplicable';
+}
+
+export function hechosDeCredito(
+  deuda: DeudaConPersona,
+  { t, money, number }: Pick<InspectorFactsContext, 't' | 'money' | 'number'>,
+): InspectorFact[] {
+  const hechos: InspectorFact[] = [[t('workspace.inspector.facts.creditCounterparty'), deuda.persona]];
+  if (deuda.totalCuotas)
+    hechos.push([
+      t('workspace.inspector.facts.creditTerm'),
+      t('workspace.inspector.facts.creditTermValue', { months: deuda.totalCuotas }),
+    ]);
+  if (deuda.totalCuotas && deuda.cuotaActual)
+    hechos.push([
+      t('workspace.inspector.facts.creditCurrent'),
+      t('workspace.inspector.facts.creditCurrentValue', { current: deuda.cuotaActual, total: deuda.totalCuotas }),
+    ]);
+  if (deuda.tasaMensual !== null)
+    hechos.push([
+      t('workspace.inspector.facts.creditRate'),
+      t('workspace.inspector.facts.creditRateValue', {
+        monthly: number(deuda.tasaMensual, 2),
+        annual: number(anualDesdeMensual(deuda.tasaMensual), 2),
+      }),
+    ]);
+  if (deuda.cuota !== null) hechos.push([t('workspace.inspector.facts.creditPayment'), money(deuda.cuota)]);
+  hechos.push([t('workspace.inspector.facts.creditOutstanding'), money(deuda.pendiente)]);
+  return hechos;
 }

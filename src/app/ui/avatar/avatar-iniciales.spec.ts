@@ -35,4 +35,15 @@ describe('avatar de iniciales', () => {
     expect(raiz.querySelector('span')?.getAttribute('aria-hidden')).toBe('true');
     expect(raiz.className).toContain('size-12');
   });
+
+  it('con foto la muestra en lugar de las iniciales', () => {
+    TestBed.resetTestingModule();
+    const fixture = TestBed.createComponent(AvatarInicialesComponent);
+    fixture.componentRef.setInput('nombre', 'Ana Torres');
+    fixture.componentRef.setInput('foto', 'https://lh3.googleusercontent.com/a/foto');
+    fixture.detectChanges();
+    const raiz = fixture.nativeElement as HTMLElement;
+    expect(raiz.querySelector('img')?.getAttribute('src')).toBe('https://lh3.googleusercontent.com/a/foto');
+    expect(raiz.textContent?.trim()).toBe('');
+  });
 });

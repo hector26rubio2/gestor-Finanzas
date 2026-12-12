@@ -89,6 +89,21 @@ describe('Navegación móvil', () => {
     expect(fixture.nativeElement.querySelector('a').getAttribute('aria-current')).toBe('page');
   });
 
+  it('la hoja muestra la foto de la cuenta cuando la hay', async () => {
+    const fixture = montar(SECCIONES);
+    fixture.componentRef.setInput('usuario', {
+      name: 'Ana Torres',
+      email: 'ana@x.co',
+      initials: 'AT',
+      photoUrl: 'https://lh3.googleusercontent.com/a/foto',
+    });
+    fixture.componentInstance.abrirMas();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(hojaMas()?.querySelector('img')?.getAttribute('src')).toBe('https://lh3.googleusercontent.com/a/foto');
+  });
+
   it('las acciones de la hoja emiten y cierran', async () => {
     const fixture = montar(SECCIONES);
     const cerrar = vi.fn();

@@ -163,10 +163,14 @@ export class InspectorComponent {
   private readonly people = inject(PeopleStore);
   private readonly destruccion = inject(DestroyRef);
   private readonly deudasDePersona = effect(() => {
-    const inspeccionaPersona = this.store.inspector()?.type === 'person';
-    untracked(() =>
-      inspeccionaPersona ? this.people.solicitar(this.destruccion) : this.people.soltar(this.destruccion),
-    );
+    const inspector = this.store.inspector();
+    const necesitaDeudas =
+      inspector?.type === 'person' || (inspector?.type === 'movement' && !!this.selectedMovement()?.obligationId);
+    untracked(() => (necesitaDeudas ? this.people.solicitar(this.destruccion) : this.people.soltar(this.destruccion)));
+  });
+  readonly deudaDelMovimiento = computed(() => {
+    const obligacion = this.selectedMovement()?.obligationId;
+    return obligacion ? this.people.deudas().find((d) => d.id === obligacion) : undefined;
   });
   readonly selectedPerson = computed(() => this.people.personas().find((p) => p.id === this.store.inspector()?.id));
   readonly selectedInvestment = computed(() =>
@@ -205,7 +209,7 @@ export class InspectorComponent {
     const seleccionada = this.store.inspector();
     switch (seleccionada?.type) {
       case 'movement':
-        return { tipo: 'movimiento', movimiento: this.selectedMovement() };
+        return { tipo: 'movimiento', movimiento: this.selectedMovement(), deuda: this.deudaDelMovimiento() };
       case 'account':
         return { tipo: 'cuenta', cuenta: this.selectedAccount() };
       case 'card':

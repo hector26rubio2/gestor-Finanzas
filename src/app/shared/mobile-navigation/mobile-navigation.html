@@ -74,11 +74,23 @@
       <div class="mt-2 grid gap-0.5 border-t border-border pt-2">
         @if (usuario(); as persona) {
         <div class="flex min-h-11 items-center gap-3 px-3">
+          @if (persona.photoUrl) {
+          <img
+            class="size-8 flex-none rounded-full object-cover"
+            [src]="persona.photoUrl"
+            alt=""
+            width="32"
+            height="32"
+            decoding="async"
+            referrerpolicy="no-referrer"
+          />
+          } @else {
           <span
             class="grid size-8 place-items-center rounded-full bg-accent text-xs font-bold text-primary"
             aria-hidden="true"
             >{{ persona.initials }}</span
           >
+          }
           <span class="grid min-w-0"
             ><strong class="truncate text-sm leading-tight">{{ persona.name }}</strong
             ><small class="truncate text-xs leading-tight text-muted-foreground">{{ persona.email }}</small></span
