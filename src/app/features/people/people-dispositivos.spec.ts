@@ -88,18 +88,28 @@ describe('Personas por dispositivo', () => {
     expect(document.body.querySelector('[data-slot="ficha-de-persona"]')).not.toBeNull();
   });
 
-  it('tableta: lista a la izquierda y ficha a la derecha', async () => {
+  it('tableta vertical: lista a lo ancho y ficha en hoja lateral al elegir', async () => {
     const { raiz, fachada, hay, cambios } = await montar('medio', 'tableta');
 
     expect(hay('personas-tableta')).toBe(true);
     expect(hay('lista-de-personas')).toBe(true);
-    expect(hay('panel-de-ficha')).toBe(true);
-    expect(hay('ficha-vacia')).toBe(true);
+    expect(raiz.querySelector('[data-slot="panel-de-ficha"] [data-slot="ficha-de-persona"]')).toBeNull();
+    expect(fachada.personaElegida()).toBeNull();
     raiz.querySelector<HTMLButtonElement>('[data-slot="fila-de-persona"]')?.click();
     cambios();
     expect(fachada.personaElegida()?.id).toBe('ana');
-    expect(hay('ficha-vacia')).toBe(false);
+    expect(document.body.querySelector('[data-slot="hoja-contenido"] [data-slot="ficha-de-persona"]')).not.toBeNull();
     expect(raiz.querySelector('table')).toBeNull();
+  });
+
+  it('tableta horizontal: lista a la izquierda y ficha de la primera persona a la derecha', async () => {
+    const { raiz, fachada, hay, cambios } = await montar('amplio', 'tableta');
+
+    cambios();
+    expect(hay('panel-de-ficha')).toBe(true);
+    expect(fachada.personaElegida()?.id).toBe('ana');
+    expect(raiz.querySelector('[data-slot="panel-de-ficha"] [data-slot="ficha-de-persona"]')).not.toBeNull();
+    expect(hay('ficha-vacia')).toBe(false);
   });
 
   it('escritorio: tabla de personas, gráfica y ficha lateral', async () => {
