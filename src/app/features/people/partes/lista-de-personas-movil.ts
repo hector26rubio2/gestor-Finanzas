@@ -36,16 +36,18 @@ import { PeopleFachada } from '../people-fachada';
               <fin-avatar [nombre]="persona.name" />
               <span class="grid min-w-0 flex-1 justify-items-start gap-0.5">
                 <strong class="max-w-full truncate text-sm">{{ persona.name }}</strong>
-                <span class="flex max-w-full items-center gap-2">
-                  <small class="truncate text-xs text-muted-foreground">{{ fachada.relacionVisual(persona) }}</small>
-                  @if (fachada.conEstado(persona.id) && fachada.estadoVisual(persona.id).tono !== 'aviso') {
-                    <fin-chip-estado [tono]="fachada.estadoVisual(persona.id).tono">{{
-                      fachada.estadoVisual(persona.id).texto
-                    }}</fin-chip-estado>
-                  }
-                </span>
+                <small class="max-w-full truncate text-xs text-muted-foreground">{{
+                  fachada.subtituloVisual(persona)
+                }}</small>
+                @if (fachada.conEstado(persona.id) && fachada.estadoVisual(persona.id).tono !== 'aviso') {
+                  <fin-chip-estado class="max-w-full" [tono]="fachada.estadoVisual(persona.id).tono">{{
+                    fachada.estadoVisual(persona.id).texto
+                  }}</fin-chip-estado>
+                }
               </span>
-              <strong class="shrink-0 text-sm tabular-nums">{{ fachada.importeVisual(persona) }}</strong>
+              <strong class="shrink-0 text-sm tabular-nums" [class.text-muted-foreground]="fachada.sinSaldo(persona)">{{
+                fachada.importeVisual(persona)
+              }}</strong>
               <fin-icon name="next" class="shrink-0 text-muted-foreground [--icon-size:18px]" />
             </button>
           </li>

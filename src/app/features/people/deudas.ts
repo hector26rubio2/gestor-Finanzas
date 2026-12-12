@@ -93,3 +93,18 @@ export function ultimoMovimiento(deudas: readonly DeudaConPersona[]): string | n
   const fechas = deudas.flatMap((d) => [d.abiertaEl, ...d.abonos.map((a) => a.fecha)]);
   return fechas.length ? fechas.reduce((a, b) => (a > b ? a : b)) : null;
 }
+
+export interface ProgresoDeCuotas {
+  pagadas: number;
+  total: number;
+  porcentaje: number;
+}
+
+export function progresoDeCuotas(deuda: DeudaConPersona): ProgresoDeCuotas | null {
+  if (!deuda.totalCuotas) return null;
+  return {
+    pagadas: deuda.pagos,
+    total: deuda.totalCuotas,
+    porcentaje: Math.min(100, (deuda.pagos / deuda.totalCuotas) * 100),
+  };
+}

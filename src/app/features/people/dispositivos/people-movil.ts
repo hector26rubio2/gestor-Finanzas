@@ -64,7 +64,7 @@ import { PersonasListaMovilComponent } from '../partes/lista-de-personas-movil';
         />
       </section>
     </div>
-    <fin-hoja [(abierta)]="hojaAbierta" [titulo]="fachada.personaElegida()?.name ?? ''">
+    <fin-hoja [(abierta)]="hojaAbierta" [titulo]="fachada.i18n.t('workspace.inspector.title.person')">
       <fin-persona-ficha-movil />
     </fin-hoja>
   `,
