@@ -8,3 +8,4 @@ export * from './galeria-visual/galeria-visual';
 export * from './modelo';
 export * from './opciones-de-graficas';
 export * from './visual';
+export * from './visual-movil';
