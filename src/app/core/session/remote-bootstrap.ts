@@ -128,6 +128,7 @@ export class RemoteBootstrap {
       if (boot.currencies?.length) setCurrencyCatalog(boot.currencies);
       this.aplicarAvisos(boot);
       this.aplicarDatos([]);
+      this.aplicarPreferencias();
       this.aplicarSaldos(boot);
       this.aplicarSesion(session, boot.featureFlags);
       if (boot.omitted.some((omision) => omision.reason === 'failed' && !PARTES_SIN_AVISO.has(omision.part)))
@@ -223,8 +224,11 @@ export class RemoteBootstrap {
     this.store.data.set(toViewData(raw, movimientos));
     this.store.categories.set(raw.categories);
     this.store.tarjetasCrudas.set(raw.cards);
-    if (raw.preferences) {
-      const preferences = raw.preferences;
+  }
+
+  private aplicarPreferencias(): void {
+    const preferences = this.raw.preferences;
+    if (preferences) {
       const custom = parsePalette(preferences.customThemeJson);
       this.store.preferences.update((value) => ({
         ...value,
@@ -329,6 +333,7 @@ export class RemoteBootstrap {
         this.raw = fusionarCatalogos(this.raw, boot);
         this.aplicarAvisos(boot);
         this.aplicarDatos(this.store.data().movements);
+        this.aplicarPreferencias();
         this.aplicarSaldos(boot);
       }
       this.aplicarSesion(session, boot.featureFlags);
