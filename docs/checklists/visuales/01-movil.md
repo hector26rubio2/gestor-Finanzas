@@ -203,17 +203,17 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Reportes
 
-- [ ] [ReportsMovilComponent](../../../src/app/features/reports/dispositivos/reports-movil.ts) — Propio implementado. Revisión pendiente.
-- [ ] [ExploradorDeReportesComponent](../../../src/app/features/reports/explorador/explorador.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [DetalleDeReportesComponent](../../../src/app/features/reports/partes/detalle-de-reportes.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [IndicadoresDeReportesComponent](../../../src/app/features/reports/partes/indicadores-de-reportes.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PestanasDeReportesComponent](../../../src/app/features/reports/partes/pestanas-de-reportes.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [RangoDeReportesComponent](../../../src/app/features/reports/partes/rango-de-reportes.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ReporteComponent](../../../src/app/features/reports/partes/reporte.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SeccionExploradorComponent](../../../src/app/features/reports/partes/seccion-explorador.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ReportsTabComponent](../../../src/app/features/reports/reports-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [ReportsMovilComponent](../../../src/app/features/reports/dispositivos/reports-movil.ts) — Propio implementado. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [ExploradorDeReportesComponent](../../../src/app/features/reports/explorador/explorador.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [DetalleDeReportesComponent](../../../src/app/features/reports/partes/detalle-de-reportes.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [IndicadoresDeReportesComponent](../../../src/app/features/reports/partes/indicadores-de-reportes.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [PestanasDeReportesComponent](../../../src/app/features/reports/partes/pestanas-de-reportes.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [RangoDeReportesComponent](../../../src/app/features/reports/partes/rango-de-reportes.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [ReporteComponent](../../../src/app/features/reports/partes/reporte.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [SeccionExploradorComponent](../../../src/app/features/reports/partes/seccion-explorador.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [ReportsTabComponent](../../../src/app/features/reports/reports-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: sin scroll horizontal, héroe de flujo neto, gráfica con estado vacío y 4 marcas, dona fina, secciones con muestra, filtros en chips con hoja, «⋯» único por gráfica, sankey/calor en tabla sin scroll propio (máx. 6 filas), menú único de vistas aprobados 2026-12-12 (853d8c6, 5cb4863, 4fc0135, 79d2dfd, 4f77d23, eaea356). Pendiente: sunburst con etiquetas internas recortadas; matriz de calor con texto oscuro sobre celdas oscuras (previo).
 
 ### Notificaciones
 
