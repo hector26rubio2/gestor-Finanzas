@@ -73,6 +73,48 @@ const ESCENAS = {
       .first()
       .click();
   },
+  'plan-simulador': async (pagina) => {
+    await pagina.locator('[data-slot="abrir-simulador"]').first().click();
+  },
+  'plan-escenarios': async (pagina) => {
+    await pagina.locator('[data-slot="abrir-simulador"]').first().click();
+    await pagina.waitForTimeout(600);
+    await pagina
+      .getByRole('tab', { name: /compra|purchase/i })
+      .first()
+      .click()
+      .catch(() => undefined);
+  },
+  'plan-presupuesto': async (pagina) => {
+    await pagina
+      .getByRole('button', { name: /editar|edit/i })
+      .first()
+      .click();
+  },
+  'pag-explorador': async (pagina) => {
+    await pagina
+      .getByRole('tab', { name: /explorador|explorer/i })
+      .first()
+      .click();
+    await pagina.waitForTimeout(1500);
+  },
+  'reporte-filtros': async (pagina) => {
+    await pagina
+      .getByRole('tab', { name: /explorador|explorer/i })
+      .first()
+      .click();
+    await pagina.waitForTimeout(800);
+    await pagina.locator('[data-slot="chip-de-filtro"], [data-tour="explorador-filtros"] button').first().click();
+  },
+  'notif-todas': async (pagina) => {
+    await pagina
+      .getByRole('tab', { name: /todas|all/i })
+      .first()
+      .click();
+  },
+  'notif-detalle': async (pagina) => {
+    await pagina.locator('ul li button').nth(1).click();
+  },
   valoracion: async (pagina) => {
     await pagina.locator('[data-slot="fila-de-inversion"]').first().click();
     await pagina.locator('[data-slot="editar-inversion"]').first().click();
@@ -164,7 +206,7 @@ try {
         }
         const medida = await medirDesborde(pagina);
         const nombre = `${escena ? `${ruta}-${escena}` : ruta.replaceAll('/', '-')}-${ancho}x${alto}-${tema}.png`;
-        await pagina.screenshot({ path: `${destino}${nombre}`, fullPage: !escena });
+        await pagina.screenshot({ path: `${destino}${nombre}`, fullPage: !escena || escena.startsWith('pag-') });
         const marca = medida.pagina || medida.fuera.length ? ' DESBORDA' : '';
         console.log(`${nombre}${marca}`);
         if (marca) desbordes.push({ nombre, ...medida });
