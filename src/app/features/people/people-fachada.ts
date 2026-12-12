@@ -159,7 +159,7 @@ export class PeopleFachada {
     return progreso
       ? {
           porcentaje: progreso.porcentaje,
-          texto: this.i18n.t('people.debts.installmentOf', { current: progreso.pagadas, total: progreso.total }),
+          texto: this.i18n.t('people.debts.installmentsPaid', { current: progreso.pagadas, total: progreso.total }),
         }
       : null;
   }

@@ -2342,6 +2342,7 @@ export default {
   'people.debts.column.installmentNumber': 'N° d’échéance',
   'people.debts.column.pending': 'Reste à payer',
   'people.debts.installmentOf': '{current} sur {total}',
+  'people.debts.installmentsPaid': '{current} sur {total} payées',
   'people.debts.installmentsLeft': '{count} restantes',
   'people.column.lastMovement': 'Dernier mouvement',
   'people.column.actions': 'Actions',

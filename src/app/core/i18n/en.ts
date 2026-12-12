@@ -2314,6 +2314,7 @@ export default {
   'people.debts.column.installmentNumber': 'Installment no.',
   'people.debts.column.pending': 'Left to pay',
   'people.debts.installmentOf': '{current} of {total}',
+  'people.debts.installmentsPaid': '{current} of {total} paid',
   'people.debts.installmentsLeft': '{count} left',
   'people.column.lastMovement': 'Last movement',
   'people.column.actions': 'Actions',

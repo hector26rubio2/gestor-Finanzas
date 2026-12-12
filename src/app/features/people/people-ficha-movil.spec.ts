@@ -112,7 +112,7 @@ describe('ficha de persona móvil', () => {
   it('con cuotas muestra el progreso y las filas de cuota; sin cuotas las oculta', async () => {
     await montar();
     const [conCuotas, sinCuotas] = tarjetas();
-    expect(conCuotas.querySelector('[role="progressbar"]')?.getAttribute('aria-label')).toBe('3 de 6');
+    expect(conCuotas.querySelector('[role="progressbar"]')?.getAttribute('aria-label')).toBe('3 de 6 pagadas');
     expect(conCuotas.textContent).toContain('N.º de cuota');
     expect(sinCuotas.querySelector('[role="progressbar"]')).toBeNull();
     expect(sinCuotas.textContent).not.toContain('N.º de cuota');

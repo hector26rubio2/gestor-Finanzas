@@ -2315,6 +2315,7 @@ export default {
   'people.debts.column.installmentNumber': 'N.º da parcela',
   'people.debts.column.pending': 'Falta pagar',
   'people.debts.installmentOf': '{current} de {total}',
+  'people.debts.installmentsPaid': '{current} de {total} pagas',
   'people.debts.installmentsLeft': 'faltam {count}',
   'people.column.lastMovement': 'Último movimento',
   'people.column.actions': 'Ações',
