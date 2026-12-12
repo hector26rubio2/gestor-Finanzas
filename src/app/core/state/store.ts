@@ -110,6 +110,7 @@ export class AppStore {
     movement?: Movement;
     account?: Account;
     personKind?: PersonKind;
+    categoryType?: 'income' | 'expense';
     operationType?: string;
     accountType?: Account['type'];
     notificationId?: string;
