@@ -15,7 +15,8 @@ import { PagerComponent } from '@ui/pager';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminCommands } from '@pages/admin/stores/admin-commands';
-import { AdminBotonFiltrosComponent } from '@pages/admin/panel/admin-boton-filtros';
+import { AdminBarraMovilComponent } from '@pages/admin/panel/admin-barra-movil';
+import { AdminPieMovilComponent } from '@pages/admin/panel/admin-pie-movil';
 import { AdminGridComponent } from '@pages/admin/panel/admin-grid';
 import { AdminListaMovilComponent, FilaMovilAdmin } from '@pages/admin/panel/admin-lista-movil';
 import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
@@ -26,10 +27,11 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
 @Component({
   selector: 'app-admin-roles-tab',
   imports: [
+    AdminPieMovilComponent,
+    AdminBarraMovilComponent,
     FormsModule,
     HojaComponent,
     UiSelectComponent,
-    AdminBotonFiltrosComponent,
     HlmBadge,
     HlmButton,
     HlmSwitch,
@@ -61,17 +63,11 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
           </button>
         }
       </div>
-      <div class="flex items-center justify-end gap-2 px-1 pb-2 min-[600px]:hidden">
-        @if (caps.allows(P.administracion.roles.crear)) {
-          <button hlmBtn class="min-h-11 flex-1" (click)="creating.set(true)">
-            <fin-icon name="plus" /> {{ i18n.t('admin.roles.actions.create') }}
-          </button>
-        }
-        <app-admin-boton-filtros
-          [activos]="store.rolesOrganizationFilter() ? 1 : 0"
-          (abrir)="hojaDeFiltros.set(true)"
-        />
-      </div>
+      <app-admin-barra-movil
+        class="pb-2"
+        [activos]="store.rolesOrganizationFilter() ? 1 : 0"
+        (abrirFiltros)="hojaDeFiltros.set(true)"
+      />
       <fin-hoja [(abierta)]="hojaDeFiltros" [titulo]="i18n.t('admin.filters.sheetTitle')">
         <div class="grid gap-3">
           <fin-select
@@ -177,6 +173,7 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
       </app-admin-grid>
       @if (store.rolesTotal() > store.rolesSize) {
         <fin-pager
+          [compactoEnMovil]="true"
           class="border-t border-border px-5 py-3"
           [page]="store.rolesPage()"
           [size]="store.rolesSize"
@@ -192,6 +189,14 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
       permisos.catalog().length
     ) {
       <app-admin-permission-catalog />
+    }
+
+    @if (caps.allows(P.administracion.roles.crear)) {
+      <app-admin-pie-movil>
+        <button hlmBtn data-slot="crear-rol" (click)="creating.set(true)">
+          <fin-icon name="plus" /> {{ i18n.t('admin.roles.actions.create') }}
+        </button>
+      </app-admin-pie-movil>
     }
 
     <app-role-sheet

@@ -93,6 +93,22 @@ describe('NotificationsStore', () => {
     expect(app.unread()).toBe(2);
   });
 
+  it('marcar como no leída devuelve el aviso a la lista y al contador', async () => {
+    const notifications = vi.fn(() => of([aviso('a'), aviso('b')]));
+    const { app, store } = montar(notifications);
+    solicitar(store);
+    await estabilizar();
+    store.marcarLeidas(new Set(['a']));
+    await estabilizar();
+    expect(app.unread()).toBe(2);
+
+    store.marcarNoLeida('a');
+    await estabilizar();
+
+    expect(store.items().find((n) => n.id === 'a')?.read).toBe(false);
+    expect(app.unread()).toBe(3);
+  });
+
   it('con más avisos que los 200 que trae la lista el contador sigue siendo el del servidor', async () => {
     const lista = Array.from({ length: 200 }, (_, i) => aviso(`n${i}`));
     const notifications = vi.fn(() => of(lista));

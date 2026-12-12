@@ -1,4 +1,85 @@
-@if (desplegable()) {
+@if (movil() && desplegable()) {
+<button
+  hlmBtn
+  variant="ghost"
+  size="icon"
+  type="button"
+  class="relative size-11 shrink-0 rounded-full text-primary hover:bg-accent"
+  data-testid="cambiar-organizacion"
+  [disabled]="cambio.cambiando()"
+  [attr.aria-busy]="cambio.cambiando() || invitaciones.respondiendo()"
+  (click)="hojaAbierta.set(true)"
+>
+  <fin-icon name="organization" class="[--icon-size:20px]" />
+  <span class="sr-only">{{ i18n.t('shell.organization.switch') }}: {{ espacioActivo() }}</span>
+  @if (invitaciones.lista().length; as pendientes) {
+  <span
+    aria-hidden="true"
+    class="absolute top-0.5 right-0.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-xs leading-4 text-primary-foreground"
+    data-testid="cuenta-de-invitaciones"
+    >{{ pendientes }}</span
+  >
+  <span class="sr-only">{{ i18n.t('shell.invitations.pending', { count: pendientes }) }}</span>
+  }
+</button>
+<fin-hoja [(abierta)]="hojaAbierta" [titulo]="i18n.t('shell.organization.switch')" [subtitulo]="espacioActivo()">
+  <div role="radiogroup" [attr.aria-label]="i18n.t('shell.organization.switch')" class="grid">
+    @for (organizacion of store.organizations(); track organizacion.id) {
+    <button
+      type="button"
+      role="radio"
+      data-slot="fila-organizacion"
+      class="flex min-h-12 w-full items-center justify-between gap-3 rounded-lg px-2 text-start text-base hover:bg-accent"
+      [attr.aria-checked]="organizacion.id === store.organization()?.id"
+      (click)="elegir(organizacion.id)"
+    >
+      <span class="min-w-0 truncate">{{ organizacion.name }}</span>
+      @if (organizacion.id === store.organization()?.id) {
+      <fin-icon name="check" class="text-primary [--icon-size:20px]" />
+      }
+    </button>
+    }
+  </div>
+  @if (invitaciones.lista().length) {
+  <h3 class="mt-4 mb-1 px-2 text-xs font-medium text-muted-foreground">{{ i18n.t('shell.invitations.title') }}</h3>
+  @for (invitacion of invitaciones.lista(); track invitacion.organizationId) {
+  <div class="grid gap-2 px-2 py-2" role="group" [attr.aria-label]="invitacion.organizationName">
+    <div class="grid min-w-0">
+      <span class="truncate font-medium">{{ invitacion.organizationName }}</span>
+      @if (invitacion.roleName) {
+      <small class="truncate text-xs text-muted-foreground"
+        >{{ i18n.t('shell.invitations.role', { role: invitacion.roleName }) }}</small
+      >
+      }
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        class="min-h-11 font-semibold"
+        [disabled]="invitaciones.respondiendo()"
+        [attr.aria-label]="i18n.t('shell.invitations.acceptFrom', { name: invitacion.organizationName })"
+        (click)="aceptarDesdeHoja(invitacion)"
+      >
+        {{ i18n.t('shell.invitations.accept') }}
+      </button>
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        class="min-h-11 text-destructive"
+        [disabled]="invitaciones.respondiendo()"
+        [attr.aria-label]="i18n.t('shell.invitations.rejectFrom', { name: invitacion.organizationName })"
+        (click)="rechazarDesdeHoja(invitacion)"
+      >
+        {{ i18n.t('shell.invitations.reject') }}
+      </button>
+    </div>
+  </div>
+  } }
+</fin-hoja>
+} @else if (desplegable()) {
 <button
   hlmBtn
   variant="outline"

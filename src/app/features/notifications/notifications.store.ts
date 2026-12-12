@@ -40,6 +40,15 @@ export class NotificationsStore {
     );
   }
 
+  marcarNoLeida(id: string): void {
+    if (this.store.sinLeerMarcadas().has(id)) {
+      this.store.sinLeerMarcadas.update((marcadas) => new Set([...marcadas].filter((marcada) => marcada !== id)));
+    } else {
+      this.store.sinLeerDelArranque.update((total) => total + 1);
+    }
+    this.recurso.actualizar((avisos) => avisos.map((aviso) => (aviso.id === id ? { ...aviso, readAt: null } : aviso)));
+  }
+
   recargar(): void {
     this.recurso.recargar();
   }

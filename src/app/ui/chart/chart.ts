@@ -26,7 +26,7 @@ export type { ChartOption };
     '[class.flex-1]': 'llena()',
   },
   template: `
-    @if (tabla()) {
+    @if (tabla() && tablaForzada() === null) {
       <div class="flex justify-end p-1">
         <button hlmBtn type="button" variant="outline" size="sm" (click)="alternarTabla()">
           {{ i18n.t(enTabla() ? 'chart.table.hide' : 'chart.table.show') }}
@@ -50,7 +50,8 @@ export type { ChartOption };
     @if (enTabla()) {
       <fin-chart-tabla
         [class.flex-1]="llena()"
-        [style.max-height.px]="altoFijo()"
+        [style.max-height.px]="tablaCompacta() ? null : altoFijo()"
+        [compacta]="tablaCompacta()"
         [tabla]="tabla()!"
         [titulo]="ariaLabel()"
       />
@@ -63,10 +64,12 @@ export class ChartComponent implements OnDestroy {
   readonly height = input<number | 'fill'>(260);
   readonly llena = computed(() => this.height() === 'fill');
   readonly ariaLabel = input(this.i18n.t('chart.defaultAriaLabel'));
+  readonly tablaForzada = input<boolean | null>(null);
+  readonly tablaCompacta = input(false);
   readonly pick = output<string>();
   protected readonly tabla = computed(() => this.option().tablaAlternativa);
   private readonly tablaPedida = signal(false);
-  protected readonly enTabla = computed(() => this.tablaPedida() && !!this.tabla());
+  protected readonly enTabla = computed(() => (this.tablaForzada() ?? this.tablaPedida()) && !!this.tabla());
   protected readonly altoFijo = computed(() => {
     const alto = this.height();
     return alto === 'fill' ? null : alto;

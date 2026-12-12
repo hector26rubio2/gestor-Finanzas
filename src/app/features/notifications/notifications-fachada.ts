@@ -10,6 +10,7 @@ import { I18nService } from '@core/i18n';
 import { HeaderActionsService } from '@shared/header-actions.service';
 
 import { IconName } from '@ui/icon';
+import { presentacionDeAviso, type PresentacionDeAviso } from './notification-presentation';
 import { agruparPorFecha, etiquetaDeGrupo, haceCuanto, horaDeAviso } from './notification-dates';
 import { SegmentedOption } from '@ui/segmented';
 
@@ -49,13 +50,16 @@ export class NotificationsFachada implements OnInit, OnDestroy {
   readonly opcionesSegmentadas = computed<readonly SegmentedOption[]>(() =>
     this.opciones().map((opcion) => ({
       value: opcion.value,
-      label: `${opcion.label}${opcion.value === 'unread' ? ` (${opcion.total})` : ''}`,
+      label: opcion.label,
+      insignia: opcion.value === 'unread' ? opcion.total : undefined,
     })),
   );
   readonly mostrados = signal(TAMANO_DE_PAGINA_DE_AVISOS);
   private readonly filtradas = computed(() =>
     this.filtro() === 'unread' ? this.todas().filter((n) => !n.read) : this.todas(),
   );
+  readonly avisoAbiertoId = signal<string | null>(null);
+  readonly avisoAbierto = computed(() => this.todas().find((n) => n.id === this.avisoAbiertoId()) ?? null);
   readonly seleccionId = signal<string | null>(null);
   readonly seleccionada = computed(
     () => this.filtradas().find((n) => n.id === this.seleccionId()) ?? this.filtradas()[0] ?? null,
@@ -102,7 +106,38 @@ export class NotificationsFachada implements OnInit, OnDestroy {
   }
 
   icono(notificacion: AppNotification): IconName {
-    return ICONO_POR_TIPO[notificacion.kind] ?? 'notifications';
+    return ICONO_POR_TIPO[notificacion.kind] ?? presentacionDeAviso(notificacion.kind).icono;
+  }
+
+  presentacion(notificacion: AppNotification): PresentacionDeAviso {
+    return { ...presentacionDeAviso(notificacion.kind), icono: this.icono(notificacion) };
+  }
+
+  abrirAviso(id: string): void {
+    this.avisoAbiertoId.set(id);
+    const aviso = this.todas().find((n) => n.id === id);
+    if (aviso && !aviso.read) void this.mark(id);
+  }
+
+  cerrarAviso(): void {
+    this.avisoAbiertoId.set(null);
+  }
+
+  async marcarNoLeida(id: string): Promise<void> {
+    if (!this.puedeMarcar || this.marcando().has(id)) return;
+    this.marcando.update((actual) => new Set(actual).add(id));
+    try {
+      await firstValueFrom(this.api.markNotificationRead(id, false));
+      this.notifications.marcarNoLeida(id);
+    } catch (error) {
+      this.store.toast.set(error instanceof Error ? error.message : this.i18n.t('notifications.updateError'));
+    } finally {
+      this.marcando.update((actual) => {
+        const siguiente = new Set(actual);
+        siguiente.delete(id);
+        return siguiente;
+      });
+    }
   }
 
   cuando(notificacion: AppNotification): string {

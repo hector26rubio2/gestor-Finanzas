@@ -8,7 +8,7 @@ import { ApiAuditEvent, ApiAuditFilter } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { HojaComponent } from '@ui/hoja';
 import { PagerComponent } from '@ui/pager';
-import { AdminBotonFiltrosComponent } from '@pages/admin/panel/admin-boton-filtros';
+import { AdminBarraMovilComponent } from '@pages/admin/panel/admin-barra-movil';
 import { AdminListaMovilComponent, FilaMovilAdmin } from '@pages/admin/panel/admin-lista-movil';
 import { DataTableComponent, TableColumn, FinTableCellDirective } from '@ui/data-table';
 import { IconComponent } from '@ui/icon';
@@ -17,13 +17,14 @@ import { UiOption, UiSelectComponent } from '@ui/select';
 import { AdminLabels } from '@pages/admin/admin-labels';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminGridComponent } from '@pages/admin/panel/admin-grid';
+import { agruparPorDia } from '@pages/admin/panel/agrupar-por-dia';
 import { AUDIT_ACTIONS, AUDIT_ENTITIES, endOfDayIso, prettyJson, startOfDayIso } from './audit-catalog';
 import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
 
 @Component({
   selector: 'app-admin-audit-tab',
   imports: [
-    AdminBotonFiltrosComponent,
+    AdminBarraMovilComponent,
     AdminGridComponent,
     AdminListaMovilComponent,
     HojaComponent,
@@ -86,7 +87,7 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
             <fin-date-field [ngModel]="to()" (ngModelChange)="update('to', $event)" />
           </label>
         </div>
-        <app-admin-boton-filtros class="self-start" [activos]="activeFilters()" (abrir)="hojaDeFiltros.set(true)" />
+        <app-admin-barra-movil [activos]="activeFilters()" (abrirFiltros)="hojaDeFiltros.set(true)" />
         <fin-hoja [(abierta)]="hojaDeFiltros" [titulo]="i18n.t('admin.filters.sheetTitle')">
           <div class="grid gap-3">
             <fin-select
@@ -185,6 +186,7 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
       />
       @if (auditoria.total() > auditoria.size()) {
         <fin-pager
+          [compactoEnMovil]="true"
           class="border-t border-border px-1 py-3 min-[600px]:hidden"
           [page]="auditoria.page()"
           [size]="auditoria.size()"
@@ -309,14 +311,17 @@ export class AuditTabComponent {
   );
 
   readonly filasMovil = computed<readonly FilaMovilAdmin[]>(() =>
-    this.auditoria.events().map((event) => ({
-      id: event.id,
-      titulo: this.labels.auditAction(event.action),
-      subtitulo: `${this.actorName(event)} · ${this.labels.dateTime(event.createdAt)}`,
-      icono: 'list',
-      chip: this.labels.auditEntity(event.entityType),
-      tono: 'neutro',
-    })),
+    agruparPorDia(this.auditoria.events(), new Date()).flatMap((grupo) =>
+      grupo.elementos.map((event) => ({
+        id: event.id,
+        titulo: this.labels.auditAction(event.action),
+        subtitulo: `${this.actorName(event)} · ${this.labels.time(event.createdAt)}`,
+        icono: 'list' as const,
+        chip: this.labels.auditEntity(event.entityType),
+        tono: 'neutro' as const,
+        grupo: this.labels.dayHeading(grupo.relativo, grupo.fechaIso),
+      })),
+    ),
   );
 
   abrirEvento(id: string): void {

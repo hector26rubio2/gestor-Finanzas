@@ -1,18 +1,28 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { Router, provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RUNTIME_CONFIG, P } from '@core/session';
 import { AppStore, navigation } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { TutorialService } from '@shared/tutorial';
+import { Dispositivo, Pantalla } from '@ui/pantalla';
 import { CommandPaletteComponent } from './command-palette';
 import { CommandPaletteService } from './command-palette.service';
+
+function dispositivoFalso(dispositivo: Dispositivo) {
+  return {
+    provide: Pantalla,
+    useValue: { tamano: signal(dispositivo === 'movil' ? 'compacto' : 'expandido'), dispositivo: signal(dispositivo) },
+  };
+}
 
 describe('paleta de comandos', () => {
   beforeEach(() => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
+        dispositivoFalso('escritorio'),
         provideRouter([
           { path: 'dashboard', children: [] },
           { path: 'movements', children: [] },
@@ -136,5 +146,63 @@ describe('paleta de comandos', () => {
     await new Promise((resolver) => setTimeout(resolver));
 
     expect(iniciar).toHaveBeenCalledTimes(1);
+  });
+
+  describe('en móvil', () => {
+    async function abrirEn(dispositivo: Dispositivo) {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          dispositivoFalso(dispositivo),
+          provideRouter([{ path: 'dashboard', children: [] }]),
+          { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
+        ],
+      });
+      const store = TestBed.inject(AppStore);
+      store.featureFlags.set(Object.fromEntries(navigation.map((entrada) => [entrada.path, true])));
+      store.user.set({ ...USUARIO_DE_PRUEBA, capabilities: [P.dashboard.ver, P.movimientos.ver, P.movimientos.crear] });
+      const fixture = TestBed.createComponent(CommandPaletteComponent);
+      TestBed.inject(CommandPaletteService).abrir();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return fixture;
+    }
+
+    it('usa el marcador corto, sin atajos de teclado ni pie de ayuda', async () => {
+      await abrirEn('movil');
+
+      expect(document.querySelector('input[role=combobox]')?.getAttribute('placeholder')).toBe('Buscar o crear…');
+      expect(document.querySelectorAll('kbd')).toHaveLength(0);
+      expect(document.querySelector('[data-slot=paleta-ayuda]')).toBeNull();
+      expect(document.querySelector('[data-slot=paleta-cerrar]')).not.toBeNull();
+    });
+
+    it('cada fila tiene icono tintado según su grupo y 48 px de alto', async () => {
+      await abrirEn('movil');
+
+      const fila = document.querySelector<HTMLElement>('[data-slot=command-item]')!;
+      expect(fila.className).toContain('min-h-12');
+      expect(fila.querySelector('[data-slot=paleta-icono]')?.className).toMatch(/bg-\w+-soft/);
+    });
+
+    it('el cierre explícito cierra la paleta', async () => {
+      const fixture = await abrirEn('movil');
+      const servicio = TestBed.inject(CommandPaletteService);
+
+      document.querySelector<HTMLButtonElement>('[data-slot=paleta-cerrar]')!.click();
+      fixture.detectChanges();
+
+      expect(servicio.abierto()).toBe(false);
+    });
+
+    it('en escritorio conserva el marcador largo, los atajos y el pie', async () => {
+      await abrirEn('escritorio');
+
+      expect(document.querySelector('input[role=combobox]')?.getAttribute('placeholder')).toContain('Ctrl+K');
+      expect(document.querySelectorAll('kbd').length).toBeGreaterThan(0);
+      expect(document.querySelector('[data-slot=paleta-ayuda]')).not.toBeNull();
+      expect(document.querySelector('[data-slot=paleta-cerrar]')).toBeNull();
+    });
   });
 });

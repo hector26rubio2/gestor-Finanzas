@@ -75,7 +75,7 @@ export class ManagementFormComponent {
   readonly modelo = signal<DatosDeGestion>({
     name: '',
     color: '#115e59',
-    categoryType: 'expense',
+    categoryType: this.store.form()?.categoryType ?? 'expense',
     email: '',
     relationship: 'Otro',
     personKind: (this.store.form()?.personKind as PersonKind | undefined) ?? 'person',

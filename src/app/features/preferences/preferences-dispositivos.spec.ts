@@ -26,14 +26,26 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
 }
 
 describe('Preferencias por dispositivo', () => {
-  it('móvil: perfil, filas de ajustes con icono, tema en tres botones y secciones en lista', async () => {
+  it('móvil: perfil, grupos rotulados, filas de personalización con valor y secciones en lista', async () => {
     const { raiz, hay } = await montar('compacto', 'movil');
 
     expect(hay('preferencias-movil')).toBe(true);
     expect(hay('perfil-de-usuario')).toBe(true);
-    expect(hay('ajustes-rapidos')).toBe(true);
-    expect(raiz.querySelectorAll('[data-tour="preferencias-modo"] button').length).toBe(3);
-    expect(raiz.querySelectorAll('[data-slot="lista-de-secciones"] li').length).toBeGreaterThanOrEqual(5);
+    const filas = [...raiz.querySelectorAll('[data-slot="ajustes-rapidos"] [data-slot="fila-de-ajuste"]')];
+    expect(filas.map((fila) => fila.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+      expect.stringMatching(/^TemaIgual/),
+      expect.stringMatching(/^IdiomaEspañol/),
+      expect.stringMatching(/^Moneda[A-Z]{3}/),
+      expect.stringMatching(/^TipografíaPublic Sans/),
+      expect.stringMatching(/^DensidadCómoda/),
+    ]);
+    expect([...raiz.querySelectorAll('section > h2')].map((h) => h.textContent?.trim())).toEqual([
+      'Cuenta',
+      'Personalización',
+      'Datos y ayuda',
+    ]);
+    expect(raiz.querySelectorAll('[data-slot="lista-de-secciones"] li').length).toBeGreaterThanOrEqual(3);
+    expect(raiz.querySelector('[data-tour="preferencias-modo"]')).toBeNull();
     expect(hay('detalle-de-seccion')).toBe(false);
     expect(hay('preferencias-escritorio')).toBe(false);
   });
@@ -46,7 +58,21 @@ describe('Preferencias por dispositivo', () => {
     fixture.detectChanges();
 
     expect(fachada.detalleAbierto()).toBe(true);
-    expect(fachada.seccion()).toBe('appearance');
+    expect(fachada.seccion()).not.toBe('appearance');
+  });
+
+  it('móvil: la fila Tema abre una hoja con el modo, los temas y crear mi tema', async () => {
+    const { raiz, fixture } = await montar('compacto', 'movil');
+
+    (raiz.querySelector('[data-tour="preferencias-tema"] button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const hoja = document.body.querySelector('[data-slot="hoja-de-tema"]')!;
+    expect(hoja.querySelectorAll('[data-tour="preferencias-modo"] button').length).toBe(3);
+    expect(hoja.querySelectorAll('[data-slot="muestra-de-tema"][role="radio"]').length).toBeGreaterThanOrEqual(5);
+    expect(hoja.textContent).toContain('Crear mi tema');
   });
 
   it('tableta: secciones a la izquierda y ajustes de la sección a la derecha', async () => {

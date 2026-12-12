@@ -142,6 +142,7 @@ export class ShellComponent {
 
   private readonly rutaActual = signal('');
   readonly mostrarAccionMovimientoMovil = computed(() => ['/dashboard', '/movements'].includes(this.rutaActual()));
+  readonly ocultarCampanaMovil = computed(() => this.rutaActual().split('/')[1] === 'notifications');
   readonly tituloMovil = computed(() => {
     const seccion = this.rutaActual().split('/')[1];
     return navigation.some((item) => item.path === seccion) ? this.i18n.t('nav.' + seccion) : 'Finanzas';

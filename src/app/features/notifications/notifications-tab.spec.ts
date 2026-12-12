@@ -15,6 +15,7 @@ const aviso = (id: string): AppNotification =>
 
 function montar(permitido: boolean, markNotificationRead: ReturnType<typeof vi.fn>) {
   const marcarLeidas = vi.fn();
+  const marcarNoLeida = vi.fn();
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
@@ -23,7 +24,12 @@ function montar(permitido: boolean, markNotificationRead: ReturnType<typeof vi.f
       { provide: CAPABILITIES, useValue: { allows: () => permitido } },
       {
         provide: NotificationsStore,
-        useValue: { items: signal([aviso('a'), aviso('b'), aviso('c')]), solicitar: vi.fn(), marcarLeidas },
+        useValue: {
+          items: signal([aviso('a'), aviso('b'), aviso('c')]),
+          solicitar: vi.fn(),
+          marcarLeidas,
+          marcarNoLeida,
+        },
       },
     ],
   });
@@ -31,6 +37,7 @@ function montar(permitido: boolean, markNotificationRead: ReturnType<typeof vi.f
   return {
     componente,
     marcarLeidas,
+    marcarNoLeida,
     store: TestBed.inject(AppStore),
     cabecera: TestBed.inject(HeaderActionsService),
   };
@@ -85,5 +92,47 @@ describe('NotificationsTabComponent: marcar todas', () => {
 
     expect([...marcarLeidas.mock.calls[0][0]].sort()).toEqual(['a', 'b', 'c']);
     expect(store.toast.texto()).toBe('');
+  });
+});
+
+describe('NotificationsTabComponent: móvil', () => {
+  beforeEach(() => TestBed.resetTestingModule());
+
+  it('la pestaña sin leer lleva insignia numérica y la etiqueta no lleva el contador', () => {
+    const { componente } = montar(
+      true,
+      vi.fn(() => of(undefined)),
+    );
+    const [sinLeer, todas] = componente.opcionesSegmentadas();
+    expect(sinLeer.label).toBe(componente.i18n.t('notifications.filter.unread'));
+    expect(sinLeer.insignia).toBe(3);
+    expect(todas.insignia).toBeUndefined();
+  });
+
+  it('abrir un aviso sin leer lo abre en la hoja y lo marca como leído', async () => {
+    const marcar = vi.fn(() => of(undefined));
+    const { componente, marcarLeidas } = montar(true, marcar);
+    componente.abrirAviso('a');
+    expect(componente.avisoAbierto()?.id).toBe('a');
+    await vi.waitFor(() => expect(marcarLeidas).toHaveBeenCalled());
+    expect(marcar).toHaveBeenCalledWith('a');
+    componente.cerrarAviso();
+    expect(componente.avisoAbierto()).toBeNull();
+  });
+
+  it('marcar como no leída llama al api con isRead falso y actualiza el almacén', async () => {
+    const marcar = vi.fn(() => of(undefined));
+    const { componente, marcarNoLeida } = montar(true, marcar);
+    await componente.marcarNoLeida('b');
+    expect(marcar).toHaveBeenCalledWith('b', false);
+    expect(marcarNoLeida).toHaveBeenCalledWith('b');
+  });
+
+  it('sin permiso no marca como no leída', async () => {
+    const marcar = vi.fn(() => of(undefined));
+    const { componente, marcarNoLeida } = montar(false, marcar);
+    await componente.marcarNoLeida('b');
+    expect(marcar).not.toHaveBeenCalled();
+    expect(marcarNoLeida).not.toHaveBeenCalled();
   });
 });

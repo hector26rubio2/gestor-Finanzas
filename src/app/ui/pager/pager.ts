@@ -20,9 +20,49 @@ function paginasVisibles(actual: number, total: number): Pagina[] {
   imports: [HlmPaginationImports, HlmButton, IconComponent],
   host: { class: 'flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground' },
   template: `
-    <span>{{ summary() }}</span>
+    @if (compactoEnMovil() && pages() > 1) {
+      <nav
+        data-slot="pager-compacto"
+        class="flex w-full items-center justify-between gap-2 min-[600px]:hidden"
+        [attr.aria-label]="i18n.t('pager.ariaLabel')"
+      >
+        <button
+          hlmBtn
+          variant="outline"
+          size="icon"
+          class="size-11 min-h-11 min-w-11 rounded-lg"
+          type="button"
+          [attr.aria-label]="i18n.t('admin.roles.pager.previous')"
+          [disabled]="page() <= 1"
+          (click)="ir(page() - 1)"
+        >
+          <fin-icon name="previous" class="[--icon-size:20px]" />
+        </button>
+        <span class="text-sm font-medium text-foreground tabular-nums">{{
+          i18n.t('admin.roles.pager.pageOfTotal', { page: page(), total: pages() })
+        }}</span>
+        <button
+          hlmBtn
+          variant="outline"
+          size="icon"
+          class="size-11 min-h-11 min-w-11 rounded-lg"
+          type="button"
+          [attr.aria-label]="i18n.t('admin.roles.pager.next')"
+          [disabled]="page() >= pages()"
+          (click)="ir(page() + 1)"
+        >
+          <fin-icon name="next" class="[--icon-size:20px]" />
+        </button>
+      </nav>
+    }
+    <span [class]="compactoEnMovil() && pages() > 1 ? 'max-[599px]:hidden' : ''">{{ summary() }}</span>
     @if (pages() > 1) {
-      <nav hlmPagination class="mx-0 w-auto" [attr.aria-label]="i18n.t('pager.ariaLabel')">
+      <nav
+        hlmPagination
+        class="mx-0 w-auto"
+        [class]="compactoEnMovil() ? 'max-[599px]:hidden' : ''"
+        [attr.aria-label]="i18n.t('pager.ariaLabel')"
+      >
         <ul hlmPaginationContent>
           <li hlmPaginationItem>
             <button
@@ -82,6 +122,7 @@ export class PagerComponent {
   readonly size = input.required<number>();
   readonly total = input.required<number>();
   readonly summary = input('');
+  readonly compactoEnMovil = input(false);
   readonly pageChange = output<number>();
   readonly pages = computed(() => Math.max(1, Math.ceil(this.total() / this.size())));
   readonly visibles = computed(() => paginasVisibles(this.page(), this.pages()));

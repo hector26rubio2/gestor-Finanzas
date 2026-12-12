@@ -269,6 +269,7 @@ import { AdminFlagsStore } from '@pages/admin/stores/admin-flags.store';
       </ul>
       @if (filteredMembers().length > pageSize) {
         <fin-pager
+          [compactoEnMovil]="true"
           [page]="memberPage()"
           [size]="pageSize"
           [total]="filteredMembers().length"

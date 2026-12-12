@@ -17,6 +17,7 @@ import {
   StoredPalette,
 } from '@core/state';
 import { I18nService } from '@core/i18n';
+import { describirTema } from './partes/tema-actual';
 
 export const SECCIONES = [
   'appearance',
@@ -42,6 +43,13 @@ export class PreferencesFachada {
   private api = inject(FinanceApiClient);
   readonly i18n = inject(I18nService);
   readonly P = P;
+  readonly categoriasActivas = computed(() =>
+    this.store
+      .categories()
+      .filter((category) => category.isActive)
+      .slice()
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  );
   readonly categoryGroups = computed(() =>
     [
       { type: 2, label: this.i18n.t('preferences.categories.expense') },
@@ -49,14 +57,26 @@ export class PreferencesFachada {
     ]
       .map((grupo) => ({
         ...grupo,
-        items: this.store
-          .categories()
-          .filter((category) => category.type === grupo.type && category.isActive)
-          .slice()
-          .sort((a, b) => a.name.localeCompare(b.name)),
+        items: this.categoriasActivas().filter((category) => category.type === grupo.type),
       }))
       .filter((grupo) => grupo.items.length),
   );
+  readonly tipoDeCategoria = signal<'2' | '1'>('2');
+  readonly categoriasDelTipo = computed(() =>
+    this.categoriasActivas().filter((category) => String(category.type) === this.tipoDeCategoria()),
+  );
+  readonly pestanasDeCategoria = computed<readonly SegmentedOption[]>(() => [
+    {
+      value: '2',
+      label: this.i18n.t('preferences.categories.expense'),
+      insignia: this.categoriasActivas().filter((category) => category.type === 2).length,
+    },
+    {
+      value: '1',
+      label: this.i18n.t('preferences.categories.income'),
+      insignia: this.categoriasActivas().filter((category) => category.type === 1).length,
+    },
+  ]);
 
   can(permiso: string): boolean {
     return this.capabilities.allows(permiso);
@@ -134,6 +154,11 @@ export class PreferencesFachada {
       .filter((theme) => !MODOS.includes(theme.id))
       .map((theme) => ({ id: theme.id, label: this.i18n.t(theme.key), fondo: theme.fondo, acento: theme.acento })),
   );
+  readonly temasDeRejilla = computed(() =>
+    this.themeDefs
+      .filter((theme) => theme.id !== 'system')
+      .map((theme) => ({ id: theme.id, label: this.i18n.t(theme.key), fondo: theme.fondo, acento: theme.acento })),
+  );
   readonly modoActual = computed(() => {
     const { theme, custom } = this.store.preferences();
     return !custom && MODOS.includes(theme) ? theme : '';
@@ -144,6 +169,7 @@ export class PreferencesFachada {
     { value: 'system', label: this.i18n.t('preferences.quick.system') },
   ]);
   readonly fonts = [
+    { label: 'Public Sans', value: 'Public Sans, system-ui, sans-serif' },
     { label: 'Inter', value: 'Inter, system-ui, sans-serif' },
     { label: 'DM Sans', value: "'DM Sans', system-ui, sans-serif" },
     { label: 'Manrope', value: 'Manrope, system-ui, sans-serif' },
@@ -167,6 +193,16 @@ export class PreferencesFachada {
     { value: 'compact', label: this.i18n.t('preferences.density.compact') },
   ]);
 
+  readonly temaActual = computed(() => {
+    const { theme, custom, name, background } = this.store.preferences();
+    return describirTema({ theme, custom, name, background }, (clave) => this.i18n.t(`preferences.theme.${clave}`));
+  });
+  readonly nombreDeFuente = computed(
+    () => (this.fonts.find((fuente) => fuente.value === this.store.preferences().font) ?? this.fonts[0]).label,
+  );
+  readonly nombreDeDensidad = computed(
+    () => this.densityOptions().find((opcion) => opcion.value === this.store.preferences().density)?.label ?? '',
+  );
   readonly nombreDeIdioma = computed(
     () => this.languageOptions.find((opcion) => opcion.value === this.store.preferences().locale)?.label ?? '',
   );

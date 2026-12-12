@@ -15,7 +15,10 @@ const ICONO_MOVIL: Readonly<Record<string, IconName>> = {
   imports: [IconComponent],
   host: { class: 'block min-w-0', 'data-slot': 'lista-de-secciones' },
   template: `
-    <nav [attr.aria-label]="fachada.i18n.t('preferences.sections.ariaLabel')" data-tour="preferencias-secciones">
+    <nav
+      [attr.aria-label]="etiqueta() || fachada.i18n.t('preferences.sections.ariaLabel')"
+      data-tour="preferencias-secciones"
+    >
       <ul class="overflow-hidden rounded-2xl bg-card" [class]="movil() ? 'shadow-card' : 'border border-border'">
         @for (item of visibles(); track item.id) {
           <li class="border-b border-border last:border-b-0">
@@ -50,9 +53,15 @@ export class ListaDeSeccionesComponent {
   readonly marcarActiva = input(false);
   readonly conChevron = input(true);
   readonly ocultas = input<readonly Seccion[]>([]);
+  readonly solo = input<readonly Seccion[] | null>(null);
+  readonly etiqueta = input('');
   readonly elegida = output<Seccion>();
   protected readonly visibles = computed(() =>
-    this.fachada.secciones().filter((item) => !this.ocultas().includes(item.id as Seccion)),
+    this.fachada
+      .secciones()
+      .filter(
+        (item) => !this.ocultas().includes(item.id as Seccion) && (this.solo()?.includes(item.id as Seccion) ?? true),
+      ),
   );
 
   protected iconoPropio(id: string): IconName | null {

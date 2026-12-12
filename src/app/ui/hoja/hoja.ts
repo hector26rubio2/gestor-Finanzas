@@ -16,7 +16,12 @@ import { IconComponent } from '@ui/icon/icon';
         class="max-h-[90dvh] gap-0 rounded-t-card border-t border-border bg-card p-0 text-card-foreground"
       >
         <header class="flex shrink-0 items-center justify-between gap-4 px-5 pt-2 pb-3">
-          <h2 hlmSheetTitle class="text-lg font-semibold">{{ titulo() }}</h2>
+          <div class="grid min-w-0 gap-0.5">
+            <h2 hlmSheetTitle class="text-lg font-semibold">{{ titulo() }}</h2>
+            @if (subtitulo()) {
+              <p data-slot="hoja-subtitulo" class="text-sm text-muted-foreground">{{ subtitulo() }}</p>
+            }
+          </div>
           <button
             hlmBtn
             variant="ghost"
@@ -36,6 +41,12 @@ import { IconComponent } from '@ui/icon/icon';
         >
           <ng-content />
         </div>
+        <div
+          data-slot="hoja-pie"
+          class="shrink-0 border-t border-border bg-card px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] empty:hidden"
+        >
+          <ng-content select="[hojaPie]" />
+        </div>
       </hlm-sheet-content>
     </hlm-sheet>
   `,
@@ -44,6 +55,7 @@ export class HojaComponent {
   protected readonly i18n = inject(I18nService);
   readonly abierta = model(false);
   readonly titulo = input('');
+  readonly subtitulo = input('');
 
   protected alCambiarEstado(estado: 'open' | 'closed'): void {
     this.abierta.set(estado === 'open');

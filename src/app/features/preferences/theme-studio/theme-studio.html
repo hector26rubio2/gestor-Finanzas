@@ -55,7 +55,9 @@
       {{ i18n.t('preferences.studio.lowContrast', { ratio: contrasteTexto().toFixed(1) }) }}
     </p>
     }
-    <div class="mt-auto flex flex-wrap justify-end gap-2 border-t border-border pt-3">
+    <div
+      class="mt-auto flex flex-wrap justify-end gap-2 border-t border-border pt-3 max-[599px]:sticky max-[599px]:bottom-0 max-[599px]:-mx-5 max-[599px]:bg-card max-[599px]:px-5 max-[599px]:pb-3 max-[599px]:[&>button]:min-h-11 max-[599px]:[&>button]:flex-1"
+    >
       <button hlmBtn variant="outline" type="button" [disabled]="!hayCambios()" (click)="descartar()">
         <fin-icon name="undo" /> {{ i18n.t('preferences.studio.discard') }}
       </button>

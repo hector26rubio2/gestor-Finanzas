@@ -45,11 +45,11 @@ describe('Administración: organizaciones en móvil', () => {
 
   it('crear organización es un botón primario a ancho completo en el bloque móvil', () => {
     const el = raiz(montar());
-    const bloque = el.querySelector<HTMLElement>('[data-slot=acciones-movil]')!;
-    expect(bloque.className).toContain('min-[600px]:hidden');
-    const crear = bloque.querySelector<HTMLButtonElement>('[data-slot=crear-organizacion]')!;
-    expect(crear.className).toContain('w-full');
-    expect(crear.className).toContain('min-h-11');
+    const pie = el.querySelector<HTMLElement>('app-admin-pie-movil')!;
+    expect(pie.className).toContain('min-[600px]:hidden');
+    const crear = pie.querySelector<HTMLButtonElement>('[data-slot=crear-organizacion]')!;
+    expect(crear).not.toBeNull();
+    expect(pie.querySelector('.fixed')!.className).toContain('[&>*]:min-h-11');
   });
 
   it('mostrar archivadas no está en el encabezado móvil sino dentro de la hoja de filtros', async () => {
@@ -85,12 +85,14 @@ describe('Administración: organizaciones en móvil', () => {
     expect(bloque.querySelector('hlm-switch')).not.toBeNull();
   });
 
-  it('el subtítulo de la fila muestra el slug completo, sin recortarlo', () => {
+  it('el slug va en una sola línea monoespaciada con title completo', () => {
     const el = raiz(montar());
-    const subtitulo = el.querySelector<HTMLElement>('[data-slot=lista-movil] small')!;
-    expect(subtitulo.textContent).toContain('org-a-con-un-slug-bastante-largo-para-no-caber');
-    expect(subtitulo.className).not.toContain('line-clamp-1');
-    expect(subtitulo.className).toContain('[overflow-wrap:anywhere]');
+    const slug = [...el.querySelectorAll<HTMLElement>('[data-slot=lista-movil] small')].find((s) =>
+      s.textContent?.includes('org-a-con-un-slug-bastante-largo-para-no-caber'),
+    )!;
+    expect(slug.className).toContain('truncate');
+    expect(slug.className).toContain('font-mono');
+    expect(slug.getAttribute('title')).toContain('org-a-con-un-slug-bastante-largo-para-no-caber');
   });
 
   it('la organización predeterminada lleva su marca en la fila', () => {

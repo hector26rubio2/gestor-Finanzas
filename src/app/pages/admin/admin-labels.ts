@@ -75,6 +75,21 @@ export class AdminLabels {
     return formatDateTime(value, this.store.preferences().locale);
   }
 
+  time(value: string): string {
+    return new Intl.DateTimeFormat(this.store.preferences().locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(new Date(value));
+  }
+
+  dayHeading(relativo: 'today' | 'yesterday' | null, value: string): string {
+    const fecha = new Intl.DateTimeFormat(this.store.preferences().locale, { day: 'numeric', month: 'long' }).format(
+      new Date(value),
+    );
+    return relativo ? `${this.i18n.t(relativo === 'today' ? 'day.today' : 'day.yesterday')} · ${fecha}` : fecha;
+  }
+
   dateTimeLong(value: string | null | undefined): string {
     return formatDateTimeLong(value, this.store.preferences().locale);
   }

@@ -58,6 +58,8 @@ export class AdminFachada {
 
   readonly hayFiltros = computed(() => !!this.filtroRol() || this.filtroEstado() !== 'todos' || !!this.busqueda());
 
+  readonly claveDeListaVacia = computed(() => (this.hayFiltros() ? 'admin.users.noResults' : 'admin.users.noMembers'));
+
   readonly usuario = computed<ApiAdminUser | null>(
     () => this.store.users().find((usuario) => usuario.id === this.usuarioId()) ?? null,
   );
@@ -75,6 +77,7 @@ export class AdminFachada {
 
   volverAlInicio(): void {
     this.seccionAbierta.set(false);
+    this.store.tab.set('summary');
     this.usuarioId.set(null);
   }
 

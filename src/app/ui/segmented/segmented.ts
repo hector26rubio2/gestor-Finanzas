@@ -6,6 +6,7 @@ export interface SegmentedOption {
   value: string;
   label: string;
   icon?: IconName;
+  insignia?: number;
 }
 
 @Component({
@@ -23,12 +24,19 @@ export interface SegmentedOption {
           <button
             [hlmTabsTrigger]="opcion.value"
             type="button"
-            class="h-auto min-h-9 compacto:min-h-11 tactil:min-h-11 gap-2 rounded-lg px-2 py-1 text-center min-w-0 leading-tight font-semibold whitespace-nowrap data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none dark:data-active:bg-primary dark:data-active:text-primary-foreground min-[600px]:px-5"
+            class="group h-auto min-h-9 compacto:min-h-11 tactil:min-h-11 gap-2 rounded-lg px-2 py-1 text-center min-w-0 leading-tight font-semibold whitespace-nowrap data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none dark:data-active:bg-primary dark:data-active:text-primary-foreground min-[600px]:px-5"
           >
             @if (opcion.icon) {
               <fin-icon [name]="opcion.icon" />
             }
             <span class="min-w-0">{{ opcion.label }}</span>
+            @if (opcion.insignia) {
+              <span
+                data-slot="insignia"
+                class="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs leading-none font-semibold text-primary-foreground tabular-nums group-data-active:bg-primary-foreground group-data-active:text-primary"
+                >{{ opcion.insignia }}</span
+              >
+            }
           </button>
         }
       </hlm-tabs-list>

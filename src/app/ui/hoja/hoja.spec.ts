@@ -7,7 +7,10 @@ import { HojaComponent } from './index';
   imports: [HojaComponent],
   template: `
     <button id="disparador" type="button" (click)="abierta.set(true)">Abrir</button>
-    <fin-hoja titulo="Filtros" [(abierta)]="abierta"><button id="dentro" type="button">Aplicar</button></fin-hoja>
+    <fin-hoja titulo="Filtros" subtitulo="Elige qué ver" [(abierta)]="abierta">
+      <button id="dentro" type="button">Aplicar</button>
+      <button id="pie" hojaPie type="button">Guardar</button>
+    </fin-hoja>
   `,
 })
 class Anfitrion {
@@ -53,6 +56,15 @@ describe('fin-hoja', () => {
     expect(hoja.querySelector('[data-slot=hoja-asa]')).not.toBeNull();
     expect(hoja.className).toContain('max-h-[90dvh]');
     expect(hoja.querySelector('[data-slot=hoja-cuerpo]')?.className).toContain('overflow-y-auto');
+  });
+
+  it('muestra el subtítulo y proyecta el pie fuera del cuerpo con scroll', async () => {
+    await montar();
+    const hoja = contenido()!;
+    expect(hoja.querySelector('[data-slot=hoja-subtitulo]')?.textContent).toContain('Elige qué ver');
+    const pie = hoja.querySelector('[data-slot=hoja-pie]')!;
+    expect(pie.querySelector('#pie')).not.toBeNull();
+    expect(hoja.querySelector('[data-slot=hoja-cuerpo] #pie')).toBeNull();
   });
 
   it('el botón cerrar pone abierta en falso', async () => {

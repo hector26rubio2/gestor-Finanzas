@@ -1,3 +1,118 @@
+@if (movil()) {
+<fin-vistas-guardadas
+  data-tour="explorador-guardado"
+  tipo="reporte"
+  [movil]="true"
+  [estado]="estado()"
+  [etiqueta]="i18n.t('reports.saved.label')"
+  [vacia]="i18n.t('reports.saved.none')"
+  [plantillas]="plantillas()"
+  (cargar)="cargarReporte($event.json)"
+/>
+<section data-tour="explorador-filtros" class="grid min-w-0 gap-2" data-slot="filtros-movil">
+  <div
+    class="no-scrollbar flex min-w-0 gap-2 overflow-x-auto"
+    role="group"
+    data-slot="chips-de-filtros"
+    [attr.aria-label]="i18n.t('reports.explorer.filtersAriaLabel')"
+  >
+    @for (chip of chips(); track chip.id) {
+    <button
+      type="button"
+      data-slot="chip-de-filtro"
+      aria-haspopup="dialog"
+      class="inline-flex min-h-11 flex-none items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      [class]="chip.activo ? 'border-primary bg-accent text-primary' : 'border-border bg-card text-muted-foreground'"
+      [attr.aria-label]="nombreDeFiltro(chip.id) + ': ' + chip.etiqueta"
+      (click)="filtroAbierto.set(chip.id)"
+    >
+      {{ chip.etiqueta }}
+      <fin-icon name="chevronDown" class="[--icon-size:16px]" />
+    </button>
+    }
+  </div>
+  <div class="flex flex-wrap items-center gap-x-2">
+    <span class="min-w-0 flex-1 text-xs whitespace-nowrap text-muted-foreground" role="status">
+      {{ cargando() ? i18n.t('reports.explorer.loading') : i18n.t('reports.explorer.count', { count:
+      movimientos().length }) }} @if (!completos()) { · {{ i18n.t('reports.explorer.partial') }} }
+    </span>
+    <button hlmBtn variant="ghost" size="sm" type="button" class="min-h-11" (click)="restaurar()">
+      <fin-icon name="undo" /> {{ i18n.t('reports.explorer.reset') }}
+    </button>
+    <button
+      data-tour="explorador-agregar"
+      hlmBtn
+      variant="outline"
+      size="icon"
+      type="button"
+      class="size-11"
+      [attr.aria-label]="i18n.t('reports.explorer.addView')"
+      (click)="editando.set(null)"
+    >
+      <fin-icon name="plus" />
+    </button>
+  </div>
+</section>
+<fin-hoja
+  [abierta]="filtroAbierto() !== null"
+  (abiertaChange)="cerrarFiltro($event)"
+  [titulo]="filtroAbierto() ? nombreDeFiltro(filtroAbierto()!) : ''"
+>
+  @if (filtroAbierto(); as filtro) {
+  <div role="radiogroup" class="grid" [attr.aria-label]="nombreDeFiltro(filtro)">
+    @for (opcion of opcionesDelFiltro(); track opcion.value) {
+    <button
+      type="button"
+      role="radio"
+      class="flex min-h-11 w-full items-center justify-between gap-3 border-b border-border text-left text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      [attr.aria-checked]="opcion.value === valorDelFiltro(filtro)"
+      (click)="elegirOpcionDelFiltro(opcion.value)"
+    >
+      <span class="min-w-0 truncate">{{ opcion.label }}</span>
+      @if (opcion.value === valorDelFiltro(filtro)) {
+      <fin-icon name="check" class="text-primary [--icon-size:16px]" />
+      }
+    </button>
+    }
+  </div>
+  @if (filtro === 'periodo') { @if (preset() === 'custom') {
+  <div class="mt-3 grid gap-3">
+    <fin-field [label]="i18n.t('reports.explorer.from')">
+      <fin-date-field class="w-full" [ngModel]="desde()" (ngModelChange)="desde.set($event)" />
+    </fin-field>
+    <fin-field [label]="i18n.t('reports.explorer.to')">
+      <fin-date-field class="w-full" [ngModel]="hasta()" (ngModelChange)="hasta.set($event)" />
+    </fin-field>
+  </div>
+  } @else {
+  <div class="mt-3 flex items-center justify-between gap-1">
+    <button
+      hlmBtn
+      variant="outline"
+      size="icon"
+      type="button"
+      class="size-11"
+      [attr.aria-label]="i18n.t('carousel.previous')"
+      (click)="moverAncla(-1)"
+    >
+      <fin-icon name="previous" />
+    </button>
+    <span class="px-2 text-center text-sm font-medium" aria-live="polite">{{ etiquetaDelRango() }}</span>
+    <button
+      hlmBtn
+      variant="outline"
+      size="icon"
+      type="button"
+      class="size-11"
+      [attr.aria-label]="i18n.t('carousel.next')"
+      (click)="moverAncla(1)"
+    >
+      <fin-icon name="next" />
+    </button>
+  </div>
+  } } }
+</fin-hoja>
+} @else {
 <fin-vistas-guardadas
   data-tour="explorador-guardado"
   tipo="reporte"
@@ -105,12 +220,50 @@
     </button>
   </div>
 </section>
+}
 
 <section class="grid grid-cols-2 gap-3.5 max-[900px]:grid-cols-1">
   @for (vista of vistas(); track vista.id; let primero = $first, ultimo = $last) {
   <article hlmCard class="min-w-0 gap-2 p-4" [class.col-span-full]="vista.wide">
-    <header class="flex flex-wrap items-center gap-2">
-      <h2 class="min-w-0 flex-1 truncate text-sm font-semibold">{{ vista.title }}</h2>
+    <header class="flex items-center gap-2" [class.flex-wrap]="!movil()">
+      <h2
+        class="min-w-0 flex-1 truncate"
+        [class]="movil() ? 'text-base font-bold' : 'text-sm font-semibold'"
+        [attr.title]="vista.title"
+      >
+        {{ vista.title }}
+      </h2>
+      @if (movil()) {
+      <ng-template #menuDeTarjeta>
+        <div hlmDropdownMenu class="min-w-[220px]" data-slot="menu-de-tarjeta">
+          @for (item of acciones(vista, primero, ultimo); track item.accion) {
+          <button
+            hlmDropdownMenuItem
+            type="button"
+            class="min-h-11"
+            [disabled]="item.deshabilitada"
+            (triggered)="ejecutarAccion(item.accion, vista)"
+          >
+            <fin-icon [name]="iconoDeAccion(item.accion)" /> {{ etiquetaDeAccion(item.accion) }}
+          </button>
+          }
+        </div>
+      </ng-template>
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="icon"
+        class="-me-2 size-11 shrink-0 rounded-full"
+        data-slot="opciones-de-tarjeta"
+        aria-haspopup="menu"
+        align="end"
+        [attr.aria-label]="i18n.t('chart.menu.options', { name: vista.title })"
+        [hlmDropdownMenuTrigger]="menuDeTarjeta"
+      >
+        <fin-icon name="more" class="[--icon-size:22px]" />
+      </button>
+      } @else {
       <div class="flex items-center gap-0.5">
         <button
           data-tour="explorador-mover"
@@ -180,11 +333,14 @@
           <fin-icon name="close" />
         </button>
       </div>
+      }
     </header>
     @if (movimientos().length) {
     <fin-chart
-      [option]="opcionesDeVistas().get(vista.id)!"
-      [height]="vista.wide ? 320 : 280"
+      [option]="opcionDeVista(vista)"
+      [height]="movil() ? altoMovil(vista) : vista.wide ? 320 : 280"
+      [tablaForzada]="forzarTabla(vista)"
+      [tablaCompacta]="movil()"
       [ariaLabel]="vista.title"
     />
     } @else {

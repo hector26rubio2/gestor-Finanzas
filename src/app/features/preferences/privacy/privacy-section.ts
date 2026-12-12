@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -8,6 +8,7 @@ import { ApiRequestError, FinanceApiClient } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { RemoteBootstrap } from '@core/session';
 import { AppStore } from '@core/state';
+import { TARJETA_PLANA } from '@ui/tarjeta-plana';
 
 const ERROR_KEYS: Readonly<Record<string, string>> = {
   'account.delete.sole_owner': 'privacy.delete.error.soleOwner',
@@ -22,6 +23,8 @@ const ERROR_KEYS: Readonly<Record<string, string>> = {
 })
 export class PrivacySectionComponent {
   readonly i18n = inject(I18nService);
+  readonly plano = input(false);
+  protected readonly tarjetaPlana = TARJETA_PLANA;
   private readonly store = inject(AppStore);
   private readonly api = inject(FinanceApiClient);
   private readonly arranque = inject(RemoteBootstrap);

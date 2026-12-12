@@ -1,7 +1,11 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { I18nService } from '@core/i18n';
+import { EmptyStateComponent } from '@ui/empty-state';
+import { HlmButton } from '@spartan-ng/helm/button';
 import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon';
+import { SearchFieldComponent } from '@ui/search-field';
+import { AdminBarraMovilComponent } from '../panel/admin-barra-movil';
 import { AdminFachada } from '../admin-fachada';
 import { AdminStore } from '../admin.store';
 import { ChipsDeMiembrosComponent } from '../partes/chips-de-miembros';
@@ -16,7 +20,11 @@ const MIEMBROS_EN_INICIO = 5;
 @Component({
   selector: 'app-admin-movil',
   imports: [
+    AdminBarraMovilComponent,
     ChipsDeMiembrosComponent,
+    HlmButton,
+    SearchFieldComponent,
+    EmptyStateComponent,
     FichaUsuarioComponent,
     FilaDeMiembroComponent,
     HojaComponent,
@@ -28,7 +36,7 @@ const MIEMBROS_EN_INICIO = 5;
   host: { class: 'flex min-w-0 flex-col gap-4', 'data-slot': 'admin-movil', 'data-page': 'admin' },
   template: `
     @if (!fachada.seccionAbierta()) {
-      <app-selector-de-organizacion />
+      <app-selector-de-organizacion [compacto]="true" />
       <nav [attr.aria-label]="i18n.t('admin.title')" data-slot="secciones-de-admin">
         <ul class="overflow-hidden rounded-2xl bg-card shadow-card">
           @for (seccion of fachada.secciones(); track seccion.id) {
@@ -73,6 +81,12 @@ const MIEMBROS_EN_INICIO = 5;
                   (elegido)="fachada.elegirUsuario($event)"
                 />
               </li>
+            } @empty {
+              @if (!store.loading()) {
+                <li data-slot="miembros-vacio">
+                  <fin-empty icon="people" [title]="i18n.t('admin.overview.membersEmpty')" detail="" />
+                </li>
+              }
             }
           </ul>
         </section>
@@ -90,20 +104,44 @@ const MIEMBROS_EN_INICIO = 5;
         <h1 class="min-w-0 truncate text-lg font-bold">{{ i18n.t(fachada.etiquetaActual()) }}</h1>
       </header>
       @if (store.tab() === 'users') {
-        <app-chips-de-miembros />
-        <app-lista-de-miembros [movil]="true" />
+        <app-admin-barra-movil [activos]="filtrosActivos()" (abrirFiltros)="hojaDeFiltros.set(true)">
+          <fin-search-field
+            class="min-w-0 flex-1"
+            [placeholder]="i18n.t('admin.users.searchPlaceholder')"
+            [value]="fachada.busqueda()"
+            (valueChange)="fachada.buscar($event)"
+          />
+        </app-admin-barra-movil>
+        <fin-hoja [(abierta)]="hojaDeFiltros" [titulo]="i18n.t('admin.filters.sheetTitle')">
+          <app-chips-de-miembros [envolver]="true" />
+          <div hojaPie class="grid gap-2" [class.grid-cols-2]="fachada.hayFiltros()">
+            @if (fachada.hayFiltros()) {
+              <button hlmBtn variant="outline" type="button" class="min-h-11" (click)="fachada.limpiarFiltros()">
+                {{ i18n.t('admin.users.clearFilters') }}
+              </button>
+            }
+            <button hlmBtn type="button" class="min-h-11" (click)="hojaDeFiltros.set(false)">
+              {{ i18n.t('admin.filters.done') }}
+            </button>
+          </div>
+        </fin-hoja>
+        <app-lista-de-miembros [movil]="true" [conBuscador]="false" />
       } @else {
-        <app-seccion-de-admin />
+        <app-seccion-de-admin [movil]="true" />
       }
     }
     <fin-hoja
       [abierta]="!!fachada.usuario()"
       (abiertaChange)="!$event && fachada.elegirUsuario(null)"
       [titulo]="fachada.usuario()?.displayName ?? ''"
+      [subtitulo]="fachada.usuario()?.email ?? ''"
     >
       @if (fachada.usuario(); as usuario) {
-        <app-ficha-usuario [usuario]="usuario" />
+        <app-ficha-usuario [usuario]="usuario" [movil]="true" />
       }
+      <button hojaPie hlmBtn type="button" class="min-h-11 w-full" (click)="fachada.elegirUsuario(null)">
+        {{ i18n.t('admin.filters.done') }}
+      </button>
     </fin-hoja>
   `,
 })
@@ -111,6 +149,10 @@ export class AdminMovilComponent {
   protected readonly fachada = inject(AdminFachada);
   protected readonly store = inject(AdminStore);
   protected readonly i18n = inject(I18nService);
+  protected readonly hojaDeFiltros = signal(false);
+  protected readonly filtrosActivos = computed(
+    () => (this.fachada.filtroRol() ? 1 : 0) + (this.fachada.filtroEstado() !== 'todos' ? 1 : 0),
+  );
   protected readonly primeros = computed(() => this.fachada.miembros().slice(0, MIEMBROS_EN_INICIO));
   protected readonly conUsuarios = computed(() => this.fachada.secciones().some((seccion) => seccion.id === 'users'));
 }

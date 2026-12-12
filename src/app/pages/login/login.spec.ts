@@ -7,6 +7,7 @@ import { AppStore } from '@core/state';
 import { describe, expect, it, vi } from 'vitest';
 import { pruebaRender } from '@app/testing/prueba-render';
 import { TransportFalso } from '@app/testing/transport-falso';
+import { pantallaDe } from '@app/testing/pantalla-de-prueba';
 import { LoginComponent } from './login';
 
 /**
@@ -34,10 +35,14 @@ describe('pantalla de acceso', () => {
     espera(): Promise<void>;
   }
 
-  const montar = async (transport: TransportFalso, opciones: { returnUrl?: string } = {}): Promise<Montado> => {
+  const montar = async (
+    transport: TransportFalso,
+    opciones: { returnUrl?: string; movil?: boolean } = {},
+  ): Promise<Montado> => {
     const resultado = pruebaRender(LoginComponent, {
       transport,
       providers: [
+        ...(opciones.movil ? [pantallaDe('compacto')] : []),
         provideRouter([]) as unknown as Provider, // EnvironmentProviders no entra en el Provider[] del harness
         { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.prueba.test' } },
       ],
@@ -329,5 +334,73 @@ describe('pantalla de acceso', () => {
     expect(boton).not.toBeNull();
     boton!.click();
     expect(inicializar).toHaveBeenCalledOnce();
+  });
+  describe('móvil', () => {
+    const METODOS_OK = { body: { google: true, password: true } };
+
+    it('muestra el formulario y luego Google como botón secundario', async () => {
+      const montado = await montar(new TransportFalso().responder(METODOS, METODOS_OK), { movil: true });
+      await montado.espera();
+      const pantalla = montado.pantalla();
+
+      expect(pantalla.querySelector('[data-slot="login-movil"]')).not.toBeNull();
+      expect(pantalla.querySelector('button[type="submit"]')?.textContent).toContain('Entrar');
+      const google = pantalla.querySelector('a.api-login')!;
+      expect(google.querySelector('svg')).not.toBeNull();
+      expect(
+        pantalla.querySelector('form')!.compareDocumentPosition(google) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it('el ojo alterna la visibilidad de la contraseña con aria-pressed', async () => {
+      const montado = await montar(new TransportFalso().responder(METODOS, METODOS_OK), { movil: true });
+      await montado.espera();
+      const campo = () => montado.pantalla().querySelector<HTMLInputElement>('input[autocomplete="current-password"]')!;
+      const ojo = montado.pantalla().querySelector<HTMLButtonElement>('button[aria-pressed]')!;
+
+      expect(campo().type).toBe('password');
+      expect(ojo.getAttribute('aria-pressed')).toBe('false');
+      ojo.click();
+      montado.fixture.detectChanges();
+      expect(campo().type).toBe('text');
+      expect(ojo.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('los campos tienen autocomplete y placeholder', async () => {
+      const montado = await montar(new TransportFalso().responder(METODOS, METODOS_OK), { movil: true });
+      await montado.espera();
+      const usuario = montado.pantalla().querySelector<HTMLInputElement>('input[autocomplete="username"]')!;
+      const clave = montado.pantalla().querySelector<HTMLInputElement>('input[autocomplete="current-password"]')!;
+
+      expect(usuario.placeholder).not.toBe('');
+      expect(clave.placeholder).not.toBe('');
+    });
+
+    it('idioma y tema salen del formulario como chips que abren su hoja', async () => {
+      const montado = await montar(new TransportFalso().responder(METODOS, METODOS_OK), { movil: true });
+      await montado.espera();
+      const chips = [...montado.pantalla().querySelectorAll<HTMLButtonElement>('footer button')];
+
+      expect(chips[0].textContent?.trim()).toBe('Idioma: Español');
+      expect(chips[1].textContent?.trim()).toMatch(/^Tema: \S/);
+      expect(montado.pantalla().querySelector('form fin-select')).toBeNull();
+      montado.component.elegirIdioma('en-US');
+      montado.component.elegirTema('sand');
+      montado.fixture.detectChanges();
+      expect(montado.store.preferences().locale).toBe('en-US');
+      expect(montado.store.preferences().theme).toBe('sand');
+    });
+
+    it('las credenciales inválidas muestran el aviso', async () => {
+      const transport = new TransportFalso()
+        .responder(METODOS, METODOS_OK)
+        .responder(LOGIN, { error: { status: 401, code: 'authorization.invalid' } });
+      const montado = await montar(transport, { movil: true });
+      escribe(montado, 'lectora', 'mal');
+
+      await montado.component.loginWithPassword();
+
+      expect(montado.aviso()).toBe('Usuario o contraseña incorrectos.');
+    });
   });
 });

@@ -1,9 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { FormField, FormRoot } from '@angular/forms/signals';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
+import { HlmDropdownMenu, HlmDropdownMenuItem, HlmDropdownMenuTrigger } from '@spartan-ng/helm/dropdown-menu';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { TARJETA_PLANA } from '@ui/tarjeta-plana';
 import { BudgetsFachada } from './budgets-fachada';
 import { BarraDeAvanceComponent } from '@ui/barra-de-avance';
 import { CategoryIconComponent } from '@ui/category-icon';
@@ -27,6 +29,9 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
     HlmAlertImports,
     HlmButton,
     HlmCard,
+    HlmDropdownMenu,
+    HlmDropdownMenuItem,
+    HlmDropdownMenuTrigger,
     HlmInput,
     IconComponent,
     MontoInputDirective,
@@ -35,4 +40,7 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
   templateUrl: './budgets-panel.html',
   styleUrl: './budgets-panel.css',
 })
-export class BudgetsPanelComponent extends BudgetsFachada {}
+export class BudgetsPanelComponent extends BudgetsFachada {
+  readonly plano = input(false);
+  protected readonly tarjetaPlana = TARJETA_PLANA;
+}

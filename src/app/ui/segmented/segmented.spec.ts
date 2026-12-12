@@ -68,4 +68,20 @@ describe('pestañas segmentadas', () => {
     expect(lista.className).toContain('overflow-x-auto');
     expect(lista.className).toContain('overflow-y-hidden');
   });
+
+  it('la insignia solo aparece con un número mayor que cero y el nombre contiene el texto visible', () => {
+    TestBed.resetTestingModule();
+    const fixture = TestBed.createComponent(SegmentedComponent);
+    fixture.componentRef.setInput('value', 'todas');
+    fixture.componentRef.setInput('options', [
+      { value: 'sin', label: 'Sin leer', insignia: 3 },
+      { value: 'todas', label: 'Todas', insignia: 0 },
+    ]);
+    fixture.detectChanges();
+    const raiz = fixture.nativeElement as HTMLElement;
+    const insignias = raiz.querySelectorAll('[data-slot=insignia]');
+    expect(insignias).toHaveLength(1);
+    expect(insignias[0].textContent?.trim()).toBe('3');
+    expect(raiz.querySelectorAll('[role=tab]')[0].textContent).toContain('Sin leer');
+  });
 });

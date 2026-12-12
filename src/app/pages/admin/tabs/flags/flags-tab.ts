@@ -16,7 +16,7 @@ import { UiOption, UiSelectComponent } from '@ui/select';
 import { AdminLabels } from '@pages/admin/admin-labels';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminFlagsStore } from '@pages/admin/stores/admin-flags.store';
-import { AdminBotonFiltrosComponent } from '@pages/admin/panel/admin-boton-filtros';
+import { AdminBarraMovilComponent } from '@pages/admin/panel/admin-barra-movil';
 import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
 
 @Component({
@@ -27,7 +27,7 @@ import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
     HlmButton,
     HlmSwitch,
     HlmTableImports,
-    AdminBotonFiltrosComponent,
+    AdminBarraMovilComponent,
     AdminPanelComponent,
     HojaComponent,
     PagerComponent,
@@ -56,7 +56,11 @@ import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
           [ariaLabel]="i18n.t('admin.flags.organizationAriaLabel')"
         />
       </div>
-      <div class="flex items-center gap-2 px-1 pb-2 min-[600px]:hidden">
+      <app-admin-barra-movil
+        class="pb-2"
+        [activos]="selectedOrganizationId() ? 1 : 0"
+        (abrirFiltros)="hojaDeFiltros.set(true)"
+      >
         <fin-search-field
           class="min-w-0 flex-1"
           [value]="search()"
@@ -64,8 +68,7 @@ import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
           [placeholder]="i18n.t('admin.flags.searchPlaceholder')"
           [ariaLabel]="i18n.t('admin.flags.searchPlaceholder')"
         />
-        <app-admin-boton-filtros [activos]="selectedOrganizationId() ? 1 : 0" (abrir)="hojaDeFiltros.set(true)" />
-      </div>
+      </app-admin-barra-movil>
       <fin-hoja [(abierta)]="hojaDeFiltros" [titulo]="i18n.t('admin.filters.sheetTitle')">
         <div class="grid gap-3">
           <fin-select
@@ -95,45 +98,64 @@ import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
         } @else if (!paginaActual().length) {
           <p class="px-4 py-8 text-center text-sm text-muted-foreground">{{ i18n.t('table.empty') }}</p>
         } @else {
-          <ul data-slot="lista-movil" class="divide-y divide-border" [attr.aria-label]="i18n.t('admin.flags.title')">
+          <ul
+            data-slot="lista-movil"
+            class="divide-y divide-border overflow-hidden rounded-2xl bg-card shadow-card"
+            [attr.aria-label]="i18n.t('admin.flags.title')"
+          >
             @for (row of paginaActual(); track row.key) {
               <li class="flex flex-col gap-2 px-4 py-3">
-                <div class="flex min-h-11 items-center gap-3">
+                <div class="flex min-w-0 items-center gap-3">
                   <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-primary">
                     <fin-icon name="flag" />
                   </span>
-                  <span class="grid min-w-0 flex-1">
-                    <strong class="line-clamp-2 text-sm font-semibold [overflow-wrap:anywhere]">{{
+                  <span class="grid min-w-0 flex-1 gap-0.5">
+                    <strong class="truncate text-sm font-semibold" [attr.title]="labels.feature(row.key)">{{
                       labels.feature(row.key)
                     }}</strong>
-                    <small class="line-clamp-1 text-xs text-muted-foreground [overflow-wrap:anywhere]">{{
+                    <small class="truncate font-mono text-xs text-muted-foreground" [attr.title]="row.key">{{
                       row.key
                     }}</small>
                   </span>
-                  <hlm-switch
-                    [checked]="banderas.flagValue(row.key, null, null)"
-                    [disabled]="!canEdit()"
-                    [aria-label]="row.key + ' · ' + i18n.t('admin.flags.audience.global')"
-                    (checkedChange)="banderas.setFlag(row.key, null, null, $event)"
-                  />
+                </div>
+                <div class="flex items-stretch gap-2" data-slot="interruptores-de-bandera">
+                  <label
+                    class="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl bg-muted/50 px-3 text-xs font-semibold"
+                  >
+                    <span class="truncate">{{ i18n.t('admin.flags.audience.global') }}</span>
+                    <hlm-switch
+                      [checked]="banderas.flagValue(row.key, null, null)"
+                      [disabled]="!canEdit()"
+                      [aria-label]="row.key + ' · ' + i18n.t('admin.flags.audience.global')"
+                      (checkedChange)="banderas.setFlag(row.key, null, null, $event)"
+                    />
+                  </label>
+                  @if (organizationId()) {
+                    <label
+                      class="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl bg-muted/50 px-3 text-xs font-semibold"
+                    >
+                      <span class="truncate" [attr.title]="organizationName()">{{
+                        i18n.t('admin.flags.audience.inOrganization', { name: organizationName() })
+                      }}</span>
+                      <hlm-switch
+                        [checked]="banderas.flagValue(row.key, organizationId(), null)"
+                        [disabled]="!canEdit() || !banderas.globalFlagValue(row.key)"
+                        [aria-label]="
+                          row.key + ' · ' + i18n.t('admin.flags.audience.inOrganization', { name: organizationName() })
+                        "
+                        (checkedChange)="banderas.setFlag(row.key, organizationId(), null, $event)"
+                      />
+                    </label>
+                  }
                 </div>
                 @if (organizationId()) {
-                  <div class="flex min-h-11 items-center justify-between gap-3 ps-[3.25rem]">
-                    <span class="min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]">
-                      {{ organizationName() }} ·
-                      @if (!banderas.globalFlagValue(row.key)) {
-                        {{ i18n.t('admin.flags.blockedByGlobal') }}
-                      } @else {
-                        {{ sourceLabel(row.key) }}
-                      }
-                    </span>
-                    <hlm-switch
-                      [checked]="banderas.flagValue(row.key, organizationId(), null)"
-                      [disabled]="!canEdit() || !banderas.globalFlagValue(row.key)"
-                      [aria-label]="row.key + ' · ' + organizationName()"
-                      (checkedChange)="banderas.setFlag(row.key, organizationId(), null, $event)"
-                    />
-                  </div>
+                  <small class="truncate text-xs text-muted-foreground">
+                    @if (!banderas.globalFlagValue(row.key)) {
+                      {{ i18n.t('admin.flags.blockedByGlobal') }}
+                    } @else {
+                      {{ sourceLabel(row.key) }}
+                    }
+                  </small>
                 }
               </li>
             }
@@ -225,6 +247,7 @@ import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
         </div>
       </fin-zona-de-carga>
       <fin-pager
+        [compactoEnMovil]="true"
         class="border-t border-border px-5 py-3"
         [page]="pagina()"
         [size]="tamano"

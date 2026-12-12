@@ -112,31 +112,33 @@ const inversiones = [
   createdAt: ahora,
 }));
 
-const avisos = [
+const haceHoras = (horas) => new Date(Date.now() - horas * 3_600_000).toISOString();
+
+export const avisos = [
+  ['payment.due', 'Próximo pago', 'Tu pago de servicios vence el 8 de diciembre por COP 320.000.', haceHoras(1), false],
   [
-    '50000000-0000-0000-0000-000000000001',
-    'Próximo pago',
-    'Tu pago de servicios vence el 8 de diciembre por COP 320.000.',
-    '2026-12-05T10:24:00Z',
-  ],
-  [
-    '50000000-0000-0000-0000-000000000002',
+    'budget.limit',
     'Límite de presupuesto',
     'Alimentación ha alcanzado el 80 % de tu presupuesto mensual.',
-    '2026-12-05T09:17:00Z',
+    haceHoras(3),
+    false,
   ],
+  ['general.report', 'Reporte disponible', 'Tu reporte mensual ya está listo para consultar.', haceHoras(26), true],
   [
-    '50000000-0000-0000-0000-000000000003',
-    'Reporte disponible',
-    'Tu reporte mensual ya está listo para consultar.',
-    '2026-12-05T08:41:00Z',
+    'debt.overdue',
+    'Deuda vencida',
+    'Carolina Torres tiene un abono atrasado de COP 150.000 con 5 días de retraso.',
+    haceHoras(30),
+    false,
   ],
-].map(([id, title, detail, createdAt]) => ({
-  id,
-  kind: 'general.test',
+  ['roles.updated', 'Tus roles se actualizaron', 'Tus roles ahora son: Editor.', haceHoras(24 * 4), true],
+  ['payment.due', 'Pago de tarjeta', 'El pago mínimo de tu tarjeta vence pronto.', haceHoras(24 * 20), true],
+].map(([kind, title, detail, createdAt, leido], indice) => ({
+  id: `50000000-0000-0000-0000-00000000000${indice + 1}`,
+  kind,
   title,
   payloadJson: JSON.stringify({ detail }),
-  readAt: null,
+  readAt: leido ? createdAt : null,
   createdAt,
 }));
 
@@ -162,6 +164,93 @@ const usuariosAdmin = [
       roles: [],
     },
   ],
+}));
+
+const rolesAdmin = [
+  ['70000000-0000-0000-0000-000000000001', 'Administrador', 'Acceso completo a la organización', true, true],
+  ['70000000-0000-0000-0000-000000000002', 'Editor', 'Puede registrar y editar movimientos', false, true],
+  ['70000000-0000-0000-0000-000000000003', 'Consultor', null, false, false],
+].map(([id, name, description, isSystem, isActive]) => ({
+  id,
+  name,
+  description,
+  organizationId: organizacion.id,
+  organizationName: organizacion.name,
+  capabilities: [],
+  permissions: ['movimientos.ver', 'movimientos.listar', 'cuentas.ver', 'reportes.ver'],
+  isSystem,
+  isActive,
+}));
+
+const eventosAuditoria = [
+  ['user.update', 'User', 1, 0],
+  ['role.update', 'Role', 2, 1],
+  ['organization.update', 'Organization', 1, 3],
+  ['user.setActive', 'User', 3, 26],
+  ['featureFlag.update', 'FeatureFlag', 1, 30],
+  ['role.create', 'Role', 2, 100],
+].map(([action, entityType, actor, horas], indice) => ({
+  id: `80000000-0000-0000-0000-00000000000${indice}`,
+  userId: usuariosAdmin[actor % usuariosAdmin.length].id,
+  action,
+  entityType,
+  entityId: usuariosAdmin[actor % usuariosAdmin.length].id,
+  traceId: `trace${indice}abcdef0123456789`,
+  changesJson: null,
+  createdAt: haceHoras(horas),
+  organizationId: organizacion.id,
+  actorUserId: usuariosAdmin[(actor + 1) % usuariosAdmin.length].id,
+}));
+
+const erroresAdmin = [
+  ['Cannot read properties of undefined (reading currency)', 'new', 'web', 14, 5],
+  ['Timeout al consultar el tablero de reportes', 'investigating', 'api', 3, 2],
+  ['Falla de red al sincronizar', 'resolved', 'desktop', 1, 1],
+].map(([message, status, source, occurrences, affectedUsers], indice) => ({
+  id: `90000000-0000-0000-0000-00000000000${indice}`,
+  fingerprint: `fp${indice}`,
+  message,
+  source,
+  status,
+  occurrences,
+  affectedUsers,
+  version: '2.4.0',
+  lastSeenAt: haceHoras(indice * 9 + 1),
+  traceId: `trace${indice}abcdef0123456789`,
+  title: message,
+  severity: 'medium',
+}));
+
+const banderasAdmin = [
+  'dashboard',
+  'movements',
+  'movements.cashAdvance',
+  'people.history',
+  'settings.categories',
+  'admin.permissionCatalog',
+].map((key, indice) => ({
+  key,
+  organizationId: null,
+  userId: null,
+  isEnabled: indice !== 2,
+  updatedAt: ahora,
+}));
+
+const catalogoDePermisos = [
+  ['movimientos', 'ver', 1, 'Ver movimientos'],
+  ['movimientos', 'listar', 2, 'Listar movimientos'],
+  ['movimientos', 'crear', 3, 'Crear movimientos'],
+  ['movimientos', 'editar', 4, 'Editar movimientos'],
+  ['cuentas', 'ver', 1, 'Ver cuentas'],
+  ['cuentas', 'crear', 3, 'Crear cuentas'],
+  ['reportes', 'ver', 1, 'Ver reportes'],
+  ['reportes', 'exportar', 7, 'Exportar reportes'],
+].map(([resource, accion, action, description]) => ({
+  code: `${resource}.${accion}`,
+  resource,
+  action,
+  level: 1,
+  description,
 }));
 
 const pagina = (items) => ({ items, page: 1, size: items.length, total: items.length, totalPages: 1, hasNext: false });
@@ -206,7 +295,7 @@ function paginaDeMovimientos(cuerpo) {
   return { items, page: pagina, size: tamano, total: TOTAL_MOVIMIENTOS };
 }
 
-export function sesionConPermisos(permisos) {
+export function sesionConPermisos(permisos, organizaciones = []) {
   return {
     user: {
       id: '20000000-0000-0000-0000-000000000001',
@@ -216,7 +305,7 @@ export function sesionConPermisos(permisos) {
     },
     organization: organizacion,
     capabilities: [],
-    organizations: [],
+    organizations: organizaciones,
     expiresAt: '2027-01-01T00:00:00Z',
     permissions: permisos,
   };
@@ -253,7 +342,10 @@ export function construirArranque(sesion, banderas, datos = {}) {
     categories: parte('categories', datos.categories ?? []),
     people: parte('people', datos.people ?? []),
     preferences: parte('preferences', null),
-    notifications: { unreadCount: datos.notifications?.length ?? 0, latest: datos.notifications ?? [] },
+    notifications: {
+      unreadCount: datos.notifications?.filter((aviso) => aviso.readAt === null).length ?? 0,
+      latest: datos.notifications ?? [],
+    },
     balances:
       conCuentas || conTarjetas
         ? { asOf: '2026-01-31', accounts: conCuentas ? [] : null, cards: conTarjetas ? [] : null }
@@ -266,7 +358,13 @@ const json = (cuerpo) => ({ status: 200, contentType: 'application/json', body: 
 
 export async function simularApi(
   context,
-  { permisos = TODOS_LOS_PERMISOS, conDatos = true, funcionalidades = banderas } = {},
+  {
+    permisos = TODOS_LOS_PERMISOS,
+    conDatos = true,
+    funcionalidades = banderas,
+    organizaciones = [],
+    invitaciones = [],
+  } = {},
 ) {
   await context.addInitScript(() => {
     try {
@@ -287,7 +385,7 @@ export async function simularApi(
   await context.route('**/api/v1/bootstrap*', (route) =>
     route.fulfill(
       json(
-        construirArranque(sesionConPermisos(permisos), funcionalidades, {
+        construirArranque(sesionConPermisos(permisos, organizaciones), funcionalidades, {
           movementKinds: clases,
           accounts: conDatos ? cuentas : [],
           cards: conDatos ? tarjetas : [],
@@ -298,7 +396,8 @@ export async function simularApi(
       ),
     ),
   );
-  await context.route('**/api/v1/session', (route) => route.fulfill(json(sesionConPermisos(permisos))));
+  await context.route('**/api/v1/session', (route) => route.fulfill(json(sesionConPermisos(permisos, organizaciones))));
+  await context.route('**/api/v1/session/invitations*', (route) => route.fulfill(json(invitaciones)));
   await context.route('**/api/v1/feature-flags*', (route) => route.fulfill(json(funcionalidades)));
   await context.route('**/api/v1/movement-kinds*', (route) => route.fulfill(json(clases)));
   await context.route('**/api/v1/me/export', (route) =>
@@ -321,7 +420,36 @@ export async function simularApi(
       json(pagina(conDatos ? [{ ...organizacion, isDefault: true, memberCount: usuariosAdmin.length }] : [])),
     ),
   );
-  await context.route('**/api/v1/superadmin/roles*', (route) => route.fulfill(json(pagina([]))));
+  await context.route('**/api/v1/superadmin/roles*', (route) =>
+    route.fulfill(json(pagina(conDatos ? rolesAdmin : []))),
+  );
+  await context.route('**/api/v1/superadmin/permissions*', (route) =>
+    route.fulfill(json(conDatos ? catalogoDePermisos : [])),
+  );
+  await context.route('**/api/v1/superadmin/audit*', (route) =>
+    route.fulfill(json(pagina(conDatos ? eventosAuditoria : []))),
+  );
+  await context.route('**/api/v1/superadmin/errors*', (route) =>
+    route.fulfill(json(pagina(conDatos ? erroresAdmin : []))),
+  );
+  await context.route('**/api/v1/superadmin/feature-flags*', (route) =>
+    route.fulfill(json(conDatos ? banderasAdmin : [])),
+  );
+  await context.route('**/api/v1/superadmin/organizations/*/feature-flags*', (route) =>
+    route.fulfill(
+      json(
+        conDatos
+          ? banderasAdmin.map((b) => ({
+              key: b.key,
+              isEnabled: b.isEnabled,
+              source: 'global',
+              organizationValue: null,
+              globalEnabled: b.isEnabled,
+            }))
+          : [],
+      ),
+    ),
+  );
   await context.route('**/api/v1/movements/search*', (route) =>
     route.fulfill(
       json(conDatos ? paginaDeMovimientos(route.request().postData()) : { items: [], page: 1, size: 25, total: 0 }),

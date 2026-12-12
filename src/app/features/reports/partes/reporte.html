@@ -1,10 +1,13 @@
 <article hlmCard class="h-full gap-0 p-4" [class.border-0]="plano()" [class.shadow-card]="plano()">
   @switch (clave()) { @case ('ingresos') {
   <h2 class="mb-1 text-base font-semibold">{{ i18n.t('reports.incomeExpense.title') }}</h2>
+  @if (!movil()) {
   <p class="mb-3 text-xs text-muted-foreground">{{ i18n.t('reports.incomeExpense.description') }}</p>
-  @if (f.reportSeries().length) {
+  } @if (movil() && !f.hayMovimientos()) {
+  <fin-empty icon="reports" [title]="i18n.t('reports.noMovements')" [detail]="''" />
+  } @else if (f.reportSeries().length) {
   <fin-chart
-    [option]="f.incomeExpenseOption()"
+    [option]="movil() ? f.incomeExpenseMovilOption() : f.incomeExpenseOption()"
     [height]="altura()"
     [ariaLabel]="i18n.t('reports.incomeExpense.ariaLabel')"
   />
@@ -40,9 +43,21 @@
   } } @case ('categorias') {
   <h2 class="mb-1 text-base font-semibold">{{ i18n.t('reports.categories.title') }}</h2>
   <p class="mb-3 text-xs text-muted-foreground">{{ i18n.t('reports.categories.description') }}</p>
-  @if (f.reportCategories().length) {
+  @if (f.reportCategories().length) { @if (movil()) {
+  <fin-chart [option]="f.categoriesMovilOption()" [height]="170" [ariaLabel]="i18n.t('reports.categories.title')" />
+  <ul data-slot="leyenda-de-categorias" class="grid min-w-0 divide-y divide-border">
+    @for (categoria of f.leyendaDeCategorias(); track categoria.name) {
+    <li class="grid min-h-11 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 py-2 text-sm">
+      <span class="size-2.5 rounded-full" [style.background]="categoria.color" aria-hidden="true"></span>
+      <span class="truncate" [attr.title]="categoria.name">{{ categoria.name }}</span>
+      <span class="text-xs text-muted-foreground tabular-nums">{{ categoria.percent }} %</span>
+      <strong class="min-w-[6.5rem] text-end text-sm tabular-nums">{{ f.store.money(categoria.value) }}</strong>
+    </li>
+    }
+  </ul>
+  } @else {
   <fin-chart [option]="f.categoriesOption()" [height]="altura()" [ariaLabel]="i18n.t('reports.categories.title')" />
-  @if (conTabla()) {
+  } @if (conTabla()) {
   <details class="mt-3 text-xs" data-slot="tabla-equivalente">
     <summary class="min-h-11 cursor-pointer py-3 font-medium text-primary">{{ i18n.t('reports.viewAsTable') }}</summary>
     <table class="w-full tabular-nums">
@@ -73,7 +88,11 @@
   <h2 class="mb-1 text-base font-semibold">{{ i18n.t('reports.trend.title') }}</h2>
   <p class="mb-3 text-xs text-muted-foreground">{{ i18n.t('reports.trend.description') }}</p>
   @if (f.reportSeries().length) {
-  <fin-chart [option]="f.trendOption()" [height]="altura()" [ariaLabel]="i18n.t('reports.trend.ariaLabel')" />
+  <fin-chart
+    [option]="movil() ? f.trendMovilOption() : f.trendOption()"
+    [height]="altura()"
+    [ariaLabel]="i18n.t('reports.trend.ariaLabel')"
+  />
   @if (conTabla()) {
   <details class="mt-3 text-xs" data-slot="tabla-equivalente">
     <summary class="min-h-11 cursor-pointer py-3 font-medium text-primary">{{ i18n.t('reports.viewAsTable') }}</summary>

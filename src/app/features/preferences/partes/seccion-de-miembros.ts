@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -8,6 +8,7 @@ import { UiSelectComponent } from '@ui/select';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 import { IconComponent } from '@ui/icon';
 import { PreferencesFachada } from '../preferences-fachada';
+import { TARJETA_PLANA } from '@ui/tarjeta-plana';
 
 @Component({
   selector: 'app-seccion-de-miembros',
@@ -23,22 +24,30 @@ import { PreferencesFachada } from '../preferences-fachada';
   ],
   host: { class: 'block min-w-0', 'data-slot': 'seccion-de-miembros' },
   template: `
-    <article hlmCard class="gap-3 p-5">
-      <header>
-        <h2 data-tour="preferencias-miembros" class="text-base font-semibold">
-          {{ fachada.i18n.t('preferences.members.title') }}
-        </h2>
-        <p class="text-xs text-muted-foreground">{{ fachada.i18n.t('preferences.members.description') }}</p>
-      </header>
+    <article
+      hlmCard
+      [class]="plano() ? tarjetaPlana : 'gap-3 p-5'"
+      [attr.data-tour]="plano() ? 'preferencias-miembros' : null"
+    >
+      @if (!plano()) {
+        <header>
+          <h2 data-tour="preferencias-miembros" class="text-base font-semibold">
+            {{ fachada.i18n.t('preferences.members.title') }}
+          </h2>
+          <p class="text-xs text-muted-foreground">{{ fachada.i18n.t('preferences.members.description') }}</p>
+        </header>
+      } @else {
+        <p class="text-sm text-muted-foreground">{{ fachada.i18n.t('preferences.members.description') }}</p>
+      }
       <fin-zona-de-carga
         tipo="lista"
         [filas]="3"
         [cargando]="fachada.cargandoMiembros()"
         [hayDatos]="fachada.miembros().length > 0"
       >
-        <ul class="grid divide-y divide-border rounded-xl border border-border">
+        <ul class="grid divide-y divide-border" [class]="plano() ? '' : 'rounded-xl border border-border'">
           @for (miembro of fachada.miembros(); track miembro.membershipId) {
-            <li class="flex items-center justify-between gap-3.5 px-3.5 py-3">
+            <li class="flex items-center justify-between gap-3.5 py-3" [class]="plano() ? 'min-h-14' : 'px-3.5'">
               <span class="grid min-w-0">
                 <b>{{ miembro.displayName }}</b>
                 <small class="text-muted-foreground [overflow-wrap:anywhere]"
@@ -63,6 +72,7 @@ import { PreferencesFachada } from '../preferences-fachada';
       </fin-zona-de-carga>
       @if (fachada.can(fachada.P.organizacion.miembros.crear)) {
         <form
+          id="formulario-de-invitacion"
           class="grid grid-cols-[1.4fr_1.2fr_1fr_auto] items-end gap-2.5 max-[800px]:grid-cols-1"
           (submit)="fachada.invitar($event)"
         >
@@ -95,9 +105,11 @@ import { PreferencesFachada } from '../preferences-fachada';
               [ariaLabel]="fachada.i18n.t('preferences.invite.roleAriaLabel')"
             />
           </fin-field>
-          <button hlmBtn type="submit" [disabled]="!fachada.rolesDisponibles().length">
-            <fin-icon name="check" /> {{ fachada.i18n.t('preferences.invite.submitButton') }}
-          </button>
+          @if (!plano()) {
+            <button hlmBtn type="submit" [disabled]="!fachada.rolesDisponibles().length">
+              <fin-icon name="check" /> {{ fachada.i18n.t('preferences.invite.submitButton') }}
+            </button>
+          }
         </form>
         @if (fachada.errorDeInvitacion()) {
           <p class="text-xs text-destructive" role="alert">{{ fachada.errorDeInvitacion() }}</p>
@@ -108,4 +120,6 @@ import { PreferencesFachada } from '../preferences-fachada';
 })
 export class SeccionDeMiembrosComponent {
   protected readonly fachada = inject(PreferencesFachada);
+  readonly plano = input(false);
+  protected readonly tarjetaPlana = TARJETA_PLANA;
 }
