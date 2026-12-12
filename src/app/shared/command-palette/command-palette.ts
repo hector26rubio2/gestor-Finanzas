@@ -9,11 +9,14 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { BrnCommand } from '@spartan-ng/brain/command';
 import { CommandPaletteService } from './command-palette.service';
 import { Router } from '@angular/router';
 import { HlmCommandImports } from '@spartan-ng/helm/command';
+import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmKbdImports } from '@spartan-ng/helm/kbd';
+import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session/permissions';
 import { navigation } from '@core/state/navigation';
@@ -22,6 +25,7 @@ import { PreferencesActions } from '@core/state/preferences-actions';
 import { TutorialService } from '@shared/tutorial';
 import { guiasDisponibles } from '@shared/tutorial/catalogo-de-guias';
 import { IconComponent, IconName } from '@ui/icon/icon';
+import { Pantalla } from '@ui/pantalla';
 import {
   Comando,
   ContextoDeComandos,
@@ -47,6 +51,19 @@ const ATAJOS_DE_SECCION: Readonly<Record<string, string>> = {
   settings: 'g s',
 };
 
+const TONOS_DE_GRUPO: Readonly<Record<string, string>> = {
+  crear: 'bg-success-soft text-success',
+  registrar: 'bg-info-soft text-primary',
+  secciones: 'bg-accent text-primary',
+  herramientas: 'bg-warning-soft text-warning',
+  tutoriales: 'bg-warning-soft text-warning',
+  apariencia: 'bg-warning-soft text-warning',
+  cuentas: 'bg-info-soft text-primary',
+  pagos: 'bg-danger-soft text-danger',
+  personas: 'bg-info-soft text-primary',
+  movimientos: 'bg-accent text-primary',
+};
+
 const PREFIJOS = new Set(['g', 'n']);
 const ESPERA_DEL_PREFIJO_MS = 1500;
 
@@ -61,46 +78,106 @@ function escribiendo(destino: EventTarget | null): boolean {
 
 @Component({
   selector: 'fin-command-palette',
-  imports: [HlmCommandImports, HlmKbdImports, IconComponent],
+  imports: [HlmButton, HlmCommandImports, HlmKbdImports, HlmSheetImports, IconComponent, NgTemplateOutlet],
   host: { '(document:keydown)': 'alPulsar($event)' },
   template: `
-    <hlm-command-dialog
-      [state]="abierto() ? 'open' : 'closed'"
-      (stateChange)="abierto.set($event === 'open')"
-      [title]="i18n.t('command.title')"
-      [description]="i18n.t('command.description')"
-      dialogContentClass="w-[min(40rem,calc(100vw-2rem))]"
-    >
+    @if (movil()) {
+      <hlm-sheet side="bottom" [state]="abierto() ? 'open' : 'closed'" (stateChanged)="abierto.set($event === 'open')">
+        <hlm-sheet-content
+          *hlmSheetPortal="let ctx"
+          [showCloseButton]="false"
+          data-slot="paleta-hoja"
+          class="data-[side=bottom]:h-[calc(100dvh-env(safe-area-inset-top))] max-h-none gap-0 rounded-t-card border-t border-border bg-card p-0 text-card-foreground"
+        >
+          <h2 hlmSheetTitle class="sr-only">{{ i18n.t('command.title') }}</h2>
+          <p hlmSheetDescription class="sr-only">{{ i18n.t('command.description') }}</p>
+          <ng-container [ngTemplateOutlet]="contenido" />
+        </hlm-sheet-content>
+      </hlm-sheet>
+    } @else {
+      <hlm-command-dialog
+        [state]="abierto() ? 'open' : 'closed'"
+        (stateChange)="abierto.set($event === 'open')"
+        [title]="i18n.t('command.title')"
+        [description]="i18n.t('command.description')"
+        dialogContentClass="w-[min(40rem,calc(100vw-2rem))]"
+      >
+        <ng-container [ngTemplateOutlet]="contenido" />
+      </hlm-command-dialog>
+    }
+    <ng-template #contenido>
       @if (abierto()) {
-        <hlm-command [filter]="aceptarTodo" (searchChange)="buscado.set($event)">
-          <hlm-command-input [placeholder]="i18n.t('command.placeholder')" (keydown.enter)="confirmar($event)" />
+        <hlm-command [filter]="aceptarTodo" (searchChange)="buscado.set($event)" class="min-h-0 flex-1">
+          <div class="flex items-center gap-1">
+            <hlm-command-input
+              class="min-w-0 flex-1"
+              [placeholder]="i18n.t(movil() ? 'command.placeholder.short' : 'command.placeholder')"
+              (keydown.enter)="confirmar($event)"
+            />
+            @if (movil()) {
+              <button
+                hlmBtn
+                variant="ghost"
+                type="button"
+                data-slot="paleta-cerrar"
+                class="mt-1 min-h-11 shrink-0 px-3 text-primary"
+                (click)="abierto.set(false)"
+              >
+                {{ i18n.t('sheet.close') }}
+              </button>
+            }
+          </div>
           @if (!hayResultados()) {
             <p role="status" data-testid="paleta-sin-resultados" class="py-6 text-center text-sm text-muted-foreground">
               {{ i18n.t('command.empty') }}
             </p>
           }
-          <div hlmCommandList class="max-h-[min(64vh,32rem)]">
+          <div
+            hlmCommandList
+            [class]="movil() ? 'min-h-0 max-h-none flex-1 pb-[env(safe-area-inset-bottom)]' : 'max-h-[min(64vh,32rem)]'"
+          >
             @for (grupo of grupos(); track grupo.id) {
               @if (grupo.items.length) {
                 <hlm-command-group>
                   <hlm-command-group-label>{{ grupo.label }}</hlm-command-group-label>
                   @for (item of grupo.items; track item.id) {
-                    <button hlmCommandItem [value]="item.id" (selected)="elegir(item)">
-                      <fin-icon [name]="item.icon" />
-                      <span class="truncate">{{ item.label }}</span>
-                      @if (item.hint) {
-                        <span class="ms-auto truncate text-xs text-muted-foreground">{{ item.hint }}</span>
-                      }
-                      @if (item.atajo) {
+                    <button
+                      hlmCommandItem
+                      [value]="item.id"
+                      [class]="movil() ? 'min-h-12 gap-3 px-2' : ''"
+                      (selected)="elegir(item)"
+                    >
+                      @if (movil()) {
                         <span
-                          class="flex flex-none gap-1"
-                          [class.ms-auto]="!item.hint"
-                          [attr.aria-label]="i18n.t('command.shortcut', { keys: item.atajo })"
+                          data-slot="paleta-icono"
+                          class="grid size-9 flex-none place-items-center rounded-lg"
+                          [class]="grupo.tono"
                         >
-                          @for (tecla of item.atajo.split(' '); track $index) {
-                            <kbd hlmKbd class="uppercase">{{ tecla }}</kbd>
-                          }
+                          <fin-icon [name]="item.icon" class="[--icon-size:18px]" />
                         </span>
+                        <span class="line-clamp-2 min-w-0 flex-1 text-start text-sm">{{ item.label }}</span>
+                        @if (item.hint) {
+                          <span class="max-w-[40%] flex-none truncate text-xs text-muted-foreground">{{
+                            item.hint
+                          }}</span>
+                        }
+                      } @else {
+                        <fin-icon [name]="item.icon" />
+                        <span class="truncate">{{ item.label }}</span>
+                        @if (item.hint) {
+                          <span class="ms-auto truncate text-xs text-muted-foreground">{{ item.hint }}</span>
+                        }
+                        @if (item.atajo) {
+                          <span
+                            class="flex flex-none gap-1"
+                            [class.ms-auto]="!item.hint"
+                            [attr.aria-label]="i18n.t('command.shortcut', { keys: item.atajo })"
+                          >
+                            @for (tecla of item.atajo.split(' '); track $index) {
+                              <kbd hlmKbd class="uppercase">{{ tecla }}</kbd>
+                            }
+                          </span>
+                        }
                       }
                     </button>
                   }
@@ -108,15 +185,20 @@ function escribiendo(destino: EventTarget | null): boolean {
               }
             }
           </div>
-          <footer class="flex flex-wrap gap-x-4 gap-y-1 border-t border-border px-3 py-2 text-xs text-muted-foreground">
-            <span>{{ i18n.t('command.footer.navigate') }}</span>
-            <span>{{ i18n.t('command.footer.choose') }}</span>
-            <span>{{ i18n.t('command.footer.close') }}</span>
-            <span class="ms-auto">{{ i18n.t('command.footer.shortcuts') }}</span>
-          </footer>
+          @if (!movil()) {
+            <footer
+              data-slot="paleta-ayuda"
+              class="flex flex-wrap gap-x-4 gap-y-1 border-t border-border px-3 py-2 text-xs text-muted-foreground"
+            >
+              <span>{{ i18n.t('command.footer.navigate') }}</span>
+              <span>{{ i18n.t('command.footer.choose') }}</span>
+              <span>{{ i18n.t('command.footer.close') }}</span>
+              <span class="ms-auto">{{ i18n.t('command.footer.shortcuts') }}</span>
+            </footer>
+          }
         </hlm-command>
       }
-    </hlm-command-dialog>
+    </ng-template>
   `,
 })
 export class CommandPaletteComponent {
@@ -128,6 +210,8 @@ export class CommandPaletteComponent {
   private readonly caps = inject(CAPABILITIES);
   private readonly features = inject(FEATURES);
   private readonly servicio = inject(CommandPaletteService);
+  private readonly pantalla = inject(Pantalla);
+  readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
   readonly abierto = this.servicio.abierto;
   readonly buscado = signal('');
 
@@ -334,7 +418,7 @@ export class CommandPaletteComponent {
   readonly grupos = computed(() => {
     const hayTexto = this.buscado().trim().length > 0;
     const contexto = this.contexto();
-    return [
+    const grupos = [
       { id: 'crear', label: this.i18n.t('command.group.create'), items: this.filtrar(comandosDeMovimiento(contexto)) },
       {
         id: 'registrar',
@@ -370,6 +454,7 @@ export class CommandPaletteComponent {
       },
       { id: 'movimientos', label: this.i18n.t('command.group.movements'), items: this.movimientos() },
     ];
+    return grupos.map((grupo) => ({ ...grupo, tono: TONOS_DE_GRUPO[grupo.id] }));
   });
 
   private readonly porAtajo = computed(() => {

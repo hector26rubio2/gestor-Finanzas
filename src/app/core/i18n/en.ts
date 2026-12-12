@@ -1535,6 +1535,7 @@ export default {
   'command.title': 'Search Finanzas',
   'command.description': 'Create, search or go anywhere in the app',
   'command.placeholder': 'Type a command: expense, loan, card, theme… (Ctrl+K)',
+  'command.placeholder.short': 'Search or create…',
   'command.empty': 'No results',
   'command.searchMovements': 'Search movements',
   'command.group.sections': 'Go to',

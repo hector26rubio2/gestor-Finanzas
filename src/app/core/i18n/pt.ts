@@ -1535,6 +1535,7 @@ export default {
   'command.title': 'Buscar no Finanzas',
   'command.description': 'Crie, busque ou vá a qualquer parte do app',
   'command.placeholder': 'Digite um comando: gasto, crédito, cartão, tema… (Ctrl+K)',
+  'command.placeholder.short': 'Buscar ou criar…',
   'command.empty': 'Sem resultados',
   'command.searchMovements': 'Buscar nos movimentos',
   'command.group.sections': 'Ir para',

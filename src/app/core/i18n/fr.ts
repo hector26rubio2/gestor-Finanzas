@@ -1551,6 +1551,7 @@ export default {
   'command.title': 'Rechercher dans Finanzas',
   'command.description': "Créez, cherchez ou allez n'importe où dans l'application",
   'command.placeholder': 'Tapez une commande : dépense, crédit, carte, thème… (Ctrl+K)',
+  'command.placeholder.short': 'Chercher ou créer…',
   'command.empty': 'Aucun résultat',
   'command.searchMovements': 'Rechercher dans les mouvements',
   'command.group.sections': 'Aller à',
