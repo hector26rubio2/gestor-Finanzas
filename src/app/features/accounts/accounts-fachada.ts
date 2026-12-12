@@ -3,6 +3,7 @@ import { ApiWritesBus, FinanceApiClient } from '@core/api';
 import type { Movement } from '@core/state';
 import { traerMovimientosDeTarjetas } from '@shared/tarjetas';
 import { filtrarCuentas } from './filtrar-cuentas';
+import { marcasDeValores } from './marcas-de-eje';
 import { elementosDelCarrusel } from './seleccion-del-carrusel';
 import { aplicarSiVigente, crearUltimaPeticion } from './ultima-peticion';
 import { construirVisual, crearEntorno } from '@shared/graficas';
@@ -38,6 +39,8 @@ import { addDaysToIso } from '@core/utils';
 const CUENTAS_EN_COLUMNAS = 6;
 const LARGO_MAXIMO_POR_LINEA = 14;
 const MARCAS_EN_MOVIL = 4;
+const TAMANO_DE_MARCA_EN_MOVIL = 11;
+const ANCHO_DE_NOMBRE_EN_MOVIL = 100;
 const SALTO = '\n';
 
 function recortar(texto: string): string {
@@ -127,7 +130,7 @@ export class AccountsFachada implements OnDestroy {
     const barras = cuentas.length <= CUENTAS_EN_COLUMNAS && !enMovil ? barrasAgrupadas : barrasHorizontales;
     const opcion = barras(
       palette,
-      cuentas.map((cuenta) => (enMovil ? recortar(cuenta.nombre) : partirEtiqueta(cuenta.nombre))),
+      cuentas.map((cuenta) => (enMovil ? cuenta.nombre : partirEtiqueta(cuenta.nombre))),
       [
         {
           nombre: this.i18n.t('accounts.chart.balance'),
@@ -138,8 +141,29 @@ export class AccountsFachada implements OnDestroy {
       this.dinero,
       this.compacto,
     );
-    return enMovil ? { ...opcion, xAxis: { ...(opcion.xAxis as object), splitNumber: MARCAS_EN_MOVIL } } : opcion;
+    return enMovil
+      ? this.ajustarParaMovil(
+          opcion,
+          cuentas.map((cuenta) => cuenta.saldo),
+        )
+      : opcion;
   });
+  private ajustarParaMovil(opcion: ReturnType<typeof barrasHorizontales>, saldos: readonly number[]) {
+    const marcas = marcasDeValores(Math.min(0, ...saldos), Math.max(0, ...saldos), MARCAS_EN_MOVIL);
+    const eje = opcion.xAxis as { axisLabel: object };
+    const categorias = opcion.yAxis as { axisLabel: object };
+    return {
+      ...opcion,
+      grid: { ...(opcion.grid as object), right: 4 },
+      xAxis: {
+        ...eje,
+        axisLabel: { ...eje.axisLabel, fontSize: TAMANO_DE_MARCA_EN_MOVIL },
+        splitNumber: MARCAS_EN_MOVIL,
+        ...marcas,
+      },
+      yAxis: { ...categorias, axisLabel: { ...categorias.axisLabel, width: ANCHO_DE_NOMBRE_EN_MOVIL } },
+    };
+  }
   readonly cuentasConDatos = computed(() => this.cuentasDeSaldo().length > 0);
   private readonly api = inject(FinanceApiClient);
   private readonly escrituras = inject(ApiWritesBus);

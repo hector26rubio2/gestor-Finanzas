@@ -18,7 +18,7 @@
       <div class="flex flex-col items-center gap-3 min-[700px]:items-stretch">
         <fin-bank-card
           class="w-full max-w-[320px] min-[700px]:max-w-none"
-          [color]="a.color ?? 'var(--accent)'"
+          [color]="a.color ?? (esMovil() ? 'var(--hero-gradient)' : 'var(--accent)')"
           [typeLabel]="typeCardLabel(a.type)"
           [numberLabel]="a.lastFour ? '•••• •••• •••• ' + a.lastFour : ''"
           [name]="a.name"

@@ -4,8 +4,8 @@ import { Component, input } from '@angular/core';
   selector: 'fin-bank-card',
   host: {
     class:
-      'relative flex aspect-[1.6/1] flex-col justify-between overflow-hidden rounded-card bg-[var(--card-color)] px-[18px] py-4 text-start text-white shadow-card',
-    '[style.--card-color]': 'color()',
+      'relative flex aspect-[1.6/1] flex-col justify-between overflow-hidden rounded-card px-[18px] py-4 text-start text-white shadow-card',
+    '[style.background]': 'color()',
   },
   template: `
     <span class="flex items-start justify-between">

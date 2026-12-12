@@ -37,6 +37,7 @@ const TARJETAS_POR_VISTA = 1.18;
       />
     } @else {
       <fin-carrusel-paginas
+        class="-mx-1"
         [ariaLabel]="i18n.t('accounts.section.all')"
         [porVista]="porVista"
         [etiquetas]="nombres()"

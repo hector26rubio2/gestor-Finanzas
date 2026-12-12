@@ -88,6 +88,7 @@ describe('Cuentas, gráfica de saldos', () => {
     expect(opcion.yAxis.data).toEqual(['Cuenta a', 'Cuenta b', 'Cuenta c']);
     expect(opcion.xAxis.type).toBe('value');
     expect(opcion.xAxis.splitNumber).toBe(4);
+    expect(opcion.xAxis).toMatchObject({ min: 0, max: 3000, interval: 1000 });
     expect(opcion.xAxis.axisLabel.formatter(2000)).toContain('COP');
   });
 
