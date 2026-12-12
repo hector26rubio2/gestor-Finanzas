@@ -80,6 +80,25 @@ describe('adaptarGraficaAMovil', () => {
     expect(yAxis.axisLabel.formatter(2000)).toBe('2 k');
   });
 
+  it('en barras horizontales deja tres marcas en el eje x sin solaparse y con su formato', () => {
+    const formato = (valor: number) => `m${valor}`;
+    const horizontal = opcion({
+      xAxis: { type: 'value', axisLabel: { formatter: formato } },
+      yAxis: { type: 'category', data: ['a', 'b'] },
+      series: [{ name: 'A', type: 'bar', data: [10_000, 57_000] }],
+    });
+    const { xAxis } = comoObjeto(adaptarGraficaAMovil(horizontal, { compactar }));
+    expect(xAxis.splitNumber).toBe(3);
+    expect(xAxis.axisLabel).toEqual({ formatter: formato, hideOverlap: true });
+  });
+
+  it('en un eje de tiempo en x deja tres marcas sin solaparse', () => {
+    const conTiempo = opcion({ xAxis: { type: 'time', axisLabel: { color: 'x' } } });
+    const { xAxis } = comoObjeto(adaptarGraficaAMovil(conTiempo, { compactar }));
+    expect(xAxis.splitNumber).toBe(3);
+    expect(xAxis.axisLabel).toMatchObject({ color: 'x', hideOverlap: true });
+  });
+
   it('no inventa leyenda si la gráfica no la tiene', () => {
     const sin = opcion();
     delete (sin as Record<string, unknown>)['legend'];

@@ -52,6 +52,17 @@ function ejeDeValoresEnMovil(eje: Objeto, series: readonly Objeto[], ajuste: Aju
   };
 }
 
+const MARCAS_DE_TIEMPO = 3;
+
+function ejeXConPocasMarcas(eje: Objeto): Objeto {
+  const etiqueta = (eje['axisLabel'] as Objeto | undefined) ?? {};
+  return { ...eje, splitNumber: MARCAS_DE_TIEMPO, axisLabel: { ...etiqueta, hideOverlap: true } };
+}
+
+function ejeXEnMovil(eje: Objeto): Objeto {
+  return eje['type'] === 'value' || eje['type'] === 'time' ? ejeXConPocasMarcas(eje) : eje;
+}
+
 export function adaptarGraficaAMovil(opcion: ChartOption, ajuste: AjusteMovilDeGrafica): ChartOption {
   const origen = opcion as Objeto;
   const series = (Array.isArray(origen['series']) ? origen['series'] : []) as Objeto[];
@@ -66,5 +77,7 @@ export function adaptarGraficaAMovil(opcion: ChartOption, ajuste: AjusteMovilDeG
   }
   const eje = origen['yAxis'] as Objeto | undefined;
   if (eje && eje['type'] === 'value') resultado['yAxis'] = ejeDeValoresEnMovil(eje, series, ajuste);
+  const ejeX = origen['xAxis'] as Objeto | undefined;
+  if (ejeX && !Array.isArray(ejeX)) resultado['xAxis'] = ejeXEnMovil(ejeX);
   return resultado as ChartOption;
 }
