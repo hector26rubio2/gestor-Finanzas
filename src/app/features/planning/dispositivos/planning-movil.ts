@@ -47,25 +47,34 @@ import { SelectorDeObjetivoComponent } from '../partes/selector-de-objetivo';
       (valueChange)="f.vistaPrincipal.set($any($event))"
     />
     @if (f.vistaPrincipal() === 'presupuesto') {
-      <h2 class="text-base font-bold">
+      <h2 class="sr-only">
         {{ i18n.t('planning.overview.budget') }} ·
         <span class="inline-block first-letter:uppercase">{{ presupuestos.etiquetaDelMes() }}</span>
       </h2>
       <fin-presupuestos-movil />
     } @else {
-      <h2 class="text-base font-bold">{{ i18n.t('planning.overview.goals') }}</h2>
+      <h2 class="sr-only">{{ i18n.t('planning.overview.goals') }}</h2>
       <fin-metas-movil />
     }
     <button
       type="button"
-      class="flex min-h-14 w-full items-center gap-3 rounded-card bg-card px-4 text-start shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      class="flex min-h-16 w-full items-center gap-3 rounded-card bg-card px-4 text-start shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       data-slot="abrir-simulador"
       (click)="f.simuladorAbierto.set(true)"
     >
       <span class="grid size-10 flex-none place-items-center rounded-xl bg-accent text-primary">
         <fin-icon name="planning" />
       </span>
-      <span class="min-w-0 flex-1 truncate text-sm font-semibold">{{ i18n.t('planning.overview.advanced') }}</span>
+      <span class="grid min-w-0 flex-1 gap-0.5 py-2">
+        <span class="text-sm font-semibold">{{ i18n.t('planning.sim.entry.question') }}</span>
+        @if (f.adelantoDelSimulador(); as adelanto) {
+          <span class="truncate text-xs font-medium text-primary" data-slot="adelanto-del-simulador">{{
+            adelanto
+          }}</span>
+        } @else {
+          <span class="truncate text-xs text-muted-foreground">{{ i18n.t('planning.overview.advanced') }}</span>
+        }
+      </span>
       <fin-icon name="next" class="shrink-0 text-muted-foreground [--icon-size:18px]" />
     </button>
     <fin-hoja [(abierta)]="f.simuladorAbierto" [titulo]="i18n.t('planning.overview.advanced')">

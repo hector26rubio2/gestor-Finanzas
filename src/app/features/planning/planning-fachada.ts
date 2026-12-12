@@ -22,6 +22,7 @@ import { compactMoney as formatCompactMoney } from '@shared/utils';
 import { ChartThemeService, type ChartOption } from '@ui/chart';
 import type { UiOption } from '@ui/select';
 import { SimuladorDePlanificacion } from './simulador';
+import { vistaDeMeta } from './vista-de-meta';
 import type { TipoDeVista } from '@core/api';
 import type { SegmentedOption } from '@ui/segmented';
 import type { IconName } from '@ui/icon';
@@ -39,9 +40,15 @@ export interface MetaDeAhorro {
   readonly clave: string;
   readonly nombre: string;
   readonly icono: IconName;
+  readonly tinte: string;
+  readonly color: string;
   readonly actual: string;
   readonly total: string;
   readonly porcentaje: number;
+  readonly definida: boolean;
+  readonly completa: boolean;
+  readonly faltan: string;
+  readonly fecha: string | null;
 }
 
 @Injectable()
@@ -57,33 +64,57 @@ export class PlanningFachada {
     { value: 'presupuesto', label: this.i18n.t('planning.overview.budget') },
     { value: 'metas', label: this.i18n.t('planning.overview.goals') },
   ]);
-  readonly avanceDeMeta = computed(() => {
-    const total = this.sim.metaMonto();
-    return total > 0 ? Math.min(100, Math.round((this.sim.metaAhorroInicial() / total) * 100)) : 0;
-  });
-  readonly avanceDeInversion = computed(() => {
-    const total = this.sim.inversion().valorFinal;
-    return total > 0 ? Math.min(100, Math.round((this.sim.valorInvertido() / total) * 100)) : 0;
+  readonly metasDeAhorro = computed<readonly MetaDeAhorro[]>(() => {
+    const locale = this.store.preferences().locale;
+    const vacaciones = vistaDeMeta({
+      actual: this.sim.metaAhorroInicial(),
+      total: this.sim.metaMonto(),
+      fechaObjetivo: this.sim.metaFecha(),
+      locale,
+    });
+    const inversion = vistaDeMeta({
+      actual: this.sim.valorInvertido(),
+      total: this.sim.inversion().valorFinal,
+      fechaObjetivo: this.sim.inversionFecha(),
+      locale,
+    });
+    return [
+      {
+        clave: 'vacaciones',
+        nombre: this.i18n.t('planning.tab.vacation'),
+        icono: 'travel',
+        tinte: 'bg-info-soft text-primary',
+        color: 'var(--primary)',
+        actual: this.money(this.sim.metaAhorroInicial()),
+        total: this.money(this.sim.metaMonto()),
+        porcentaje: vacaciones.porcentaje,
+        definida: vacaciones.definida,
+        completa: vacaciones.completa,
+        faltan: this.money(vacaciones.faltan),
+        fecha: vacaciones.fecha,
+      },
+      {
+        clave: 'inversion',
+        nombre: this.i18n.t('planning.tab.investment'),
+        icono: 'portfolio',
+        tinte: 'bg-success-soft text-success',
+        color: 'var(--success)',
+        actual: this.money(this.sim.valorInvertido()),
+        total: this.money(this.sim.inversion().valorFinal),
+        porcentaje: inversion.porcentaje,
+        definida: inversion.definida,
+        completa: inversion.completa,
+        faltan: this.money(inversion.faltan),
+        fecha: inversion.fecha,
+      },
+    ];
   });
 
-  readonly metasDeAhorro = computed<readonly MetaDeAhorro[]>(() => [
-    {
-      clave: 'vacaciones',
-      nombre: this.i18n.t('planning.tab.vacation'),
-      icono: 'travel',
-      actual: this.money(this.sim.metaAhorroInicial()),
-      total: this.money(this.sim.metaMonto()),
-      porcentaje: this.avanceDeMeta(),
-    },
-    {
-      clave: 'inversion',
-      nombre: this.i18n.t('planning.tab.investment'),
-      icono: 'portfolio',
-      actual: this.money(this.sim.valorInvertido()),
-      total: this.money(this.sim.inversion().valorFinal),
-      porcentaje: this.avanceDeInversion(),
-    },
-  ]);
+  readonly adelantoDelSimulador = computed(() => {
+    const mes = this.sim.escenario().mesSinDeudas;
+    if (!this.sim.hayDeudas() || mes === null) return null;
+    return this.i18n.t('planning.sim.entry.debtFree', { month: this.sim.etiquetaDeMes(mes) });
+  });
 
   readonly planningTabs: readonly PestanaDePlanificacion[] = ['Deudas', 'Compra', 'Vacaciones', 'Inversión'];
   private readonly planningTabLabels: Record<PestanaDePlanificacion, string> = {
