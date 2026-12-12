@@ -20,7 +20,9 @@ export const MOVIMIENTOS_COMPACTOS = 5;
     }
     @for (grupo of grupos(); track grupo.fecha) {
       <div data-slot="grupo-de-dia">
-        <h4 class="mt-2 mb-1 text-xs font-semibold text-muted-foreground">{{ grupo.etiqueta }}</h4>
+        @if (!sinEncabezados()) {
+          <h4 class="mt-2 mb-1 text-xs font-semibold text-muted-foreground">{{ grupo.etiqueta }}</h4>
+        }
         <ul class="divide-y divide-border">
           @for (fila of grupo.items; track fila.id) {
             <li>
@@ -55,6 +57,7 @@ export class MovimientosCompactosComponent {
   readonly movimientos = input.required<readonly Movement[]>();
   readonly maximo = input(MOVIMIENTOS_COMPACTOS);
   readonly cargando = input(false);
+  readonly sinEncabezados = input(false);
   readonly abrir = output<string>();
 
   private readonly filas = computed(() => {

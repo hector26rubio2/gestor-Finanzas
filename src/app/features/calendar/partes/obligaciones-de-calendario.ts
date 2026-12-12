@@ -32,17 +32,20 @@ import { CalendarFachada, type EntradaDeAgenda } from '../calendar-fachada';
                 (click)="fachada.materialize(entrada.item)"
               >
                 <i
-                  class="grid size-10 shrink-0 place-items-center bg-accent text-primary not-italic"
+                  class="grid size-10 shrink-0 place-items-center not-italic"
+                  [class]="claseDeIcono(entrada, 'bg-accent text-primary')"
                   [class.rounded-full]="!tarjeta()"
                   [class.rounded-xl]="tarjeta()"
                   aria-hidden="true"
-                  ><fin-icon name="repeat" class="[--icon-size:20px]"
+                  ><fin-icon [name]="nombreDeIcono(entrada, 'repeat')" class="[--icon-size:20px]"
                 /></i>
                 @if (tarjeta()) {
                   <span data-slot="agenda-texto" class="grid min-w-0 flex-1">
-                    <span class="text-sm font-semibold break-words">{{
-                      fachada.i18n.t('calendar.agenda.projected', { name: entrada.item.recurrence.name })
-                    }}</span>
+                    <span
+                      class="truncate text-sm font-semibold"
+                      [attr.title]="fachada.i18n.t('calendar.agenda.projected', { name: entrada.item.recurrence.name })"
+                      >{{ fachada.i18n.t('calendar.agenda.projected', { name: entrada.item.recurrence.name }) }}</span
+                    >
                     <small class="text-muted-foreground">{{ fachada.fechaCorta(entrada.item.occurrence) }}</small>
                   </span>
                 } @else {
@@ -52,7 +55,7 @@ import { CalendarFachada, type EntradaDeAgenda } from '../calendar-fachada';
                   >
                 }
                 <span class="grid shrink-0 justify-items-end gap-1">
-                  <b class="text-destructive tabular-nums">{{
+                  <b class="text-destructive tabular-nums whitespace-nowrap">{{
                     fachada.store.money(+entrada.item.amount.amount, entrada.item.amount.currency)
                   }}</b>
                   <fin-chip-estado
@@ -73,22 +76,26 @@ import { CalendarFachada, type EntradaDeAgenda } from '../calendar-fachada';
                 (click)="fachada.store.inspect('account', entrada.vencimiento.account.id)"
               >
                 <i
-                  class="grid size-10 shrink-0 place-items-center bg-warning-soft text-warning not-italic"
+                  class="grid size-10 shrink-0 place-items-center not-italic"
+                  [class]="claseDeIcono(entrada, 'bg-warning-soft text-warning')"
                   [class.rounded-full]="!tarjeta()"
                   [class.rounded-xl]="tarjeta()"
                   aria-hidden="true"
-                  ><fin-icon name="accounts" class="[--icon-size:20px]"
+                  ><fin-icon [name]="nombreDeIcono(entrada, 'accounts')" class="[--icon-size:20px]"
                 /></i>
                 <span data-slot="agenda-texto" class="grid min-w-0 flex-1">
-                  <span class="text-sm font-semibold break-words" [attr.title]="entrada.vencimiento.account.name">{{
-                    fachada.i18n.t('calendar.agenda.cardDue', { name: entrada.vencimiento.account.name })
-                  }}</span>
+                  <span
+                    class="text-sm font-semibold"
+                    [class]="tarjeta() ? 'truncate' : 'break-words'"
+                    [attr.title]="entrada.vencimiento.account.name"
+                    >{{ fachada.i18n.t('calendar.agenda.cardDue', { name: entrada.vencimiento.account.name }) }}</span
+                  >
                   <small class="text-muted-foreground">{{
                     fachada.i18n.t('calendar.agenda.dueOn', { date: fachada.fechaCorta(entrada.vencimiento.date) })
                   }}</small>
                 </span>
                 <span class="grid shrink-0 justify-items-end gap-1">
-                  <b class="text-destructive tabular-nums">{{
+                  <b class="text-destructive tabular-nums whitespace-nowrap">{{
                     fachada.store.money(
                       -fachada.store.balance(entrada.vencimiento.account),
                       entrada.vencimiento.account.currency
@@ -112,15 +119,18 @@ import { CalendarFachada, type EntradaDeAgenda } from '../calendar-fachada';
                 (click)="fachada.store.inspect('movement', entrada.movimiento.id)"
               >
                 <i
-                  class="grid size-10 shrink-0 place-items-center bg-accent text-primary not-italic"
+                  class="grid size-10 shrink-0 place-items-center not-italic"
+                  [class]="claseDeIcono(entrada, 'bg-accent text-primary')"
                   [class.rounded-full]="!tarjeta()"
                   [class.rounded-xl]="tarjeta()"
                   aria-hidden="true"
-                  ><fin-icon name="movements" class="[--icon-size:20px]"
+                  ><fin-icon [name]="nombreDeIcono(entrada, 'movements')" class="[--icon-size:20px]"
                 /></i>
                 @if (tarjeta()) {
                   <span data-slot="agenda-texto" class="grid min-w-0 flex-1">
-                    <span class="text-sm font-semibold break-words">{{ entrada.movimiento.description }}</span>
+                    <span class="truncate text-sm font-semibold" [attr.title]="entrada.movimiento.description">{{
+                      entrada.movimiento.description
+                    }}</span>
                     <small class="text-muted-foreground">{{ fachada.fechaCorta(entrada.movimiento.date) }}</small>
                   </span>
                 } @else {
@@ -130,7 +140,7 @@ import { CalendarFachada, type EntradaDeAgenda } from '../calendar-fachada';
                 }
                 <span class="grid shrink-0 justify-items-end gap-1">
                   <b
-                    class="tabular-nums"
+                    class="tabular-nums whitespace-nowrap"
                     [class.text-destructive]="entrada.movimiento.amount < 0"
                     [class.text-success]="entrada.movimiento.amount > 0"
                     >{{ fachada.store.money(entrada.movimiento.amount) }}</b
@@ -172,4 +182,11 @@ export class ObligacionesDeCalendarioComponent {
   readonly testidMas = input<string | null>(null);
   readonly textoVacio = input('');
   readonly tarjeta = input(false);
+
+  protected claseDeIcono(entrada: EntradaDeAgenda, clasicas: string): string {
+    return this.tarjeta() ? this.fachada.presentacionDe(entrada).tono : clasicas;
+  }
+  protected nombreDeIcono(entrada: EntradaDeAgenda, clasico: string): string {
+    return this.tarjeta() ? this.fachada.presentacionDe(entrada).icono : clasico;
+  }
 }

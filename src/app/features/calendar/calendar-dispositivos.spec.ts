@@ -32,11 +32,12 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
 }
 
 describe('Calendario por dispositivo', () => {
-  it('móvil: mes compacto con puntos, día elegido y recurrentes en hoja, sin botones de granularidad', async () => {
+  it('móvil: mes de la composición móvil con puntos, día elegido y recurrentes en hoja, sin botones de granularidad', async () => {
     const { raiz, hay } = await montar('compacto', 'movil');
 
     expect(hay('calendario-movil')).toBe(true);
-    expect(hay('calendario-mes-compacto')).toBe(true);
+    expect(hay('calendario-mes-movil')).toBe(true);
+    expect(hay('calendario-mes-compacto')).toBe(false);
     expect(hay('dia-elegido')).toBe(true);
     expect(hay('abrir-recurrentes')).toBe(true);
     expect(raiz.querySelector('[data-tour="calendario-vistas"]')).toBeNull();
@@ -44,10 +45,11 @@ describe('Calendario por dispositivo', () => {
     expect(hay('calendario-escritorio')).toBe(false);
   });
 
-  it('móvil: los estados vacíos usan el estado vacío dentro de su tarjeta y la acción de vista va a la cabecera', async () => {
+  it('móvil: el día vacío es una línea compacta, las obligaciones usan el estado vacío y la acción de vista va a la cabecera', async () => {
     const { raiz } = await montar('compacto', 'movil');
 
-    expect(raiz.querySelectorAll('[data-slot="dia-del-mes"] fin-empty').length).toBe(1);
+    expect(raiz.querySelectorAll('[data-slot="dia-del-mes"] [data-slot="dia-sin-movimientos"]').length).toBe(1);
+    expect(raiz.querySelectorAll('[data-slot="dia-del-mes"] fin-empty').length).toBe(0);
     expect(raiz.querySelectorAll('[data-slot="obligaciones"] fin-empty').length).toBeGreaterThanOrEqual(1);
     expect(raiz.querySelector('[data-slot="abrir-vista"]')).toBeNull();
   });

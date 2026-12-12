@@ -1,46 +1,54 @@
 import { Component, inject, input } from '@angular/core';
-import { EmptyStateComponent } from '@ui/empty-state/empty-state';
+import { MovimientosCompactosComponent } from '@shared/movements';
 import { FilaMovimientoComponent } from '@ui/fila-movimiento';
+import { IconComponent } from '@ui/icon/icon';
 import { CalendarFachada } from '../calendar-fachada';
 
 @Component({
   selector: 'app-dia-elegido',
-  imports: [EmptyStateComponent, FilaMovimientoComponent],
+  imports: [FilaMovimientoComponent, IconComponent, MovimientosCompactosComponent],
   host: { class: 'block min-w-0', 'data-slot': 'dia-elegido' },
   template: `
     <p class="mb-2 text-xs text-muted-foreground first-letter:uppercase">{{ fachada.tituloDelDiaElegido() }}</p>
     @if (!fachada.movimientosDelDiaElegido().length) {
-      @if (estadoVacio()) {
-        <fin-empty
-          class="[&>div]:min-h-0 [&>div]:p-2"
-          icon="calendar"
-          [title]="fachada.i18n.t('calendar.panel.empty')"
-          detail=""
-        />
+      @if (compacto()) {
+        <p class="flex min-h-11 items-center gap-2 text-sm text-muted-foreground" data-slot="dia-sin-movimientos">
+          <fin-icon name="calendar" class="shrink-0 [--icon-size:16px]" />{{ fachada.i18n.t('calendar.panel.empty') }}
+        </p>
       } @else {
         <p class="text-sm text-muted-foreground">{{ fachada.i18n.t('calendar.panel.empty') }}</p>
       }
     } @else {
-      <ul class="divide-y divide-border" data-slot="movimientos-del-dia">
-        @for (m of fachada.movimientosDelDiaElegido().slice(0, limite()); track m.id) {
-          <li>
-            <button
-              type="button"
-              class="block min-h-11 w-full rounded-lg text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              (click)="fachada.abrirMovimiento(fachada.store.selectedCalendarDate(), m.id)"
-            >
-              <fin-fila-movimiento
-                [descripcion]="m.description"
-                [categoria]="m.category"
-                [icono]="fachada.iconoDe(m.category)"
-                [color]="fachada.colorDe(m.category)"
-                [importe]="fachada.store.money(m.amount < 0 ? -m.amount : m.amount)"
-                [tipo]="m.amount < 0 ? 'gasto' : m.amount > 0 ? 'ingreso' : 'neutro'"
-              />
-            </button>
-          </li>
-        }
-      </ul>
+      @if (compacto()) {
+        <fin-movimientos-compactos
+          data-slot="movimientos-del-dia"
+          [movimientos]="fachada.movimientosDelDiaElegido()"
+          [maximo]="limite()"
+          [sinEncabezados]="true"
+          (abrir)="fachada.abrirMovimiento(fachada.store.selectedCalendarDate(), $event)"
+        />
+      } @else {
+        <ul class="divide-y divide-border" data-slot="movimientos-del-dia">
+          @for (m of fachada.movimientosDelDiaElegido().slice(0, limite()); track m.id) {
+            <li>
+              <button
+                type="button"
+                class="block min-h-11 w-full rounded-lg text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                (click)="fachada.abrirMovimiento(fachada.store.selectedCalendarDate(), m.id)"
+              >
+                <fin-fila-movimiento
+                  [descripcion]="m.description"
+                  [categoria]="m.category"
+                  [icono]="fachada.iconoDe(m.category)"
+                  [color]="fachada.colorDe(m.category)"
+                  [importe]="fachada.store.money(m.amount < 0 ? -m.amount : m.amount)"
+                  [tipo]="m.amount < 0 ? 'gasto' : m.amount > 0 ? 'ingreso' : 'neutro'"
+                />
+              </button>
+            </li>
+          }
+        </ul>
+      }
       @if (fachada.movimientosDelDiaElegido().length > limite()) {
         <button
           type="button"
@@ -57,5 +65,5 @@ import { CalendarFachada } from '../calendar-fachada';
 export class DiaElegidoComponent {
   protected readonly fachada = inject(CalendarFachada);
   readonly limite = input(1000);
-  readonly estadoVacio = input(false);
+  readonly compacto = input(false);
 }

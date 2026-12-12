@@ -34,14 +34,14 @@
     [class]="fachada.calendarView() === 'day' || fachada.calendarView() === 'week' ? 'h-[min(58dvh,480px)]' : ''"
     data-slot="calendario"
   >
-    <app-vista-de-calendario [compacto]="true" [columnasDelAnio]="3" />
+    <app-vista-de-calendario [compacto]="true" [movil]="true" [columnasDelAnio]="3" />
   </section>
 
   @if (fachada.calendarView() === 'month') {
   <section class="grid min-w-0 gap-1" data-slot="dia-del-mes">
     <fin-encabezado-seccion [titulo]="fachada.i18n.t('calendar.panel.label')" />
     <div class="rounded-card bg-card p-3 shadow-card">
-      <app-dia-elegido [limite]="3" [estadoVacio]="true" />
+      <app-dia-elegido [limite]="3" [compacto]="true" />
     </div>
   </section>
   }
@@ -98,6 +98,20 @@
       [ariaLabel]="fachada.i18n.t('calendar.nav.scaleAriaLabel')"
       estilo="acento"
     />
+    <div
+      role="group"
+      [attr.aria-label]="fachada.i18n.t('calendar.nav.goToDate')"
+      class="flex flex-wrap gap-2"
+      data-slot="chips-de-fecha"
+    >
+      <fin-chip-filtro data-tour="calendario-hoy" [activo]="chipActivo() === 'hoy'" (pulsado)="irAHoy()"
+        >{{ fachada.i18n.t('day.today') }}</fin-chip-filtro
+      >
+      <fin-chip-filtro [activo]="chipActivo() === 'otra'" (pulsado)="otraFecha.set(true)"
+        >{{ fachada.i18n.t('form.movement.date.other') }}</fin-chip-filtro
+      >
+    </div>
+    @if (chipActivo() === 'otra') {
     <fin-date-field
       data-tour="calendario-ir-a-fecha"
       [attr.aria-label]="fachada.i18n.t('calendar.nav.goToDate')"
@@ -105,12 +119,10 @@
       [ngModel]="fachada.store.selectedCalendarDate()"
       (ngModelChange)="fachada.irAFecha($event)"
     />
-    <button hlmBtn variant="outline" type="button" class="min-h-11" data-tour="calendario-hoy" (click)="irAHoy()">
-      {{ fachada.i18n.t('calendar.nav.today') }}
-    </button>
+    }
   </div>
 </fin-hoja>
 
 <fin-hoja [(abierta)]="hojaDeRecurrentes" [titulo]="fachada.i18n.t('calendar.recurring.title')">
-  <app-recurrentes-de-calendario />
+  <app-recurrentes-de-calendario [conEstadoVacio]="true" />
 </fin-hoja>

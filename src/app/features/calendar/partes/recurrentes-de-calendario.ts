@@ -1,11 +1,12 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { P } from '@core/session';
+import { EmptyStateComponent } from '@ui/empty-state/empty-state';
 import { CalendarFachada } from '../calendar-fachada';
 
 @Component({
   selector: 'app-recurrentes-de-calendario',
-  imports: [HlmButton],
+  imports: [HlmButton, EmptyStateComponent],
   host: { class: 'block min-w-0', 'data-slot': 'recurrentes' },
   template: `
     @if (fachada.recurrentesDelPeriodo().length) {
@@ -41,6 +42,14 @@ import { CalendarFachada } from '../calendar-fachada';
           </li>
         }
       </ul>
+    } @else if (conEstadoVacio()) {
+      <fin-empty
+        class="mb-4"
+        data-slot="recurrentes-vacio"
+        icon="repeat"
+        [title]="fachada.i18n.t('calendar.recurring.empty')"
+        detail=""
+      />
     } @else {
       <p class="mb-4 text-sm text-muted-foreground">{{ fachada.i18n.t('calendar.recurring.empty') }}</p>
     }
@@ -83,4 +92,5 @@ import { CalendarFachada } from '../calendar-fachada';
 export class RecurrentesDeCalendarioComponent {
   protected readonly fachada = inject(CalendarFachada);
   protected readonly P = P;
+  readonly conEstadoVacio = input(false);
 }
