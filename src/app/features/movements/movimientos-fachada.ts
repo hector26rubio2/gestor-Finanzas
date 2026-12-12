@@ -17,6 +17,7 @@ import {
   variacion,
 } from '@shared/historia';
 import { MovementsBookService } from '@shared/movements';
+import { compactMoney } from '@shared/utils';
 import { formatoDeTasaDeAhorro, resumenDeTotales } from '@shared/resumen-del-periodo';
 import { TABLE_ALL_FIELDS, TableFilter } from '@ui/data-table';
 import { TipoDeImporte, agruparPorDia } from '@ui/fila-movimiento';
@@ -28,6 +29,7 @@ import { esCuentaValida, esPeriodoValido } from './filtros-por-url';
 import {
   TipoFiltrado,
   categoriasFrecuentes,
+  cifraDelResumen,
   filtrarPorCategoria,
   filtrarPorTexto,
   filtrarPorTipo,
@@ -227,6 +229,16 @@ export class MovimientosFachada {
     { value: 'all', label: this.i18n.t('movements.filters.accountType.all') },
     ...this.store.data().accounts.map((cuenta) => ({ value: cuenta.id, label: cuenta.name })),
   ]);
+  readonly opcionesDeCuentaEnHoja = computed<readonly UiOption[]>(() => [
+    { value: 'all', label: this.i18n.t('movements.filters.allAccounts') },
+    ...this.store.data().accounts.map((cuenta) => ({ value: cuenta.id, label: cuenta.name })),
+  ]);
+  readonly categoriasDeLaHoja = computed(() => categoriasFrecuentes(this.movimientosCargados(), Infinity));
+  readonly categoriasDeLaHojaEnLista = computed(() => this.categoriasDeLaHoja().length > CATEGORIAS_EN_CHIPS);
+  readonly opcionesDeCategoriaEnHoja = computed<readonly UiOption[]>(() => [
+    { value: 'all', label: this.i18n.t('movements.chips.category.all') },
+    ...this.categoriasDeLaHoja().map((categoria) => ({ value: categoria, label: categoria })),
+  ]);
   readonly opcionesDeCategoria = computed<readonly UiOption[]>(() => [
     { value: 'all', label: this.i18n.t('movements.chips.category.all') },
     ...this.categoriasDeChips().map((categoria) => ({ value: categoria, label: categoria })),
@@ -248,6 +260,11 @@ export class MovimientosFachada {
   );
   readonly hastaMovil = computed(() =>
     Math.min(this.store.remoteMovementPage() * this.store.remoteMovementSize(), this.store.remoteMovementTotal()),
+  );
+
+  readonly cargadosMovil = computed(() => this.book.movementRows().length);
+  readonly hayMasMovil = computed(
+    () => this.store.remoteMovementCursor() !== null || this.cargadosMovil() < this.store.remoteMovementTotal(),
   );
 
   private temporizadorDeBusqueda: ReturnType<typeof setTimeout> | undefined;
@@ -313,6 +330,14 @@ export class MovimientosFachada {
     if (totalesExactos && (kpi === 'income' || kpi === 'expense')) return 'movements.kpi.selectionHint';
     if (kpi === 'records') return 'movements.kpi.selectionHint';
     return movementsKpiHintKey(kpi);
+  }
+
+  cifraDelResumen(valor: number): string {
+    return cifraDelResumen(
+      valor,
+      (v) => this.store.money(v),
+      (v) => compactMoney(v, this.store.preferences().locale),
+    );
   }
 
   elegirSeleccion(seleccion: SeleccionDePeriodo): void {
@@ -387,6 +412,10 @@ export class MovimientosFachada {
   loadMovementPage(page: number): void {
     if (page === 1) this.claveDelListado = this.claveActual();
     void this.book.loadMovementPage(page);
+  }
+  cargarMasMovil(): void {
+    if (this.book.movementsLoading() || !this.hayMasMovil()) return;
+    void this.book.cargarMasMovimientos();
   }
   changeMovementPageSize(size: number): void {
     this.book.changeMovementPageSize(size);

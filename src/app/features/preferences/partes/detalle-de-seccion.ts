@@ -29,7 +29,7 @@ import { SeccionDeTutorialComponent } from './seccion-de-tutorial';
   template: `
     @switch (seccion()) {
       @case ('appearance') {
-        <app-ajuste-de-temas />
+        <app-ajuste-de-temas [conSelectorDeModo]="conSelectorDeModo()" />
         <app-ajuste-de-idioma-y-fuente />
       }
       @case ('studio') {
@@ -65,4 +65,5 @@ import { SeccionDeTutorialComponent } from './seccion-de-tutorial';
 export class DetalleDeSeccionComponent {
   protected readonly fachada = inject(PreferencesFachada);
   readonly seccion = input.required<Seccion>();
+  readonly conSelectorDeModo = input(true);
 }

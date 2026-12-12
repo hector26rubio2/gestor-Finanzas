@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { P } from '@core/session';
 import { datosDe } from '@testing/datos-de-prueba';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
@@ -63,7 +64,7 @@ async function montar(permisos: string[]) {
   const montado = pruebaRender(InspectorComponent, {
     session: sesionDe().conCapacidad(P.patrimonio.ver, ...permisos),
     data: datosDe({ investments: [INVERSION] as never }),
-    providers: [provideRouter([{ path: '**', children: [] }]) as unknown as Provider],
+    providers: [provideRouter([{ path: '**', children: [] }]) as unknown as Provider, pantallaDe('expandido')],
     transport,
   });
   montado.store.inspector.set({ type: 'investment', id: 'inv-1' });

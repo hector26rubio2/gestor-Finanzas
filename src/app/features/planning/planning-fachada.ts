@@ -16,21 +16,24 @@ import {
   interesesComparados,
   lineaDeTiempoDeDeudas,
   mapaDeDeudas,
+  adaptarGraficaAMovil,
   saldosEnElTiempo,
 } from '@shared/proyecciones';
 import { compactMoney as formatCompactMoney } from '@shared/utils';
-import { ChartThemeService, type ChartOption } from '@ui/chart';
+import { ChartThemeService, type ChartOption, type GrupoDeMenuDeGrafica } from '@ui/chart';
+import { Pantalla } from '@ui/pantalla';
 import type { UiOption } from '@ui/select';
 import { SimuladorDePlanificacion } from './simulador';
+import { type CifraDeMetrica, cifraDeMetrica, valorVisibleDeMetrica } from './metricas';
+import { vistaDeMeta } from './vista-de-meta';
 import type { TipoDeVista } from '@core/api';
 import type { SegmentedOption } from '@ui/segmented';
 import type { IconName } from '@ui/icon';
 
 type PestanaDePlanificacion = 'Deudas' | 'Compra' | 'Vacaciones' | 'Inversión';
 
-export interface Metrica {
+export interface Metrica extends CifraDeMetrica {
   readonly label: string;
-  readonly value: string;
   readonly hint: string;
   readonly tono?: 'bien' | 'mal';
 }
@@ -39,9 +42,15 @@ export interface MetaDeAhorro {
   readonly clave: string;
   readonly nombre: string;
   readonly icono: IconName;
+  readonly tinte: string;
+  readonly color: string;
   readonly actual: string;
   readonly total: string;
   readonly porcentaje: number;
+  readonly definida: boolean;
+  readonly completa: boolean;
+  readonly faltan: string;
+  readonly fecha: string | null;
 }
 
 @Injectable()
@@ -51,39 +60,65 @@ export class PlanningFachada {
   readonly sim = inject(SimuladorDePlanificacion);
   private readonly capabilities = inject(CAPABILITIES);
   private readonly temaGrafica = inject(ChartThemeService);
+  private readonly pantalla = inject(Pantalla);
+  readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
   readonly vistaPrincipal = signal<'presupuesto' | 'metas'>('presupuesto');
   readonly simuladorAbierto = signal(false);
   readonly opcionesPrincipales = computed<readonly SegmentedOption[]>(() => [
     { value: 'presupuesto', label: this.i18n.t('planning.overview.budget') },
     { value: 'metas', label: this.i18n.t('planning.overview.goals') },
   ]);
-  readonly avanceDeMeta = computed(() => {
-    const total = this.sim.metaMonto();
-    return total > 0 ? Math.min(100, Math.round((this.sim.metaAhorroInicial() / total) * 100)) : 0;
-  });
-  readonly avanceDeInversion = computed(() => {
-    const total = this.sim.inversion().valorFinal;
-    return total > 0 ? Math.min(100, Math.round((this.sim.valorInvertido() / total) * 100)) : 0;
+  readonly metasDeAhorro = computed<readonly MetaDeAhorro[]>(() => {
+    const locale = this.store.preferences().locale;
+    const vacaciones = vistaDeMeta({
+      actual: this.sim.metaAhorroInicial(),
+      total: this.sim.metaMonto(),
+      fechaObjetivo: this.sim.metaFecha(),
+      locale,
+    });
+    const inversion = vistaDeMeta({
+      actual: this.sim.valorInvertido(),
+      total: this.sim.inversion().valorFinal,
+      fechaObjetivo: this.sim.inversionFecha(),
+      locale,
+    });
+    return [
+      {
+        clave: 'vacaciones',
+        nombre: this.i18n.t('planning.tab.vacation'),
+        icono: 'travel',
+        tinte: 'bg-info-soft text-primary',
+        color: 'var(--primary)',
+        actual: this.money(this.sim.metaAhorroInicial()),
+        total: this.money(this.sim.metaMonto()),
+        porcentaje: vacaciones.porcentaje,
+        definida: vacaciones.definida,
+        completa: vacaciones.completa,
+        faltan: this.money(vacaciones.faltan),
+        fecha: vacaciones.fecha,
+      },
+      {
+        clave: 'inversion',
+        nombre: this.i18n.t('planning.tab.investment'),
+        icono: 'portfolio',
+        tinte: 'bg-success-soft text-success',
+        color: 'var(--success)',
+        actual: this.money(this.sim.valorInvertido()),
+        total: this.money(this.sim.inversion().valorFinal),
+        porcentaje: inversion.porcentaje,
+        definida: inversion.definida,
+        completa: inversion.completa,
+        faltan: this.money(inversion.faltan),
+        fecha: inversion.fecha,
+      },
+    ];
   });
 
-  readonly metasDeAhorro = computed<readonly MetaDeAhorro[]>(() => [
-    {
-      clave: 'vacaciones',
-      nombre: this.i18n.t('planning.tab.vacation'),
-      icono: 'travel',
-      actual: this.money(this.sim.metaAhorroInicial()),
-      total: this.money(this.sim.metaMonto()),
-      porcentaje: this.avanceDeMeta(),
-    },
-    {
-      clave: 'inversion',
-      nombre: this.i18n.t('planning.tab.investment'),
-      icono: 'portfolio',
-      actual: this.money(this.sim.valorInvertido()),
-      total: this.money(this.sim.inversion().valorFinal),
-      porcentaje: this.avanceDeInversion(),
-    },
-  ]);
+  readonly adelantoDelSimulador = computed(() => {
+    const mes = this.sim.escenario().mesSinDeudas;
+    if (!this.sim.hayDeudas() || mes === null) return null;
+    return this.i18n.t('planning.sim.entry.debtFree', { month: this.sim.etiquetaDeMes(mes) });
+  });
 
   readonly planningTabs: readonly PestanaDePlanificacion[] = ['Deudas', 'Compra', 'Vacaciones', 'Inversión'];
   private readonly planningTabLabels: Record<PestanaDePlanificacion, string> = {
@@ -138,6 +173,9 @@ export class PlanningFachada {
   compactMoney(valor: number): string {
     return formatCompactMoney(valor, this.store.preferences().locale);
   }
+  valorDeMetrica(metrica: Metrica): string {
+    return valorVisibleDeMetrica(metrica, this.movil(), (valor) => this.compactMoney(valor));
+  }
   numero(valor: unknown): number {
     const convertido = Number(valor);
     return Number.isFinite(convertido) ? Math.max(0, convertido) : 0;
@@ -168,8 +206,29 @@ export class PlanningFachada {
     })),
   );
   private conVista(opcion: ChartOption): ChartOption {
-    return conVista(opcion, this.sim.vista());
+    return this.paraPantalla(conVista(opcion, this.sim.vista()));
   }
+  private paraPantalla(opcion: ChartOption): ChartOption {
+    return this.movil() ? adaptarGraficaAMovil(opcion, { compactar: (valor) => this.compactMoney(valor) }) : opcion;
+  }
+
+  readonly gruposDeVista = computed<readonly GrupoDeMenuDeGrafica[]>(() => [
+    {
+      titulo: this.i18n.t('planning.sim.view.label'),
+      opciones: this.vistas(),
+      valor: this.sim.vista(),
+      cambiar: (valor) => this.sim.vista.set(valor as VistaDeGrafica),
+    },
+  ]);
+  readonly gruposDeComparacion = computed<readonly GrupoDeMenuDeGrafica[]>(() => [
+    ...this.gruposDeVista(),
+    {
+      titulo: this.i18n.t('planning.sim.compare.measure'),
+      opciones: this.medidas(),
+      valor: this.sim.medidaDeComparacion(),
+      cambiar: (valor) => this.sim.medidaDeComparacion.set(valor as MedidaDeComparacion),
+    },
+  ]);
 
   readonly graficaDeSaldos = computed(() =>
     this.conVista(saldosEnElTiempo(this.sim.base(), this.sim.escenario(), this.sim.eventos(), this.entorno())),
@@ -184,12 +243,14 @@ export class PlanningFachada {
   );
   readonly graficaDeCuotas = computed(() => this.conVista(cuotasPorMes(this.sim.escenario(), this.entorno())));
   readonly graficaDeIntereses = computed(() =>
-    interesesComparados(this.sim.base(), this.sim.escenario(), this.entorno()),
+    this.paraPantalla(interesesComparados(this.sim.base(), this.sim.escenario(), this.entorno())),
   );
   readonly graficaDeLineaDeTiempo = computed(() =>
-    lineaDeTiempoDeDeudas(this.sim.base(), this.sim.escenario(), this.entorno()),
+    this.paraPantalla(lineaDeTiempoDeDeudas(this.sim.base(), this.sim.escenario(), this.entorno())),
   );
-  readonly graficaDeMapa = computed(() => mapaDeDeudas(this.sim.deudasDelEscenario(), this.entorno()));
+  readonly graficaDeMapa = computed(() =>
+    this.paraPantalla(mapaDeDeudas(this.sim.deudasDelEscenario(), this.entorno())),
+  );
   readonly graficaDeFlujo = computed(() =>
     this.conVista(flujoYMeta(this.sim.escenario(), this.sim.metaMonto(), this.entorno())),
   );
@@ -208,17 +269,17 @@ export class PlanningFachada {
         return [
           {
             label: t('planning.sim.metric.purchaseInstallment'),
-            value: this.money(sim.cuotaDeLaCompra()),
+            ...cifraDeMetrica(sim.cuotaDeLaCompra(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.purchaseInstallmentHint', { n: sim.compraCuotas() }),
           },
           {
             label: t('planning.sim.metric.purchaseInterest'),
-            value: this.money(serie?.interesTotal ?? 0),
+            ...cifraDeMetrica(serie?.interesTotal ?? 0, (valor) => this.money(valor)),
             hint: t('planning.sim.metric.purchaseInterestHint'),
           },
           {
             label: t('planning.sim.metric.minFreeCash'),
-            value: this.money(sim.flujoLibreMinimo()),
+            ...cifraDeMetrica(sim.flujoLibreMinimo(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.versus', { amount: this.money(sim.flujoLibreMinimoBase()) }),
             tono: sim.flujoLibreMinimo() < 0 ? 'mal' : 'bien',
           },
@@ -233,12 +294,12 @@ export class PlanningFachada {
         return [
           {
             label: t('planning.sim.metric.goal'),
-            value: this.money(sim.metaMonto()),
+            ...cifraDeMetrica(sim.metaMonto(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.goalHint', { n: sim.mesesAlaMeta() }),
           },
           {
             label: t('planning.sim.metric.goalMissing'),
-            value: this.money(sim.faltaParaLaMeta()),
+            ...cifraDeMetrica(sim.faltaParaLaMeta(), (valor) => this.money(valor)),
             hint:
               sim.faltaParaLaMeta() === 0
                 ? t('planning.sim.metric.goalMissingDone')
@@ -246,12 +307,12 @@ export class PlanningFachada {
           },
           {
             label: t('planning.sim.metric.neededSaving'),
-            value: this.money(sim.aporteNecesarioMeta()),
+            ...cifraDeMetrica(sim.aporteNecesarioMeta(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.neededSavingHint'),
           },
           {
             label: t('planning.sim.metric.avgFreeCash'),
-            value: this.money(sim.flujoLibrePromedio()),
+            ...cifraDeMetrica(sim.flujoLibrePromedio(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.avgFreeCashHint'),
             tono: sim.flujoLibrePromedio() >= sim.aporteNecesarioMeta() ? 'bien' : 'mal',
           },
@@ -266,17 +327,17 @@ export class PlanningFachada {
         return [
           {
             label: t('planning.sim.metric.finalValue'),
-            value: this.money(inversion.valorFinal),
+            ...cifraDeMetrica(inversion.valorFinal, (valor) => this.money(valor)),
             hint: t('planning.sim.metric.finalValueHint', { n: sim.mesesDeInversion() }),
           },
           {
             label: t('planning.sim.metric.contributed'),
-            value: this.money(inversion.aportadoFinal),
+            ...cifraDeMetrica(inversion.aportadoFinal, (valor) => this.money(valor)),
             hint: t('planning.sim.metric.contributedHint'),
           },
           {
             label: t('planning.sim.metric.yield'),
-            value: this.money(inversion.rendimiento),
+            ...cifraDeMetrica(inversion.rendimiento, (valor) => this.money(valor)),
             hint: t('planning.sim.metric.yieldHint', { rate: sim.inversionTasa() }),
             tono: 'bien',
           },
@@ -286,7 +347,7 @@ export class PlanningFachada {
         return [
           {
             label: t('planning.sim.metric.totalDebt'),
-            value: this.money(sim.deudaTotal()),
+            ...cifraDeMetrica(sim.deudaTotal(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.monthlyNow', { amount: this.money(sim.cuotaDelPrimerMes()) }),
           },
           {
@@ -296,13 +357,13 @@ export class PlanningFachada {
           },
           {
             label: t('planning.sim.metric.interestSaved'),
-            value: this.money(sim.interesAhorrado()),
+            ...cifraDeMetrica(sim.interesAhorrado(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.interestTotal', { amount: this.money(sim.escenario().interesTotal) }),
             tono: sim.interesAhorrado() >= 0 ? 'bien' : 'mal',
           },
           {
             label: t('planning.sim.metric.neededPayment'),
-            value: this.money(sim.cuotaNecesaria()),
+            ...cifraDeMetrica(sim.cuotaNecesaria(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.neededPaymentHint', { n: sim.mesesAlObjetivo() }),
           },
         ];

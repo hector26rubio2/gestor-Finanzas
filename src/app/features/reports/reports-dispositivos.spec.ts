@@ -41,15 +41,15 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
 }
 
 describe('Reportes por dispositivo', () => {
-  it('móvil: chips de rango, reportes en carrusel con ingresos vs gastos primero y botón de exportar', async () => {
+  it('móvil: chips de rango, ingresos vs gastos primero y resto como lista de accesos', async () => {
     const { raiz, hay } = await montar('compacto', 'movil');
 
     expect(hay('reportes-movil')).toBe(true);
     expect(hay('rango')).toBe(true);
-    const paginas = raiz.querySelectorAll('fin-carrusel-paginas [finPagina]');
-    expect(paginas.length).toBe(6);
-    expect(paginas[0].querySelector('[data-reporte="ingresos"]')).not.toBeNull();
-    expect(hay('exportar')).toBe(true);
+    expect(raiz.querySelector('[data-reporte="ingresos"]')).not.toBeNull();
+    expect(raiz.querySelectorAll('[data-slot="mas-reportes"] button').length).toBe(5);
+    expect(raiz.querySelector('[data-slot="accion-de-cabecera"]')).toBeNull();
+    expect(hay('exportar')).toBe(false);
     expect(raiz.querySelectorAll('[data-slot="rango"] button').length).toBe(4);
     expect(hay('reportes-escritorio')).toBe(false);
   });

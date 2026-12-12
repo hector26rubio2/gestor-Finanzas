@@ -6,18 +6,23 @@ import { VALUATION_SOURCE } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session';
 import { AppStore, CAPABILITIES, CatalogCommands } from '@core/state';
+import { ChipsDeCuentaComponent } from '@features/movement-form/core-fields/chips-de-cuenta';
+import { FechaConChipsComponent } from '@features/movement-form/fecha-con-chips';
 import { DateFieldComponent } from '@ui/date-field';
 import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';
 import { MontoInputDirective } from '@ui/monto-input';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
+import { Pantalla } from '@ui/pantalla';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { type DatosDeValorizacion, esquemaDeValorizacion } from './investment-valuation.schema';
 
 @Component({
   selector: 'fin-investment-valuation',
   imports: [
+    ChipsDeCuentaComponent,
     DateFieldComponent,
+    FechaConChipsComponent,
     FieldComponent,
     FormField,
     FormRoot,
@@ -36,6 +41,8 @@ export class InvestmentValuationComponent {
   private readonly commands = inject(CatalogCommands);
   readonly store = inject(AppStore);
   readonly i18n = inject(I18nService);
+  private readonly pantalla = inject(Pantalla);
+  readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
   readonly error = signal('');
   readonly investmentId = this.store.form()?.targetId ?? '';
   readonly investment = computed(() => this.store.data().investments.find((item) => item.id === this.investmentId));
@@ -56,6 +63,14 @@ export class InvestmentValuationComponent {
     { value: String(VALUATION_SOURCE.statement), label: this.i18n.t('form.investment.valuation.source.statement') },
     { value: String(VALUATION_SOURCE.manual), label: this.i18n.t('form.investment.valuation.source.manual') },
   ]);
+
+  elegirFecha(fecha: string): void {
+    this.modelo.update((modelo) => ({ ...modelo, date: fecha }));
+  }
+
+  elegirFuente(fuente: string): void {
+    this.modelo.update((modelo) => ({ ...modelo, source: fuente }));
+  }
 
   mensaje(campo: FieldTree<unknown>): string {
     const estado = campo();

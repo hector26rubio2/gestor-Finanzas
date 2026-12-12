@@ -140,6 +140,18 @@ export class ChartComponent implements OnDestroy {
     });
   }
 
+  descargar(nombre: string): void {
+    if (!this.grafica) return;
+    const enlace = document.createElement('a');
+    enlace.href = this.grafica.getDataURL({
+      type: 'png',
+      pixelRatio: 2,
+      backgroundColor: this.tema.palette().surface,
+    });
+    enlace.download = `${nombre}.png`;
+    enlace.click();
+  }
+
   protected alternarTabla(): void {
     this.tablaPedida.update((pedida) => !pedida);
   }

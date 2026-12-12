@@ -12,6 +12,13 @@ const PASTILLA: Readonly<Record<TonoDeIndicador, string>> = {
   aviso: 'bg-warning-soft text-warning',
 };
 
+const FONDO: Readonly<Record<TonoDeIndicador, string>> = {
+  acento: 'bg-accent',
+  exito: 'bg-success-soft',
+  peligro: 'bg-danger-soft',
+  aviso: 'bg-warning-soft',
+};
+
 const TRAZO: Readonly<Record<TonoDeIndicador, string>> = {
   acento: 'text-primary',
   exito: 'text-success',
@@ -29,7 +36,7 @@ const ALTO_DE_MINIGRAFICA = 44;
   host: {
     'data-slot': 'indicador',
     '[attr.data-disposicion]': 'disposicion()',
-    class: 'block min-w-0 rounded-card border border-border bg-card p-3.5 text-foreground shadow-card @container',
+    '[class]': 'aspecto()',
   },
   template: `
     <div
@@ -39,7 +46,7 @@ const ALTO_DE_MINIGRAFICA = 44;
     >
       @if (disposicion() === 'apilada') {
         <div class="flex min-w-0 items-center gap-2">
-          <span class="grid size-8 shrink-0 place-items-center rounded-full" [class]="pastilla()">
+          <span class="grid size-8 shrink-0 place-items-center rounded-full bg-card/70" [class]="trazo()">
             <fin-icon [name]="icono()" class="[--icon-size:16px]" />
           </span>
           <span class="min-w-0 truncate text-xs font-semibold">{{ etiqueta() }}</span>
@@ -123,6 +130,12 @@ export class IndicadorComponent {
   readonly alto = ALTO_DE_MINIGRAFICA;
 
   readonly pastilla = computed(() => PASTILLA[this.tono()]);
+  readonly aspecto = computed(() => {
+    const base = 'block min-w-0 rounded-card p-3.5 text-foreground @container';
+    return this.disposicion() === 'apilada'
+      ? `${base} ${FONDO[this.tono()]}`
+      : `${base} border border-border bg-card shadow-card`;
+  });
   readonly trazo = computed(() => TRAZO[this.tono()]);
   readonly rutas = computed(() => rutasDeMinigrafica(this.serie(), this.ancho, this.alto));
   readonly mejora = computed(() => {

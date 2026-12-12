@@ -13,6 +13,11 @@ export const CIFRA_OCULTA = '••••••';
     class: 'relative block min-w-0 overflow-hidden rounded-card bg-hero p-5 text-white shadow-hero',
   },
   template: `
+    <div
+      class="pointer-events-none absolute -top-10 -right-8 size-36 rounded-full bg-white/10"
+      aria-hidden="true"
+    ></div>
+    <div class="pointer-events-none absolute top-8 -right-3 size-20 rounded-full bg-white/10" aria-hidden="true"></div>
     <div class="relative flex items-start justify-between gap-3">
       <p class="min-w-0 text-sm font-medium text-white/75">{{ etiqueta() }}</p>
       @if (ocultable()) {

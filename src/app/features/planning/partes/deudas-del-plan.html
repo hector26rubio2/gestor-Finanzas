@@ -1,19 +1,90 @@
 <div class="grid gap-2">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <h3 class="text-xs font-semibold">{{ i18n.t('planning.sim.debts') }}</h3>
+    <h3 class="text-xs font-semibold" [class.sr-only]="movil()">{{ i18n.t('planning.sim.debts') }}</h3>
     <button
       data-tour="planificacion-agregar-deuda"
       hlmBtn
       variant="outline"
       size="sm"
       type="button"
-      class="max-[599px]:min-h-11"
+      class="max-[599px]:min-h-11 max-[599px]:rounded-full max-[599px]:px-4 max-[599px]:text-primary"
       (click)="sim.agregarDeuda()"
     >
       {{ i18n.t('planning.sim.debt.add') }}
     </button>
   </div>
-  @for (deuda of sim.deudasReales(); track deuda.id) {
+  @for (deuda of sim.deudasReales(); track deuda.id) { @if (movil()) {
+  <article
+    class="grid rounded-card border border-border bg-card"
+    [class.opacity-60]="sim.excluidas().has(deuda.id)"
+    data-slot="deuda-movil"
+  >
+    <div class="flex min-h-14 items-center gap-1 ps-3">
+      <button
+        type="button"
+        class="flex min-h-14 min-w-0 flex-1 items-center gap-2 text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        [attr.aria-expanded]="abiertas().has(deuda.id)"
+        [attr.aria-controls]="'deuda-' + deuda.id"
+        (click)="alternarAbierta(deuda.id)"
+      >
+        <span class="grid min-w-0 flex-1">
+          <span class="truncate text-sm font-semibold" [title]="deuda.nombre">{{ deuda.nombre }}</span>
+          <small class="truncate text-xs text-muted-foreground"
+            >{{ i18n.t('planning.sim.kind.' + deuda.tipo) }} · {{ money(sim.ajustes()[deuda.id]?.saldo ?? deuda.saldo)
+            }}</small
+          >
+        </span>
+        <fin-icon
+          name="chevronDown"
+          class="flex-none text-muted-foreground transition-transform [--icon-size:18px]"
+          [class.rotate-180]="abiertas().has(deuda.id)"
+        />
+      </button>
+      <div class="grid min-h-14 flex-none place-items-center px-3">
+        <hlm-switch
+          [checked]="!sim.excluidas().has(deuda.id)"
+          [aria-label]="deuda.nombre"
+          (checkedChange)="sim.alternarDeuda(deuda.id, $event)"
+        />
+      </div>
+    </div>
+    @if (abiertas().has(deuda.id) && !sim.excluidas().has(deuda.id)) {
+    <div class="grid grid-cols-2 gap-2 px-3 pb-3" [id]="'deuda-' + deuda.id">
+      <fin-field [label]="i18n.t('planning.sim.field.balance')" [full]="true">
+        <input
+          hlmInput
+          finMonto
+          min="0"
+          [ngModel]="sim.ajustes()[deuda.id]?.saldo ?? deuda.saldo"
+          (ngModelChange)="sim.ajustar(deuda.id, { saldo: numero($event) })"
+        />
+      </fin-field>
+      <fin-field [label]="i18n.t('planning.sim.field.rateShort')">
+        <input
+          hlmInput
+          type="number"
+          min="0"
+          step="0.05"
+          [ngModel]="sim.ajustes()[deuda.id]?.tasaMensual ?? deuda.tasaMensual"
+          (ngModelChange)="sim.ajustar(deuda.id, { tasaMensual: numero($event) })"
+        />
+      </fin-field>
+      <fin-field [label]="i18n.t('planning.sim.field.installments')">
+        <input
+          hlmInput
+          type="number"
+          min="1"
+          [ngModel]="sim.ajustes()[deuda.id]?.cuotas ?? deuda.cuotas"
+          (ngModelChange)="sim.ajustar(deuda.id, { cuotas: numero($event) || 1 })"
+        />
+      </fin-field>
+      @if (!deuda.tasaConocida) {
+      <small class="col-span-full text-xs text-muted-foreground">{{ i18n.t('planning.sim.debt.assumedRate') }}</small>
+      }
+    </div>
+    }
+  </article>
+  } @else {
   <article class="grid gap-2 rounded-md border border-border p-2.5" [class.opacity-50]="sim.excluidas().has(deuda.id)">
     <label
       class="flex min-w-0 items-center gap-2 text-xs font-medium [&_button[role=checkbox]]:size-6 pointer-coarse:[&_button[role=checkbox]]:size-11"
@@ -61,7 +132,7 @@
     <small class="text-xs text-muted-foreground">{{ i18n.t('planning.sim.debt.assumedRate') }}</small>
     } }
   </article>
-  } @for (deuda of sim.hipoteticas(); track deuda.id) {
+  } } @for (deuda of sim.hipoteticas(); track deuda.id) {
   <article class="grid gap-2 rounded-md border border-dashed border-primary/50 p-2.5">
     <div class="flex items-center gap-2">
       <input
@@ -82,8 +153,8 @@
         {{ i18n.t('planning.sim.remove') }}
       </button>
     </div>
-    <div class="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.8fr)] items-end gap-2">
-      <fin-field [label]="i18n.t('planning.sim.field.balance')">
+    <div class="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.8fr)] items-end gap-2 max-[599px]:grid-cols-2">
+      <fin-field [label]="i18n.t('planning.sim.field.balance')" class="max-[599px]:col-span-full">
         <input
           hlmInput
           finMonto

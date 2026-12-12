@@ -8,7 +8,7 @@
 ></fin-detalle>
 }
 <ng-template #inspector
-  ><section class="flex flex-col gap-4">
+  ><section class="flex flex-col gap-4 max-[599px]:flex-1">
     @if (origenDelMovimiento.cuentaDeOrigen(); as cuenta) {
     <button hlmBtn variant="outline" size="sm" class="self-start" type="button" (click)="origenDelMovimiento.volver()">
       {{ i18n.t('workspace.inspector.backTo', { name: cuenta.name }) }}
@@ -18,12 +18,13 @@
       <div class="flex flex-col items-center gap-3 min-[700px]:items-stretch">
         <fin-bank-card
           class="w-full max-w-[320px] min-[700px]:max-w-none"
-          [color]="a.color ?? 'var(--accent)'"
+          [color]="a.color ?? (esMovil() ? 'var(--hero-gradient)' : 'var(--accent)')"
           [typeLabel]="typeCardLabel(a.type)"
           [numberLabel]="a.lastFour ? '•••• •••• •••• ' + a.lastFour : ''"
           [name]="a.name"
           [balanceLabel]="a.type === 'credit' ? i18n.t('accounts.cards.debtLabel') : i18n.t('accounts.cards.balanceLabel')"
           [balance]="store.money(displayBalance(a))"
+          [currency]="esMovil() ? a.currency : ''"
         />
         @if (store.inspector()?.type === 'card') {
         <ng-container *ngTemplateOutlet="extractoCompacto" />
@@ -40,17 +41,30 @@
       </dl>
       }
     </div>
-    } @else {
+    } @else if (!inversionEnMovil()) {
     <div class="flex flex-col gap-4">
       <div class="min-w-0 flex-1">
         @if (store.inspector()?.type === 'movement') {
-        <p class="line-clamp-2 text-lg font-semibold break-words text-foreground" data-slot="concepto">
-          {{ inspectorSubtitle() }}
-        </p>
-        <span
-          class="block max-w-full text-[2rem] leading-tight font-bold text-primary tabular-nums [overflow-wrap:anywhere]"
-          >{{ inspectorAmount() }}</span
-        >
+        <div class="flex items-start gap-3" data-slot="cabecera-de-movimiento">
+          <fin-icono-de-movimiento
+            [clase]="claseDelMovimiento()"
+            [icono]="iconoDeCategoria()"
+            [color]="colorDeCategoria()"
+            [cuadrado]="true"
+            [grande]="true"
+          />
+          <div class="min-w-0 flex-1">
+            <p class="line-clamp-2 text-lg font-semibold break-words text-foreground" data-slot="concepto">
+              {{ inspectorSubtitle() }}
+            </p>
+            <span
+              data-slot="monto-del-movimiento"
+              class="block max-w-full text-[2rem] leading-tight font-bold tabular-nums [overflow-wrap:anywhere]"
+              [class]="colorDelMonto()"
+              >{{ inspectorAmount() }}</span
+            >
+          </div>
+        </div>
         } @else {
         <span class="block max-w-full text-[2rem] font-bold text-primary [overflow-wrap:anywhere]"
           >{{ inspectorAmount() }}</span
@@ -75,6 +89,14 @@
           {{ i18n.t('workspace.recent.seeAll') }}
         </button>
       </div>
+      @if (esMovil()) {
+      <fin-movimientos-compactos
+        [movimientos]="recientes.movimientos()"
+        [maximo]="cantidadDeRecientes"
+        [cargando]="recientes.cargando()"
+        (abrir)="origenDelMovimiento.abrirMovimiento($event)"
+      />
+      } @else {
       <ul class="-mx-2 divide-y divide-border">
         @for (m of recientes.movimientos(); track m.id) {
         <li>
@@ -98,8 +120,22 @@
         </li>
         }
       </ul>
+      }
     </section>
-    } @if (store.inspector()?.type === 'investment') {
+    } @if (inversionEnMovil() && selectedInvestment(); as inversion) {
+    <fin-inspector-inversion-movil
+      [inversion]="inversion"
+      [datos]="datosDeInversionMovil()"
+      [operaciones]="historialDeInversion.operaciones()"
+      [valorizaciones]="historialDeInversion.valorizaciones()"
+      [fallo]="historialDeInversion.fallo()"
+      [puedeEditar]="can(P.patrimonio.inversiones.editar)"
+      [puedeReversar]="puedeReversarInversion()"
+      (editar)="editSelectedInvestment()"
+      (reversarOperacion)="askReverseInvestmentOperation($event)"
+      (anularValorizacion)="askVoidInvestmentValuation($event)"
+    />
+    } @else if (store.inspector()?.type === 'investment') {
     <section
       data-tour="detalle-operaciones"
       class="grid gap-2"
@@ -242,11 +278,17 @@
     </section>
     }
     <footer
-      [attr.data-slot]="isAccountInspector() ? 'acciones-del-detalle' : null"
+      [attr.data-slot]="
+        isAccountInspector() || store.inspector()?.type === 'movement' || inversionEnMovil() ? 'acciones-del-detalle' : null
+      "
       [class]="
         isAccountInspector()
-          ? 'sticky bottom-0 z-10 -mx-6 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] flex flex-wrap gap-2 border-t border-border bg-card px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] empty:hidden'
-          : 'mt-[22px] flex flex-wrap gap-2'
+          ? 'sticky bottom-0 z-10 max-[599px]:mt-auto -mx-6 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] flex flex-wrap gap-2 border-t border-border bg-card px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] empty:hidden'
+          : inversionEnMovil()
+            ? 'sticky bottom-0 z-10 mt-auto -mx-6 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] grid grid-cols-2 gap-2 border-t border-border bg-card px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] [&>button]:h-11 [&>button]:min-h-11 [&>button]:whitespace-normal [&>button]:text-balance'
+          : store.inspector()?.type === 'movement'
+            ? 'mt-[22px] flex flex-wrap gap-2 max-[599px]:sticky max-[599px]:mt-auto max-[599px]:bottom-0 max-[599px]:z-10 max-[599px]:-mx-6 max-[599px]:-mb-[calc(1.5rem+env(safe-area-inset-bottom))] max-[599px]:border-t max-[599px]:border-border max-[599px]:bg-card max-[599px]:px-6 max-[599px]:pt-3 max-[599px]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-[599px]:[&>button]:h-auto max-[599px]:[&>button]:py-2 max-[599px]:[&>button]:whitespace-normal max-[599px]:[&>button]:text-balance'
+            : 'mt-[22px] flex flex-wrap gap-2'
       "
     >
       @if (store.inspector()?.type === 'movement') { @if (can(P.movimientos.editar)) {
@@ -288,22 +330,32 @@
         <fin-icon name="edit" /> {{ i18n.t('workspace.actions.edit') }}
       </button>
       } @if (store.inspector()?.type === 'investment' && can(P.patrimonio.inversiones.editar)) {
-      <button data-tour="detalle-operacion" hlmBtn class="min-h-11 flex-1 basis-[9rem]" (click)="registrarOperacion()">
-        {{ i18n.t('workspace.actions.registerOperation') }}
+      <button
+        data-tour="detalle-operacion"
+        hlmBtn
+        class="min-h-11 flex-1 basis-[9rem]"
+        [attr.aria-label]="inversionEnMovil() ? i18n.t('workspace.actions.registerOperation') : null"
+        (click)="registrarOperacion()"
+      >
+        {{ i18n.t(inversionEnMovil() ? 'workspace.actions.registerOperationShort' :
+        'workspace.actions.registerOperation') }}
       </button>
       <button
         data-tour="detalle-valorizacion"
         hlmBtn
         variant="outline"
         class="min-h-11 flex-1 basis-[9rem]"
+        [attr.aria-label]="inversionEnMovil() ? i18n.t('workspace.actions.registerValuation') : null"
         (click)="registrarValorizacion()"
       >
-        {{ i18n.t('workspace.actions.registerValuation') }}
+        {{ i18n.t(inversionEnMovil() ? 'workspace.actions.registerValuationShort' :
+        'workspace.actions.registerValuation') }}
       </button>
+      @if (!inversionEnMovil()) {
       <button hlmBtn variant="outline" class="min-h-11 flex-1 basis-[9rem]" (click)="editSelectedInvestment()">
         <fin-icon name="edit" /> {{ i18n.t('workspace.actions.edit') }}
       </button>
-      } @if (store.inspector()?.type === 'card' && !store.cardPaymentMode() && can(P.movimientos.pagos.crear)) {
+      } } @if (store.inspector()?.type === 'card' && !store.cardPaymentMode() && can(P.movimientos.pagos.crear)) {
       <button
         data-tour="detalle-abonar"
         hlmBtn

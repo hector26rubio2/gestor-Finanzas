@@ -29,7 +29,7 @@ import { DatosDelTablero } from './dashboard-datos';
 import { estadoDe } from '@shared/tablero/kpi-ranges';
 import { construirKpisFijos } from './kpis/kpis-fijos';
 import { EdicionDeWidgets, esGenerico } from './widgets/edicion-de-widgets';
-import { OpcionesDeGraficas, TIPOS_DEL_MOTOR } from '@shared/graficas';
+import { OpcionesDeGraficas, TIPOS_DEL_MOTOR, hayValoresNoNulos } from '@shared/graficas';
 
 const KPI_HEIGHT = 120;
 const PRESUPUESTOS_VISIBLES = 5;
@@ -493,6 +493,10 @@ export class DashboardFachada extends DashboardKpis {
       ? tramosSemanales(puntos, (inicio, fin) => this.i18n.t('summary.flow.week', { start: inicio, end: fin }))
       : tramosDirectos(puntos);
   });
+  readonly flujoConDatos = computed(() =>
+    hayValoresNoNulos(this.tramos().flatMap((tramo) => [tramo.ingresos, tramo.gastos, tramo.saldo])),
+  );
+  readonly tendenciaConDatos = computed(() => hayValoresNoNulos(this.timeline().map((punto) => punto.expense)));
   readonly tituloDelFlujo = computed(() =>
     this.i18n.t(this.periodo.scale() === 'month' ? 'summary.flow.title' : 'summary.flow.titleDirect'),
   );

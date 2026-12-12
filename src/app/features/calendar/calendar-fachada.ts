@@ -1,5 +1,5 @@
 import { Injectable, inject, computed, signal } from '@angular/core';
-import { ordenarAgenda } from './agenda';
+import { ordenarAgenda, presentacionDeEntrada } from './agenda';
 import { fechaDeHoy } from './fecha-de-hoy';
 import { firstValueFrom } from 'rxjs';
 import { ApiProjectedOccurrence, ApiRecurrence, FinanceApiClient } from '@core/api';
@@ -7,7 +7,7 @@ import { P } from '@core/session';
 import { CAPABILITIES, AppStore, type Movement } from '@core/state';
 import { sincronizarConLaUrl } from '@core/routing/url-state';
 import { I18nService } from '@core/i18n';
-import { MovementsBookService } from '@shared/movements';
+import { MovementsBookService, claseDeMovimiento } from '@shared/movements';
 import { Rango, crearMovimientosDelPeriodo, crearResumenDelAnio } from '@shared/historia';
 import { cardDues, creditCards } from '@features/accounts/card-insights';
 import { type FechaDeTarjeta, fechasDeTarjeta } from './fechas-de-tarjeta';
@@ -15,13 +15,27 @@ import { franjasDelDia, horasVisibles } from './franjas-horarias';
 import { type RangoDeFechas, enRango, rangoSiguiente, rangoVisible, tituloDeRango } from './periodos';
 import { efectoEnElDisponible, inicioDeLaProyeccion, saldosProyectados } from './saldo-proyectado';
 import { TonoDeEstado } from '@ui/chips';
-import { EstadoDeObligacion, PuntoDeDia, TipoDeObligacion, estadoDeObligacion, puntosDelDia } from './obligaciones';
+import {
+  ConteoDeDia,
+  EstadoDeObligacion,
+  PuntoDeDia,
+  PuntoMovil,
+  TipoDeObligacion,
+  estadoDeObligacion,
+  puntosDelDia,
+  puntosMovilesDelDia,
+} from './obligaciones';
 
 const PUNTO_COLOR: Readonly<Record<PuntoDeDia, string>> = {
   ingreso: 'bg-success',
   gasto: 'bg-destructive',
   tarjeta: 'bg-warning',
   previsto: 'bg-primary',
+};
+
+const PUNTO_MOVIL_COLOR: Readonly<Record<PuntoMovil, string>> = {
+  movimiento: 'bg-primary',
+  vencimiento: 'border-[1.5px] border-warning bg-transparent',
 };
 
 const TONO_DE_ESTADO: Readonly<Record<EstadoDeObligacion, TonoDeEstado>> = {
@@ -51,6 +65,15 @@ export class CalendarFachada {
   }
   clasePunto(punto: PuntoDeDia): string {
     return PUNTO_COLOR[punto];
+  }
+  clasePuntoMovil(punto: PuntoMovil): string {
+    return PUNTO_MOVIL_COLOR[punto];
+  }
+  presentacionDe(entrada: EntradaDeAgenda) {
+    return presentacionDeEntrada(
+      entrada.tipo,
+      entrada.tipo === 'movimiento' ? claseDeMovimiento(entrada.movimiento) : undefined,
+    );
   }
   can(permiso: string): boolean {
     return this.capabilities.allows(permiso);
@@ -144,27 +167,45 @@ export class CalendarFachada {
       hasta: dias[dias.length - 1].iso,
     });
   });
-  private readonly puntosPorDia = computed(() => {
+  private readonly conteosPorDia = computed(() => {
     const previstos = new Map<string, number>();
     for (const item of this.projectedOccurrences())
       previstos.set(item.occurrence, (previstos.get(item.occurrence) ?? 0) + 1);
     return new Map(
       this.calendarDays().map((dia) => {
         const movimientos = this.store.dayMoves(dia.iso);
-        return [
-          dia.iso,
-          puntosDelDia({
-            ingresos: movimientos.filter((movimiento) => movimiento.amount > 0).length,
-            gastos: movimientos.filter((movimiento) => movimiento.amount < 0).length,
-            tarjetas: this.tarjetasDelDia(dia.iso).length,
-            previstos: previstos.get(dia.iso) ?? 0,
-          }),
-        ] as const;
+        const conteo: ConteoDeDia = {
+          ingresos: movimientos.filter((movimiento) => movimiento.amount > 0).length,
+          gastos: movimientos.filter((movimiento) => movimiento.amount < 0).length,
+          tarjetas: this.tarjetasDelDia(dia.iso).length,
+          previstos: previstos.get(dia.iso) ?? 0,
+        };
+        return [dia.iso, { conteo, movimientos: movimientos.length }] as const;
       }),
     );
   });
   puntosDe(iso: string): readonly PuntoDeDia[] {
-    return this.puntosPorDia().get(iso) ?? [];
+    const dia = this.conteosPorDia().get(iso);
+    return dia ? puntosDelDia(dia.conteo) : [];
+  }
+  vencimientosDelDia(iso: string): number {
+    const conteo = this.conteosPorDia().get(iso)?.conteo;
+    return conteo ? conteo.tarjetas + conteo.previstos : 0;
+  }
+  puntosMovilesDe(iso: string): readonly PuntoMovil[] {
+    return puntosMovilesDelDia({
+      movimientos: this.conteosPorDia().get(iso)?.movimientos ?? 0,
+      vencimientos: this.vencimientosDelDia(iso),
+    });
+  }
+  etiquetaDelDia(day: { iso: string; label: string }): string {
+    const movimientos = this.conteosPorDia().get(day.iso)?.movimientos ?? 0;
+    const vencimientos = this.vencimientosDelDia(day.iso);
+    return this.i18n.t(vencimientos > 0 ? 'calendar.day.ariaLabelDues' : 'calendar.day.ariaLabel', {
+      label: day.label,
+      count: movimientos,
+      dues: vencimientos,
+    });
   }
   estadoDe(fecha: string, tipo: TipoDeObligacion): EstadoDeObligacion {
     return estadoDeObligacion(fecha, this.store.hoy(), tipo);

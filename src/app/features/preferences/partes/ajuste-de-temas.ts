@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { IconComponent } from '@ui/icon';
@@ -17,7 +17,9 @@ import { PreferencesFachada } from '../preferences-fachada';
         </h2>
         <p class="text-xs text-muted-foreground">{{ fachada.i18n.t('preferences.appearance.description') }}</p>
       </header>
-      <app-selector-de-tema />
+      @if (conSelectorDeModo()) {
+        <app-selector-de-tema />
+      }
       <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
         @for (theme of fachada.themes(); track theme.id) {
           <button
@@ -75,4 +77,5 @@ import { PreferencesFachada } from '../preferences-fachada';
 })
 export class AjusteDeTemasComponent {
   protected readonly fachada = inject(PreferencesFachada);
+  readonly conSelectorDeModo = input(true);
 }

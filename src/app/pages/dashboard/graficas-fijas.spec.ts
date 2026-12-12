@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { ChartPalette } from '@ui/chart';
-import { opcionDeAnillo, opcionDeCategoriasDelResumen, type ContextoDeGrafica } from './graficas-fijas';
+import {
+  opcionDeAnillo,
+  opcionDeCategoriasDelResumen,
+  opcionDeTendencia,
+  type ContextoDeGrafica,
+} from './graficas-fijas';
 
 const palette = { text: '#111', muted: '#666', surface: '#fff' } as unknown as ChartPalette;
 const ctx: ContextoDeGrafica = {
@@ -54,5 +59,30 @@ describe('anillo de categorías del resumen', () => {
   it('oculta la leyenda del gráfico y conserva el color de cada categoría', () => {
     expect(opcion().legend.show).toBe(false);
     expect(opcion().series[0].data.map((d) => d.itemStyle.color)).toEqual(['#115e59', '#b45309']);
+  });
+});
+
+describe('tendencia del resumen', () => {
+  const conCompacto: ContextoDeGrafica = {
+    ...ctx,
+    palette: { ...palette, accent: '#6234e0' } as unknown as ChartPalette,
+    compact: (valor) => `COP ${valor}`,
+  };
+  const opcion = opcionDeTendencia(conCompacto, [
+    { label: 'a', income: 0, expense: 2_000_000 },
+    { label: 'b', income: 0, expense: 1_000_000 },
+  ] as never) as unknown as {
+    yAxis: { axisLabel: { formatter: (v: number) => string } };
+    media: { option: { yAxis: { splitNumber: number } } }[];
+    series: { areaStyle: { color: { colorStops: { offset: number }[] } } }[];
+  };
+
+  it('formatea el eje con la moneda y pide unas 4 marcas en móvil', () => {
+    expect(opcion.yAxis.axisLabel.formatter(2)).toBe('COP 2');
+    expect(opcion.media[0].option.yAxis.splitNumber).toBe(4);
+  });
+
+  it('dibuja un área degradada del acento a transparente', () => {
+    expect(opcion.series[0].areaStyle.color.colorStops).toHaveLength(2);
   });
 });

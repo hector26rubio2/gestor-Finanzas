@@ -1,6 +1,7 @@
 <section class="grid gap-4">
   <fin-segmented
     estilo="acento"
+    [anchoCompleto]="movil()"
     data-tour="notificaciones-filtro"
     [ariaLabel]="i18n.t('notifications.filter.label')"
     [value]="f.filtro()"
@@ -31,20 +32,33 @@
       >
         <h2
           [id]="'notificaciones-' + grupo.clave"
-          class="px-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+          class="px-1 text-xs font-semibold text-muted-foreground"
+          [class.tracking-wider]="!movil()"
+          [class.uppercase]="!movil()"
         >
           {{ grupo.titulo }}
         </h2>
-        <ul class="grid divide-y divide-border overflow-hidden rounded-card border border-border bg-card">
+        <ul
+          class="grid divide-y divide-border overflow-hidden rounded-card bg-card"
+          [class]="movil() ? 'shadow-card' : 'border border-border'"
+        >
           @for (n of grupo.elementos; track n.id) {
-          <li class="flex items-start gap-3.5 px-4 py-3.5 transition-colors hover:bg-accent/40">
+          <li class="flex items-start gap-3.5 px-4 py-3.5 transition-colors hover:bg-accent/40" [class.gap-3]="movil()">
+            @if (movil()) {
             <span
-              class="relative grid size-10 flex-none place-items-center rounded-lg [--icon-size:18px]"
+              data-slot="punto-no-leido"
+              class="mt-4 size-2 flex-none rounded-full"
+              [class]="n.read ? 'bg-transparent' : 'bg-primary'"
+              aria-hidden="true"
+            ></span>
+            }
+            <span
+              class="relative grid size-10 flex-none place-items-center rounded-card [--icon-size:18px]"
               [class]="n.read ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary'"
               aria-hidden="true"
             >
               <fin-icon [name]="f.icono(n)" />
-              @if (!n.read) {
+              @if (!n.read && !movil()) {
               <span
                 data-slot="punto-no-leido"
                 class="absolute -end-1 -top-1 size-2.5 rounded-full bg-primary ring-2 ring-card"
@@ -79,7 +93,10 @@
                   {{ f.hora(n) }}<span class="sr-only"> · {{ f.cuando(n) }}</span>
                 </time>
               </div>
-              <p class="text-sm text-muted-foreground [overflow-wrap:anywhere]" [class.line-clamp-2]="resumida()">
+              <p
+                class="text-sm text-muted-foreground [overflow-wrap:anywhere]"
+                [class.line-clamp-2]="resumida() || movil()"
+              >
                 {{ n.detail }}
               </p>
             </div>

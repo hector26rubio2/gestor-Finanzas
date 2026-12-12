@@ -1,6 +1,19 @@
 import { DateFieldComponent } from '@ui/date-field/date-field';
+import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
-import { Component, Input, inject, input } from '@angular/core';
+import { ChipFiltroComponent } from '@ui/chips';
+import { baseCurrency } from '@core/utils/money';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  Input,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session/permissions';
@@ -9,6 +22,9 @@ import { Account } from '@core/state/view-model';
 import { UiOption, UiSelectComponent } from '@ui/select/select';
 import { MontoInputDirective } from '@ui/monto-input';
 import { FieldComponent } from '@ui/field/field';
+import { Pantalla } from '@ui/pantalla';
+import { ChipsDeCuentaComponent } from './chips-de-cuenta';
+import { ChipDeFecha, ChipDeFechaRapida, chipDeFecha, fechaDeChip } from '../chips-de-fecha';
 import { CrearCuentaAlVueloComponent } from '@features/account-form/crear-cuenta-al-vuelo';
 import { propuestaDeCuenta, type PropuestaDeCuenta } from '@features/account-form/propuesta-de-cuenta';
 
@@ -17,6 +33,9 @@ import { propuestaDeCuenta, type PropuestaDeCuenta } from '@features/account-for
   imports: [
     DateFieldComponent,
     HlmInput,
+    HlmButton,
+    ChipFiltroComponent,
+    ChipsDeCuentaComponent,
     FormsModule,
     UiSelectComponent,
     MontoInputDirective,
@@ -38,6 +57,49 @@ export class MovementCoreFieldsComponent {
   readonly hoy = this.store.hoy();
   private readonly caps = inject(CAPABILITIES);
   readonly i18n = inject(I18nService);
+  private readonly pantalla = inject(Pantalla);
+  readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
+
+  private readonly injector = inject(Injector);
+  private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly otraFechaPedida = signal(false);
+  private readonly horaPedida = signal(false);
+
+  monedaDelMonto(): string {
+    return this.store.account(String(this.model['accountId'] ?? ''))?.currency ?? baseCurrency();
+  }
+
+  chipActivo(): ChipDeFecha {
+    return this.otraFechaPedida() ? 'otra' : chipDeFecha(String(this.model['date'] ?? ''), this.hoy);
+  }
+
+  elegirChip(chip: ChipDeFechaRapida): void {
+    this.otraFechaPedida.set(false);
+    this.model['date'] = fechaDeChip(chip, this.hoy);
+  }
+
+  elegirOtraFecha(): void {
+    this.otraFechaPedida.set(true);
+  }
+
+  horaVisible(): boolean {
+    return this.horaPedida() || !!this.model['time'];
+  }
+
+  mostrarHora(): void {
+    this.horaPedida.set(true);
+    afterNextRender(() => this.anfitrion.querySelector<HTMLElement>('input[name="time"]')?.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  cuentasElegibles(): readonly UiOption[] {
+    return this.accountOptions().filter((opcion) => opcion.value !== '');
+  }
+
+  cuentasDestino(): readonly UiOption[] {
+    return this.targetAccountOptions().filter((opcion) => opcion.value !== '');
+  }
 
   admiteHora(): boolean {
     const operation = this.operation();

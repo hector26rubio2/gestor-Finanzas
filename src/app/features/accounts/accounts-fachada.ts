@@ -3,6 +3,7 @@ import { ApiWritesBus, FinanceApiClient } from '@core/api';
 import type { Movement } from '@core/state';
 import { traerMovimientosDeTarjetas } from '@shared/tarjetas';
 import { filtrarCuentas } from './filtrar-cuentas';
+import { elementosDelCarrusel } from './seleccion-del-carrusel';
 import { aplicarSiVigente, crearUltimaPeticion } from './ultima-peticion';
 import { construirVisual, crearEntorno } from '@shared/graficas';
 import { deudaPendienteComoMovimientos } from './deuda-por-categoria';
@@ -14,8 +15,9 @@ import { AppStore, CAPABILITIES, Account, esGasto, esIngreso } from '@core/state
 import { agruparPorDia } from '@ui/fila-movimiento';
 import { I18nService } from '@core/i18n';
 import { MovementsBookService } from '@shared/movements';
-import { compactMoney } from '@shared/utils';
+import { compactMoney, marcasDeValores } from '@shared/utils';
 import { ChartThemeService, barrasAgrupadas, barrasHorizontales } from '@ui/chart';
+import { Pantalla } from '@ui/pantalla';
 import {
   HEALTHY_UTILIZATION_PERCENT,
   creditCards,
@@ -35,6 +37,9 @@ import { addDaysToIso } from '@core/utils';
 
 const CUENTAS_EN_COLUMNAS = 6;
 const LARGO_MAXIMO_POR_LINEA = 14;
+const MARCAS_EN_MOVIL = 4;
+const TAMANO_DE_MARCA_EN_MOVIL = 11;
+const ANCHO_DE_NOMBRE_EN_MOVIL = 100;
 const SALTO = '\n';
 
 function recortar(texto: string): string {
@@ -108,6 +113,7 @@ export class AccountsFachada implements OnDestroy {
   readonly availableSeries = computed(() => this.historia().map((punto) => punto.available));
   readonly debtSeries = computed(() => this.historia().map((punto) => punto.debt));
   private readonly temaGrafica = inject(ChartThemeService);
+  private readonly pantalla = inject(Pantalla);
   private readonly dinero = (valor: number) => this.store.money(valor);
   private readonly compacto = (valor: number) => compactMoney(valor, this.store.preferences().locale);
   private readonly cuentasDeSaldo = computed(() =>
@@ -119,10 +125,11 @@ export class AccountsFachada implements OnDestroy {
       .map((account) => ({ nombre: account.name, saldo: this.store.balance(account) }))
       .sort((a, b) => b.saldo - a.saldo)
       .slice(0, 8);
-    const barras = cuentas.length <= CUENTAS_EN_COLUMNAS ? barrasAgrupadas : barrasHorizontales;
-    return barras(
+    const enMovil = this.pantalla.dispositivo() === 'movil';
+    const barras = cuentas.length <= CUENTAS_EN_COLUMNAS && !enMovil ? barrasAgrupadas : barrasHorizontales;
+    const opcion = barras(
       palette,
-      cuentas.map((cuenta) => partirEtiqueta(cuenta.nombre)),
+      cuentas.map((cuenta) => (enMovil ? cuenta.nombre : partirEtiqueta(cuenta.nombre))),
       [
         {
           nombre: this.i18n.t('accounts.chart.balance'),
@@ -133,7 +140,29 @@ export class AccountsFachada implements OnDestroy {
       this.dinero,
       this.compacto,
     );
+    return enMovil
+      ? this.ajustarParaMovil(
+          opcion,
+          cuentas.map((cuenta) => cuenta.saldo),
+        )
+      : opcion;
   });
+  private ajustarParaMovil(opcion: ReturnType<typeof barrasHorizontales>, saldos: readonly number[]) {
+    const marcas = marcasDeValores(Math.min(0, ...saldos), Math.max(0, ...saldos), MARCAS_EN_MOVIL);
+    const eje = opcion.xAxis as { axisLabel: object };
+    const categorias = opcion.yAxis as { axisLabel: object };
+    return {
+      ...opcion,
+      grid: { ...(opcion.grid as object), right: 4 },
+      xAxis: {
+        ...eje,
+        axisLabel: { ...eje.axisLabel, fontSize: TAMANO_DE_MARCA_EN_MOVIL },
+        splitNumber: MARCAS_EN_MOVIL,
+        ...marcas,
+      },
+      yAxis: { ...categorias, axisLabel: { ...categorias.axisLabel, width: ANCHO_DE_NOMBRE_EN_MOVIL } },
+    };
+  }
   readonly cuentasConDatos = computed(() => this.cuentasDeSaldo().length > 0);
   private readonly api = inject(FinanceApiClient);
   private readonly escrituras = inject(ApiWritesBus);
@@ -208,6 +237,7 @@ export class AccountsFachada implements OnDestroy {
       this.store.preferences().locale,
     ),
   );
+  readonly elementosDelCarrusel = computed(() => elementosDelCarrusel(this.filteredAccounts()));
   readonly selectedAccountFilter = computed(() => this.store.accountFilter());
   readonly cuentaSeleccionada = computed(() => {
     const id = this.store.accountFilter();

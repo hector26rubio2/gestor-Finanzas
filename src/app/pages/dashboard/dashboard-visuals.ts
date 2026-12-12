@@ -2,6 +2,7 @@ import { Signal, WritableSignal, computed, inject } from '@angular/core';
 import { Movement, CAPABILITIES, AppStore } from '@core/state';
 import { I18nService } from '@core/i18n';
 import { UiOption } from '@ui/select';
+import { compactMoney } from '@shared/utils';
 import { ChartOption, ChartThemeService } from '@ui/chart';
 import {
   ContextoDeGrafica,
@@ -51,6 +52,7 @@ export abstract class DashboardVisuals {
       palette: this.temaGrafica.palette(),
       t: (key, params) => this.i18n.t(key, params),
       money: (value) => this.store.money(value),
+      compact: (value) => compactMoney(value, this.store.preferences().locale),
     };
   }
 

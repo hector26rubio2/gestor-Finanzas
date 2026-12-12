@@ -1,11 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon';
-import { PreferencesFachada } from '../preferences-fachada';
+import { PreferencesFachada, type Seccion } from '../preferences-fachada';
 import { DetalleDeSeccionComponent } from '../partes/detalle-de-seccion';
 import { ListaDeSeccionesComponent } from '../partes/lista-de-secciones';
 import { PerfilDeUsuarioComponent } from '../partes/perfil-de-usuario';
-import { SelectorDeTemaComponent } from '../partes/selector-de-tema';
 
 @Component({
   selector: 'app-preferences-movil',
@@ -15,13 +14,12 @@ import { SelectorDeTemaComponent } from '../partes/selector-de-tema';
     IconComponent,
     ListaDeSeccionesComponent,
     PerfilDeUsuarioComponent,
-    SelectorDeTemaComponent,
   ],
   host: { class: 'flex min-w-0 flex-col gap-4', 'data-slot': 'preferencias-movil' },
   template: `
     <app-perfil-de-usuario [conChevron]="true" />
     <section
-      class="overflow-hidden rounded-2xl border border-border bg-card"
+      class="overflow-hidden rounded-2xl bg-card shadow-card"
       data-slot="ajustes-rapidos"
       [attr.aria-label]="fachada.i18n.t('preferences.appearance.title')"
     >
@@ -31,40 +29,62 @@ import { SelectorDeTemaComponent } from '../partes/selector-de-tema';
         data-tour="preferencias-idioma"
         (click)="hojaDeIdioma.set(true)"
       >
-        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-primary">
-          <fin-icon name="settings" />
+        <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary">
+          <fin-icon name="globe" class="[--icon-size:20px]" />
         </span>
         <strong class="min-w-0 flex-1 truncate">{{ fachada.i18n.t('preferences.language.label') }}</strong>
         <span class="max-w-[9rem] truncate text-sm font-semibold text-muted-foreground">
           {{ fachada.nombreDeIdioma() }}
         </span>
-        <fin-icon name="next" class="text-muted-foreground" />
+        <fin-icon name="chevronDown" class="text-muted-foreground" />
       </button>
-      <div class="flex flex-col gap-2 border-t border-border px-4 py-3" data-tour="preferencias-tema">
+      <div class="flex flex-col gap-3 border-t border-border px-4 py-3" data-tour="preferencias-tema">
         <div class="flex items-center gap-3">
-          <span class="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-primary">
-            <fin-icon name="palette" />
+          <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary">
+            <fin-icon name="sunMoon" class="[--icon-size:20px]" />
           </span>
           <strong>{{ fachada.i18n.t('preferences.quick.theme') }}</strong>
         </div>
-        <app-selector-de-tema />
+        <div
+          role="group"
+          data-tour="preferencias-modo"
+          class="grid grid-cols-3 gap-2"
+          [attr.aria-label]="fachada.i18n.t('preferences.quick.theme')"
+        >
+          @for (modo of modos; track modo.valor) {
+            <button
+              type="button"
+              class="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-border bg-card px-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
+              [class]="
+                fachada.modoActual() === modo.valor ? 'border-primary bg-accent text-primary' : 'text-foreground'
+              "
+              [attr.aria-pressed]="fachada.modoActual() === modo.valor"
+              [disabled]="!fachada.can(fachada.P.preferencias.editar)"
+              (click)="elegirModo(modo.valor)"
+            >
+              <fin-icon [name]="modo.icono" class="[--icon-size:20px]" />
+              {{ fachada.i18n.t(modo.etiqueta) }}
+            </button>
+          }
+        </div>
       </div>
       <div class="flex min-h-16 items-center gap-3 border-t border-border px-4">
-        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-primary">
+        <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary">
           <fin-icon name="cash" />
         </span>
         <strong class="min-w-0 flex-1 truncate">{{ fachada.i18n.t('preferences.quick.currency') }}</strong>
         <span class="text-sm font-semibold text-muted-foreground">{{ fachada.store.baseCurrency() }}</span>
       </div>
     </section>
-    <app-lista-de-secciones (elegida)="fachada.abrirSeccion($event)" />
+    <app-lista-de-secciones [movil]="true" [ocultas]="seccionesNoVisuales" (elegida)="fachada.abrirSeccion($event)" />
+    <app-lista-de-secciones [movil]="true" [ocultas]="seccionesVisuales" (elegida)="fachada.abrirSeccion($event)" />
     <fin-hoja
       [abierta]="fachada.detalleAbierto()"
       (abiertaChange)="fachada.detalleAbierto.set($event)"
       [titulo]="tituloDeLaHoja()"
     >
       @if (fachada.detalleAbierto()) {
-        <app-detalle-de-seccion [seccion]="fachada.seccion()" />
+        <app-detalle-de-seccion [seccion]="fachada.seccion()" [conSelectorDeModo]="false" />
       }
     </fin-hoja>
     <fin-hoja
@@ -96,6 +116,25 @@ import { SelectorDeTemaComponent } from '../partes/selector-de-tema';
 export class PreferencesMovilComponent {
   protected readonly fachada = inject(PreferencesFachada);
   protected readonly hojaDeIdioma = signal(false);
+  protected readonly modos = [
+    { valor: 'light', icono: 'sun', etiqueta: 'preferences.quick.light' },
+    { valor: 'dark', icono: 'moon', etiqueta: 'preferences.quick.dark' },
+    { valor: 'system', icono: 'monitor', etiqueta: 'preferences.quick.system' },
+  ] as const;
+  protected readonly seccionesVisuales: readonly Seccion[] = ['appearance', 'studio'];
+  protected readonly seccionesNoVisuales: readonly Seccion[] = [
+    'organization',
+    'categories',
+    'budgets',
+    'data',
+    'privacy',
+    'tutorial',
+  ];
+
+  protected elegirModo(valor: 'light' | 'dark' | 'system'): void {
+    if (this.fachada.can(this.fachada.P.preferencias.editar)) this.fachada.setTheme(valor);
+  }
+
   protected readonly tituloDeLaHoja = computed(() => {
     const actual = this.fachada.secciones().find((item) => item.id === this.fachada.seccion());
     return actual ? this.fachada.i18n.t(actual.label) : '';

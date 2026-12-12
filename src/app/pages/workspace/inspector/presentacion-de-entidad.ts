@@ -2,6 +2,7 @@ import type { Account, Movement, ViewData } from '@core/state';
 import {
   type InspectorFact,
   type InspectorFactsContext,
+  hechosConDato,
   hechosDeCuenta,
   hechosDeInversion,
   hechosDeMovimiento,
@@ -63,7 +64,7 @@ export function presentarEntidad(entidad: EntidadResuelta, contexto: ContextoDeP
         titulo,
         subtitulo: movimiento.description,
         monto: money(movimiento.amount),
-        hechos: hechosDeMovimiento(movimiento, contexto),
+        hechos: hechosConDato(hechosDeMovimiento(movimiento, contexto), [t('workspace.inspector.facts.notApplicable')]),
       };
     }
     case 'cuenta':

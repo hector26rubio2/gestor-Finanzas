@@ -65,6 +65,24 @@ describe('detalle rediseñado', () => {
     const concepto = document.body.querySelector<HTMLElement>('[data-slot="concepto"]');
     expect(concepto?.textContent).toContain('Supermercado Exito');
     expect(concepto!.className).toContain('font-semibold');
-    expect(concepto!.nextElementSibling?.className).toContain('text-primary');
+    expect(concepto!.nextElementSibling?.className).toContain('text-destructive');
+  });
+
+  it('el monto va en verde para ingresos y la cabecera lleva el icono de la clase', async () => {
+    await abrir({ type: 'movement', id: 'm2' }, [
+      { ...movimiento('m2', 'Nómina'), kind: 'income', effect: 'income', amount: 3_000_000 } as Movement,
+    ]);
+
+    expect(document.body.querySelector('[data-slot="monto-del-movimiento"]')?.className).toContain('text-success');
+    expect(document.body.querySelector('[data-slot="cabecera-de-movimiento"] [data-clase="ingreso"]')).not.toBeNull();
+  });
+
+  it('muestra la fecha larga, oculta las filas sin dato y fija las acciones al pie', async () => {
+    await abrir({ type: 'movement', id: 'm1' }, [movimiento('m1', 'Supermercado')]);
+
+    const etiquetas = [...document.body.querySelectorAll('[data-tour="detalle-datos"] dt')].map((dt) => dt.textContent);
+    expect(etiquetas.join('|')).not.toMatch(/Cuotas|Recurrencia|Préstamo/);
+    expect(document.body.querySelector('[data-tour="detalle-datos"]')?.textContent).toMatch(/5 de octubre de 2026/);
+    expect(document.body.querySelector('[data-slot="acciones-del-detalle"]')?.className).toContain('sticky');
   });
 });

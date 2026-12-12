@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { HlmPaginationImports } from '@spartan-ng/helm/pagination';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { IconComponent } from '@ui/icon/icon';
 import { I18nService } from '@core/i18n';
 
 type Pagina = number | 'hueco';
@@ -16,7 +17,7 @@ function paginasVisibles(actual: number, total: number): Pagina[] {
 
 @Component({
   selector: 'fin-pager',
-  imports: [HlmPaginationImports, HlmButton],
+  imports: [HlmPaginationImports, HlmButton, IconComponent],
   host: { class: 'flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground' },
   template: `
     <span>{{ summary() }}</span>
@@ -28,13 +29,13 @@ function paginasVisibles(actual: number, total: number): Pagina[] {
               hlmBtn
               variant="ghost"
               size="icon"
-              class="rounded-lg max-[599px]:size-11 max-[599px]:min-h-11 max-[599px]:min-w-11"
+              class="rounded-lg tactil:size-11 tactil:min-h-11 tactil:min-w-11 compacto:size-11 compacto:min-h-11 compacto:min-w-11"
               type="button"
               [attr.aria-label]="i18n.t('admin.roles.pager.previous')"
               [disabled]="page() <= 1"
               (click)="ir(page() - 1)"
             >
-              ‹
+              <fin-icon name="previous" class="[--icon-size:20px]" />
             </button>
           </li>
           @for (item of visibles(); track $index) {
@@ -46,7 +47,7 @@ function paginasVisibles(actual: number, total: number): Pagina[] {
                   hlmBtn
                   variant="ghost"
                   size="icon"
-                  class="rounded-lg max-[599px]:size-11 max-[599px]:min-h-11 max-[599px]:min-w-11"
+                  class="rounded-lg tactil:size-11 tactil:min-h-11 tactil:min-w-11 compacto:size-11 compacto:min-h-11 compacto:min-w-11"
                   type="button"
                   [attr.aria-current]="item === page() ? 'page' : null"
                   (click)="ir(item)"
@@ -61,13 +62,13 @@ function paginasVisibles(actual: number, total: number): Pagina[] {
               hlmBtn
               variant="ghost"
               size="icon"
-              class="rounded-lg max-[599px]:size-11 max-[599px]:min-h-11 max-[599px]:min-w-11"
+              class="rounded-lg tactil:size-11 tactil:min-h-11 tactil:min-w-11 compacto:size-11 compacto:min-h-11 compacto:min-w-11"
               type="button"
               [attr.aria-label]="i18n.t('admin.roles.pager.next')"
               [disabled]="page() >= pages()"
               (click)="ir(page() + 1)"
             >
-              ›
+              <fin-icon name="next" class="[--icon-size:20px]" />
             </button>
           </li>
         </ul>

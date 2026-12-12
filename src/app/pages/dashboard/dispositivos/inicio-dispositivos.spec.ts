@@ -10,6 +10,7 @@ import type { Account, Movement } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { Dispositivo, Pantalla, TamanoDePantalla, dispositivoDe } from '@ui/pantalla';
 import { todayIso } from '@core/utils';
+import { HeaderActionsService } from '@shared/header-actions.service';
 import { DashboardComponent } from '../dashboard';
 import { tipoDeImporte } from '../dashboard-fachada';
 import { esperarDiseno } from './esperar-diseno';
@@ -159,17 +160,32 @@ describe('Inicio por dispositivo', () => {
     expect(raiz.querySelector('table')).toBeNull();
   });
 
-  it('móvil: el periodo con flechas ocupa el ancho y el botón de filtros comparte la fila', async () => {
+  it('móvil: una sola fila con chip de periodo, vista Resumen/Explorar y filtros', async () => {
     const { raiz } = await montar('compacto');
     const barra = ranura(raiz, 'barra-periodo')!;
-    const selector = barra.querySelector('fin-selector-periodo')!;
-    expect(selector.className).toContain('flex-1');
-    expect(selector.className).toContain('selector-periodo-chip]]:flex-1');
-    expect(selector.querySelector('[data-slot="selector-periodo-anterior"]')).not.toBeNull();
-    expect(selector.querySelector('[data-slot="selector-periodo-siguiente"]')).not.toBeNull();
+    expect(barra.querySelector('fin-selector-periodo')).not.toBeNull();
+    expect(barra.querySelector('[data-slot="selector-periodo-anterior"]')).toBeNull();
+    expect(barra.querySelector('[data-slot="selector-periodo-siguiente"]')).toBeNull();
+    const vista = barra.querySelector('[data-slot="barra-movil"]')!;
+    expect(vista.querySelectorAll('button[aria-pressed]')).toHaveLength(2);
+    expect(vista.className).toContain('bg-muted');
+    expect(vista.className).not.toContain('border-');
+    vista
+      .querySelectorAll('button')
+      .forEach((boton) => expect(boton.className).not.toContain('aria-pressed:bg-primary'));
+    expect(raiz.querySelector('fin-segmented')).toBeNull();
     const filtros = barra.querySelector<HTMLElement>('[data-slot="abrir-filtros"]')!;
     expect(filtros.className).toContain('size-11');
     expect(filtros.getAttribute('aria-label')).toBeTruthy();
+  });
+
+  it('móvil: los indicadores llevan la pista del periodo y los recientes son una lista plana por día', async () => {
+    const { raiz } = await montar('compacto', TODOS, '', true);
+    expect(raiz.querySelectorAll('[data-visual=indicadores] [data-slot="pista-del-indicador"]')).toHaveLength(2);
+    const lista = ranura(raiz, 'recientes-lista')!;
+    expect(lista.querySelector('[data-slot="encabezado-seccion"] [data-slot="accion-de-seccion"]')).not.toBeNull();
+    expect(lista.querySelectorAll('[data-slot="grupo-de-dia"]').length).toBeGreaterThan(0);
+    expect(lista.querySelector('.border-border.bg-card')).toBeNull();
   });
 
   it('móvil: recientes con ícono por clase, subtítulo con cuenta y monto con signo', async () => {
@@ -218,6 +234,20 @@ describe('Inicio por dispositivo', () => {
     expect(ranura(raiz, 'explorar-movil')).not.toBeNull();
     expect(ranura(raiz, 'carrusel-tablero')).not.toBeNull();
     expect(raiz.querySelector('fin-kpi-strip')).not.toBeNull();
+  });
+
+  it('móvil: en Explorar el botón de personalizar va a la cabecera y no hay fila propia', async () => {
+    const { fixture, raiz } = await montar('compacto', TODOS, 'tablero');
+    const accion = TestBed.inject(HeaderActionsService).accionMovil();
+    expect(accion?.tour).toBe('dashboard-personalizar');
+    expect(raiz.querySelector('[data-tour=dashboard-personalizar]')).toBeNull();
+    fixture.destroy();
+    expect(TestBed.inject(HeaderActionsService).accionMovil()).toBeNull();
+  });
+
+  it('móvil: en Resumen no hay acción de personalizar en la cabecera', async () => {
+    await montar('compacto');
+    expect(TestBed.inject(HeaderActionsService).accionMovil()).toBeNull();
   });
 
   it.each<TamanoDePantalla>(['medio', 'amplio'])(

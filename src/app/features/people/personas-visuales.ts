@@ -18,6 +18,11 @@ export function saldoPrincipal(persona: Person, vista: VistaDePersonas): { tipo:
     : { tipo: 'owing', valor: persona.owing };
 }
 
+export function subtituloDeSaldo(persona: Person, vista: VistaDePersonas): 'owed' | 'owing' | 'alDia' {
+  const saldo = saldoPrincipal(persona, vista);
+  return saldo.valor === 0 ? 'alDia' : saldo.tipo;
+}
+
 const TONO_POR_ESTADO: Readonly<Record<Comportamiento['estado'], TonoDeEstado>> = {
   atrasado: 'peligro',
   alDia: 'exito',

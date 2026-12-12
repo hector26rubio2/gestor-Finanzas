@@ -1,6 +1,6 @@
 <div class="flex items-center gap-2" role="search" data-slot="busqueda-movil">
   <fin-search-field
-    class="min-w-0 flex-1 [&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-lg"
+    class="min-w-0 flex-1 [&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:border-transparent [&_[data-slot=input-group]]:bg-muted"
     [value]="f.busqueda()"
     (valueChange)="f.buscar($event)"
     [placeholder]="f.i18n.t('movements.search.placeholder')"
@@ -25,55 +25,71 @@
     }
   </button>
 </div>
-<div class="flex w-full" data-slot="periodo-movil">
+<div
+  finTiraDePestanas
+  class="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5"
+  data-slot="fila-de-chips"
+>
   <fin-selector-periodo
-    class="w-full [&_[data-slot=selector-periodo-chip]]:flex-1"
-    [conFlechas]="true"
+    class="shrink-0"
+    data-slot="periodo-movil"
+    [conIcono]="true"
     [sinPeriodo]="f.sinPeriodo()"
     [seleccion]="f.seleccion()"
     (seleccionChange)="f.elegirSeleccion($event)"
   />
-</div>
-<div
-  class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5"
-  role="group"
-  data-slot="chips-de-categoria"
-  [attr.aria-label]="f.i18n.t('movements.chips.categoryLabel')"
->
-  <fin-chip-filtro [activo]="f.categoriaElegida() === null" (pulsado)="f.elegirCategoria(null)"
-    >{{ f.i18n.t('movements.chips.category.all') }}</fin-chip-filtro
+  <div
+    class="flex gap-2"
+    role="group"
+    data-slot="chips-de-categoria"
+    [attr.aria-label]="f.i18n.t('movements.chips.categoryLabel')"
   >
-  @for (categoria of f.categoriasDeChips(); track categoria) {
-  <fin-chip-filtro [activo]="f.categoriaElegida() === categoria" (pulsado)="f.elegirCategoria(categoria)"
-    >{{ categoria }}</fin-chip-filtro
-  >
-  }
+    <fin-chip-filtro [activo]="f.categoriaElegida() === null" (pulsado)="f.elegirCategoria(null)"
+      >{{ f.i18n.t('dashboard.filters.allCategories') }}</fin-chip-filtro
+    >
+    @for (categoria of f.categoriasDeChips(); track categoria) {
+    <fin-chip-filtro [activo]="f.categoriaElegida() === categoria" (pulsado)="f.elegirCategoria(categoria)"
+      >{{ categoria }}</fin-chip-filtro
+    >
+    }
+  </div>
 </div>
 <dl
-  class="grid grid-cols-2 gap-x-3 gap-y-2 rounded-card border border-border bg-card px-3 py-2 shadow-card"
+  class="grid grid-cols-3 divide-x divide-border rounded-card bg-card py-3 shadow-card"
   data-slot="resumen-movil"
   data-testid="movimientos-kpis-resumen"
   [attr.aria-label]="f.i18n.t('movements.kpi.summary.label')"
 >
-  <div class="grid min-w-0">
+  <div class="grid min-w-0 gap-0.5 px-3">
     <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
-    <dd class="text-sm font-semibold text-success tabular-nums [overflow-wrap:anywhere]">
-      {{ f.store.money(f.ingresosMostrados()) }}
+    <dd
+      class="text-sm font-bold whitespace-nowrap text-success tabular-nums"
+      [attr.title]="f.store.money(f.ingresosMostrados())"
+      [attr.aria-label]="f.store.money(f.ingresosMostrados())"
+    >
+      {{ f.cifraDelResumen(f.ingresosMostrados()) }}
     </dd>
   </div>
-  <div class="grid min-w-0">
+  <div class="grid min-w-0 gap-0.5 px-3">
     <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
-    <dd class="text-sm font-semibold text-destructive tabular-nums [overflow-wrap:anywhere]">
-      {{ f.store.money(f.gastosMostrados()) }}
+    <dd
+      class="text-sm font-bold whitespace-nowrap text-destructive tabular-nums"
+      [attr.title]="f.store.money(f.gastosMostrados())"
+      [attr.aria-label]="f.store.money(f.gastosMostrados())"
+    >
+      {{ f.cifraDelResumen(f.gastosMostrados()) }}
     </dd>
   </div>
-  <div
-    class="col-span-2 flex items-baseline justify-between gap-3 border-t border-border pt-2"
-    data-slot="resumen-neto"
-  >
+  <div class="grid min-w-0 gap-0.5 px-3" data-slot="resumen-neto">
     <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
-    <dd class="text-sm font-semibold tabular-nums [overflow-wrap:anywhere]">{{ f.store.money(f.netoMostrado()) }}</dd>
+    <dd
+      class="text-sm font-bold whitespace-nowrap tabular-nums"
+      [attr.title]="f.store.money(f.netoMostrado())"
+      [attr.aria-label]="f.store.money(f.netoMostrado())"
+    >
+      {{ f.cifraDelResumen(f.netoMostrado()) }}
+    </dd>
   </div>
 </dl>
-<app-movimientos-lista-por-dia />
+<app-movimientos-lista-movil />
 <app-movimientos-hoja-filtros />

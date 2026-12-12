@@ -26,15 +26,27 @@ import {
   PeopleCommands,
 } from '@core/state';
 import { puedeReversar } from '@core/state/operacion/reverso';
-import { MovementsBookService } from '@shared/movements';
-import { SIN_DATO } from '@shared/utils';
+import {
+  IconoDeMovimientoComponent,
+  CANTIDAD_DE_RECIENTES,
+  MovimientosCompactosComponent,
+  RecientesDeCuenta,
+  MovementsBookService,
+  claseDeMovimiento,
+  colorDeImporte,
+  tipoDeMovimiento,
+} from '@shared/movements';
+import { SIN_DATO, variacionDeInversion } from '@shared/utils';
+
 import { BankCardComponent } from '@ui/bank-card';
+import { Pantalla } from '@ui/pantalla';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { DetalleComponent } from '@ui/lista-y-detalle';
 import { UiSelectComponent } from '@ui/select';
 import { InspectorCard } from './inspector-card';
+import { datosDeFichaMovil } from './historial-de-inversion';
 import { InspectorInversion } from './inspector-inversion';
-import { InspectorRecientes } from './inspector-recientes';
+import { InspectorInversionMovilComponent } from './inspector-inversion-movil';
 import { OrigenDelMovimiento } from './origen-del-movimiento';
 import { type ContextoDePresentacion, type EntidadResuelta, presentarEntidad } from './presentacion-de-entidad';
 
@@ -60,6 +72,9 @@ const FUENTES_DE_VALORIZACION: Readonly<Record<number, string>> = { 1: 'marketPr
     BankCardComponent,
     ConfirmDialogComponent,
     DetalleComponent,
+    IconoDeMovimientoComponent,
+    InspectorInversionMovilComponent,
+    MovimientosCompactosComponent,
     UiSelectComponent,
   ],
   templateUrl: './inspector.html',
@@ -90,9 +105,12 @@ export class InspectorComponent {
     return this.capabilities.allows(permiso);
   }
 
+  private readonly pantalla = inject(Pantalla);
+  readonly esMovil = computed(() => this.pantalla.dispositivo() === 'movil');
+  readonly cantidadDeRecientes = CANTIDAD_DE_RECIENTES;
   readonly tarjeta = new InspectorCard(() => this.selectedAccount());
   readonly origenDelMovimiento = new OrigenDelMovimiento();
-  readonly recientes = new InspectorRecientes(() => (this.isAccountInspector() ? this.selectedAccount() : undefined));
+  readonly recientes = new RecientesDeCuenta(() => (this.isAccountInspector() ? this.selectedAccount() : undefined));
   fechaCorta(iso: string): string {
     const fecha = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
     if (Number.isNaN(fecha.getTime())) return iso;
@@ -116,6 +134,20 @@ export class InspectorComponent {
     if (date) this.store.inspect('day', date);
   }
   readonly selectedMovement = computed(() => this.store.movimiento(this.store.inspector()?.id));
+  readonly claseDelMovimiento = computed(() => {
+    const movimiento = this.selectedMovement();
+    return movimiento ? claseDeMovimiento(movimiento) : 'transferencia';
+  });
+  readonly colorDelMonto = computed(() => {
+    const movimiento = this.selectedMovement();
+    return movimiento ? colorDeImporte(tipoDeMovimiento(movimiento)) : 'text-foreground';
+  });
+  private readonly categoriaDelMovimiento = computed(() => {
+    const nombre = this.selectedMovement()?.category;
+    return nombre ? this.store.categories().find((categoria) => categoria.name === nombre) : undefined;
+  });
+  readonly iconoDeCategoria = computed(() => this.categoriaDelMovimiento()?.icon ?? null);
+  readonly colorDeCategoria = computed(() => this.categoriaDelMovimiento()?.color ?? null);
   readonly selectedAccount = computed(() => this.store.account(this.store.inspector()?.id ?? ''));
   readonly isAccountInspector = computed(() => {
     const type = this.store.inspector()?.type;
@@ -143,6 +175,17 @@ export class InspectorComponent {
   readonly historialDeInversion = new InspectorInversion(() =>
     this.store.inspector()?.type === 'investment' ? this.store.inspector()?.id : undefined,
   );
+  readonly inversionEnMovil = computed(() => this.esMovil() && this.store.inspector()?.type === 'investment');
+  readonly datosDeInversionMovil = computed(() => {
+    const inversion = this.selectedInvestment();
+    if (!inversion) return [];
+    const etiqueta = (clave: string) => this.i18n.t(`workspace.inspector.facts.${clave}`);
+    return datosDeFichaMovil(
+      this.inspectorFacts(),
+      { excluir: [etiqueta('instrument'), etiqueta('value')], conTono: [etiqueta('gain'), etiqueta('variation')] },
+      variacionDeInversion(inversion.value, inversion.cost, inversion.sinValoracion).clase,
+    );
+  });
   puedeReversarInversion(): boolean {
     return this.can(P.patrimonio.inversiones.editar);
   }
@@ -190,13 +233,16 @@ export class InspectorComponent {
     montoDe: (cuenta) => (cuenta.type === 'credit' ? this.store.deudaDe(cuenta) : this.store.balance(cuenta)),
   }));
   private readonly presentacion = computed(() => presentarEntidad(this.entidad(), this.contextoDePresentacion()));
-  readonly inspectorTitle = computed(() => this.presentacion().titulo);
+  readonly inspectorTitle = computed(() =>
+    this.inversionEnMovil() ? this.i18n.t('workspace.inspector.title.investment') : this.presentacion().titulo,
+  );
   readonly inspectorAmount = computed(() => this.presentacion().monto);
   readonly inspectorSubtitle = computed(() => this.presentacion().subtitulo);
   readonly inspectorFacts = computed(() => this.presentacion().hechos);
   readonly datosDeCuenta = computed(() => {
-    const terminacion = this.i18n.t('workspace.inspector.facts.lastFour');
-    return this.inspectorFacts().filter(([etiqueta, valor]) => valor !== SIN_DATO && etiqueta !== terminacion);
+    const ocultas = [this.i18n.t('workspace.inspector.facts.lastFour')];
+    if (this.esMovil()) ocultas.push(this.i18n.t('workspace.inspector.facts.currency'));
+    return this.inspectorFacts().filter(([etiqueta, valor]) => valor !== SIN_DATO && !ocultas.includes(etiqueta));
   });
   editSelected() {
     const m = this.selectedMovement();

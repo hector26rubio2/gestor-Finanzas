@@ -79,3 +79,13 @@ export function filtrarPorTipo<T extends { raw: Movement }>(filas: readonly T[],
   const coincide = tipo === 'gasto' ? esGasto : esIngreso;
   return filas.filter((fila) => coincide(fila.raw));
 }
+
+const UMBRAL_DE_CIFRA_COMPACTA = 1_000_000;
+
+export function cifraDelResumen(
+  valor: number,
+  completa: (valor: number) => string,
+  compacta: (valor: number) => string,
+): string {
+  return Math.abs(valor) >= UMBRAL_DE_CIFRA_COMPACTA ? compacta(valor) : completa(valor);
+}

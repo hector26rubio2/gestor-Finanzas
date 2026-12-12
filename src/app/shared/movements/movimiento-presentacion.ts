@@ -57,3 +57,11 @@ export function tipoDeNeto(neto: number): TipoDeImporte {
   if (neto < 0) return 'gasto';
   return 'neutro';
 }
+
+const COLOR_DE_IMPORTE: Readonly<Record<TipoDeImporte, string>> = {
+  ingreso: 'text-success',
+  gasto: 'text-destructive',
+  neutro: 'text-foreground',
+};
+
+export const colorDeImporte = (tipo: TipoDeImporte): string => COLOR_DE_IMPORTE[tipo];

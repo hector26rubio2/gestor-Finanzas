@@ -5,7 +5,11 @@ import { EmptyStateComponent } from '@ui/empty-state/empty-state';
 @Component({
   selector: 'fin-sin-acceso',
   imports: [EmptyStateComponent],
-  host: { class: 'block rounded-lg border border-border bg-card', role: 'status' },
+  host: {
+    class:
+      'block rounded-lg border border-border bg-card max-[599px]:rounded-2xl max-[599px]:border-0 max-[599px]:shadow-card',
+    role: 'status',
+  },
   template: `<fin-empty icon="shield" [title]="i18n.t('sinAcceso.title')" [detail]="i18n.t('sinAcceso.detail')" />`,
 })
 export class SinAccesoComponent {

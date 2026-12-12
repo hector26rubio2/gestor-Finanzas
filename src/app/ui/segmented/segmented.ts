@@ -15,26 +15,20 @@ export interface SegmentedOption {
   template: `
     <hlm-tabs [tab]="value()" (tabActivated)="valueChange.emit($event)">
       <hlm-tabs-list
-        class="grid h-auto min-h-11 w-full auto-cols-fr grid-flow-col"
+        class="grid h-auto min-h-12 w-full auto-cols-fr grid-flow-col overflow-x-auto overflow-y-hidden rounded-xl border border-border bg-card p-1"
         [class.min-[600px]:w-fit]="!anchoCompleto()"
-        [class]="estilo() === 'acento' ? 'min-h-12 rounded-lg border border-border bg-card p-1' : ''"
         [attr.aria-label]="ariaLabel()"
       >
         @for (opcion of options(); track opcion.value) {
           <button
             [hlmTabsTrigger]="opcion.value"
             type="button"
-            class="h-auto min-h-9 compacto:min-h-11 tactil:min-h-11 gap-2 px-3 py-1 text-center leading-tight font-semibold whitespace-normal min-[600px]:px-5"
-            [class]="
-              estilo() === 'acento'
-                ? 'rounded-md data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none dark:data-active:bg-primary dark:data-active:text-primary-foreground'
-                : ''
-            "
+            class="h-auto min-h-9 compacto:min-h-11 tactil:min-h-11 gap-2 rounded-lg px-2 py-1 text-center min-w-0 leading-tight font-semibold whitespace-nowrap data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none dark:data-active:bg-primary dark:data-active:text-primary-foreground min-[600px]:px-5"
           >
             @if (opcion.icon) {
               <fin-icon [name]="opcion.icon" />
             }
-            {{ opcion.label }}
+            <span class="min-w-0">{{ opcion.label }}</span>
           </button>
         }
       </hlm-tabs-list>

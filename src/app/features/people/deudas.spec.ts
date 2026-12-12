@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ApiObligation } from '@core/api/obligations.api';
-import { comportamientoDePago, deudasDe, masAtrasado, ultimoMovimiento } from './deudas';
+import { comportamientoDePago, deudasDe, masAtrasado, progresoDeCuotas, ultimoMovimiento } from './deudas';
 
 function obligacion(extra: Partial<ApiObligation> = {}): ApiObligation {
   return {
@@ -145,5 +145,18 @@ describe('ultimoMovimiento', () => {
     expect(ultimoMovimiento([conAbono, sinAbono])).toBe('2026-09-15');
     expect(ultimoMovimiento([sinAbono])).toBe('2026-08-15');
     expect(ultimoMovimiento([])).toBeNull();
+  });
+});
+
+describe('progresoDeCuotas', () => {
+  it('cuenta las cuotas pagadas sobre las pactadas y limita el porcentaje a 100', () => {
+    const [deuda] = deudasDe([obligacion()], '2026-10-28');
+    expect(progresoDeCuotas(deuda)).toEqual({ pagadas: 1, total: 6, porcentaje: (1 / 6) * 100 });
+    expect(progresoDeCuotas({ ...deuda, pagos: 9 })).toEqual({ pagadas: 9, total: 6, porcentaje: 100 });
+  });
+
+  it('sin cuotas pactadas no hay progreso', () => {
+    const [deuda] = deudasDe([obligacion({ terms: null })], '2026-10-28');
+    expect(progresoDeCuotas(deuda)).toBeNull();
   });
 });

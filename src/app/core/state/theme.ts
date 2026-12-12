@@ -48,18 +48,18 @@ export const PREFERENCES = new InjectionToken('Preferences', {
   factory: () =>
     signal<Preferences>({
       theme: 'system',
-      accent: '#115e59',
+      accent: '#6234e0',
       font: 'Public Sans, system-ui, sans-serif',
       locale: idiomaInicial(),
       density: 'comfortable',
-      radius: 10,
-      name: 'Verde tinta',
-      primary: '#115e59',
+      radius: 14,
+      name: 'Violeta',
+      primary: '#6234e0',
       secondary: '#d97706',
-      text: '#1a1f1e',
+      text: '#1e1b2e',
       surface: '#ffffff',
-      border: '#dfe3e2',
-      background: '#f6f7f6',
+      border: '#e2e0eb',
+      background: '#f6f5fb',
       custom: false,
     }),
 });
@@ -94,33 +94,49 @@ export interface StoredAppearance {
 const sameColor = (a: unknown, b: string): boolean => typeof a === 'string' && a.toLowerCase() === b.toLowerCase();
 
 export const DEFAULT_PALETTE = {
-  name: 'Verde tinta',
-  accent: '#115e59',
-  primary: '#115e59',
+  name: 'Violeta',
+  accent: '#6234e0',
+  primary: '#6234e0',
   secondary: '#d97706',
-  text: '#1a1f1e',
+  text: '#1e1b2e',
   surface: '#ffffff',
-  border: '#dfe3e2',
-  background: '#f6f7f6',
-  radius: 10,
+  border: '#e2e0eb',
+  background: '#f6f5fb',
+  radius: 14,
 } as const;
 
-const PALETA_DE_FABRICA_ANTERIOR = {
-  accent: '#6d28d9',
-  primary: '#6d28d9',
-  secondary: '#d97706',
-  text: '#1e2130',
-  surface: '#ffffff',
-  border: '#e4e7ec',
-  background: '#f7f8fb',
-  radius: 16,
-} as const;
+const PALETAS_DE_FABRICA_ANTERIORES = [
+  {
+    accent: '#6d28d9',
+    primary: '#6d28d9',
+    secondary: '#d97706',
+    text: '#1e2130',
+    surface: '#ffffff',
+    border: '#e4e7ec',
+    background: '#f7f8fb',
+    radius: 16,
+  },
+  {
+    accent: '#115e59',
+    primary: '#115e59',
+    secondary: '#d97706',
+    text: '#1a1f1e',
+    surface: '#ffffff',
+    border: '#dfe3e2',
+    background: '#f6f7f6',
+    radius: 10,
+  },
+] as const;
 
-const esColorDeFabrica = (key: keyof typeof PALETA_DE_FABRICA_ANTERIOR, value: unknown): boolean =>
-  key !== 'radius' && (sameColor(value, DEFAULT_PALETTE[key]) || sameColor(value, PALETA_DE_FABRICA_ANTERIOR[key]));
+type ClaveDeColor = Exclude<keyof typeof DEFAULT_PALETTE, 'name' | 'radius'>;
+
+const esColorDeFabrica = (key: ClaveDeColor | 'name' | 'radius', value: unknown): boolean =>
+  key !== 'radius' &&
+  key !== 'name' &&
+  [DEFAULT_PALETTE, ...PALETAS_DE_FABRICA_ANTERIORES].some((paleta) => sameColor(value, paleta[key]));
 
 const esRadioDeFabrica = (radius: number): boolean =>
-  radius === DEFAULT_PALETTE.radius || radius === PALETA_DE_FABRICA_ANTERIOR.radius;
+  [DEFAULT_PALETTE, ...PALETAS_DE_FABRICA_ANTERIORES].some((paleta) => paleta.radius === radius);
 
 const THEME_IDS: readonly string[] = ['system', 'light', 'dark', 'ocean', 'sand', 'berry'];
 const HEX_COLOR = /^#[0-9a-fA-F]{3,8}$/;

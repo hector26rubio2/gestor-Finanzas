@@ -50,7 +50,22 @@ export function recordarColoresDeArranque(documento: Document = document): void 
   guardarPreferenciaDeArranque({ colores, esquema });
 }
 
+const PROPIEDADES_FIJADAS_EN_ARRANQUE = [
+  '--arr-bg',
+  '--arr-text',
+  '--arr-muted',
+  '--arr-accent',
+  '--arr-line',
+  'color-scheme',
+];
+
+function soltarColoresDeArranque(documento: Document): void {
+  const estilo = documento.documentElement.style;
+  for (const propiedad of PROPIEDADES_FIJADAS_EN_ARRANQUE) estilo.removeProperty(propiedad);
+}
+
 export function retirarPantallaDeArranque(documento: Document = document): void {
+  soltarColoresDeArranque(documento);
   const pantalla = documento.getElementById('arranque');
   if (!pantalla || pantalla.dataset['saliendo'] === 'true') return;
   pantalla.dataset['saliendo'] = 'true';

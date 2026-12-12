@@ -40,4 +40,20 @@ describe('barra de avance', () => {
     expect(montar({ porcentaje: 50, grosor: 'fina' }).barra.className).toContain('h-2');
     expect(montar({ porcentaje: 50 }).barra.className).toContain('h-2.5');
   });
+
+  it('el grosor gruesa es más alto que el normal', () => {
+    expect(montar({ porcentaje: 50, grosor: 'gruesa' }).barra.className).toContain('h-3');
+  });
+
+  it('por defecto rellena con bg-primary y sin color propio', () => {
+    const { relleno } = montar({ porcentaje: 50, nivel: 'acento' });
+    expect(relleno.className).toContain('bg-primary');
+    expect(relleno.style.backgroundColor).toBe('');
+  });
+
+  it('con color propio lo usa en el relleno en lugar de la clase del nivel', () => {
+    const { relleno } = montar({ porcentaje: 50, color: 'rgb(10, 20, 30)' });
+    expect(relleno.style.backgroundColor).toBe('rgb(10, 20, 30)');
+    expect(relleno.className).not.toContain('bg-success');
+  });
 });

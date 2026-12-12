@@ -1,6 +1,8 @@
 import type { Account, Movement, ViewData } from '@core/state';
 import { baseCurrency, formatReturnRate, isForeignCurrency } from '@core/utils';
-import { SIN_DATO } from '@shared/utils';
+import { SIN_DATO, hechosConDato } from '@shared/utils';
+
+export { hechosConDato };
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 type Person = ViewData['people'][number];
@@ -12,6 +14,7 @@ export interface InspectorFactsContext {
   number: (value: number, maximumFractionDigits?: number) => string;
   accountName: (id: string) => string | undefined;
   accountType?: (id: string) => Account['type'] | undefined;
+  fechaLarga?: (iso: string) => string;
 }
 
 export type InspectorFact = readonly [string, string];
@@ -35,10 +38,10 @@ function recurrenciaDe(m: Movement, t: Translate): string {
 
 export function hechosDeMovimiento(
   m: Movement,
-  { t, accountName, accountType, number }: InspectorFactsContext,
+  { t, accountName, accountType, number, fechaLarga }: InspectorFactsContext,
 ): InspectorFact[] {
   return [
-    [t('workspace.inspector.facts.date'), m.date],
+    [t('workspace.inspector.facts.date'), fechaLarga ? fechaLarga(m.date.slice(0, 10)) : m.date],
     [t('workspace.inspector.facts.account'), accountName(m.accountId) ?? SIN_DATO],
     [
       t('workspace.inspector.facts.product'),

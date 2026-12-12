@@ -5,6 +5,7 @@ import {
   etiquetaDeEjeRecortada,
   leyendaDeGrafica,
   leyendaLateral,
+  marcasDeEjeEnMovil,
   mediaConLeyendaAbajo,
 } from './leyenda';
 
@@ -24,6 +25,7 @@ export interface Porcion {
 
 const ejeDeValores = (palette: ChartPalette, compacto: Dinero) => ({
   type: 'value' as const,
+  minInterval: 1,
   axisLabel: { color: palette.muted, formatter: (valor: number) => compacto(valor) },
   splitLine: { lineStyle: { color: palette.line, type: 'dashed' as const } },
 });
@@ -269,6 +271,7 @@ export function lineasDeFlujo(
     tooltip: { trigger: 'axis', valueFormatter: (valor: unknown) => dinero(Number(valor)) },
     xAxis: { ...ejeDeCategorias(palette, flujo.etiquetas), boundaryGap: false },
     yAxis: ejeDeValores(palette, compacto),
+    media: marcasDeEjeEnMovil(),
     series: [
       lineaConArea(flujo.nombres.ingresos, flujo.ingresos, palette.success),
       lineaConArea(flujo.nombres.gastos, flujo.gastos, palette.danger),

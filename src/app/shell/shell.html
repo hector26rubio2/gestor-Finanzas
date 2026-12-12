@@ -209,6 +209,47 @@
       <p data-slot="titulo-de-seccion" class="min-w-0 flex-1 truncate text-lg font-bold min-[600px]:hidden">
         {{ tituloMovil() }}
       </p>
+      @if (accionesDeCabecera.accionMovil(); as accion) { @if (accion.opciones?.length) {
+      <ng-template #opcionesDeCabecera>
+        <div hlmDropdownMenu class="min-w-[220px]" data-slot="menu-de-cabecera">
+          @for (opcion of accion.opciones; track opcion.etiqueta) {
+          <button hlmDropdownMenuItem type="button" class="min-h-11" (triggered)="opcion.ejecutar()">
+            <fin-icon [name]="opcion.icono" /> {{ opcion.etiqueta }}
+          </button>
+          }
+        </div>
+      </ng-template>
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="icon"
+        data-slot="accion-de-cabecera"
+        aria-haspopup="menu"
+        [attr.data-tour]="accion.tour ?? null"
+        class="size-11 shrink-0 rounded-full text-primary hover:bg-accent min-[600px]:hidden"
+        [attr.aria-label]="accion.etiqueta"
+        [hlmDropdownMenuTrigger]="opcionesDeCabecera"
+        align="end"
+      >
+        <fin-icon [name]="accion.icono" class="[--icon-size:20px]" />
+      </button>
+      } @else {
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="icon"
+        data-slot="accion-de-cabecera"
+        [attr.data-tour]="accion.tour ?? null"
+        [attr.aria-pressed]="accion.presionada ?? null"
+        class="size-11 shrink-0 rounded-full text-primary hover:bg-accent min-[600px]:hidden"
+        [attr.aria-label]="accion.etiqueta"
+        (click)="accion.ejecutar()"
+      >
+        <fin-icon [name]="accion.icono" class="[--icon-size:20px]" />
+      </button>
+      } }
       <app-selector-de-organizacion />
       <div class="hidden min-w-0 flex-1 justify-end min-[600px]:flex min-[1280px]:justify-center">
         <button
@@ -265,7 +306,7 @@
       id="contenido-principal"
       data-responsive-content
       tabindex="-1"
-      class="no-scrollbar min-w-0 flex-1 px-7 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] transition-opacity min-[600px]:max-[1279px]:px-5 min-[600px]:max-[1279px]:pt-5 max-[599px]:px-4 max-[599px]:pt-3 max-[599px]:pb-[calc(7.25rem+env(safe-area-inset-bottom))]"
+      class="no-scrollbar min-w-0 flex-1 px-7 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] transition-opacity min-[600px]:max-[1279px]:px-5 min-[600px]:max-[1279px]:pt-5 max-[599px]:px-4 max-[599px]:pt-3 max-[599px]:pb-[calc(9.5rem+env(safe-area-inset-bottom))]"
       [class.opacity-60]="carga.navegando()"
       [attr.aria-busy]="carga.navegando() ? 'true' : null"
     >
@@ -283,7 +324,8 @@
     @if (caps.allows(P.movimientos.crear) && mostrarAccionMovimientoMovil()) {
     <button
       type="button"
-      class="fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 hidden size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-hero max-[599px]:flex"
+      class="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 hidden size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-hero transition-[transform,opacity] duration-200 focus-visible:translate-y-0 focus-visible:opacity-100 max-[599px]:flex motion-reduce:transition-none"
+      [class]="fabVisible() ? '' : 'pointer-events-none translate-y-[calc(100%+6rem)] opacity-0'"
       [attr.aria-label]="i18n.t('shell.newMovement')"
       (click)="store.open()"
     >

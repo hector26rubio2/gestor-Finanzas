@@ -1,4 +1,6 @@
+import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { HeaderActionsService } from '@shared/header-actions.service';
 import { todayIso } from '@core/utils/dates';
 import { montarMovimientos, movimiento } from './montaje-de-prueba';
 
@@ -16,53 +18,76 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelector('table')).toBeNull();
   });
 
-  it('móvil: el periodo ocupa el ancho completo con el selector flexible en medio', async () => {
+  it('móvil: el chip de periodo abre la fila de chips y va antes que las categorías', async () => {
     const { raiz } = await montarMovimientos('compacto');
-    const periodo = raiz.querySelector('[data-slot="periodo-movil"]')!;
-    expect(periodo.className).toContain('w-full');
-    expect(periodo.querySelector('fin-selector-periodo')!.className).toContain('w-full');
-    expect(periodo.querySelector('fin-selector-periodo')!.className).toContain('selector-periodo-chip]]:flex-1');
+    const fila = raiz.querySelector('[data-slot="fila-de-chips"]')!;
+    expect(fila.className).toContain('overflow-x-auto');
+    expect(fila.className).toContain('no-scrollbar');
+    const periodo = fila.querySelector('[data-slot="periodo-movil"]')!;
+    const categorias = fila.querySelector('[data-slot="chips-de-categoria"]')!;
+    expect(periodo.querySelector('[data-slot="selector-periodo-anterior"]')).toBeNull();
+    expect(periodo.compareDocumentPosition(categorias) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('móvil: chips con scroll horizontal sin barra y resumen con Neto en fila propia sin truncar', async () => {
+  it('móvil: el chip de periodo lleva icono de calendario y el de categorías se nombra completo', async () => {
     const { raiz } = await montarMovimientos('compacto');
-    const chips = raiz.querySelector('[data-slot="chips-de-categoria"]')!;
-    expect(chips.className).toContain('overflow-x-auto');
-    expect(chips.className).toContain('no-scrollbar');
+    const periodo = raiz.querySelector('[data-slot="periodo-movil"] [data-slot="selector-periodo-chip"]')!;
+    expect(periodo.querySelector('fin-icon')).not.toBeNull();
+    expect(periodo.textContent).toContain('Todo el tiempo');
+    const todas = raiz.querySelector('[data-slot="chips-de-categoria"] button')!;
+    expect(todas.textContent?.trim()).toBe('Todas las categorías');
+  });
+
+  it('móvil: resumen del periodo en una franja de tres columnas sin caja por grupo', async () => {
+    const { raiz } = await montarMovimientos('compacto');
     const resumen = raiz.querySelector('[data-slot="resumen-movil"]')!;
-    expect(resumen.className).toContain('grid-cols-2');
-    expect(resumen.querySelector('[data-slot="resumen-neto"]')!.className).toContain('col-span-2');
-    expect(resumen.querySelector('[data-slot="resumen-neto"]')!.className).toContain('border-t');
+    expect(resumen.className).toContain('grid-cols-3');
+    expect(resumen.querySelector('[data-slot="resumen-neto"]')).not.toBeNull();
     expect(resumen.querySelector('.truncate')).toBeNull();
     expect(resumen.querySelectorAll('dd.tabular-nums').length).toBe(3);
   });
 
-  it('móvil: cada día es un botón plegable con aria-expanded y los más antiguos arrancan plegados', async () => {
+  it('móvil: las cifras del resumen no se parten y pasan a compacta desde un millón con el valor completo en title', async () => {
+    const mesActual = todayIso().slice(0, 7);
+    const { raiz } = await montarMovimientos('compacto', [
+      movimiento('grande', { date: `${mesActual}-02`, category: 'Sueldo', kind: 'income', amount: 2_270_000 }),
+    ]);
+    const ingresos = raiz.querySelector<HTMLElement>('[data-slot="resumen-movil"] dd')!;
+    expect(ingresos.className).toContain('whitespace-nowrap');
+    expect(ingresos.textContent).not.toContain('270.000');
+    expect(ingresos.textContent).toMatch(/M/);
+    expect(ingresos.getAttribute('title')).toContain('2.270.000');
+    expect(ingresos.getAttribute('aria-label')).toContain('2.270.000');
+  });
+
+  it('móvil: sin paginador numérico; botón Cargar más con cuántos se muestran mientras haya más', async () => {
+    const { raiz, store, cambios } = await montarMovimientos('compacto');
+    expect(raiz.querySelector('fin-pager')).toBeNull();
+    expect(raiz.querySelector('[data-slot="cargar-mas-boton"]')).toBeNull();
+    expect(raiz.querySelector('[data-slot="cargar-mas"]')?.textContent).toContain('3 de 3');
+
+    store.remoteMovementTotal.set(30);
+    cambios();
+    const boton = raiz.querySelector<HTMLButtonElement>('[data-slot="cargar-mas-boton"]');
+    expect(boton?.textContent).toContain('Cargar más');
+    expect(boton?.className).toContain('w-full');
+    expect(raiz.querySelector('[data-slot="cargar-mas"]')?.textContent).toContain('3 de 30');
+  });
+
+  it('móvil: los días son rótulos fijos sin chevron ni botón plegable', async () => {
     const mesActual = todayIso().slice(0, 7);
     const dias = ['01', '02', '03', '04', '05'].map((dia) =>
       movimiento(`m${dia}`, { date: `${mesActual}-${dia}`, amount: -100 }),
     );
-    const { raiz, cambios } = await montarMovimientos('compacto', dias);
-    const cabeceras = [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="cabecera-de-dia"]')];
+    const { raiz } = await montarMovimientos('compacto', dias);
+    const cabeceras = [...raiz.querySelectorAll<HTMLElement>('[data-slot="cabecera-de-dia"]')];
     expect(cabeceras.length).toBe(5);
-    expect(cabeceras.map((cabecera) => cabecera.getAttribute('aria-expanded'))).toEqual([
-      'true',
-      'true',
-      'true',
-      'false',
-      'false',
-    ]);
-    expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(3);
-    cabeceras[0].click();
-    cambios();
-    expect(
-      raiz.querySelectorAll<HTMLButtonElement>('[data-slot="cabecera-de-dia"]')[0].getAttribute('aria-expanded'),
-    ).toBe('false');
-    cabeceras[4].click();
-    cambios();
-    expect(
-      raiz.querySelectorAll<HTMLButtonElement>('[data-slot="cabecera-de-dia"]')[4].getAttribute('aria-expanded'),
-    ).toBe('true');
+    for (const cabecera of cabeceras) {
+      expect(cabecera.tagName).toBe('H3');
+      expect(cabecera.querySelector('fin-icon')).toBeNull();
+    }
+    expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(5);
+    expect(raiz.querySelector('[data-slot="lista-por-dia"]')!.className).toContain('pb-24');
   });
 
   it('móvil: filas con ícono por clase, subtítulo con cuenta y montos con signo sin truncar', async () => {
@@ -86,7 +111,7 @@ describe('Movimientos según el dispositivo', () => {
     const ingreso = deClase('ingreso');
     expect(deClase('transferencia')).toBeTruthy();
     expect(ingreso.querySelector('.tabular-nums.text-success')!.textContent).toContain('+');
-    expect(ingreso.querySelector('.truncate')).toBeNull();
+    expect(ingreso.querySelector('.tabular-nums.text-success')!.classList.contains('truncate')).toBe(false);
     expect(ingreso.textContent).not.toContain('Sin categoría');
   });
 
@@ -107,14 +132,51 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(1);
   });
 
-  it('móvil: el botón de filtros abre la hoja con filtros, importar y exportar', async () => {
+  it('móvil: sin resultados por una búsqueda ofrece Limpiar filtros y recupera la lista', async () => {
+    const { raiz, cambios, fachada } = await montarMovimientos('compacto');
+    expect(raiz.querySelector('[data-slot="limpiar-filtros-vacio"]')).toBeNull();
+    fachada.busqueda.set('zzz-sin-coincidencias');
+    cambios();
+    const boton = raiz.querySelector<HTMLButtonElement>('[data-slot="limpiar-filtros-vacio"]');
+    expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(0);
+    expect(boton?.textContent?.trim()).toBe('Limpiar filtros');
+    boton?.click();
+    cambios();
+    expect(fachada.busqueda()).toBe('');
+    expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(3);
+    expect(raiz.querySelector('[data-slot="limpiar-filtros-vacio"]')).toBeNull();
+  });
+
+  it('móvil: el botón de filtros abre la hoja con filtros, cuenta en select y sin importar ni exportar', async () => {
     const { raiz, cambios, fachada } = await montarMovimientos('compacto');
     raiz.querySelector<HTMLButtonElement>('[data-slot="abrir-filtros"]')?.click();
     cambios();
     expect(fachada.filtrosAbiertos()).toBe(true);
     const hoja = document.querySelector('[data-slot="hoja-filtros"]');
     expect(hoja).not.toBeNull();
-    expect(document.querySelector('[data-slot="hoja-acciones"]')?.textContent).toContain('CSV');
+    expect(document.querySelector('[data-slot="select-de-cuenta"]')).not.toBeNull();
+    expect(document.querySelector('[data-slot="chips-de-categoria-en-hoja"]')).not.toBeNull();
+    expect(hoja?.textContent).not.toContain('CSV');
+    expect(hoja?.textContent).not.toContain('Nueva categoría');
+  });
+
+  it('móvil: la cabecera ofrece un menú con las acciones permitidas y sin permiso no aparecen', async () => {
+    await montarMovimientos('compacto');
+    const accion = TestBed.inject(HeaderActionsService).accionMovil();
+    expect(accion?.icono).toBe('more');
+    expect(accion?.opciones?.map((opcion) => opcion.etiqueta)).toEqual(['Exportar CSV']);
+  });
+
+  it('móvil: con muchas categorías la hoja usa un select en vez de chips', async () => {
+    const mesActual = todayIso().slice(0, 7);
+    const muchas = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((categoria, i) =>
+      movimiento(`c${i}`, { date: `${mesActual}-02`, category: categoria }),
+    );
+    const { raiz, cambios } = await montarMovimientos('compacto', muchas);
+    raiz.querySelector<HTMLButtonElement>('[data-slot="abrir-filtros"]')?.click();
+    cambios();
+    expect(document.querySelector('[data-slot="select-de-categoria"]')).not.toBeNull();
+    expect(document.querySelector('[data-slot="chips-de-categoria-en-hoja"]')).toBeNull();
   });
 
   it('tableta: barra compacta con selector de periodo y lista por día con resumen al lado, sin tabla', async () => {

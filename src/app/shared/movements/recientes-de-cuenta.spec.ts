@@ -5,13 +5,13 @@ import { CashFlow, EconomicEffect, MovementKind } from '@core/utils/movement-kin
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { TransportFalso } from '@testing/transport-falso';
-import { CANTIDAD_DE_RECIENTES, InspectorRecientes } from './inspector-recientes';
+import { CANTIDAD_DE_RECIENTES, RecientesDeCuenta } from './recientes-de-cuenta';
 
 const cuenta = signal<Account | undefined>(undefined);
 
 @Component({ selector: 'prueba-recientes', template: '' })
 class ComponenteRecientes {
-  readonly recientes = new InspectorRecientes(() => cuenta());
+  readonly recientes = new RecientesDeCuenta(() => cuenta());
 }
 
 const pagina = {
@@ -45,7 +45,7 @@ const pagina = {
   },
 };
 
-describe('InspectorRecientes', () => {
+describe('RecientesDeCuenta', () => {
   it('trae los últimos movimientos de una cuenta de ahorros filtrando por cuenta', async () => {
     const transport = new TransportFalso().responder('POST /api/v1/movements/search', pagina);
     cuenta.set({ id: 'ahorros', name: 'Ahorros', type: 'savings', currency: 'COP' } as Account);

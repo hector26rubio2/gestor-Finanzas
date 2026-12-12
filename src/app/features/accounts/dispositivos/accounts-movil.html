@@ -5,9 +5,10 @@
     [etiqueta]="i18n.t('accounts.total.label')"
     [cifra]="fachada.totalDisponible()"
   >
-    <p class="mt-2 text-xs opacity-90">{{ i18n.t('accounts.total.debt', { amount: fachada.deudaTotal() }) }}</p>
+    <p class="mt-2 text-xs text-white/80">{{ i18n.t('accounts.total.debt', { amount: fachada.deudaTotal() }) }}</p>
   </fin-tarjeta-destacada>
 
+  @if (hayMuchas()) {
   <div class="flex items-center gap-2" role="search" [attr.aria-label]="i18n.t('accounts.filters.ariaLabel')">
     <fin-search-field
       class="min-w-0 flex-1"
@@ -40,48 +41,30 @@
       </p>
     </div>
   </fin-hoja>
+  }
 
-  <section
+  <fin-cuentas-carrusel
     data-tour="cuentas-tarjetas"
-    data-slot="carrusel-de-tarjetas"
-    class="grid min-w-0 gap-2"
-    [attr.aria-label]="i18n.t('accounts.section.all')"
-  >
-    <h2 class="text-base font-bold">{{ i18n.t('accounts.section.all') }}</h2>
-    @if (!tarjetas().length) {
-    <p class="rounded-card border border-border bg-card p-4 text-sm text-muted-foreground shadow-card">
-      {{ i18n.t('accounts.section.allEmpty') }}
-    </p>
-    } @else {
-    <fin-carrusel-paginas [ariaLabel]="i18n.t('accounts.section.all')">
-      @for (tarjeta of tarjetas(); track tarjeta.id; let posicion = $index) {
-      <div finPagina class="p-1">
-        <fin-tarjeta-credito [tarjeta]="tarjeta" [posicion]="posicion" (elegir)="fachada.verDetalle($event)" />
-      </div>
-      }
-    </fin-carrusel-paginas>
-    }
-  </section>
+    [puedeCrear]="puedeCrear()"
+    (nuevaCuenta)="crear()"
+    (nuevaTarjeta)="crear('credit')"
+  />
+
   <section data-responsive-charts data-slot="graficas" class="min-w-0">
     <fin-carrusel-paginas
       [ariaLabel]="i18n.t('accounts.carousel.charts')"
       [etiquetas]="[i18n.t('accounts.chart.balancesTitle'), fachada.flujoTitulo()]"
     >
-      <fin-cuentas-grafica-saldos finPagina />
-      <fin-cuentas-grafica-flujo finPagina />
+      <fin-cuentas-grafica-saldos finPagina [alto]="220" />
+      <fin-cuentas-grafica-flujo finPagina [alto]="220" />
     </fin-carrusel-paginas>
   </section>
 
   <section data-tour="cuentas-kpis" data-slot="indicadores" class="min-w-0">
-    <fin-carrusel-paginas [ariaLabel]="i18n.t('accounts.indicators.label')">
-      @for (desde of indicadores; track desde) {
-      <div
-        finPagina
-        class="grid grid-cols-2 items-stretch gap-3 text-center [&_.truncate]:line-clamp-2 [&_.truncate]:whitespace-normal [&_.truncate]:break-words [&_fin-indicador]:flex [&_fin-indicador]:items-center [&_fin-indicador]:justify-center [&_fin-indicador>div]:items-center [&_fin-indicador>div>div]:justify-center"
-      >
-        <fin-cuentas-indicadores [desde]="desde" [cantidad]="2" disposicion="apilada" />
-      </div>
-      }
-    </fin-carrusel-paginas>
+    <div
+      class="grid grid-cols-2 items-stretch gap-3 [&_.truncate]:line-clamp-2 [&_.truncate]:break-words [&_.truncate]:whitespace-normal"
+    >
+      <fin-cuentas-indicadores [desde]="2" [cantidad]="4" disposicion="apilada" />
+    </div>
   </section>
 </div>

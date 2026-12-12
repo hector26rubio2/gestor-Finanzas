@@ -19,4 +19,5 @@ export class ReporteComponent {
   readonly clave = input.required<ClaveDeReporte>();
   readonly altura = input(220);
   readonly conTabla = input(false);
+  readonly plano = input(false);
 }

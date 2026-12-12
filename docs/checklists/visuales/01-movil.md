@@ -27,37 +27,37 @@ Integración de las 11 vistas principales y controles obligatorios aprobados en 
 
 ### Armazón y navegación global
 
-- [ ] [AppComponent](../../../src/app/app.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ShellComponent](../../../src/app/shell/shell.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [AppComponent](../../../src/app/app.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro) y capturas claro/oscuro a 360-390; aprobado por el usuario.
+- [x] [ShellComponent](../../../src/app/shell/shell.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro) y capturas claro/oscuro a 360-390; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: cerrado 2026-12-11. Botón «+» se oculta al bajar (0280784); hojas inferiores con asa; «Más» en rejilla.
 
 ### Inicio
 
 - [ ] [InicioAvisosComponent](../../../src/app/pages/dashboard/bloques/inicio-avisos.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [InicioCategoriaLocalComponent](../../../src/app/pages/dashboard/bloques/inicio-categoria-local.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioFiltrosComponent](../../../src/app/pages/dashboard/bloques/inicio-filtros.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioKpisComponent](../../../src/app/pages/dashboard/bloques/inicio-kpis.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [InicioFiltrosComponent](../../../src/app/pages/dashboard/bloques/inicio-filtros.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro) y capturas claro/oscuro a 360-390; aprobado por el usuario.
+- [x] [InicioKpisComponent](../../../src/app/pages/dashboard/bloques/inicio-kpis.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro) y capturas claro/oscuro a 360-390; aprobado por el usuario.
 - [ ] [InicioOverlaysComponent](../../../src/app/pages/dashboard/bloques/inicio-overlays.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [InicioPersonalizarComponent](../../../src/app/pages/dashboard/bloques/inicio-personalizar.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [InicioPresupuestosComponent](../../../src/app/pages/dashboard/bloques/inicio-presupuestos.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioRecientesListaComponent](../../../src/app/pages/dashboard/bloques/inicio-recientes-lista.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [InicioRecientesListaComponent](../../../src/app/pages/dashboard/bloques/inicio-recientes-lista.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro) y capturas claro/oscuro a 360-390; aprobado por el usuario.
 - [ ] [InicioRecientesTablaComponent](../../../src/app/pages/dashboard/bloques/inicio-recientes-tabla.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [InicioTablaExplorarComponent](../../../src/app/pages/dashboard/bloques/inicio-tabla-explorar.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioTableroGridComponent](../../../src/app/pages/dashboard/bloques/inicio-tablero-grid.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [InicioTableroGridComponent](../../../src/app/pages/dashboard/bloques/inicio-tablero-grid.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro) y capturas claro/oscuro a 360-390; aprobado por el usuario.
 - [ ] [InicioWidgetControlesComponent](../../../src/app/pages/dashboard/bloques/inicio-widget-controles.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [InicioWidgetCuerpoComponent](../../../src/app/pages/dashboard/bloques/inicio-widget-cuerpo.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [ComparativosComponent](../../../src/app/pages/dashboard/comparativos/comparativos.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [DashboardComponent](../../../src/app/pages/dashboard/dashboard.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioMovilComponent](../../../src/app/pages/dashboard/dispositivos/inicio-movil.ts) — Propio implementado. Revisión pendiente.
+- [x] [DashboardComponent](../../../src/app/pages/dashboard/dashboard.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro) y capturas claro/oscuro a 360-390; aprobado por el usuario.
+- [x] [InicioMovilComponent](../../../src/app/pages/dashboard/dispositivos/inicio-movil.ts) — Propio implementado. Revisado 2026-12-11 en 375 px con datos reales (oscuro) y capturas claro/oscuro a 360-390; aprobado por el usuario.
 - [ ] [KpiRangesEditorComponent](../../../src/app/pages/dashboard/kpis/kpi-ranges-editor/kpi-ranges-editor.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [KpiStripComponent](../../../src/app/pages/dashboard/kpis/kpi-strip/kpi-strip.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [KpiStripComponent](../../../src/app/pages/dashboard/kpis/kpi-strip/kpi-strip.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro) y capturas claro/oscuro a 360-390; aprobado por el usuario.
 - [ ] [FlowItemComponent](../../../src/app/pages/dashboard/layout/flow-item/flow-item.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [ResumenAgendaComponent](../../../src/app/pages/dashboard/resumen/agenda/agenda.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [ResumenCuentasComponent](../../../src/app/pages/dashboard/resumen/cuentas/cuentas.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [ResumenDeudoresComponent](../../../src/app/pages/dashboard/resumen/deudores/deudores.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [ResumenTarjetasComponent](../../../src/app/pages/dashboard/resumen/tarjetas/tarjetas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SelectorDeTablerosComponent](../../../src/app/pages/dashboard/tableros/selector-de-tableros.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [SelectorDeTablerosComponent](../../../src/app/pages/dashboard/tableros/selector-de-tableros.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro) y capturas claro/oscuro a 360-390; aprobado por el usuario.
 - [ ] [AccountListComponent](../../../src/app/pages/dashboard/widgets/account-list/account-list.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [CategoryListComponent](../../../src/app/pages/dashboard/widgets/category-list/category-list.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [ColorScaleComponent](../../../src/app/pages/dashboard/widgets/color-scale/color-scale.ts) — Compartido por evaluar. Revisión pendiente.
@@ -66,50 +66,50 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 - [ ] [WidgetCardComponent](../../../src/app/pages/dashboard/widgets/widget-card/widget-card.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [WidgetControlsComponent](../../../src/app/pages/dashboard/widgets/widget-controls/widget-controls.ts) — Compartido por evaluar. Revisión pendiente.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: Resumen y Explorar aprobados 2026-12-11 (d534d1a…0b44f72). Sin revisar aún en móvil: editor de rangos, creador de widget, comparativos, personalizar, widgets sueltos y bloques de resumen (agenda, cuentas, deudores, tarjetas).
 
 ### Movimientos
 
-- [ ] [MovimientosHojaFiltrosComponent](../../../src/app/features/movements/dispositivos/movimientos-hoja-filtros.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovimientosListaPorDiaComponent](../../../src/app/features/movements/dispositivos/movimientos-lista-por-dia.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovimientosMovilComponent](../../../src/app/features/movements/dispositivos/movimientos-movil.ts) — Propio implementado. Revisión pendiente.
-- [ ] [MovimientosResumenDelPeriodoComponent](../../../src/app/features/movements/dispositivos/movimientos-resumen-del-periodo.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [MovimientosHojaFiltrosComponent](../../../src/app/features/movements/dispositivos/movimientos-hoja-filtros.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
+- [x] [MovimientosListaPorDiaComponent](../../../src/app/features/movements/dispositivos/movimientos-lista-por-dia.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
+- [x] [MovimientosMovilComponent](../../../src/app/features/movements/dispositivos/movimientos-movil.ts) — Propio implementado. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
+- [x] [MovimientosResumenDelPeriodoComponent](../../../src/app/features/movements/dispositivos/movimientos-resumen-del-periodo.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
 - [ ] [MovimientosTablaComponent](../../../src/app/features/movements/dispositivos/movimientos-tabla.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [ImportarMovimientosComponent](../../../src/app/features/movements/importar/importar-movimientos.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovementsTabComponent](../../../src/app/features/movements/movements-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [MovementsTabComponent](../../../src/app/features/movements/movements-tab.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: lista, detalle, filtros, buscador, vacío y menú «⋯» aprobados 2026-12-11 (a7b899e…f0dda70, 77fa431). Sin revisar en móvil: tabla (escritorio) e importar CSV.
 
 ### Formulario de movimiento
 
-- [ ] [MovementAttributionFieldComponent](../../../src/app/features/movement-form/attribution-field/attribution-field.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovementCategoryFieldComponent](../../../src/app/features/movement-form/category-field/category-field.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovementCoreFieldsComponent](../../../src/app/features/movement-form/core-fields/core-fields.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [MovementAttributionFieldComponent](../../../src/app/features/movement-form/attribution-field/attribution-field.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
+- [x] [MovementCategoryFieldComponent](../../../src/app/features/movement-form/category-field/category-field.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
+- [x] [MovementCoreFieldsComponent](../../../src/app/features/movement-form/core-fields/core-fields.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
 - [ ] [MovementCounterpartyFieldComponent](../../../src/app/features/movement-form/counterparty-field/counterparty-field.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [MovementCurrencyFieldsComponent](../../../src/app/features/movement-form/currency-fields/currency-fields.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [MovementFinancingFieldsComponent](../../../src/app/features/movement-form/financing-fields/financing-fields.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [MovementInstallmentFieldsComponent](../../../src/app/features/movement-form/installment-fields/installment-fields.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovementFormComponent](../../../src/app/features/movement-form/movement-form.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovementRecurrenceFieldsComponent](../../../src/app/features/movement-form/recurrence-fields/recurrence-fields.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [MovementFormComponent](../../../src/app/features/movement-form/movement-form.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
+- [x] [MovementRecurrenceFieldsComponent](../../../src/app/features/movement-form/recurrence-fields/recurrence-fields.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: alta de gasto/ingreso aprobada 2026-12-11 (6f82b5c, 5456253). Sin revisar: contraparte, moneda extranjera, financiación y cuotas con datos que los activen.
 
 ### Cuentas y tarjetas
 
-- [ ] [AccountsTabComponent](../../../src/app/features/accounts/accounts-tab.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AccountsMovilComponent](../../../src/app/features/accounts/dispositivos/accounts-movil.ts) — Propio implementado. Revisión pendiente.
+- [x] [AccountsTabComponent](../../../src/app/features/accounts/accounts-tab.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [AccountsMovilComponent](../../../src/app/features/accounts/dispositivos/accounts-movil.ts) — Propio implementado. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [AccionesDeCuentaComponent](../../../src/app/features/accounts/partes/acciones-de-cuenta.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [DetalleDeCuentaComponent](../../../src/app/features/accounts/partes/detalle-de-cuenta.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [DetalleDeCuentaComponent](../../../src/app/features/accounts/partes/detalle-de-cuenta.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [FilaDeCuentaComponent](../../../src/app/features/accounts/partes/fila-de-cuenta.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [FiltrosDeCuentasComponent](../../../src/app/features/accounts/partes/filtros-de-cuentas.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [FiltrosDeCuentasComponent](../../../src/app/features/accounts/partes/filtros-de-cuentas.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [GraficaDeFlujoComponent](../../../src/app/features/accounts/partes/grafica-de-flujo.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [GraficaDeSaldosComponent](../../../src/app/features/accounts/partes/grafica-de-saldos.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [IndicadoresDeCuentasComponent](../../../src/app/features/accounts/partes/indicadores-de-cuentas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovimientosDeCuentaComponent](../../../src/app/features/accounts/partes/movimientos-de-cuenta.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [GraficaDeSaldosComponent](../../../src/app/features/accounts/partes/grafica-de-saldos.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [IndicadoresDeCuentasComponent](../../../src/app/features/accounts/partes/indicadores-de-cuentas.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [MovimientosDeCuentaComponent](../../../src/app/features/accounts/partes/movimientos-de-cuenta.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [TablaDeMovimientosComponent](../../../src/app/features/accounts/partes/tabla-de-movimientos.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [TarjetaCreditoVisualComponent](../../../src/app/features/accounts/partes/tarjeta-credito-visual.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [TarjetaCreditoVisualComponent](../../../src/app/features/accounts/partes/tarjeta-credito-visual.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: carrusel único de cuentas y tarjetas con últimos movimientos, gráfica horizontal e indicadores aprobados 2026-12-11 (5c9adf4, 6d5b5db, a77b23c, fe684b4). La fila de cuenta ya no se usa en móvil. Sin revisar: acciones de cuenta, gráfica de flujo, tabla de movimientos (escritorio) y formulario de cuenta/tarjeta.
 
 ### Formulario de cuenta y tarjeta
 
@@ -120,80 +120,80 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Calendario
 
-- [ ] [CalendarTabComponent](../../../src/app/features/calendar/calendar-tab.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CalendarMovilComponent](../../../src/app/features/calendar/dispositivos/calendar-movil.ts) — Propio implementado. Revisión pendiente.
-- [ ] [CabeceraDeCalendarioComponent](../../../src/app/features/calendar/partes/cabecera-de-calendario.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [CalendarTabComponent](../../../src/app/features/calendar/calendar-tab.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [CalendarMovilComponent](../../../src/app/features/calendar/dispositivos/calendar-movil.ts) — Propio implementado. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [CabeceraDeCalendarioComponent](../../../src/app/features/calendar/partes/cabecera-de-calendario.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [CalendarioAnioComponent](../../../src/app/features/calendar/partes/calendario-anio.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [CalendarioHorasComponent](../../../src/app/features/calendar/partes/calendario-horas.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [CalendarioMesCompactoComponent](../../../src/app/features/calendar/partes/calendario-mes-compacto.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [CalendarioMesGrandeComponent](../../../src/app/features/calendar/partes/calendario-mes-grande.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [DiaElegidoComponent](../../../src/app/features/calendar/partes/dia-elegido.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ObligacionesDeCalendarioComponent](../../../src/app/features/calendar/partes/obligaciones-de-calendario.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [RecurrentesDeCalendarioComponent](../../../src/app/features/calendar/partes/recurrentes-de-calendario.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [VistaDeCalendarioComponent](../../../src/app/features/calendar/partes/vista-de-calendario.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [DiaElegidoComponent](../../../src/app/features/calendar/partes/dia-elegido.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [ObligacionesDeCalendarioComponent](../../../src/app/features/calendar/partes/obligaciones-de-calendario.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [RecurrentesDeCalendarioComponent](../../../src/app/features/calendar/partes/recurrentes-de-calendario.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [VistaDeCalendarioComponent](../../../src/app/features/calendar/partes/vista-de-calendario.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: mes con semanas del mes, puntos por tipo y leyenda, gesto de deslizar, día compacto con filas, obligaciones tintadas, recurrentes y Vista y fecha con chips aprobados 2026-12-11 (ae04d54, fdaa31d, c0f3556, 3d6e2c5). Sin revisar en móvil: vistas día/semana (horas), año, mes grande y compacto (tablet/escritorio). Pendiente funcional: «Próximas obligaciones» depende del mes visto, no de hoy.
 
 ### Personas
 
-- [ ] [PeopleMovilComponent](../../../src/app/features/people/dispositivos/people-movil.ts) — Propio implementado. Revisión pendiente.
+- [x] [PeopleMovilComponent](../../../src/app/features/people/dispositivos/people-movil.ts) — Propio implementado. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [AvisoOtrasMonedasComponent](../../../src/app/features/people/partes/aviso-otras-monedas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PersonaFichaComponent](../../../src/app/features/people/partes/ficha-de-persona.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PersonasGraficaComponent](../../../src/app/features/people/partes/grafica-de-saldos.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [PersonaFichaComponent](../../../src/app/features/people/partes/ficha-de-persona.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [PersonasGraficaComponent](../../../src/app/features/people/partes/grafica-de-saldos.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [PersonaHistorialComponent](../../../src/app/features/people/partes/historial-de-persona.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [IndicadoresDePersonasComponent](../../../src/app/features/people/partes/indicadores-de-personas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PersonasListaComponent](../../../src/app/features/people/partes/lista-de-personas.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [IndicadoresDePersonasComponent](../../../src/app/features/people/partes/indicadores-de-personas.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [PersonasListaComponent](../../../src/app/features/people/partes/lista-de-personas.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [PersonasTablaComponent](../../../src/app/features/people/partes/tabla-de-personas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PeopleTabComponent](../../../src/app/features/people/people-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [PeopleTabComponent](../../../src/app/features/people/people-tab.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: ficha sin desborde, nombre único, importes con moneda, deudas compactas con progreso pagado, lista con estado propio y «Al día», gráfica con 4 marcas aprobados 2026-12-11 (c1b1cbf, 7dae753, 9ae2f6b, 7c1ce25). Sin revisar: historial, tabla (escritorio), aviso de otras monedas. Pendiente funcional: «N.º de cuota 3 de 6 · faltan 6» incoherente y plural «1 cuotas».
 
 ### Pago de deudas
 
-- [ ] [DebtPaymentComponent](../../../src/app/features/debt-payment/debt-payment.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [DebtPaymentComponent](../../../src/app/features/debt-payment/debt-payment.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Patrimonio
 
-- [ ] [PortfolioMovilComponent](../../../src/app/features/portfolio/dispositivos/portfolio-movil.ts) — Propio implementado. Revisión pendiente.
-- [ ] [CarteraDetalleComponent](../../../src/app/features/portfolio/partes/detalle-de-inversion.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CarteraDistribucionComponent](../../../src/app/features/portfolio/partes/distribucion.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CarteraCostoValorComponent](../../../src/app/features/portfolio/partes/grafica-costo-valor.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [IndicadoresDeCarteraComponent](../../../src/app/features/portfolio/partes/indicadores-de-cartera.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CarteraListaComponent](../../../src/app/features/portfolio/partes/lista-de-inversiones.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [PortfolioMovilComponent](../../../src/app/features/portfolio/dispositivos/portfolio-movil.ts) — Propio implementado. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [CarteraDetalleComponent](../../../src/app/features/portfolio/partes/detalle-de-inversion.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [CarteraDistribucionComponent](../../../src/app/features/portfolio/partes/distribucion.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [CarteraCostoValorComponent](../../../src/app/features/portfolio/partes/grafica-costo-valor.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [IndicadoresDeCarteraComponent](../../../src/app/features/portfolio/partes/indicadores-de-cartera.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [CarteraListaComponent](../../../src/app/features/portfolio/partes/lista-de-inversiones.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [CarteraTablaComponent](../../../src/app/features/portfolio/partes/tabla-de-inversiones.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PortfolioTabComponent](../../../src/app/features/portfolio/portfolio-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [PortfolioTabComponent](../../../src/app/features/portfolio/portfolio-tab.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: héroe con 3 cifras, dona fina con leyenda en lista, lista con icono por instrumento y variación con color, bloques costo→valor, ficha única con barra de acciones y operaciones en filas aprobados 2026-12-11 (1a005a4, d6b22d5, 0cc7415, 6453b8e, 0a618a4). Signo de operaciones = efecto sobre la inversión (decisión del usuario). Sin revisar: tabla (escritorio).
 
 ### Operaciones de inversión
 
-- [ ] [InvestmentOperationComponent](../../../src/app/features/investment-operation/investment-operation.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [InvestmentOperationComponent](../../../src/app/features/investment-operation/investment-operation.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: formulario plano con monto grande, chips de tipo y fecha (fin-fecha-con-chips) aprobado 2026-12-11; cuenta sigue en select.
 
 ### Valoración de inversión
 
-- [ ] [InvestmentValuationComponent](../../../src/app/features/investment-valuation/investment-valuation.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [InvestmentValuationComponent](../../../src/app/features/investment-valuation/investment-valuation.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: mismo criterio que operaciones, chips de fuente; aprobado 2026-12-11.
 
 ### Planificación
 
-- [ ] [PlanningMovilComponent](../../../src/app/features/planning/dispositivos/planning-movil.ts) — Propio implementado. Revisión pendiente.
-- [ ] [DeudasDelPlanComponent](../../../src/app/features/planning/partes/deudas-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [EventosDelPlanComponent](../../../src/app/features/planning/partes/eventos-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [FlujoDelPlanComponent](../../../src/app/features/planning/partes/flujo-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [GraficasDelSimuladorComponent](../../../src/app/features/planning/partes/graficas-del-simulador.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MetasDelPlanComponent](../../../src/app/features/planning/partes/metas-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MetricasDelSimuladorComponent](../../../src/app/features/planning/partes/metricas-del-simulador.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ParametrosDelSimuladorComponent](../../../src/app/features/planning/partes/parametros-del-simulador.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [PlanningMovilComponent](../../../src/app/features/planning/dispositivos/planning-movil.ts) — Propio implementado. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [DeudasDelPlanComponent](../../../src/app/features/planning/partes/deudas-del-plan.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [EventosDelPlanComponent](../../../src/app/features/planning/partes/eventos-del-plan.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [FlujoDelPlanComponent](../../../src/app/features/planning/partes/flujo-del-plan.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [GraficasDelSimuladorComponent](../../../src/app/features/planning/partes/graficas-del-simulador.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [MetasDelPlanComponent](../../../src/app/features/planning/partes/metas-del-plan.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [MetricasDelSimuladorComponent](../../../src/app/features/planning/partes/metricas-del-simulador.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [ParametrosDelSimuladorComponent](../../../src/app/features/planning/partes/parametros-del-simulador.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [PresupuestosDelPlanComponent](../../../src/app/features/planning/partes/presupuestos-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SelectorDeObjetivoComponent](../../../src/app/features/planning/partes/selector-de-objetivo.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PlanningTabComponent](../../../src/app/features/planning/planning-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [SelectorDeObjetivoComponent](../../../src/app/features/planning/partes/selector-de-objetivo.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [PlanningTabComponent](../../../src/app/features/planning/planning-tab.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: metas como tarjetas, acceso al simulador con resultado, simulador con resultado fijo arriba, secciones plegables, deudas con switch, chips de objetivo y acción, métricas compactas, «⋯» por gráfica con ejes limpios y un solo menú de plan (planes, comparar con casillas, guardar como) aprobados 2026-12-11 (a9e822a, b211e6b, 3e5e251, da720af, aedb43a, 90606f3, d84bdb1). Sin revisar con datos: presupuesto con gasto (Valentina sin categorías de gasto), objetivos Compra/Vacaciones/Inversión. El menú se cierra al alternar cada escenario.
 
 ### Presupuestos
 
@@ -357,15 +357,15 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Compartidos / mobile-navigation
 
-- [ ] [MobileNavigationComponent](../../../src/app/shared/mobile-navigation/mobile-navigation.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [MobileNavigationComponent](../../../src/app/shared/mobile-navigation/mobile-navigation.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro) y capturas claro/oscuro a 360-390; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: cerrado 2026-12-11.
 
 ### Compartidos / movements
 
 - [ ] [CeldaDescripcionComponent](../../../src/app/shared/movements/celdas-de-movimiento.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [CeldaImporteComponent](../../../src/app/shared/movements/celdas-de-movimiento.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [FilaClasificadaComponent](../../../src/app/shared/movements/fila-clasificada.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [FilaClasificadaComponent](../../../src/app/shared/movements/fila-clasificada.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 

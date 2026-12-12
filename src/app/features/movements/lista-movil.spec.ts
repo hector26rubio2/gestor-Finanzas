@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Movement } from '@core/state';
 import {
   categoriasFrecuentes,
+  cifraDelResumen,
   filtrarPorCategoria,
   filtrarPorTexto,
   filtrarPorTipo,
@@ -126,5 +127,20 @@ describe('filtrarPorTipo', () => {
   it('gasto e ingreso dejan solo el tipo elegido', () => {
     expect(filtrarPorTipo(filas, 'gasto').map((fila) => fila.raw.id)).toEqual(['g']);
     expect(filtrarPorTipo(filas, 'ingreso').map((fila) => fila.raw.id)).toEqual(['i']);
+  });
+});
+
+describe('cifraDelResumen', () => {
+  const completa = (v: number) => `full:${v}`;
+  const compacta = (v: number) => `short:${v}`;
+
+  it('usa la cifra completa bajo un millón', () => {
+    expect(cifraDelResumen(999_999, completa, compacta)).toBe('full:999999');
+    expect(cifraDelResumen(0, completa, compacta)).toBe('full:0');
+  });
+
+  it('usa la compacta desde un millón, también en negativos', () => {
+    expect(cifraDelResumen(1_000_000, completa, compacta)).toBe('short:1000000');
+    expect(cifraDelResumen(-2_270_000, completa, compacta)).toBe('short:-2270000');
   });
 });

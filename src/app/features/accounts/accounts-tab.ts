@@ -35,7 +35,7 @@ import { AccountsUltraComponent } from './dispositivos/accounts-ultra';
       }
     }
   `,
-  host: { class: `${TAB_PAGE_HOST_CLASS} overflow-y-auto` },
+  host: { class: `${TAB_PAGE_HOST_CLASS} overflow-y-auto max-[599px]:overflow-x-hidden` },
 })
 export class AccountsTabComponent {
   protected readonly pantalla = inject(Pantalla);

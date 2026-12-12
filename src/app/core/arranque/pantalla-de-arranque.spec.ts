@@ -71,6 +71,20 @@ describe('retirar la pantalla de arranque', () => {
     expect(document.getElementById('arranque')).toBeNull();
   });
 
+  it('suelta los colores fijados en el arranque para que manden los del tema', () => {
+    const raiz = document.documentElement.style;
+    raiz.setProperty('--arr-bg', '#0d0c14');
+    raiz.setProperty('--arr-accent', '#a78bfa');
+    raiz.setProperty('color-scheme', 'dark');
+    raiz.setProperty('--bg', '#123456');
+    retirarPantallaDeArranque();
+    expect(raiz.getPropertyValue('--arr-bg')).toBe('');
+    expect(raiz.getPropertyValue('--arr-accent')).toBe('');
+    expect(raiz.getPropertyValue('color-scheme')).toBe('');
+    expect(raiz.getPropertyValue('--bg')).toBe('#123456');
+    raiz.removeProperty('--bg');
+  });
+
   it('puede llamarse sin pantalla de arranque', () => {
     document.body.innerHTML = '';
     expect(() => retirarPantallaDeArranque()).not.toThrow();

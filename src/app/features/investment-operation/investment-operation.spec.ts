@@ -5,15 +5,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
 import { P, RUNTIME_CONFIG } from '@core/session';
 import { AppStore } from '@core/state';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
+import type { TamanoDePantalla } from '@ui/pantalla';
 import { InvestmentOperationComponent } from './investment-operation';
 
-async function abrir() {
+async function abrir(tamano: TamanoDePantalla = 'expandido') {
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'http://api.test' };
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
+      pantallaDe(tamano),
       { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
       { provide: FinanceApiClient, useValue: { dashboard: vi.fn(() => of(null)) } },
     ],
@@ -29,7 +32,7 @@ async function abrir() {
 }
 
 function nombreDe(control: Element): string {
-  return control.getAttribute('aria-label')?.trim() ?? '';
+  return control.getAttribute('aria-label')?.trim() || control.textContent?.trim() || '';
 }
 
 function controles(): Element[] {
@@ -95,5 +98,76 @@ describe('formulario de operación de inversión', () => {
 
     expect(fixture.componentInstance.modelo().amount).toBeNull();
     expect(fixture.componentInstance.formulario.amount().invalid()).toBe(true);
+  });
+
+  describe('en móvil', () => {
+    const una = (selector: string) => document.body.querySelector<HTMLElement>(selector);
+
+    it('pone el monto grande arriba y los campos planos, sin tarjeta por campo', async () => {
+      await abrir('compacto');
+
+      const formulario = una('form')!;
+      expect(formulario.className).not.toContain('compacto:[&_[hlmField]]');
+      const hijos = [...formulario.children];
+      expect(hijos[0].getAttribute('data-slot')).toBe('monto-destacado');
+      expect(una('[data-slot="monto-destacado"] input')?.className).toContain('text-4xl');
+    });
+
+    it('el tipo de operación son chips con el mismo valor y sin select', async () => {
+      const fixture = await abrir('compacto');
+
+      expect(una('[data-tour="form-operacion-tipo"] fin-select')).toBeNull();
+      const chips = [
+        ...document.body.querySelectorAll<HTMLButtonElement>('[data-tour="form-operacion-tipo"] [role="radio"]'),
+      ];
+      expect(chips.map((chip) => chip.textContent?.trim())).toEqual([
+        'Aporte',
+        'Retiro',
+        'Compra',
+        'Venta',
+        'Dividendo',
+        'Comisión',
+      ]);
+      expect(chips[0].getAttribute('aria-checked')).toBe('true');
+
+      chips[2].click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.modelo().type).toBe('3');
+      expect(fixture.componentInstance.conCantidad()).toBe(true);
+      expect(una('fin-field[data-tour=form-operacion-cantidad]')).not.toBeNull();
+    });
+
+    it('la fecha usa chips Hoy y Otra fecha y guarda la fecha elegida', async () => {
+      const fixture = await abrir('compacto');
+
+      const chips = [
+        ...document.body.querySelectorAll<HTMLButtonElement>(
+          '[data-tour="form-operacion-fecha"] [data-slot="chip-filtro"]',
+        ),
+      ];
+      expect(chips.map((chip) => chip.textContent?.trim())).toEqual(['Hoy', 'Ayer', 'Otra fecha']);
+
+      chips[1].click();
+      fixture.detectChanges();
+
+      const hoy = fixture.componentInstance.store.hoy();
+      expect(fixture.componentInstance.modelo().date).not.toBe(hoy);
+    });
+
+    it('la validación del monto sigue activa', async () => {
+      const fixture = await abrir('compacto');
+
+      expect(fixture.componentInstance.formulario.amount().invalid()).toBe(true);
+    });
+  });
+
+  it('en escritorio conserva el select de tipo y el campo de fecha', async () => {
+    await abrir('expandido');
+
+    expect(document.body.querySelector('[data-tour="form-operacion-tipo"] fin-select')).not.toBeNull();
+    expect(document.body.querySelector('[data-slot="monto-destacado"]')).toBeNull();
   });
 });

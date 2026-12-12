@@ -5,6 +5,8 @@
       class="col-span-full"
       [title]="i18n.t('planning.sim.chart.balances')"
       [description]="i18n.t('planning.sim.chart.balancesHint')"
+      [menu]="f.movil()"
+      [grupos]="f.gruposDeVista()"
       [option]="f.graficaDeSaldos()"
       [height]="280"
       [hasData]="sim.hayDeudas()"
@@ -13,6 +15,8 @@
     <fin-chart-card
       [title]="i18n.t('planning.sim.chart.payments')"
       [description]="i18n.t('planning.sim.chart.paymentsHint')"
+      [menu]="f.movil()"
+      [grupos]="f.gruposDeVista()"
       [option]="f.graficaDeCuotas()"
       [height]="240"
       [hasData]="sim.hayDeudas()"
@@ -21,6 +25,8 @@
     <fin-chart-card
       [title]="i18n.t('planning.sim.chart.cashflow')"
       [description]="i18n.t('planning.sim.chart.cashflowHint')"
+      [menu]="f.movil()"
+      [grupos]="f.gruposDeVista()"
       [option]="f.graficaDeFlujo()"
       [height]="240"
     />
@@ -29,6 +35,8 @@
   <fin-chart-card
     [title]="i18n.t('planning.sim.chart.cashflow')"
     [description]="i18n.t('planning.sim.chart.goalHint')"
+    [menu]="f.movil()"
+    [grupos]="f.gruposDeVista()"
     [option]="f.graficaDeFlujo()"
     [height]="340"
   />
@@ -36,6 +44,8 @@
   <fin-chart-card
     [title]="i18n.t('planning.sim.chart.investment')"
     [description]="i18n.t('planning.sim.chart.investmentHint')"
+    [menu]="f.movil()"
+    [grupos]="f.gruposDeVista()"
     [option]="f.graficaDeInversion()"
     [height]="340"
   />
@@ -45,6 +55,8 @@
       class="col-span-full"
       [title]="i18n.t('planning.sim.chart.balances')"
       [description]="i18n.t('planning.sim.chart.balancesHint')"
+      [menu]="f.movil()"
+      [grupos]="f.gruposDeVista()"
       [option]="f.graficaDeSaldos()"
       [height]="300"
       [hasData]="sim.hayDeudas()"
@@ -53,6 +65,8 @@
     <fin-chart-card
       [title]="i18n.t('planning.sim.chart.payments')"
       [description]="i18n.t('planning.sim.chart.paymentsHint')"
+      [menu]="f.movil()"
+      [grupos]="f.gruposDeVista()"
       [option]="f.graficaDeCuotas()"
       [height]="240"
       [hasData]="sim.hayDeudas()"
@@ -61,6 +75,8 @@
     <fin-chart-card
       [title]="i18n.t('planning.sim.chart.interest')"
       [description]="i18n.t('planning.sim.chart.interestHint')"
+      [menu]="f.movil()"
+      [grupos]="[]"
       [option]="f.graficaDeIntereses()"
       [height]="240"
       [hasData]="sim.hayDeudas()"
@@ -69,6 +85,8 @@
     <fin-chart-card
       [title]="i18n.t('planning.sim.chart.timeline')"
       [description]="i18n.t('planning.sim.chart.timelineHint')"
+      [menu]="f.movil()"
+      [grupos]="[]"
       [option]="f.graficaDeLineaDeTiempo()"
       [height]="240"
       [hasData]="sim.hayDeudas()"
@@ -77,6 +95,8 @@
     <fin-chart-card
       [title]="i18n.t('planning.sim.chart.map')"
       [description]="i18n.t('planning.sim.chart.mapHint')"
+      [menu]="f.movil()"
+      [grupos]="[]"
       [option]="f.graficaDeMapa()"
       [height]="240"
       [hasData]="sim.hayDeudas()"
@@ -86,6 +106,8 @@
       class="col-span-full"
       [title]="i18n.t('planning.sim.chart.cashflow')"
       [description]="i18n.t('planning.sim.chart.cashflowHint')"
+      [menu]="f.movil()"
+      [grupos]="f.gruposDeVista()"
       [option]="f.graficaDeFlujo()"
       [height]="240"
     />
@@ -96,6 +118,8 @@
       class="col-span-full"
       [title]="i18n.t('planning.sim.chart.monthByMonth')"
       [description]="i18n.t('planning.sim.chart.monthByMonthHint')"
+      [menu]="f.movil()"
+      [grupos]="f.gruposDeVista()"
       [option]="f.graficaMesAMes()"
       [height]="300"
     />
@@ -103,6 +127,8 @@
       class="col-span-full"
       [title]="i18n.t('planning.sim.chart.compare')"
       [description]="i18n.t('planning.sim.chart.compareHint')"
+      [menu]="f.movil()"
+      [grupos]="f.gruposDeComparacion()"
       [option]="f.graficaDeComparacion()"
       [height]="260"
     />

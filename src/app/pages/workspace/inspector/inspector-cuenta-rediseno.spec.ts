@@ -7,7 +7,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
-import { Pantalla, type TamanoDePantalla } from '@ui/pantalla';
+import { Pantalla, dispositivoDe, type TamanoDePantalla } from '@ui/pantalla';
 import { InspectorComponent } from './inspector';
 
 const AHORROS: Account = {
@@ -24,7 +24,7 @@ async function abrir(tamano: TamanoDePantalla, cuenta: Account = AHORROS, tipo: 
     data: datosDe({ accounts: [cuenta] }),
     providers: [
       provideRouter([{ path: '**', children: [] }]) as unknown as Provider,
-      { provide: Pantalla, useValue: { tamano: signal(tamano) } },
+      { provide: Pantalla, useValue: { tamano: signal(tamano), dispositivo: signal(dispositivoDe(tamano)) } },
     ],
     transport: new TransportFalso(),
   });
@@ -100,5 +100,30 @@ describe('detalle de cuenta rediseñado', () => {
     await abrir('amplio');
     const lista = hoja()!.querySelector<HTMLElement>('[data-slot="movimientos-recientes"] ul')!;
     expect(lista.className).toContain('divide-y');
+  });
+
+  it('en móvil la moneda va dentro de la tarjeta y no como dato propio', async () => {
+    await abrir('compacto');
+    expect(hoja()!.querySelector('[data-slot="moneda"]')?.textContent?.trim()).toBe('COP');
+    const etiquetas = [...hoja()!.querySelectorAll('dt')].map((dt) => dt.textContent?.trim());
+    expect(etiquetas).not.toContain('Moneda');
+  });
+
+  it('en tableta la moneda sigue como dato de la cuenta', async () => {
+    await abrir('amplio');
+    expect(hoja()!.querySelector('[data-slot="moneda"]')).toBeNull();
+    const etiquetas = [...hoja()!.querySelectorAll('dt')].map((dt) => dt.textContent?.trim());
+    expect(etiquetas).toContain('Moneda');
+  });
+
+  it('en móvil el pie de acciones se pega abajo aunque haya poco contenido', async () => {
+    await abrir('compacto');
+    const pie = hoja()!.querySelector<HTMLElement>('[data-slot="acciones-del-detalle"]')!;
+    expect(pie.className).toContain('max-[599px]:mt-auto');
+  });
+
+  it('en móvil los movimientos recientes usan la fila compacta con icono', async () => {
+    await abrir('compacto');
+    expect(hoja()!.querySelector('[data-slot="movimientos-recientes"] fin-movimientos-compactos')).not.toBeNull();
   });
 });

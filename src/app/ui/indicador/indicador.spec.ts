@@ -16,7 +16,7 @@ describe('indicador', () => {
     const raiz = montar({ tono: 'exito' });
     expect(raiz.textContent).toContain('Ingresos');
     expect(raiz.querySelector('[data-slot=cifra-del-indicador]')?.textContent?.trim()).toBe('COP 7.200.000');
-    expect(raiz.querySelector('span.bg-success-soft')).not.toBeNull();
+    expect(raiz.querySelector('span.text-success')).not.toBeNull();
   });
 
   it('sin serie no dibuja minigráfica', () => {
@@ -48,6 +48,23 @@ describe('indicador', () => {
     expect(texto.className).toContain('text-success');
     const mala = montar({ variacion: 8, subirEsBueno: false });
     expect(mala.querySelector('[data-slot=variacion-del-indicador]')?.className).toContain('text-destructive');
+  });
+
+  it.each([
+    ['exito', 'bg-success-soft'],
+    ['peligro', 'bg-danger-soft'],
+    ['aviso', 'bg-warning-soft'],
+    ['acento', 'bg-accent'],
+  ] as const)('apilada con tono %s tinta la tarjeta con %s y sin borde', (tono, clase) => {
+    const raiz = montar({ disposicion: 'apilada', tono });
+    expect(raiz.className).toContain(clase);
+    expect(raiz.className).not.toContain('border');
+  });
+
+  it('horizontal conserva la tarjeta con borde', () => {
+    const raiz = montar({ tono: 'exito' });
+    expect(raiz.className).toContain('border-border');
+    expect(raiz.className).toContain('bg-card');
   });
 
   it('sin variación muestra la pista', () => {

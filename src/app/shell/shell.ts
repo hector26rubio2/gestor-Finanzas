@@ -1,6 +1,7 @@
 import { Component, DestroyRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { visibleTrasDesplazar } from '@app/shell/fab-al-desplazar';
 import { seccionesPermitidas } from '@app/shell/secciones-permitidas';
 import { I18nService } from '@core/i18n';
 import { notifier } from '@core/notifications/notifier';
@@ -76,6 +77,7 @@ function guardarGruposCerrados(grupos: ReadonlySet<string>): void {
   }
 }
 
+import { HeaderActionsService } from '@shared/header-actions.service';
 @Component({
   selector: 'fin-shell',
   host: {
@@ -121,6 +123,7 @@ export class ShellComponent {
   readonly store = inject(AppStore);
   readonly caps = inject(CAPABILITIES);
   readonly paleta = inject(CommandPaletteService);
+  readonly accionesDeCabecera = inject(HeaderActionsService);
   readonly tutorial = inject(TutorialService);
   readonly precarga = inject(PrecargaBajoDemanda);
   readonly carga = inject(CargaDePagina);
@@ -150,12 +153,30 @@ export class ShellComponent {
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((evento) => {
       if (evento instanceof NavigationEnd) this.seguirRuta(evento.urlAfterRedirects);
     });
-    afterNextRender(() => this.usarRielEnTableta());
+    afterNextRender(() => {
+      this.usarRielEnTableta();
+      this.seguirDesplazamiento();
+    });
+  }
+
+  readonly fabVisible = signal(true);
+  private posicionAnterior = 0;
+
+  private seguirDesplazamiento(): void {
+    const alDesplazar = () => {
+      const actual = window.scrollY;
+      this.fabVisible.update((visible) => visibleTrasDesplazar(this.posicionAnterior, actual, visible));
+      this.posicionAnterior = actual;
+    };
+    this.posicionAnterior = window.scrollY;
+    window.addEventListener('scroll', alDesplazar, { passive: true });
+    this.destroyRef.onDestroy(() => window.removeEventListener('scroll', alDesplazar));
   }
 
   private seguirRuta(url: string): void {
     const ruta = url.split(/[?#]/)[0].replace(/\/$/, '');
     this.rutaActual.set(ruta);
+    this.fabVisible.set(true);
     this.pestanaAdmin.set(this.router.parseUrl(url).queryParams['tab'] ?? 'summary');
     if (ruta === '/admin') this.adminAbierto.set(true);
   }

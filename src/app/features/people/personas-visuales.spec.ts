@@ -1,6 +1,6 @@
 import type { Person } from '@core/state';
 import { describe, expect, it } from 'vitest';
-import { personasDeVista, saldoPrincipal, tonoDeComportamiento } from './personas-visuales';
+import { personasDeVista, saldoPrincipal, subtituloDeSaldo, tonoDeComportamiento } from './personas-visuales';
 
 const personas: Person[] = [
   { id: '1', name: 'Ana', owed: 250000, owing: 0 },
@@ -26,5 +26,13 @@ describe('vista visual de personas', () => {
     expect(tonoDeComportamiento('alDia')).toBe('exito');
     expect(tonoDeComportamiento('sinPlazo')).toBe('aviso');
     expect(tonoDeComportamiento('sinDeudas')).toBe('neutro');
+  });
+
+  it('decide el subtítulo del saldo: quién debe o «al día» cuando no hay saldo', () => {
+    expect(subtituloDeSaldo(personas[0], 'personas')).toBe('owed');
+    expect(subtituloDeSaldo(personas[1], 'personas')).toBe('owing');
+    expect(subtituloDeSaldo(personas[0], 'debo')).toBe('alDia');
+    expect(subtituloDeSaldo(personas[1], 'me-deben')).toBe('alDia');
+    expect(subtituloDeSaldo({ id: '4', name: 'Eva', owed: 0, owing: 0 }, 'personas')).toBe('alDia');
   });
 });

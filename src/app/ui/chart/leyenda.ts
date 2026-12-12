@@ -65,19 +65,24 @@ export function mediaConLeyendaAbajo(centro: [string, string], radio: [string, s
   ];
 }
 
-export function etiquetaDeCentro(palette: ChartPalette, valor: string, etiqueta: string) {
+export function etiquetaDeCentro(palette: ChartPalette, valor: string, etiqueta: string, reducida = false) {
   const partido = valor.includes(' ') && valor.length > 9;
   const indice = valor.indexOf(' ');
   const encabezado = partido ? valor.slice(0, indice) : '';
   const cifra = partido ? valor.slice(indice + 1) : valor;
-  const tamano = cifra.length <= 7 ? 24 : cifra.length <= 10 ? 19 : 16;
+  const tamano = reducida ? 17 : cifra.length <= 7 ? 24 : cifra.length <= 10 ? 19 : 16;
+  const tamanoDePie = reducida ? 11 : 13;
   return {
     show: true,
     position: 'center' as const,
     formatter: () => `${partido ? `{pie|${encabezado}}\n` : ''}{valor|${cifra}}\n{pie|${etiqueta}}`,
     rich: {
       valor: { color: palette.text, fontSize: tamano, fontWeight: 700, lineHeight: tamano + 6 },
-      pie: { color: palette.muted, fontSize: 13, lineHeight: 18 },
+      pie: { color: palette.muted, fontSize: tamanoDePie, lineHeight: tamanoDePie + 5 },
     },
   };
+}
+
+export function marcasDeEjeEnMovil(marcas = 4) {
+  return [{ query: { maxWidth: 599 }, option: { yAxis: { splitNumber: marcas } } }];
 }

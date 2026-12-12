@@ -26,17 +26,17 @@ describe('pestañas segmentadas', () => {
     expect(raiz.querySelector('[role=tablist]')?.getAttribute('aria-label')).toBe('Vista');
   });
 
-  it('con estilo acento rellena la activa con el acento sin forma de pastilla', () => {
-    const raiz = montar('acento').nativeElement as HTMLElement;
-    expect(raiz.querySelector('[role=tablist]')?.className).toContain('rounded-lg');
-    expect(raiz.querySelector('[role=tablist]')?.className).not.toContain('rounded-full');
-    expect(raiz.querySelector('[role=tab]')?.className).toContain('data-active:bg-primary');
-  });
-
-  it('el estilo neutro conserva el aspecto previo', () => {
-    const raiz = montar().nativeElement as HTMLElement;
-    expect(raiz.querySelector('[role=tab]')?.className).not.toContain('data-active:bg-primary');
-  });
+  it.each([undefined, 'neutro', 'acento'] as const)(
+    'con estilo %s se ve igual: contenedor de tarjeta y activa primaria',
+    (estilo) => {
+      const raiz = montar(estilo).nativeElement as HTMLElement;
+      const lista = raiz.querySelector('[role=tablist]')!;
+      expect(lista.className).toContain('bg-card');
+      expect(lista.className).toContain('p-1');
+      expect(lista.className).not.toContain('rounded-full');
+      expect(raiz.querySelector('[role=tab]')?.className).toContain('data-active:bg-primary');
+    },
+  );
 
   it('emite el cambio al elegir otra pestaña', () => {
     const fixture = montar();
@@ -56,9 +56,16 @@ describe('pestañas segmentadas', () => {
     expect(lista()).not.toContain('min-[600px]:w-fit');
   });
 
-  it('las opciones permiten 2 líneas sin solapar', () => {
-    const boton = (montar().nativeElement as HTMLElement).querySelector('[role=tab]')!;
-    expect(boton.className).toContain('whitespace-normal');
-    expect(boton.className).not.toContain('whitespace-nowrap');
+  it('ocupa el ancho en móvil y las opciones no parten línea', () => {
+    const raiz = montar().nativeElement as HTMLElement;
+    const lista = raiz.querySelector('[role=tablist]')!;
+    expect(lista.className).toContain('w-full');
+    const boton = raiz.querySelector('[role=tab]')!;
+    expect(boton.className).toContain('whitespace-nowrap');
+    expect(boton.className).not.toContain('whitespace-normal');
+    expect(boton.querySelector('span')?.className).not.toContain('truncate');
+    expect(boton.className).toContain('px-2');
+    expect(lista.className).toContain('overflow-x-auto');
+    expect(lista.className).toContain('overflow-y-hidden');
   });
 });

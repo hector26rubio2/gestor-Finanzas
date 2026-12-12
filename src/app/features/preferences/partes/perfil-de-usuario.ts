@@ -10,7 +10,8 @@ import { PreferencesFachada } from '../preferences-fachada';
   template: `
     @if (fachada.store.user(); as usuario) {
       <article
-        class="flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4"
+        class="flex items-center gap-3.5 rounded-2xl bg-card p-4"
+        [class]="conChevron() ? 'shadow-card' : 'border border-border'"
         aria-labelledby="preferences-profile-name"
       >
         <fin-avatar [nombre]="usuario.name" [tamano]="grande() ? 'lg' : 'md'" />

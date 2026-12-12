@@ -8,7 +8,7 @@ import { AppStore } from '@core/state';
 
 export const CANTIDAD_DE_RECIENTES = 8;
 
-export class InspectorRecientes {
+export class RecientesDeCuenta {
   private readonly api = inject(FinanceApiClient);
   private readonly i18n = inject(I18nService);
   private readonly store = inject(AppStore);

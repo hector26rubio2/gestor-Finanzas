@@ -123,8 +123,8 @@ export class PreferencesFachada {
 
   private readonly themeDefs = [
     { id: 'system', key: 'preferences.theme.system', fondo: '#fff', acento: '#161a1a' },
-    { id: 'light', key: 'preferences.theme.light', fondo: '#fff', acento: '#115e59' },
-    { id: 'dark', key: 'preferences.theme.dark', fondo: '#161a1a', acento: '#6cc7b8' },
+    { id: 'light', key: 'preferences.theme.light', fondo: '#fff', acento: '#6234e0' },
+    { id: 'dark', key: 'preferences.theme.dark', fondo: '#1a1924', acento: '#a78bfa' },
     { id: 'ocean', key: 'preferences.theme.ocean', fondo: '#0a2033', acento: '#38bdf8' },
     { id: 'sand', key: 'preferences.theme.sand', fondo: '#fffaf2', acento: '#a24f2a' },
     { id: 'berry', key: 'preferences.theme.berry', fondo: '#301a37', acento: '#f0abfc' },

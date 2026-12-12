@@ -64,6 +64,7 @@ async function abrirDetalle(page: Page, nombre: string) {
   await pagina.getByPlaceholder('Nombre o terminación').fill(nombre);
   await pagina
     .locator('[data-slot="fila-de-cuenta"]', { hasText: nombre })
+    .or(pagina.locator('[data-slot="tarjeta-de-cuenta"] button', { hasText: nombre }))
     .or(pagina.getByRole('button', { name: `Ver extracto y detalle · ${nombre}`, exact: true }))
     .first()
     .click();

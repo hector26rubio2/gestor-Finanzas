@@ -43,8 +43,10 @@ describe('Patrimonio, distribución por instrumento sin repetir', () => {
       expect(dona).toHaveLength(1);
       expect(dona[0].textContent).toContain('Distribución por instrumento');
       expect(dona[0].querySelectorAll('fin-chart')).toHaveLength(1);
-      const titulos = [...raiz.querySelectorAll('fin-chart-card')].map((tarjeta) => tarjeta.textContent ?? '');
-      expect(titulos.filter((texto) => texto.includes('Costo contra valor actual'))).toHaveLength(1);
+      const costoValor = [...raiz.querySelectorAll('[data-slot="costo-valor"]')].map(
+        (tarjeta) => tarjeta.textContent ?? '',
+      );
+      expect(costoValor.filter((texto) => texto.includes('Costo contra valor actual'))).toHaveLength(1);
     },
   );
 });

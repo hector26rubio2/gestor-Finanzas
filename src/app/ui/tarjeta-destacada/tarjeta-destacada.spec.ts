@@ -26,6 +26,12 @@ describe('tarjeta destacada', () => {
     expect((fixture.nativeElement as HTMLElement).querySelectorAll('span.rounded-full')).toHaveLength(0);
   });
 
+  it('lleva formas decorativas translúcidas ocultas a lectores y sin captar toques', () => {
+    const formas = (montar().nativeElement as HTMLElement).querySelectorAll('[aria-hidden=true].pointer-events-none');
+    expect(formas.length).toBeGreaterThanOrEqual(1);
+    formas.forEach((forma) => expect(forma.className).toContain('bg-white/10'));
+  });
+
   it('el botón oculta y vuelve a mostrar la cifra y comunica su estado', () => {
     const fixture = montar();
     expect(boton(fixture)?.getAttribute('aria-pressed')).toBe('false');

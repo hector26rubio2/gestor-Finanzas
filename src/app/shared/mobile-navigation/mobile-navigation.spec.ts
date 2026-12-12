@@ -68,6 +68,19 @@ describe('Navegación móvil', () => {
     );
   });
 
+  it('la hoja Más tiene asa y secciones en rejilla de tres columnas con áreas táctiles', async () => {
+    const fixture = montar(SECCIONES);
+    fixture.nativeElement.querySelector('[data-slot=barra-inferior] button').click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const hoja = hojaMas()!;
+    expect(hoja.querySelector('[data-slot=hoja-asa]')).not.toBeNull();
+    const rejilla = hoja.querySelector('ul')!;
+    expect(rejilla.className).toContain('grid-cols-3');
+    expect(rejilla.querySelector('a')!.className).toContain('min-h-[5.5rem]');
+  });
+
   it('marca la ruta activa con aria-current', async () => {
     const fixture = montar([{ path: 'accounts', icon: 'accounts' }], [{ path: 'accounts', children: [] }]);
     await TestBed.inject(Router).navigateByUrl('/accounts');

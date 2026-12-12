@@ -48,6 +48,9 @@ const BOTON_DE_PASO =
   host: { class: 'inline-flex max-w-full min-w-0 items-center gap-1.5', 'data-slot': 'selector-periodo' },
   template: `
     <ng-template #chipContenido>
+      @if (conIcono()) {
+        <fin-icon name="calendar" class="[--icon-size:16px]" />
+      }
       <span class="truncate">{{ texto() }}</span>
       <fin-icon name="chevronDown" />
     </ng-template>
@@ -132,15 +135,17 @@ const BOTON_DE_PASO =
             }
           }
         }
-        <button
-          hlmBtn
-          type="button"
-          data-slot="selector-periodo-listo"
-          class="h-11 w-full rounded-lg"
-          (click)="abierto.set(false)"
-        >
-          {{ i18n.t('periodSelector.apply') }}
-        </button>
+        @if (conBotonListo()) {
+          <button
+            hlmBtn
+            type="button"
+            data-slot="selector-periodo-listo"
+            class="h-11 w-full rounded-lg"
+            (click)="abierto.set(false)"
+          >
+            {{ i18n.t('periodSelector.apply') }}
+          </button>
+        }
       </div>
     </ng-template>
 
@@ -172,7 +177,7 @@ const BOTON_DE_PASO =
         type="button"
         data-slot="selector-periodo-chip"
         aria-haspopup="dialog"
-        [class]="claseDelChip"
+        [class]="claseDelChip()"
         [attr.aria-expanded]="abierto()"
         [attr.aria-label]="etiquetaDelChip()"
         (click)="abierto.set(true)"
@@ -189,7 +194,7 @@ const BOTON_DE_PASO =
           type="button"
           data-slot="selector-periodo-chip"
           aria-haspopup="dialog"
-          [class]="claseDelChip"
+          [class]="claseDelChip()"
           [attr.aria-expanded]="abierto()"
           [attr.aria-label]="etiquetaDelChip()"
         >
@@ -222,16 +227,24 @@ export class SelectorPeriodoComponent {
   readonly seleccion = model.required<SeleccionDePeriodo>();
   readonly conFlechas = input(false);
   readonly sinPeriodo = input(false);
+  readonly conIcono = input(false);
 
   protected readonly abierto = signal(false);
   protected readonly botonDePaso = BOTON_DE_PASO;
-  protected readonly claseDelChip =
-    'inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=open]:border-primary data-[state=open]:text-primary';
+  private readonly claseBaseDelChip =
+    'inline-flex h-11 min-w-0 items-center justify-center gap-1.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  protected readonly claseDelChip = computed(() =>
+    this.dispositivo() === 'movil'
+      ? `${this.claseBaseDelChip} rounded-full border border-primary bg-accent px-3.5 text-primary`
+      : `${this.claseBaseDelChip} rounded-lg border border-border bg-card px-4 text-foreground hover:bg-accent data-[state=open]:border-primary data-[state=open]:text-primary`,
+  );
 
   private readonly locale = computed(() => this.preferencias().locale);
 
   protected readonly texto = computed(() =>
-    this.sinPeriodo() ? this.i18n.t('periodSelector.all') : this.textoDe(this.seleccion()),
+    this.sinPeriodo()
+      ? this.i18n.t(this.conIcono() ? 'periodSelector.allTime' : 'periodSelector.all')
+      : this.textoDe(this.seleccion()),
   );
 
   protected readonly etiquetaDelChip = computed(() => `${this.i18n.t('periodSelector.open')}: ${this.texto()}`);
@@ -242,6 +255,14 @@ export class SelectorPeriodoComponent {
       label: this.i18n.t(`periodSelector.${CLAVE_DE_GRANULARIDAD[valor]}`),
     })),
   );
+
+  protected readonly cierraAlElegir = computed(() => {
+    if (this.dispositivo() !== 'movil') return false;
+    const { granularidad } = this.seleccion();
+    return granularidad === 'mes' || granularidad === 'dia';
+  });
+
+  protected readonly conBotonListo = computed(() => !this.cierraAlElegir());
 
   protected readonly anioActual = computed(() => this.seleccion().desde.slice(0, 4));
 
@@ -281,11 +302,17 @@ export class SelectorPeriodoComponent {
   protected elegirMes(numero: number): void {
     const mes = String(numero).padStart(2, '0');
     this.seleccion.set(seleccionDeAncla(`${this.anioActual()}-${mes}-01`, 'mes'));
+    this.cerrarSiAplica();
   }
 
   protected elegirFecha(fecha: string): void {
     if (!fecha) return;
     this.seleccion.set(seleccionDeAncla(fecha, this.seleccion().granularidad as GranularidadSimple));
+    this.cerrarSiAplica();
+  }
+
+  private cerrarSiAplica(): void {
+    if (this.cierraAlElegir()) this.abierto.set(false);
   }
 
   protected elegirDesde(fecha: string): void {

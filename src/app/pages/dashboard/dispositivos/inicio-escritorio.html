@@ -98,7 +98,7 @@
         [title]="f.tituloDelFlujo()"
         [description]="f.i18n.t('summary.flow.description')"
         [option]="f.graficaDelFlujo()"
-        [hasData]="f.tramos().length > 0"
+        [hasData]="f.flujoConDatos()"
         [empty]="f.i18n.t('summary.flow.empty')"
         [height]="f.tramos().length > 0 ? 300 : 120"
       />

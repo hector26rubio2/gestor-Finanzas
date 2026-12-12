@@ -17,7 +17,7 @@ const COLOR: Readonly<Record<TipoDeImporte, string>> = {
   host: { 'data-slot': 'fila-movimiento', class: 'flex min-h-14 min-w-0 items-center gap-3 py-2' },
   template: `
     <span
-      class="grid size-10 shrink-0 place-items-center rounded-full text-lg"
+      class="grid size-10 shrink-0 place-items-center rounded-xl text-lg"
       [class.bg-accent]="!color()"
       [class.text-primary]="!color()"
       [style.background]="fondo()"
@@ -26,7 +26,7 @@ const COLOR: Readonly<Record<TipoDeImporte, string>> = {
       <fin-category-icon [icon]="icono()" />
     </span>
     <span class="grid min-w-0 flex-1">
-      <span class="line-clamp-2 text-sm font-semibold break-words">{{ descripcion() }}</span>
+      <span class="truncate text-sm font-semibold">{{ descripcion() }}</span>
       <span class="truncate text-xs text-muted-foreground">{{ categoria() }}</span>
     </span>
     <span class="flex-none text-end text-sm font-bold whitespace-nowrap tabular-nums" [class]="colorDelImporte()">

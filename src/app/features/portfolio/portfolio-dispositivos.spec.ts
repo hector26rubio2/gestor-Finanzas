@@ -50,14 +50,14 @@ async function montar(tamano: TamanoDePantalla) {
 }
 
 describe('Patrimonio por dispositivo', () => {
-  it('móvil: tarjeta de patrimonio neto, dona con porcentajes, lista y carrusel, sin tabla', async () => {
+  it('móvil: tarjeta de patrimonio neto, dona con porcentajes, lista y gráfica, sin tabla', async () => {
     const { raiz, hay } = await montar('compacto');
 
     expect(hay('patrimonio-movil')).toBe(true);
     expect(hay('patrimonio-neto')).toBe(true);
     expect(hay('porcentajes')).toBe(true);
     expect(raiz.querySelectorAll('[data-slot="fila-de-inversion"]').length).toBe(2);
-    expect(raiz.querySelectorAll('fin-carrusel-paginas').length).toBe(1);
+    expect(raiz.querySelectorAll('fin-carrusel-paginas').length).toBe(0);
     expect(raiz.querySelector('table')).toBeNull();
   });
 
@@ -69,7 +69,7 @@ describe('Patrimonio por dispositivo', () => {
     expect(filas[1].querySelector('small.text-destructive')).not.toBeNull();
   });
 
-  it('móvil: tocar una inversión la elige y abre su detalle en una hoja', async () => {
+  it('móvil: tocar una inversión la elige y abre su ficha en el inspector, sin otra hoja encima', async () => {
     const { raiz, fachada, cambios, estable } = await montar('compacto');
 
     raiz.querySelector<HTMLButtonElement>('[data-slot="fila-de-inversion"]')?.click();
@@ -78,7 +78,45 @@ describe('Patrimonio por dispositivo', () => {
     cambios();
 
     expect(fachada.inversionElegida()?.id).toBe('i1');
-    expect(document.body.querySelector('[data-slot="detalle-de-inversion"]')).not.toBeNull();
+    expect(fachada.store.inspector()).toEqual({ type: 'investment', id: 'i1' });
+    expect(document.body.querySelector('[data-slot="detalle-de-inversion"]')).toBeNull();
+    expect(document.body.querySelectorAll('hlm-sheet-content').length).toBe(0);
+  });
+
+  it('móvil: las tres cifras sueltas pasan a la tarjeta de patrimonio neto y se ocultan con el ojo', async () => {
+    const { raiz, cambios, estable } = await montar('compacto');
+
+    expect(raiz.querySelector('fin-cartera-indicadores')).toBeNull();
+    const cifras = raiz.querySelector('[data-slot="cifras-del-patrimonio"]')!;
+    expect(cifras.querySelectorAll('dt').length).toBe(3);
+    expect(cifras.textContent).not.toContain('••••••');
+
+    raiz.querySelector<HTMLButtonElement>('[data-slot="alternar-cifras"]')!.click();
+    cambios();
+    await estable();
+    cambios();
+
+    const ocultas = [...raiz.querySelectorAll('[data-slot="cifras-del-patrimonio"] dd')].map((dd) =>
+      dd.textContent?.trim(),
+    );
+    expect(ocultas.every((texto) => texto?.includes('••••••'))).toBe(true);
+  });
+
+  it('móvil: en vez de la gráfica de barras muestra un bloque compacto por inversión', async () => {
+    const { raiz } = await montar('compacto');
+
+    expect(raiz.querySelectorAll('[data-slot="bloque-costo-valor"]').length).toBe(2);
+    expect(raiz.querySelector('[data-slot="costo-valor"] canvas, [data-slot="costo-valor"] fin-chart')).toBeNull();
+  });
+
+  it('móvil: cada fila trae icono por instrumento, flecha de variación y nombre en una línea', async () => {
+    const { raiz } = await montar('compacto');
+
+    const filas = [...raiz.querySelectorAll('[data-slot="fila-de-inversion"]')];
+    expect(filas.every((fila) => fila.querySelector('[data-slot="icono-de-instrumento"]') !== null)).toBe(true);
+    expect(filas[0].querySelector('small.text-success fin-icon')).not.toBeNull();
+    expect(filas[1].querySelector('small.text-destructive fin-icon')).not.toBeNull();
+    expect(filas[0].querySelector('strong.truncate')?.getAttribute('title')).toBe('CDT');
   });
 
   it('tableta: lista y detalle en dos paneles, sin tabla', async () => {

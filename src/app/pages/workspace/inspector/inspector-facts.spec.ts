@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Account, Movement, ViewData } from '@core/state';
 import es from '@core/i18n/es';
-import { hechosDeCuenta, hechosDeInversion, hechosDeMovimiento } from './inspector-facts';
+import { hechosConDato, hechosDeCuenta, hechosDeInversion, hechosDeMovimiento } from './inspector-facts';
 
 const cuentas: Record<string, Account> = {
   ahorros: { id: 'ahorros', name: 'Ahorros', type: 'savings', currency: 'COP' } as Account,
@@ -141,5 +141,38 @@ describe('hechosDeInversion', () => {
 
     expect(mapa.get('Institución')).toBe('—');
     expect(mapa.get('Riesgo')).toBe('—');
+  });
+});
+
+describe('hechosConDato', () => {
+  it('quita las filas sin valor o que no aplican y conserva el resto', () => {
+    const hechos = [
+      ['Cuenta', 'Ahorros'],
+      ['Cuotas', '—'],
+      ['Recurrencia', ''],
+      ['Préstamo', 'No aplica'],
+      ['Estado', 'Confirmado'],
+    ] as const;
+    expect(hechosConDato(hechos, ['No aplica'])).toEqual([
+      ['Cuenta', 'Ahorros'],
+      ['Estado', 'Confirmado'],
+    ]);
+  });
+
+  it('en un movimiento sin cuotas, recurrencia ni préstamo quedan solo las filas con dato', () => {
+    const etiquetas = hechosConDato(hechosDeMovimiento(movimiento({}), contexto), [
+      t('workspace.inspector.facts.notApplicable'),
+    ]).map(([etiqueta]) => etiqueta);
+    expect(etiquetas).not.toContain(es['workspace.inspector.facts.installments']);
+    expect(etiquetas).not.toContain(es['workspace.inspector.facts.recurrence']);
+    expect(etiquetas).not.toContain(es['workspace.inspector.facts.loan']);
+    expect(etiquetas).toContain(es['workspace.inspector.facts.account']);
+  });
+
+  it('la fecha sale en formato largo cuando el contexto sabe formatearla', () => {
+    const largo = new Map(
+      hechosDeMovimiento(movimiento({}), { ...contexto, fechaLarga: () => '28 de octubre de 2026' }),
+    ).get(es['workspace.inspector.facts.date']);
+    expect(largo).toBe('28 de octubre de 2026');
   });
 });
