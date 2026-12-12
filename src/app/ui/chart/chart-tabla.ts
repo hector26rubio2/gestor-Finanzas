@@ -27,10 +27,10 @@ import type { TablaAlternativa } from './tabla-alternativa';
             @for (columna of columnas(); track $index) {
               <th hlmTh scope="col" class="px-1">{{ columna }}</th>
             }
-            <th hlmTh scope="col" class="px-1 text-end" [class.w-[6.5rem]]="compacta()">
+            <th hlmTh scope="col" class="px-1 text-end" [class.w-[5.75rem]]="compacta()">
               {{ i18n.t('chart.table.value') }}
             </th>
-            <th hlmTh scope="col" class="px-1 text-end" [class.w-12]="compacta()">
+            <th hlmTh scope="col" class="px-1 text-end" [class.w-11]="compacta()">
               @if (compacta()) {
                 <span class="sr-only">{{ i18n.t('chart.table.share') }}</span>
                 <span aria-hidden="true">{{ i18n.t('chart.table.shareShort') }}</span>
@@ -47,7 +47,7 @@ import type { TablaAlternativa } from './tabla-alternativa';
                 <td
                   hlmTd
                   class="px-1 whitespace-normal"
-                  [class]="compacta() ? 'break-words [&>span]:line-clamp-2' : ''"
+                  [class]="compacta() ? 'hyphens-auto break-words [&>span]:line-clamp-2' : ''"
                 >
                   @if (compacta()) {
                     <span class="block" [attr.title]="nombre">{{ nombre }}</span>
