@@ -18,6 +18,8 @@ const TABLETAS = [
   { nombre: 'tablet vertical', ancho: 768, alto: 1024 },
 ];
 
+const menuDeCabecera = (page: Page): Locator => page.getByRole('button', { name: 'Más acciones' });
+
 const botonNuevoMovimiento = (page: Page): Locator => page.getByRole('button', { name: 'Nuevo movimiento' }).first();
 
 async function medidas(locator: Locator) {
@@ -131,10 +133,11 @@ for (const tableta of TABLETAS) {
       await expect(boton).toBeFocused();
     });
 
-    test(`HOJ-06 «Nueva cuenta» es hoja lateral y Escape devuelve el foco al botón`, async ({ page }) => {
+    test(`HOJ-06 «Nueva cuenta» es hoja lateral y Escape devuelve el foco al menú de la cabecera`, async ({ page }) => {
       await ir(page, 'accounts');
-      const boton = page.getByRole('button', { name: 'Nueva cuenta' }).first();
+      const boton = menuDeCabecera(page);
       await boton.click();
+      await page.getByRole('menuitem', { name: 'Nueva cuenta' }).click();
       const hoja = dialogo(page);
       await expect(hoja).toHaveAttribute('data-superficie', 'hoja');
       const caja = await medidas(hoja);
@@ -148,8 +151,9 @@ for (const tableta of TABLETAS) {
 
     test(`HOJ-07 «Inversión» es hoja lateral y Escape devuelve el foco al botón`, async ({ page }) => {
       await ir(page, 'portfolio');
-      const boton = page.getByRole('button', { name: 'Inversión', exact: true });
+      const boton = menuDeCabecera(page);
       await boton.click();
+      await page.getByRole('menuitem', { name: 'Inversión', exact: true }).click();
       const hoja = dialogo(page);
       await expect(hoja).toHaveAttribute('data-superficie', 'hoja');
       const caja = await medidas(hoja);

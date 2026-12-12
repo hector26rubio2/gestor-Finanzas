@@ -5,7 +5,10 @@ import { simularApi, TODOS_LOS_PERMISOS } from './api-simulada.mjs';
 const base = process.env.UI_TEST_URL ?? 'http://127.0.0.1:4300';
 const destino = process.env.CAPTURAS_DIR ?? new URL('../artifacts/tableta/', import.meta.url).pathname.slice(1);
 const rutas = (process.env.RUTAS ?? 'dashboard,movements').split(',');
-const escenas = (process.env.ESCENAS ?? '').split(',').filter(Boolean);
+const escenas = (process.env.ESCENAS ?? '')
+  .split(',')
+  .filter(Boolean)
+  .map((valor) => (valor.includes(':') ? valor.split(':') : ['movements', valor]));
 const tamanos = (process.env.TAMANOS ?? '600x960,768x1024,820x1180,1024x768,1180x820,1279x800')
   .split(',')
   .map((tamano) => tamano.split('x').map(Number));
@@ -30,7 +33,60 @@ const ESCENAS = {
   filtros: async (pagina) => {
     await pagina.locator('[data-slot="abrir-filtros"]').first().click();
   },
+  'cuenta-detalle': async (pagina) => {
+    await pagina.locator('[data-slot="fila-de-cuenta"]').first().click();
+  },
+  'tarjeta-detalle': async (pagina) => {
+    await pagina.locator('[data-slot="carrusel-de-tarjetas"] button').first().click();
+  },
+  'cuenta-nueva': async (pagina) => {
+    await abrirMenuDeCabecera(pagina, /nueva cuenta/i);
+  },
+  'tarjeta-nueva': async (pagina) => {
+    await abrirMenuDeCabecera(pagina, /nueva tarjeta/i);
+  },
+  dia: async (pagina) => {
+    await pagina.locator('[data-slot="calendar-day"]').nth(15).click();
+  },
+  ficha: async (pagina) => {
+    await pagina.locator('[data-slot="fila-de-persona"]').first().click();
+  },
+  'pago-deuda': async (pagina) => {
+    if (!(await pagina.locator('[data-slot="abonar-deuda"]').count()))
+      await pagina.locator('[data-slot="fila-de-persona"]').first().click();
+    await pagina.locator('[data-slot="abonar-deuda"]').first().click();
+  },
+  'persona-nueva': async (pagina) => {
+    await abrirMenuDeCabecera(pagina, /^persona$/i);
+  },
+  inversion: async (pagina) => {
+    await pagina.locator('[data-slot="fila-de-inversion"]').first().click();
+  },
+  'inversion-nueva': async (pagina) => {
+    await abrirMenuDeCabecera(pagina, /inversión/i);
+  },
+  operacion: async (pagina) => {
+    await pagina.locator('[data-slot="fila-de-inversion"]').first().click();
+    await pagina.locator('[data-slot="editar-inversion"]').first().click();
+    await pagina
+      .getByRole('button', { name: /operación/i })
+      .first()
+      .click();
+  },
+  valoracion: async (pagina) => {
+    await pagina.locator('[data-slot="fila-de-inversion"]').first().click();
+    await pagina.locator('[data-slot="editar-inversion"]').first().click();
+    await pagina
+      .getByRole('button', { name: /valorización/i })
+      .first()
+      .click();
+  },
 };
+
+async function abrirMenuDeCabecera(pagina, nombre) {
+  await pagina.locator('[data-slot="accion-de-cabecera"]').first().click();
+  await pagina.getByRole('menuitem', { name: nombre }).first().click();
+}
 
 await mkdir(destino, { recursive: true });
 const navegador = await chromium.launch({
@@ -92,7 +148,7 @@ try {
       const pagina = await contexto.newPage();
       pagina.setDefaultNavigationTimeout(60000);
       pagina.on('pageerror', (error) => errores.push(error.message));
-      const objetivos = [...rutas.map((ruta) => [ruta, null]), ...escenas.map((e) => ['movements', e])];
+      const objetivos = [...rutas.map((ruta) => [ruta, null]), ...escenas];
       for (const [ruta, escena] of objetivos) {
         await pagina.goto(`${base}/${ruta}`, { waitUntil: 'domcontentloaded' });
         await pagina.locator('[data-page], fin-sin-seccion').first().waitFor();
@@ -101,13 +157,13 @@ try {
         if (escena) {
           try {
             await ESCENAS[escena](pagina);
-            await pagina.waitForTimeout(600);
+            await pagina.waitForTimeout(1000);
           } catch (error) {
             console.log(`escena ${escena} falla: ${error.message.split('\n')[0]}`);
           }
         }
         const medida = await medirDesborde(pagina);
-        const nombre = `${escena ?? ruta.replaceAll('/', '-')}-${ancho}x${alto}-${tema}.png`;
+        const nombre = `${escena ? `${ruta}-${escena}` : ruta.replaceAll('/', '-')}-${ancho}x${alto}-${tema}.png`;
         await pagina.screenshot({ path: `${destino}${nombre}`, fullPage: true });
         const marca = medida.pagina || medida.fuera.length ? ' DESBORDA' : '';
         console.log(`${nombre}${marca}`);
