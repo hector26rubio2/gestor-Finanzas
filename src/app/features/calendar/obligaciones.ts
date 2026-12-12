@@ -23,3 +23,17 @@ export function puntosDelDia(conteo: ConteoDeDia): PuntoDeDia[] {
   if (conteo.previstos > 0) puntos.push('previsto');
   return puntos;
 }
+
+export type PuntoMovil = 'movimiento' | 'vencimiento';
+
+export interface ConteoMovilDeDia {
+  movimientos: number;
+  vencimientos: number;
+}
+
+export function puntosMovilesDelDia(conteo: ConteoMovilDeDia): PuntoMovil[] {
+  const puntos: PuntoMovil[] = [];
+  if (conteo.movimientos > 0) puntos.push('movimiento');
+  if (conteo.vencimientos > 0) puntos.push('vencimiento');
+  return puntos;
+}

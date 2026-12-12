@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estadoDeObligacion, puntosDelDia } from './obligaciones';
+import { estadoDeObligacion, puntosDelDia, puntosMovilesDelDia } from './obligaciones';
 
 describe('estadoDeObligacion', () => {
   it('una fecha pasada es vencida', () => {
@@ -38,5 +38,23 @@ describe('puntosDelDia', () => {
 
   it('omite los tipos ausentes', () => {
     expect(puntosDelDia({ ingresos: 0, gastos: 3, tarjetas: 0, previstos: 0 })).toEqual(['gasto']);
+  });
+});
+
+describe('puntosMovilesDelDia', () => {
+  it('sin movimientos ni vencimientos no hay puntos', () => {
+    expect(puntosMovilesDelDia({ movimientos: 0, vencimientos: 0 })).toEqual([]);
+  });
+
+  it('los movimientos dan un solo punto de movimiento aunque sean varios', () => {
+    expect(puntosMovilesDelDia({ movimientos: 4, vencimientos: 0 })).toEqual(['movimiento']);
+  });
+
+  it('los vencimientos dan un solo punto de vencimiento', () => {
+    expect(puntosMovilesDelDia({ movimientos: 0, vencimientos: 2 })).toEqual(['vencimiento']);
+  });
+
+  it('un día con ambos muestra como máximo dos puntos, movimiento primero', () => {
+    expect(puntosMovilesDelDia({ movimientos: 1, vencimientos: 3 })).toEqual(['movimiento', 'vencimiento']);
   });
 });

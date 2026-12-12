@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ordenarAgenda } from './agenda';
+import { ordenarAgenda, presentacionDeEntrada } from './agenda';
 
 const entrada = (tipo: 'recurrente' | 'vencimiento' | 'movimiento', fecha: string, id: string) => ({ tipo, fecha, id });
 
@@ -35,5 +35,22 @@ describe('orden de los próximos compromisos', () => {
 
   it('sin compromisos devuelve una lista vacía', () => {
     expect(ordenarAgenda([])).toEqual([]);
+  });
+});
+
+describe('presentación de una entrada de la agenda', () => {
+  it('cada tipo tiene icono y tono propios', () => {
+    const recurrente = presentacionDeEntrada('recurrente');
+    const vencimiento = presentacionDeEntrada('vencimiento');
+    const movimiento = presentacionDeEntrada('movimiento', 'gasto');
+
+    expect(recurrente).toEqual({ icono: 'repeat', tono: 'bg-info-soft text-primary' });
+    expect(vencimiento).toEqual({ icono: 'accounts', tono: 'bg-warning-soft text-warning' });
+    expect(movimiento).toEqual({ icono: 'arrowUp', tono: 'bg-danger-soft text-destructive' });
+  });
+
+  it('el movimiento sigue la clase del movimiento y por defecto es una transferencia', () => {
+    expect(presentacionDeEntrada('movimiento', 'ingreso').icono).toBe('arrowDown');
+    expect(presentacionDeEntrada('movimiento').icono).toBe('movements');
   });
 });

@@ -4,6 +4,7 @@ import { CalendarioAnioComponent } from './calendario-anio';
 import { CalendarioHorasComponent } from './calendario-horas';
 import { CalendarioMesCompactoComponent } from './calendario-mes-compacto';
 import { CalendarioMesGrandeComponent } from './calendario-mes-grande';
+import { CalendarioMesMovilComponent } from './calendario-mes-movil';
 
 @Component({
   selector: 'app-vista-de-calendario',
@@ -12,6 +13,7 @@ import { CalendarioMesGrandeComponent } from './calendario-mes-grande';
     CalendarioHorasComponent,
     CalendarioMesCompactoComponent,
     CalendarioMesGrandeComponent,
+    CalendarioMesMovilComponent,
   ],
   host: { class: 'flex min-h-0 min-w-0 flex-1 flex-col' },
   template: `
@@ -20,7 +22,9 @@ import { CalendarioMesGrandeComponent } from './calendario-mes-grande';
         <app-calendario-anio [columnas]="columnasDelAnio()" />
       }
       @case ('month') {
-        @if (compacto()) {
+        @if (movil()) {
+          <app-calendario-mes-movil />
+        } @else if (compacto()) {
           <app-calendario-mes-compacto />
         } @else {
           <app-calendario-mes-grande />
@@ -35,5 +39,6 @@ import { CalendarioMesGrandeComponent } from './calendario-mes-grande';
 export class VistaDeCalendarioComponent {
   protected readonly fachada = inject(CalendarFachada);
   readonly compacto = input(false);
+  readonly movil = input(false);
   readonly columnasDelAnio = input(4);
 }
