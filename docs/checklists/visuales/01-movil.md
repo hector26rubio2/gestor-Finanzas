@@ -136,21 +136,21 @@ Cierre del módulo: mes con semanas del mes, puntos por tipo y leyenda, gesto de
 
 ### Personas
 
-- [ ] [PeopleMovilComponent](../../../src/app/features/people/dispositivos/people-movil.ts) — Propio implementado. Revisión pendiente.
+- [x] [PeopleMovilComponent](../../../src/app/features/people/dispositivos/people-movil.ts) — Propio implementado. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [AvisoOtrasMonedasComponent](../../../src/app/features/people/partes/aviso-otras-monedas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PersonaFichaComponent](../../../src/app/features/people/partes/ficha-de-persona.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PersonasGraficaComponent](../../../src/app/features/people/partes/grafica-de-saldos.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [PersonaFichaComponent](../../../src/app/features/people/partes/ficha-de-persona.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [PersonasGraficaComponent](../../../src/app/features/people/partes/grafica-de-saldos.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [PersonaHistorialComponent](../../../src/app/features/people/partes/historial-de-persona.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [IndicadoresDePersonasComponent](../../../src/app/features/people/partes/indicadores-de-personas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PersonasListaComponent](../../../src/app/features/people/partes/lista-de-personas.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [IndicadoresDePersonasComponent](../../../src/app/features/people/partes/indicadores-de-personas.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [PersonasListaComponent](../../../src/app/features/people/partes/lista-de-personas.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [PersonasTablaComponent](../../../src/app/features/people/partes/tabla-de-personas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PeopleTabComponent](../../../src/app/features/people/people-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [PeopleTabComponent](../../../src/app/features/people/people-tab.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: ficha sin desborde, nombre único, importes con moneda, deudas compactas con progreso pagado, lista con estado propio y «Al día», gráfica con 4 marcas aprobados 2026-12-11 (c1b1cbf, 7dae753, 9ae2f6b, 7c1ce25). Sin revisar: historial, tabla (escritorio), aviso de otras monedas. Pendiente funcional: «N.º de cuota 3 de 6 · faltan 6» incoherente y plural «1 cuotas».
 
 ### Pago de deudas
 
-- [ ] [DebtPaymentComponent](../../../src/app/features/debt-payment/debt-payment.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [DebtPaymentComponent](../../../src/app/features/debt-payment/debt-payment.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
