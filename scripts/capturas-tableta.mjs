@@ -164,7 +164,7 @@ try {
         }
         const medida = await medirDesborde(pagina);
         const nombre = `${escena ? `${ruta}-${escena}` : ruta.replaceAll('/', '-')}-${ancho}x${alto}-${tema}.png`;
-        await pagina.screenshot({ path: `${destino}${nombre}`, fullPage: true });
+        await pagina.screenshot({ path: `${destino}${nombre}`, fullPage: !escena });
         const marca = medida.pagina || medida.fuera.length ? ' DESBORDA' : '';
         console.log(`${nombre}${marca}`);
         if (marca) desbordes.push({ nombre, ...medida });
