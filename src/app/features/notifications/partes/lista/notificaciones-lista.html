@@ -47,7 +47,9 @@
             <button
               type="button"
               class="flex min-h-14 w-full items-start gap-3 px-4 py-3 text-start transition-colors hover:bg-accent/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-              (click)="f.abrirAviso(n.id)"
+              [attr.aria-pressed]="enLinea() ? f.seleccionada()?.id === n.id : null"
+              [class.bg-accent]="enLinea() && f.seleccionada()?.id === n.id"
+              (click)="enLinea() ? f.seleccionar(n.id) : f.abrirAviso(n.id)"
             >
               <span
                 class="grid size-10 flex-none place-items-center rounded-card [--icon-size:18px]"
