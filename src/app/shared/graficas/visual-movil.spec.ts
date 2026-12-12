@@ -70,7 +70,7 @@ describe('adaptarVisualAMovil', () => {
     } as unknown as ChartOption;
     const resultado = serie(adaptarVisualAMovil(opcion, 'sankey', ajuste));
     expect(resultado['right']).toBeLessThan(110);
-    expect(resultado['label']).toMatchObject({ overflow: 'truncate', fontSize: 10 });
+    expect(resultado['label']).toMatchObject({ overflow: 'truncate', fontSize: 12 });
   });
 
   it('sol de dos anillos deja las etiquetas dentro y recortadas', () => {

@@ -22,7 +22,7 @@ function conSerie(opcion: Objeto, cambios: (serie: Objeto) => Objeto): Objeto {
 function etiquetaCorta(etiqueta: unknown, extra: Objeto = {}): Objeto {
   return {
     ...((etiqueta as Objeto | undefined) ?? {}),
-    fontSize: 10,
+    fontSize: 12,
     width: ANCHO_DE_ETIQUETA_EN_MOVIL,
     overflow: 'truncate',
     ...extra,
@@ -62,7 +62,7 @@ function tortaEnMovil(opcion: Objeto): Objeto {
       ? {
           ...serie,
           center: ['50%', '44%'],
-          label: { ...(serie['label'] as Objeto), fontSize: 11, overflow: 'truncate' },
+          label: { ...(serie['label'] as Objeto), fontSize: 12, overflow: 'truncate' },
         }
       : serie,
   );
@@ -88,7 +88,7 @@ function calendarioEnMovil(opcion: Objeto): Objeto {
   const mapa = (opcion['visualMap'] as Objeto | undefined) ?? {};
   return {
     ...opcion,
-    calendar: { ...calendario, left: 24, right: 6, dayLabel: { ...(calendario['dayLabel'] as Objeto), fontSize: 9 } },
+    calendar: { ...calendario, left: 24, right: 6, dayLabel: { ...(calendario['dayLabel'] as Objeto), fontSize: 12 } },
     visualMap: { ...mapa, itemHeight: 110, itemWidth: 12 },
   };
 }

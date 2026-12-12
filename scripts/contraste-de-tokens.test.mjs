@@ -133,9 +133,8 @@ test('los radios de los módulos salen del token de radio', () => {
 
 const arranque = readFileSync(join(fuentes, 'index.html'), 'utf8');
 
-test('la pantalla de arranque parte de la paleta verde tinta, sin violeta', () => {
-  for (const violeta of ['#6d28d9', '#a78bfa', '%236d28d9']) assert.ok(!arranque.includes(violeta), violeta);
-  assert.match(arranque, /--arr-accent: #115e59/);
+test('la pantalla de arranque parte de la paleta violeta del tema por defecto', () => {
+  assert.match(arranque, /--arr-accent: #6234e0/);
 });
 
 test('la pantalla de arranque pinta los colores guardados del tema del usuario', () => {
