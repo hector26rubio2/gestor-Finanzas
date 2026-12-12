@@ -74,7 +74,8 @@ const PAUSA_TRAS_GESTO_MS = 400;
         >{{ fachada.i18n.t('calendar.legend.movements') }}
       </li>
       <li class="flex items-center gap-1.5">
-        <i class="size-2 rounded-full bg-warning" aria-hidden="true"></i>{{ fachada.i18n.t('calendar.legend.dues') }}
+        <i class="size-2 rounded-full border-[1.5px] border-warning" aria-hidden="true"></i
+        >{{ fachada.i18n.t('calendar.legend.dues') }}
       </li>
     </ul>
   `,

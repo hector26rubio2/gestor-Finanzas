@@ -35,7 +35,7 @@ const PUNTO_COLOR: Readonly<Record<PuntoDeDia, string>> = {
 
 const PUNTO_MOVIL_COLOR: Readonly<Record<PuntoMovil, string>> = {
   movimiento: 'bg-primary',
-  vencimiento: 'bg-warning',
+  vencimiento: 'border-[1.5px] border-warning bg-transparent',
 };
 
 const TONO_DE_ESTADO: Readonly<Record<EstadoDeObligacion, TonoDeEstado>> = {
