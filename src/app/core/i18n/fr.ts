@@ -3382,6 +3382,8 @@ export default {
   'accounts.carousel.cards': 'Cartes de crédit',
   'accounts.carousel.accounts': 'Comptes',
   'accounts.carousel.charts': 'Graphiques des comptes',
+  'accounts.carousel.cardLabel': '{name}, solde {amount}',
+  'accounts.carousel.creditLabel': '{name}, dette {debt}, disponible {available}',
   'accounts.detail.recent': 'Mouvements récents',
   'accounts.detail.recentOf': 'Mouvements de {name}',
   'accounts.detail.empty': 'Aucun mouvement à afficher.',

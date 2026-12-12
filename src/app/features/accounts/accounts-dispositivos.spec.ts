@@ -51,8 +51,8 @@ describe('Cuentas por dispositivo', () => {
 
     expect(hay('cuentas-movil')).toBe(true);
     expect(hay('saldo-total')).toBe(true);
-    expect(hay('carrusel-de-tarjetas')).toBe(true);
-    expect(hay('tarjeta-de-credito')).toBe(true);
+    expect(hay('carrusel-de-cuentas')).toBe(true);
+    expect(hay('tarjeta-de-cuenta')).toBe(true);
     expect(raiz.querySelectorAll('fin-carrusel-paginas').length).toBeGreaterThanOrEqual(2);
     expect(raiz.querySelector('table')).toBeNull();
     expect(hay('cuentas-escritorio')).toBe(false);
@@ -84,18 +84,49 @@ describe('Cuentas por dispositivo', () => {
       .forEach((indicador) => expect(indicador.getAttribute('data-disposicion')).toBe('apilada'));
   });
 
-  it('móvil: cuentas en lista dentro de una tarjeta y tarjetas de crédito en carrusel con su resumen debajo', async () => {
+  it('móvil: un solo carrusel con las cuentas y luego las tarjetas de crédito, sin lista vertical', async () => {
     const { raiz, hay } = await montar('compacto', 'movil');
 
-    expect(hay('lista-de-cuentas')).toBe(true);
-    expect(raiz.querySelectorAll('[data-slot="fila-de-cuenta"]').length).toBe(2);
+    expect(hay('lista-de-cuentas')).toBe(false);
+    expect(hay('fila-de-cuenta')).toBe(false);
+    expect(hay('carrusel-de-tarjetas')).toBe(false);
     expect(raiz.querySelector('[data-slot="cuentas-movil"] fin-cuentas-detalle')).toBeNull();
-    const tarjetas = [...raiz.querySelectorAll('[data-slot="carrusel-de-tarjetas"] [data-slot="tarjeta-de-credito"]')];
-    expect(tarjetas.length).toBe(1);
-    expect(tarjetas[0].textContent).toContain('Crédito');
-    const pagina = raiz.querySelector('[data-slot="pagina-de-tarjeta"]') as HTMLElement;
-    expect(pagina.textContent).toContain('Deuda actual');
-    expect(pagina.textContent).toContain('Crédito disponible');
+    const tarjetas = [...raiz.querySelectorAll('[data-slot="carrusel-de-cuentas"] [data-slot="tarjeta-de-cuenta"]')];
+    expect(tarjetas.map((tarjeta) => tarjeta.querySelector('b')?.textContent)).toEqual([
+      'Ahorros Uno',
+      'Efectivo',
+      'Visa Oro',
+    ]);
+    const credito = tarjetas[2];
+    expect(credito.textContent).toContain('Deuda actual');
+    expect(credito.textContent).toContain('Crédito disponible');
+    expect(credito.textContent).toContain('4242');
+  });
+
+  it('móvil: cada tarjeta es un botón con nombre accesible de saldo o deuda', async () => {
+    const { raiz } = await montar('compacto', 'movil');
+
+    const botones = [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="tarjeta-de-cuenta"] button')];
+    expect(botones[0].getAttribute('aria-label')).toMatch(/^Ahorros Uno, saldo COP.470\.000$/);
+    expect(botones[2].getAttribute('aria-label')).toMatch(/^Visa Oro, deuda .*disponible/);
+    const pista = raiz.querySelector('[data-slot="carrusel-pista"]')!;
+    expect(pista.getAttribute('aria-roledescription')).toBe('carrusel');
+  });
+
+  it('móvil: debajo del carrusel van los últimos movimientos de la tarjeta seleccionada con Ver todos', async () => {
+    const { raiz, cambios, estable } = await montar('compacto', 'movil');
+    await estable();
+    cambios();
+
+    const seccion = raiz.querySelector('[data-slot="ultimos-movimientos"]');
+    expect(seccion).not.toBeNull();
+    expect(seccion!.querySelector('[data-slot="accion-de-seccion"]')?.getAttribute('href')).toContain('cuenta=a');
+  });
+
+  it('móvil: los indicadores muestran título y valor hasta en dos líneas', async () => {
+    const { raiz } = await montar('compacto', 'movil');
+
+    expect(raiz.querySelector('[data-slot="indicadores"] > div')?.className).toContain('[&_.truncate]:line-clamp-2');
   });
 
   it('móvil: el buscador solo aparece con muchas cuentas', async () => {
@@ -107,7 +138,8 @@ describe('Cuentas por dispositivo', () => {
   it('móvil: tocar una tarjeta abre directo el extracto y detalle de esa tarjeta', async () => {
     const { raiz, cambios, estable, store } = await montar('compacto', 'movil');
 
-    (raiz.querySelector('[data-slot="tarjeta-seleccionar"]') as HTMLButtonElement).click();
+    const tarjetas = raiz.querySelectorAll<HTMLButtonElement>('[data-slot="tarjeta-de-cuenta"] button');
+    tarjetas[2].click();
     cambios();
     await estable();
 

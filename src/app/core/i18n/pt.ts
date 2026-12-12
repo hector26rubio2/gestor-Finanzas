@@ -3338,6 +3338,8 @@ export default {
   'accounts.carousel.cards': 'Cartões de crédito',
   'accounts.carousel.accounts': 'Contas',
   'accounts.carousel.charts': 'Gráficos das contas',
+  'accounts.carousel.cardLabel': '{name}, saldo {amount}',
+  'accounts.carousel.creditLabel': '{name}, dívida {debt}, disponível {available}',
   'accounts.detail.recent': 'Movimentos recentes',
   'accounts.detail.recentOf': 'Movimentos de {name}',
   'accounts.detail.empty': 'Não há movimentos para mostrar.',

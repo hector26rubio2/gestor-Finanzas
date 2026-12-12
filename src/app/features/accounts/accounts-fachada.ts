@@ -3,6 +3,7 @@ import { ApiWritesBus, FinanceApiClient } from '@core/api';
 import type { Movement } from '@core/state';
 import { traerMovimientosDeTarjetas } from '@shared/tarjetas';
 import { filtrarCuentas } from './filtrar-cuentas';
+import { elementosDelCarrusel } from './seleccion-del-carrusel';
 import { aplicarSiVigente, crearUltimaPeticion } from './ultima-peticion';
 import { construirVisual, crearEntorno } from '@shared/graficas';
 import { deudaPendienteComoMovimientos } from './deuda-por-categoria';
@@ -16,6 +17,7 @@ import { I18nService } from '@core/i18n';
 import { MovementsBookService } from '@shared/movements';
 import { compactMoney } from '@shared/utils';
 import { ChartThemeService, barrasAgrupadas, barrasHorizontales } from '@ui/chart';
+import { Pantalla } from '@ui/pantalla';
 import {
   HEALTHY_UTILIZATION_PERCENT,
   creditCards,
@@ -35,6 +37,7 @@ import { addDaysToIso } from '@core/utils';
 
 const CUENTAS_EN_COLUMNAS = 6;
 const LARGO_MAXIMO_POR_LINEA = 14;
+const MARCAS_EN_MOVIL = 4;
 const SALTO = '\n';
 
 function recortar(texto: string): string {
@@ -108,6 +111,7 @@ export class AccountsFachada implements OnDestroy {
   readonly availableSeries = computed(() => this.historia().map((punto) => punto.available));
   readonly debtSeries = computed(() => this.historia().map((punto) => punto.debt));
   private readonly temaGrafica = inject(ChartThemeService);
+  private readonly pantalla = inject(Pantalla);
   private readonly dinero = (valor: number) => this.store.money(valor);
   private readonly compacto = (valor: number) => compactMoney(valor, this.store.preferences().locale);
   private readonly cuentasDeSaldo = computed(() =>
@@ -119,10 +123,11 @@ export class AccountsFachada implements OnDestroy {
       .map((account) => ({ nombre: account.name, saldo: this.store.balance(account) }))
       .sort((a, b) => b.saldo - a.saldo)
       .slice(0, 8);
-    const barras = cuentas.length <= CUENTAS_EN_COLUMNAS ? barrasAgrupadas : barrasHorizontales;
-    return barras(
+    const enMovil = this.pantalla.dispositivo() === 'movil';
+    const barras = cuentas.length <= CUENTAS_EN_COLUMNAS && !enMovil ? barrasAgrupadas : barrasHorizontales;
+    const opcion = barras(
       palette,
-      cuentas.map((cuenta) => partirEtiqueta(cuenta.nombre)),
+      cuentas.map((cuenta) => (enMovil ? recortar(cuenta.nombre) : partirEtiqueta(cuenta.nombre))),
       [
         {
           nombre: this.i18n.t('accounts.chart.balance'),
@@ -133,6 +138,7 @@ export class AccountsFachada implements OnDestroy {
       this.dinero,
       this.compacto,
     );
+    return enMovil ? { ...opcion, xAxis: { ...(opcion.xAxis as object), splitNumber: MARCAS_EN_MOVIL } } : opcion;
   });
   readonly cuentasConDatos = computed(() => this.cuentasDeSaldo().length > 0);
   private readonly api = inject(FinanceApiClient);
@@ -208,6 +214,7 @@ export class AccountsFachada implements OnDestroy {
       this.store.preferences().locale,
     ),
   );
+  readonly elementosDelCarrusel = computed(() => elementosDelCarrusel(this.filteredAccounts()));
   readonly selectedAccountFilter = computed(() => this.store.accountFilter());
   readonly cuentaSeleccionada = computed(() => {
     const id = this.store.accountFilter();

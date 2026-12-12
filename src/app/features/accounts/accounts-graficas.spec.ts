@@ -30,13 +30,23 @@ const gasto = (id: string, accountId: string, category: string, amount: number, 
   status: 'confirmed',
 });
 
-function montar(cuentas: Account[], movimientos: (hoy: string) => Movement[] = () => []) {
+function montar(
+  cuentas: Account[],
+  movimientos: (hoy: string) => Movement[] = () => [],
+  dispositivo: 'movil' | 'escritorio' = 'escritorio',
+) {
   const montado = pruebaRender(AccountsTabComponent, {
     session: sesionDe().conCapacidad(P.cuentas.ver, P.movimientos.ver),
     data: datosDe({ accounts: cuentas, movements: movimientos(todayIso()) }),
     providers: [
       provideRouter([]) as unknown as Provider,
-      { provide: Pantalla, useValue: { tamano: signal('expandido'), dispositivo: signal('escritorio') } },
+      {
+        provide: Pantalla,
+        useValue: {
+          tamano: signal(dispositivo === 'movil' ? 'compacto' : 'expandido'),
+          dispositivo: signal(dispositivo),
+        },
+      },
     ],
   });
   montado.cambios();
@@ -62,6 +72,29 @@ describe('Cuentas, gráfica de saldos', () => {
     expect(nombres).not.toContain('Cuenta visa');
     expect(nombres).toContain('Cuenta c9');
     expect(nombres).not.toContain('Cuenta c0');
+  });
+
+  it('en móvil son barras horizontales con el nombre en el eje Y y 4 marcas en el X', () => {
+    const { component } = montar(
+      [cuenta('a', 'savings', 3000), cuenta('b', 'cash', 2000), cuenta('c', 'wallet', 1000)],
+      () => [],
+      'movil',
+    );
+    const opcion = component.balancesOption() as {
+      xAxis: { type: string; splitNumber: number; axisLabel: { formatter: (valor: number) => string } };
+      yAxis: { type: string; data: string[] };
+    };
+    expect(opcion.yAxis.type).toBe('category');
+    expect(opcion.yAxis.data).toEqual(['Cuenta a', 'Cuenta b', 'Cuenta c']);
+    expect(opcion.xAxis.type).toBe('value');
+    expect(opcion.xAxis.splitNumber).toBe(4);
+    expect(opcion.xAxis.axisLabel.formatter(2000)).toContain('COP');
+  });
+
+  it('en escritorio con pocas cuentas siguen las columnas verticales', () => {
+    const { component } = montar([cuenta('a', 'savings', 3000), cuenta('b', 'cash', 2000)]);
+    const opcion = component.balancesOption() as { xAxis: { type: string } };
+    expect(opcion.xAxis.type).toBe('category');
   });
 
   it('con solo tarjetas no hay datos de saldo', () => {

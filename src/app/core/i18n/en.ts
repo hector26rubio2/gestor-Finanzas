@@ -3339,6 +3339,8 @@ export default {
   'accounts.carousel.cards': 'Credit cards',
   'accounts.carousel.accounts': 'Accounts',
   'accounts.carousel.charts': 'Account charts',
+  'accounts.carousel.cardLabel': '{name}, balance {amount}',
+  'accounts.carousel.creditLabel': '{name}, debt {debt}, available {available}',
   'accounts.detail.recent': 'Recent transactions',
   'accounts.detail.recentOf': 'Transactions of {name}',
   'accounts.detail.empty': 'No transactions to show.',

@@ -43,78 +43,12 @@
   </fin-hoja>
   }
 
-  <section
+  <fin-cuentas-carrusel
     data-tour="cuentas-tarjetas"
-    data-slot="lista-de-cuentas"
-    class="grid min-w-0 gap-1"
-    [attr.aria-label]="i18n.t('accounts.section.accounts')"
-  >
-    <fin-encabezado-seccion [titulo]="i18n.t('accounts.section.accounts')" />
-    @if (!fachada.cuentasListadas().length) {
-    <fin-empty
-      class="rounded-card bg-card shadow-card"
-      icon="accounts"
-      [title]="i18n.t('accounts.section.accounts')"
-      [detail]="i18n.t('accounts.section.accountsEmpty')"
-    />
-    } @else {
-    <ul class="divide-y divide-border overflow-hidden rounded-card bg-card shadow-card">
-      @for (cuenta of fachada.cuentasListadas(); track cuenta.id) {
-      <li><fin-cuenta-fila [cuenta]="cuenta" (elegir)="fachada.verDetalle($event)" /></li>
-      }
-    </ul>
-    }
-  </section>
-
-  <section
-    data-slot="carrusel-de-tarjetas"
-    class="grid min-w-0 gap-1"
-    [attr.aria-label]="i18n.t('accounts.section.cards')"
-  >
-    @if (puedeCrear()) {
-    <fin-encabezado-seccion
-      [titulo]="i18n.t('accounts.section.cards')"
-      [accion]="i18n.t('form.movement.account.addCard')"
-      (accionPulsada)="crear('credit')"
-    />
-    } @else {
-    <fin-encabezado-seccion [titulo]="i18n.t('accounts.section.cards')" />
-    } @if (!fachada.tarjetasListadas().length) {
-    <fin-empty
-      class="rounded-card bg-card shadow-card"
-      icon="accounts"
-      [title]="i18n.t('accounts.section.cards')"
-      [detail]="i18n.t('accounts.section.cardsEmpty')"
-    />
-    } @else {
-    <fin-carrusel-paginas [ariaLabel]="i18n.t('accounts.section.cards')">
-      @for (tarjeta of fachada.tarjetasListadas(); track tarjeta.id; let posicion = $index) {
-      <div finPagina class="grid gap-2 p-1" data-slot="pagina-de-tarjeta">
-        <fin-tarjeta-credito
-          [tarjeta]="tarjeta"
-          [posicion]="posicion"
-          [resumen]="false"
-          (elegir)="fachada.verDetalle($event)"
-        />
-        <dl class="grid grid-cols-2 gap-3 rounded-card bg-card p-3 text-xs shadow-card">
-          <div class="min-w-0">
-            <dt class="text-muted-foreground">{{ i18n.t('accounts.card.debt') }}</dt>
-            <dd class="truncate text-sm font-bold tabular-nums">
-              {{ store.money(fachada.deudaDe(tarjeta), tarjeta.currency) }}
-            </dd>
-          </div>
-          <div class="min-w-0">
-            <dt class="text-muted-foreground">{{ i18n.t('accounts.card.available') }}</dt>
-            <dd class="truncate text-sm font-bold tabular-nums">
-              {{ store.money(fachada.usoDe(tarjeta).disponible, tarjeta.currency) }}
-            </dd>
-          </div>
-        </dl>
-      </div>
-      }
-    </fin-carrusel-paginas>
-    }
-  </section>
+    [puedeCrear]="puedeCrear()"
+    (nuevaCuenta)="crear()"
+    (nuevaTarjeta)="crear('credit')"
+  />
 
   <section data-responsive-charts data-slot="graficas" class="min-w-0">
     <fin-carrusel-paginas
@@ -127,7 +61,9 @@
   </section>
 
   <section data-tour="cuentas-kpis" data-slot="indicadores" class="min-w-0">
-    <div class="grid grid-cols-2 items-stretch gap-3">
+    <div
+      class="grid grid-cols-2 items-stretch gap-3 [&_.truncate]:line-clamp-2 [&_.truncate]:break-words [&_.truncate]:whitespace-normal"
+    >
       <fin-cuentas-indicadores [desde]="2" [cantidad]="4" disposicion="apilada" />
     </div>
   </section>
