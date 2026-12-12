@@ -27,7 +27,7 @@ import type { TablaAlternativa } from './tabla-alternativa';
             @for (columna of columnas(); track $index) {
               <th hlmTh scope="col" class="px-1">{{ columna }}</th>
             }
-            <th hlmTh scope="col" class="px-1 text-end" [class.w-[5.75rem]]="compacta()">
+            <th hlmTh scope="col" class="px-1 text-end" [class.w-[6.25rem]]="compacta()">
               {{ i18n.t('chart.table.value') }}
             </th>
             <th hlmTh scope="col" class="px-1 text-end" [class.w-11]="compacta()">
