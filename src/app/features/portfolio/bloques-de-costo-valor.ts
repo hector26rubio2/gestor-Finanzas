@@ -1,6 +1,6 @@
 import type { Investment } from '@core/state';
 import { formatReturnRate } from '@core/utils';
-import { type TonoDeVariacion, type VariacionDeInversion, variacionDeInversion } from './variacion-de-inversion';
+import { type TonoDeVariacion, type VariacionDeInversion, variacionDeInversion } from '@shared/utils';
 
 export interface BloqueDeCostoValor {
   readonly id: string;

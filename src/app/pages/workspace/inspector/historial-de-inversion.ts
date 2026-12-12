@@ -1,3 +1,4 @@
+import { hechosConDato } from '@shared/utils';
 import type { IconName } from '@ui/icon';
 
 export interface PresentacionDeOperacion {
@@ -35,3 +36,24 @@ const VALORIZACIONES: Readonly<Record<number, PresentacionDeValorizacion>> = {
 
 export const presentacionDeValorizacion = (fuente: number): PresentacionDeValorizacion =>
   VALORIZACIONES[fuente] ?? VALORIZACIONES[3];
+
+export interface DatoDeFicha {
+  readonly etiqueta: string;
+  readonly valor: string;
+  readonly clase: string;
+}
+
+export function datosDeFichaMovil(
+  hechos: readonly (readonly [string, string])[],
+  etiquetas: { readonly excluir: readonly string[]; readonly conTono: readonly string[] },
+  claseDeTono: string,
+): DatoDeFicha[] {
+  return hechosConDato(
+    hechos.filter(([etiqueta]) => !etiquetas.excluir.includes(etiqueta)),
+    ['0'],
+  ).map(([etiqueta, valor]) => ({
+    etiqueta,
+    valor,
+    clase: etiquetas.conTono.includes(etiqueta) ? claseDeTono : '',
+  }));
+}

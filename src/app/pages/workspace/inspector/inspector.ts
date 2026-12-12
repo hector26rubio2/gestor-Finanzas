@@ -36,14 +36,17 @@ import {
   colorDeImporte,
   tipoDeMovimiento,
 } from '@shared/movements';
-import { SIN_DATO } from '@shared/utils';
+import { SIN_DATO, variacionDeInversion } from '@shared/utils';
+
 import { BankCardComponent } from '@ui/bank-card';
 import { Pantalla } from '@ui/pantalla';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { DetalleComponent } from '@ui/lista-y-detalle';
 import { UiSelectComponent } from '@ui/select';
 import { InspectorCard } from './inspector-card';
+import { datosDeFichaMovil } from './historial-de-inversion';
 import { InspectorInversion } from './inspector-inversion';
+import { InspectorInversionMovilComponent } from './inspector-inversion-movil';
 import { OrigenDelMovimiento } from './origen-del-movimiento';
 import { type ContextoDePresentacion, type EntidadResuelta, presentarEntidad } from './presentacion-de-entidad';
 
@@ -70,6 +73,7 @@ const FUENTES_DE_VALORIZACION: Readonly<Record<number, string>> = { 1: 'marketPr
     ConfirmDialogComponent,
     DetalleComponent,
     IconoDeMovimientoComponent,
+    InspectorInversionMovilComponent,
     MovimientosCompactosComponent,
     UiSelectComponent,
   ],
@@ -171,6 +175,17 @@ export class InspectorComponent {
   readonly historialDeInversion = new InspectorInversion(() =>
     this.store.inspector()?.type === 'investment' ? this.store.inspector()?.id : undefined,
   );
+  readonly inversionEnMovil = computed(() => this.esMovil() && this.store.inspector()?.type === 'investment');
+  readonly datosDeInversionMovil = computed(() => {
+    const inversion = this.selectedInvestment();
+    if (!inversion) return [];
+    const etiqueta = (clave: string) => this.i18n.t(`workspace.inspector.facts.${clave}`);
+    return datosDeFichaMovil(
+      this.inspectorFacts(),
+      { excluir: [etiqueta('instrument'), etiqueta('value')], conTono: [etiqueta('gain'), etiqueta('variation')] },
+      variacionDeInversion(inversion.value, inversion.cost, inversion.sinValoracion).clase,
+    );
+  });
   puedeReversarInversion(): boolean {
     return this.can(P.patrimonio.inversiones.editar);
   }

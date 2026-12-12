@@ -2,9 +2,8 @@ import { Component, inject, input, output } from '@angular/core';
 import type { Investment } from '@core/state';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { IconComponent } from '@ui/icon';
-import { presentacionDeInstrumento } from '../instrumento-de-inversion';
+import { presentacionDeInstrumento, variacionDeInversion } from '@shared/utils';
 import { PortfolioFachada } from '../portfolio-fachada';
-import { variacionDeInversion } from '../variacion-de-inversion';
 
 @Component({
   selector: 'fin-cartera-lista-movil',

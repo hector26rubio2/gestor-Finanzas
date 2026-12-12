@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { presentacionDeOperacion, presentacionDeValorizacion } from './historial-de-inversion';
+import { datosDeFichaMovil, presentacionDeOperacion, presentacionDeValorizacion } from './historial-de-inversion';
 
 describe('presentacionDeOperacion', () => {
   it.each([
@@ -32,5 +32,35 @@ describe('presentacionDeValorizacion', () => {
 
   it('una fuente desconocida se trata como manual', () => {
     expect(presentacionDeValorizacion(42).clave).toBe('manual');
+  });
+});
+
+describe('datosDeFichaMovil', () => {
+  const hechos: [string, string][] = [
+    ['Instrumento', 'CDT'],
+    ['Riesgo', 'Bajo'],
+    ['Institución', '—'],
+    ['Unidades', '0'],
+    ['Costo', '$ 100'],
+    ['Valor', '$ 110'],
+    ['Ganancia', '$ 10'],
+    ['Variación', '10.0 %'],
+  ];
+
+  it('quita lo que ya muestra la cabecera, lo vacío y las unidades en cero', () => {
+    const datos = datosDeFichaMovil(hechos, { excluir: ['Instrumento', 'Valor'], conTono: [] }, 'text-success');
+
+    expect(datos.map((dato) => dato.etiqueta)).toEqual(['Riesgo', 'Costo', 'Ganancia', 'Variación']);
+  });
+
+  it('aplica la clase de variación solo a las etiquetas con tono', () => {
+    const datos = datosDeFichaMovil(
+      hechos,
+      { excluir: ['Instrumento', 'Valor'], conTono: ['Ganancia', 'Variación'] },
+      'text-destructive',
+    );
+
+    expect(datos.filter((dato) => dato.clase).map((dato) => dato.etiqueta)).toEqual(['Ganancia', 'Variación']);
+    expect(datos.find((dato) => dato.etiqueta === 'Costo')?.clase).toBe('');
   });
 });

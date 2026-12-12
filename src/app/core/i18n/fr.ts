@@ -2412,6 +2412,8 @@ export default {
   'workspace.inspector.facts.noValuation': 'Sans valorisation',
   'workspace.actions.registerOperation': 'Enregistrer une opération',
   'workspace.actions.registerValuation': 'Enregistrer une valorisation',
+  'workspace.actions.registerOperationShort': 'Opération',
+  'workspace.actions.registerValuationShort': 'Valorisation',
   'workspace.investment.operations.title': 'Opérations',
   'workspace.investment.operations.empty': 'Aucune opération pour le moment.',
   'workspace.investment.valuations.title': 'Valorisations',
