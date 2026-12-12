@@ -1,18 +1,36 @@
-<div class="grid min-w-0 gap-4 pb-4">
+<div class="grid min-w-0 gap-5 pb-4">
   <fin-saldo-no-confirmado />
+  <div class="grid min-w-0 items-stretch gap-4" [class]="horizontal() ? 'grid-cols-2' : 'grid-cols-1'">
+    <fin-tarjeta-destacada
+      class="flex flex-col justify-center"
+      data-slot="saldo-total"
+      [etiqueta]="i18n.t('accounts.total.label')"
+      [cifra]="fachada.totalDisponible()"
+    >
+      <p class="mt-2 text-xs text-white/80">{{ i18n.t('accounts.total.debt', { amount: fachada.deudaTotal() }) }}</p>
+    </fin-tarjeta-destacada>
+    <div
+      data-tour="cuentas-kpis"
+      data-slot="indicadores"
+      class="grid min-w-0 items-stretch gap-3 [&_.truncate]:line-clamp-2 [&_.truncate]:break-words [&_.truncate]:whitespace-normal"
+      [class]="horizontal() ? 'grid-cols-2' : 'grid-cols-2 min-[760px]:grid-cols-4'"
+    >
+      <fin-cuentas-indicadores [desde]="2" [cantidad]="4" disposicion="apilada" />
+    </div>
+  </div>
   <section
     data-tour="cuentas-tarjetas"
     data-slot="carrusel-de-tarjetas"
-    class="grid min-w-0 gap-2"
+    class="grid min-w-0 gap-2 max-[759px]:[&_[data-slot=tarjeta-de-credito]_dl]:grid-cols-1"
     [attr.aria-label]="i18n.t('accounts.section.cards')"
   >
     <h2 class="text-base font-bold">{{ i18n.t('accounts.section.cards') }}</h2>
     @if (!fachada.tarjetasListadas().length) {
-    <p class="rounded-card border border-border bg-card p-4 text-sm text-muted-foreground shadow-card">
+    <p class="rounded-card bg-card p-4 text-sm text-muted-foreground shadow-card">
       {{ i18n.t('accounts.section.cardsEmpty') }}
     </p>
     } @else {
-    <fin-carrusel-paginas [ariaLabel]="i18n.t('accounts.carousel.cards')" [porVista]="2">
+    <fin-carrusel-paginas [ariaLabel]="i18n.t('accounts.carousel.cards')" [porVista]="horizontal() ? 3 : 2">
       @for (tarjeta of fachada.tarjetasListadas(); track tarjeta.id; let posicion = $index) {
       <div finPagina class="p-1">
         <fin-tarjeta-credito [tarjeta]="tarjeta" [posicion]="posicion" (elegir)="elegir($event)" />
@@ -22,43 +40,56 @@
     }
   </section>
   <div
-    data-tour="cuentas-kpis"
-    data-slot="indicadores"
-    class="grid grid-cols-3 gap-3 [&_.truncate]:line-clamp-2 [&_.truncate]:whitespace-normal [&_.truncate]:break-words"
+    class="grid min-w-0 items-start gap-4"
+    [class]="horizontal() ? '[grid-template-columns:minmax(0,5fr)_minmax(0,6fr)]' : 'grid-cols-1'"
   >
-    <fin-cuentas-indicadores />
-  </div>
-  <div class="grid min-w-0 items-start gap-4 [grid-template-columns:minmax(0,1fr)_minmax(0,1fr)]">
     <section
       data-slot="lista-de-cuentas"
       class="grid min-w-0 gap-3"
       [attr.aria-label]="i18n.t('accounts.section.accounts')"
     >
       <h2 class="text-base font-bold">{{ i18n.t('accounts.section.accounts') }}</h2>
-      <fin-cuentas-filtros />
+      <fin-cuentas-filtros class="border-transparent!" />
       @if (!fachada.cuentasListadas().length) {
-      <p class="rounded-card border border-border bg-card p-4 text-sm text-muted-foreground shadow-card">
+      <p class="rounded-card bg-card p-4 text-sm text-muted-foreground shadow-card">
         {{ i18n.t('accounts.section.accountsEmpty') }}
       </p>
       } @else {
-      <ul class="divide-y divide-border overflow-hidden rounded-card border border-border bg-card shadow-card">
+      <ul class="divide-y divide-border overflow-hidden rounded-card bg-card px-1 shadow-card">
         @for (cuenta of fachada.cuentasListadas(); track cuenta.id) {
-        <li><fin-cuenta-fila [cuenta]="cuenta" (elegir)="elegir($event)" /></li>
+        <li><fin-cuenta-fila class="[&_button]:rounded-xl" [cuenta]="cuenta" (elegir)="elegir($event)" /></li>
         }
       </ul>
       }
     </section>
+    @if (horizontal()) {
     <div class="grid min-w-0 gap-4">
-      <fin-cuentas-detalle [maximo]="8" />
-      <section data-responsive-charts data-slot="graficas" class="min-w-0">
-        <fin-carrusel-paginas
-          [ariaLabel]="i18n.t('accounts.carousel.charts')"
-          [etiquetas]="[i18n.t('accounts.chart.balancesTitle'), fachada.flujoTitulo()]"
-        >
-          <fin-cuentas-grafica-saldos finPagina />
-          <fin-cuentas-grafica-flujo finPagina />
-        </fin-carrusel-paginas>
-      </section>
+      <fin-cuentas-detalle class="border-transparent!" [maximo]="8" />
+      <ng-container [ngTemplateOutlet]="graficas" />
     </div>
+    }
   </div>
+  @if (!horizontal()) {
+  <ng-container [ngTemplateOutlet]="graficas" />
+  }
 </div>
+<ng-template #graficas>
+  <section
+    data-responsive-charts
+    data-slot="graficas"
+    class="min-w-0 [&_[hlmCard]]:border-transparent [&_[hlmCard]]:shadow-card"
+  >
+    <fin-carrusel-paginas
+      [ariaLabel]="i18n.t('accounts.carousel.charts')"
+      [etiquetas]="[i18n.t('accounts.chart.balancesTitle'), fachada.flujoTitulo()]"
+    >
+      <fin-cuentas-grafica-saldos finPagina />
+      <fin-cuentas-grafica-flujo finPagina />
+    </fin-carrusel-paginas>
+  </section>
+</ng-template>
+@if (!horizontal()) {
+<fin-hoja [(abierta)]="detalleAbierto" [titulo]="fachada.cuentaSeleccionada()?.name ?? ''">
+  <fin-cuentas-detalle class="border-transparent! p-0! shadow-none!" [maximo]="8" />
+</fin-hoja>
+}
