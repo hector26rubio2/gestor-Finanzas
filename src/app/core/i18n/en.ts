@@ -360,6 +360,7 @@ export default {
   'workspace.labels.settings.title': 'Preferences',
   'workspace.labels.settings.description': 'Themes, typography, language and personal preferences.',
   'workspace.actions.newAccount': 'New account',
+  'workspace.actions.more': 'More actions',
   'workspace.actions.newCategory': 'New category',
   'workspace.actions.newPerson': 'Person',
   'workspace.actions.newInvestment': 'Investment',
