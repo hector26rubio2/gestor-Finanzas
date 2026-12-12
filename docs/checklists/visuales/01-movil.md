@@ -96,20 +96,20 @@ Cierre del módulo: alta de gasto/ingreso aprobada 2026-12-11 (6f82b5c, 5456253)
 
 ### Cuentas y tarjetas
 
-- [ ] [AccountsTabComponent](../../../src/app/features/accounts/accounts-tab.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AccountsMovilComponent](../../../src/app/features/accounts/dispositivos/accounts-movil.ts) — Propio implementado. Revisión pendiente.
+- [x] [AccountsTabComponent](../../../src/app/features/accounts/accounts-tab.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [AccountsMovilComponent](../../../src/app/features/accounts/dispositivos/accounts-movil.ts) — Propio implementado. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [AccionesDeCuentaComponent](../../../src/app/features/accounts/partes/acciones-de-cuenta.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [DetalleDeCuentaComponent](../../../src/app/features/accounts/partes/detalle-de-cuenta.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [DetalleDeCuentaComponent](../../../src/app/features/accounts/partes/detalle-de-cuenta.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [FilaDeCuentaComponent](../../../src/app/features/accounts/partes/fila-de-cuenta.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [FiltrosDeCuentasComponent](../../../src/app/features/accounts/partes/filtros-de-cuentas.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [FiltrosDeCuentasComponent](../../../src/app/features/accounts/partes/filtros-de-cuentas.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [GraficaDeFlujoComponent](../../../src/app/features/accounts/partes/grafica-de-flujo.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [GraficaDeSaldosComponent](../../../src/app/features/accounts/partes/grafica-de-saldos.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [IndicadoresDeCuentasComponent](../../../src/app/features/accounts/partes/indicadores-de-cuentas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovimientosDeCuentaComponent](../../../src/app/features/accounts/partes/movimientos-de-cuenta.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [GraficaDeSaldosComponent](../../../src/app/features/accounts/partes/grafica-de-saldos.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [IndicadoresDeCuentasComponent](../../../src/app/features/accounts/partes/indicadores-de-cuentas.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [MovimientosDeCuentaComponent](../../../src/app/features/accounts/partes/movimientos-de-cuenta.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [TablaDeMovimientosComponent](../../../src/app/features/accounts/partes/tabla-de-movimientos.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [TarjetaCreditoVisualComponent](../../../src/app/features/accounts/partes/tarjeta-credito-visual.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [TarjetaCreditoVisualComponent](../../../src/app/features/accounts/partes/tarjeta-credito-visual.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: carrusel único de cuentas y tarjetas con últimos movimientos, gráfica horizontal e indicadores aprobados 2026-12-11 (5c9adf4, 6d5b5db, a77b23c, fe684b4). La fila de cuenta ya no se usa en móvil. Sin revisar: acciones de cuenta, gráfica de flujo, tabla de movimientos (escritorio) y formulario de cuenta/tarjeta.
 
 ### Formulario de cuenta y tarjeta
 
