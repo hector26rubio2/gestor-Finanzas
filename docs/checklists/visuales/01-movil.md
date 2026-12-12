@@ -331,21 +331,21 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Bienvenida
 
-- [ ] [BienvenidaBetaComponent](../../../src/app/features/bienvenida-beta/bienvenida-beta.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [BienvenidaBetaComponent](../../../src/app/features/bienvenida-beta/bienvenida-beta.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px (paleta en panel) y capturas 360-375 claro/oscuro con datos simulados; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: hoja inferior con icono tintado, texto plano y «Entendido» fijo al pie aprobada 2026-12-12 (c2ff80c).
 
 ### Cambio de organización
 
-- [ ] [SelectorDeOrganizacionComponent](../../../src/app/features/cambiar-organizacion/selector-de-organizacion.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [SelectorDeOrganizacionComponent](../../../src/app/features/cambiar-organizacion/selector-de-organizacion.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px (paleta en panel) y capturas 360-375 claro/oscuro con datos simulados; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: disparador de icono con insignia de invitaciones, hoja con filas radio de 48 px y check, invitaciones con Aceptar/Rechazar aprobados 2026-12-12 (87edd41). El nombre de la organización activa pasa al subtítulo de la hoja.
 
 ### Compartidos / command-palette
 
-- [ ] [CommandPaletteComponent](../../../src/app/shared/command-palette/command-palette.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [CommandPaletteComponent](../../../src/app/shared/command-palette/command-palette.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px (paleta en panel) y capturas 360-375 claro/oscuro con datos simulados; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: lupa en cabecera móvil, hoja a altura completa con foco en la búsqueda, sin atajos ni pie de teclado, «Buscar o crear…», filas de 48 px con icono tintado aprobados 2026-12-12 (fb00e40).
 
 ### Compartidos / graficas
 
