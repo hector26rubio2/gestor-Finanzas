@@ -17,7 +17,8 @@ import { SheetPanelComponent } from '@ui/sheet-panel';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminCommands } from '@pages/admin/stores/admin-commands';
-import { AdminBotonFiltrosComponent } from '@pages/admin/panel/admin-boton-filtros';
+import { AdminBarraMovilComponent } from '@pages/admin/panel/admin-barra-movil';
+import { AdminPieMovilComponent } from '@pages/admin/panel/admin-pie-movil';
 import { AdminGridComponent } from '@pages/admin/panel/admin-grid';
 import { AdminListaMovilComponent, FilaMovilAdmin } from '@pages/admin/panel/admin-lista-movil';
 import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
@@ -34,7 +35,8 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
     HlmInput,
     HlmLabel,
     HlmSwitch,
-    AdminBotonFiltrosComponent,
+    AdminBarraMovilComponent,
+    AdminPieMovilComponent,
     HojaComponent,
     AdminGridComponent,
     AdminListaMovilComponent,
@@ -96,18 +98,12 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
           </button>
         }
       </div>
-      <div panelActions data-slot="acciones-movil" class="flex w-full flex-col gap-2 min-[600px]:hidden">
-        @if (caps.allows(P.administracion.organizaciones.crear)) {
-          <button hlmBtn data-slot="crear-organizacion" class="min-h-11 w-full" (click)="creating.set(true)">
-            <fin-icon name="plus" /> {{ i18n.t('admin.organizations.actions.create') }}
-          </button>
-        }
-        <app-admin-boton-filtros
-          class="w-full [&>button]:w-full"
-          [activos]="showArchived() ? 1 : 0"
-          (abrir)="hojaDeFiltros.set(true)"
-        />
-      </div>
+      <app-admin-barra-movil
+        data-slot="acciones-movil"
+        class="pb-2"
+        [activos]="showArchived() ? 1 : 0"
+        (abrirFiltros)="hojaDeFiltros.set(true)"
+      />
       <fin-hoja [(abierta)]="hojaDeFiltros" [titulo]="i18n.t('admin.filters.sheetTitle')">
         <div class="grid gap-3">
           <label data-slot="fila-archivadas" class="flex min-h-11 items-center justify-between gap-3 text-sm">
@@ -216,6 +212,13 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
           </ng-template>
         </fin-table>
       </app-admin-grid>
+      @if (caps.allows(P.administracion.organizaciones.crear)) {
+        <app-admin-pie-movil>
+          <button hlmBtn data-slot="crear-organizacion" (click)="creating.set(true)">
+            <fin-icon name="plus" /> {{ i18n.t('admin.organizations.actions.create') }}
+          </button>
+        </app-admin-pie-movil>
+      }
     </app-admin-panel>
 
     <app-organization-sheet

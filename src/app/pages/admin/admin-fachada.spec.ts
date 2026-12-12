@@ -126,4 +126,21 @@ describe('fachada de administración', () => {
     await expect(respuesta).resolves.toBe(false);
     expect(fachada.leaving()).toBeNull();
   });
+
+  it('lista vacía sin búsqueda ni filtros dice que la organización no tiene usuarios', () => {
+    const fachada = sembrar();
+    TestBed.inject(AdminStore).users.set([]);
+    expect(fachada.miembros()).toEqual([]);
+    expect(fachada.claveDeListaVacia()).toBe('admin.users.noMembers');
+  });
+
+  it('lista vacía con texto de búsqueda o filtro dice que nadie coincide', () => {
+    const fachada = sembrar();
+    fachada.organizacionId.set('o3');
+    fachada.busqueda.set('zz');
+    expect(fachada.claveDeListaVacia()).toBe('admin.users.noResults');
+    fachada.busqueda.set('');
+    fachada.filtroEstado.set('activos');
+    expect(fachada.claveDeListaVacia()).toBe('admin.users.noResults');
+  });
 });

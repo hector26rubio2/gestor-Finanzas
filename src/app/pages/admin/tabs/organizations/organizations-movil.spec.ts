@@ -45,11 +45,11 @@ describe('Administración: organizaciones en móvil', () => {
 
   it('crear organización es un botón primario a ancho completo en el bloque móvil', () => {
     const el = raiz(montar());
-    const bloque = el.querySelector<HTMLElement>('[data-slot=acciones-movil]')!;
-    expect(bloque.className).toContain('min-[600px]:hidden');
-    const crear = bloque.querySelector<HTMLButtonElement>('[data-slot=crear-organizacion]')!;
-    expect(crear.className).toContain('w-full');
-    expect(crear.className).toContain('min-h-11');
+    const pie = el.querySelector<HTMLElement>('app-admin-pie-movil')!;
+    expect(pie.className).toContain('min-[600px]:hidden');
+    const crear = pie.querySelector<HTMLButtonElement>('[data-slot=crear-organizacion]')!;
+    expect(crear).not.toBeNull();
+    expect(pie.querySelector('.fixed')!.className).toContain('[&>*]:min-h-11');
   });
 
   it('mostrar archivadas no está en el encabezado móvil sino dentro de la hoja de filtros', async () => {

@@ -8,7 +8,7 @@ import { ApiAuditEvent, ApiAuditFilter } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { HojaComponent } from '@ui/hoja';
 import { PagerComponent } from '@ui/pager';
-import { AdminBotonFiltrosComponent } from '@pages/admin/panel/admin-boton-filtros';
+import { AdminBarraMovilComponent } from '@pages/admin/panel/admin-barra-movil';
 import { AdminListaMovilComponent, FilaMovilAdmin } from '@pages/admin/panel/admin-lista-movil';
 import { DataTableComponent, TableColumn, FinTableCellDirective } from '@ui/data-table';
 import { IconComponent } from '@ui/icon';
@@ -24,7 +24,7 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
 @Component({
   selector: 'app-admin-audit-tab',
   imports: [
-    AdminBotonFiltrosComponent,
+    AdminBarraMovilComponent,
     AdminGridComponent,
     AdminListaMovilComponent,
     HojaComponent,
@@ -87,7 +87,7 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
             <fin-date-field [ngModel]="to()" (ngModelChange)="update('to', $event)" />
           </label>
         </div>
-        <app-admin-boton-filtros class="self-start" [activos]="activeFilters()" (abrir)="hojaDeFiltros.set(true)" />
+        <app-admin-barra-movil [activos]="activeFilters()" (abrirFiltros)="hojaDeFiltros.set(true)" />
         <fin-hoja [(abierta)]="hojaDeFiltros" [titulo]="i18n.t('admin.filters.sheetTitle')">
           <div class="grid gap-3">
             <fin-select

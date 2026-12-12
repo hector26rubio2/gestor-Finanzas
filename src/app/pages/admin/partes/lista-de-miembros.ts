@@ -1,5 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { I18nService } from '@core/i18n';
+import { EmptyStateComponent } from '@ui/empty-state';
 import { PagerComponent } from '@ui/pager';
 import { SearchFieldComponent } from '@ui/search-field';
 import { AdminFachada } from '@pages/admin/admin-fachada';
@@ -8,7 +9,7 @@ import { FilaDeMiembroComponent } from './fila-de-miembro';
 
 @Component({
   selector: 'app-lista-de-miembros',
-  imports: [FilaDeMiembroComponent, PagerComponent, SearchFieldComponent],
+  imports: [EmptyStateComponent, FilaDeMiembroComponent, PagerComponent, SearchFieldComponent],
   host: { class: 'flex min-w-0 flex-col gap-3', 'data-slot': 'lista-de-miembros' },
   template: `
     @if (conBuscador()) {
@@ -36,7 +37,13 @@ import { FilaDeMiembroComponent } from './fila-de-miembro';
         </li>
       } @empty {
         @if (!store.loading()) {
-          <li class="p-4 text-sm text-muted-foreground">{{ i18n.t('admin.users.noResults') }}</li>
+          @if (movil()) {
+            <li data-slot="lista-vacia">
+              <fin-empty icon="people" [title]="i18n.t(fachada.claveDeListaVacia())" detail="" />
+            </li>
+          } @else {
+            <li class="p-4 text-sm text-muted-foreground">{{ i18n.t(fachada.claveDeListaVacia()) }}</li>
+          }
         }
       }
     </ul>

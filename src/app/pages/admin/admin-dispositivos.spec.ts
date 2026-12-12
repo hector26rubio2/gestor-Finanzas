@@ -119,7 +119,8 @@ describe('Administración por dispositivo', () => {
     fixture.detectChanges();
 
     expect(hay('lista-de-miembros')).toBe(true);
-    expect(hay('chips-de-miembros')).toBe(true);
+    expect(hay('barra-movil')).toBe(true);
+    expect(raiz.querySelector('[data-slot="abrir-filtros"]')).not.toBeNull();
     expect(hay('cabecera-de-seccion')).toBe(true);
     expect(raiz.querySelector('table')).toBeNull();
   });

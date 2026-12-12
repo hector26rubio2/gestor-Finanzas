@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AuditTabComponent } from '@pages/admin/tabs/audit/audit-tab';
 import { ErrorsTabComponent } from '@pages/admin/tabs/errors/errors-tab';
@@ -23,7 +23,9 @@ import { AdminOverviewComponent } from '@pages/admin/overview/admin-overview';
   template: `
     @switch (store.tab()) {
       @case ('summary') {
-        <app-admin-overview />
+        @if (!movil()) {
+          <app-admin-overview />
+        }
         <app-admin-summary-tab />
       }
       @case ('roles') {
@@ -46,4 +48,5 @@ import { AdminOverviewComponent } from '@pages/admin/overview/admin-overview';
 })
 export class SeccionDeAdminComponent {
   protected readonly store = inject(AdminStore);
+  readonly movil = input(false);
 }

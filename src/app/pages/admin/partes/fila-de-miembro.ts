@@ -20,23 +20,20 @@ import { AdminStore } from '@pages/admin/admin.store';
         (click)="elegido.emit(usuario().id)"
       >
         <fin-avatar [nombre]="usuario().displayName" tamano="md" />
-        <span class="grid min-w-0 flex-1">
-          <strong class="line-clamp-2 text-sm [overflow-wrap:anywhere]" [attr.title]="usuario().displayName">{{
-            usuario().displayName
-          }}</strong>
-          <small class="line-clamp-1 text-xs text-muted-foreground" data-slot="rol-de-miembro">{{
-            usuario().roles[0] || i18n.t('admin.users.directAccess')
-          }}</small>
+        <span class="grid min-w-0 flex-1 gap-0.5">
+          <strong class="truncate text-sm" [attr.title]="usuario().displayName">{{ usuario().displayName }}</strong>
+          <span class="flex min-w-0 items-center gap-2">
+            <small class="min-w-0 flex-1 truncate text-xs text-muted-foreground" data-slot="rol-de-miembro">{{
+              usuario().roles[0] || i18n.t('admin.users.directAccess')
+            }}</small>
+            <fin-chip-estado class="shrink-0" [tono]="store.isUserActive(usuario()) ? 'exito' : 'neutro'">
+              {{ i18n.t(store.isUserActive(usuario()) ? 'admin.users.state.active' : 'admin.users.state.inactive') }}
+            </fin-chip-estado>
+          </span>
           <span class="sr-only" data-slot="correo-de-miembro" [attr.title]="usuario().email">{{
             usuario().email
           }}</span>
         </span>
-        <fin-chip-estado [tono]="store.isUserActive(usuario()) ? 'exito' : 'neutro'">
-          {{ i18n.t(store.isUserActive(usuario()) ? 'admin.users.state.active' : 'admin.users.state.inactive') }}
-        </fin-chip-estado>
-        @if (abrible()) {
-          <fin-icon name="next" class="shrink-0 text-muted-foreground" />
-        }
       </button>
     } @else {
       <button

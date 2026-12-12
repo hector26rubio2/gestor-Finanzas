@@ -9,7 +9,7 @@ import { CAPABILITIES, AppStore } from '@core/state';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HojaComponent } from '@ui/hoja';
 import { PagerComponent } from '@ui/pager';
-import { AdminBotonFiltrosComponent } from '@pages/admin/panel/admin-boton-filtros';
+import { AdminBarraMovilComponent } from '@pages/admin/panel/admin-barra-movil';
 import { AdminListaMovilComponent, FilaMovilAdmin } from '@pages/admin/panel/admin-lista-movil';
 import { DataTableComponent, TableColumn, FinTableCellDirective } from '@ui/data-table';
 import { IconComponent } from '@ui/icon';
@@ -26,7 +26,7 @@ import { AdminErrorsStore } from '@pages/admin/stores/admin-errors.store';
     FormsModule,
     HlmBadge,
     HlmButton,
-    AdminBotonFiltrosComponent,
+    AdminBarraMovilComponent,
     AdminGridComponent,
     AdminListaMovilComponent,
     HojaComponent,
@@ -56,7 +56,11 @@ import { AdminErrorsStore } from '@pages/admin/stores/admin-errors.store';
           [options]="statusOptions()"
           [ariaLabel]="i18n.t('admin.errors.statusFilterAriaLabel')"
         />
-        <app-admin-boton-filtros [activos]="errores.status() ? 1 : 0" (abrir)="hojaDeFiltros.set(true)" />
+        <app-admin-barra-movil
+          class="basis-full"
+          [activos]="errores.status() ? 1 : 0"
+          (abrirFiltros)="hojaDeFiltros.set(true)"
+        />
         <fin-hoja [(abierta)]="hojaDeFiltros" [titulo]="i18n.t('admin.filters.sheetTitle')">
           <div class="grid gap-3">
             <fin-select
