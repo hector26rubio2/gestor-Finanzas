@@ -4,7 +4,6 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { I18nService } from '@core/i18n';
 import { AppStore, PeopleCommands } from '@core/state';
-import { formatNumber } from '@core/utils';
 import { PeopleStore } from '@features/people';
 import { DateFieldComponent } from '@ui/date-field';
 import { FieldComponent } from '@ui/field';
@@ -49,7 +48,7 @@ export class DebtPaymentComponent {
   );
   readonly pendingText = computed(() =>
     this.i18n.t('form.debtPayment.hint.pending', {
-      amount: formatNumber(this.pending(), this.currency(), this.store.preferences().locale),
+      amount: this.store.money(this.pending(), this.currency()),
     }),
   );
   readonly modelo = signal<DatosDeAbono>({
