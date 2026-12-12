@@ -1,6 +1,8 @@
 import type { Account, Movement, ViewData } from '@core/state';
 import { baseCurrency, formatReturnRate, isForeignCurrency } from '@core/utils';
-import { SIN_DATO } from '@shared/utils';
+import { SIN_DATO, hechosConDato } from '@shared/utils';
+
+export { hechosConDato };
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 type Person = ViewData['people'][number];
@@ -72,11 +74,6 @@ export function hechosDeMovimiento(
         : (m.originalCurrency ?? baseCurrency()),
     ],
   ];
-}
-
-export function hechosConDato(hechos: readonly InspectorFact[], noAplica: readonly string[] = []): InspectorFact[] {
-  const vacios = new Set<string>(['', SIN_DATO, ...noAplica]);
-  return hechos.filter(([, valor]) => !vacios.has(valor.trim()));
 }
 
 export function hechosDeCuenta(a: Account, { t, money, number }: InspectorFactsContext): InspectorFact[] {

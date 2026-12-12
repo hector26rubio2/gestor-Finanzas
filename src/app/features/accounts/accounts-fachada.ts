@@ -3,7 +3,6 @@ import { ApiWritesBus, FinanceApiClient } from '@core/api';
 import type { Movement } from '@core/state';
 import { traerMovimientosDeTarjetas } from '@shared/tarjetas';
 import { filtrarCuentas } from './filtrar-cuentas';
-import { marcasDeValores } from './marcas-de-eje';
 import { elementosDelCarrusel } from './seleccion-del-carrusel';
 import { aplicarSiVigente, crearUltimaPeticion } from './ultima-peticion';
 import { construirVisual, crearEntorno } from '@shared/graficas';
@@ -16,7 +15,7 @@ import { AppStore, CAPABILITIES, Account, esGasto, esIngreso } from '@core/state
 import { agruparPorDia } from '@ui/fila-movimiento';
 import { I18nService } from '@core/i18n';
 import { MovementsBookService } from '@shared/movements';
-import { compactMoney } from '@shared/utils';
+import { compactMoney, marcasDeValores } from '@shared/utils';
 import { ChartThemeService, barrasAgrupadas, barrasHorizontales } from '@ui/chart';
 import { Pantalla } from '@ui/pantalla';
 import {
