@@ -10,6 +10,7 @@ import { MetasMovilComponent } from '../partes/metas-movil';
 import { MetricasDelSimuladorComponent } from '../partes/metricas-del-simulador';
 import { ParametrosDelSimuladorComponent } from '../partes/parametros-del-simulador';
 import { PresupuestosMovilComponent } from '../partes/presupuestos-movil';
+import { ResultadoDelSimuladorComponent } from '../partes/resultado-del-simulador';
 import { SelectorDeObjetivoComponent } from '../partes/selector-de-objetivo';
 
 @Component({
@@ -23,6 +24,7 @@ import { SelectorDeObjetivoComponent } from '../partes/selector-de-objetivo';
     MetricasDelSimuladorComponent,
     ParametrosDelSimuladorComponent,
     PresupuestosMovilComponent,
+    ResultadoDelSimuladorComponent,
     SelectorDeObjetivoComponent,
   ],
   template: `
@@ -79,6 +81,9 @@ import { SelectorDeObjetivoComponent } from '../partes/selector-de-objetivo';
     </button>
     <fin-hoja [(abierta)]="f.simuladorAbierto" [titulo]="i18n.t('planning.overview.advanced')">
       <div class="grid gap-4" data-slot="simulador-en-hoja">
+        @if (f.visiblePlanningTabs().length) {
+          <fin-resultado-del-simulador />
+        }
         <fin-selector-de-objetivo />
         @if (f.visiblePlanningTabs().length) {
           <fin-parametros-del-simulador data-tour="planificacion-parametros" />

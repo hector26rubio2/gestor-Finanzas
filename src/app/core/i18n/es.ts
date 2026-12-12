@@ -984,6 +984,8 @@ export default {
   'planning.overview.goals': 'Metas de ahorro',
   'planning.overview.advanced': 'Simulador avanzado',
   'planning.overview.progress': '{name} al {percent} %',
+  'planning.sim.section.params': 'Parámetros',
+  'planning.sim.field.rateShort': 'Tasa %/mes',
   'planning.sim.entry.question': '¿Cuándo sales de deudas? Simúlalo',
   'planning.sim.entry.debtFree': 'Sin deudas en {month}',
   'planning.goal.define': 'Define un monto',

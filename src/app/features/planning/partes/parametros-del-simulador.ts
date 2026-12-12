@@ -12,6 +12,7 @@ import { PlanningFachada } from '../planning-fachada';
 import { DeudasDelPlanComponent } from './deudas-del-plan';
 import { EventosDelPlanComponent } from './eventos-del-plan';
 import { FlujoDelPlanComponent } from './flujo-del-plan';
+import { SeccionDelPlanComponent } from './seccion-del-plan';
 
 @Component({
   selector: 'fin-parametros-del-simulador',
@@ -27,6 +28,7 @@ import { FlujoDelPlanComponent } from './flujo-del-plan';
     DeudasDelPlanComponent,
     EventosDelPlanComponent,
     FlujoDelPlanComponent,
+    SeccionDelPlanComponent,
   ],
   templateUrl: './parametros-del-simulador.html',
   host: { class: 'flex min-w-0 flex-col gap-4', 'data-slot': 'parametros' },

@@ -993,6 +993,8 @@ export default {
   'planning.overview.goals': 'Épargne',
   'planning.overview.advanced': 'Simulateur avancé',
   'planning.overview.progress': '{name} à {percent} %',
+  'planning.sim.section.params': 'Paramètres',
+  'planning.sim.field.rateShort': 'Taux %/mois',
   'planning.sim.entry.question': 'Quand serez-vous sans dettes ? Simulez-le',
   'planning.sim.entry.debtFree': 'Sans dettes en {month}',
   'planning.goal.define': 'Définissez un montant',

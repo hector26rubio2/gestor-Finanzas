@@ -1,5 +1,9 @@
-<details class="grid gap-3 border-t border-border pt-3" open>
-  <summary class="cursor-pointer">
+<details
+  class="grid gap-3"
+  [class]="movil() ? 'rounded-card bg-background px-3 py-1 pb-3' : 'border-t border-border pt-3'"
+  [open]="!movil()"
+>
+  <summary class="cursor-pointer" [class]="movil() ? 'flex min-h-11 flex-col justify-center' : ''">
     <span class="text-xs font-semibold">{{ i18n.t('planning.sim.cashflow') }}</span>
     <small class="block text-xs text-muted-foreground"
       >{{ i18n.t('planning.sim.cashflowHint', { n: sim.flujoMedido().mesesMedidos }) }}</small
@@ -79,14 +83,14 @@
   <div class="grid gap-1.5">
     <div class="flex flex-wrap items-center justify-between gap-1.5">
       <h4 class="text-xs font-semibold">{{ i18n.t('planning.sim.flow.changes') }}</h4>
-      <div class="flex gap-1">
+      <div class="flex flex-wrap gap-1 max-[599px]:gap-2">
         <button
           data-tour="planificacion-flujo-ingreso"
           hlmBtn
           variant="outline"
           size="sm"
           type="button"
-          class="max-[599px]:min-h-11"
+          class="max-[599px]:min-h-11 max-[599px]:rounded-full max-[599px]:px-4 max-[599px]:text-primary"
           (click)="sim.agregarCambio('ingreso')"
         >
           {{ i18n.t('planning.sim.flow.addIncome') }}
@@ -97,7 +101,7 @@
           variant="outline"
           size="sm"
           type="button"
-          class="max-[599px]:min-h-11"
+          class="max-[599px]:min-h-11 max-[599px]:rounded-full max-[599px]:px-4 max-[599px]:text-primary"
           (click)="sim.agregarCambio('gasto')"
         >
           {{ i18n.t('planning.sim.flow.addExpense') }}

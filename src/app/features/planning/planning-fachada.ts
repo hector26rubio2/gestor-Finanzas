@@ -20,8 +20,10 @@ import {
 } from '@shared/proyecciones';
 import { compactMoney as formatCompactMoney } from '@shared/utils';
 import { ChartThemeService, type ChartOption } from '@ui/chart';
+import { Pantalla } from '@ui/pantalla';
 import type { UiOption } from '@ui/select';
 import { SimuladorDePlanificacion } from './simulador';
+import { type CifraDeMetrica, cifraDeMetrica, valorVisibleDeMetrica } from './metricas';
 import { vistaDeMeta } from './vista-de-meta';
 import type { TipoDeVista } from '@core/api';
 import type { SegmentedOption } from '@ui/segmented';
@@ -29,9 +31,8 @@ import type { IconName } from '@ui/icon';
 
 type PestanaDePlanificacion = 'Deudas' | 'Compra' | 'Vacaciones' | 'Inversión';
 
-export interface Metrica {
+export interface Metrica extends CifraDeMetrica {
   readonly label: string;
-  readonly value: string;
   readonly hint: string;
   readonly tono?: 'bien' | 'mal';
 }
@@ -58,6 +59,8 @@ export class PlanningFachada {
   readonly sim = inject(SimuladorDePlanificacion);
   private readonly capabilities = inject(CAPABILITIES);
   private readonly temaGrafica = inject(ChartThemeService);
+  private readonly pantalla = inject(Pantalla);
+  readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
   readonly vistaPrincipal = signal<'presupuesto' | 'metas'>('presupuesto');
   readonly simuladorAbierto = signal(false);
   readonly opcionesPrincipales = computed<readonly SegmentedOption[]>(() => [
@@ -169,6 +172,9 @@ export class PlanningFachada {
   compactMoney(valor: number): string {
     return formatCompactMoney(valor, this.store.preferences().locale);
   }
+  valorDeMetrica(metrica: Metrica): string {
+    return valorVisibleDeMetrica(metrica, this.movil(), (valor) => this.compactMoney(valor));
+  }
   numero(valor: unknown): number {
     const convertido = Number(valor);
     return Number.isFinite(convertido) ? Math.max(0, convertido) : 0;
@@ -239,17 +245,17 @@ export class PlanningFachada {
         return [
           {
             label: t('planning.sim.metric.purchaseInstallment'),
-            value: this.money(sim.cuotaDeLaCompra()),
+            ...cifraDeMetrica(sim.cuotaDeLaCompra(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.purchaseInstallmentHint', { n: sim.compraCuotas() }),
           },
           {
             label: t('planning.sim.metric.purchaseInterest'),
-            value: this.money(serie?.interesTotal ?? 0),
+            ...cifraDeMetrica(serie?.interesTotal ?? 0, (valor) => this.money(valor)),
             hint: t('planning.sim.metric.purchaseInterestHint'),
           },
           {
             label: t('planning.sim.metric.minFreeCash'),
-            value: this.money(sim.flujoLibreMinimo()),
+            ...cifraDeMetrica(sim.flujoLibreMinimo(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.versus', { amount: this.money(sim.flujoLibreMinimoBase()) }),
             tono: sim.flujoLibreMinimo() < 0 ? 'mal' : 'bien',
           },
@@ -264,12 +270,12 @@ export class PlanningFachada {
         return [
           {
             label: t('planning.sim.metric.goal'),
-            value: this.money(sim.metaMonto()),
+            ...cifraDeMetrica(sim.metaMonto(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.goalHint', { n: sim.mesesAlaMeta() }),
           },
           {
             label: t('planning.sim.metric.goalMissing'),
-            value: this.money(sim.faltaParaLaMeta()),
+            ...cifraDeMetrica(sim.faltaParaLaMeta(), (valor) => this.money(valor)),
             hint:
               sim.faltaParaLaMeta() === 0
                 ? t('planning.sim.metric.goalMissingDone')
@@ -277,12 +283,12 @@ export class PlanningFachada {
           },
           {
             label: t('planning.sim.metric.neededSaving'),
-            value: this.money(sim.aporteNecesarioMeta()),
+            ...cifraDeMetrica(sim.aporteNecesarioMeta(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.neededSavingHint'),
           },
           {
             label: t('planning.sim.metric.avgFreeCash'),
-            value: this.money(sim.flujoLibrePromedio()),
+            ...cifraDeMetrica(sim.flujoLibrePromedio(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.avgFreeCashHint'),
             tono: sim.flujoLibrePromedio() >= sim.aporteNecesarioMeta() ? 'bien' : 'mal',
           },
@@ -297,17 +303,17 @@ export class PlanningFachada {
         return [
           {
             label: t('planning.sim.metric.finalValue'),
-            value: this.money(inversion.valorFinal),
+            ...cifraDeMetrica(inversion.valorFinal, (valor) => this.money(valor)),
             hint: t('planning.sim.metric.finalValueHint', { n: sim.mesesDeInversion() }),
           },
           {
             label: t('planning.sim.metric.contributed'),
-            value: this.money(inversion.aportadoFinal),
+            ...cifraDeMetrica(inversion.aportadoFinal, (valor) => this.money(valor)),
             hint: t('planning.sim.metric.contributedHint'),
           },
           {
             label: t('planning.sim.metric.yield'),
-            value: this.money(inversion.rendimiento),
+            ...cifraDeMetrica(inversion.rendimiento, (valor) => this.money(valor)),
             hint: t('planning.sim.metric.yieldHint', { rate: sim.inversionTasa() }),
             tono: 'bien',
           },
@@ -317,7 +323,7 @@ export class PlanningFachada {
         return [
           {
             label: t('planning.sim.metric.totalDebt'),
-            value: this.money(sim.deudaTotal()),
+            ...cifraDeMetrica(sim.deudaTotal(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.monthlyNow', { amount: this.money(sim.cuotaDelPrimerMes()) }),
           },
           {
@@ -327,13 +333,13 @@ export class PlanningFachada {
           },
           {
             label: t('planning.sim.metric.interestSaved'),
-            value: this.money(sim.interesAhorrado()),
+            ...cifraDeMetrica(sim.interesAhorrado(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.interestTotal', { amount: this.money(sim.escenario().interesTotal) }),
             tono: sim.interesAhorrado() >= 0 ? 'bien' : 'mal',
           },
           {
             label: t('planning.sim.metric.neededPayment'),
-            value: this.money(sim.cuotaNecesaria()),
+            ...cifraDeMetrica(sim.cuotaNecesaria(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.neededPaymentHint', { n: sim.mesesAlObjetivo() }),
           },
         ];

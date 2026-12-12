@@ -71,13 +71,18 @@
     [attr.aria-label]="i18n.t('planning.comparisonAriaLabel')"
   >
     @for (metrica of f.metricas(); track metrica.label) {
-    <article class="grid min-w-0 gap-1 rounded-lg border border-border bg-card p-3.5">
+    <article
+      class="grid min-w-0 content-start gap-1 border border-border bg-card p-3.5"
+      [class]="f.movil() ? 'rounded-card' : 'rounded-lg'"
+    >
       <span class="line-clamp-2 text-xs text-muted-foreground">{{ metrica.label }}</span>
       <strong
-        class="truncate text-[1.2rem]"
+        class="text-[1.2rem] tabular-nums"
+        [class.truncate]="!f.movil()"
         [class.text-success]="metrica.tono === 'bien'"
         [class.text-destructive]="metrica.tono === 'mal'"
-        >{{ metrica.value }}</strong
+        [attr.title]="f.movil() ? metrica.value : null"
+        >{{ f.valorDeMetrica(metrica) }}</strong
       >
       <small class="text-xs text-muted-foreground">{{ metrica.hint }}</small>
     </article>
