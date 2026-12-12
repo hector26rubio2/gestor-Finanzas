@@ -232,6 +232,7 @@ export class ShellComponent {
     name: this.store.user()?.name ?? '',
     email: this.store.user()?.email ?? '',
     initials: this.userInitials(),
+    photoUrl: this.store.user()?.photoUrl,
   }));
   userInitials(): string {
     return (this.store.user()?.name ?? 'Usuario')

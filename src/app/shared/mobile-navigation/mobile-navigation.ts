@@ -16,7 +16,7 @@ export class MobileNavigationComponent {
   readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
   readonly items = input.required<readonly { path: string; icon: string }[]>();
-  readonly usuario = input<{ name: string; email: string; initials: string } | null>(null);
+  readonly usuario = input<{ name: string; email: string; initials: string; photoUrl?: string } | null>(null);
   readonly puedeInstalar = input(false);
   readonly verTutorial = output<void>();
   readonly instalar = output<void>();

@@ -28,10 +28,21 @@ export function indiceDeColor(nombre: string): number {
     class: 'inline-grid shrink-0 place-items-center rounded-full font-bold',
     '[class]': 'clase()',
   },
-  template: `<span aria-hidden="true">{{ texto() }}</span>`,
+  template: `@if (foto(); as url) {
+      <img
+        class="size-full rounded-full object-cover"
+        [src]="url"
+        alt=""
+        decoding="async"
+        referrerpolicy="no-referrer"
+      />
+    } @else {
+      <span aria-hidden="true">{{ texto() }}</span>
+    }`,
 })
 export class AvatarInicialesComponent {
   readonly nombre = input.required<string>();
+  readonly foto = input<string | undefined>(undefined);
   readonly tamano = input<keyof typeof TAMANOS>('md');
   readonly texto = computed(() => iniciales(this.nombre()));
   readonly clase = computed(
