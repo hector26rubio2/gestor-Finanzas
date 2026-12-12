@@ -30,15 +30,21 @@
         <dd class="text-base font-bold text-foreground tabular-nums">{{ b.dinero(b.resumen().limite) }}</dd>
       </div>
     </dl>
-    <div
-      class="h-2 overflow-hidden rounded-full bg-muted"
-      role="progressbar"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      [attr.aria-valuenow]="porcentajeTotal()"
-      [attr.aria-label]="b.i18n.t('budgets.title') + ' ' + porcentajeTotal() + ' %'"
-    >
-      <i class="block h-full rounded-full bg-primary" [style.width.%]="porcentajeTotal()"></i>
+    <div class="flex items-center gap-3">
+      <fin-barra-de-avance
+        class="min-w-0 flex-1"
+        grosor="gruesa"
+        [porcentaje]="porcentajeTotal()"
+        [nivel]="nivelTotal()"
+        [etiqueta]="b.i18n.t('budgets.title') + ' ' + porcentajeTotal() + ' %'"
+      />
+      <b
+        class="w-10 flex-none text-end text-xs tabular-nums"
+        data-slot="porcentaje-total"
+        [class.text-destructive]="nivelTotal() === 'excedido'"
+        [class.text-warning]="nivelTotal() === 'alerta'"
+        >{{ porcentajeTotal() }} %</b
+      >
     </div>
   </section>
   }
@@ -140,19 +146,12 @@
       >
     </span>
     <span class="flex items-center gap-2">
-      <span
-        class="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
-        role="progressbar"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        [attr.aria-valuenow]="estado.porcentaje"
-        [attr.aria-label]="b.i18n.t('budgets.progress.aria', { name: fila.categoria.name, percent: estado.porcentaje })"
-        ><i
-          class="block h-full rounded-full"
-          [style.background]="estado.nivel === 'excedido' ? 'var(--danger)' : fila.categoria.color"
-          [style.width.%]="tope(estado.porcentaje)"
-        ></i
-      ></span>
+      <fin-barra-de-avance
+        class="min-w-0 flex-1"
+        [porcentaje]="estado.porcentaje"
+        [nivel]="estado.nivel"
+        [etiqueta]="b.i18n.t('budgets.progress.aria', { name: fila.categoria.name, percent: estado.porcentaje })"
+      />
       <b
         class="w-10 flex-none text-end text-xs tabular-nums"
         [class.text-destructive]="estado.nivel === 'excedido'"

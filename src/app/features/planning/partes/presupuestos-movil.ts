@@ -5,7 +5,8 @@ import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { BudgetsFachada } from '@features/budgets/budgets-fachada';
-import type { FilaDePresupuesto } from '@shared/presupuestos';
+import { type FilaDePresupuesto, estadoDelPresupuesto } from '@shared/presupuestos';
+import { BarraDeAvanceComponent } from '@ui/barra-de-avance';
 import { CategoryIconComponent } from '@ui/category-icon';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { EmptyStateComponent } from '@ui/empty-state';
@@ -17,6 +18,7 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 @Component({
   selector: 'fin-presupuestos-movil',
   imports: [
+    BarraDeAvanceComponent,
     CategoryIconComponent,
     ConfirmDialogComponent,
     EmptyStateComponent,
@@ -36,14 +38,14 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 })
 export class PresupuestosMovilComponent {
   protected readonly b = inject(BudgetsFachada);
+  protected readonly nivelTotal = computed(() => {
+    const { limite, gastado } = this.b.resumen();
+    return estadoDelPresupuesto(gastado, limite).nivel;
+  });
   protected readonly porcentajeTotal = computed(() => {
     const { limite, gastado } = this.b.resumen();
     return limite > 0 ? Math.min(100, Math.round((gastado / limite) * 100)) : 0;
   });
-
-  protected tope(porcentaje: number): number {
-    return Math.min(100, Math.max(0, porcentaje));
-  }
 
   protected fondoDe(fila: FilaDePresupuesto): string {
     return `color-mix(in srgb, ${fila.categoria.color} 16%, var(--surface))`;
