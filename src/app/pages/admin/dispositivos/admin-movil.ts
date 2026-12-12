@@ -134,10 +134,14 @@ const MIEMBROS_EN_INICIO = 5;
       [abierta]="!!fachada.usuario()"
       (abiertaChange)="!$event && fachada.elegirUsuario(null)"
       [titulo]="fachada.usuario()?.displayName ?? ''"
+      [subtitulo]="fachada.usuario()?.email ?? ''"
     >
       @if (fachada.usuario(); as usuario) {
-        <app-ficha-usuario [usuario]="usuario" />
+        <app-ficha-usuario [usuario]="usuario" [movil]="true" />
       }
+      <button hojaPie hlmBtn type="button" class="min-h-11 w-full" (click)="fachada.elegirUsuario(null)">
+        {{ i18n.t('admin.filters.done') }}
+      </button>
     </fin-hoja>
   `,
 })
