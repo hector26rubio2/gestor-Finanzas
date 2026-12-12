@@ -156,28 +156,28 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Patrimonio
 
-- [ ] [PortfolioMovilComponent](../../../src/app/features/portfolio/dispositivos/portfolio-movil.ts) — Propio implementado. Revisión pendiente.
-- [ ] [CarteraDetalleComponent](../../../src/app/features/portfolio/partes/detalle-de-inversion.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CarteraDistribucionComponent](../../../src/app/features/portfolio/partes/distribucion.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CarteraCostoValorComponent](../../../src/app/features/portfolio/partes/grafica-costo-valor.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [IndicadoresDeCarteraComponent](../../../src/app/features/portfolio/partes/indicadores-de-cartera.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CarteraListaComponent](../../../src/app/features/portfolio/partes/lista-de-inversiones.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [PortfolioMovilComponent](../../../src/app/features/portfolio/dispositivos/portfolio-movil.ts) — Propio implementado. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [CarteraDetalleComponent](../../../src/app/features/portfolio/partes/detalle-de-inversion.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [CarteraDistribucionComponent](../../../src/app/features/portfolio/partes/distribucion.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [CarteraCostoValorComponent](../../../src/app/features/portfolio/partes/grafica-costo-valor.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [IndicadoresDeCarteraComponent](../../../src/app/features/portfolio/partes/indicadores-de-cartera.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [CarteraListaComponent](../../../src/app/features/portfolio/partes/lista-de-inversiones.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [CarteraTablaComponent](../../../src/app/features/portfolio/partes/tabla-de-inversiones.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PortfolioTabComponent](../../../src/app/features/portfolio/portfolio-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [PortfolioTabComponent](../../../src/app/features/portfolio/portfolio-tab.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: héroe con 3 cifras, dona fina con leyenda en lista, lista con icono por instrumento y variación con color, bloques costo→valor, ficha única con barra de acciones y operaciones en filas aprobados 2026-12-11 (1a005a4, d6b22d5, 0cc7415, 6453b8e, 0a618a4). Signo de operaciones = efecto sobre la inversión (decisión del usuario). Sin revisar: tabla (escritorio).
 
 ### Operaciones de inversión
 
-- [ ] [InvestmentOperationComponent](../../../src/app/features/investment-operation/investment-operation.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [InvestmentOperationComponent](../../../src/app/features/investment-operation/investment-operation.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: formulario plano con monto grande, chips de tipo y fecha (fin-fecha-con-chips) aprobado 2026-12-11; cuenta sigue en select.
 
 ### Valoración de inversión
 
-- [ ] [InvestmentValuationComponent](../../../src/app/features/investment-valuation/investment-valuation.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [InvestmentValuationComponent](../../../src/app/features/investment-valuation/investment-valuation.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: mismo criterio que operaciones, chips de fuente; aprobado 2026-12-11.
 
 ### Planificación
 
