@@ -38,7 +38,7 @@ const nombres = ['Comida', 'Hogar', 'Ocio', 'Salud', 'Viajes', 'Ropa', 'Mascotas
 
 async function abrir(
   contexto: { kind: string; movement?: Movement } = { kind: '' },
-  tamano: 'compacto' | 'amplio' = 'compacto',
+  tamano: 'compacto' | 'medio' | 'expandido' = 'compacto',
 ) {
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'http://api.test' };
   TestBed.resetTestingModule();
@@ -91,8 +91,14 @@ describe('formulario de movimiento en móvil', () => {
   });
 
   it('en escritorio sigue pidiendo elegir el tipo', async () => {
-    const { componente } = await abrir({ kind: '' }, 'amplio');
+    const { componente } = await abrir({ kind: '' }, 'expandido');
     expect(componente.model.kind).toBe('');
+  });
+
+  it('en tableta usa el diseño compacto y preselecciona gasto', async () => {
+    const { componente, raiz } = await abrir({ kind: '' }, 'medio');
+    expect(componente.model.kind).toBe('expense');
+    expect(raiz.querySelector('[data-slot="chips-de-fecha"]')).not.toBeNull();
   });
 
   it('el importe lleva la moneda de la cuenta como prefijo', async () => {

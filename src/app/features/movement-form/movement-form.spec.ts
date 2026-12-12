@@ -19,7 +19,7 @@ function prepararFormulario() {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      pantallaDe('amplio'),
+      pantallaDe('expandido'),
       { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
       { provide: FinanceApiClient, useValue: { dashboard: vi.fn(() => of(null)) } },
     ],
@@ -124,7 +124,7 @@ describe('formulario de movimiento: crear cuenta al vuelo', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        pantallaDe('amplio'),
+        pantallaDe('expandido'),
         { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
         { provide: FinanceApiClient, useValue: { dashboard: vi.fn(() => of(null)) } },
         { provide: ExchangeRatesApi, useValue: { exchangeRate: () => of(null) } },

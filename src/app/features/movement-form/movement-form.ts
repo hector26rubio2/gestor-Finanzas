@@ -145,7 +145,7 @@ export class MovementFormComponent {
   readonly actions = inject(AsyncActionService);
   readonly saveActionKey = 'movement:save';
   private readonly pantalla = inject(Pantalla);
-  readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
+  readonly compacto = computed(() => ['movil', 'tableta'].includes(this.pantalla.dispositivo()));
   readonly masAbierto = signal(false);
 
   readonly types = computed<readonly SegmentedOption[]>(() =>
@@ -178,7 +178,7 @@ export class MovementFormComponent {
   constructor() {
     const context = this.store.form()!;
     const m = context.movement;
-    const kindInicial = tipoInicial(context.kind, !!m, this.movil());
+    const kindInicial = tipoInicial(context.kind, !!m, this.compacto());
     this.model = {
       kind: isMovementKind(kindInicial) ? kindInicial : '',
       date: m?.date ?? this.store.hoy(),

@@ -8,7 +8,7 @@
     @let vis = visibility();
     <fin-segmented
       data-tour="form-tipo"
-      [class]="movil() ? 'w-full [&_[data-slot=tabs-list]]:grid [&_[data-slot=tabs-list]]:w-full [&_[data-slot=tabs-list]]:auto-cols-fr [&_[data-slot=tabs-list]]:grid-flow-col' : ''"
+      [class]="compacto() ? 'w-full [&_[data-slot=tabs-list]]:grid [&_[data-slot=tabs-list]]:w-full [&_[data-slot=tabs-list]]:auto-cols-fr [&_[data-slot=tabs-list]]:grid-flow-col' : ''"
       [value]="model['kind']"
       [options]="types()"
       [ariaLabel]="i18n.t('form.movement.typeGroup')"
@@ -17,7 +17,7 @@
     @if (!model['kind']) {
     <div
       class="-mt-2 flex flex-col items-center gap-3 rounded-card bg-accent px-4 py-6 text-center"
-      [class.hidden]="!movil()"
+      [class.hidden]="!compacto()"
       data-slot="ayuda-de-tipo-visual"
       aria-hidden="true"
     >
@@ -26,11 +26,15 @@
       /></span>
       <span class="text-sm font-semibold text-primary">{{ i18n.t('form.movement.chooseTypeHint') }}</span>
     </div>
-    <p class="-mt-2 px-1 text-center text-sm text-muted-foreground" [class.sr-only]="movil()" data-slot="ayuda-de-tipo">
+    <p
+      class="-mt-2 px-1 text-center text-sm text-muted-foreground"
+      [class.sr-only]="compacto()"
+      data-slot="ayuda-de-tipo"
+    >
       {{ i18n.t('form.movement.chooseTypeHint') }}
     </p>
     } @else {
-    <div class="flex flex-col gap-1.5" [class]="movil() ? 'rounded-card bg-muted/50 p-3' : ''">
+    <div class="flex flex-col gap-1.5" [class]="compacto() ? 'rounded-card bg-muted/50 p-3' : ''">
       <fin-field data-tour="form-operacion" [label]="i18n.t('form.movement.field.operationType')">
         <fin-select
           name="operationType"
@@ -43,8 +47,8 @@
       <p class="px-0.5 text-xs text-muted-foreground">{{ operationHint() }}</p>
     </div>
     <div
-      class="grid grid-cols-2 gap-4 max-[599px]:grid-cols-1 min-[600px]:max-[1199px]:gap-3"
-      [class]="movil() ? 'rounded-card bg-muted/50 p-3' : ''"
+      class="grid grid-cols-2 gap-4 max-[1279px]:grid-cols-1 min-[600px]:max-[1279px]:gap-3"
+      [class]="compacto() ? 'rounded-card bg-muted/50 p-3' : ''"
       data-slot="campos-del-movimiento"
     >
       <fin-movement-core-fields
@@ -58,7 +62,7 @@
       <fin-movement-counterparty-field [model]="model" [scope]="alcance" />
       } @if (vis.showCategory) {
       <fin-movement-category-field [model]="model" [kind]="model['kind']" />
-      } @if (vis.showAttribution && !movil()) {
+      } @if (vis.showAttribution && !compacto()) {
       <fin-movement-attribution-field [model]="model" />
       } @if (vis.showBorrowedCardName) {
       <fin-field data-tour="form-tarjeta-prestada" [label]="i18n.t('form.movement.field.borrowedCardName')">
@@ -76,9 +80,9 @@
         [showProduct]="vis.showLoanProduct"
         [showCardMode]="vis.showCardMode"
       />
-      } @if (vis.showRecurrence && !movil()) {
+      } @if (vis.showRecurrence && !compacto()) {
       <fin-movement-recurrence-fields [model]="model" />
-      } @if (vis.showInstallments && !movil()) {
+      } @if (vis.showInstallments && !compacto()) {
       <fin-movement-installment-fields [model]="model" [currentEditable]="vis.installmentCurrentEditable" />
       } @if (vis.showPurchaseCurrency) {
       <fin-field data-tour="form-moneda-compra" [label]="i18n.t('form.movement.field.purchaseCurrency')">
@@ -101,7 +105,7 @@
       >
         <input hlmInput type="text" name="description" [(ngModel)]="model['description']" required />
       </fin-field>
-      @if (movil() && (vis.showAttribution || vis.showRecurrence || vis.showInstallments)) {
+      @if (compacto() && (vis.showAttribution || vis.showRecurrence || vis.showInstallments)) {
       <details
         class="group col-span-full rounded-card border border-border bg-card"
         data-slot="mas-opciones"
@@ -131,7 +135,7 @@
     }
     <footer
       finAcciones
-      class="flex justify-end gap-2.5 border-t border-border pt-[18px] max-[599px]:sticky max-[599px]:bottom-0 max-[599px]:z-10 max-[599px]:grid max-[599px]:grid-cols-2 max-[599px]:bg-card max-[599px]:py-3 max-[599px]:pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+      class="flex justify-end gap-2.5 border-t border-border pt-[18px] max-[599px]:sticky max-[599px]:bottom-0 max-[599px]:z-10 max-[599px]:grid max-[599px]:grid-cols-2 max-[599px]:bg-card max-[599px]:py-3 max-[599px]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] min-[600px]:max-[1279px]:sticky min-[600px]:max-[1279px]:bottom-0 min-[600px]:max-[1279px]:z-10 min-[600px]:max-[1279px]:bg-card min-[600px]:max-[1279px]:pb-3"
     >
       <button
         hlmBtn
