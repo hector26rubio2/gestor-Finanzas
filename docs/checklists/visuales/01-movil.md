@@ -181,19 +181,19 @@ Cierre del módulo: mismo criterio que operaciones, chips de fuente; aprobado 20
 
 ### Planificación
 
-- [ ] [PlanningMovilComponent](../../../src/app/features/planning/dispositivos/planning-movil.ts) — Propio implementado. Revisión pendiente.
-- [ ] [DeudasDelPlanComponent](../../../src/app/features/planning/partes/deudas-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [EventosDelPlanComponent](../../../src/app/features/planning/partes/eventos-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [FlujoDelPlanComponent](../../../src/app/features/planning/partes/flujo-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [GraficasDelSimuladorComponent](../../../src/app/features/planning/partes/graficas-del-simulador.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MetasDelPlanComponent](../../../src/app/features/planning/partes/metas-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MetricasDelSimuladorComponent](../../../src/app/features/planning/partes/metricas-del-simulador.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ParametrosDelSimuladorComponent](../../../src/app/features/planning/partes/parametros-del-simulador.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [PlanningMovilComponent](../../../src/app/features/planning/dispositivos/planning-movil.ts) — Propio implementado. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [DeudasDelPlanComponent](../../../src/app/features/planning/partes/deudas-del-plan.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [EventosDelPlanComponent](../../../src/app/features/planning/partes/eventos-del-plan.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [FlujoDelPlanComponent](../../../src/app/features/planning/partes/flujo-del-plan.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [GraficasDelSimuladorComponent](../../../src/app/features/planning/partes/graficas-del-simulador.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [MetasDelPlanComponent](../../../src/app/features/planning/partes/metas-del-plan.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [MetricasDelSimuladorComponent](../../../src/app/features/planning/partes/metricas-del-simulador.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [ParametrosDelSimuladorComponent](../../../src/app/features/planning/partes/parametros-del-simulador.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [PresupuestosDelPlanComponent](../../../src/app/features/planning/partes/presupuestos-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SelectorDeObjetivoComponent](../../../src/app/features/planning/partes/selector-de-objetivo.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PlanningTabComponent](../../../src/app/features/planning/planning-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [SelectorDeObjetivoComponent](../../../src/app/features/planning/partes/selector-de-objetivo.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [PlanningTabComponent](../../../src/app/features/planning/planning-tab.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: metas como tarjetas, acceso al simulador con resultado, simulador con resultado fijo arriba, secciones plegables, deudas con switch, chips de objetivo y acción, métricas compactas, «⋯» por gráfica con ejes limpios y un solo menú de plan (planes, comparar con casillas, guardar como) aprobados 2026-12-11 (a9e822a, b211e6b, 3e5e251, da720af, aedb43a, 90606f3, d84bdb1). Sin revisar con datos: presupuesto con gasto (Valentina sin categorías de gasto), objetivos Compra/Vacaciones/Inversión. El menú se cierra al alternar cada escenario.
 
 ### Presupuestos
 
