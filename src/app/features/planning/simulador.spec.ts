@@ -364,6 +364,18 @@ describe('SimuladorDePlanificacion: el plan que se le muestra al usuario', () =>
     expect((JSON.parse(json) as { escenariosGuardados: unknown[] }).escenariosGuardados).toHaveLength(1);
   });
 
+  it('alternar un escenario lo oculta de la comparación sin borrarlo', async () => {
+    const { sim } = await simuladorListo();
+    sim.guardarEscenario('Agresivo');
+    const id = sim.escenariosGuardados()[0].id;
+    sim.alternarEscenario(id);
+    expect(sim.escenariosGuardados()).toHaveLength(1);
+    expect(sim.escenariosDisponibles().map((e) => e.id)).toContain(id);
+    expect(sim.escenariosAComparar().map((e) => e.id)).not.toContain(id);
+    sim.alternarEscenario(id);
+    expect(sim.escenariosAComparar().map((e) => e.id)).toContain(id);
+  });
+
   it('la pestana de deudas no se alarga por una meta a 50 anios', async () => {
     const { sim } = await simuladorListo();
     sim.metaFecha.set(addMonthsToIso(sim.hoy(), 600));

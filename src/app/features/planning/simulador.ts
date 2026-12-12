@@ -391,7 +391,17 @@ export class SimuladorDePlanificacion {
     this.escenariosGuardados.update((lista) => lista.filter((e) => e.id !== id));
   }
 
-  readonly escenariosAComparar = computed<EscenarioGuardado[]>(() => [
+  readonly escenariosOcultos = signal<ReadonlySet<string>>(new Set());
+
+  alternarEscenario(id: string): void {
+    this.escenariosOcultos.update((actual) => {
+      const siguiente = new Set(actual);
+      if (!siguiente.delete(id)) siguiente.add(id);
+      return siguiente;
+    });
+  }
+
+  readonly escenariosDisponibles = computed<EscenarioGuardado[]>(() => [
     {
       id: 'actual',
       nombre: this.i18n.t('planning.sim.series.scenario'),
@@ -408,12 +418,16 @@ export class SimuladorDePlanificacion {
     },
     ...this.escenariosGuardados(),
   ]);
+  readonly escenariosAComparar = computed(() =>
+    this.escenariosDisponibles().filter((e) => !this.escenariosOcultos().has(e.id)),
+  );
 
   readonly estado = computed(() => serializarEstado(this));
 
   restaurar(json: string | null): void {
     this.restablecer();
     this.escenariosGuardados.set([]);
+    this.escenariosOcultos.set(new Set());
     const guardado = leerEstado(json);
     if (guardado) aplicarEstado(this, guardado);
   }
