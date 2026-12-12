@@ -3,12 +3,13 @@ import { HlmCard } from '@spartan-ng/helm/card';
 import { I18nService } from '@core/i18n';
 import { SIN_DATO } from '@shared/utils';
 import { ChartComponent } from '@ui/chart';
+import { EmptyStateComponent } from '@ui/empty-state';
 import { SaldoNoConfirmadoComponent } from '@ui/saldo-no-confirmado';
 import { type ClaveDeReporte, ReportsFachada } from '../reports-fachada';
 
 @Component({
   selector: 'fin-reporte',
-  imports: [ChartComponent, HlmCard, SaldoNoConfirmadoComponent],
+  imports: [ChartComponent, EmptyStateComponent, HlmCard, SaldoNoConfirmadoComponent],
   templateUrl: './reporte.html',
   host: { class: 'block min-w-0', '[attr.data-reporte]': 'clave()' },
 })
@@ -20,4 +21,5 @@ export class ReporteComponent {
   readonly altura = input(220);
   readonly conTabla = input(false);
   readonly plano = input(false);
+  readonly movil = input(false);
 }

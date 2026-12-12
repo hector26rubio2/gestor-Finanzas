@@ -54,6 +54,21 @@ describe('Reportes por dispositivo', () => {
     expect(hay('reportes-escritorio')).toBe(false);
   });
 
+  it('móvil: héroe con el flujo neto y cada sección plegable con su cifra de muestra', async () => {
+    const { raiz, hay } = await montar('compacto', 'movil');
+
+    expect(hay('flujo-neto')).toBe(true);
+    expect(raiz.querySelector('[data-slot="indicadores"]')).toBeNull();
+    expect(raiz.querySelectorAll('[data-slot="mas-reportes"] [data-slot="muestra"]').length).toBe(5);
+  });
+
+  it('móvil: sin movimientos la gráfica de ingresos y gastos muestra el estado vacío', async () => {
+    const { raiz } = await montar('compacto', 'movil');
+
+    expect(raiz.querySelector('[data-reporte="ingresos"] fin-empty')).not.toBeNull();
+    expect(raiz.querySelector('[data-reporte="ingresos"] fin-chart')).toBeNull();
+  });
+
   it('móvil: elegir 3 o 6 meses cambia el rango', async () => {
     const { raiz, cambios, fixture } = await montar('compacto', 'movil');
     const fachada = fixture.debugElement.injector.get(ReportsFachada);

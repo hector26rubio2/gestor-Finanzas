@@ -8,7 +8,7 @@ import { ReportsFachada } from '../reports-fachada';
     <div
       role="group"
       data-tour="reportes-periodo"
-      class="no-scrollbar flex min-w-0 gap-1.5 max-[599px]:-mx-4 max-[599px]:overflow-x-auto max-[599px]:px-4"
+      class="no-scrollbar flex min-w-0 gap-1.5 max-[599px]:overflow-x-auto"
       [attr.aria-label]="i18n.t('reports.periodSelectAriaLabel')"
     >
       @for (opcion of f.reportPeriodOptions(); track opcion.value) {

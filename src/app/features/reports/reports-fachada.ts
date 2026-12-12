@@ -10,9 +10,18 @@ import { HeaderActionsService } from '@shared/header-actions.service';
 import { Rango, crearMovimientosDelPeriodo } from '@shared/historia';
 import { formatoDeTasaDeAhorro, resumenDelPeriodo } from '@shared/resumen-del-periodo';
 import { compactMoney as formatCompactMoney, SIN_DATO } from '@shared/utils';
-import { ChartThemeService, anillo, barrasAgrupadas, lineaConCero } from '@ui/chart';
+import { adaptarGraficaAMovil } from '@shared/proyecciones';
+import {
+  type ChartOption,
+  ChartThemeService,
+  anillo,
+  barrasAgrupadas,
+  etiquetaDeCentro,
+  lineaConCero,
+} from '@ui/chart';
 import { medidorDeUtilizacion } from './medidor-de-utilizacion';
 import type { UiOption } from '@ui/select';
+import { muestrasDeSecciones } from './muestras-de-secciones';
 import { gastoPromedioMensual, mayorSubida, mesesCerrados } from './meses-cerrados';
 import { HEALTHY_UTILIZATION_PERCENT, creditCards, nextCardDue } from '@features/accounts/card-insights';
 import type { SegmentedOption } from '@ui/segmented';
@@ -172,6 +181,8 @@ export class ReportsFachada {
     return { name: primera?.name ?? this.i18n.t('people.noData'), value: primera?.value ?? 0 };
   });
 
+  readonly hayMovimientos = computed(() => this.economicos().length > 0);
+
   readonly investmentValue = computed(() => sumBy(this.store.data().investments, (inversion) => inversion.value));
 
   compactMoney(value: number): string {
@@ -231,6 +242,42 @@ export class ReportsFachada {
     );
   });
 
+  readonly incomeExpenseMovilOption = computed(() => this.paraMovil(this.incomeExpenseOption()));
+  readonly trendMovilOption = computed(() => this.paraMovil(this.trendOption()));
+
+  readonly categoriesMovilOption = computed(() => {
+    const base = this.categoriesOption() as Record<string, unknown> & { series: Record<string, unknown>[] };
+    const etiqueta = etiquetaDeCentro(
+      this.temaGrafica.palette(),
+      this.compactMoney(this.reportExpenses()),
+      this.i18n.t('reports.categories.totalLabel'),
+      true,
+    );
+    return {
+      ...base,
+      legend: { show: false },
+      media: undefined,
+      series: base.series.map((serie) => ({
+        ...serie,
+        center: ['50%', '50%'],
+        radius: ['70%', '86%'],
+        label: etiqueta,
+      })),
+    };
+  });
+
+  readonly leyendaDeCategorias = computed(() => {
+    const colores = this.temaGrafica.palette().categorical;
+    return this.reportCategories().map((categoria, indice) => ({
+      ...categoria,
+      color: colores[indice % colores.length],
+    }));
+  });
+
+  private paraMovil(opcion: ChartOption): ChartOption {
+    return adaptarGraficaAMovil(opcion, { compactar: (valor) => this.compactMoney(valor) });
+  }
+
   private readonly tarjetas = computed(() => creditCards(this.store.data().accounts));
   private readonly deudaDe = (tarjeta: Account) => this.store.deudaDe(tarjeta);
 
@@ -288,6 +335,19 @@ export class ReportsFachada {
   private mayorSubida(): { nombre: string; porcentaje: number } | null {
     return mayorSubida(this.gastosConMonto(), this.mesesCerrados());
   }
+
+  readonly muestras = computed(() =>
+    muestrasDeSecciones({
+      categorias: this.reportCategories(),
+      serie: this.reportSeries(),
+      deudaTotal: this.store.debt(),
+      patrimonioNeto: this.store.available() + this.investmentValue() - this.store.debt(),
+      hallazgos: this.insights().length,
+      dinero: this.dinero,
+      textoDeHallazgos: (cantidad) => this.i18n.t('reports.sample.insights', { count: cantidad }),
+      sinDato: SIN_DATO,
+    }),
+  );
 
   exportReport(): void {
     const SALTO = '\r\n';
