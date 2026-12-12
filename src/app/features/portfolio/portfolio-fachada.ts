@@ -5,7 +5,8 @@ import { AppStore, CAPABILITIES } from '@core/state';
 import { formatReturnRate } from '@core/utils';
 import { I18nService } from '@core/i18n';
 import { compactMoney } from '@shared/utils';
-import { ChartThemeService, anillo, barrasHorizontales } from '@ui/chart';
+import { ChartThemeService, anillo, barrasHorizontales, etiquetaDeCentro } from '@ui/chart';
+import { bloquesDeCostoValor } from './bloques-de-costo-valor';
 import { filaDeInversion } from './fila-de-inversion';
 import { resumenCartera } from './resumen-cartera';
 
@@ -67,6 +68,35 @@ export class PortfolioFachada {
       media: undefined,
       series: base.series.map((serie) => ({ ...serie, center: ['50%', '50%'], radius: ['58%', '82%'] })),
     };
+  });
+  readonly distributionMovilOption = computed(() => {
+    const base = this.distributionOption() as Record<string, unknown> & { series: Record<string, unknown>[] };
+    const etiqueta = etiquetaDeCentro(
+      this.temaGrafica.palette(),
+      this.compacto(this.investmentValue()),
+      this.i18n.t('portfolio.chart.total'),
+      true,
+    );
+    return {
+      ...base,
+      legend: { show: false },
+      media: undefined,
+      series: base.series.map((serie) => ({
+        ...serie,
+        center: ['50%', '50%'],
+        radius: ['70%', '86%'],
+        label: etiqueta,
+      })),
+    };
+  });
+  readonly bloquesDeCostoValor = computed(() =>
+    bloquesDeCostoValor(this.inversiones(), (valor, moneda) => this.store.money(valor, moneda)),
+  );
+  readonly otrasMonedasTexto = computed(() => {
+    const otras = this.resumen().otrasMonedas;
+    if (otras.length === 0) return '';
+    const fuera = otras.map((o) => this.store.money(o.valor, o.moneda)).join(' · ');
+    return this.i18n.t('portfolio.kpi.investments.otherCurrencies', { value: fuera });
   });
   readonly costValueOption = computed(() => {
     const palette = this.temaGrafica.palette();

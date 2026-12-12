@@ -26,6 +26,8 @@ describe('bloquesDeCostoValor', () => {
       valor: 'COP 1100',
       variacion: '10.0 %',
       tono: 'sube',
+      icono: 'arrowUp',
+      clase: 'text-success',
     });
   });
 

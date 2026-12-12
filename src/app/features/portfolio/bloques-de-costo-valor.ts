@@ -1,6 +1,6 @@
 import type { Investment } from '@core/state';
 import { formatReturnRate } from '@core/utils';
-import { type TonoDeVariacion, variacionDeInversion } from './variacion-de-inversion';
+import { type TonoDeVariacion, type VariacionDeInversion, variacionDeInversion } from './variacion-de-inversion';
 
 export interface BloqueDeCostoValor {
   readonly id: string;
@@ -10,6 +10,7 @@ export interface BloqueDeCostoValor {
   readonly variacion: string;
   readonly tono: TonoDeVariacion;
   readonly clase: string;
+  readonly icono: VariacionDeInversion['icono'];
   readonly anchoCosto: number;
   readonly anchoValor: number;
 }
@@ -34,6 +35,7 @@ export function bloquesDeCostoValor(
         variacion: formatReturnRate(inversion.value, inversion.cost),
         tono: variacion.tono,
         clase: variacion.clase,
+        icono: variacion.icono,
         anchoCosto: mayor > 0 ? Math.round((inversion.cost / mayor) * 100) : 0,
         anchoValor: mayor > 0 ? Math.round((inversion.value / mayor) * 100) : 0,
       };
