@@ -100,10 +100,10 @@
   <footer class="flex flex-col items-center gap-3">
     <div class="flex flex-wrap justify-center gap-2">
       <button type="button" [class]="claseChip" (click)="hojaIdioma.set(true)">
-        <fin-icon name="globe" /> {{ i18n.t('login.language') }}: {{ idiomaCorto() }}
+        <fin-icon name="globe" /> <span class="sr-only">{{ i18n.t('login.language') }}: </span>{{ idiomaCorto() }}
       </button>
       <button type="button" [class]="claseChip" (click)="hojaTema.set(true)">
-        <fin-icon name="palette" /> {{ i18n.t('login.theme') }}: {{ temaActual() }}
+        <fin-icon name="palette" /> <span class="sr-only">{{ i18n.t('login.theme') }}: </span>{{ temaActual() }}
       </button>
     </div>
     <small class="text-center text-xs text-muted-foreground">{{ i18n.t('login.localAccessShort') }}</small>
