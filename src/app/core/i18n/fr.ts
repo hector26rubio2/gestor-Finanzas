@@ -993,6 +993,8 @@ export default {
   'planning.overview.goals': 'Épargne',
   'planning.overview.advanced': 'Simulateur avancé',
   'planning.overview.progress': '{name} à {percent} %',
+  'chart.menu.options': 'Options du graphique {name}',
+  'chart.menu.download': "Télécharger l'image",
   'planning.sim.section.params': 'Paramètres',
   'planning.sim.field.rateShort': 'Taux %/mois',
   'planning.sim.entry.question': 'Quand serez-vous sans dettes ? Simulez-le',

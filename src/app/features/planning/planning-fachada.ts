@@ -16,10 +16,11 @@ import {
   interesesComparados,
   lineaDeTiempoDeDeudas,
   mapaDeDeudas,
+  adaptarGraficaAMovil,
   saldosEnElTiempo,
 } from '@shared/proyecciones';
 import { compactMoney as formatCompactMoney } from '@shared/utils';
-import { ChartThemeService, type ChartOption } from '@ui/chart';
+import { ChartThemeService, type ChartOption, type GrupoDeMenuDeGrafica } from '@ui/chart';
 import { Pantalla } from '@ui/pantalla';
 import type { UiOption } from '@ui/select';
 import { SimuladorDePlanificacion } from './simulador';
@@ -205,8 +206,29 @@ export class PlanningFachada {
     })),
   );
   private conVista(opcion: ChartOption): ChartOption {
-    return conVista(opcion, this.sim.vista());
+    return this.paraPantalla(conVista(opcion, this.sim.vista()));
   }
+  private paraPantalla(opcion: ChartOption): ChartOption {
+    return this.movil() ? adaptarGraficaAMovil(opcion, { compactar: (valor) => this.compactMoney(valor) }) : opcion;
+  }
+
+  readonly gruposDeVista = computed<readonly GrupoDeMenuDeGrafica[]>(() => [
+    {
+      titulo: this.i18n.t('planning.sim.view.label'),
+      opciones: this.vistas(),
+      valor: this.sim.vista(),
+      cambiar: (valor) => this.sim.vista.set(valor as VistaDeGrafica),
+    },
+  ]);
+  readonly gruposDeComparacion = computed<readonly GrupoDeMenuDeGrafica[]>(() => [
+    ...this.gruposDeVista(),
+    {
+      titulo: this.i18n.t('planning.sim.compare.measure'),
+      opciones: this.medidas(),
+      valor: this.sim.medidaDeComparacion(),
+      cambiar: (valor) => this.sim.medidaDeComparacion.set(valor as MedidaDeComparacion),
+    },
+  ]);
 
   readonly graficaDeSaldos = computed(() =>
     this.conVista(saldosEnElTiempo(this.sim.base(), this.sim.escenario(), this.sim.eventos(), this.entorno())),
@@ -221,12 +243,14 @@ export class PlanningFachada {
   );
   readonly graficaDeCuotas = computed(() => this.conVista(cuotasPorMes(this.sim.escenario(), this.entorno())));
   readonly graficaDeIntereses = computed(() =>
-    interesesComparados(this.sim.base(), this.sim.escenario(), this.entorno()),
+    this.paraPantalla(interesesComparados(this.sim.base(), this.sim.escenario(), this.entorno())),
   );
   readonly graficaDeLineaDeTiempo = computed(() =>
-    lineaDeTiempoDeDeudas(this.sim.base(), this.sim.escenario(), this.entorno()),
+    this.paraPantalla(lineaDeTiempoDeDeudas(this.sim.base(), this.sim.escenario(), this.entorno())),
   );
-  readonly graficaDeMapa = computed(() => mapaDeDeudas(this.sim.deudasDelEscenario(), this.entorno()));
+  readonly graficaDeMapa = computed(() =>
+    this.paraPantalla(mapaDeDeudas(this.sim.deudasDelEscenario(), this.entorno())),
+  );
   readonly graficaDeFlujo = computed(() =>
     this.conVista(flujoYMeta(this.sim.escenario(), this.sim.metaMonto(), this.entorno())),
   );

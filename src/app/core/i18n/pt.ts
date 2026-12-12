@@ -982,6 +982,8 @@ export default {
   'planning.overview.goals': 'Metas de poupança',
   'planning.overview.advanced': 'Simulador avançado',
   'planning.overview.progress': '{name} em {percent}%',
+  'chart.menu.options': 'Opções do gráfico {name}',
+  'chart.menu.download': 'Baixar imagem',
   'planning.sim.section.params': 'Parâmetros',
   'planning.sim.field.rateShort': 'Taxa %/mês',
   'planning.sim.entry.question': 'Quando você sai das dívidas? Simule',
