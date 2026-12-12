@@ -8,22 +8,26 @@ import { MovimientosFachada } from '../movimientos-fachada';
   imports: [BarraDeAvanceComponent, PanelSeccionComponent],
   host: { class: 'contents' },
   template: `
-    <fin-panel-seccion [titulo]="f.i18n.t('movements.panel.label')" icono="movements">
-      <dl class="grid divide-y divide-border" data-slot="resumen-del-periodo">
-        <div class="flex items-baseline justify-between gap-3 py-2">
-          <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
-          <dd class="truncate font-semibold text-success tabular-nums">{{ f.store.money(f.ingresosMostrados()) }}</dd>
-        </div>
-        <div class="flex items-baseline justify-between gap-3 py-2">
-          <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
-          <dd class="truncate font-semibold text-destructive tabular-nums">{{ f.store.money(f.gastosMostrados()) }}</dd>
-        </div>
-        <div class="flex items-baseline justify-between gap-3 py-2">
-          <dt class="text-sm font-medium text-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
-          <dd class="truncate font-semibold tabular-nums">{{ f.store.money(f.netoMostrado()) }}</dd>
-        </div>
-      </dl>
-    </fin-panel-seccion>
+    @if (conResumen()) {
+      <fin-panel-seccion [titulo]="f.i18n.t('movements.panel.label')" icono="movements">
+        <dl class="grid divide-y divide-border" data-slot="resumen-del-periodo">
+          <div class="flex items-baseline justify-between gap-3 py-2">
+            <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
+            <dd class="truncate font-semibold text-success tabular-nums">{{ f.store.money(f.ingresosMostrados()) }}</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-3 py-2">
+            <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
+            <dd class="truncate font-semibold text-destructive tabular-nums">
+              {{ f.store.money(f.gastosMostrados()) }}
+            </dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-3 py-2">
+            <dt class="text-sm font-medium text-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
+            <dd class="truncate font-semibold tabular-nums">{{ f.store.money(f.netoMostrado()) }}</dd>
+          </div>
+        </dl>
+      </fin-panel-seccion>
+    }
     <fin-panel-seccion [titulo]="f.i18n.t('movements.panel.topCategories')" icono="portfolio">
       @if (!f.categoriasDelPanel().length) {
         <p class="text-sm text-muted-foreground">{{ f.i18n.t('movements.panel.noCategories') }}</p>
@@ -90,4 +94,5 @@ import { MovimientosFachada } from '../movimientos-fachada';
 export class MovimientosResumenDelPeriodoComponent {
   protected readonly f = inject(MovimientosFachada);
   readonly conIndicadores = input(false);
+  readonly conResumen = input(true);
 }
