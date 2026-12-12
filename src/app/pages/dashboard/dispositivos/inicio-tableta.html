@@ -1,4 +1,4 @@
-<div class="flex min-w-0 flex-col gap-4">
+<div class="flex min-w-0 flex-col gap-5 [&>:empty]:hidden">
   <h1 class="sr-only">{{ f.i18n.t('dashboard.greeting', { name: f.store.user()?.name?.split(' ')?.[0] ?? '' }) }}</h1>
   <fin-bienvenida-beta />
   <fin-inicio-avisos />
@@ -58,26 +58,29 @@
     </div>
   </div>
   @if (f.enResumen()) {
-  <div class="flex min-w-0 flex-col gap-4" data-slot="resumen-tableta">
-    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-stretch gap-4" data-slot="saldo-e-indicadores">
+  <div class="flex min-w-0 flex-col gap-5" data-slot="resumen-tableta">
+    <div
+      class="grid grid-cols-1 items-stretch gap-5 min-[1024px]:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]"
+      data-slot="saldo-e-indicadores"
+    >
       @if (f.puedeVerSaldo()) {
       <fin-tarjeta-destacada
         class="flex flex-col justify-center"
         [etiqueta]="f.i18n.t('home.totalBalance')"
-        [cifra]="f.store.money(f.store.available())"
+        [cifra]="cifra(f.store.available(), 1_000_000_000)"
         [(oculto)]="cifrasOcultas"
       />
       } @if (f.visuales().indicadores) { @if (f.cargandoSinDatos()) {
       <fin-skeleton tipo="kpi" data-visual="indicadores" />
       } @else {
-      <div class="grid grid-cols-2 gap-3" data-visual="indicadores">
+      <div class="grid grid-cols-4 gap-3 min-[1024px]:grid-cols-2" data-visual="indicadores">
         @if (f.verKpis().ingresos) {
         <fin-indicador
           icono="arrowDown"
           tono="exito"
           disposicion="apilada"
           [etiqueta]="f.i18n.t('summary.kpi.income')"
-          [valor]="f.dinero(f.income())"
+          [valor]="cifra(f.income())"
           [serie]="f.serieDeIngresos()"
           [variacion]="f.cambioDeIngresos()"
           [comparacion]="f.i18n.t('summary.kpi.vsPrevious')"
@@ -88,7 +91,7 @@
           tono="peligro"
           disposicion="apilada"
           [etiqueta]="f.i18n.t('summary.kpi.expense')"
-          [valor]="f.dinero(f.expense())"
+          [valor]="cifra(f.expense())"
           [serie]="f.serieDeGastos()"
           [variacion]="f.cambioDeGastos()"
           [subirEsBueno]="false"
@@ -99,7 +102,7 @@
           icono="savings"
           disposicion="apilada"
           [etiqueta]="f.i18n.t('summary.kpi.net')"
-          [valor]="f.dinero(f.net())"
+          [valor]="cifra(f.net())"
           [serie]="f.serieDelNeto()"
           [variacion]="f.cambioDelNeto()"
           [comparacion]="f.i18n.t('summary.kpi.vsPrevious')"
@@ -117,7 +120,7 @@
       </div>
       } }
     </div>
-    <div class="grid grid-cols-[minmax(0,5fr)_minmax(0,4fr)] items-start gap-4">
+    <div class="grid grid-cols-1 items-start gap-5 min-[1024px]:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
       @if (paginasDeResumen().length) {
       <fin-carrusel-paginas
         data-slot="carrusel-graficas"
@@ -181,7 +184,7 @@
       }
       <fin-inicio-recientes-lista [cantidad]="6" />
     </div>
-    <div class="grid grid-cols-2 items-start gap-4" data-slot="detalles-tableta">
+    <div class="grid grid-cols-2 items-stretch gap-5 [&>*]:h-full" data-slot="detalles-tableta">
       @if (f.visuales().tarjetas) {
       <fin-resumen-tarjetas data-visual="tarjetas" />
       } @if (f.visuales().presupuestos) {
