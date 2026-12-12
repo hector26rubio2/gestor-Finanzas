@@ -28,6 +28,9 @@ import {
 import { puedeReversar } from '@core/state/operacion/reverso';
 import {
   IconoDeMovimientoComponent,
+  CANTIDAD_DE_RECIENTES,
+  MovimientosCompactosComponent,
+  RecientesDeCuenta,
   MovementsBookService,
   claseDeMovimiento,
   colorDeImporte,
@@ -35,12 +38,12 @@ import {
 } from '@shared/movements';
 import { SIN_DATO } from '@shared/utils';
 import { BankCardComponent } from '@ui/bank-card';
+import { Pantalla } from '@ui/pantalla';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { DetalleComponent } from '@ui/lista-y-detalle';
 import { UiSelectComponent } from '@ui/select';
 import { InspectorCard } from './inspector-card';
 import { InspectorInversion } from './inspector-inversion';
-import { InspectorRecientes } from './inspector-recientes';
 import { OrigenDelMovimiento } from './origen-del-movimiento';
 import { type ContextoDePresentacion, type EntidadResuelta, presentarEntidad } from './presentacion-de-entidad';
 
@@ -67,6 +70,7 @@ const FUENTES_DE_VALORIZACION: Readonly<Record<number, string>> = { 1: 'marketPr
     ConfirmDialogComponent,
     DetalleComponent,
     IconoDeMovimientoComponent,
+    MovimientosCompactosComponent,
     UiSelectComponent,
   ],
   templateUrl: './inspector.html',
@@ -97,9 +101,12 @@ export class InspectorComponent {
     return this.capabilities.allows(permiso);
   }
 
+  private readonly pantalla = inject(Pantalla);
+  readonly esMovil = computed(() => this.pantalla.dispositivo() === 'movil');
+  readonly cantidadDeRecientes = CANTIDAD_DE_RECIENTES;
   readonly tarjeta = new InspectorCard(() => this.selectedAccount());
   readonly origenDelMovimiento = new OrigenDelMovimiento();
-  readonly recientes = new InspectorRecientes(() => (this.isAccountInspector() ? this.selectedAccount() : undefined));
+  readonly recientes = new RecientesDeCuenta(() => (this.isAccountInspector() ? this.selectedAccount() : undefined));
   fechaCorta(iso: string): string {
     const fecha = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
     if (Number.isNaN(fecha.getTime())) return iso;
@@ -216,8 +223,9 @@ export class InspectorComponent {
   readonly inspectorSubtitle = computed(() => this.presentacion().subtitulo);
   readonly inspectorFacts = computed(() => this.presentacion().hechos);
   readonly datosDeCuenta = computed(() => {
-    const terminacion = this.i18n.t('workspace.inspector.facts.lastFour');
-    return this.inspectorFacts().filter(([etiqueta, valor]) => valor !== SIN_DATO && etiqueta !== terminacion);
+    const ocultas = [this.i18n.t('workspace.inspector.facts.lastFour')];
+    if (this.esMovil()) ocultas.push(this.i18n.t('workspace.inspector.facts.currency'));
+    return this.inspectorFacts().filter(([etiqueta, valor]) => valor !== SIN_DATO && !ocultas.includes(etiqueta));
   });
   editSelected() {
     const m = this.selectedMovement();
