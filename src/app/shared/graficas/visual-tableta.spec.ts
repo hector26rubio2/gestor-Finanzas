@@ -25,13 +25,26 @@ describe('adaptarVisualATableta', () => {
     expect(formatter({ value: [0, 0, 0] })).toBe('{clara|0}');
   });
 
+  it('en tema oscuro el texto de las celdas intensas es oscuro', () => {
+    const matriz = {
+      visualMap: { max: 100 },
+      series: [{ type: 'heatmap', label: { show: true, color: '#eeeeee', formatter: () => 'x' } }],
+    } as unknown as ChartOption;
+    const rich = (
+      serie(adaptarVisualATableta(matriz, 'matrix', ajuste))['label'] as { rich: Record<string, { color: string }> }
+    ).rich;
+    expect(rich['oscura'].color).toBe('#111');
+  });
+
   it('el sol recorta las etiquetas con puntos suspensivos y deja espacio para las de fuera', () => {
     const sol = {
       series: [{ type: 'sunburst', radius: ['12%', '92%'], label: {}, levels: [{}, { label: {} }, { label: {} }] }],
     } as unknown as ChartOption;
     const adaptada = serie(adaptarVisualATableta(sol, 'sunburst', ajuste));
-    expect(adaptada['radius']).toEqual(['10%', '60%']);
-    expect(((adaptada['levels'] as Objeto[])[2]['label'] as Objeto)['overflow']).toBe('truncate');
+    expect(adaptada['radius']).toEqual(['10%', '62%']);
+    const niveles = adaptada['levels'] as Objeto[];
+    expect((niveles[2]['label'] as Objeto)['overflow']).toBe('truncate');
+    expect(niveles[2]['r']).toBe('62%');
   });
 
   it('la torta lleva la leyenda arriba', () => {

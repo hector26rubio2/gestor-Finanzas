@@ -92,13 +92,17 @@ const ESCENAS = {
       .click();
   },
   'pag-explorador': async (pagina) => {
+    await pagina.waitForTimeout(1500);
     await pagina
       .getByRole('tab', { name: /explorador|explorer/i })
       .first()
       .click();
-    await pagina.waitForTimeout(1500);
+    await pagina
+      .waitForFunction(() => !document.body.innerText.includes('Cargando movimientos'), null, { timeout: 30000 })
+      .catch(() => undefined);
   },
   'reporte-filtros': async (pagina) => {
+    await pagina.waitForTimeout(1500);
     await pagina
       .getByRole('tab', { name: /explorador|explorer/i })
       .first()
@@ -174,7 +178,7 @@ try {
       if (tema === 'sand' && !temaPropioSoloEn.has(String(ancho))) continue;
       const contexto = await navegador.newContext({
         locale: 'es-CO',
-        viewport: { width: ancho, height: alto },
+        viewport: { width: ancho, height: process.env.ALTO_FIJO ? Number(process.env.ALTO_FIJO) : alto },
         deviceScaleFactor: 1,
         hasTouch: true,
         reducedMotion: 'reduce',
@@ -206,7 +210,10 @@ try {
         }
         const medida = await medirDesborde(pagina);
         const nombre = `${escena ? `${ruta}-${escena}` : ruta.replaceAll('/', '-')}-${ancho}x${alto}-${tema}.png`;
-        await pagina.screenshot({ path: `${destino}${nombre}`, fullPage: !escena || escena.startsWith('pag-') });
+        await pagina.screenshot({
+          path: `${destino}${nombre}`,
+          fullPage: (!escena || escena.startsWith('pag-')) && !process.env.ALTO_FIJO,
+        });
         const marca = medida.pagina || medida.fuera.length ? ' DESBORDA' : '';
         console.log(`${nombre}${marca}`);
         if (marca) desbordes.push({ nombre, ...medida });
