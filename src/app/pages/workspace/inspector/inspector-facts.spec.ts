@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Account, Movement, ViewData } from '@core/state';
 import es from '@core/i18n/es';
-import { hechosConDato, hechosDeCuenta, hechosDeInversion, hechosDeMovimiento } from './inspector-facts';
+import type { DeudaConPersona } from '@features/people';
+import {
+  hechosConDato,
+  hechosDeCredito,
+  hechosDeCuenta,
+  hechosDeInversion,
+  hechosDeMovimiento,
+} from './inspector-facts';
 
 const cuentas: Record<string, Account> = {
   ahorros: { id: 'ahorros', name: 'Ahorros', type: 'savings', currency: 'COP' } as Account,
@@ -174,5 +181,34 @@ describe('hechosConDato', () => {
       hechosDeMovimiento(movimiento({}), { ...contexto, fechaLarga: () => '28 de octubre de 2026' }),
     ).get(es['workspace.inspector.facts.date']);
     expect(largo).toBe('28 de octubre de 2026');
+  });
+});
+
+describe('hechosDeCredito', () => {
+  const deuda = {
+    persona: 'Bancolombia',
+    totalCuotas: 24,
+    cuotaActual: 2,
+    tasaMensual: 2,
+    cuota: 52_867,
+    pendiente: 950_000,
+  } as DeudaConPersona;
+
+  it('muestra entidad, plazo, cuota actual, tasa mensual y anual, cuota estimada y saldo', () => {
+    const hechos = new Map(hechosDeCredito(deuda, { ...contexto, money: (valor: number) => `$${valor}` }));
+    expect(hechos.get('Contraparte')).toBe('Bancolombia');
+    expect(hechos.get('Plazo')).toBe('24 meses');
+    expect(hechos.get('Cuota actual')).toBe('Cuota 2 de 24');
+    expect(hechos.get('Tasa')).toBe('#2.00 % mensual (#26.82 % anual)');
+    expect(hechos.get('Cuota estimada')).toBe('$52867');
+    expect(hechos.get('Saldo pendiente')).toBe('$950000');
+  });
+
+  it('sin plazo ni tasa solo muestra contraparte y saldo', () => {
+    const sinCondiciones = { ...deuda, totalCuotas: null, cuotaActual: null, tasaMensual: null, cuota: null };
+    expect(hechosDeCredito(sinCondiciones, contexto).map(([etiqueta]) => etiqueta)).toEqual([
+      'Contraparte',
+      'Saldo pendiente',
+    ]);
   });
 });

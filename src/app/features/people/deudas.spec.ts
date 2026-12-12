@@ -160,3 +160,20 @@ describe('progresoDeCuotas', () => {
     expect(progresoDeCuotas(deuda)).toBeNull();
   });
 });
+
+describe('deudasDe: condiciones del crédito', () => {
+  it('expone producto, tasa mensual en porcentaje, plazo y cuota', () => {
+    const [deuda] = deudasDe(
+      [obligacion({ terms: { product: 1, monthlyRate: 0.02, termMonths: 12, cardMode: null } })],
+      '2026-10-28',
+    );
+
+    expect(deuda).toMatchObject({ producto: 1, tasaMensual: 2, totalCuotas: 12 });
+  });
+
+  it('sin condiciones no inventa tasa ni producto', () => {
+    const [deuda] = deudasDe([obligacion({ terms: null })], '2026-10-28');
+
+    expect(deuda).toMatchObject({ producto: null, tasaMensual: null, totalCuotas: null });
+  });
+});
