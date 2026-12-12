@@ -11,10 +11,22 @@ import { ApiRequestError } from '@core/http';
 import { applyTheme, AppStore, Preferences } from '@core/state';
 import { RemoteBootstrap, safeReturnPath } from '@core/session';
 import { IconComponent } from '@ui/icon';
+import { LogoComponent } from '@ui/logo';
+import { Pantalla } from '@ui/pantalla';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { I18nService } from '@core/i18n';
+import { HojaDeOpcionesComponent } from './hoja-de-opciones';
 @Component({
-  imports: [FormsModule, HlmButton, HlmInput, HlmLabel, IconComponent, UiSelectComponent],
+  imports: [
+    FormsModule,
+    HlmButton,
+    HlmInput,
+    HlmLabel,
+    HojaDeOpcionesComponent,
+    IconComponent,
+    LogoComponent,
+    UiSelectComponent,
+  ],
   templateUrl: './login.html',
 })
 export class LoginComponent {
@@ -25,6 +37,12 @@ export class LoginComponent {
   private location = inject(Location);
   private api = inject(FinanceApiClient);
   readonly i18n = inject(I18nService);
+  readonly pantalla = inject(Pantalla);
+  readonly verPassword = signal(false);
+  readonly hojaIdioma = signal(false);
+  readonly hojaTema = signal(false);
+  readonly claseChip =
+    'inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-medium whitespace-nowrap text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
   readonly methods = signal<ApiAuthMethods | null>(null);
   readonly showGoogle = computed(() => this.methods()?.google ?? true);
   readonly showPassword = computed(() => this.methods()?.password ?? false);
@@ -88,6 +106,26 @@ export class LoginComponent {
     { value: 'sand', label: 'Marfil cálido' },
     { value: 'berry', label: 'Ciruela' },
   ];
+  readonly temasMovil = computed<readonly UiOption[]>(() =>
+    this.themes.map((tema) => ({ value: tema.value, label: this.i18n.t(`preferences.theme.${tema.value}`) })),
+  );
+  idiomaCorto(): string {
+    const actual = this.languages.find((idioma) => idioma.value === this.selectedLocale);
+    return (actual?.label ?? this.selectedLocale).split(' (')[0];
+  }
+  temaActual(): string {
+    return this.i18n.t(`preferences.theme.${this.selectedTheme}`);
+  }
+  elegirIdioma(valor: string): void {
+    this.selectedLocale = valor;
+    this.locale(valor);
+    this.hojaIdioma.set(false);
+  }
+  elegirTema(valor: string): void {
+    this.selectedTheme = valor as Preferences['theme'];
+    this.theme(valor);
+    this.hojaTema.set(false);
+  }
   private returnPath(): string {
     return safeReturnPath(this.route.snapshot.queryParamMap.get('returnUrl')) ?? '/dashboard';
   }
