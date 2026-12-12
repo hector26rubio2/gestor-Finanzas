@@ -1,0 +1,28 @@
+import { Component, input, output } from '@angular/core';
+import { IconComponent, type IconName } from '@ui/icon';
+
+@Component({
+  selector: 'app-fila-de-ajuste',
+  imports: [IconComponent],
+  host: { class: 'block min-w-0', 'data-slot': 'fila-de-ajuste' },
+  template: `
+    <button
+      type="button"
+      class="flex min-h-14 w-full items-center gap-3 px-4 text-start hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      (click)="pulsada.emit()"
+    >
+      <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-primary">
+        <fin-icon [name]="icono()" class="[--icon-size:20px]" />
+      </span>
+      <span class="min-w-0 flex-1 truncate font-semibold">{{ etiqueta() }}</span>
+      <span class="max-w-[10rem] truncate text-sm font-semibold text-muted-foreground">{{ valor() }}</span>
+      <fin-icon name="next" class="text-muted-foreground" />
+    </button>
+  `,
+})
+export class FilaDeAjusteComponent {
+  readonly icono = input.required<IconName>();
+  readonly etiqueta = input.required<string>();
+  readonly valor = input('');
+  readonly pulsada = output<void>();
+}

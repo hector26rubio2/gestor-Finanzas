@@ -1,147 +1,259 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { HlmButton } from '@spartan-ng/helm/button';
 import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon';
 import { PreferencesFachada, type Seccion } from '../preferences-fachada';
 import { DetalleDeSeccionComponent } from '../partes/detalle-de-seccion';
+import { FilaDeAjusteComponent } from '../partes/fila-de-ajuste';
+import { HojaDeSeleccionComponent } from '../partes/hoja-de-seleccion';
+import { HojaDeTemaComponent } from '../partes/hoja-de-tema';
 import { ListaDeSeccionesComponent } from '../partes/lista-de-secciones';
 import { PerfilDeUsuarioComponent } from '../partes/perfil-de-usuario';
+
+type Ajuste = 'idioma' | 'moneda' | 'fuente' | 'densidad';
+
+const SUBTITULOS: Readonly<Partial<Record<Seccion, string>>> = {
+  studio: 'preferences.studio.description',
+  categories: 'preferences.categories.description',
+  data: 'preferences.localData.description',
+  tutorial: 'tutorial.settings.descriptionCenter',
+};
 
 @Component({
   selector: 'app-preferences-movil',
   imports: [
     DetalleDeSeccionComponent,
+    FilaDeAjusteComponent,
+    HlmButton,
     HojaComponent,
+    HojaDeSeleccionComponent,
+    HojaDeTemaComponent,
     IconComponent,
     ListaDeSeccionesComponent,
     PerfilDeUsuarioComponent,
   ],
-  host: { class: 'flex min-w-0 flex-col gap-4', 'data-slot': 'preferencias-movil' },
+  host: { class: 'flex min-w-0 flex-col gap-5', 'data-slot': 'preferencias-movil' },
   template: `
-    <app-perfil-de-usuario [conChevron]="true" />
-    <section
-      class="overflow-hidden rounded-2xl bg-card shadow-card"
-      data-slot="ajustes-rapidos"
-      [attr.aria-label]="fachada.i18n.t('preferences.appearance.title')"
-    >
-      <button
-        type="button"
-        class="flex min-h-16 w-full items-center gap-3 px-4 text-start hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-        data-tour="preferencias-idioma"
-        (click)="hojaDeIdioma.set(true)"
-      >
-        <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary">
-          <fin-icon name="globe" class="[--icon-size:20px]" />
-        </span>
-        <strong class="min-w-0 flex-1 truncate">{{ fachada.i18n.t('preferences.language.label') }}</strong>
-        <span class="max-w-[9rem] truncate text-sm font-semibold text-muted-foreground">
-          {{ fachada.nombreDeIdioma() }}
-        </span>
-        <fin-icon name="chevronDown" class="text-muted-foreground" />
-      </button>
-      <div class="flex flex-col gap-3 border-t border-border px-4 py-3" data-tour="preferencias-tema">
-        <div class="flex items-center gap-3">
-          <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary">
-            <fin-icon name="sunMoon" class="[--icon-size:20px]" />
-          </span>
-          <strong>{{ fachada.i18n.t('preferences.quick.theme') }}</strong>
-        </div>
-        <div
-          role="group"
-          data-tour="preferencias-modo"
-          class="grid grid-cols-3 gap-2"
-          [attr.aria-label]="fachada.i18n.t('preferences.quick.theme')"
-        >
-          @for (modo of modos; track modo.valor) {
-            <button
-              type="button"
-              class="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-border bg-card px-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
-              [class]="
-                fachada.modoActual() === modo.valor ? 'border-primary bg-accent text-primary' : 'text-foreground'
-              "
-              [attr.aria-pressed]="fachada.modoActual() === modo.valor"
-              [disabled]="!fachada.can(fachada.P.preferencias.editar)"
-              (click)="elegirModo(modo.valor)"
-            >
-              <fin-icon [name]="modo.icono" class="[--icon-size:20px]" />
-              {{ fachada.i18n.t(modo.etiqueta) }}
-            </button>
-          }
-        </div>
-      </div>
-      <div class="flex min-h-16 items-center gap-3 border-t border-border px-4">
-        <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary">
-          <fin-icon name="cash" />
-        </span>
-        <strong class="min-w-0 flex-1 truncate">{{ fachada.i18n.t('preferences.quick.currency') }}</strong>
-        <span class="text-sm font-semibold text-muted-foreground">{{ fachada.store.baseCurrency() }}</span>
-      </div>
+    <section class="flex flex-col gap-2" aria-labelledby="grupo-cuenta">
+      <h2 id="grupo-cuenta" class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+        {{ fachada.i18n.t('preferences.group.account') }}
+      </h2>
+      <app-perfil-de-usuario [conChevron]="true" />
     </section>
-    <app-lista-de-secciones [movil]="true" [ocultas]="seccionesNoVisuales" (elegida)="fachada.abrirSeccion($event)" />
-    <app-lista-de-secciones [movil]="true" [ocultas]="seccionesVisuales" (elegida)="fachada.abrirSeccion($event)" />
+    <section class="flex flex-col gap-2" aria-labelledby="grupo-personalizacion">
+      <h2 id="grupo-personalizacion" class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+        {{ fachada.i18n.t('preferences.group.personalization') }}
+      </h2>
+      <ul class="divide-y divide-border overflow-hidden rounded-2xl bg-card shadow-card" data-slot="ajustes-rapidos">
+        <li data-tour="preferencias-tema">
+          <app-fila-de-ajuste
+            icono="sunMoon"
+            [etiqueta]="fachada.i18n.t('preferences.quick.theme')"
+            [valor]="fachada.temaActual().nombre"
+            (pulsada)="hojaDeTema.set(true)"
+          />
+        </li>
+        <li data-tour="preferencias-idioma">
+          <app-fila-de-ajuste
+            icono="globe"
+            [etiqueta]="fachada.i18n.t('preferences.language.label')"
+            [valor]="fachada.nombreDeIdioma()"
+            (pulsada)="ajusteAbierto.set('idioma')"
+          />
+        </li>
+        <li>
+          <app-fila-de-ajuste
+            icono="cash"
+            [etiqueta]="fachada.i18n.t('preferences.quick.currency')"
+            [valor]="fachada.store.baseCurrency()"
+            (pulsada)="ajusteAbierto.set('moneda')"
+          />
+        </li>
+        <li>
+          <app-fila-de-ajuste
+            icono="paintbrush"
+            [etiqueta]="fachada.i18n.t('preferences.font.label')"
+            [valor]="fachada.nombreDeFuente()"
+            (pulsada)="ajusteAbierto.set('fuente')"
+          />
+        </li>
+        <li data-tour="preferencias-densidad">
+          <app-fila-de-ajuste
+            icono="ruler"
+            [etiqueta]="fachada.i18n.t('preferences.density.label')"
+            [valor]="fachada.nombreDeDensidad()"
+            (pulsada)="ajusteAbierto.set('densidad')"
+          />
+        </li>
+      </ul>
+    </section>
+    @if (hayFinanzas()) {
+      <section class="flex flex-col gap-2" aria-labelledby="grupo-finanzas">
+        <h2 id="grupo-finanzas" class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          {{ fachada.i18n.t('preferences.group.finance') }}
+        </h2>
+        <app-lista-de-secciones
+          [movil]="true"
+          [solo]="seccionesDeFinanzas"
+          [etiqueta]="fachada.i18n.t('preferences.group.finance')"
+          (elegida)="fachada.abrirSeccion($event)"
+        />
+      </section>
+    }
+    <section class="flex flex-col gap-2" aria-labelledby="grupo-datos-y-ayuda">
+      <h2 id="grupo-datos-y-ayuda" class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+        {{ fachada.i18n.t('preferences.group.dataHelp') }}
+      </h2>
+      <app-lista-de-secciones
+        [movil]="true"
+        [solo]="seccionesDeDatosYAyuda"
+        [etiqueta]="fachada.i18n.t('preferences.group.dataHelp')"
+        (elegida)="fachada.abrirSeccion($event)"
+      />
+    </section>
     <fin-hoja
-      [abierta]="fachada.detalleAbierto()"
-      (abiertaChange)="fachada.detalleAbierto.set($event)"
+      [abierta]="detalleVisible()"
+      (abiertaChange)="cambiarDetalle($event)"
       [titulo]="tituloDeLaHoja()"
+      [subtitulo]="subtituloDeLaHoja()"
     >
-      @if (fachada.detalleAbierto()) {
-        <app-detalle-de-seccion [seccion]="fachada.seccion()" [conSelectorDeModo]="false" />
+      @if (detalleVisible()) {
+        <app-detalle-de-seccion [seccion]="fachada.seccion()" [conSelectorDeModo]="false" [plano]="true" />
+      }
+      @if (fachada.seccion() === 'categories' && fachada.can(fachada.P.cuentas.categorias.crear)) {
+        <button
+          hojaPie
+          hlmBtn
+          type="button"
+          class="min-h-11 w-full"
+          data-testid="nueva-categoria"
+          (click)="crearCategoria()"
+        >
+          <fin-icon name="plus" /> {{ fachada.i18n.t('preferences.categories.newButton') }}
+        </button>
+      }
+      @if (fachada.seccion() === 'organization' && fachada.can(fachada.P.organizacion.miembros.crear)) {
+        <button
+          hojaPie
+          hlmBtn
+          type="submit"
+          form="formulario-de-invitacion"
+          class="min-h-11 w-full"
+          [disabled]="!fachada.rolesDisponibles().length"
+        >
+          <fin-icon name="check" /> {{ fachada.i18n.t('preferences.invite.submitButton') }}
+        </button>
       }
     </fin-hoja>
-    <fin-hoja
-      [abierta]="hojaDeIdioma()"
-      (abiertaChange)="hojaDeIdioma.set($event)"
+    <app-hoja-de-tema [abierta]="temaAbierto()" (abiertaChange)="cambiarTema($event)" (crearMiTema)="crearMiTema()" />
+    <app-hoja-de-seleccion
+      [abierta]="ajusteAbierto() === 'idioma'"
+      (abiertaChange)="cambiarAjuste('idioma', $event)"
       [titulo]="fachada.i18n.t('preferences.language.label')"
-    >
-      <ul class="flex flex-col gap-1">
-        @for (opcion of fachada.languageOptions; track opcion.value) {
-          <li>
-            <button
-              type="button"
-              class="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 text-start font-medium hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
-              [attr.aria-pressed]="fachada.store.preferences().locale === opcion.value"
-              [disabled]="!fachada.can(fachada.P.preferencias.editar)"
-              (click)="elegirIdioma(opcion.value)"
-            >
-              {{ opcion.label }}
-              @if (fachada.store.preferences().locale === opcion.value) {
-                <fin-icon name="check" class="text-primary" />
-              }
-            </button>
-          </li>
-        }
-      </ul>
-    </fin-hoja>
+      [opciones]="fachada.languageOptions"
+      [valor]="fachada.store.preferences().locale"
+      [deshabilitado]="!puedeEditar()"
+      (elegida)="elegirIdioma($event)"
+    />
+    <app-hoja-de-seleccion
+      [abierta]="ajusteAbierto() === 'moneda'"
+      (abiertaChange)="cambiarAjuste('moneda', $event)"
+      [titulo]="fachada.i18n.t('preferences.quick.currency')"
+      [opciones]="[{ value: fachada.store.baseCurrency(), label: fachada.store.baseCurrency() }]"
+      [valor]="fachada.store.baseCurrency()"
+      [nota]="fachada.i18n.t('preferences.currency.note')"
+      (elegida)="ajusteAbierto.set(null)"
+    />
+    <app-hoja-de-seleccion
+      [abierta]="ajusteAbierto() === 'fuente'"
+      (abiertaChange)="cambiarAjuste('fuente', $event)"
+      [titulo]="fachada.i18n.t('preferences.font.label')"
+      [opciones]="fachada.fontOptions"
+      [valor]="valorDeFuente()"
+      [deshabilitado]="!puedeEditar()"
+      (elegida)="elegirFuente($event)"
+    />
+    <app-hoja-de-seleccion
+      [abierta]="ajusteAbierto() === 'densidad'"
+      (abiertaChange)="cambiarAjuste('densidad', $event)"
+      [titulo]="fachada.i18n.t('preferences.density.label')"
+      [opciones]="fachada.densityOptions()"
+      [valor]="fachada.store.preferences().density"
+      [deshabilitado]="!puedeEditar()"
+      (elegida)="elegirDensidad($event)"
+    />
   `,
 })
 export class PreferencesMovilComponent {
   protected readonly fachada = inject(PreferencesFachada);
-  protected readonly hojaDeIdioma = signal(false);
-  protected readonly modos = [
-    { valor: 'light', icono: 'sun', etiqueta: 'preferences.quick.light' },
-    { valor: 'dark', icono: 'moon', etiqueta: 'preferences.quick.dark' },
-    { valor: 'system', icono: 'monitor', etiqueta: 'preferences.quick.system' },
-  ] as const;
-  protected readonly seccionesVisuales: readonly Seccion[] = ['appearance', 'studio'];
-  protected readonly seccionesNoVisuales: readonly Seccion[] = [
-    'organization',
-    'categories',
-    'budgets',
-    'data',
-    'privacy',
-    'tutorial',
-  ];
+  protected readonly hojaDeTema = signal(false);
+  protected readonly ajusteAbierto = signal<Ajuste | null>(null);
+  protected readonly seccionesDeFinanzas: readonly Seccion[] = ['organization', 'categories', 'budgets'];
+  protected readonly seccionesDeDatosYAyuda: readonly Seccion[] = ['data', 'privacy', 'tutorial'];
 
-  protected elegirModo(valor: 'light' | 'dark' | 'system'): void {
-    if (this.fachada.can(this.fachada.P.preferencias.editar)) this.fachada.setTheme(valor);
-  }
-
+  protected readonly hayFinanzas = computed(() =>
+    this.fachada.secciones().some((item) => this.seccionesDeFinanzas.includes(item.id as Seccion)),
+  );
+  protected readonly temaAbierto = computed(
+    () => this.hojaDeTema() || (this.fachada.detalleAbierto() && this.fachada.seccion() === 'appearance'),
+  );
+  protected readonly detalleVisible = computed(
+    () => this.fachada.detalleAbierto() && this.fachada.seccion() !== 'appearance',
+  );
+  protected readonly valorDeFuente = computed(
+    () => this.fachada.fonts.find((fuente) => fuente.label === this.fachada.nombreDeFuente())?.value ?? '',
+  );
   protected readonly tituloDeLaHoja = computed(() => {
     const actual = this.fachada.secciones().find((item) => item.id === this.fachada.seccion());
     return actual ? this.fachada.i18n.t(actual.label) : '';
   });
+  protected readonly subtituloDeLaHoja = computed(() => {
+    const clave = SUBTITULOS[this.fachada.seccion()];
+    return clave ? this.fachada.i18n.t(clave) : '';
+  });
+
+  protected puedeEditar(): boolean {
+    return this.fachada.can(this.fachada.P.preferencias.editar);
+  }
+
+  protected cambiarDetalle(abierta: boolean): void {
+    if (!abierta && this.detalleVisible()) this.fachada.detalleAbierto.set(false);
+  }
+
+  protected cambiarTema(abierta: boolean): void {
+    if (abierta) return;
+    this.hojaDeTema.set(false);
+    if (this.fachada.seccion() === 'appearance') this.fachada.detalleAbierto.set(false);
+  }
+
+  protected cambiarAjuste(ajuste: Ajuste, abierta: boolean): void {
+    if (!abierta && this.ajusteAbierto() === ajuste) this.ajusteAbierto.set(null);
+  }
+
+  protected crearMiTema(): void {
+    this.hojaDeTema.set(false);
+    this.fachada.abrirSeccion('studio');
+  }
+
+  protected crearCategoria(): void {
+    this.fachada.store.form.set({
+      kind: 'category',
+      categoryType: this.fachada.tipoDeCategoria() === '1' ? 'income' : 'expense',
+    });
+  }
 
   protected async elegirIdioma(locale: string): Promise<void> {
     await this.fachada.setLocale(locale);
-    this.hojaDeIdioma.set(false);
+    this.ajusteAbierto.set(null);
+  }
+
+  protected elegirFuente(fuente: string): void {
+    this.fachada.setFont(fuente);
+    this.ajusteAbierto.set(null);
+  }
+
+  protected elegirDensidad(densidad: string): void {
+    if (densidad === 'comfortable' || densidad === 'compact') this.fachada.setDensity(densidad);
+    this.ajusteAbierto.set(null);
   }
 }
