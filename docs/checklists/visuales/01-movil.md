@@ -272,9 +272,9 @@ Cierre del módulo: lista con rótulos de grupo, fila única de tema con hoja (m
 
 ### Acceso
 
-- [ ] [LoginComponent](../../../src/app/pages/login/login.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [LoginComponent](../../../src/app/pages/login/login.ts) — Compartido por evaluar. Revisado 2026-12-12 en capturas 360-375 claro/oscuro/arena; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: logo F, pantalla completa sin tarjeta, «Entrar» principal y Google outline con logo, ojo de contraseña y autocompletado, chips de idioma y tema con hoja, pie corto aprobados 2026-12-12 (b81f6c6, 715a1a6).
 
 ### Administración / audit
 
