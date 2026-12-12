@@ -103,12 +103,12 @@ describe('Cuentas por dispositivo', () => {
     expect(credito.textContent).toContain('4242');
   });
 
-  it('móvil: cada tarjeta es un botón con nombre accesible de saldo o deuda', async () => {
+  it('móvil: cada tarjeta es un botón con nombre accesible igual a su texto visible', async () => {
     const { raiz } = await montar('compacto', 'movil');
 
     const botones = [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="tarjeta-de-cuenta"] button')];
-    expect(botones[0].getAttribute('aria-label')).toMatch(/^Ahorros Uno, saldo COP.470\.000$/);
-    expect(botones[2].getAttribute('aria-label')).toMatch(/^Visa Oro, deuda .*disponible/);
+    expect(botones[0].hasAttribute('aria-label')).toBe(false);
+    expect(botones[2].textContent).toMatch(/Visa Oro[\s\S]*disponible/i);
     const pista = raiz.querySelector('[data-slot="carrusel-pista"]')!;
     expect(pista.getAttribute('aria-roledescription')).toBe('carrusel');
   });

@@ -102,11 +102,12 @@
         type="button"
         data-slot="editar-presupuesto"
         class="flex min-h-16 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-        [attr.aria-label]="
-            b.i18n.t(b.tieneLimite(fila) ? 'budgets.editAria' : 'budgets.setAria', { name: fila.categoria.name })
-          "
         (click)="b.editar(fila)"
       >
+        <span class="sr-only"
+          >{{ b.i18n.t(b.tieneLimite(fila) ? 'budgets.editAria' : 'budgets.setAria', { name: fila.categoria.name })
+          }}</span
+        >
         <ng-container *ngTemplateOutlet="contenido; context: { $implicit: fila }" />
         <fin-icon
           [name]="b.tieneLimite(fila) ? 'next' : 'plus'"

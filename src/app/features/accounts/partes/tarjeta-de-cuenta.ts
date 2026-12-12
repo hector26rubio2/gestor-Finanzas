@@ -14,7 +14,6 @@ const FONDO_DE_CUENTA = 'var(--hero-gradient)';
       type="button"
       class="relative flex h-48 w-full min-w-0 flex-col justify-between gap-2 overflow-hidden rounded-card p-4 text-start text-white shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       [style.background]="fondo()"
-      [attr.aria-label]="nombreAccesible()"
       (click)="elegir.emit(cuenta())"
     >
       <span class="flex items-start justify-between gap-2">
@@ -79,18 +78,4 @@ export class TarjetaDeCuentaComponent {
   protected readonly saldo = computed(() => this.store.balance(this.cuenta()));
   protected readonly deuda = computed(() => this.fachada.deudaDe(this.cuenta()));
   protected readonly uso = computed(() => this.fachada.usoDe(this.cuenta()));
-  protected readonly nombreAccesible = computed(() => {
-    const cuenta = this.cuenta();
-    if (this.esCredito()) {
-      return this.i18n.t('accounts.carousel.creditLabel', {
-        name: cuenta.name,
-        debt: this.store.money(this.deuda(), cuenta.currency),
-        available: this.store.money(this.uso().disponible, cuenta.currency),
-      });
-    }
-    return this.i18n.t('accounts.carousel.cardLabel', {
-      name: cuenta.name,
-      amount: this.store.money(this.saldo(), cuenta.currency),
-    });
-  });
 }
