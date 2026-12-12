@@ -1,9 +1,11 @@
+import { signal } from '@angular/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { IR_AL_INICIO } from '@core/session/ir-al-inicio';
 import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
+import { Pantalla } from '@ui/pantalla';
 import { SelectorDeOrganizacionComponent } from './selector-de-organizacion';
 
 const LISTAR = 'GET /api/v1/session/invitations';
@@ -37,6 +39,7 @@ describe('invitaciones en el indicador de espacio', () => {
       session: sesionDe(),
       transport,
       providers: [
+        { provide: Pantalla, useValue: { tamano: signal('expandido'), dispositivo: signal('escritorio') } },
         { provide: IR_AL_INICIO, useValue: irAlInicio },
         { provide: RemoteBootstrap, useValue: { pollSession: vi.fn() } },
       ],

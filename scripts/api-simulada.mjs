@@ -295,7 +295,7 @@ function paginaDeMovimientos(cuerpo) {
   return { items, page: pagina, size: tamano, total: TOTAL_MOVIMIENTOS };
 }
 
-export function sesionConPermisos(permisos) {
+export function sesionConPermisos(permisos, organizaciones = []) {
   return {
     user: {
       id: '20000000-0000-0000-0000-000000000001',
@@ -305,7 +305,7 @@ export function sesionConPermisos(permisos) {
     },
     organization: organizacion,
     capabilities: [],
-    organizations: [],
+    organizations: organizaciones,
     expiresAt: '2027-01-01T00:00:00Z',
     permissions: permisos,
   };
@@ -358,7 +358,13 @@ const json = (cuerpo) => ({ status: 200, contentType: 'application/json', body: 
 
 export async function simularApi(
   context,
-  { permisos = TODOS_LOS_PERMISOS, conDatos = true, funcionalidades = banderas } = {},
+  {
+    permisos = TODOS_LOS_PERMISOS,
+    conDatos = true,
+    funcionalidades = banderas,
+    organizaciones = [],
+    invitaciones = [],
+  } = {},
 ) {
   await context.addInitScript(() => {
     try {
@@ -379,7 +385,7 @@ export async function simularApi(
   await context.route('**/api/v1/bootstrap*', (route) =>
     route.fulfill(
       json(
-        construirArranque(sesionConPermisos(permisos), funcionalidades, {
+        construirArranque(sesionConPermisos(permisos, organizaciones), funcionalidades, {
           movementKinds: clases,
           accounts: conDatos ? cuentas : [],
           cards: conDatos ? tarjetas : [],
@@ -390,7 +396,8 @@ export async function simularApi(
       ),
     ),
   );
-  await context.route('**/api/v1/session', (route) => route.fulfill(json(sesionConPermisos(permisos))));
+  await context.route('**/api/v1/session', (route) => route.fulfill(json(sesionConPermisos(permisos, organizaciones))));
+  await context.route('**/api/v1/session/invitations*', (route) => route.fulfill(json(invitaciones)));
   await context.route('**/api/v1/feature-flags*', (route) => route.fulfill(json(funcionalidades)));
   await context.route('**/api/v1/movement-kinds*', (route) => route.fulfill(json(clases)));
   await context.route('**/api/v1/me/export', (route) =>
