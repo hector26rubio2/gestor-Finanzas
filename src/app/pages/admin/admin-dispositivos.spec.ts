@@ -156,12 +156,19 @@ describe('Administración por dispositivo', () => {
     fixture.detectChanges();
 
     const cuerpo = document.body;
-    expect(cuerpo.querySelector('[data-slot="subtitulo"]')?.textContent).toContain('u1@ejemplo.test');
+    expect(cuerpo.querySelector('[data-slot="hoja-subtitulo"]')?.textContent).toContain('u1@ejemplo.test');
     expect(cuerpo.querySelector('app-admin-fila-interruptor')).not.toBeNull();
     expect(cuerpo.querySelector('fin-select')).toBeNull();
+    expect(cuerpo.querySelector('[data-slot="hoja-pie"] button')).not.toBeNull();
+    const filas = cuerpo.querySelectorAll<HTMLButtonElement>('[data-slot="fila-con-valor"]');
+    expect(filas.length).toBe(2);
+    expect(cuerpo.querySelector('[role="radiogroup"]')).toBeNull();
+    filas[0].click();
+    fixture.detectChanges();
     expect(cuerpo.querySelector('[role="radiogroup"]')).not.toBeNull();
     expect(cuerpo.querySelectorAll('[data-slot="opcion-rol"]').length).toBe(1);
-    expect(cuerpo.querySelector('[data-slot="ficha-permisos"]')).toBeNull();
+    cuerpo.querySelectorAll<HTMLButtonElement>('[data-slot="fila-con-valor"]')[1].click();
+    fixture.detectChanges();
     expect(cuerpo.querySelector('[data-slot="permisos-efectivos"]')).not.toBeNull();
     expect(hay('admin-movil')).toBe(true);
   });
