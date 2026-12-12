@@ -4,9 +4,12 @@
   data-page="workspace"
   [attr.data-section]="page()"
 >
-  <h1 class="sr-only min-[600px]:hidden">{{ meta().title }}</h1>
-  <header class="flex flex-none flex-wrap items-end justify-between gap-x-[18px] gap-y-3 max-[599px]:hidden">
-    <div>
+  <h1 class="sr-only min-[1280px]:hidden">{{ meta().title }}</h1>
+  <header
+    class="flex flex-none flex-wrap items-end justify-between gap-x-[18px] gap-y-3 max-[599px]:hidden min-[600px]:max-[1279px]:justify-end"
+    [class]="page() === 'movements' ? 'min-[600px]:max-[1279px]:hidden' : ''"
+  >
+    <div class="min-[600px]:max-[1279px]:hidden">
       <h1 class="my-1 font-display text-[clamp(1.5rem,2vw,2rem)]">{{ meta().title }}</h1>
       <p class="text-xs text-muted-foreground max-[700px]:hidden">{{ meta().description }}</p>
     </div>
