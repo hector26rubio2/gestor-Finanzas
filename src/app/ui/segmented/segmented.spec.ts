@@ -66,5 +66,6 @@ describe('pestañas segmentadas', () => {
     expect(boton.querySelector('span')?.className).not.toContain('truncate');
     expect(boton.className).toContain('px-2');
     expect(lista.className).toContain('overflow-x-auto');
+    expect(lista.className).toContain('overflow-y-hidden');
   });
 });

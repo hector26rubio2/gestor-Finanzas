@@ -15,7 +15,7 @@ export interface SegmentedOption {
   template: `
     <hlm-tabs [tab]="value()" (tabActivated)="valueChange.emit($event)">
       <hlm-tabs-list
-        class="grid h-auto min-h-12 w-full auto-cols-fr grid-flow-col overflow-x-auto rounded-xl border border-border bg-card p-1"
+        class="grid h-auto min-h-12 w-full auto-cols-fr grid-flow-col overflow-x-auto overflow-y-hidden rounded-xl border border-border bg-card p-1"
         [class.min-[600px]:w-fit]="!anchoCompleto()"
         [attr.aria-label]="ariaLabel()"
       >
