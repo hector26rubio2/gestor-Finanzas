@@ -3,6 +3,9 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session';
 import { AppStore, CAPABILITIES } from '@core/state';
+import { HojaComponent } from '@ui/hoja';
+import { IconComponent } from '@ui/icon/icon';
+import { Pantalla } from '@ui/pantalla';
 
 const CLAVE_BASE = 'finanzas.bienvenida-beta';
 
@@ -24,13 +27,15 @@ function recordarEntendida(clave: string): void {
 
 @Component({
   selector: 'fin-bienvenida-beta',
-  imports: [HlmButton],
+  imports: [HlmButton, HojaComponent, IconComponent],
   templateUrl: './bienvenida-beta.html',
 })
 export class BienvenidaBetaComponent {
   private readonly capacidades = inject(CAPABILITIES);
   private readonly store = inject(AppStore);
   readonly i18n = inject(I18nService);
+  private readonly pantalla = inject(Pantalla);
+  readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
 
   private readonly clave = computed(() => `${CLAVE_BASE}.${this.store.user()?.id ?? ''}`);
   private readonly cerrada = signal(false);
