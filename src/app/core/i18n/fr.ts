@@ -1601,6 +1601,7 @@ export default {
   'form.movement.field.depositAccount': "Compte qui reçoit l'argent",
   'form.movement.field.loanSource': "D'où vient l'argent ?",
   'form.movement.financing.estimate': 'Mensualité estimée : {payment} · intérêts totaux {interest}',
+  'form.movement.financing.current': 'Échéance actuelle : {current} sur {total}',
   'form.movement.installmentRate.useCardDefault': 'Utiliser celui de la carte ({rate} % mensuel)',
   'form.movement.operationType.expense.normal': 'Achat ou paiement',
   'form.movement.operationType.expense.transfer': 'Virement vers un autre de mes comptes',

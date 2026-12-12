@@ -1585,6 +1585,7 @@ export default {
   'form.movement.field.depositAccount': 'Conta que recebe o dinheiro',
   'form.movement.field.loanSource': 'De onde saiu o dinheiro?',
   'form.movement.financing.estimate': 'Parcela fixa estimada: {payment} por mês · juros totais {interest}',
+  'form.movement.financing.current': 'Parcela atual: {current} de {total}',
   'form.movement.installmentRate.useCardDefault': 'Usar a do cartão ({rate}% ao mês)',
   'form.movement.operationType.expense.normal': 'Compra ou pagamento',
   'form.movement.operationType.expense.transfer': 'Transferência para outra conta minha',
