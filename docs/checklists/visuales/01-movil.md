@@ -120,19 +120,19 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Calendario
 
-- [ ] [CalendarTabComponent](../../../src/app/features/calendar/calendar-tab.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CalendarMovilComponent](../../../src/app/features/calendar/dispositivos/calendar-movil.ts) — Propio implementado. Revisión pendiente.
-- [ ] [CabeceraDeCalendarioComponent](../../../src/app/features/calendar/partes/cabecera-de-calendario.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [CalendarTabComponent](../../../src/app/features/calendar/calendar-tab.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [CalendarMovilComponent](../../../src/app/features/calendar/dispositivos/calendar-movil.ts) — Propio implementado. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [CabeceraDeCalendarioComponent](../../../src/app/features/calendar/partes/cabecera-de-calendario.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [CalendarioAnioComponent](../../../src/app/features/calendar/partes/calendario-anio.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [CalendarioHorasComponent](../../../src/app/features/calendar/partes/calendario-horas.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [CalendarioMesCompactoComponent](../../../src/app/features/calendar/partes/calendario-mes-compacto.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [CalendarioMesGrandeComponent](../../../src/app/features/calendar/partes/calendario-mes-grande.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [DiaElegidoComponent](../../../src/app/features/calendar/partes/dia-elegido.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ObligacionesDeCalendarioComponent](../../../src/app/features/calendar/partes/obligaciones-de-calendario.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [RecurrentesDeCalendarioComponent](../../../src/app/features/calendar/partes/recurrentes-de-calendario.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [VistaDeCalendarioComponent](../../../src/app/features/calendar/partes/vista-de-calendario.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [DiaElegidoComponent](../../../src/app/features/calendar/partes/dia-elegido.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [ObligacionesDeCalendarioComponent](../../../src/app/features/calendar/partes/obligaciones-de-calendario.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [RecurrentesDeCalendarioComponent](../../../src/app/features/calendar/partes/recurrentes-de-calendario.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [VistaDeCalendarioComponent](../../../src/app/features/calendar/partes/vista-de-calendario.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
-Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
+Cierre del módulo: mes con semanas del mes, puntos por tipo y leyenda, gesto de deslizar, día compacto con filas, obligaciones tintadas, recurrentes y Vista y fecha con chips aprobados 2026-12-11 (ae04d54, fdaa31d, c0f3556, 3d6e2c5). Sin revisar en móvil: vistas día/semana (horas), año, mes grande y compacto (tablet/escritorio). Pendiente funcional: «Próximas obligaciones» depende del mes visto, no de hoy.
 
 ### Personas
 
