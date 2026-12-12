@@ -1,4 +1,84 @@
-@if (disponible()) {
+@if (disponible()) { @if (movil()) {
+<ng-template #menuMovil>
+  <div hlmDropdownMenu class="min-w-[260px]" data-slot="menu-de-vistas">
+    <div hlmDropdownMenuLabel>{{ etiqueta() }}</div>
+    @for (opcion of opciones(); track opcion.value) {
+    <button
+      hlmDropdownMenuItem
+      type="button"
+      class="min-h-11 justify-between"
+      role="menuitemradio"
+      [attr.aria-checked]="opcion.value === seleccion()"
+      (triggered)="elegir(opcion.value)"
+    >
+      <span class="grid min-w-0 text-left">
+        <span class="truncate">{{ opcion.label }}</span>
+        @if (opcion.description) {
+        <span class="truncate text-xs text-muted-foreground">{{ opcion.description }}</span>
+        }
+      </span>
+      @if (opcion.value === seleccion()) {
+      <fin-icon name="check" class="text-primary [--icon-size:16px]" />
+      }
+    </button>
+    }
+    <div hlmDropdownMenuSeparator></div>
+    @if (sinGuardar()) {
+    <button hlmDropdownMenuItem type="button" class="min-h-11" (triggered)="guardarCambios()">
+      <fin-icon name="check" /> {{ i18n.t('savedViews.saveChanges') }}
+    </button>
+    } @if (puedeCrear()) {
+    <button
+      hlmDropdownMenuItem
+      type="button"
+      class="min-h-11"
+      data-slot="guardar-como"
+      (triggered)="abrirPanel('nuevo')"
+    >
+      <fin-icon name="plus" /> {{ i18n.t('savedViews.saveAsMenu') }}
+    </button>
+    } @if (esPropia()) {
+    <button hlmDropdownMenuItem type="button" class="min-h-11" (triggered)="abrirPanel('renombrar')">
+      <fin-icon name="edit" /> {{ i18n.t('savedViews.rename') }}
+    </button>
+    @if (puedeCompartir()) {
+    <button hlmDropdownMenuItem type="button" class="min-h-11" (triggered)="abrirPanel('compartir')">
+      <fin-icon name="users" /> {{ i18n.t('savedViews.share') }}
+    </button>
+    } @if (puedeCrear()) {
+    <button
+      hlmDropdownMenuItem
+      type="button"
+      class="min-h-11 text-destructive"
+      (triggered)="confirmarBorrado.set(true)"
+    >
+      <fin-icon name="trash" /> {{ i18n.t('savedViews.delete') }}
+    </button>
+    } }
+  </div>
+</ng-template>
+<button
+  hlmBtn
+  type="button"
+  variant="outline"
+  class="min-h-11 w-full justify-between"
+  data-slot="vistas-movil"
+  aria-haspopup="menu"
+  [attr.aria-label]="etiqueta() + ': ' + disparador()"
+  [hlmDropdownMenuTrigger]="menuMovil"
+>
+  <span class="truncate">{{ disparador() }}</span>
+  <fin-icon name="chevronDown" class="text-muted-foreground [--icon-size:18px]" />
+</button>
+@if (activa() && !esPropia()) {
+<span class="w-fit rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
+  {{ i18n.t('savedViews.readOnly', { name: activa()?.owner?.name ?? '' }) }}
+</span>
+}
+<fin-hoja [abierta]="panel() !== null" (abiertaChange)="$event || panel.set(null)" [titulo]="tituloDeHoja()">
+  <ng-container [ngTemplateOutlet]="formulario" />
+</fin-hoja>
+} @else {
 <div class="flex flex-wrap items-center gap-2" role="group" [attr.aria-label]="etiqueta()">
   <fin-select
     class="w-64 max-[700px]:w-full"
@@ -33,35 +113,44 @@
   </button>
   } }
 </div>
+@if (panel()) {
+<ng-container [ngTemplateOutlet]="formulario" />
+} }
 
-@if (panel(); as abierto) {
-<form class="grid max-w-xl gap-2.5 rounded-lg border border-border bg-card p-3" (ngSubmit)="confirmar()">
-  @if (abierto === 'compartir') {
-  <p class="text-xs text-muted-foreground">{{ i18n.t('savedViews.shareHint') }}</p>
-  @for (miembro of miembros(); track miembro.id) {
-  <label class="flex items-center gap-2 text-xs">
-    <hlm-checkbox [checked]="elegidos().has(miembro.id)" (checkedChange)="alternarMiembro(miembro.id, $event)" />
-    <span class="flex-1">{{ miembro.name }}</span>
-    <small class="text-muted-foreground">{{ miembro.email }}</small>
-  </label>
-  } @empty {
-  <small class="text-muted-foreground">{{ i18n.t('savedViews.noMembers') }}</small>
-  } } @else {
-  <label class="grid gap-1 text-xs text-muted-foreground">
-    {{ i18n.t('savedViews.name') }}
-    <input hlmInput name="nombre" maxlength="60" required [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" />
-  </label>
-  } @if (error()) {
-  <p class="text-xs text-destructive" role="alert">{{ error() }}</p>
-  }
-  <div class="flex justify-end gap-2">
-    <button hlmBtn variant="ghost" size="sm" type="button" (click)="panel.set(null)">
-      {{ i18n.t('savedViews.cancel') }}
-    </button>
-    <button hlmBtn size="sm" type="submit">{{ i18n.t('savedViews.save') }}</button>
-  </div>
-</form>
-} @else if (error()) {
+<ng-template #formulario>
+  <form
+    class="grid max-w-xl gap-2.5"
+    [class]="movil() ? 'pb-1' : 'rounded-lg border border-border bg-card p-3'"
+    (ngSubmit)="confirmar()"
+  >
+    @if (panel(); as abierto) { @if (abierto === 'compartir') {
+    <p class="text-xs text-muted-foreground">{{ i18n.t('savedViews.shareHint') }}</p>
+    @for (miembro of miembros(); track miembro.id) {
+    <label class="flex items-center gap-2 text-xs">
+      <hlm-checkbox [checked]="elegidos().has(miembro.id)" (checkedChange)="alternarMiembro(miembro.id, $event)" />
+      <span class="flex-1">{{ miembro.name }}</span>
+      <small class="text-muted-foreground">{{ miembro.email }}</small>
+    </label>
+    } @empty {
+    <small class="text-muted-foreground">{{ i18n.t('savedViews.noMembers') }}</small>
+    } } @else {
+    <label class="grid gap-1 text-xs text-muted-foreground">
+      {{ i18n.t('savedViews.name') }}
+      <input hlmInput name="nombre" maxlength="60" required [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" />
+    </label>
+    } @if (error()) {
+    <p class="text-xs text-destructive" role="alert">{{ error() }}</p>
+    }
+    <div class="flex justify-end gap-2">
+      <button hlmBtn variant="ghost" size="sm" type="button" [class.min-h-11]="movil()" (click)="panel.set(null)">
+        {{ i18n.t('savedViews.cancel') }}
+      </button>
+      <button hlmBtn size="sm" type="submit" [class.min-h-11]="movil()">{{ i18n.t('savedViews.save') }}</button>
+    </div>
+    }
+  </form>
+</ng-template>
+@if (error() && !panel()) {
 <p class="text-xs text-destructive" role="alert">{{ error() }}</p>
 }
 

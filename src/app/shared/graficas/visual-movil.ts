@@ -1,4 +1,4 @@
-import type { ChartOption } from '@ui/chart';
+import type { ChartOption, TablaDeValores } from '@ui/chart';
 import { adaptarGraficaAMovil } from '@shared/proyecciones/graficas-movil';
 import type { TipoVisual } from './modelo';
 
@@ -93,12 +93,57 @@ function calendarioEnMovil(opcion: Objeto): Objeto {
   };
 }
 
-export function adaptarVisualAMovil(
-  opcion: ChartOption,
-  tipo: TipoVisual,
-  compactar: (valor: number) => string,
-): ChartOption {
-  const base = adaptarGraficaAMovil(opcion, { compactar }) as Objeto;
+export interface AjusteDeVisualMovil {
+  readonly compactar: (valor: number) => string;
+  readonly formato: (valor: number) => string;
+  readonly locale: string;
+  readonly concepto: string;
+}
+
+const FILAS_DE_TABLA_EN_MOVIL = 30;
+
+function tablaDe(ajuste: AjusteDeVisualMovil, filas: { nombre: string; valor: number }[]): TablaDeValores {
+  return {
+    concepto: ajuste.concepto,
+    filas: filas.sort((a, b) => b.valor - a.valor).slice(0, FILAS_DE_TABLA_EN_MOVIL),
+    formato: ajuste.formato,
+    locale: ajuste.locale,
+  };
+}
+
+function datosDe(opcion: Objeto): unknown[][] {
+  const series = Array.isArray(opcion['series']) ? (opcion['series'] as Objeto[]) : [];
+  return (Array.isArray(series[0]?.['data']) ? series[0]['data'] : []) as unknown[][];
+}
+
+function nombresDeEje(opcion: Objeto, eje: 'xAxis' | 'yAxis'): string[] {
+  const datos = (opcion[eje] as { data?: unknown } | undefined)?.data;
+  return Array.isArray(datos) ? datos.map(String) : [];
+}
+
+function tablaDeCalendario(opcion: Objeto, ajuste: AjusteDeVisualMovil): TablaDeValores {
+  return tablaDe(
+    ajuste,
+    datosDe(opcion).map((dia) => ({ nombre: String(dia[0]), valor: Number(dia[1]) })),
+  );
+}
+
+function tablaDeMatriz(opcion: Objeto, ajuste: AjusteDeVisualMovil): TablaDeValores {
+  const columnas = nombresDeEje(opcion, 'xAxis');
+  const filas = nombresDeEje(opcion, 'yAxis');
+  return tablaDe(
+    ajuste,
+    datosDe(opcion)
+      .filter((celda) => Number(celda[2]) > 0)
+      .map((celda) => ({
+        nombre: `${columnas[Number(celda[0])]} · ${filas[Number(celda[1])]}`,
+        valor: Number(celda[2]),
+      })),
+  );
+}
+
+export function adaptarVisualAMovil(opcion: ChartOption, tipo: TipoVisual, ajuste: AjusteDeVisualMovil): ChartOption {
+  const base = adaptarGraficaAMovil(opcion, { compactar: ajuste.compactar }) as Objeto;
   switch (tipo) {
     case 'sankey':
       return conSerie(base, sankeyEnMovil) as ChartOption;
@@ -107,7 +152,9 @@ export function adaptarVisualAMovil(
     case 'pie':
       return tortaEnMovil(base) as ChartOption;
     case 'calendar':
-      return calendarioEnMovil(base) as ChartOption;
+      return { ...calendarioEnMovil(base), tablaAlternativa: tablaDeCalendario(base, ajuste) } as ChartOption;
+    case 'matrix':
+      return { ...base, tablaAlternativa: tablaDeMatriz(base, ajuste) } as ChartOption;
     default:
       return base as ChartOption;
   }

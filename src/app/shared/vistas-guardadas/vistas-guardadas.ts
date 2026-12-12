@@ -1,13 +1,22 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal, untracked, Injector } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
+import {
+  HlmDropdownMenu,
+  HlmDropdownMenuItem,
+  HlmDropdownMenuLabel,
+  HlmDropdownMenuSeparator,
+  HlmDropdownMenuTrigger,
+} from '@spartan-ng/helm/dropdown-menu';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { firstValueFrom } from 'rxjs';
 import { type ApiSavedDashboard, type ApiDashboardMember, DashboardsApi, type TipoDeVista } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { AppStore, CAPABILITIES } from '@core/state';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
+import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon';
 import { UiSelectComponent, type UiOption } from '@ui/select';
 
@@ -38,7 +47,22 @@ type Panel = 'nuevo' | 'renombrar' | 'compartir' | null;
 
 @Component({
   selector: 'fin-vistas-guardadas',
-  imports: [FormsModule, HlmButton, HlmCheckbox, HlmInput, ConfirmDialogComponent, IconComponent, UiSelectComponent],
+  imports: [
+    FormsModule,
+    HlmButton,
+    HlmCheckbox,
+    HlmDropdownMenu,
+    HlmDropdownMenuItem,
+    HlmDropdownMenuLabel,
+    HlmDropdownMenuSeparator,
+    HlmDropdownMenuTrigger,
+    HlmInput,
+    ConfirmDialogComponent,
+    HojaComponent,
+    IconComponent,
+    NgTemplateOutlet,
+    UiSelectComponent,
+  ],
   host: { class: 'grid gap-2' },
   templateUrl: './vistas-guardadas.html',
 })
@@ -57,6 +81,7 @@ export class VistasGuardadasComponent {
   readonly etiqueta = input.required<string>();
   readonly vacia = input.required<string>();
   readonly plantillas = input<readonly PlantillaDeVista[]>([]);
+  readonly movil = input(false);
   readonly cargar = output<VistaCargada>();
 
   readonly vistas = signal<readonly ApiSavedDashboard[]>([]);
@@ -83,6 +108,18 @@ export class VistasGuardadasComponent {
   readonly puedeCompartir = computed(
     () => this.disponible() && this.capabilities.allows(PERMISOS[this.tipo()].compartir),
   );
+  readonly disparador = computed(
+    () => this.opciones().find((o) => o.value === this.seleccion())?.label ?? this.vacia(),
+  );
+  readonly tituloDeHoja = computed(() => {
+    const clave = {
+      nuevo: 'savedViews.saveAsMenu',
+      renombrar: 'savedViews.rename',
+      compartir: 'savedViews.share',
+    } as const;
+    const panel = this.panel();
+    return panel ? this.i18n.t(clave[panel]) : '';
+  });
   readonly activa = computed(() => this.vistas().find((v) => v.id === this.seleccion()) ?? null);
   readonly esPropia = computed(() => this.activa()?.isMine === true);
   readonly sinGuardar = computed(

@@ -1,7 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
+import { HlmDropdownMenu, HlmDropdownMenuItem, HlmDropdownMenuTrigger } from '@spartan-ng/helm/dropdown-menu';
 import { I18nService } from '@core/i18n';
 import { AppStore } from '@core/state';
 import { DashboardLayoutService, VistaDeReporte } from '@shared/tablero/dashboard-layout.service';
@@ -12,16 +13,23 @@ import {
   VistaEditable,
   OpcionesDeGraficas,
   construirVisual,
+  adaptarVisualAMovil,
+  vistaInicialEnMovil,
 } from '@shared/graficas';
 import { crearMovimientosDelPeriodo } from '@shared/historia';
 import { ChartComponent, ChartThemeService, GraficaFantasmaComponent, tipoFantasmaDe } from '@ui/chart';
 import { DateFieldComponent } from '@ui/date-field';
+import { HojaComponent } from '@ui/hoja';
+import { Pantalla } from '@ui/pantalla';
 import { FieldComponent } from '@ui/field';
-import { IconComponent } from '@ui/icon';
+import { type IconName, IconComponent } from '@ui/icon';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { filtrarMovimientos } from './filtros';
 import { normalizarReporte } from './normalizar-reporte';
 import { PRESETS_DE_PERIODO, PresetDePeriodo, moverAncla, rangoDePreset } from './periodos';
+import { type AccionDeTarjeta, accionesDeTarjeta } from './acciones-de-tarjeta';
+import { type FiltroDelExplorador, chipsDeFiltros } from './chips-de-filtros';
+import { compactMoney } from '@shared/utils';
 import { type PlantillaDeVista, VistasGuardadasComponent } from '@shared/vistas-guardadas';
 
 const VISTAS_INICIALES: readonly VistaDeReporte[] = [
@@ -67,6 +75,10 @@ const PLANTILLAS: readonly { id: string; preset: PresetDePeriodo }[] = [
     FormsModule,
     HlmButton,
     HlmCard,
+    HlmDropdownMenu,
+    HlmDropdownMenuItem,
+    HlmDropdownMenuTrigger,
+    HojaComponent,
     ChartComponent,
     GraficaFantasmaComponent,
     DateFieldComponent,
@@ -86,6 +98,11 @@ export class ExploradorDeReportesComponent {
   private readonly tema = inject(ChartThemeService);
   private readonly layout = inject(DashboardLayoutService);
   private readonly opciones = inject(OpcionesDeGraficas);
+  private readonly pantalla = inject(Pantalla);
+  private readonly graficas = viewChildren(ChartComponent);
+  readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
+  readonly filtroAbierto = signal<FiltroDelExplorador | null>(null);
+  private readonly vistasEnTabla = signal<Readonly<Record<string, boolean>>>({});
 
   readonly preset = signal<PresetDePeriodo>('last6');
   readonly ancla = signal(this.store.hoy());
@@ -238,6 +255,173 @@ export class ExploradorDeReportesComponent {
     const { start, end } = this.rango();
     return `${formato.format(new Date(`${start}T12:00:00Z`))} – ${formato.format(new Date(`${end}T12:00:00Z`))}`;
   });
+
+  readonly chips = computed(() =>
+    chipsDeFiltros({
+      preset: this.preset(),
+      presets: this.presets(),
+      etiquetaDelRango: this.etiquetaDelRango(),
+      cuenta: this.cuenta(),
+      cuentas: this.cuentas(),
+      categoria: this.categoria(),
+      categorias: this.categorias(),
+      flujo: this.flujo(),
+      flujos: this.flujos(),
+    }),
+  );
+
+  private readonly claveDeNombreDeFiltro: Record<FiltroDelExplorador, string> = {
+    periodo: 'reports.explorer.period',
+    cuenta: 'dashboard.dimension.account',
+    categoria: 'dashboard.dimension.category',
+    flujo: 'dashboard.dimension.flow',
+  };
+
+  nombreDeFiltro(filtro: FiltroDelExplorador): string {
+    return this.i18n.t(this.claveDeNombreDeFiltro[filtro]);
+  }
+
+  readonly opcionesDelFiltro = computed<readonly UiOption[]>(() => {
+    switch (this.filtroAbierto()) {
+      case 'periodo':
+        return this.presets();
+      case 'cuenta':
+        return this.cuentas();
+      case 'categoria':
+        return this.categorias();
+      case 'flujo':
+        return this.flujos();
+      default:
+        return [];
+    }
+  });
+
+  valorDelFiltro(filtro: FiltroDelExplorador): string {
+    return { periodo: this.preset(), cuenta: this.cuenta(), categoria: this.categoria(), flujo: this.flujo() }[filtro];
+  }
+
+  elegirOpcionDelFiltro(valor: string): void {
+    switch (this.filtroAbierto()) {
+      case 'periodo':
+        this.preset.set(valor as PresetDePeriodo);
+        return;
+      case 'cuenta':
+        this.cuenta.set(valor);
+        break;
+      case 'categoria':
+        this.categoria.set(valor);
+        break;
+      case 'flujo':
+        this.flujo.set(valor as 'all' | 'in' | 'out');
+        break;
+    }
+    this.filtroAbierto.set(null);
+  }
+
+  cerrarFiltro(abierta: boolean): void {
+    if (!abierta) this.filtroAbierto.set(null);
+  }
+
+  private compacto(valor: number): string {
+    return compactMoney(valor, this.store.preferences().locale);
+  }
+
+  opcionDeVista(vista: VistaDeReporte) {
+    const opcion = this.opcionesDeVistas().get(vista.id)!;
+    if (!this.movil()) return opcion;
+    const tipo = vista.config.tipo;
+    return adaptarVisualAMovil(opcion, tipo, {
+      compactar: (valor) => this.compacto(valor),
+      formato: (valor) => this.store.money(valor),
+      locale: this.store.preferences().locale,
+      concepto: this.i18n.t(
+        `dashboard.dimension.${tipo === 'matrix' ? (vista.config.dimension ?? 'weekday') : 'date'}`,
+      ),
+    });
+  }
+
+  hayTabla(vista: VistaDeReporte): boolean {
+    return !!this.opcionDeVista(vista).tablaAlternativa;
+  }
+
+  enTabla(vista: VistaDeReporte): boolean {
+    if (!this.movil() || !this.hayTabla(vista)) return false;
+    return this.vistasEnTabla()[vista.id] ?? vistaInicialEnMovil(vista.config.tipo, true) === 'tabla';
+  }
+
+  forzarTabla(vista: VistaDeReporte): boolean | null {
+    return this.movil() && this.hayTabla(vista) ? this.enTabla(vista) : null;
+  }
+
+  altoMovil(vista: VistaDeReporte): number {
+    return vista.config.tipo === 'sunburst' || vista.config.tipo === 'pie' ? 320 : 260;
+  }
+
+  acciones(vista: VistaDeReporte, primera: boolean, ultima: boolean) {
+    return accionesDeTarjeta({
+      primera,
+      ultima,
+      hayTabla: this.hayTabla(vista),
+      enTabla: this.enTabla(vista),
+    });
+  }
+
+  iconoDeAccion(accion: AccionDeTarjeta): IconName {
+    const iconos: Record<AccionDeTarjeta, IconName> = {
+      subir: 'chevronUp',
+      bajar: 'chevronDown',
+      ancho: 'columns',
+      duplicar: 'copy',
+      editar: 'edit',
+      tipo: 'layers',
+      tabla: 'list',
+      grafica: 'reports',
+      descargar: 'download',
+      quitar: 'trash',
+    };
+    return iconos[accion];
+  }
+
+  etiquetaDeAccion(accion: AccionDeTarjeta): string {
+    const claves: Record<AccionDeTarjeta, string> = {
+      subir: 'dashboard.widgetActions.moveUp',
+      bajar: 'dashboard.widgetActions.moveDown',
+      ancho: 'reports.explorer.toggleWidth',
+      duplicar: 'reports.explorer.duplicate',
+      editar: 'reports.explorer.editView',
+      tipo: 'reports.explorer.chartType',
+      tabla: 'chart.table.show',
+      grafica: 'chart.table.hide',
+      descargar: 'chart.menu.download',
+      quitar: 'reports.explorer.remove',
+    };
+    return this.i18n.t(claves[accion]);
+  }
+
+  ejecutarAccion(accion: AccionDeTarjeta, vista: VistaDeReporte): void {
+    switch (accion) {
+      case 'subir':
+        return this.moverVista(vista.id, -1);
+      case 'bajar':
+        return this.moverVista(vista.id, 1);
+      case 'ancho':
+        return this.alternarAncho(vista);
+      case 'duplicar':
+        return this.duplicarVista(vista);
+      case 'editar':
+      case 'tipo':
+        return this.editando.set(vista);
+      case 'tabla':
+      case 'grafica':
+        return this.vistasEnTabla.update((actual) => ({ ...actual, [vista.id]: accion === 'tabla' }));
+      case 'descargar':
+        return this.graficas()
+          .find((grafica) => grafica.ariaLabel() === vista.title)
+          ?.descargar(vista.title);
+      case 'quitar':
+        return this.quitarVista(vista.id);
+    }
+  }
 
   moverAncla(direccion: -1 | 1): void {
     this.ancla.set(moverAncla(this.ancla(), this.preset(), direccion));
