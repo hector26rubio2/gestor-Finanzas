@@ -1,0 +1,124 @@
+import { chromium } from 'playwright-core';
+import { mkdir, readFile } from 'node:fs/promises';
+import { simularApi, TODOS_LOS_PERMISOS } from './api-simulada.mjs';
+
+const base = process.env.UI_TEST_URL ?? 'http://127.0.0.1:4300';
+const destino = process.env.CAPTURAS_DIR ?? new URL('../artifacts/tableta/', import.meta.url).pathname.slice(1);
+const rutas = (process.env.RUTAS ?? 'dashboard,movements').split(',');
+const escenas = (process.env.ESCENAS ?? '').split(',').filter(Boolean);
+const tamanos = (process.env.TAMANOS ?? '600x960,768x1024,820x1180,1024x768,1180x820,1279x800')
+  .split(',')
+  .map((tamano) => tamano.split('x').map(Number));
+const temas = (process.env.TEMAS ?? 'light,dark,sand').split(',');
+const temaPropioSoloEn = new Set(['768', '1024']);
+
+const ESCENAS = {
+  'nuevo-movimiento': async (pagina) => {
+    await pagina
+      .getByRole('button', { name: /nuevo movimiento|new movement/i })
+      .first()
+      .click();
+    await pagina
+      .getByRole('tab', { name: /gasto/i })
+      .first()
+      .click()
+      .catch(() => undefined);
+  },
+  'detalle-movimiento': async (pagina) => {
+    await pagina.locator('[data-slot="fila-de-movimiento"]').first().click();
+  },
+  filtros: async (pagina) => {
+    await pagina.locator('[data-slot="abrir-filtros"]').first().click();
+  },
+};
+
+await mkdir(destino, { recursive: true });
+const navegador = await chromium.launch({
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  headless: true,
+});
+const errores = [];
+const desbordes = [];
+
+async function medirDesborde(pagina) {
+  return pagina.evaluate(() => {
+    const ancho = document.documentElement.clientWidth;
+    const fuera = [];
+    for (const el of document.querySelectorAll('body *')) {
+      const caja = el.getBoundingClientRect();
+      if (!caja.width || !caja.height) continue;
+      if (caja.right > ancho + 1 || caja.left < -1) {
+        let oculto = false;
+        for (let padre = el.parentElement; padre && padre !== document.body; padre = padre.parentElement) {
+          const estilo = getComputedStyle(padre);
+          if (/(auto|scroll|hidden|clip)/.test(estilo.overflowX)) {
+            oculto = true;
+            break;
+          }
+          if (estilo.position === 'fixed') break;
+        }
+        if (oculto || getComputedStyle(el).position === 'fixed') continue;
+        fuera.push(
+          `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.split(/\s+/).slice(0, 3).join('.') : ''} ${Math.round(caja.left)}..${Math.round(caja.right)}`,
+        );
+      }
+    }
+    return {
+      pagina: document.documentElement.scrollWidth > ancho + 1,
+      fuera: fuera.slice(0, 8),
+    };
+  });
+}
+
+try {
+  for (const tema of temas) {
+    for (const [ancho, alto] of tamanos) {
+      if (tema === 'sand' && !temaPropioSoloEn.has(String(ancho))) continue;
+      const contexto = await navegador.newContext({
+        locale: 'es-CO',
+        viewport: { width: ancho, height: alto },
+        deviceScaleFactor: 1,
+        hasTouch: true,
+        reducedMotion: 'reduce',
+        colorScheme: tema === 'dark' ? 'dark' : 'light',
+      });
+      const funcionalidades = JSON.parse(
+        await readFile(new URL('./fixtures/feature-flags.json', import.meta.url), 'utf8'),
+      );
+      await simularApi(contexto, {
+        permisos: [...TODOS_LOS_PERMISOS, 'administracion.ver'],
+        funcionalidades: [...funcionalidades.filter((f) => f.key !== 'admin'), { key: 'admin', isEnabled: true }],
+      });
+      const pagina = await contexto.newPage();
+      pagina.setDefaultNavigationTimeout(60000);
+      pagina.on('pageerror', (error) => errores.push(error.message));
+      const objetivos = [...rutas.map((ruta) => [ruta, null]), ...escenas.map((e) => ['movements', e])];
+      for (const [ruta, escena] of objetivos) {
+        await pagina.goto(`${base}/${ruta}`, { waitUntil: 'domcontentloaded' });
+        await pagina.locator('[data-page], fin-sin-seccion').first().waitFor();
+        if (tema === 'sand') await pagina.evaluate(() => (document.documentElement.dataset.theme = 'sand'));
+        await pagina.waitForTimeout(900);
+        if (escena) {
+          try {
+            await ESCENAS[escena](pagina);
+            await pagina.waitForTimeout(600);
+          } catch (error) {
+            console.log(`escena ${escena} falla: ${error.message.split('\n')[0]}`);
+          }
+        }
+        const medida = await medirDesborde(pagina);
+        const nombre = `${escena ?? ruta.replaceAll('/', '-')}-${ancho}x${alto}-${tema}.png`;
+        await pagina.screenshot({ path: `${destino}${nombre}`, fullPage: true });
+        const marca = medida.pagina || medida.fuera.length ? ' DESBORDA' : '';
+        console.log(`${nombre}${marca}`);
+        if (marca) desbordes.push({ nombre, ...medida });
+        if (escena) await pagina.keyboard.press('Escape');
+      }
+      await contexto.close();
+    }
+  }
+} finally {
+  await navegador.close();
+}
+for (const d of desbordes) console.log(`desborde ${d.nombre}: pagina=${d.pagina} ${d.fuera.join(' | ')}`);
+if (errores.length) console.log('errores:', [...new Set(errores)].join(' | '));
