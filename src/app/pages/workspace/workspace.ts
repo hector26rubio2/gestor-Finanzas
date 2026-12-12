@@ -29,7 +29,16 @@ const paginasConMeta = [
   'settings',
 ] as const;
 
-const paginasConAccionesEnCabecera: readonly string[] = ['movements', 'calendar', 'accounts', 'people', 'portfolio'];
+const paginasConAccionesEnCabecera: readonly string[] = [
+  'movements',
+  'calendar',
+  'accounts',
+  'people',
+  'portfolio',
+  'planning',
+  'reports',
+  'notifications',
+];
 
 @Component({
   imports: [

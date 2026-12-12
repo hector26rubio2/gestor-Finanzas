@@ -1,4 +1,4 @@
-@if (movil()) {
+@if (enCompacto()) {
 <fin-vistas-guardadas
   data-tour="explorador-guardado"
   tipo="reporte"
@@ -224,16 +224,22 @@
 
 <section class="grid grid-cols-2 gap-3.5 max-[900px]:grid-cols-1">
   @for (vista of vistas(); track vista.id; let primero = $first, ultimo = $last) {
-  <article hlmCard class="min-w-0 gap-2 p-4" [class.col-span-full]="vista.wide">
-    <header class="flex items-center gap-2" [class.flex-wrap]="!movil()">
+  <article
+    hlmCard
+    class="min-w-0 gap-2 p-4"
+    [class.col-span-full]="vista.wide"
+    [class.border-0]="tableta()"
+    [class.shadow-card]="tableta()"
+  >
+    <header class="flex items-center gap-2" [class.flex-wrap]="!enCompacto()">
       <h2
         class="min-w-0 flex-1 truncate"
-        [class]="movil() ? 'text-base font-bold' : 'text-sm font-semibold'"
+        [class]="enCompacto() ? 'text-base font-bold' : 'text-sm font-semibold'"
         [attr.title]="vista.title"
       >
         {{ vista.title }}
       </h2>
-      @if (movil()) {
+      @if (enCompacto()) {
       <ng-template #menuDeTarjeta>
         <div hlmDropdownMenu class="min-w-[220px]" data-slot="menu-de-tarjeta">
           @for (item of acciones(vista, primero, ultimo); track item.accion) {
@@ -338,7 +344,7 @@
     @if (movimientos().length) {
     <fin-chart
       [option]="opcionDeVista(vista)"
-      [height]="movil() ? altoMovil(vista) : vista.wide ? 320 : 280"
+      [height]="movil() ? altoMovil(vista) : tableta() ? altoEnTableta(vista) : vista.wide ? 320 : 280"
       [tablaForzada]="forzarTabla(vista)"
       [tablaCompacta]="movil()"
       [ariaLabel]="vista.title"

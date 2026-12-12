@@ -6,7 +6,7 @@ import { ReportsFachada } from '../reports-fachada';
   selector: 'fin-detalle-de-reportes',
   template: `
     <h2 class="mb-3 text-base font-semibold">{{ i18n.t('reports.detail.title') }}</h2>
-    <div class="grid grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 gap-6 min-[1024px]:grid-cols-2">
       <table class="w-full text-sm tabular-nums">
         <caption class="sr-only">
           {{
