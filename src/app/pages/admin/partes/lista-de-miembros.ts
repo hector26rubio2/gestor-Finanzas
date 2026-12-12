@@ -42,6 +42,7 @@ import { FilaDeMiembroComponent } from './fila-de-miembro';
     </ul>
     @if (store.usersTotal() > store.usersSize) {
       <fin-pager
+        [compactoEnMovil]="true"
         [page]="store.usersPage()"
         [size]="store.usersSize"
         [total]="store.usersTotal()"

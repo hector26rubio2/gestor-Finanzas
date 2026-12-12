@@ -97,6 +97,7 @@ import { UserSheetComponent } from './user-sheet';
       </app-admin-grid>
       @if (store.usersTotal() > store.usersSize) {
         <fin-pager
+          [compactoEnMovil]="true"
           class="border-t border-border px-5 py-3"
           [page]="store.usersPage()"
           [size]="store.usersSize"

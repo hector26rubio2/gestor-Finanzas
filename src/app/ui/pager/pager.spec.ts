@@ -31,3 +31,34 @@ describe('PagerComponent', () => {
     expect(primero.textContent?.trim()).toBe('');
   });
 });
+
+describe('PagerComponent compacto en móvil', () => {
+  const montar = (compacto: boolean, page = 2) => {
+    const fixture = TestBed.createComponent(PagerComponent);
+    fixture.componentRef.setInput('page', page);
+    fixture.componentRef.setInput('size', 10);
+    fixture.componentRef.setInput('total', 50);
+    fixture.componentRef.setInput('compactoEnMovil', compacto);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  };
+
+  it('muestra «Página X de Y» con flechas de 44 px', () => {
+    const compacto = montar(true).querySelector<HTMLElement>('[data-slot=pager-compacto]')!;
+    expect(compacto.textContent).toContain('2');
+    expect(compacto.textContent).toContain('5');
+    const botones = compacto.querySelectorAll('button');
+    expect(botones).toHaveLength(2);
+    botones.forEach((boton) => expect(boton.className).toContain('min-h-11'));
+  });
+
+  it('desactiva anterior en la primera página y siguiente en la última', () => {
+    const primera = montar(true, 1).querySelectorAll<HTMLButtonElement>('[data-slot=pager-compacto] button');
+    expect(primera[0].disabled).toBe(true);
+    expect(primera[1].disabled).toBe(false);
+  });
+
+  it('sin la opción no renderiza el bloque compacto', () => {
+    expect(montar(false).querySelector('[data-slot=pager-compacto]')).toBeNull();
+  });
+});

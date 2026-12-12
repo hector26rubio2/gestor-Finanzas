@@ -17,6 +17,7 @@ import { UiOption, UiSelectComponent } from '@ui/select';
 import { AdminLabels } from '@pages/admin/admin-labels';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminGridComponent } from '@pages/admin/panel/admin-grid';
+import { agruparPorDia } from '@pages/admin/panel/agrupar-por-dia';
 import { AUDIT_ACTIONS, AUDIT_ENTITIES, endOfDayIso, prettyJson, startOfDayIso } from './audit-catalog';
 import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
 
@@ -185,6 +186,7 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
       />
       @if (auditoria.total() > auditoria.size()) {
         <fin-pager
+          [compactoEnMovil]="true"
           class="border-t border-border px-1 py-3 min-[600px]:hidden"
           [page]="auditoria.page()"
           [size]="auditoria.size()"
@@ -309,14 +311,17 @@ export class AuditTabComponent {
   );
 
   readonly filasMovil = computed<readonly FilaMovilAdmin[]>(() =>
-    this.auditoria.events().map((event) => ({
-      id: event.id,
-      titulo: this.labels.auditAction(event.action),
-      subtitulo: `${this.actorName(event)} · ${this.labels.dateTime(event.createdAt)}`,
-      icono: 'list',
-      chip: this.labels.auditEntity(event.entityType),
-      tono: 'neutro',
-    })),
+    agruparPorDia(this.auditoria.events(), new Date()).flatMap((grupo) =>
+      grupo.elementos.map((event) => ({
+        id: event.id,
+        titulo: this.labels.auditAction(event.action),
+        subtitulo: `${this.actorName(event)} · ${this.labels.time(event.createdAt)}`,
+        icono: 'list' as const,
+        chip: this.labels.auditEntity(event.entityType),
+        tono: 'neutro' as const,
+        grupo: this.labels.dayHeading(grupo.relativo, grupo.fechaIso),
+      })),
+    ),
   );
 
   abrirEvento(id: string): void {

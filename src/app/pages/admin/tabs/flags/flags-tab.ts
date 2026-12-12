@@ -225,6 +225,7 @@ import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
         </div>
       </fin-zona-de-carga>
       <fin-pager
+        [compactoEnMovil]="true"
         class="border-t border-border px-5 py-3"
         [page]="pagina()"
         [size]="tamano"

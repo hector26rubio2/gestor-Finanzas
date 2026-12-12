@@ -79,6 +79,7 @@ import { AdminErrorsStore } from '@pages/admin/stores/admin-errors.store';
       />
       @if (errores.total() > errores.size()) {
         <fin-pager
+          [compactoEnMovil]="true"
           class="border-t border-border px-1 py-3 min-[600px]:hidden"
           [page]="errores.page()"
           [size]="errores.size()"

@@ -111,6 +111,7 @@ import { ApiAdminUser } from '@core/api';
     </div>
     @if (store.usersTotal() > store.usersSize) {
       <fin-pager
+        [compactoEnMovil]="true"
         class="border-t border-border px-4 py-2.5"
         [page]="store.usersPage()"
         [size]="store.usersSize"

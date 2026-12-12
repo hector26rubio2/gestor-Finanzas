@@ -177,6 +177,7 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
       </app-admin-grid>
       @if (store.rolesTotal() > store.rolesSize) {
         <fin-pager
+          [compactoEnMovil]="true"
           class="border-t border-border px-5 py-3"
           [page]="store.rolesPage()"
           [size]="store.rolesSize"

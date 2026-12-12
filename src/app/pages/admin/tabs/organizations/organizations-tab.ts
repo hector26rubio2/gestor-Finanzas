@@ -323,8 +323,8 @@ export class OrganizationsTabComponent {
     this.visibleOrganizations().map((org) => ({
       id: org.id,
       titulo: org.name,
-      subtitulo: `${org.slug} · ${org.baseCurrency} · ${this.i18n.t('admin.organizations.memberCount', { count: org.memberCount })}`,
-      subtituloCompleto: true,
+      subtitulo: `${org.baseCurrency} · ${this.i18n.t('admin.organizations.memberCount', { count: org.memberCount })}`,
+      identificador: org.slug,
       icono: 'organization',
       chip: this.store.isDefaultOrganization(org)
         ? this.i18n.t('admin.organizations.defaultBadge')
