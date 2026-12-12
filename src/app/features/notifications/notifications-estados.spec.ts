@@ -42,7 +42,8 @@ async function montar(transport: TransportFalso) {
   return montado;
 }
 
-const titulos = () => [...document.body.querySelectorAll('li h3')].map((h) => h.textContent?.trim());
+const titulos = () =>
+  [...document.body.querySelectorAll('li h3, li [data-slot="titulo-de-aviso"]')].map((h) => h.textContent?.trim());
 const boton = (testid: string) => document.body.querySelector<HTMLButtonElement>(`[data-testid="${testid}"]`);
 
 describe('Notificaciones: paginación, carga y error', () => {

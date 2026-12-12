@@ -42,23 +42,56 @@
           class="grid divide-y divide-border overflow-hidden rounded-card bg-card"
           [class]="movil() ? 'shadow-card' : 'border border-border'"
         >
-          @for (n of grupo.elementos; track n.id) {
-          <li class="flex items-start gap-3.5 px-4 py-3.5 transition-colors hover:bg-accent/40" [class.gap-3]="movil()">
-            @if (movil()) {
-            <span
-              data-slot="punto-no-leido"
-              class="mt-4 size-2 flex-none rounded-full"
-              [class]="n.read ? 'bg-transparent' : 'bg-primary'"
-              aria-hidden="true"
-            ></span>
-            }
+          @for (n of grupo.elementos; track n.id) { @if (movil()) {
+          <li data-slot="aviso-movil">
+            <button
+              type="button"
+              class="flex min-h-14 w-full items-start gap-3 px-4 py-3 text-start transition-colors hover:bg-accent/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+              (click)="f.abrirAviso(n.id)"
+            >
+              <span
+                class="grid size-10 flex-none place-items-center rounded-card [--icon-size:18px]"
+                [class]="f.presentacion(n).tono"
+                aria-hidden="true"
+              >
+                <fin-icon [name]="f.icono(n)" />
+              </span>
+              <span class="grid min-w-0 flex-1 gap-0.5">
+                <span class="flex items-baseline justify-between gap-x-3">
+                  <span
+                    data-slot="titulo-de-aviso"
+                    class="truncate text-sm"
+                    [class]="n.read ? 'font-medium text-muted-foreground' : 'font-semibold text-foreground'"
+                    >{{ n.title }}</span
+                  >
+                  <time
+                    class="flex-none text-xs text-muted-foreground tabular-nums"
+                    [attr.datetime]="n.createdAt"
+                    [title]="f.fechaCompleta(n) + ' · ' + f.cuando(n)"
+                  >
+                    {{ f.hora(n) }}
+                  </time>
+                </span>
+                <span class="line-clamp-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">{{ n.detail }}</span>
+              </span>
+              @if (!n.read) {
+              <span data-slot="punto-no-leido" class="mt-4 size-2.5 flex-none rounded-full bg-primary"
+                ><span class="sr-only">{{ i18n.t('notifications.state.unread') }}</span></span
+              >
+              } @else {
+              <span class="sr-only">{{ i18n.t('notifications.state.read') }}</span>
+              }
+            </button>
+          </li>
+          } @else {
+          <li class="flex items-start gap-3.5 px-4 py-3.5 transition-colors hover:bg-accent/40">
             <span
               class="relative grid size-10 flex-none place-items-center rounded-card [--icon-size:18px]"
               [class]="n.read ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary'"
               aria-hidden="true"
             >
               <fin-icon [name]="f.icono(n)" />
-              @if (!n.read && !movil()) {
+              @if (!n.read) {
               <span
                 data-slot="punto-no-leido"
                 class="absolute -end-1 -top-1 size-2.5 rounded-full bg-primary ring-2 ring-card"
@@ -93,10 +126,7 @@
                   {{ f.hora(n) }}<span class="sr-only"> · {{ f.cuando(n) }}</span>
                 </time>
               </div>
-              <p
-                class="text-sm text-muted-foreground [overflow-wrap:anywhere]"
-                [class.line-clamp-2]="resumida() || movil()"
-              >
+              <p class="text-sm text-muted-foreground [overflow-wrap:anywhere]" [class.line-clamp-2]="resumida()">
                 {{ n.detail }}
               </p>
             </div>
@@ -116,7 +146,7 @@
             </button>
             }
           </li>
-          }
+          } }
         </ul>
       </section>
       } @if (f.restantes() > 0) {
@@ -134,7 +164,8 @@
     </div>
     <fin-empty
       finVacio
-      class="rounded-card border border-dashed border-border bg-card"
+      [class]="movil() ? '' : 'rounded-card border border-dashed border-border bg-card'"
+      [destacado]="movil()"
       icon="notifications"
       [title]="i18n.t('notifications.empty.title')"
       [detail]="f.filtro() === 'unread' ? i18n.t('notifications.emptyUnread') : i18n.t('notifications.empty')"

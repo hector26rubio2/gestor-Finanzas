@@ -1,1 +1,8 @@
 <fin-notificaciones-lista [movil]="true" />
+<fin-hoja
+  [abierta]="f.avisoAbierto() !== null"
+  [titulo]="i18n.t('notifications.sheet.title')"
+  (abiertaChange)="alCambiarHoja($event)"
+>
+  <fin-notificaciones-detalle [movil]="true" [aviso]="f.avisoAbierto()" />
+</fin-hoja>

@@ -274,6 +274,7 @@
           size="icon"
           routerLink="/notifications"
           class="relative size-11 rounded-full max-[599px]:border-0 max-[599px]:bg-transparent"
+          [class]="ocultarCampanaMovil() ? 'max-[599px]:hidden' : ''"
           data-tour="notificaciones"
           ><fin-icon name="notifications" class="[--icon-size:20px]" /><span class="sr-only"
             >{{ store.unread() ? i18n.t('nav.notificationsUnread', { count: store.unread() }) :

@@ -1,4 +1,71 @@
-@if (f.seleccionada(); as n) {
+@if (actual(); as n) { @if (movil()) {
+<article class="grid gap-4" data-slot="aviso-detalle" aria-live="polite">
+  <div class="flex items-center gap-3">
+    <span
+      class="grid size-12 flex-none place-items-center rounded-card [--icon-size:22px]"
+      [class]="presentacion()?.tono"
+      aria-hidden="true"
+      ><fin-icon [name]="f.icono(n)"
+    /></span>
+    <span
+      class="rounded-full px-3 py-1 text-xs font-semibold"
+      [class]="n.read ? 'bg-muted text-muted-foreground' : 'bg-accent text-primary'"
+      >{{ f.i18n.t(n.read ? 'notifications.state.read' : 'notifications.state.unread') }}</span
+    >
+    @if (f.puedeMarcar) {
+    <ng-template #opcionesDelAviso>
+      <div hlmDropdownMenu class="min-w-[220px]" data-slot="menu-de-aviso">
+        @if (n.read) {
+        <button
+          hlmDropdownMenuItem
+          type="button"
+          class="min-h-11"
+          [disabled]="f.marcando().has(n.id)"
+          (triggered)="f.marcarNoLeida(n.id)"
+        >
+          <fin-icon name="undo" /> {{ f.i18n.t('notifications.markUnreadButton') }}
+        </button>
+        } @else {
+        <button
+          hlmDropdownMenuItem
+          type="button"
+          class="min-h-11"
+          [disabled]="f.marcando().has(n.id)"
+          (triggered)="f.mark(n.id)"
+        >
+          <fin-icon name="check" /> {{ f.i18n.t('notifications.markReadButton') }}
+        </button>
+        }
+      </div>
+    </ng-template>
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon"
+      data-slot="opciones-de-aviso"
+      class="ms-auto size-11 flex-none rounded-full text-primary hover:bg-accent"
+      aria-haspopup="menu"
+      [attr.aria-label]="f.i18n.t('notifications.options')"
+      [hlmDropdownMenuTrigger]="opcionesDelAviso"
+      align="end"
+    >
+      <fin-icon name="more" class="[--icon-size:20px]" />
+    </button>
+    }
+  </div>
+  <div class="grid gap-1">
+    <h3 class="text-lg font-bold break-words">{{ n.title }}</h3>
+    <time class="text-xs text-muted-foreground" [attr.datetime]="n.createdAt">{{ f.fechaCompleta(n) }}</time>
+  </div>
+  <p class="whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere]">{{ n.detail }}</p>
+  @if (etiquetaDeOrigen(); as etiqueta) {
+  <button hlmBtn type="button" class="min-h-11 w-full" data-slot="ir-al-origen" (click)="irAlOrigen()">
+    {{ etiqueta }}
+  </button>
+  }
+</article>
+} @else {
 <article class="grid gap-5 rounded-card border border-border bg-card p-6" data-slot="aviso-detalle" aria-live="polite">
   <div class="flex items-center gap-3">
     <span class="grid size-12 place-items-center rounded-xl bg-primary/10 text-primary"
@@ -20,7 +87,7 @@
     {{ f.i18n.t('notifications.markReadButton') }}</button
   >}
 </article>
-} @else {
+} } @else {
 <fin-empty
   icon="notifications"
   [title]="f.i18n.t('notifications.empty.title')"

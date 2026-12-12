@@ -8,12 +8,17 @@ import { IconComponent, IconName } from '@ui/icon/icon';
   imports: [HlmEmptyImports, IconComponent],
   host: { class: 'block' },
   template: `
-    <div hlmEmpty class="min-h-[180px] max-[599px]:min-h-0 max-[599px]:gap-2 max-[599px]:px-4 max-[599px]:py-6">
+    <div
+      hlmEmpty
+      class="min-h-[180px] max-[599px]:min-h-0 max-[599px]:gap-2 max-[599px]:px-4"
+      [class]="destacado() ? 'max-[599px]:py-14' : 'max-[599px]:py-6'"
+    >
       <div hlmEmptyHeader>
         <div
           hlmEmptyMedia
           variant="icon"
-          class="size-12 rounded-full bg-accent text-primary max-[599px]:mb-0 max-[599px]:size-10"
+          class="size-12 rounded-full bg-accent text-primary max-[599px]:mb-0"
+          [class]="destacado() ? 'max-[599px]:size-16 max-[599px]:[--icon-size:28px]' : 'max-[599px]:size-10'"
         >
           <fin-icon [name]="icon()" />
         </div>
@@ -28,5 +33,6 @@ export class EmptyStateComponent {
   readonly i18n = inject(I18nService);
   readonly icon = input<IconName>('dashboard');
   readonly title = input(this.i18n.t('emptyState.defaultTitle'));
+  readonly destacado = input(false);
   readonly detail = input(this.i18n.t('emptyState.defaultDetail'));
 }

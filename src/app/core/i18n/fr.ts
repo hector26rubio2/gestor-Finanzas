@@ -2340,6 +2340,13 @@ export default {
   'notifications.loadError': 'Impossible de charger les notifications.',
   'notifications.retry': 'Réessayer',
   'notifications.showMore': 'Afficher plus ({n} restantes)',
+  'notifications.markAll': 'Tout marquer comme lu',
+  'notifications.options': 'Options des notifications',
+  'notifications.markUnreadButton': 'Marquer comme non lue',
+  'notifications.sheet.title': 'Notification',
+  'notifications.origin.vencimiento': 'Ouvrir le calendrier',
+  'notifications.origin.deuda': 'Ouvrir personnes et dettes',
+  'notifications.origin.presupuesto': 'Ouvrir la planification',
   'people.otherCurrencies.notice':
     'Certaines dettes sont dans une autre devise et ne sont pas comprises dans les totaux ci-dessus.',
   'people.otherCurrencies.line': '{currency} : on vous doit {owed} · vous devez {owing}',
