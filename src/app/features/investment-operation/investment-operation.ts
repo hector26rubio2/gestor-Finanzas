@@ -6,12 +6,15 @@ import { INVESTMENT_OPERATION } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session';
 import { AppStore, CAPABILITIES, CatalogCommands } from '@core/state';
+import { ChipsDeCuentaComponent } from '@features/movement-form/core-fields/chips-de-cuenta';
+import { FechaConChipsComponent } from '@features/movement-form/fecha-con-chips';
 import { DateFieldComponent } from '@ui/date-field';
 import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';
 import { MontoInputDirective } from '@ui/monto-input';
 import { NumericInputDirective } from '@ui/numeric-input';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
+import { Pantalla } from '@ui/pantalla';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { type DatosDeOperacion, esquemaDeOperacion } from './investment-operation.schema';
 
@@ -27,7 +30,9 @@ const TIPOS: readonly (readonly [number, string])[] = [
 @Component({
   selector: 'fin-investment-operation',
   imports: [
+    ChipsDeCuentaComponent,
     DateFieldComponent,
+    FechaConChipsComponent,
     FieldComponent,
     FormField,
     FormRoot,
@@ -47,6 +52,8 @@ export class InvestmentOperationComponent {
   private readonly commands = inject(CatalogCommands);
   readonly store = inject(AppStore);
   readonly i18n = inject(I18nService);
+  private readonly pantalla = inject(Pantalla);
+  readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
   readonly error = signal('');
   readonly investmentId = this.store.form()?.targetId ?? '';
   readonly investment = computed(() => this.store.data().investments.find((item) => item.id === this.investmentId));
@@ -82,6 +89,14 @@ export class InvestmentOperationComponent {
       .accounts.filter((account) => account.type !== 'credit' && account.currency === this.currency())
       .map((account) => ({ value: account.id, label: account.name })),
   ]);
+
+  elegirTipo(tipo: string): void {
+    this.modelo.update((modelo) => ({ ...modelo, type: tipo }));
+  }
+
+  elegirFecha(fecha: string): void {
+    this.modelo.update((modelo) => ({ ...modelo, date: fecha }));
+  }
 
   mensaje(campo: FieldTree<unknown>): string {
     const estado = campo();

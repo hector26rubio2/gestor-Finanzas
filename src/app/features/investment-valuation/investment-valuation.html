@@ -1,8 +1,44 @@
 <fin-overlay [title]="i18n.t('form.investment.valuation.title')" mode="formulario" (closed)="store.form.set(null)">
-  <form
-    class="grid grid-cols-2 gap-4 max-[500px]:grid-cols-1 compacto:[&_[hlmField]]:rounded-card compacto:[&_[hlmField]]:bg-background compacto:[&_[hlmField]]:p-3"
-    [formRoot]="formulario"
-  >
+  <form class="grid grid-cols-2 gap-4 max-[500px]:grid-cols-1" [formRoot]="formulario">
+    @if (movil()) {
+    <div
+      class="rounded-card bg-accent p-4 [&_label]:items-center [&_[role=alert]]:text-center"
+      data-slot="monto-destacado"
+    >
+      <fin-field
+        data-tour="form-valorizacion-valor"
+        [label]="i18n.t('form.investment.valuation.field.value')"
+        [error]="mensaje(formulario.value)"
+      >
+        <span class="flex min-w-0 items-baseline justify-center gap-2">
+          <span class="text-sm font-medium text-muted-foreground" data-slot="moneda-del-monto">{{ currency() }}</span>
+          <input
+            hlmInput
+            finMonto
+            placeholder="0"
+            class="h-14 w-auto max-w-full min-w-[1ch] border-0! bg-transparent! p-0 text-center text-4xl! font-bold! tabular-nums shadow-none! [field-sizing:content] focus-visible:ring-0!"
+            [formField]="formulario.value"
+            [attr.aria-label]="i18n.t('form.investment.valuation.field.value')"
+          />
+        </span>
+      </fin-field>
+    </div>
+    <fin-fecha-con-chips
+      data-tour="form-valorizacion-fecha"
+      [etiqueta]="i18n.t('form.investment.valuation.field.date')"
+      [hoy]="store.hoy()"
+      [valor]="modelo().date"
+      [error]="mensaje(formulario.date)"
+      (elegida)="elegirFecha($event)"
+    />
+    <fin-chips-de-cuenta
+      data-tour="form-valorizacion-fuente"
+      [etiqueta]="i18n.t('form.investment.valuation.field.source')"
+      [opciones]="sourceOptions()"
+      [valor]="modelo().source"
+      (elegida)="elegirFuente($event)"
+    />
+    } @else {
     <fin-field
       data-tour="form-valorizacion-fecha"
       [label]="i18n.t('form.investment.valuation.field.date')"
@@ -29,6 +65,7 @@
         [ariaLabel]="i18n.t('form.investment.valuation.field.source')"
       />
     </fin-field>
+    }
     <fin-field data-tour="form-valorizacion-referencia" [label]="i18n.t('form.investment.valuation.field.reference')">
       <input
         hlmInput
