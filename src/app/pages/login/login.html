@@ -1,5 +1,7 @@
-@if (compacta()) {
-<main [class]="claseDeLaPagina()" [attr.data-slot]="tableta() ? 'login-tableta' : 'login-movil'">
+@if (tableta()) {
+<app-login-tableta />
+} @else if (compacta()) {
+<main [class]="claseDeLaPagina()" data-slot="login-movil">
   <div [class]="claseDeLaTarjeta()">
     <header class="flex flex-col gap-1 pt-4">
       <b class="mb-5 flex items-center gap-2 text-xl text-primary"><fin-logo class="text-2xl" /> Finanzas</b>

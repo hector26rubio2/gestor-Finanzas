@@ -37,13 +37,14 @@ describe('pantalla de acceso', () => {
 
   const montar = async (
     transport: TransportFalso,
-    opciones: { returnUrl?: string; movil?: boolean; tableta?: boolean } = {},
+    opciones: { returnUrl?: string; movil?: boolean; tableta?: boolean; tabletaHorizontal?: boolean } = {},
   ): Promise<Montado> => {
     const resultado = pruebaRender(LoginComponent, {
       transport,
       providers: [
         ...(opciones.movil ? [pantallaDe('compacto')] : []),
         ...(opciones.tableta ? [pantallaDe('medio')] : []),
+        ...(opciones.tabletaHorizontal ? [pantallaDe('amplio')] : []),
         provideRouter([]) as unknown as Provider, // EnvironmentProviders no entra en el Provider[] del harness
         { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.prueba.test' } },
       ],
@@ -406,22 +407,32 @@ describe('pantalla de acceso', () => {
   });
 
   describe('tableta', () => {
-    it('muestra una tarjeta centrada con el estilo móvil y los chips de idioma y tema', async () => {
-      const montado = await montar(
-        new TransportFalso().responder(METODOS, { body: { google: true, password: true } }),
-        {
-          tableta: true,
-        },
-      );
+    const METODOS_DE_PRUEBA = { body: { google: true, password: true } };
+
+    it('vertical: tarjeta centrada ancha con la marca arriba, idioma y tema como selectores', async () => {
+      const montado = await montar(new TransportFalso().responder(METODOS, METODOS_DE_PRUEBA), { tableta: true });
       await montado.espera();
       const pantalla = montado.pantalla();
 
       expect(pantalla.querySelector('[data-slot="login-tableta"]')).not.toBeNull();
       expect(pantalla.querySelector('[data-slot="login-movil"]')).toBeNull();
-      expect(pantalla.querySelector('[data-slot="login-tableta"] > div')?.className).toContain('max-w-[27.5rem]');
+      expect(pantalla.querySelector('[data-slot="marca-de-login"]')).toBeNull();
+      expect(pantalla.querySelector('[data-slot="formulario-de-login"]')?.className).toContain('max-w-[34rem]');
       expect(pantalla.querySelector('button[type="submit"]')?.textContent).toContain('Entrar');
       expect(pantalla.querySelector('a.api-login svg')).not.toBeNull();
-      expect(pantalla.querySelectorAll('fin-select').length).toBe(0);
+      expect(pantalla.querySelectorAll('[data-slot="idioma-y-tema"] fin-select').length).toBe(2);
+    });
+
+    it('horizontal: dos paneles con la marca a la izquierda y el formulario a la derecha', async () => {
+      const montado = await montar(new TransportFalso().responder(METODOS, METODOS_DE_PRUEBA), {
+        tabletaHorizontal: true,
+      });
+      await montado.espera();
+      const pantalla = montado.pantalla();
+
+      expect(pantalla.querySelector('[data-slot="marca-de-login"]')).not.toBeNull();
+      expect(pantalla.querySelector('[data-slot="formulario-de-login"] button[type="submit"]')).not.toBeNull();
+      expect(pantalla.querySelector('[data-slot="login-movil"]')).toBeNull();
     });
   });
 });
