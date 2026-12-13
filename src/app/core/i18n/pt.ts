@@ -3465,4 +3465,6 @@ export default {
   'preferences.categories.tabsAria': 'Tipo de categoria',
   'movements.tablet.duplicate': 'Duplicar',
   'movements.tablet.detail.label': 'Detalhe do lançamento',
+  'accounts.tablet.detail.label': 'Detalhe da conta',
+  'accounts.tablet.chart.title': 'Saldo recente',
 } as const;

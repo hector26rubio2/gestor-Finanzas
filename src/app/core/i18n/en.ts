@@ -3466,4 +3466,6 @@ export default {
   'preferences.categories.tabsAria': 'Category type',
   'movements.tablet.duplicate': 'Duplicate',
   'movements.tablet.detail.label': 'Transaction details',
+  'accounts.tablet.detail.label': 'Account detail',
+  'accounts.tablet.chart.title': 'Recent balance',
 } as const;

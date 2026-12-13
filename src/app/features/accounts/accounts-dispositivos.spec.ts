@@ -7,7 +7,7 @@ import { todayIso } from '@core/utils/dates';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
-import { Dispositivo, Pantalla, TamanoDePantalla } from '@ui/pantalla';
+import { Dispositivo, Pantalla, TamanoDePantalla, orientacionDe } from '@ui/pantalla';
 import { AccountsTabComponent } from './accounts-tab';
 
 const CUENTAS: Account[] = [
@@ -29,13 +29,20 @@ const MOVIMIENTOS = (hoy: string): Movement[] => [
   },
 ];
 
-async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
+async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisado = false) {
   const montado = pruebaRender(AccountsTabComponent, {
     session: sesionDe().conCapacidad(P.cuentas.ver, P.movimientos.ver),
     data: datosDe({ accounts: CUENTAS, movements: MOVIMIENTOS(todayIso()) }),
     providers: [
       provideRouter([]) as unknown as Provider,
-      { provide: Pantalla, useValue: { tamano: signal(tamano), dispositivo: signal(dispositivo) } },
+      {
+        provide: Pantalla,
+        useValue: {
+          tamano: signal(tamano),
+          dispositivo: signal(dispositivo),
+          orientacion: signal(orientacionDe(tamano, apaisado)),
+        },
+      },
     ],
   });
   montado.cambios();
@@ -147,33 +154,49 @@ describe('Cuentas por dispositivo', () => {
     expect(document.body.querySelector('fin-cuentas-detalle')).toBeNull();
   });
 
-  it('tableta vertical: héroe, cuatro indicadores, tarjetas de dos por vista y lista a lo ancho con detalle en hoja', async () => {
-    const { raiz, hay, cambios } = await montar('medio', 'tableta');
+  it('tableta vertical: héroe, cuatro indicadores, rejilla de tarjetas de cuenta y panel lateral al tocar', async () => {
+    const { raiz, hay, cambios, store } = await montar('medio', 'tableta');
 
     expect(hay('cuentas-tableta')).toBe(true);
+    expect(raiz.querySelector('[data-orientacion]')?.getAttribute('data-orientacion')).toBe('vertical');
     expect(hay('saldo-total')).toBe(true);
     expect(raiz.querySelectorAll('[data-slot="indicadores"] fin-indicador')).toHaveLength(4);
-    const carrusel = raiz.querySelector(
-      '[data-slot="carrusel-de-tarjetas"] [data-slot="carrusel-pista"]',
-    ) as HTMLElement;
-    expect(carrusel.style.getPropertyValue('--fin-por-vista')).toBe('2');
-    expect(hay('lista-de-cuentas')).toBe(true);
-    expect(raiz.querySelector('[data-slot="cuentas-tableta"] fin-cuentas-detalle')).toBeNull();
-    expect(raiz.querySelector('table')).toBeNull();
+    expect(hay('cuentas-vertical')).toBe(true);
+    expect(hay('cuentas-horizontal')).toBe(false);
+    expect(raiz.querySelectorAll('[data-slot="tarjeta-de-cuenta-tableta"]')).toHaveLength(3);
+    expect(raiz.querySelector('fin-carrusel-paginas')).toBeNull();
+    expect(raiz.querySelector('fin-hoja')).toBeNull();
+    expect(hay('panel-lateral')).toBe(false);
     (raiz.querySelector('[data-slot="fila-de-cuenta"]') as HTMLButtonElement).click();
     cambios();
-    expect(document.body.querySelector('[data-slot="hoja-contenido"] fin-cuentas-detalle')).not.toBeNull();
+    expect(hay('panel-lateral')).toBe(true);
+    expect(raiz.querySelector('[data-slot="panel-lateral"]')?.getAttribute('role')).toBe('region');
+    expect(raiz.querySelector('[data-slot="panel-lateral"] [data-slot="saldo-grande"]')).not.toBeNull();
+    expect(store.inspector()).toBeNull();
+    (raiz.querySelector('[data-slot="cerrar-detalle"]') as HTMLButtonElement).click();
+    cambios();
+    expect(hay('panel-lateral')).toBe(false);
   });
 
-  it('tableta horizontal: tres tarjetas por vista y lista con detalle lado a lado', async () => {
-    const { raiz, hay } = await montar('amplio', 'tableta');
+  it('tableta horizontal: lista maestra agrupada por tipo y detalle persistente con la primera cuenta', async () => {
+    const { raiz, hay, cambios, store } = await montar('amplio', 'tableta');
+    cambios();
 
-    const carrusel = raiz.querySelector(
-      '[data-slot="carrusel-de-tarjetas"] [data-slot="carrusel-pista"]',
-    ) as HTMLElement;
-    expect(carrusel.style.getPropertyValue('--fin-por-vista')).toBe('3');
-    expect(hay('lista-de-cuentas')).toBe(true);
-    expect(hay('detalle-de-cuenta')).toBe(true);
+    expect(raiz.querySelector('[data-orientacion]')?.getAttribute('data-orientacion')).toBe('horizontal');
+    expect(hay('cuentas-horizontal')).toBe(true);
+    expect(hay('cuentas-vertical')).toBe(false);
+    expect(raiz.querySelectorAll('[data-slot="grupo-de-cuentas"]').length).toBeGreaterThanOrEqual(2);
+    expect(raiz.querySelectorAll('[data-slot="fila-de-cuenta"]')).toHaveLength(3);
+    const detalle = raiz.querySelector('[data-slot="zona-detalle"]')!;
+    expect(detalle.getAttribute('role')).toBe('region');
+    expect(detalle.querySelector('[data-slot="saldo-grande"]')).not.toBeNull();
+    expect(store.accountFilter()).not.toBe('all');
+    const filas = raiz.querySelectorAll<HTMLButtonElement>('[data-slot="fila-de-cuenta"]');
+    filas[filas.length - 1].click();
+    cambios();
+    expect(raiz.querySelectorAll('[aria-pressed="true"]')).toHaveLength(1);
+    expect(hay('panel-lateral')).toBe(false);
+    expect(store.inspector()).toBeNull();
   });
 
   it('tableta: las acciones de crear van al menú de la cabecera y no en filas de botones', async () => {

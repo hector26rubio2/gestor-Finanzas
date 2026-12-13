@@ -1,39 +1,33 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session';
 import { Account, AppStore, CAPABILITIES } from '@core/state';
 import { ponerAccionDeCabecera } from '@shared/header-actions.service';
-import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas';
-import { HojaComponent } from '@ui/hoja';
 import { Pantalla } from '@ui/pantalla';
 import { SaldoNoConfirmadoComponent } from '@ui/saldo-no-confirmado';
+import { SearchFieldComponent } from '@ui/search-field';
+import { UiSelectComponent } from '@ui/select';
 import { TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
 import { AccountsFachada } from '../accounts-fachada';
-import { DetalleDeCuentaComponent } from '../partes/detalle-de-cuenta';
-import { FilaDeCuentaComponent } from '../partes/fila-de-cuenta';
-import { FiltrosDeCuentasComponent } from '../partes/filtros-de-cuentas';
-import { GraficaDeFlujoComponent } from '../partes/grafica-de-flujo';
-import { GraficaDeSaldosComponent } from '../partes/grafica-de-saldos';
 import { IndicadoresDeCuentasComponent } from '../partes/indicadores-de-cuentas';
-import { TarjetaCreditoVisualComponent } from '../partes/tarjeta-credito-visual';
+import { CuentasTabletaDetalleComponent } from './tableta/cuentas-tableta-detalle';
+import { CuentasTabletaListaComponent } from './tableta/cuentas-tableta-lista';
+import { agruparCuentasPorTipo, idVigenteDeCuenta } from './tableta/cuentas-tableta-logica';
+import { CuentasTabletaTarjetaComponent } from './tableta/cuentas-tableta-tarjeta';
 
 @Component({
   selector: 'app-accounts-tableta',
   imports: [
-    NgTemplateOutlet,
-    CarruselPaginasComponent,
-    PaginaDirective,
-    HojaComponent,
+    FormsModule,
     SaldoNoConfirmadoComponent,
+    SearchFieldComponent,
     TarjetaDestacadaComponent,
-    DetalleDeCuentaComponent,
-    FilaDeCuentaComponent,
-    FiltrosDeCuentasComponent,
-    GraficaDeFlujoComponent,
-    GraficaDeSaldosComponent,
+    UiSelectComponent,
     IndicadoresDeCuentasComponent,
-    TarjetaCreditoVisualComponent,
+    CuentasTabletaDetalleComponent,
+    CuentasTabletaListaComponent,
+    CuentasTabletaTarjetaComponent,
   ],
   templateUrl: './accounts-tableta.html',
   host: { class: 'block min-w-0', 'data-slot': 'cuentas-tableta' },
@@ -44,8 +38,17 @@ export class AccountsTabletaComponent {
   private readonly store = inject(AppStore);
   private readonly capacidades = inject(CAPABILITIES);
   private readonly pantalla = inject(Pantalla);
-  protected readonly horizontal = computed(() => this.pantalla.tamano() === 'amplio');
-  protected readonly detalleAbierto = signal(false);
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panelLateral');
+  protected readonly orientacion = this.pantalla.orientacion;
+  protected readonly horizontal = computed(() => this.orientacion() === 'horizontal');
+  protected readonly panelAbierto = signal(false);
+  protected readonly grupos = computed(() =>
+    agruparCuentasPorTipo(this.fachada.filteredAccounts(), (cuenta) => this.fachada.store.balance(cuenta)),
+  );
+  protected readonly elegida = computed(() => {
+    const id = this.fachada.selectedAccountFilter();
+    return id === 'all' ? null : id;
+  });
 
   constructor() {
     ponerAccionDeCabecera(() =>
@@ -70,10 +73,35 @@ export class AccountsTabletaComponent {
           }
         : null,
     );
+    effect(() => {
+      if (!this.horizontal()) return;
+      const id = idVigenteDeCuenta(
+        this.fachada.filteredAccounts().map((cuenta) => cuenta.id),
+        this.elegida(),
+      );
+      if (id !== null && id !== this.elegida()) untracked(() => this.fachada.filterByAccount(id));
+    });
+    effect(() => {
+      if (this.panelAbierto()) queueMicrotask(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
+    });
   }
 
-  protected elegir(cuenta: Account): void {
-    this.fachada.elegirCuenta(cuenta.id);
-    if (!this.horizontal()) this.detalleAbierto.set(this.fachada.selectedAccountFilter() === cuenta.id);
+  protected elegirEnHorizontal(cuenta: Account): void {
+    if (this.elegida() !== cuenta.id) this.seleccionar(cuenta);
+  }
+
+  protected elegirEnVertical(cuenta: Account): void {
+    this.seleccionar(cuenta);
+    this.panelAbierto.set(true);
+  }
+
+  private seleccionar(cuenta: Account): void {
+    this.fachada.filterByAccount(cuenta.id);
+    this.store.cardPaymentMode.set(false);
+  }
+
+  protected cerrarPanel(): void {
+    this.panelAbierto.set(false);
+    this.fachada.filterByAccount('all');
   }
 }

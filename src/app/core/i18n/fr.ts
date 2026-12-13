@@ -3509,4 +3509,6 @@ export default {
   'preferences.categories.tabsAria': 'Type de catégorie',
   'movements.tablet.duplicate': 'Dupliquer',
   'movements.tablet.detail.label': 'Détail de l’opération',
+  'accounts.tablet.detail.label': 'Détail du compte',
+  'accounts.tablet.chart.title': 'Solde récent',
 } as const;

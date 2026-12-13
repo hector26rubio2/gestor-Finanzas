@@ -3488,4 +3488,6 @@ export default {
   'preferences.categories.tabsAria': 'Tipo de categoría',
   'movements.tablet.duplicate': 'Duplicar',
   'movements.tablet.detail.label': 'Detalle del movimiento',
+  'accounts.tablet.detail.label': 'Detalle de la cuenta',
+  'accounts.tablet.chart.title': 'Saldo reciente',
 } as const;

@@ -66,7 +66,7 @@ const ESCENAS = {
   },
   'filtros-abiertos': async (pagina) => {
     const boton = pagina.locator('[data-slot="abrir-filtros"]').first();
-    const riel = pagina.locator('[data-slot="riel-filtro"]:visible').nth(2);
+    const riel = pagina.locator('[data-slot="riel-filtro"]').filter({ visible: true }).nth(2);
     if (await boton.count()) await boton.click();
     else if (await riel.count()) await riel.click();
     else await pagina.locator('[data-slot="opcion-de-filtro"]').nth(5).click();
