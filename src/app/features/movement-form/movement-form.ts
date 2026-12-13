@@ -19,7 +19,7 @@ import { P } from '@core/session/permissions';
 import { CAPABILITIES, CapabilitiesProvider, AppStore, FEATURES } from '@core/state/store';
 import { PeopleStore, type DeudaConPersona } from '@features/people';
 import { LOAN_PRODUCT } from '@core/api/obligations.api';
-import { MovementCommands } from '@core/state/movement-commands';
+import { MovementCommands, type CondicionesDeCredito } from '@core/state/movement-commands';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
 import { Pantalla } from '@ui/pantalla';
 import { MovementCategoryFieldComponent } from './category-field/category-field';
@@ -174,6 +174,9 @@ export class MovementFormComponent {
     const id = this.obligacionVinculada();
     return id ? (this.people?.deudas() ?? []).find((deuda) => deuda.id === id) : undefined;
   });
+  readonly condicionesDeSoloLectura = computed(
+    () => !!this.model['id'] && !!this.obligacionVinculada() && !this.capabilities.allows(P.movimientos.crear),
+  );
   readonly masAbierto = signal(false);
 
   readonly types = computed<readonly SegmentedOption[]>(() =>
@@ -383,10 +386,45 @@ export class MovementFormComponent {
     if (campo) this.errores.limpiar(campo);
   }
 
+  private condicionesNuevas(): CondicionesDeCredito | null {
+    const deuda = this.deudaVinculada();
+    if (!deuda || !this.model.id || this.condicionesDeSoloLectura()) return null;
+    const tasa = this.model.monthlyRate;
+    const plazo = Number(this.model.termMonths);
+    const nuevas: CondicionesDeCredito = {
+      producto: this.model.loanProduct,
+      tasaMensual: tasa === undefined || tasa === null || !Number.isFinite(Number(tasa)) ? null : Number(tasa),
+      plazoMeses: plazo > 0 ? Math.round(plazo) : null,
+    };
+    const iguales =
+      PRODUCTOS_POR_CODIGO[deuda.producto ?? 0] === nuevas.producto &&
+      (deuda.tasaMensual ?? null) === nuevas.tasaMensual &&
+      (deuda.totalCuotas ?? null) === nuevas.plazoMeses;
+    return iguales ? null : nuevas;
+  }
+
+  private async guardarSoloCondiciones(condiciones: CondicionesDeCredito): Promise<void> {
+    await this.actions.run(
+      this.saveActionKey,
+      async () => {
+        await this.movementCommands.actualizarCondiciones(this.obligacionVinculada()!, condiciones);
+        this.store.form.set(null);
+      },
+      {
+        loading: this.i18n.t('form.movement.toast.loading'),
+        success: this.i18n.t('form.movement.toast.success'),
+        error: (error) => (error instanceof Error ? error.message : this.i18n.t('form.movement.error.saveFailed')),
+      },
+    );
+  }
+
   async submit() {
     try {
       this.error.set('');
       this.errores.definir({});
+      const condiciones = this.condicionesNuevas();
+      const original = this.model.id ? this.store.movimiento(this.model.id) : undefined;
+      if (condiciones && original?.loanRole) return await this.guardarSoloCondiciones(condiciones);
       const intencion = intencionDelFormulario(this.model, {
         moneda: this.visibility().showCurrency ? 'USD' : this.monedaDeCompra(),
         personaPorNombre: (nombre) => this.store.data().people.find((persona) => persona.name === nombre),
@@ -397,7 +435,11 @@ export class MovementFormComponent {
         this.error.set(invalido);
         return;
       }
-      await this.actions.run(this.saveActionKey, () => this.movementCommands.asentar(intencion), {
+      const guardar = async () => {
+        if (condiciones) await this.movementCommands.actualizarCondiciones(this.obligacionVinculada()!, condiciones);
+        await this.movementCommands.asentar(intencion);
+      };
+      await this.actions.run(this.saveActionKey, guardar, {
         loading: this.i18n.t('form.movement.toast.loading'),
         success: this.i18n.t('form.movement.toast.success'),
         error: (error) => (error instanceof Error ? error.message : this.i18n.t('form.movement.error.saveFailed')),

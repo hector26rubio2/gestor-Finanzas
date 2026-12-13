@@ -43,7 +43,7 @@
     [disabled]="soloLectura()"
   />
 </fin-field>
-@if (soloLectura() && cuotaActual() && model['termMonths']) {
+@if (cuotaActual() && model['termMonths']) {
 <p class="col-span-full text-sm font-medium" data-slot="cuota-actual" role="status">
   {{ i18n.t('form.movement.financing.current', { current: cuotaActual()!, total: model['termMonths'] }) }}
 </p>
