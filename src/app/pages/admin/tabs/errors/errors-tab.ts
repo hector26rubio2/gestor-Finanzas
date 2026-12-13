@@ -84,7 +84,7 @@ import { AdminErrorsStore } from '@pages/admin/stores/admin-errors.store';
       @if (errores.total() > errores.size()) {
         <fin-pager
           [compactoEnMovil]="true"
-          class="border-t border-border px-1 py-3 min-[1280px]:hidden"
+          class="border-t border-border px-1 py-3 min-[600px]:hidden"
           [page]="errores.page()"
           [size]="errores.size()"
           [total]="errores.total()"
@@ -93,7 +93,7 @@ import { AdminErrorsStore } from '@pages/admin/stores/admin-errors.store';
         />
       }
       <app-admin-grid
-        class="max-[1279.98px]:hidden"
+        class="max-[599.98px]:hidden"
         [cargando]="store.loading() || errores.cargando()"
         [hayDatos]="errores.items().length > 0"
         [columnas]="5"

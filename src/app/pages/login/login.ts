@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, forwardRef, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -16,6 +16,8 @@ import { Pantalla } from '@ui/pantalla';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { I18nService } from '@core/i18n';
 import { HojaDeOpcionesComponent } from './hoja-de-opciones';
+import { ACCESO_DE_LOGIN } from './dispositivos/login.token';
+import { LoginTabletaComponent } from './dispositivos/login-tableta';
 @Component({
   imports: [
     FormsModule,
@@ -24,9 +26,11 @@ import { HojaDeOpcionesComponent } from './hoja-de-opciones';
     HlmLabel,
     HojaDeOpcionesComponent,
     IconComponent,
+    LoginTabletaComponent,
     LogoComponent,
     UiSelectComponent,
   ],
+  providers: [{ provide: ACCESO_DE_LOGIN, useExisting: forwardRef(() => LoginComponent) }],
   templateUrl: './login.html',
 })
 export class LoginComponent {
@@ -39,7 +43,7 @@ export class LoginComponent {
   readonly i18n = inject(I18nService);
   readonly pantalla = inject(Pantalla);
   readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
-  readonly compacta = computed(() => this.tableta() || this.pantalla.dispositivo() === 'movil');
+  readonly compacta = computed(() => this.pantalla.dispositivo() === 'movil');
   readonly claseDeLaPagina = computed(() =>
     this.tableta()
       ? 'flex min-h-dvh flex-col items-center justify-center bg-background p-6'

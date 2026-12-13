@@ -1,4 +1,6 @@
-@if (enCompacto()) {
+@if (tableta()) {
+<app-explorador-tableta />
+} @else { @if (enCompacto()) {
 <fin-vistas-guardadas
   data-tour="explorador-guardado"
   tipo="reporte"
@@ -360,7 +362,7 @@
   }
 </section>
 
-@if (editando() !== undefined) {
+} @if (editando() !== undefined) {
 <fin-editor-de-vista
   [vista]="editando() ?? null"
   [movimientos]="movimientos()"

@@ -129,11 +129,11 @@ const casos: ReadonlyArray<readonly [string, Type<unknown>, string]> = [
 
 describe('Administración móvil: lista plana en vez de tabla', () => {
   for (const [nombre, componente, senal] of casos) {
-    it(`${nombre}: lista móvil min-[1280px]:hidden y tabla max-[1279.98px]:hidden`, () => {
+    it(`${nombre}: lista móvil min-[600px]:hidden y tabla max-[599.98px]:hidden`, () => {
       const el = raiz(montar(componente));
       expect(lista(el)).not.toBeNull();
-      expect(lista(el)!.closest('.min-\\[1280px\\]\\:hidden')).not.toBeNull();
-      expect(el.querySelector('fin-table')!.closest('.max-\\[1279\\.98px\\]\\:hidden')).not.toBeNull();
+      expect(lista(el)!.closest('.min-\\[600px\\]\\:hidden')).not.toBeNull();
+      expect(el.querySelector('fin-table')!.closest('.max-\\[599\\.98px\\]\\:hidden')).not.toBeNull();
     });
 
     it(`${nombre}: la fila móvil mide al menos 44px y no tiene botón Gestionar ni Ver más`, () => {
@@ -173,10 +173,10 @@ describe('Administración móvil: filtros en hoja', () => {
     });
   }
 
-  it('banderas: lista móvil min-[1280px]:hidden con la tabla max-[1279.98px]:hidden', () => {
+  it('banderas: lista móvil min-[600px]:hidden con la tabla max-[599.98px]:hidden', () => {
     const el = raiz(montar(FlagsTabComponent));
-    expect(lista(el)!.closest('.min-\\[1280px\\]\\:hidden')).not.toBeNull();
-    expect(el.querySelector('table')!.closest('.max-\\[1279\\.98px\\]\\:hidden')).not.toBeNull();
+    expect(lista(el)!.closest('.min-\\[600px\\]\\:hidden')).not.toBeNull();
+    expect(el.querySelector('table')!.closest('.max-\\[599\\.98px\\]\\:hidden')).not.toBeNull();
   });
 
   it('auditoría: el contador de filtros activos aparece en el botón', () => {

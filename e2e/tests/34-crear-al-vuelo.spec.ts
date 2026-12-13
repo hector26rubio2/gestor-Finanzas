@@ -11,7 +11,15 @@ import {
 } from '../support/entorno';
 import { expect, test, type Vigilancia } from '../support/fixtures';
 import { nombres } from '../support/semilla';
-import { atajo, buscarMovimientos, dialogo, elegir, guardarMovimiento, ir } from '../support/ui';
+import {
+  atajo,
+  buscarMovimientos,
+  dialogo,
+  elegir,
+  guardarMovimiento,
+  guardarMovimientoCompacto,
+  ir,
+} from '../support/ui';
 
 const corrida = identificadorDeCorrida;
 const estadoSinTarjetas = join(directorioEstado, 'sin-tarjetas.json');
@@ -393,7 +401,7 @@ test.describe('Crear al vuelo en tableta 1024x768 táctil', () => {
     await ir(page, 'movements');
     await atajo(page, 'n', 'g');
     const formulario = dialogo(page);
-    await expect(formulario).toHaveAttribute('data-superficie', 'hoja');
+    await expect(formulario).toHaveAttribute('data-superficie', 'dialogo');
     await formulario.locator('input[name=description]').fill(descripcion);
 
     const nuevo = await abrirNuevo(page, formulario, 'Nueva cuenta');
@@ -405,14 +413,14 @@ test.describe('Crear al vuelo en tableta 1024x768 táctil', () => {
 
     const creada = (await cuentas(page)).find((c) => c.name === nombre);
     expect(creada, 'la cuenta existe en la API').toBeTruthy();
-    await expect(formulario).toHaveAttribute('data-superficie', 'hoja');
+    await expect(formulario).toHaveAttribute('data-superficie', 'dialogo');
     await expect(selector(formulario, 'Cuenta o tarjeta')).toContainText(nombre);
     await expect(formulario.locator('input[name=description]')).toHaveValue(descripcion);
 
-    await guardarMovimiento(page, vigilancia, {
+    await guardarMovimientoCompacto(page, vigilancia, {
       monto: 9_000,
       descripcion,
-      selecciones: { 'Categoría:': nombres.mercado },
+      categoria: nombres.mercado,
     });
     await vinculoDelMovimiento(page, descripcion, creada!.id);
   });

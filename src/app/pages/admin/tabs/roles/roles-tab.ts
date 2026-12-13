@@ -89,7 +89,7 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
         (elegida)="editarPorId($event)"
       />
       <app-admin-grid
-        class="max-[1279.98px]:hidden"
+        class="max-[599.98px]:hidden"
         [cargando]="store.loading()"
         [hayDatos]="store.roles().length > 0"
         [columnas]="5"

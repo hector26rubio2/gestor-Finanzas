@@ -12,7 +12,7 @@ import { ApiAdminUser } from '@core/api';
   selector: 'app-tabla-de-usuarios',
   imports: [AvatarInicialesComponent, ChipEstadoComponent, PagerComponent],
   host: {
-    class: 'flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card',
+    class: '@container flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card',
     'data-slot': 'tabla-de-usuarios',
   },
   template: `
@@ -27,7 +27,9 @@ import { ApiAdminUser } from '@core/api';
             class="border-b border-border bg-muted/40 text-start text-xs uppercase tracking-wide text-muted-foreground"
           >
             <th scope="col" class="px-4 py-2.5 text-start font-semibold">{{ i18n.t('admin.users.column.user') }}</th>
-            <th scope="col" class="px-3 py-2.5 text-start font-semibold">{{ i18n.t('admin.users.column.roles') }}</th>
+            <th scope="col" class="px-3 py-2.5 text-start font-semibold @max-[36rem]:hidden">
+              {{ i18n.t('admin.users.column.roles') }}
+            </th>
             <th scope="col" class="px-3 py-2.5 text-start font-semibold">{{ i18n.t('admin.users.column.status') }}</th>
             @if (conOrganizacion()) {
               <th scope="col" class="px-3 py-2.5 text-start font-semibold">
@@ -57,7 +59,7 @@ import { ApiAdminUser } from '@core/api';
                   </span>
                 </span>
               </td>
-              <td class="max-w-[9rem] px-3 py-1.5">
+              <td class="max-w-[9rem] px-3 py-1.5 @max-[36rem]:hidden">
                 <span
                   class="inline-block max-w-full truncate rounded-md bg-muted px-2 py-0.5 align-middle text-xs font-medium"
                   [attr.title]="usuario.roles[0] || i18n.t('admin.users.directAccess')"

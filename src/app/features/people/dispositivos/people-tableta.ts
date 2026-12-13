@@ -1,29 +1,27 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import type { Person } from '@core/state';
 import { ponerAccionDeCabecera } from '@shared/header-actions.service';
-import { HojaComponent } from '@ui/hoja';
 import { IndicadorComponent } from '@ui/indicador';
 import { Pantalla } from '@ui/pantalla';
 import { TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
 import { PeopleFachada } from '../people-fachada';
 import { AvisoOtrasMonedasComponent } from '../partes/aviso-otras-monedas';
-import { PersonaFichaMovilComponent } from '../partes/ficha-de-persona-movil';
 import { PersonasGraficaComponent } from '../partes/grafica-de-saldos';
-import { PersonasListaMovilComponent } from '../partes/lista-de-personas-movil';
+import { PersonasTabletaFichaComponent } from './tableta/personas-tableta-ficha';
+import { PersonasTabletaListaComponent } from './tableta/personas-tableta-lista';
 
 @Component({
   selector: 'app-people-tableta',
   imports: [
-    HojaComponent,
     IndicadorComponent,
     TarjetaDestacadaComponent,
     AvisoOtrasMonedasComponent,
-    PersonaFichaMovilComponent,
+    PersonasTabletaFichaComponent,
     PersonasGraficaComponent,
-    PersonasListaMovilComponent,
+    PersonasTabletaListaComponent,
   ],
   template: `
-    <div class="grid min-w-0 gap-5 pb-4">
+    <div class="grid min-w-0 gap-5 pb-4" [attr.data-orientacion]="orientacion()">
       <div class="grid min-w-0 items-stretch gap-4" [class]="horizontal() ? 'grid-cols-2' : 'grid-cols-1'">
         <fin-tarjeta-destacada
           class="flex flex-col justify-center"
@@ -31,14 +29,14 @@ import { PersonasListaMovilComponent } from '../partes/lista-de-personas-movil';
           [etiqueta]="fachada.i18n.t('people.summary.net')"
           [cifra]="fachada.store.money(fachada.neto())"
         >
-          <dl class="mt-3 grid grid-cols-2 gap-3 text-xs">
+          <dl class="mt-3 grid grid-cols-2 gap-3 text-sm">
             <div>
               <dt class="text-white/75">{{ fachada.i18n.t('people.kpi.owed.label') }}</dt>
-              <dd class="text-sm font-bold tabular-nums">{{ fachada.store.money(fachada.peopleOwed()) }}</dd>
+              <dd class="text-base font-bold tabular-nums">{{ fachada.store.money(fachada.peopleOwed()) }}</dd>
             </div>
             <div>
               <dt class="text-white/75">{{ fachada.i18n.t('people.kpi.owing.label') }}</dt>
-              <dd class="text-sm font-bold tabular-nums">{{ fachada.store.money(fachada.peopleOwing()) }}</dd>
+              <dd class="text-base font-bold tabular-nums">{{ fachada.store.money(fachada.peopleOwing()) }}</dd>
             </div>
           </dl>
         </fin-tarjeta-destacada>
@@ -65,26 +63,49 @@ import { PersonasListaMovilComponent } from '../partes/lista-de-personas-movil';
         </section>
       </div>
       <fin-personas-aviso-monedas />
-      <div
-        class="grid min-w-0 items-start gap-4"
-        [class]="horizontal() ? '[grid-template-columns:minmax(0,5fr)_minmax(0,6fr)]' : 'grid-cols-1'"
-      >
-        <fin-personas-lista-movil [seleccionadaId]="fachada.personaElegidaId()" (elegir)="elegir($event)" />
-        <div class="grid min-w-0 gap-4" data-slot="panel-de-ficha">
-          @if (horizontal()) {
-            <div class="rounded-card bg-card p-4 shadow-card"><fin-persona-ficha-movil /></div>
-          }
-          <fin-personas-grafica
-            data-responsive-charts
-            class="[&_[hlmCard]]:border-transparent [&_[hlmCard]]:shadow-card"
-          />
+      @if (horizontal()) {
+        <div
+          class="grid min-w-0 grid-cols-[minmax(0,22rem)_minmax(0,1fr)] items-start gap-5"
+          data-slot="personas-horizontal"
+        >
+          <app-personas-tableta-lista [seleccionadaId]="fachada.personaElegidaId()" (elegir)="elegir($event)" />
+          <section
+            role="region"
+            class="sticky top-4 max-h-[calc(100dvh-2rem)] min-w-0 overflow-y-auto rounded-card bg-card p-6 shadow-card"
+            data-slot="panel-de-ficha"
+            [attr.aria-label]="fachada.i18n.t('people.tablet.detail.label')"
+          >
+            <app-personas-tableta-ficha />
+          </section>
         </div>
-      </div>
+      } @else {
+        <app-personas-tableta-lista
+          data-slot="personas-vertical"
+          [ancha]="true"
+          [seleccionadaId]="fachada.personaElegidaId()"
+          (elegir)="elegir($event)"
+        />
+      }
+      <fin-personas-grafica data-responsive-charts class="[&_[hlmCard]]:border-transparent [&_[hlmCard]]:shadow-card" />
     </div>
-    @if (!horizontal()) {
-      <fin-hoja [(abierta)]="fichaAbierta" [titulo]="fachada.i18n.t('workspace.inspector.title.person')">
-        <fin-persona-ficha-movil />
-      </fin-hoja>
+    @if (!horizontal() && fichaAbierta() && fachada.personaElegida()) {
+      <div
+        class="fixed inset-0 z-40 bg-foreground/30"
+        data-slot="velo-del-panel"
+        aria-hidden="true"
+        (click)="cerrarPanel()"
+      ></div>
+      <section
+        #panelLateral
+        role="region"
+        tabindex="-1"
+        class="fixed inset-y-0 end-0 z-50 w-[420px] max-w-full overflow-y-auto bg-card p-6 shadow-card outline-none"
+        data-slot="panel-lateral"
+        [attr.aria-label]="fachada.i18n.t('people.tablet.detail.label')"
+        (keydown.escape)="cerrarPanel()"
+      >
+        <app-personas-tableta-ficha [conCierre]="true" (cerrar)="cerrarPanel()" />
+      </section>
     }
   `,
   host: { class: 'block min-w-0', 'data-slot': 'personas-tableta' },
@@ -92,7 +113,9 @@ import { PersonasListaMovilComponent } from '../partes/lista-de-personas-movil';
 export class PeopleTabletaComponent {
   protected readonly fachada = inject(PeopleFachada);
   private readonly pantalla = inject(Pantalla);
-  protected readonly horizontal = computed(() => this.pantalla.tamano() === 'amplio');
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panelLateral');
+  protected readonly orientacion = this.pantalla.orientacion;
+  protected readonly horizontal = computed(() => this.orientacion() === 'horizontal');
   protected readonly fichaAbierta = signal(false);
 
   constructor() {
@@ -119,6 +142,9 @@ export class PeopleTabletaComponent {
         : null,
     );
     effect(() => {
+      if (this.fichaAbierta()) queueMicrotask(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
+    });
+    effect(() => {
       const primera = this.fachada.personasVisibles()[0];
       if (this.horizontal() && !this.fachada.personaElegidaId() && primera) this.fachada.elegir(primera.id);
     });
@@ -127,5 +153,10 @@ export class PeopleTabletaComponent {
   protected elegir(persona: Person): void {
     this.fachada.elegir(persona.id);
     if (!this.horizontal()) this.fichaAbierta.set(true);
+  }
+
+  protected cerrarPanel(): void {
+    this.fichaAbierta.set(false);
+    this.fachada.soltar();
   }
 }

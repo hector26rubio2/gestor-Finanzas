@@ -19,5 +19,6 @@ export class MetricasDelSimuladorComponent {
   protected readonly sim = this.f.sim;
   protected readonly i18n = inject(I18nService);
   readonly columnas = input(2);
+  readonly conBarra = input(true);
   protected readonly plantillaDeColumnas = computed(() => `repeat(${this.columnas()}, minmax(0, 1fr))`);
 }

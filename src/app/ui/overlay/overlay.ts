@@ -58,6 +58,7 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
           *hlmDialogPortal="let ctx"
           [showCloseButton]="false"
           data-superficie="dialogo"
+          [style.width]="variante() === 'dialogo-ancho' ? 'min(62rem, calc(100vw - 3rem))' : null"
           class="finance-form-dialog flex bg-card max-h-[calc(100dvh-2rem)] w-[min(48rem,calc(100vw-2rem))] max-w-none flex-col gap-0 p-0 sm:max-w-none"
         >
           <header class="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-5">
@@ -77,7 +78,7 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
           *hlmSheetPortal="let ctx"
           [showCloseButton]="false"
           data-superficie="hoja"
-          [style.width]="ladoDeHoja() === 'right' ? ANCHO_DE_HOJA : null"
+          [style.width]="ladoDeHoja() === 'right' ? anchoDeHoja() : null"
           [style.height]="ladoDeHoja() === 'bottom' ? ALTO_DE_HOJA_INFERIOR : null"
           class="w-full gap-0 p-0 data-[side=bottom]:rounded-t-card data-[side=right]:sm:max-w-none"
         >
@@ -166,13 +167,20 @@ export class OverlayComponent {
   readonly i18n = inject(I18nService);
   private readonly pantalla = inject(Pantalla);
   protected readonly ANCHO_DE_HOJA = 'min(480px, 92vw)';
+  protected readonly ANCHO_DE_PANEL = 'min(520px, 92vw)';
   protected readonly ALTO_DE_HOJA_INFERIOR = '90dvh';
   readonly title = input(this.i18n.t('overlay.defaultTitle'));
   readonly mode = input<'modal' | 'formulario' | 'inspector'>('inspector');
   readonly wide = input(false);
+  readonly variante = input<'predeterminada' | 'dialogo-ancho' | 'panel-ancho'>('predeterminada');
+  protected readonly anchoDeHoja = computed(() =>
+    this.variante() === 'panel-ancho' ? this.ANCHO_DE_PANEL : this.ANCHO_DE_HOJA,
+  );
   readonly closed = output<void>();
   protected readonly superficie = computed<'dialogo' | 'hoja' | 'inspector'>(() => {
     if (this.mode() === 'inspector') return 'inspector';
+    if (this.variante() === 'dialogo-ancho') return 'dialogo';
+    if (this.variante() === 'panel-ancho') return 'hoja';
     return this.mode() === 'formulario' && !esEscritorio(this.pantalla.tamano()) ? 'hoja' : 'dialogo';
   });
   protected readonly ladoDeHoja = computed<'right' | 'bottom'>(() =>

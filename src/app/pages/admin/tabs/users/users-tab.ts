@@ -40,7 +40,7 @@ import { UserSheetComponent } from './user-sheet';
         (elegida)="open($event)"
       />
       <app-admin-grid
-        class="max-[1279.98px]:hidden"
+        class="max-[599.98px]:hidden"
         [cargando]="store.loading()"
         [hayDatos]="store.users().length > 0"
         [columnas]="5"

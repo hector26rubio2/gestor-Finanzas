@@ -6,10 +6,10 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
-import { Dispositivo, Pantalla, TamanoDePantalla } from '@ui/pantalla';
+import { Dispositivo, Pantalla, TamanoDePantalla, orientacionDe } from '@ui/pantalla';
 import { CalendarTabComponent } from './calendar-tab';
 
-async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
+async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisado = false) {
   const transport = new TransportFalso()
     .responder(/^POST \/api\/v1\/movements\/search/, { body: { items: [], hasNext: false } })
     .responder('GET /api/v1/calendar/projected', { body: [] })
@@ -21,7 +21,14 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
     transport,
     providers: [
       provideRouter([]) as unknown as Provider,
-      { provide: Pantalla, useValue: { tamano: signal(tamano), dispositivo: signal(dispositivo) } },
+      {
+        provide: Pantalla,
+        useValue: {
+          tamano: signal(tamano),
+          dispositivo: signal(dispositivo),
+          orientacion: signal(orientacionDe(tamano, apaisado)),
+        },
+      },
     ],
   });
   montado.cambios();
@@ -67,14 +74,42 @@ describe('Calendario por dispositivo', () => {
     expect(store.inspector()).toBeNull();
   });
 
-  it('tableta: mes compacto a la izquierda y panel de agenda con pestañas a la derecha', async () => {
-    const { raiz, hay } = await montar('medio', 'tableta');
+  it('tableta horizontal: mes grande con importes a la izquierda y agenda del día persistente a la derecha', async () => {
+    const { raiz, hay } = await montar('amplio', 'tableta');
 
-    expect(hay('calendario-tableta')).toBe(true);
-    expect(hay('calendario-mes-compacto')).toBe(true);
+    expect(raiz.querySelector('[data-slot="calendario-tableta"]')?.getAttribute('data-orientacion')).toBe('horizontal');
+    expect(hay('calendario-tableta-mes')).toBe(true);
+    expect(hay('calendario-mes-compacto')).toBe(false);
+    expect(hay('calendario-mes-grande')).toBe(false);
+    expect(raiz.querySelectorAll('[data-slot="calendar-day"]').length).toBeGreaterThanOrEqual(35);
+    expect(hay('zona-agenda')).toBe(true);
     expect(hay('dia-elegido')).toBe(true);
+    expect(raiz.querySelector('[data-slot="columna-lateral"]')?.className).toContain('sticky');
+    expect(raiz.querySelectorAll('[data-slot="proximo-dia"]')).toHaveLength(7);
     expect(raiz.querySelector('[role="tablist"]')).not.toBeNull();
     expect(hay('calendario-movil')).toBe(false);
+  });
+
+  it('tableta vertical: mes arriba y agenda debajo sin columna lateral', async () => {
+    const { raiz, hay } = await montar('medio', 'tableta');
+
+    expect(raiz.querySelector('[data-slot="calendario-tableta"]')?.getAttribute('data-orientacion')).toBe('vertical');
+    expect(hay('calendario-tableta-mes')).toBe(true);
+    expect(raiz.querySelector('[data-slot="calendario"]')?.className).toContain('grid-cols-[minmax(0,1fr)]');
+    expect(raiz.querySelector('[data-slot="zona-agenda"]')?.className).not.toContain('sticky');
+    expect(hay('dia-elegido')).toBe(true);
+  });
+
+  it('tableta: elegir un día cambia la agenda y no abre el inspector', async () => {
+    const { raiz, cambios, store } = await montar('amplio', 'tableta');
+    const dia = [...raiz.querySelectorAll<HTMLElement>('[data-slot="calendar-day"]')].find(
+      (boton) => boton.getAttribute('aria-pressed') === 'false',
+    )!;
+    dia.click();
+    cambios();
+
+    expect(dia.getAttribute('aria-pressed')).toBe('true');
+    expect(store.inspector()).toBeNull();
   });
 
   it('escritorio: mes grande con importes, obligaciones y recurrentes al lado', async () => {

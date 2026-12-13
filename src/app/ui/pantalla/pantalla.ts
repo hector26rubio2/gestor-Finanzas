@@ -15,6 +15,12 @@ export function esEscritorio(tamano: TamanoDePantalla): boolean {
   return tamano === 'expandido' || tamano === 'ultra';
 }
 
+export type Orientacion = 'horizontal' | 'vertical';
+
+export function orientacionDe(tamano: TamanoDePantalla, apaisado: boolean): Orientacion {
+  return apaisado || tamano === 'amplio' || esEscritorio(tamano) ? 'horizontal' : 'vertical';
+}
+
 export function dispositivoDe(tamano: TamanoDePantalla): Dispositivo {
   if (tamano === 'compacto') return 'movil';
   if (tamano === 'medio' || tamano === 'amplio') return 'tableta';
@@ -25,7 +31,9 @@ export function dispositivoDe(tamano: TamanoDePantalla): Dispositivo {
 export class Pantalla {
   private readonly _tamano = signal<TamanoDePantalla>('expandido');
   readonly tamano = this._tamano.asReadonly();
+  private readonly _apaisado = signal(false);
   readonly dispositivo = computed(() => dispositivoDe(this._tamano()));
+  readonly orientacion = computed(() => orientacionDe(this._tamano(), this._apaisado()));
 
   constructor() {
     const vista = inject(DOCUMENT).defaultView;
@@ -37,7 +45,10 @@ export class Pantalla {
       CORTES_DE_PANTALLA.ultra,
     ].map((corte) => vista.matchMedia(`(min-width: ${corte}px)`));
     const [medio, amplio, expandido, ultra] = consultas;
-    const actualizar = () =>
+    const apaisado = vista.matchMedia('(orientation: landscape)');
+    consultas.push(apaisado);
+    const actualizar = () => {
+      this._apaisado.set(apaisado.matches);
       this._tamano.set(
         ultra.matches
           ? 'ultra'
@@ -49,6 +60,7 @@ export class Pantalla {
                 ? 'medio'
                 : 'compacto',
       );
+    };
     actualizar();
     consultas.forEach((consulta) => consulta.addEventListener('change', actualizar));
     inject(DestroyRef).onDestroy(() =>

@@ -85,7 +85,7 @@ interface SummaryKpi {
       </button>
     </section>
     <app-admin-panel
-      class="max-[1279.98px]:hidden"
+      class="max-[599.98px]:hidden"
       [title]="i18n.t('admin.summary.users.title')"
       [subtitle]="i18n.t('admin.summary.users.subtitle')"
     >

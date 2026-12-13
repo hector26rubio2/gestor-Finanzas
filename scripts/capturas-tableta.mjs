@@ -60,6 +60,17 @@ const ESCENAS = {
   'detalle-movimiento': async (pagina) => {
     await pagina.locator('[data-slot="fila-de-movimiento"]').first().click();
   },
+  'movimiento-seleccionado': async (pagina) => {
+    await pagina.locator('[data-slot="fila-de-movimiento"]').nth(1).click();
+    await pagina.keyboard.press('ArrowDown');
+  },
+  'filtros-abiertos': async (pagina) => {
+    const boton = pagina.locator('[data-slot="abrir-filtros"]').first();
+    const riel = pagina.locator('[data-slot="riel-filtro"]').filter({ visible: true }).nth(2);
+    if (await boton.count()) await boton.click();
+    else if (await riel.count()) await riel.click();
+    else await pagina.locator('[data-slot="opcion-de-filtro"]').nth(5).click();
+  },
   filtros: async (pagina) => {
     await pagina.locator('[data-slot="abrir-filtros"]').first().click();
   },
@@ -104,9 +115,14 @@ const ESCENAS = {
       .click();
   },
   'plan-simulador': async (pagina) => {
+    if (await irASeccionDelPlan(pagina, 2)) return;
     await pagina.locator('[data-slot="abrir-simulador"]').first().click();
   },
+  'plan-metas': async (pagina) => {
+    await irASeccionDelPlan(pagina, 1);
+  },
   'plan-escenarios': async (pagina) => {
+    if (await irASeccionDelPlan(pagina, 3)) return;
     await pagina.locator('[data-slot="abrir-simulador"]').first().click();
     await pagina.waitForTimeout(600);
     await pagina
@@ -131,6 +147,10 @@ const ESCENAS = {
       .waitForFunction(() => !document.body.innerText.includes('Cargando movimientos'), null, { timeout: 30000 })
       .catch(() => undefined);
   },
+  'reporte-resumen-filtros': async (pagina) => {
+    const abrir = pagina.locator('[data-slot="abrir-filtros"]');
+    if (await abrir.count()) await abrir.first().click();
+  },
   'reporte-filtros': async (pagina) => {
     await pagina.waitForTimeout(1500);
     await pagina
@@ -138,16 +158,20 @@ const ESCENAS = {
       .first()
       .click();
     await pagina.waitForTimeout(800);
-    await pagina.locator('[data-slot="chip-de-filtro"], [data-tour="explorador-filtros"] button').first().click();
+    const abrir = pagina.locator('[data-slot="abrir-filtros"]');
+    if (await abrir.count()) await abrir.first().click();
+    else if (!(await pagina.locator('[data-slot="filtros-laterales"]').count()))
+      await pagina.locator('[data-slot="chip-de-filtro"], [data-tour="explorador-filtros"] button').first().click();
   },
   'notif-todas': async (pagina) => {
     await pagina
       .getByRole('tab', { name: /todas|all/i })
+      .or(pagina.getByRole('radio', { name: /^todas\b|^all\b/i }))
       .first()
       .click();
   },
   'notif-detalle': async (pagina) => {
-    await pagina.locator('ul li button').nth(1).click();
+    await pagina.locator('[data-slot="aviso-tableta"], ul li button').nth(1).click();
   },
   'ajuste-tema': async (pagina) => {
     await pagina.locator('[data-tour="preferencias-tema"] button').first().click();
@@ -171,10 +195,51 @@ const ESCENAS = {
     await pagina.locator('[data-tour="preferencias-densidad"] button').first().click();
   },
   'admin-usuario': async (pagina) => {
-    await pagina.locator('[data-slot="fila-de-miembro"], [data-slot="usuarios-dos-paneles"] li button').first().click();
+    await pagina
+      .locator('[data-slot="fila-de-miembro"], [data-slot="tabla-de-usuarios"] tbody tr button')
+      .first()
+      .click();
   },
   'admin-rol': async (pagina) => {
-    await pagina.locator('app-admin-lista-movil [data-slot="lista-movil"] li button').first().click();
+    await pagina
+      .locator('[data-tour="admin-roles"] tbody tr button, app-admin-lista-movil [data-slot="lista-movil"] li button')
+      .first()
+      .click();
+  },
+  'movimiento-gasto': async (pagina) => {
+    await ESCENAS['nuevo-movimiento'](pagina);
+  },
+  'movimiento-credito': async (pagina) => {
+    await pagina
+      .getByRole('button', { name: /nuevo movimiento|new movement/i })
+      .first()
+      .click();
+    await pagina
+      .getByRole('tab', { name: /ingreso/i })
+      .first()
+      .click();
+    await pagina
+      .locator('[data-tour="form-operacion"] [data-slot="select-trigger"], [data-tour="form-operacion"] button')
+      .first()
+      .click();
+    await pagina
+      .getByRole('option', { name: /crédito|credito/i })
+      .first()
+      .click();
+  },
+  'pref-0': (pagina) => abrirSeccionDePreferencias(pagina, 0),
+  'pref-1': (pagina) => abrirSeccionDePreferencias(pagina, 1),
+  'pref-2': (pagina) => abrirSeccionDePreferencias(pagina, 2),
+  'pref-3': (pagina) => abrirSeccionDePreferencias(pagina, 3),
+  'pref-4': (pagina) => abrirSeccionDePreferencias(pagina, 4),
+  'pref-5': (pagina) => abrirSeccionDePreferencias(pagina, 5),
+  'pref-6': (pagina) => abrirSeccionDePreferencias(pagina, 6),
+  'pref-7': (pagina) => abrirSeccionDePreferencias(pagina, 7),
+  'admin-ficha': async (pagina) => {
+    await pagina
+      .locator('[data-slot="fila-de-usuario"], [data-slot="tabla-de-usuarios"] tbody tr button')
+      .first()
+      .click();
   },
   ver: async () => undefined,
   bienvenida: async () => undefined,
@@ -199,6 +264,23 @@ const ESCENAS = {
       .click();
   },
 };
+
+async function abrirSeccionDePreferencias(pagina, indice) {
+  await pagina.locator('[data-slot="seccion-de-preferencias"]').nth(indice).click();
+}
+
+async function irASeccionDelPlan(pagina, indice) {
+  const lateral = pagina.locator('[data-slot="seccion-plan"]');
+  const segmentado = pagina.locator('app-planning-tableta fin-segmented button');
+  const destino = (await lateral.count())
+    ? lateral.nth(indice)
+    : (await segmentado.count())
+      ? segmentado.nth(indice)
+      : null;
+  if (!destino) return false;
+  await destino.click();
+  return true;
+}
 
 async function abrirMenuDeCabecera(pagina, nombre) {
   await pagina.locator('[data-slot="accion-de-cabecera"]').first().click();
@@ -289,6 +371,7 @@ try {
         await prepararContexto(contexto, perfil);
         const pagina = await contexto.newPage();
         pagina.setDefaultNavigationTimeout(60000);
+        pagina.setDefaultTimeout(8000);
         pagina.on('pageerror', (error) => errores.push(error.message));
         for (const [ruta, escena] of objetivos.filter(([r, e]) => perfilDe(r, e) === perfil)) {
           await pagina.goto(`${base}/${ruta}`, { waitUntil: 'domcontentloaded' });

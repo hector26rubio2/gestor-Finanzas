@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { agruparCuentasPorTipo, idVigenteDeCuenta, serieDeSaldo } from './cuentas-tableta-logica';
+
+describe('agruparCuentasPorTipo', () => {
+  it('ordena por tipo, omite los vacíos y suma el subtotal', () => {
+    const cuentas = [
+      { id: 'a', type: 'credit' as const, saldo: -50 },
+      { id: 'b', type: 'savings' as const, saldo: 100 },
+      { id: 'c', type: 'savings' as const, saldo: 20 },
+    ];
+    const grupos = agruparCuentasPorTipo(cuentas, (cuenta) => cuenta.saldo);
+    expect(grupos.map((grupo) => grupo.tipo)).toEqual(['savings', 'credit']);
+    expect(grupos[0].subtotal).toBe(120);
+    expect(grupos[1].subtotal).toBe(-50);
+  });
+});
+
+describe('serieDeSaldo', () => {
+  it('reconstruye el saldo de cada día hacia atrás desde el saldo actual', () => {
+    const serie = serieDeSaldo(1000, [
+      { date: '2026-12-03', amount: -100 },
+      { date: '2026-12-03', amount: -50 },
+      { date: '2026-12-01', amount: 400 },
+    ]);
+    expect(serie).toEqual([
+      { fecha: '2026-12-01', saldo: 1150 },
+      { fecha: '2026-12-03', saldo: 1000 },
+    ]);
+  });
+
+  it('limita los puntos a los más recientes', () => {
+    const movimientos = Array.from({ length: 5 }, (_, i) => ({ date: `2026-12-0${i + 1}`, amount: 10 }));
+    expect(serieDeSaldo(100, movimientos, 3).map((punto) => punto.fecha)).toEqual([
+      '2026-12-03',
+      '2026-12-04',
+      '2026-12-05',
+    ]);
+  });
+
+  it('sin movimientos no hay serie', () => {
+    expect(serieDeSaldo(10, [])).toEqual([]);
+  });
+});
+
+describe('idVigenteDeCuenta', () => {
+  it('conserva la elegida si sigue en la lista y si no cae a la primera', () => {
+    expect(idVigenteDeCuenta(['a', 'b'], 'b')).toBe('b');
+    expect(idVigenteDeCuenta(['a', 'b'], 'z')).toBe('a');
+    expect(idVigenteDeCuenta([], null)).toBeNull();
+  });
+});

@@ -24,46 +24,51 @@ export interface BulkChange {
   imports: [FormsModule, HlmBadgeImports, HlmButton, HlmCheckbox, IconComponent, UiSelectComponent],
   host: { class: 'flex min-w-0 flex-col gap-3' },
   template: `
-    @for (group of groups(); track group.name) {
-      <div data-slot="grupo-permisos" class="flex min-w-0 flex-col">
-        @if (groups().length > 1) {
-          <h4 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            {{ labels.resource(group.name) }}
-          </h4>
-        }
-        <ul class="divide-y divide-border">
-          @for (permission of group.items; track permission.code) {
-            <li>
-              <label
-                data-slot="fila-permiso"
-                class="flex min-h-11 min-w-0 cursor-pointer items-start gap-3 py-2"
-                [class.cursor-not-allowed]="disabled()"
-              >
-                <hlm-checkbox
-                  class="mt-0.5"
-                  [checked]="isChecked(permission.code)"
-                  [disabled]="disabled()"
-                  [aria-label]="permission.description"
-                  (checkedChange)="toggled.emit(permission.code)"
-                />
-                <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span class="text-sm [overflow-wrap:anywhere]">{{ permission.description }}</span>
-                  <small class="text-xs text-muted-foreground [overflow-wrap:anywhere]">
-                    {{ labels.action(permission) }} · {{ permission.code }}
-                    @if (showLevel()) {
-                      · {{ labels.level(permission) }}
-                    }
-                  </small>
-                </span>
-                @if (changed()(permission.code)) {
-                  <span hlmBadge variant="outline">{{ i18n.t('admin.permissions.picker.pending') }}</span>
-                }
-              </label>
-            </li>
+    <div
+      class="@container grid min-w-0 gap-3 min-[600px]:max-[1279.98px]:@min-[34rem]:grid-cols-2 min-[600px]:max-[1279.98px]:@min-[34rem]:gap-x-8"
+      data-slot="grupos-de-permisos"
+    >
+      @for (group of groups(); track group.name) {
+        <div data-slot="grupo-permisos" class="flex min-w-0 flex-col">
+          @if (groups().length > 1) {
+            <h4 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              {{ labels.resource(group.name) }}
+            </h4>
           }
-        </ul>
-      </div>
-    }
+          <ul class="divide-y divide-border">
+            @for (permission of group.items; track permission.code) {
+              <li>
+                <label
+                  data-slot="fila-permiso"
+                  class="flex min-h-11 min-w-0 cursor-pointer items-start gap-3 py-2"
+                  [class.cursor-not-allowed]="disabled()"
+                >
+                  <hlm-checkbox
+                    class="mt-0.5"
+                    [checked]="isChecked(permission.code)"
+                    [disabled]="disabled()"
+                    [aria-label]="permission.description"
+                    (checkedChange)="toggled.emit(permission.code)"
+                  />
+                  <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span class="text-sm [overflow-wrap:anywhere]">{{ permission.description }}</span>
+                    <small class="text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                      {{ labels.action(permission) }} · {{ permission.code }}
+                      @if (showLevel()) {
+                        · {{ labels.level(permission) }}
+                      }
+                    </small>
+                  </span>
+                  @if (changed()(permission.code)) {
+                    <span hlmBadge variant="outline">{{ i18n.t('admin.permissions.picker.pending') }}</span>
+                  }
+                </label>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
     @if (bulk() && !disabled()) {
       <div
         class="flex flex-wrap items-center gap-2"

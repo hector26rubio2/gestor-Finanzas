@@ -6,7 +6,7 @@ import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
 import { P } from '@core/session';
-import { type Dispositivo, Pantalla, type TamanoDePantalla } from '@ui/pantalla';
+import { type Dispositivo, Pantalla, type TamanoDePantalla, orientacionDe } from '@ui/pantalla';
 import { ReportsFachada } from './reports-fachada';
 import { ReportsTabComponent } from './reports-tab';
 
@@ -15,7 +15,7 @@ const transporte = () =>
     body: { items: [], page: 1, size: 100, total: 0, totalPages: 0, hasNext: false },
   });
 
-async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
+async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisado = false) {
   const montado = pruebaRender(ReportsTabComponent, {
     session: sesionDe().conCapacidad(
       P.reportes.comparativo.ver,
@@ -30,7 +30,14 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
     transport: transporte(),
     providers: [
       provideRouter([]) as unknown as Provider,
-      { provide: Pantalla, useValue: { tamano: signal(tamano), dispositivo: signal(dispositivo) } },
+      {
+        provide: Pantalla,
+        useValue: {
+          tamano: signal(tamano),
+          dispositivo: signal(dispositivo),
+          orientacion: signal(orientacionDe(tamano, apaisado)),
+        },
+      },
     ],
   });
   montado.cambios();
@@ -82,12 +89,24 @@ describe('Reportes por dispositivo', () => {
     expect(fachada.reportPeriod()).toBe('3');
   });
 
-  it('tableta: héroe, rejilla de reportes y detalle', async () => {
-    const { raiz, hay } = await montar('medio', 'tableta');
+  it('tableta horizontal: panel lateral de filtros y lienzo de gráficas en rejilla de dos columnas', async () => {
+    const { raiz, hay } = await montar('amplio', 'tableta', true);
 
     expect(hay('reportes-tableta')).toBe(true);
     expect(raiz.querySelector('fin-carrusel-paginas')).toBeNull();
+    expect(hay('filtros-laterales')).toBe(true);
+    expect(hay('abrir-filtros')).toBe(false);
     expect(hay('flujo-neto')).toBe(true);
+    expect(raiz.querySelector('[data-slot="rejilla-de-reportes"]')?.className).toContain('grid-cols-2');
+    expect(hay('detalle')).toBe(true);
+  });
+
+  it('tableta vertical: filtros en popover y gráficas apiladas a ancho completo', async () => {
+    const { raiz, hay } = await montar('medio', 'tableta');
+
+    expect(hay('abrir-filtros')).toBe(true);
+    expect(hay('filtros-laterales')).toBe(false);
+    expect(raiz.querySelector('[data-slot="rejilla-de-reportes"]')?.className).toContain('grid-cols-1');
     expect(hay('detalle')).toBe(true);
   });
 

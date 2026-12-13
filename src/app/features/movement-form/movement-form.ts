@@ -7,6 +7,7 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  forwardRef,
   computed,
   effect,
   inject,
@@ -41,6 +42,8 @@ import { Movement } from '@core/state/view-model';
 import { intencionDelFormulario } from './intencion-del-formulario';
 import { masOpcionesAbiertas } from './mas-opciones';
 import { tipoInicial } from './tipo-inicial';
+import { FORMULARIO_DE_MOVIMIENTO } from './dispositivos/tableta/formulario-de-movimiento.token';
+import { MovementFormTabletaComponent } from './dispositivos/tableta/movement-form-tableta';
 
 const MOVEMENT_KINDS = ['', 'income', 'expense', 'payment'] as const;
 const MOVEMENT_OPERATION_TYPES = [
@@ -149,9 +152,13 @@ const OPERACIONES_DE_INGRESO: readonly MovementOperationType[] = ['normal', 'rec
     MovementFinancingFieldsComponent,
     UiSelectComponent,
     FieldComponent,
+    MovementFormTabletaComponent,
   ],
   templateUrl: './movement-form.html',
-  providers: [ErroresDeFormulario],
+  providers: [
+    ErroresDeFormulario,
+    { provide: FORMULARIO_DE_MOVIMIENTO, useExisting: forwardRef(() => MovementFormComponent) },
+  ],
 })
 export class MovementFormComponent {
   readonly store = inject(AppStore);
@@ -167,6 +174,7 @@ export class MovementFormComponent {
   readonly saveActionKey = 'movement:save';
   private readonly pantalla = inject(Pantalla);
   readonly compacto = computed(() => ['movil', 'tableta'].includes(this.pantalla.dispositivo()));
+  readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
   private people?: PeopleStore;
   private readonly destruccion = inject(DestroyRef);
   readonly obligacionVinculada = signal<string | undefined>(undefined);
@@ -201,7 +209,7 @@ export class MovementFormComponent {
   readonly title = computed(() =>
     this.store.form()?.notificationId
       ? this.i18n.t('form.movement.title.review')
-      : this.store.form()?.movement
+      : this.store.form()?.movement?.id
         ? this.i18n.t('form.movement.title.edit')
         : this.i18n.t('form.movement.title.create'),
   );
