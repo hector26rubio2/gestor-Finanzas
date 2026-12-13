@@ -1,7 +1,7 @@
 import { Signal, computed, inject, signal } from '@angular/core';
 import { Movement, esEconomico } from '@core/state';
 import { PuntoDeFlujo, variacion } from '@shared/historia';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { sumBy } from '@core/utils';
 import { SIN_DATO } from '@shared/utils';
 import { IconName } from '@ui/icon';

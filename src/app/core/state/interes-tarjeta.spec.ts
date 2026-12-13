@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Account } from './view-model';
+import { Account } from '../modelo/view-model';
 
 function interesDelCorte(tarjeta: Pick<Account, 'annualRate'>, deuda: number): number | null {
   const anual = tarjeta.annualRate;

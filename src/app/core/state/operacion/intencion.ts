@@ -1,5 +1,5 @@
 import type { LoanCardModeKey } from '@core/api/obligations.api';
-import type { Movement } from '../view-model';
+import type { Movement } from '../../modelo/view-model';
 
 export interface MontoEnDolares {
   readonly monto: number;

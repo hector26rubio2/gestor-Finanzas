@@ -1,7 +1,7 @@
 import { computed, effect, inject, signal, untracked } from '@angular/core';
 import { CAPABILITIES } from '@core/state';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { DashboardLayoutService, WidgetGuardado } from '@shared/tablero/dashboard-layout.service';
 import { Dimension, GENERIC_TYPES, Measure, Widget, WidgetType } from '@shared/tablero/dashboard.model';
 import { buildWidgetCatalog } from '@pages/dashboard/dashboard-widget-catalog';

@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AdministrationApi } from '@core/api';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { RemoteBootstrap } from '@core/session';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';

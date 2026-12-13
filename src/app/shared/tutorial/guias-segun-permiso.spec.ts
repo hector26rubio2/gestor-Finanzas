@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { guiasDisponibles, type ContextoDeGuias, type Guia } from './catalogo-de-guias';
 
 const codigos = (() => {

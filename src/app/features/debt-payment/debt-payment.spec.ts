@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_TRANSPORT } from '@core/http/api-http-client';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { AppStore } from '@core/state';
 import type { DeudaConPersona } from '@features/people/deudas';
 import { PeopleStore } from '@features/people';

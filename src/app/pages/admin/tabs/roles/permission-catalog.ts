@@ -5,7 +5,7 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { ApiPermissionDescriptor } from '@core/api';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { CAPABILITIES } from '@core/state';
 import { IconComponent } from '@ui/icon';
 import { SheetPanelComponent } from '@ui/sheet-panel';

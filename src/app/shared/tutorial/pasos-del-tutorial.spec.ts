@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { pasosDe, type ContextoDeTutorial } from './pasos-del-tutorial';
 
 const SECCIONES = [

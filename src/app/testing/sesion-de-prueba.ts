@@ -1,6 +1,6 @@
 import type { SessionUser } from '@core/state';
 import { AppStore } from '@core/state';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { USUARIO_DE_PRUEBA } from './usuario-de-prueba';
 
 /**

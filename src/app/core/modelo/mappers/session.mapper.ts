@@ -1,4 +1,4 @@
-import { SessionUser } from '@core/state/view-model';
+import { SessionUser } from '@core/modelo/view-model';
 import { ApiSession } from '@core/api/api-client';
 
 export function toViewUser(session: ApiSession): SessionUser {

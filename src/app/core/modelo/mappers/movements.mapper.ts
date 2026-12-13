@@ -1,7 +1,7 @@
 import { I18nService } from '@core/i18n';
 import { todayIso } from '@core/utils/dates';
-import { Movement } from '@core/state/view-model';
-import type { OpcionesDeMapeo } from '@core/state/operacion/operar';
+import { Movement } from '@core/modelo/view-model';
+import type { OpcionesDeMapeo } from '../opciones-de-mapeo';
 import { ApiMovement } from '@core/api/api-client';
 import { CARD_BUCKET } from '@core/api/card-buckets';
 import { baseCurrency, parseAmount, parseMoney, parseRate } from '@core/utils/money';

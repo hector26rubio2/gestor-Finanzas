@@ -2,7 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDropdownMenu, HlmDropdownMenuItem, HlmDropdownMenuTrigger } from '@spartan-ng/helm/dropdown-menu';
-import type { AppNotification } from '@core/state/view-model';
+import type { AppNotification } from '@core/modelo/view-model';
 import { IconComponent } from '@ui/icon';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { NotificationsFachada } from '../../notifications-fachada';

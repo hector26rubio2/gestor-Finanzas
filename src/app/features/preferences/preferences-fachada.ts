@@ -6,7 +6,8 @@ import { TutorialService } from '@shared/tutorial';
 import { ApiAdminRole, ApiCategory, ApiOrganizationMember, FinanceApiClient } from '@core/api';
 import { UiOption } from '@ui/select';
 import type { SegmentedOption } from '@ui/segmented';
-import { P, RemoteBootstrap } from '@core/session';
+import { P } from '@core/modelo';
+import { RemoteBootstrap } from '@core/session';
 import {
   CAPABILITIES,
   AppStore,

@@ -2,10 +2,10 @@ import { Injectable, OnDestroy, OnInit, computed, effect, inject, signal } from 
 import { firstValueFrom } from 'rxjs';
 
 import { FinanceApiClient } from '@core/api';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { NotificationsStore } from './notifications.store';
-import type { AppNotification } from '@core/state/view-model';
+import type { AppNotification } from '@core/modelo/view-model';
 import { I18nService } from '@core/i18n';
 import { HeaderActionsService } from '@shared/header-actions.service';
 

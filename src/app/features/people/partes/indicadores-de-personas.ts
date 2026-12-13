@@ -1,5 +1,5 @@
 import { Component, inject, input } from '@angular/core';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { IndicadorComponent } from '@ui/indicador';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 import { PeopleFachada } from '../people-fachada';

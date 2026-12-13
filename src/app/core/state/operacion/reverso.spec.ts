@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session/permissions';
-import type { Movement } from '../view-model';
+import { P } from '@core/modelo/permissions';
+import type { Movement } from '../../modelo/view-model';
 import { puedeReversar, solicitudDeReverso } from './reverso';
 
 const gasto: Movement = {

@@ -3,7 +3,7 @@ import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { CatalogCommands } from '@core/state/catalog-commands';
 import { AppStore, CAPABILITIES } from '@core/state/store';
 import { FieldComponent } from '@ui/field/field';

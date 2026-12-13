@@ -8,7 +8,7 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { ApiAdminOrganization, ApiAdminUser } from '@core/api';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { AvatarInicialesComponent } from '@ui/avatar';
 import { ChipEstadoComponent } from '@ui/chips';

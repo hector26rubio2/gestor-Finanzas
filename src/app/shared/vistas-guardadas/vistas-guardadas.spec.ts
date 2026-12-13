@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashboardsApi, type ApiSavedDashboard, type TipoDeVista } from '@core/api';
-import { RUNTIME_CONFIG } from '@core/session';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AppStore } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { type VistaCargada, VistasGuardadasComponent } from './vistas-guardadas';

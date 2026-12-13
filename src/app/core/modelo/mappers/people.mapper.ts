@@ -1,4 +1,4 @@
-import { PersonRelationship, ViewData } from '@core/state/view-model';
+import { PersonRelationship, ViewData } from '@core/modelo/view-model';
 import { ApiDebtPosition } from '@core/api/api-client';
 import { parseMoney } from '@core/utils/money';
 import { COUNTERPARTY_KIND } from '@core/api/people.api';

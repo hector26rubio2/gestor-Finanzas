@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES, type Person } from '@core/state';
 import { sumBy } from '@core/utils';
 import { PeopleStore } from '@features/people';

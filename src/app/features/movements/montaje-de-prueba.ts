@@ -1,6 +1,6 @@
 import { Provider, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import type { Movement } from '@core/state';
 import { todayIso } from '@core/utils/dates';
 import { Pantalla, dispositivoDe, orientacionDe, type TamanoDePantalla } from '@ui/pantalla';

@@ -1,5 +1,5 @@
 import type { ApiObligation } from '@core/api/obligations.api';
-import { cuotaEnCurso } from '@core/session/mappers/movements.mapper';
+import { cuotaEnCurso } from '@core/modelo/mappers/movements.mapper';
 import { parseMoney } from '@core/utils/money';
 import { cuotaFija, enFraccion } from '@core/utils/tasas';
 

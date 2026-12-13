@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
-import { RUNTIME_CONFIG } from '@core/session';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { TutorialService } from '@shared/tutorial';
 import { PreferencesFachada } from './preferences-fachada';
 

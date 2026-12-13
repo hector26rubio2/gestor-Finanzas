@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { MovementCommands } from '@core/state';
 import type { Movement } from '@core/state';
 import { datosDe } from '@testing/datos-de-prueba';

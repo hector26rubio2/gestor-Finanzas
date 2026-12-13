@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { Observable } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AppStore } from '@core/state';
-import { P, RUNTIME_CONFIG } from '@core/session';
+import { P } from '@core/modelo';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { routes } from './routes';
 
 /**

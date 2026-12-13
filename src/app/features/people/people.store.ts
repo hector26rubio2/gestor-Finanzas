@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, computed, inject } from '@angular/core';
 import { ObligationsApi, PeopleApi } from '@core/api';
-import { P, conPosicionesDeDeuda } from '@core/session';
+import { P, conPosicionesDeDeuda } from '@core/modelo';
 import { AppStore, CAPABILITIES, crearRecursoRemoto } from '@core/state';
 import { deudasDe } from './deudas';
 

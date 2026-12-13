@@ -1,5 +1,5 @@
 import type { AccountViewType } from '@core/api';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 
 export type DestinoDeCuenta = 'origen' | 'destino';
 

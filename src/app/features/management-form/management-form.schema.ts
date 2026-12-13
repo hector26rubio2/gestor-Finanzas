@@ -1,6 +1,6 @@
 import { email, hidden, required, validate, type SchemaFn } from '@angular/forms/signals';
 import type { PersonKind } from '@core/state';
-import type { Person } from '@core/state/view-model';
+import type { Person } from '@core/modelo/view-model';
 
 export interface DatosDeGestion {
   name: string;

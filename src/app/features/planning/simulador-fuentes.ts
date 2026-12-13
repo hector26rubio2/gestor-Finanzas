@@ -2,7 +2,7 @@ import { effect, inject, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { FinanceApiClient, ApiWritesBus } from '@core/api';
 import type { ApiObligation, ApiRecurrence } from '@core/api';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { CAPABILITIES, AppStore } from '@core/state';
 import type { Movement } from '@core/state';
 import { I18nService } from '@core/i18n';

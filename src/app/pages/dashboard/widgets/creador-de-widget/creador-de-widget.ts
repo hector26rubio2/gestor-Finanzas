@@ -4,7 +4,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { I18nService } from '@core/i18n';
 import { CAPABILITIES } from '@core/state';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { ChartComponent, ChartOption } from '@ui/chart';
 import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';

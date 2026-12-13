@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { FinanceApiClient, monthRange, periodRange } from '@core/api';
 import { UiOption } from '@ui/select';
-import { P, toMovement } from '@core/session';
+import { P, toMovement } from '@core/modelo';
 import { CAPABILITIES, AppStore, clasificar, esGasto, esIngreso } from '@core/state';
 import { isForeignCurrency, parseMoney } from '@core/utils';
 import { TABLE_ALL_FIELDS, TableColumn, TableFilter } from '@ui/data-table';

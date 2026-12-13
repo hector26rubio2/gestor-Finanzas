@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { propuestaDeCuenta, type ContextoDeCuenta } from './propuesta-de-cuenta';
 
 const TODOS = [P.cuentas.crear, P.cuentas.ahorro.crear, P.cuentas.efectivo.crear, P.cuentas.tarjetas.crear];

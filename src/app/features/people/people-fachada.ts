@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { I18nService } from '@core/i18n';
 import { formatNumber, sumBy } from '@core/utils';

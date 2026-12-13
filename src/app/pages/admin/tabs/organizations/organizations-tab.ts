@@ -7,7 +7,7 @@ import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmSwitch } from '@spartan-ng/helm/switch';
 import { ApiAdminOrganization } from '@core/api';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { DataTableComponent, TableColumn, FinTableCellDirective } from '@ui/data-table';

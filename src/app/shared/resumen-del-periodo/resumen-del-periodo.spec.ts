@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Account, Movement } from '@core/state/view-model';
+import type { Account, Movement } from '@core/modelo/view-model';
 import type { ApiDashboard } from '@core/api/reporting.api';
 import { SIN_DATO } from '@shared/utils';
 import {

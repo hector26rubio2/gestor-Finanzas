@@ -8,9 +8,9 @@ import { ApiRequestError, ApiSession, FinanceApiClient } from '@core/api/api-cli
 import { sesionVencidaInterceptor } from '@core/http/interceptores';
 import { AppStore } from '@core/state/store';
 import { arranqueDe } from '@testing/arranque-de-prueba';
-import { P } from './permissions';
+import { P } from '../modelo/permissions';
 import { RemoteBootstrap } from './remote-bootstrap';
-import { RUNTIME_CONFIG } from './runtime';
+import { RUNTIME_CONFIG } from '../arranque/runtime';
 
 const BASE = 'https://api.example.test';
 

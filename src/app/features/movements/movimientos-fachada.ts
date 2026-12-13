@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { periodRange } from '@core/api/shared-api-types';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES, Movement, clasificar } from '@core/state';
 import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { addDaysToIso, addMonthsToIso, downloadCsv, sumBy, toCsv } from '@core/utils';

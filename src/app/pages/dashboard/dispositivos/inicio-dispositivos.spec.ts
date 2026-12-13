@@ -4,7 +4,8 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BudgetsApi, FinanceApiClient, ObligationsApi, PeopleApi } from '@core/api';
-import { P, RUNTIME_CONFIG } from '@core/session';
+import { P } from '@core/modelo';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AppStore, clasificar } from '@core/state';
 import type { Account, Movement } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';

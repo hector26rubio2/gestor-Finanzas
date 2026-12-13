@@ -1,5 +1,5 @@
 import { I18nService } from '@core/i18n';
-import { Person } from '@core/state/view-model';
+import { Person } from '@core/modelo/view-model';
 import { UiOption } from '@ui/select/select';
 
 export type Relationship = NonNullable<Person['relationship']>;

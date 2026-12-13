@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiNotification, ApiWritesBus, NotificationsApi } from '@core/api';
-import { RUNTIME_CONFIG } from '@core/session';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AppStore } from '@core/state';
 import { NotificationsStore } from './notifications.store';
 

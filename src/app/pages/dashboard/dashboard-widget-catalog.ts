@@ -1,4 +1,4 @@
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { I18nService } from '@core/i18n';
 import { Widget } from '@shared/tablero/dashboard.model';
 

@@ -4,7 +4,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { VALUATION_SOURCE } from '@core/api';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES, CatalogCommands } from '@core/state';
 import { ChipsDeCuentaComponent } from '@features/movement-form/core-fields/chips-de-cuenta';
 import { FechaConChipsComponent } from '@features/movement-form/fecha-con-chips';

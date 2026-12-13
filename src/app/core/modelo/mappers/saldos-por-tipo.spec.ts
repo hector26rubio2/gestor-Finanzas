@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ApiMovement } from '@core/api/api-client';
 import type { I18nService } from '@core/i18n';
-import { Account, accountBalance } from '@core/state/view-model';
+import { Account, accountBalance } from '@core/modelo/view-model';
 import { CashFlow, EconomicEffect, EMPTY_KIND_CATALOG, MovementKind } from '@core/utils/movement-kinds';
 import { toMovement } from './movements.mapper';
 

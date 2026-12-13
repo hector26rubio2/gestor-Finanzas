@@ -1,7 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES } from '@core/state';
 import { IconComponent } from '@ui/icon';
 import type { DatosDelTablero } from '../dashboard-datos';

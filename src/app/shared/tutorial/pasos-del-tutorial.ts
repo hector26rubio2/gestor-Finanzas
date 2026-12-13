@@ -1,4 +1,4 @@
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 
 export interface PasoDelTutorial {
   selector: string;

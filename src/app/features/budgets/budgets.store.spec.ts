@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiBudget, BudgetsApi } from '@core/api';
-import { RUNTIME_CONFIG } from '@core/session';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { BudgetsStore } from './budgets.store';
 
 const presupuesto = (categoryId: string, amount: string, currency = 'COP'): ApiBudget => ({

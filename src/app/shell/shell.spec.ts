@@ -4,7 +4,7 @@ import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ShellComponent } from './shell';
 import { FinanceApiClient } from '@core/api';
-import { RUNTIME_CONFIG } from '@core/session';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { HeaderActionsService } from '@shared/header-actions.service';
 import { provideServiceWorker } from '@angular/service-worker';
 import { pantallaDe } from '@testing/pantalla-de-prueba';

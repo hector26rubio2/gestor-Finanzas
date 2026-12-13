@@ -3,7 +3,7 @@ import { todayIso } from '@core/utils/dates';
 import { firstValueFrom } from 'rxjs';
 import type { ApiMovement } from '@core/api/ledger.api';
 import type { ApiCard } from '@core/api/cards.api';
-import { Account, type Movement } from './view-model';
+import { Account, type Movement } from '../modelo/view-model';
 import { FinanceApiClient, viewTypeToAccountKind } from '@core/api/api-client';
 import { baseCurrency, parseMoney } from '@core/utils/money';
 import { I18nService } from '@core/i18n';

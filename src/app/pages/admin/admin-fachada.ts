@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AdministrationApi, ApiAdminUser, ApiAuditEvent } from '@core/api';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { CAPABILITIES } from '@core/state';
 import { ADMIN_TABS } from './admin-tabs';
 import { AdminStore } from './admin.store';

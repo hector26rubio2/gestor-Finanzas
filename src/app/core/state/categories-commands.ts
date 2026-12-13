@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { FinanceApiClient } from '@core/api/api-client';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { AppStore, CAPABILITIES } from './store';
 import { renombrarEnMovimientos } from './catalog-mappers';
 

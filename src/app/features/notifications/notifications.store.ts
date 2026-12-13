@@ -1,7 +1,7 @@
 import { DestroyRef, Injectable, computed, inject } from '@angular/core';
 import { NotificationsApi } from '@core/api';
 import { I18nService } from '@core/i18n';
-import { toViewNotification } from '@core/session';
+import { toViewNotification } from '@core/modelo';
 import { AppStore, crearRecursoRemoto } from '@core/state';
 
 @Injectable({ providedIn: 'root' })

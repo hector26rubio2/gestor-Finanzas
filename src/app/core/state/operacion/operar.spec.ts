@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { CashFlow, EconomicEffect, MovementKind, signOf } from '@core/utils/movement-kinds';
-import type { Account, Movement, Person } from '../view-model';
+import type { Account, Movement, Person } from '../../modelo/view-model';
 import type { IntencionDeMovimiento } from './intencion';
 import { CLAVE_DE_ERROR, type EntornoDeOperacion, operar } from './operar';
 

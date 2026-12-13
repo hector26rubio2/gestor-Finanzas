@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import type { Account, Person } from '@core/state';
 import { agendaProxima, quienMeDebe, tarjetasPorPagar, visualesDelResumen } from './resumen-visuales';
 

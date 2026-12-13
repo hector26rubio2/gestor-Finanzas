@@ -1,5 +1,5 @@
 import { ApiBootstrap, ApiBootstrapPart, ApiInvestment, ApiNotification, ApiSession } from '@core/api/api-client';
-import { P } from './permissions';
+import { P } from '../modelo/permissions';
 
 export type Carga = 'investments';
 

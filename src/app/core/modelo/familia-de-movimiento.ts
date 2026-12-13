@@ -1,5 +1,5 @@
 import { P } from './permissions';
-import type { Account, Movement } from '@core/state/view-model';
+import type { Account, Movement } from '@core/modelo/view-model';
 
 export type FamiliaDeMovimiento = 'transferencias' | 'pagos' | 'avances' | 'prestamos' | 'creditos';
 

@@ -6,7 +6,7 @@ import { EconomicEffect, CashFlow, MovementKind } from '@core/utils/movement-kin
 import { I18nService } from '@core/i18n';
 import { FinanceApiClient, type CreateMovementBody } from '@core/api';
 import { CAPABILITIES, AppStore, type Account, type Movement } from '@core/state';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';
 import { OverlayComponent } from '@ui/overlay';

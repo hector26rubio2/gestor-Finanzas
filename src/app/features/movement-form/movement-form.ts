@@ -16,7 +16,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { CAPABILITIES, CapabilitiesProvider, AppStore, FEATURES } from '@core/state/store';
 import { PeopleStore, type DeudaConPersona } from '@features/people';
 import { LOAN_PRODUCT } from '@core/api/obligations.api';
@@ -38,7 +38,7 @@ import { ErroresDeFormulario, FieldComponent } from '@ui/field';
 import { erroresPorCampo } from '@core/http/api-http-client';
 import { AsyncActionService } from '@core/utils/async-action.service';
 import { baseCurrency, opcionesDeMoneda } from '@core/utils/money';
-import { Movement } from '@core/state/view-model';
+import { Movement } from '@core/modelo/view-model';
 import { intencionDelFormulario } from './intencion-del-formulario';
 import { masOpcionesAbiertas } from './mas-opciones';
 import { tipoInicial } from './tipo-inicial';

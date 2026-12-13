@@ -1,7 +1,15 @@
 import { todayIso } from '@core/utils/dates';
 import { computed, inject, Injectable, InjectionToken, Injector, signal } from '@angular/core';
 import { notifier } from '@core/notifications/notifier';
-import { Account, accountBalance, createEmptyData, ViewData, SessionUser, Movement, PersonKind } from './view-model';
+import {
+  Account,
+  accountBalance,
+  createEmptyData,
+  ViewData,
+  SessionUser,
+  Movement,
+  PersonKind,
+} from '../modelo/view-model';
 import { ApiCategory, ApiNotification } from '@core/api/api-client';
 import { periodRange } from '@core/api/shared-api-types';
 import type { ApiCard } from '@core/api/cards.api';
@@ -13,7 +21,7 @@ import {
 } from '@core/utils/money';
 import { I18nService } from '@core/i18n';
 import { EMPTY_KIND_CATALOG } from '@core/utils/movement-kinds';
-import { RUNTIME_CONFIG } from '@core/session/runtime';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { PREFERENCES } from './theme';
 import { type EntidadInspeccionada, type TipoDeEntidad, entidadSeleccionada } from './entidad-seleccionada';
 import { totalDeGastos, totalDeIngresos } from './economia';

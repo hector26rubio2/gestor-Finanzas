@@ -1,4 +1,4 @@
-import { ViewData, Investment } from '@core/state/view-model';
+import { ViewData, Investment } from '@core/modelo/view-model';
 import { ApiInvestment } from '@core/api/api-client';
 import { parseMoney } from '@core/utils/money';
 

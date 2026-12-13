@@ -32,7 +32,7 @@ import {
   variacion,
   crearMovimientosDelPeriodo,
 } from '@shared/historia';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { addDaysToIso } from '@core/utils';
 
 const CUENTAS_EN_COLUMNAS = 6;

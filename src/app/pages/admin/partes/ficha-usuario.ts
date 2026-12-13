@@ -5,7 +5,7 @@ import { HlmBadge } from '@spartan-ng/helm/badge';
 import { IconComponent } from '@ui/icon';
 import { ApiAdminUser } from '@core/api';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { CAPABILITIES } from '@core/state';
 
 import { UiSelectComponent } from '@ui/select';

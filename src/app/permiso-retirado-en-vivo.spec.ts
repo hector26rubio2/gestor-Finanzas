@@ -4,7 +4,9 @@ import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiBootstrap, ApiSession, FinanceApiClient } from '@core/api/api-client';
 import { CAPABILITIES, AppStore, navigation } from '@core/state';
-import { P, RUNTIME_CONFIG, RemoteBootstrap } from '@core/session';
+import { P } from '@core/modelo';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
+import { RemoteBootstrap } from '@core/session';
 import { arranqueDe } from '@testing/arranque-de-prueba';
 import { routes } from './routes';
 

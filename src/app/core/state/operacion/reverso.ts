@@ -1,7 +1,7 @@
-import { PERMISO_DE_REVERSO, familiaDeMovimiento } from '@core/session/familia-de-movimiento';
-import { P } from '@core/session/permissions';
+import { PERMISO_DE_REVERSO, familiaDeMovimiento } from '@core/modelo/familia-de-movimiento';
+import { P } from '@core/modelo/permissions';
 import { fechaDeReverso } from '@core/utils/dates';
-import type { Account, Movement } from '../view-model';
+import type { Account, Movement } from '../../modelo/view-model';
 
 export function puedeReversar(
   movimiento: Movement,

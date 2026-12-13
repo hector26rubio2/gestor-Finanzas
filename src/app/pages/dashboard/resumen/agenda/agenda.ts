@@ -5,7 +5,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { FinanceApiClient } from '@core/api';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES, crearRecursoRemoto } from '@core/state';
 import { cardDues, creditCards } from '@features/accounts/card-insights';
 import { IconComponent } from '@ui/icon';

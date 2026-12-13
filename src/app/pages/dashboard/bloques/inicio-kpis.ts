@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { DashboardFachada } from '../dashboard-fachada';
 import { KpiStripComponent } from '../kpis/kpi-strip/kpi-strip';
 

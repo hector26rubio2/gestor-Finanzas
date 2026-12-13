@@ -1,4 +1,4 @@
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { IconName } from '@ui/icon';
 import { KpiFormula } from '@shared/tablero/dashboard.model';
 import { KpiRanges, KpiStatus } from '@shared/tablero/kpi-ranges';

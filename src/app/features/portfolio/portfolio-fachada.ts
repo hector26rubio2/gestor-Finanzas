@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { RemoteBootstrap } from '@core/session/remote-bootstrap';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES } from '@core/state';
 import { formatReturnRate } from '@core/utils';
 import { I18nService } from '@core/i18n';

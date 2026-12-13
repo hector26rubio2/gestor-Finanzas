@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiRequestError, FinanceApiClient } from '@core/api';
-import { RemoteBootstrap, RUNTIME_CONFIG } from '@core/session';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
+import { RemoteBootstrap } from '@core/session';
 import { AppStore } from '@core/state';
 import { PrivacySectionComponent } from './privacy-section';
 

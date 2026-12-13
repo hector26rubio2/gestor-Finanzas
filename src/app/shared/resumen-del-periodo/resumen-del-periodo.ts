@@ -1,6 +1,6 @@
 import type { ApiDashboard } from '@core/api/reporting.api';
 import { esEconomico, totalDeGastos, totalDeIngresos } from '@core/state/economia';
-import type { Account, Movement } from '@core/state/view-model';
+import type { Account, Movement } from '@core/modelo/view-model';
 import { parseMoney } from '@core/utils/money';
 import { SIN_DATO } from '@shared/utils';
 

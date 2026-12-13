@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { construirKpisFijos } from './kpis-fijos';
 
 describe('indicadores fijos del tablero', () => {

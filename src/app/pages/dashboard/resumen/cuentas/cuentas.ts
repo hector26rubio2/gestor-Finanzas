@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES } from '@core/state';
 import { creditCards } from '@features/accounts/card-insights';
 import { IconComponent } from '@ui/icon';

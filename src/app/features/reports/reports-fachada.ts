@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import type { Account } from '@core/state';
 import { fechaDeVencimiento } from './fecha-de-vencimiento';
 import { CAPABILITIES, AppStore, esEconomico, esGasto, montoDeGasto, montoDeIngreso, totalDeGastos } from '@core/state';

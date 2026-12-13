@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AppStore } from './store';
-import type { Movement } from './view-model';
+import type { Movement } from '../modelo/view-model';
 
 const movimiento = (id: string, date: string): Movement => ({
   id,

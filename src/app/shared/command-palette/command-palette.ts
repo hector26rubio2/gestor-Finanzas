@@ -18,7 +18,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmKbdImports } from '@spartan-ng/helm/kbd';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { navigation } from '@core/state/navigation';
 import { CAPABILITIES, AppStore, FEATURES } from '@core/state/store';
 import { PreferencesActions } from '@core/state/preferences-actions';

@@ -1,6 +1,6 @@
 import type { ApiBootstrapBalances } from '@core/api/bootstrap.api';
 import type { ApiDashboard } from '@core/api/reporting.api';
-import type { Account } from '@core/state/view-model';
+import type { Account } from '@core/modelo/view-model';
 import { parseMoney } from '@core/utils/money';
 
 export type MapaDeSaldos = ReadonlyMap<string, number>;

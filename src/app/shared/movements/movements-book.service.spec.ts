@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { ApiMovement } from '@core/api';
 import { CashFlow, EconomicEffect, MovementKind } from '@core/utils/movement-kinds';
 import { MovementCommands } from '@core/state';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { MovementsBookService } from './movements-book.service';
 import { TableFilter } from '@ui/data-table';
 import { describe, expect, it } from 'vitest';

@@ -3,7 +3,7 @@ import { Subject, firstValueFrom, takeUntil } from 'rxjs';
 import { FinanceApiClient, ApiWritesBus } from '@core/api';
 import type { ApiMovement } from '@core/api';
 import { I18nService } from '@core/i18n';
-import { toMovement } from '@core/session';
+import { toMovement } from '@core/modelo';
 import type { Movement } from '@core/state';
 import { AppStore } from '@core/state';
 import type { Rango } from './historia';

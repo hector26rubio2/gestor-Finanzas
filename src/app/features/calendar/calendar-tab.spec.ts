@@ -1,7 +1,7 @@
 import { provideRouter } from '@angular/router';
 import { type Provider } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { P, toMovement } from '@core/session';
+import { P, toMovement } from '@core/modelo';
 import { I18nService } from '@core/i18n';
 import { EMPTY_KIND_CATALOG } from '@core/utils/movement-kinds';
 import type { ApiMovement } from '@core/api';

@@ -1,6 +1,6 @@
 import { CdkDropList } from '@angular/cdk/drag-drop';
 import { Component, inject } from '@angular/core';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { SkeletonComponent } from '@ui/skeleton';
 import { DashboardFachada } from '../dashboard-fachada';
 import { FlowItemComponent } from '../layout/flow-item/flow-item';

@@ -8,7 +8,7 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, type FieldTree } from '@angular/forms/signals';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { CAPABILITIES, AppStore, PersonKind, CatalogCommands } from '@core/state';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
 import { UiOption, UiSelectComponent } from '@ui/select';

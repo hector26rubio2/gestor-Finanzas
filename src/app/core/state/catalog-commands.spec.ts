@@ -9,7 +9,7 @@ import {
   PeopleCommands,
   RecurrenceCommands,
 } from '@core/state';
-import { Movement, Person } from '@core/state/view-model';
+import { Movement, Person } from '@core/modelo/view-model';
 import { PRIORIDAD_EN_PESOS } from '@core/api/card-buckets';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';

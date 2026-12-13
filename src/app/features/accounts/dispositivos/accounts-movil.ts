@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { Account, AppStore, CAPABILITIES } from '@core/state';
 import { ponerAccionDeCabecera } from '@shared/header-actions.service';
 import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas';

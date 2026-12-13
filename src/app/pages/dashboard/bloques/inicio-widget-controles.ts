@@ -1,5 +1,5 @@
 import { Component, inject, input } from '@angular/core';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { Widget } from '@shared/tablero/dashboard.model';
 import { DashboardFachada } from '../dashboard-fachada';
 import { WidgetControlsComponent } from '../widgets/widget-controls/widget-controls';

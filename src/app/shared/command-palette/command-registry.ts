@@ -1,5 +1,5 @@
-import { P } from '@core/session/permissions';
-import type { Account, PersonKind } from '@core/state/view-model';
+import { P } from '@core/modelo/permissions';
+import type { Account, PersonKind } from '@core/modelo/view-model';
 import type { Preferences } from '@core/state/theme';
 import type { IconName } from '@ui/icon/icon';
 

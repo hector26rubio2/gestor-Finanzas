@@ -1,7 +1,7 @@
 import { provideRouter } from '@angular/router';
 import { type Provider } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { MovementKind } from '@core/utils/movement-kinds';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pantallaDe } from './pantalla-de-prueba';

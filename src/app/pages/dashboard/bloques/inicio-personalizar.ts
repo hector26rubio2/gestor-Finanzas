@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { IconComponent } from '@ui/icon';
 import { DashboardFachada } from '../dashboard-fachada';
 

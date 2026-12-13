@@ -1,4 +1,4 @@
-import { Account } from '@core/state/view-model';
+import { Account } from '@core/modelo/view-model';
 import { accountKindToViewType, ApiAccount, ApiCard } from '@core/api/api-client';
 import { parseMoney } from '@core/utils/money';
 import { PRIORIDAD_EN_DOLARES, PRIORIDAD_EN_PESOS, completarPrioridad } from '@core/api/card-buckets';

@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { ApiMovement, ApiOperation } from '@core/api/ledger.api';
 import { MovementCommands } from '@core/state';
-import { Movement } from '@core/state/view-model';
-import { cuotaEnCurso } from '@core/session/mappers/movements.mapper';
+import { Movement } from '@core/modelo/view-model';
+import { cuotaEnCurso } from '@core/modelo/mappers/movements.mapper';
 import { ModeloDeDatos } from '@testing/datos-de-prueba';
 import { CashFlow, EconomicEffect, MovementKind } from '@core/utils/movement-kinds';
 import { describe, expect, it } from 'vitest';

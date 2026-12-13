@@ -11,7 +11,7 @@ import { ManagementFormComponent } from '@features/management-form';
 import { IconComponent } from '@ui/icon';
 import { ListaYDetalleComponent } from '@ui/lista-y-detalle';
 import { SinAccesoComponent } from '@ui/sin-acceso';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { InspectorComponent } from './inspector/inspector';
 import { I18nService } from '@core/i18n';

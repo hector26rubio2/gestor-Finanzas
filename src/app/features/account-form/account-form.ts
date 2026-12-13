@@ -33,7 +33,7 @@ import {
   traerMovimientosDeTarjetas,
 } from '@shared/tarjetas';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { UiSelectOrCreateComponent } from '@ui/select-or-create';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Account } from '@core/state/view-model';
+import type { Account } from '@core/modelo/view-model';
 import { crearSaldos, mapaDesdeBootstrap, mapaDesdeTablero } from './saldos';
 
 const cuenta = (id: string, type: Account['type'], openingBalance = 0): Account => ({

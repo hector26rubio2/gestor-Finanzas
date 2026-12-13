@@ -16,9 +16,9 @@ import {
 } from '@angular/core';
 import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { CAPABILITIES, AppStore } from '@core/state/store';
-import { Account } from '@core/state/view-model';
+import { Account } from '@core/modelo/view-model';
 import { UiOption, UiSelectComponent } from '@ui/select/select';
 import { MontoInputDirective } from '@ui/monto-input';
 import { FieldComponent } from '@ui/field/field';

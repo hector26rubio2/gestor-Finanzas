@@ -3,7 +3,7 @@ import { Injector, inject } from '@angular/core';
 import { Observable, catchError, from, of, switchMap, tap, throwError } from 'rxjs';
 import { ApiWritesBus } from '@core/api/api-writes';
 import { RemoteBootstrap } from '@core/session/remote-bootstrap';
-import { RUNTIME_CONFIG } from '@core/session/runtime';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AppStore } from '@core/state/store';
 import {
   CABECERA_CIFRADO,

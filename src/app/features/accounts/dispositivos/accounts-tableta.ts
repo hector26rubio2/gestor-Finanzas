@@ -1,7 +1,7 @@
 import { Component, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { Account, AppStore, CAPABILITIES } from '@core/state';
 import { ponerAccionDeCabecera } from '@shared/header-actions.service';
 import { Pantalla } from '@ui/pantalla';

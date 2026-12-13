@@ -4,7 +4,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmSliderImports } from '@spartan-ng/helm/slider';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES, DEFAULT_PALETTE, StoredPalette, contraste, PreferencesActions } from '@core/state';
 import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';

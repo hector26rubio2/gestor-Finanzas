@@ -1,5 +1,5 @@
 import type { ApiProjectedOccurrence } from '@core/api';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import type { Account, Person } from '@core/state';
 import { type CardDue, cardDues } from '@features/accounts/card-insights';
 import { ordenarAgenda } from '@features/calendar/agenda';

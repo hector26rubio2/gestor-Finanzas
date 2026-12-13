@@ -1,4 +1,4 @@
-import { AppNotification } from '@core/state/view-model';
+import { AppNotification } from '@core/modelo/view-model';
 import { ApiNotification } from '@core/api/api-client';
 import { I18nService } from '@core/i18n';
 

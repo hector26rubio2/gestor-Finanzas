@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { baseCurrency } from '@core/utils/money';
-import type { Account, Person, PersonKind } from './view-model';
+import type { Account, Person, PersonKind } from '../modelo/view-model';
 import type { CondicionesDeTarjeta } from './store';
 import { AccountsCommands } from './accounts-commands';
 import { CategoriesCommands } from './categories-commands';

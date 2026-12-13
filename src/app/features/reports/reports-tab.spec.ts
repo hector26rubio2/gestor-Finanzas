@@ -1,6 +1,6 @@
 import { provideRouter } from '@angular/router';
 import type { Provider as CoreProvider } from '@angular/core';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { CashFlow, EconomicEffect, MovementKind } from '@core/utils/movement-kinds';
 import type { ApiMovement } from '@core/api';
 import { describe, expect, it } from 'vitest';

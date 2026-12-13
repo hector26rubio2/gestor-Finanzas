@@ -8,7 +8,7 @@ import { FieldComponent } from '@ui/field/field';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { BotonDeAltaComponent, CancelarConEscape } from '@ui/select-or-create';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { CAPABILITIES } from '@core/state/store';
 import { CatalogCommands } from '@core/state/catalog-commands';
 import { ErroresDeFormulario } from '@ui/field';

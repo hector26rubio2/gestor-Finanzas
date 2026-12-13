@@ -5,7 +5,7 @@ import type {
   IntencionDeIngreso,
   IntencionDeMovimiento,
 } from '@core/state/operacion/intencion';
-import type { Movement, Person } from '@core/state/view-model';
+import type { Movement, Person } from '@core/modelo/view-model';
 import type { MovementFormModel } from './movement-form';
 
 export interface ContextoDelFormulario {

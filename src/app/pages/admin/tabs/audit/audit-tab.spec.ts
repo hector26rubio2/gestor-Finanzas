@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ApiAuditEvent } from '@core/api';
-import { RUNTIME_CONFIG } from '@core/session';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
 import { AuditTabComponent } from './audit-tab';

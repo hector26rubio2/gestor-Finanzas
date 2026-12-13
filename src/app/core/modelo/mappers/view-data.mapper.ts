@@ -1,4 +1,4 @@
-import { Movement, ViewData } from '@core/state/view-model';
+import { Movement, ViewData } from '@core/modelo/view-model';
 import { ApiAccount, ApiCard, ApiInvestment } from '@core/api/api-client';
 import { cardToViewAccount, toViewAccount } from './accounts.mapper';
 import { ApiPersonSummary, toViewPeople } from './people.mapper';

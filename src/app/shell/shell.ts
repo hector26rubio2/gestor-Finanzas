@@ -8,7 +8,7 @@ import { notifier } from '@core/notifications/notifier';
 import { InstalacionPwa } from '@core/pwa/instalacion.service';
 import { CargaDePagina } from '@core/routing/carga-de-pagina';
 import { PrecargaBajoDemanda } from '@core/routing/precarga';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import { CAPABILITIES, AppStore, navigation } from '@core/state/store';
 import { BugReportButtonComponent } from '@features/bug-report/bug-report';

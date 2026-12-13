@@ -1,7 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { CAPABILITIES } from '@core/state';
 import { FilaMovimientoComponent, agruparPorDia } from '@ui/fila-movimiento';
 import { AccountsFachada } from '../accounts-fachada';

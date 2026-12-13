@@ -18,7 +18,7 @@ const normalizar = (clave: string): string => {
 const indiceDeFuentes = new Map(Object.entries(fuentes).map(([clave, texto]) => [normalizar(clave), texto]));
 
 const FICHEROS_DE_IMPORTES = [
-  'src/app/core/state/view-model.ts',
+  'src/app/core/modelo/view-model.ts',
   'src/app/features/people/people-tab.ts',
   'src/app/features/portfolio/portfolio-tab.ts',
   'src/app/features/planning/planning-tab.ts',

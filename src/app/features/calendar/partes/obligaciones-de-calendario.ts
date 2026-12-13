@@ -1,6 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { claseDeFlujo } from '@core/state';
 import { ChipEstadoComponent } from '@ui/chips';
 import { EmptyStateComponent } from '@ui/empty-state/empty-state';

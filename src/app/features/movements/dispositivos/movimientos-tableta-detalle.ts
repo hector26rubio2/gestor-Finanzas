@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { signoDeTono } from '@core/state/economia';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { MovementCommands } from '@core/state';
 import { puedeReversar } from '@core/state/operacion/reverso';
 import type { Movement } from '@core/state';

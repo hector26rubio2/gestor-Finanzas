@@ -11,7 +11,8 @@ import { TestBed } from '@angular/core/testing';
 import { Observable, firstValueFrom, isObservable } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CAPABILITIES, AppStore, FEATURES } from '@core/state';
-import { P, RUNTIME_CONFIG } from '@core/session';
+import { P } from '@core/modelo';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { MovementsBookService } from '@shared/movements';
 import { routes } from './routes';
 

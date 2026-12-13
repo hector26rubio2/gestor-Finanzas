@@ -5,7 +5,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSwitch } from '@spartan-ng/helm/switch';
 import { ApiAdminRole } from '@core/api';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { CAPABILITIES, AppStore, FEATURES } from '@core/state';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { DataTableComponent, TableColumn, FinTableCellDirective } from '@ui/data-table';

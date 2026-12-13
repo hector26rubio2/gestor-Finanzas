@@ -1,5 +1,5 @@
 import { signoDeTono, claseDeTono, type TonoDeMovimiento } from '@core/utils/tono';
-import type { Movement } from './view-model';
+import type { Movement } from '../modelo/view-model';
 
 export { claseDeTono, signoDeTono, type TonoDeMovimiento } from '@core/utils/tono';
 

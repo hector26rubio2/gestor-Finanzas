@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { P } from './permissions';
+import { P } from '../modelo/permissions';
 
 const SIN_PANTALLA_TODAVIA: Readonly<Record<string, string>> = {
   'sesion.ver': 'La sesión misma. No hay control que ocultar.',

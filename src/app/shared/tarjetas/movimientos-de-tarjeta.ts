@@ -1,7 +1,7 @@
 import { firstValueFrom } from 'rxjs';
 import type { FinanceApiClient } from '@core/api';
 import type { I18nService } from '@core/i18n';
-import { toMovement } from '@core/session';
+import { toMovement } from '@core/modelo';
 import type { MovementKindCatalog } from '@core/utils';
 import type { Movement } from '@core/state';
 

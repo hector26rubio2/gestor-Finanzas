@@ -2,7 +2,7 @@ import { inject, Injectable, Injector } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { FinanceApiClient } from '@core/api/api-client';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { AppStore } from './store';
 import {
   DEFAULT_PALETTE,

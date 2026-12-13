@@ -10,7 +10,8 @@ import {
 } from '@core/api';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { I18nService } from '@core/i18n';
-import { P, RemoteBootstrap } from '@core/session';
+import { P } from '@core/modelo';
+import { RemoteBootstrap } from '@core/session';
 import { AdminChange, sameIds } from './admin-changes';
 import { describeAdminChange } from './admin-change-description';
 import { AdminAuditStore } from './stores/admin-audit.store';

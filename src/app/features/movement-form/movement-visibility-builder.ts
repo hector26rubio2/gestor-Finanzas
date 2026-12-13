@@ -1,4 +1,4 @@
-import { Account } from '@core/state/view-model';
+import { Account } from '@core/modelo/view-model';
 
 export type CounterpartyScope = 'person' | 'institution' | 'any';
 

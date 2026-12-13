@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Movement, Person } from '@core/state/view-model';
+import type { Movement, Person } from '@core/modelo/view-model';
 import { type ContextoDelFormulario, intencionDelFormulario } from './intencion-del-formulario';
 import type { MovementFormModel } from './movement-form';
 
