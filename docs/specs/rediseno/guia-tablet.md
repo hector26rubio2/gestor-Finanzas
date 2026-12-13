@@ -32,3 +32,5 @@ Objetivo: que cada vista en tableta (`Pantalla.dispositivo() === 'tableta'`, de 
 - Solo tableta: no cambiar el aspecto en móvil (< 600) ni en escritorio (≥ 1280). Usar la composición `dispositivos/<vista>-tableta.*` o variantes `min-[600px]:max-[1279px]:`.
 - No quitar funciones, permisos, traducciones ni acciones.
 - Solo tokens; sin comentarios en el código; i18n en los 4 idiomas.
+- En Tailwind 4 `max-[Npx]` es exclusivo (`width < N`): para los cortes de dispositivo usar `max-[599.98px]`, `max-[1023.98px]` y `max-[1279.98px]`, o el viewport de 599, 1023 y 1279 px cae en el diseño equivocado.
+- Tablas solo desde 1280 px: en tableta (vertical y horizontal) la administración usa filas de lista con detalle en panel lateral.
