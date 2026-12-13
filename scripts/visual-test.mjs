@@ -3,7 +3,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-import { simularApi } from './api-simulada.mjs';
+import { simularApi, TODOS_LOS_PERMISOS } from './api-simulada.mjs';
 
 const webRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const artifacts = join(webRoot, 'artifacts');
@@ -259,7 +259,9 @@ async function exerciseInteractions(page) {
 async function testViewport(browser, viewport) {
   const context = await browser.newContext({ locale: 'es-CO', viewport, colorScheme: 'light' });
   const page = await context.newPage();
-  await simularApi(context);
+  await simularApi(context, {
+    permisos: [...new Set([...TODOS_LOS_PERMISOS, 'administracion.ver', 'administracion.usuarios.listar'])],
+  });
   const consoleErrors = [];
   const failures = [];
   page.on('console', (message) => {
@@ -276,6 +278,11 @@ async function testViewport(browser, viewport) {
 
     for (const route of routes) {
       await waitForRoute(page, route);
+      const destino = new URL(page.url());
+      assert(
+        destino.pathname === '/' + route.split('?')[0],
+        'Redirección inesperada de ' + route + ' a ' + destino.pathname,
+      );
       const overflow = await horizontalOverflow(page, `${viewportLabel} ${route}`);
       if (overflow) failures.push(overflow);
       const kpis = await kpisRecortados(page, `${viewportLabel} ${route}`);

@@ -32,6 +32,19 @@ const ALTO_DE_MINIGRAFICA = 44;
 @Component({
   selector: 'fin-indicador',
   imports: [IconComponent],
+  styles: `
+    @container (width < 17rem) {
+      :host([data-disposicion='horizontal']) > div:has([data-slot='minigrafica']) {
+        flex-wrap: wrap;
+      }
+
+      :host([data-disposicion='horizontal']) [data-slot='minigrafica'] {
+        display: block;
+        width: 100%;
+        height: 2rem;
+      }
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     'data-slot': 'indicador',

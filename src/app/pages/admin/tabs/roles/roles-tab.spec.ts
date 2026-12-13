@@ -54,7 +54,7 @@ function montar() {
       ...ADMIN_STORE_PROVIDERS,
       { provide: AdministrationApi, useValue: {} },
       { provide: RemoteBootstrap, useValue: { pollSession: vi.fn() } },
-      { provide: AppStore, useValue: { runtime: { mode: 'api' }, toast } },
+      { provide: AppStore, useValue: { runtime: { mode: 'api' }, toast, featureFlagsLoaded: () => false } },
       { provide: CAPABILITIES, useValue: { allows: () => true } },
     ],
   });

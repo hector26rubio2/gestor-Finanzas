@@ -18,10 +18,10 @@ import { PerfilDeUsuarioComponent } from '../partes/perfil-de-usuario';
       <app-perfil-de-usuario [grande]="false" />
       <app-lista-de-secciones [marcarActiva]="true" [conChevron]="false" (elegida)="fachada.seccion.set($event)" />
     </div>
-    <div class="min-w-0" [class.min-[1600px]:col-span-2]="fachada.seccion() === 'studio'">
+    <div class="min-w-0" [class.min-[1600px]:col-span-2]="fachada.seccion() !== 'appearance'">
       <app-detalle-de-seccion [seccion]="fachada.seccion()" />
     </div>
-    @if (fachada.seccion() !== 'studio') {
+    @if (fachada.seccion() === 'appearance') {
       <aside
         class="flex min-w-0 flex-col gap-3 col-start-2 min-[1600px]:col-start-auto min-[1600px]:sticky min-[1600px]:top-4"
         data-slot="vista-previa-del-tema"

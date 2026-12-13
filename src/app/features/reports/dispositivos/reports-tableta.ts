@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
@@ -22,7 +21,6 @@ import { ReportesTabletaFiltrosComponent } from './tableta/reportes-tableta-filt
     HlmButton,
     HlmPopoverImports,
     IconComponent,
-    NgTemplateOutlet,
     SkeletonComponent,
     TarjetaDestacadaComponent,
     DetalleDeReportesComponent,

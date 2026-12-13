@@ -112,13 +112,17 @@ describe('Preferencias por dispositivo', () => {
   });
 
   it('escritorio: navegación, formulario y vista previa del tema a la derecha', async () => {
-    const { hay, raiz } = await montar('expandido', 'escritorio');
+    const { hay, raiz, cambios } = await montar('expandido', 'escritorio');
 
     expect(hay('preferencias-escritorio')).toBe(true);
     expect(hay('lista-de-secciones')).toBe(true);
     expect(hay('ajuste-de-idioma-y-fuente')).toBe(true);
     expect(hay('vista-previa-del-tema')).toBe(true);
     expect(raiz.querySelector('fin-theme-preview')).not.toBeNull();
+    const secciones = raiz.querySelectorAll<HTMLButtonElement>('[data-slot="lista-de-secciones"] button');
+    secciones[secciones.length - 1].click();
+    cambios();
+    expect(hay('vista-previa-del-tema')).toBe(false);
   });
 
   it('ultrawide: secciones, ajustes y estudio de temas en vivo a la vez', async () => {

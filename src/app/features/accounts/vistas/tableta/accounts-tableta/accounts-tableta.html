@@ -16,7 +16,8 @@
     <div
       data-tour="cuentas-kpis"
       data-slot="indicadores"
-      class="grid min-w-0 grid-cols-2 items-stretch gap-3 min-[900px]:grid-cols-4 [&_.truncate]:line-clamp-2 [&_.truncate]:break-words [&_.truncate]:whitespace-normal"
+      class="grid min-w-0 items-stretch gap-3 [&_.truncate]:whitespace-normal [&_.truncate]:[overflow-wrap:anywhere]"
+      [class]="fachada.horizontal() ? 'grid-cols-2' : 'grid-cols-4'"
     >
       <fin-cuentas-indicadores [desde]="2" [cantidad]="4" disposicion="apilada" />
     </div>

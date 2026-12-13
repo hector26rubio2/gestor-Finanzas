@@ -43,15 +43,19 @@
 <dl class="grid min-w-0 grid-cols-3 gap-2" data-slot="saldos-de-la-ficha">
   <div class="grid min-w-0 gap-0.5 rounded-xl bg-success-soft p-3">
     <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('people.kpi.owed.label') }}</dt>
-    <dd class="m-0 truncate text-base font-bold text-success tabular-nums">{{ fachada.dinero(persona.owed) }}</dd>
+    <dd class="m-0 min-w-0 [overflow-wrap:anywhere] text-base font-bold text-success tabular-nums">
+      {{ fachada.dinero(persona.owed) }}
+    </dd>
   </div>
   <div class="grid min-w-0 gap-0.5 rounded-xl bg-danger-soft p-3">
     <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('people.kpi.owing.label') }}</dt>
-    <dd class="m-0 truncate text-base font-bold text-destructive tabular-nums">{{ fachada.dinero(persona.owing) }}</dd>
+    <dd class="m-0 min-w-0 [overflow-wrap:anywhere] text-base font-bold text-destructive tabular-nums">
+      {{ fachada.dinero(persona.owing) }}
+    </dd>
   </div>
   <div class="grid min-w-0 gap-0.5 rounded-xl bg-accent p-3">
     <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('people.summary.net') }}</dt>
-    <dd class="m-0 truncate text-base font-bold text-primary tabular-nums">
+    <dd class="m-0 min-w-0 [overflow-wrap:anywhere] text-base font-bold text-primary tabular-nums">
       {{ fachada.dinero(persona.owed - persona.owing) }}
     </dd>
   </div>

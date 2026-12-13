@@ -2,7 +2,7 @@ import type { ApiProjectedOccurrence } from '@core/api';
 import { P } from '@core/modelo';
 import type { Account, Person } from '@core/state';
 import { type CardDue, cardDues } from '@features/accounts/dominio/card-insights';
-import { ordenarAgenda } from '@features/calendar/agenda';
+import { ordenarAgenda } from '@features/calendar/dominio/agenda';
 
 export const DIAS_DE_AGENDA = 14;
 

@@ -4,7 +4,23 @@
 }
 
 [data-slot='presupuestos'] {
+  container-type: inline-size;
   border-radius: calc(var(--radius) + 2px);
+}
+
+@container (min-width: 36rem) {
+  .fila-ampliable {
+    grid-template-columns: minmax(8rem, 24%) minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .fila-ampliable > form {
+    grid-column: span 2;
+  }
+
+  .fila-ampliable > [data-slot='acciones-presupuesto'] {
+    justify-content: flex-end;
+  }
 }
 
 @media (max-width: 599px) {

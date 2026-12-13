@@ -56,15 +56,19 @@
   >
     <div class="grid min-w-0 gap-0.5 px-5 py-3.5">
       <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
-      <dd class="truncate text-xl font-bold text-success tabular-nums">{{ f.dinero(f.ingresosMostrados()) }}</dd>
+      <dd class="min-w-0 [overflow-wrap:anywhere] text-xl font-bold text-success tabular-nums">
+        {{ f.dinero(f.ingresosMostrados()) }}
+      </dd>
     </div>
     <div class="grid min-w-0 gap-0.5 px-5 py-3.5">
       <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
-      <dd class="truncate text-xl font-bold text-destructive tabular-nums">{{ f.dinero(f.gastosMostrados()) }}</dd>
+      <dd class="min-w-0 [overflow-wrap:anywhere] text-xl font-bold text-destructive tabular-nums">
+        {{ f.dinero(f.gastosMostrados()) }}
+      </dd>
     </div>
     <div class="grid min-w-0 gap-0.5 px-5 py-3.5">
       <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
-      <dd class="truncate text-xl font-bold tabular-nums">{{ f.dinero(f.netoMostrado()) }}</dd>
+      <dd class="min-w-0 [overflow-wrap:anywhere] text-xl font-bold tabular-nums">{{ f.dinero(f.netoMostrado()) }}</dd>
     </div>
   </dl>
   <div class="flex items-center gap-2" data-slot="barra-de-filtros">
