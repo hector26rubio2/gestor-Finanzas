@@ -7,7 +7,7 @@ import { EmptyStateComponent } from '@ui/empty-state/empty-state';
   imports: [EmptyStateComponent],
   host: {
     class:
-      'block rounded-lg border border-border bg-card max-[599px]:rounded-2xl max-[599px]:border-0 max-[599px]:shadow-card',
+      'block rounded-lg border border-border bg-card max-[599.98px]:rounded-2xl max-[599.98px]:border-0 max-[599.98px]:shadow-card',
     role: 'status',
   },
   template: `<fin-empty icon="shield" [title]="i18n.t('sinAcceso.title')" [detail]="i18n.t('sinAcceso.detail')" />`,

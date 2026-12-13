@@ -119,7 +119,7 @@ describe('detalle de cuenta rediseñado', () => {
   it('en móvil el pie de acciones se pega abajo aunque haya poco contenido', async () => {
     await abrir('compacto');
     const pie = hoja()!.querySelector<HTMLElement>('[data-slot="acciones-del-detalle"]')!;
-    expect(pie.className).toContain('max-[599px]:mt-auto');
+    expect(pie.className).toContain('max-[599.98px]:mt-auto');
   });
 
   it('en móvil los movimientos recientes usan la fila compacta con icono', async () => {

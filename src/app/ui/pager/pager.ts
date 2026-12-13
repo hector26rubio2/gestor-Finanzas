@@ -55,12 +55,12 @@ function paginasVisibles(actual: number, total: number): Pagina[] {
         </button>
       </nav>
     }
-    <span [class]="compactoEnMovil() && pages() > 1 ? 'max-[599px]:hidden' : ''">{{ summary() }}</span>
+    <span [class]="compactoEnMovil() && pages() > 1 ? 'max-[599.98px]:hidden' : ''">{{ summary() }}</span>
     @if (pages() > 1) {
       <nav
         hlmPagination
         class="mx-0 w-auto"
-        [class]="compactoEnMovil() ? 'max-[599px]:hidden' : ''"
+        [class]="compactoEnMovil() ? 'max-[599.98px]:hidden' : ''"
         [attr.aria-label]="i18n.t('pager.ariaLabel')"
       >
         <ul hlmPaginationContent>

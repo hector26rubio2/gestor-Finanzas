@@ -2,7 +2,7 @@
   <div
     cdkDropList
     cdkDropListOrientation="mixed"
-    class="grid grid-cols-12 auto-rows-[10px] gap-x-5 [grid-auto-flow:row_dense] max-[599px]:grid-cols-2 max-[599px]:auto-rows-auto max-[599px]:gap-2 [&>fin-flow-item]:max-[599px]:!col-span-1 [&>fin-flow-item]:max-[599px]:!h-auto [&>fin-flow-item]:max-[599px]:min-h-28 [&>fin-flow-item]:max-[599px]:w-auto [&>fin-flow-item]:max-[599px]:pb-0"
+    class="grid grid-cols-12 auto-rows-[10px] gap-x-5 [grid-auto-flow:row_dense] max-[599.98px]:grid-cols-2 max-[599.98px]:auto-rows-auto max-[599.98px]:gap-2 [&>fin-flow-item]:max-[599.98px]:!col-span-1 [&>fin-flow-item]:max-[599.98px]:!h-auto [&>fin-flow-item]:max-[599.98px]:min-h-28 [&>fin-flow-item]:max-[599.98px]:w-auto [&>fin-flow-item]:max-[599.98px]:pb-0"
     (cdkDropListDropped)="dropped($event)"
   >
     @for (item of flow(); track item.id) { @if (entry(item.id); as entry) {
@@ -28,7 +28,7 @@
         [caption]="entry.card.caption ?? ''"
       />
       @if (resizable()) {
-      <div class="absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-md bg-card/90 max-[599px]:hidden">
+      <div class="absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-md bg-card/90 max-[599.98px]:hidden">
         <fin-kpi-ranges-editor
           [label]="entry.card.label"
           [ranges]="entry.card.ranges ?? null"

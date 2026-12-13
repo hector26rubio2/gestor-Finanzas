@@ -12,7 +12,7 @@ import { AccountsFachada } from '../accounts-fachada';
   host: { 'data-slot': 'movimientos-de-cuenta', class: 'block min-w-0' },
   template: `
     <header
-      class="mb-1 flex flex-wrap items-center justify-between gap-x-2 max-[599px]:flex-col max-[599px]:items-start max-[599px]:gap-0"
+      class="mb-1 flex flex-wrap items-center justify-between gap-x-2 max-[599.98px]:flex-col max-[599.98px]:items-start max-[599.98px]:gap-0"
     >
       <h3 class="min-w-0 text-base font-bold" data-slot="titulo-de-movimientos">{{ fachada.tituloDeMovimientos() }}</h3>
       @if (puedeVer()) {

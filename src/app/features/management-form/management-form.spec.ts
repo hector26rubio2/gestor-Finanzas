@@ -233,7 +233,7 @@ describe('formulario de gestión: aspecto', () => {
     const pie = document.body.querySelector('footer')!;
 
     expect(pie.className).toContain('flex-wrap');
-    pie.querySelectorAll('button').forEach((boton) => expect(boton.className).toContain('max-[599px]:min-h-11'));
+    pie.querySelectorAll('button').forEach((boton) => expect(boton.className).toContain('max-[599.98px]:min-h-11'));
   });
 
   it('el color de categoría por defecto es de la paleta sobria', async () => {

@@ -1,6 +1,6 @@
 <fin-overlay [title]="title()" mode="formulario" (closed)="store.form.set(null)"
   ><form
-    class="flex flex-col gap-5 max-[599px]:gap-4"
+    class="flex flex-col gap-5 max-[599.98px]:gap-4"
     (ngSubmit)="submit()"
     (input)="alEditar($event)"
     (change)="alEditar($event)"
@@ -47,7 +47,7 @@
       <p class="px-0.5 text-xs text-muted-foreground">{{ operationHint() }}</p>
     </div>
     <div
-      class="grid grid-cols-2 gap-4 max-[1279px]:grid-cols-1 min-[600px]:max-[1279px]:gap-3"
+      class="grid grid-cols-2 gap-4 max-[1279.98px]:grid-cols-1 min-[600px]:max-[1279.98px]:gap-3"
       [class]="compacto() ? 'rounded-card bg-muted/50 p-3' : ''"
       data-slot="campos-del-movimiento"
     >
@@ -135,14 +135,14 @@
     }
     <footer
       finAcciones
-      class="flex justify-end gap-2.5 border-t border-border pt-[18px] max-[599px]:sticky max-[599px]:bottom-0 max-[599px]:z-10 max-[599px]:grid max-[599px]:grid-cols-2 max-[599px]:bg-card max-[599px]:py-3 max-[599px]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] min-[600px]:max-[1279px]:sticky min-[600px]:max-[1279px]:bottom-0 min-[600px]:max-[1279px]:z-10 min-[600px]:max-[1279px]:bg-card min-[600px]:max-[1279px]:pb-3"
+      class="flex justify-end gap-2.5 border-t border-border pt-[18px] max-[599.98px]:sticky max-[599.98px]:bottom-0 max-[599.98px]:z-10 max-[599.98px]:grid max-[599.98px]:grid-cols-2 max-[599.98px]:bg-card max-[599.98px]:py-3 max-[599.98px]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] min-[600px]:max-[1279.98px]:sticky min-[600px]:max-[1279.98px]:bottom-0 min-[600px]:max-[1279.98px]:z-10 min-[600px]:max-[1279.98px]:bg-card min-[600px]:max-[1279.98px]:pb-3"
     >
       <button
         hlmBtn
         variant="outline"
         size="lg"
         type="button"
-        [class.max-[599px]:col-span-2]="!model['kind']"
+        [class.max-[599.98px]:col-span-2]="!model['kind']"
         (click)="store.form.set(null)"
       >
         <fin-icon name="close" /> {{ i18n.t('form.actions.cancel') }}</button
