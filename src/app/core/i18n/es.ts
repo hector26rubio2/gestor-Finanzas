@@ -3490,4 +3490,5 @@ export default {
   'movements.tablet.detail.label': 'Detalle del movimiento',
   'accounts.tablet.detail.label': 'Detalle de la cuenta',
   'accounts.tablet.chart.title': 'Saldo reciente',
+  'people.tablet.detail.label': 'Ficha de la persona',
 } as const;

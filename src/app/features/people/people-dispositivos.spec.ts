@@ -6,13 +6,13 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
-import { Dispositivo, Pantalla, TamanoDePantalla } from '@ui/pantalla';
+import { Dispositivo, Pantalla, TamanoDePantalla, orientacionDe } from '@ui/pantalla';
 import { PeopleFachada } from './people-fachada';
 import { PeopleTabComponent } from './people-tab';
 
 const dinero = (amount: string) => ({ amount, currency: 'COP' });
 
-async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
+async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisado = false) {
   const transport = new TransportFalso()
     .responder('GET /api/v1/people/debt-positions', {
       body: [
@@ -41,7 +41,14 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
     }),
     providers: [
       provideRouter([]) as unknown as Provider,
-      { provide: Pantalla, useValue: { tamano: signal(tamano), dispositivo: signal(dispositivo) } },
+      {
+        provide: Pantalla,
+        useValue: {
+          tamano: signal(tamano),
+          dispositivo: signal(dispositivo),
+          orientacion: signal(orientacionDe(tamano, apaisado)),
+        },
+      },
     ],
     transport,
   });
@@ -88,28 +95,40 @@ describe('Personas por dispositivo', () => {
     expect(document.body.querySelector('[data-slot="ficha-de-persona"]')).not.toBeNull();
   });
 
-  it('tableta vertical: lista a lo ancho y ficha en hoja lateral al elegir', async () => {
+  it('tableta vertical: lista completa con estado y ficha en panel lateral de 420 px al elegir', async () => {
     const { raiz, fachada, hay, cambios } = await montar('medio', 'tableta');
 
-    expect(hay('personas-tableta')).toBe(true);
-    expect(hay('lista-de-personas')).toBe(true);
-    expect(raiz.querySelector('[data-slot="panel-de-ficha"] [data-slot="ficha-de-persona"]')).toBeNull();
+    expect(raiz.querySelector('[data-orientacion]')?.getAttribute('data-orientacion')).toBe('vertical');
+    expect(hay('personas-vertical')).toBe(true);
+    expect(hay('personas-horizontal')).toBe(false);
+    expect(hay('ficha-de-persona')).toBe(false);
     expect(fachada.personaElegida()).toBeNull();
     raiz.querySelector<HTMLButtonElement>('[data-slot="fila-de-persona"]')?.click();
     cambios();
     expect(fachada.personaElegida()?.id).toBe('ana');
-    expect(document.body.querySelector('[data-slot="hoja-contenido"] [data-slot="ficha-de-persona"]')).not.toBeNull();
-    expect(raiz.querySelector('table')).toBeNull();
+    const panel = raiz.querySelector('[data-slot="panel-lateral"]')!;
+    expect(panel.getAttribute('role')).toBe('region');
+    expect(panel.className).toContain('w-[420px]');
+    expect(panel.querySelector('[data-slot="ficha-de-persona"]')).not.toBeNull();
+    expect(raiz.querySelector('fin-hoja')).toBeNull();
+    raiz.querySelector<HTMLButtonElement>('[data-slot="cerrar-detalle"]')?.click();
+    cambios();
+    expect(hay('panel-lateral')).toBe(false);
+    expect(fachada.personaElegida()).toBeNull();
   });
 
-  it('tableta horizontal: lista a la izquierda y ficha de la primera persona a la derecha', async () => {
+  it('tableta horizontal: lista maestra a la izquierda y ficha persistente con la primera persona', async () => {
     const { raiz, fachada, hay, cambios } = await montar('amplio', 'tableta');
 
     cambios();
-    expect(hay('panel-de-ficha')).toBe(true);
+    expect(raiz.querySelector('[data-orientacion]')?.getAttribute('data-orientacion')).toBe('horizontal');
+    expect(hay('personas-horizontal')).toBe(true);
     expect(fachada.personaElegida()?.id).toBe('ana');
     expect(raiz.querySelector('[data-slot="panel-de-ficha"] [data-slot="ficha-de-persona"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="panel-de-ficha"]')?.getAttribute('role')).toBe('region');
     expect(hay('ficha-vacia')).toBe(false);
+    expect(hay('panel-lateral')).toBe(false);
+    expect(raiz.querySelectorAll('[aria-pressed="true"]')).toHaveLength(1);
   });
 
   it('escritorio: tabla de personas, gráfica y ficha lateral', async () => {
