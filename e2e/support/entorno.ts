@@ -22,6 +22,39 @@ function credenciales(prefijo: string): Credenciales | null {
   return usuario && clave ? { usuario, clave } : null;
 }
 
+export type Rol = 'beta' | 'colaborador' | 'propietario' | 'superadmin' | 'limitado';
+
+export const roles: readonly Rol[] = ['beta', 'colaborador', 'propietario', 'superadmin', 'limitado'];
+
+const prefijoDeCredenciales: Record<Rol, string> = {
+  beta: 'E2E_VIEWER',
+  colaborador: 'E2E_COLABORADOR',
+  propietario: 'E2E_DUENO',
+  superadmin: 'E2E',
+  limitado: 'E2E_LIMITADO',
+};
+
+const archivoDeEstado: Record<Rol, string> = {
+  beta: 'lector.json',
+  colaborador: 'colaborador.json',
+  propietario: 'dueno.json',
+  superadmin: 'propietario.json',
+  limitado: 'limitado.json',
+};
+
+export const estadoDeRol = (rol: Rol): string => join(directorioEstado, archivoDeEstado[rol]);
+
+export const hayCredencialesDeRol = (rol: Rol): boolean => credenciales(prefijoDeCredenciales[rol]) !== null;
+
+export function credencialesDeRol(rol: Rol): Credenciales {
+  const encontradas = credenciales(prefijoDeCredenciales[rol]);
+  if (!encontradas)
+    throw new Error(
+      `Faltan ${prefijoDeCredenciales[rol]}_USER y ${prefijoDeCredenciales[rol]}_PASSWORD: cuenta de prueba del rol ${rol}.`,
+    );
+  return encontradas;
+}
+
 export function credencialesPropietario(): Credenciales {
   const encontradas = credenciales('E2E');
   if (!encontradas)

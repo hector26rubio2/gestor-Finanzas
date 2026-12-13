@@ -82,7 +82,11 @@
   <p class="text-xs text-muted-foreground">{{ i18n.t('dashboard.boards.shareHint') }}</p>
   @for (miembro of tableros.miembros(); track miembro.id) {
   <label class="flex items-center gap-2 text-xs">
-    <hlm-checkbox [checked]="elegidos().has(miembro.id)" (checkedChange)="alternarMiembro(miembro.id, $event)" />
+    <hlm-checkbox
+      [aria-label]="miembro.name + ' ' + miembro.email"
+      [checked]="elegidos().has(miembro.id)"
+      (checkedChange)="alternarMiembro(miembro.id, $event)"
+    />
     <span class="flex-1">{{ miembro.name }}</span>
     <small class="text-muted-foreground">{{ miembro.email }}</small>
   </label>

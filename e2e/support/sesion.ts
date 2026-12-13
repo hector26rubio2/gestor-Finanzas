@@ -1,13 +1,12 @@
 import { statSync, writeFileSync } from 'node:fs';
 import { ClienteApi } from './api';
-import { credencialesLector, credencialesPropietario, estadoLector, estadoPropietario } from './entorno';
+import { credencialesDeRol, hayCredencialesDeRol, roles, estadoDeRol } from './entorno';
 
 const EDAD_MAXIMA_MS = 10 * 60_000;
 
-const cuentasCompartidas = new Map([
-  [estadoPropietario, credencialesPropietario],
-  [estadoLector, credencialesLector],
-]);
+const cuentasCompartidas = new Map(
+  roles.map((rol) => [estadoDeRol(rol), () => (hayCredencialesDeRol(rol) ? credencialesDeRol(rol) : null)] as const),
+);
 
 export function guardarSesion(archivo: string, api: ClienteApi): void {
   writeFileSync(archivo, JSON.stringify(api.estadoDeAlmacenamiento()));

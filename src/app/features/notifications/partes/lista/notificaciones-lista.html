@@ -16,12 +16,19 @@
     class="flex flex-wrap items-center justify-between gap-3 rounded-card border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm"
   >
     <span>{{ i18n.t('notifications.loadError') }}</span>
-    <button hlmBtn variant="outline" size="sm" type="button" data-testid="reintentar-avisos" (click)="f.reintentar()">
+    <button
+      hlmBtn
+      variant="outline"
+      size="sm"
+      class="min-h-11"
+      type="button"
+      data-testid="reintentar-avisos"
+      (click)="f.reintentar()"
+    >
       {{ i18n.t('notifications.retry') }}
     </button>
   </div>
-  }
-
+  } @if (!f.fallo() || f.grupos().length > 0 || f.cargando()) {
   <fin-zona-de-carga tipo="lista" [filas]="5" [cargando]="f.cargando()" [hayDatos]="f.grupos().length > 0">
     <div class="grid gap-4">
       @for (grupo of f.grupos(); track grupo.clave) {
@@ -101,9 +108,9 @@
               }
             </span>
             <div class="grid min-w-0 flex-1 gap-0.5">
-              <div class="flex items-baseline justify-between gap-x-3">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 min-[600px]:flex-nowrap">
                 <h3
-                  class="text-sm"
+                  class="min-w-0 flex-1 basis-full text-sm [overflow-wrap:anywhere] min-[600px]:basis-auto"
                   [class]="n.read ? 'font-medium text-muted-foreground' : 'font-semibold text-foreground'"
                 >
                   @if (resumida()) {
@@ -156,7 +163,7 @@
         hlmBtn
         variant="outline"
         type="button"
-        class="justify-self-center"
+        class="min-h-11 justify-self-center"
         data-testid="mostrar-mas-avisos"
         (click)="f.mostrarMas()"
       >
@@ -173,4 +180,5 @@
       [detail]="f.filtro() === 'unread' ? i18n.t('notifications.emptyUnread') : i18n.t('notifications.empty')"
     />
   </fin-zona-de-carga>
+  }
 </section>

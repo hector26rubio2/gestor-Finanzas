@@ -1,6 +1,9 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { apiUrl, archivoSemilla } from './entorno';
+import { prepararContexto } from './contexto';
+import type { ClienteApi } from './api';
+import { apiUrl, archivoSemilla, type Rol } from './entorno';
+import { apiComo, paginaComo } from './roles';
 import { renovarSesionCompartida } from './sesion';
 
 export interface Escritura {
@@ -96,26 +99,20 @@ export interface Semilla {
   catalogos: Record<string, string>;
 }
 
-export const test = base.extend<{ vigilancia: Vigilancia; semilla: Semilla }>({
+export interface Fixtures {
+  vigilancia: Vigilancia;
+  semilla: Semilla;
+  paginaComo: (rol: Rol) => Promise<Page>;
+  apiComo: (rol: Rol) => Promise<ClienteApi>;
+}
+
+export const test = base.extend<Fixtures>({
   storageState: async ({ storageState }, use) => {
     if (typeof storageState === 'string') await renovarSesionCompartida(storageState);
     await use(storageState);
   },
   context: async ({ context }, use) => {
-    await context.addInitScript(() => {
-      try {
-        if (localStorage.getItem('finanzas.tutorial.al-entrar') === null)
-          localStorage.setItem('finanzas.tutorial.al-entrar', 'false');
-      } catch {
-        return;
-      }
-    });
-    await context.route('**/config.js', (ruta) =>
-      ruta.fulfill({
-        contentType: 'application/javascript',
-        body: `window.__FINANZAS_CONFIG__ = { apiBaseUrl: '${apiUrl}' };`,
-      }),
-    );
+    await prepararContexto(context);
     await use(context);
   },
   vigilancia: [
@@ -131,6 +128,18 @@ export const test = base.extend<{ vigilancia: Vigilancia; semilla: Semilla }>({
     },
     { auto: true },
   ],
+  paginaComo: async ({ browser }, use) => {
+    const abiertas: (() => Promise<void>)[] = [];
+    await use(async (rol) => {
+      const { page, cerrar } = await paginaComo(browser, rol);
+      abiertas.push(cerrar);
+      return page;
+    });
+    for (const cerrar of abiertas) await cerrar();
+  },
+  apiComo: async ({}, use) => {
+    await use(apiComo);
+  },
   semilla: async ({}, use) => {
     await use(JSON.parse(readFileSync(archivoSemilla, 'utf8')));
   },

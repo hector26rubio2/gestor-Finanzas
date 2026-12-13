@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ponerAccionDeCabecera } from '@shared/header-actions.service';
 import { BienvenidaBetaComponent } from '@features/bienvenida-beta';
+import type { Widget } from '@shared/tablero/dashboard.model';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ChartCardComponent, ChartComponent } from '@ui/chart';
 import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas';
@@ -29,6 +30,7 @@ import { ResumenTarjetasComponent } from '../resumen/tarjetas/tarjetas';
 import { SelectorDeTablerosComponent } from '../tableros/selector-de-tableros';
 
 const CATEGORIAS_VISIBLES = 4;
+const TIPOS_DE_LISTA: readonly Widget['type'][] = ['categories', 'accounts', 'statusBars', 'card', 'colorScale'];
 
 @Component({
   selector: 'fin-inicio-movil',
@@ -108,6 +110,10 @@ export class InicioMovilComponent {
           }
         : null,
     );
+  }
+
+  esLista(widget: Widget): boolean {
+    return TIPOS_DE_LISTA.includes(widget.type);
   }
 
   alternarPersonalizacion(): void {
