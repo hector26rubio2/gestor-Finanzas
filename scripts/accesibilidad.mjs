@@ -29,6 +29,7 @@ const escenarios = [
   { nombre: 'escritorio claro', viewport: { width: 1440, height: 900 }, colorScheme: 'light' },
   { nombre: 'escritorio oscuro', viewport: { width: 1440, height: 900 }, colorScheme: 'dark' },
   { nombre: 'movil claro', viewport: { width: 390, height: 844 }, colorScheme: 'light' },
+  { nombre: 'tableta claro', viewport: { width: 768, height: 1024 }, colorScheme: 'light' },
 ];
 
 const impactosQueFallan = new Set(['serious', 'critical']);
