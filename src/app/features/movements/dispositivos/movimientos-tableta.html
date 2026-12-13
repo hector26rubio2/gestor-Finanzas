@@ -12,16 +12,23 @@
 
 @if (orientacion() === 'horizontal') {
 <div
-  class="grid grid-cols-[12.5rem_minmax(0,1fr)_18.5rem] items-start gap-5 min-[1180px]:grid-cols-[14rem_minmax(0,1fr)_22.5rem] min-[1180px]:gap-6"
+  class="grid grid-cols-[2.75rem_minmax(0,1fr)_18.5rem] items-start gap-5 min-[1180px]:grid-cols-[14rem_minmax(0,1fr)_22.5rem] min-[1180px]:gap-6"
   data-slot="movimientos-horizontal"
 >
   <aside
-    class="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-card bg-card p-3 shadow-card"
+    class="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-card bg-card p-3 shadow-card max-[1179.98px]:hidden"
     data-slot="zona-filtros"
     [attr.aria-label]="f.i18n.t('movements.filters.title')"
   >
     <app-movimientos-tableta-filtros />
   </aside>
+  <nav
+    class="sticky top-4 rounded-card bg-card py-2 shadow-card min-[1180px]:hidden"
+    data-slot="zona-riel"
+    [attr.aria-label]="f.i18n.t('movements.filters.title')"
+  >
+    <app-movimientos-tableta-riel />
+  </nav>
   <div class="grid min-w-0 gap-4" data-slot="zona-lista">
     <div class="flex items-center gap-2"><ng-container [ngTemplateOutlet]="busqueda" /></div>
     <app-movimientos-tableta-lista [seleccionado]="seleccionado()" (seleccionar)="elegir($event)" />

@@ -1,5 +1,16 @@
 export type TeclaDeLista = 'ArrowUp' | 'ArrowDown' | 'Home' | 'End';
 
+export type SeccionDeFiltros = 'todas' | 'periodo' | 'tipo' | 'cuenta' | 'categoria';
+
+export function seccionVisible(
+  pedida: SeccionDeFiltros,
+  seccion: Exclude<SeccionDeFiltros, 'todas'>,
+  conPeriodoYTipo: boolean,
+): boolean {
+  const permitida = seccion === 'periodo' || seccion === 'tipo' ? conPeriodoYTipo : true;
+  return permitida && (pedida === 'todas' || pedida === seccion);
+}
+
 export interface OpcionMarcable {
   readonly value: string;
   readonly label: string;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { idDespuesDeTecla, idVigente, marcarOpciones } from './movimientos-tableta-seleccion';
+import { idDespuesDeTecla, idVigente, marcarOpciones, seccionVisible } from './movimientos-tableta-seleccion';
 
 const ids = ['a', 'b', 'c'];
 
@@ -48,5 +48,22 @@ describe('marcarOpciones', () => {
       { value: 'all', label: 'Todas', marcada: false },
       { value: 'x', label: 'X', marcada: true },
     ]);
+  });
+});
+
+describe('seccionVisible', () => {
+  it('con todas muestra cada sección permitida', () => {
+    expect(seccionVisible('todas', 'periodo', true)).toBe(true);
+    expect(seccionVisible('todas', 'cuenta', false)).toBe(true);
+  });
+
+  it('con una sección pedida oculta las demás', () => {
+    expect(seccionVisible('cuenta', 'cuenta', true)).toBe(true);
+    expect(seccionVisible('cuenta', 'categoria', true)).toBe(false);
+  });
+
+  it('sin periodo ni tipo los oculta aunque se pidan', () => {
+    expect(seccionVisible('periodo', 'periodo', false)).toBe(false);
+    expect(seccionVisible('todas', 'tipo', false)).toBe(false);
   });
 });

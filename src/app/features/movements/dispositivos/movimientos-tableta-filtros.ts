@@ -4,14 +4,14 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { IconComponent } from '@ui/icon/icon';
 import { SelectorPeriodoComponent } from '@ui/selector-periodo';
 import { MovimientosFachada } from '../movimientos-fachada';
-import { OpcionMarcable, marcarOpciones } from './movimientos-tableta-seleccion';
+import { OpcionMarcable, SeccionDeFiltros, marcarOpciones, seccionVisible } from './movimientos-tableta-seleccion';
 
 @Component({
   selector: 'app-movimientos-tableta-filtros',
   imports: [HlmButton, IconComponent, NgTemplateOutlet, SelectorPeriodoComponent],
   host: { class: 'grid min-w-0 gap-6', 'data-slot': 'tableta-filtros-laterales' },
   template: `
-    @if (conPeriodoYTipo()) {
+    @if (ver('periodo')) {
       <section class="grid gap-1" [attr.aria-label]="f.i18n.t('movements.chips.periodLabel')">
         <h3 class="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {{ f.i18n.t('movements.chips.periodLabel') }}
@@ -32,6 +32,8 @@ import { OpcionMarcable, marcarOpciones } from './movimientos-tableta-seleccion'
           (seleccionChange)="f.elegirSeleccion($event)"
         />
       </section>
+    }
+    @if (ver('tipo')) {
       <section class="grid gap-1">
         <h3 class="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {{ f.i18n.t('movements.filters.type') }}
@@ -46,41 +48,45 @@ import { OpcionMarcable, marcarOpciones } from './movimientos-tableta-seleccion'
         </div>
       </section>
     }
-    <section class="grid gap-1">
-      <h3 class="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-        {{ f.i18n.t('movements.filters.account') }}
-      </h3>
-      <div
-        role="radiogroup"
-        class="grid max-h-56 gap-0.5 overflow-y-auto"
-        [attr.aria-label]="f.i18n.t('movements.filters.account')"
-      >
-        @for (opcion of cuentas(); track opcion.value) {
-          <ng-container
-            [ngTemplateOutlet]="fila"
-            [ngTemplateOutletContext]="{ $implicit: opcion, elegir: elegirCuenta }"
-          />
-        }
-      </div>
-    </section>
-    <section class="grid gap-1">
-      <h3 class="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-        {{ f.i18n.t('movements.filters.category') }}
-      </h3>
-      <div
-        role="radiogroup"
-        class="grid max-h-72 gap-0.5 overflow-y-auto"
-        [attr.aria-label]="f.i18n.t('movements.filters.category')"
-      >
-        @for (opcion of categorias(); track opcion.value) {
-          <ng-container
-            [ngTemplateOutlet]="fila"
-            [ngTemplateOutletContext]="{ $implicit: opcion, elegir: elegirCategoria }"
-          />
-        }
-      </div>
-    </section>
-    @if (f.filtrosActivos()) {
+    @if (ver('cuenta')) {
+      <section class="grid gap-1">
+        <h3 class="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          {{ f.i18n.t('movements.filters.account') }}
+        </h3>
+        <div
+          role="radiogroup"
+          class="grid max-h-56 gap-0.5 overflow-y-auto"
+          [attr.aria-label]="f.i18n.t('movements.filters.account')"
+        >
+          @for (opcion of cuentas(); track opcion.value) {
+            <ng-container
+              [ngTemplateOutlet]="fila"
+              [ngTemplateOutletContext]="{ $implicit: opcion, elegir: elegirCuenta }"
+            />
+          }
+        </div>
+      </section>
+    }
+    @if (ver('categoria')) {
+      <section class="grid gap-1">
+        <h3 class="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          {{ f.i18n.t('movements.filters.category') }}
+        </h3>
+        <div
+          role="radiogroup"
+          class="grid max-h-72 gap-0.5 overflow-y-auto"
+          [attr.aria-label]="f.i18n.t('movements.filters.category')"
+        >
+          @for (opcion of categorias(); track opcion.value) {
+            <ng-container
+              [ngTemplateOutlet]="fila"
+              [ngTemplateOutletContext]="{ $implicit: opcion, elegir: elegirCategoria }"
+            />
+          }
+        </div>
+      </section>
+    }
+    @if (seccion() === 'todas' && f.filtrosActivos()) {
       <button
         hlmBtn
         variant="ghost"
@@ -113,6 +119,11 @@ import { OpcionMarcable, marcarOpciones } from './movimientos-tableta-seleccion'
 export class MovimientosTabletaFiltrosComponent {
   protected readonly f = inject(MovimientosFachada);
   readonly conPeriodoYTipo = input(true);
+  readonly seccion = input<SeccionDeFiltros>('todas');
+
+  protected ver(seccion: Exclude<SeccionDeFiltros, 'todas'>): boolean {
+    return seccionVisible(this.seccion(), seccion, this.conPeriodoYTipo());
+  }
 
   protected readonly periodos = computed<OpcionMarcable[]>(() =>
     this.f.periodosDeChips().map((periodo) => ({

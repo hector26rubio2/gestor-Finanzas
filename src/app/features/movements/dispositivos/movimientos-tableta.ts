@@ -11,6 +11,7 @@ import { MovimientosFachada, enfocarBusquedaSiPiden } from '../movimientos-facha
 import { MovimientosTabletaDetalleComponent } from './movimientos-tableta-detalle';
 import { MovimientosTabletaFiltrosComponent } from './movimientos-tableta-filtros';
 import { MovimientosTabletaListaComponent } from './movimientos-tableta-lista';
+import { MovimientosTabletaRielComponent } from './movimientos-tableta-riel';
 import { MovimientosTabletaResumenComponent } from './movimientos-tableta-resumen';
 import { idVigente } from './movimientos-tableta-seleccion';
 
@@ -27,6 +28,7 @@ import { idVigente } from './movimientos-tableta-seleccion';
     MovimientosTabletaFiltrosComponent,
     MovimientosTabletaListaComponent,
     MovimientosTabletaResumenComponent,
+    MovimientosTabletaRielComponent,
   ],
   templateUrl: './movimientos-tableta.html',
   host: { class: 'block min-w-0', 'data-slot': 'movimientos-tableta', '[attr.data-orientacion]': 'orientacion()' },

@@ -222,6 +222,15 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelector('[data-slot="abrir-filtros"]')).toBeNull();
   });
 
+  it('tableta horizontal: el riel de filtros ofrece periodo, tipo, cuenta y categoría con popover', async () => {
+    const { raiz } = await montarMovimientos('amplio');
+    const botones = [...raiz.querySelectorAll<HTMLElement>('[data-slot="zona-riel"] [data-slot="riel-filtro"]')];
+    expect(botones.map((boton) => boton.dataset['seccion'])).toEqual(['periodo', 'tipo', 'cuenta', 'categoria']);
+    expect(
+      botones.every((boton) => boton.getAttribute('aria-haspopup') === 'dialog' && !!boton.getAttribute('aria-label')),
+    ).toBe(true);
+  });
+
   it('tableta horizontal: ↑/↓ mueven la selección y el detalle muestra el movimiento y sus acciones', async () => {
     const { raiz, cambios } = await montarMovimientos('amplio');
     const lista = raiz.querySelector<HTMLElement>('[role="listbox"]')!;
