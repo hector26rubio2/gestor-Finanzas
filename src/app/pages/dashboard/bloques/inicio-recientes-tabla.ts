@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
+import { signoDeTono } from '@core/state/economia';
 import { CategoryIconComponent } from '@ui/category-icon';
 import { ChipEstadoComponent } from '@ui/chips';
 import { IconComponent } from '@ui/icon';
@@ -93,9 +94,7 @@ import { DashboardFachada } from '../dashboard-fachada';
                       <span class="sr-only">{{
                         fila.tipo === 'ingreso' ? '+' : fila.tipo === 'gasto' ? '-' : ''
                       }}</span>
-                      <span aria-hidden="true">{{
-                        fila.tipo === 'ingreso' ? '+' : fila.tipo === 'gasto' ? '−' : ''
-                      }}</span>
+                      <span aria-hidden="true">{{ signoDeTono(fila.tipo) }}</span>
                       {{ fila.importe }}
                     </td>
                     <td class="px-2 py-1.5">
@@ -116,6 +115,7 @@ import { DashboardFachada } from '../dashboard-fachada';
   `,
 })
 export class InicioRecientesTablaComponent {
+  protected readonly signoDeTono = signoDeTono;
   readonly f = inject(DashboardFachada);
   readonly cantidad = input(6);
   readonly filas = computed(() => this.f.recientes().slice(0, this.cantidad()));

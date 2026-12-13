@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, input, output } from '@angular/core';
+import { signoDeTono } from '@core/state/economia';
 import { Movement } from '@core/state';
 import { IconoDeMovimientoComponent, claseDeMovimiento, colorDeImporte, tipoDeMovimiento } from '@shared/movements';
 import { ChipEstadoComponent } from '@ui/chips';
@@ -135,6 +136,6 @@ export class MovimientosTabletaListaComponent {
     return colorDeImporte(tipo);
   }
   protected signo(tipo: ReturnType<typeof tipoDeMovimiento>): string {
-    return tipo === 'ingreso' ? '+' : tipo === 'gasto' ? '−' : '';
+    return signoDeTono(tipo);
   }
 }

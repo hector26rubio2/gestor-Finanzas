@@ -47,7 +47,7 @@
           type="button"
           data-slot="calendar-event"
           class="block w-full rounded-md bg-muted px-1.5 py-1 text-start text-xs break-words"
-          [class]="m.amount > 0 ? 'text-success' : 'text-destructive'"
+          [class]="claseDeFlujo(m)"
           [attr.title]="m.description"
           (click)="fachada.abrirMovimiento(day.iso, m.id)"
         >
@@ -70,7 +70,7 @@
           type="button"
           data-slot="calendar-event"
           class="block w-full rounded-md bg-muted px-1.5 py-1 text-start text-xs break-words"
-          [class]="m.amount > 0 ? 'text-success' : 'text-destructive'"
+          [class]="claseDeFlujo(m)"
           [attr.title]="m.description"
           (click)="fachada.abrirMovimiento(day.iso, m.id)"
         >

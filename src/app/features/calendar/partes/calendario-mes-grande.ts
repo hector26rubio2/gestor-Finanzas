@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
+import { claseDeFlujo } from '@core/state';
 import { CalendarFachada } from '../calendar-fachada';
 
 @Component({
@@ -65,7 +66,7 @@ import { CalendarFachada } from '../calendar-fachada';
               <span
                 data-slot="calendar-movement"
                 class="mt-[5px] block w-full shrink-0 text-xs break-words @max-[4rem]:size-2 @max-[4rem]:rounded-full @max-[4rem]:bg-current"
-                [class]="m.amount > 0 ? 'text-success' : 'text-destructive'"
+                [class]="claseDeFlujo(m)"
                 [attr.title]="m.description"
                 ><span class="block @max-[4rem]:sr-only">{{ m.description }}</span></span
               >
@@ -83,4 +84,5 @@ import { CalendarFachada } from '../calendar-fachada';
 })
 export class CalendarioMesGrandeComponent {
   protected readonly fachada = inject(CalendarFachada);
+  protected readonly claseDeFlujo = claseDeFlujo;
 }

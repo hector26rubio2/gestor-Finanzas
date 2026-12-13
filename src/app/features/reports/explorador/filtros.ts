@@ -1,5 +1,5 @@
 import type { Movement } from '@core/state';
-import { esEconomico } from '@core/state/economia';
+import { clasificar, esEconomico } from '@core/state/economia';
 
 export interface FiltrosDeExplorador {
   readonly cuenta: string;
@@ -16,5 +16,5 @@ export const filtrarMovimientos = (
       esEconomico(m) &&
       (cuenta === 'all' || m.accountId === cuenta) &&
       (categoria === 'all' || m.category === categoria) &&
-      (flujo === 'all' || (flujo === 'in' ? m.amount > 0 : m.amount < 0)),
+      (flujo === 'all' || clasificar(m).flujo === (flujo === 'in' ? 'entra' : 'sale')),
   );

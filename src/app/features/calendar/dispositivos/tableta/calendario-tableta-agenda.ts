@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { type Movement, montoConSigno } from '@core/state';
 import { SegmentedComponent } from '@ui/segmented';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 import { CalendarFachada } from '../../calendar-fachada';
@@ -79,12 +80,9 @@ import { resumenDelDia } from './calendario-tableta-logica';
                     }}</span>
                     <span class="truncate text-sm text-muted-foreground">{{ m.category }}</span>
                   </span>
-                  <span
-                    class="text-base font-bold whitespace-nowrap tabular-nums"
-                    [class.text-success]="m.amount > 0"
-                    [class.text-destructive]="m.amount < 0"
-                    >{{ m.amount > 0 ? '+' : m.amount < 0 ? '−' : '' }}{{ fachada.store.money(abs(m.amount)) }}</span
-                  >
+                  <span class="text-base font-bold whitespace-nowrap tabular-nums" [class]="monto(m).clase">{{
+                    monto(m).texto
+                  }}</span>
                 </button>
               </li>
             }
@@ -129,7 +127,7 @@ export class CalendarioTabletaAgendaComponent {
     { value: 'recurrentes', label: this.fachada.i18n.t('calendar.recurring.title') },
   ]);
 
-  protected abs(valor: number): number {
-    return Math.abs(valor);
+  protected monto(movimiento: Movement) {
+    return montoConSigno(movimiento, (valor) => this.fachada.store.money(valor), 'flujo');
   }
 }

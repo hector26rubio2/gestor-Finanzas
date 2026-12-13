@@ -1,4 +1,4 @@
-import { Movement, clasificar } from '@core/state';
+import { Movement, clasificar, claseDeTono, signoDeTono } from '@core/state';
 import type { TipoDeImporte } from '@ui/fila-movimiento';
 
 export type ClaseDeMovimiento = 'ingreso' | 'gasto' | 'transferencia' | 'pago' | 'prestamo';
@@ -58,10 +58,6 @@ export function tipoDeNeto(neto: number): TipoDeImporte {
   return 'neutro';
 }
 
-const COLOR_DE_IMPORTE: Readonly<Record<TipoDeImporte, string>> = {
-  ingreso: 'text-success',
-  gasto: 'text-destructive',
-  neutro: 'text-foreground',
-};
+export const colorDeImporte = claseDeTono;
 
-export const colorDeImporte = (tipo: TipoDeImporte): string => COLOR_DE_IMPORTE[tipo];
+export const signoDeNeto = (neto: number): string => signoDeTono(tipoDeNeto(neto));

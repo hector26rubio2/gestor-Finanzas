@@ -13,6 +13,7 @@ Lenguaje del dominio compartido por la API (`v2-api-finanzas`) y el front (`gest
 ## Movimientos
 
 - **Movimiento**: hecho económico asentado en el libro. Tiene clase (`MovementKind`), efecto (ingreso, gasto, neutro), flujo de caja (entra, sale, ninguno), monto y enlaces (cuenta, tarjeta, posición, obligación, categoría, persona).
+- **Monto con signo**: presentación única del monto de un movimiento (`montoConSigno`): signo (+/−), tono y clase de color. Se calcula por efecto (resúmenes, listas) o por flujo de caja (dinero que entra o sale de una cuenta). `clasificar` devuelve efecto, flujo y tono.
 - **Económico**: movimiento que cuenta como ingreso o gasto. Transferencias, pagos de tarjeta, préstamos y avances no son económicos.
 - **Intención de movimiento**: lo que la persona quiere registrar (gasto, ingreso, transferencia, avance, pago, préstamo, compra para tercero, compra con tarjeta prestada, corrección, reclasificación) antes de convertirse en movimientos.
 - **Asentar**: validar una intención contra las reglas de su clase y escribirla en el libro, con sus efectos (caché de saldos, auditoría).

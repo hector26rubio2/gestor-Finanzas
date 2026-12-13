@@ -15,6 +15,7 @@ import { I18nService } from '@core/i18n';
 import { P } from '@core/session';
 import { permisoParaEditarCuenta } from '@features/account-form';
 import { PeopleStore } from '@features/people';
+import { claseDeFlujo } from '@core/state';
 import type { Account, Movement } from '@core/state';
 import {
   CAPABILITIES,
@@ -82,6 +83,7 @@ const FUENTES_DE_VALORIZACION: Readonly<Record<number, string>> = { 1: 'marketPr
 })
 export class InspectorComponent {
   readonly Math = Math;
+  readonly claseDeFlujo = claseDeFlujo;
   readonly i18n = inject(I18nService);
   readonly store = inject(AppStore);
   readonly P = P;

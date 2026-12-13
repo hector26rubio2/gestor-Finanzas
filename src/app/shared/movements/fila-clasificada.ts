@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { signoDeTono } from '@core/state/economia';
 import { TipoDeImporte } from '@ui/fila-movimiento';
 import { IconoDeMovimientoComponent } from './icono-de-movimiento';
 import { ClaseDeMovimiento, colorDeImporte } from './movimiento-presentacion';
 
-const SIGNO: Readonly<Record<TipoDeImporte, string>> = { ingreso: '+', gasto: '−', neutro: '' };
 const SIGNO_ACCESIBLE: Readonly<Record<TipoDeImporte, string>> = { ingreso: '+', gasto: '-', neutro: '' };
 
 @Component({
@@ -37,7 +37,7 @@ export class FilaClasificadaComponent {
   readonly compacta = input(false);
 
   protected readonly claseDescripcion = computed(() => (this.compacta() ? 'truncate' : 'line-clamp-2 break-words'));
-  protected readonly signo = computed(() => SIGNO[this.tipo()]);
+  protected readonly signo = computed(() => signoDeTono(this.tipo()));
   protected readonly signoAccesible = computed(() => SIGNO_ACCESIBLE[this.tipo()]);
   protected readonly colorDelImporte = computed(() => colorDeImporte(this.tipo()));
 }

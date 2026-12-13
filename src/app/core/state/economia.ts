@@ -91,3 +91,9 @@ export function montoConSigno(
   const signo = SIGNO_DE_TONO[tono];
   return { texto: `${signo}${formatear(Math.abs(movimiento.amount))}`, signo, tono, clase: CLASE_DE_TONO[tono] };
 }
+
+export function claseDeMonto(movimiento: Movement, segun: 'efecto' | 'flujo' = 'efecto'): string {
+  return montoConSigno(movimiento, String, segun).clase;
+}
+
+export const claseDeFlujo = (movimiento: Movement): string => claseDeMonto(movimiento, 'flujo');

@@ -1,6 +1,7 @@
 import { Component, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { P } from '@core/session';
+import { claseDeFlujo } from '@core/state';
 import { ChipEstadoComponent } from '@ui/chips';
 import { EmptyStateComponent } from '@ui/empty-state/empty-state';
 import { EncabezadoSeccionComponent } from '@ui/encabezado-seccion';
@@ -139,12 +140,9 @@ import { CalendarFachada, type EntradaDeAgenda } from '../calendar-fachada';
                   >
                 }
                 <span class="grid shrink-0 justify-items-end gap-1">
-                  <b
-                    class="tabular-nums whitespace-nowrap"
-                    [class.text-destructive]="entrada.movimiento.amount < 0"
-                    [class.text-success]="entrada.movimiento.amount > 0"
-                    >{{ fachada.store.money(entrada.movimiento.amount) }}</b
-                  >
+                  <b class="tabular-nums whitespace-nowrap" [class]="claseDeFlujo(entrada.movimiento)">{{
+                    fachada.store.money(entrada.movimiento.amount)
+                  }}</b>
                   <fin-chip-estado
                     [tono]="fachada.tonoDeEstado(fachada.estadoDe(entrada.movimiento.date, 'movimiento'))"
                     >{{
@@ -175,6 +173,7 @@ import { CalendarFachada, type EntradaDeAgenda } from '../calendar-fachada';
 export class ObligacionesDeCalendarioComponent {
   protected readonly fachada = inject(CalendarFachada);
   protected readonly P = P;
+  protected readonly claseDeFlujo = claseDeFlujo;
   readonly entradas = input.required<readonly EntradaDeAgenda[]>();
   readonly titulo = input.required<string>();
   readonly tour = input.required<string>();
