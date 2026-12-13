@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, viewChildren } from '@angular/core';
+import { Component, computed, forwardRef, inject, signal, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
@@ -25,6 +25,8 @@ import { Pantalla } from '@ui/pantalla';
 import { FieldComponent } from '@ui/field';
 import { type IconName, IconComponent } from '@ui/icon';
 import { UiOption, UiSelectComponent } from '@ui/select';
+import { ExploradorTabletaComponent } from '../dispositivos/tableta/explorador-tableta';
+import { EXPLORADOR } from './explorador-contexto';
 import { filtrarMovimientos } from './filtros';
 import { normalizarReporte } from './normalizar-reporte';
 import { PRESETS_DE_PERIODO, PresetDePeriodo, moverAncla, rangoDePreset } from './periodos';
@@ -84,12 +86,14 @@ const PLANTILLAS: readonly { id: string; preset: PresetDePeriodo }[] = [
     GraficaFantasmaComponent,
     DateFieldComponent,
     EditorDeVistaComponent,
+    ExploradorTabletaComponent,
     FieldComponent,
     IconComponent,
     UiSelectComponent,
     VistasGuardadasComponent,
   ],
   templateUrl: './explorador.html',
+  providers: [{ provide: EXPLORADOR, useExisting: forwardRef(() => ExploradorDeReportesComponent) }],
   host: { class: 'flex flex-col gap-3.5' },
 })
 export class ExploradorDeReportesComponent {

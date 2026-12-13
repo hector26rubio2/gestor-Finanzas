@@ -3505,4 +3505,6 @@ export default {
   'planning.tablet.budgets.pick': 'Elige una categoría para ver su presupuesto.',
   'planning.tablet.simulator.form': 'Datos del simulador',
   'planning.tablet.simulator.result': 'Resultado del simulador',
+  'reports.tablet.dataTable': 'Tabla de datos: {name}',
+  'reports.tablet.table.label': 'Elemento',
 } as const;

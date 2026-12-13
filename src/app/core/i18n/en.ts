@@ -3483,4 +3483,6 @@ export default {
   'planning.tablet.budgets.pick': 'Pick a category to see its budget.',
   'planning.tablet.simulator.form': 'Simulator inputs',
   'planning.tablet.simulator.result': 'Simulator result',
+  'reports.tablet.dataTable': 'Data table: {name}',
+  'reports.tablet.table.label': 'Item',
 } as const;

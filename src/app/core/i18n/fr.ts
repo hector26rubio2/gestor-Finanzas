@@ -3526,4 +3526,6 @@ export default {
   'planning.tablet.budgets.pick': 'Choisissez une catégorie pour voir son budget.',
   'planning.tablet.simulator.form': 'Données du simulateur',
   'planning.tablet.simulator.result': 'Résultat du simulateur',
+  'reports.tablet.dataTable': 'Tableau de données : {name}',
+  'reports.tablet.table.label': 'Élément',
 } as const;

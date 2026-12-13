@@ -147,6 +147,10 @@ const ESCENAS = {
       .waitForFunction(() => !document.body.innerText.includes('Cargando movimientos'), null, { timeout: 30000 })
       .catch(() => undefined);
   },
+  'reporte-resumen-filtros': async (pagina) => {
+    const abrir = pagina.locator('[data-slot="abrir-filtros"]');
+    if (await abrir.count()) await abrir.first().click();
+  },
   'reporte-filtros': async (pagina) => {
     await pagina.waitForTimeout(1500);
     await pagina
@@ -154,7 +158,10 @@ const ESCENAS = {
       .first()
       .click();
     await pagina.waitForTimeout(800);
-    await pagina.locator('[data-slot="chip-de-filtro"], [data-tour="explorador-filtros"] button').first().click();
+    const abrir = pagina.locator('[data-slot="abrir-filtros"]');
+    if (await abrir.count()) await abrir.first().click();
+    else if (!(await pagina.locator('[data-slot="filtros-laterales"]').count()))
+      await pagina.locator('[data-slot="chip-de-filtro"], [data-tour="explorador-filtros"] button').first().click();
   },
   'notif-todas': async (pagina) => {
     await pagina
