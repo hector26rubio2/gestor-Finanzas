@@ -32,7 +32,11 @@ const SUBTITULOS: Readonly<Partial<Record<Seccion, string>>> = {
     ListaDeSeccionesComponent,
     PerfilDeUsuarioComponent,
   ],
-  host: { class: 'flex min-w-0 flex-col gap-5', 'data-slot': 'preferencias-movil' },
+  host: {
+    class:
+      'flex min-w-0 flex-col gap-5 min-[600px]:grid min-[600px]:grid-cols-2 min-[600px]:items-start min-[600px]:gap-x-6',
+    'data-slot': 'preferencias-movil',
+  },
   template: `
     <section class="flex flex-col gap-2" aria-labelledby="grupo-cuenta">
       <h2 id="grupo-cuenta" class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">

@@ -3,7 +3,15 @@ import { analizarAxe } from '../support/auditoria';
 import { identificadorDeCorrida } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
 import { nombres } from '../support/semilla';
-import { atajo, dialogo, elegir, esperarMovimiento, guardarMovimiento, ir } from '../support/ui';
+import {
+  atajo,
+  dialogo,
+  elegir,
+  elegirCuentaCompacta,
+  esperarMovimiento,
+  guardarMovimientoCompacto,
+  ir,
+} from '../support/ui';
 
 const corrida = identificadorDeCorrida;
 const ANCHO_DE_HOJA = 480;
@@ -17,6 +25,10 @@ const TABLETAS = [
   { nombre: 'tablet horizontal', ancho: 1024, alto: 768 },
   { nombre: 'tablet vertical', ancho: 768, alto: 1024 },
 ];
+
+const filas = (page: Page): Locator => page.locator('main [data-slot=fila-de-movimiento]');
+
+const menuDeCabecera = (page: Page): Locator => page.getByRole('button', { name: 'Más acciones' });
 
 const botonNuevoMovimiento = (page: Page): Locator => page.getByRole('button', { name: 'Nuevo movimiento' }).first();
 
@@ -55,8 +67,8 @@ for (const tableta of TABLETAS) {
 
     test(`HOJ-01 «Nuevo movimiento» es una hoja pegada a la derecha de 480 px y a toda la altura`, async ({ page }) => {
       await ir(page, 'movements');
-      await expect(page.locator('main table tbody tr').first()).toBeVisible();
-      const tabla = await medidas(page.locator('main table').first());
+      await expect(filas(page).first()).toBeVisible();
+      const lista = await medidas(filas(page).first());
       await botonNuevoMovimiento(page).click();
       const hoja = dialogo(page);
       await expect(hoja).toBeVisible();
@@ -66,8 +78,8 @@ for (const tableta of TABLETAS) {
       expect(Math.abs(caja.width - ANCHO_DE_HOJA)).toBeLessThanOrEqual(2);
       expect(Math.abs(caja.height - tableta.alto)).toBeLessThanOrEqual(2);
       expect(caja.y).toBeLessThanOrEqual(1);
-      expect(tabla.x).toBeLessThan(caja.x);
-      await expect(page.locator('main table tbody tr').first()).toBeVisible();
+      expect(lista.x).toBeLessThan(caja.x);
+      await expect(filas(page).first()).toBeVisible();
       await sinScrollHorizontal(page);
     });
 
@@ -95,7 +107,7 @@ for (const tableta of TABLETAS) {
       await ir(page, 'movements');
       await atajo(page, 'n', 'g');
       const hoja = dialogo(page);
-      await elegir(hoja, 'Cuenta o tarjeta:', nombres.tarjeta);
+      await elegirCuentaCompacta(hoja, nombres.tarjeta);
       await expect(hoja.locator('button[type=submit]')).toBeInViewport({ ratio: 1 });
       await expect(hoja.getByRole('button', { name: 'Cancelar' })).toBeInViewport({ ratio: 1 });
     });
@@ -107,16 +119,16 @@ for (const tableta of TABLETAS) {
       const descripcion = `E2E hoja gasto ${tableta.ancho} ${corrida}`;
       await ir(page, 'movements');
       await atajo(page, 'n', 'g');
-      await guardarMovimiento(page, vigilancia, {
+      await guardarMovimientoCompacto(page, vigilancia, {
         monto: 41_000,
         descripcion,
-        selecciones: { 'Categoría:': nombres.mercado },
+        categoria: nombres.mercado,
       });
       await esperarMovimiento(page, descripcion, 41_000);
       const buscador = page.locator('main input[type=search], main input[placeholder*="Buscar"]').first();
       await buscador.fill(descripcion);
       await buscador.press('Enter');
-      await expect(page.locator('main table tbody').getByText(descripcion).first()).toBeVisible();
+      await expect(filas(page).filter({ hasText: descripcion }).first()).toBeVisible();
     });
 
     test(`HOJ-05 Escape cierra la hoja de movimiento y devuelve el foco al botón`, async ({ page }) => {
@@ -131,10 +143,11 @@ for (const tableta of TABLETAS) {
       await expect(boton).toBeFocused();
     });
 
-    test(`HOJ-06 «Nueva cuenta» es hoja lateral y Escape devuelve el foco al botón`, async ({ page }) => {
+    test(`HOJ-06 «Nueva cuenta» es hoja lateral y Escape devuelve el foco al menú de la cabecera`, async ({ page }) => {
       await ir(page, 'accounts');
-      const boton = page.getByRole('button', { name: 'Nueva cuenta' }).first();
+      const boton = menuDeCabecera(page);
       await boton.click();
+      await page.getByRole('menuitem', { name: 'Nueva cuenta' }).click();
       const hoja = dialogo(page);
       await expect(hoja).toHaveAttribute('data-superficie', 'hoja');
       const caja = await medidas(hoja);
@@ -148,8 +161,9 @@ for (const tableta of TABLETAS) {
 
     test(`HOJ-07 «Inversión» es hoja lateral y Escape devuelve el foco al botón`, async ({ page }) => {
       await ir(page, 'portfolio');
-      const boton = page.getByRole('button', { name: 'Inversión', exact: true });
+      const boton = menuDeCabecera(page);
       await boton.click();
+      await page.getByRole('menuitem', { name: 'Inversión', exact: true }).click();
       const hoja = dialogo(page);
       await expect(hoja).toHaveAttribute('data-superficie', 'hoja');
       const caja = await medidas(hoja);
@@ -224,7 +238,7 @@ for (const pantalla of PANTALLAS_DE_PIE) {
       await ir(page, 'movements');
       await atajo(page, 'n', 'g');
       const hoja = dialogo(page);
-      await elegir(hoja, 'Cuenta o tarjeta:', nombres.tarjeta);
+      await elegirCuentaCompacta(hoja, nombres.tarjeta);
       const barra = hoja.locator('footer[finAcciones]');
       const cuerpo = hoja.locator('[data-slot=cuerpo-de-hoja]');
       await pegadoAlBorde(hoja);

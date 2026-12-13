@@ -1,32 +1,32 @@
 import { Component, inject } from '@angular/core';
-import { HlmButton } from '@spartan-ng/helm/button';
 import { BudgetsFachada } from '@features/budgets/budgets-fachada';
 import { I18nService } from '@core/i18n';
 import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon';
 import { PlanningFachada } from '../planning-fachada';
 import { GraficasDelSimuladorComponent } from '../partes/graficas-del-simulador';
-import { MetasDelPlanComponent } from '../partes/metas-del-plan';
+import { MetasMovilComponent } from '../partes/metas-movil';
 import { MetricasDelSimuladorComponent } from '../partes/metricas-del-simulador';
 import { ParametrosDelSimuladorComponent } from '../partes/parametros-del-simulador';
-import { PresupuestosDelPlanComponent } from '../partes/presupuestos-del-plan';
+import { PresupuestosMovilComponent } from '../partes/presupuestos-movil';
+import { ResultadoDelSimuladorComponent } from '../partes/resultado-del-simulador';
 import { SelectorDeObjetivoComponent } from '../partes/selector-de-objetivo';
 
 @Component({
   selector: 'app-planning-tableta',
   imports: [
-    HlmButton,
     HojaComponent,
     IconComponent,
     GraficasDelSimuladorComponent,
-    MetasDelPlanComponent,
+    MetasMovilComponent,
     MetricasDelSimuladorComponent,
     ParametrosDelSimuladorComponent,
-    PresupuestosDelPlanComponent,
+    PresupuestosMovilComponent,
+    ResultadoDelSimuladorComponent,
     SelectorDeObjetivoComponent,
   ],
   template: `
-    <div class="flex items-center justify-between gap-3">
+    <div class="flex items-center">
       <span
         class="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold"
         data-slot="periodo"
@@ -35,37 +35,54 @@ import { SelectorDeObjetivoComponent } from '../partes/selector-de-objetivo';
           presupuestos.etiquetaDelMes()
         }}</span>
       </span>
-      <button
-        hlmBtn
-        variant="outline"
-        type="button"
-        class="min-h-11 rounded-full border-primary px-5"
-        data-slot="abrir-simulador"
-        (click)="f.simuladorAbierto.set(true)"
-      >
-        {{ i18n.t('planning.overview.advanced') }}
-      </button>
     </div>
-    <div class="grid min-w-0 grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-start gap-4">
-      <section class="min-w-0" data-slot="panel-presupuestos">
-        <fin-presupuestos-del-plan [columnas]="1" />
+    <div class="grid min-w-0 grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-start gap-5">
+      <section class="grid min-w-0 gap-3" data-slot="panel-presupuestos">
+        <h2 class="text-base font-bold">
+          {{ i18n.t('planning.overview.budget') }} ·
+          <span class="inline-block first-letter:uppercase">{{ presupuestos.etiquetaDelMes() }}</span>
+        </h2>
+        <fin-presupuestos-movil />
       </section>
       <section class="grid min-w-0 gap-3" data-slot="panel-metas">
-        <h2 class="text-base font-semibold">{{ i18n.t('planning.overview.goals') }}</h2>
-        <fin-metas-del-plan />
+        <h2 class="text-base font-bold">{{ i18n.t('planning.overview.goals') }}</h2>
+        <fin-metas-movil />
       </section>
     </div>
+    <button
+      type="button"
+      class="flex min-h-16 w-full items-center gap-3 rounded-card bg-card px-4 text-start shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      data-slot="abrir-simulador"
+      (click)="f.simuladorAbierto.set(true)"
+    >
+      <span class="grid size-10 flex-none place-items-center rounded-xl bg-accent text-primary">
+        <fin-icon name="planning" />
+      </span>
+      <span class="grid min-w-0 flex-1 gap-0.5 py-2">
+        <span class="text-sm font-semibold">{{ i18n.t('planning.sim.entry.question') }}</span>
+        @if (f.adelantoDelSimulador(); as adelanto) {
+          <span class="truncate text-xs font-medium text-primary" data-slot="adelanto-del-simulador">{{
+            adelanto
+          }}</span>
+        } @else {
+          <span class="truncate text-xs text-muted-foreground">{{ i18n.t('planning.overview.advanced') }}</span>
+        }
+      </span>
+      <fin-icon name="next" class="shrink-0 text-muted-foreground [--icon-size:18px]" />
+    </button>
     <fin-hoja [(abierta)]="f.simuladorAbierto" [titulo]="i18n.t('planning.overview.advanced')">
       <div class="grid gap-4" data-slot="simulador-en-hoja">
+        @if (f.visiblePlanningTabs().length) {
+          <fin-resultado-del-simulador />
+        }
         <fin-selector-de-objetivo />
         @if (f.visiblePlanningTabs().length) {
-          <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-start gap-4">
-            <fin-parametros-del-simulador data-tour="planificacion-parametros" />
-            <div class="grid min-w-0 gap-4">
-              <fin-metricas-del-simulador [columnas]="2" />
-              <fin-graficas-del-simulador [columnas]="1" />
-            </div>
-          </div>
+          <fin-parametros-del-simulador data-tour="planificacion-parametros" />
+          <fin-metricas-del-simulador
+            class="[&_.truncate]:break-words [&_.truncate]:whitespace-normal"
+            [columnas]="2"
+          />
+          <fin-graficas-del-simulador [columnas]="1" />
           <p class="text-xs text-muted-foreground">{{ i18n.t('planning.disclaimer') }}</p>
         }
       </div>

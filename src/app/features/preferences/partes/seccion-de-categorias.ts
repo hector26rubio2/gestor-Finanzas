@@ -41,7 +41,7 @@ import { PreferencesFachada } from '../preferences-fachada';
                   hlmBtn
                   variant="ghost"
                   size="icon-sm"
-                  class="max-[599px]:size-11"
+                  class="max-[599.98px]:size-11"
                   [attr.aria-label]="fachada.i18n.t('preferences.categories.editAria', { name: category.name })"
                   (click)="fachada.store.form.set({ kind: 'category', targetId: category.id })"
                 >
@@ -51,7 +51,7 @@ import { PreferencesFachada } from '../preferences-fachada';
                   hlmBtn
                   variant="ghost"
                   size="icon-sm"
-                  class="max-[599px]:size-11"
+                  class="max-[599.98px]:size-11"
                   data-testid="desactivar-categoria"
                   [attr.aria-label]="fachada.i18n.t('preferences.categories.deactivateAria', { name: category.name })"
                   (click)="fachada.porDesactivar.set(category)"

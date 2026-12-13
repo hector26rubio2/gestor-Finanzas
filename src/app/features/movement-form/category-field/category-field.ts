@@ -48,7 +48,7 @@ export class MovementCategoryFieldComponent {
   readonly mostrarTodas = signal(false);
   private readonly pantalla = inject(Pantalla);
   private readonly errores = inject(ErroresDeFormulario, { optional: true });
-  readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
+  readonly compacto = computed(() => ['movil', 'tableta'].includes(this.pantalla.dispositivo()));
 
   clase(): ClaseDeMovimiento {
     return this.kind === 'income' ? 'ingreso' : 'gasto';

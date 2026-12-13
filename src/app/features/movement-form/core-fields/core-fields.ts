@@ -58,7 +58,7 @@ export class MovementCoreFieldsComponent {
   private readonly caps = inject(CAPABILITIES);
   readonly i18n = inject(I18nService);
   private readonly pantalla = inject(Pantalla);
-  readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
+  readonly compacto = computed(() => ['movil', 'tableta'].includes(this.pantalla.dispositivo()));
 
   private readonly injector = inject(Injector);
   private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

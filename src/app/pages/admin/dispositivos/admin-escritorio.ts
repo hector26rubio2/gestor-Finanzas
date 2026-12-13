@@ -25,7 +25,7 @@ import { TablaDeUsuariosComponent } from '../partes/tabla-de-usuarios';
   template: `
     <header class="flex items-end justify-between gap-6" data-tour="admin-titulo">
       <div class="min-w-0">
-        <h1 class="max-[599px]:sr-only font-display text-2xl font-semibold tracking-tight">
+        <h1 class="max-[599.98px]:sr-only font-display text-2xl font-semibold tracking-tight">
           {{ i18n.t('admin.title') }}
         </h1>
         <p class="text-sm text-muted-foreground">

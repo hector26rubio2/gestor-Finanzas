@@ -106,6 +106,43 @@ export async function esperarMovimiento(page: Page, descripcion: string, monto: 
     .toContain(monto);
 }
 
+export async function elegirCuentaCompacta(formulario: Locator, nombre: string | RegExp): Promise<void> {
+  const chip = formulario.locator('[data-slot=chips-de-cuenta] button').filter({ hasText: nombre }).first();
+  await chip.click();
+  await expect(chip).toHaveAttribute('aria-checked', 'true');
+}
+
+export async function elegirCategoriaCompacta(formulario: Locator, nombre: string | RegExp): Promise<void> {
+  const icono = formulario.locator('[data-slot=categoria-icono]').filter({ hasText: nombre }).first();
+  if (await icono.isVisible()) {
+    await icono.click();
+    await expect(icono).toHaveAttribute('aria-checked', 'true');
+    return;
+  }
+  await formulario.locator('[data-slot=categoria-mas]').click();
+  await elegir(formulario, 'Categoría', nombre);
+}
+
+export async function guardarMovimientoCompacto(
+  page: Page,
+  vigilancia: Vigilancia,
+  opciones: { monto?: number; descripcion: string; categoria?: string | RegExp },
+): Promise<string> {
+  const formulario = dialogo(page);
+  await formulario.waitFor({ state: 'visible' });
+  if (opciones.monto !== undefined) await formulario.locator('input[name=amount]').fill(String(opciones.monto));
+  if (opciones.categoria) await elegirCategoriaCompacta(formulario, opciones.categoria);
+  await elegirPendientes(formulario);
+  await formulario.locator('input[name=description]').fill(opciones.descripcion);
+  const marca = vigilancia.marca();
+  await formulario.locator('button[type=submit]').click();
+  await expect(formulario).toBeHidden();
+  const exitosas = vigilancia.exitosasDesde(marca);
+  expect(exitosas.length, `escrituras: ${JSON.stringify(vigilancia.escriturasDesde(marca))}`).toBeGreaterThan(0);
+  expect(vigilancia.escriturasDesde(marca).filter((e) => e.estado >= 400)).toEqual([]);
+  return exitosas.map((e) => `${e.metodo} ${e.ruta}`).join(' ');
+}
+
 export async function guardarMovimiento(
   page: Page,
   vigilancia: Vigilancia,

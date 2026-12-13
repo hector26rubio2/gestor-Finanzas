@@ -23,7 +23,7 @@ import { Pantalla } from '@ui/pantalla';
         </hlm-sheet-header>
         <ng-scrollbar hlm orientation="vertical" class="min-h-0 flex-1">
           <div
-            class="flex min-w-0 flex-col gap-4 p-4 max-[599px]:px-4 max-[599px]:pb-[calc(6rem+env(safe-area-inset-bottom))] max-[599px]:[&_span]:max-w-full max-[599px]:[&_span]:whitespace-normal max-[599px]:[&_span]:[overflow-wrap:anywhere]"
+            class="flex min-w-0 flex-col gap-4 p-4 max-[599.98px]:px-4 max-[599.98px]:pb-[calc(6rem+env(safe-area-inset-bottom))] max-[599.98px]:[&_span]:max-w-full max-[599.98px]:[&_span]:whitespace-normal max-[599.98px]:[&_span]:[overflow-wrap:anywhere]"
           >
             <ng-content />
           </div>

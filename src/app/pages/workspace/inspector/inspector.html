@@ -8,7 +8,7 @@
 ></fin-detalle>
 }
 <ng-template #inspector
-  ><section class="flex flex-col gap-4 max-[599px]:flex-1">
+  ><section class="flex flex-col gap-4 max-[599.98px]:flex-1">
     @if (origenDelMovimiento.cuentaDeOrigen(); as cuenta) {
     <button hlmBtn variant="outline" size="sm" class="self-start" type="button" (click)="origenDelMovimiento.volver()">
       {{ i18n.t('workspace.inspector.backTo', { name: cuenta.name }) }}
@@ -71,7 +71,7 @@
         >
         <p class="text-muted-foreground">{{ inspectorSubtitle() }}</p>
         }
-        <dl data-tour="detalle-datos">
+        <dl data-tour="detalle-datos" class="min-[600px]:max-[1279.98px]:grid-cols-1!">
           @for (item of inspectorFacts(); track item[0]) {
           <div class="flex justify-between border-b border-border py-3">
             <dt class="text-xs text-muted-foreground">{{ item[0] }}</dt>
@@ -283,11 +283,11 @@
       "
       [class]="
         isAccountInspector()
-          ? 'sticky bottom-0 z-10 max-[599px]:mt-auto -mx-6 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] flex flex-wrap gap-2 border-t border-border bg-card px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] empty:hidden'
+          ? 'sticky bottom-0 z-10 max-[599.98px]:mt-auto -mx-6 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] flex flex-wrap gap-2 border-t border-border bg-card px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] empty:hidden'
           : inversionEnMovil()
             ? 'sticky bottom-0 z-10 mt-auto -mx-6 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] grid grid-cols-2 gap-2 border-t border-border bg-card px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] [&>button]:h-11 [&>button]:min-h-11 [&>button]:whitespace-normal [&>button]:text-balance'
           : store.inspector()?.type === 'movement'
-            ? 'mt-[22px] flex flex-wrap gap-2 max-[599px]:sticky max-[599px]:mt-auto max-[599px]:bottom-0 max-[599px]:z-10 max-[599px]:-mx-6 max-[599px]:-mb-[calc(1.5rem+env(safe-area-inset-bottom))] max-[599px]:border-t max-[599px]:border-border max-[599px]:bg-card max-[599px]:px-6 max-[599px]:pt-3 max-[599px]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-[599px]:[&>button]:h-auto max-[599px]:[&>button]:py-2 max-[599px]:[&>button]:whitespace-normal max-[599px]:[&>button]:text-balance'
+            ? 'mt-[22px] flex flex-wrap gap-2 max-[599.98px]:sticky max-[599.98px]:mt-auto max-[599.98px]:bottom-0 max-[599.98px]:z-10 max-[599.98px]:-mx-6 max-[599.98px]:-mb-[calc(1.5rem+env(safe-area-inset-bottom))] max-[599.98px]:border-t max-[599.98px]:border-border max-[599.98px]:bg-card max-[599.98px]:px-6 max-[599.98px]:pt-3 max-[599.98px]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-[599.98px]:[&>button]:h-auto max-[599.98px]:[&>button]:py-2 max-[599.98px]:[&>button]:whitespace-normal max-[599.98px]:[&>button]:text-balance'
             : 'mt-[22px] flex flex-wrap gap-2'
       "
     >

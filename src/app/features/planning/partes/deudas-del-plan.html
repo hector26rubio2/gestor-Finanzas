@@ -7,7 +7,7 @@
       variant="outline"
       size="sm"
       type="button"
-      class="max-[599px]:min-h-11 max-[599px]:rounded-full max-[599px]:px-4 max-[599px]:text-primary"
+      class="max-[599.98px]:min-h-11 max-[599.98px]:rounded-full max-[599.98px]:px-4 max-[599.98px]:text-primary"
       (click)="sim.agregarDeuda()"
     >
       {{ i18n.t('planning.sim.debt.add') }}
@@ -147,14 +147,16 @@
         variant="ghost"
         size="sm"
         type="button"
-        class="max-[599px]:min-h-11"
+        class="max-[599.98px]:min-h-11"
         (click)="sim.quitarHipotetica(deuda.id)"
       >
         {{ i18n.t('planning.sim.remove') }}
       </button>
     </div>
-    <div class="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.8fr)] items-end gap-2 max-[599px]:grid-cols-2">
-      <fin-field [label]="i18n.t('planning.sim.field.balance')" class="max-[599px]:col-span-full">
+    <div
+      class="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.8fr)] items-end gap-2 max-[599.98px]:grid-cols-2"
+    >
+      <fin-field [label]="i18n.t('planning.sim.field.balance')" class="max-[599.98px]:col-span-full">
         <input
           hlmInput
           finMonto

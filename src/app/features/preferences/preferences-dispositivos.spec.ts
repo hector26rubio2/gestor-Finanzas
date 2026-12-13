@@ -75,14 +75,27 @@ describe('Preferencias por dispositivo', () => {
     expect(hoja.textContent).toContain('Crear mi tema');
   });
 
-  it('tableta: secciones a la izquierda y ajustes de la sección a la derecha', async () => {
-    const { hay } = await montar('medio', 'tableta');
+  it('tableta horizontal: secciones a la izquierda y ajustes de la sección a la derecha', async () => {
+    const { hay } = await montar('amplio', 'tableta');
 
     expect(hay('preferencias-tableta')).toBe(true);
     expect(hay('lista-de-secciones')).toBe(true);
     expect(hay('detalle-de-seccion')).toBe(true);
     expect(hay('ajuste-de-temas')).toBe(true);
     expect(hay('vista-previa-del-tema')).toBe(false);
+  });
+
+  it('tableta vertical: filas de ajustes con la sección en panel lateral', async () => {
+    const { hay, raiz, fixture } = await montar('medio', 'tableta');
+
+    expect(hay('preferencias-tableta')).toBe(true);
+    expect(hay('preferencias-movil')).toBe(true);
+    expect(hay('detalle-de-seccion')).toBe(false);
+    (raiz.querySelector('[data-tour="preferencias-tema"] button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(document.body.querySelector('[data-slot="hoja-de-tema"]')).not.toBeNull();
   });
 
   it('escritorio: navegación, formulario y vista previa del tema a la derecha', async () => {

@@ -153,7 +153,7 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
           <ng-scrollbar hlm orientation="vertical" class="min-h-0 flex-1"
             ><div
               data-form-body
-              class="p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] max-[599px]:flex max-[599px]:min-h-[calc(90dvh-6.5rem)] max-[599px]:flex-col"
+              class="p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] max-[599.98px]:flex max-[599.98px]:min-h-[calc(90dvh-6.5rem)] max-[599.98px]:flex-col"
             >
               <ng-container [ngTemplateOutlet]="body" /></div
           ></ng-scrollbar>

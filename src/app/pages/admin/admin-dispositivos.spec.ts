@@ -184,7 +184,7 @@ describe('Administración por dispositivo', () => {
       fixture.detectChanges();
 
       const tabla = raiz.querySelector('table');
-      expect(tabla?.closest('[class*="max-[599px]:hidden"]')).not.toBeNull();
+      expect(tabla?.closest('[class*="max-[1279.98px]:hidden"]')).not.toBeNull();
       const lista = raiz.querySelector('app-admin-lista-movil [data-slot="lista-movil"]');
       expect(lista).not.toBeNull();
       expect(lista?.querySelectorAll('li').length).toBe(1);
@@ -196,8 +196,8 @@ describe('Administración por dispositivo', () => {
     },
   );
 
-  it('tableta: riel de secciones, lista de miembros a la izquierda y detalle a la derecha', async () => {
-    const { raiz, hay, fixture } = await montar('medio', 'tableta');
+  it('tableta horizontal: riel de secciones, lista de miembros a la izquierda y detalle a la derecha', async () => {
+    const { raiz, hay, fixture } = await montar('amplio', 'tableta');
 
     expect(hay('admin-tableta')).toBe(true);
     expect(hay('riel-de-secciones')).toBe(true);
@@ -208,6 +208,22 @@ describe('Administración por dispositivo', () => {
     expect(hay('lista-de-miembros')).toBe(true);
     expect(hay('detalle-de-miembro')).toBe(true);
     expect(raiz.querySelector('table')).toBeNull();
+  });
+
+  it('tableta vertical: lista de miembros a lo ancho y ficha en panel lateral', async () => {
+    const { raiz, hay, fixture } = await montar('medio', 'tableta');
+
+    (raiz.querySelector('[data-slot="riel-de-secciones"] [data-seccion="users"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(hay('usuarios-lista')).toBe(true);
+    expect(hay('usuarios-dos-paneles')).toBe(false);
+    expect(hay('lista-de-miembros')).toBe(true);
+    fixture.debugElement.injector.get(AdminFachada).elegirUsuario('u1');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(document.body.querySelector('[data-slot="hoja-subtitulo"]')?.textContent).toContain('u1@ejemplo.test');
   });
 
   it('escritorio: pestañas, barra de herramientas, tabla densa y ficha en panel lateral', async () => {

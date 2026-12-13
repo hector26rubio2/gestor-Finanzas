@@ -12,7 +12,7 @@
   <button
     cdkDragHandle
     type="button"
-    class="absolute -top-3 left-1/2 z-10 flex h-6 w-11 -translate-x-1/2 pointer-coarse:h-11 min-[600px]:pointer-coarse:-top-5 cursor-grab touch-none items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 active:cursor-grabbing max-[599px]:top-auto max-[599px]:right-2 max-[599px]:bottom-2 max-[599px]:left-auto max-[599px]:size-11 max-[599px]:translate-x-0 max-[599px]:rounded-full"
+    class="absolute -top-3 left-1/2 z-10 flex h-6 w-11 -translate-x-1/2 pointer-coarse:h-11 min-[600px]:pointer-coarse:-top-5 cursor-grab touch-none items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 active:cursor-grabbing max-[599.98px]:top-auto max-[599.98px]:right-2 max-[599.98px]:bottom-2 max-[599.98px]:left-auto max-[599.98px]:size-11 max-[599.98px]:translate-x-0 max-[599.98px]:rounded-full"
     [attr.aria-label]="i18n.t('dashboard.layout.drag')"
     [attr.title]="i18n.t('dashboard.layout.drag')"
     (keydown)="moveByKey($event)"
@@ -62,7 +62,7 @@
   <div
     role="slider"
     tabindex="0"
-    class="group absolute inset-x-4 -bottom-3 z-10 flex h-6 cursor-ns-resize touch-none items-center justify-center outline-none pointer-coarse:bottom-0 pointer-coarse:h-11 pointer-coarse:items-end max-[599px]:hidden"
+    class="group absolute inset-x-4 -bottom-3 z-10 flex h-6 cursor-ns-resize touch-none items-center justify-center outline-none pointer-coarse:bottom-0 pointer-coarse:h-11 pointer-coarse:items-end max-[599.98px]:hidden"
     [attr.aria-label]="i18n.t('dashboard.layout.resizeHeight')"
     [attr.aria-valuenow]="item().height"
     (pointerdown)="startResize($event, 'y')"

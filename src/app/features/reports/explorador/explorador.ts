@@ -14,6 +14,7 @@ import {
   OpcionesDeGraficas,
   construirVisual,
   adaptarVisualAMovil,
+  adaptarVisualATableta,
   vistaInicialEnMovil,
 } from '@shared/graficas';
 import { crearMovimientosDelPeriodo } from '@shared/historia';
@@ -101,6 +102,8 @@ export class ExploradorDeReportesComponent {
   private readonly pantalla = inject(Pantalla);
   private readonly graficas = viewChildren(ChartComponent);
   readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
+  readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
+  readonly enCompacto = computed(() => this.movil() || this.tableta());
   readonly filtroAbierto = signal<FiltroDelExplorador | null>(null);
   private readonly vistasEnTabla = signal<Readonly<Record<string, boolean>>>({});
 
@@ -328,6 +331,8 @@ export class ExploradorDeReportesComponent {
 
   opcionDeVista(vista: VistaDeReporte) {
     const opcion = this.opcionesDeVistas().get(vista.id)!;
+    if (this.tableta())
+      return adaptarVisualATableta(opcion, vista.config.tipo, { compactar: (valor) => this.compacto(valor) });
     if (!this.movil()) return opcion;
     const tipo = vista.config.tipo;
     return adaptarVisualAMovil(opcion, tipo, {
@@ -355,6 +360,10 @@ export class ExploradorDeReportesComponent {
 
   altoMovil(vista: VistaDeReporte): number {
     return vista.config.tipo === 'sunburst' || vista.config.tipo === 'pie' ? 320 : 260;
+  }
+
+  altoEnTableta(vista: VistaDeReporte): number {
+    return vista.config.tipo === 'sunburst' || vista.config.tipo === 'pie' || vista.wide ? 300 : 260;
   }
 
   acciones(vista: VistaDeReporte, primera: boolean, ultima: boolean) {

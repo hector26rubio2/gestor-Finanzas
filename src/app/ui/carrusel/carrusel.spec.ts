@@ -9,9 +9,9 @@ describe('CarruselComponent', () => {
     const flechas = fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>;
     expect(flechas).toHaveLength(2);
     flechas.forEach((flecha) => {
-      expect(flecha.className).toContain('max-[599px]:size-11');
-      expect(flecha.className).toContain('max-[599px]:min-h-11');
-      expect(flecha.className).toContain('max-[599px]:min-w-11');
+      expect(flecha.className).toContain('max-[599.98px]:size-11');
+      expect(flecha.className).toContain('max-[599.98px]:min-h-11');
+      expect(flecha.className).toContain('max-[599.98px]:min-w-11');
     });
   });
 });

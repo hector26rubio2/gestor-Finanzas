@@ -108,10 +108,10 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
         </section>
       </div>
       <div sheetFooter class="flex w-full gap-2 min-[600px]:w-auto">
-        <button hlmBtn variant="outline" class="min-h-11 max-[599px]:flex-1" (click)="closed.emit()">
+        <button hlmBtn variant="outline" class="min-h-11 max-[599.98px]:flex-1" (click)="closed.emit()">
           <fin-icon name="close" /> {{ i18n.t('admin.common.cancel') }}
         </button>
-        <button hlmBtn class="min-h-11 max-[599px]:flex-1" [disabled]="saving()" (click)="save()">
+        <button hlmBtn class="min-h-11 max-[599.98px]:flex-1" [disabled]="saving()" (click)="save()">
           <fin-icon name="check" /> {{ i18n.t('admin.roles.drawer.save') }}
         </button>
       </div>
