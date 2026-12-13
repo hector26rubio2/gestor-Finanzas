@@ -5,7 +5,7 @@ import type {
   TipoVisual,
 } from '@shared/graficas/modelo';
 import { VISUALES } from '@shared/graficas/catalogo';
-export type Scale = 'day' | 'week' | 'month' | 'year';
+export type { Scale } from '@ui/selector-periodo/periodo';
 export type FixedWidgetType =
   'flow' | 'trend' | 'categories' | 'accounts' | 'scatter' | 'donut' | 'stacked' | 'heatmap' | 'gauge' | 'histogram';
 export type GenericWidgetType =

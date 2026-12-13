@@ -5,7 +5,7 @@ import { P } from '@core/session';
 import { Account, AppStore, CAPABILITIES } from '@core/state';
 import { ponerAccionDeCabecera } from '@shared/header-actions.service';
 import { Pantalla } from '@ui/pantalla';
-import { SaldoNoConfirmadoComponent } from '@ui/saldo-no-confirmado';
+import { SaldoNoConfirmadoComponent } from '@shared/saldo-no-confirmado';
 import { SearchFieldComponent } from '@ui/search-field';
 import { UiSelectComponent } from '@ui/select';
 import { TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';

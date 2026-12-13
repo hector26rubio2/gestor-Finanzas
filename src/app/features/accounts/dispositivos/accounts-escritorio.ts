@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { Account } from '@core/state';
-import { SaldoNoConfirmadoComponent } from '@ui/saldo-no-confirmado';
+import { SaldoNoConfirmadoComponent } from '@shared/saldo-no-confirmado';
 import { AccountsFachada } from '../accounts-fachada';
 import { AccionesDeCuentaComponent } from '../partes/acciones-de-cuenta';
 import { FilaDeCuentaComponent } from '../partes/fila-de-cuenta';

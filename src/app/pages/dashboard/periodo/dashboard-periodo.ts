@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { AppStore } from '@core/state';
-import { sincronizarConLaUrl } from '@core/routing/url-state';
+import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { PERIODOS_DE_HISTORIA } from '@shared/historia';
 import type { UiOption } from '@ui/select/select';
 import type { Scale } from '@shared/tablero/dashboard.model';

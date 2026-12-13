@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { I18nService } from '@core/i18n';
-import { PREFERENCES } from '@core/state/theme';
+import { PREFERENCES } from '@core/utils/preferencias';
 import { addMonthsToIso } from '@core/utils/dates';
 import { DateFieldComponent } from '@ui/date-field/date-field';
 import { HojaComponent } from '@ui/hoja';

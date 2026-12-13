@@ -4,7 +4,7 @@ import { I18nService } from '@core/i18n';
 import { SIN_DATO } from '@shared/utils';
 import { ChartComponent } from '@ui/chart';
 import { EmptyStateComponent } from '@ui/empty-state';
-import { SaldoNoConfirmadoComponent } from '@ui/saldo-no-confirmado';
+import { SaldoNoConfirmadoComponent } from '@shared/saldo-no-confirmado';
 import { type ClaveDeReporte, ReportsFachada } from '../reports-fachada';
 
 @Component({

@@ -20,7 +20,7 @@ import { CUSTOM_KPI_PREFIX, FIXED_KPI_PREFIX } from './kpis/kpi-strip/kpi-strip'
 import { DashboardLayoutService } from '@shared/tablero/dashboard-layout.service';
 import { FlowDefault, WIDGET_MIN_COLS } from '@shared/tablero/dashboard-layout';
 import { visualesDelResumen } from './resumen/resumen-visuales';
-import { sincronizarConLaUrl } from '@core/routing/url-state';
+import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { Pantalla } from '@ui/pantalla';
 
 import { WidgetType, Dimension, Widget, TWO_DIMENSION_TYPES } from '@shared/tablero/dashboard.model';

@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { Account } from '@core/state';
 import { PanelDerechoComponent, PanelSeccionComponent } from '@ui/panel-derecho';
-import { SaldoNoConfirmadoComponent } from '@ui/saldo-no-confirmado';
+import { SaldoNoConfirmadoComponent } from '@shared/saldo-no-confirmado';
 import { AccountsFachada } from '../accounts-fachada';
 import { DetalleDeCuentaComponent } from '../partes/detalle-de-cuenta';
 import { FilaDeCuentaComponent } from '../partes/fila-de-cuenta';

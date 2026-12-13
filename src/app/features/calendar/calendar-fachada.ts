@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { ApiProjectedOccurrence, ApiRecurrence, FinanceApiClient } from '@core/api';
 import { P } from '@core/session';
 import { CAPABILITIES, AppStore, type Movement } from '@core/state';
-import { sincronizarConLaUrl } from '@core/routing/url-state';
+import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { I18nService } from '@core/i18n';
 import { MovementsBookService, claseDeMovimiento } from '@shared/movements';
 import { Rango, crearMovimientosDelPeriodo, crearResumenDelAnio } from '@shared/historia';

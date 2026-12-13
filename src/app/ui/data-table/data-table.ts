@@ -22,7 +22,7 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 import { ColumnDef, injectTable } from '@tanstack/angular-table';
 import { guardarColumnasOcultas, leerColumnasOcultas } from './columnas-recordadas';
 import { I18nService } from '@core/i18n';
-import { sincronizarPaginaConLaUrl } from '@core/routing/url-state';
+import { sincronizarPaginaConLaUrl } from '@core/utils/url-state';
 import { IconComponent, IconName } from '@ui/icon/icon';
 import { Pantalla, dispositivoDe } from '@ui/pantalla';
 import { SearchFieldComponent } from '@ui/search-field/search-field';

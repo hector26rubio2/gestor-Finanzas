@@ -4,7 +4,7 @@ import { P } from '@core/session';
 import type { Account } from '@core/state';
 import { fechaDeVencimiento } from './fecha-de-vencimiento';
 import { CAPABILITIES, AppStore, esEconomico, esGasto, montoDeGasto, montoDeIngreso, totalDeGastos } from '@core/state';
-import { sincronizarConLaUrl } from '@core/routing/url-state';
+import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { addMonthsToIso, downloadCsv, toCsv, sumBy } from '@core/utils';
 import { HeaderActionsService } from '@shared/header-actions.service';
 import { Rango, crearMovimientosDelPeriodo } from '@shared/historia';

@@ -1,6 +1,6 @@
 import { Component, OnInit, effect, inject, untracked } from '@angular/core';
 import { I18nService } from '@core/i18n';
-import { sincronizarConLaUrl } from '@core/routing/url-state';
+import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { Pantalla } from '@ui/pantalla';
 import { AdminFachada } from './admin-fachada';

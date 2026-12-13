@@ -63,3 +63,9 @@ Lenguaje del dominio compartido por la API (`v2-api-finanzas`) y el front (`gest
 - **Widget**: gráfica o tabla del tablero. Su tipo se define una vez en el **catálogo de widgets**.
 - **Oculto**: widget o indicador quitado del tablero que se puede volver a mostrar.
 - **Entidad seleccionada**: lo que muestra el inspector (movimiento, cuenta, tarjeta, día, persona o inversión).
+
+## Arquitectura del front
+
+- **Fachada**: única interfaz de una vista (estado, selección, acción de cabecera, orientación y comandos). Los componentes de dispositivo la inyectan y solo pintan.
+- **Vista por dispositivo**: componente de `vistas/<dispositivo>/` (móvil, tableta, escritorio, ultra) que pinta lo exclusivo de ese dispositivo sobre la fachada.
+- **Componente compartido**: subcomponente con la misma conducta en varios dispositivos; vive en `componentes/<nombre>/` y se parametriza con `variante` o slots.

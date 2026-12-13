@@ -8,7 +8,7 @@ import { ponerAccionDeCabecera } from '@shared/header-actions.service';
 import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas';
 import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon/icon';
-import { SaldoNoConfirmadoComponent } from '@ui/saldo-no-confirmado';
+import { SaldoNoConfirmadoComponent } from '@shared/saldo-no-confirmado';
 import { SearchFieldComponent } from '@ui/search-field';
 import { TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
 import { UiSelectComponent } from '@ui/select';

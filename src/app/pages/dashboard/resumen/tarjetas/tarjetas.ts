@@ -6,7 +6,7 @@ import { I18nService } from '@core/i18n';
 import { P } from '@core/session';
 import { AppStore, CAPABILITIES } from '@core/state';
 import { IconComponent } from '@ui/icon';
-import { SaldoNoConfirmadoComponent } from '@ui/saldo-no-confirmado';
+import { SaldoNoConfirmadoComponent } from '@shared/saldo-no-confirmado';
 import { type TarjetaPorPagar, fechaCorta, tarjetasPorPagar } from '../resumen-visuales';
 
 const TARJETAS_VISIBLES = 5;

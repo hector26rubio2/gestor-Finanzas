@@ -5,7 +5,7 @@ import { parseMoney, sumBy } from '@core/utils';
 import { I18nService } from '@core/i18n';
 import { AppStore, esGasto, montoDeGasto, montoDeIngreso, totalDeGastos } from '@core/state';
 import type { Movement } from '@core/state';
-import { sincronizarConLaUrl } from '@core/routing/url-state';
+import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { UiOption } from '@ui/select';
 import { crearHistoriaDeFlujo, crearMovimientosDelPeriodo } from '@shared/historia';
 import { type FiltrosDeResumen, resumenDelPeriodo, resumenDelServidor } from '@shared/resumen-del-periodo';
