@@ -1,0 +1,103 @@
+<section data-tour="explorador-filtros" class="grid min-w-0 gap-2" data-slot="filtros-movil">
+  <div
+    class="no-scrollbar flex min-w-0 gap-2 overflow-x-auto"
+    role="group"
+    data-slot="chips-de-filtros"
+    [attr.aria-label]="e.i18n.t('reports.explorer.filtersAriaLabel')"
+  >
+    @for (chip of e.chips(); track chip.id) {
+    <button
+      type="button"
+      data-slot="chip-de-filtro"
+      aria-haspopup="dialog"
+      class="inline-flex min-h-11 flex-none items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      [class]="chip.activo ? 'border-primary bg-accent text-primary' : 'border-border bg-card text-muted-foreground'"
+      [attr.aria-label]="e.nombreDeFiltro(chip.id) + ': ' + chip.etiqueta"
+      (click)="e.filtroAbierto.set(chip.id)"
+    >
+      {{ chip.etiqueta }}
+      <fin-icon name="chevronDown" class="[--icon-size:16px]" />
+    </button>
+    }
+  </div>
+  <div class="flex flex-wrap items-center gap-x-2">
+    <span class="min-w-0 flex-1 text-xs whitespace-nowrap text-muted-foreground" role="status">
+      {{ e.cargando() ? e.i18n.t('reports.explorer.loading') : e.i18n.t('reports.explorer.count', { count:
+      e.movimientos().length }) }} @if (!e.completos()) { · {{ e.i18n.t('reports.explorer.partial') }} }
+    </span>
+    <button hlmBtn variant="ghost" size="sm" type="button" class="min-h-11" (click)="e.restaurar()">
+      <fin-icon name="undo" /> {{ e.i18n.t('reports.explorer.reset') }}
+    </button>
+    <button
+      data-tour="explorador-agregar"
+      hlmBtn
+      variant="outline"
+      size="icon"
+      type="button"
+      class="size-11"
+      [attr.aria-label]="e.i18n.t('reports.explorer.addView')"
+      (click)="e.editando.set(null)"
+    >
+      <fin-icon name="plus" />
+    </button>
+  </div>
+</section>
+<fin-hoja
+  [abierta]="e.filtroAbierto() !== null"
+  (abiertaChange)="e.cerrarFiltro($event)"
+  [titulo]="e.filtroAbierto() ? e.nombreDeFiltro(e.filtroAbierto()!) : ''"
+>
+  @if (e.filtroAbierto(); as filtro) {
+  <div role="radiogroup" class="grid" [attr.aria-label]="e.nombreDeFiltro(filtro)">
+    @for (opcion of e.opcionesDelFiltro(); track opcion.value) {
+    <button
+      type="button"
+      role="radio"
+      class="flex min-h-11 w-full items-center justify-between gap-3 border-b border-border text-left text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      [attr.aria-checked]="opcion.value === e.valorDelFiltro(filtro)"
+      (click)="e.elegirOpcionDelFiltro(opcion.value)"
+    >
+      <span class="min-w-0 truncate">{{ opcion.label }}</span>
+      @if (opcion.value === e.valorDelFiltro(filtro)) {
+      <fin-icon name="check" class="text-primary [--icon-size:16px]" />
+      }
+    </button>
+    }
+  </div>
+  @if (filtro === 'periodo') { @if (e.preset() === 'custom') {
+  <div class="mt-3 grid gap-3">
+    <fin-field [label]="e.i18n.t('reports.explorer.from')">
+      <fin-date-field class="w-full" [ngModel]="e.desde()" (ngModelChange)="e.desde.set($event)" />
+    </fin-field>
+    <fin-field [label]="e.i18n.t('reports.explorer.to')">
+      <fin-date-field class="w-full" [ngModel]="e.hasta()" (ngModelChange)="e.hasta.set($event)" />
+    </fin-field>
+  </div>
+  } @else {
+  <div class="mt-3 flex items-center justify-between gap-1">
+    <button
+      hlmBtn
+      variant="outline"
+      size="icon"
+      type="button"
+      class="size-11"
+      [attr.aria-label]="e.i18n.t('carousel.previous')"
+      (click)="e.moverAncla(-1)"
+    >
+      <fin-icon name="previous" />
+    </button>
+    <span class="px-2 text-center text-sm font-medium" aria-live="polite">{{ e.etiquetaDelRango() }}</span>
+    <button
+      hlmBtn
+      variant="outline"
+      size="icon"
+      type="button"
+      class="size-11"
+      [attr.aria-label]="e.i18n.t('carousel.next')"
+      (click)="e.moverAncla(1)"
+    >
+      <fin-icon name="next" />
+    </button>
+  </div>
+  } } }
+</fin-hoja>

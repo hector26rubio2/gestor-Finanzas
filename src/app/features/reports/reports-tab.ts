@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { TAB_PAGE_HOST_CLASS } from '@shared/tab-page-layout';
 import { Pantalla } from '@ui/pantalla';
-import { ReportsEscritorioComponent } from './dispositivos/reports-escritorio';
-import { ReportsMovilComponent } from './dispositivos/reports-movil';
-import { ReportsTabletaComponent } from './dispositivos/reports-tableta';
-import { ReportsUltraComponent } from './dispositivos/reports-ultra';
-import { ReportsFachada } from './reports-fachada';
+import { ReportsEscritorioComponent } from './vistas/escritorio/reports-escritorio/reports-escritorio';
+import { ReportsMovilComponent } from './vistas/movil/reports-movil/reports-movil';
+import { ReportsTabletaComponent } from './vistas/tableta/reports-tableta/reports-tableta';
+import { ReportsUltraComponent } from './vistas/ultra/reports-ultra/reports-ultra';
+import { ReportsFachada } from './reports.fachada';
 
 @Component({
   selector: 'app-reports-tab',

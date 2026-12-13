@@ -23,73 +23,68 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/features/accounts/dispositivos/accounts-escritorio.ts",
-      "name": "AccountsEscritorioComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/accounts/dispositivos/accounts-movil.ts",
-      "name": "AccountsMovilComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/accounts/dispositivos/accounts-tableta.ts",
-      "name": "AccountsTabletaComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/accounts/dispositivos/accounts-ultra.ts",
-      "name": "AccountsUltraComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/accounts/partes/acciones-de-cuenta.ts",
+      "file": "src/app/features/accounts/componentes/acciones-de-cuenta/acciones-de-cuenta.ts",
       "name": "AccionesDeCuentaComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/accounts/partes/detalle-de-cuenta.ts",
+      "file": "src/app/features/accounts/componentes/detalle-de-cuenta/detalle-de-cuenta.ts",
       "name": "DetalleDeCuentaComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/accounts/partes/fila-de-cuenta.ts",
+      "file": "src/app/features/accounts/componentes/fila-de-cuenta/fila-de-cuenta.ts",
       "name": "FilaDeCuentaComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/accounts/partes/filtros-de-cuentas.ts",
+      "file": "src/app/features/accounts/componentes/filtros-de-cuentas/filtros-de-cuentas.ts",
       "name": "FiltrosDeCuentasComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/accounts/partes/grafica-de-flujo.ts",
+      "file": "src/app/features/accounts/componentes/grafica-de-flujo/grafica-de-flujo.ts",
       "name": "GraficaDeFlujoComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/accounts/partes/grafica-de-saldos.ts",
-      "name": "GraficaDeSaldosComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/accounts/partes/indicadores-de-cuentas.ts",
+      "file": "src/app/features/accounts/componentes/indicadores-de-cuentas/indicadores-de-cuentas.ts",
       "name": "IndicadoresDeCuentasComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/accounts/partes/movimientos-de-cuenta.ts",
+      "file": "src/app/features/accounts/componentes/movimientos-de-cuenta/movimientos-de-cuenta.ts",
       "name": "MovimientosDeCuentaComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/accounts/partes/tabla-de-movimientos.ts",
+      "file": "src/app/features/accounts/componentes/tabla-de-movimientos/tabla-de-movimientos.ts",
       "name": "TablaDeMovimientosComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/accounts/partes/tarjeta-credito-visual.ts",
+      "file": "src/app/features/accounts/componentes/tarjeta-credito-visual/tarjeta-credito-visual.ts",
       "name": "TarjetaCreditoVisualComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/vistas/escritorio/accounts-escritorio/accounts-escritorio.ts",
+      "name": "AccountsEscritorioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/vistas/movil/accounts-movil/accounts-movil.ts",
+      "name": "AccountsMovilComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/vistas/tableta/accounts-tableta/accounts-tableta.ts",
+      "name": "AccountsTabletaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/accounts/vistas/ultra/accounts-ultra/accounts-ultra.ts",
+      "name": "AccountsUltraComponent",
       "kind": "Component"
     },
     {
@@ -113,68 +108,68 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/features/calendar/dispositivos/calendar-escritorio.ts",
-      "name": "CalendarEscritorioComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/calendar/dispositivos/calendar-movil.ts",
-      "name": "CalendarMovilComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/calendar/dispositivos/calendar-tableta.ts",
-      "name": "CalendarTabletaComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/calendar/dispositivos/calendar-ultra.ts",
-      "name": "CalendarUltraComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/calendar/partes/cabecera-de-calendario.ts",
+      "file": "src/app/features/calendar/componentes/cabecera-de-calendario/cabecera-de-calendario.ts",
       "name": "CabeceraDeCalendarioComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/calendar/partes/calendario-anio.ts",
+      "file": "src/app/features/calendar/componentes/calendario-anio/calendario-anio.ts",
       "name": "CalendarioAnioComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/calendar/partes/calendario-horas.ts",
+      "file": "src/app/features/calendar/componentes/calendario-horas/calendario-horas.ts",
       "name": "CalendarioHorasComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/calendar/partes/calendario-mes-compacto.ts",
+      "file": "src/app/features/calendar/componentes/calendario-mes-compacto/calendario-mes-compacto.ts",
       "name": "CalendarioMesCompactoComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/calendar/partes/calendario-mes-grande.ts",
+      "file": "src/app/features/calendar/componentes/calendario-mes-grande/calendario-mes-grande.ts",
       "name": "CalendarioMesGrandeComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/calendar/partes/dia-elegido.ts",
+      "file": "src/app/features/calendar/componentes/dia-elegido/dia-elegido.ts",
       "name": "DiaElegidoComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/calendar/partes/obligaciones-de-calendario.ts",
+      "file": "src/app/features/calendar/componentes/obligaciones-de-calendario/obligaciones-de-calendario.ts",
       "name": "ObligacionesDeCalendarioComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/calendar/partes/recurrentes-de-calendario.ts",
+      "file": "src/app/features/calendar/componentes/recurrentes-de-calendario/recurrentes-de-calendario.ts",
       "name": "RecurrentesDeCalendarioComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/calendar/partes/vista-de-calendario.ts",
+      "file": "src/app/features/calendar/componentes/vista-de-calendario/vista-de-calendario.ts",
       "name": "VistaDeCalendarioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/vistas/escritorio/calendar-escritorio/calendar-escritorio.ts",
+      "name": "CalendarEscritorioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/vistas/movil/calendar-movil/calendar-movil.ts",
+      "name": "CalendarMovilComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/vistas/tableta/calendar-tableta/calendar-tableta.ts",
+      "name": "CalendarTabletaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/calendar/vistas/ultra/calendar-ultra/calendar-ultra.ts",
+      "name": "CalendarUltraComponent",
       "kind": "Component"
     },
     {
@@ -248,43 +243,13 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/features/movements/dispositivos/movimientos-escritorio.ts",
-      "name": "MovimientosEscritorioComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/movements/dispositivos/movimientos-hoja-filtros.ts",
-      "name": "MovimientosHojaFiltrosComponent",
+      "file": "src/app/features/movements/componentes/tabla-de-movimientos/tabla-de-movimientos.ts",
+      "name": "MovimientosTablaComponent",
       "kind": "Component"
     },
     {
       "file": "src/app/features/movements/dispositivos/movimientos-lista-por-dia.ts",
       "name": "MovimientosListaPorDiaComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/movements/dispositivos/movimientos-movil.ts",
-      "name": "MovimientosMovilComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/movements/dispositivos/movimientos-resumen-del-periodo.ts",
-      "name": "MovimientosResumenDelPeriodoComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/movements/dispositivos/movimientos-tabla.ts",
-      "name": "MovimientosTablaComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/movements/dispositivos/movimientos-tableta.ts",
-      "name": "MovimientosTabletaComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/movements/dispositivos/movimientos-ultra.ts",
-      "name": "MovimientosUltraComponent",
       "kind": "Component"
     },
     {
@@ -298,23 +263,43 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/features/notifications/dispositivos/escritorio/notificaciones-escritorio.ts",
-      "name": "NotificacionesEscritorioComponent",
+      "file": "src/app/features/movements/vistas/escritorio/movimientos-escritorio/movimientos-escritorio.ts",
+      "name": "MovimientosEscritorioComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/notifications/dispositivos/movil/notificaciones-movil.ts",
-      "name": "NotificacionesMovilComponent",
+      "file": "src/app/features/movements/vistas/movil/movimientos-hoja-filtros/movimientos-hoja-filtros.ts",
+      "name": "MovimientosHojaFiltrosComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/notifications/dispositivos/tableta/notificaciones-tableta.ts",
-      "name": "NotificacionesTabletaComponent",
+      "file": "src/app/features/movements/vistas/movil/movimientos-movil/movimientos-movil.ts",
+      "name": "MovimientosMovilComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/notifications/dispositivos/ultra/notificaciones-ultra.ts",
-      "name": "NotificacionesUltraComponent",
+      "file": "src/app/features/movements/vistas/tableta/movimientos-tableta/movimientos-tableta.ts",
+      "name": "MovimientosTabletaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movements/vistas/ultra/movimientos-resumen-del-periodo/movimientos-resumen-del-periodo.ts",
+      "name": "MovimientosResumenDelPeriodoComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/movements/vistas/ultra/movimientos-ultra/movimientos-ultra.ts",
+      "name": "MovimientosUltraComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/notifications/componentes/notificaciones-detalle/notificaciones-detalle.ts",
+      "name": "NotificacionesDetalleComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/notifications/componentes/notificaciones-lista/notificaciones-lista.ts",
+      "name": "NotificacionesListaComponent",
       "kind": "Component"
     },
     {
@@ -323,43 +308,53 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/features/notifications/partes/detalle/notificaciones-detalle.ts",
-      "name": "NotificacionesDetalleComponent",
+      "file": "src/app/features/notifications/vistas/escritorio/notificaciones-escritorio/notificaciones-escritorio.ts",
+      "name": "NotificacionesEscritorioComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/notifications/partes/lista/notificaciones-lista.ts",
-      "name": "NotificacionesListaComponent",
+      "file": "src/app/features/notifications/vistas/movil/notificaciones-movil/notificaciones-movil.ts",
+      "name": "NotificacionesMovilComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/people/dispositivos/people-escritorio.ts",
-      "name": "PeopleEscritorioComponent",
+      "file": "src/app/features/notifications/vistas/tableta/notificaciones-tableta/notificaciones-tableta.ts",
+      "name": "NotificacionesTabletaComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/people/dispositivos/people-movil.ts",
-      "name": "PeopleMovilComponent",
+      "file": "src/app/features/notifications/vistas/ultra/notificaciones-ultra/notificaciones-ultra.ts",
+      "name": "NotificacionesUltraComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/people/dispositivos/people-tableta.ts",
-      "name": "PeopleTabletaComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/people/dispositivos/people-ultra.ts",
-      "name": "PeopleUltraComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/people/partes/aviso-otras-monedas.ts",
+      "file": "src/app/features/people/componentes/aviso-otras-monedas/aviso-otras-monedas.ts",
       "name": "AvisoOtrasMonedasComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/people/partes/ficha-de-persona.ts",
+      "file": "src/app/features/people/componentes/ficha-de-persona/ficha-de-persona.ts",
       "name": "PersonaFichaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/people/componentes/historial-de-persona/historial-de-persona.ts",
+      "name": "PersonaHistorialComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/people/componentes/indicadores-de-personas/indicadores-de-personas.ts",
+      "name": "IndicadoresDePersonasComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/people/componentes/lista-de-personas/lista-de-personas.ts",
+      "name": "PersonasListaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/people/componentes/tabla-de-personas/tabla-de-personas.ts",
+      "name": "PersonasTablaComponent",
       "kind": "Component"
     },
     {
@@ -368,92 +363,72 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/features/people/partes/historial-de-persona.ts",
-      "name": "PersonaHistorialComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/people/partes/indicadores-de-personas.ts",
-      "name": "IndicadoresDePersonasComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/people/partes/lista-de-personas.ts",
-      "name": "PersonasListaComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/people/partes/tabla-de-personas.ts",
-      "name": "PersonasTablaComponent",
-      "kind": "Component"
-    },
-    {
       "file": "src/app/features/people/people-tab.ts",
       "name": "PeopleTabComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/planning/dispositivos/planning-escritorio.ts",
-      "name": "PlanningEscritorioComponent",
+      "file": "src/app/features/people/vistas/escritorio/people-escritorio/people-escritorio.ts",
+      "name": "PeopleEscritorioComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/planning/dispositivos/planning-movil.ts",
-      "name": "PlanningMovilComponent",
+      "file": "src/app/features/people/vistas/movil/people-movil/people-movil.ts",
+      "name": "PeopleMovilComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/planning/dispositivos/planning-tableta.ts",
-      "name": "PlanningTabletaComponent",
+      "file": "src/app/features/people/vistas/tableta/people-tableta/people-tableta.ts",
+      "name": "PeopleTabletaComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/planning/dispositivos/planning-ultra.ts",
-      "name": "PlanningUltraComponent",
+      "file": "src/app/features/people/vistas/ultra/people-ultra/people-ultra.ts",
+      "name": "PeopleUltraComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/planning/partes/deudas-del-plan.ts",
+      "file": "src/app/features/planning/componentes/deudas-del-plan/deudas-del-plan.ts",
       "name": "DeudasDelPlanComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/planning/partes/eventos-del-plan.ts",
+      "file": "src/app/features/planning/componentes/eventos-del-plan/eventos-del-plan.ts",
       "name": "EventosDelPlanComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/planning/partes/flujo-del-plan.ts",
+      "file": "src/app/features/planning/componentes/flujo-del-plan/flujo-del-plan.ts",
       "name": "FlujoDelPlanComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/planning/partes/graficas-del-simulador.ts",
+      "file": "src/app/features/planning/componentes/graficas-del-simulador/graficas-del-simulador.ts",
       "name": "GraficasDelSimuladorComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/planning/partes/metas-del-plan.ts",
+      "file": "src/app/features/planning/componentes/metas-del-plan/metas-del-plan.ts",
       "name": "MetasDelPlanComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/planning/partes/metricas-del-simulador.ts",
+      "file": "src/app/features/planning/componentes/metricas-del-simulador/metricas-del-simulador.ts",
       "name": "MetricasDelSimuladorComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/planning/partes/parametros-del-simulador.ts",
+      "file": "src/app/features/planning/componentes/parametros-del-simulador/parametros-del-simulador.ts",
       "name": "ParametrosDelSimuladorComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/planning/partes/presupuestos-del-plan.ts",
+      "file": "src/app/features/planning/componentes/presupuestos-del-plan/presupuestos-del-plan.ts",
       "name": "PresupuestosDelPlanComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/planning/partes/selector-de-objetivo.ts",
+      "file": "src/app/features/planning/componentes/selector-de-objetivo/selector-de-objetivo.ts",
       "name": "SelectorDeObjetivoComponent",
       "kind": "Component"
     },
@@ -463,52 +438,52 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/features/portfolio/dispositivos/portfolio-escritorio.ts",
-      "name": "PortfolioEscritorioComponent",
+      "file": "src/app/features/planning/vistas/escritorio/planning-escritorio/planning-escritorio.ts",
+      "name": "PlanningEscritorioComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/portfolio/dispositivos/portfolio-movil.ts",
-      "name": "PortfolioMovilComponent",
+      "file": "src/app/features/planning/vistas/movil/planning-movil/planning-movil.ts",
+      "name": "PlanningMovilComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/portfolio/dispositivos/portfolio-tableta.ts",
-      "name": "PortfolioTabletaComponent",
+      "file": "src/app/features/planning/vistas/tableta/planning-tableta/planning-tableta.ts",
+      "name": "PlanningTabletaComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/portfolio/dispositivos/portfolio-ultra.ts",
-      "name": "PortfolioUltraComponent",
+      "file": "src/app/features/planning/vistas/ultra/planning-ultra/planning-ultra.ts",
+      "name": "PlanningUltraComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/portfolio/partes/detalle-de-inversion.ts",
+      "file": "src/app/features/portfolio/componentes/detalle-de-inversion/detalle-de-inversion.ts",
       "name": "CarteraDetalleComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/portfolio/partes/distribucion.ts",
+      "file": "src/app/features/portfolio/componentes/distribucion/distribucion.ts",
       "name": "CarteraDistribucionComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/portfolio/partes/grafica-costo-valor.ts",
+      "file": "src/app/features/portfolio/componentes/grafica-costo-valor/grafica-costo-valor.ts",
       "name": "CarteraCostoValorComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/portfolio/partes/indicadores-de-cartera.ts",
+      "file": "src/app/features/portfolio/componentes/indicadores-de-cartera/indicadores-de-cartera.ts",
       "name": "IndicadoresDeCarteraComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/portfolio/partes/lista-de-inversiones.ts",
+      "file": "src/app/features/portfolio/componentes/lista-de-inversiones/lista-de-inversiones.ts",
       "name": "CarteraListaComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/portfolio/partes/tabla-de-inversiones.ts",
+      "file": "src/app/features/portfolio/componentes/tabla-de-inversiones/tabla-de-inversiones.ts",
       "name": "CarteraTablaComponent",
       "kind": "Component"
     },
@@ -518,73 +493,88 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/dispositivos/preferences-escritorio.ts",
-      "name": "PreferencesEscritorioComponent",
+      "file": "src/app/features/portfolio/vistas/escritorio/portfolio-escritorio/portfolio-escritorio.ts",
+      "name": "PortfolioEscritorioComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/dispositivos/preferences-movil.ts",
-      "name": "PreferencesMovilComponent",
+      "file": "src/app/features/portfolio/vistas/movil/portfolio-movil/portfolio-movil.ts",
+      "name": "PortfolioMovilComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/dispositivos/preferences-tableta.ts",
-      "name": "PreferencesTabletaComponent",
+      "file": "src/app/features/portfolio/vistas/tableta/portfolio-tableta/portfolio-tableta.ts",
+      "name": "PortfolioTabletaComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/dispositivos/preferences-ultra.ts",
-      "name": "PreferencesUltraComponent",
+      "file": "src/app/features/portfolio/vistas/ultra/portfolio-ultra/portfolio-ultra.ts",
+      "name": "PortfolioUltraComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/partes/ajuste-de-idioma-y-fuente.ts",
+      "file": "src/app/features/preferences/componentes/ajuste-de-idioma-y-fuente/ajuste-de-idioma-y-fuente.ts",
       "name": "AjusteDeIdiomaYFuenteComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/partes/ajuste-de-temas.ts",
+      "file": "src/app/features/preferences/componentes/ajuste-de-temas/ajuste-de-temas.ts",
       "name": "AjusteDeTemasComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/partes/detalle-de-seccion.ts",
+      "file": "src/app/features/preferences/componentes/detalle-de-seccion/detalle-de-seccion.ts",
       "name": "DetalleDeSeccionComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/partes/lista-de-secciones.ts",
+      "file": "src/app/features/preferences/componentes/lista-de-secciones/lista-de-secciones.ts",
       "name": "ListaDeSeccionesComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/partes/perfil-de-usuario.ts",
+      "file": "src/app/features/preferences/componentes/perfil-de-usuario/perfil-de-usuario.ts",
       "name": "PerfilDeUsuarioComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/partes/seccion-de-categorias.ts",
+      "file": "src/app/features/preferences/componentes/privacy-section/privacy-section.ts",
+      "name": "PrivacySectionComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/componentes/seccion-de-categorias/seccion-de-categorias.ts",
       "name": "SeccionDeCategoriasComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/partes/seccion-de-datos.ts",
+      "file": "src/app/features/preferences/componentes/seccion-de-datos/seccion-de-datos.ts",
       "name": "SeccionDeDatosComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/partes/seccion-de-miembros.ts",
+      "file": "src/app/features/preferences/componentes/seccion-de-miembros/seccion-de-miembros.ts",
       "name": "SeccionDeMiembrosComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/partes/seccion-de-tutorial.ts",
+      "file": "src/app/features/preferences/componentes/seccion-de-tutorial/seccion-de-tutorial.ts",
       "name": "SeccionDeTutorialComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/partes/selector-de-tema.ts",
+      "file": "src/app/features/preferences/componentes/selector-de-tema/selector-de-tema.ts",
       "name": "SelectorDeTemaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/componentes/theme-preview/theme-preview.ts",
+      "name": "ThemePreviewComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/preferences/componentes/theme-studio/theme-studio.ts",
+      "name": "ThemeStudioComponent",
       "kind": "Component"
     },
     {
@@ -593,78 +583,83 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/privacy/privacy-section.ts",
-      "name": "PrivacySectionComponent",
+      "file": "src/app/features/preferences/vistas/escritorio/preferences-escritorio/preferences-escritorio.ts",
+      "name": "PreferencesEscritorioComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/theme-preview/theme-preview.ts",
-      "name": "ThemePreviewComponent",
+      "file": "src/app/features/preferences/vistas/movil/preferences-movil/preferences-movil.ts",
+      "name": "PreferencesMovilComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/preferences/theme-studio/theme-studio.ts",
-      "name": "ThemeStudioComponent",
+      "file": "src/app/features/preferences/vistas/tableta/preferences-tableta/preferences-tableta.ts",
+      "name": "PreferencesTabletaComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/reports/dispositivos/reports-escritorio.ts",
-      "name": "ReportsEscritorioComponent",
+      "file": "src/app/features/preferences/vistas/ultra/preferences-ultra/preferences-ultra.ts",
+      "name": "PreferencesUltraComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/reports/dispositivos/reports-movil.ts",
-      "name": "ReportsMovilComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/reports/dispositivos/reports-tableta.ts",
-      "name": "ReportsTabletaComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/reports/dispositivos/reports-ultra.ts",
-      "name": "ReportsUltraComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/reports/explorador/explorador.ts",
-      "name": "ExploradorDeReportesComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/reports/partes/detalle-de-reportes.ts",
+      "file": "src/app/features/reports/componentes/detalle-de-reportes/detalle-de-reportes.ts",
       "name": "DetalleDeReportesComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/reports/partes/indicadores-de-reportes.ts",
+      "file": "src/app/features/reports/componentes/explorador-de-reportes/explorador-de-reportes.ts",
+      "name": "ExploradorDeReportesComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/componentes/indicadores-de-reportes/indicadores-de-reportes.ts",
       "name": "IndicadoresDeReportesComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/reports/partes/pestanas-de-reportes.ts",
+      "file": "src/app/features/reports/componentes/pestanas-de-reportes/pestanas-de-reportes.ts",
       "name": "PestanasDeReportesComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/reports/partes/rango-de-reportes.ts",
+      "file": "src/app/features/reports/componentes/rango-de-reportes/rango-de-reportes.ts",
       "name": "RangoDeReportesComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/reports/partes/reporte.ts",
+      "file": "src/app/features/reports/componentes/reporte/reporte.ts",
       "name": "ReporteComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/reports/partes/seccion-explorador.ts",
+      "file": "src/app/features/reports/componentes/seccion-explorador/seccion-explorador.ts",
       "name": "SeccionExploradorComponent",
       "kind": "Component"
     },
     {
       "file": "src/app/features/reports/reports-tab.ts",
       "name": "ReportsTabComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/vistas/escritorio/reports-escritorio/reports-escritorio.ts",
+      "name": "ReportsEscritorioComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/vistas/movil/reports-movil/reports-movil.ts",
+      "name": "ReportsMovilComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/vistas/tableta/reports-tableta/reports-tableta.ts",
+      "name": "ReportsTabletaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/features/reports/vistas/ultra/reports-ultra/reports-ultra.ts",
+      "name": "ReportsUltraComponent",
       "kind": "Component"
     },
     {
@@ -1058,6 +1053,11 @@
       "kind": "Component"
     },
     {
+      "file": "src/app/shared/graficas/grafica-de-saldos/grafica-de-saldos.ts",
+      "name": "GraficaDeSaldosComponent",
+      "kind": "Component"
+    },
+    {
       "file": "src/app/shared/mobile-navigation/mobile-navigation.ts",
       "name": "MobileNavigationComponent",
       "kind": "Component"
@@ -1080,6 +1080,11 @@
     {
       "file": "src/app/shared/pwa/aviso-pwa.ts",
       "name": "AvisoPwaComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/shared/saldo-no-confirmado/saldo-no-confirmado.ts",
+      "name": "SaldoNoConfirmadoComponent",
       "kind": "Component"
     },
     {
@@ -1128,8 +1133,8 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/ui/carrusel/carrusel.ts",
-      "name": "CarruselComponent",
+      "file": "src/app/ui/carrusel-paginas/carrusel-paginas.ts",
+      "name": "CarruselPaginasComponent",
       "kind": "Component"
     },
     {
@@ -1138,8 +1143,8 @@
       "kind": "Directive"
     },
     {
-      "file": "src/app/ui/carrusel-paginas/carrusel-paginas.ts",
-      "name": "CarruselPaginasComponent",
+      "file": "src/app/ui/carrusel/carrusel.ts",
+      "name": "CarruselComponent",
       "kind": "Component"
     },
     {
@@ -1223,26 +1228,6 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/ui/helm/alert/src/lib/hlm-alert-action.ts",
-      "name": "HlmAlertAction",
-      "kind": "Directive"
-    },
-    {
-      "file": "src/app/ui/helm/alert/src/lib/hlm-alert-description.ts",
-      "name": "HlmAlertDescription",
-      "kind": "Directive"
-    },
-    {
-      "file": "src/app/ui/helm/alert/src/lib/hlm-alert-title.ts",
-      "name": "HlmAlertTitle",
-      "kind": "Directive"
-    },
-    {
-      "file": "src/app/ui/helm/alert/src/lib/hlm-alert.ts",
-      "name": "HlmAlert",
-      "kind": "Directive"
-    },
-    {
       "file": "src/app/ui/helm/alert-dialog/src/lib/hlm-alert-dialog-action.ts",
       "name": "HlmAlertDialogAction",
       "kind": "Directive"
@@ -1301,6 +1286,26 @@
       "file": "src/app/ui/helm/alert-dialog/src/lib/hlm-alert-dialog.ts",
       "name": "HlmAlertDialog",
       "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/helm/alert/src/lib/hlm-alert-action.ts",
+      "name": "HlmAlertAction",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert/src/lib/hlm-alert-description.ts",
+      "name": "HlmAlertDescription",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert/src/lib/hlm-alert-title.ts",
+      "name": "HlmAlertTitle",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/alert/src/lib/hlm-alert.ts",
+      "name": "HlmAlert",
+      "kind": "Directive"
     },
     {
       "file": "src/app/ui/helm/autocomplete/src/lib/hlm-autocomplete-content.ts",
@@ -1729,12 +1734,12 @@
     },
     {
       "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-checkbox.ts",
-      "name": "HlmDropdownMenuCheckboxCdk",
+      "name": "HlmDropdownMenuCheckbox",
       "kind": "Directive"
     },
     {
       "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-checkbox.ts",
-      "name": "HlmDropdownMenuCheckbox",
+      "name": "HlmDropdownMenuCheckboxCdk",
       "kind": "Directive"
     },
     {
@@ -1769,12 +1774,12 @@
     },
     {
       "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-radio.ts",
-      "name": "HlmDropdownMenuRadioCdk",
+      "name": "HlmDropdownMenuRadio",
       "kind": "Directive"
     },
     {
       "file": "src/app/ui/helm/dropdown-menu/src/lib/hlm-dropdown-menu-radio.ts",
-      "name": "HlmDropdownMenuRadio",
+      "name": "HlmDropdownMenuRadioCdk",
       "kind": "Directive"
     },
     {
@@ -1888,11 +1893,6 @@
       "kind": "Directive"
     },
     {
-      "file": "src/app/ui/helm/input/src/lib/hlm-input.ts",
-      "name": "HlmInput",
-      "kind": "Directive"
-    },
-    {
       "file": "src/app/ui/helm/input-group/src/lib/hlm-input-group-addon.ts",
       "name": "HlmInputGroupAddon",
       "kind": "Directive"
@@ -1920,6 +1920,11 @@
     {
       "file": "src/app/ui/helm/input-group/src/lib/hlm-input-group.ts",
       "name": "HlmInputGroup",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/input/src/lib/hlm-input.ts",
+      "name": "HlmInput",
       "kind": "Directive"
     },
     {
@@ -2329,17 +2334,7 @@
     },
     {
       "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
-      "name": "HlmTableContainer",
-      "kind": "Directive"
-    },
-    {
-      "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
-      "name": "HlmTable",
-      "kind": "Directive"
-    },
-    {
-      "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
-      "name": "HlmTHead",
+      "name": "HlmCaption",
       "kind": "Directive"
     },
     {
@@ -2354,12 +2349,17 @@
     },
     {
       "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
-      "name": "HlmTr",
+      "name": "HlmTHead",
       "kind": "Directive"
     },
     {
       "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
-      "name": "HlmTh",
+      "name": "HlmTable",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
+      "name": "HlmTableContainer",
       "kind": "Directive"
     },
     {
@@ -2369,7 +2369,12 @@
     },
     {
       "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
-      "name": "HlmCaption",
+      "name": "HlmTh",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/table/src/lib/hlm-table.ts",
+      "name": "HlmTr",
       "kind": "Directive"
     },
     {
@@ -2408,11 +2413,6 @@
       "kind": "Directive"
     },
     {
-      "file": "src/app/ui/helm/toggle/src/lib/hlm-toggle.ts",
-      "name": "HlmToggle",
-      "kind": "Directive"
-    },
-    {
       "file": "src/app/ui/helm/toggle-group/src/lib/hlm-toggle-group-item.ts",
       "name": "HlmToggleGroupItem",
       "kind": "Directive"
@@ -2420,6 +2420,11 @@
     {
       "file": "src/app/ui/helm/toggle-group/src/lib/hlm-toggle-group.ts",
       "name": "HlmToggleGroup",
+      "kind": "Directive"
+    },
+    {
+      "file": "src/app/ui/helm/toggle/src/lib/hlm-toggle.ts",
+      "name": "HlmToggle",
       "kind": "Directive"
     },
     {
@@ -2433,6 +2438,11 @@
       "kind": "Component"
     },
     {
+      "file": "src/app/ui/icon-picker/icon-picker.ts",
+      "name": "IconPickerComponent",
+      "kind": "Component"
+    },
+    {
       "file": "src/app/ui/icon/icon.ts",
       "name": "IconComponent",
       "kind": "Component"
@@ -2443,23 +2453,18 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/ui/icon-picker/icon-picker.ts",
-      "name": "IconPickerComponent",
-      "kind": "Component"
-    },
-    {
       "file": "src/app/ui/indicador/indicador.ts",
       "name": "IndicadorComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/ui/kpi/kpi.ts",
-      "name": "KpiComponent",
+      "file": "src/app/ui/kpi-grid/kpi-grid.ts",
+      "name": "KpiGridComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/ui/kpi-grid/kpi-grid.ts",
-      "name": "KpiGridComponent",
+      "file": "src/app/ui/kpi/kpi.ts",
+      "name": "KpiComponent",
       "kind": "Component"
     },
     {
@@ -2518,11 +2523,6 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/ui/saldo-no-confirmado/saldo-no-confirmado.ts",
-      "name": "SaldoNoConfirmadoComponent",
-      "kind": "Component"
-    },
-    {
       "file": "src/app/ui/search-field/search-field.ts",
       "name": "SearchFieldComponent",
       "kind": "Component"
@@ -2530,11 +2530,6 @@
     {
       "file": "src/app/ui/segmented/segmented.ts",
       "name": "SegmentedComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/ui/select/select.ts",
-      "name": "UiSelectComponent",
       "kind": "Component"
     },
     {
@@ -2550,6 +2545,11 @@
     {
       "file": "src/app/ui/select-or-create/select-or-create.ts",
       "name": "UiSelectOrCreateComponent",
+      "kind": "Component"
+    },
+    {
+      "file": "src/app/ui/select/select.ts",
+      "name": "UiSelectComponent",
       "kind": "Component"
     },
     {

@@ -1,0 +1,28 @@
+@if (e.tableta()) {
+<app-explorador-tableta />
+} @else {
+<fin-vistas-guardadas
+  data-tour="explorador-guardado"
+  tipo="reporte"
+  [movil]="e.enCompacto()"
+  [estado]="e.estado()"
+  [etiqueta]="e.i18n.t('reports.saved.label')"
+  [vacia]="e.i18n.t('reports.saved.none')"
+  [plantillas]="e.plantillas()"
+  (cargar)="e.cargarReporte($event.json)"
+/>
+@if (e.enCompacto()) {
+<app-filtros-del-explorador-movil />
+} @else {
+<app-filtros-del-explorador />
+}
+<app-tarjetas-del-explorador />
+} @if (e.editando() !== undefined) {
+<fin-editor-de-vista
+  [vista]="e.editando() ?? null"
+  [movimientos]="e.movimientos()"
+  [granularidad]="e.granularidad()"
+  (guardar)="e.guardarVista($event)"
+  (cerrar)="e.editando.set(undefined)"
+/>
+}

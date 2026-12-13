@@ -1,0 +1,137 @@
+<section class="grid grid-cols-2 gap-3.5 max-[900px]:grid-cols-1">
+  @for (vista of e.vistas(); track vista.id; let primero = $first, ultimo = $last) {
+  <article
+    hlmCard
+    class="min-w-0 gap-2 p-4"
+    [class.col-span-full]="vista.wide"
+    [class.border-0]="e.tableta()"
+    [class.shadow-card]="e.tableta()"
+  >
+    <header class="flex items-center gap-2" [class.flex-wrap]="!e.enCompacto()">
+      <h2
+        class="min-w-0 flex-1 truncate"
+        [class]="e.enCompacto() ? 'text-base font-bold' : 'text-sm font-semibold'"
+        [attr.title]="vista.title"
+      >
+        {{ vista.title }}
+      </h2>
+      @if (e.enCompacto()) {
+      <ng-template #menuDeTarjeta>
+        <div hlmDropdownMenu class="min-w-[220px]" data-slot="menu-de-tarjeta">
+          @for (item of e.acciones(vista, primero, ultimo); track item.accion) {
+          <button
+            hlmDropdownMenuItem
+            type="button"
+            class="min-h-11"
+            [disabled]="item.deshabilitada"
+            (triggered)="e.ejecutarAccion(item.accion, vista)"
+          >
+            <fin-icon [name]="e.iconoDeAccion(item.accion)" /> {{ e.etiquetaDeAccion(item.accion) }}
+          </button>
+          }
+        </div>
+      </ng-template>
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="icon"
+        class="-me-2 size-11 shrink-0 rounded-full"
+        data-slot="opciones-de-tarjeta"
+        aria-haspopup="menu"
+        align="end"
+        [attr.aria-label]="e.i18n.t('chart.menu.options', { name: vista.title })"
+        [hlmDropdownMenuTrigger]="menuDeTarjeta"
+      >
+        <fin-icon name="more" class="[--icon-size:22px]" />
+      </button>
+      } @else {
+      <div class="flex items-center gap-0.5">
+        <button
+          data-tour="explorador-mover"
+          hlmBtn
+          variant="ghost"
+          size="icon-sm"
+          type="button"
+          [disabled]="primero"
+          [attr.aria-label]="e.i18n.t('dashboard.widgetActions.moveUp')"
+          (click)="e.moverVista(vista.id, -1)"
+        >
+          <fin-icon name="chevronUp" />
+        </button>
+        <button
+          hlmBtn
+          variant="ghost"
+          size="icon-sm"
+          type="button"
+          [disabled]="ultimo"
+          [attr.aria-label]="e.i18n.t('dashboard.widgetActions.moveDown')"
+          (click)="e.moverVista(vista.id, 1)"
+        >
+          <fin-icon name="chevronDown" />
+        </button>
+        <button
+          data-tour="explorador-ancho"
+          hlmBtn
+          variant="ghost"
+          size="icon-sm"
+          type="button"
+          [attr.aria-label]="e.i18n.t('reports.explorer.toggleWidth')"
+          (click)="e.alternarAncho(vista)"
+        >
+          <fin-icon name="columns" />
+        </button>
+        <button
+          data-tour="explorador-duplicar"
+          hlmBtn
+          variant="ghost"
+          size="icon-sm"
+          type="button"
+          [attr.aria-label]="e.i18n.t('reports.explorer.duplicate')"
+          (click)="e.duplicarVista(vista)"
+        >
+          <fin-icon name="copy" />
+        </button>
+        <button
+          data-tour="explorador-editar"
+          hlmBtn
+          variant="ghost"
+          size="icon-sm"
+          type="button"
+          [attr.aria-label]="e.i18n.t('reports.explorer.editView')"
+          (click)="e.editando.set(vista)"
+        >
+          <fin-icon name="edit" />
+        </button>
+        <button
+          data-tour="explorador-quitar"
+          hlmBtn
+          variant="ghost"
+          size="icon-sm"
+          type="button"
+          [attr.aria-label]="e.i18n.t('reports.explorer.remove')"
+          (click)="e.quitarVista(vista.id)"
+        >
+          <fin-icon name="close" />
+        </button>
+      </div>
+      }
+    </header>
+    @if (e.movimientos().length) {
+    <fin-chart
+      [option]="e.opcionDeVista(vista)"
+      [height]="e.movil() ? e.altoMovil(vista) : e.tableta() ? e.altoEnTableta(vista) : vista.wide ? 320 : 280"
+      [tablaForzada]="e.forzarTabla(vista)"
+      [tablaCompacta]="e.movil()"
+      [ariaLabel]="vista.title"
+    />
+    } @else {
+    <fin-grafica-fantasma
+      [tipo]="tipoFantasmaDe(e.opcionesDeVistas().get(vista.id)!)"
+      [mensaje]="e.i18n.t('reports.empty')"
+      [alto]="240"
+    />
+    }
+  </article>
+  }
+</section>
