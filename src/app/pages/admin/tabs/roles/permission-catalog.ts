@@ -31,7 +31,7 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
           variant="outline"
           type="button"
           data-slot="abrir-catalogo"
-          class="min-h-11 max-[599px]:flex-1"
+          class="min-h-11 max-[599.98px]:flex-1"
           [attr.aria-expanded]="abierto()"
           (click)="abierto.set(!abierto())"
         >
@@ -120,14 +120,14 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
       }
       <div sheetFooter class="flex w-full flex-wrap gap-2 sm:w-auto">
         @if (editando(); as permiso) {
-          <button hlmBtn variant="outline" type="button" class="min-h-11 max-[599px]:flex-1" (click)="cancelar()">
+          <button hlmBtn variant="outline" type="button" class="min-h-11 max-[599.98px]:flex-1" (click)="cancelar()">
             {{ i18n.t('admin.common.cancel') }}
           </button>
           <button
             hlmBtn
             variant="outline"
             type="button"
-            class="min-h-11 max-[599px]:flex-1"
+            class="min-h-11 max-[599.98px]:flex-1"
             [disabled]="guardando() === permiso.code"
             (click)="restablecerYCerrar(permiso)"
           >
@@ -136,7 +136,7 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
           <button
             hlmBtn
             type="button"
-            class="min-h-11 max-[599px]:flex-1"
+            class="min-h-11 max-[599.98px]:flex-1"
             [disabled]="!cambiado(permiso) || guardando() === permiso.code"
             (click)="guardarYCerrar(permiso)"
           >

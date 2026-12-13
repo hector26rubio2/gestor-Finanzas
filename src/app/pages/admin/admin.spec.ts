@@ -44,7 +44,7 @@ describe('Administración: bloque de organizaciones y miembros', () => {
   it('el título propio se oculta visualmente en móvil', async () => {
     const { fixture } = await montar();
     const titulo = (fixture.nativeElement as HTMLElement).querySelector('h1')!;
-    expect(titulo.className).toContain('max-[599px]:sr-only');
+    expect(titulo.className).toContain('max-[599.98px]:sr-only');
   });
 
   it('la tira de pestañas es de una sola línea con scroll y sigue visible aunque el menú lateral se colapse', async () => {

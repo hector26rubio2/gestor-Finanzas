@@ -77,7 +77,7 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
       <div
         panelActions
         data-slot="acciones-escritorio"
-        class="ml-auto flex flex-wrap items-center gap-2 max-[599px]:hidden"
+        class="ml-auto flex flex-wrap items-center gap-2 max-[599.98px]:hidden"
       >
         @if (canConsolidate()) {
           <button hlmBtn variant="outline" (click)="confirmingConsolidation.set(true)">
@@ -138,7 +138,7 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
         (elegida)="managingId.set($event)"
       />
       <app-admin-grid
-        class="max-[599px]:hidden"
+        class="max-[1279.98px]:hidden"
         [cargando]="store.loading()"
         [hayDatos]="store.organizations().length > 0"
         [columnas]="4"
@@ -191,7 +191,7 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
                   variant="ghost"
                   size="icon-sm"
                   type="button"
-                  class="text-destructive max-[599px]:size-11"
+                  class="text-destructive max-[599.98px]:size-11"
                   [attr.aria-label]="i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
                   [attr.title]="i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
                   (click)="deleting.set(row.raw)"
@@ -203,7 +203,7 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
                 hlmBtn
                 variant="outline"
                 size="sm"
-                class="flex-none whitespace-nowrap max-[599px]:min-h-11"
+                class="flex-none whitespace-nowrap max-[599.98px]:min-h-11"
                 (click)="managingId.set(row.raw.id)"
               >
                 <fin-icon name="edit" /> {{ i18n.t('admin.organizations.manage') }}
@@ -250,13 +250,13 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
           <small class="text-destructive" role="alert">{{ i18n.t('admin.organizations.error.currencyInvalid') }}</small>
         }
       </label>
-      <div sheetFooter class="flex gap-2 max-[599px]:w-full">
-        <button hlmBtn variant="outline" class="max-[599px]:min-h-11" (click)="creating.set(false)">
+      <div sheetFooter class="flex gap-2 max-[599.98px]:w-full">
+        <button hlmBtn variant="outline" class="max-[599.98px]:min-h-11" (click)="creating.set(false)">
           <fin-icon name="close" /> {{ i18n.t('admin.common.cancel') }}
         </button>
         <button
           hlmBtn
-          class="max-[599px]:min-h-11"
+          class="max-[599.98px]:min-h-11"
           [disabled]="saving() || !name().trim() || !monedaValida()"
           (click)="create()"
         >

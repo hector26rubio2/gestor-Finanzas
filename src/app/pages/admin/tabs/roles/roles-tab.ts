@@ -49,7 +49,7 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
   host: { class: 'flex min-w-0 flex-col gap-4' },
   template: `
     <app-admin-panel [title]="i18n.t('admin.roles.title')" [subtitle]="i18n.t('admin.roles.subtitle')">
-      <div panelActions class="flex flex-wrap items-center gap-2 max-[599px]:hidden">
+      <div panelActions class="flex flex-wrap items-center gap-2 max-[599.98px]:hidden">
         <fin-select
           class="w-64"
           [ngModel]="store.rolesOrganizationFilter()"
@@ -89,7 +89,7 @@ import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.sto
         (elegida)="editarPorId($event)"
       />
       <app-admin-grid
-        class="max-[599px]:hidden"
+        class="max-[1279.98px]:hidden"
         [cargando]="store.loading()"
         [hayDatos]="store.roles().length > 0"
         [columnas]="5"

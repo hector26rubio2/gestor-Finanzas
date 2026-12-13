@@ -40,7 +40,7 @@ import { UserSheetComponent } from './user-sheet';
         (elegida)="open($event)"
       />
       <app-admin-grid
-        class="max-[599px]:hidden"
+        class="max-[1279.98px]:hidden"
         [cargando]="store.loading()"
         [hayDatos]="store.users().length > 0"
         [columnas]="5"
@@ -85,7 +85,7 @@ import { UserSheetComponent } from './user-sheet';
                 hlmBtn
                 variant="outline"
                 size="sm"
-                class="flex-none whitespace-nowrap max-[599px]:min-h-11"
+                class="flex-none whitespace-nowrap max-[599.98px]:min-h-11"
                 [attr.aria-label]="i18n.t('admin.organizations.manage') + ': ' + row.raw.displayName"
                 (click)="$event.stopPropagation(); open(row.id)"
               >

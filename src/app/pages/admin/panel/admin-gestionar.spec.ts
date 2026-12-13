@@ -59,7 +59,7 @@ describe('Administración: botón Gestionar', () => {
 
     expect(usuarios).toBeDefined();
     expect(organizaciones).toBeDefined();
-    expect(usuarios!.className).toContain('max-[599px]:min-h-11');
+    expect(usuarios!.className).toContain('max-[599.98px]:min-h-11');
     expect(usuarios!.className).toBe(organizaciones!.className);
   });
 
@@ -69,7 +69,7 @@ describe('Administración: botón Gestionar', () => {
     cambios();
     const borrar = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button.text-destructive');
     expect(borrar).not.toBeNull();
-    expect(borrar!.className).toContain('max-[599px]:size-11');
+    expect(borrar!.className).toContain('max-[599.98px]:size-11');
   });
 });
 
@@ -78,9 +78,9 @@ describe('Administración: rejilla en móvil', () => {
     const { fixture } = montar(AdminGridComponent);
     const clases = (fixture.nativeElement as HTMLElement).className;
 
-    expect(clases).toContain('max-[599px]:[&_tbody>tr]:rounded-none');
-    expect(clases).toContain('max-[599px]:[&_tbody>tr]:border-x-0');
-    expect(clases).toContain('max-[599px]:[&_tbody>tr]:border-t-0');
+    expect(clases).toContain('max-[599.98px]:[&_tbody>tr]:rounded-none');
+    expect(clases).toContain('max-[599.98px]:[&_tbody>tr]:border-x-0');
+    expect(clases).toContain('max-[599.98px]:[&_tbody>tr]:border-t-0');
   });
 
   it('el selector de filas del pie tiene ancho suficiente', () => {

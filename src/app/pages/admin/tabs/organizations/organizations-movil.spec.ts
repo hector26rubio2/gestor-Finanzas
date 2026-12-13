@@ -80,7 +80,7 @@ describe('Administración: organizaciones en móvil', () => {
   it('en escritorio los controles van en una sola fila alineada', () => {
     const el = raiz(montar());
     const bloque = el.querySelector<HTMLElement>('[data-slot=acciones-escritorio]')!;
-    expect(bloque.className).toContain('max-[599px]:hidden');
+    expect(bloque.className).toContain('max-[599.98px]:hidden');
     expect(bloque.className).toContain('items-center');
     expect(bloque.querySelector('hlm-switch')).not.toBeNull();
   });
