@@ -2,6 +2,14 @@
 
 Objetivo: que cada vista en tableta (`Pantalla.dispositivo() === 'tableta'`, de 600 a 1279 px) hable el mismo idioma que el móvil ya cerrado ([guia-movil.md](guia-movil.md)) pero aproveche el ancho: dos columnas, lista y detalle, paneles laterales en lugar de hojas a pantalla completa.
 
+## Principio: tableta nativa, no móvil estirado
+
+La tableta no es el móvil con más ancho ni el escritorio encogido. Cada vista de tableta se diseña como lo haría una app nativa de iPad: composición propia por orientación y componentes propios de tableta (archivo propio, nunca el componente móvil con otras clases).
+
+- Prohibido reutilizar en tableta las filas de lista móvil, las hojas inferiores, los chips móviles y las tarjetas apiladas estiradas.
+- Dos composiciones por vista: horizontal (≥ 1024 px o aspecto apaisado: 1024 × 768, 1180 × 820, 1279 × 800) y vertical (600 × 960, 768 × 1024, 820 × 1180). No es la misma rejilla apilada: cada orientación tiene su propia disposición. `Pantalla.orientacion()` decide.
+- Táctil de 44 px, cuerpo de 15–16 px, superficies con sombra suave sin borde duro, detalle persistente o en panel lateral, nunca hoja inferior.
+
 ## Tamaños de revisión
 
 600 × 960, 768 × 1024 y 820 × 1180 en vertical; 1024 × 768 y 1180 × 820 en horizontal; 1279 × 800 como borde superior. Claro, oscuro y un tema propio (arena).
@@ -26,6 +34,16 @@ Objetivo: que cada vista en tableta (`Pantalla.dispositivo() === 'tableta'`, de 
 | Filtros              | Fila de chips desplazable bajo la cabecera; filtros avanzados en panel lateral. Búsqueda visible si la vista la tiene.                                                         |
 | Tablas               | Solo en horizontal y si aportan; en vertical se usan filas de lista. Sin scroll horizontal de página nunca.                                                                    |
 | Gráficas             | Alto 240–300 px, leyenda arriba, ejes compactos con moneda, 4–6 marcas.                                                                                                        |
+
+## Inicio
+
+- Horizontal: tablero de 12 columnas. Principal (8): tarjeta de saldo grande, gráfica de flujo del periodo de al menos 320 px con ejes y leyenda, y movimientos recientes en tabla compacta de 4 columnas (fecha, concepto con icono de categoría, cuenta, importe). Lateral persistente (4): indicadores apilados en lista con mini barras, presupuestos del mes con barras, próximos pagos y quién me debe. Sin carrusel y sin hojas para el contenido.
+- Vertical: cabecera con saldo y cuatro indicadores en una fila de mosaicos cuadrados; gráfica ancha; debajo, rejilla de 2 columnas de widgets (recientes | presupuestos; próximos | personas). Sin carrusel ni filas de lista móvil.
+
+## Movimientos
+
+- Horizontal: tres zonas como Mail de iPad. Barra lateral de filtros persistente de unos 240 px (periodo, tipo, cuentas y categorías como listas con checks), lista central agrupada por día con filas densas de dos líneas y columnas alineadas (importe a la derecha; cuenta y categoría en la segunda línea) y panel de detalle persistente de unos 380 px con el movimiento seleccionado o, sin selección, el resumen del periodo. Acciones: editar, duplicar, eliminar. Selección con ↑/↓ y foco visible; lista con `aria-selected`; detalle como región con `aria-label`.
+- Vertical: banda de resumen del periodo arriba (ingresos, gastos, neto), lista a ancho completo, fila de segmentados más botón Filtros que abre un popover anclado (no hoja inferior). Al tocar un movimiento se abre un panel lateral derecho de 420 px.
 
 ## Reglas
 
