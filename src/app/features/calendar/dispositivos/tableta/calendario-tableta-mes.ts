@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 import { CalendarFachada } from '../../calendar-fachada';
-import { cifraDeCelda, etiquetaDeCelda, resumenDelDia, sinSemanasAjenas } from './calendario-tableta-logica';
+import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from './calendario-tableta-logica';
 
 @Component({
   selector: 'app-calendario-tableta-mes',
@@ -35,20 +35,17 @@ import { cifraDeCelda, etiquetaDeCelda, resumenDelDia, sinSemanasAjenas } from '
             [class.ring-primary]="dia.iso === fachada.store.selectedCalendarDate()"
             [class.bg-muted/20]="!dia.current"
             [attr.aria-pressed]="dia.iso === fachada.store.selectedCalendarDate()"
-            [attr.aria-label]="etiqueta(dia, resumen)"
             (click)="fachada.elegirDia(dia.iso)"
           >
             <b
               class="grid size-8 shrink-0 place-items-center rounded-full text-base font-semibold"
               [class]="fachada.numeroDelDia(dia) || (dia.current ? '' : 'text-muted-foreground')"
-              aria-hidden="true"
               >{{ dia.day }}</b
             >
             @if (resumen.ingresos) {
               <span
                 data-slot="importe-ingresos"
                 class="truncate text-[13px] font-semibold text-success tabular-nums"
-                aria-hidden="true"
                 [attr.title]="fachada.store.money(resumen.ingresos)"
                 >+{{ cifra(resumen.ingresos) }}</span
               >
@@ -57,7 +54,6 @@ import { cifraDeCelda, etiquetaDeCelda, resumenDelDia, sinSemanasAjenas } from '
               <span
                 data-slot="importe-gastos"
                 class="truncate text-[13px] font-semibold text-destructive tabular-nums"
-                aria-hidden="true"
                 [attr.title]="fachada.store.money(resumen.gastos)"
                 >−{{ cifra(resumen.gastos) }}</span
               >
@@ -66,11 +62,11 @@ import { cifraDeCelda, etiquetaDeCelda, resumenDelDia, sinSemanasAjenas } from '
               <span
                 data-slot="calendar-card-mark"
                 class="truncate text-xs font-medium text-warning"
-                aria-hidden="true"
                 [attr.title]="fachada.etiquetaDeTarjeta(marca)"
                 >{{ fachada.etiquetaDeTarjeta(marca) }}</span
               >
             }
+            <span class="sr-only">{{ descripcion(dia, resumen) }}</span>
           </button>
         }
       </div>
@@ -86,18 +82,8 @@ export class CalendarioTabletaMesComponent {
     return cifraDeCelda(valor);
   }
 
-  protected etiqueta(
-    dia: { iso: string; day: number; label: string },
-    resumen: ReturnType<typeof resumenDelDia>,
-  ): string {
-    const marca = this.fachada.tarjetasDelDia(dia.iso)[0];
-    return etiquetaDeCelda({
-      dia: dia.day,
-      ingresos: resumen.ingresos,
-      gastos: resumen.gastos,
-      marca: marca ? this.fachada.etiquetaDeTarjeta(marca) : '',
-      descripcion: this.fachada.i18n.t('calendar.day.ariaLabel', { label: dia.label, count: resumen.cantidad }),
-    });
+  protected descripcion(dia: { label: string }, resumen: ReturnType<typeof resumenDelDia>): string {
+    return this.fachada.i18n.t('calendar.day.ariaLabel', { label: dia.label, count: resumen.cantidad });
   }
 
   protected resumenDe(iso: string) {

@@ -30,26 +30,6 @@ export function cifraDeCelda(valor: number): string {
   return `${Math.round(magnitud)}`;
 }
 
-export interface DatosDeCelda {
-  readonly dia: number;
-  readonly ingresos: number;
-  readonly gastos: number;
-  readonly marca: string;
-  readonly descripcion: string;
-}
-
-export function etiquetaDeCelda(datos: DatosDeCelda): string {
-  const visible = [
-    String(datos.dia),
-    datos.ingresos ? `+${cifraDeCelda(datos.ingresos)}` : '',
-    datos.gastos ? `−${cifraDeCelda(datos.gastos)}` : '',
-    datos.marca,
-  ]
-    .filter(Boolean)
-    .join(' ');
-  return `${visible}. ${datos.descripcion}`;
-}
-
 export interface DatosDeProximoDia {
   readonly ingresos: number;
   readonly gastos: number;

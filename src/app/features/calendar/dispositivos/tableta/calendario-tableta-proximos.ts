@@ -15,14 +15,11 @@ import { cifraDeCelda, proximosDias, resumenDelDia } from './calendario-tableta-
             data-slot="proximo-dia"
             class="grid min-h-11 w-full grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-2 rounded-lg px-2 text-start hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             [class.bg-accent]="dia.iso === fachada.store.selectedCalendarDate()"
-            [attr.aria-label]="etiqueta(dia)"
             (click)="fachada.elegirDia(dia.iso)"
           >
-            <span class="text-sm font-semibold first-letter:uppercase" aria-hidden="true">{{ nombre(dia.iso) }}</span>
-            <span class="truncate text-xs font-medium text-warning" aria-hidden="true">{{
-              dia.marcas.join(' · ')
-            }}</span>
-            <span class="flex gap-2 text-[13px] font-semibold tabular-nums" aria-hidden="true">
+            <span class="text-sm font-semibold first-letter:uppercase">{{ nombre(dia.iso) }}</span>
+            <span class="truncate text-xs font-medium text-warning">{{ dia.marcas.join(' · ') }}</span>
+            <span class="flex gap-2 text-[13px] font-semibold tabular-nums">
               @if (dia.ingresos) {
                 <span class="text-success">+{{ cifra(dia.ingresos) }}</span>
               }
@@ -62,15 +59,5 @@ export class CalendarioTabletaProximosComponent {
 
   protected cifra(valor: number): string {
     return cifraDeCelda(valor);
-  }
-
-  protected etiqueta(dia: { iso: string; ingresos: number; gastos: number; marcas: readonly string[] }): string {
-    const importes = [
-      dia.ingresos ? `+${cifraDeCelda(dia.ingresos)}` : '',
-      dia.gastos ? `−${cifraDeCelda(dia.gastos)}` : '',
-    ].filter(Boolean);
-    return [this.nombre(dia.iso), dia.marcas.join(' · '), importes.length ? importes.join(' ') : '—']
-      .filter(Boolean)
-      .join(' ');
   }
 }

@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  cifraDeCelda,
-  etiquetaDeCelda,
-  proximosDias,
-  resumenDelDia,
-  sinSemanasAjenas,
-} from './calendario-tableta-logica';
+import { cifraDeCelda, proximosDias, resumenDelDia, sinSemanasAjenas } from './calendario-tableta-logica';
 
 describe('resumenDelDia', () => {
   it('separa ingresos y gastos y calcula el neto', () => {
@@ -37,24 +31,6 @@ describe('cifraDeCelda', () => {
     [-5_000, '5 k'],
   ])('%i se muestra como %s', (valor, esperado) => {
     expect(cifraDeCelda(valor)).toBe(esperado);
-  });
-});
-
-describe('etiquetaDeCelda', () => {
-  it('empieza con el texto visible de la celda para que el nombre accesible lo contenga', () => {
-    const etiqueta = etiquetaDeCelda({
-      dia: 14,
-      ingresos: 345_000,
-      gastos: 1_250_000,
-      marca: 'Corte Visa',
-      descripcion: 'lunes, 14 de diciembre, 3 movimientos',
-    });
-    expect(etiqueta.startsWith('14 +345 k −1.3 M Corte Visa')).toBe(true);
-    expect(etiqueta).toContain('lunes, 14 de diciembre, 3 movimientos');
-  });
-
-  it('omite los importes que no existen', () => {
-    expect(etiquetaDeCelda({ dia: 3, ingresos: 0, gastos: 0, marca: '', descripcion: 'x' })).toBe('3. x');
   });
 });
 
