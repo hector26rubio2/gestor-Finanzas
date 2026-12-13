@@ -2,7 +2,7 @@ import { DestroyRef, Injectable, computed, inject } from '@angular/core';
 import { ObligationsApi, PeopleApi } from '@core/api';
 import { P, conPosicionesDeDeuda } from '@core/modelo';
 import { AppStore, CAPABILITIES, crearRecursoRemoto } from '@core/state';
-import { deudasDe } from './deudas';
+import { deudasDe } from './dominio/deudas';
 
 @Injectable({ providedIn: 'root' })
 export class PeopleStore {

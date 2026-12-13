@@ -4,7 +4,7 @@ import { AvatarInicialesComponent } from '@ui/avatar';
 import { ChipEstadoComponent } from '@ui/chips';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { SegmentedComponent } from '@ui/segmented';
-import { PeopleFachada } from '../../people-fachada';
+import { PeopleFachada } from '../../../people.fachada';
 
 @Component({
   selector: 'app-personas-tableta-lista',

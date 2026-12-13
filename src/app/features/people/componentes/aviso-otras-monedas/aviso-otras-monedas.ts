@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { PeopleFachada } from '../people-fachada';
+import { PeopleFachada } from '../../people.fachada';
 
 @Component({
   selector: 'fin-personas-aviso-monedas',

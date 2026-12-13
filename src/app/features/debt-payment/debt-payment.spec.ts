@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_TRANSPORT } from '@core/http/api-http-client';
 import { P } from '@core/modelo';
 import { AppStore } from '@core/state';
-import type { DeudaConPersona } from '@features/people/deudas';
+import type { DeudaConPersona } from '@features/people/dominio/deudas';
 import { PeopleStore } from '@features/people';
 import { datosDe } from '@testing/datos-de-prueba';
 import { sesionDe } from '@testing/sesion-de-prueba';

@@ -1,10 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { PeopleFachada } from '../people-fachada';
-import { AvisoOtrasMonedasComponent } from '../partes/aviso-otras-monedas';
-import { PersonaFichaComponent } from '../partes/ficha-de-persona';
+import { PeopleFachada } from '../../../people.fachada';
+import { AvisoOtrasMonedasComponent } from '../../../componentes/aviso-otras-monedas/aviso-otras-monedas';
+import { PersonaFichaComponent } from '../../../componentes/ficha-de-persona/ficha-de-persona';
 import { GraficaDeSaldosComponent } from '@shared/graficas/grafica-de-saldos/grafica-de-saldos';
-import { IndicadoresDePersonasComponent } from '../partes/indicadores-de-personas';
-import { PersonasTablaComponent } from '../partes/tabla-de-personas';
+import { IndicadoresDePersonasComponent } from '../../../componentes/indicadores-de-personas/indicadores-de-personas';
+import { PersonasTablaComponent } from '../../../componentes/tabla-de-personas/tabla-de-personas';
 
 @Component({
   selector: 'app-people-escritorio',

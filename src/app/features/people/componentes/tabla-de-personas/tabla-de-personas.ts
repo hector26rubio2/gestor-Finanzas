@@ -5,7 +5,7 @@ import { ChipEstadoComponent } from '@ui/chips';
 import { DataTableComponent, FinTableCellDirective, FinTableRowDetailDirective } from '@ui/data-table';
 import { TableZoneComponent } from '@ui/table-zone';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
-import { PeopleFachada } from '../people-fachada';
+import { PeopleFachada } from '../../people.fachada';
 
 @Component({
   selector: 'fin-personas-tabla',

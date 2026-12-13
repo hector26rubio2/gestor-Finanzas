@@ -7,7 +7,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
-import { PeopleFachada } from './people-fachada';
+import { PeopleFachada } from './people.fachada';
 import { PeopleTabComponent } from './people-tab';
 
 const dinero = (amount: string) => ({ amount, currency: 'COP' });

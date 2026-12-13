@@ -1,8 +1,7 @@
 import { Component, inject, input } from '@angular/core';
-import { P } from '@core/modelo';
 import { IndicadorComponent } from '@ui/indicador';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
-import { PeopleFachada } from '../people-fachada';
+import { PeopleFachada } from '../../people.fachada';
 
 @Component({
   selector: 'fin-personas-indicadores',
@@ -25,28 +24,28 @@ import { PeopleFachada } from '../people-fachada';
         class="grid gap-3 [&_.truncate]:whitespace-normal"
         [class]="columnas() === 4 ? 'grid-cols-4' : 'grid-cols-2'"
       >
-        @if (fachada.can(P.personas.deudas.listar)) {
+        @if (fachada.puedeVerDeudas()) {
           <fin-indicador
             [etiqueta]="fachada.i18n.t('people.kpi.owed.label')"
             icono="trendUp"
             tono="exito"
-            [valor]="fachada.store.money(fachada.peopleOwed())"
+            [valor]="fachada.dinero(fachada.peopleOwed())"
             [pista]="fachada.i18n.t('people.kpi.owed.hint')"
           />
         }
-        @if (fachada.can(P.personas.obligaciones.listar)) {
+        @if (fachada.puedeVerObligaciones()) {
           <fin-indicador
             [etiqueta]="fachada.i18n.t('people.kpi.owing.label')"
             icono="trendDown"
             tono="peligro"
-            [valor]="fachada.store.money(fachada.peopleOwing())"
+            [valor]="fachada.dinero(fachada.peopleOwing())"
             [pista]="fachada.i18n.t('people.kpi.owing.hint')"
           />
         }
         <fin-indicador
           [etiqueta]="fachada.i18n.t('people.kpi.count.label')"
           icono="people"
-          [valor]="fachada.store.data().people.length.toString()"
+          [valor]="fachada.cantidadDePersonas().toString()"
           [pista]="fachada.i18n.t('people.kpi.count.hint')"
         />
         <fin-indicador
@@ -62,6 +61,5 @@ import { PeopleFachada } from '../people-fachada';
 })
 export class IndicadoresDePersonasComponent {
   protected readonly fachada = inject(PeopleFachada);
-  protected readonly P = P;
   readonly columnas = input<2 | 4>(2);
 }

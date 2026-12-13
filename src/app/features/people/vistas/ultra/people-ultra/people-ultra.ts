@@ -1,12 +1,11 @@
 import { Component, inject } from '@angular/core';
-import type { Person } from '@core/state';
-import { PeopleFachada } from '../people-fachada';
-import { AvisoOtrasMonedasComponent } from '../partes/aviso-otras-monedas';
-import { PersonaFichaComponent } from '../partes/ficha-de-persona';
+import { PeopleFachada } from '../../../people.fachada';
+import { AvisoOtrasMonedasComponent } from '../../../componentes/aviso-otras-monedas/aviso-otras-monedas';
+import { PersonaFichaComponent } from '../../../componentes/ficha-de-persona/ficha-de-persona';
 import { GraficaDeSaldosComponent } from '@shared/graficas/grafica-de-saldos/grafica-de-saldos';
-import { PersonaHistorialComponent } from '../partes/historial-de-persona';
-import { IndicadoresDePersonasComponent } from '../partes/indicadores-de-personas';
-import { PersonasListaComponent } from '../partes/lista-de-personas';
+import { PersonaHistorialComponent } from '../../../componentes/historial-de-persona/historial-de-persona';
+import { IndicadoresDePersonasComponent } from '../../../componentes/indicadores-de-personas/indicadores-de-personas';
+import { PersonasListaComponent } from '../../../componentes/lista-de-personas/lista-de-personas';
 
 @Component({
   selector: 'app-people-ultra',
@@ -23,7 +22,7 @@ import { PersonasListaComponent } from '../partes/lista-de-personas';
       <fin-personas-indicadores [columnas]="4" />
       <fin-personas-aviso-monedas />
       <div class="grid min-w-0 items-start gap-4 [grid-template-columns:minmax(0,4fr)_minmax(0,4fr)_minmax(0,4fr)]">
-        <fin-personas-lista [seleccionadaId]="fachada.personaElegidaId()" (elegir)="elegir($event)" />
+        <fin-personas-lista [seleccionadaId]="fachada.personaElegidaId()" (elegir)="fachada.elegir($event.id)" />
         <div class="grid min-w-0 gap-4" data-slot="panel-de-ficha">
           <fin-persona-ficha [conHistorial]="false" />
           <fin-grafica-de-saldos
@@ -54,8 +53,4 @@ import { PersonasListaComponent } from '../partes/lista-de-personas';
 })
 export class PeopleUltraComponent {
   protected readonly fachada = inject(PeopleFachada);
-
-  protected elegir(persona: Person): void {
-    this.fachada.elegir(persona.id);
-  }
 }

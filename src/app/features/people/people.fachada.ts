@@ -1,10 +1,11 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { P } from '@core/modelo';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { I18nService } from '@core/i18n';
 import { formatNumber, sumBy } from '@core/utils';
 import { SIN_DATO, compactMoney, hechosConDato, marcasDeValores } from '@shared/utils';
 import { ChartThemeService, barrasHorizontales } from '@ui/chart';
+import { ponerAccionDeCabecera, type AccionDeCabecera } from '@shared/header-actions.service';
 import { Pantalla } from '@ui/pantalla';
 import type { SegmentedOption } from '@ui/segmented';
 import type { TonoDeEstado } from '@ui/chips';
@@ -18,15 +19,15 @@ import {
   masAtrasado,
   progresoDeCuotas,
   ultimoMovimiento,
-} from './deudas';
-import { monedasDe, totalesEnOtrasMonedas } from './otras-monedas';
+} from './dominio/deudas';
+import { monedasDe, totalesEnOtrasMonedas } from './dominio/otras-monedas';
 import {
   personasDeVista,
   saldoPrincipal,
   subtituloDeSaldo,
   tonoDeComportamiento,
   VistaDePersonas,
-} from './personas-visuales';
+} from './dominio/personas-visuales';
 
 const MARCAS_EN_MOVIL = 4;
 const TAMANO_DE_MARCA_EN_MOVIL = 10;
@@ -34,7 +35,7 @@ const ANCHO_DE_NOMBRE_EN_MOVIL = 100;
 
 @Injectable()
 export class PeopleFachada {
-  readonly store = inject(AppStore);
+  private readonly store = inject(AppStore);
   private readonly capabilities = inject(CAPABILITIES);
   readonly i18n = inject(I18nService);
   private readonly pantalla = inject(Pantalla);
@@ -57,15 +58,68 @@ export class PeopleFachada {
   );
   readonly deudasDeLaElegida = computed(() => this.deudasDe(this.personaElegidaId()));
 
+  readonly orientacion = this.pantalla.orientacion;
+  readonly horizontal = computed(() => this.orientacion() === 'horizontal');
+  readonly panelAbierto = signal(false);
+  readonly cantidadDePersonas = computed(() => this.store.data().people.length);
+  readonly puedeCrear = computed(() => this.can(P.personas.crear));
+  readonly puedeVerDeudas = computed(() => this.can(P.personas.deudas.listar));
+  readonly puedeVerObligaciones = computed(() => this.can(P.personas.obligaciones.listar));
+  private readonly mantenerVigente = effect(() => {
+    const primera = this.personasVisibles()[0];
+    if (this.pantalla.dispositivo() === 'tableta' && this.horizontal() && !this.personaElegidaId() && primera)
+      this.elegir(primera.id);
+  });
+  private readonly cabecera = ponerAccionDeCabecera(() => this.accionDeCabecera());
+
   constructor() {
     this.people.solicitar();
   }
 
+  dinero(valor: number): string {
+    return this.store.money(valor);
+  }
+  crearPersona(personKind?: 'institution'): void {
+    this.store.form.set(personKind ? { kind: 'person', personKind } : { kind: 'person' });
+  }
   elegir(personaId: string): void {
     this.personaElegidaId.set(personaId);
   }
+  elegirEnVertical(personaId: string): void {
+    this.elegir(personaId);
+    this.panelAbierto.set(true);
+  }
   soltar(): void {
     this.personaElegidaId.set(null);
+  }
+  cerrarPanel(): void {
+    this.panelAbierto.set(false);
+    this.soltar();
+  }
+  private accionDeCabecera(): AccionDeCabecera | null {
+    if (!this.puedeCrear()) return null;
+    const dispositivo = this.pantalla.dispositivo();
+    if (dispositivo === 'movil')
+      return {
+        icono: 'plus',
+        etiqueta: this.i18n.t('workspace.actions.newPerson'),
+        ejecutar: () => this.crearPersona(),
+      };
+    if (dispositivo !== 'tableta') return null;
+    return {
+      icono: 'more',
+      etiqueta: this.i18n.t('workspace.actions.more'),
+      ejecutar: () => undefined,
+      tour: 'personas-nueva',
+      opciones: [
+        { icono: 'plus', etiqueta: this.i18n.t('workspace.actions.newPerson'), ejecutar: () => this.crearPersona() },
+        {
+          icono: 'plus',
+          etiqueta: this.i18n.t('workspace.actions.newInstitution'),
+          ejecutar: () => this.crearPersona('institution'),
+        },
+      ],
+    };
   }
   editar(personaId: string): void {
     this.store.inspect('person', personaId);
@@ -75,8 +129,7 @@ export class PeopleFachada {
   }
   readonly neto = computed(() => this.peopleOwed() - this.peopleOwing());
 
-  readonly P = P;
-  can(permiso: string): boolean {
+  private can(permiso: string): boolean {
     return this.capabilities.allows(permiso);
   }
 

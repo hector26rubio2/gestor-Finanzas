@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { PeopleFachada } from '../people-fachada';
+import { PeopleFachada } from '../../people.fachada';
 
 @Component({
   selector: 'fin-persona-historial',
