@@ -3469,4 +3469,5 @@ export default {
   'accounts.tablet.detail.label': 'Account detail',
   'accounts.tablet.chart.title': 'Recent balance',
   'people.tablet.detail.label': 'Person profile',
+  'portfolio.tablet.detail.label': 'Investment detail',
 } as const;

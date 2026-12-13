@@ -3468,4 +3468,5 @@ export default {
   'accounts.tablet.detail.label': 'Detalhe da conta',
   'accounts.tablet.chart.title': 'Saldo recente',
   'people.tablet.detail.label': 'Ficha da pessoa',
+  'portfolio.tablet.detail.label': 'Detalhe do investimento',
 } as const;

@@ -34,11 +34,11 @@ const INVERSIONES: Investment[] = [
   },
 ];
 
-async function montar(tamano: TamanoDePantalla) {
+async function montar(tamano: TamanoDePantalla, apaisado = false) {
   const montado = pruebaRender(PortfolioTabComponent, {
     session: sesionDe().conCapacidad(P.patrimonio.ver),
     data: datosDe({ investments: INVERSIONES }),
-    providers: [provideRouter([]) as unknown as Provider, pantallaDe(tamano)],
+    providers: [provideRouter([]) as unknown as Provider, pantallaDe(tamano, apaisado)],
   });
   for (let i = 0; i < 3; i++) {
     montado.cambios();
@@ -119,29 +119,39 @@ describe('Patrimonio por dispositivo', () => {
     expect(filas[0].querySelector('strong.truncate')?.getAttribute('title')).toBe('CDT');
   });
 
-  it('tableta vertical: héroe, dona, lista a lo ancho y detalle en hoja al elegir', async () => {
+  it('tableta vertical: resumen, composición, tabla de activos y detalle en panel lateral al elegir', async () => {
     const { raiz, hay, cambios } = await montar('medio');
 
-    expect(hay('patrimonio-tableta')).toBe(true);
+    expect(raiz.querySelector('[data-orientacion]')?.getAttribute('data-orientacion')).toBe('vertical');
+    expect(hay('patrimonio-vertical')).toBe(true);
+    expect(hay('patrimonio-horizontal')).toBe(false);
     expect(hay('cifras-del-patrimonio')).toBe(true);
     expect(hay('distribucion')).toBe(true);
-    expect(hay('lista-de-inversiones')).toBe(true);
+    expect(hay('costo-valor')).toBe(true);
+    expect(hay('tabla-de-activos')).toBe(true);
     expect(hay('detalle-de-inversion')).toBe(false);
-    expect(raiz.querySelector('table')).toBeNull();
+    expect(raiz.querySelector('fin-hoja')).toBeNull();
     (raiz.querySelector('[data-slot="fila-de-inversion"]') as HTMLButtonElement).click();
     cambios();
-    expect(
-      document.body.querySelector('[data-slot="hoja-contenido"] [data-slot="detalle-de-inversion"]'),
-    ).not.toBeNull();
+    const panel = raiz.querySelector('[data-slot="panel-lateral"]')!;
+    expect(panel.getAttribute('role')).toBe('region');
+    expect(panel.querySelector('[data-slot="detalle-de-inversion"]')).not.toBeNull();
+    (raiz.querySelector('[data-slot="cerrar-detalle"]') as HTMLButtonElement).click();
+    cambios();
+    expect(hay('panel-lateral')).toBe(false);
   });
 
-  it('tableta horizontal: lista y detalle de la primera inversión lado a lado', async () => {
+  it('tableta horizontal: resumen y composición a la izquierda, tabla y detalle persistente a la derecha', async () => {
     const { raiz, hay, cambios } = await montar('amplio');
 
     cambios();
-    expect(hay('panel-de-detalle')).toBe(true);
+    expect(raiz.querySelector('[data-orientacion]')?.getAttribute('data-orientacion')).toBe('horizontal');
+    expect(raiz.querySelector('[data-slot="columna-resumen"] [data-slot="distribucion"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="columna-activos"] [data-slot="tabla-de-activos"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="panel-de-detalle"]')?.getAttribute('role')).toBe('region');
     expect(hay('detalle-de-inversion')).toBe(true);
     expect(hay('detalle-vacio')).toBe(false);
+    expect(hay('panel-lateral')).toBe(false);
     expect(raiz.querySelector('table')).toBeNull();
   });
 
