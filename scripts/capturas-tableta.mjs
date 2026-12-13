@@ -195,10 +195,51 @@ const ESCENAS = {
     await pagina.locator('[data-tour="preferencias-densidad"] button').first().click();
   },
   'admin-usuario': async (pagina) => {
-    await pagina.locator('[data-slot="fila-de-miembro"], [data-slot="usuarios-dos-paneles"] li button').first().click();
+    await pagina
+      .locator('[data-slot="fila-de-miembro"], [data-slot="tabla-de-usuarios"] tbody tr button')
+      .first()
+      .click();
   },
   'admin-rol': async (pagina) => {
-    await pagina.locator('app-admin-lista-movil [data-slot="lista-movil"] li button').first().click();
+    await pagina
+      .locator('[data-tour="admin-roles"] tbody tr button, app-admin-lista-movil [data-slot="lista-movil"] li button')
+      .first()
+      .click();
+  },
+  'movimiento-gasto': async (pagina) => {
+    await ESCENAS['nuevo-movimiento'](pagina);
+  },
+  'movimiento-credito': async (pagina) => {
+    await pagina
+      .getByRole('button', { name: /nuevo movimiento|new movement/i })
+      .first()
+      .click();
+    await pagina
+      .getByRole('tab', { name: /ingreso/i })
+      .first()
+      .click();
+    await pagina
+      .locator('[data-tour="form-operacion"] [data-slot="select-trigger"], [data-tour="form-operacion"] button')
+      .first()
+      .click();
+    await pagina
+      .getByRole('option', { name: /crédito|credito/i })
+      .first()
+      .click();
+  },
+  'pref-0': (pagina) => abrirSeccionDePreferencias(pagina, 0),
+  'pref-1': (pagina) => abrirSeccionDePreferencias(pagina, 1),
+  'pref-2': (pagina) => abrirSeccionDePreferencias(pagina, 2),
+  'pref-3': (pagina) => abrirSeccionDePreferencias(pagina, 3),
+  'pref-4': (pagina) => abrirSeccionDePreferencias(pagina, 4),
+  'pref-5': (pagina) => abrirSeccionDePreferencias(pagina, 5),
+  'pref-6': (pagina) => abrirSeccionDePreferencias(pagina, 6),
+  'pref-7': (pagina) => abrirSeccionDePreferencias(pagina, 7),
+  'admin-ficha': async (pagina) => {
+    await pagina
+      .locator('[data-slot="fila-de-usuario"], [data-slot="tabla-de-usuarios"] tbody tr button')
+      .first()
+      .click();
   },
   ver: async () => undefined,
   bienvenida: async () => undefined,
@@ -223,6 +264,10 @@ const ESCENAS = {
       .click();
   },
 };
+
+async function abrirSeccionDePreferencias(pagina, indice) {
+  await pagina.locator('[data-slot="seccion-de-preferencias"]').nth(indice).click();
+}
 
 async function irASeccionDelPlan(pagina, indice) {
   const lateral = pagina.locator('[data-slot="seccion-plan"]');
@@ -326,6 +371,7 @@ try {
         await prepararContexto(contexto, perfil);
         const pagina = await contexto.newPage();
         pagina.setDefaultNavigationTimeout(60000);
+        pagina.setDefaultTimeout(8000);
         pagina.on('pageerror', (error) => errores.push(error.message));
         for (const [ruta, escena] of objetivos.filter(([r, e]) => perfilDe(r, e) === perfil)) {
           await pagina.goto(`${base}/${ruta}`, { waitUntil: 'domcontentloaded' });

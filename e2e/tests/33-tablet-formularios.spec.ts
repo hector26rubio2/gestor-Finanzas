@@ -3,18 +3,12 @@ import { analizarAxe } from '../support/auditoria';
 import { identificadorDeCorrida } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
 import { nombres } from '../support/semilla';
-import {
-  atajo,
-  dialogo,
-  elegir,
-  elegirCuentaCompacta,
-  esperarMovimiento,
-  guardarMovimientoCompacto,
-  ir,
-} from '../support/ui';
+import { atajo, dialogo, elegir, esperarMovimiento, guardarMovimientoCompacto, ir } from '../support/ui';
 
 const corrida = identificadorDeCorrida;
 const ANCHO_DE_HOJA = 480;
+const ANCHO_DEL_PANEL_DE_MOVIMIENTO = 520;
+const ANCHO_MAXIMO_DEL_DIALOGO_DE_MOVIMIENTO = 992;
 
 const PANTALLAS_DE_PIE = [
   { nombre: 'tablet vertical', ancho: 820, alto: 1180 },
@@ -65,20 +59,31 @@ for (const tableta of TABLETAS) {
   test.describe(`Formularios en ${tableta.nombre} ${tableta.ancho}x${tableta.alto}`, () => {
     test.use({ viewport: { width: tableta.ancho, height: tableta.alto }, hasTouch: true });
 
-    test(`HOJ-01 «Nuevo movimiento» es una hoja pegada a la derecha de 480 px y a toda la altura`, async ({ page }) => {
+    test(`HOJ-01 «Nuevo movimiento» es un diálogo ancho en horizontal y un panel lateral de 520 px en vertical`, async ({
+      page,
+    }) => {
       await ir(page, 'movements');
       await expect(filas(page).first()).toBeVisible();
       const lista = await medidas(filas(page).first());
       await botonNuevoMovimiento(page).click();
       const hoja = dialogo(page);
       await expect(hoja).toBeVisible();
-      await expect(hoja).toHaveAttribute('data-superficie', 'hoja');
+      const horizontal = tableta.ancho > tableta.alto;
+      await expect(hoja).toHaveAttribute('data-superficie', horizontal ? 'dialogo' : 'hoja');
       const caja = await medidas(hoja);
-      expect(Math.abs(caja.x + caja.width - tableta.ancho)).toBeLessThanOrEqual(2);
-      expect(Math.abs(caja.width - ANCHO_DE_HOJA)).toBeLessThanOrEqual(2);
-      expect(Math.abs(caja.height - tableta.alto)).toBeLessThanOrEqual(2);
-      expect(caja.y).toBeLessThanOrEqual(1);
-      expect(lista.x).toBeLessThan(caja.x);
+      if (horizontal) {
+        const anchoEsperado = Math.min(ANCHO_MAXIMO_DEL_DIALOGO_DE_MOVIMIENTO, tableta.ancho - 48);
+        expect(Math.abs(caja.width - anchoEsperado)).toBeLessThanOrEqual(2);
+        expect(Math.abs(caja.x + caja.width / 2 - tableta.ancho / 2)).toBeLessThanOrEqual(2);
+        await expect(hoja.locator('[data-slot=rejilla-de-categorias]')).toBeAttached();
+        await expect(hoja.locator('[data-slot=campos-del-movimiento]')).toHaveCSS('grid-template-columns', /px .*px/);
+      } else {
+        expect(Math.abs(caja.x + caja.width - tableta.ancho)).toBeLessThanOrEqual(2);
+        expect(Math.abs(caja.width - ANCHO_DEL_PANEL_DE_MOVIMIENTO)).toBeLessThanOrEqual(2);
+        expect(Math.abs(caja.height - tableta.alto)).toBeLessThanOrEqual(2);
+        expect(caja.y).toBeLessThanOrEqual(1);
+        expect(lista.x).toBeLessThan(caja.x);
+      }
       await expect(filas(page).first()).toBeVisible();
       await sinScrollHorizontal(page);
     });
@@ -107,7 +112,7 @@ for (const tableta of TABLETAS) {
       await ir(page, 'movements');
       await atajo(page, 'n', 'g');
       const hoja = dialogo(page);
-      await elegirCuentaCompacta(hoja, nombres.tarjeta);
+      await elegir(hoja, 'Cuenta o tarjeta', nombres.tarjeta);
       await expect(hoja.locator('button[type=submit]')).toBeInViewport({ ratio: 1 });
       await expect(hoja.getByRole('button', { name: 'Cancelar' })).toBeInViewport({ ratio: 1 });
     });

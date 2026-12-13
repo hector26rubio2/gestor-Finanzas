@@ -32,7 +32,7 @@ La tableta no es el móvil con más ancho ni el escritorio encogido. Cada vista 
 | Paneles              | Lo que en móvil es hoja inferior aquí es panel lateral derecho de 400–480 px (o diálogo centrado para confirmaciones), con acciones fijas al pie.                              |
 | Rejillas de tarjetas | 2 columnas en vertical, 3 en horizontal; mismas alturas por fila.                                                                                                              |
 | Filtros              | Fila de chips desplazable bajo la cabecera; filtros avanzados en panel lateral. Búsqueda visible si la vista la tiene.                                                         |
-| Tablas               | Solo en horizontal y si aportan; en vertical se usan filas de lista. Sin scroll horizontal de página nunca.                                                                    |
+| Tablas               | Desde 600 px si aportan; columnas secundarias se ocultan por contenedor. Sin scroll horizontal de página nunca.                                                                |
 | Gráficas             | Alto 240–300 px, leyenda arriba, ejes compactos con moneda, 4–6 marcas.                                                                                                        |
 
 ## Inicio
@@ -90,10 +90,36 @@ La tableta no es el móvil con más ancho ni el escritorio encogido. Cada vista 
 - Horizontal: estilo Mail con estado y categorías a la izquierda, lista central agrupada por día y lectura persistente a la derecha.
 - Vertical: barra con segmentado de estado y selector de categoría, lista a lo ancho y lectura en panel lateral de 420 px.
 
+## Formulario de movimiento
+
+- Horizontal: diálogo ancho (máx. 62 rem) de dos columnas. Izquierda: tipo, importe grande, fecha y hora, cuenta y categorías en rejilla visible. Derecha: contraparte, financiación, cuotas, recurrencia y notas. Barra de acciones fija al pie.
+- Vertical: panel lateral de 520 px de una columna con secciones «Importe y categoría» y «Detalles». Mismas validaciones y campos de crédito editables.
+
+## Preferencias
+
+- Horizontal: lista de secciones a la izquierda (con perfil) y la sección abierta a la derecha con controles directos (segmentados, selectores) y vista previa viva del tema. Sin hojas.
+- Vertical: lista estrecha de iconos con texto (solo icono bajo 768 px) y la sección a la derecha.
+
+## Administración
+
+- Horizontal: navegación lateral, tablas densas y ficha persistente a la derecha; el selector de permisos usa dos columnas.
+- Vertical: menú de secciones, tabla a ancho completo y ficha en panel lateral de 420 px con velo, Esc y botón de cerrar.
+
+## Acceso
+
+- Horizontal: dos paneles, marca a la izquierda y formulario a la derecha.
+- Vertical: tarjeta centrada ancha con la marca arriba.
+
+## Paleta, bienvenida y páginas de estado
+
+- Paleta de comandos: diálogo centrado ancho; en horizontal con vista previa del comando activo.
+- Bienvenida beta y reporte de problema: diálogo centrado, nunca hoja inferior. Selector de organización: popover anclado.
+- No encontrada, sin acceso y sin sección: tarjeta centrada de hasta 34 rem con icono y título grandes.
+
 ## Reglas
 
 - Solo tableta: no cambiar el aspecto en móvil (< 600) ni en escritorio (≥ 1280). Usar la composición `dispositivos/<vista>-tableta.*` o variantes `min-[600px]:max-[1279px]:`.
 - No quitar funciones, permisos, traducciones ni acciones.
 - Solo tokens; sin comentarios en el código; i18n en los 4 idiomas.
 - En Tailwind 4 `max-[Npx]` es exclusivo (`width < N`): para los cortes de dispositivo usar `max-[599.98px]`, `max-[1023.98px]` y `max-[1279.98px]`, o el viewport de 599, 1023 y 1279 px cae en el diseño equivocado.
-- Tablas solo desde 1280 px: en tableta (vertical y horizontal) la administración usa filas de lista con detalle en panel lateral.
+- Las tablas se usan desde 600 px: la administración muestra tablas densas en tableta (la lista de filas queda solo en móvil, < 600).
