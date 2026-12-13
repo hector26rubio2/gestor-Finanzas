@@ -49,6 +49,9 @@ E2E_CARRIL=2 pnpm e2e:local e2e/tests/02-navegacion.spec.ts
 - `07-permisos`: cuenta Beta de solo lectura.
 - `09-recorrido-visual`: 18 rutas en 390, 820 y 1440 px con axe (falla en serious/critical), sin desborde horizontal, sin errores de consola ni peticiones fallidas y sin objetivos táctiles menores de 24 px.
 
+- `00-medidas-por-tamano`: 18 rutas en 390, 820, 1180 y 1440 px con datos largos sembrados; mide desborde, tablas desbordadas, objetivos táctiles chicos, texto menor de 12 px y CLS contra `e2e/medidas-base.json`. Ese archivo no se versiona: si falta o no tiene la clave, el spec la genera en la primera corrida (anotación `medidas-base-generada`) y desde entonces actúa de trinquete local; `E2E_ACTUALIZAR_MEDIDAS=1` lo regenera. Se omite si la base tiene datos ajenos a la semilla.
+- `40-medidas`: pruebas puras de la comparación y de la medición sobre HTML de ejemplo.
+
 Toda prueba falla si aparece un error JS, un error de consola o una petición fallida (4xx/5xx) que ella no declare esperada con `vigilancia.aceptarErroresEsperados()`. Los avisos de consola y los hallazgos axe menores quedan como anotaciones en el informe HTML (`e2e/informe`).
 
 ## CI
