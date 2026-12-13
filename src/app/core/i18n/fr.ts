@@ -3513,4 +3513,5 @@ export default {
   'accounts.tablet.chart.title': 'Solde récent',
   'people.tablet.detail.label': 'Fiche de la personne',
   'portfolio.tablet.detail.label': 'Détail de l’investissement',
+  'calendar.tablet.next7.title': '7 prochains jours',
 } as const;

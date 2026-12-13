@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 import { CalendarFachada } from '../../calendar-fachada';
-import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from './calendario-tableta-logica';
+import { cifraDeCelda, etiquetaDeCelda, resumenDelDia, sinSemanasAjenas } from './calendario-tableta-logica';
 
 @Component({
   selector: 'app-calendario-tableta-mes',
@@ -29,25 +29,25 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from './calendario-tabl
             type="button"
             data-tour="calendario-dia"
             data-slot="calendar-day"
-            class="flex h-auto min-h-[5.5rem] min-w-0 flex-col items-stretch justify-start gap-0.5 overflow-hidden rounded-xl bg-muted/40 p-2 text-start font-normal whitespace-normal text-foreground hover:bg-accent/60"
+            class="flex h-auto min-h-[6.5rem] min-w-0 flex-col items-stretch justify-start gap-0.5 overflow-hidden rounded-xl bg-muted/40 p-1.5 text-start font-normal whitespace-normal text-foreground hover:bg-accent/60"
             [class.bg-accent]="dia.iso === fachada.store.selectedCalendarDate()"
             [class.ring-2]="dia.iso === fachada.store.selectedCalendarDate()"
             [class.ring-primary]="dia.iso === fachada.store.selectedCalendarDate()"
-            [class.opacity-50]="!dia.current"
+            [class.bg-muted/20]="!dia.current"
             [attr.aria-pressed]="dia.iso === fachada.store.selectedCalendarDate()"
-            [attr.aria-label]="fachada.i18n.t('calendar.day.ariaLabel', { label: dia.label, count: resumen.cantidad })"
+            [attr.aria-label]="etiqueta(dia, resumen)"
             (click)="fachada.elegirDia(dia.iso)"
           >
             <b
               class="grid size-8 shrink-0 place-items-center rounded-full text-base font-semibold"
-              [class]="fachada.numeroDelDia(dia)"
+              [class]="fachada.numeroDelDia(dia) || (dia.current ? '' : 'text-muted-foreground')"
               aria-hidden="true"
               >{{ dia.day }}</b
             >
             @if (resumen.ingresos) {
               <span
                 data-slot="importe-ingresos"
-                class="truncate text-sm font-semibold text-success tabular-nums"
+                class="truncate text-[13px] font-semibold text-success tabular-nums"
                 aria-hidden="true"
                 [attr.title]="fachada.store.money(resumen.ingresos)"
                 >+{{ cifra(resumen.ingresos) }}</span
@@ -56,7 +56,7 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from './calendario-tabl
             @if (resumen.gastos) {
               <span
                 data-slot="importe-gastos"
-                class="truncate text-sm font-semibold text-destructive tabular-nums"
+                class="truncate text-[13px] font-semibold text-destructive tabular-nums"
                 aria-hidden="true"
                 [attr.title]="fachada.store.money(resumen.gastos)"
                 >−{{ cifra(resumen.gastos) }}</span
@@ -80,10 +80,24 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from './calendario-tabl
 export class CalendarioTabletaMesComponent {
   protected readonly fachada = inject(CalendarFachada);
   protected readonly dias = computed(() => sinSemanasAjenas(this.fachada.visibleCalendarDays()));
-  protected readonly filas = computed(() => `repeat(${Math.ceil(this.dias().length / 7)}, minmax(5.5rem, 1fr))`);
+  protected readonly filas = computed(() => `repeat(${Math.ceil(this.dias().length / 7)}, minmax(6.5rem, 1fr))`);
 
   protected cifra(valor: number): string {
     return cifraDeCelda(valor);
+  }
+
+  protected etiqueta(
+    dia: { iso: string; day: number; label: string },
+    resumen: ReturnType<typeof resumenDelDia>,
+  ): string {
+    const marca = this.fachada.tarjetasDelDia(dia.iso)[0];
+    return etiquetaDeCelda({
+      dia: dia.day,
+      ingresos: resumen.ingresos,
+      gastos: resumen.gastos,
+      marca: marca ? this.fachada.etiquetaDeTarjeta(marca) : '',
+      descripcion: this.fachada.i18n.t('calendar.day.ariaLabel', { label: dia.label, count: resumen.cantidad }),
+    });
   }
 
   protected resumenDe(iso: string) {

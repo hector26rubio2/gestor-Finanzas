@@ -44,7 +44,7 @@ import { PortfolioFachada } from '../../portfolio-fachada';
                 class="grid min-h-14 w-full items-center gap-x-3 rounded-lg px-2 py-1.5 text-start transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                 [class]="columnas()"
                 [class.bg-accent]="inversion.id === seleccionadaId()"
-                [attr.aria-pressed]="inversion.id === seleccionadaId()"
+                [attr.aria-selected]="inversion.id === seleccionadaId()"
                 (click)="elegir.emit(inversion)"
               >
                 <span role="cell" class="flex min-w-0 items-center gap-3">

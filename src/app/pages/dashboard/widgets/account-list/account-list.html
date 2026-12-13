@@ -5,13 +5,15 @@
       hlmBtn
       variant="outline"
       type="button"
-      class="grid h-auto grid-cols-[10px_1fr_auto] justify-items-stretch gap-2.5 px-3 py-[9px] text-start data-[selected=true]:border-primary data-[selected=true]:bg-accent"
+      class="grid h-auto grid-cols-[10px_minmax(0,1fr)_auto] justify-items-stretch gap-2.5 px-3 py-[9px] text-start data-[selected=true]:border-primary data-[selected=true]:bg-accent"
       [attr.data-selected]="selected() === item.id"
       (click)="pick.emit(item.id)"
     >
       <i class="h-[34px] rounded-lg" [style.background]="item.color"></i
-      ><span class="grid">{{ item.name }}<small class="text-muted-foreground">{{ item.typeLabel }}</small></span
-      ><b>{{ money(item.amount, item.currency) }}</b>
+      ><span class="grid min-w-0"
+        ><span class="truncate" [attr.title]="item.name">{{ item.name }}</span
+        ><small class="truncate text-muted-foreground">{{ item.typeLabel }}</small></span
+      ><b class="whitespace-nowrap tabular-nums">{{ money(item.amount, item.currency) }}</b>
     </button>
     } @empty {
     <p class="m-auto text-center text-muted-foreground">{{ emptyText() }}</p>

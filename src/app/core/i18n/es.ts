@@ -3492,4 +3492,5 @@ export default {
   'accounts.tablet.chart.title': 'Saldo reciente',
   'people.tablet.detail.label': 'Ficha de la persona',
   'portfolio.tablet.detail.label': 'Detalle de la inversión',
+  'calendar.tablet.next7.title': 'Próximos 7 días',
 } as const;

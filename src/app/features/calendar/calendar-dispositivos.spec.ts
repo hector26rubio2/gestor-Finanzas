@@ -84,7 +84,8 @@ describe('Calendario por dispositivo', () => {
     expect(raiz.querySelectorAll('[data-slot="calendar-day"]').length).toBeGreaterThanOrEqual(35);
     expect(hay('zona-agenda')).toBe(true);
     expect(hay('dia-elegido')).toBe(true);
-    expect(raiz.querySelector('[data-slot="zona-agenda"]')?.className).toContain('sticky');
+    expect(raiz.querySelector('[data-slot="columna-lateral"]')?.className).toContain('sticky');
+    expect(raiz.querySelectorAll('[data-slot="proximo-dia"]')).toHaveLength(7);
     expect(raiz.querySelector('[role="tablist"]')).not.toBeNull();
     expect(hay('calendario-movil')).toBe(false);
   });

@@ -6,6 +6,7 @@ import { CalendarioHorasComponent } from '../partes/calendario-horas';
 import { CalendarioTabletaAgendaComponent } from './tableta/calendario-tableta-agenda';
 import { CalendarioTabletaBarraComponent } from './tableta/calendario-tableta-barra';
 import { CalendarioTabletaMesComponent } from './tableta/calendario-tableta-mes';
+import { CalendarioTabletaProximosComponent } from './tableta/calendario-tableta-proximos';
 
 @Component({
   selector: 'app-calendar-tableta',
@@ -15,12 +16,13 @@ import { CalendarioTabletaMesComponent } from './tableta/calendario-tableta-mes'
     CalendarioTabletaAgendaComponent,
     CalendarioTabletaBarraComponent,
     CalendarioTabletaMesComponent,
+    CalendarioTabletaProximosComponent,
   ],
   host: { class: 'block min-w-0', 'data-slot': 'calendario-tableta', '[attr.data-orientacion]': 'orientacion()' },
   template: `
     <section
       class="grid min-w-0 items-start gap-5 pb-4"
-      [class]="horizontal() ? 'grid-cols-[minmax(0,1fr)_minmax(19rem,23rem)]' : 'grid-cols-[minmax(0,1fr)]'"
+      [class]="horizontal() ? 'grid-cols-[minmax(0,1fr)_20rem]' : 'grid-cols-[minmax(0,1fr)]'"
       data-slot="calendario"
     >
       <div
@@ -41,15 +43,23 @@ import { CalendarioTabletaMesComponent } from './tableta/calendario-tableta-mes'
           }
         }
       </div>
-      <aside
-        data-tour="calendario-agenda"
-        class="min-w-0 rounded-card bg-card p-5 shadow-card"
+      <div
+        data-slot="columna-lateral"
+        class="grid min-w-0 content-start gap-5"
         [class]="horizontal() ? 'sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto' : ''"
-        data-slot="zona-agenda"
-        [attr.aria-label]="fachada.i18n.t('calendar.agenda.title')"
       >
-        <app-calendario-tableta-agenda />
-      </aside>
+        <aside
+          data-tour="calendario-agenda"
+          class="min-w-0 rounded-card bg-card p-5 shadow-card"
+          data-slot="zona-agenda"
+          [attr.aria-label]="fachada.i18n.t('calendar.agenda.title')"
+        >
+          <app-calendario-tableta-agenda />
+        </aside>
+        <section class="min-w-0 rounded-card bg-card p-4 shadow-card" data-slot="zona-proximos">
+          <app-calendario-tableta-proximos />
+        </section>
+      </div>
     </section>
   `,
 })
@@ -60,7 +70,7 @@ export class CalendarTabletaComponent {
   protected readonly horizontal = computed(() => this.orientacion() === 'horizontal');
   protected readonly alturaDelMes = computed(() => {
     const vista = this.fachada.calendarView();
-    if (vista === 'month') return this.horizontal() ? 'min-h-[min(40rem,calc(100dvh-8rem))]' : 'min-h-[34rem]';
+    if (vista === 'month') return this.horizontal() ? 'min-h-[min(46rem,calc(100dvh-8rem))]' : 'min-h-[34rem]';
     return vista === 'year' ? '' : 'h-[min(62dvh,560px)]';
   });
 }

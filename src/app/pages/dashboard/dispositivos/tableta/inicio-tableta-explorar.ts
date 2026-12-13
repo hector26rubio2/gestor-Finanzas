@@ -27,7 +27,11 @@ import { InicioTabletaRecientesComponent } from './inicio-tableta-recientes';
   host: { class: 'block min-w-0', 'data-slot': 'explorar-tableta', '[attr.data-orientacion]': 'orientacion()' },
   template: `
     <div class="grid min-w-0 gap-5">
-      <fin-selector-de-tableros data-tour="tableros-selector" (elegido)="f.cambiarVista('tablero')" />
+      <fin-selector-de-tableros
+        class="[&_fin-select]:w-56! [&_[role=group]]:flex-nowrap [&_[role=group]]:overflow-x-auto"
+        data-tour="tableros-selector"
+        (elegido)="f.cambiarVista('tablero')"
+      />
       <div
         class="min-w-0"
         [class]="f.customizing() ? '' : orientacion() === 'horizontal' ? kpisHorizontal : kpisVertical"
@@ -56,7 +60,7 @@ import { InicioTabletaRecientesComponent } from './inicio-tableta-recientes';
             [attr.aria-label]="widget.title"
           >
             <header class="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 class="min-w-0 truncate text-base font-bold" [attr.title]="widget.title">{{ widget.title }}</h2>
+              <h2 class="min-w-0 text-base font-bold break-words" [attr.title]="widget.title">{{ widget.title }}</h2>
               @if (f.customizing()) {
                 <div class="flex flex-wrap items-center gap-2">
                   <fin-inicio-widget-controles [widget]="widget" />

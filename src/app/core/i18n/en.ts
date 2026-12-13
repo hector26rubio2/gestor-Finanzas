@@ -3470,4 +3470,5 @@ export default {
   'accounts.tablet.chart.title': 'Recent balance',
   'people.tablet.detail.label': 'Person profile',
   'portfolio.tablet.detail.label': 'Investment detail',
+  'calendar.tablet.next7.title': 'Next 7 days',
 } as const;
