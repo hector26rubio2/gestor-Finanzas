@@ -3,15 +3,15 @@ import { I18nService } from '@core/i18n';
 import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { Pantalla } from '@ui/pantalla';
-import { AdminFachada } from './admin-fachada';
+import { AdminFachada } from './admin.fachada';
 import { ADMIN_TAB_IDS } from './admin-tabs';
 import { AdminStore } from './admin.store';
 import { ADMIN_STORE_PROVIDERS } from './admin.providers';
-import { AdminEscritorioComponent } from './dispositivos/admin-escritorio';
-import { AdminMovilComponent } from './dispositivos/admin-movil';
-import { AdminTabletaComponent } from './dispositivos/admin-tableta';
-import { AdminUltraComponent } from './dispositivos/admin-ultra';
-import { AdminSaveBarComponent } from './save-bar/admin-save-bar';
+import { AdminEscritorioComponent } from './vistas/escritorio/admin-escritorio/admin-escritorio';
+import { AdminMovilComponent } from './vistas/movil/admin-movil/admin-movil';
+import { AdminTabletaComponent } from './vistas/tableta/admin-tableta/admin-tableta';
+import { AdminUltraComponent } from './vistas/ultra/admin-ultra/admin-ultra';
+import { AdminSaveBarComponent } from './componentes/save-bar/admin-save-bar';
 
 @Component({
   selector: 'app-admin',
@@ -24,7 +24,7 @@ import { AdminSaveBarComponent } from './save-bar/admin-save-bar';
     AdminUltraComponent,
     ConfirmDialogComponent,
   ],
-  providers: [ADMIN_STORE_PROVIDERS, AdminFachada],
+  providers: [ADMIN_STORE_PROVIDERS],
   template: `
     @switch (pantalla.dispositivo()) {
       @case ('movil') {

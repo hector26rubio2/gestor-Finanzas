@@ -227,26 +227,26 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 ### Administración
 
 - [ ] [AdminComponent](../../../src/app/pages/admin/admin.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AdminEscritorioComponent](../../../src/app/pages/admin/dispositivos/admin-escritorio.ts) — Propio implementado. Revisión pendiente.
-- [ ] [AdminOverviewComponent](../../../src/app/pages/admin/overview/admin-overview.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AdminBotonFiltrosComponent](../../../src/app/pages/admin/panel/admin-boton-filtros.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AdminFilaInterruptorComponent](../../../src/app/pages/admin/panel/admin-fila-interruptor.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AdminGridComponent](../../../src/app/pages/admin/panel/admin-grid.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AdminListaMovilComponent](../../../src/app/pages/admin/panel/admin-lista-movil.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AdminPanelComponent](../../../src/app/pages/admin/panel/admin-panel.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [BarraDeUsuariosComponent](../../../src/app/pages/admin/partes/barra-de-usuarios.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ChipsDeMiembrosComponent](../../../src/app/pages/admin/partes/chips-de-miembros.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [FichaUsuarioComponent](../../../src/app/pages/admin/partes/ficha-usuario.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [FilaDeListaComponent](../../../src/app/pages/admin/partes/fila-de-lista.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [FilaDeMiembroComponent](../../../src/app/pages/admin/partes/fila-de-miembro.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ListaDeMiembrosComponent](../../../src/app/pages/admin/partes/lista-de-miembros.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PanelDeFichaComponent](../../../src/app/pages/admin/partes/panel-de-ficha.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SeccionDeAdminComponent](../../../src/app/pages/admin/partes/seccion-de-admin.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SelectorDeOrganizacionComponent](../../../src/app/pages/admin/partes/selector-de-organizacion.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [TablaDeUsuariosComponent](../../../src/app/pages/admin/partes/tabla-de-usuarios.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PermissionPickerComponent](../../../src/app/pages/admin/permission-picker/permission-picker.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PermissionSectionsComponent](../../../src/app/pages/admin/permission-picker/permission-sections.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AdminSaveBarComponent](../../../src/app/pages/admin/save-bar/admin-save-bar.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AdminEscritorioComponent](../../../src/app/pages/admin/vistas/escritorio/admin-escritorio/admin-escritorio.ts) — Propio implementado. Revisión pendiente.
+- [ ] [AdminOverviewComponent](../../../src/app/pages/admin/componentes/overview/admin-overview.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AdminBotonFiltrosComponent](../../../src/app/pages/admin/componentes/panel/admin-boton-filtros.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AdminFilaInterruptorComponent](../../../src/app/pages/admin/componentes/panel/admin-fila-interruptor.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AdminGridComponent](../../../src/app/pages/admin/componentes/panel/admin-grid.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AdminListaMovilComponent](../../../src/app/pages/admin/componentes/panel/admin-lista-movil.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AdminPanelComponent](../../../src/app/pages/admin/componentes/panel/admin-panel.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [BarraDeUsuariosComponent](../../../src/app/pages/admin/componentes/barra-de-usuarios/barra-de-usuarios.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ChipsDeMiembrosComponent](../../../src/app/pages/admin/componentes/chips-de-miembros/chips-de-miembros.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [FichaUsuarioComponent](../../../src/app/pages/admin/componentes/ficha-usuario/ficha-usuario.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [FilaDeListaComponent](../../../src/app/pages/admin/componentes/fila-de-lista/fila-de-lista.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [FilaDeMiembroComponent](../../../src/app/pages/admin/componentes/fila-de-miembro/fila-de-miembro.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ListaDeMiembrosComponent](../../../src/app/pages/admin/componentes/lista-de-miembros/lista-de-miembros.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PanelDeFichaComponent](../../../src/app/pages/admin/componentes/panel-de-ficha/panel-de-ficha.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [SeccionDeAdminComponent](../../../src/app/pages/admin/componentes/seccion-de-admin/seccion-de-admin.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [SelectorDeOrganizacionComponent](../../../src/app/pages/admin/componentes/selector-de-organizacion/selector-de-organizacion.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [TablaDeUsuariosComponent](../../../src/app/pages/admin/componentes/tabla-de-usuarios/tabla-de-usuarios.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PermissionPickerComponent](../../../src/app/pages/admin/componentes/permission-picker/permission-picker.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PermissionSectionsComponent](../../../src/app/pages/admin/componentes/permission-picker/permission-sections.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AdminSaveBarComponent](../../../src/app/pages/admin/componentes/save-bar/admin-save-bar.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
@@ -278,47 +278,47 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Administración / audit
 
-- [ ] [AuditTabComponent](../../../src/app/pages/admin/tabs/audit/audit-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AuditTabComponent](../../../src/app/pages/admin/componentes/audit/audit-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / errors
 
-- [ ] [ErrorsTabComponent](../../../src/app/pages/admin/tabs/errors/errors-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ErrorsTabComponent](../../../src/app/pages/admin/componentes/errors/errors-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / flags
 
-- [ ] [FlagsTabComponent](../../../src/app/pages/admin/tabs/flags/flags-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [FlagsTabComponent](../../../src/app/pages/admin/componentes/flags/flags-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / organizations
 
-- [ ] [OrganizationSheetComponent](../../../src/app/pages/admin/tabs/organizations/organization-sheet.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [OrganizationsTabComponent](../../../src/app/pages/admin/tabs/organizations/organizations-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [OrganizationSheetComponent](../../../src/app/pages/admin/componentes/organizations/organization-sheet.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [OrganizationsTabComponent](../../../src/app/pages/admin/componentes/organizations/organizations-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / roles
 
-- [ ] [PermissionCatalogComponent](../../../src/app/pages/admin/tabs/roles/permission-catalog.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [RoleSheetComponent](../../../src/app/pages/admin/tabs/roles/role-sheet.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [RolesTabComponent](../../../src/app/pages/admin/tabs/roles/roles-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PermissionCatalogComponent](../../../src/app/pages/admin/componentes/roles/permission-catalog.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [RoleSheetComponent](../../../src/app/pages/admin/componentes/roles/role-sheet.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [RolesTabComponent](../../../src/app/pages/admin/componentes/roles/roles-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / summary
 
-- [ ] [SummaryTabComponent](../../../src/app/pages/admin/tabs/summary/summary-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [SummaryTabComponent](../../../src/app/pages/admin/componentes/summary/summary-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / users
 
-- [ ] [UserSheetComponent](../../../src/app/pages/admin/tabs/users/user-sheet.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [UsersTabComponent](../../../src/app/pages/admin/tabs/users/users-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [UserSheetComponent](../../../src/app/pages/admin/componentes/users/user-sheet.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [UsersTabComponent](../../../src/app/pages/admin/componentes/users/users-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 

@@ -3,6 +3,8 @@ import { cypher, registro } from './gitnexus.mjs';
 const CODIGO = { web: /^(src|scripts)\/.+\.(ts|mjs|html|css)$/, api: /^src\/.+\.cs$/ };
 const ES_PRUEBA = /(^|\/)(tests?|e2e|Migrations)\/|\.spec\.ts$|Tests?\.cs$/;
 
+const PESTANAS_DE_ADMIN = new Set(['summary', 'users', 'roles', 'organizations', 'flags', 'audit', 'errors']);
+
 const MODULO = {
   web(ruta) {
     const partes = ruta.split('/');
@@ -10,7 +12,8 @@ const MODULO = {
     const [, , grupo, nombre, sub] = partes;
     if (partes.length === 3) return 'app';
     if (grupo === 'ui') return nombre === 'helm' ? 'ui/helm' : 'ui';
-    if (grupo === 'pages' && nombre === 'admin' && sub === 'tabs') return 'pages/admin/tabs';
+    if (grupo === 'pages' && nombre === 'admin' && sub === 'componentes' && PESTANAS_DE_ADMIN.has(partes[5]))
+      return 'pages/admin/tabs';
     return partes.length === 4 ? grupo : `${grupo}/${nombre}`;
   },
   api(ruta) {

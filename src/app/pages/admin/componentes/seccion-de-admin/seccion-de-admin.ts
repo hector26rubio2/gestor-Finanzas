@@ -1,0 +1,52 @@
+import { Component, inject, input } from '@angular/core';
+import { AuditTabComponent } from '@pages/admin/componentes/audit/audit-tab';
+import { ErrorsTabComponent } from '@pages/admin/componentes/errors/errors-tab';
+import { FlagsTabComponent } from '@pages/admin/componentes/flags/flags-tab';
+import { OrganizationsTabComponent } from '@pages/admin/componentes/organizations/organizations-tab';
+import { RolesTabComponent } from '@pages/admin/componentes/roles/roles-tab';
+import { SummaryTabComponent } from '@pages/admin/componentes/summary/summary-tab';
+import { AdminOverviewComponent } from '@pages/admin/componentes/overview/admin-overview';
+import { AdminFachada } from '../../admin.fachada';
+
+@Component({
+  selector: 'app-seccion-de-admin',
+  imports: [
+    AuditTabComponent,
+    ErrorsTabComponent,
+    FlagsTabComponent,
+    OrganizationsTabComponent,
+    RolesTabComponent,
+    SummaryTabComponent,
+    AdminOverviewComponent,
+  ],
+  host: { class: 'flex min-w-0 flex-col gap-4', 'data-slot': 'seccion-de-admin' },
+  template: `
+    @switch (fachada.tab()) {
+      @case ('summary') {
+        @if (!movil()) {
+          <app-admin-overview />
+        }
+        <app-admin-summary-tab />
+      }
+      @case ('roles') {
+        <app-admin-roles-tab />
+      }
+      @case ('organizations') {
+        <app-admin-organizations-tab />
+      }
+      @case ('flags') {
+        <app-admin-flags-tab />
+      }
+      @case ('audit') {
+        <app-admin-audit-tab />
+      }
+      @case ('errors') {
+        <app-admin-errors-tab />
+      }
+    }
+  `,
+})
+export class SeccionDeAdminComponent {
+  protected readonly fachada = inject(AdminFachada);
+  readonly movil = input(false);
+}

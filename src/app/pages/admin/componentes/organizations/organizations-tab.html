@@ -1,0 +1,213 @@
+<fin-confirm-dialog
+  [open]="confirmingConsolidation()"
+  [title]="i18n.t('admin.organizations.consolidate.title')"
+  [description]="i18n.t('admin.organizations.consolidate.description')"
+  [confirmLabel]="i18n.t('admin.organizations.consolidate.confirm')"
+  [cancelLabel]="i18n.t('admin.common.cancel')"
+  (confirmed)="consolidate()"
+  (dismissed)="confirmingConsolidation.set(false)"
+/>
+<fin-confirm-dialog
+  [open]="!!deleting()"
+  [title]="i18n.t('admin.organizations.delete.title', { name: deleting()?.name ?? '' })"
+  [description]="i18n.t('admin.organizations.delete.description')"
+  [confirmLabel]="i18n.t('admin.organizations.delete.confirm')"
+  [cancelLabel]="i18n.t('admin.common.cancel')"
+  (confirmed)="confirmDelete()"
+  (dismissed)="deleting.set(null)"
+/>
+<app-admin-panel
+  [title]="i18n.t('admin.organizations.title')"
+  [subtitle]="i18n.t('admin.organizations.subtitle')"
+  [fullWidthActions]="true"
+>
+  <div
+    panelActions
+    data-slot="acciones-escritorio"
+    class="ml-auto flex flex-wrap items-center gap-2 max-[599.98px]:hidden"
+  >
+    @if (canConsolidate()) {
+    <button hlmBtn variant="outline" (click)="confirmingConsolidation.set(true)">
+      <fin-icon name="layers" /> {{ i18n.t('admin.organizations.consolidate.action') }}
+    </button>
+    }
+    <label class="flex min-h-9 items-center gap-2 text-sm text-muted-foreground">
+      <hlm-switch
+        [checked]="showArchived()"
+        [aria-label]="i18n.t('admin.organizations.showArchived')"
+        (checkedChange)="showArchived.set($event)"
+      />
+      {{ i18n.t('admin.organizations.showArchived') }}
+    </label>
+    @if (caps.allows(P.administracion.organizaciones.crear)) {
+    <button hlmBtn (click)="creating.set(true)">
+      <fin-icon name="plus" /> {{ i18n.t('admin.organizations.actions.create') }}
+    </button>
+    }
+  </div>
+  <app-admin-barra-movil
+    data-slot="acciones-movil"
+    class="pb-2"
+    [activos]="showArchived() ? 1 : 0"
+    (abrirFiltros)="hojaDeFiltros.set(true)"
+  />
+  <fin-hoja [(abierta)]="hojaDeFiltros" [titulo]="i18n.t('admin.filters.sheetTitle')">
+    <div class="grid gap-3">
+      <label data-slot="fila-archivadas" class="flex min-h-11 items-center justify-between gap-3 text-sm">
+        {{ i18n.t('admin.organizations.showArchived') }}
+        <hlm-switch
+          [checked]="showArchived()"
+          [aria-label]="i18n.t('admin.organizations.showArchived')"
+          (checkedChange)="showArchived.set($event)"
+        />
+      </label>
+      @if (canConsolidate()) {
+      <button
+        hlmBtn
+        data-slot="consolidar"
+        variant="outline"
+        type="button"
+        class="min-h-11"
+        (click)="hojaDeFiltros.set(false); confirmingConsolidation.set(true)"
+      >
+        <fin-icon name="layers" /> {{ i18n.t('admin.organizations.consolidate.action') }}
+      </button>
+      }
+      <button hlmBtn type="button" class="min-h-11" (click)="hojaDeFiltros.set(false)">
+        {{ i18n.t('admin.filters.done') }}
+      </button>
+    </div>
+  </fin-hoja>
+  <app-admin-lista-movil
+    [filas]="filasMovil()"
+    [cargando]="store.loading()"
+    [etiqueta]="i18n.t('admin.organizations.title')"
+    (elegida)="managingId.set($event)"
+  />
+  <app-admin-grid
+    class="max-[599.98px]:hidden"
+    [cargando]="store.loading()"
+    [hayDatos]="store.organizations().length > 0"
+    [columnas]="4"
+  >
+    <fin-table
+      [columns]="columns()"
+      [rows]="rows()"
+      [selectable]="false"
+      [pageSize]="15"
+      [tableLabel]="i18n.t('admin.organizations.title')"
+    >
+      <ng-template finCell="organization" let-row>
+        <div class="flex items-center gap-3">
+          <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-primary">
+            <fin-icon name="organization" />
+          </span>
+          <span class="flex min-w-0 flex-col">
+            <b class="text-sm">{{ row.raw.name }}</b>
+            <small class="text-xs text-muted-foreground">{{ row.raw.slug }}</small>
+          </span>
+        </div>
+      </ng-template>
+      <ng-template finCell="default" let-row>
+        @if (store.isDefaultOrganization(row.raw)) {
+        <span hlmBadge variant="secondary">{{ i18n.t('admin.organizations.defaultBadge') }}</span>
+        } @else if (canMakeDefault(row.raw)) {
+        <button hlmBtn variant="ghost" size="sm" (click)="store.setDefaultOrganization(row.raw)">
+          {{ i18n.t('admin.organizations.makeDefault') }}
+        </button>
+        }
+      </ng-template>
+      <ng-template finCell="active" let-row>
+        <span class="flex items-center gap-2">
+          @if (caps.allows(P.administracion.organizaciones.editar)) {
+          <hlm-switch
+            [checked]="store.isOrganizationActive(row.raw)"
+            [disabled]="store.isDefaultOrganization(row.raw)"
+            [aria-label]="i18n.t('admin.organizations.activeToggle', { name: row.raw.name })"
+            (checkedChange)="store.setOrganizationActive(row.raw, $event)"
+          />
+          }
+          <span class="text-xs text-muted-foreground">{{ row.active }}</span>
+        </span>
+      </ng-template>
+      <ng-template finCell="actions" let-row>
+        <span class="inline-flex items-center gap-2">
+          @if (canDelete(row.raw)) {
+          <button
+            hlmBtn
+            variant="ghost"
+            size="icon-sm"
+            type="button"
+            class="text-destructive max-[599.98px]:size-11"
+            [attr.aria-label]="i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
+            [attr.title]="i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
+            (click)="deleting.set(row.raw)"
+          >
+            <fin-icon name="trash" />
+          </button>
+          }
+          <button
+            hlmBtn
+            variant="outline"
+            size="sm"
+            class="flex-none whitespace-nowrap max-[599.98px]:min-h-11"
+            (click)="managingId.set(row.raw.id)"
+          >
+            <fin-icon name="edit" /> {{ i18n.t('admin.organizations.manage') }}
+          </button>
+        </span>
+      </ng-template>
+    </fin-table>
+  </app-admin-grid>
+  @if (caps.allows(P.administracion.organizaciones.crear)) {
+  <app-admin-pie-movil>
+    <button hlmBtn data-slot="crear-organizacion" (click)="creating.set(true)">
+      <fin-icon name="plus" /> {{ i18n.t('admin.organizations.actions.create') }}
+    </button>
+  </app-admin-pie-movil>
+  }
+</app-admin-panel>
+
+<app-organization-sheet
+  [organization]="managing()"
+  (closed)="managingId.set(null)"
+  (deleteRequested)="managingId.set(null); deleting.set($event)"
+/>
+<fin-sheet-panel
+  [open]="creating()"
+  [title]="i18n.t('admin.organizations.actions.create')"
+  [subtitle]="i18n.t('admin.organizations.drawer.subtitle')"
+  [footer]="true"
+  (closed)="creating.set(false)"
+>
+  <label hlmLabel class="flex items-start flex-col gap-1.5">
+    {{ i18n.t('admin.organizations.drawer.nameLabel') }}
+    <input hlmInput [ngModel]="name()" (ngModelChange)="name.set($event)" />
+  </label>
+  <label hlmLabel class="flex items-start flex-col gap-1.5">
+    {{ i18n.t('admin.organizations.drawer.currencyLabel') }}
+    <fin-select
+      name="moneda"
+      [ngModel]="currency()"
+      (ngModelChange)="currency.set($event)"
+      [options]="currencyOptions()"
+      [ariaLabel]="i18n.t('admin.organizations.drawer.currencyLabel')"
+    />
+    @if (!monedaValida()) {
+    <small class="text-destructive" role="alert">{{ i18n.t('admin.organizations.error.currencyInvalid') }}</small>
+    }
+  </label>
+  <div sheetFooter class="flex gap-2 max-[599.98px]:w-full">
+    <button hlmBtn variant="outline" class="max-[599.98px]:min-h-11" (click)="creating.set(false)">
+      <fin-icon name="close" /> {{ i18n.t('admin.common.cancel') }}
+    </button>
+    <button
+      hlmBtn
+      class="max-[599.98px]:min-h-11"
+      [disabled]="saving() || !name().trim() || !monedaValida()"
+      (click)="create()"
+    >
+      <fin-icon name="check" /> {{ i18n.t('admin.roles.drawer.save') }}
+    </button>
+  </div>
+</fin-sheet-panel>

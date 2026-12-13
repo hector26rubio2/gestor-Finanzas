@@ -20,12 +20,12 @@ import { ADMIN_STORE_PROVIDERS } from './admin.providers';
 import { AdminStore } from './admin.store';
 import { AdminErrorsStore } from './stores/admin-errors.store';
 import { AdminPermissionsStore } from './stores/admin-permissions.store';
-import { PermissionPickerComponent } from './permission-picker/permission-picker';
-import { AuditTabComponent } from './tabs/audit/audit-tab';
-import { ErrorsTabComponent } from './tabs/errors/errors-tab';
-import { OrganizationSheetComponent } from './tabs/organizations/organization-sheet';
-import { RoleSheetComponent } from './tabs/roles/role-sheet';
-import { UserSheetComponent } from './tabs/users/user-sheet';
+import { PermissionPickerComponent } from './componentes/permission-picker/permission-picker';
+import { AuditTabComponent } from './componentes/audit/audit-tab';
+import { ErrorsTabComponent } from './componentes/errors/errors-tab';
+import { OrganizationSheetComponent } from './componentes/organizations/organization-sheet';
+import { RoleSheetComponent } from './componentes/roles/role-sheet';
+import { UserSheetComponent } from './componentes/users/user-sheet';
 
 const permiso = (code: string, description: string, action = 1): ApiPermissionDescriptor => ({
   code,

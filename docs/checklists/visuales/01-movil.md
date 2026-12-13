@@ -227,26 +227,26 @@ Cierre del módulo: sin campana propia, «⋯» marcar todas, insignia en «Sin 
 ### Administración
 
 - [x] [AdminComponent](../../../src/app/pages/admin/admin.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [AdminMovilComponent](../../../src/app/pages/admin/dispositivos/admin-movil.ts) — Propio implementado. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [AdminOverviewComponent](../../../src/app/pages/admin/overview/admin-overview.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [AdminBotonFiltrosComponent](../../../src/app/pages/admin/panel/admin-boton-filtros.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [AdminFilaInterruptorComponent](../../../src/app/pages/admin/panel/admin-fila-interruptor.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [AdminGridComponent](../../../src/app/pages/admin/panel/admin-grid.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [AdminListaMovilComponent](../../../src/app/pages/admin/panel/admin-lista-movil.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [AdminPanelComponent](../../../src/app/pages/admin/panel/admin-panel.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [BarraDeUsuariosComponent](../../../src/app/pages/admin/partes/barra-de-usuarios.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [ChipsDeMiembrosComponent](../../../src/app/pages/admin/partes/chips-de-miembros.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [FichaUsuarioComponent](../../../src/app/pages/admin/partes/ficha-usuario.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [FilaDeListaComponent](../../../src/app/pages/admin/partes/fila-de-lista.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [FilaDeMiembroComponent](../../../src/app/pages/admin/partes/fila-de-miembro.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [ListaDeMiembrosComponent](../../../src/app/pages/admin/partes/lista-de-miembros.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [PanelDeFichaComponent](../../../src/app/pages/admin/partes/panel-de-ficha.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [SeccionDeAdminComponent](../../../src/app/pages/admin/partes/seccion-de-admin.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [SelectorDeOrganizacionComponent](../../../src/app/pages/admin/partes/selector-de-organizacion.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [TablaDeUsuariosComponent](../../../src/app/pages/admin/partes/tabla-de-usuarios.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [PermissionPickerComponent](../../../src/app/pages/admin/permission-picker/permission-picker.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [PermissionSectionsComponent](../../../src/app/pages/admin/permission-picker/permission-sections.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [AdminSaveBarComponent](../../../src/app/pages/admin/save-bar/admin-save-bar.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [AdminMovilComponent](../../../src/app/pages/admin/vistas/movil/admin-movil/admin-movil.ts) — Propio implementado. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [AdminOverviewComponent](../../../src/app/pages/admin/componentes/overview/admin-overview.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [AdminBotonFiltrosComponent](../../../src/app/pages/admin/componentes/panel/admin-boton-filtros.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [AdminFilaInterruptorComponent](../../../src/app/pages/admin/componentes/panel/admin-fila-interruptor.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [AdminGridComponent](../../../src/app/pages/admin/componentes/panel/admin-grid.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [AdminListaMovilComponent](../../../src/app/pages/admin/componentes/panel/admin-lista-movil.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [AdminPanelComponent](../../../src/app/pages/admin/componentes/panel/admin-panel.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [BarraDeUsuariosComponent](../../../src/app/pages/admin/componentes/barra-de-usuarios/barra-de-usuarios.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [ChipsDeMiembrosComponent](../../../src/app/pages/admin/componentes/chips-de-miembros/chips-de-miembros.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [FichaUsuarioComponent](../../../src/app/pages/admin/componentes/ficha-usuario/ficha-usuario.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [FilaDeListaComponent](../../../src/app/pages/admin/componentes/fila-de-lista/fila-de-lista.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [FilaDeMiembroComponent](../../../src/app/pages/admin/componentes/fila-de-miembro/fila-de-miembro.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [ListaDeMiembrosComponent](../../../src/app/pages/admin/componentes/lista-de-miembros/lista-de-miembros.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [PanelDeFichaComponent](../../../src/app/pages/admin/componentes/panel-de-ficha/panel-de-ficha.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [SeccionDeAdminComponent](../../../src/app/pages/admin/componentes/seccion-de-admin/seccion-de-admin.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [SelectorDeOrganizacionComponent](../../../src/app/pages/admin/componentes/selector-de-organizacion/selector-de-organizacion.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [TablaDeUsuariosComponent](../../../src/app/pages/admin/componentes/tabla-de-usuarios/tabla-de-usuarios.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [PermissionPickerComponent](../../../src/app/pages/admin/componentes/permission-picker/permission-picker.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [PermissionSectionsComponent](../../../src/app/pages/admin/componentes/permission-picker/permission-sections.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [AdminSaveBarComponent](../../../src/app/pages/admin/componentes/save-bar/admin-save-bar.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
 Cierre del módulo: cabecera compacta con organización y miembros, miembros vacío, resumen sin repetir portada, filas sin chevron con pastilla, slugs mono, auditoría por día, banderas con rótulo Global/En org, barra uniforme y crear fijo al pie, paginación «Página X de Y», vacío de usuarios correcto aprobados 2026-12-12 (68bca0b, 8e787c4, 3719531, 981c278). Pendiente: acciones y módulos de auditoría sin traducir (user.update, User); selector de permisos sin patrón de filas; ?tab=summary al recargar abre la portada.
 
@@ -278,47 +278,47 @@ Cierre del módulo: logo F, pantalla completa sin tarjeta, «Entrar» principal 
 
 ### Administración / audit
 
-- [x] [AuditTabComponent](../../../src/app/pages/admin/tabs/audit/audit-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [AuditTabComponent](../../../src/app/pages/admin/componentes/audit/audit-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / errors
 
-- [x] [ErrorsTabComponent](../../../src/app/pages/admin/tabs/errors/errors-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [ErrorsTabComponent](../../../src/app/pages/admin/componentes/errors/errors-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / flags
 
-- [x] [FlagsTabComponent](../../../src/app/pages/admin/tabs/flags/flags-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [FlagsTabComponent](../../../src/app/pages/admin/componentes/flags/flags-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / organizations
 
-- [x] [OrganizationSheetComponent](../../../src/app/pages/admin/tabs/organizations/organization-sheet.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [OrganizationsTabComponent](../../../src/app/pages/admin/tabs/organizations/organizations-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [OrganizationSheetComponent](../../../src/app/pages/admin/componentes/organizations/organization-sheet.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [OrganizationsTabComponent](../../../src/app/pages/admin/componentes/organizations/organizations-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / roles
 
-- [x] [PermissionCatalogComponent](../../../src/app/pages/admin/tabs/roles/permission-catalog.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [RoleSheetComponent](../../../src/app/pages/admin/tabs/roles/role-sheet.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [RolesTabComponent](../../../src/app/pages/admin/tabs/roles/roles-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [PermissionCatalogComponent](../../../src/app/pages/admin/componentes/roles/permission-catalog.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [RoleSheetComponent](../../../src/app/pages/admin/componentes/roles/role-sheet.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [RolesTabComponent](../../../src/app/pages/admin/componentes/roles/roles-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / summary
 
-- [x] [SummaryTabComponent](../../../src/app/pages/admin/tabs/summary/summary-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [SummaryTabComponent](../../../src/app/pages/admin/componentes/summary/summary-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / users
 
-- [x] [UserSheetComponent](../../../src/app/pages/admin/tabs/users/user-sheet.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [UsersTabComponent](../../../src/app/pages/admin/tabs/users/users-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [UserSheetComponent](../../../src/app/pages/admin/componentes/users/user-sheet.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [UsersTabComponent](../../../src/app/pages/admin/componentes/users/users-tab.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
