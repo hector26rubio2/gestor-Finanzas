@@ -1,0 +1,91 @@
+<div class="grid gap-2">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h3 class="text-xs font-semibold" [class.sr-only]="f.movil()">{{ i18n.t('planning.sim.events') }}</h3>
+    <div class="flex flex-wrap gap-1.5 max-[599.98px]:gap-2">
+      <button
+        data-tour="planificacion-abono"
+        hlmBtn
+        variant="outline"
+        size="sm"
+        type="button"
+        class="max-[599.98px]:min-h-11 max-[599.98px]:rounded-full max-[599.98px]:px-4 max-[599.98px]:text-primary"
+        [disabled]="!f.hayDeudas()"
+        (click)="f.agregarEvento('abono')"
+      >
+        {{ i18n.t('planning.sim.event.addPayment') }}
+      </button>
+      <button
+        data-tour="planificacion-cambio-tasa"
+        hlmBtn
+        variant="outline"
+        size="sm"
+        type="button"
+        class="max-[599.98px]:min-h-11 max-[599.98px]:rounded-full max-[599.98px]:px-4 max-[599.98px]:text-primary"
+        [disabled]="!f.hayDeudas()"
+        (click)="f.agregarEvento('tasa')"
+      >
+        {{ i18n.t('planning.sim.event.addRate') }}
+      </button>
+    </div>
+  </div>
+  @for (evento of f.eventos(); track evento.id) {
+  <article class="grid grid-cols-2 gap-2 rounded-md border border-border p-2.5">
+    <fin-field
+      [label]="i18n.t(evento.tipo === 'abono' ? 'planning.sim.event.payment' : 'planning.sim.event.rate')"
+      [full]="true"
+    >
+      <fin-select
+        [options]="opcionesDeDeuda()"
+        [ngModel]="evento.deudaId"
+        (ngModelChange)="f.editarEvento(evento.id, { deudaId: $event })"
+        [ariaLabel]="i18n.t('planning.sim.event.debt')"
+      />
+    </fin-field>
+    <fin-field [label]="i18n.t('planning.sim.event.month')">
+      <input
+        hlmInput
+        type="number"
+        min="0"
+        [ngModel]="evento.mes"
+        (ngModelChange)="f.editarEvento(evento.id, { mes: f.numero($event) })"
+      />
+    </fin-field>
+    @if (evento.tipo === 'abono') {
+    <fin-field [label]="i18n.t('planning.sim.event.amount')">
+      <input
+        hlmInput
+        finMonto
+        min="0"
+        step="50000"
+        [ngModel]="evento.monto"
+        (ngModelChange)="f.editarEvento(evento.id, { monto: f.numero($event) })"
+      />
+    </fin-field>
+    } @else {
+    <fin-field [label]="i18n.t('planning.sim.field.monthlyRate')">
+      <input
+        hlmInput
+        type="number"
+        min="0"
+        step="0.05"
+        [ngModel]="evento.tasaMensual"
+        (ngModelChange)="f.editarEvento(evento.id, { tasaMensual: f.numero($event) })"
+      />
+    </fin-field>
+    }
+    <small class="col-span-full flex items-center justify-between text-xs text-muted-foreground">
+      {{ f.etiquetaDeMes(evento.mes) }}
+      <button
+        hlmBtn
+        variant="ghost"
+        size="sm"
+        type="button"
+        class="max-[599.98px]:min-h-11"
+        (click)="f.quitarEvento(evento.id)"
+      >
+        {{ i18n.t('planning.sim.remove') }}
+      </button>
+    </small>
+  </article>
+  }
+</div>

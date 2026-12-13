@@ -2,17 +2,16 @@ import { Component, inject } from '@angular/core';
 import { BudgetsFachada } from '@features/budgets/budgets-fachada';
 import { TAB_PAGE_HOST_CLASS } from '@shared/tab-page-layout';
 import { Pantalla } from '@ui/pantalla';
-import { PlanningEscritorioComponent } from './dispositivos/planning-escritorio';
-import { PlanningMovilComponent } from './dispositivos/planning-movil';
-import { PlanningTabletaComponent } from './dispositivos/planning-tableta';
-import { PlanningUltraComponent } from './dispositivos/planning-ultra';
-import { PlanningFachada } from './planning-fachada';
-import { SimuladorDePlanificacion } from './simulador';
+import { PlanningEscritorioComponent } from './vistas/escritorio/planning-escritorio/planning-escritorio';
+import { PlanningMovilComponent } from './vistas/movil/planning-movil/planning-movil';
+import { PlanningTabletaComponent } from './vistas/tableta/planning-tableta/planning-tableta';
+import { PlanningUltraComponent } from './vistas/ultra/planning-ultra/planning-ultra';
+import { PlanningFachada } from './planning.fachada';
 
 @Component({
   selector: 'app-planning-tab',
   imports: [PlanningMovilComponent, PlanningTabletaComponent, PlanningEscritorioComponent, PlanningUltraComponent],
-  providers: [SimuladorDePlanificacion, PlanningFachada, BudgetsFachada],
+  providers: [PlanningFachada, BudgetsFachada],
   template: `
     @switch (pantalla.dispositivo()) {
       @case ('movil') {
@@ -42,5 +41,4 @@ import { SimuladorDePlanificacion } from './simulador';
 export class PlanningTabComponent {
   protected readonly pantalla = inject(Pantalla);
   private readonly fachada = inject(PlanningFachada);
-  private readonly presupuestos = inject(BudgetsFachada);
 }

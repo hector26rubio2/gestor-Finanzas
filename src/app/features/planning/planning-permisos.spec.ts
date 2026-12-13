@@ -70,7 +70,7 @@ describe('Planificación: cada pestaña respeta su permiso', () => {
     component.planningTab.set('Vacaciones');
     cambios();
 
-    expect(component.sim.pestana()).toBe('Vacaciones');
+    expect(component.pestana()).toBe('Vacaciones');
   });
 
   it('cada pestaña guarda su propio tipo de plan', () => {

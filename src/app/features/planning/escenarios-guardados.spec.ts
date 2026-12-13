@@ -21,7 +21,7 @@ function montar() {
     transport,
   });
   montado.cambios();
-  return montado.component.sim;
+  return montado.component;
 }
 
 describe('simulador: guardar, comparar y reabrir escenarios', () => {
