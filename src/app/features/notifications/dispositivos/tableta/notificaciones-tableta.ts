@@ -25,7 +25,7 @@ import { NotificacionesTabletaListaComponent } from './notificaciones-tableta-li
       class="grid min-w-0 items-start gap-5 pb-4"
       [class]="
         horizontal()
-          ? 'grid-cols-[12rem_minmax(0,1fr)_19rem] min-[1180px]:grid-cols-[13rem_minmax(0,1fr)_24rem]'
+          ? 'grid-cols-[15rem_minmax(0,1fr)_18rem] min-[1180px]:grid-cols-[15rem_minmax(0,1fr)_24rem]'
           : 'grid-cols-[minmax(0,1fr)]'
       "
       [attr.data-orientacion]="orientacion()"

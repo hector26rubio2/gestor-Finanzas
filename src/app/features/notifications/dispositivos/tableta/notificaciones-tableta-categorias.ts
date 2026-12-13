@@ -32,7 +32,7 @@ import { presentacionDeAviso } from '../../notification-presentation';
             [attr.aria-checked]="f.filtro() === opcion.value"
             (click)="f.cambiarFiltro(opcion.value)"
           >
-            <span class="min-w-0 flex-1 truncate">{{ opcion.label }}</span>
+            <span class="min-w-0 flex-1 py-1.5 leading-tight break-words">{{ opcion.label }}</span>
             <span class="text-sm text-muted-foreground tabular-nums">{{ opcion.total }}</span>
           </button>
         }
@@ -57,7 +57,9 @@ import { presentacionDeAviso } from '../../notification-presentation';
           [attr.aria-checked]="f.categoria() === 'all'"
           (click)="f.elegirCategoria('all')"
         >
-          <span class="min-w-0 flex-1 truncate">{{ i18n.t('notifications.category.all') }}</span>
+          <span class="min-w-0 flex-1 py-1.5 leading-tight break-words">{{
+            i18n.t('notifications.category.all')
+          }}</span>
         </button>
         @for (categoria of f.categorias(); track categoria.tipo) {
           <button
@@ -71,7 +73,9 @@ import { presentacionDeAviso } from '../../notification-presentation';
             (click)="f.elegirCategoria(categoria.tipo)"
           >
             <fin-icon [name]="icono(categoria.tipo)" class="text-muted-foreground max-[1179.98px]:hidden" />
-            <span class="min-w-0 flex-1 truncate">{{ i18n.t('notifications.category.' + categoria.tipo) }}</span>
+            <span class="min-w-0 flex-1 py-1.5 leading-tight break-words">{{
+              i18n.t('notifications.category.' + categoria.tipo)
+            }}</span>
             <span class="text-sm text-muted-foreground tabular-nums">{{ categoria.total }}</span>
           </button>
         }

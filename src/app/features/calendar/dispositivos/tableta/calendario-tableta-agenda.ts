@@ -28,6 +28,20 @@ import { resumenDelDia } from './calendario-tableta-logica';
     } @else {
       <section class="grid gap-2" data-slot="dia-elegido" [attr.aria-label]="fachada.tituloDelDiaElegido()">
         <h2 class="text-lg font-bold first-letter:uppercase">{{ fachada.tituloDelDiaElegido() }}</h2>
+        @if (tarjetas().length) {
+          <ul class="grid gap-1" data-slot="tarjetas-del-dia">
+            @for (marca of tarjetas(); track marca.tarjetaId + marca.tipo) {
+              <li class="flex min-h-11 items-center gap-2 rounded-lg bg-muted/60 px-3 text-base font-medium">
+                <span
+                  class="size-2.5 flex-none rounded-full"
+                  [class]="marca.tipo === 'corte' ? 'bg-warning' : 'bg-primary'"
+                  aria-hidden="true"
+                ></span>
+                <span class="min-w-0">{{ fachada.etiquetaDeTarjeta(marca) }}</span>
+              </li>
+            }
+          </ul>
+        }
         @if (!movimientos().length) {
           <p class="py-3 text-base text-muted-foreground" data-slot="dia-sin-movimientos">
             {{ fachada.i18n.t('calendar.panel.empty') }}
@@ -108,6 +122,7 @@ export class CalendarioTabletaAgendaComponent {
   protected readonly fachada = inject(CalendarFachada);
   protected readonly panel = signal('agenda');
   protected readonly movimientos = computed(() => this.fachada.movimientosDelDiaElegido());
+  protected readonly tarjetas = computed(() => this.fachada.tarjetasDelDia(this.fachada.store.selectedCalendarDate()));
   protected readonly resumen = computed(() => resumenDelDia(this.movimientos()));
   protected readonly opciones = computed(() => [
     { value: 'agenda', label: this.fachada.i18n.t('calendar.panel.agenda') },

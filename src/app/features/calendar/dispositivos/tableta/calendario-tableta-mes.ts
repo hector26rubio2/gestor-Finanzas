@@ -58,13 +58,16 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from './calendario-tabl
                 >−{{ cifra(resumen.gastos) }}</span
               >
             }
-            @for (marca of marcas.slice(0, 1); track marca.tarjetaId + marca.tipo) {
-              <span
-                data-slot="calendar-card-mark"
-                class="truncate text-xs font-medium text-warning"
-                [attr.title]="fachada.etiquetaDeTarjeta(marca)"
-                >{{ fachada.etiquetaDeTarjeta(marca) }}</span
-              >
+            @if (marcas.length) {
+              <span class="flex items-center gap-1" data-slot="calendar-card-mark" aria-hidden="true">
+                @for (marca of marcas.slice(0, 3); track marca.tarjetaId + marca.tipo) {
+                  <span
+                    class="size-2.5 rounded-full"
+                    [class]="marca.tipo === 'corte' ? 'bg-warning' : 'bg-primary'"
+                    [attr.title]="fachada.etiquetaDeTarjeta(marca)"
+                  ></span>
+                }
+              </span>
             }
             <span class="sr-only">{{ descripcion(dia, resumen) }}</span>
           </button>
@@ -82,8 +85,10 @@ export class CalendarioTabletaMesComponent {
     return cifraDeCelda(valor);
   }
 
-  protected descripcion(dia: { label: string }, resumen: ReturnType<typeof resumenDelDia>): string {
-    return this.fachada.i18n.t('calendar.day.ariaLabel', { label: dia.label, count: resumen.cantidad });
+  protected descripcion(dia: { label: string; iso: string }, resumen: ReturnType<typeof resumenDelDia>): string {
+    const base = this.fachada.i18n.t('calendar.day.ariaLabel', { label: dia.label, count: resumen.cantidad });
+    const marcas = this.fachada.tarjetasDelDia(dia.iso).map((marca) => this.fachada.etiquetaDeTarjeta(marca));
+    return [base, ...marcas].join('. ');
   }
 
   protected resumenDe(iso: string) {

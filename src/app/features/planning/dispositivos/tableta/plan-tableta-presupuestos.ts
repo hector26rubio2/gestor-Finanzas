@@ -114,7 +114,7 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
                     aria-hidden="true"
                     ><fin-category-icon [icon]="fila.categoria.icon"
                   /></span>
-                  <span class="truncate text-base font-semibold" [attr.title]="fila.categoria.name">{{
+                  <span class="min-w-0 text-base leading-tight font-semibold break-words">{{
                     fila.categoria.name
                   }}</span>
                 </span>
@@ -141,7 +141,7 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
                       >{{ estado.porcentaje }} %</b
                     >
                   } @else {
-                    <span class="truncate text-sm text-muted-foreground">{{ b.i18n.t('budgets.noLimit') }}</span>
+                    <span class="text-sm leading-tight text-muted-foreground">{{ b.i18n.t('budgets.noLimit') }}</span>
                   }
                 </span>
               </button>
@@ -163,7 +163,7 @@ export class PlanTabletaPresupuestosComponent {
   readonly seleccionadaId = input<string | null>(null);
   readonly elegir = output<FilaDePresupuesto>();
   protected readonly columnas = () =>
-    'grid-cols-[minmax(0,1.3fr)_minmax(5.75rem,auto)_minmax(5.75rem,auto)_minmax(5.5rem,1fr)]';
+    'grid-cols-[minmax(0,1.3fr)_minmax(5.75rem,auto)_minmax(5.75rem,auto)_minmax(7rem,1fr)]';
   protected readonly nivelTotal = computed(() => {
     const { limite, gastado } = this.b.resumen();
     return estadoDelPresupuesto(gastado, limite).nivel;
