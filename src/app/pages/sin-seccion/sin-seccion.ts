@@ -12,7 +12,7 @@ import { I18nService } from '@core/i18n';
   templateUrl: './sin-seccion.html',
   host: {
     class:
-      'mx-auto mt-6 mb-0 grid max-w-[60ch] justify-items-start gap-3 rounded-card border border-border bg-card p-8 text-foreground min-[600px]:max-[1279.98px]:mt-10 min-[600px]:max-[1279.98px]:w-full min-[600px]:max-[1279.98px]:max-w-[30rem] min-[600px]:max-[1279.98px]:border-0 min-[600px]:max-[1279.98px]:shadow-card',
+      'mx-auto mt-6 mb-0 grid max-w-[60ch] justify-items-start gap-3 rounded-card border border-border bg-card p-8 text-foreground min-[600px]:max-[1279.98px]:mt-16 min-[600px]:max-[1279.98px]:w-full min-[600px]:max-[1279.98px]:max-w-[34rem] min-[600px]:max-[1279.98px]:justify-items-center min-[600px]:max-[1279.98px]:gap-4 min-[600px]:max-[1279.98px]:border-0 min-[600px]:max-[1279.98px]:p-10 min-[600px]:max-[1279.98px]:text-center min-[600px]:max-[1279.98px]:shadow-card',
   },
 })
 export class SinSeccionComponent {

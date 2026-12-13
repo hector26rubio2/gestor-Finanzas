@@ -100,7 +100,7 @@ function escribiendo(destino: EventTarget | null): boolean {
         (stateChange)="abierto.set($event === 'open')"
         [title]="i18n.t('command.title')"
         [description]="i18n.t('command.description')"
-        dialogContentClass="w-[min(40rem,calc(100vw-2rem))]"
+        [dialogContentClass]="anchoDelDialogo()"
       >
         <ng-container [ngTemplateOutlet]="contenido" />
       </hlm-command-dialog>
@@ -133,56 +133,94 @@ function escribiendo(destino: EventTarget | null): boolean {
             </p>
           }
           <div
-            hlmCommandList
-            [class]="movil() ? 'min-h-0 max-h-none flex-1 pb-[env(safe-area-inset-bottom)]' : 'max-h-[min(64vh,32rem)]'"
+            class="grid min-h-0"
+            [class]="conVistaPrevia() ? 'grid-cols-[minmax(0,1fr)_19rem]' : 'grid-cols-[minmax(0,1fr)]'"
           >
-            @for (grupo of grupos(); track grupo.id) {
-              @if (grupo.items.length) {
-                <hlm-command-group>
-                  <hlm-command-group-label>{{ grupo.label }}</hlm-command-group-label>
-                  @for (item of grupo.items; track item.id) {
-                    <button
-                      hlmCommandItem
-                      [value]="item.id"
-                      [class]="movil() ? 'min-h-12 gap-3 px-2' : ''"
-                      (selected)="elegir(item)"
-                    >
-                      @if (movil()) {
-                        <span
-                          data-slot="paleta-icono"
-                          class="grid size-9 flex-none place-items-center rounded-lg"
-                          [class]="grupo.tono"
-                        >
-                          <fin-icon [name]="item.icon" class="[--icon-size:18px]" />
-                        </span>
-                        <span class="line-clamp-2 min-w-0 flex-1 text-start text-sm">{{ item.label }}</span>
-                        @if (item.hint) {
-                          <span class="max-w-[40%] flex-none truncate text-xs text-muted-foreground">{{
-                            item.hint
-                          }}</span>
-                        }
-                      } @else {
-                        <fin-icon [name]="item.icon" />
-                        <span class="truncate">{{ item.label }}</span>
-                        @if (item.hint) {
-                          <span class="ms-auto truncate text-xs text-muted-foreground">{{ item.hint }}</span>
-                        }
-                        @if (item.atajo) {
+            <div
+              hlmCommandList
+              [class]="
+                movil() ? 'min-h-0 max-h-none flex-1 pb-[env(safe-area-inset-bottom)]' : 'max-h-[min(64vh,32rem)]'
+              "
+            >
+              @for (grupo of grupos(); track grupo.id) {
+                @if (grupo.items.length) {
+                  <hlm-command-group>
+                    <hlm-command-group-label>{{ grupo.label }}</hlm-command-group-label>
+                    @for (item of grupo.items; track item.id) {
+                      <button
+                        hlmCommandItem
+                        [value]="item.id"
+                        [class]="movil() ? 'min-h-12 gap-3 px-2' : tableta() ? 'min-h-12 gap-3 px-3 text-base' : ''"
+                        (selected)="elegir(item)"
+                      >
+                        @if (movil()) {
                           <span
-                            class="flex flex-none gap-1"
-                            [class.ms-auto]="!item.hint"
-                            [attr.aria-label]="i18n.t('command.shortcut', { keys: item.atajo })"
+                            data-slot="paleta-icono"
+                            class="grid size-9 flex-none place-items-center rounded-lg"
+                            [class]="grupo.tono"
                           >
-                            @for (tecla of item.atajo.split(' '); track $index) {
-                              <kbd hlmKbd class="uppercase">{{ tecla }}</kbd>
-                            }
+                            <fin-icon [name]="item.icon" class="[--icon-size:18px]" />
                           </span>
+                          <span class="line-clamp-2 min-w-0 flex-1 text-start text-sm">{{ item.label }}</span>
+                          @if (item.hint) {
+                            <span class="max-w-[40%] flex-none truncate text-xs text-muted-foreground">{{
+                              item.hint
+                            }}</span>
+                          }
+                        } @else {
+                          <fin-icon [name]="item.icon" />
+                          <span class="truncate">{{ item.label }}</span>
+                          @if (item.hint) {
+                            <span class="ms-auto truncate text-xs text-muted-foreground">{{ item.hint }}</span>
+                          }
+                          @if (item.atajo) {
+                            <span
+                              class="flex flex-none gap-1"
+                              [class.ms-auto]="!item.hint"
+                              [attr.aria-label]="i18n.t('command.shortcut', { keys: item.atajo })"
+                            >
+                              @for (tecla of item.atajo.split(' '); track $index) {
+                                <kbd hlmKbd class="uppercase">{{ tecla }}</kbd>
+                              }
+                            </span>
+                          }
                         }
-                      }
-                    </button>
-                  }
-                </hlm-command-group>
+                      </button>
+                    }
+                  </hlm-command-group>
+                }
               }
+            </div>
+            @if (conVistaPrevia()) {
+              <aside
+                class="grid content-start gap-3 border-s border-border p-5"
+                data-slot="paleta-vista-previa"
+                [attr.aria-label]="i18n.t('command.preview.label')"
+              >
+                @if (activo(); as elegido) {
+                  <span class="grid size-14 place-items-center rounded-2xl" [class]="elegido.tono" aria-hidden="true">
+                    <fin-icon [name]="elegido.item.icon" class="[--icon-size:28px]" />
+                  </span>
+                  <h3 class="text-lg leading-tight font-bold break-words">{{ elegido.item.label }}</h3>
+                  <p class="text-sm text-muted-foreground">{{ elegido.grupo }}</p>
+                  @if (elegido.item.hint) {
+                    <p class="text-base font-semibold break-words tabular-nums">{{ elegido.item.hint }}</p>
+                  }
+                  @if (elegido.item.atajo) {
+                    <p
+                      class="flex items-center gap-1"
+                      [attr.aria-label]="i18n.t('command.shortcut', { keys: elegido.item.atajo })"
+                    >
+                      @for (tecla of elegido.item.atajo.split(' '); track $index) {
+                        <kbd hlmKbd class="uppercase">{{ tecla }}</kbd>
+                      }
+                    </p>
+                  }
+                  <p class="text-sm text-muted-foreground">{{ i18n.t('command.preview.open') }}</p>
+                } @else {
+                  <p class="text-sm text-muted-foreground">{{ i18n.t('command.preview.empty') }}</p>
+                }
+              </aside>
             }
           </div>
           @if (!movil()) {
@@ -212,6 +250,16 @@ export class CommandPaletteComponent {
   private readonly servicio = inject(CommandPaletteService);
   private readonly pantalla = inject(Pantalla);
   readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
+  readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
+  readonly horizontal = computed(() => this.pantalla.orientacion() === 'horizontal');
+  readonly conVistaPrevia = computed(() => this.tableta() && this.horizontal());
+  readonly anchoDelDialogo = computed(() => {
+    if (!this.tableta()) return 'w-[min(40rem,calc(100vw-2rem))]';
+    return this.horizontal()
+      ? 'w-[min(58rem,calc(100vw-2rem))] max-w-none sm:max-w-none'
+      : 'w-[min(44rem,calc(100vw-2rem))] max-w-none sm:max-w-none';
+  });
+  readonly activoId = signal<string | null>(null);
   readonly abierto = this.servicio.abierto;
   readonly buscado = signal('');
 
@@ -235,6 +283,17 @@ export class CommandPaletteComponent {
     });
     effect(() => {
       if (this.abierto()) untracked(() => this.buscado.set(''));
+    });
+    effect((alLimpiar) => {
+      const comando = this.comando();
+      if (!comando) {
+        untracked(() => this.activoId.set(null));
+        return;
+      }
+      const suscripcion = comando.keyManager.change.subscribe(() =>
+        this.activoId.set(comando.keyManager.activeItem?.value() ?? null),
+      );
+      alLimpiar(() => suscripcion.unsubscribe());
     });
   }
 
@@ -414,6 +473,15 @@ export class CommandPaletteComponent {
   private filtrar(items: readonly Comando[], limite = Infinity): Comando[] {
     return items.filter((item) => this.coincide(item)).slice(0, limite);
   }
+  readonly activo = computed(() => {
+    const id = this.activoId();
+    if (!id) return null;
+    for (const grupo of this.grupos()) {
+      const item = grupo.items.find((candidato) => candidato.id === id);
+      if (item) return { item, grupo: grupo.label, tono: grupo.tono };
+    }
+    return null;
+  });
   readonly hayResultados = computed(() => this.grupos().some((grupo) => grupo.items.length > 0));
   readonly grupos = computed(() => {
     const hayTexto = this.buscado().trim().length > 0;

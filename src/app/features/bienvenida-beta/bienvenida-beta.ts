@@ -4,6 +4,7 @@ import { I18nService } from '@core/i18n';
 import { P } from '@core/session';
 import { AppStore, CAPABILITIES } from '@core/state';
 import { HojaComponent } from '@ui/hoja';
+import { OverlayComponent } from '@ui/overlay';
 import { IconComponent } from '@ui/icon/icon';
 import { Pantalla } from '@ui/pantalla';
 
@@ -27,7 +28,7 @@ function recordarEntendida(clave: string): void {
 
 @Component({
   selector: 'fin-bienvenida-beta',
-  imports: [HlmButton, HojaComponent, IconComponent],
+  imports: [HlmButton, HojaComponent, IconComponent, OverlayComponent],
   templateUrl: './bienvenida-beta.html',
 })
 export class BienvenidaBetaComponent {
@@ -36,6 +37,7 @@ export class BienvenidaBetaComponent {
   readonly i18n = inject(I18nService);
   private readonly pantalla = inject(Pantalla);
   readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
+  readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
 
   private readonly clave = computed(() => `${CLAVE_BASE}.${this.store.user()?.id ?? ''}`);
   private readonly cerrada = signal(false);

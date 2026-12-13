@@ -18,6 +18,26 @@
     {{ i18n.t('beta.welcome.dismiss') }}
   </button>
 </fin-hoja>
+} @else if (tableta()) {
+<fin-overlay mode="modal" [title]="i18n.t('beta.welcome.title')" (closed)="entendido()">
+  <div data-testid="bienvenida-beta" class="grid justify-items-center gap-4 py-4 text-center">
+    <span class="grid size-16 place-items-center rounded-full bg-info-soft text-primary" aria-hidden="true">
+      <fin-icon name="eye" class="[--icon-size:32px]" />
+    </span>
+    <p class="max-w-prose text-lg">{{ i18n.t('beta.welcome.body') }}</p>
+    <p class="max-w-prose text-base text-muted-foreground">{{ i18n.t('beta.welcome.upgrade') }}</p>
+    <button
+      hlmBtn
+      type="button"
+      size="lg"
+      class="mt-2 min-h-12 min-w-48"
+      data-testid="bienvenida-beta-cerrar"
+      (click)="entendido()"
+    >
+      {{ i18n.t('beta.welcome.dismiss') }}
+    </button>
+  </div>
+</fin-overlay>
 } @else {
 <section
   role="note"
