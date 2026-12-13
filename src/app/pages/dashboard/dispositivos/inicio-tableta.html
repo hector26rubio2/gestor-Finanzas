@@ -58,144 +58,128 @@
     </div>
   </div>
   @if (f.enResumen()) {
-  <div class="flex min-w-0 flex-col gap-5" data-slot="resumen-tableta">
-    <div
-      class="grid grid-cols-1 items-stretch gap-5 min-[1024px]:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]"
-      data-slot="saldo-e-indicadores"
-    >
+  <div class="flex min-w-0 flex-col gap-5" data-slot="resumen-tableta" [attr.data-orientacion]="orientacion()">
+    @if (orientacion() === 'horizontal') {
+    <div class="grid grid-cols-12 items-start gap-5" data-slot="tablero-horizontal">
+      <div class="col-span-8 grid min-w-0 gap-5" data-slot="columna-principal">
+        @if (f.puedeVerSaldo()) {
+        <fin-inicio-tableta-saldo
+          [etiqueta]="f.i18n.t('home.totalBalance')"
+          [cifra]="cifra(f.store.available(), 1_000_000_000)"
+          [detalle]="f.periodo.periodLabel()"
+          [(oculto)]="cifrasOcultas"
+        />
+        } @if (f.visuales().flujo) {
+        <ng-container [ngTemplateOutlet]="flujo" />
+        }
+        <fin-inicio-tableta-recientes [cantidad]="6" />
+        <ng-container [ngTemplateOutlet]="graficasSecundarias" />
+      </div>
+      <aside class="col-span-4 grid min-w-0 gap-5" data-slot="columna-lateral">
+        @if (f.visuales().indicadores) { @if (f.cargandoSinDatos()) {
+        <fin-skeleton tipo="kpi" data-visual="indicadores" />
+        } @else {
+        <fin-inicio-tableta-indicadores modo="lista" />
+        } } @if (f.visuales().presupuestos) {
+        <fin-inicio-tableta-presupuestos />
+        } @if (f.visuales().agenda) {
+        <fin-inicio-tableta-proximos />
+        } @if (f.visuales().deudores) {
+        <fin-inicio-tableta-personas />
+        } @if (f.visuales().tarjetas) {
+        <fin-resumen-tarjetas data-visual="tarjetas" />
+        }
+      </aside>
+    </div>
+    } @else {
+    <div class="grid min-w-0 gap-5" data-slot="tablero-vertical">
       @if (f.puedeVerSaldo()) {
-      <fin-tarjeta-destacada
-        class="flex flex-col justify-center"
+      <fin-inicio-tableta-saldo
         [etiqueta]="f.i18n.t('home.totalBalance')"
         [cifra]="cifra(f.store.available(), 1_000_000_000)"
+        [detalle]="f.periodo.periodLabel()"
         [(oculto)]="cifrasOcultas"
       />
       } @if (f.visuales().indicadores) { @if (f.cargandoSinDatos()) {
       <fin-skeleton tipo="kpi" data-visual="indicadores" />
       } @else {
-      <div class="grid grid-cols-2 gap-3 min-[900px]:grid-cols-4 min-[1024px]:grid-cols-2" data-visual="indicadores">
-        @if (f.verKpis().ingresos) {
-        <fin-indicador
-          icono="arrowDown"
-          tono="exito"
-          disposicion="apilada"
-          [etiqueta]="f.i18n.t('summary.kpi.income')"
-          [valor]="cifra(f.income())"
-          [serie]="f.serieDeIngresos()"
-          [variacion]="f.cambioDeIngresos()"
-          [comparacion]="f.i18n.t('summary.kpi.vsPrevious')"
-        />
-        } @if (f.verKpis().gastos) {
-        <fin-indicador
-          icono="arrowUp"
-          tono="peligro"
-          disposicion="apilada"
-          [etiqueta]="f.i18n.t('summary.kpi.expense')"
-          [valor]="cifra(f.expense())"
-          [serie]="f.serieDeGastos()"
-          [variacion]="f.cambioDeGastos()"
-          [subirEsBueno]="false"
-          [comparacion]="f.i18n.t('summary.kpi.vsPrevious')"
-        />
-        } @if (f.verKpis().balance) {
-        <fin-indicador
-          icono="savings"
-          disposicion="apilada"
-          [etiqueta]="f.i18n.t('summary.kpi.net')"
-          [valor]="cifra(f.net())"
-          [serie]="f.serieDelNeto()"
-          [variacion]="f.cambioDelNeto()"
-          [comparacion]="f.i18n.t('summary.kpi.vsPrevious')"
-        />
-        <fin-indicador
-          icono="percent"
-          tono="aviso"
-          disposicion="apilada"
-          [etiqueta]="f.i18n.t('summary.kpi.savings')"
-          [valor]="f.tasaDeAhorro() === null ? '—' : f.tasaDeAhorro() + ' %'"
-          [variacion]="f.cambioDeLaTasa()"
-          [comparacion]="f.i18n.t('summary.kpi.vsPrevious')"
-        />
+      <fin-inicio-tableta-indicadores modo="mosaicos" />
+      } } @if (f.visuales().flujo) {
+      <ng-container [ngTemplateOutlet]="flujo" />
+      }
+      <div class="grid grid-cols-2 items-stretch gap-5 [&>*]:h-full" data-slot="widgets-tableta">
+        <fin-inicio-tableta-recientes [cantidad]="5" [completa]="false" />
+        @if (f.visuales().presupuestos) {
+        <fin-inicio-tableta-presupuestos />
+        } @if (f.visuales().agenda) {
+        <fin-inicio-tableta-proximos />
+        } @if (f.visuales().deudores) {
+        <fin-inicio-tableta-personas />
+        } @if (f.visuales().tarjetas) {
+        <fin-resumen-tarjetas class="col-span-2" data-visual="tarjetas" />
         }
       </div>
-      } }
+      <ng-container [ngTemplateOutlet]="graficasSecundarias" />
     </div>
-    <div class="grid grid-cols-1 items-start gap-5 min-[1024px]:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
-      @if (paginasDeResumen().length) {
-      <fin-carrusel-paginas
-        data-slot="carrusel-graficas"
-        [ariaLabel]="f.i18n.t('dashboard.view.charts')"
-        [etiquetas]="paginasDeResumen()"
-      >
-        @if (f.visuales().flujo) {
-        <section finPagina data-visual="flujo">
-          @if (f.cargandoSinDatos()) {
-          <fin-skeleton tipo="grafica" />
-          } @else {
-          <fin-chart-card
-            [title]="f.tituloDelFlujo()"
-            [description]="f.i18n.t('summary.flow.description')"
-            [option]="f.graficaDelFlujo()"
-            [hasData]="f.flujoConDatos()"
-            [empty]="f.i18n.t('summary.flow.empty')"
-            [height]="f.tramos().length > 0 ? 260 : 120"
-          />
-          }
-        </section>
-        } @if (f.visuales().categorias) {
-        <section finPagina data-visual="categorias">
-          @if (f.cargandoSinDatos()) {
-          <fin-skeleton tipo="lista" />
-          } @else {
-          <div class="grid h-full gap-2 rounded-card border border-border bg-card p-4 shadow-card">
-            <h2 class="text-sm font-bold">{{ f.i18n.t('summary.categories.title') }}</h2>
-            @if (f.categoryDistribution().length) {
-            <fin-chart
-              [option]="f.graficaDeCategorias()"
-              [height]="170"
-              [ariaLabel]="f.i18n.t('summary.categories.title')"
-              (pick)="f.datos.alternarCategoria($event)"
-            />
-            }
-            <div class="max-h-28 overflow-y-auto">
-              <fin-category-list
-                [items]="f.categoryDistribution()"
-                [selected]="f.globalCategory()"
-                [emptyText]="f.i18n.t('dashboard.widget.categories.empty')"
-                [ariaLabel]="f.i18n.t('dashboard.category.list.ariaLabel')"
-                (pick)="f.datos.alternarCategoria($event)"
-              />
-            </div>
-          </div>
-          }
-        </section>
-        } @if (f.puedeVerTendencia()) {
-        <section finPagina data-visual="tendencia">
-          <fin-chart-card
-            [title]="f.i18n.t('dashboard.widget.trend.title')"
-            [option]="f.tendenciaOption()"
-            [hasData]="f.tendenciaConDatos()"
-            [empty]="f.i18n.t('dashboard.widget.trend.empty')"
-            [height]="f.timeline().length > 0 ? 260 : 120"
-          />
-        </section>
-        }
-      </fin-carrusel-paginas>
-      }
-      <fin-inicio-recientes-lista [cantidad]="6" />
-    </div>
-    <div class="grid grid-cols-2 items-stretch gap-5 [&>*]:h-full" data-slot="detalles-tableta">
-      @if (f.visuales().tarjetas) {
-      <fin-resumen-tarjetas data-visual="tarjetas" />
-      } @if (f.visuales().presupuestos) {
-      <fin-inicio-presupuestos />
-      } @if (f.visuales().deudores) {
-      <fin-resumen-deudores data-visual="deudores" />
-      } @if (f.visuales().agenda) {
-      <fin-resumen-agenda data-visual="agenda" />
-      }
-    </div>
+    }
   </div>
+  <ng-template #flujo>
+    @if (f.cargandoSinDatos()) {
+    <fin-skeleton tipo="grafica" data-visual="flujo" />
+    } @else {
+    <fin-chart-card
+      data-visual="flujo"
+      [plana]="true"
+      [title]="f.tituloDelFlujo()"
+      [description]="f.i18n.t('summary.flow.description')"
+      [option]="f.graficaDelFlujo()"
+      [hasData]="f.flujoConDatos()"
+      [empty]="f.i18n.t('summary.flow.empty')"
+      [height]="f.tramos().length > 0 ? 340 : 140"
+    />
+    }
+  </ng-template>
+  <ng-template #graficasSecundarias>
+    @if (f.visuales().categorias || f.puedeVerTendencia()) {
+    <div class="grid grid-cols-2 items-start gap-5" data-slot="graficas-secundarias">
+      @if (f.visuales().categorias) {
+      <section class="grid h-full content-start gap-3 rounded-card bg-card p-5 shadow-card" data-visual="categorias">
+        <h2 class="text-base font-bold">{{ f.i18n.t('summary.categories.title') }}</h2>
+        @if (f.cargandoSinDatos()) {
+        <fin-skeleton tipo="lista" />
+        } @else { @if (f.categoryDistribution().length) {
+        <fin-chart
+          [option]="f.graficaDeCategorias()"
+          [height]="200"
+          [ariaLabel]="f.i18n.t('summary.categories.title')"
+          (pick)="f.datos.alternarCategoria($event)"
+        />
+        }
+        <div class="max-h-40 overflow-y-auto">
+          <fin-category-list
+            [items]="f.categoryDistribution()"
+            [selected]="f.globalCategory()"
+            [emptyText]="f.i18n.t('dashboard.widget.categories.empty')"
+            [ariaLabel]="f.i18n.t('dashboard.category.list.ariaLabel')"
+            (pick)="f.datos.alternarCategoria($event)"
+          />
+        </div>
+        }
+      </section>
+      } @if (f.puedeVerTendencia()) {
+      <fin-chart-card
+        data-visual="tendencia"
+        [plana]="true"
+        [title]="f.i18n.t('dashboard.widget.trend.title')"
+        [option]="f.tendenciaOption()"
+        [hasData]="f.tendenciaConDatos()"
+        [empty]="f.i18n.t('dashboard.widget.trend.empty')"
+        [height]="f.timeline().length > 0 ? 280 : 120"
+      />
+      }
+    </div>
+    }
+  </ng-template>
   } @else {
   <div class="flex min-w-0 flex-col gap-4" data-slot="explorar-tableta">
     <fin-selector-de-tableros data-tour="tableros-selector" (elegido)="f.cambiarVista('tablero')" />

@@ -60,6 +60,15 @@ const ESCENAS = {
   'detalle-movimiento': async (pagina) => {
     await pagina.locator('[data-slot="fila-de-movimiento"]').first().click();
   },
+  'movimiento-seleccionado': async (pagina) => {
+    await pagina.locator('[data-slot="fila-de-movimiento"]').nth(1).click();
+    await pagina.keyboard.press('ArrowDown');
+  },
+  'filtros-abiertos': async (pagina) => {
+    const boton = pagina.locator('[data-slot="abrir-filtros"]').first();
+    if (await boton.count()) await boton.click();
+    else await pagina.locator('[data-slot="opcion-de-filtro"]').nth(5).click();
+  },
   filtros: async (pagina) => {
     await pagina.locator('[data-slot="abrir-filtros"]').first().click();
   },

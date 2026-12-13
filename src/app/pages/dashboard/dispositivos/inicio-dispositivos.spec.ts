@@ -8,7 +8,7 @@ import { P, RUNTIME_CONFIG } from '@core/session';
 import { AppStore } from '@core/state';
 import type { Account, Movement } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
-import { Dispositivo, Pantalla, TamanoDePantalla, dispositivoDe } from '@ui/pantalla';
+import { Dispositivo, Pantalla, TamanoDePantalla, dispositivoDe, orientacionDe } from '@ui/pantalla';
 import { todayIso } from '@core/utils';
 import { HeaderActionsService } from '@shared/header-actions.service';
 import { DashboardComponent } from '../dashboard';
@@ -50,7 +50,13 @@ const movimiento = (id: string, cambios: Partial<Movement> = {}): Movement => ({
   ...cambios,
 });
 
-async function montar(tamano: TamanoDePantalla, permisos: string[] = TODOS, vista = '', conRecientes = false) {
+async function montar(
+  tamano: TamanoDePantalla,
+  permisos: string[] = TODOS,
+  vista = '',
+  conRecientes = false,
+  apaisado = false,
+) {
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'https://api.example.test' };
   TestBed.resetTestingModule();
   const parametros = vista ? { vista } : {};
@@ -59,7 +65,11 @@ async function montar(tamano: TamanoDePantalla, permisos: string[] = TODOS, vist
       provideRouter([]),
       {
         provide: Pantalla,
-        useValue: { tamano: signal(tamano), dispositivo: signal<Dispositivo>(dispositivoDe(tamano)) },
+        useValue: {
+          tamano: signal(tamano),
+          dispositivo: signal<Dispositivo>(dispositivoDe(tamano)),
+          orientacion: signal(orientacionDe(tamano, apaisado)),
+        },
       },
       { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } },
       {
@@ -211,7 +221,7 @@ describe('Inicio por dispositivo', () => {
       if (boton.querySelector('span.rounded-full') || boton.closest('fin-selector-periodo')) continue;
       expect(boton.className).not.toContain('rounded-full');
     }
-    expect(raiz.innerHTML).toContain('grid-cols-[minmax(0,5fr)_minmax(0,4fr)]');
+    expect(ranura(raiz, 'tablero-vertical')).not.toBeNull();
   });
 
   it('tableta: Personalizar comparte fila con el segmentado Resumen/Explorar', async () => {
@@ -250,28 +260,58 @@ describe('Inicio por dispositivo', () => {
     expect(TestBed.inject(HeaderActionsService).accionMovil()).toBeNull();
   });
 
-  it.each<TamanoDePantalla>(['medio', 'amplio'])(
-    'tableta (%s): saldo con indicadores y dos paneles',
-    async (tamano) => {
-      const { raiz } = await montar(tamano);
-      expect(ranura(raiz, 'inicio-tableta')).not.toBeNull();
-      expect(ranura(raiz, 'saldo-e-indicadores')).not.toBeNull();
-      expect(raiz.querySelectorAll('[data-visual=indicadores] fin-indicador')).toHaveLength(4);
-      expect(ranura(raiz, 'carrusel-graficas')).not.toBeNull();
-      expect(ranura(raiz, 'recientes-lista')).not.toBeNull();
-      expect(visuales(raiz)).toEqual(
-        expect.arrayContaining([
-          'indicadores',
-          'flujo',
-          'categorias',
-          'tarjetas',
-          'presupuestos',
-          'deudores',
-          'agenda',
-        ]),
-      );
+  it('tableta vertical: saldo, cuatro mosaicos, gráfica ancha y rejilla de widgets sin carrusel', async () => {
+    const { raiz } = await montar('medio');
+    expect(ranura(raiz, 'inicio-tableta')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="resumen-tableta"]')?.getAttribute('data-orientacion')).toBe('vertical');
+    expect(ranura(raiz, 'tablero-vertical')).not.toBeNull();
+    expect(ranura(raiz, 'tablero-horizontal')).toBeNull();
+    expect(ranura(raiz, 'saldo-tableta')).not.toBeNull();
+    expect(raiz.querySelectorAll('[data-slot="indicadores-tableta"] li')).toHaveLength(4);
+    expect(raiz.querySelector('fin-indicador')).toBeNull();
+    expect(ranura(raiz, 'carrusel-graficas')).toBeNull();
+    expect(ranura(raiz, 'recientes-lista')).toBeNull();
+    expect(ranura(raiz, 'widgets-tableta')).not.toBeNull();
+    expect(visuales(raiz)).toEqual(
+      expect.arrayContaining(['indicadores', 'flujo', 'categorias', 'tarjetas', 'presupuestos', 'deudores', 'agenda']),
+    );
+  });
+
+  it.each<[TamanoDePantalla, boolean]>([
+    ['amplio', false],
+    ['medio', true],
+  ])(
+    'tableta horizontal (%s, apaisado=%s): columna principal de 8 y lateral de 4 sin carrusel',
+    async (tamano, apaisado) => {
+      const { raiz } = await montar(tamano, TODOS, '', true, apaisado);
+      expect(ranura(raiz, 'tablero-horizontal')).not.toBeNull();
+      expect(ranura(raiz, 'tablero-vertical')).toBeNull();
+      const principal = ranura(raiz, 'columna-principal')!;
+      const lateral = ranura(raiz, 'columna-lateral')!;
+      expect(principal.className).toContain('col-span-8');
+      expect(lateral.className).toContain('col-span-4');
+      expect(principal.querySelector('[data-slot="saldo-tableta"]')).not.toBeNull();
+      expect(principal.querySelector('[data-visual="flujo"]')).not.toBeNull();
+      expect(principal.querySelector('[role="table"]')).not.toBeNull();
+      expect(lateral.querySelectorAll('[data-slot="indicadores-tableta"] li')).toHaveLength(4);
+      expect(lateral.querySelector('[data-visual="presupuestos"]')).not.toBeNull();
+      expect(lateral.querySelector('[data-visual="agenda"]')).not.toBeNull();
+      expect(lateral.querySelector('[data-visual="deudores"]')).not.toBeNull();
+      expect(ranura(raiz, 'carrusel-graficas')).toBeNull();
     },
   );
+
+  it('tableta horizontal: la tabla de recientes tiene cuatro columnas con cabecera', async () => {
+    const { raiz } = await montar('amplio', TODOS, '', true);
+    const cabeceras = raiz.querySelectorAll('[data-slot="tabla-de-recientes"] [role="columnheader"]');
+    expect(cabeceras).toHaveLength(4);
+    expect(raiz.querySelectorAll('[data-slot="fila-de-reciente"]').length).toBeGreaterThan(0);
+  });
+
+  it('tableta vertical: los recientes son una tabla de dos columnas', async () => {
+    const { raiz } = await montar('medio', TODOS, '', true);
+    expect(raiz.querySelectorAll('[data-slot="tabla-de-recientes"] [role="columnheader"]')).toHaveLength(2);
+  });
 
   it('escritorio: cuatro indicadores, flujo y categorías, tabla densa y pestañas', async () => {
     const { raiz } = await montar('expandido');
