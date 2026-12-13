@@ -42,8 +42,34 @@ La tableta no es el móvil con más ancho ni el escritorio encogido. Cada vista 
 
 ## Movimientos
 
-- Horizontal: tres zonas como Mail de iPad. Barra lateral de filtros persistente de unos 240 px (periodo, tipo, cuentas y categorías como listas con checks), lista central agrupada por día con filas densas de dos líneas y columnas alineadas (importe a la derecha; cuenta y categoría en la segunda línea) y panel de detalle persistente de unos 380 px con el movimiento seleccionado o, sin selección, el resumen del periodo. Acciones: editar, duplicar, eliminar. Selección con ↑/↓ y foco visible; lista con `aria-selected`; detalle como región con `aria-label`.
+- Horizontal: tres zonas como Mail de iPad. Barra lateral de filtros persistente de unos 240 px (a partir de 1180 px; entre 1024 y 1179 px se pliega a un riel de iconos de 44 px —periodo, tipo, cuenta y categoría— y cada icono abre su filtro en un popover, para dar ancho a la lista) (periodo, tipo, cuentas y categorías como listas con checks), lista central agrupada por día con filas densas de dos líneas y columnas alineadas (importe a la derecha; cuenta y categoría en la segunda línea) y panel de detalle persistente de unos 380 px con el movimiento seleccionado o, sin selección, el resumen del periodo. Acciones: editar, duplicar, eliminar. Selección con ↑/↓ y foco visible; lista con `aria-selected`; detalle como región con `aria-label`.
 - Vertical: banda de resumen del periodo arriba (ingresos, gastos, neto), lista a ancho completo, fila de segmentados más botón Filtros que abre un popover anclado (no hoja inferior). Al tocar un movimiento se abre un panel lateral derecho de 420 px.
+
+## Inicio: Explorar
+
+- Indicadores en rejilla densa: 4 por fila en horizontal y 3 en vertical (al personalizar vuelve la rejilla de edición). Sin carrusel: todos los widgets del tablero en rejilla de 3 columnas (horizontal) o 2 (vertical).
+- Horizontal: fila superior con comparativos y recientes; vertical: widgets arriba y comparativos con recientes debajo.
+- Filtros: popover anclado al botón Filtros. Personalizar: panel lateral de 420 px; en horizontal el contenido cede el ancho (sin velo), en vertical lleva velo y Esc cierra.
+
+## Cuentas
+
+- Horizontal: banda superior (saldo total e indicadores), lista maestra de 22 rem agrupada por tipo con subtotal y detalle persistente a la derecha: saldo grande, gráfica de saldo reciente, tabla de últimos movimientos y acciones (abonar, ver extracto). Se elige la primera cuenta al entrar y la selección se conserva al rotar.
+- Vertical: rejilla de tarjetas de cuenta en 2 columnas por tipo (con barra de uso del cupo en tarjetas de crédito) y panel lateral de 420 px al tocar.
+
+## Calendario
+
+- Horizontal: mes grande a la izquierda con ingresos y gastos compactados en cada celda y marca de corte o pago de tarjeta; agenda del día seleccionado persistente a la derecha (resumen del día, movimientos, obligaciones, recurrentes).
+- Vertical: mes alto arriba y agenda debajo. Barra propia: flechas, título, Hoy, segmentado de vistas e ir a fecha. Las vistas día, semana y año reutilizan sus cuerpos.
+
+## Personas y deudas
+
+- Horizontal: lista de personas con saldo (22 rem) y ficha persistente: tres saldos, tabla de deudas con pendiente, progreso de cuotas, historial de abonos y botón Abonar.
+- Vertical: lista completa con estado de pago en columna y la ficha en panel lateral de 420 px.
+
+## Patrimonio
+
+- Horizontal: columna izquierda de 21 rem con patrimonio neto, composición (anillo y leyenda) y costo contra valor; columna derecha con tabla de activos (la columna de costo aparece desde 1180 px) y detalle persistente debajo.
+- Vertical: resumen arriba, composición y costo contra valor en dos columnas, tabla de activos a lo ancho y detalle en panel lateral de 420 px.
 
 ## Reglas
 
