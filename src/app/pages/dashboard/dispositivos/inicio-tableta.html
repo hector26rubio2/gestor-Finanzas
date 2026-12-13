@@ -1,4 +1,4 @@
-<div class="flex min-w-0 flex-col gap-5 [&>:empty]:hidden">
+<div class="flex min-w-0 flex-col gap-5 [&>:empty]:hidden" [class]="panelEnFlujo() ? 'min-[1024px]:pe-[27rem]' : ''">
   <h1 class="sr-only">{{ f.i18n.t('dashboard.greeting', { name: f.store.user()?.name?.split(' ')?.[0] ?? '' }) }}</h1>
   <fin-bienvenida-beta />
   <fin-inicio-avisos />
@@ -38,23 +38,35 @@
         [seleccion]="f.seleccionDePeriodo()"
         (seleccionChange)="f.cambiarSeleccionDePeriodo($event)"
       />
-      <button
-        hlmBtn
-        variant="outline"
-        type="button"
-        class="h-11 shrink-0 rounded-lg px-3 max-[899px]:w-11 max-[899px]:px-0 min-[900px]:px-4"
-        data-slot="abrir-filtros"
-        data-tour="dashboard-filtros"
-        [attr.title]="f.i18n.t('dashboard.filters.open')"
-        (click)="f.abrirHoja('filtros')"
-      >
-        <fin-icon name="filter" /><span class="max-[899px]:sr-only">{{ f.i18n.t('dashboard.filters.open') }}</span> @if
-        (f.filtrosActivos()) {
-        <span class="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground"
-          >{{ f.filtrosActivos() }}</span
+      <hlm-popover align="end">
+        <button
+          hlmPopoverTrigger
+          hlmBtn
+          variant="outline"
+          type="button"
+          class="h-11 shrink-0 rounded-lg px-3 max-[899px]:w-11 max-[899px]:px-0 min-[900px]:px-4"
+          data-slot="abrir-filtros"
+          data-tour="dashboard-filtros"
+          aria-haspopup="dialog"
+          [attr.title]="f.i18n.t('dashboard.filters.open')"
         >
-        }
-      </button>
+          <fin-icon name="filter" /><span class="max-[899px]:sr-only">{{ f.i18n.t('dashboard.filters.open') }}</span>
+          @if (f.filtrosActivos()) {
+          <span class="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground"
+            >{{ f.filtrosActivos() }}</span
+          >
+          }
+        </button>
+        <div
+          *hlmPopoverPortal="let ctx"
+          hlmPopoverContent
+          class="w-[min(22rem,calc(100vw-1.5rem))] max-h-[min(36rem,calc(100dvh-8rem))] overflow-y-auto p-4"
+          data-slot="popover-de-filtros"
+          [attr.aria-label]="f.i18n.t('dashboard.filters.open')"
+        >
+          <fin-inicio-filtros class="grid gap-3" [conEtiquetas]="true" />
+        </div>
+      </hlm-popover>
     </div>
   </div>
   @if (f.enResumen()) {
@@ -108,17 +120,20 @@
       <ng-container [ngTemplateOutlet]="flujo" />
       }
       <div
-        class="grid grid-cols-[minmax(0,1fr)] items-stretch gap-5 min-[680px]:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:h-full"
+        class="grid grid-cols-[minmax(0,1fr)] items-stretch gap-5 min-[680px]:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]"
         data-slot="widgets-tableta"
       >
-        <fin-inicio-tableta-recientes [cantidad]="5" [completa]="false" />
-        @if (f.visuales().presupuestos) {
-        <fin-inicio-tableta-presupuestos />
-        } @if (f.visuales().agenda) {
-        <fin-inicio-tableta-proximos />
-        } @if (f.visuales().deudores) {
-        <fin-inicio-tableta-personas />
-        } @if (f.visuales().tarjetas) {
+        <fin-inicio-tableta-recientes class="h-full [&>section]:h-full" [cantidad]="8" [completa]="false" />
+        <div class="grid min-w-0 content-start gap-5" data-slot="widgets-apilados">
+          @if (f.visuales().presupuestos) {
+          <fin-inicio-tableta-presupuestos />
+          } @if (f.visuales().agenda) {
+          <fin-inicio-tableta-proximos />
+          } @if (f.visuales().deudores) {
+          <fin-inicio-tableta-personas />
+          }
+        </div>
+        @if (f.visuales().tarjetas) {
         <fin-resumen-tarjetas class="min-[680px]:col-span-2" data-visual="tarjetas" />
         }
       </div>
@@ -187,72 +202,27 @@
     }
   </ng-template>
   } @else {
-  <div class="flex min-w-0 flex-col gap-4" data-slot="explorar-tableta">
-    <fin-selector-de-tableros data-tour="tableros-selector" (elegido)="f.cambiarVista('tablero')" />
-    <fin-inicio-kpis />
-    <div class="grid grid-cols-[minmax(0,5fr)_minmax(0,4fr)] items-start gap-4">
-      @if (widgetsDelTablero().length) {
-      <fin-carrusel-paginas
-        data-slot="carrusel-tablero"
-        [ariaLabel]="f.i18n.t('dashboard.view.boardCharts')"
-        [etiquetas]="etiquetasDelTablero()"
-      >
-        @for (widget of widgetsDelTablero(); track widget.id) {
-        <section
-          finPagina
-          class="grid min-h-80 content-start gap-2 rounded-card border border-border bg-card p-4 shadow-card"
-        >
-          <header class="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 class="min-w-0 truncate text-sm font-bold">{{ widget.title }}</h2>
-            @if (f.customizing()) {
-            <div class="flex flex-wrap items-center gap-2">
-              <fin-inicio-widget-controles [widget]="widget" />
-            </div>
-            }
-          </header>
-          @if (widget.type === 'categories' && !f.customizing()) {
-          <fin-inicio-categoria-local />
-          } @defer (on idle) {
-          <div class="flex h-80 min-h-0 flex-col overflow-auto">
-            <fin-inicio-widget-cuerpo [widget]="widget" />
-          </div>
-          } @placeholder {
-          <fin-skeleton tipo="grafica" />
-          }
-        </section>
-        }
-      </fin-carrusel-paginas>
-      }
-      <div class="grid min-w-0 gap-4">
-        @if (f.hayComparativos()) {
-        <fin-comparativos [datos]="f.datos" />
-        }
-        <fin-inicio-recientes-lista [cantidad]="6" />
-      </div>
-    </div>
-  </div>
+  <fin-inicio-tableta-explorar />
   } }
 </div>
 
-<fin-hoja
-  [titulo]="f.i18n.t('dashboard.filters.open')"
-  [abierta]="f.hoja() === 'filtros'"
-  (abiertaChange)="alCambiarHoja($event, 'filtros')"
+@if (f.hoja() === 'personalizar') { @if (orientacion() === 'vertical') {
+<div
+  class="fixed inset-0 z-40 bg-foreground/30"
+  data-slot="velo-del-panel"
+  aria-hidden="true"
+  (click)="terminarPersonalizacion()"
+></div>
+}
+<aside
+  tabindex="-1"
+  class="fixed inset-y-0 end-0 z-50 w-[420px] max-w-full overflow-y-auto bg-card p-6 shadow-card outline-none"
+  data-slot="panel-lateral"
+  [attr.aria-label]="f.i18n.t('dashboard.customize.sheetTitle')"
+  (keydown.escape)="terminarPersonalizacion()"
 >
-  <fin-inicio-filtros class="grid grid-cols-2 gap-3" />
-</fin-hoja>
-
-<fin-hoja
-  [titulo]="f.i18n.t('dashboard.customize.sheetTitle')"
-  [abierta]="f.hoja() === 'personalizar'"
-  (abiertaChange)="alCambiarHoja($event, 'personalizar')"
->
-  <div class="grid gap-3">
-    <fin-inicio-personalizar data-tour="dashboard-panel" class="flex flex-wrap gap-2" />
-    <button hlmBtn type="button" class="h-11 rounded-lg" (click)="f.customizing.set(false); f.cerrarHoja()">
-      {{ f.i18n.t('dashboard.customize.done') }}
-    </button>
-  </div>
-</fin-hoja>
+  <fin-inicio-tableta-personalizar (terminar)="terminarPersonalizacion()" />
+</aside>
+}
 
 <fin-inicio-overlays />

@@ -232,6 +232,20 @@ describe('Inicio por dispositivo', () => {
     expect(personalizar?.parentElement).toBe(segmentado?.parentElement);
   });
 
+  it.each<[TamanoDePantalla, boolean, string]>([
+    ['medio', false, 'vertical'],
+    ['amplio', false, 'horizontal'],
+  ])('tableta %s: Explorar es propio de tableta (%s) sin carrusel ni hoja', async (tamano, apaisado, orientacion) => {
+    const { raiz } = await montar(tamano, TODOS, 'tablero', true, apaisado);
+    const explorar = ranura(raiz, 'explorar-tableta');
+    expect(explorar?.getAttribute('data-orientacion')).toBe(orientacion);
+    expect(ranura(raiz, 'explorar-widgets')).not.toBeNull();
+    expect(ranura(raiz, 'explorar-lateral')).not.toBeNull();
+    expect(ranura(raiz, 'carrusel-tablero')).toBeNull();
+    expect(raiz.querySelector('fin-hoja')).toBeNull();
+    expect(raiz.querySelector('[data-slot=abrir-filtros]')?.getAttribute('aria-haspopup')).toBe('dialog');
+  });
+
   it('móvil: los filtros y lo secundario van a hojas', async () => {
     const { raiz } = await montar('compacto');
     expect(raiz.querySelector('[data-slot=abrir-filtros]')).not.toBeNull();
@@ -272,6 +286,7 @@ describe('Inicio por dispositivo', () => {
     expect(ranura(raiz, 'carrusel-graficas')).toBeNull();
     expect(ranura(raiz, 'recientes-lista')).toBeNull();
     expect(ranura(raiz, 'widgets-tableta')).not.toBeNull();
+    expect(ranura(raiz, 'widgets-apilados')?.querySelectorAll('[data-visual]').length).toBeGreaterThanOrEqual(3);
     expect(visuales(raiz)).toEqual(
       expect.arrayContaining(['indicadores', 'flujo', 'categorias', 'tarjetas', 'presupuestos', 'deudores', 'agenda']),
     );

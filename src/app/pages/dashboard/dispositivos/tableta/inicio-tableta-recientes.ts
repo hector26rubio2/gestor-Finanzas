@@ -76,11 +76,9 @@ import { DashboardFachada, FilaReciente } from '../../dashboard-fachada';
                       [disabled]="!f.puedeAbrirDetalle()"
                       (click)="$event.stopPropagation(); f.abrirMovimiento(fila.id)"
                     >
-                      <span
-                        class="text-base font-semibold"
-                        [class]="completa() ? 'truncate' : 'line-clamp-2 break-words'"
-                        >{{ fila.description }}</span
-                      >
+                      <span class="truncate text-base font-semibold" [attr.title]="fila.description">{{
+                        fila.description
+                      }}</span>
                       <span class="truncate text-sm text-muted-foreground">{{
                         completa() ? fila.category : fechaCorta(fila.date) + ' · ' + fila.account
                       }}</span>
