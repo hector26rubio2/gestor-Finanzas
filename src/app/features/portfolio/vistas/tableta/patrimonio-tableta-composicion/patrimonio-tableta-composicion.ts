@@ -1,7 +1,7 @@
 import { Component, inject, input } from '@angular/core';
 import { ChartComponent } from '@ui/chart';
 import { EmptyStateComponent } from '@ui/empty-state';
-import { PortfolioFachada } from '../../portfolio-fachada';
+import { PortfolioFachada } from '../../../portfolio.fachada';
 
 @Component({
   selector: 'app-patrimonio-tableta-composicion',
@@ -30,7 +30,7 @@ import { PortfolioFachada } from '../../portfolio-fachada';
                 <span class="text-sm text-muted-foreground tabular-nums">{{
                   fachada.porcentaje(parte.porcentaje)
                 }}</span>
-                <strong class="min-w-[6.5rem] text-end tabular-nums">{{ fachada.store.money(parte.valor) }}</strong>
+                <strong class="min-w-[6.5rem] text-end tabular-nums">{{ fachada.dinero(parte.valor) }}</strong>
               </li>
             }
           </ul>

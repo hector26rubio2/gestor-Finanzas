@@ -1,15 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import type { Investment } from '@core/state';
-import { ponerAccionDeCabecera } from '@shared/header-actions.service';
 import { IconComponent } from '@ui/icon';
-import { Pantalla } from '@ui/pantalla';
 import { CIFRA_OCULTA, TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
-import { PatrimonioTabletaComposicionComponent } from './tableta/patrimonio-tableta-composicion';
-import { PatrimonioTabletaCostoValorComponent } from './tableta/patrimonio-tableta-costo-valor';
-import { PatrimonioTabletaDetalleComponent } from './tableta/patrimonio-tableta-detalle';
-import { PatrimonioTabletaTablaComponent } from './tableta/patrimonio-tableta-tabla';
-import { PortfolioFachada } from '../portfolio-fachada';
+import { PatrimonioTabletaComposicionComponent } from '../patrimonio-tableta-composicion/patrimonio-tableta-composicion';
+import { PatrimonioTabletaCostoValorComponent } from '../patrimonio-tableta-costo-valor/patrimonio-tableta-costo-valor';
+import { PatrimonioTabletaDetalleComponent } from '../patrimonio-tableta-detalle/patrimonio-tableta-detalle';
+import { PatrimonioTabletaTablaComponent } from '../patrimonio-tableta-tabla/patrimonio-tableta-tabla';
+import { PortfolioFachada } from '../../../portfolio.fachada';
 
 @Component({
   selector: 'app-portfolio-tableta',
@@ -23,8 +21,8 @@ import { PortfolioFachada } from '../portfolio-fachada';
     PatrimonioTabletaTablaComponent,
   ],
   template: `
-    <div class="grid min-w-0 gap-5 pb-4" [attr.data-orientacion]="orientacion()">
-      @if (horizontal()) {
+    <div class="grid min-w-0 gap-5 pb-4" [attr.data-orientacion]="fachada.orientacion()">
+      @if (fachada.horizontal()) {
         <div
           class="grid min-w-0 grid-cols-[minmax(0,21rem)_minmax(0,1fr)] items-start gap-5"
           data-slot="patrimonio-horizontal"
@@ -67,31 +65,31 @@ import { PortfolioFachada } from '../portfolio-fachada';
         data-slot="patrimonio-neto"
         data-tour="inversiones-kpis"
         [etiqueta]="fachada.i18n.t('portfolio.overview.netWorth')"
-        [cifra]="fachada.store.money(fachada.patrimonioNeto())"
+        [cifra]="fachada.dinero(fachada.patrimonioNeto())"
         [(oculto)]="cifrasOcultas"
       >
         <dl
           class="mt-3 grid gap-x-3 gap-y-2 text-sm [&>div]:min-w-0"
-          [class]="horizontal() ? 'grid-cols-2' : 'grid-cols-3'"
+          [class]="fachada.horizontal() ? 'grid-cols-2' : 'grid-cols-3'"
           data-slot="cifras-del-patrimonio"
         >
           <div data-slot="kpi-patrimonio-liquido">
             <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.available.label') }}</dt>
             <dd class="truncate text-base font-bold tabular-nums">
-              {{ visible(fachada.store.money(fachada.store.available() - fachada.store.debt())) }}
+              {{ visible(fachada.dinero(fachada.patrimonioLiquido())) }}
             </dd>
           </div>
           <div>
             <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.investments.label') }}</dt>
             <dd class="truncate text-base font-bold tabular-nums">
-              {{ visible(fachada.store.money(fachada.investmentValue())) }}
+              {{ visible(fachada.dinero(fachada.investmentValue())) }}
             </dd>
           </div>
-          <div [class.col-span-2]="horizontal()">
+          <div [class.col-span-2]="fachada.horizontal()">
             <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.gain.label') }}</dt>
             <dd class="inline-flex max-w-full items-center gap-0.5 truncate text-base font-bold tabular-nums">
               <fin-icon [name]="fachada.gainIcon()" class="shrink-0 [--icon-size:14px]" />
-              {{ visible(fachada.store.money(fachada.investmentGain())) }}
+              {{ visible(fachada.dinero(fachada.investmentGain())) }}
             </dd>
           </div>
         </dl>
@@ -102,12 +100,12 @@ import { PortfolioFachada } from '../portfolio-fachada';
         }
       </fin-tarjeta-destacada>
     </ng-template>
-    @if (!horizontal() && detalleAbierto() && fachada.inversionElegida()) {
+    @if (!fachada.horizontal() && fachada.panelAbierto() && fachada.inversionElegida()) {
       <div
         class="fixed inset-0 z-40 bg-foreground/30"
         data-slot="velo-del-panel"
         aria-hidden="true"
-        (click)="cerrarPanel()"
+        (click)="fachada.cerrarPanel()"
       ></div>
       <section
         #panelLateral
@@ -116,9 +114,9 @@ import { PortfolioFachada } from '../portfolio-fachada';
         class="fixed inset-y-0 end-0 z-50 w-[420px] max-w-full overflow-y-auto bg-card p-6 shadow-card outline-none"
         data-slot="panel-lateral"
         [attr.aria-label]="fachada.i18n.t('portfolio.tablet.detail.label')"
-        (keydown.escape)="cerrarPanel()"
+        (keydown.escape)="fachada.cerrarPanel()"
       >
-        <app-patrimonio-tableta-detalle [conCierre]="true" (cerrar)="cerrarPanel()" />
+        <app-patrimonio-tableta-detalle [conCierre]="true" (cerrar)="fachada.cerrarPanel()" />
       </section>
     }
   `,
@@ -126,37 +124,12 @@ import { PortfolioFachada } from '../portfolio-fachada';
 })
 export class PortfolioTabletaComponent {
   protected readonly fachada = inject(PortfolioFachada);
-  private readonly pantalla = inject(Pantalla);
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panelLateral');
-  protected readonly orientacion = this.pantalla.orientacion;
-  protected readonly horizontal = computed(() => this.orientacion() === 'horizontal');
   protected readonly cifrasOcultas = signal(false);
-  protected readonly detalleAbierto = signal(false);
 
   constructor() {
-    ponerAccionDeCabecera(() =>
-      this.fachada.puedeCrear()
-        ? {
-            icono: 'more',
-            etiqueta: this.fachada.i18n.t('workspace.actions.more'),
-            ejecutar: () => undefined,
-            tour: 'inversiones-nueva',
-            opciones: [
-              {
-                icono: 'plus',
-                etiqueta: this.fachada.i18n.t('workspace.actions.newInvestment'),
-                ejecutar: () => this.fachada.store.form.set({ kind: 'investment' }),
-              },
-            ],
-          }
-        : null,
-    );
     effect(() => {
-      if (this.detalleAbierto()) queueMicrotask(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
-    });
-    effect(() => {
-      const primera = this.fachada.inversiones()[0];
-      if (this.horizontal() && !this.fachada.inversionElegidaId() && primera) this.fachada.elegir(primera.id);
+      if (this.fachada.panelAbierto()) queueMicrotask(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
     });
   }
 
@@ -165,12 +138,7 @@ export class PortfolioTabletaComponent {
   }
 
   protected elegir(inversion: Investment): void {
-    this.fachada.elegir(inversion.id);
-    if (!this.horizontal()) this.detalleAbierto.set(true);
-  }
-
-  protected cerrarPanel(): void {
-    this.detalleAbierto.set(false);
-    this.fachada.inversionElegidaId.set(null);
+    if (this.fachada.horizontal()) this.fachada.elegir(inversion.id);
+    else this.fachada.elegirEnVertical(inversion.id);
   }
 }

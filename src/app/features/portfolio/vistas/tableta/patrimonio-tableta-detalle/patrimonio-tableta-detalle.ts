@@ -2,7 +2,7 @@ import { Component, inject, input, output } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { SIN_DATO } from '@shared/utils';
 import { IconComponent } from '@ui/icon';
-import { PortfolioFachada } from '../../portfolio-fachada';
+import { PortfolioFachada } from '../../../portfolio.fachada';
 
 @Component({
   selector: 'app-patrimonio-tableta-detalle',
@@ -37,13 +37,13 @@ import { PortfolioFachada } from '../../portfolio-fachada';
         <div class="grid min-w-0 gap-0.5 rounded-xl bg-muted/60 p-3">
           <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('portfolio.column.value') }}</dt>
           <dd class="m-0 truncate text-lg font-bold tabular-nums">
-            {{ fachada.store.money(inversion.value, inversion.currency) }}
+            {{ fachada.dinero(inversion.value, inversion.currency) }}
           </dd>
         </div>
         <div class="grid min-w-0 gap-0.5 rounded-xl bg-muted/60 p-3">
           <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('portfolio.column.cost') }}</dt>
           <dd class="m-0 truncate text-lg font-bold tabular-nums">
-            {{ fachada.store.money(inversion.cost, inversion.currency) }}
+            {{ fachada.dinero(inversion.cost, inversion.currency) }}
           </dd>
         </div>
         <div class="grid min-w-0 gap-0.5 rounded-xl bg-muted/60 p-3">

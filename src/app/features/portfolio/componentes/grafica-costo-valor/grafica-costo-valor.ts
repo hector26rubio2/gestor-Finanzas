@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { ChartCardComponent } from '@ui/chart';
-import { PortfolioFachada } from '../portfolio-fachada';
+import { PortfolioFachada } from '../../portfolio.fachada';
 
 @Component({
   selector: 'fin-cartera-costo-valor',

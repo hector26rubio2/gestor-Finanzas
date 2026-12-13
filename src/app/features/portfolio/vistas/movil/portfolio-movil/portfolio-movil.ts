@@ -1,12 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import type { Investment } from '@core/state';
-import { ponerAccionDeCabecera } from '@shared/header-actions.service';
 import { IconComponent } from '@ui/icon';
 import { CIFRA_OCULTA, TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
-import { CarteraDistribucionMovilComponent } from '../partes/distribucion-movil';
-import { CarteraCostoValorMovilComponent } from '../partes/bloques-de-costo-valor-movil';
-import { CarteraListaMovilComponent } from '../partes/lista-de-inversiones-movil';
-import { PortfolioFachada } from '../portfolio-fachada';
+import { CarteraDistribucionComponent } from '../../../componentes/distribucion/distribucion';
+import { CarteraCostoValorMovilComponent } from '../bloques-de-costo-valor/bloques-de-costo-valor';
+import { CarteraListaComponent } from '../../../componentes/lista-de-inversiones/lista-de-inversiones';
+import { PortfolioFachada } from '../../../portfolio.fachada';
 
 @Component({
   selector: 'app-portfolio-movil',
@@ -14,8 +13,8 @@ import { PortfolioFachada } from '../portfolio-fachada';
     IconComponent,
     TarjetaDestacadaComponent,
     CarteraCostoValorMovilComponent,
-    CarteraDistribucionMovilComponent,
-    CarteraListaMovilComponent,
+    CarteraDistribucionComponent,
+    CarteraListaComponent,
   ],
   template: `
     <div class="grid min-w-0 gap-4 pb-4">
@@ -24,27 +23,27 @@ import { PortfolioFachada } from '../portfolio-fachada';
         data-slot="patrimonio-neto"
         data-tour="inversiones-kpis"
         [etiqueta]="fachada.i18n.t('portfolio.overview.netWorth')"
-        [cifra]="fachada.store.money(fachada.patrimonioNeto())"
+        [cifra]="fachada.dinero(fachada.patrimonioNeto())"
         [(oculto)]="cifrasOcultas"
       >
         <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs [&>div]:min-w-0" data-slot="cifras-del-patrimonio">
           <div data-slot="kpi-patrimonio-liquido">
             <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.available.label') }}</dt>
             <dd class="truncate text-sm font-bold tabular-nums">
-              {{ visible(fachada.store.money(fachada.store.available() - fachada.store.debt())) }}
+              {{ visible(fachada.dinero(fachada.patrimonioLiquido())) }}
             </dd>
           </div>
           <div>
             <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.investments.label') }}</dt>
             <dd class="truncate text-sm font-bold tabular-nums">
-              {{ visible(fachada.store.money(fachada.investmentValue())) }}
+              {{ visible(fachada.dinero(fachada.investmentValue())) }}
             </dd>
           </div>
           <div class="col-span-2">
             <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.gain.label') }}</dt>
             <dd class="inline-flex max-w-full items-center gap-0.5 truncate text-sm font-bold tabular-nums">
               <fin-icon [name]="fachada.gainIcon()" class="shrink-0 [--icon-size:14px]" />
-              {{ visible(fachada.store.money(fachada.investmentGain())) }}
+              {{ visible(fachada.dinero(fachada.investmentGain())) }}
             </dd>
           </div>
         </dl>
@@ -54,8 +53,8 @@ import { PortfolioFachada } from '../portfolio-fachada';
           }
         }
       </fin-tarjeta-destacada>
-      <fin-cartera-distribucion-movil />
-      <fin-cartera-lista-movil [seleccionadaId]="fachada.inversionElegidaId()" (elegir)="abrir($event)" />
+      <fin-cartera-distribucion variante="movil" />
+      <fin-cartera-lista variante="movil" [seleccionadaId]="fachada.inversionElegidaId()" (elegir)="abrir($event)" />
       <fin-cartera-costo-valor-movil />
     </div>
   `,
@@ -64,18 +63,6 @@ import { PortfolioFachada } from '../portfolio-fachada';
 export class PortfolioMovilComponent {
   protected readonly fachada = inject(PortfolioFachada);
   protected readonly cifrasOcultas = signal(false);
-
-  constructor() {
-    ponerAccionDeCabecera(() =>
-      this.fachada.puedeCrear()
-        ? {
-            icono: 'plus',
-            etiqueta: this.fachada.i18n.t('workspace.actions.newInvestment'),
-            ejecutar: () => this.fachada.store.form.set({ kind: 'investment' }),
-          }
-        : null,
-    );
-  }
 
   protected visible(cifra: string): string {
     return this.cifrasOcultas() ? CIFRA_OCULTA : cifra;

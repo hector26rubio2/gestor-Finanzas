@@ -1,18 +1,21 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES } from '@core/state';
 import { formatReturnRate } from '@core/utils';
 import { I18nService } from '@core/i18n';
 import { compactMoney } from '@shared/utils';
+import { ponerAccionDeCabecera, type AccionDeCabecera } from '@shared/header-actions.service';
+import { Pantalla } from '@ui/pantalla';
 import { ChartThemeService, anillo, barrasHorizontales, etiquetaDeCentro } from '@ui/chart';
-import { bloquesDeCostoValor } from './bloques-de-costo-valor';
-import { filaDeInversion } from './fila-de-inversion';
-import { resumenCartera } from './resumen-cartera';
+import { bloquesDeCostoValor } from './dominio/bloques-de-costo-valor';
+import { filaDeInversion } from './dominio/fila-de-inversion';
+import { resumenCartera } from './dominio/resumen-cartera';
 
 @Injectable()
 export class PortfolioFachada {
-  readonly store = inject(AppStore);
+  private readonly store = inject(AppStore);
+  private readonly pantalla = inject(Pantalla);
   readonly i18n = inject(I18nService);
   private readonly capabilities = inject(CAPABILITIES);
   readonly puedeCrear = computed(() => this.capabilities.allows(P.patrimonio.inversiones.crear));
@@ -46,7 +49,10 @@ export class PortfolioFachada {
     return `${base} · ${this.i18n.t('portfolio.kpi.investments.otherCurrencies', { value: fuera })}`;
   });
   private readonly temaGrafica = inject(ChartThemeService);
-  private readonly dinero = (valor: number) => this.store.money(valor);
+  private readonly dineroDeGrafica = (valor: number) => this.store.money(valor);
+  dinero(valor: number, moneda?: string): string {
+    return this.store.money(valor, moneda);
+  }
   private readonly compacto = (valor: number) => compactMoney(valor, this.store.preferences().locale);
   readonly hasInvestments = computed(() => this.store.data().investments.some((i) => i.value > 0 || i.cost > 0));
   readonly distributionOption = computed(() => {
@@ -56,7 +62,7 @@ export class PortfolioFachada {
     return anillo(
       this.temaGrafica.palette(),
       [...porTipo.entries()].map(([nombre, valor]) => ({ nombre, valor })),
-      this.dinero,
+      this.dineroDeGrafica,
       { valor: this.compacto(this.investmentValue()), etiqueta: this.i18n.t('portfolio.chart.total') },
     );
   });
@@ -112,7 +118,7 @@ export class PortfolioFachada {
         { nombre: this.i18n.t('portfolio.column.cost'), valores: cartera.map((i) => i.cost), color: palette.muted },
         { nombre: this.i18n.t('portfolio.column.value'), valores: cartera.map((i) => i.value), color: palette.accent },
       ],
-      this.dinero,
+      this.dineroDeGrafica,
       this.compacto,
     );
   });
@@ -151,8 +157,53 @@ export class PortfolioFachada {
   porcentaje(valor: number): string {
     return `${valor.toFixed(1)} %`;
   }
+  readonly patrimonioLiquido = computed(() => this.store.available() - this.store.debt());
+  readonly orientacion = this.pantalla.orientacion;
+  readonly horizontal = computed(() => this.orientacion() === 'horizontal');
+  readonly panelAbierto = signal(false);
+  private readonly mantenerVigente = effect(() => {
+    const primera = this.inversiones()[0];
+    if (this.pantalla.dispositivo() === 'tableta' && this.horizontal() && !this.inversionElegidaId() && primera)
+      this.elegir(primera.id);
+  });
+  private readonly cabecera = ponerAccionDeCabecera(() => this.accionDeCabecera());
   elegir(inversionId: string): void {
     this.inversionElegidaId.set(inversionId);
+  }
+  elegirEnVertical(inversionId: string): void {
+    this.elegir(inversionId);
+    this.panelAbierto.set(true);
+  }
+  cerrarPanel(): void {
+    this.panelAbierto.set(false);
+    this.inversionElegidaId.set(null);
+  }
+  crearInversion(): void {
+    this.store.form.set({ kind: 'investment' });
+  }
+  private accionDeCabecera(): AccionDeCabecera | null {
+    if (!this.puedeCrear()) return null;
+    const dispositivo = this.pantalla.dispositivo();
+    if (dispositivo === 'movil')
+      return {
+        icono: 'plus',
+        etiqueta: this.i18n.t('workspace.actions.newInvestment'),
+        ejecutar: () => this.crearInversion(),
+      };
+    if (dispositivo !== 'tableta') return null;
+    return {
+      icono: 'more',
+      etiqueta: this.i18n.t('workspace.actions.more'),
+      ejecutar: () => undefined,
+      tour: 'inversiones-nueva',
+      opciones: [
+        {
+          icono: 'plus',
+          etiqueta: this.i18n.t('workspace.actions.newInvestment'),
+          ejecutar: () => this.crearInversion(),
+        },
+      ],
+    };
   }
   editar(inversionId: string): void {
     this.store.inspect('investment', inversionId);

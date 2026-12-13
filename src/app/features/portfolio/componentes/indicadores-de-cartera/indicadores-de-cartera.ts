@@ -1,7 +1,7 @@
 import { Component, inject, input } from '@angular/core';
 import { IndicadorComponent } from '@ui/indicador';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
-import { PortfolioFachada } from '../portfolio-fachada';
+import { PortfolioFachada } from '../../portfolio.fachada';
 
 @Component({
   selector: 'fin-cartera-indicadores',
@@ -20,20 +20,20 @@ import { PortfolioFachada } from '../portfolio-fachada';
           data-slot="kpi-patrimonio-liquido"
           [etiqueta]="fachada.i18n.t('portfolio.kpi.available.label')"
           icono="wallet"
-          [valor]="fachada.store.money(fachada.store.available() - fachada.store.debt())"
+          [valor]="fachada.dinero(fachada.patrimonioLiquido())"
           [pista]="fachada.i18n.t('portfolio.kpi.available.hint')"
         />
         <fin-indicador
           [etiqueta]="fachada.i18n.t('portfolio.kpi.investments.label')"
           icono="portfolio"
-          [valor]="fachada.store.money(fachada.investmentValue())"
+          [valor]="fachada.dinero(fachada.investmentValue())"
           [pista]="fachada.valueHint()"
         />
         <fin-indicador
           [etiqueta]="fachada.i18n.t('portfolio.kpi.gain.label')"
           [icono]="fachada.gainIcon()"
           [tono]="fachada.gainTone() === 'danger' ? 'peligro' : 'exito'"
-          [valor]="fachada.store.money(fachada.investmentGain())"
+          [valor]="fachada.dinero(fachada.investmentGain())"
           [pista]="fachada.i18n.t('portfolio.kpi.gain.hint', { rate: fachada.investmentReturn() })"
         />
       </div>

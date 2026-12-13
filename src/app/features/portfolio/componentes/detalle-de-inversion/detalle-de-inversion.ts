@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { SIN_DATO } from '@shared/utils';
 import { IconComponent } from '@ui/icon';
-import { PortfolioFachada } from '../portfolio-fachada';
+import { PortfolioFachada } from '../../portfolio.fachada';
 
 @Component({
   selector: 'fin-cartera-detalle',
@@ -32,11 +32,11 @@ import { PortfolioFachada } from '../portfolio-fachada';
       <dl class="grid grid-cols-2 gap-2 text-sm [&>div]:min-w-0 [&_dd]:[overflow-wrap:anywhere]">
         <div class="rounded-card border border-border bg-card p-3 shadow-card">
           <dt class="text-xs text-muted-foreground">{{ fachada.i18n.t('portfolio.column.value') }}</dt>
-          <dd class="font-bold tabular-nums">{{ fachada.store.money(inversion.value, inversion.currency) }}</dd>
+          <dd class="font-bold tabular-nums">{{ fachada.dinero(inversion.value, inversion.currency) }}</dd>
         </div>
         <div class="rounded-card border border-border bg-card p-3 shadow-card">
           <dt class="text-xs text-muted-foreground">{{ fachada.i18n.t('portfolio.column.cost') }}</dt>
-          <dd class="font-bold tabular-nums">{{ fachada.store.money(inversion.cost, inversion.currency) }}</dd>
+          <dd class="font-bold tabular-nums">{{ fachada.dinero(inversion.cost, inversion.currency) }}</dd>
         </div>
         <div class="rounded-card border border-border bg-card p-3 shadow-card">
           <dt class="text-xs text-muted-foreground">{{ fachada.i18n.t('portfolio.column.return') }}</dt>

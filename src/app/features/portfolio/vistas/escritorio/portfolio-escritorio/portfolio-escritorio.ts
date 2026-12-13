@@ -1,10 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { CarteraDetalleComponent } from '../partes/detalle-de-inversion';
-import { CarteraDistribucionComponent } from '../partes/distribucion';
-import { CarteraCostoValorComponent } from '../partes/grafica-costo-valor';
-import { IndicadoresDeCarteraComponent } from '../partes/indicadores-de-cartera';
-import { CarteraTablaComponent } from '../partes/tabla-de-inversiones';
-import { PortfolioFachada } from '../portfolio-fachada';
+import { CarteraDetalleComponent } from '../../../componentes/detalle-de-inversion/detalle-de-inversion';
+import { CarteraDistribucionComponent } from '../../../componentes/distribucion/distribucion';
+import { CarteraCostoValorComponent } from '../../../componentes/grafica-costo-valor/grafica-costo-valor';
+import { IndicadoresDeCarteraComponent } from '../../../componentes/indicadores-de-cartera/indicadores-de-cartera';
+import { CarteraTablaComponent } from '../../../componentes/tabla-de-inversiones/tabla-de-inversiones';
+import { PortfolioFachada } from '../../../portfolio.fachada';
 
 @Component({
   selector: 'app-portfolio-escritorio',

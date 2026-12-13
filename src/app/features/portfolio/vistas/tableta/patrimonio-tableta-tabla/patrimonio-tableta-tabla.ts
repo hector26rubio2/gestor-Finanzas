@@ -3,7 +3,7 @@ import type { Investment } from '@core/state';
 import { presentacionDeInstrumento, variacionDeInversion } from '@shared/utils';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { IconComponent } from '@ui/icon';
-import { PortfolioFachada } from '../../portfolio-fachada';
+import { PortfolioFachada } from '../../../portfolio.fachada';
 
 @Component({
   selector: 'app-patrimonio-tableta-tabla',
@@ -64,10 +64,10 @@ import { PortfolioFachada } from '../../portfolio-fachada';
                   role="cell"
                   class="text-end text-base text-muted-foreground tabular-nums"
                   [class]="claseDeCosto()"
-                  >{{ fachada.store.money(inversion.cost, inversion.currency) }}</span
+                  >{{ fachada.dinero(inversion.cost, inversion.currency) }}</span
                 >
                 <span role="cell" class="text-end text-base font-bold whitespace-nowrap tabular-nums">{{
-                  fachada.store.money(inversion.value, inversion.currency)
+                  fachada.dinero(inversion.value, inversion.currency)
                 }}</span>
                 <span
                   role="cell"

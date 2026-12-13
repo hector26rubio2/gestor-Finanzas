@@ -4,7 +4,7 @@ import { DataTableComponent, FinTableCellDirective } from '@ui/data-table';
 import { IconComponent } from '@ui/icon';
 import { TableZoneComponent } from '@ui/table-zone';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
-import { PortfolioFachada } from '../portfolio-fachada';
+import { PortfolioFachada } from '../../portfolio.fachada';
 
 @Component({
   selector: 'fin-cartera-tabla',

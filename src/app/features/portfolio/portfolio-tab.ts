@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { TAB_PAGE_HOST_CLASS } from '@shared/tab-page-layout';
 import { Pantalla } from '@ui/pantalla';
-import { PortfolioEscritorioComponent } from './dispositivos/portfolio-escritorio';
-import { PortfolioMovilComponent } from './dispositivos/portfolio-movil';
-import { PortfolioTabletaComponent } from './dispositivos/portfolio-tableta';
-import { PortfolioUltraComponent } from './dispositivos/portfolio-ultra';
-import { PortfolioFachada } from './portfolio-fachada';
+import { PortfolioEscritorioComponent } from './vistas/escritorio/portfolio-escritorio/portfolio-escritorio';
+import { PortfolioMovilComponent } from './vistas/movil/portfolio-movil/portfolio-movil';
+import { PortfolioTabletaComponent } from './vistas/tableta/portfolio-tableta/portfolio-tableta';
+import { PortfolioUltraComponent } from './vistas/ultra/portfolio-ultra/portfolio-ultra';
+import { PortfolioFachada } from './portfolio.fachada';
 
 @Component({
   selector: 'app-portfolio-tab',
