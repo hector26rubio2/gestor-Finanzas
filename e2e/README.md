@@ -38,6 +38,28 @@ E2E_CARRIL=2 pnpm e2e:local e2e/tests/02-navegacion.spec.ts
 - Dos carriles que comparten el mismo checkout del API compilan el mismo proyecto: arranca el segundo cuando el primero ya está respondiendo si ves errores de compilación por archivos bloqueados.
 - La derivación está probada con `pnpm test:e2e-carril`.
 
+## Usuarios por rol
+
+`global-setup` crea en la organización de la corrida los usuarios de cada rol cuyas variables `E2E_*_USER` y `E2E_*_PASSWORD` existan, y guarda su sesión en `.estado*/`. `e2e:local` y el flujo de CI generan las claves al azar; no hay secretos nuevos.
+
+| Rol (`Rol`)   | Cuenta            | Variables           | Qué es                                                                      |
+| ------------- | ----------------- | ------------------- | --------------------------------------------------------------------------- |
+| `superadmin`  | `e2e-propietario` | `E2E_*`             | La cuenta principal (`storageState` por defecto): SuperAdmin y Propietario. |
+| `propietario` | `e2e-dueno`       | `E2E_DUENO_*`       | Propietario sin bandera SuperAdmin.                                         |
+| `colaborador` | `e2e-colaborador` | `E2E_COLABORADOR_*` | Rol Colaborador.                                                            |
+| `beta`        | `e2e-lector`      | `E2E_VIEWER_*`      | Rol Beta, solo lectura.                                                     |
+| `limitado`    | `e2e-limitado`    | `E2E_LIMITADO_*`    | Rol propio «E2E limitado», con la lista de permisos que se pida.            |
+
+`e2e-cierre` existe solo para SES-14 (cerrar sesión rota el sello de seguridad). `08-roles-base` se omite si falta alguna de las variables.
+
+## Helpers (`support/roles.ts` y fixtures)
+
+- `paginaComo(rol)` (fixture): página nueva con la sesión del rol, con las mismas preparaciones que `page`. Se cierra sola. Fuera de un fixture: `contextoComo(browser, rol)`.
+- `apiComo(rol)` (fixture o función): `ClienteApi` con sesión de ese rol, para llamar a la API y leer el estado. `iniciarApiComo(rol)` abre una sesión nueva sin caché.
+- `comprobarProhibido(api, metodo, ruta, cuerpo?, code?)`: exige 403 y que el cuerpo traiga `code` (o ese `code` exacto).
+- `esperarEstado(api, predicado)`: reintenta `predicado(api)` hasta que devuelva algo verdadero (10 s) y devuelve ese valor.
+- `configurarLimitado(superadmin, permisos)` y `limitadoSin(superadmin, ...excluidos)`: fijan los permisos del rol del usuario `limitado` sin volver a iniciar sesión. `superadmin` es `await iniciarApi()` de `support/tablero`.
+
 ## Qué cubre
 
 - `01-sesion`: login, credenciales inválidas, ruta protegida, cierre de sesión.
@@ -47,6 +69,7 @@ E2E_CARRIL=2 pnpm e2e:local e2e/tests/02-navegacion.spec.ts
 - `05-secciones`: notificaciones, idioma, reportes, calendario, tablero, plan de planificación, reporte de error.
 - `06-admin`: banderas, organizaciones y roles.
 - `07-permisos`: cuenta Beta de solo lectura.
+- `08-roles-base`: usuarios por rol, helpers y ejemplos de plantilla.
 - `09-recorrido-visual`: 18 rutas en 390, 820 y 1440 px con axe (falla en serious/critical), sin desborde horizontal, sin errores de consola ni peticiones fallidas y sin objetivos táctiles menores de 24 px.
 
 - `00-medidas-por-tamano`: 18 rutas en 390, 820, 1180 y 1440 px con datos largos sembrados; mide desborde, tablas desbordadas, objetivos táctiles chicos, texto menor de 12 px y CLS contra `e2e/medidas-base.json`. Ese archivo no se versiona: si falta o no tiene la clave, el spec la genera en la primera corrida (anotación `medidas-base-generada`) y desde entonces actúa de trinquete local; `E2E_ACTUALIZAR_MEDIDAS=1` lo regenera. Se omite si la base tiene datos ajenos a la semilla.

@@ -135,6 +135,17 @@ async function principal() {
   const propietario = { usuario: 'e2e-propietario', clave: clave(), correo: 'e2e-propietario@finanzas.test' };
   const lector = { usuario: 'e2e-lector', clave: clave(), correo: 'e2e-lector@finanzas.test' };
   const cierre = { usuario: 'e2e-cierre', clave: clave(), correo: 'e2e-cierre@finanzas.test' };
+  const adicionales = {
+    COLABORADOR: { usuario: 'e2e-colaborador', nombre: 'Colaborador E2E' },
+    DUENO: { usuario: 'e2e-dueno', nombre: 'Dueño E2E' },
+    LIMITADO: { usuario: 'e2e-limitado', nombre: 'Limitado E2E' },
+  };
+  const cuentas = Object.entries(adicionales).map(([etiqueta, cuenta]) => ({
+    etiqueta,
+    ...cuenta,
+    clave: clave(),
+    correo: `${cuenta.usuario}@finanzas.test`,
+  }));
   await exigirPuertoLibre(carril.apiPort, 'API');
   if (carril.aislado) await exigirPuertoLibre(carril.webPort, 'web');
   prepararBase();
@@ -156,6 +167,14 @@ async function principal() {
     Security__PasswordLogin__Accounts__52__Email: cierre.correo,
     Security__PasswordLogin__Accounts__52__Name: 'Cierre E2E',
     Security__PasswordLogin__Accounts__52__Password: cierre.clave,
+    ...Object.fromEntries(
+      cuentas.flatMap((cuenta, indice) => [
+        [`Security__PasswordLogin__Accounts__${53 + indice}__UserName`, cuenta.usuario],
+        [`Security__PasswordLogin__Accounts__${53 + indice}__Email`, cuenta.correo],
+        [`Security__PasswordLogin__Accounts__${53 + indice}__Name`, cuenta.nombre],
+        [`Security__PasswordLogin__Accounts__${53 + indice}__Password`, cuenta.clave],
+      ]),
+    ),
     SuperAdmin__Email: propietario.correo,
     RateLimiting__GlobalPermitLimit: '6000',
   });
@@ -173,6 +192,12 @@ async function principal() {
       E2E_VIEWER_PASSWORD: lector.clave,
       E2E_CIERRE_USER: cierre.usuario,
       E2E_CIERRE_PASSWORD: cierre.clave,
+      ...Object.fromEntries(
+        cuentas.flatMap((cuenta) => [
+          [`E2E_${cuenta.etiqueta}_USER`, cuenta.usuario],
+          [`E2E_${cuenta.etiqueta}_PASSWORD`, cuenta.clave],
+        ]),
+      ),
     },
   });
   stopApi();

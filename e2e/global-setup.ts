@@ -2,12 +2,15 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { ClienteApi } from './support/api';
 import {
   archivoSemilla,
-  credencialesLector,
+  credencialesDeRol,
   credencialesPropietario,
   directorioEstado,
-  estadoLector,
+  estadoDeRol,
   estadoPropietario,
+  hayCredencialesDeRol,
+  type Rol,
 } from './support/entorno';
+import { asignarRolDeSistema, configurarLimitado } from './support/roles';
 import { sembrarBase } from './support/semilla';
 import { guardarSesion } from './support/sesion';
 
@@ -30,12 +33,21 @@ async function restablecerIdioma(api: ClienteApi): Promise<void> {
   await api.exigir('PUT', '/api/v1/preferences', { ...preferencias, language: 'es-CO' });
 }
 
-async function sesionDelLector(): Promise<void> {
-  const credenciales = credencialesLector();
-  if (!credenciales) return;
+async function sesionDelRol(rol: Rol): Promise<void> {
+  const { usuario, clave } = credencialesDeRol(rol);
   const api = new ClienteApi();
-  await api.iniciarSesion(credenciales.usuario, credenciales.clave);
-  guardarSesion(estadoLector, api);
+  await api.iniciarSesion(usuario, clave);
+  guardarSesion(estadoDeRol(rol), api);
+}
+
+async function sembrarUsuariosPorRol(superadmin: ClienteApi): Promise<void> {
+  const rolesSecundarios = (['beta', 'colaborador', 'propietario', 'limitado'] as const).filter(hayCredencialesDeRol);
+  for (const rol of rolesSecundarios) await sesionDelRol(rol);
+  if (rolesSecundarios.includes('colaborador'))
+    await asignarRolDeSistema(superadmin, credencialesDeRol('colaborador').usuario, 'Colaborador');
+  if (rolesSecundarios.includes('propietario'))
+    await asignarRolDeSistema(superadmin, credencialesDeRol('propietario').usuario, 'Propietario');
+  if (rolesSecundarios.includes('limitado')) await configurarLimitado(superadmin);
 }
 
 export default async function globalSetup(): Promise<void> {
@@ -48,5 +60,5 @@ export default async function globalSetup(): Promise<void> {
   const ids = await sembrarBase(api);
   writeFileSync(archivoSemilla, JSON.stringify(ids));
   guardarSesion(estadoPropietario, api);
-  await sesionDelLector();
+  await sembrarUsuariosPorRol(api);
 }

@@ -83,18 +83,20 @@ jobs:
       - name: Generar credenciales de prueba
         shell: bash
         run: |
-          propietario="$(openssl rand -hex 16)"
-          lector="$(openssl rand -hex 16)"
-
-          echo "::add-mask::$propietario"
-          echo "::add-mask::$lector"
-
           {
             echo "E2E_USER=e2e-propietario"
-            echo "E2E_PASSWORD=$propietario"
             echo "E2E_VIEWER_USER=e2e-lector"
-            echo "E2E_VIEWER_PASSWORD=$lector"
+            echo "E2E_COLABORADOR_USER=e2e-colaborador"
+            echo "E2E_DUENO_USER=e2e-dueno"
+            echo "E2E_LIMITADO_USER=e2e-limitado"
+            echo "E2E_CIERRE_USER=e2e-cierre"
           } >> "$GITHUB_ENV"
+
+          for variable in E2E_PASSWORD E2E_VIEWER_PASSWORD E2E_COLABORADOR_PASSWORD E2E_DUENO_PASSWORD E2E_LIMITADO_PASSWORD E2E_CIERRE_PASSWORD; do
+            valor="$(openssl rand -hex 16)"
+            echo "::add-mask::$valor"
+            echo "$variable=$valor" >> "$GITHUB_ENV"
+          done
 
       - name: Levantar API para E2E
         shell: bash
@@ -111,10 +113,18 @@ jobs:
           export Security__PasswordLogin__Accounts__0__Name="Propietario E2E"
           export Security__PasswordLogin__Accounts__0__Password="$E2E_PASSWORD"
 
-          export Security__PasswordLogin__Accounts__1__UserName="$E2E_VIEWER_USER"
-          export Security__PasswordLogin__Accounts__1__Email="e2e-lector@finanzas.test"
-          export Security__PasswordLogin__Accounts__1__Name="Lector E2E"
-          export Security__PasswordLogin__Accounts__1__Password="$E2E_VIEWER_PASSWORD"
+          cuenta() {
+            export "Security__PasswordLogin__Accounts__$1__UserName=$2"
+            export "Security__PasswordLogin__Accounts__$1__Email=$2@finanzas.test"
+            export "Security__PasswordLogin__Accounts__$1__Name=$3"
+            export "Security__PasswordLogin__Accounts__$1__Password=$4"
+          }
+
+          cuenta 1 "$E2E_VIEWER_USER" "Lector E2E" "$E2E_VIEWER_PASSWORD"
+          cuenta 2 "$E2E_COLABORADOR_USER" "Colaborador E2E" "$E2E_COLABORADOR_PASSWORD"
+          cuenta 3 "$E2E_DUENO_USER" "Dueño E2E" "$E2E_DUENO_PASSWORD"
+          cuenta 4 "$E2E_LIMITADO_USER" "Limitado E2E" "$E2E_LIMITADO_PASSWORD"
+          cuenta 5 "$E2E_CIERRE_USER" "Cierre de sesión E2E" "$E2E_CIERRE_PASSWORD"
 
           export SuperAdmin__Email="e2e-propietario@finanzas.test"
 
