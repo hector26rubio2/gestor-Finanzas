@@ -39,7 +39,10 @@ const credito: Movement = {
   obligationId: 'o1',
 };
 
-async function editar(tamano: 'compacto' | 'medio' | 'amplio') {
+const actualizarCondiciones = vi.fn<(id: string, cuerpo: unknown) => unknown>(() => of({}));
+
+async function editar(tamano: 'compacto' | 'medio' | 'amplio', permisos: readonly string[] = [P.movimientos.crear]) {
+  actualizarCondiciones.mockClear();
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'http://api.test' };
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
@@ -49,18 +52,13 @@ async function editar(tamano: 'compacto' | 'medio' | 'amplio') {
       { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
       { provide: FinanceApiClient, useValue: { dashboard: vi.fn(() => of(null)) } },
       { provide: PeopleApi, useValue: { debts: () => of([]) } },
-      { provide: ObligationsApi, useValue: { obligations: () => of([obligacion]) } },
+      { provide: ObligationsApi, useValue: { obligations: () => of([obligacion]), actualizarCondiciones } },
     ],
   });
   const store = TestBed.inject(AppStore);
   store.user.set({
     ...USUARIO_DE_PRUEBA,
-    capabilities: [
-      P.movimientos.ver,
-      P.movimientos.crear,
-      P.movimientos.creditos.crear,
-      P.personas.obligaciones.listar,
-    ],
+    capabilities: [P.movimientos.ver, ...permisos, P.movimientos.creditos.crear, P.personas.obligaciones.listar],
   });
   store.remoteState.set('ready');
   store.organization.set({ id: 'org-1' } as ReturnType<typeof store.organization>);
@@ -96,9 +94,29 @@ describe('formulario de movimiento: condiciones al editar un crédito', () => {
     });
   }
 
-  it('las condiciones quedan de solo lectura porque la API no las actualiza', async () => {
+  it('con permiso para crear las condiciones son editables', async () => {
     const { raiz } = await editar('amplio');
+    expect(raiz.querySelector<HTMLInputElement>('input[name="monthlyRate"]')?.disabled).toBe(false);
+    expect(raiz.querySelector<HTMLInputElement>('input[name="termMonths"]')?.disabled).toBe(false);
+  });
+
+  it('sin permiso para crear las condiciones quedan de solo lectura', async () => {
+    const { raiz } = await editar('amplio', []);
     expect(raiz.querySelector<HTMLInputElement>('input[name="monthlyRate"]')?.disabled).toBe(true);
     expect(raiz.querySelector<HTMLInputElement>('input[name="termMonths"]')?.disabled).toBe(true);
+  });
+
+  it('al guardar condiciones nuevas llama a la API con la tasa en fracción aunque el movimiento no sea corregible', async () => {
+    const { componente } = await editar('amplio');
+    componente.model.monthlyRate = 3;
+    componente.model.termMonths = 36;
+    await componente.submit();
+    expect(actualizarCondiciones).toHaveBeenCalledWith('o1', { product: 1, monthlyRate: 0.03, termMonths: 36 });
+  });
+
+  it('sin cambios en las condiciones no llama a la API de condiciones', async () => {
+    const { componente } = await editar('amplio');
+    await componente.submit();
+    expect(actualizarCondiciones).not.toHaveBeenCalled();
   });
 });
