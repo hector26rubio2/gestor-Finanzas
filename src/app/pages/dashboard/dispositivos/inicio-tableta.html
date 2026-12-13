@@ -73,7 +73,7 @@
       } @if (f.visuales().indicadores) { @if (f.cargandoSinDatos()) {
       <fin-skeleton tipo="kpi" data-visual="indicadores" />
       } @else {
-      <div class="grid grid-cols-4 gap-3 min-[1024px]:grid-cols-2" data-visual="indicadores">
+      <div class="grid grid-cols-2 gap-3 min-[900px]:grid-cols-4 min-[1024px]:grid-cols-2" data-visual="indicadores">
         @if (f.verKpis().ingresos) {
         <fin-indicador
           icono="arrowDown"
