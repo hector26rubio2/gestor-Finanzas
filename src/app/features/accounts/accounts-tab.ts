@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { TAB_PAGE_HOST_CLASS } from '@shared/tab-page-layout';
 import { Pantalla } from '@ui/pantalla';
-import { AccountsFachada } from './accounts-fachada';
-import { AccountsEscritorioComponent } from './dispositivos/accounts-escritorio';
-import { AccountsMovilComponent } from './dispositivos/accounts-movil';
-import { AccountsTabletaComponent } from './dispositivos/accounts-tableta';
-import { AccountsUltraComponent } from './dispositivos/accounts-ultra';
+import { AccountsFachada } from './accounts.fachada';
+import { AccountsEscritorioComponent } from './vistas/escritorio/accounts-escritorio/accounts-escritorio';
+import { AccountsMovilComponent } from './vistas/movil/accounts-movil/accounts-movil';
+import { AccountsTabletaComponent } from './vistas/tableta/accounts-tableta/accounts-tableta';
+import { AccountsUltraComponent } from './vistas/ultra/accounts-ultra/accounts-ultra';
 
 @Component({
   selector: 'app-accounts-tab',

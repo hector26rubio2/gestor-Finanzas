@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { PeopleFachada } from '../people-fachada';
 import { AvisoOtrasMonedasComponent } from '../partes/aviso-otras-monedas';
 import { PersonaFichaComponent } from '../partes/ficha-de-persona';
-import { PersonasGraficaComponent } from '../partes/grafica-de-saldos';
+import { GraficaDeSaldosComponent } from '@shared/graficas/grafica-de-saldos/grafica-de-saldos';
 import { IndicadoresDePersonasComponent } from '../partes/indicadores-de-personas';
 import { PersonasTablaComponent } from '../partes/tabla-de-personas';
 
@@ -11,7 +11,7 @@ import { PersonasTablaComponent } from '../partes/tabla-de-personas';
   imports: [
     AvisoOtrasMonedasComponent,
     PersonaFichaComponent,
-    PersonasGraficaComponent,
+    GraficaDeSaldosComponent,
     IndicadoresDePersonasComponent,
     PersonasTablaComponent,
   ],
@@ -24,7 +24,14 @@ import { PersonasTablaComponent } from '../partes/tabla-de-personas';
         class="grid min-w-0 items-start gap-4 [grid-template-columns:minmax(0,1fr)_minmax(0,1fr)]"
         data-slot="panel-lateral"
       >
-        <fin-personas-grafica data-responsive-charts />
+        <fin-grafica-de-saldos
+          data-responsive-charts
+          [titulo]="fachada.i18n.t('people.chart.balances')"
+          [descripcion]="fachada.i18n.t('people.chart.balancesHint')"
+          [opcion]="fachada.balancesOption()"
+          [conDatos]="fachada.hasBalances()"
+          [vacio]="fachada.i18n.t('people.chart.empty')"
+        />
         <fin-persona-ficha />
       </div>
     </div>

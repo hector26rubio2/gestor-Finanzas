@@ -8,7 +8,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { Pantalla } from '@ui/pantalla';
-import { AccountsFachada, partirEtiqueta } from './accounts-fachada';
+import { AccountsFachada, partirEtiqueta } from './accounts.fachada';
 import { AccountsTabComponent } from './accounts-tab';
 
 const cuenta = (id: string, type: Account['type'], opening: number): Account => ({
@@ -45,6 +45,7 @@ function montar(
         useValue: {
           tamano: signal(dispositivo === 'movil' ? 'compacto' : 'expandido'),
           dispositivo: signal(dispositivo),
+          orientacion: signal('vertical'),
         },
       },
     ],

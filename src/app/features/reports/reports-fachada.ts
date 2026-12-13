@@ -23,7 +23,7 @@ import { medidorDeUtilizacion } from './medidor-de-utilizacion';
 import type { UiOption } from '@ui/select';
 import { muestrasDeSecciones } from './muestras-de-secciones';
 import { gastoPromedioMensual, mayorSubida, mesesCerrados } from './meses-cerrados';
-import { HEALTHY_UTILIZATION_PERCENT, creditCards, nextCardDue } from '@features/accounts/card-insights';
+import { HEALTHY_UTILIZATION_PERCENT, creditCards, nextCardDue } from '@features/accounts/dominio/card-insights';
 import type { SegmentedOption } from '@ui/segmented';
 
 export type ClaveDeReporte = 'ingresos' | 'categorias' | 'tendencia' | 'deuda' | 'patrimonio' | 'hallazgos';

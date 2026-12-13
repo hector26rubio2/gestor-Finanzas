@@ -3,7 +3,7 @@ import type { Person } from '@core/state';
 import { PeopleFachada } from '../people-fachada';
 import { AvisoOtrasMonedasComponent } from '../partes/aviso-otras-monedas';
 import { PersonaFichaComponent } from '../partes/ficha-de-persona';
-import { PersonasGraficaComponent } from '../partes/grafica-de-saldos';
+import { GraficaDeSaldosComponent } from '@shared/graficas/grafica-de-saldos/grafica-de-saldos';
 import { PersonaHistorialComponent } from '../partes/historial-de-persona';
 import { IndicadoresDePersonasComponent } from '../partes/indicadores-de-personas';
 import { PersonasListaComponent } from '../partes/lista-de-personas';
@@ -14,7 +14,7 @@ import { PersonasListaComponent } from '../partes/lista-de-personas';
     AvisoOtrasMonedasComponent,
     PersonaFichaComponent,
     PersonaHistorialComponent,
-    PersonasGraficaComponent,
+    GraficaDeSaldosComponent,
     IndicadoresDePersonasComponent,
     PersonasListaComponent,
   ],
@@ -26,7 +26,14 @@ import { PersonasListaComponent } from '../partes/lista-de-personas';
         <fin-personas-lista [seleccionadaId]="fachada.personaElegidaId()" (elegir)="elegir($event)" />
         <div class="grid min-w-0 gap-4" data-slot="panel-de-ficha">
           <fin-persona-ficha [conHistorial]="false" />
-          <fin-personas-grafica data-responsive-charts />
+          <fin-grafica-de-saldos
+            data-responsive-charts
+            [titulo]="fachada.i18n.t('people.chart.balances')"
+            [descripcion]="fachada.i18n.t('people.chart.balancesHint')"
+            [opcion]="fachada.balancesOption()"
+            [conDatos]="fachada.hasBalances()"
+            [vacio]="fachada.i18n.t('people.chart.empty')"
+          />
         </div>
         <section class="grid min-w-0 gap-3" data-slot="panel-de-historial">
           <h2 class="text-base font-bold">{{ fachada.i18n.t('people.ficha.debts') }}</h2>

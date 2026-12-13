@@ -6,7 +6,7 @@ import { FinanceApiClient } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES, crearRecursoRemoto } from '@core/state';
-import { cardDues, creditCards } from '@features/accounts/card-insights';
+import { cardDues, creditCards } from '@features/accounts/dominio/card-insights';
 import { IconComponent } from '@ui/icon';
 import { SkeletonComponent } from '@ui/skeleton';
 import {

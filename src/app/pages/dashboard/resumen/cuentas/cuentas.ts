@@ -4,7 +4,7 @@ import { HlmCard } from '@spartan-ng/helm/card';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES } from '@core/state';
-import { creditCards } from '@features/accounts/card-insights';
+import { creditCards } from '@features/accounts/dominio/card-insights';
 import { IconComponent } from '@ui/icon';
 
 const CUENTAS_VISIBLES = 4;

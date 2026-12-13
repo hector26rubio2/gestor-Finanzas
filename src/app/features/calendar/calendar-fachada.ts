@@ -9,7 +9,7 @@ import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { I18nService } from '@core/i18n';
 import { MovementsBookService, claseDeMovimiento } from '@shared/movements';
 import { Rango, crearMovimientosDelPeriodo, crearResumenDelAnio } from '@shared/historia';
-import { cardDues, creditCards } from '@features/accounts/card-insights';
+import { cardDues, creditCards } from '@features/accounts/dominio/card-insights';
 import { type FechaDeTarjeta, fechasDeTarjeta } from './fechas-de-tarjeta';
 import { franjasDelDia, horasVisibles } from './franjas-horarias';
 import { type RangoDeFechas, enRango, rangoSiguiente, rangoVisible, tituloDeRango } from './periodos';

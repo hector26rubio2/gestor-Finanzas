@@ -6,7 +6,7 @@ import { TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
 import { ponerAccionDeCabecera } from '@shared/header-actions.service';
 import { PeopleFachada } from '../people-fachada';
 import { AvisoOtrasMonedasComponent } from '../partes/aviso-otras-monedas';
-import { PersonasGraficaComponent } from '../partes/grafica-de-saldos';
+import { GraficaDeSaldosComponent } from '@shared/graficas/grafica-de-saldos/grafica-de-saldos';
 import { PersonaFichaMovilComponent } from '../partes/ficha-de-persona-movil';
 import { PersonasListaMovilComponent } from '../partes/lista-de-personas-movil';
 
@@ -17,7 +17,7 @@ import { PersonasListaMovilComponent } from '../partes/lista-de-personas-movil';
     TarjetaDestacadaComponent,
     AvisoOtrasMonedasComponent,
     PersonaFichaMovilComponent,
-    PersonasGraficaComponent,
+    GraficaDeSaldosComponent,
     IndicadorComponent,
     PersonasListaMovilComponent,
   ],
@@ -41,7 +41,14 @@ import { PersonasListaMovilComponent } from '../partes/lista-de-personas-movil';
       </fin-tarjeta-destacada>
       <fin-personas-aviso-monedas />
       <fin-personas-lista-movil [seleccionadaId]="fachada.personaElegidaId()" (elegir)="abrir($event)" />
-      <fin-personas-grafica data-responsive-charts />
+      <fin-grafica-de-saldos
+        data-responsive-charts
+        [titulo]="fachada.i18n.t('people.chart.balances')"
+        [descripcion]="fachada.i18n.t('people.chart.balancesHint')"
+        [opcion]="fachada.balancesOption()"
+        [conDatos]="fachada.hasBalances()"
+        [vacio]="fachada.i18n.t('people.chart.empty')"
+      />
       <section
         data-slot="indicadores"
         class="grid grid-cols-2 gap-3"

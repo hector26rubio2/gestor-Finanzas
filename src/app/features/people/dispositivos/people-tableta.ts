@@ -6,7 +6,7 @@ import { Pantalla } from '@ui/pantalla';
 import { TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
 import { PeopleFachada } from '../people-fachada';
 import { AvisoOtrasMonedasComponent } from '../partes/aviso-otras-monedas';
-import { PersonasGraficaComponent } from '../partes/grafica-de-saldos';
+import { GraficaDeSaldosComponent } from '@shared/graficas/grafica-de-saldos/grafica-de-saldos';
 import { PersonasTabletaFichaComponent } from './tableta/personas-tableta-ficha';
 import { PersonasTabletaListaComponent } from './tableta/personas-tableta-lista';
 
@@ -17,7 +17,7 @@ import { PersonasTabletaListaComponent } from './tableta/personas-tableta-lista'
     TarjetaDestacadaComponent,
     AvisoOtrasMonedasComponent,
     PersonasTabletaFichaComponent,
-    PersonasGraficaComponent,
+    GraficaDeSaldosComponent,
     PersonasTabletaListaComponent,
   ],
   template: `
@@ -86,7 +86,15 @@ import { PersonasTabletaListaComponent } from './tableta/personas-tableta-lista'
           (elegir)="elegir($event)"
         />
       }
-      <fin-personas-grafica data-responsive-charts class="[&_[hlmCard]]:border-transparent [&_[hlmCard]]:shadow-card" />
+      <fin-grafica-de-saldos
+        data-responsive-charts
+        class="[&_[hlmCard]]:border-transparent [&_[hlmCard]]:shadow-card"
+        [titulo]="fachada.i18n.t('people.chart.balances')"
+        [descripcion]="fachada.i18n.t('people.chart.balancesHint')"
+        [opcion]="fachada.balancesOption()"
+        [conDatos]="fachada.hasBalances()"
+        [vacio]="fachada.i18n.t('people.chart.empty')"
+      />
     </div>
     @if (!horizontal() && fichaAbierta() && fachada.personaElegida()) {
       <div
