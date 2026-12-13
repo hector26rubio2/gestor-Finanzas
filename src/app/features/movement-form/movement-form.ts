@@ -198,7 +198,7 @@ export class MovementFormComponent {
   readonly title = computed(() =>
     this.store.form()?.notificationId
       ? this.i18n.t('form.movement.title.review')
-      : this.store.form()?.movement
+      : this.store.form()?.movement?.id
         ? this.i18n.t('form.movement.title.edit')
         : this.i18n.t('form.movement.title.create'),
   );

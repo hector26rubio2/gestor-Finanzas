@@ -309,3 +309,32 @@ describe('formulario de movimiento sin tipo elegido', () => {
     fixture.destroy();
   });
 });
+
+describe('formulario de movimiento: título según intención', () => {
+  beforeEach(() => TestBed.resetTestingModule());
+
+  const base: Movement = {
+    id: 'mov-1',
+    date: '2026-12-01',
+    description: 'Mercado',
+    amount: -50,
+    category: 'Comida',
+    accountId: 'cuenta-1',
+    kind: 'expense',
+    status: 'confirmed',
+  } as Movement;
+
+  it('un movimiento existente se titula como edición', () => {
+    const componente = prepararFormulario();
+    TestBed.inject(AppStore).form.set({ kind: 'expense', accountId: 'cuenta-1', movement: base });
+
+    expect(componente.title()).toBe('Editar movimiento');
+  });
+
+  it('un duplicado sin id se titula como movimiento nuevo', () => {
+    const componente = prepararFormulario();
+    TestBed.inject(AppStore).form.set({ kind: 'expense', accountId: 'cuenta-1', movement: { ...base, id: '' } });
+
+    expect(componente.title()).toBe('Nuevo movimiento');
+  });
+});
