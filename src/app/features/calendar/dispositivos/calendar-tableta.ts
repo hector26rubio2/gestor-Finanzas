@@ -1,79 +1,54 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { Pantalla } from '@ui/pantalla';
-import { SegmentedComponent } from '@ui/segmented';
-import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 import { CalendarFachada } from '../calendar-fachada';
-import { CabeceraDeCalendarioComponent } from '../partes/cabecera-de-calendario';
-import { DiaElegidoComponent } from '../partes/dia-elegido';
-import { ObligacionesDeCalendarioComponent } from '../partes/obligaciones-de-calendario';
-import { RecurrentesDeCalendarioComponent } from '../partes/recurrentes-de-calendario';
-import { VistaDeCalendarioComponent } from '../partes/vista-de-calendario';
+import { CalendarioAnioComponent } from '../partes/calendario-anio';
+import { CalendarioHorasComponent } from '../partes/calendario-horas';
+import { CalendarioTabletaAgendaComponent } from './tableta/calendario-tableta-agenda';
+import { CalendarioTabletaBarraComponent } from './tableta/calendario-tableta-barra';
+import { CalendarioTabletaMesComponent } from './tableta/calendario-tableta-mes';
 
 @Component({
   selector: 'app-calendar-tableta',
   imports: [
-    SegmentedComponent,
-    ZonaDeCargaComponent,
-    CabeceraDeCalendarioComponent,
-    DiaElegidoComponent,
-    ObligacionesDeCalendarioComponent,
-    RecurrentesDeCalendarioComponent,
-    VistaDeCalendarioComponent,
+    CalendarioAnioComponent,
+    CalendarioHorasComponent,
+    CalendarioTabletaAgendaComponent,
+    CalendarioTabletaBarraComponent,
+    CalendarioTabletaMesComponent,
   ],
-  host: { class: 'block min-w-0', 'data-slot': 'calendario-tableta' },
+  host: { class: 'block min-w-0', 'data-slot': 'calendario-tableta', '[attr.data-orientacion]': 'orientacion()' },
   template: `
     <section
-      class="grid min-w-0 items-start gap-4 pb-4"
-      [class]="horizontal() ? '[grid-template-columns:minmax(0,3fr)_minmax(0,2fr)]' : 'grid-cols-1'"
+      class="grid min-w-0 items-start gap-5 pb-4"
+      [class]="horizontal() ? 'grid-cols-[minmax(0,1fr)_minmax(19rem,23rem)]' : 'grid-cols-[minmax(0,1fr)]'"
       data-slot="calendario"
     >
       <div
-        class="flex min-w-0 flex-col overflow-hidden rounded-card bg-card pb-2 shadow-card"
-        [class]="franjaHoraria() ? 'h-[min(62dvh,560px)]' : ''"
+        class="flex min-w-0 flex-col gap-3 rounded-card bg-card p-4 shadow-card"
+        [class]="alturaDelMes()"
+        data-slot="zona-del-mes"
       >
-        <app-cabecera-de-calendario [compacta]="true" />
-        <app-vista-de-calendario [compacto]="true" [columnasDelAnio]="3" />
+        <app-calendario-tableta-barra />
+        @switch (fachada.calendarView()) {
+          @case ('month') {
+            <app-calendario-tableta-mes />
+          }
+          @case ('year') {
+            <app-calendario-anio [columnas]="horizontal() ? 4 : 3" />
+          }
+          @default {
+            <app-calendario-horas />
+          }
+        }
       </div>
       <aside
         data-tour="calendario-agenda"
-        class="grid min-w-0 content-start gap-3 rounded-card bg-card p-4 shadow-card"
+        class="min-w-0 rounded-card bg-card p-5 shadow-card"
+        [class]="horizontal() ? 'sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto' : ''"
+        data-slot="zona-agenda"
+        [attr.aria-label]="fachada.i18n.t('calendar.agenda.title')"
       >
-        <fin-segmented
-          [value]="panel()"
-          (valueChange)="panel.set($event)"
-          [options]="opciones()"
-          [ariaLabel]="fachada.i18n.t('calendar.panel.tabs')"
-          estilo="acento"
-        />
-        @if (panel() === 'recurrentes') {
-          <app-recurrentes-de-calendario />
-        } @else {
-          <app-dia-elegido [limite]="4" />
-          <fin-zona-de-carga
-            tipo="lista"
-            [filas]="4"
-            [cargando]="fachada.cargandoAgenda()"
-            [hayDatos]="fachada.hayAgenda()"
-            [vacioEnContenido]="true"
-          >
-            @if (fachada.hayPendientes()) {
-              <app-obligaciones-de-calendario
-                tour="calendario-pendientes"
-                [titulo]="fachada.i18n.t('calendar.agenda.pending')"
-                [entradas]="fachada.agendaPendiente()"
-                [limite]="4"
-              />
-            }
-            <app-obligaciones-de-calendario
-              tour="calendario-proximos"
-              testidMas="proximos-mas"
-              [titulo]="fachada.i18n.t('calendar.agenda.title')"
-              [entradas]="fachada.agendaProxima()"
-              [limite]="5"
-              [textoVacio]="fachada.hayProximos() ? '' : fachada.i18n.t('calendar.agenda.empty')"
-            />
-          </fin-zona-de-carga>
-        }
+        <app-calendario-tableta-agenda />
       </aside>
     </section>
   `,
@@ -81,13 +56,11 @@ import { VistaDeCalendarioComponent } from '../partes/vista-de-calendario';
 export class CalendarTabletaComponent {
   protected readonly fachada = inject(CalendarFachada);
   private readonly pantalla = inject(Pantalla);
-  protected readonly horizontal = computed(() => this.pantalla.tamano() === 'amplio');
-  protected readonly franjaHoraria = computed(
-    () => this.fachada.calendarView() === 'day' || this.fachada.calendarView() === 'week',
-  );
-  protected readonly panel = signal('agenda');
-  protected readonly opciones = computed(() => [
-    { value: 'agenda', label: this.fachada.i18n.t('calendar.panel.agenda') },
-    { value: 'recurrentes', label: this.fachada.i18n.t('calendar.recurring.title') },
-  ]);
+  protected readonly orientacion = this.pantalla.orientacion;
+  protected readonly horizontal = computed(() => this.orientacion() === 'horizontal');
+  protected readonly alturaDelMes = computed(() => {
+    const vista = this.fachada.calendarView();
+    if (vista === 'month') return this.horizontal() ? 'min-h-[min(40rem,calc(100dvh-8rem))]' : 'min-h-[34rem]';
+    return vista === 'year' ? '' : 'h-[min(62dvh,560px)]';
+  });
 }
