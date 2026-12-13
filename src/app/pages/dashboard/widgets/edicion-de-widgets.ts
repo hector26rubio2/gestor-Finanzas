@@ -4,7 +4,7 @@ import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
 import { DashboardLayoutService, WidgetGuardado } from '@shared/tablero/dashboard-layout.service';
 import { Dimension, GENERIC_TYPES, Measure, Widget, WidgetType } from '@shared/tablero/dashboard.model';
-import { buildWidgetCatalog } from '@pages/dashboard/dashboard-widget-catalog';
+import { buildWidgetCatalog } from '@pages/dashboard/dominio/dashboard-widget-catalog';
 
 const CAMPOS_EDITABLES = [
   'type',

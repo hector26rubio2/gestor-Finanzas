@@ -838,67 +838,67 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/bloques/inicio-avisos.ts",
+      "file": "src/app/pages/dashboard/componentes/inicio-avisos/inicio-avisos.ts",
       "name": "InicioAvisosComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/bloques/inicio-categoria-local.ts",
+      "file": "src/app/pages/dashboard/componentes/inicio-categoria-local/inicio-categoria-local.ts",
       "name": "InicioCategoriaLocalComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/bloques/inicio-filtros.ts",
+      "file": "src/app/pages/dashboard/componentes/inicio-filtros/inicio-filtros.ts",
       "name": "InicioFiltrosComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/bloques/inicio-kpis.ts",
+      "file": "src/app/pages/dashboard/componentes/inicio-kpis/inicio-kpis.ts",
       "name": "InicioKpisComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/bloques/inicio-overlays.ts",
+      "file": "src/app/pages/dashboard/componentes/inicio-overlays/inicio-overlays.ts",
       "name": "InicioOverlaysComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/bloques/inicio-personalizar.ts",
+      "file": "src/app/pages/dashboard/componentes/inicio-personalizar/inicio-personalizar.ts",
       "name": "InicioPersonalizarComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/bloques/inicio-presupuestos.ts",
+      "file": "src/app/pages/dashboard/componentes/inicio-presupuestos/inicio-presupuestos.ts",
       "name": "InicioPresupuestosComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/bloques/inicio-recientes-lista.ts",
+      "file": "src/app/pages/dashboard/componentes/inicio-recientes-lista/inicio-recientes-lista.ts",
       "name": "InicioRecientesListaComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/bloques/inicio-recientes-tabla.ts",
+      "file": "src/app/pages/dashboard/componentes/inicio-recientes-tabla/inicio-recientes-tabla.ts",
       "name": "InicioRecientesTablaComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/bloques/inicio-tabla-explorar.ts",
+      "file": "src/app/pages/dashboard/componentes/inicio-tabla-explorar/inicio-tabla-explorar.ts",
       "name": "InicioTablaExplorarComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/bloques/inicio-tablero-grid.ts",
+      "file": "src/app/pages/dashboard/componentes/inicio-tablero-grid/inicio-tablero-grid.ts",
       "name": "InicioTableroGridComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/bloques/inicio-widget-controles.ts",
+      "file": "src/app/pages/dashboard/componentes/inicio-widget-controles/inicio-widget-controles.ts",
       "name": "InicioWidgetControlesComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/bloques/inicio-widget-cuerpo.ts",
+      "file": "src/app/pages/dashboard/componentes/inicio-widget-cuerpo/inicio-widget-cuerpo.ts",
       "name": "InicioWidgetCuerpoComponent",
       "kind": "Component"
     },
@@ -913,22 +913,22 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/dispositivos/inicio-escritorio.ts",
+      "file": "src/app/pages/dashboard/vistas/escritorio/inicio-escritorio/inicio-escritorio.ts",
       "name": "InicioEscritorioComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/dispositivos/inicio-movil.ts",
+      "file": "src/app/pages/dashboard/vistas/movil/inicio-movil/inicio-movil.ts",
       "name": "InicioMovilComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/dispositivos/inicio-tableta.ts",
+      "file": "src/app/pages/dashboard/vistas/tableta/inicio-tableta/inicio-tableta.ts",
       "name": "InicioTabletaComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/dispositivos/inicio-ultra.ts",
+      "file": "src/app/pages/dashboard/vistas/ultra/inicio-ultra/inicio-ultra.ts",
       "name": "InicioUltraComponent",
       "kind": "Component"
     },
@@ -948,22 +948,22 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/resumen/agenda/agenda.ts",
+      "file": "src/app/pages/dashboard/componentes/resumen-agenda/resumen-agenda.ts",
       "name": "ResumenAgendaComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/resumen/cuentas/cuentas.ts",
+      "file": "src/app/pages/dashboard/componentes/resumen-cuentas/resumen-cuentas.ts",
       "name": "ResumenCuentasComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/resumen/deudores/deudores.ts",
+      "file": "src/app/pages/dashboard/componentes/resumen-deudores/resumen-deudores.ts",
       "name": "ResumenDeudoresComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/dashboard/resumen/tarjetas/tarjetas.ts",
+      "file": "src/app/pages/dashboard/componentes/resumen-tarjetas/resumen-tarjetas.ts",
       "name": "ResumenTarjetasComponent",
       "kind": "Component"
     },

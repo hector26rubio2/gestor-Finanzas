@@ -1,4 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { DashboardFachada } from '../../dashboard.fachada';
+import { inject } from '@angular/core';
+import { I18nService } from '@core/i18n';
+import { AppStore, CAPABILITIES } from '@core/state';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { CategoryListComponent } from './category-list';
@@ -12,7 +16,21 @@ function montar(
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'https://api.example.test' };
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
-    providers: [{ provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } }],
+    providers: [
+      {
+        provide: DashboardFachada,
+        useFactory: () => {
+          const store = inject(AppStore);
+          const capacidades = inject(CAPABILITIES);
+          return {
+            i18n: inject(I18nService),
+            dinero: (valor: number, moneda?: string) => store.money(valor, moneda),
+            permite: (permiso: string) => capacidades.allows(permiso),
+          };
+        },
+      },
+      { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } },
+    ],
   });
   const fixture = TestBed.createComponent(CategoryListComponent);
   fixture.componentRef.setInput('items', items);

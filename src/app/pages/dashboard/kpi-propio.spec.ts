@@ -7,7 +7,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { DashboardComponent } from './dashboard';
-import { DashboardFachada } from './dashboard-fachada';
+import { DashboardFachada } from './dashboard.fachada';
 
 const cuentas: Account[] = [
   { id: 'banco', name: 'Banco', type: 'checking', currency: 'COP', openingBalance: 0 },

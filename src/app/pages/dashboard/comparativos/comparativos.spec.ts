@@ -1,12 +1,14 @@
-import { signal } from '@angular/core';
+import { inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { DashboardFachada } from '../dashboard.fachada';
+import { I18nService } from '@core/i18n';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { P } from '@core/modelo';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
-import { AppStore } from '@core/state';
+import { AppStore, CAPABILITIES } from '@core/state';
 import type { Movement } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
-import type { DatosDelTablero } from '../dashboard-datos';
+import type { DatosDelTablero } from '../dominio/dashboard-datos';
 import { ComparativosComponent } from './comparativos';
 
 const punto = (income: number, expense: number) => ({
@@ -29,12 +31,25 @@ function datosDeLaPantalla(cambios: Record<string, unknown> = {}): DatosDelTable
   } as unknown as DatosDelTablero;
 }
 
+function fachadaDePrueba() {
+  const store = inject(AppStore);
+  const capacidades = inject(CAPABILITIES);
+  return {
+    i18n: inject(I18nService),
+    dinero: (valor: number, moneda?: string) => store.money(valor, moneda),
+    permite: (permiso: string) => capacidades.allows(permiso),
+  };
+}
+
 describe('ComparativosComponent', () => {
   function montar(permisos: string[], datos: DatosDelTablero = datosDeLaPantalla()) {
     window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'https://api.example.test' };
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [{ provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } }],
+      providers: [
+        { provide: DashboardFachada, useFactory: fachadaDePrueba },
+        { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } },
+      ],
     });
     TestBed.inject(AppStore).user.set({ ...USUARIO_DE_PRUEBA, capabilities: permisos });
     const fixture = TestBed.createComponent(ComparativosComponent);
@@ -88,7 +103,10 @@ describe('ComparativosComponent en columnas angostas', () => {
     window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'https://api.example.test' };
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [{ provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } }],
+      providers: [
+        { provide: DashboardFachada, useFactory: fachadaDePrueba },
+        { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } },
+      ],
     });
     TestBed.inject(AppStore).user.set({
       ...USUARIO_DE_PRUEBA,

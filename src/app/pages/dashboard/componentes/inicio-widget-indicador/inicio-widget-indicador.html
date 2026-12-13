@@ -1,0 +1,49 @@
+@if (f.movements().length) {
+<div
+  class="grid min-h-0 w-full flex-1 grid-cols-[repeat(auto-fit,minmax(200px,1fr))] content-center items-center gap-x-7 gap-y-3"
+>
+  <fin-chart
+    class="min-h-32 min-w-0 max-w-full"
+    [option]="f.widgetOption(widget())"
+    height="fill"
+    [ariaLabel]="widget().title"
+  />
+  <dl
+    class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-x-4 gap-y-2.5 [&_dd]:mt-0.5 [&_dd]:text-sm [&_dd]:font-bold [&_dd]:text-foreground [&_dt]:text-xs [&_dt]:font-semibold [&_dt]:tracking-[0.04em] [&_dt]:text-muted-foreground [&_dt]:uppercase"
+  >
+    <div>
+      <dt>Actual</dt>
+      <dd>{{ f.formatMeasure(f.cardValue(widget()), widget()) }}</dd>
+    </div>
+    <div>
+      <dt>Meta</dt>
+      <dd>{{ f.formatMeasure(widget().goalTarget ?? 0, widget()) }}</dd>
+    </div>
+    <div>
+      <dt>Rango</dt>
+      <dd>
+        {{ f.formatMeasure(widget().goalMin ?? 0, widget()) }} – {{ f.formatMeasure(widget().goalMax ?? 0, widget()) }}
+      </dd>
+    </div>
+    <div>
+      <dt>Estado</dt>
+      <dd>
+        <span
+          class="inline-block rounded-md border-[1.5px] px-3 py-1 text-xs font-bold"
+          [style.color]="f.indicatorStatus(widget()).color"
+          [style.border-color]="f.indicatorStatus(widget()).color"
+        >
+          {{ f.indicatorStatus(widget()).label }}
+        </span>
+      </dd>
+    </div>
+  </dl>
+</div>
+} @else {
+<fin-grafica-fantasma
+  class="min-h-32 flex-1"
+  tipo="barras-horizontales"
+  [mensaje]="f.i18n.t('dashboard.widget.empty.generic')"
+  [alto]="120"
+/>
+}

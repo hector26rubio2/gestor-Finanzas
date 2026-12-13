@@ -8,7 +8,7 @@ import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AppStore } from '@core/state';
 import { DashboardLayoutService } from '@shared/tablero/dashboard-layout.service';
 import { DashboardComponent } from './dashboard';
-import { esperarDiseno } from './dispositivos/esperar-diseno';
+import { esperarDiseno } from './esperar-diseno';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { todayIso } from '@core/utils';
 

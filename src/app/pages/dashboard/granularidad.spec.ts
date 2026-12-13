@@ -13,7 +13,7 @@ import {
   MovementCategoryFieldComponent,
 } from '@features/movement-form';
 import { DashboardComponent } from './dashboard';
-import { esperarDiseno } from './dispositivos/esperar-diseno';
+import { esperarDiseno } from './esperar-diseno';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { todayIso } from '@core/utils';
 

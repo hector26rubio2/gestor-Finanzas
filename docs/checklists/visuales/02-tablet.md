@@ -34,29 +34,29 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Inicio
 
-- [ ] [InicioAvisosComponent](../../../src/app/pages/dashboard/bloques/inicio-avisos.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioCategoriaLocalComponent](../../../src/app/pages/dashboard/bloques/inicio-categoria-local.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioFiltrosComponent](../../../src/app/pages/dashboard/bloques/inicio-filtros.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioKpisComponent](../../../src/app/pages/dashboard/bloques/inicio-kpis.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioOverlaysComponent](../../../src/app/pages/dashboard/bloques/inicio-overlays.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioPersonalizarComponent](../../../src/app/pages/dashboard/bloques/inicio-personalizar.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioPresupuestosComponent](../../../src/app/pages/dashboard/bloques/inicio-presupuestos.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioRecientesListaComponent](../../../src/app/pages/dashboard/bloques/inicio-recientes-lista.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioRecientesTablaComponent](../../../src/app/pages/dashboard/bloques/inicio-recientes-tabla.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioTablaExplorarComponent](../../../src/app/pages/dashboard/bloques/inicio-tabla-explorar.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioTableroGridComponent](../../../src/app/pages/dashboard/bloques/inicio-tablero-grid.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioWidgetControlesComponent](../../../src/app/pages/dashboard/bloques/inicio-widget-controles.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioWidgetCuerpoComponent](../../../src/app/pages/dashboard/bloques/inicio-widget-cuerpo.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioAvisosComponent](../../../src/app/pages/dashboard/componentes/inicio-avisos/inicio-avisos.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioCategoriaLocalComponent](../../../src/app/pages/dashboard/componentes/inicio-categoria-local/inicio-categoria-local.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioFiltrosComponent](../../../src/app/pages/dashboard/componentes/inicio-filtros/inicio-filtros.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioKpisComponent](../../../src/app/pages/dashboard/componentes/inicio-kpis/inicio-kpis.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioOverlaysComponent](../../../src/app/pages/dashboard/componentes/inicio-overlays/inicio-overlays.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioPersonalizarComponent](../../../src/app/pages/dashboard/componentes/inicio-personalizar/inicio-personalizar.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioPresupuestosComponent](../../../src/app/pages/dashboard/componentes/inicio-presupuestos/inicio-presupuestos.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioRecientesListaComponent](../../../src/app/pages/dashboard/componentes/inicio-recientes-lista/inicio-recientes-lista.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioRecientesTablaComponent](../../../src/app/pages/dashboard/componentes/inicio-recientes-tabla/inicio-recientes-tabla.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioTablaExplorarComponent](../../../src/app/pages/dashboard/componentes/inicio-tabla-explorar/inicio-tabla-explorar.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioTableroGridComponent](../../../src/app/pages/dashboard/componentes/inicio-tablero-grid/inicio-tablero-grid.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioWidgetControlesComponent](../../../src/app/pages/dashboard/componentes/inicio-widget-controles/inicio-widget-controles.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioWidgetCuerpoComponent](../../../src/app/pages/dashboard/componentes/inicio-widget-cuerpo/inicio-widget-cuerpo.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [ComparativosComponent](../../../src/app/pages/dashboard/comparativos/comparativos.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [DashboardComponent](../../../src/app/pages/dashboard/dashboard.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioTabletaComponent](../../../src/app/pages/dashboard/dispositivos/inicio-tableta.ts) — Propio implementado. Revisión pendiente.
+- [ ] [InicioTabletaComponent](../../../src/app/pages/dashboard/vistas/tableta/inicio-tableta/inicio-tableta.ts) — Propio implementado. Revisión pendiente.
 - [ ] [KpiRangesEditorComponent](../../../src/app/pages/dashboard/kpis/kpi-ranges-editor/kpi-ranges-editor.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [KpiStripComponent](../../../src/app/pages/dashboard/kpis/kpi-strip/kpi-strip.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [FlowItemComponent](../../../src/app/pages/dashboard/layout/flow-item/flow-item.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ResumenAgendaComponent](../../../src/app/pages/dashboard/resumen/agenda/agenda.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ResumenCuentasComponent](../../../src/app/pages/dashboard/resumen/cuentas/cuentas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ResumenDeudoresComponent](../../../src/app/pages/dashboard/resumen/deudores/deudores.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ResumenTarjetasComponent](../../../src/app/pages/dashboard/resumen/tarjetas/tarjetas.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ResumenAgendaComponent](../../../src/app/pages/dashboard/componentes/resumen-agenda/resumen-agenda.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ResumenCuentasComponent](../../../src/app/pages/dashboard/componentes/resumen-cuentas/resumen-cuentas.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ResumenDeudoresComponent](../../../src/app/pages/dashboard/componentes/resumen-deudores/resumen-deudores.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ResumenTarjetasComponent](../../../src/app/pages/dashboard/componentes/resumen-tarjetas/resumen-tarjetas.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [SelectorDeTablerosComponent](../../../src/app/pages/dashboard/tableros/selector-de-tableros.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [AccountListComponent](../../../src/app/pages/dashboard/widgets/account-list/account-list.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [CategoryListComponent](../../../src/app/pages/dashboard/widgets/category-list/category-list.ts) — Compartido por evaluar. Revisión pendiente.

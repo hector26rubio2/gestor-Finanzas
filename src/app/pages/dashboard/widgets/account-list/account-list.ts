@@ -2,7 +2,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmScrollAreaImports } from '@spartan-ng/helm/scroll-area';
 import { NgScrollbar } from 'ngx-scrollbar';
 import { Component, inject, input, output } from '@angular/core';
-import { AppStore } from '@core/state';
+import { DashboardFachada } from '../../dashboard.fachada';
 
 export interface AccountListItem {
   id: string;
@@ -20,13 +20,13 @@ export interface AccountListItem {
   templateUrl: './account-list.html',
 })
 export class AccountListComponent {
-  private readonly store = inject(AppStore);
+  private readonly f = inject(DashboardFachada);
   readonly items = input<readonly AccountListItem[]>([]);
   readonly selected = input('all');
   readonly emptyText = input('');
   readonly pick = output<string>();
 
   money(value: number, currency: string): string {
-    return this.store.money(value, currency);
+    return this.f.dinero(value, currency);
   }
 }
