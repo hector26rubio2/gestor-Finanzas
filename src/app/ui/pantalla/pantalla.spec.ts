@@ -8,19 +8,23 @@ import {
   TamanoDePantalla,
   dispositivoDe,
   esEscritorio,
+  orientacionDe,
   esTableta,
 } from './pantalla';
 
 class PantallaFalsa {
   ancho = 1400;
+  apaisado = false;
   oyentes = new Map<string, Set<() => void>>();
   matchMedia = (consulta: string) => {
     const minimo = Number(/min-width:\s*(\d+)px/.exec(consulta)?.[1] ?? 0);
+    const pideApaisado = consulta.includes('orientation: landscape');
     const oyentes = this.oyentes;
     const anchoActual = () => this.ancho;
+    const apaisadoActual = () => this.apaisado;
     return {
       get matches() {
-        return anchoActual() >= minimo;
+        return pideApaisado ? apaisadoActual() : anchoActual() >= minimo;
       },
       media: consulta,
       addEventListener: (_: string, oyente: () => void) => {
@@ -29,8 +33,9 @@ class PantallaFalsa {
       removeEventListener: (_: string, oyente: () => void) => oyentes.get(consulta)?.delete(oyente),
     };
   };
-  mover(ancho: number) {
+  mover(ancho: number, apaisado = false) {
     this.ancho = ancho;
+    this.apaisado = apaisado;
     this.oyentes.forEach((grupo) => grupo.forEach((oyente) => oyente()));
   }
   oyentesVivos() {
@@ -134,5 +139,28 @@ describe('Pantalla', () => {
     expect(pantalla.dispositivo()).toBe('tableta');
     falsa.mover(2560);
     expect(pantalla.dispositivo()).toBe('ultra');
+  });
+
+  it.each<[TamanoDePantalla, boolean, 'horizontal' | 'vertical']>([
+    ['medio', false, 'vertical'],
+    ['medio', true, 'horizontal'],
+    ['amplio', false, 'horizontal'],
+    ['amplio', true, 'horizontal'],
+    ['expandido', false, 'horizontal'],
+  ])('orientacionDe(%s, apaisado=%s) es %s', (tamano, apaisado, esperado) => {
+    expect(orientacionDe(tamano, apaisado)).toBe(esperado);
+  });
+
+  it('orientacion() sigue el aspecto y el ancho en caliente', () => {
+    const falsa = new PantallaFalsa();
+    falsa.mover(768);
+    const pantalla = crear(falsa);
+    expect(pantalla.orientacion()).toBe('vertical');
+    falsa.mover(1024);
+    expect(pantalla.orientacion()).toBe('horizontal');
+    falsa.mover(820, true);
+    expect(pantalla.orientacion()).toBe('horizontal');
+    falsa.mover(600);
+    expect(pantalla.orientacion()).toBe('vertical');
   });
 });
