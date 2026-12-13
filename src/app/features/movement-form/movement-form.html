@@ -79,6 +79,8 @@
         [model]="model"
         [showProduct]="vis.showLoanProduct"
         [showCardMode]="vis.showCardMode"
+        [soloLectura]="!!model['id'] && !!obligacionVinculada()"
+        [cuotaActual]="deudaVinculada()?.cuotaActual ?? null"
       />
       } @if (vis.showRecurrence && !compacto()) {
       <fin-movement-recurrence-fields [model]="model" />

@@ -20,6 +20,8 @@ const DEUDA: DeudaConPersona = {
   direccion: 'owing',
   moneda: 'COP',
   valor: 300000,
+  producto: null,
+  tasaMensual: null,
   cuota: 50000,
   cuotaActual: 3,
   totalCuotas: 6,

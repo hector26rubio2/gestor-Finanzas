@@ -276,6 +276,28 @@ describe('RemoteBootstrap', () => {
     await vi.waitFor(() => expect(investments).toHaveBeenCalledTimes(2));
   });
 
+  it('cargar inversiones después de cambiar la densidad no devuelve la preferencia del arranque', async () => {
+    const conPatrimonio = { ...session, permissions: [...session.permissions, P.patrimonio.ver] };
+    const preferencias = {
+      language: 'es',
+      theme: 'light',
+      font: 'Public Sans',
+      density: 'comfortable',
+      baseCurrency: 'COP',
+      customThemeJson: null,
+    };
+    const api = apiCon(() => arranqueDe(conPatrimonio, { preferences: preferencias as never }));
+    const bootstrap = montar(api);
+    const store = TestBed.inject(AppStore);
+    await bootstrap.initialize();
+    store.preferences.update((valor) => ({ ...valor, density: 'compact', font: 'Inter' }));
+
+    await bootstrap.asegurar('investments');
+
+    expect(store.preferences().density).toBe('compact');
+    expect(store.preferences().font).toBe('Inter');
+  });
+
   it('una escritura no pide inversiones que nunca se cargaron', async () => {
     const conPatrimonio = { ...session, permissions: [...session.permissions, P.patrimonio.ver] };
     const api = apiCon(() => arranqueDe(conPatrimonio));

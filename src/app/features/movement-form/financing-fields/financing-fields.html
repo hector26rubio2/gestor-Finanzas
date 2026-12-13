@@ -3,6 +3,7 @@
   <fin-select
     name="loanProduct"
     [(ngModel)]="model['loanProduct']"
+    [disabled]="soloLectura()"
     [options]="productOptions()"
     [ariaLabel]="i18n.t('form.movement.field.loanProduct')"
   />
@@ -12,17 +13,40 @@
   <fin-select
     name="cardMode"
     [(ngModel)]="model['cardMode']"
+    [disabled]="soloLectura()"
     [options]="cardModeOptions()"
     [ariaLabel]="i18n.t('form.movement.field.cardMode')"
   />
 </fin-field>
 }
 <fin-field data-tour="form-tasa" campo="monthlyRate" [label]="i18n.t('form.movement.field.monthlyRate')">
-  <input hlmInput type="number" name="monthlyRate" min="0" max="100" step="0.01" [(ngModel)]="model['monthlyRate']" />
+  <input
+    hlmInput
+    type="number"
+    name="monthlyRate"
+    min="0"
+    max="100"
+    step="0.01"
+    [(ngModel)]="model['monthlyRate']"
+    [disabled]="soloLectura()"
+  />
 </fin-field>
 <fin-field data-tour="form-plazo" campo="termMonths" [label]="i18n.t('form.movement.field.termMonths')">
-  <input hlmInput type="number" name="termMonths" min="1" max="480" step="1" [(ngModel)]="model['termMonths']" />
+  <input
+    hlmInput
+    type="number"
+    name="termMonths"
+    min="1"
+    max="480"
+    step="1"
+    [(ngModel)]="model['termMonths']"
+    [disabled]="soloLectura()"
+  />
 </fin-field>
-@if (cuota(); as estimado) {
+@if (soloLectura() && cuotaActual() && model['termMonths']) {
+<p class="col-span-full text-sm font-medium" data-slot="cuota-actual" role="status">
+  {{ i18n.t('form.movement.financing.current', { current: cuotaActual()!, total: model['termMonths'] }) }}
+</p>
+} @if (cuota(); as estimado) {
 <p class="col-span-full -mt-1 text-xs text-muted-foreground" role="status">{{ estimado }}</p>
 }

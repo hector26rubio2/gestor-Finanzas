@@ -14,7 +14,7 @@ import { PreferencesFachada } from '../preferences-fachada';
         [class]="conChevron() || sinBorde() ? 'shadow-card' : 'border border-border'"
         aria-labelledby="preferences-profile-name"
       >
-        <fin-avatar [nombre]="usuario.name" [tamano]="grande() ? 'lg' : 'md'" />
+        <fin-avatar [nombre]="usuario.name" [foto]="usuario.photoUrl" [tamano]="grande() ? 'lg' : 'md'" />
         <span class="min-w-0 flex-1">
           <strong id="preferences-profile-name" class="block truncate">{{ usuario.name }}</strong>
           <small class="block truncate text-muted-foreground">{{ usuario.email }}</small>

@@ -1,11 +1,24 @@
 import { IconComponent } from '@ui/icon/icon';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
-import { Component, ElementRef, Injector, afterNextRender, computed, effect, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session/permissions';
 import { CAPABILITIES, CapabilitiesProvider, AppStore, FEATURES } from '@core/state/store';
+import { PeopleStore, type DeudaConPersona } from '@features/people';
+import { LOAN_PRODUCT } from '@core/api/obligations.api';
 import { MovementCommands } from '@core/state/movement-commands';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
 import { Pantalla } from '@ui/pantalla';
@@ -99,6 +112,14 @@ const CAMPOS_DE_LA_API: Readonly<Record<string, string>> = {
   apr: 'installmentRate',
 };
 
+const PRODUCTOS_POR_CODIGO: Readonly<Record<number, MovementFormModel['loanProduct'] | undefined>> = {
+  [LOAN_PRODUCT.personal]: 'personal',
+  [LOAN_PRODUCT.mortgage]: 'mortgage',
+  [LOAN_PRODUCT.vehicle]: 'vehicle',
+  [LOAN_PRODUCT.education]: 'education',
+  [LOAN_PRODUCT.other]: 'other',
+};
+
 const OPERACIONES_DE_GASTO: readonly MovementOperationType[] = [
   'normal',
   'transfer',
@@ -146,6 +167,13 @@ export class MovementFormComponent {
   readonly saveActionKey = 'movement:save';
   private readonly pantalla = inject(Pantalla);
   readonly compacto = computed(() => ['movil', 'tableta'].includes(this.pantalla.dispositivo()));
+  private people?: PeopleStore;
+  private readonly destruccion = inject(DestroyRef);
+  readonly obligacionVinculada = signal<string | undefined>(undefined);
+  readonly deudaVinculada = computed(() => {
+    const id = this.obligacionVinculada();
+    return id ? (this.people?.deudas() ?? []).find((deuda) => deuda.id === id) : undefined;
+  });
   readonly masAbierto = signal(false);
 
   readonly types = computed<readonly SegmentedOption[]>(() =>
@@ -207,9 +235,37 @@ export class MovementFormComponent {
       ...tasaGuardada(m),
     };
     this.masAbierto.set(masOpcionesAbiertas(this.model, {}));
+    if (m?.obligationId) this.cargarCondiciones(m.obligationId);
     effect(() => {
       if (masOpcionesAbiertas({}, this.errores.porCampo())) this.masAbierto.set(true);
     });
+  }
+
+  private cargarCondiciones(obligacion: string): void {
+    const people = this.injector.get(PeopleStore);
+    this.people = people;
+    this.obligacionVinculada.set(obligacion);
+    people.solicitar(this.destruccion);
+    this.destruccion.onDestroy(() => people.soltar(this.destruccion));
+    effect(
+      () => {
+        const deuda = this.deudaVinculada();
+        if (!deuda) return;
+        untracked(() => this.aplicarCondiciones(deuda));
+      },
+      { injector: this.injector },
+    );
+  }
+
+  private aplicarCondiciones(deuda: DeudaConPersona): void {
+    const producto = PRODUCTOS_POR_CODIGO[deuda.producto ?? 0];
+    if (producto) {
+      this.model.loanProduct = producto;
+      this.model.operationType = 'credit';
+    }
+    if (deuda.tasaMensual !== null) this.model.monthlyRate = deuda.tasaMensual;
+    if (deuda.totalCuotas) this.model.termMonths = deuda.totalCuotas;
+    if (deuda.cuotaActual) this.model.installmentCurrent = deuda.cuotaActual;
   }
 
   alAlternarMasOpciones(evento: Event): void {

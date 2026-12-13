@@ -66,6 +66,7 @@ export function toMovement(
       : opciones.aprAnual !== undefined
         ? { purchaseApr: opciones.aprAnual }
         : {}),
+    ...(source.links['obligation'] ? { obligationId: source.links['obligation'] } : {}),
     ...(loanRole ? { loanRole } : {}),
     ...(opciones.producto ? { loanProduct: opciones.producto } : {}),
   };

@@ -104,3 +104,16 @@ describe('toMovement con opciones de presentación', () => {
     expect(sinHora.hora).toBeUndefined();
   });
 });
+
+describe('toMovement: obligación vinculada', () => {
+  const i18n = { t: (clave: string) => clave } as unknown as I18nService;
+
+  it('conserva el id de la obligación para cargar sus condiciones', () => {
+    const movimiento = toMovement(i18n, EMPTY_KIND_CATALOG, api({ links: { account: 'a', obligation: 'o1' } }));
+    expect(movimiento.obligationId).toBe('o1');
+  });
+
+  it('sin obligación no trae id', () => {
+    expect(toMovement(i18n, EMPTY_KIND_CATALOG, api()).obligationId).toBeUndefined();
+  });
+});
