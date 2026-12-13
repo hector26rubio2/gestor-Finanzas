@@ -166,7 +166,7 @@ import { FORMULARIO_DE_MOVIMIENTO } from './formulario-de-movimiento.token';
                   [model]="f.model"
                   [showProduct]="vis.showLoanProduct"
                   [showCardMode]="vis.showCardMode"
-                  [soloLectura]="!!f.model['id'] && !!f.obligacionVinculada()"
+                  [soloLectura]="f.condicionesDeSoloLectura()"
                   [cuotaActual]="f.deudaVinculada()?.cuotaActual ?? null"
                 />
               }
