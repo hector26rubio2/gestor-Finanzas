@@ -3516,4 +3516,9 @@ export default {
   'notifications.category.presupuesto': 'Presupuestos',
   'notifications.category.sistema': 'Sistema',
   'notifications.category.general': 'General',
+  'form.movement.tablet.section.main': 'Importe y categoría',
+  'form.movement.tablet.section.details': 'Detalles',
+  'command.preview.label': 'Vista previa del resultado',
+  'command.preview.open': 'Pulsa Intro para abrir.',
+  'command.preview.empty': 'Elige un resultado para ver el detalle.',
 } as const;

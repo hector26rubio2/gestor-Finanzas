@@ -1,3 +1,6 @@
+@if (tableta()) {
+<fin-movement-form-tableta />
+} @else {
 <fin-overlay [title]="title()" mode="formulario" (closed)="store.form.set(null)"
   ><form
     class="flex flex-col gap-5 max-[599.98px]:gap-4"
@@ -157,3 +160,4 @@
     </footer>
   </form></fin-overlay
 >
+}

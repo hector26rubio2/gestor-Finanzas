@@ -3494,4 +3494,9 @@ export default {
   'notifications.category.presupuesto': 'Budgets',
   'notifications.category.sistema': 'System',
   'notifications.category.general': 'General',
+  'form.movement.tablet.section.main': 'Amount and category',
+  'form.movement.tablet.section.details': 'Details',
+  'command.preview.label': 'Result preview',
+  'command.preview.open': 'Press Enter to open.',
+  'command.preview.empty': 'Pick a result to see its details.',
 } as const;

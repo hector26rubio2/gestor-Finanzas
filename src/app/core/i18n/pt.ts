@@ -3493,4 +3493,9 @@ export default {
   'notifications.category.presupuesto': 'Orçamentos',
   'notifications.category.sistema': 'Sistema',
   'notifications.category.general': 'Geral',
+  'form.movement.tablet.section.main': 'Valor e categoria',
+  'form.movement.tablet.section.details': 'Detalhes',
+  'command.preview.label': 'Prévia do resultado',
+  'command.preview.open': 'Pressione Enter para abrir.',
+  'command.preview.empty': 'Escolha um resultado para ver o detalhe.',
 } as const;

@@ -95,10 +95,13 @@ describe('formulario de movimiento en móvil', () => {
     expect(componente.model.kind).toBe('');
   });
 
-  it('en tableta usa el diseño compacto y preselecciona gasto', async () => {
+  it('en tableta usa su propia composición, sin chips móviles, y preselecciona gasto', async () => {
     const { componente, raiz } = await abrir({ kind: '' }, 'medio');
     expect(componente.model.kind).toBe('expense');
-    expect(raiz.querySelector('[data-slot="chips-de-fecha"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="formulario-tableta"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="chips-de-fecha"]')).toBeNull();
+    expect(raiz.querySelector('[data-slot="rejilla-de-categorias"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="acciones-del-formulario"]')).not.toBeNull();
   });
 
   it('el importe lleva la moneda de la cuenta como prefijo', async () => {

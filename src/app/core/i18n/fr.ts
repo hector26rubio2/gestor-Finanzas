@@ -3537,4 +3537,9 @@ export default {
   'notifications.category.presupuesto': 'Budgets',
   'notifications.category.sistema': 'Système',
   'notifications.category.general': 'Général',
+  'form.movement.tablet.section.main': 'Montant et catégorie',
+  'form.movement.tablet.section.details': 'Détails',
+  'command.preview.label': 'Aperçu du résultat',
+  'command.preview.open': 'Appuyez sur Entrée pour ouvrir.',
+  'command.preview.empty': 'Choisissez un résultat pour voir le détail.',
 } as const;
