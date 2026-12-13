@@ -166,11 +166,12 @@ const ESCENAS = {
   'notif-todas': async (pagina) => {
     await pagina
       .getByRole('tab', { name: /todas|all/i })
+      .or(pagina.getByRole('radio', { name: /^todas\b|^all\b/i }))
       .first()
       .click();
   },
   'notif-detalle': async (pagina) => {
-    await pagina.locator('ul li button').nth(1).click();
+    await pagina.locator('[data-slot="aviso-tableta"], ul li button').nth(1).click();
   },
   'ajuste-tema': async (pagina) => {
     await pagina.locator('[data-tour="preferencias-tema"] button').first().click();

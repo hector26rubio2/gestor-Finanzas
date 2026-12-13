@@ -11,6 +11,7 @@ import { HeaderActionsService } from '@shared/header-actions.service';
 
 import { IconName } from '@ui/icon';
 import { presentacionDeAviso, type PresentacionDeAviso } from './notification-presentation';
+import { type CategoriaDeAviso, contarPorCategoria, filtrarPorCategoria } from './notification-categorias';
 import { agruparPorFecha, etiquetaDeGrupo, haceCuanto, horaDeAviso } from './notification-dates';
 import { SegmentedOption } from '@ui/segmented';
 
@@ -55,9 +56,12 @@ export class NotificationsFachada implements OnInit, OnDestroy {
     })),
   );
   readonly mostrados = signal(TAMANO_DE_PAGINA_DE_AVISOS);
-  private readonly filtradas = computed(() =>
+  readonly categoria = signal<CategoriaDeAviso>('all');
+  private readonly porEstado = computed(() =>
     this.filtro() === 'unread' ? this.todas().filter((n) => !n.read) : this.todas(),
   );
+  readonly categorias = computed(() => contarPorCategoria(this.porEstado()));
+  private readonly filtradas = computed(() => filtrarPorCategoria(this.porEstado(), this.categoria()));
   readonly avisoAbiertoId = signal<string | null>(null);
   readonly avisoAbierto = computed(() => this.todas().find((n) => n.id === this.avisoAbiertoId()) ?? null);
   readonly seleccionId = signal<string | null>(null);
@@ -90,6 +94,11 @@ export class NotificationsFachada implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.headerActions.readAll.set(null);
     this.headerActions.sinLeer.set(0);
+  }
+
+  elegirCategoria(valor: CategoriaDeAviso): void {
+    this.categoria.set(valor);
+    this.mostrados.set(TAMANO_DE_PAGINA_DE_AVISOS);
   }
 
   cambiarFiltro(valor: string): void {

@@ -3484,4 +3484,13 @@ export default {
   'planning.tablet.simulator.result': 'Resultado do simulador',
   'reports.tablet.dataTable': 'Tabela de dados: {name}',
   'reports.tablet.table.label': 'Item',
+  'notifications.tablet.categories': 'Categorias',
+  'notifications.tablet.reading': 'Leitura da notificação',
+  'notifications.tablet.pick': 'Escolha uma notificação para lê-la.',
+  'notifications.category.all': 'Todas as categorias',
+  'notifications.category.vencimiento': 'Vencimentos',
+  'notifications.category.deuda': 'Dívidas',
+  'notifications.category.presupuesto': 'Orçamentos',
+  'notifications.category.sistema': 'Sistema',
+  'notifications.category.general': 'Geral',
 } as const;

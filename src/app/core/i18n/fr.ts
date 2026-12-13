@@ -3528,4 +3528,13 @@ export default {
   'planning.tablet.simulator.result': 'Résultat du simulateur',
   'reports.tablet.dataTable': 'Tableau de données : {name}',
   'reports.tablet.table.label': 'Élément',
+  'notifications.tablet.categories': 'Catégories',
+  'notifications.tablet.reading': 'Lecture de la notification',
+  'notifications.tablet.pick': 'Choisissez une notification à lire.',
+  'notifications.category.all': 'Toutes les catégories',
+  'notifications.category.vencimiento': 'Échéances',
+  'notifications.category.deuda': 'Dettes',
+  'notifications.category.presupuesto': 'Budgets',
+  'notifications.category.sistema': 'Système',
+  'notifications.category.general': 'Général',
 } as const;
