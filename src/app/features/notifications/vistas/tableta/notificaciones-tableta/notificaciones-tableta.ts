@@ -1,14 +1,12 @@
-import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, effect, inject, viewChild } from '@angular/core';
 import { I18nService } from '@core/i18n';
-import { HeaderActionsService, ponerAccionDeCabecera } from '@shared/header-actions.service';
-import { Pantalla } from '@ui/pantalla';
 import { FormsModule } from '@angular/forms';
 import { SegmentedComponent } from '@ui/segmented';
 import { UiSelectComponent } from '@ui/select';
-import { NotificationsFachada } from '../../notifications-fachada';
-import { NotificacionesTabletaCategoriasComponent } from './notificaciones-tableta-categorias';
-import { NotificacionesTabletaLecturaComponent } from './notificaciones-tableta-lectura';
-import { NotificacionesTabletaListaComponent } from './notificaciones-tableta-lista';
+import { NotificationsFachada } from '../../../notifications.fachada';
+import { NotificacionesTabletaCategoriasComponent } from '../notificaciones-tableta-categorias/notificaciones-tableta-categorias';
+import { NotificacionesTabletaLecturaComponent } from '../notificaciones-tableta-lectura/notificaciones-tableta-lectura';
+import { NotificacionesTabletaListaComponent } from '../notificaciones-tableta-lista/notificaciones-tableta-lista';
 
 @Component({
   selector: 'fin-notificaciones-tableta',
@@ -24,13 +22,13 @@ import { NotificacionesTabletaListaComponent } from './notificaciones-tableta-li
     <div
       class="grid min-w-0 items-start gap-5 pb-4"
       [class]="
-        horizontal()
+        f.horizontal()
           ? 'grid-cols-[15rem_minmax(0,1fr)_18rem] min-[1180px]:grid-cols-[15rem_minmax(0,1fr)_24rem]'
           : 'grid-cols-[minmax(0,1fr)]'
       "
-      [attr.data-orientacion]="orientacion()"
+      [attr.data-orientacion]="f.orientacion()"
     >
-      @if (horizontal()) {
+      @if (f.horizontal()) {
         <aside
           class="sticky top-4 rounded-card bg-card p-3 shadow-card"
           data-slot="categorias-laterales"
@@ -52,13 +50,13 @@ import { NotificacionesTabletaListaComponent } from './notificaciones-tableta-li
             class="w-56"
             [ngModel]="f.categoria()"
             (ngModelChange)="f.elegirCategoria($event)"
-            [options]="opcionesDeCategoria()"
+            [options]="f.opcionesDeCategoria()"
             [ariaLabel]="i18n.t('notifications.tablet.categories')"
           />
         </div>
       }
-      <app-notificaciones-tableta-lista (elegido)="alElegir()" />
-      @if (horizontal()) {
+      <app-notificaciones-tableta-lista />
+      @if (f.horizontal()) {
         <section
           role="region"
           class="sticky top-4 max-h-[calc(100dvh-2rem)] min-w-0 overflow-y-auto rounded-card bg-card p-5 shadow-card"
@@ -69,12 +67,12 @@ import { NotificacionesTabletaListaComponent } from './notificaciones-tableta-li
         </section>
       }
     </div>
-    @if (!horizontal() && panelAbierto() && f.seleccionada()) {
+    @if (!f.horizontal() && f.panelAbierto() && f.seleccionada()) {
       <div
         class="fixed inset-0 z-40 bg-foreground/30"
         data-slot="velo-del-panel"
         aria-hidden="true"
-        (click)="cerrarPanel()"
+        (click)="f.cerrarPanel()"
       ></div>
       <section
         #panelLateral
@@ -83,55 +81,22 @@ import { NotificacionesTabletaListaComponent } from './notificaciones-tableta-li
         class="fixed inset-y-0 end-0 z-50 w-[420px] max-w-full overflow-y-auto bg-card p-6 shadow-card outline-none"
         data-slot="panel-lateral"
         [attr.aria-label]="i18n.t('notifications.tablet.reading')"
-        (keydown.escape)="cerrarPanel()"
+        (keydown.escape)="f.cerrarPanel()"
       >
-        <app-notificaciones-tableta-lectura [conCierre]="true" (cerrar)="cerrarPanel()" />
+        <app-notificaciones-tableta-lectura [conCierre]="true" (cerrar)="f.cerrarPanel()" />
       </section>
     }
   `,
   host: { class: 'block min-w-0', 'data-slot': 'notificaciones-tableta' },
 })
 export class NotificacionesTabletaComponent {
-  private readonly acciones = inject(HeaderActionsService);
-  private readonly pantalla = inject(Pantalla);
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panelLateral');
   protected readonly i18n = inject(I18nService);
   protected readonly f = inject(NotificationsFachada);
-  protected readonly orientacion = this.pantalla.orientacion;
-  protected readonly horizontal = computed(() => this.orientacion() === 'horizontal');
-  protected readonly panelAbierto = signal(false);
-  protected readonly opcionesDeCategoria = computed(() => [
-    { value: 'all', label: this.i18n.t('notifications.category.all') },
-    ...this.f.categorias().map((c) => ({ value: c.tipo, label: this.i18n.t('notifications.category.' + c.tipo) })),
-  ]);
 
   constructor() {
-    ponerAccionDeCabecera(() =>
-      this.acciones.puedeMarcarTodas()
-        ? {
-            icono: 'more',
-            etiqueta: this.i18n.t('notifications.options'),
-            ejecutar: () => undefined,
-            opciones: [
-              {
-                icono: 'check',
-                etiqueta: this.i18n.t('notifications.markAll'),
-                ejecutar: () => this.acciones.readAll()?.(),
-              },
-            ],
-          }
-        : null,
-    );
     effect(() => {
-      if (this.panelAbierto()) queueMicrotask(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
+      if (this.f.panelAbierto()) queueMicrotask(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
     });
-  }
-
-  protected alElegir(): void {
-    if (!this.horizontal()) this.panelAbierto.set(true);
-  }
-
-  protected cerrarPanel(): void {
-    this.panelAbierto.set(false);
   }
 }

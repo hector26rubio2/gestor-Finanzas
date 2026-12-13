@@ -4,8 +4,8 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { IconComponent } from '@ui/icon';
-import { NotificationsFachada } from '../../notifications-fachada';
-import { tipoDeAviso } from '../../notification-presentation';
+import { NotificationsFachada } from '../../../notifications.fachada';
+import { tipoDeAviso } from '../../../dominio/notification-presentation';
 
 @Component({
   selector: 'app-notificaciones-tableta-lectura',

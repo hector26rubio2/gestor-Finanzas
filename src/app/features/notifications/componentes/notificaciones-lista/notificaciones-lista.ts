@@ -4,7 +4,7 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 import { IconComponent } from '@ui/icon';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { SegmentedComponent } from '@ui/segmented';
-import { NotificationsFachada } from '../../notifications-fachada';
+import { NotificationsFachada } from '../../notifications.fachada';
 @Component({
   selector: 'fin-notificaciones-lista',
   imports: [HlmButton, ZonaDeCargaComponent, IconComponent, EmptyStateComponent, SegmentedComponent],

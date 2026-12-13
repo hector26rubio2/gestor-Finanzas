@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { NotificacionesListaComponent } from '../../partes/lista/notificaciones-lista';
-import { NotificacionesDetalleComponent } from '../../partes/detalle/notificaciones-detalle';
+import { NotificacionesListaComponent } from '../../../componentes/notificaciones-lista/notificaciones-lista';
+import { NotificacionesDetalleComponent } from '../../../componentes/notificaciones-detalle/notificaciones-detalle';
 
 @Component({
   selector: 'fin-notificaciones-escritorio',

@@ -5,8 +5,8 @@ import { HlmDropdownMenu, HlmDropdownMenuItem, HlmDropdownMenuTrigger } from '@s
 import type { AppNotification } from '@core/modelo/view-model';
 import { IconComponent } from '@ui/icon';
 import { EmptyStateComponent } from '@ui/empty-state';
-import { NotificationsFachada } from '../../notifications-fachada';
-import { tipoDeAviso } from '../../notification-presentation';
+import { NotificationsFachada } from '../../notifications.fachada';
+import { tipoDeAviso } from '../../dominio/notification-presentation';
 
 @Component({
   selector: 'fin-notificaciones-detalle',

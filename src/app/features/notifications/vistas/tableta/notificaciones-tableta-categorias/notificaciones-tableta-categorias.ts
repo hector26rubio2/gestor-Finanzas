@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon';
-import { NotificationsFachada } from '../../notifications-fachada';
-import { presentacionDeAviso } from '../../notification-presentation';
+import { NotificationsFachada } from '../../../notifications.fachada';
+import { presentacionDeAviso } from '../../../dominio/notification-presentation';
 
 @Component({
   selector: 'app-notificaciones-tableta-categorias',

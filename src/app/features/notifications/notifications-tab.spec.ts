@@ -8,7 +8,7 @@ import { AppStore, CAPABILITIES } from '@core/state';
 import type { AppNotification } from '@core/modelo/view-model';
 import { HeaderActionsService } from '@shared/header-actions.service';
 import { NotificationsStore } from './notifications.store';
-import { NotificationsTabComponent } from './notifications-tab';
+import { NotificationsFachada } from './notifications.fachada';
 
 const aviso = (id: string): AppNotification =>
   ({ id, kind: 'permissions.updated', title: id, read: false, createdAt: '2026-10-01T00:00:00Z' }) as AppNotification;
@@ -33,7 +33,7 @@ function montar(permitido: boolean, markNotificationRead: ReturnType<typeof vi.f
       },
     ],
   });
-  const componente = TestBed.runInInjectionContext(() => new NotificationsTabComponent());
+  const componente = TestBed.runInInjectionContext(() => new NotificationsFachada());
   return {
     componente,
     marcarLeidas,
@@ -43,7 +43,7 @@ function montar(permitido: boolean, markNotificationRead: ReturnType<typeof vi.f
   };
 }
 
-describe('NotificationsTabComponent: marcar todas', () => {
+describe('NotificationsFachada: marcar todas', () => {
   beforeEach(() => TestBed.resetTestingModule());
 
   it('sin permiso no llama al api y no registra la accion de cabecera', async () => {
@@ -95,7 +95,7 @@ describe('NotificationsTabComponent: marcar todas', () => {
   });
 });
 
-describe('NotificationsTabComponent: móvil', () => {
+describe('NotificationsFachada: móvil', () => {
   beforeEach(() => TestBed.resetTestingModule());
 
   it('la pestaña sin leer lleva insignia numérica y la etiqueta no lleva el contador', () => {

@@ -7,12 +7,13 @@ import { CAPABILITIES, AppStore } from '@core/state';
 import { NotificationsStore } from './notifications.store';
 import type { AppNotification } from '@core/modelo/view-model';
 import { I18nService } from '@core/i18n';
-import { HeaderActionsService } from '@shared/header-actions.service';
+import { HeaderActionsService, ponerAccionDeCabecera, type AccionDeCabecera } from '@shared/header-actions.service';
+import { Pantalla } from '@ui/pantalla';
 
 import { IconName } from '@ui/icon';
-import { presentacionDeAviso, type PresentacionDeAviso } from './notification-presentation';
-import { type CategoriaDeAviso, contarPorCategoria, filtrarPorCategoria } from './notification-categorias';
-import { agruparPorFecha, etiquetaDeGrupo, haceCuanto, horaDeAviso } from './notification-dates';
+import { presentacionDeAviso, type PresentacionDeAviso } from './dominio/notification-presentation';
+import { type CategoriaDeAviso, contarPorCategoria, filtrarPorCategoria } from './dominio/notification-categorias';
+import { agruparPorFecha, etiquetaDeGrupo, haceCuanto, horaDeAviso } from './dominio/notification-dates';
 import { SegmentedOption } from '@ui/segmented';
 
 export const ICONO_POR_TIPO: Readonly<Record<string, IconName>> = {
@@ -27,7 +28,8 @@ export const TAMANO_DE_PAGINA_DE_AVISOS = 20;
 
 @Injectable()
 export class NotificationsFachada implements OnInit, OnDestroy {
-  readonly store = inject(AppStore);
+  private readonly store = inject(AppStore);
+  private readonly pantalla = inject(Pantalla);
   private readonly capabilities = inject(CAPABILITIES);
   private api = inject(FinanceApiClient);
   private readonly notifications = inject(NotificationsStore);
@@ -68,9 +70,24 @@ export class NotificationsFachada implements OnInit, OnDestroy {
   readonly seleccionada = computed(
     () => this.filtradas().find((n) => n.id === this.seleccionId()) ?? this.filtradas()[0] ?? null,
   );
+  readonly orientacion = this.pantalla.orientacion;
+  readonly horizontal = computed(() => this.orientacion() === 'horizontal');
+  readonly panelAbierto = signal(false);
+  private readonly cabecera = ponerAccionDeCabecera(() => this.accionDeCabecera());
   seleccionar(id: string): void {
     this.seleccionId.set(id);
   }
+  elegirEnLista(id: string): void {
+    this.seleccionar(id);
+    if (!this.horizontal()) this.panelAbierto.set(true);
+  }
+  cerrarPanel(): void {
+    this.panelAbierto.set(false);
+  }
+  readonly opcionesDeCategoria = computed(() => [
+    { value: 'all', label: this.i18n.t('notifications.category.all') },
+    ...this.categorias().map((c) => ({ value: c.tipo, label: this.i18n.t('notifications.category.' + c.tipo) })),
+  ]);
   readonly restantes = computed(() => Math.max(0, this.filtradas().length - this.mostrados()));
   readonly grupos = computed(() => {
     const visibles = this.filtradas().slice(0, this.mostrados());
@@ -94,6 +111,23 @@ export class NotificationsFachada implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.headerActions.readAll.set(null);
     this.headerActions.sinLeer.set(0);
+  }
+
+  private accionDeCabecera(): AccionDeCabecera | null {
+    const dispositivo = this.pantalla.dispositivo();
+    if ((dispositivo !== 'movil' && dispositivo !== 'tableta') || !this.headerActions.puedeMarcarTodas()) return null;
+    return {
+      icono: 'more',
+      etiqueta: this.i18n.t('notifications.options'),
+      ejecutar: () => undefined,
+      opciones: [
+        {
+          icono: 'check',
+          etiqueta: this.i18n.t('notifications.markAll'),
+          ejecutar: () => this.headerActions.readAll()?.(),
+        },
+      ],
+    };
   }
 
   elegirCategoria(valor: CategoriaDeAviso): void {

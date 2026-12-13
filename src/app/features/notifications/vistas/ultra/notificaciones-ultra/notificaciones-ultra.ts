@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
-import { NotificacionesListaComponent } from '../../partes/lista/notificaciones-lista';
-import { NotificacionesDetalleComponent } from '../../partes/detalle/notificaciones-detalle';
+import { NotificacionesListaComponent } from '../../../componentes/notificaciones-lista/notificaciones-lista';
+import { NotificacionesDetalleComponent } from '../../../componentes/notificaciones-detalle/notificaciones-detalle';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { NotificationsFachada } from '../../notifications-fachada';
+import { NotificationsFachada } from '../../../notifications.fachada';
 @Component({
   selector: 'fin-notificaciones-ultra',
   imports: [NotificacionesListaComponent, NotificacionesDetalleComponent, HlmButton],

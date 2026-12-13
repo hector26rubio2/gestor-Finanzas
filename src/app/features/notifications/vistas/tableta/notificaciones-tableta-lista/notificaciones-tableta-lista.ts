@@ -1,10 +1,10 @@
-import { Component, inject, output } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { IconComponent } from '@ui/icon';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
-import { NotificationsFachada } from '../../notifications-fachada';
+import { NotificationsFachada } from '../../../notifications.fachada';
 
 @Component({
   selector: 'app-notificaciones-tableta-lista',
@@ -53,7 +53,7 @@ import { NotificationsFachada } from '../../notifications-fachada';
                     class="flex min-h-16 w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                     [class.bg-accent]="f.seleccionada()?.id === n.id"
                     [attr.aria-pressed]="f.seleccionada()?.id === n.id"
-                    (click)="f.seleccionar(n.id); elegido.emit(n.id)"
+                    (click)="f.elegirEnLista(n.id)"
                   >
                     <span
                       class="relative grid size-10 flex-none place-items-center rounded-xl [--icon-size:18px]"
@@ -121,5 +121,4 @@ import { NotificationsFachada } from '../../notifications-fachada';
 export class NotificacionesTabletaListaComponent {
   protected readonly f = inject(NotificationsFachada);
   protected readonly i18n = inject(I18nService);
-  readonly elegido = output<string>();
 }
