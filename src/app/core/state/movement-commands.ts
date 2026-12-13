@@ -18,11 +18,18 @@ import {
   repartoCompleto,
 } from './operacion/operar';
 import { puedeReversar, solicitudDeReverso } from './operacion/reverso';
+import { LOAN_PRODUCT, ObligationsApi, type LoanProductKey } from '@core/api/obligations.api';
 import type { ApiMovement, CreateMovementBody } from '@core/api/ledger.api';
 import type { ApiSharedPurchase } from '@core/api/purchases.api';
 
 const CATEGORIA_DE_OPERACION = 'Transferencias';
 const CODIGO_FECHA_FUTURA = 'movement.date_in_future';
+
+export interface CondicionesDeCredito {
+  readonly producto: LoanProductKey;
+  readonly tasaMensual: number | null;
+  readonly plazoMeses: number | null;
+}
 
 @Injectable({ providedIn: 'root' })
 export class MovementCommands {
@@ -51,6 +58,17 @@ export class MovementCommands {
     return error instanceof ApiRequestError && error.problem.code === CODIGO_FECHA_FUTURA
       ? new Error(this.i18n.t(CLAVE_DE_ERROR.fecha_futura))
       : error;
+  }
+
+  async actualizarCondiciones(obligacionId: string, condiciones: CondicionesDeCredito): Promise<void> {
+    if (!this.capabilities.allows(P.movimientos.crear)) throw new Error(this.i18n.t(CLAVE_DE_ERROR.sin_permiso));
+    await firstValueFrom(
+      this.injector.get(ObligationsApi).actualizarCondiciones(obligacionId, {
+        product: LOAN_PRODUCT[condiciones.producto],
+        monthlyRate: condiciones.tasaMensual === null ? undefined : condiciones.tasaMensual / 100,
+        termMonths: condiciones.plazoMeses ?? undefined,
+      }),
+    );
   }
 
   async reversar(movimiento: Movement): Promise<void> {

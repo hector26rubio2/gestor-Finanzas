@@ -82,7 +82,7 @@
         [model]="model"
         [showProduct]="vis.showLoanProduct"
         [showCardMode]="vis.showCardMode"
-        [soloLectura]="!!model['id'] && !!obligacionVinculada()"
+        [soloLectura]="condicionesDeSoloLectura()"
         [cuotaActual]="deudaVinculada()?.cuotaActual ?? null"
       />
       } @if (vis.showRecurrence && !compacto()) {

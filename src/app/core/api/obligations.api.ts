@@ -36,6 +36,12 @@ export interface RegisterPaymentBody {
   idempotencyKey: string;
 }
 
+export interface UpdateObligationTermsBody {
+  product: (typeof LOAN_PRODUCT)[LoanProductKey];
+  monthlyRate?: number;
+  termMonths?: number;
+}
+
 export interface ApiObligationPayment {
   obligation: { id: string };
   movement: ApiMovement;
@@ -84,6 +90,14 @@ export class ObligationsApi {
     return this.transport.request<ApiObligationPayment>({
       method: 'POST',
       path: `${API_ROUTES.obligations}/${obligationId}/payments`,
+      body: request,
+    });
+  }
+
+  actualizarCondiciones(obligationId: string, request: UpdateObligationTermsBody) {
+    return this.transport.request<ApiLoan>({
+      method: 'PATCH',
+      path: `${API_ROUTES.obligations}/${obligationId}/terms`,
       body: request,
     });
   }
