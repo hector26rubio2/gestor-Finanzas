@@ -14,7 +14,7 @@ import { UiOption, UiSelectComponent } from '@ui/select';
 import { TableZoneComponent } from '@ui/table-zone';
 import { DataTableComponent } from '@ui/data-table';
 import { MovementsBookService } from '@shared/movements';
-import { ExtractoParseado, FilaDelExtracto, interpretarExtracto, normalizar } from './extracto-parse';
+import { ExtractoParseado, FilaDelExtracto, interpretarExtracto, normalizar } from '../dominio/extracto-parse';
 
 export function clavesDelLibro(movimientos: readonly Movement[]): ReadonlySet<string> {
   return new Set(movimientos.map((m) => `${m.date}|${m.amount}|${normalizar(m.description ?? '')}`));

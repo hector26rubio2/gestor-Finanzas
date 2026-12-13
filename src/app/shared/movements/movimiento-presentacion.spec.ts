@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { movimiento } from '../../features/movements/montaje-de-prueba';
+import { movimiento } from '../../testing/montaje-de-movimientos';
 import {
   claseDeMovimiento,
   colorDeImporte,

@@ -1,5 +1,5 @@
 import type { Movement } from '@core/state';
-import { categoriasFrecuentes } from '@features/movements/lista-movil';
+import { categoriasFrecuentes } from '@features/movements/dominio/filtros-de-lista';
 
 export const CATEGORIAS_EN_ATAJO = 7;
 

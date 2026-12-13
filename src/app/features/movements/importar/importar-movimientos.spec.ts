@@ -1,4 +1,4 @@
-import { interpretarExtracto } from './extracto-parse';
+import { interpretarExtracto } from '../dominio/extracto-parse';
 import { cuerpoDeMovimientoImportado } from './importar-movimientos';
 
 const cuentaCorriente = {

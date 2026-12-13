@@ -13,7 +13,7 @@ import { tramosDirectos, tramosSemanales, variacionPorcentual } from './resumen/
 import { DashboardPeriodo } from './periodo/dashboard-periodo';
 import { Injectable, Injector, computed, effect, inject, runInInjectionContext, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { periodoDeLaEscala } from '@features/movements/filtros-por-url';
+import { periodoDeLaEscala } from '@features/movements/dominio/filtros-por-url';
 import { P } from '@core/modelo';
 import { UiOption } from '@ui/select';
 import { CUSTOM_KPI_PREFIX, FIXED_KPI_PREFIX } from './kpis/kpi-strip/kpi-strip';

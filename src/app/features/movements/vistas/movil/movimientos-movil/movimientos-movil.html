@@ -1,0 +1,95 @@
+<div class="flex items-center gap-2" role="search" data-slot="busqueda-movil">
+  <fin-search-field
+    class="min-w-0 flex-1 [&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:border-transparent [&_[data-slot=input-group]]:bg-muted"
+    [value]="f.busqueda()"
+    (valueChange)="f.buscar($event)"
+    [placeholder]="f.i18n.t('movements.search.placeholder')"
+    [ariaLabel]="f.i18n.t('movements.search.placeholder')"
+  />
+  <button
+    hlmBtn
+    variant="outline"
+    size="icon"
+    type="button"
+    data-slot="abrir-filtros"
+    class="relative size-11 shrink-0 rounded-lg"
+    [attr.aria-label]="f.i18n.t('movements.filters.open')"
+    (click)="f.filtrosAbiertos.set(true)"
+  >
+    <fin-icon name="filter" />
+    @if (f.filtrosActivos()) {
+    <span
+      class="absolute -top-0.5 -right-0.5 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-xs leading-5 text-primary-foreground"
+      >{{ f.filtrosActivos() }}</span
+    >
+    }
+  </button>
+</div>
+<div
+  finTiraDePestanas
+  class="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5"
+  data-slot="fila-de-chips"
+>
+  <fin-selector-periodo
+    class="shrink-0"
+    data-slot="periodo-movil"
+    [conIcono]="true"
+    [sinPeriodo]="f.sinPeriodo()"
+    [seleccion]="f.seleccion()"
+    (seleccionChange)="f.elegirSeleccion($event)"
+  />
+  <div
+    class="flex gap-2"
+    role="group"
+    data-slot="chips-de-categoria"
+    [attr.aria-label]="f.i18n.t('movements.chips.categoryLabel')"
+  >
+    <fin-chip-filtro [activo]="f.categoriaElegida() === null" (pulsado)="f.elegirCategoria(null)"
+      >{{ f.i18n.t('dashboard.filters.allCategories') }}</fin-chip-filtro
+    >
+    @for (categoria of f.categoriasDeChips(); track categoria) {
+    <fin-chip-filtro [activo]="f.categoriaElegida() === categoria" (pulsado)="f.elegirCategoria(categoria)"
+      >{{ categoria }}</fin-chip-filtro
+    >
+    }
+  </div>
+</div>
+<dl
+  class="grid grid-cols-3 divide-x divide-border rounded-card bg-card py-3 shadow-card"
+  data-slot="resumen-movil"
+  data-testid="movimientos-kpis-resumen"
+  [attr.aria-label]="f.i18n.t('movements.kpi.summary.label')"
+>
+  <div class="grid min-w-0 gap-0.5 px-3">
+    <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
+    <dd
+      class="text-sm font-bold whitespace-nowrap text-success tabular-nums"
+      [attr.title]="f.dinero(f.ingresosMostrados())"
+      [attr.aria-label]="f.dinero(f.ingresosMostrados())"
+    >
+      {{ f.cifraDelResumen(f.ingresosMostrados()) }}
+    </dd>
+  </div>
+  <div class="grid min-w-0 gap-0.5 px-3">
+    <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
+    <dd
+      class="text-sm font-bold whitespace-nowrap text-destructive tabular-nums"
+      [attr.title]="f.dinero(f.gastosMostrados())"
+      [attr.aria-label]="f.dinero(f.gastosMostrados())"
+    >
+      {{ f.cifraDelResumen(f.gastosMostrados()) }}
+    </dd>
+  </div>
+  <div class="grid min-w-0 gap-0.5 px-3" data-slot="resumen-neto">
+    <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
+    <dd
+      class="text-sm font-bold whitespace-nowrap tabular-nums"
+      [attr.title]="f.dinero(f.netoMostrado())"
+      [attr.aria-label]="f.dinero(f.netoMostrado())"
+    >
+      {{ f.cifraDelResumen(f.netoMostrado()) }}
+    </dd>
+  </div>
+</dl>
+<app-movimientos-lista-movil />
+<app-movimientos-hoja-filtros />
