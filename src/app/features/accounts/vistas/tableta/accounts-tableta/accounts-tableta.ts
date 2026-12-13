@@ -25,7 +25,11 @@ import { CuentasTabletaTarjetaComponent } from '../cuentas-tableta-tarjeta/cuent
     CuentasTabletaTarjetaComponent,
   ],
   templateUrl: './accounts-tableta.html',
-  host: { class: 'block min-w-0', 'data-slot': 'cuentas-tableta' },
+  host: {
+    class: 'min-w-0',
+    '[class]': "fachada.horizontal() ? 'flex min-h-0 flex-1 flex-col' : 'block'",
+    'data-slot': 'cuentas-tableta',
+  },
 })
 export class AccountsTabletaComponent {
   protected readonly fachada = inject(AccountsFachada);

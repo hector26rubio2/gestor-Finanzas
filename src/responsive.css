@@ -130,8 +130,16 @@ fin-flow-item {
   }
 }
 
+[data-page='workspace'][data-columnas-fijas] {
+  height: calc(100dvh - 4rem - var(--safe-top) - 2.5rem - var(--safe-bottom));
+  min-height: 560px;
+}
+#contenido-principal:has([data-columnas-fijas]) {
+  padding-bottom: calc(1.25rem + var(--safe-bottom));
+}
+
 @media (max-width: 1199px) {
-  [data-page='workspace'] {
+  [data-page='workspace']:not([data-columnas-fijas]) {
     height: auto;
     min-height: calc(100dvh - 120px);
   }

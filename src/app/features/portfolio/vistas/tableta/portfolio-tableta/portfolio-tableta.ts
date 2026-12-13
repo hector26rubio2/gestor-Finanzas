@@ -21,18 +21,28 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
     PatrimonioTabletaTablaComponent,
   ],
   template: `
-    <div class="grid min-w-0 gap-5 pb-4" [attr.data-orientacion]="fachada.orientacion()">
+    <div
+      class="min-w-0 gap-5"
+      [class]="fachada.horizontal() ? 'flex h-full min-h-0 flex-col' : 'grid pb-4'"
+      [attr.data-orientacion]="fachada.orientacion()"
+    >
       @if (fachada.horizontal()) {
         <div
-          class="grid min-w-0 grid-cols-[minmax(0,21rem)_minmax(0,1fr)] items-start gap-5"
+          class="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,21rem)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] items-start gap-5"
           data-slot="patrimonio-horizontal"
         >
-          <div class="grid min-w-0 gap-5" data-slot="columna-resumen">
+          <div
+            class="relative -m-1 grid h-full min-h-0 min-w-0 auto-rows-max content-start gap-5 overflow-y-auto p-1"
+            data-slot="columna-resumen"
+          >
             <ng-container [ngTemplateOutlet]="resumen" />
             <app-patrimonio-tableta-composicion />
             <app-patrimonio-tableta-costo-valor />
           </div>
-          <div class="grid min-w-0 gap-5" data-slot="columna-activos">
+          <div
+            class="relative -m-1 grid h-full min-h-0 min-w-0 auto-rows-max content-start gap-5 overflow-y-auto p-1"
+            data-slot="columna-activos"
+          >
             <app-patrimonio-tableta-tabla
               [seleccionadaId]="fachada.inversionElegidaId()"
               [costoSoloAncho]="true"
@@ -120,7 +130,11 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
       </section>
     }
   `,
-  host: { class: 'block min-w-0', 'data-slot': 'patrimonio-tableta' },
+  host: {
+    class: 'min-w-0',
+    '[class]': "fachada.horizontal() ? 'flex min-h-0 flex-1 flex-col' : 'block'",
+    'data-slot': 'patrimonio-tableta',
+  },
 })
 export class PortfolioTabletaComponent {
   protected readonly fachada = inject(PortfolioFachada);

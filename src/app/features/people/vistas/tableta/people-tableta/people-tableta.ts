@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, effect, inject, viewChild } from '@angular/core';
 import type { Person } from '@core/state';
 import { IndicadorComponent } from '@ui/indicador';
@@ -11,6 +12,7 @@ import { PersonasTabletaListaComponent } from '../personas-tableta-lista/persona
 @Component({
   selector: 'app-people-tableta',
   imports: [
+    NgTemplateOutlet,
     IndicadorComponent,
     TarjetaDestacadaComponent,
     AvisoOtrasMonedasComponent,
@@ -19,8 +21,15 @@ import { PersonasTabletaListaComponent } from '../personas-tableta-lista/persona
     PersonasTabletaListaComponent,
   ],
   template: `
-    <div class="grid min-w-0 gap-5 pb-4" [attr.data-orientacion]="fachada.orientacion()">
-      <div class="grid min-w-0 items-stretch gap-4" [class]="fachada.horizontal() ? 'grid-cols-2' : 'grid-cols-1'">
+    <div
+      class="min-w-0 gap-5"
+      [class]="fachada.horizontal() ? 'flex h-full min-h-0 flex-col' : 'grid pb-4'"
+      [attr.data-orientacion]="fachada.orientacion()"
+    >
+      <div
+        class="grid min-w-0 shrink-0 items-stretch gap-4"
+        [class]="fachada.horizontal() ? 'grid-cols-2' : 'grid-cols-1'"
+      >
         <fin-tarjeta-destacada
           class="flex flex-col justify-center"
           data-slot="resumen-de-personas"
@@ -60,21 +69,31 @@ import { PersonasTabletaListaComponent } from '../personas-tableta-lista/persona
           />
         </section>
       </div>
-      <fin-personas-aviso-monedas />
+      <fin-personas-aviso-monedas class="shrink-0" />
       @if (fachada.horizontal()) {
         <div
-          class="grid min-w-0 grid-cols-[minmax(0,22rem)_minmax(0,1fr)] items-start gap-5"
+          class="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,22rem)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] items-start gap-5"
           data-slot="personas-horizontal"
         >
-          <app-personas-tableta-lista [seleccionadaId]="fachada.personaElegidaId()" (elegir)="elegir($event)" />
-          <section
-            role="region"
-            class="sticky top-4 max-h-[calc(100dvh-2rem)] min-w-0 overflow-y-auto rounded-card bg-card p-6 shadow-card"
-            data-slot="panel-de-ficha"
-            [attr.aria-label]="fachada.i18n.t('people.tablet.detail.label')"
+          <app-personas-tableta-lista
+            class="relative -m-1 h-full min-h-0 auto-rows-max content-start overflow-y-auto p-1"
+            [seleccionadaId]="fachada.personaElegidaId()"
+            (elegir)="elegir($event)"
+          />
+          <div
+            class="relative -m-1 grid h-full min-h-0 min-w-0 auto-rows-max content-start gap-5 overflow-y-auto p-1"
+            data-slot="columna-de-ficha"
           >
-            <app-personas-tableta-ficha />
-          </section>
+            <section
+              role="region"
+              class="min-w-0 rounded-card bg-card p-6 shadow-card"
+              data-slot="panel-de-ficha"
+              [attr.aria-label]="fachada.i18n.t('people.tablet.detail.label')"
+            >
+              <app-personas-tableta-ficha />
+            </section>
+            <ng-container [ngTemplateOutlet]="grafica" />
+          </div>
         </div>
       } @else {
         <app-personas-tableta-lista
@@ -84,6 +103,11 @@ import { PersonasTabletaListaComponent } from '../personas-tableta-lista/persona
           (elegir)="elegir($event)"
         />
       }
+      @if (!fachada.horizontal()) {
+        <ng-container [ngTemplateOutlet]="grafica" />
+      }
+    </div>
+    <ng-template #grafica>
       <fin-grafica-de-saldos
         data-responsive-charts
         class="[&_[hlmCard]]:border-transparent [&_[hlmCard]]:shadow-card"
@@ -93,7 +117,7 @@ import { PersonasTabletaListaComponent } from '../personas-tableta-lista/persona
         [conDatos]="fachada.hasBalances()"
         [vacio]="fachada.i18n.t('people.chart.empty')"
       />
-    </div>
+    </ng-template>
     @if (!fachada.horizontal() && fachada.panelAbierto() && fachada.personaElegida()) {
       <div
         class="fixed inset-0 z-40 bg-foreground/30"
@@ -114,7 +138,11 @@ import { PersonasTabletaListaComponent } from '../personas-tableta-lista/persona
       </section>
     }
   `,
-  host: { class: 'block min-w-0', 'data-slot': 'personas-tableta' },
+  host: {
+    class: 'min-w-0',
+    '[class]': "fachada.horizontal() ? 'flex min-h-0 flex-1 flex-col' : 'block'",
+    'data-slot': 'personas-tableta',
+  },
 })
 export class PeopleTabletaComponent {
   protected readonly fachada = inject(PeopleFachada);

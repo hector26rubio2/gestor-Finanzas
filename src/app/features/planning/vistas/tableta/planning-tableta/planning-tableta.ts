@@ -21,17 +21,17 @@ import { PlanTabletaSimuladorComponent } from '../plan-tableta-simulador/plan-ta
   ],
   template: `
     <div
-      class="grid min-w-0 items-start gap-5 pb-4"
+      class="grid min-w-0 items-start gap-5"
       [class]="
         f.horizontal()
-          ? 'grid-cols-[3.5rem_minmax(0,1fr)] min-[1180px]:grid-cols-[11rem_minmax(0,1fr)]'
-          : 'grid-cols-[minmax(0,1fr)]'
+          ? 'h-full min-h-0 grid-cols-[3.5rem_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] min-[1180px]:grid-cols-[11rem_minmax(0,1fr)]'
+          : 'grid-cols-[minmax(0,1fr)] pb-4'
       "
       [attr.data-orientacion]="f.orientacion()"
     >
       @if (f.horizontal()) {
         <nav
-          class="sticky top-0 grid gap-1 rounded-card bg-card p-1.5 shadow-card"
+          class="relative grid max-h-full gap-1 self-start overflow-y-auto rounded-card bg-card p-1.5 shadow-card"
           data-slot="navegacion-del-plan"
           [attr.aria-label]="i18n.t('planning.overview.label')"
         >
@@ -61,10 +61,14 @@ import { PlanTabletaSimuladorComponent } from '../plan-tableta-simulador/plan-ta
           (valueChange)="f.seccion.set($any($event))"
         />
       }
-      <div class="grid min-w-0 content-start gap-4" data-slot="contenido-del-plan">
+      <div
+        class="min-w-0 gap-4"
+        [class]="f.horizontal() ? 'relative flex h-full min-h-0 flex-col overflow-y-auto' : 'grid content-start'"
+        data-slot="contenido-del-plan"
+      >
         @switch (f.seccion()) {
           @case ('presupuestos') {
-            <div class="flex items-center justify-between gap-3">
+            <div class="flex shrink-0 items-center justify-between gap-3">
               <h2 class="text-lg font-bold">
                 {{ i18n.t('planning.overview.budget') }} ·
                 <span class="inline-block first-letter:uppercase">{{ presupuestos.etiquetaDelMes() }}</span>
@@ -74,18 +78,19 @@ import { PlanTabletaSimuladorComponent } from '../plan-tableta-simulador/plan-ta
               class="grid min-w-0 items-start gap-5"
               [class]="
                 f.horizontal()
-                  ? 'grid-cols-[minmax(0,1fr)_19rem] min-[1180px]:grid-cols-[minmax(0,1fr)_21rem]'
+                  ? 'min-h-0 flex-1 grid-cols-[minmax(0,1fr)_19rem] grid-rows-[minmax(0,1fr)] min-[1180px]:grid-cols-[minmax(0,1fr)_21rem]'
                   : 'grid-cols-[minmax(0,1fr)]'
               "
             >
               <app-plan-tableta-presupuestos
+                [class]="f.horizontal() ? 'relative -m-1 h-full min-h-0 auto-rows-max overflow-y-auto p-1' : ''"
                 [seleccionadaId]="f.presupuestoElegidoId()"
                 (elegir)="f.elegirPresupuesto($event)"
               />
               @if (f.horizontal()) {
                 <section
                   role="region"
-                  class="sticky top-4 max-h-[calc(100dvh-2rem)] min-w-0 overflow-y-auto rounded-card bg-card p-5 shadow-card"
+                  class="relative max-h-full min-w-0 self-start overflow-y-auto rounded-card bg-card p-5 shadow-card"
                   data-slot="panel-de-presupuesto"
                   [attr.aria-label]="i18n.t('planning.tablet.budgets.detail')"
                 >
@@ -95,13 +100,13 @@ import { PlanTabletaSimuladorComponent } from '../plan-tableta-simulador/plan-ta
             </div>
           }
           @case ('metas') {
-            <app-plan-tableta-metas [columnas]="f.horizontal() ? 3 : 2" />
+            <app-plan-tableta-metas class="shrink-0" [columnas]="f.horizontal() ? 3 : 2" />
           }
           @case ('simulador') {
-            <app-plan-tableta-simulador [horizontal]="f.horizontal()" />
+            <app-plan-tableta-simulador class="shrink-0" [horizontal]="f.horizontal()" />
           }
           @default {
-            <app-plan-tableta-escenarios [horizontal]="f.horizontal()" />
+            <app-plan-tableta-escenarios class="shrink-0" [horizontal]="f.horizontal()" />
           }
         }
       </div>
@@ -132,7 +137,11 @@ import { PlanTabletaSimuladorComponent } from '../plan-tableta-simulador/plan-ta
       </section>
     }
   `,
-  host: { class: 'block min-w-0', 'data-slot': 'planificacion-tableta' },
+  host: {
+    class: 'min-w-0',
+    '[class]': "f.horizontal() ? 'flex min-h-0 flex-1 flex-col' : 'block'",
+    'data-slot': 'planificacion-tableta',
+  },
 })
 export class PlanningTabletaComponent {
   protected readonly f = inject(PlanningFachada);

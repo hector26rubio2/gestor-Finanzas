@@ -20,17 +20,17 @@ import { NotificacionesTabletaListaComponent } from '../notificaciones-tableta-l
   ],
   template: `
     <div
-      class="grid min-w-0 items-start gap-5 pb-4"
+      class="grid min-w-0 items-start gap-5"
       [class]="
         f.horizontal()
-          ? 'grid-cols-[15rem_minmax(0,1fr)_18rem] min-[1180px]:grid-cols-[15rem_minmax(0,1fr)_24rem]'
-          : 'grid-cols-[minmax(0,1fr)]'
+          ? 'min-h-0 flex-1 grid-cols-[15rem_minmax(0,1fr)_18rem] grid-rows-[minmax(0,1fr)] min-[1180px]:grid-cols-[15rem_minmax(0,1fr)_24rem]'
+          : 'grid-cols-[minmax(0,1fr)] pb-4'
       "
       [attr.data-orientacion]="f.orientacion()"
     >
       @if (f.horizontal()) {
         <aside
-          class="sticky top-4 rounded-card bg-card p-3 shadow-card"
+          class="relative max-h-full self-start overflow-y-auto rounded-card bg-card p-3 shadow-card"
           data-slot="categorias-laterales"
           [attr.aria-label]="i18n.t('notifications.filter.label')"
         >
@@ -55,11 +55,13 @@ import { NotificacionesTabletaListaComponent } from '../notificaciones-tableta-l
           />
         </div>
       }
-      <app-notificaciones-tableta-lista />
+      <app-notificaciones-tableta-lista
+        [class]="f.horizontal() ? 'relative -m-1 h-full min-h-0 overflow-y-auto p-1' : ''"
+      />
       @if (f.horizontal()) {
         <section
           role="region"
-          class="sticky top-4 max-h-[calc(100dvh-2rem)] min-w-0 overflow-y-auto rounded-card bg-card p-5 shadow-card"
+          class="relative max-h-full min-w-0 self-start overflow-y-auto rounded-card bg-card p-5 shadow-card"
           data-slot="lectura-persistente"
           [attr.aria-label]="i18n.t('notifications.tablet.reading')"
         >
@@ -87,7 +89,11 @@ import { NotificacionesTabletaListaComponent } from '../notificaciones-tableta-l
       </section>
     }
   `,
-  host: { class: 'block min-w-0', 'data-slot': 'notificaciones-tableta' },
+  host: {
+    class: 'min-w-0',
+    '[class]': "f.horizontal() ? 'flex min-h-0 flex-1 flex-col' : 'block'",
+    'data-slot': 'notificaciones-tableta',
+  },
 })
 export class NotificacionesTabletaComponent {
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panelLateral');

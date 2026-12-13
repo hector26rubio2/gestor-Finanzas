@@ -18,14 +18,19 @@ import { CalendarioTabletaProximosComponent } from '../calendario-tableta-proxim
     CalendarioTabletaProximosComponent,
   ],
   host: {
-    class: 'block min-w-0',
+    class: 'min-w-0',
+    '[class]': "fachada.horizontal() ? 'flex min-h-0 flex-1 flex-col' : 'block'",
     'data-slot': 'calendario-tableta',
     '[attr.data-orientacion]': 'fachada.orientacion()',
   },
   template: `
     <section
-      class="grid min-w-0 items-start gap-5 pb-4"
-      [class]="fachada.horizontal() ? 'grid-cols-[minmax(0,1fr)_20rem]' : 'grid-cols-[minmax(0,1fr)]'"
+      class="grid min-w-0 items-start gap-5"
+      [class]="
+        fachada.horizontal()
+          ? 'h-full min-h-0 grid-cols-[minmax(0,1fr)_20rem] grid-rows-[minmax(0,1fr)]'
+          : 'grid-cols-[minmax(0,1fr)] pb-4'
+      "
       data-slot="calendario"
     >
       <div
@@ -49,7 +54,7 @@ import { CalendarioTabletaProximosComponent } from '../calendario-tableta-proxim
       <div
         data-slot="columna-lateral"
         class="grid min-w-0 content-start gap-5"
-        [class]="fachada.horizontal() ? 'sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto' : ''"
+        [class]="fachada.horizontal() ? 'relative max-h-full self-start overflow-y-auto' : ''"
       >
         <aside
           data-tour="calendario-agenda"
@@ -70,7 +75,8 @@ export class CalendarTabletaComponent {
   protected readonly fachada = inject(CalendarFachada);
   protected readonly alturaDelMes = computed(() => {
     const vista = this.fachada.calendarView();
-    if (vista === 'month') return this.fachada.horizontal() ? 'min-h-[min(46rem,calc(100dvh-8rem))]' : 'min-h-[34rem]';
+    if (this.fachada.horizontal()) return 'relative h-full min-h-0 overflow-y-auto';
+    if (vista === 'month') return 'min-h-[34rem]';
     return vista === 'year' ? '' : 'h-[min(62dvh,560px)]';
   });
 }

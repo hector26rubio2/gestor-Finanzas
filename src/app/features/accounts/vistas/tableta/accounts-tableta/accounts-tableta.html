@@ -1,7 +1,11 @@
-<div class="grid min-w-0 gap-5 pb-4" [attr.data-orientacion]="fachada.orientacion()">
-  <fin-saldo-no-confirmado />
+<div
+  class="min-w-0 gap-5"
+  [class]="fachada.horizontal() ? 'flex h-full min-h-0 flex-col' : 'grid pb-4'"
+  [attr.data-orientacion]="fachada.orientacion()"
+>
+  <fin-saldo-no-confirmado class="shrink-0" />
   <div
-    class="grid min-w-0 items-stretch gap-4"
+    class="grid min-w-0 shrink-0 items-stretch gap-4"
     [class]="fachada.horizontal() ? 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : 'grid-cols-1'"
     data-slot="resumen-de-cuentas"
   >
@@ -23,11 +27,18 @@
     </div>
   </div>
   @if (fachada.horizontal()) {
-  <div class="grid min-w-0 grid-cols-[minmax(0,22rem)_minmax(0,1fr)] items-start gap-5" data-slot="cuentas-horizontal">
-    <app-cuentas-tableta-lista [seleccionada]="fachada.elegida()" (elegir)="fachada.elegirEnHorizontal($event)" />
+  <div
+    class="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,22rem)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] items-start gap-5"
+    data-slot="cuentas-horizontal"
+  >
+    <app-cuentas-tableta-lista
+      class="relative -m-1 h-full min-h-0 auto-rows-max content-start overflow-y-auto p-1"
+      [seleccionada]="fachada.elegida()"
+      (elegir)="fachada.elegirEnHorizontal($event)"
+    />
     <section
       role="region"
-      class="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-card bg-card p-6 shadow-card"
+      class="relative max-h-full self-start overflow-y-auto rounded-card bg-card p-6 shadow-card"
       data-slot="zona-detalle"
       [attr.aria-label]="i18n.t('accounts.tablet.detail.label')"
     >

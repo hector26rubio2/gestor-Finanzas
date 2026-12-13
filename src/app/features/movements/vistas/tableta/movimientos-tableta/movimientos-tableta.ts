@@ -29,7 +29,12 @@ import { MovimientosTabletaResumenComponent } from '../movimientos-tableta-resum
     MovimientosTabletaRielComponent,
   ],
   templateUrl: './movimientos-tableta.html',
-  host: { class: 'block min-w-0', 'data-slot': 'movimientos-tableta', '[attr.data-orientacion]': 'f.orientacion()' },
+  host: {
+    class: 'min-w-0',
+    '[class]': "f.orientacion() === 'horizontal' ? 'flex min-h-0 flex-1 flex-col' : 'block'",
+    'data-slot': 'movimientos-tableta',
+    '[attr.data-orientacion]': 'f.orientacion()',
+  },
 })
 export class MovimientosTabletaComponent implements AfterViewInit {
   protected readonly f = inject(MovementsFachada);
