@@ -115,9 +115,14 @@ const ESCENAS = {
       .click();
   },
   'plan-simulador': async (pagina) => {
+    if (await irASeccionDelPlan(pagina, 2)) return;
     await pagina.locator('[data-slot="abrir-simulador"]').first().click();
   },
+  'plan-metas': async (pagina) => {
+    await irASeccionDelPlan(pagina, 1);
+  },
   'plan-escenarios': async (pagina) => {
+    if (await irASeccionDelPlan(pagina, 3)) return;
     await pagina.locator('[data-slot="abrir-simulador"]').first().click();
     await pagina.waitForTimeout(600);
     await pagina
@@ -210,6 +215,19 @@ const ESCENAS = {
       .click();
   },
 };
+
+async function irASeccionDelPlan(pagina, indice) {
+  const lateral = pagina.locator('[data-slot="seccion-plan"]');
+  const segmentado = pagina.locator('app-planning-tableta fin-segmented button');
+  const destino = (await lateral.count())
+    ? lateral.nth(indice)
+    : (await segmentado.count())
+      ? segmentado.nth(indice)
+      : null;
+  if (!destino) return false;
+  await destino.click();
+  return true;
+}
 
 async function abrirMenuDeCabecera(pagina, nombre) {
   await pagina.locator('[data-slot="accion-de-cabecera"]').first().click();

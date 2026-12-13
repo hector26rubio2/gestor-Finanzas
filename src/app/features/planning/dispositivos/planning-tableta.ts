@@ -1,97 +1,169 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { BudgetsFachada } from '@features/budgets/budgets-fachada';
 import { I18nService } from '@core/i18n';
-import { HojaComponent } from '@ui/hoja';
+import type { FilaDePresupuesto } from '@shared/presupuestos';
 import { IconComponent } from '@ui/icon';
-import { PlanningFachada } from '../planning-fachada';
-import { GraficasDelSimuladorComponent } from '../partes/graficas-del-simulador';
-import { MetasMovilComponent } from '../partes/metas-movil';
-import { MetricasDelSimuladorComponent } from '../partes/metricas-del-simulador';
-import { ParametrosDelSimuladorComponent } from '../partes/parametros-del-simulador';
-import { PresupuestosMovilComponent } from '../partes/presupuestos-movil';
-import { ResultadoDelSimuladorComponent } from '../partes/resultado-del-simulador';
-import { SelectorDeObjetivoComponent } from '../partes/selector-de-objetivo';
+import { Pantalla } from '@ui/pantalla';
+import { SegmentedComponent } from '@ui/segmented';
+import { PlanTabletaEscenariosComponent } from './tableta/plan-tableta-escenarios';
+import { SECCIONES_DEL_PLAN, type SeccionDelPlan } from './tableta/plan-tableta-logica';
+import { PlanTabletaMetasComponent } from './tableta/plan-tableta-metas';
+import { PlanTabletaPresupuestoDetalleComponent } from './tableta/plan-tableta-presupuesto-detalle';
+import { PlanTabletaPresupuestosComponent } from './tableta/plan-tableta-presupuestos';
+import { PlanTabletaSimuladorComponent } from './tableta/plan-tableta-simulador';
 
 @Component({
   selector: 'app-planning-tableta',
   imports: [
-    HojaComponent,
     IconComponent,
-    GraficasDelSimuladorComponent,
-    MetasMovilComponent,
-    MetricasDelSimuladorComponent,
-    ParametrosDelSimuladorComponent,
-    PresupuestosMovilComponent,
-    ResultadoDelSimuladorComponent,
-    SelectorDeObjetivoComponent,
+    PlanTabletaEscenariosComponent,
+    PlanTabletaMetasComponent,
+    PlanTabletaPresupuestoDetalleComponent,
+    PlanTabletaPresupuestosComponent,
+    PlanTabletaSimuladorComponent,
+    SegmentedComponent,
   ],
   template: `
-    <div class="flex items-center">
-      <span
-        class="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold"
-        data-slot="periodo"
-      >
-        <fin-icon name="calendar" /><span class="block first-letter:uppercase">{{
-          presupuestos.etiquetaDelMes()
-        }}</span>
-      </span>
-    </div>
-    <div class="grid min-w-0 grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-start gap-5">
-      <section class="grid min-w-0 gap-3" data-slot="panel-presupuestos">
-        <h2 class="text-base font-bold">
-          {{ i18n.t('planning.overview.budget') }} ·
-          <span class="inline-block first-letter:uppercase">{{ presupuestos.etiquetaDelMes() }}</span>
-        </h2>
-        <fin-presupuestos-movil />
-      </section>
-      <section class="grid min-w-0 gap-3" data-slot="panel-metas">
-        <h2 class="text-base font-bold">{{ i18n.t('planning.overview.goals') }}</h2>
-        <fin-metas-movil />
-      </section>
-    </div>
-    <button
-      type="button"
-      class="flex min-h-16 w-full items-center gap-3 rounded-card bg-card px-4 text-start shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      data-slot="abrir-simulador"
-      (click)="f.simuladorAbierto.set(true)"
+    <div
+      class="grid min-w-0 items-start gap-5 pb-4"
+      [class]="
+        horizontal()
+          ? 'grid-cols-[3.5rem_minmax(0,1fr)] min-[1180px]:grid-cols-[11rem_minmax(0,1fr)]'
+          : 'grid-cols-[minmax(0,1fr)]'
+      "
+      [attr.data-orientacion]="orientacion()"
     >
-      <span class="grid size-10 flex-none place-items-center rounded-xl bg-accent text-primary">
-        <fin-icon name="planning" />
-      </span>
-      <span class="grid min-w-0 flex-1 gap-0.5 py-2">
-        <span class="text-sm font-semibold">{{ i18n.t('planning.sim.entry.question') }}</span>
-        @if (f.adelantoDelSimulador(); as adelanto) {
-          <span class="truncate text-xs font-medium text-primary" data-slot="adelanto-del-simulador">{{
-            adelanto
-          }}</span>
-        } @else {
-          <span class="truncate text-xs text-muted-foreground">{{ i18n.t('planning.overview.advanced') }}</span>
-        }
-      </span>
-      <fin-icon name="next" class="shrink-0 text-muted-foreground [--icon-size:18px]" />
-    </button>
-    <fin-hoja [(abierta)]="f.simuladorAbierto" [titulo]="i18n.t('planning.overview.advanced')">
-      <div class="grid gap-4" data-slot="simulador-en-hoja">
-        @if (f.visiblePlanningTabs().length) {
-          <fin-resultado-del-simulador />
-        }
-        <fin-selector-de-objetivo />
-        @if (f.visiblePlanningTabs().length) {
-          <fin-parametros-del-simulador data-tour="planificacion-parametros" />
-          <fin-metricas-del-simulador
-            class="[&_.truncate]:break-words [&_.truncate]:whitespace-normal"
-            [columnas]="2"
-          />
-          <fin-graficas-del-simulador [columnas]="1" />
-          <p class="text-xs text-muted-foreground">{{ i18n.t('planning.disclaimer') }}</p>
+      @if (horizontal()) {
+        <nav
+          class="sticky top-0 grid gap-1 rounded-card bg-card p-1.5 shadow-card"
+          data-slot="navegacion-del-plan"
+          [attr.aria-label]="i18n.t('planning.overview.label')"
+        >
+          @for (item of secciones(); track item.valor) {
+            <button
+              type="button"
+              data-slot="seccion-plan"
+              class="flex min-h-11 items-center justify-center gap-3 rounded-xl px-2 text-start text-base font-semibold hover:bg-accent/60 min-[1180px]:justify-start min-[1180px]:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              [class.bg-accent]="item.valor === seccion()"
+              [class.text-primary]="item.valor === seccion()"
+              [attr.aria-current]="item.valor === seccion() ? 'page' : null"
+              [attr.title]="item.etiqueta"
+              (click)="seccion.set(item.valor)"
+            >
+              <fin-icon [name]="item.icono" /><span class="max-[1179.98px]:sr-only">{{ item.etiqueta }}</span>
+            </button>
+          }
+        </nav>
+      } @else {
+        <fin-segmented
+          class="block"
+          estilo="acento"
+          [anchoCompleto]="true"
+          [value]="seccion()"
+          [options]="opciones()"
+          [ariaLabel]="i18n.t('planning.overview.label')"
+          (valueChange)="seccion.set($any($event))"
+        />
+      }
+      <div class="grid min-w-0 content-start gap-4" data-slot="contenido-del-plan">
+        @switch (seccion()) {
+          @case ('presupuestos') {
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="text-lg font-bold">
+                {{ i18n.t('planning.overview.budget') }} ·
+                <span class="inline-block first-letter:uppercase">{{ presupuestos.etiquetaDelMes() }}</span>
+              </h2>
+            </div>
+            <div
+              class="grid min-w-0 items-start gap-5"
+              [class]="
+                horizontal()
+                  ? 'grid-cols-[minmax(0,1fr)_19rem] min-[1180px]:grid-cols-[minmax(0,1fr)_21rem]'
+                  : 'grid-cols-[minmax(0,1fr)]'
+              "
+            >
+              <app-plan-tableta-presupuestos [seleccionadaId]="elegidaId()" (elegir)="elegir($event)" />
+              @if (horizontal()) {
+                <section
+                  role="region"
+                  class="sticky top-4 max-h-[calc(100dvh-2rem)] min-w-0 overflow-y-auto rounded-card bg-card p-5 shadow-card"
+                  data-slot="panel-de-presupuesto"
+                  [attr.aria-label]="i18n.t('planning.tablet.budgets.detail')"
+                >
+                  <app-plan-tableta-presupuesto-detalle [categoriaId]="elegidaId()" />
+                </section>
+              }
+            </div>
+          }
+          @case ('metas') {
+            <app-plan-tableta-metas [columnas]="horizontal() ? 3 : 2" />
+          }
+          @case ('simulador') {
+            <app-plan-tableta-simulador [horizontal]="horizontal()" />
+          }
+          @default {
+            <app-plan-tableta-escenarios [horizontal]="horizontal()" />
+          }
         }
       </div>
-    </fin-hoja>
+    </div>
+    @if (!horizontal() && seccion() === 'presupuestos' && panelAbierto() && elegidaId()) {
+      <div
+        class="fixed inset-0 z-40 bg-foreground/30"
+        data-slot="velo-del-panel"
+        aria-hidden="true"
+        (click)="cerrarPanel()"
+      ></div>
+      <section
+        #panelLateral
+        role="region"
+        tabindex="-1"
+        class="fixed inset-y-0 end-0 z-50 w-[420px] max-w-full overflow-y-auto bg-card p-6 shadow-card outline-none"
+        data-slot="panel-lateral"
+        [attr.aria-label]="i18n.t('planning.tablet.budgets.detail')"
+        (keydown.escape)="cerrarPanel()"
+      >
+        <app-plan-tableta-presupuesto-detalle [categoriaId]="elegidaId()" [conCierre]="true" (cerrar)="cerrarPanel()" />
+      </section>
+    }
   `,
-  host: { class: 'grid min-w-0 gap-4', 'data-slot': 'planificacion-tableta' },
+  host: { class: 'block min-w-0', 'data-slot': 'planificacion-tableta' },
 })
 export class PlanningTabletaComponent {
-  protected readonly f = inject(PlanningFachada);
   protected readonly presupuestos = inject(BudgetsFachada);
   protected readonly i18n = inject(I18nService);
+  private readonly pantalla = inject(Pantalla);
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panelLateral');
+  protected readonly orientacion = this.pantalla.orientacion;
+  protected readonly horizontal = computed(() => this.orientacion() === 'horizontal');
+  protected readonly seccion = signal<SeccionDelPlan>('presupuestos');
+  protected readonly elegidaId = signal<string | null>(null);
+  protected readonly panelAbierto = signal(false);
+  protected readonly secciones = computed(() =>
+    SECCIONES_DEL_PLAN.map((item) => ({ ...item, etiqueta: this.i18n.t(item.claveI18n) })),
+  );
+  protected readonly opciones = computed(() =>
+    this.secciones().map((item) => ({ value: item.valor, label: item.etiqueta, icon: item.icono })),
+  );
+
+  constructor() {
+    effect(() => {
+      if (this.panelAbierto()) queueMicrotask(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
+    });
+    effect(() => {
+      const primera = this.presupuestos.filas()[0];
+      if (this.horizontal() && !this.elegidaId() && primera) this.elegidaId.set(primera.categoria.id);
+    });
+  }
+
+  protected elegir(fila: FilaDePresupuesto): void {
+    this.elegidaId.set(fila.categoria.id);
+    this.presupuestos.cancelar();
+    if (!this.horizontal()) this.panelAbierto.set(true);
+  }
+
+  protected cerrarPanel(): void {
+    this.panelAbierto.set(false);
+    this.presupuestos.cancelar();
+  }
 }

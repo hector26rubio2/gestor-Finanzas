@@ -6,7 +6,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
-import { type Dispositivo, Pantalla, type TamanoDePantalla } from '@ui/pantalla';
+import { type Dispositivo, Pantalla, type TamanoDePantalla, orientacionDe } from '@ui/pantalla';
 import { PlanningTabComponent } from './planning-tab';
 
 const transporte = () =>
@@ -15,7 +15,7 @@ const transporte = () =>
     .responder(/^GET \/api\/v1\/people\/debt-positions/, { body: [] })
     .responder(/^GET \/api\/v1\/planning\/plans/, { body: [] });
 
-async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
+async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisado = false) {
   const montado = pruebaRender(PlanningTabComponent, {
     session: sesionDe().conCapacidad(
       P.planificacion.deudas.ver,
@@ -26,7 +26,14 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
     data: datosDe(),
     providers: [
       provideRouter([]) as unknown as Provider,
-      { provide: Pantalla, useValue: { tamano: signal(tamano), dispositivo: signal(dispositivo) } },
+      {
+        provide: Pantalla,
+        useValue: {
+          tamano: signal(tamano),
+          dispositivo: signal(dispositivo),
+          orientacion: signal(orientacionDe(tamano, apaisado)),
+        },
+      },
     ],
     transport: transporte(),
   });
@@ -62,14 +69,34 @@ describe('Planificación por dispositivo', () => {
     expect(hay('presupuestos')).toBe(false);
   });
 
-  it('tableta: presupuestos y metas en dos paneles y simulador en hoja', async () => {
-    const { hay } = await montar('medio', 'tableta');
+  it('tableta horizontal: navegación lateral, tabla de presupuestos y detalle persistente', async () => {
+    const { raiz, hay, cambios } = await montar('amplio', 'tableta', true);
 
-    expect(hay('planificacion-tableta')).toBe(true);
-    expect(hay('panel-presupuestos')).toBe(true);
-    expect(hay('panel-metas')).toBe(true);
-    expect(hay('abrir-simulador')).toBe(true);
-    expect(hay('parametros')).toBe(false);
+    expect(raiz.querySelector('[data-orientacion]')?.getAttribute('data-orientacion')).toBe('horizontal');
+    expect(hay('navegacion-del-plan')).toBe(true);
+    expect(raiz.querySelectorAll('[data-slot="seccion-plan"]')).toHaveLength(4);
+    expect(hay('tabla-de-presupuestos') || hay('plan-tableta-presupuestos')).toBe(true);
+    expect(hay('panel-de-presupuesto')).toBe(true);
+    expect(hay('abrir-simulador')).toBe(false);
+    expect(raiz.querySelector('fin-segmented')).toBeNull();
+
+    raiz.querySelectorAll<HTMLElement>('[data-slot="seccion-plan"]')[2].click();
+    cambios();
+    expect(hay('formulario-del-simulador')).toBe(true);
+    expect(hay('resultado-del-simulador')).toBe(true);
+  });
+
+  it('tableta vertical: segmentado arriba y sin navegación lateral ni panel persistente', async () => {
+    const { raiz, hay, cambios } = await montar('medio', 'tableta');
+
+    expect(raiz.querySelector('[data-orientacion]')?.getAttribute('data-orientacion')).toBe('vertical');
+    expect(raiz.querySelector('fin-segmented')).not.toBeNull();
+    expect(hay('navegacion-del-plan')).toBe(false);
+    expect(hay('panel-de-presupuesto')).toBe(false);
+
+    raiz.querySelectorAll<HTMLElement>('fin-segmented button')[1].click();
+    cambios();
+    expect(hay('plan-tableta-metas')).toBe(true);
   });
 
   it('escritorio: rejilla de presupuestos, metas y panel del simulador con gráficas', async () => {
