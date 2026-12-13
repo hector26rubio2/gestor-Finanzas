@@ -60,8 +60,8 @@
   @if (f.enResumen()) {
   <div class="flex min-w-0 flex-col gap-5" data-slot="resumen-tableta" [attr.data-orientacion]="orientacion()">
     @if (orientacion() === 'horizontal') {
-    <div class="grid grid-cols-12 items-start gap-5" data-slot="tablero-horizontal">
-      <div class="col-span-8 grid min-w-0 gap-5" data-slot="columna-principal">
+    <div class="grid grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)] items-start gap-5" data-slot="tablero-horizontal">
+      <div class="grid min-w-0 gap-5" data-slot="columna-principal">
         @if (f.puedeVerSaldo()) {
         <fin-inicio-tableta-saldo
           [etiqueta]="f.i18n.t('home.totalBalance')"
@@ -75,7 +75,7 @@
         <fin-inicio-tableta-recientes [cantidad]="6" />
         <ng-container [ngTemplateOutlet]="graficasSecundarias" />
       </div>
-      <aside class="col-span-4 grid min-w-0 gap-5" data-slot="columna-lateral">
+      <aside class="grid min-w-0 gap-5" data-slot="columna-lateral">
         @if (f.visuales().indicadores) { @if (f.cargandoSinDatos()) {
         <fin-skeleton tipo="kpi" data-visual="indicadores" />
         } @else {
@@ -108,7 +108,7 @@
       <ng-container [ngTemplateOutlet]="flujo" />
       }
       <div
-        class="grid grid-cols-1 items-stretch gap-5 min-[680px]:grid-cols-2 [&>*]:h-full"
+        class="grid grid-cols-[minmax(0,1fr)] items-stretch gap-5 min-[680px]:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:h-full"
         data-slot="widgets-tableta"
       >
         <fin-inicio-tableta-recientes [cantidad]="5" [completa]="false" />
@@ -144,7 +144,10 @@
   </ng-template>
   <ng-template #graficasSecundarias>
     @if (f.visuales().categorias || f.puedeVerTendencia()) {
-    <div class="grid grid-cols-1 items-start gap-5 min-[680px]:grid-cols-2" data-slot="graficas-secundarias">
+    <div
+      class="grid grid-cols-[minmax(0,1fr)] items-start gap-5 min-[680px]:grid-cols-[repeat(2,minmax(0,1fr))]"
+      data-slot="graficas-secundarias"
+    >
       @if (f.visuales().categorias) {
       <section class="grid h-full content-start gap-3 rounded-card bg-card p-5 shadow-card" data-visual="categorias">
         <h2 class="text-base font-bold">{{ f.i18n.t('summary.categories.title') }}</h2>

@@ -281,15 +281,14 @@ describe('Inicio por dispositivo', () => {
     ['amplio', false],
     ['medio', true],
   ])(
-    'tableta horizontal (%s, apaisado=%s): columna principal de 8 y lateral de 4 sin carrusel',
+    'tableta horizontal (%s, apaisado=%s): columna principal 2fr y lateral 1fr sin carrusel',
     async (tamano, apaisado) => {
       const { raiz } = await montar(tamano, TODOS, '', true, apaisado);
       expect(ranura(raiz, 'tablero-horizontal')).not.toBeNull();
       expect(ranura(raiz, 'tablero-vertical')).toBeNull();
       const principal = ranura(raiz, 'columna-principal')!;
       const lateral = ranura(raiz, 'columna-lateral')!;
-      expect(principal.className).toContain('col-span-8');
-      expect(lateral.className).toContain('col-span-4');
+      expect(ranura(raiz, 'tablero-horizontal')!.className).toContain('grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)]');
       expect(principal.querySelector('[data-slot="saldo-tableta"]')).not.toBeNull();
       expect(principal.querySelector('[data-visual="flujo"]')).not.toBeNull();
       expect(principal.querySelector('[role="table"]')).not.toBeNull();

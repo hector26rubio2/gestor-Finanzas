@@ -19,7 +19,7 @@ const DEUDORES_VISIBLES = 4;
   host: { class: 'block min-w-0', 'data-slot': 'personas-tableta', 'data-visual': 'deudores' },
   template: `
     <section class="grid h-full content-start gap-4 rounded-card bg-card p-5 shadow-card">
-      <header class="flex items-start justify-between gap-2">
+      <header class="flex flex-wrap items-start justify-between gap-x-2">
         <div class="min-w-0">
           <h2 class="text-base font-bold">{{ i18n.t('summary.debtors.title') }}</h2>
           @if (visibles().length) {

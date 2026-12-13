@@ -12,7 +12,7 @@ import { DashboardFachada } from '../../dashboard-fachada';
   host: { class: 'block min-w-0', 'data-slot': 'presupuestos-tableta', 'data-visual': 'presupuestos' },
   template: `
     <section class="grid h-full content-start gap-4 rounded-card bg-card p-5 shadow-card">
-      <header class="flex items-start justify-between gap-2">
+      <header class="flex flex-wrap items-start justify-between gap-x-2">
         <div class="min-w-0">
           <h2 class="text-base font-bold">{{ f.i18n.t('summary.budgets.title') }}</h2>
           <p class="text-sm text-muted-foreground">{{ f.etiquetaDelMes() }}</p>
@@ -39,9 +39,9 @@ import { DashboardFachada } from '../../dashboard-fachada';
               @for (fila of f.presupuestosVisibles(); track fila.categoria.id) {
                 @if (fila.estado; as estado) {
                   <li class="grid gap-1.5">
-                    <div class="flex items-baseline justify-between gap-3">
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-3">
                       <span class="min-w-0 truncate text-base font-medium">{{ fila.categoria.name }}</span>
-                      <span class="shrink-0 text-sm text-muted-foreground tabular-nums"
+                      <span class="text-sm text-muted-foreground tabular-nums"
                         ><b class="text-foreground">{{ f.dinero(fila.gastado) }}</b> /
                         {{ f.dinero(fila.limite ?? 0) }}</span
                       >
