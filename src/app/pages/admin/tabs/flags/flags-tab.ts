@@ -82,7 +82,7 @@ import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
           </button>
         </div>
       </fin-hoja>
-      <div class="min-[1280px]:hidden">
+      <div class="min-[600px]:hidden">
         @if (store.loading()) {
           <ul class="divide-y divide-border" aria-busy="true">
             @for (n of esqueleto; track n) {
@@ -163,7 +163,7 @@ import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
         }
       </div>
       <fin-zona-de-carga
-        class="max-[1279.98px]:hidden"
+        class="max-[599.98px]:hidden"
         tipo="tabla"
         [cargando]="store.loading()"
         [hayDatos]="banderas.flags().length > 0"

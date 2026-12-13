@@ -138,7 +138,7 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
         (elegida)="managingId.set($event)"
       />
       <app-admin-grid
-        class="max-[1279.98px]:hidden"
+        class="max-[599.98px]:hidden"
         [cargando]="store.loading()"
         [hayDatos]="store.organizations().length > 0"
         [columnas]="4"

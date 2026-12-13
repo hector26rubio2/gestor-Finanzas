@@ -24,7 +24,7 @@ interface BloqueDeFilas {
 @Component({
   selector: 'app-admin-lista-movil',
   imports: [AvatarInicialesComponent, ChipEstadoComponent, IconComponent],
-  host: { class: 'block min-w-0 min-[1280px]:hidden' },
+  host: { class: 'block min-w-0 min-[600px]:hidden' },
   template: `
     @if (cargando() && !filas().length) {
       <ul

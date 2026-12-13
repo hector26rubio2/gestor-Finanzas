@@ -7,9 +7,10 @@ import { P } from '@core/session';
 import { RemoteBootstrap } from '@core/session';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
-import { Dispositivo, Pantalla, TamanoDePantalla } from '@ui/pantalla';
+import { Dispositivo, Pantalla, TamanoDePantalla, orientacionDe } from '@ui/pantalla';
 import { AdminComponent } from './admin';
 import { AdminFachada } from './admin-fachada';
+import { AdminStore } from './admin.store';
 
 const pagina = <T>(items: T[]) => ({ items, page: 1, size: 10, total: items.length, totalPages: 1, hasNext: false });
 
@@ -86,7 +87,14 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, ruta =
       provideRouter([]) as unknown as Provider,
       { provide: AdministrationApi, useValue: api },
       { provide: RemoteBootstrap, useValue: { pollSession: vi.fn() } },
-      { provide: Pantalla, useValue: { tamano: signal(tamano), dispositivo: signal(dispositivo) } },
+      {
+        provide: Pantalla,
+        useValue: {
+          tamano: signal(tamano),
+          dispositivo: signal(dispositivo),
+          orientacion: signal(orientacionDe(tamano, false)),
+        },
+      },
     ],
   });
   montado.cambios();
@@ -184,7 +192,7 @@ describe('Administración por dispositivo', () => {
       fixture.detectChanges();
 
       const tabla = raiz.querySelector('table');
-      expect(tabla?.closest('[class*="max-[1279.98px]:hidden"]')).not.toBeNull();
+      expect(tabla?.closest('[class*="max-[599.98px]:hidden"]')).not.toBeNull();
       const lista = raiz.querySelector('app-admin-lista-movil [data-slot="lista-movil"]');
       expect(lista).not.toBeNull();
       expect(lista?.querySelectorAll('li').length).toBe(1);
@@ -196,34 +204,37 @@ describe('Administración por dispositivo', () => {
     },
   );
 
-  it('tableta horizontal: riel de secciones, lista de miembros a la izquierda y detalle a la derecha', async () => {
+  it('tableta horizontal: navegación lateral, tabla de usuarios y ficha persistente a la derecha', async () => {
     const { raiz, hay, fixture } = await montar('amplio', 'tableta');
 
     expect(hay('admin-tableta')).toBe(true);
-    expect(hay('riel-de-secciones')).toBe(true);
+    expect(hay('admin-tableta-navegacion')).toBe(true);
     (raiz.querySelector('[data-slot="riel-de-secciones"] [data-seccion="users"]') as HTMLButtonElement).click();
     fixture.detectChanges();
 
-    expect(hay('usuarios-dos-paneles')).toBe(true);
-    expect(hay('lista-de-miembros')).toBe(true);
-    expect(hay('detalle-de-miembro')).toBe(true);
-    expect(raiz.querySelector('table')).toBeNull();
+    expect(hay('consola-de-usuarios')).toBe(true);
+    expect(raiz.querySelectorAll('[data-slot="tabla-de-usuarios"] tbody tr').length).toBe(2);
+    expect(hay('ficha-persistente')).toBe(true);
+    expect(hay('menu-de-secciones')).toBe(false);
+    expect(hay('lista-de-miembros')).toBe(false);
   });
 
-  it('tableta vertical: lista de miembros a lo ancho y ficha en panel lateral', async () => {
+  it('tableta vertical: menú de secciones, tabla a ancho completo y ficha en panel lateral', async () => {
     const { raiz, hay, fixture } = await montar('medio', 'tableta');
 
-    (raiz.querySelector('[data-slot="riel-de-secciones"] [data-seccion="users"]') as HTMLButtonElement).click();
+    expect(hay('menu-de-secciones')).toBe(true);
+    expect(hay('admin-tableta-navegacion')).toBe(false);
+    fixture.debugElement.injector.get(AdminStore).tab.set('users');
     fixture.detectChanges();
 
-    expect(hay('usuarios-lista')).toBe(true);
-    expect(hay('usuarios-dos-paneles')).toBe(false);
-    expect(hay('lista-de-miembros')).toBe(true);
+    expect(hay('tabla-de-usuarios')).toBe(true);
+    expect(hay('consola-de-usuarios')).toBe(false);
+    expect(hay('panel-lateral')).toBe(false);
     fixture.debugElement.injector.get(AdminFachada).elegirUsuario('u1');
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(document.body.querySelector('[data-slot="hoja-subtitulo"]')?.textContent).toContain('u1@ejemplo.test');
+    expect(raiz.querySelector('[data-slot="panel-lateral"]')?.textContent).toContain('u1@ejemplo.test');
   });
 
   it('escritorio: pestañas, barra de herramientas, tabla densa y ficha en panel lateral', async () => {

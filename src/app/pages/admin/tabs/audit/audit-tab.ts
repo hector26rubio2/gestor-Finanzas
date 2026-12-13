@@ -187,7 +187,7 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
       @if (auditoria.total() > auditoria.size()) {
         <fin-pager
           [compactoEnMovil]="true"
-          class="border-t border-border px-1 py-3 min-[1280px]:hidden"
+          class="border-t border-border px-1 py-3 min-[600px]:hidden"
           [page]="auditoria.page()"
           [size]="auditoria.size()"
           [total]="auditoria.total()"
@@ -199,7 +199,7 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
         [cargando]="store.loading() || auditoria.cargando()"
         [hayDatos]="auditoria.events().length > 0"
         [columnas]="5"
-        class="[height:max(22rem,calc(100dvh-26rem))]! max-[1279.98px]:hidden"
+        class="[height:max(22rem,calc(100dvh-26rem))]! max-[599.98px]:hidden"
       >
         <fin-table
           data-tour="admin-auditoria"
