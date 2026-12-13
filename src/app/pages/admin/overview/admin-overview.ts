@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { I18nService } from '@core/i18n';
+import { Pantalla } from '@ui/pantalla';
 import { AvatarInicialesComponent } from '@ui/avatar';
 import { ChipEstadoComponent } from '@ui/chips';
 import { IconComponent } from '@ui/icon/icon';
@@ -12,25 +13,30 @@ import { AdminStore } from '../admin.store';
     class: 'grid min-w-0 gap-4 min-[1280px]:grid-cols-[minmax(18rem,0.65fr)_minmax(0,1.35fr)] min-[1280px]:items-start',
   },
   template: `
-    <label class="grid gap-2 font-semibold">
-      <span>{{ i18n.t('admin.tabs.organizations') }}</span>
-      <span
-        class="grid min-h-12 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-border bg-card px-3.5"
-      >
-        <fin-icon name="organization" />
-        <select
-          class="min-h-11 w-full appearance-none bg-transparent font-semibold outline-none"
-          [value]="organizacionActual()?.id ?? ''"
-          (change)="organizacionId.set($any($event.target).value)"
+    @if (!tableta()) {
+      <label class="grid gap-2 font-semibold">
+        <span>{{ i18n.t('admin.tabs.organizations') }}</span>
+        <span
+          class="grid min-h-12 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-border bg-card px-3.5"
         >
-          @for (organizacion of store.organizations(); track organizacion.id) {
-            <option [value]="organizacion.id">{{ organizacion.name }}</option>
-          }
-        </select>
-        <fin-icon name="chevronDown" />
-      </span>
-    </label>
-    <article class="overflow-hidden rounded-card border border-border bg-card" data-slot="admin-miembros">
+          <fin-icon name="organization" />
+          <select
+            class="min-h-11 w-full appearance-none bg-transparent font-semibold outline-none"
+            [value]="organizacionActual()?.id ?? ''"
+            (change)="organizacionId.set($any($event.target).value)"
+          >
+            @for (organizacion of store.organizations(); track organizacion.id) {
+              <option [value]="organizacion.id">{{ organizacion.name }}</option>
+            }
+          </select>
+          <fin-icon name="chevronDown" />
+        </span>
+      </label>
+    }
+    <article
+      class="overflow-hidden rounded-card border border-border bg-card min-[600px]:max-[1279.98px]:border-0 min-[600px]:max-[1279.98px]:shadow-card"
+      data-slot="admin-miembros"
+    >
       <header class="flex items-center justify-between px-4 pt-3 pb-1">
         <h2 class="text-base font-bold">{{ i18n.t('admin.overview.members') }}</h2>
         <button
@@ -71,6 +77,8 @@ import { AdminStore } from '../admin.store';
 export class AdminOverviewComponent {
   readonly store = inject(AdminStore);
   readonly i18n = inject(I18nService);
+  private readonly pantalla = inject(Pantalla);
+  protected readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
 
   readonly organizacionId = signal('');
   readonly organizacionActual = computed(

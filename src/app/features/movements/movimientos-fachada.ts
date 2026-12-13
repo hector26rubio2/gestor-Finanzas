@@ -7,7 +7,7 @@ import { P } from '@core/session';
 import { AppStore, CAPABILITIES, Movement, esGasto, esIngreso } from '@core/state';
 import { sincronizarConLaUrl } from '@core/routing/url-state';
 import { addDaysToIso, addMonthsToIso, downloadCsv, sumBy, toCsv } from '@core/utils';
-import { HeaderActionsService } from '@shared/header-actions.service';
+import { AccionDeCabecera, HeaderActionsService, OpcionDeCabecera } from '@shared/header-actions.service';
 import {
   PERIODOS_DE_HISTORIA,
   Rango,
@@ -437,6 +437,30 @@ export class MovimientosFachada {
   }
   abrirImportar(): void {
     this.importarAbierto.set(true);
+  }
+  accionDeCabecera(): AccionDeCabecera | null {
+    const t = (clave: string) => this.i18n.t(clave);
+    const candidatas: (OpcionDeCabecera | false)[] = [
+      this.can(P.movimientos.crear) && {
+        icono: 'upload',
+        etiqueta: t('workspace.actions.importCsv'),
+        ejecutar: () => this.abrirImportar(),
+      },
+      this.can(P.movimientos.exportar) && {
+        icono: 'download',
+        etiqueta: t('workspace.actions.exportCsv'),
+        ejecutar: () => this.exportMovements(),
+      },
+      this.can(P.cuentas.categorias.crear) && {
+        icono: 'plus',
+        etiqueta: t('workspace.actions.newCategory'),
+        ejecutar: () => this.store.form.set({ kind: 'category' }),
+      },
+    ];
+    const opciones = candidatas.filter((opcion): opcion is OpcionDeCabecera => !!opcion);
+    return opciones.length
+      ? { icono: 'more', etiqueta: t('movements.menu.label'), ejecutar: () => undefined, opciones }
+      : null;
   }
   raizDeLaVista(): HTMLElement | null {
     return this.raiz?.nativeElement ?? null;

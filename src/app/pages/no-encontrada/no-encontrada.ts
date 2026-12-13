@@ -10,12 +10,12 @@ import { IconComponent } from '@ui/icon';
   imports: [HlmButton, RouterLink, IconComponent],
   host: {
     class:
-      'mx-auto mt-6 mb-0 grid w-full max-w-[60ch] justify-items-start gap-3 rounded-card border border-border bg-card p-6 text-foreground max-[599px]:mx-4 max-[599px]:w-[calc(100%-2rem)] max-[599px]:border-0 max-[599px]:p-5 max-[599px]:shadow-card',
+      'mx-auto mt-6 mb-0 grid w-full max-w-[60ch] justify-items-start gap-3 rounded-card border border-border bg-card p-6 text-foreground max-[599.98px]:mx-4 max-[599.98px]:w-[calc(100%-2rem)] max-[599.98px]:border-0 max-[599.98px]:p-5 max-[599.98px]:shadow-card min-[600px]:max-[1279.98px]:mt-10 min-[600px]:max-[1279.98px]:max-w-[30rem] min-[600px]:max-[1279.98px]:border-0 min-[600px]:max-[1279.98px]:p-8 min-[600px]:max-[1279.98px]:shadow-card',
   },
   template: `
     <section class="contents" role="status">
       <span
-        class="grid size-11 place-items-center rounded-lg bg-muted text-muted-foreground max-[599px]:rounded-xl max-[599px]:bg-accent max-[599px]:text-primary"
+        class="grid size-11 place-items-center rounded-lg bg-muted text-muted-foreground max-[1279.98px]:rounded-xl max-[1279.98px]:bg-accent max-[1279.98px]:text-primary"
         aria-hidden="true"
       >
         <fin-icon name="info" />
@@ -23,8 +23,8 @@ import { IconComponent } from '@ui/icon';
       <h1 class="text-[1.2rem] font-semibold">{{ i18n.t('notFound.title') }}</h1>
       <p class="leading-[1.6] text-muted-foreground">{{ i18n.t('notFound.detail') }}</p>
       <div class="mt-1.5 flex flex-wrap items-center gap-2">
-        <a hlmBtn routerLink="/dashboard" class="max-[599px]:min-h-11">{{ i18n.t('notFound.goHome') }}</a>
-        <button hlmBtn variant="ghost" type="button" class="max-[599px]:min-h-11" (click)="volver()">
+        <a hlmBtn routerLink="/dashboard" class="max-[1279.98px]:min-h-11">{{ i18n.t('notFound.goHome') }}</a>
+        <button hlmBtn variant="ghost" type="button" class="max-[1279.98px]:min-h-11" (click)="volver()">
           {{ i18n.t('workspace.cardPayment.back') }}
         </button>
       </div>

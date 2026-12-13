@@ -37,12 +37,13 @@ describe('pantalla de acceso', () => {
 
   const montar = async (
     transport: TransportFalso,
-    opciones: { returnUrl?: string; movil?: boolean } = {},
+    opciones: { returnUrl?: string; movil?: boolean; tableta?: boolean } = {},
   ): Promise<Montado> => {
     const resultado = pruebaRender(LoginComponent, {
       transport,
       providers: [
         ...(opciones.movil ? [pantallaDe('compacto')] : []),
+        ...(opciones.tableta ? [pantallaDe('medio')] : []),
         provideRouter([]) as unknown as Provider, // EnvironmentProviders no entra en el Provider[] del harness
         { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.prueba.test' } },
       ],
@@ -401,6 +402,26 @@ describe('pantalla de acceso', () => {
       await montado.component.loginWithPassword();
 
       expect(montado.aviso()).toBe('Usuario o contraseña incorrectos.');
+    });
+  });
+
+  describe('tableta', () => {
+    it('muestra una tarjeta centrada con el estilo móvil y los chips de idioma y tema', async () => {
+      const montado = await montar(
+        new TransportFalso().responder(METODOS, { body: { google: true, password: true } }),
+        {
+          tableta: true,
+        },
+      );
+      await montado.espera();
+      const pantalla = montado.pantalla();
+
+      expect(pantalla.querySelector('[data-slot="login-tableta"]')).not.toBeNull();
+      expect(pantalla.querySelector('[data-slot="login-movil"]')).toBeNull();
+      expect(pantalla.querySelector('[data-slot="login-tableta"] > div')?.className).toContain('max-w-[27.5rem]');
+      expect(pantalla.querySelector('button[type="submit"]')?.textContent).toContain('Entrar');
+      expect(pantalla.querySelector('a.api-login svg')).not.toBeNull();
+      expect(pantalla.querySelectorAll('fin-select').length).toBe(0);
     });
   });
 });

@@ -84,7 +84,7 @@
   hlmBtn
   variant="outline"
   type="button"
-  class="min-h-11 gap-2 rounded-lg bg-card px-3.5 text-sm max-[599px]:min-h-11 max-[599px]:px-2.5"
+  class="min-h-11 gap-2 rounded-lg bg-card px-3.5 text-sm max-[599.98px]:min-h-11 max-[599.98px]:px-2.5"
   data-testid="cambiar-organizacion"
   [disabled]="cambio.cambiando()"
   [attr.aria-busy]="cambio.cambiando() || invitaciones.respondiendo()"
@@ -93,7 +93,9 @@
 >
   <fin-icon name="organization" class="[--icon-size:18px]" />
   <span class="sr-only">{{ i18n.t('shell.organization.switch') }}</span>
-  <span class="max-w-[220px] truncate max-[1279px]:max-w-[140px] max-[599px]:max-w-[96px]">{{ espacioActivo() }}</span>
+  <span class="max-w-[220px] truncate max-[1279.98px]:max-w-[140px] max-[599.98px]:max-w-[96px]"
+    >{{ espacioActivo() }}</span
+  >
   @if (invitaciones.lista().length; as pendientes) {
   <span
     aria-hidden="true"
@@ -107,12 +109,15 @@
 </button>
 } @else {
 <span
-  class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm max-[1023px]:hidden"
+  class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm max-[1023.98px]:hidden"
   ><fin-icon name="organization" class="[--icon-size:18px]" /> {{ espacioActivo() }}</span
 >
 }
 <ng-template #organizaciones>
-  <div hlmDropdownMenu class="min-w-[218px] max-w-[min(320px,calc(100vw-24px))]">
+  <div
+    hlmDropdownMenu
+    class="min-w-[218px] max-w-[min(320px,calc(100vw-24px))] min-[600px]:max-[1279.98px]:min-w-[16rem] min-[600px]:max-[1279.98px]:[&_[role^=menuitem]]:min-h-11"
+  >
     <div hlmDropdownMenuLabel>{{ i18n.t('shell.organization.switch') }}</div>
     <div hlmDropdownMenuGroup>
       @for (organizacion of store.organizations(); track organizacion.id) {
@@ -145,7 +150,7 @@
         <button
           hlmDropdownMenuItem
           type="button"
-          class="min-h-9 flex-1 justify-center font-semibold"
+          class="min-h-9 flex-1 justify-center font-semibold min-[600px]:max-[1279.98px]:min-h-11"
           [disabled]="invitaciones.respondiendo()"
           [attr.aria-label]="i18n.t('shell.invitations.acceptFrom', { name: invitacion.organizationName })"
           (triggered)="aceptar(invitacion)"
@@ -156,7 +161,7 @@
           hlmDropdownMenuItem
           variant="destructive"
           type="button"
-          class="min-h-9 flex-1 justify-center"
+          class="min-h-9 flex-1 justify-center min-[600px]:max-[1279.98px]:min-h-11"
           [disabled]="invitaciones.respondiendo()"
           [attr.aria-label]="i18n.t('shell.invitations.rejectFrom', { name: invitacion.organizationName })"
           (triggered)="porRechazar.set(invitacion)"

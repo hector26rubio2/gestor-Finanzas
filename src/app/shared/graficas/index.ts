@@ -9,3 +9,4 @@ export * from './modelo';
 export * from './opciones-de-graficas';
 export * from './visual';
 export * from './visual-movil';
+export * from './visual-tableta';

@@ -42,6 +42,6 @@ describe('diseño de planificación', () => {
   ])('los botones de %s miden 44 px en móvil', (archivo) => {
     const botones = leer(archivo).match(/<button[^>]*hlmBtn[^>]*>/gs) ?? [];
     for (const boton of botones)
-      expect(boton.includes('max-[599px]:min-h-11') || boton.includes('max-[599px]:h-11')).toBe(true);
+      expect(boton.includes('max-[599.98px]:min-h-11') || boton.includes('max-[599.98px]:h-11')).toBe(true);
   });
 });

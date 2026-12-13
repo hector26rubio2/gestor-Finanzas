@@ -41,16 +41,16 @@ import { AdminErrorsStore } from '@pages/admin/stores/admin-errors.store';
   host: { class: 'flex min-w-0 flex-col gap-4' },
   template: `
     <section
-      class="rounded-card border border-border bg-card max-[599px]:rounded-none max-[599px]:border-0 max-[599px]:bg-transparent"
+      class="rounded-card border border-border bg-card max-[599.98px]:rounded-none max-[599.98px]:border-0 max-[599.98px]:bg-transparent"
     >
-      <header class="flex flex-wrap items-end justify-between gap-3 p-4 max-[599px]:px-1 max-[599px]:pt-1">
+      <header class="flex flex-wrap items-end justify-between gap-3 p-4 max-[599.98px]:px-1 max-[599.98px]:pt-1">
         <div>
           <h2 class="text-base font-semibold">{{ i18n.t('admin.errors.title') }}</h2>
-          <p class="text-sm text-muted-foreground max-[599px]:line-clamp-2">{{ i18n.t('admin.errors.subtitle') }}</p>
+          <p class="text-sm text-muted-foreground max-[599.98px]:line-clamp-2">{{ i18n.t('admin.errors.subtitle') }}</p>
         </div>
         <fin-select
           data-tour="admin-errores-estado"
-          class="w-52 max-[599px]:hidden"
+          class="w-52 max-[599.98px]:hidden"
           [ngModel]="errores.status()"
           (ngModelChange)="errores.cargar(1, $event)"
           [options]="statusOptions()"
@@ -84,7 +84,7 @@ import { AdminErrorsStore } from '@pages/admin/stores/admin-errors.store';
       @if (errores.total() > errores.size()) {
         <fin-pager
           [compactoEnMovil]="true"
-          class="border-t border-border px-1 py-3 min-[600px]:hidden"
+          class="border-t border-border px-1 py-3 min-[1280px]:hidden"
           [page]="errores.page()"
           [size]="errores.size()"
           [total]="errores.total()"
@@ -93,7 +93,7 @@ import { AdminErrorsStore } from '@pages/admin/stores/admin-errors.store';
         />
       }
       <app-admin-grid
-        class="max-[599px]:hidden"
+        class="max-[1279.98px]:hidden"
         [cargando]="store.loading() || errores.cargando()"
         [hayDatos]="errores.items().length > 0"
         [columnas]="5"

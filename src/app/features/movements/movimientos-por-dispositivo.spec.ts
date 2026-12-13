@@ -184,7 +184,9 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelector('[data-slot="movimientos-tableta"]')).not.toBeNull();
     expect(raiz.querySelector('[data-slot="tableta-filtros"] fin-selector-periodo')).not.toBeNull();
     expect(raiz.querySelectorAll('[data-slot="grupo-de-dia"]').length).toBe(2);
-    expect(raiz.querySelector('[data-slot="tableta-resumen"] [data-slot="resumen-del-periodo"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="resumen-tableta"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="tableta-resumen"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="abrir-filtros"]')).not.toBeNull();
     expect(raiz.querySelector('table')).toBeNull();
   });
 

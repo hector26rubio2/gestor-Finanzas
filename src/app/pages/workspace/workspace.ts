@@ -29,6 +29,17 @@ const paginasConMeta = [
   'settings',
 ] as const;
 
+const paginasConAccionesEnCabecera: readonly string[] = [
+  'movements',
+  'calendar',
+  'accounts',
+  'people',
+  'portfolio',
+  'planning',
+  'reports',
+  'notifications',
+];
+
 @Component({
   imports: [
     HlmButton,
@@ -80,6 +91,7 @@ export class WorkspaceComponent {
   }
   private route = inject(ActivatedRoute);
   readonly page = computed(() => this.route.snapshot.url[0]?.path ?? 'movements');
+  readonly accionesEnCabecera = computed(() => paginasConAccionesEnCabecera.includes(this.page()));
   readonly meta = computed(() => {
     const page = (paginasConMeta as readonly string[]).includes(this.page()) ? this.page() : 'movements';
     return {

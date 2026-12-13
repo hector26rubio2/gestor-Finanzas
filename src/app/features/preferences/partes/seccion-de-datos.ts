@@ -20,7 +20,12 @@ import { TARJETA_PLANA } from '@ui/tarjeta-plana';
         </header>
       }
       <div class="flex flex-wrap gap-2.5" [attr.data-tour]="plano() ? 'preferencias-datos' : null">
-        <button hlmBtn variant="outline" class="max-[599px]:min-h-11 max-[599px]:w-full" (click)="fachada.logout()">
+        <button
+          hlmBtn
+          variant="outline"
+          class="max-[599.98px]:min-h-11 max-[599.98px]:w-full"
+          (click)="fachada.logout()"
+        >
           <fin-icon name="logout" /> {{ fachada.i18n.t('preferences.logoutButton') }}
         </button>
       </div>

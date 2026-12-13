@@ -1,6 +1,6 @@
 <fin-overlay [title]="title()" mode="formulario" (closed)="closed()"
   ><form
-    class="grid grid-cols-2 gap-[18px] max-[599px]:grid-cols-1 max-[599px]:gap-3 min-[600px]:max-[1199px]:gap-3.5"
+    class="grid grid-cols-2 gap-[18px] max-[599.98px]:grid-cols-1 max-[599.98px]:gap-3 min-[600px]:max-[1199px]:gap-3.5"
     [formRoot]="formulario"
   >
     @if (editing) {
@@ -259,13 +259,13 @@
     <p class="col-span-full text-destructive max-[500px]:col-auto" role="alert">{{ error() }}</p>
     }
     <footer finAcciones class="col-span-full flex flex-wrap justify-end gap-2 max-[500px]:col-auto">
-      <button hlmBtn variant="outline" size="lg" class="max-[599px]:min-h-11" type="button" (click)="closed()">
+      <button hlmBtn variant="outline" size="lg" class="max-[599.98px]:min-h-11" type="button" (click)="closed()">
         <fin-icon name="close" /> {{ i18n.t('form.actions.cancel') }}</button
       ><button
         data-tour="form-cuenta-guardar"
         hlmBtn
         size="lg"
-        class="max-[599px]:min-h-11"
+        class="max-[599.98px]:min-h-11"
         type="submit"
         [disabled]="actions.isRunning(saveActionKey)"
       >

@@ -39,7 +39,7 @@ const DIAS_ABIERTOS_POR_DEFECTO = 3;
         }
       }
       @if (!f.movimientosVisibles().length) {
-        <div class="rounded-card border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+        <div class="rounded-card bg-card p-6 text-center text-sm text-muted-foreground shadow-card">
           @if (f.book.errorDeCarga(); as motivo) {
             <div role="alert" class="grid justify-items-center gap-3">
               <p class="font-medium text-foreground">{{ f.i18n.t('table.error.title') }}</p>
@@ -53,15 +53,15 @@ const DIAS_ABIERTOS_POR_DEFECTO = 3;
           }
         </div>
       } @else {
-        <div class="overflow-hidden rounded-card border border-border bg-card">
+        <div class="overflow-hidden rounded-card bg-card shadow-card">
           @for (grupo of f.gruposDeDias(); track grupo.fecha; let indice = $index) {
             @let abierto = estaAbierto(grupo.fecha, indice);
             @let neto = netoDe(grupo.items);
-            <section data-slot="grupo-de-dia" class="border-border not-first:border-t">
+            <section data-slot="grupo-de-dia" class="border-border">
               <button
                 type="button"
                 data-slot="cabecera-de-dia"
-                class="flex min-h-11 w-full items-center gap-2 px-3 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                class="flex min-h-11 w-full items-center gap-2 bg-muted/60 px-4 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 [attr.aria-expanded]="abierto"
                 (click)="alternar(grupo.fecha)"
               >
@@ -81,7 +81,7 @@ const DIAS_ABIERTOS_POR_DEFECTO = 3;
                 >
               </button>
               @if (abierto) {
-                <ul class="divide-y divide-border px-3">
+                <ul class="divide-y divide-border px-4">
                   @for (movimiento of grupo.items; track movimiento.id) {
                     @let clase = claseDe(movimiento);
                     @let tipo = tipoDe(movimiento);

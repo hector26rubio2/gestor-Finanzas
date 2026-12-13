@@ -11,7 +11,7 @@ import { PreferencesFachada } from '../preferences-fachada';
     @if (fachada.store.user(); as usuario) {
       <article
         class="flex items-center gap-3.5 rounded-2xl bg-card p-4"
-        [class]="conChevron() ? 'shadow-card' : 'border border-border'"
+        [class]="conChevron() || sinBorde() ? 'shadow-card' : 'border border-border'"
         aria-labelledby="preferences-profile-name"
       >
         <fin-avatar [nombre]="usuario.name" [foto]="usuario.photoUrl" [tamano]="grande() ? 'lg' : 'md'" />
@@ -30,4 +30,5 @@ export class PerfilDeUsuarioComponent {
   protected readonly fachada = inject(PreferencesFachada);
   readonly grande = input(true);
   readonly conChevron = input(false);
+  readonly sinBorde = input(false);
 }

@@ -39,7 +39,7 @@ import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
   host: { class: 'flex min-w-0 flex-col gap-4' },
   template: `
     <app-admin-panel [title]="i18n.t('admin.flags.title')" [subtitle]="i18n.t('admin.flags.hierarchyNote')">
-      <div panelActions class="flex flex-wrap items-center gap-2 max-[599px]:hidden">
+      <div panelActions class="flex flex-wrap items-center gap-2 max-[599.98px]:hidden">
         <fin-search-field
           data-tour="admin-banderas-buscar"
           class="w-64"
@@ -82,7 +82,7 @@ import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
           </button>
         </div>
       </fin-hoja>
-      <div class="min-[600px]:hidden">
+      <div class="min-[1280px]:hidden">
         @if (store.loading()) {
           <ul class="divide-y divide-border" aria-busy="true">
             @for (n of esqueleto; track n) {
@@ -163,7 +163,7 @@ import { AdminPanelComponent } from '@pages/admin/panel/admin-panel';
         }
       </div>
       <fin-zona-de-carga
-        class="max-[599px]:hidden"
+        class="max-[1279.98px]:hidden"
         tipo="tabla"
         [cargando]="store.loading()"
         [hayDatos]="banderas.flags().length > 0"

@@ -3,6 +3,7 @@ import { BienvenidaBetaComponent } from '@features/bienvenida-beta';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ChartCardComponent, ChartComponent } from '@ui/chart';
 import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas';
+import { compactMoney } from '@shared/utils';
 import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon';
 import { IndicadorComponent } from '@ui/indicador';
@@ -82,6 +83,10 @@ export class InicioTabletaComponent {
       .filter((widget) => !!widget),
   );
   readonly etiquetasDelTablero = computed(() => this.widgetsDelTablero().map((widget) => widget.title));
+
+  cifra(valor: number, umbral = 1_000_000): string {
+    return Math.abs(valor) >= umbral ? compactMoney(valor, this.f.store.preferences().locale) : this.f.dinero(valor);
+  }
 
   alternarPersonalizacion(): void {
     const activa = !this.f.customizing();

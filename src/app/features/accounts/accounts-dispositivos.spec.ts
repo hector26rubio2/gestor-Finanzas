@@ -147,17 +147,39 @@ describe('Cuentas por dispositivo', () => {
     expect(document.body.querySelector('fin-cuentas-detalle')).toBeNull();
   });
 
-  it('tableta: tarjetas en carrusel de dos por vista, cuentas a la izquierda y detalle a la derecha', async () => {
-    const { raiz, hay } = await montar('medio', 'tableta');
+  it('tableta vertical: héroe, cuatro indicadores, tarjetas de dos por vista y lista a lo ancho con detalle en hoja', async () => {
+    const { raiz, hay, cambios } = await montar('medio', 'tableta');
 
     expect(hay('cuentas-tableta')).toBe(true);
+    expect(hay('saldo-total')).toBe(true);
+    expect(raiz.querySelectorAll('[data-slot="indicadores"] fin-indicador')).toHaveLength(4);
     const carrusel = raiz.querySelector(
       '[data-slot="carrusel-de-tarjetas"] [data-slot="carrusel-pista"]',
     ) as HTMLElement;
     expect(carrusel.style.getPropertyValue('--fin-por-vista')).toBe('2');
     expect(hay('lista-de-cuentas')).toBe(true);
-    expect(hay('detalle-de-cuenta')).toBe(true);
+    expect(raiz.querySelector('[data-slot="cuentas-tableta"] fin-cuentas-detalle')).toBeNull();
     expect(raiz.querySelector('table')).toBeNull();
+    (raiz.querySelector('[data-slot="fila-de-cuenta"]') as HTMLButtonElement).click();
+    cambios();
+    expect(document.body.querySelector('[data-slot="hoja-contenido"] fin-cuentas-detalle')).not.toBeNull();
+  });
+
+  it('tableta horizontal: tres tarjetas por vista y lista con detalle lado a lado', async () => {
+    const { raiz, hay } = await montar('amplio', 'tableta');
+
+    const carrusel = raiz.querySelector(
+      '[data-slot="carrusel-de-tarjetas"] [data-slot="carrusel-pista"]',
+    ) as HTMLElement;
+    expect(carrusel.style.getPropertyValue('--fin-por-vista')).toBe('3');
+    expect(hay('lista-de-cuentas')).toBe(true);
+    expect(hay('detalle-de-cuenta')).toBe(true);
+  });
+
+  it('tableta: las acciones de crear van al menú de la cabecera y no en filas de botones', async () => {
+    const { raiz } = await montar('medio', 'tableta');
+
+    expect(raiz.querySelector('[data-tour="cuentas-nueva"]')).toBeNull();
   });
 
   it('escritorio: columnas de cuentas y tarjetas, gráficas y tabla de movimientos', async () => {
@@ -193,13 +215,12 @@ describe('Cuentas por dispositivo', () => {
     expect(raiz.querySelector('fin-panel-derecho [data-tour="cuentas-kpis"]')).not.toBeNull();
   });
 
-  it('la deuda en tarjetas usa el tono neutro y no el rojo decorativo', async () => {
+  it('la deuda en tarjetas va en el héroe y no en un indicador rojo decorativo', async () => {
     const { raiz } = await montar('medio', 'tableta');
 
-    const etiquetas = [...raiz.querySelectorAll('fin-indicador')].filter((nodo) =>
-      (nodo.textContent ?? '').includes('Deuda'),
-    );
-    expect(etiquetas.length).toBeGreaterThan(0);
-    etiquetas.forEach((nodo) => expect(nodo.innerHTML).not.toContain('bg-danger-soft'));
+    expect(raiz.querySelector('[data-slot="saldo-total"]')?.textContent).toContain('Deuda en tarjetas');
+    raiz
+      .querySelectorAll('[data-slot="indicadores"] fin-indicador')
+      .forEach((nodo) => expect(nodo.innerHTML).not.toContain('bg-danger-soft'));
   });
 });

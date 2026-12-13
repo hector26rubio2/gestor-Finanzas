@@ -361,6 +361,7 @@ export default {
   'workspace.labels.settings.title': 'Preferências',
   'workspace.labels.settings.description': 'Temas, tipografia, idioma e preferências pessoais.',
   'workspace.actions.newAccount': 'Nova conta',
+  'workspace.actions.more': 'Mais ações',
   'workspace.actions.newCategory': 'Nova categoria',
   'workspace.actions.newPerson': 'Pessoa',
   'workspace.actions.newInvestment': 'Investimento',

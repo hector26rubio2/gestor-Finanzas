@@ -8,12 +8,14 @@ import { ReportsFachada } from '../reports-fachada';
   imports: [KpiComponent],
   template: `
     <div class="grid gap-2.5" data-tour="reportes-kpis" [style.grid-template-columns]="plantillaDeColumnas()">
-      <fin-kpi
-        [label]="i18n.t('reports.kpi.net.label')"
-        icon="trendUp"
-        [value]="f.store.money(f.reportNet())"
-        [hint]="i18n.t('reports.kpi.net.hint')"
-      />
+      @if (!sinFlujoNeto()) {
+        <fin-kpi
+          [label]="i18n.t('reports.kpi.net.label')"
+          icon="trendUp"
+          [value]="f.store.money(f.reportNet())"
+          [hint]="i18n.t('reports.kpi.net.hint')"
+        />
+      }
       <fin-kpi
         [label]="i18n.t('reports.kpi.savingsRate.label')"
         icon="percent"
@@ -41,5 +43,6 @@ export class IndicadoresDeReportesComponent {
   protected readonly f = inject(ReportsFachada);
   protected readonly i18n = inject(I18nService);
   readonly columnas = input(2);
+  readonly sinFlujoNeto = input(false);
   protected readonly plantillaDeColumnas = computed(() => `repeat(${this.columnas()}, minmax(0, 1fr))`);
 }

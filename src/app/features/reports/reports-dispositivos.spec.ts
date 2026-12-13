@@ -82,13 +82,13 @@ describe('Reportes por dispositivo', () => {
     expect(fachada.reportPeriod()).toBe('3');
   });
 
-  it('tableta: carrusel de dos por vista y detalle', async () => {
+  it('tableta: héroe, rejilla de reportes y detalle', async () => {
     const { raiz, hay } = await montar('medio', 'tableta');
 
     expect(hay('reportes-tableta')).toBe(true);
-    expect(raiz.querySelector('fin-carrusel-paginas')).not.toBeNull();
+    expect(raiz.querySelector('fin-carrusel-paginas')).toBeNull();
+    expect(hay('flujo-neto')).toBe(true);
     expect(hay('detalle')).toBe(true);
-    expect(hay('exportar')).toBe(true);
   });
 
   it('escritorio: barra de filtros arriba y rejilla de reportes con tabla equivalente', async () => {

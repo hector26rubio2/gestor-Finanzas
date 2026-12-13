@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
 import { HojaComponent } from './index';
 
 @Component({
@@ -17,7 +18,8 @@ class Anfitrion {
   readonly abierta = signal(false);
 }
 
-async function montar(abierta = true) {
+async function montar(abierta = true, tamano: 'compacto' | 'medio' = 'compacto') {
+  TestBed.configureTestingModule({ providers: [pantallaDe(tamano)] });
   const fixture = TestBed.createComponent(Anfitrion);
   fixture.componentInstance.abierta.set(abierta);
   fixture.detectChanges();
@@ -48,6 +50,14 @@ describe('fin-hoja', () => {
     expect(hoja.getAttribute('data-side')).toBe('bottom');
     expect(hoja.querySelector('h2')?.textContent).toContain('Filtros');
     expect(hoja.querySelector('#dentro')).not.toBeNull();
+  });
+
+  it('en tableta es un panel lateral derecho sin asa', async () => {
+    await montar(true, 'medio');
+    const hoja = contenido()!;
+    expect(hoja.getAttribute('data-side')).toBe('right');
+    expect(hoja.querySelector('[data-slot=hoja-asa]')).toBeNull();
+    expect(hoja.style.width).toContain('30rem');
   });
 
   it('tiene asa y limita la altura a 90dvh con scroll interno', async () => {

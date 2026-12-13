@@ -38,6 +38,16 @@ export class LoginComponent {
   private api = inject(FinanceApiClient);
   readonly i18n = inject(I18nService);
   readonly pantalla = inject(Pantalla);
+  readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
+  readonly compacta = computed(() => this.tableta() || this.pantalla.dispositivo() === 'movil');
+  readonly claseDeLaPagina = computed(() =>
+    this.tableta()
+      ? 'flex min-h-dvh flex-col items-center justify-center bg-background p-6'
+      : 'flex min-h-dvh flex-col bg-background px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]',
+  );
+  readonly claseDeLaTarjeta = computed(() =>
+    this.tableta() ? 'flex w-full max-w-[27.5rem] flex-col rounded-card bg-card px-8 py-8 shadow-card' : 'contents',
+  );
   readonly verPassword = signal(false);
   readonly hojaIdioma = signal(false);
   readonly hojaTema = signal(false);

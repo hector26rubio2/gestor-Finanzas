@@ -23,7 +23,7 @@ describe('diseño de reportes', () => {
 
   it('los filtros del explorador ocupan todo el ancho en móvil', () => {
     const explorador = leer('explorador/explorador.html');
-    expect(explorador).toContain('w-44 max-[599px]:w-full');
-    expect(explorador).toContain('w-48 flex-none max-[599px]:w-full');
+    expect(explorador).toContain('w-44 max-[599.98px]:w-full');
+    expect(explorador).toContain('w-48 flex-none max-[599.98px]:w-full');
   });
 });

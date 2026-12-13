@@ -43,16 +43,16 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
   host: { class: 'flex min-w-0 flex-col gap-4' },
   template: `
     <section
-      class="rounded-card border border-border bg-card max-[599px]:rounded-none max-[599px]:border-0 max-[599px]:bg-transparent"
+      class="rounded-card border border-border bg-card max-[599.98px]:rounded-none max-[599.98px]:border-0 max-[599.98px]:bg-transparent"
     >
-      <header class="flex flex-col gap-3 p-4 max-[599px]:px-1 max-[599px]:pt-1">
+      <header class="flex flex-col gap-3 p-4 max-[599.98px]:px-1 max-[599.98px]:pt-1">
         <div>
           <h2 class="text-base font-semibold compacto:sr-only">{{ i18n.t('admin.audit.title') }}</h2>
-          <p class="text-sm text-muted-foreground max-[599px]:line-clamp-2">{{ i18n.t('admin.audit.subtitle') }}</p>
+          <p class="text-sm text-muted-foreground max-[599.98px]:line-clamp-2">{{ i18n.t('admin.audit.subtitle') }}</p>
         </div>
         <div
           data-tour="admin-auditoria-filtros"
-          class="grid gap-3 max-[599px]:hidden sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-6"
+          class="grid gap-3 max-[599.98px]:hidden sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-6"
         >
           <fin-select
             [ngModel]="action()"
@@ -172,7 +172,7 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
         }
         @if (hasFilters()) {
           <div>
-            <button hlmBtn variant="ghost" size="sm" class="max-[599px]:min-h-11" (click)="clear()">
+            <button hlmBtn variant="ghost" size="sm" class="max-[599.98px]:min-h-11" (click)="clear()">
               <fin-icon name="close" /> {{ i18n.t('admin.audit.clearFilters') }}
             </button>
           </div>
@@ -187,7 +187,7 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
       @if (auditoria.total() > auditoria.size()) {
         <fin-pager
           [compactoEnMovil]="true"
-          class="border-t border-border px-1 py-3 min-[600px]:hidden"
+          class="border-t border-border px-1 py-3 min-[1280px]:hidden"
           [page]="auditoria.page()"
           [size]="auditoria.size()"
           [total]="auditoria.total()"
@@ -199,7 +199,7 @@ import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
         [cargando]="store.loading() || auditoria.cargando()"
         [hayDatos]="auditoria.events().length > 0"
         [columnas]="5"
-        class="[height:max(22rem,calc(100dvh-26rem))]! max-[599px]:hidden"
+        class="[height:max(22rem,calc(100dvh-26rem))]! max-[1279.98px]:hidden"
       >
         <fin-table
           data-tour="admin-auditoria"

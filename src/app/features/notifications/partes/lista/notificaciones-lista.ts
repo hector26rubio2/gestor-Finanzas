@@ -16,4 +16,5 @@ export class NotificacionesListaComponent {
   readonly i18n = this.f.i18n;
   readonly resumida = input(false);
   readonly movil = input(false);
+  readonly enLinea = input(false);
 }

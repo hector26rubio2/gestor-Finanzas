@@ -38,11 +38,11 @@ interface SummaryKpi {
       tabindex="0"
       role="region"
       [attr.aria-label]="i18n.t('kpi.grid.label')"
-      class="grid grid-cols-2 gap-4 max-[599px]:gap-3 min-[600px]:max-[1279px]:grid-cols-6 xl:grid-cols-5"
+      class="grid grid-cols-2 gap-4 max-[599.98px]:gap-3 min-[600px]:max-[1279.98px]:grid-cols-6 xl:grid-cols-5"
     >
       @for (kpi of kpis(); track kpi.label) {
         <article
-          class="flex items-center gap-4 rounded-card border border-border bg-card px-5 py-4 min-[600px]:max-[1279px]:col-span-2 min-[600px]:max-[1279px]:nth-[n+4]:col-span-3 max-[599px]:flex-col max-[599px]:items-start max-[599px]:gap-2 max-[599px]:px-3 max-[599px]:py-3 max-[599px]:last:odd:col-span-2"
+          class="flex items-center gap-4 rounded-card border border-border bg-card px-5 py-4 min-[600px]:max-[1279.98px]:border-0 min-[600px]:max-[1279.98px]:shadow-card min-[600px]:max-[1279.98px]:col-span-2 min-[600px]:max-[1279.98px]:nth-[n+4]:col-span-3 max-[599.98px]:flex-col max-[599.98px]:items-start max-[599.98px]:gap-2 max-[599.98px]:px-3 max-[599.98px]:py-3 max-[599.98px]:last:odd:col-span-2"
         >
           <span
             class="grid size-11 shrink-0 place-items-center rounded-lg"
@@ -58,7 +58,7 @@ interface SummaryKpi {
         </article>
       }
     </section>
-    <section class="hidden grid-cols-3 gap-2 max-[599px]:grid">
+    <section class="hidden grid-cols-3 gap-2 max-[599.98px]:grid">
       <button
         hlmBtn
         variant="outline"
@@ -85,7 +85,7 @@ interface SummaryKpi {
       </button>
     </section>
     <app-admin-panel
-      class="max-[599px]:hidden"
+      class="max-[1279.98px]:hidden"
       [title]="i18n.t('admin.summary.users.title')"
       [subtitle]="i18n.t('admin.summary.users.subtitle')"
     >
@@ -120,7 +120,7 @@ interface SummaryKpi {
         </fin-table>
       </app-admin-grid>
     </app-admin-panel>
-    <section class="grid items-stretch gap-4 xl:grid-cols-2 max-[599px]:hidden">
+    <section class="grid items-stretch gap-4 xl:grid-cols-2 max-[599.98px]:hidden">
       <app-admin-panel
         [title]="i18n.t('admin.summary.organizations.title')"
         [subtitle]="i18n.t('admin.summary.organizations.subtitle')"

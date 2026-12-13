@@ -119,12 +119,29 @@ describe('Patrimonio por dispositivo', () => {
     expect(filas[0].querySelector('strong.truncate')?.getAttribute('title')).toBe('CDT');
   });
 
-  it('tableta: lista y detalle en dos paneles, sin tabla', async () => {
-    const { raiz, hay } = await montar('medio');
+  it('tableta vertical: héroe, dona, lista a lo ancho y detalle en hoja al elegir', async () => {
+    const { raiz, hay, cambios } = await montar('medio');
 
     expect(hay('patrimonio-tableta')).toBe(true);
+    expect(hay('cifras-del-patrimonio')).toBe(true);
+    expect(hay('distribucion')).toBe(true);
     expect(hay('lista-de-inversiones')).toBe(true);
+    expect(hay('detalle-de-inversion')).toBe(false);
+    expect(raiz.querySelector('table')).toBeNull();
+    (raiz.querySelector('[data-slot="fila-de-inversion"]') as HTMLButtonElement).click();
+    cambios();
+    expect(
+      document.body.querySelector('[data-slot="hoja-contenido"] [data-slot="detalle-de-inversion"]'),
+    ).not.toBeNull();
+  });
+
+  it('tableta horizontal: lista y detalle de la primera inversión lado a lado', async () => {
+    const { raiz, hay, cambios } = await montar('amplio');
+
+    cambios();
     expect(hay('panel-de-detalle')).toBe(true);
+    expect(hay('detalle-de-inversion')).toBe(true);
+    expect(hay('detalle-vacio')).toBe(false);
     expect(raiz.querySelector('table')).toBeNull();
   });
 

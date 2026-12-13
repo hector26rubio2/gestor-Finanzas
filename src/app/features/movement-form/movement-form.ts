@@ -166,6 +166,7 @@ export class MovementFormComponent {
   readonly actions = inject(AsyncActionService);
   readonly saveActionKey = 'movement:save';
   private readonly pantalla = inject(Pantalla);
+  readonly compacto = computed(() => ['movil', 'tableta'].includes(this.pantalla.dispositivo()));
   private people?: PeopleStore;
   private readonly destruccion = inject(DestroyRef);
   readonly obligacionVinculada = signal<string | undefined>(undefined);
@@ -176,7 +177,6 @@ export class MovementFormComponent {
   readonly condicionesDeSoloLectura = computed(
     () => !!this.model['id'] && !!this.obligacionVinculada() && !this.capabilities.allows(P.movimientos.crear),
   );
-  readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
   readonly masAbierto = signal(false);
 
   readonly types = computed<readonly SegmentedOption[]>(() =>
@@ -209,7 +209,7 @@ export class MovementFormComponent {
   constructor() {
     const context = this.store.form()!;
     const m = context.movement;
-    const kindInicial = tipoInicial(context.kind, !!m, this.movil());
+    const kindInicial = tipoInicial(context.kind, !!m, this.compacto());
     this.model = {
       kind: isMovementKind(kindInicial) ? kindInicial : '',
       date: m?.date ?? this.store.hoy(),

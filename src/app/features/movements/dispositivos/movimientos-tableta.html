@@ -1,7 +1,7 @@
-<div class="flex flex-wrap items-center gap-3" data-slot="tableta-filtros">
-  <div role="search" class="min-w-56 flex-1">
+<div class="flex items-center gap-2" data-slot="tableta-filtros">
+  <div role="search" class="min-w-0 flex-1">
     <fin-search-field
-      class="[&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-lg"
+      class="[&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:border-transparent [&_[data-slot=input-group]]:bg-muted"
       [value]="f.busqueda()"
       (valueChange)="f.buscar($event)"
       [placeholder]="f.i18n.t('movements.search.placeholder')"
@@ -9,50 +9,100 @@
     />
   </div>
   <fin-selector-periodo
+    class="shrink-0"
     [conFlechas]="true"
     [sinPeriodo]="f.sinPeriodo()"
     [seleccion]="f.seleccion()"
     (seleccionChange)="f.elegirSeleccion($event)"
   />
+  <button
+    hlmBtn
+    variant="outline"
+    size="icon"
+    type="button"
+    data-slot="abrir-filtros"
+    class="relative size-11 shrink-0 rounded-lg"
+    [attr.aria-label]="f.i18n.t('movements.filters.open')"
+    (click)="f.filtrosAbiertos.set(true)"
+  >
+    <fin-icon name="filter" />
+    @if (f.filtrosActivos()) {
+    <span
+      class="absolute -top-0.5 -right-0.5 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-xs leading-5 text-primary-foreground"
+      >{{ f.filtrosActivos() }}</span
+    >
+    }
+  </button>
+</div>
+<div
+  finTiraDePestanas
+  class="no-scrollbar -mx-1 flex items-center gap-2 overflow-x-auto px-1 py-0.5"
+  data-slot="fila-de-chips"
+>
   <fin-segmented
-    class="w-64"
+    class="w-64 shrink-0"
     [value]="f.tipoElegido()"
     [options]="f.opcionesDeTipo()"
     [ariaLabel]="f.i18n.t('movements.filters.type')"
     (valueChange)="f.elegirTipo($event)"
   />
-  <fin-select
-    class="w-44"
-    [ngModel]="f.store.accountFilter()"
-    (ngModelChange)="f.elegirCuenta($event)"
-    [options]="f.opcionesDeCuenta()"
-    [ariaLabel]="f.i18n.t('movements.filters.account')"
-  />
+  <div
+    class="flex gap-2"
+    role="group"
+    data-slot="chips-de-categoria"
+    [attr.aria-label]="f.i18n.t('movements.chips.categoryLabel')"
+  >
+    <fin-chip-filtro [activo]="f.categoriaElegida() === null" (pulsado)="f.elegirCategoria(null)"
+      >{{ f.i18n.t('movements.chips.category.all') }}</fin-chip-filtro
+    >
+    @for (categoria of f.categoriasDeChips(); track categoria) {
+    <fin-chip-filtro [activo]="f.categoriaElegida() === categoria" (pulsado)="f.elegirCategoria(categoria)"
+      >{{ categoria }}</fin-chip-filtro
+    >
+    }
+  </div>
 </div>
-<div
-  class="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-0.5"
-  role="group"
-  data-slot="chips-de-categoria"
-  [attr.aria-label]="f.i18n.t('movements.chips.categoryLabel')"
+<dl
+  class="grid grid-cols-3 divide-x divide-border rounded-card bg-card py-3 shadow-card"
+  data-slot="resumen-tableta"
+  data-testid="movimientos-kpis-resumen"
+  [attr.aria-label]="f.i18n.t('movements.kpi.summary.label')"
 >
-  <fin-chip-filtro [activo]="f.categoriaElegida() === null" (pulsado)="f.elegirCategoria(null)"
-    >{{ f.i18n.t('movements.chips.category.all') }}</fin-chip-filtro
-  >
-  @for (categoria of f.categoriasDeChips(); track categoria) {
-  <fin-chip-filtro [activo]="f.categoriaElegida() === categoria" (pulsado)="f.elegirCategoria(categoria)"
-    >{{ categoria }}</fin-chip-filtro
-  >
-  }
-</div>
-<div class="flex min-w-0 items-start gap-4" data-slot="tableta-paneles">
+  <div class="grid min-w-0 gap-0.5 px-4">
+    <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
+    <dd
+      class="text-lg font-bold whitespace-nowrap text-success tabular-nums"
+      [attr.title]="f.store.money(f.ingresosMostrados())"
+    >
+      {{ f.store.money(f.ingresosMostrados()) }}
+    </dd>
+  </div>
+  <div class="grid min-w-0 gap-0.5 px-4">
+    <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
+    <dd
+      class="text-lg font-bold whitespace-nowrap text-destructive tabular-nums"
+      [attr.title]="f.store.money(f.gastosMostrados())"
+    >
+      {{ f.store.money(f.gastosMostrados()) }}
+    </dd>
+  </div>
+  <div class="grid min-w-0 gap-0.5 px-4" data-slot="resumen-neto">
+    <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
+    <dd class="text-lg font-bold whitespace-nowrap tabular-nums" [attr.title]="f.store.money(f.netoMostrado())">
+      {{ f.store.money(f.netoMostrado()) }}
+    </dd>
+  </div>
+</dl>
+<div class="flex min-w-0 items-start gap-5" data-slot="tableta-paneles">
   <app-movimientos-lista-por-dia class="min-w-0 flex-1" />
   @if (!f.lista?.detalleAcoplado()) {
   <aside
-    class="grid w-72 shrink-0 gap-3"
+    class="hidden w-80 shrink-0 gap-3 min-[1024px]:grid"
     data-slot="tableta-resumen"
     [attr.aria-label]="f.i18n.t('movements.panel.label')"
   >
-    <app-movimientos-resumen-del-periodo />
+    <app-movimientos-resumen-del-periodo [conResumen]="false" />
   </aside>
   }
 </div>
+<app-movimientos-hoja-filtros />

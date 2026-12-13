@@ -1,6 +1,6 @@
 @if (tableros.disponible()) {
 <div
-  class="flex flex-wrap items-center gap-2 max-[599px]:grid max-[599px]:grid-cols-1"
+  class="flex flex-wrap items-center gap-2 max-[599.98px]:grid max-[599.98px]:grid-cols-1"
   role="group"
   [attr.aria-label]="i18n.t('dashboard.boards.label')"
 >
@@ -22,18 +22,25 @@
     variant="outline"
     size="sm"
     type="button"
-    class="max-[599px]:hidden"
+    class="max-[599.98px]:hidden"
     (click)="abrirPanel('nuevo')"
   >
     <fin-icon name="plus" /> {{ i18n.t('dashboard.boards.new') }}
   </button>
   } @if (esPropio()) {
-  <button hlmBtn variant="ghost" size="sm" type="button" class="max-[599px]:hidden" (click)="abrirPanel('renombrar')">
+  <button
+    hlmBtn
+    variant="ghost"
+    size="sm"
+    type="button"
+    class="max-[599.98px]:hidden"
+    (click)="abrirPanel('renombrar')"
+  >
     {{ i18n.t('dashboard.boards.rename') }}
   </button>
   <button
     data-tour="tablero-fijar"
-    class="max-[599px]:hidden"
+    class="max-[599.98px]:hidden"
     hlmBtn
     variant="ghost"
     size="sm"
@@ -46,7 +53,7 @@
   @if (tableros.puedeCompartir()) {
   <button
     data-tour="tablero-compartir"
-    class="max-[599px]:hidden"
+    class="max-[599.98px]:hidden"
     hlmBtn
     variant="ghost"
     size="sm"
@@ -61,7 +68,7 @@
     variant="ghost"
     size="sm"
     type="button"
-    class="text-destructive max-[599px]:hidden"
+    class="text-destructive max-[599.98px]:hidden"
     (click)="confirmarBorrado.set(true)"
   >
     {{ i18n.t('dashboard.boards.delete') }}
