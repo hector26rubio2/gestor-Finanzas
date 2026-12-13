@@ -3486,4 +3486,6 @@ export default {
   'preferences.categories.emptyDetail': 'Crea una para clasificar tus movimientos.',
   'preferences.categories.moreAria': 'Más acciones de {name}',
   'preferences.categories.tabsAria': 'Tipo de categoría',
+  'movements.tablet.duplicate': 'Duplicar',
+  'movements.tablet.detail.label': 'Detalle del movimiento',
 } as const;

@@ -1,4 +1,4 @@
-<div class="flex items-center gap-2" data-slot="tableta-filtros">
+<ng-template #busqueda>
   <div role="search" class="min-w-0 flex-1">
     <fin-search-field
       class="[&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:border-transparent [&_[data-slot=input-group]]:bg-muted"
@@ -8,101 +8,122 @@
       [ariaLabel]="f.i18n.t('movements.search.placeholder')"
     />
   </div>
-  <fin-selector-periodo
-    class="shrink-0"
-    [conFlechas]="true"
-    [sinPeriodo]="f.sinPeriodo()"
-    [seleccion]="f.seleccion()"
-    (seleccionChange)="f.elegirSeleccion($event)"
-  />
-  <button
-    hlmBtn
-    variant="outline"
-    size="icon"
-    type="button"
-    data-slot="abrir-filtros"
-    class="relative size-11 shrink-0 rounded-lg"
-    [attr.aria-label]="f.i18n.t('movements.filters.open')"
-    (click)="f.filtrosAbiertos.set(true)"
-  >
-    <fin-icon name="filter" />
-    @if (f.filtrosActivos()) {
-    <span
-      class="absolute -top-0.5 -right-0.5 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-xs leading-5 text-primary-foreground"
-      >{{ f.filtrosActivos() }}</span
-    >
-    }
-  </button>
-</div>
+</ng-template>
+
+@if (orientacion() === 'horizontal') {
 <div
-  finTiraDePestanas
-  class="no-scrollbar -mx-1 flex items-center gap-2 overflow-x-auto px-1 py-0.5"
-  data-slot="fila-de-chips"
+  class="grid grid-cols-[13rem_minmax(0,1fr)_19rem] items-start gap-5 min-[1180px]:grid-cols-[14rem_minmax(0,1fr)_22.5rem] min-[1180px]:gap-6"
+  data-slot="movimientos-horizontal"
 >
-  <fin-segmented
-    class="w-64 shrink-0"
-    [value]="f.tipoElegido()"
-    [options]="f.opcionesDeTipo()"
-    [ariaLabel]="f.i18n.t('movements.filters.type')"
-    (valueChange)="f.elegirTipo($event)"
-  />
-  <div
-    class="flex gap-2"
-    role="group"
-    data-slot="chips-de-categoria"
-    [attr.aria-label]="f.i18n.t('movements.chips.categoryLabel')"
-  >
-    <fin-chip-filtro [activo]="f.categoriaElegida() === null" (pulsado)="f.elegirCategoria(null)"
-      >{{ f.i18n.t('movements.chips.category.all') }}</fin-chip-filtro
-    >
-    @for (categoria of f.categoriasDeChips(); track categoria) {
-    <fin-chip-filtro [activo]="f.categoriaElegida() === categoria" (pulsado)="f.elegirCategoria(categoria)"
-      >{{ categoria }}</fin-chip-filtro
-    >
-    }
-  </div>
-</div>
-<dl
-  class="grid grid-cols-3 divide-x divide-border rounded-card bg-card py-3 shadow-card"
-  data-slot="resumen-tableta"
-  data-testid="movimientos-kpis-resumen"
-  [attr.aria-label]="f.i18n.t('movements.kpi.summary.label')"
->
-  <div class="grid min-w-0 gap-0.5 px-4">
-    <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
-    <dd
-      class="text-lg font-bold whitespace-nowrap text-success tabular-nums"
-      [attr.title]="f.store.money(f.ingresosMostrados())"
-    >
-      {{ f.store.money(f.ingresosMostrados()) }}
-    </dd>
-  </div>
-  <div class="grid min-w-0 gap-0.5 px-4">
-    <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
-    <dd
-      class="text-lg font-bold whitespace-nowrap text-destructive tabular-nums"
-      [attr.title]="f.store.money(f.gastosMostrados())"
-    >
-      {{ f.store.money(f.gastosMostrados()) }}
-    </dd>
-  </div>
-  <div class="grid min-w-0 gap-0.5 px-4" data-slot="resumen-neto">
-    <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
-    <dd class="text-lg font-bold whitespace-nowrap tabular-nums" [attr.title]="f.store.money(f.netoMostrado())">
-      {{ f.store.money(f.netoMostrado()) }}
-    </dd>
-  </div>
-</dl>
-<div class="flex min-w-0 items-start gap-5" data-slot="tableta-paneles">
-  <app-movimientos-lista-por-dia class="min-w-0 flex-1" />
-  @if (!f.lista?.detalleAcoplado()) {
   <aside
-    class="hidden w-80 shrink-0 gap-3 min-[1024px]:grid"
-    data-slot="tableta-resumen"
-    [attr.aria-label]="f.i18n.t('movements.panel.label')"
+    class="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-card bg-card p-3 shadow-card"
+    data-slot="zona-filtros"
+    [attr.aria-label]="f.i18n.t('movements.filters.title')"
   >
-    <app-movimientos-resumen-del-periodo [conResumen]="false" />
+    <app-movimientos-tableta-filtros />
   </aside>
+  <div class="grid min-w-0 gap-4" data-slot="zona-lista">
+    <div class="flex items-center gap-2"><ng-container [ngTemplateOutlet]="busqueda" /></div>
+    <app-movimientos-tableta-lista [seleccionado]="seleccionado()" (seleccionar)="elegir($event)" />
+  </div>
+  <section
+    role="region"
+    class="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-card bg-card p-6 shadow-card"
+    data-slot="zona-detalle"
+    [attr.aria-label]="f.i18n.t('movements.tablet.detail.label')"
+  >
+    @if (movimientoElegido(); as movimiento) {
+    <app-movimientos-tableta-detalle [movimiento]="movimiento" (cerrar)="cerrarPanel()" />
+    } @else {
+    <app-movimientos-tableta-resumen />
+    }
+  </section>
+</div>
+} @else {
+<div class="grid min-w-0 gap-4" data-slot="movimientos-vertical">
+  <dl
+    class="grid grid-cols-3 gap-px overflow-hidden rounded-card bg-card shadow-card"
+    data-slot="banda-de-resumen"
+    data-testid="movimientos-kpis-resumen"
+    [attr.aria-label]="f.i18n.t('movements.kpi.summary.label')"
+  >
+    <div class="grid min-w-0 gap-0.5 px-5 py-3.5">
+      <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
+      <dd class="truncate text-xl font-bold text-success tabular-nums">{{ f.store.money(f.ingresosMostrados()) }}</dd>
+    </div>
+    <div class="grid min-w-0 gap-0.5 px-5 py-3.5">
+      <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
+      <dd class="truncate text-xl font-bold text-destructive tabular-nums">{{ f.store.money(f.gastosMostrados()) }}</dd>
+    </div>
+    <div class="grid min-w-0 gap-0.5 px-5 py-3.5">
+      <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
+      <dd class="truncate text-xl font-bold tabular-nums">{{ f.store.money(f.netoMostrado()) }}</dd>
+    </div>
+  </dl>
+  <div class="flex items-center gap-2" data-slot="barra-de-filtros">
+    <ng-container [ngTemplateOutlet]="busqueda" />
+    <hlm-popover align="end">
+      <button
+        hlmPopoverTrigger
+        hlmBtn
+        variant="outline"
+        type="button"
+        data-slot="abrir-filtros"
+        class="relative h-11 shrink-0 gap-2 rounded-lg px-4"
+        aria-haspopup="dialog"
+      >
+        <fin-icon name="filter" /><span>{{ f.i18n.t('movements.filters.title') }}</span>
+        @if (f.filtrosActivos()) {
+        <span class="rounded-full bg-primary px-2 text-xs leading-5 text-primary-foreground"
+          >{{ f.filtrosActivos() }}</span
+        >
+        }
+      </button>
+      <div
+        *hlmPopoverPortal="let ctx"
+        hlmPopoverContent
+        class="max-h-[min(36rem,calc(100dvh-8rem))] w-[min(20rem,calc(100vw-1.5rem))] overflow-y-auto p-3"
+        [attr.aria-label]="f.i18n.t('movements.filters.title')"
+      >
+        <app-movimientos-tableta-filtros />
+      </div>
+    </hlm-popover>
+  </div>
+  <div class="flex flex-wrap items-center gap-3" data-slot="segmentados">
+    <fin-segmented
+      class="w-72 max-w-full"
+      [value]="f.tipoElegido()"
+      [options]="f.opcionesDeTipo()"
+      [ariaLabel]="f.i18n.t('movements.filters.type')"
+      (valueChange)="f.elegirTipo($event)"
+    />
+    <fin-segmented
+      class="w-96 max-w-full"
+      [value]="f.store.period()"
+      [options]="periodosRapidos()"
+      [ariaLabel]="f.i18n.t('movements.chips.periodLabel')"
+      (valueChange)="f.elegirPeriodo($event)"
+    />
+  </div>
+  <app-movimientos-tableta-lista [seleccionado]="seleccionado()" (seleccionar)="elegir($event)" />
+  @if (movimientoElegido(); as movimiento) {
+  <div
+    class="fixed inset-0 z-40 bg-foreground/30"
+    data-slot="velo-del-panel"
+    aria-hidden="true"
+    (click)="cerrarPanel()"
+  ></div>
+  <section
+    #panelLateral
+    role="region"
+    tabindex="-1"
+    class="fixed inset-y-0 end-0 z-50 w-[420px] max-w-full overflow-y-auto bg-card p-6 shadow-card outline-none"
+    data-slot="panel-lateral"
+    [attr.aria-label]="f.i18n.t('movements.tablet.detail.label')"
+    (keydown.escape)="cerrarPanel()"
+  >
+    <app-movimientos-tableta-detalle [movimiento]="movimiento" [conCierre]="true" (cerrar)="cerrarPanel()" />
+  </section>
   }
 </div>
-<app-movimientos-hoja-filtros />
+}

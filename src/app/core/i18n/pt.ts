@@ -3463,4 +3463,6 @@ export default {
   'preferences.categories.emptyDetail': 'Crie uma para classificar seus lançamentos.',
   'preferences.categories.moreAria': 'Mais ações de {name}',
   'preferences.categories.tabsAria': 'Tipo de categoria',
+  'movements.tablet.duplicate': 'Duplicar',
+  'movements.tablet.detail.label': 'Detalhe do lançamento',
 } as const;

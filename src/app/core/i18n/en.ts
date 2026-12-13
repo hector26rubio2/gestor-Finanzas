@@ -3464,4 +3464,6 @@ export default {
   'preferences.categories.emptyDetail': 'Create one to classify your transactions.',
   'preferences.categories.moreAria': 'More actions for {name}',
   'preferences.categories.tabsAria': 'Category type',
+  'movements.tablet.duplicate': 'Duplicate',
+  'movements.tablet.detail.label': 'Transaction details',
 } as const;

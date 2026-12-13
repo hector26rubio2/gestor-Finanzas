@@ -3507,4 +3507,6 @@ export default {
   'preferences.categories.emptyDetail': 'Créez-en une pour classer vos opérations.',
   'preferences.categories.moreAria': 'Plus d’actions pour {name}',
   'preferences.categories.tabsAria': 'Type de catégorie',
+  'movements.tablet.duplicate': 'Dupliquer',
+  'movements.tablet.detail.label': 'Détail de l’opération',
 } as const;
