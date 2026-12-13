@@ -85,9 +85,3 @@ export function fechaCorta(iso: string, locale: string): string {
     new Date(`${iso}T12:00:00Z`),
   );
 }
-
-export function sumarDias(iso: string, dias: number): string {
-  const fecha = new Date(`${iso}T12:00:00Z`);
-  fecha.setUTCDate(fecha.getUTCDate() + dias);
-  return fecha.toISOString().slice(0, 10);
-}

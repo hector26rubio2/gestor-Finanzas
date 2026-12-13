@@ -1,3 +1,4 @@
+import { addDaysToIso } from '@core/utils/dates';
 import { montoDeGasto, montoDeIngreso, type Movement } from '@core/state';
 
 export interface ResumenDelDia {
@@ -40,19 +41,13 @@ export interface ProximoDia extends DatosDeProximoDia {
   readonly iso: string;
 }
 
-function sumarDias(iso: string, dias: number): string {
-  const fecha = new Date(`${iso}T00:00:00Z`);
-  fecha.setUTCDate(fecha.getUTCDate() + dias);
-  return fecha.toISOString().slice(0, 10);
-}
-
 export function proximosDias(
   desde: string,
   cantidad: number,
   datosDe: (iso: string) => DatosDeProximoDia,
 ): ProximoDia[] {
   return Array.from({ length: cantidad }, (_, indice) => {
-    const iso = sumarDias(desde, indice);
+    const iso = addDaysToIso(desde, indice);
     return { iso, ...datosDe(iso) };
   });
 }

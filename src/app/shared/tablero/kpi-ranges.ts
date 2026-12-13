@@ -21,7 +21,7 @@ export const RANGOS_POR_DEFECTO: Partial<Record<KpiFormula, KpiRanges>> = {
   avgPaymentDelay: { warnAt: 15, badAt: 30, higherIsWorse: true },
 };
 
-export function esRangoValido(valor: unknown): valor is KpiRanges {
+export function esRangoDeKpiValido(valor: unknown): valor is KpiRanges {
   const rango = valor as KpiRanges;
   return (
     !!rango && Number.isFinite(rango.warnAt) && Number.isFinite(rango.badAt) && typeof rango.higherIsWorse === 'boolean'

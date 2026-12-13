@@ -1,11 +1,8 @@
+import { inicioDelDia } from '@core/utils/dates';
 export type GrupoDeFecha = 'today' | 'yesterday' | 'week' | 'older';
 
 const ORDEN: readonly GrupoDeFecha[] = ['today', 'yesterday', 'week', 'older'];
 const DIA_MS = 86_400_000;
-
-function inicioDelDia(fecha: Date): number {
-  return new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()).getTime();
-}
 
 export function grupoDe(fechaIso: string, ahora: Date): GrupoDeFecha {
   const dias = Math.round((inicioDelDia(ahora) - inicioDelDia(new Date(fechaIso))) / DIA_MS);

@@ -9,13 +9,13 @@ function esFechaReal(iso: string): boolean {
   return !Number.isNaN(fecha.getTime()) && fecha.toISOString().slice(0, 10) === iso;
 }
 
-function esRangoValido(valor: string): boolean {
+function esRangoDeFechasValido(valor: string): boolean {
   const match = RANGO.exec(valor);
   return !!match && esFechaReal(match[1]) && esFechaReal(match[2]) && match[1] <= match[2];
 }
 
 export function esPeriodoValido(valor: string): boolean {
-  return PERIODO.test(valor) || esRangoValido(valor);
+  return PERIODO.test(valor) || esRangoDeFechasValido(valor);
 }
 
 export function esCuentaValida(valor: string): boolean {

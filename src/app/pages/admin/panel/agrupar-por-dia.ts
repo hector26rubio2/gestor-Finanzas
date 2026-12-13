@@ -1,3 +1,4 @@
+import { inicioDelDia } from '@core/utils/dates';
 export interface GrupoPorDia<T> {
   readonly clave: string;
   readonly relativo: 'today' | 'yesterday' | null;
@@ -6,10 +7,6 @@ export interface GrupoPorDia<T> {
 }
 
 const DIA_MS = 86_400_000;
-
-function inicioDelDia(fecha: Date): number {
-  return new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()).getTime();
-}
 
 export function agruparPorDia<T extends { createdAt: string }>(elementos: readonly T[], ahora: Date): GrupoPorDia<T>[] {
   const grupos = new Map<number, GrupoPorDia<T>>();

@@ -1,4 +1,4 @@
-import { addDaysToIso, addMonthsToIso } from '@core/utils/dates';
+import { addDaysToIso, addMonthsToIso, semanaIsoDe } from '@core/utils/dates';
 import { monthRange } from '@core/api/shared-api-types';
 import type { Scale } from '@shared/tablero/dashboard.model';
 
@@ -41,12 +41,6 @@ export function seleccionDeAncla(ancla: string, granularidad: GranularidadSimple
   return { granularidad, desde: rango.start, hasta: rango.end };
 }
 
-export function semanaIso(iso: string): number {
-  const jueves = aUtc(iso) + (3 - diaDeSemanaDesdeLunes(iso)) * MS_POR_DIA;
-  const anio = new Date(jueves).getUTCFullYear();
-  return Math.floor((jueves - Date.UTC(anio, 0, 1)) / MS_POR_DIA / 7) + 1;
-}
-
 function mayusculaInicial(texto: string): string {
   return texto.charAt(0).toLocaleUpperCase() + texto.slice(1);
 }
@@ -86,7 +80,7 @@ export function textoDelPeriodo(
 ): string {
   const { granularidad, desde, hasta } = seleccion;
   if (granularidad === 'anio') return desde.slice(0, 4);
-  if (granularidad === 'semana') return etiquetaDeSemana(semanaIso(desde));
+  if (granularidad === 'semana') return etiquetaDeSemana(semanaIsoDe(new Date(aUtc(desde))).semana);
   if (granularidad === 'mes') {
     const partes = formato(locale, { month: 'short', year: 'numeric' }).formatToParts(fecha(desde));
     return mayusculaInicial(sinLiterales(partes));

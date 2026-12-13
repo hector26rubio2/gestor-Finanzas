@@ -2,7 +2,7 @@ import { ApiAccount, ApiCard, ApiNotification } from '@core/api/api-client';
 import { toViewData } from './view-data.mapper';
 import { toViewPeople } from './people.mapper';
 import { toViewInvestment } from './investments.mapper';
-import { tasaAnual } from './accounts.mapper';
+import { tasaAnualDeFraccion } from './accounts.mapper';
 import { notificationDetail, notificationTitle, toViewNotification } from './notifications.mapper';
 import { cuotaEnCurso, toMovement } from './movements.mapper';
 import type { ApiMovement } from '@core/api/ledger.api';
@@ -79,11 +79,11 @@ const notificationsI18n = {
 } as unknown as I18nService;
 
 describe('mappers por dominio', () => {
-  it('tasaAnual distingue tasa ausente de tasa cero', () => {
-    expect(tasaAnual(null)).toBeUndefined();
-    expect(tasaAnual('0')).toBe(0);
-    expect(tasaAnual('0.285')).toBe(28.5);
-    expect(tasaAnual('no-numero')).toBeUndefined();
+  it('tasaAnualDeFraccion distingue tasa ausente de tasa cero', () => {
+    expect(tasaAnualDeFraccion(null)).toBeUndefined();
+    expect(tasaAnualDeFraccion('0')).toBe(0);
+    expect(tasaAnualDeFraccion('0.285')).toBe(28.5);
+    expect(tasaAnualDeFraccion('no-numero')).toBeUndefined();
   });
 
   it('notificationDetail usa detail, luego description y cae al tipo', () => {

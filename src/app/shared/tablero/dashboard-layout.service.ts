@@ -17,7 +17,7 @@ import {
   withHeight,
 } from './dashboard-layout';
 import { Dimension, KpiFormula } from './dashboard.model';
-import { KpiRanges, esRangoValido } from './kpi-ranges';
+import { KpiRanges, esRangoDeKpiValido } from './kpi-ranges';
 
 export interface FlowResize {
   readonly cols?: number;
@@ -96,7 +96,7 @@ function isDefinition(value: unknown): value is KpiDefinition {
 function rangosValidos(value: unknown): boolean {
   if (value === undefined) return true;
   if (!value || typeof value !== 'object') return false;
-  return Object.values(value).every((rango) => rango === null || esRangoValido(rango));
+  return Object.values(value).every((rango) => rango === null || esRangoDeKpiValido(rango));
 }
 
 function isFlowItem(value: unknown): value is FlowItem {

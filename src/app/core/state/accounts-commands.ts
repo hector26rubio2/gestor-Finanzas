@@ -8,7 +8,7 @@ import { FinanceApiClient, viewTypeToAccountKind } from '@core/api/api-client';
 import { baseCurrency, parseMoney } from '@core/utils/money';
 import { I18nService } from '@core/i18n';
 import { AppStore, type CondicionesDeTarjeta } from './store';
-import { conPrioridad, conTasa, tarjetaAAccount, tasaAnual } from './catalog-mappers';
+import { conPrioridad, conTasa, tarjetaAAccount, tasaAnualDeMensual } from './catalog-mappers';
 
 /** Comandos de alta/edición de cuentas y tarjetas. */
 @Injectable({ providedIn: 'root' })
@@ -31,7 +31,7 @@ export class AccountsCommands {
   ): Promise<Account> {
     const digitos = lastFour?.trim() || undefined;
     if (digitos && !/^\d{4}$/.test(digitos)) throw new Error(this.i18n.t('form.account.error.lastFour'));
-    const anual = credit?.monthlyRate === undefined ? undefined : tasaAnual(credit.monthlyRate);
+    const anual = credit?.monthlyRate === undefined ? undefined : tasaAnualDeMensual(credit.monthlyRate);
     const tasaApi = String((anual ?? 0) / 100);
     if (opening < 0) throw new Error(this.i18n.t('form.account.error.openingNegative'));
     if (type === 'credit') {
@@ -158,7 +158,7 @@ export class AccountsCommands {
             cutDay: credito.cutDay,
             dueDay: credito.dueDay,
             issuerId: credito.issuerId || undefined,
-            ...(credito.monthlyRate === undefined ? {} : { annualRate: tasaAnual(credito.monthlyRate) }),
+            ...(credito.monthlyRate === undefined ? {} : { annualRate: tasaAnualDeMensual(credito.monthlyRate) }),
             ...(credito.paymentPriority ? { paymentPriority: credito.paymentPriority } : {}),
             ...(credito.foreignPaymentPriority ? { foreignPaymentPriority: credito.foreignPaymentPriority } : {}),
             monthlyFee: credito.monthlyFee || undefined,

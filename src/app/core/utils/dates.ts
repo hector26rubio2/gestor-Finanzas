@@ -40,3 +40,17 @@ export function formatDateTimeLong(iso: string | Date | null | undefined, locale
 export function fechaDeReverso(fechaDelMovimiento: string, hoy: string = todayIso()): string {
   return fechaDelMovimiento > hoy ? fechaDelMovimiento : hoy;
 }
+
+const MS_POR_DIA = 86_400_000;
+
+export function inicioDelDia(fecha: Date): number {
+  return new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()).getTime();
+}
+
+export function semanaIsoDe(fecha: Date): { anio: number; semana: number } {
+  const dia = new Date(Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth(), fecha.getUTCDate()));
+  const diaDeSemana = dia.getUTCDay() || 7;
+  dia.setUTCDate(dia.getUTCDate() + 4 - diaDeSemana);
+  const inicio = Date.UTC(dia.getUTCFullYear(), 0, 1);
+  return { anio: dia.getUTCFullYear(), semana: Math.ceil(((dia.getTime() - inicio) / MS_POR_DIA + 1) / 7) };
+}

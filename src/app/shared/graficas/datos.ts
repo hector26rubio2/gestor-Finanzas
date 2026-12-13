@@ -1,6 +1,7 @@
 import { baseCurrency } from '@core/utils/money';
 import type { Movement } from '@core/state';
-import { totalDeGastos, totalDeIngresos } from '@core/state/economia';
+import { semanaIsoDe } from '@core/utils/dates';
+import { clasificar, totalDeGastos, totalDeIngresos } from '@core/state/economia';
 import type { Agregado, Cruce, Dimension, Enlace, Granularidad, Measure, Nodo } from './modelo';
 
 export interface ContextoDeDatos {
@@ -35,14 +36,6 @@ const RANGOS_DE_IMPORTE: readonly { hasta: number; clave: string }[] = [
 
 const fechaUtc = (iso: string) => new Date(`${iso}T12:00:00Z`);
 
-function semanaIso(fecha: Date): { anio: number; semana: number } {
-  const d = new Date(Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth(), fecha.getUTCDate()));
-  const dia = d.getUTCDay() || 7;
-  d.setUTCDate(d.getUTCDate() + 4 - dia);
-  const inicio = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-  return { anio: d.getUTCFullYear(), semana: Math.ceil(((d.getTime() - inicio.getTime()) / 86_400_000 + 1) / 7) };
-}
-
 function fechaAgrupada(iso: string, ctx: ContextoDeDatos): Etiquetado {
   const d = fechaUtc(iso);
   const formato = (opciones: Intl.DateTimeFormatOptions) =>
@@ -57,7 +50,7 @@ function fechaAgrupada(iso: string, ctx: ContextoDeDatos): Etiquetado {
     case 'month':
       return { key: iso.slice(0, 7), label: formato({ month: 'short', year: '2-digit' }) };
     case 'week': {
-      const { anio, semana } = semanaIso(d);
+      const { anio, semana } = semanaIsoDe(d);
       return { key: `${anio}-W${String(semana).padStart(2, '0')}`, label: `S${semana} ${String(anio).slice(2)}` };
     }
     default:
@@ -98,7 +91,7 @@ export function etiquetaDeDimension(m: Movement, dim: Dimension, ctx: ContextoDe
     case 'kind':
       return igual(ctx.tipoDeMovimiento(m));
     case 'flow':
-      return igual(ctx.t(m.amount >= 0 ? 'charts.flow.in' : 'charts.flow.out'));
+      return igual(ctx.t(clasificar(m).flujo !== 'sale' ? 'charts.flow.in' : 'charts.flow.out'));
     case 'recurring':
       return igual(
         ctx.t(m.recurring ? 'dashboard.dimension.recurring.fixed' : 'dashboard.dimension.recurring.variable'),

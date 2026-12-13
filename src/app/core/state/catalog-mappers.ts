@@ -33,7 +33,7 @@ export function conTasa(terms: unknown, mensual: number | undefined): unknown {
 }
 
 /** Tasa mensual → anual (porcentaje redondeado a 3 decimales) como la entiende el store. */
-export function tasaAnual(mensual: number): number {
+export function tasaAnualDeMensual(mensual: number): number {
   return anualDesdeMensual(mensual);
 }
 
