@@ -1,3 +1,5 @@
+import { esGasto, esIngreso, type Movement } from '@core/state';
+
 export type TipoDeObligacion = 'tarjeta' | 'recurrente' | 'movimiento';
 export type EstadoDeObligacion = 'vencida' | 'pendiente' | 'programado';
 export type PuntoDeDia = 'ingreso' | 'gasto' | 'tarjeta' | 'previsto';
@@ -7,6 +9,13 @@ export interface ConteoDeDia {
   gastos: number;
   tarjetas: number;
   previstos: number;
+}
+
+export function conteoDeMovimientos(movimientos: readonly Movement[]): Pick<ConteoDeDia, 'ingresos' | 'gastos'> {
+  return {
+    ingresos: movimientos.filter(esIngreso).length,
+    gastos: movimientos.filter(esGasto).length,
+  };
 }
 
 export function estadoDeObligacion(fecha: string, hoy: string, tipo: TipoDeObligacion): EstadoDeObligacion {

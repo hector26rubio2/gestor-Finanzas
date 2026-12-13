@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { estadoDeObligacion, puntosDelDia, puntosMovilesDelDia } from './obligaciones';
+import type { Movement } from '@core/state';
+import { conteoDeMovimientos, estadoDeObligacion, puntosDelDia, puntosMovilesDelDia } from './obligaciones';
 
 describe('estadoDeObligacion', () => {
   it('una fecha pasada es vencida', () => {
@@ -56,5 +57,30 @@ describe('puntosMovilesDelDia', () => {
 
   it('un día con ambos muestra como máximo dos puntos, movimiento primero', () => {
     expect(puntosMovilesDelDia({ movimientos: 1, vencimientos: 3 })).toEqual(['movimiento', 'vencimiento']);
+  });
+});
+
+describe('conteoDeMovimientos', () => {
+  const base: Movement = {
+    id: 'm',
+    date: '2026-01-01',
+    description: 'x',
+    accountId: 'a',
+    category: 'c',
+    kind: 'expense',
+    amount: -10,
+    status: 'confirmed',
+  };
+
+  it('cuenta por efecto: transferencias y pagos de tarjeta no son ingreso ni gasto', () => {
+    expect(
+      conteoDeMovimientos([
+        { ...base, kind: 'income', amount: 100 },
+        { ...base, amount: -20 },
+        { ...base, movementSubtype: 'transfer', amount: -50 },
+        { ...base, kind: 'income', movementSubtype: 'transfer', amount: 50 },
+        { ...base, kind: 'payment', amount: -70 },
+      ]),
+    ).toEqual({ ingresos: 1, gastos: 1 });
   });
 });

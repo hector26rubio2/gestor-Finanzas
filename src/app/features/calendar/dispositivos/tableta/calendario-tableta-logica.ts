@@ -1,4 +1,4 @@
-import type { Movement } from '@core/state';
+import { montoDeGasto, montoDeIngreso, type Movement } from '@core/state';
 
 export interface ResumenDelDia {
   readonly ingresos: number;
@@ -7,12 +7,12 @@ export interface ResumenDelDia {
   readonly cantidad: number;
 }
 
-export function resumenDelDia(movimientos: readonly Pick<Movement, 'amount'>[]): ResumenDelDia {
+export function resumenDelDia(movimientos: readonly Movement[]): ResumenDelDia {
   let ingresos = 0;
   let gastos = 0;
   for (const movimiento of movimientos) {
-    if (movimiento.amount > 0) ingresos += movimiento.amount;
-    else gastos += -movimiento.amount;
+    ingresos += montoDeIngreso(movimiento);
+    gastos += montoDeGasto(movimiento);
   }
   return { ingresos, gastos, neto: ingresos - gastos, cantidad: movimientos.length };
 }
