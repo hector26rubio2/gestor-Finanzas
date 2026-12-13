@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agruparCuentasPorTipo, idVigenteDeCuenta, serieDeSaldo } from './cuentas-tableta-logica';
+import { agruparCuentasPorTipo, idVigenteDeCuenta, serieDeSaldo, serieDeSaldoDeCuenta } from './cuentas-tableta-logica';
 
 describe('agruparCuentasPorTipo', () => {
   it('ordena por tipo, omite los vacíos y suma el subtotal', () => {
@@ -47,5 +47,20 @@ describe('idVigenteDeCuenta', () => {
     expect(idVigenteDeCuenta(['a', 'b'], 'b')).toBe('b');
     expect(idVigenteDeCuenta(['a', 'b'], 'z')).toBe('a');
     expect(idVigenteDeCuenta([], null)).toBeNull();
+  });
+});
+
+describe('serieDeSaldoDeCuenta', () => {
+  it('solo usa los movimientos de la cuenta elegida', () => {
+    const serie = serieDeSaldoDeCuenta(1000, 'a', [
+      { accountId: 'a', date: '2026-12-03', amount: -100 },
+      { accountId: 'b', date: '2026-12-03', amount: -900 },
+      { accountId: 'b', date: '2026-12-02', amount: 500 },
+      { accountId: 'a', date: '2026-12-01', amount: 400 },
+    ]);
+    expect(serie).toEqual([
+      { fecha: '2026-12-01', saldo: 1100 },
+      { fecha: '2026-12-03', saldo: 1000 },
+    ]);
   });
 });
