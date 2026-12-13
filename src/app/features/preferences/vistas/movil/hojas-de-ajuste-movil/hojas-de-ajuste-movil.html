@@ -1,0 +1,36 @@
+<app-hoja-de-seleccion
+  [abierta]="fachada.ajusteAbierto() === 'idioma'"
+  (abiertaChange)="fachada.cambiarAjuste('idioma', $event)"
+  [titulo]="fachada.i18n.t('preferences.language.label')"
+  [opciones]="fachada.languageOptions"
+  [valor]="fachada.preferencias().locale"
+  [deshabilitado]="!fachada.puedeEditar()"
+  (elegida)="fachada.elegirIdiomaYCerrar($event)"
+/>
+<app-hoja-de-seleccion
+  [abierta]="fachada.ajusteAbierto() === 'moneda'"
+  (abiertaChange)="fachada.cambiarAjuste('moneda', $event)"
+  [titulo]="fachada.i18n.t('preferences.quick.currency')"
+  [opciones]="[{ value: fachada.monedaBase(), label: fachada.monedaBase() }]"
+  [valor]="fachada.monedaBase()"
+  [nota]="fachada.i18n.t('preferences.currency.note')"
+  (elegida)="fachada.ajusteAbierto.set(null)"
+/>
+<app-hoja-de-seleccion
+  [abierta]="fachada.ajusteAbierto() === 'fuente'"
+  (abiertaChange)="fachada.cambiarAjuste('fuente', $event)"
+  [titulo]="fachada.i18n.t('preferences.font.label')"
+  [opciones]="fachada.fontOptions"
+  [valor]="fachada.valorDeFuente()"
+  [deshabilitado]="!fachada.puedeEditar()"
+  (elegida)="fachada.elegirFuenteYCerrar($event)"
+/>
+<app-hoja-de-seleccion
+  [abierta]="fachada.ajusteAbierto() === 'densidad'"
+  (abiertaChange)="fachada.cambiarAjuste('densidad', $event)"
+  [titulo]="fachada.i18n.t('preferences.density.label')"
+  [opciones]="fachada.densityOptions()"
+  [valor]="fachada.preferencias().density"
+  [deshabilitado]="!fachada.puedeEditar()"
+  (elegida)="fachada.elegirDensidadYCerrar($event)"
+/>

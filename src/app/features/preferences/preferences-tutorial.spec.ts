@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { TutorialService } from '@shared/tutorial';
-import { PreferencesFachada } from './preferences-fachada';
+import { PreferencesFachada } from './preferences.fachada';
 
 function montar() {
   TestBed.resetTestingModule();

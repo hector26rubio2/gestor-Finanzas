@@ -1,0 +1,135 @@
+@if (plano()) {
+<fin-segmented
+  data-tour="preferencias-categorias"
+  [anchoCompleto]="true"
+  [value]="fachada.tipoDeCategoria()"
+  [options]="fachada.pestanasDeCategoria()"
+  [ariaLabel]="fachada.i18n.t('preferences.categories.tabsAria')"
+  (valueChange)="fachada.elegirTipoDeCategoria($event)"
+/>
+@if (fachada.categoriasDelTipo().length) {
+<ul data-slot="lista-categorias" class="divide-y divide-border">
+  @for (category of fachada.categoriasDelTipo(); track category.id) {
+  <li class="flex items-center gap-1">
+    @if (fachada.can(fachada.P.cuentas.categorias.editar)) {
+    <button
+      type="button"
+      class="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg text-start focus-visible:outline-2 focus-visible:outline-ring"
+      [attr.aria-label]="fachada.i18n.t('preferences.categories.editAria', { name: category.name })"
+      (click)="fachada.editarCategoria(category.id)"
+    >
+      <ng-container [ngTemplateOutlet]="fila" [ngTemplateOutletContext]="{ $implicit: category }" />
+      <fin-icon name="next" class="text-muted-foreground" />
+    </button>
+    <ng-template #opcionesDeCategoria>
+      <div hlmDropdownMenu class="min-w-[200px]" data-slot="menu-de-categoria">
+        <button
+          hlmDropdownMenuItem
+          type="button"
+          class="min-h-11"
+          data-testid="desactivar-categoria"
+          (triggered)="fachada.porDesactivar.set(category)"
+        >
+          <fin-icon name="trash" /> {{ fachada.i18n.t('preferences.categories.deactivate') }}
+        </button>
+      </div>
+    </ng-template>
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon"
+      class="size-11 flex-none rounded-full text-muted-foreground"
+      aria-haspopup="menu"
+      [attr.aria-label]="fachada.i18n.t('preferences.categories.moreAria', { name: category.name })"
+      [hlmDropdownMenuTrigger]="opcionesDeCategoria"
+      align="end"
+    >
+      <fin-icon name="more" class="[--icon-size:20px]" />
+    </button>
+    } @else {
+    <div class="flex min-h-14 min-w-0 flex-1 items-center gap-3">
+      <ng-container [ngTemplateOutlet]="fila" [ngTemplateOutletContext]="{ $implicit: category }" />
+    </div>
+    }
+  </li>
+  }
+</ul>
+} @else {
+<fin-empty
+  icon="tag"
+  [title]="
+        fachada.i18n.t(
+          fachada.tipoDeCategoria() === '2' ? 'preferences.categories.emptyExpense' : 'preferences.categories.emptyIncome'
+        )
+      "
+  [detail]="fachada.i18n.t('preferences.categories.emptyDetail')"
+/>
+}
+<ng-template #fila let-category>
+  <span
+    class="grid size-10 flex-none place-items-center rounded-xl text-sm"
+    [style.background]="category.color"
+    aria-hidden="true"
+    ><fin-category-icon class="text-white" [icon]="category.icon"
+  /></span>
+  <span class="min-w-0 flex-1 truncate font-medium">{{ category.name }}</span>
+</ng-template>
+} @else {
+<article hlmCard class="gap-3 p-5">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2 data-tour="preferencias-categorias" class="text-base font-semibold">
+        {{ fachada.i18n.t('preferences.categories.title') }}
+      </h2>
+      <p class="text-xs text-muted-foreground">{{ fachada.i18n.t('preferences.categories.description') }}</p>
+    </div>
+    @if (fachada.can(fachada.P.cuentas.categorias.crear)) {
+    <button hlmBtn variant="outline" (click)="fachada.nuevaCategoria()">
+      <fin-icon name="plus" /> {{ fachada.i18n.t('preferences.categories.newButton') }}
+    </button>
+    }
+  </div>
+  @for (grupo of fachada.categoryGroups(); track grupo.type) {
+  <h3 class="mt-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{{ grupo.label }}</h3>
+  <ul data-slot="lista-categorias" class="divide-y divide-border">
+    @for (category of grupo.items; track category.id) {
+    <li class="flex items-center gap-2.5 px-3 py-2">
+      <span
+        class="grid size-7 flex-none place-items-center rounded-full text-sm"
+        [style.background]="category.color"
+        aria-hidden="true"
+        ><fin-category-icon class="text-white" [icon]="category.icon"
+      /></span>
+      <span class="min-w-0 flex-1 truncate text-sm">{{ category.name }}</span>
+      @if (fachada.can(fachada.P.cuentas.categorias.editar)) {
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        class="max-[599.98px]:size-11"
+        [attr.aria-label]="fachada.i18n.t('preferences.categories.editAria', { name: category.name })"
+        (click)="fachada.editarCategoria(category.id)"
+      >
+        <fin-icon name="edit" />
+      </button>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        class="max-[599.98px]:size-11"
+        data-testid="desactivar-categoria"
+        [attr.aria-label]="fachada.i18n.t('preferences.categories.deactivateAria', { name: category.name })"
+        (click)="fachada.porDesactivar.set(category)"
+      >
+        <fin-icon name="trash" />
+      </button>
+      }
+    </li>
+    }
+  </ul>
+  } @empty {
+  <p class="text-xs text-muted-foreground">{{ fachada.i18n.t('preferences.categories.empty') }}</p>
+  }
+</article>
+}

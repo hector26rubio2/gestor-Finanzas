@@ -2,11 +2,11 @@ import { Component, OnInit, inject } from '@angular/core';
 import { TAB_PAGE_HOST_CLASS } from '@shared/tab-page-layout';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { Pantalla } from '@ui/pantalla';
-import { PreferencesEscritorioComponent } from './dispositivos/preferences-escritorio';
-import { PreferencesMovilComponent } from './dispositivos/preferences-movil';
-import { PreferencesTabletaComponent } from './dispositivos/preferences-tableta';
-import { PreferencesUltraComponent } from './dispositivos/preferences-ultra';
-import { PreferencesFachada } from './preferences-fachada';
+import { PreferencesEscritorioComponent } from './vistas/escritorio/preferences-escritorio/preferences-escritorio';
+import { PreferencesMovilComponent } from './vistas/movil/preferences-movil/preferences-movil';
+import { PreferencesTabletaComponent } from './vistas/tableta/preferences-tableta/preferences-tableta';
+import { PreferencesUltraComponent } from './vistas/ultra/preferences-ultra/preferences-ultra';
+import { PreferencesFachada } from './preferences.fachada';
 
 @Component({
   selector: 'app-preferences-tab',

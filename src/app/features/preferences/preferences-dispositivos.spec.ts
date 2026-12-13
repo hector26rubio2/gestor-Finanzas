@@ -5,7 +5,7 @@ import { P } from '@core/modelo';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { Dispositivo, Pantalla, TamanoDePantalla, orientacionDe } from '@ui/pantalla';
-import { PreferencesFachada } from './preferences-fachada';
+import { PreferencesFachada } from './preferences.fachada';
 import { PreferencesTabComponent } from './preferences-tab';
 
 async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {

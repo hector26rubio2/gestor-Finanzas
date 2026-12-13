@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AppStore, CatalogCommands } from '@core/state';
-import { PreferencesFachada } from './preferences-fachada';
+import { PreferencesFachada } from './preferences.fachada';
 
 type Pedido = { language: string; theme: string; font: string; density: string; customThemeJson?: string | null };
 
