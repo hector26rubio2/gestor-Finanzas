@@ -109,9 +109,7 @@
               ><b class="line-clamp-2 break-words">{{ m.description }}</b
               ><small class="text-muted-foreground">{{ fechaCorta(m.date) }}</small></span
             >
-            <b class="flex-none tabular-nums" [class]="m.amount < 0 ? 'text-destructive' : 'text-success'"
-              >{{ store.money(m.amount) }}</b
-            >
+            <b class="flex-none tabular-nums" [class]="claseDeFlujo(m)">{{ store.money(m.amount) }}</b>
           </button>
         </li>
         } @empty {

@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { signoDeTono } from '@core/state/economia';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { P } from '@core/session';
 import { MovementCommands } from '@core/state';
@@ -122,8 +123,7 @@ export class MovimientosTabletaDetalleComponent {
   protected readonly clase = computed(() => claseDeMovimiento(this.movimiento()));
   protected readonly colorDelMonto = computed(() => colorDeImporte(tipoDeMovimiento(this.movimiento())));
   protected readonly signo = computed(() => {
-    const tipo = tipoDeMovimiento(this.movimiento());
-    return tipo === 'ingreso' ? '+' : tipo === 'gasto' ? '−' : '';
+    return signoDeTono(tipoDeMovimiento(this.movimiento()));
   });
   protected readonly puedeReversar = computed(() => {
     const m = this.movimiento();

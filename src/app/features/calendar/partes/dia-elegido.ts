@@ -1,4 +1,5 @@
 import { Component, inject, input } from '@angular/core';
+import { type Movement, montoConSigno } from '@core/state';
 import { MovimientosCompactosComponent } from '@shared/movements';
 import { FilaMovimientoComponent } from '@ui/fila-movimiento';
 import { IconComponent } from '@ui/icon/icon';
@@ -41,8 +42,8 @@ import { CalendarFachada } from '../calendar-fachada';
                   [categoria]="m.category"
                   [icono]="fachada.iconoDe(m.category)"
                   [color]="fachada.colorDe(m.category)"
-                  [importe]="fachada.store.money(m.amount < 0 ? -m.amount : m.amount)"
-                  [tipo]="m.amount < 0 ? 'gasto' : m.amount > 0 ? 'ingreso' : 'neutro'"
+                  [importe]="fachada.store.money(abs(m.amount))"
+                  [tipo]="monto(m).tono"
                 />
               </button>
             </li>
@@ -64,6 +65,12 @@ import { CalendarFachada } from '../calendar-fachada';
 })
 export class DiaElegidoComponent {
   protected readonly fachada = inject(CalendarFachada);
+  protected abs(valor: number): number {
+    return Math.abs(valor);
+  }
+  protected monto(movimiento: Movement) {
+    return montoConSigno(movimiento, (valor) => this.fachada.store.money(valor), 'flujo');
+  }
   readonly limite = input(1000);
   readonly compacto = input(false);
 }

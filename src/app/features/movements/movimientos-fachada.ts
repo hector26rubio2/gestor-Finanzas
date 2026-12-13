@@ -4,7 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { periodRange } from '@core/api/shared-api-types';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/session';
-import { AppStore, CAPABILITIES, Movement, esGasto, esIngreso } from '@core/state';
+import { AppStore, CAPABILITIES, Movement, clasificar } from '@core/state';
 import { sincronizarConLaUrl } from '@core/routing/url-state';
 import { addDaysToIso, addMonthsToIso, downloadCsv, sumBy, toCsv } from '@core/utils';
 import { AccionDeCabecera, HeaderActionsService, OpcionDeCabecera } from '@shared/header-actions.service';
@@ -52,12 +52,6 @@ const ESPERA_DE_BUSQUEDA_MS = 400;
 const FILAS_EN_MOVIL = 20;
 const FILAS_EN_TABLETA_ANGOSTA = 10;
 const FILAS_POR_DEFECTO = 25;
-
-export function tipoDeImporte(movimiento: Parameters<typeof esGasto>[0]): TipoDeImporte {
-  if (esGasto(movimiento)) return 'gasto';
-  if (esIngreso(movimiento)) return 'ingreso';
-  return 'neutro';
-}
 
 export function columnasOcultasConDetalle(
   columnas: readonly { key: string; prioridad?: 1 | 2 | 3 }[],
@@ -397,7 +391,7 @@ export class MovimientosFachada {
     return this.categoriasPorNombre().get(categoria)?.color ?? null;
   }
   tipoDe(movimiento: Movement): TipoDeImporte {
-    return tipoDeImporte(movimiento);
+    return clasificar(movimiento).tono;
   }
   importeDe(movimiento: Movement): string {
     return this.store.money(Math.abs(movimiento.amount));

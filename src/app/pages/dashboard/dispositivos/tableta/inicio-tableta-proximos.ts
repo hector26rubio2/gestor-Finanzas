@@ -1,3 +1,4 @@
+import { addDaysToIso } from '@core/utils/dates';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -13,7 +14,6 @@ import {
   type EntradaDeAgenda,
   agendaProxima,
   fechaCorta,
-  sumarDias,
   visualesDelResumen,
 } from '../../resumen/resumen-visuales';
 
@@ -74,7 +74,7 @@ export class InicioTabletaProximosComponent {
 
   protected readonly dias = DIAS_DE_AGENDA;
   private readonly hoy = this.store.hoy();
-  private readonly hasta = sumarDias(this.hoy, DIAS_DE_AGENDA);
+  private readonly hasta = addDaysToIso(this.hoy, DIAS_DE_AGENDA);
   protected readonly proyeccion = crearRecursoRemoto({
     permiso: P.calendario.ver,
     cargar: () => this.api.projectedCalendar(this.hoy, this.hasta),

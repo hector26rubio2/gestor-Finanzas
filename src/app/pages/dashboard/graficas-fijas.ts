@@ -7,7 +7,7 @@ import {
   leyendaLateral,
   mediaConLeyendaAbajo,
 } from '@ui/chart';
-import type { Movement } from '@core/state';
+import { clasificar, type Movement } from '@core/state';
 import { CategorySlice, TimelinePoint } from '@shared/tablero/dashboard.model';
 import { cifraCorta, conAlfa, degradado, ejesDeIntervalo } from '@shared/graficas';
 
@@ -146,7 +146,7 @@ export function opcionDeDispersion(ctx: ContextoDeGrafica, movimientos: readonly
     symbolSize: (valor: number[]) => 8 + (Math.abs(valor[1]) / mayor) * 16,
     itemStyle: { color, opacity: 0.75 },
     data: puntos
-      .filter((m) => m.amount > 0 === entra)
+      .filter((m) => (clasificar(m).flujo === 'entra') === entra)
       .map((m) => ({ value: [m.date, Math.abs(m.amount)], name: m.description, id: m.id })),
   });
   return {

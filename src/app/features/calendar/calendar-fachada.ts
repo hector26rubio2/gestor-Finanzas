@@ -17,6 +17,7 @@ import { efectoEnElDisponible, inicioDeLaProyeccion, saldosProyectados } from '.
 import { TonoDeEstado } from '@ui/chips';
 import {
   ConteoDeDia,
+  conteoDeMovimientos,
   EstadoDeObligacion,
   PuntoDeDia,
   PuntoMovil,
@@ -175,8 +176,7 @@ export class CalendarFachada {
       this.calendarDays().map((dia) => {
         const movimientos = this.store.dayMoves(dia.iso);
         const conteo: ConteoDeDia = {
-          ingresos: movimientos.filter((movimiento) => movimiento.amount > 0).length,
-          gastos: movimientos.filter((movimiento) => movimiento.amount < 0).length,
+          ...conteoDeMovimientos(movimientos),
           tarjetas: this.tarjetasDelDia(dia.iso).length,
           previstos: previstos.get(dia.iso) ?? 0,
         };

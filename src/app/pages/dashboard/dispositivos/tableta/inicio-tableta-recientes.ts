@@ -1,4 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { signoDeTono } from '@core/state/economia';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { IconoDeMovimientoComponent, colorDeImporte } from '@shared/movements';
@@ -122,6 +123,6 @@ export class InicioTabletaRecientesComponent {
     return colorDeImporte(fila.tipo);
   }
   protected signo(fila: FilaReciente): string {
-    return fila.tipo === 'ingreso' ? '+' : fila.tipo === 'gasto' ? '−' : '';
+    return signoDeTono(fila.tipo);
   }
 }

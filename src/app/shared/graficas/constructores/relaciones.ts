@@ -1,3 +1,4 @@
+import { clasificar } from '@core/state/economia';
 import type { ChartOption, TablaDeEnlaces } from '@ui/chart';
 import { agregar, enlaces, etiquetaDeDimension, sinPrefijo } from '@shared/graficas/datos';
 import { Pedido, dimension2De, dimensionDe, formatoDe, limiteDe, medidaDe } from '@shared/graficas/entorno';
@@ -198,7 +199,7 @@ export function paralelas(pedido: Pedido): ChartOption {
       return valores.every((valor, i) => ejesCategoricos[i].valores.includes(valor))
         ? {
             value: [...valores, Number(m.date.slice(8, 10)), Math.abs(m.amount)],
-            lineStyle: { color: m.amount >= 0 ? palette.success : palette.danger },
+            lineStyle: { color: clasificar(m).flujo !== 'sale' ? palette.success : palette.danger },
           }
         : null;
     })

@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
+import { claseDeFlujo } from '@core/state';
 import { CalendarFachada } from '../calendar-fachada';
 
 @Component({
@@ -11,4 +12,5 @@ import { CalendarFachada } from '../calendar-fachada';
 })
 export class CalendarioHorasComponent {
   protected readonly fachada = inject(CalendarFachada);
+  protected readonly claseDeFlujo = claseDeFlujo;
 }

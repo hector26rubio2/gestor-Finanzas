@@ -1,18 +1,45 @@
 import { describe, expect, it } from 'vitest';
+import type { Movement } from '@core/state';
 import { cifraDeCelda, proximosDias, resumenDelDia, sinSemanasAjenas } from './calendario-tableta-logica';
+
+function movimiento(parcial: Partial<Movement>): Movement {
+  return {
+    id: 'm',
+    date: '2026-01-01',
+    description: 'x',
+    accountId: 'a',
+    category: 'c',
+    kind: 'expense',
+    amount: -10,
+    status: 'confirmed',
+    ...parcial,
+  };
+}
 
 describe('resumenDelDia', () => {
   it('separa ingresos y gastos y calcula el neto', () => {
-    expect(resumenDelDia([{ amount: 100 }, { amount: -30 }, { amount: -20 }])).toEqual({
-      ingresos: 100,
-      gastos: 50,
-      neto: 50,
-      cantidad: 3,
-    });
+    expect(
+      resumenDelDia([
+        movimiento({ kind: 'income', amount: 100 }),
+        movimiento({ amount: -30 }),
+        movimiento({ amount: -20 }),
+      ]),
+    ).toEqual({ ingresos: 100, gastos: 50, neto: 50, cantidad: 3 });
   });
 
   it('un día vacío no tiene importes', () => {
     expect(resumenDelDia([])).toEqual({ ingresos: 0, gastos: 0, neto: 0, cantidad: 0 });
+  });
+
+  it('las transferencias y los pagos de tarjeta no cuentan como ingreso ni gasto', () => {
+    expect(
+      resumenDelDia([
+        movimiento({ kind: 'income', amount: 100 }),
+        movimiento({ kind: 'expense', movementSubtype: 'transfer', amount: -500 }),
+        movimiento({ kind: 'income', movementSubtype: 'transfer', amount: 500 }),
+        movimiento({ kind: 'payment', amount: -80 }),
+      ]),
+    ).toEqual({ ingresos: 100, gastos: 0, neto: 100, cantidad: 4 });
   });
 });
 

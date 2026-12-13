@@ -3,7 +3,7 @@ import { firstValueFrom } from 'rxjs';
 import { FinanceApiClient, monthRange, periodRange } from '@core/api';
 import { UiOption } from '@ui/select';
 import { P, toMovement } from '@core/session';
-import { CAPABILITIES, AppStore, esGasto, esIngreso } from '@core/state';
+import { CAPABILITIES, AppStore, clasificar, esGasto, esIngreso } from '@core/state';
 import { isForeignCurrency, parseMoney } from '@core/utils';
 import { TABLE_ALL_FIELDS, TableColumn, TableFilter } from '@ui/data-table';
 import { I18nService } from '@core/i18n';
@@ -197,7 +197,7 @@ export class MovementsBookService {
       effect:
         m.status === 'pending'
           ? this.i18n.t('movements.column.effect.pending')
-          : m.amount < 0
+          : clasificar(m).flujo === 'sale'
             ? this.i18n.t('movements.column.effect.debit')
             : this.i18n.t('movements.column.effect.credit'),
       financing: m.installmentTotal
@@ -211,7 +211,7 @@ export class MovementsBookService {
             ? this.i18n.t('movements.column.financing.loanReceived')
             : m.loanRole === 'repayment'
               ? this.i18n.t('movements.column.financing.loanRepayment')
-              : m.amount < 0 && this.store.account(m.accountId)?.type === 'credit'
+              : clasificar(m).flujo === 'sale' && this.store.account(m.accountId)?.type === 'credit'
                 ? this.i18n.t('movements.column.financing.singleInstallment')
                 : this.i18n.t('movements.column.financing.none'),
       responsibility: m.person

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addMonthsToIso, fechaDeReverso, formatDateTime, todayIso } from './dates';
+import { addMonthsToIso, inicioDelDia, semanaIsoDe, fechaDeReverso, formatDateTime, todayIso } from './dates';
 
 describe('fechas', () => {
   it('hoy se escribe con la fecha local, sin desfase de zona horaria', () => {
@@ -35,5 +35,22 @@ describe('fecha de reverso', () => {
 
   it('un movimiento de hoy se revierte hoy', () => {
     expect(fechaDeReverso('2026-10-08', '2026-10-08')).toBe('2026-10-08');
+  });
+});
+
+describe('semanaIsoDe', () => {
+  it.each([
+    ['2026-12-03', 2026, 49],
+    ['2026-01-01', 2026, 1],
+    ['2025-12-29', 2026, 1],
+    ['2027-01-03', 2026, 53],
+  ])('%s cae en el año ISO %i, semana %i', (iso, anio, semana) => {
+    expect(semanaIsoDe(new Date(`${iso}T12:00:00Z`))).toEqual({ anio, semana });
+  });
+});
+
+describe('inicioDelDia', () => {
+  it('descarta la hora local', () => {
+    expect(inicioDelDia(new Date(2026, 8, 21, 23, 30))).toBe(new Date(2026, 8, 21).getTime());
   });
 });

@@ -6,7 +6,6 @@ import {
   deEscalaDelTablero,
   deMovimientos,
   desplazarSeleccion,
-  semanaIso,
   seleccionDeAncla,
   textoDelPeriodo,
 } from './periodo';
@@ -30,17 +29,6 @@ describe('seleccionDeAncla', () => {
   it('mes y año', () => {
     expect(seleccionDeAncla('2026-02-10', 'mes')).toEqual(sel('mes', '2026-02-01', '2026-02-28'));
     expect(seleccionDeAncla('2026-02-10', 'anio')).toEqual(sel('anio', '2026-01-01', '2026-12-31'));
-  });
-});
-
-describe('semanaIso', () => {
-  it.each([
-    ['2026-12-03', 49],
-    ['2026-01-01', 1],
-    ['2025-12-29', 1],
-    ['2027-01-03', 53],
-  ])('%s es la semana %i', (fecha, esperada) => {
-    expect(semanaIso(fecha)).toBe(esperada);
   });
 });
 

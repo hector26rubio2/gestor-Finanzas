@@ -1,4 +1,4 @@
-import type { Movement } from '@core/state';
+import { clasificar, type Movement } from '@core/state';
 import { type CardBucket, PRIORIDAD_EN_PESOS, conceptoDeCompra } from '@core/api';
 
 export interface CompraPendiente {
@@ -39,10 +39,10 @@ export function comprasPendientes(
   prioridad: readonly CardBucket[] = PRIORIDAD_EN_PESOS,
 ): CompraPendiente[] {
   const cargos = movimientos
-    .filter((m) => !m.anulado && m.kind === 'expense' && m.amount < 0)
+    .filter((m) => !m.anulado && m.kind === 'expense' && clasificar(m).flujo === 'sale')
     .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   const pagos = sumBy(
-    movimientos.filter((m) => !m.anulado && m.kind !== 'expense' && m.amount > 0),
+    movimientos.filter((m) => !m.anulado && m.kind !== 'expense' && clasificar(m).flujo === 'entra'),
     (m) => m.amount,
   );
   const brutas = cargos.map((m) => {

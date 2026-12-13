@@ -3,11 +3,12 @@ import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { P } from '@core/session';
 import { CAPABILITIES } from '@core/state';
+import { signoDeTono } from '@core/state/economia';
 import { compactMoney } from '@shared/utils';
 import { ChartComponent, ChartThemeService, lineaConCero } from '@ui/chart';
 import { IconComponent } from '@ui/icon';
 import { AccountsFachada } from '../../accounts-fachada';
-import { serieDeSaldo } from './cuentas-tableta-logica';
+import { serieDeSaldoDeCuenta } from './cuentas-tableta-logica';
 
 @Component({
   selector: 'app-cuentas-tableta-detalle',
@@ -122,7 +123,7 @@ import { serieDeSaldo } from './cuentas-tableta-logica';
                     class="text-end text-base font-bold whitespace-nowrap tabular-nums"
                     [class.text-success]="fila.tipo === 'ingreso'"
                     [class.text-destructive]="fila.tipo === 'gasto'"
-                    >{{ fila.tipo === 'ingreso' ? '+' : fila.tipo === 'gasto' ? '−' : '' }}{{ fila.importe }}</span
+                    >{{ signoDeTono(fila.tipo) }}{{ fila.importe }}</span
                   >
                 </div>
               }
@@ -163,6 +164,7 @@ export class CuentasTabletaDetalleComponent {
   protected readonly fachada = inject(AccountsFachada);
   protected readonly i18n = this.fachada.i18n;
   protected readonly store = this.fachada.store;
+  protected readonly signoDeTono = signoDeTono;
   private readonly tema = inject(ChartThemeService);
   private readonly capacidades = inject(CAPABILITIES);
   readonly conCierre = input(false);
@@ -183,7 +185,7 @@ export class CuentasTabletaDetalleComponent {
     const cuenta = this.fachada.cuentaSeleccionada();
     if (!cuenta) return null;
     const actual = cuenta.type === 'credit' ? -this.fachada.deudaDe(cuenta) : this.store.balance(cuenta);
-    const serie = serieDeSaldo(actual, this.store.movements());
+    const serie = serieDeSaldoDeCuenta(actual, cuenta.id, this.store.data().movements);
     if (serie.length < 2) return null;
     const dinero = (valor: number) => this.store.money(valor, cuenta.currency);
     const palette = this.tema.palette();

@@ -5,14 +5,13 @@ import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BudgetsApi, FinanceApiClient, ObligationsApi, PeopleApi } from '@core/api';
 import { P, RUNTIME_CONFIG } from '@core/session';
-import { AppStore } from '@core/state';
+import { AppStore, clasificar } from '@core/state';
 import type { Account, Movement } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { Dispositivo, Pantalla, TamanoDePantalla, dispositivoDe, orientacionDe } from '@ui/pantalla';
 import { todayIso } from '@core/utils';
 import { HeaderActionsService } from '@shared/header-actions.service';
 import { DashboardComponent } from '../dashboard';
-import { tipoDeImporte } from '../dashboard-fachada';
 import { esperarDiseno } from './esperar-diseno';
 
 const dinero = (amount: string) => ({ amount, currency: 'COP' });
@@ -153,9 +152,9 @@ describe('Inicio por dispositivo', () => {
   beforeEach(() => TestBed.resetTestingModule());
 
   it('clasifica el importe según el efecto económico', () => {
-    expect(tipoDeImporte(movimiento('a'))).toBe('gasto');
-    expect(tipoDeImporte(movimiento('b', { kind: 'income', amount: 500 }))).toBe('ingreso');
-    expect(tipoDeImporte(movimiento('c', { kind: 'payment' }))).toBe('neutro');
+    expect(clasificar(movimiento('a')).tono).toBe('gasto');
+    expect(clasificar(movimiento('b', { kind: 'income', amount: 500 })).tono).toBe('ingreso');
+    expect(clasificar(movimiento('c', { kind: 'payment' })).tono).toBe('neutro');
   });
 
   it('móvil: saldo, dos indicadores, chip de periodo, carrusel de gráficas y recientes por día', async () => {

@@ -1,14 +1,8 @@
+import { claseDeTono, signoDeTono, type TonoDeMovimiento } from '@core/state/economia';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { CategoryIconComponent } from '@ui/category-icon';
 
-export type TipoDeImporte = 'ingreso' | 'gasto' | 'neutro';
-
-const SIGNO: Readonly<Record<TipoDeImporte, string>> = { ingreso: '+', gasto: '−', neutro: '' };
-const COLOR: Readonly<Record<TipoDeImporte, string>> = {
-  ingreso: 'text-success',
-  gasto: 'text-destructive',
-  neutro: 'text-foreground',
-};
+export type TipoDeImporte = TonoDeMovimiento;
 
 @Component({
   selector: 'fin-fila-movimiento',
@@ -42,8 +36,8 @@ export class FilaMovimientoComponent {
   readonly color = input<string | null>(null);
   readonly importe = input.required<string>();
   readonly tipo = input<TipoDeImporte>('neutro');
-  readonly signo = computed(() => SIGNO[this.tipo()]);
-  readonly colorDelImporte = computed(() => COLOR[this.tipo()]);
+  readonly signo = computed(() => signoDeTono(this.tipo()));
+  readonly colorDelImporte = computed(() => claseDeTono(this.tipo()));
   readonly fondo = computed(() => {
     const color = this.color();
     return color ? `color-mix(in srgb, ${color} 16%, var(--surface))` : null;

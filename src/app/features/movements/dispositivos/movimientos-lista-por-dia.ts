@@ -11,6 +11,7 @@ import {
   claseDeMovimiento,
   netoDelDia,
   subtituloDeMovimiento,
+  signoDeNeto,
   tipoDeMovimiento,
 } from '@shared/movements';
 import { MovimientosFachada } from '../movimientos-fachada';
@@ -77,7 +78,7 @@ const DIAS_ABIERTOS_POR_DEFECTO = 3;
                   }}</span>
                 </span>
                 <span class="shrink-0 text-sm font-medium whitespace-nowrap text-muted-foreground tabular-nums"
-                  >{{ neto < 0 ? '−' : neto > 0 ? '+' : '' }}{{ f.store.money(abs(neto)) }}</span
+                  >{{ signoDeNeto(neto) }}{{ f.store.money(abs(neto)) }}</span
                 >
               </button>
               @if (abierto) {
@@ -153,6 +154,7 @@ export class MovimientosListaPorDiaComponent {
   protected netoDe(movimientos: readonly Movement[]): number {
     return netoDelDia(movimientos);
   }
+  protected readonly signoDeNeto = signoDeNeto;
   protected abs(valor: number): number {
     return Math.abs(valor);
   }

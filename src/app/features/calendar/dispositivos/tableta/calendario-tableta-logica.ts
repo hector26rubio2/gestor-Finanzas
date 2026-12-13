@@ -1,4 +1,5 @@
-import type { Movement } from '@core/state';
+import { addDaysToIso } from '@core/utils/dates';
+import { montoDeGasto, montoDeIngreso, type Movement } from '@core/state';
 
 export interface ResumenDelDia {
   readonly ingresos: number;
@@ -7,12 +8,12 @@ export interface ResumenDelDia {
   readonly cantidad: number;
 }
 
-export function resumenDelDia(movimientos: readonly Pick<Movement, 'amount'>[]): ResumenDelDia {
+export function resumenDelDia(movimientos: readonly Movement[]): ResumenDelDia {
   let ingresos = 0;
   let gastos = 0;
   for (const movimiento of movimientos) {
-    if (movimiento.amount > 0) ingresos += movimiento.amount;
-    else gastos += -movimiento.amount;
+    ingresos += montoDeIngreso(movimiento);
+    gastos += montoDeGasto(movimiento);
   }
   return { ingresos, gastos, neto: ingresos - gastos, cantidad: movimientos.length };
 }
@@ -40,19 +41,13 @@ export interface ProximoDia extends DatosDeProximoDia {
   readonly iso: string;
 }
 
-function sumarDias(iso: string, dias: number): string {
-  const fecha = new Date(`${iso}T00:00:00Z`);
-  fecha.setUTCDate(fecha.getUTCDate() + dias);
-  return fecha.toISOString().slice(0, 10);
-}
-
 export function proximosDias(
   desde: string,
   cantidad: number,
   datosDe: (iso: string) => DatosDeProximoDia,
 ): ProximoDia[] {
   return Array.from({ length: cantidad }, (_, indice) => {
-    const iso = sumarDias(desde, indice);
+    const iso = addDaysToIso(desde, indice);
     return { iso, ...datosDe(iso) };
   });
 }

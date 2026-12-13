@@ -10,6 +10,7 @@ import {
   claseDeMovimiento,
   netoDelDia,
   subtituloDeMovimiento,
+  signoDeNeto,
   tipoDeMovimiento,
 } from '@shared/movements';
 import { MovimientosFachada } from '../movimientos-fachada';
@@ -72,7 +73,7 @@ import { MovimientosFachada } from '../movimientos-fachada';
               >
                 <span class="min-w-0 truncate">{{ grupo.etiqueta }}</span>
                 <span class="shrink-0 whitespace-nowrap tabular-nums"
-                  >{{ neto < 0 ? '−' : neto > 0 ? '+' : '' }}{{ f.store.money(abs(neto)) }}</span
+                  >{{ signoDeNeto(neto) }}{{ f.store.money(abs(neto)) }}</span
                 >
               </h3>
               <ul class="divide-y divide-border px-4">
@@ -154,6 +155,7 @@ export class MovimientosListaMovilComponent {
   protected netoDe(movimientos: readonly Movement[]): number {
     return netoDelDia(movimientos);
   }
+  protected readonly signoDeNeto = signoDeNeto;
   protected abs(valor: number): number {
     return Math.abs(valor);
   }

@@ -28,7 +28,7 @@ export function cardToViewAccount(card: ApiCard): Account {
     lastFour: card.lastFour ?? undefined,
     cutDay: card.cycle.statementDay,
     dueDay: card.cycle.paymentDueDay,
-    annualRate: tasaAnual(card.terms?.purchaseApr?.rate),
+    annualRate: tasaAnualDeFraccion(card.terms?.purchaseApr?.rate),
     paymentPriority: completarPrioridad(card.terms?.paymentPriority, PRIORIDAD_EN_PESOS),
     foreignPaymentPriority: completarPrioridad(card.terms?.foreignPaymentPriority, PRIORIDAD_EN_DOLARES),
     ...(card.terms?.monthlyFee ? { monthlyFee: parseMoney(card.terms.monthlyFee) } : {}),
@@ -38,7 +38,7 @@ export function cardToViewAccount(card: ApiCard): Account {
   };
 }
 
-export function tasaAnual(valor: string | number | null | undefined): number | undefined {
+export function tasaAnualDeFraccion(valor: string | number | null | undefined): number | undefined {
   if (valor === null || valor === undefined) return undefined;
   const numero = typeof valor === 'number' ? valor : Number(valor.trim());
   return Number.isFinite(numero) ? Math.round(numero * 100 * 1000) / 1000 : undefined;

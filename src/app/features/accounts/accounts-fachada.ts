@@ -11,7 +11,7 @@ import { NivelDeUso, usoDeCredito } from './uso-de-credito';
 
 import { NivelDeAvance } from '@ui/barra-de-avance';
 import { IconName } from '@ui/icon/icon';
-import { AppStore, CAPABILITIES, Account, esGasto, esIngreso } from '@core/state';
+import { AppStore, CAPABILITIES, Account, clasificar, esGasto, esIngreso } from '@core/state';
 import { agruparPorDia } from '@ui/fila-movimiento';
 import { I18nService } from '@core/i18n';
 import { MovementsBookService } from '@shared/movements';
@@ -199,7 +199,9 @@ export class AccountsFachada implements OnDestroy {
     this.vistaDeFlujo() === 'debt' ? this.deudaPendiente() : this.ultimos30.movimientos(),
   );
   readonly flujoConDatos = computed(() =>
-    this.movimientosDelFlujo().some((movimiento) => movimiento.kind === 'expense' && movimiento.amount < 0),
+    this.movimientosDelFlujo().some(
+      (movimiento) => movimiento.kind === 'expense' && clasificar(movimiento).flujo === 'sale',
+    ),
   );
   readonly flujoTitulo = computed(() =>
     this.i18n.t(this.vistaDeFlujo() === 'debt' ? 'accounts.chart.cardsTitle' : 'accounts.chart.spendTitle'),

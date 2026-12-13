@@ -46,3 +46,16 @@ export function serieDeSaldo(
 export function idVigenteDeCuenta(ids: readonly string[], actual: string | null): string | null {
   return actual !== null && ids.includes(actual) ? actual : (ids[0] ?? null);
 }
+
+export function serieDeSaldoDeCuenta(
+  saldoActual: number,
+  cuentaId: string,
+  movimientos: readonly Pick<Movement, 'accountId' | 'date' | 'amount'>[],
+  maximoDePuntos = 30,
+): PuntoDeSaldo[] {
+  return serieDeSaldo(
+    saldoActual,
+    movimientos.filter((movimiento) => movimiento.accountId === cuentaId),
+    maximoDePuntos,
+  );
+}

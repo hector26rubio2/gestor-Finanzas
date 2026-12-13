@@ -8,7 +8,7 @@ import { lineasDeFlujo } from '@ui/chart';
 import { opcionDeCategoriasDelResumen } from './graficas-fijas';
 import { TipoDeImporte, agruparPorDia } from '@ui/fila-movimiento';
 import { aEscalaDelTablero, deEscalaDelTablero, type SeleccionDePeriodo } from '@ui/selector-periodo/periodo';
-import { esGasto, esIngreso } from '@core/state';
+import { clasificar } from '@core/state';
 import { tramosDirectos, tramosSemanales, variacionPorcentual } from './resumen/resumen-calculos';
 import { DashboardPeriodo } from './periodo/dashboard-periodo';
 import { Injectable, Injector, computed, effect, inject, runInInjectionContext, signal } from '@angular/core';
@@ -49,12 +49,6 @@ export interface FilaReciente {
   categoriaConocida: boolean;
   importe: string;
   confirmado: boolean;
-}
-
-export function tipoDeImporte(movimiento: Parameters<typeof esGasto>[0]): TipoDeImporte {
-  if (esGasto(movimiento)) return 'gasto';
-  if (esIngreso(movimiento)) return 'ingreso';
-  return 'neutro';
 }
 
 const VISTAS_DEL_TABLERO = ['resumen', 'tablero'] as const;
@@ -357,7 +351,7 @@ export class DashboardFachada extends DashboardKpis {
         account: this.store.account(m.accountId)?.name,
         amount: this.store.money(m.amount),
         amountAbs: this.store.money(Math.abs(m.amount)),
-        tipo: tipoDeImporte(m),
+        tipo: clasificar(m).tono,
       }));
   });
   alPulsarPunto(widget: Widget, nombre: string) {
