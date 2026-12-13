@@ -1,5 +1,4 @@
 import { type Provider } from '@angular/core';
-import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { P } from '@core/modelo';
@@ -7,8 +6,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
-import { CalendarMovilComponent } from './dispositivos/calendar-movil';
-import { pantallaDe } from './pantalla-de-prueba';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
 import { CalendarTabComponent } from './calendar-tab';
 
 const VISA = {
@@ -61,8 +59,7 @@ async function montar() {
       (boton) =>
         boton.querySelector('b')?.textContent?.trim() === numero && (boton.dataset['current'] === 'true') === actual,
     )!;
-  const movil = () => montado.fixture.debugElement.query(By.directive(CalendarMovilComponent)).componentInstance;
-  return { ...montado, raiz, dia, diaNumero, movil };
+  return { ...montado, raiz, dia, diaNumero };
 }
 
 describe('calendario móvil', () => {
@@ -170,9 +167,9 @@ describe('calendario móvil', () => {
   });
 
   it('la hoja de vista ofrece chips Hoy y Otra fecha y el selector solo con Otra fecha', async () => {
-    const { cambios, estable, movil } = await montar();
+    const { cambios, estable, component } = await montar();
 
-    movil().hojaDeVista.set(true);
+    component.fachada.hojaDeVista.set(true);
     cambios();
     await estable();
     cambios();
@@ -192,8 +189,6 @@ describe('calendario móvil', () => {
 
 async function montarConFachada() {
   const montado = await montar();
-  const fachadaDe = () =>
-    montado.fixture.debugElement.query(By.directive(CalendarMovilComponent)).componentInstance
-      .fachada as import('./calendar-fachada').CalendarFachada;
+  const fachadaDe = () => montado.component.fachada;
   return { ...montado, fachadaDe };
 }
