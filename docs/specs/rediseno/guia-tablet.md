@@ -71,6 +71,25 @@ La tableta no es el móvil con más ancho ni el escritorio encogido. Cada vista 
 - Horizontal: columna izquierda de 21 rem con patrimonio neto, composición (anillo y leyenda) y costo contra valor; columna derecha con tabla de activos (la columna de costo aparece desde 1180 px) y detalle persistente debajo.
 - Vertical: resumen arriba, composición y costo contra valor en dos columnas, tabla de activos a lo ancho y detalle en panel lateral de 420 px.
 
+## Calendario: ajustes
+
+- Agenda de 20 rem; celdas de 6,5 rem con importes compactos de 13 px; las celdas de otros meses usan `text-muted-foreground`, sin bajar la opacidad. El nombre accesible de cada celda empieza por el texto visible (día e importes). Bajo la agenda, «Próximos 7 días» con importes y cortes o pagos de tarjeta.
+
+## Planificación
+
+- Horizontal: navegación lateral de secciones (Presupuestos, Metas, Simulador, Escenarios; solo iconos entre 1024 y 1179 px). Presupuestos como tabla con barras de progreso en línea y detalle persistente de 19–21 rem con edición; Metas en rejilla de 3 tarjetas con anillo de progreso; Simulador con objetivo arriba, formulario a la izquierda y métricas con gráficas a la derecha; Escenarios con comparación a la izquierda y gráfica de 360 px.
+- Vertical: segmentado de secciones arriba, contenido a ancho completo y detalle del presupuesto en panel lateral de 420 px.
+
+## Reportes
+
+- Horizontal: panel lateral de filtros persistente (periodo, exportar) y lienzo con flujo neto, tres indicadores, gráficas de 320 px en rejilla de 2 columnas y tabla de detalle. El explorador lleva su propio panel de filtros y cada vista muestra gráfica y tabla de datos lado a lado (vista ancha) o apiladas.
+- Vertical: filtros en popover anclado, gráficas apiladas a ancho completo y tabla debajo.
+
+## Notificaciones
+
+- Horizontal: estilo Mail con estado y categorías a la izquierda, lista central agrupada por día y lectura persistente a la derecha.
+- Vertical: barra con segmentado de estado y selector de categoría, lista a lo ancho y lectura en panel lateral de 420 px.
+
 ## Reglas
 
 - Solo tableta: no cambiar el aspecto en móvil (< 600) ni en escritorio (≥ 1280). Usar la composición `dispositivos/<vista>-tableta.*` o variantes `min-[600px]:max-[1279px]:`.
