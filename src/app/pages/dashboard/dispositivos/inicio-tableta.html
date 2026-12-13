@@ -107,7 +107,10 @@
       } } @if (f.visuales().flujo) {
       <ng-container [ngTemplateOutlet]="flujo" />
       }
-      <div class="grid grid-cols-2 items-stretch gap-5 [&>*]:h-full" data-slot="widgets-tableta">
+      <div
+        class="grid grid-cols-1 items-stretch gap-5 min-[680px]:grid-cols-2 [&>*]:h-full"
+        data-slot="widgets-tableta"
+      >
         <fin-inicio-tableta-recientes [cantidad]="5" [completa]="false" />
         @if (f.visuales().presupuestos) {
         <fin-inicio-tableta-presupuestos />
@@ -116,7 +119,7 @@
         } @if (f.visuales().deudores) {
         <fin-inicio-tableta-personas />
         } @if (f.visuales().tarjetas) {
-        <fin-resumen-tarjetas class="col-span-2" data-visual="tarjetas" />
+        <fin-resumen-tarjetas class="min-[680px]:col-span-2" data-visual="tarjetas" />
         }
       </div>
       <ng-container [ngTemplateOutlet]="graficasSecundarias" />
@@ -141,7 +144,7 @@
   </ng-template>
   <ng-template #graficasSecundarias>
     @if (f.visuales().categorias || f.puedeVerTendencia()) {
-    <div class="grid grid-cols-2 items-start gap-5" data-slot="graficas-secundarias">
+    <div class="grid grid-cols-1 items-start gap-5 min-[680px]:grid-cols-2" data-slot="graficas-secundarias">
       @if (f.visuales().categorias) {
       <section class="grid h-full content-start gap-3 rounded-card bg-card p-5 shadow-card" data-visual="categorias">
         <h2 class="text-base font-bold">{{ f.i18n.t('summary.categories.title') }}</h2>

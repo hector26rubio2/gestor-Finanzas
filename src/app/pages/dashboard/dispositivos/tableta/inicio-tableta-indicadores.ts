@@ -71,7 +71,7 @@ interface FilaDeIndicador {
               {{ fila.valor }}
             </p>
             <div class="min-w-0">
-              <p class="truncate text-xs font-semibold text-muted-foreground">{{ fila.etiqueta }}</p>
+              <p class="line-clamp-2 text-xs font-semibold text-muted-foreground">{{ fila.etiqueta }}</p>
               @if (fila.cambio !== null) {
                 <p class="truncate text-xs font-semibold tabular-nums" [class]="claseDelCambio(fila)">
                   <span aria-hidden="true">{{ flecha(fila.cambio) }}</span> {{ texto(fila.cambio) }}

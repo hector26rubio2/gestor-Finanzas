@@ -27,7 +27,7 @@ import { MovimientosFachada } from '../movimientos-fachada';
       <div class="min-w-0 flex-1">
         <h2 class="line-clamp-2 text-lg font-semibold break-words" data-slot="concepto">{{ m.description }}</h2>
         <p
-          class="mt-1 text-3xl leading-tight font-bold break-words tabular-nums"
+          class="mt-1 text-2xl leading-tight font-bold break-words tabular-nums min-[1180px]:text-3xl"
           data-slot="monto-del-movimiento"
           [class]="colorDelMonto()"
         >
