@@ -26,7 +26,10 @@ import { Pantalla } from '@ui/pantalla';
         "
         class="gap-0 border-border bg-card p-0 text-card-foreground"
       >
-        <header class="flex shrink-0 items-center justify-between gap-4 px-5 pt-2 pb-3">
+        <header
+          class="flex shrink-0 justify-between gap-4 px-5 pb-3"
+          [class]="lateral() ? 'items-start pt-5' : 'items-center pt-2'"
+        >
           <div class="grid min-w-0 gap-0.5">
             <h2 hlmSheetTitle class="text-lg font-semibold">{{ titulo() }}</h2>
             @if (subtitulo()) {

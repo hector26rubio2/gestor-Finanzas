@@ -22,18 +22,26 @@
 <section
   role="note"
   data-testid="bienvenida-beta"
-  class="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-card px-4 py-3 text-sm"
+  class="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-card px-4 py-3 text-sm min-[600px]:max-[1279.98px]:border-0 min-[600px]:max-[1279.98px]:px-5 min-[600px]:max-[1279.98px]:py-4 min-[600px]:max-[1279.98px]:shadow-card"
 >
-  <div class="grid gap-1">
-    <h2 class="font-semibold">{{ i18n.t('beta.welcome.title') }}</h2>
-    <p>{{ i18n.t('beta.welcome.body') }}</p>
-    <p class="text-muted-foreground">{{ i18n.t('beta.welcome.upgrade') }}</p>
+  <div class="flex min-w-0 items-start gap-3">
+    <span
+      class="hidden size-12 shrink-0 place-items-center rounded-full bg-info-soft text-primary min-[600px]:max-[1279.98px]:grid"
+      aria-hidden="true"
+    >
+      <fin-icon name="eye" class="[--icon-size:24px]" />
+    </span>
+    <div class="grid gap-1">
+      <h2 class="font-semibold">{{ i18n.t('beta.welcome.title') }}</h2>
+      <p>{{ i18n.t('beta.welcome.body') }}</p>
+      <p class="text-muted-foreground">{{ i18n.t('beta.welcome.upgrade') }}</p>
+    </div>
   </div>
   <button
     hlmBtn
     type="button"
     variant="outline"
-    class="max-[599px]:min-h-11"
+    class="max-[1279.98px]:min-h-11"
     data-testid="bienvenida-beta-cerrar"
     (click)="entendido()"
   >
