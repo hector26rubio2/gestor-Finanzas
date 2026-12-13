@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { P } from '@core/session';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
-import { Dispositivo, Pantalla, TamanoDePantalla } from '@ui/pantalla';
+import { Dispositivo, Pantalla, TamanoDePantalla, orientacionDe } from '@ui/pantalla';
 import { PreferencesFachada } from './preferences-fachada';
 import { PreferencesTabComponent } from './preferences-tab';
 
@@ -13,7 +13,14 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
     session: sesionDe().conCapacidad(P.preferencias.editar, P.preferencias.tema.editar),
     providers: [
       provideRouter([]) as unknown as Provider,
-      { provide: Pantalla, useValue: { tamano: signal(tamano), dispositivo: signal(dispositivo) } },
+      {
+        provide: Pantalla,
+        useValue: {
+          tamano: signal(tamano),
+          dispositivo: signal(dispositivo),
+          orientacion: signal(orientacionDe(tamano, false)),
+        },
+      },
     ],
   });
   montado.cambios();
@@ -75,27 +82,33 @@ describe('Preferencias por dispositivo', () => {
     expect(hoja.textContent).toContain('Crear mi tema');
   });
 
-  it('tableta horizontal: secciones a la izquierda y ajustes de la sección a la derecha', async () => {
-    const { hay } = await montar('amplio', 'tableta');
+  it('tableta horizontal: secciones a la izquierda, controles directos y vista previa del tema', async () => {
+    const { hay, raiz } = await montar('amplio', 'tableta');
 
     expect(hay('preferencias-tableta')).toBe(true);
-    expect(hay('lista-de-secciones')).toBe(true);
-    expect(hay('detalle-de-seccion')).toBe(true);
-    expect(hay('ajuste-de-temas')).toBe(true);
-    expect(hay('vista-previa-del-tema')).toBe(false);
+    expect(hay('preferencias-tableta-secciones')).toBe(true);
+    expect(hay('preferencias-tableta-apariencia')).toBe(true);
+    expect(hay('vista-previa-del-tema')).toBe(true);
+    expect(raiz.querySelector('fin-theme-preview')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="perfil-de-usuario"]')).not.toBeNull();
+    expect(hay('preferencias-movil')).toBe(false);
+    expect(document.body.querySelector('[data-slot="hoja-contenido"]')).toBeNull();
   });
 
-  it('tableta vertical: filas de ajustes con la sección en panel lateral', async () => {
+  it('tableta vertical: lista estrecha de secciones y la sección abierta a la derecha sin hojas', async () => {
     const { hay, raiz, fixture } = await montar('medio', 'tableta');
 
     expect(hay('preferencias-tableta')).toBe(true);
-    expect(hay('preferencias-movil')).toBe(true);
-    expect(hay('detalle-de-seccion')).toBe(false);
-    (raiz.querySelector('[data-tour="preferencias-tema"] button') as HTMLButtonElement).click();
+    expect(hay('preferencias-movil')).toBe(false);
+    expect(raiz.querySelector('[data-orientacion="vertical"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="perfil-de-usuario"]')).toBeNull();
+    const botones = raiz.querySelectorAll<HTMLButtonElement>('[data-slot="seccion-de-preferencias"]');
+    expect(botones.length).toBeGreaterThanOrEqual(5);
+    botones[botones.length - 1].click();
     fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(document.body.querySelector('[data-slot="hoja-de-tema"]')).not.toBeNull();
+    expect(hay('preferencias-tableta-apariencia')).toBe(false);
+    expect(hay('detalle-de-seccion')).toBe(true);
+    expect(document.body.querySelector('[data-slot="hoja-contenido"]')).toBeNull();
   });
 
   it('escritorio: navegación, formulario y vista previa del tema a la derecha', async () => {
