@@ -124,7 +124,7 @@ describe('Notificaciones: paginaciÃ³n, carga y error', () => {
     expect(boton('reintentar-avisos')).not.toBeNull();
   });
 
-  it('si la carga falla no pinta además el estado vacío', async () => {
+  it('si la carga falla no pinta ademÃ¡s el estado vacÃ­o', async () => {
     await montar(new TransportFalso().responder('GET /api/v1/notifications', { error: { status: 500 } }));
 
     expect(document.body.querySelector('[data-testid="error-de-avisos"]')).not.toBeNull();
