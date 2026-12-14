@@ -16,20 +16,29 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
     CarteraTablaComponent,
   ],
   template: `
-    <div class="grid min-w-0 gap-4 pb-4" data-slot="terminal">
-      <fin-cartera-indicadores />
+    <div class="flex h-full min-h-0 min-w-0 flex-col gap-4" data-slot="terminal">
+      <fin-cartera-indicadores class="shrink-0" />
       <div
-        data-responsive-charts
-        class="grid min-w-0 items-start gap-4 [grid-template-columns:minmax(0,4fr)_minmax(0,5fr)_minmax(0,3fr)]"
+        class="grid min-h-0 min-w-0 max-w-[110rem] flex-1 grid-rows-[minmax(0,1fr)] items-stretch gap-4 [grid-template-columns:minmax(0,3fr)_minmax(0,5fr)_minmax(0,3fr)]"
       >
-        <fin-cartera-distribucion />
-        <fin-cartera-costo-valor />
-        <fin-cartera-detalle data-slot="panel-lateral" />
+        <div
+          data-responsive-charts
+          class="relative grid min-h-0 min-w-0 content-start gap-4 overflow-y-auto"
+          data-slot="columna-de-graficas"
+        >
+          <fin-cartera-distribucion />
+          <fin-cartera-costo-valor />
+        </div>
+        <div class="relative min-h-0 min-w-0 overflow-y-auto" data-slot="columna-de-activos">
+          <fin-cartera-tabla />
+        </div>
+        <div class="relative min-h-0 min-w-0 overflow-y-auto" data-slot="columna-de-detalle">
+          <fin-cartera-detalle data-slot="panel-lateral" />
+        </div>
       </div>
-      <fin-cartera-tabla />
     </div>
   `,
-  host: { class: 'block min-w-0 flex-1', 'data-slot': 'patrimonio-ultra' },
+  host: { class: 'block h-full min-h-0 min-w-0 flex-1', 'data-slot': 'patrimonio-ultra' },
 })
 export class PortfolioUltraComponent {
   protected readonly fachada = inject(PortfolioFachada);
