@@ -274,6 +274,17 @@ hlm-switch button[role='switch'][data-size='default'][aria-checked='true']:dir(r
   [role='button']:not([aria-disabled='true']) {
     cursor: pointer;
   }
+  :is([role='checkbox'], [role='radio'], [role='switch'], input[type='checkbox'], input[type='radio']),
+  label:has(> :is(hlm-checkbox, hlm-switch, input[type='checkbox'], input[type='radio'])) {
+    cursor: pointer;
+    user-select: none;
+    caret-color: transparent;
+  }
+  label:has(> hlm-switch :disabled),
+  label:has(> :is(hlm-checkbox[data-disabled], input[type='checkbox']:disabled, input[type='radio']:disabled)),
+  :is([role='checkbox'], [role='radio'], [role='switch']):is(:disabled, [aria-disabled='true']) {
+    cursor: not-allowed;
+  }
   button:disabled {
     cursor: not-allowed;
   }
