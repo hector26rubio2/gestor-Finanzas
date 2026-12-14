@@ -19,12 +19,13 @@ import { TablaDeUsuariosComponent } from '../../../componentes/tabla-de-usuarios
     TablaDeUsuariosComponent,
   ],
   host: {
-    class: 'grid min-w-0 grid-cols-[13rem_minmax(0,1fr)] items-start gap-4',
+    class: 'grid min-h-0 min-w-0 grid-cols-[13rem_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] items-stretch gap-4',
     'data-slot': 'admin-ultra',
     'data-page': 'admin',
+    'data-columnas-fijas': '',
   },
   template: `
-    <aside class="sticky top-4 flex min-w-0 flex-col gap-4" data-slot="riel-de-admin">
+    <aside class="relative flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto" data-slot="riel-de-admin">
       <div data-tour="admin-titulo">
         <h1 class="font-display text-xl font-semibold tracking-tight">{{ i18n.t('admin.title') }}</h1>
         <p class="text-xs text-muted-foreground">{{ i18n.t('admin.subtitle') }}</p>
@@ -48,15 +49,15 @@ import { TablaDeUsuariosComponent } from '../../../componentes/tabla-de-usuarios
     </aside>
     @if (fachada.tab() === 'users') {
       <div
-        class="grid min-w-0 grid-cols-[minmax(0,1fr)_22rem_22rem] items-start gap-4"
+        class="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)_22rem_22rem] grid-rows-[minmax(0,1fr)] items-stretch gap-4"
         data-slot="consola-ultra-de-usuarios"
       >
-        <div class="flex min-w-0 flex-col gap-3">
+        <div class="relative flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto">
           <app-barra-de-usuarios />
           <app-tabla-de-usuarios [conOrganizacion]="false" />
         </div>
         <section
-          class="rounded-xl border border-border bg-card p-4"
+          class="relative min-h-0 self-start overflow-y-auto rounded-xl border border-border bg-card p-4"
           [attr.aria-label]="i18n.t('admin.ficha.title')"
           data-slot="ficha-del-usuario"
         >
@@ -67,7 +68,7 @@ import { TablaDeUsuariosComponent } from '../../../componentes/tabla-de-usuarios
           }
         </section>
         <section
-          class="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-4"
+          class="relative flex min-h-0 min-w-0 flex-col gap-2 self-start overflow-y-auto rounded-xl border border-border bg-card p-4"
           [attr.aria-label]="i18n.t('admin.ficha.activity')"
           data-slot="actividad-del-usuario"
         >
@@ -89,7 +90,9 @@ import { TablaDeUsuariosComponent } from '../../../componentes/tabla-de-usuarios
         </section>
       </div>
     } @else {
-      <app-seccion-de-admin />
+      <div class="relative min-h-0 min-w-0 overflow-y-auto" data-slot="zona-de-seccion">
+        <app-seccion-de-admin />
+      </div>
     }
   `,
 })

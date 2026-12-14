@@ -10,20 +10,36 @@ import { PerfilDeUsuarioComponent } from '../../../componentes/perfil-de-usuario
   imports: [DetalleDeSeccionComponent, ListaDeSeccionesComponent, PerfilDeUsuarioComponent, ThemePreviewComponent],
   host: {
     class:
-      'grid min-w-0 grid-cols-[13rem_minmax(0,1fr)] min-[1600px]:grid-cols-[15rem_minmax(0,1fr)_22rem] items-start gap-5',
+      'grid h-full min-h-0 min-w-0 grid-cols-[13rem_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] items-stretch gap-5 min-[1600px]:grid-cols-[15rem_minmax(0,1fr)_22rem]',
     'data-slot': 'preferencias-escritorio',
   },
   template: `
-    <div class="sticky top-4 flex min-w-0 flex-col gap-4">
+    <div class="relative flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto" data-slot="columna-de-secciones">
       <app-perfil-de-usuario [grande]="false" />
       <app-lista-de-secciones [marcarActiva]="true" [conChevron]="false" (elegida)="fachada.seccion.set($event)" />
     </div>
-    <div class="min-w-0" [class.min-[1600px]:col-span-2]="fachada.seccion() !== 'appearance'">
+    <div
+      class="relative flex min-h-0 min-w-0 flex-col gap-5 overflow-y-auto"
+      data-slot="columna-de-detalle"
+      [class.min-[1600px]:col-span-2]="fachada.seccion() !== 'appearance'"
+    >
       <app-detalle-de-seccion [seccion]="fachada.seccion()" />
+      @if (fachada.seccion() === 'appearance') {
+        <aside
+          class="flex min-w-0 flex-col gap-3 min-[1600px]:hidden"
+          data-slot="vista-previa-compacta"
+          [attr.aria-label]="fachada.i18n.t('preferences.preview.label')"
+        >
+          <h2 class="text-xs font-semibold tracking-wide text-muted-foreground">
+            {{ fachada.i18n.t('preferences.preview.label') }}
+          </h2>
+          <div inert aria-hidden="true"><fin-theme-preview [palette]="fachada.paletaActual()" /></div>
+        </aside>
+      }
     </div>
     @if (fachada.seccion() === 'appearance') {
       <aside
-        class="flex min-w-0 flex-col gap-3 col-start-2 min-[1600px]:col-start-auto min-[1600px]:sticky min-[1600px]:top-4"
+        class="relative hidden min-h-0 min-w-0 flex-col gap-3 overflow-y-auto min-[1600px]:flex"
         data-slot="vista-previa-del-tema"
         [attr.aria-label]="fachada.i18n.t('preferences.preview.label')"
       >

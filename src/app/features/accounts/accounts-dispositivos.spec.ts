@@ -206,7 +206,7 @@ describe('Cuentas por dispositivo', () => {
   });
 
   it('escritorio: lista de cuentas, detalle persistente y gráficas con scroll propio', async () => {
-    const { raiz, hay } = await montar('expandido', 'escritorio');
+    const { hay } = await montar('expandido', 'escritorio');
 
     expect(hay('cuentas-escritorio')).toBe(true);
     expect(hay('lista-de-cuentas')).toBe(true);

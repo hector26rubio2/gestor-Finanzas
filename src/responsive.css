@@ -209,3 +209,26 @@ fin-flow-item {
     transition: none;
   }
 }
+
+@keyframes entrada-suave {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-columnas-fijas]
+    :is(
+      [data-slot='zona-detalle'],
+      [data-slot='lectura-persistente'],
+      [data-slot='columna-de-detalle'],
+      [data-slot='columna-central'],
+      [data-slot='lienzo-de-reportes'],
+      [data-slot='zona-de-seccion'],
+      [data-slot='cuerpo-del-calendario'],
+      [data-slot='panel-lateral']
+    )
+    > * {
+    animation: entrada-suave 160ms ease-out;
+  }
+}

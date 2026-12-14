@@ -48,7 +48,7 @@ import { AdminSaveBarComponent } from './componentes/save-bar/admin-save-bar';
         }
       }
     }
-    <app-admin-save-bar class="mt-4" />
+    <app-admin-save-bar class="mt-4 min-[1280px]:mt-0" />
     <fin-confirm-dialog
       [open]="!!fachada.leaving()"
       [title]="i18n.t('admin.leave.title')"

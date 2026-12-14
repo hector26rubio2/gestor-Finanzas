@@ -20,9 +20,14 @@ import { TablaDeUsuariosComponent } from '../../../componentes/tabla-de-usuarios
     SelectorDeOrganizacionComponent,
     TablaDeUsuariosComponent,
   ],
-  host: { class: 'flex min-w-0 flex-col gap-4', 'data-slot': 'admin-escritorio', 'data-page': 'admin' },
+  host: {
+    class: 'flex min-h-0 min-w-0 flex-col gap-4',
+    'data-slot': 'admin-escritorio',
+    'data-page': 'admin',
+    'data-columnas-fijas': '',
+  },
   template: `
-    <header class="flex items-end justify-between gap-6" data-tour="admin-titulo">
+    <header class="flex flex-none items-end justify-between gap-6" data-tour="admin-titulo">
       <div class="min-w-0">
         <h1 class="max-[599.98px]:sr-only font-display text-2xl font-semibold tracking-tight">
           {{ i18n.t('admin.title') }}
@@ -35,7 +40,7 @@ import { TablaDeUsuariosComponent } from '../../../componentes/tabla-de-usuarios
     </header>
     <nav
       finTiraDePestanas
-      class="no-scrollbar flex gap-1 overflow-x-auto"
+      class="no-scrollbar flex flex-none gap-1 overflow-x-auto"
       [attr.aria-label]="i18n.t('admin.title')"
       data-slot="pestanas-de-admin"
     >
@@ -54,13 +59,20 @@ import { TablaDeUsuariosComponent } from '../../../componentes/tabla-de-usuarios
       }
     </nav>
     @if (fachada.tab() === 'users') {
-      <app-barra-de-usuarios />
-      <div class="grid min-w-0 grid-cols-[minmax(0,1fr)_24rem] items-start gap-4" data-slot="consola-de-usuarios">
-        <app-tabla-de-usuarios [conOrganizacion]="false" />
-        <app-panel-de-ficha class="sticky top-4" />
+      <app-barra-de-usuarios class="flex-none" />
+      <div
+        class="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_24rem] grid-rows-[minmax(0,1fr)] items-stretch gap-4"
+        data-slot="consola-de-usuarios"
+      >
+        <div class="relative min-h-0 min-w-0 overflow-y-auto" data-slot="zona-tabla">
+          <app-tabla-de-usuarios [conOrganizacion]="false" />
+        </div>
+        <app-panel-de-ficha class="relative min-h-0 overflow-y-auto" />
       </div>
     } @else {
-      <app-seccion-de-admin />
+      <div class="relative min-h-0 min-w-0 flex-1 overflow-y-auto" data-slot="zona-de-seccion">
+        <app-seccion-de-admin />
+      </div>
     }
   `,
 })

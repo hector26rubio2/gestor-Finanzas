@@ -9,11 +9,12 @@ import { ThemeStudioComponent } from '../../../componentes/theme-studio/theme-st
   selector: 'app-preferences-ultra',
   imports: [DetalleDeSeccionComponent, ListaDeSeccionesComponent, PerfilDeUsuarioComponent, ThemeStudioComponent],
   host: {
-    class: 'grid min-w-0 grid-cols-[16rem_minmax(0,36rem)_minmax(0,1fr)] items-start gap-6',
+    class:
+      'grid h-full min-h-0 min-w-0 grid-cols-[16rem_minmax(0,36rem)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] items-stretch gap-6',
     'data-slot': 'preferencias-ultra',
   },
   template: `
-    <div class="sticky top-4 flex min-w-0 flex-col gap-4">
+    <div class="relative flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto" data-slot="columna-de-secciones">
       <app-perfil-de-usuario [grande]="false" />
       <app-lista-de-secciones
         [marcarActiva]="true"
@@ -22,9 +23,11 @@ import { ThemeStudioComponent } from '../../../componentes/theme-studio/theme-st
         (elegida)="fachada.seccion.set($event)"
       />
     </div>
-    <app-detalle-de-seccion [seccion]="fachada.seccionVisibleEnUltra()" />
+    <div class="relative min-h-0 min-w-0 overflow-y-auto" data-slot="columna-de-detalle">
+      <app-detalle-de-seccion [seccion]="fachada.seccionVisibleEnUltra()" />
+    </div>
     <section
-      class="sticky top-4 flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-5"
+      class="relative flex min-h-0 min-w-0 flex-col gap-3 self-start overflow-y-auto rounded-2xl border border-border bg-card p-5"
       data-slot="estudio-en-vivo"
       [attr.aria-label]="fachada.i18n.t('preferences.studio.title')"
     >
