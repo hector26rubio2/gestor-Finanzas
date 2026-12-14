@@ -13,7 +13,7 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/features/account-form/crear-cuenta-al-vuelo.ts",
+      "file": "src/app/shared/cuenta-al-vuelo/crear-cuenta-al-vuelo.ts",
       "name": "CrearCuentaAlVueloComponent",
       "kind": "Component"
     },
@@ -198,58 +198,53 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/features/movement-form/attribution-field/attribution-field.ts",
+      "file": "src/app/shared/movement-form/attribution-field/attribution-field.ts",
       "name": "MovementAttributionFieldComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/movement-form/category-field/category-field.ts",
+      "file": "src/app/shared/movement-form/category-field/category-field.ts",
       "name": "MovementCategoryFieldComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/movement-form/core-fields/core-fields.ts",
+      "file": "src/app/shared/movement-form/core-fields/core-fields.ts",
       "name": "MovementCoreFieldsComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/movement-form/counterparty-field/counterparty-field.ts",
+      "file": "src/app/shared/movement-form/counterparty-field/counterparty-field.ts",
       "name": "MovementCounterpartyFieldComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/movement-form/currency-fields/currency-fields.ts",
+      "file": "src/app/shared/movement-form/currency-fields/currency-fields.ts",
       "name": "MovementCurrencyFieldsComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/movement-form/financing-fields/financing-fields.ts",
+      "file": "src/app/shared/movement-form/financing-fields/financing-fields.ts",
       "name": "MovementFinancingFieldsComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/movement-form/installment-fields/installment-fields.ts",
+      "file": "src/app/shared/movement-form/installment-fields/installment-fields.ts",
       "name": "MovementInstallmentFieldsComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/movement-form/movement-form.ts",
+      "file": "src/app/shared/movement-form/movement-form.ts",
       "name": "MovementFormComponent",
       "kind": "Component"
     },
     {
-      "file": "src/app/features/movement-form/recurrence-fields/recurrence-fields.ts",
+      "file": "src/app/shared/movement-form/recurrence-fields/recurrence-fields.ts",
       "name": "MovementRecurrenceFieldsComponent",
       "kind": "Component"
     },
     {
       "file": "src/app/features/movements/componentes/tabla-de-movimientos/tabla-de-movimientos.ts",
       "name": "MovimientosTablaComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/movements/dispositivos/movimientos-lista-por-dia.ts",
-      "name": "MovimientosListaPorDiaComponent",
       "kind": "Component"
     },
     {
@@ -355,11 +350,6 @@
     {
       "file": "src/app/features/people/componentes/tabla-de-personas/tabla-de-personas.ts",
       "name": "PersonasTablaComponent",
-      "kind": "Component"
-    },
-    {
-      "file": "src/app/features/people/partes/grafica-de-saldos.ts",
-      "name": "PersonasGraficaComponent",
       "kind": "Component"
     },
     {
@@ -758,7 +748,7 @@
       "kind": "Component"
     },
     {
-      "file": "src/app/pages/admin/componentes/selector-de-organizacion/selector-de-organizacion.ts",
+      "file": "src/app/features/cambiar-organizacion/selector-de-organizacion.ts",
       "name": "SelectorDeOrganizacionComponent",
       "kind": "Component"
     },

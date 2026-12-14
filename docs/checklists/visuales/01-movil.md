@@ -11,7 +11,7 @@ Una casilla marcada significa revisión visual completa del componente en esta f
 - **Primitiva reutilizada:** componente o directiva base; se revisa dentro de las vistas que lo usan. No se migra creando cuatro copias.
 - **Migrar confirmado:** usar este estado únicamente tras encontrar una adaptación insuficiente, con ruta, captura y criterio de aceptación.
 
-Inventario de esta fase: 485 declaraciones (288 componentes y 197 directivas). Se excluyen las composiciones específicas de los otros tres dispositivos. El inventario registra declaraciones existentes, no asegura que todas estén montadas o alcanzables.
+Inventario de esta fase: 483 declaraciones (286 componentes y 197 directivas). Se excluyen las composiciones específicas de los otros tres dispositivos. El inventario registra declaraciones existentes, no asegura que todas estén montadas o alcanzables.
 
 ## Criterio de revisión
 
@@ -71,7 +71,6 @@ Cierre del módulo: Resumen y Explorar aprobados 2026-12-11 (d534d1a…0b44f72).
 ### Movimientos
 
 - [x] [MovimientosHojaFiltrosComponent](../../../src/app/features/movements/vistas/movil/movimientos-hoja-filtros/movimientos-hoja-filtros.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
-- [x] [MovimientosListaPorDiaComponent](../../../src/app/features/movements/dispositivos/movimientos-lista-por-dia.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
 - [x] [MovimientosMovilComponent](../../../src/app/features/movements/vistas/movil/movimientos-movil/movimientos-movil.ts) — Propio implementado. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
 - [x] [MovimientosResumenDelPeriodoComponent](../../../src/app/features/movements/vistas/ultra/movimientos-resumen-del-periodo/movimientos-resumen-del-periodo.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
 - [ ] [MovimientosTablaComponent](../../../src/app/features/movements/componentes/tabla-de-movimientos/tabla-de-movimientos.ts) — Compartido por evaluar. Revisión pendiente.
@@ -82,15 +81,15 @@ Cierre del módulo: lista, detalle, filtros, buscador, vacío y menú «⋯» ap
 
 ### Formulario de movimiento
 
-- [x] [MovementAttributionFieldComponent](../../../src/app/features/movement-form/attribution-field/attribution-field.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
-- [x] [MovementCategoryFieldComponent](../../../src/app/features/movement-form/category-field/category-field.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
-- [x] [MovementCoreFieldsComponent](../../../src/app/features/movement-form/core-fields/core-fields.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
-- [ ] [MovementCounterpartyFieldComponent](../../../src/app/features/movement-form/counterparty-field/counterparty-field.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovementCurrencyFieldsComponent](../../../src/app/features/movement-form/currency-fields/currency-fields.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovementFinancingFieldsComponent](../../../src/app/features/movement-form/financing-fields/financing-fields.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovementInstallmentFieldsComponent](../../../src/app/features/movement-form/installment-fields/installment-fields.ts) — Compartido por evaluar. Revisión pendiente.
-- [x] [MovementFormComponent](../../../src/app/features/movement-form/movement-form.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
-- [x] [MovementRecurrenceFieldsComponent](../../../src/app/features/movement-form/recurrence-fields/recurrence-fields.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
+- [x] [MovementAttributionFieldComponent](../../../src/app/shared/movement-form/attribution-field/attribution-field.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
+- [x] [MovementCategoryFieldComponent](../../../src/app/shared/movement-form/category-field/category-field.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
+- [x] [MovementCoreFieldsComponent](../../../src/app/shared/movement-form/core-fields/core-fields.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
+- [ ] [MovementCounterpartyFieldComponent](../../../src/app/shared/movement-form/counterparty-field/counterparty-field.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MovementCurrencyFieldsComponent](../../../src/app/shared/movement-form/currency-fields/currency-fields.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MovementFinancingFieldsComponent](../../../src/app/shared/movement-form/financing-fields/financing-fields.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MovementInstallmentFieldsComponent](../../../src/app/shared/movement-form/installment-fields/installment-fields.ts) — Compartido por evaluar. Revisión pendiente.
+- [x] [MovementFormComponent](../../../src/app/shared/movement-form/movement-form.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
+- [x] [MovementRecurrenceFieldsComponent](../../../src/app/shared/movement-form/recurrence-fields/recurrence-fields.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (oscuro y arena) y capturas 360-390 claro/oscuro; aprobado por el usuario.
 
 Cierre del módulo: alta de gasto/ingreso aprobada 2026-12-11 (6f82b5c, 5456253). Sin revisar: contraparte, moneda extranjera, financiación y cuotas con datos que los activen.
 
@@ -114,7 +113,7 @@ Cierre del módulo: carrusel único de cuentas y tarjetas con últimos movimient
 ### Formulario de cuenta y tarjeta
 
 - [ ] [AccountFormComponent](../../../src/app/features/account-form/account-form.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CrearCuentaAlVueloComponent](../../../src/app/features/account-form/crear-cuenta-al-vuelo.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [CrearCuentaAlVueloComponent](../../../src/app/shared/cuenta-al-vuelo/crear-cuenta-al-vuelo.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
@@ -139,7 +138,6 @@ Cierre del módulo: mes con semanas del mes, puntos por tipo y leyenda, gesto de
 - [x] [PeopleMovilComponent](../../../src/app/features/people/vistas/movil/people-movil/people-movil.ts) — Propio implementado. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [AvisoOtrasMonedasComponent](../../../src/app/features/people/componentes/aviso-otras-monedas/aviso-otras-monedas.ts) — Compartido por evaluar. Revisión pendiente.
 - [x] [PersonaFichaComponent](../../../src/app/features/people/componentes/ficha-de-persona/ficha-de-persona.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [PersonasGraficaComponent](../../../src/app/features/people/partes/grafica-de-saldos.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [ ] [PersonaHistorialComponent](../../../src/app/features/people/componentes/historial-de-persona/historial-de-persona.ts) — Compartido por evaluar. Revisión pendiente.
 - [x] [IndicadoresDePersonasComponent](../../../src/app/features/people/componentes/indicadores-de-personas/indicadores-de-personas.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [x] [PersonasListaComponent](../../../src/app/features/people/componentes/lista-de-personas/lista-de-personas.ts) — Compartido por evaluar. Revisado 2026-12-11 en 375 px con datos reales (arena) y capturas 360-375 claro/oscuro; aprobado por el usuario.
@@ -242,7 +240,7 @@ Cierre del módulo: sin campana propia, «⋯» marcar todas, insignia en «Sin 
 - [x] [ListaDeMiembrosComponent](../../../src/app/pages/admin/componentes/lista-de-miembros/lista-de-miembros.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [x] [PanelDeFichaComponent](../../../src/app/pages/admin/componentes/panel-de-ficha/panel-de-ficha.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [x] [SeccionDeAdminComponent](../../../src/app/pages/admin/componentes/seccion-de-admin/seccion-de-admin.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
-- [x] [SelectorDeOrganizacionComponent](../../../src/app/pages/admin/componentes/selector-de-organizacion/selector-de-organizacion.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
+- [x] [SelectorDeOrganizacionComponent](../../../src/app/features/cambiar-organizacion/selector-de-organizacion.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [x] [TablaDeUsuariosComponent](../../../src/app/pages/admin/componentes/tabla-de-usuarios/tabla-de-usuarios.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [x] [PermissionPickerComponent](../../../src/app/pages/admin/componentes/permission-picker/permission-picker.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
 - [x] [PermissionSectionsComponent](../../../src/app/pages/admin/componentes/permission-picker/permission-sections.ts) — Compartido por evaluar. Revisado 2026-12-12 en 375 px con datos reales y capturas 360-375 claro/oscuro; aprobado por el usuario.
