@@ -3512,4 +3512,11 @@ export default {
   'command.preview.label': 'Result preview',
   'command.preview.open': 'Press Enter to open.',
   'command.preview.empty': 'Pick a result to see its details.',
+  'compromisos.cuota': 'Installment · {name}',
+  'compromisos.recurrente': '{name}',
+  'compromisos.estado.vencido': 'Overdue',
+  'compromisos.estado.pendiente': 'Due',
+  'compromisos.estado.programado': 'Scheduled',
+  'compromisos.estado.pagado': 'Paid',
+  'compromisos.estado.cerrado': 'Closed',
 } as const;

@@ -3511,4 +3511,11 @@ export default {
   'command.preview.label': 'Prévia do resultado',
   'command.preview.open': 'Pressione Enter para abrir.',
   'command.preview.empty': 'Escolha um resultado para ver o detalhe.',
+  'compromisos.cuota': 'Parcela · {name}',
+  'compromisos.recurrente': '{name}',
+  'compromisos.estado.vencido': 'Vencido',
+  'compromisos.estado.pendiente': 'Pendente',
+  'compromisos.estado.programado': 'Programado',
+  'compromisos.estado.pagado': 'Pago',
+  'compromisos.estado.cerrado': 'Fechado',
 } as const;

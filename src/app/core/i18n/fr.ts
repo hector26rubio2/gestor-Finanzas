@@ -3555,4 +3555,11 @@ export default {
   'command.preview.label': 'Aperçu du résultat',
   'command.preview.open': 'Appuyez sur Entrée pour ouvrir.',
   'command.preview.empty': 'Choisissez un résultat pour voir le détail.',
+  'compromisos.cuota': 'Échéance · {name}',
+  'compromisos.recurrente': '{name}',
+  'compromisos.estado.vencido': 'En retard',
+  'compromisos.estado.pendiente': 'À régler',
+  'compromisos.estado.programado': 'Prévu',
+  'compromisos.estado.pagado': 'Payé',
+  'compromisos.estado.cerrado': 'Clôturé',
 } as const;
