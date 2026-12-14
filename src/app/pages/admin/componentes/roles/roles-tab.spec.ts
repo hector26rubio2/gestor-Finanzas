@@ -60,7 +60,7 @@ function montar() {
   });
   const store = TestBed.inject(AdminStore);
   const comandos = TestBed.inject(AdminCommands);
-  const pestana = TestBed.createComponent(RolesTabComponent).componentInstance;
+  const pestana = TestBed.createComponent(RolesTabComponent).componentInstance.f;
   return { store, comandos, pestana, toast };
 }
 

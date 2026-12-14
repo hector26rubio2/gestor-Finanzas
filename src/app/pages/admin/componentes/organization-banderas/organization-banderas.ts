@@ -1,0 +1,15 @@
+import { Component, inject, input } from '@angular/core';
+import { ApiAdminOrganization } from '@core/api';
+import { AdminFilaInterruptorComponent } from '@pages/admin/componentes/panel/admin-fila-interruptor';
+import { OrganizationSheetFachada } from '@pages/admin/componentes/organizations/organization-sheet.fachada';
+
+@Component({
+  selector: 'app-organization-banderas',
+  imports: [AdminFilaInterruptorComponent],
+  host: { 'data-slot': 'seccion', class: 'flex min-w-0 flex-col gap-2 pt-5' },
+  templateUrl: './organization-banderas.html',
+})
+export class OrganizationBanderasComponent {
+  readonly f = inject(OrganizationSheetFachada);
+  readonly org = input.required<ApiAdminOrganization>();
+}

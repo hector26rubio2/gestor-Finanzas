@@ -3,70 +3,70 @@
 >
   <header class="flex flex-wrap items-end justify-between gap-3 p-4 max-[599.98px]:px-1 max-[599.98px]:pt-1">
     <div>
-      <h2 class="text-base font-semibold">{{ i18n.t('admin.errors.title') }}</h2>
-      <p class="text-sm text-muted-foreground max-[599.98px]:line-clamp-2">{{ i18n.t('admin.errors.subtitle') }}</p>
+      <h2 class="text-base font-semibold">{{ f.i18n.t('admin.errors.title') }}</h2>
+      <p class="text-sm text-muted-foreground max-[599.98px]:line-clamp-2">{{ f.i18n.t('admin.errors.subtitle') }}</p>
     </div>
     <fin-select
       data-tour="admin-errores-estado"
       class="w-52 max-[599.98px]:hidden"
-      [ngModel]="errores.status()"
-      (ngModelChange)="errores.cargar(1, $event)"
-      [options]="statusOptions()"
-      [ariaLabel]="i18n.t('admin.errors.statusFilterAriaLabel')"
+      [ngModel]="f.estado()"
+      (ngModelChange)="f.filtrarPorEstado($event)"
+      [options]="f.statusOptions()"
+      [ariaLabel]="f.i18n.t('admin.errors.statusFilterAriaLabel')"
     />
     <app-admin-barra-movil
       class="basis-full"
-      [activos]="errores.status() ? 1 : 0"
-      (abrirFiltros)="hojaDeFiltros.set(true)"
+      [activos]="f.estado() ? 1 : 0"
+      (abrirFiltros)="f.hojaDeFiltros.set(true)"
     />
-    <fin-hoja [(abierta)]="hojaDeFiltros" [titulo]="i18n.t('admin.filters.sheetTitle')">
+    <fin-hoja [(abierta)]="f.hojaDeFiltros" [titulo]="f.i18n.t('admin.filters.sheetTitle')">
       <div class="grid gap-3">
         <fin-select
-          [ngModel]="errores.status()"
-          (ngModelChange)="errores.cargar(1, $event)"
-          [options]="statusOptions()"
-          [ariaLabel]="i18n.t('admin.errors.statusFilterAriaLabel')"
+          [ngModel]="f.estado()"
+          (ngModelChange)="f.filtrarPorEstado($event)"
+          [options]="f.statusOptions()"
+          [ariaLabel]="f.i18n.t('admin.errors.statusFilterAriaLabel')"
         />
-        <button hlmBtn type="button" class="min-h-11" (click)="hojaDeFiltros.set(false)">
-          {{ i18n.t('admin.filters.done') }}
+        <button hlmBtn type="button" class="min-h-11" (click)="f.hojaDeFiltros.set(false)">
+          {{ f.i18n.t('admin.filters.done') }}
         </button>
       </div>
     </fin-hoja>
   </header>
   <app-admin-lista-movil
-    [filas]="filasMovil()"
-    [cargando]="store.loading() || errores.cargando()"
-    [etiqueta]="i18n.t('admin.errors.title')"
-    (elegida)="abrirError($event)"
+    [filas]="f.filasMovil()"
+    [cargando]="f.cargando()"
+    [etiqueta]="f.i18n.t('admin.errors.title')"
+    (elegida)="f.abrirError($event)"
   />
-  @if (errores.total() > errores.size()) {
+  @if (f.total() > f.size()) {
   <fin-pager
     [compactoEnMovil]="true"
     class="border-t border-border px-1 py-3 min-[600px]:hidden"
-    [page]="errores.page()"
-    [size]="errores.size()"
-    [total]="errores.total()"
-    [summary]="i18n.t('admin.errors.title') + ': ' + errores.total()"
-    (pageChange)="errores.cargar($event)"
+    [page]="f.page()"
+    [size]="f.size()"
+    [total]="f.total()"
+    [summary]="f.i18n.t('admin.errors.title') + ': ' + f.total()"
+    (pageChange)="f.cargarPagina($event)"
   />
   }
   <app-admin-grid
     class="max-[599.98px]:hidden"
-    [cargando]="store.loading() || errores.cargando()"
-    [hayDatos]="errores.items().length > 0"
+    [cargando]="f.cargando()"
+    [hayDatos]="f.items().length > 0"
     [columnas]="5"
   >
     <fin-table
       data-tour="admin-errores"
-      [columns]="columns()"
-      [rows]="rows()"
-      [totalRows]="errores.total()"
-      [remotePage]="errores.page()"
-      [pageSize]="errores.size()"
-      [tableLabel]="i18n.t('admin.errors.title')"
-      (rowSelected)="selected.set($event['raw'])"
-      (pageSizeChange)="errores.size.set($event)"
-      (pageChange)="errores.cargar($event)"
+      [columns]="f.columns()"
+      [rows]="f.rows()"
+      [totalRows]="f.total()"
+      [remotePage]="f.page()"
+      [pageSize]="f.size()"
+      [tableLabel]="f.i18n.t('admin.errors.title')"
+      (rowSelected)="f.selected.set($event['raw'])"
+      (pageSizeChange)="f.fijarTamano($event)"
+      (pageChange)="f.cargarPagina($event)"
     >
       <ng-template finCell="source" let-row>
         <span hlmBadge variant="outline">{{ row.raw.source }}</span>
@@ -77,7 +77,7 @@
             >{{ row.raw.title || row.raw.message }}</b
           >
           <small class="truncate text-xs text-muted-foreground">
-            {{ row.raw.version }} · {{ i18n.t('admin.errors.affectedUsersLabel', { count: row.raw.affectedUsers }) }}
+            {{ row.raw.version }} · {{ f.i18n.t('admin.errors.affectedUsersLabel', { count: row.raw.affectedUsers }) }}
           </small>
         </span>
       </ng-template>
@@ -88,107 +88,4 @@
   </app-admin-grid>
 </section>
 
-<fin-sheet-panel
-  [wide]="true"
-  [open]="!!selectedError()"
-  [title]="i18n.t('admin.errors.drawer.title')"
-  [subtitle]="selectedError()?.fingerprint ?? ''"
-  (closed)="selected.set(null)"
->
-  @if (selectedError(); as error) {
-  <div class="flex min-w-0 flex-col gap-1">
-    <b class="text-sm [overflow-wrap:anywhere]">{{ error.title || error.message }}</b>
-    <small class="text-xs text-muted-foreground [overflow-wrap:anywhere]"
-      >{{ error.source }} · {{ error.version }}</small
-    >
-  </div>
-  @if (error.title) {
-  <pre
-    data-slot="payload"
-    class="max-w-full overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs whitespace-pre-wrap [overflow-wrap:anywhere]"
-  >
-{{ error.message }}</pre>
-  } @if (error.stepsToReproduce) {
-  <section data-slot="seccion" class="flex min-w-0 flex-col gap-1">
-    <h3 class="text-sm font-semibold">{{ i18n.t('admin.errors.drawer.steps') }}</h3>
-    <p class="text-sm [overflow-wrap:anywhere]">{{ error.stepsToReproduce }}</p>
-  </section>
-  } @if (error.hasScreenshot) {
-  <button
-    type="button"
-    class="group relative w-fit overflow-hidden rounded-lg border border-border bg-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-    [attr.aria-label]="i18n.t('admin.errors.drawer.screenshotExpand')"
-    (click)="zoomed.set(true)"
-  >
-    <img
-      class="h-32 w-auto max-w-[16rem] object-cover object-top"
-      [src]="api.screenshotUrl(error.id)"
-      [alt]="i18n.t('admin.errors.drawer.screenshotAlt')"
-    />
-    <span
-      class="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-background/80 py-1 text-xs opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-    >
-      <fin-icon name="search" class="[--icon-size:13px]" /> {{ i18n.t('admin.errors.drawer.screenshotExpand') }}
-    </span>
-  </button>
-  <hlm-dialog [state]="zoomed() ? 'open' : 'closed'" (stateChanged)="onZoomState($event)">
-    <hlm-dialog-content *hlmDialogPortal="let ctx" class="w-[min(96vw,1200px)] max-w-none gap-2 p-3 sm:max-w-none">
-      <h2 hlmDialogTitle class="sr-only">{{ i18n.t('admin.errors.drawer.screenshotAlt') }}</h2>
-      <img
-        class="max-h-[80dvh] w-full rounded-md object-contain"
-        [src]="api.screenshotUrl(error.id)"
-        [alt]="i18n.t('admin.errors.drawer.screenshotAlt')"
-      />
-    </hlm-dialog-content>
-  </hlm-dialog>
-  }
-  <dl
-    data-slot="detalle"
-    class="grid w-full grid-cols-[minmax(6rem,auto)_minmax(0,1fr)] items-baseline gap-x-4 gap-y-3 text-sm"
-  >
-    <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.errors.drawer.occurrences') }}</dt>
-    <dd>{{ error.occurrences }}</dd>
-    <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.errors.drawer.affectedUsers') }}</dt>
-    <dd>{{ error.affectedUsers }}</dd>
-    <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.errors.drawer.lastSeen') }}</dt>
-    <dd class="min-w-0">{{ labels.dateTimeLong(error.lastSeenAt) }}</dd>
-    <dt class="text-xs text-muted-foreground">{{ i18n.t('admin.common.traceId') }}</dt>
-    <dd class="min-w-0">
-      <code class="font-mono text-xs [overflow-wrap:anywhere]"
-        >{{ error.traceId || i18n.t('admin.errors.drawer.traceIdMissing') }}</code
-      >
-    </dd>
-  </dl>
-  @if (error.traceId && caps.allows(P.administracion.auditoria.listar)) {
-  <button hlmBtn variant="outline" type="button" class="min-h-11 self-start" (click)="verAccion(error.traceId)">
-    <fin-icon name="filter" /> {{ i18n.t('admin.errors.drawer.viewAction') }}
-  </button>
-  } @if (error.githubIssueUrl) {
-  <a hlmBtn class="min-h-11 self-start" [href]="error.githubIssueUrl" target="_blank" rel="noopener">
-    {{ i18n.t('admin.errors.drawer.githubLink') }} ↗
-  </a>
-  } @else if (error.title && caps.allows(P.administracion.errores.editar)) {
-  <button
-    hlmBtn
-    variant="outline"
-    type="button"
-    class="min-h-11 self-start"
-    [disabled]="creatingIssue()"
-    (click)="createIssue(error)"
-  >
-    <fin-icon name="flag" /> {{ i18n.t('admin.errors.createIssue') }}
-  </button>
-  }
-  <label class="flex flex-col gap-1.5 text-sm font-medium">
-    {{ i18n.t('admin.errors.drawer.statusLabel') }}
-    <fin-select
-      [ngModel]="error.status"
-      [disabled]="!caps.allows(P.administracion.errores.editar)"
-      [options]="stateOptions()"
-      [ariaLabel]="i18n.t('admin.errors.drawer.statusAriaLabel')"
-      (ngModelChange)="setStatus(error, $event)"
-    />
-  </label>
-  <p class="text-xs text-muted-foreground">{{ i18n.t('admin.errors.drawer.privacyNote') }}</p>
-  }
-</fin-sheet-panel>
+<app-admin-errors-detalle />

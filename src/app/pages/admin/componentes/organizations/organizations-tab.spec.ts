@@ -27,7 +27,7 @@ describe('organizaciones: la moneda base se elige de un catálogo', () => {
 
   afterEach(() => currencyCatalog.set(LOCAL_CURRENCIES));
 
-  const crear = () => TestBed.createComponent(OrganizationsTabComponent).componentInstance;
+  const crear = () => TestBed.createComponent(OrganizationsTabComponent).componentInstance.f;
 
   it('ofrece las monedas que publica el servidor, no un texto libre', () => {
     setCurrencyCatalog([

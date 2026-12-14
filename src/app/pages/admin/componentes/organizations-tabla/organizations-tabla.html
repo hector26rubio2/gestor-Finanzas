@@ -1,0 +1,75 @@
+<app-admin-grid
+  class="max-[599.98px]:hidden"
+  [cargando]="f.cargando()"
+  [hayDatos]="f.hayOrganizaciones()"
+  [columnas]="4"
+>
+  <fin-table
+    [columns]="f.columns()"
+    [rows]="f.rows()"
+    [selectable]="false"
+    [pageSize]="15"
+    [tableLabel]="f.i18n.t('admin.organizations.title')"
+  >
+    <ng-template finCell="organization" let-row>
+      <div class="flex items-center gap-3">
+        <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-primary">
+          <fin-icon name="organization" />
+        </span>
+        <span class="flex min-w-0 flex-col">
+          <b class="text-sm">{{ row.raw.name }}</b>
+          <small class="text-xs text-muted-foreground">{{ row.raw.slug }}</small>
+        </span>
+      </div>
+    </ng-template>
+    <ng-template finCell="default" let-row>
+      @if (f.isDefault(row.raw)) {
+      <span hlmBadge variant="secondary">{{ f.i18n.t('admin.organizations.defaultBadge') }}</span>
+      } @else if (f.canMakeDefault(row.raw)) {
+      <button hlmBtn variant="ghost" size="sm" (click)="f.setDefault(row.raw)">
+        {{ f.i18n.t('admin.organizations.makeDefault') }}
+      </button>
+      }
+    </ng-template>
+    <ng-template finCell="active" let-row>
+      <span class="flex items-center gap-2">
+        @if (f.puedeEditar()) {
+        <hlm-switch
+          [checked]="f.isActive(row.raw)"
+          [disabled]="f.isDefault(row.raw)"
+          [aria-label]="f.i18n.t('admin.organizations.activeToggle', { name: row.raw.name })"
+          (checkedChange)="f.setActive(row.raw, $event)"
+        />
+        }
+        <span class="text-xs text-muted-foreground">{{ row.active }}</span>
+      </span>
+    </ng-template>
+    <ng-template finCell="actions" let-row>
+      <span class="inline-flex items-center gap-2">
+        @if (f.canDelete(row.raw)) {
+        <button
+          hlmBtn
+          variant="ghost"
+          size="icon-sm"
+          type="button"
+          class="text-destructive max-[599.98px]:size-11"
+          [attr.aria-label]="f.i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
+          [attr.title]="f.i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
+          (click)="f.deleting.set(row.raw)"
+        >
+          <fin-icon name="trash" />
+        </button>
+        }
+        <button
+          hlmBtn
+          variant="outline"
+          size="sm"
+          class="flex-none whitespace-nowrap max-[599.98px]:min-h-11"
+          (click)="f.managingId.set(row.raw.id)"
+        >
+          <fin-icon name="edit" /> {{ f.i18n.t('admin.organizations.manage') }}
+        </button>
+      </span>
+    </ng-template>
+  </fin-table>
+</app-admin-grid>

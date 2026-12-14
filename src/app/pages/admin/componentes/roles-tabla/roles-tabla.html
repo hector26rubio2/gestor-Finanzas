@@ -1,0 +1,76 @@
+<app-admin-grid class="max-[599.98px]:hidden" [cargando]="f.cargando()" [hayDatos]="f.hayRoles()" [columnas]="5">
+  <fin-table
+    data-tour="admin-roles"
+    [columns]="f.columns()"
+    [rows]="f.rows()"
+    [selectable]="false"
+    [pageSize]="15"
+    [showFooter]="false"
+    [tableLabel]="f.i18n.t('admin.roles.title')"
+  >
+    <ng-template finCell="role" let-row>
+      <div class="flex items-center gap-3">
+        <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-primary">
+          <fin-icon name="shield" />
+        </span>
+        <span class="flex min-w-0 flex-col">
+          <b class="text-sm">{{ row.raw.name }}</b>
+          <small class="max-w-xs truncate text-xs text-muted-foreground">
+            {{ row.raw.description || f.i18n.t('admin.roles.noDescription') }}
+          </small>
+        </span>
+      </div>
+    </ng-template>
+    <ng-template finCell="permissions" let-row>
+      <div class="flex flex-wrap gap-1.5">
+        @for (recurso of f.resourcesOf(row.raw).slice(0, 2); track recurso) {
+        <span hlmBadge variant="secondary">{{ recurso }}</span>
+        } @if (f.resourcesOf(row.raw).length > 2) {
+        <span hlmBadge variant="outline"
+          >{{ f.i18n.t('admin.roles.moreChip', { count: f.resourcesOf(row.raw).length - 2 }) }}</span
+        >
+        }
+        <span hlmBadge variant="outline"
+          >{{ f.i18n.t('admin.roles.actionsCount', { count: row.raw.permissions.length }) }}</span
+        >
+      </div>
+    </ng-template>
+    <ng-template finCell="active" let-row>
+      <span class="flex items-center gap-2">
+        @if (f.puedeEditar()) {
+        <hlm-switch
+          [checked]="f.isRoleActive(row.raw)"
+          [aria-label]="
+                  f.i18n.t(f.isRoleActive(row.raw) ? 'admin.roles.deactivate' : 'admin.roles.activate') +
+                  ': ' +
+                  row.raw.name
+                "
+          (checkedChange)="f.setRoleActive(row.raw, $event)"
+        />
+        }
+        <span class="text-xs text-muted-foreground">{{ row.active }}</span>
+      </span>
+    </ng-template>
+    <ng-template finCell="actions" let-row>
+      <span class="inline-flex items-center gap-2">
+        @if (f.puedeEditar()) {
+        <button hlmBtn variant="outline" size="sm" (click)="f.editing.set(row.raw)">
+          <fin-icon name="edit" /> {{ f.i18n.t('admin.roles.actions.edit') }}
+        </button>
+        } @if (f.puedeEliminar() && !row.raw.isSystem) {
+        <button
+          hlmBtn
+          variant="destructive"
+          size="icon-sm"
+          [attr.aria-label]="f.i18n.t('admin.roles.deleteAriaLabel') + ': ' + row.raw.name"
+          [disabled]="row.members > 0"
+          [attr.title]="row.members > 0 ? f.i18n.t('admin.roles.inUse', { count: row.members }) : null"
+          (click)="f.pedirBorrado(row.raw)"
+        >
+          <fin-icon name="trash" />
+        </button>
+        }
+      </span>
+    </ng-template>
+  </fin-table>
+</app-admin-grid>

@@ -87,7 +87,7 @@ describe('Administración: organizaciones', () => {
   describe('la lista', () => {
     it('oculta las archivadas hasta que se piden', () => {
       montar();
-      const pestana = TestBed.createComponent(OrganizationsTabComponent).componentInstance;
+      const pestana = TestBed.createComponent(OrganizationsTabComponent).componentInstance.f;
 
       expect(pestana.visibleOrganizations().map((o) => o.id)).toEqual(['o1', 'o2']);
 
@@ -97,7 +97,7 @@ describe('Administración: organizaciones', () => {
 
     it('las filas traen moneda, miembros y marcan la predeterminada', () => {
       montar();
-      const pestana = TestBed.createComponent(OrganizationsTabComponent).componentInstance;
+      const pestana = TestBed.createComponent(OrganizationsTabComponent).componentInstance.f;
 
       const [o1, o2] = pestana.rows();
 
@@ -109,7 +109,7 @@ describe('Administración: organizaciones', () => {
 
     it('solo se borra una organización archivada y no predeterminada', () => {
       const store = montar();
-      const pestana = TestBed.createComponent(OrganizationsTabComponent).componentInstance;
+      const pestana = TestBed.createComponent(OrganizationsTabComponent).componentInstance.f;
       const [o1, o2, o3] = store.organizations();
 
       expect(pestana.canDelete(o1)).toBe(false);
@@ -119,7 +119,7 @@ describe('Administración: organizaciones', () => {
 
     it('solo una organización activa puede ser la predeterminada', () => {
       const store = montar();
-      const pestana = TestBed.createComponent(OrganizationsTabComponent).componentInstance;
+      const pestana = TestBed.createComponent(OrganizationsTabComponent).componentInstance.f;
 
       expect(pestana.canMakeDefault(store.organizations()[1])).toBe(true);
       expect(pestana.canMakeDefault(store.organizations()[2])).toBe(false);
@@ -127,7 +127,7 @@ describe('Administración: organizaciones', () => {
 
     it('sin el permiso de editar no se borra, ni se fija, ni se consolida', () => {
       const store = montar(() => false);
-      const pestana = TestBed.createComponent(OrganizationsTabComponent).componentInstance;
+      const pestana = TestBed.createComponent(OrganizationsTabComponent).componentInstance.f;
 
       expect(pestana.canDelete(store.organizations()[2])).toBe(false);
       expect(pestana.canMakeDefault(store.organizations()[1])).toBe(false);
@@ -137,7 +137,7 @@ describe('Administración: organizaciones', () => {
     it('consolidar mueve a todos a la predeterminada, recarga y avisa cuántos', async () => {
       const store = montar();
       vi.spyOn(store, 'cargar').mockResolvedValue(undefined);
-      const pestana = TestBed.createComponent(OrganizationsTabComponent).componentInstance;
+      const pestana = TestBed.createComponent(OrganizationsTabComponent).componentInstance.f;
 
       expect(pestana.canConsolidate()).toBe(true);
       await pestana.consolidate();
@@ -149,7 +149,7 @@ describe('Administración: organizaciones', () => {
 
     it('borrar una archivada la quita de la lista', async () => {
       const store = montar();
-      const pestana = TestBed.createComponent(OrganizationsTabComponent).componentInstance;
+      const pestana = TestBed.createComponent(OrganizationsTabComponent).componentInstance.f;
       pestana.deleting.set(store.organizations()[2]);
 
       await pestana.confirmDelete();
@@ -164,7 +164,7 @@ describe('Administración: organizaciones', () => {
       const fixture = TestBed.createComponent(OrganizationSheetComponent);
       fixture.componentRef.setInput('organization', store.organizations().find((o) => o.id === id) ?? null);
       fixture.detectChanges();
-      return fixture.componentInstance;
+      return fixture.componentInstance.f;
     }
 
     afterEach(() => vi.useRealTimers());

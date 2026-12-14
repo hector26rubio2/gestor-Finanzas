@@ -43,7 +43,7 @@ function montar(puedeEditar = true) {
   permisos.catalog.set(CATALOGO);
   const fixture = TestBed.createComponent(PermissionCatalogComponent);
   fixture.detectChanges();
-  return { permisos, catalogo: fixture.componentInstance, fixture };
+  return { permisos, catalogo: fixture.componentInstance.f, fixture };
 }
 
 describe('Administración: catálogo de capacidades', () => {

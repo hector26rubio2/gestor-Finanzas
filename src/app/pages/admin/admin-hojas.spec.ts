@@ -263,7 +263,7 @@ describe('hoja de organización', () => {
 
   it('el buscador filtra los miembros por nombre o correo', async () => {
     const r = await conOrganizacion();
-    (r.component as OrganizationSheetComponent).memberSearch.set('miembro7@');
+    (r.component as OrganizationSheetComponent).f.memberSearch.set('miembro7@');
     await abrir(r);
     const filas = cuerpo().querySelectorAll('[data-slot=lista-miembros] [data-slot=fila-miembro]');
     expect(filas.length).toBe(1);
@@ -330,7 +330,7 @@ describe('detalles de auditoría y errores', () => {
 
   it('el detalle de auditoría es un dl en grilla de dos columnas y el payload tiene scroll propio', async () => {
     const r = montar(AuditTabComponent);
-    r.component.selected.set(evento);
+    r.component.f.selected.set(evento);
     await abrir(r);
     const dl = cuerpo().querySelector<HTMLElement>('dl')!;
     expect(dl.className).toContain('grid-cols-[');
@@ -344,7 +344,7 @@ describe('detalles de auditoría y errores', () => {
   it('el detalle de errores es un dl en grilla y el mensaje va en bloque monoespaciado', async () => {
     const r = montar(ErrorsTabComponent);
     r.fixture.debugElement.injector.get(AdminErrorsStore).items.set([falla]);
-    r.component.selected.set(falla);
+    r.component.f.selected.set(falla);
     await abrir(r);
     const dl = cuerpo().querySelector<HTMLElement>('dl')!;
     expect(dl.className).toContain('grid-cols-[');

@@ -145,7 +145,11 @@ describe('Administración móvil: lista plana en vez de tabla', () => {
 
     it(`${nombre}: tocar la fila abre la hoja`, () => {
       const r = montar(componente);
-      const instancia = r.fixture.componentInstance as unknown as Record<string, () => unknown>;
+      const raizDeEstado = r.fixture.componentInstance as unknown as { f?: Record<string, () => unknown> } & Record<
+        string,
+        () => unknown
+      >;
+      const instancia = raizDeEstado.f ?? raizDeEstado;
       expect(instancia[senal]()).toBeFalsy();
       filaMovil(raiz(r)).click();
       r.cambios();
@@ -181,7 +185,7 @@ describe('Administración móvil: filtros en hoja', () => {
 
   it('auditoría: el contador de filtros activos aparece en el botón', () => {
     const r = montar(AuditTabComponent);
-    r.fixture.componentInstance.action.set('user.update');
+    r.fixture.componentInstance.f.action.set('user.update');
     r.cambios();
     const boton = raiz(r).querySelector('[data-slot=abrir-filtros]')!;
     expect(boton.querySelector('[data-slot=contador-filtros]')?.textContent?.trim()).toBe('1');

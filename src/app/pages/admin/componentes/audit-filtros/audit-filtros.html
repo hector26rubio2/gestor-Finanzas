@@ -1,0 +1,84 @@
+@if (variante() === 'rejilla') {
+<div
+  data-tour="admin-auditoria-filtros"
+  class="grid gap-3 max-[599.98px]:hidden sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-6"
+>
+  <fin-select
+    [ngModel]="f.action()"
+    (ngModelChange)="f.update('action', $event)"
+    [options]="f.actionOptions()"
+    [ariaLabel]="f.i18n.t('admin.audit.actionFilterAriaLabel')"
+  />
+  <fin-select
+    [ngModel]="f.entityType()"
+    (ngModelChange)="f.update('entityType', $event)"
+    [options]="f.entityOptions()"
+    [ariaLabel]="f.i18n.t('admin.audit.entityFilterAriaLabel')"
+  />
+  <fin-select
+    [ngModel]="f.actor()"
+    (ngModelChange)="f.update('actor', $event)"
+    [options]="f.actorOptions()"
+    [ariaLabel]="f.i18n.t('admin.audit.actorFilterAriaLabel')"
+  />
+  <fin-select
+    [ngModel]="f.affected()"
+    (ngModelChange)="f.update('affected', $event)"
+    [options]="f.affectedOptions()"
+    [ariaLabel]="f.i18n.t('admin.audit.affectedFilterAriaLabel')"
+  />
+  <label hlmLabel class="flex items-start flex-col gap-1">
+    <span class="text-xs text-muted-foreground">{{ f.i18n.t('admin.audit.from') }}</span>
+    <fin-date-field [ngModel]="f.from()" (ngModelChange)="f.update('from', $event)" />
+  </label>
+  <label hlmLabel class="flex items-start flex-col gap-1">
+    <span class="text-xs text-muted-foreground">{{ f.i18n.t('admin.audit.to') }}</span>
+    <fin-date-field [ngModel]="f.to()" (ngModelChange)="f.update('to', $event)" />
+  </label>
+</div>
+} @else {
+<div class="grid gap-3">
+  <fin-select
+    [ngModel]="f.action()"
+    (ngModelChange)="f.update('action', $event)"
+    [options]="f.actionOptions()"
+    [ariaLabel]="f.i18n.t('admin.audit.actionFilterAriaLabel')"
+  />
+  <fin-select
+    [ngModel]="f.entityType()"
+    (ngModelChange)="f.update('entityType', $event)"
+    [options]="f.entityOptions()"
+    [ariaLabel]="f.i18n.t('admin.audit.entityFilterAriaLabel')"
+  />
+  <fin-select
+    [ngModel]="f.actor()"
+    (ngModelChange)="f.update('actor', $event)"
+    [options]="f.actorOptions()"
+    [ariaLabel]="f.i18n.t('admin.audit.actorFilterAriaLabel')"
+  />
+  <fin-select
+    [ngModel]="f.affected()"
+    (ngModelChange)="f.update('affected', $event)"
+    [options]="f.affectedOptions()"
+    [ariaLabel]="f.i18n.t('admin.audit.affectedFilterAriaLabel')"
+  />
+  <div class="grid grid-cols-2 gap-3">
+    <label hlmLabel class="flex flex-col items-start gap-1">
+      <span class="text-xs text-muted-foreground">{{ f.i18n.t('admin.audit.from') }}</span>
+      <fin-date-field [ngModel]="f.from()" (ngModelChange)="f.update('from', $event)" />
+    </label>
+    <label hlmLabel class="flex flex-col items-start gap-1">
+      <span class="text-xs text-muted-foreground">{{ f.i18n.t('admin.audit.to') }}</span>
+      <fin-date-field [ngModel]="f.to()" (ngModelChange)="f.update('to', $event)" />
+    </label>
+  </div>
+  <div class="grid grid-cols-2 gap-2">
+    <button hlmBtn variant="outline" type="button" class="min-h-11" (click)="f.clear()">
+      {{ f.i18n.t('admin.audit.clearFilters') }}
+    </button>
+    <button hlmBtn type="button" class="min-h-11" (click)="f.hojaDeFiltros.set(false)">
+      {{ f.i18n.t('admin.filters.done') }}
+    </button>
+  </div>
+</div>
+}

@@ -3,9 +3,8 @@ import { HlmSwitch } from '@spartan-ng/helm/switch';
 import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon';
 import { AdminLabels } from '@pages/admin/admin-labels';
-import { AdminStore } from '@pages/admin/admin.store';
-import { AdminFlagsStore } from '@pages/admin/stores/admin-flags.store';
 import { BulkChange, PermissionGroup, PermissionPickerComponent } from './permission-picker';
+import { PermissionSectionsFachada } from './permission-sections.fachada';
 
 export const RESOURCE_FEATURE: Readonly<Record<string, string>> = {
   dashboard: 'dashboard',
@@ -23,6 +22,7 @@ export const RESOURCE_FEATURE: Readonly<Record<string, string>> = {
 @Component({
   selector: 'app-permission-sections',
   imports: [HlmSwitch, IconComponent, PermissionPickerComponent],
+  providers: [PermissionSectionsFachada],
   host: { class: 'flex min-w-0 flex-col gap-3' },
   template: `
     <div class="flex min-w-0 flex-col divide-y divide-border">
@@ -68,8 +68,7 @@ export const RESOURCE_FEATURE: Readonly<Record<string, string>> = {
 export class PermissionSectionsComponent {
   readonly i18n = inject(I18nService);
   readonly labels = inject(AdminLabels);
-  private readonly store = inject(AdminStore);
-  readonly banderas = inject(AdminFlagsStore);
+  private readonly fachada = inject(PermissionSectionsFachada);
 
   readonly groups = input.required<readonly PermissionGroup[]>();
   readonly checked = input.required<(code: string) => boolean>();
@@ -83,9 +82,7 @@ export class PermissionSectionsComponent {
   private readonly opened = signal<ReadonlySet<string>>(new Set());
 
   private readonly disabledFeatures = computed(() => {
-    const organizationId = this.organizationId();
-    const flags = organizationId ? this.banderas.organizationFlagsOf(organizationId) : undefined;
-    return new Set((flags ?? []).filter((flag) => !flag.isEnabled).map((flag) => flag.key));
+    return this.fachada.funcionesDeshabilitadas(this.organizationId());
   });
 
   readonly visibleGroups = computed(() =>
@@ -99,7 +96,7 @@ export class PermissionSectionsComponent {
   constructor() {
     effect(() => {
       const organizationId = this.organizationId();
-      if (organizationId) untracked(() => void this.banderas.cargarBanderasDe(organizationId));
+      if (organizationId) untracked(() => this.fachada.cargarDe(organizationId));
     });
   }
 

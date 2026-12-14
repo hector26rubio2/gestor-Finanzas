@@ -1,0 +1,13 @@
+<label hlmLabel class="flex flex-col items-start gap-1.5">
+  {{ f.i18n.t('admin.organizations.drawer.nameLabel') }}
+  <input hlmInput class="min-h-11 w-full" [ngModel]="f.name()" (ngModelChange)="f.name.set($event)" />
+</label>
+<button
+  hlmBtn
+  variant="outline"
+  class="min-h-11 w-full min-[600px]:w-auto min-[600px]:self-start"
+  [disabled]="!f.nameChanged() || f.renaming()"
+  (click)="f.rename(org())"
+>
+  <fin-icon name="check" /> {{ f.i18n.t('admin.organizations.saveName') }}
+</button>

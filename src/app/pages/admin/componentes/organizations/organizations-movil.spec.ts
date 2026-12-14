@@ -71,7 +71,7 @@ describe('Administración: organizaciones en móvil', () => {
 
   it('el contador de filtros cuenta las archivadas activas', () => {
     const r = montar();
-    r.component.showArchived.set(true);
+    r.component.f.showArchived.set(true);
     r.cambios();
     const contador = raiz(r).querySelector('[data-slot=acciones-movil] [data-slot=contador-filtros]');
     expect(contador?.textContent?.trim()).toBe('1');

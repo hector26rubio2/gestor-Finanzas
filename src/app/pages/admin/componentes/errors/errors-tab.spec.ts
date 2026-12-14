@@ -55,7 +55,7 @@ function montar(permite: (c: string) => boolean = () => true) {
     ],
   });
   const errores = TestBed.inject(AdminErrorsStore);
-  const pestana = TestBed.createComponent(ErrorsTabComponent).componentInstance;
+  const pestana = TestBed.createComponent(ErrorsTabComponent).componentInstance.f;
   return { errores, pestana, store: TestBed.inject(AdminStore) };
 }
 

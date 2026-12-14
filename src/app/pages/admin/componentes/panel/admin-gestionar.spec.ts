@@ -65,7 +65,7 @@ describe('Administración: botón Gestionar', () => {
 
   it('el borrado de una organización también mide 44 px en móvil', () => {
     const { fixture, cambios } = montar(OrganizationsTabComponent);
-    fixture.componentInstance.showArchived.set(true);
+    fixture.componentInstance.f.showArchived.set(true);
     cambios();
     const borrar = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button.text-destructive');
     expect(borrar).not.toBeNull();

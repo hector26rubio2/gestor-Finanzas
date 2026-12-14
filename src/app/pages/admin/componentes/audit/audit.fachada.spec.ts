@@ -5,7 +5,7 @@ import type { ApiAuditEvent } from '@core/api';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminAuditStore } from '@pages/admin/stores/admin-audit.store';
-import { AuditTabComponent } from './audit-tab';
+import { AuditFachada } from './audit.fachada';
 
 const evento = (cambios: Partial<ApiAuditEvent> = {}): ApiAuditEvent =>
   ({
@@ -52,7 +52,7 @@ function montar(eventos: ApiAuditEvent[] = [evento()]) {
       { provide: AdminStore, useValue: admin },
     ],
   });
-  const componente = TestBed.runInInjectionContext(() => new AuditTabComponent());
+  const componente = TestBed.runInInjectionContext(() => new AuditFachada());
   return { componente, cargar };
 }
 

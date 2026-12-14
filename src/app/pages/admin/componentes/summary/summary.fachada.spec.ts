@@ -11,6 +11,7 @@ import { AdminErrorsStore } from '@pages/admin/stores/admin-errors.store';
 import { AdminFlagsStore } from '@pages/admin/stores/admin-flags.store';
 import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.store';
 import { SummaryTabComponent } from './summary-tab';
+import { SummaryFachada } from './summary.fachada';
 
 const usuario = (id: string, parcial: Partial<ApiAdminUser> = {}): ApiAdminUser => ({
   id,
@@ -62,11 +63,11 @@ function montar(extra: (Provider | EnvironmentProviders)[] = []) {
     ],
   });
   const store = TestBed.inject(AdminStore);
-  const resumen = TestBed.runInInjectionContext(() => new SummaryTabComponent());
+  const resumen = TestBed.runInInjectionContext(() => new SummaryFachada());
   return { store, resumen };
 }
 
-const tarjeta = (resumen: SummaryTabComponent, indice: number) => resumen.kpis()[indice];
+const tarjeta = (resumen: SummaryFachada, indice: number) => resumen.kpis()[indice];
 
 describe('Administración: el resumen refleja los números', () => {
   it('usuarios activos sobre el total', () => {

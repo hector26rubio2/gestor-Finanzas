@@ -1,0 +1,25 @@
+@if (f.traceId(); as trace) {
+<div class="flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-accent px-3 py-2 text-sm">
+  <fin-icon name="filter" />
+  <span>{{ f.i18n.t('admin.audit.trace.filtering', { trace: trace.slice(0, 12) }) }}</span>
+  <button hlmBtn variant="ghost" size="sm" class="ms-auto" (click)="f.filterByTrace('')">
+    <fin-icon name="close" /> {{ f.i18n.t('admin.audit.trace.remove') }}
+  </button>
+  <p class="basis-full text-xs text-muted-foreground">
+    {{ f.i18n.t('admin.audit.trace.summary', { events: f.total(), errors: f.erroresDeLaAccion().length, }) }}
+  </p>
+  @if (f.erroresDeLaAccion().length) {
+  <ul class="grid basis-full gap-1.5">
+    @for (error of f.erroresDeLaAccion(); track error.id) {
+    <li class="flex items-start gap-2 rounded-md border border-destructive/30 bg-background px-2.5 py-1.5">
+      <span hlmBadge variant="destructive" class="flex-none">{{ error.source }}</span>
+      <span class="line-clamp-2 min-w-0 flex-1 text-xs [overflow-wrap:anywhere]"
+        >{{ error.title || error.message }}</span
+      >
+      <small class="flex-none text-xs text-muted-foreground">{{ f.labels.dateTimeLong(error.lastSeenAt) }}</small>
+    </li>
+    }
+  </ul>
+  }
+</div>
+}

@@ -1,0 +1,19 @@
+<div data-slot="permisos-efectivos" class="flex min-w-0 flex-col gap-4">
+  @for (group of f.effectiveGroups(); track group.name) {
+  <div data-slot="permiso-seccion" class="flex min-w-0 flex-col">
+    <h4 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+      {{ f.labels.resource(group.name) }}
+    </h4>
+    <ul class="divide-y divide-border">
+      @for (permission of group.items; track permission.code) {
+      <li class="flex min-h-11 items-start gap-2 py-2 text-sm" [attr.title]="permission.code">
+        <fin-icon name="check" class="mt-0.5 shrink-0 text-success [--icon-size:14px]" />
+        <span class="min-w-0 [overflow-wrap:anywhere]">{{ permission.description }}</span>
+      </li>
+      }
+    </ul>
+  </div>
+  } @empty {
+  <p class="text-xs text-muted-foreground">{{ f.i18n.t('admin.users.drawer.effectiveEmpty') }}</p>
+  }
+</div>
