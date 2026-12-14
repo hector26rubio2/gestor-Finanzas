@@ -102,6 +102,7 @@ export class AdminFlagsStore {
       ? candidatas.find((f) => !f.userId && f.organizationId === organizationId)
       : undefined;
     const global = candidatas.find((f) => !f.userId && !f.organizationId);
+    if (organizationId && key === 'import' && !deOrganizacion && !propia) return false;
     return (propia ?? deOrganizacion ?? global)?.isEnabled ?? false;
   }
 

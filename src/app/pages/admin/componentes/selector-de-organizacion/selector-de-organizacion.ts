@@ -20,7 +20,9 @@ import { AdminFachada } from '@pages/admin/admin.fachada';
             (change)="fachada.organizacionId.set($any($event.target).value)"
           >
             @for (organizacion of fachada.organizations(); track organizacion.id) {
-              <option [value]="organizacion.id">{{ organizacion.name }}</option>
+              <option [value]="organizacion.id" [selected]="organizacion.id === fachada.organizacionActual()?.id">
+                {{ organizacion.name }}
+              </option>
             }
           </select>
         </span>
@@ -41,7 +43,9 @@ import { AdminFachada } from '@pages/admin/admin.fachada';
             (change)="fachada.organizacionId.set($any($event.target).value)"
           >
             @for (organizacion of fachada.organizations(); track organizacion.id) {
-              <option [value]="organizacion.id">{{ organizacion.name }}</option>
+              <option [value]="organizacion.id" [selected]="organizacion.id === fachada.organizacionActual()?.id">
+                {{ organizacion.name }}
+              </option>
             }
           </select>
           <fin-icon name="chevronDown" />

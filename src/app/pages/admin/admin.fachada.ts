@@ -41,7 +41,7 @@ export class AdminFachada {
   readonly saving = this.store.saving;
 
   readonly leaving = signal<((allowed: boolean) => void) | null>(null);
-  readonly organizacionId = signal('');
+  readonly organizacionId = this.store.organizacionId;
   readonly seccionAbierta = signal(false);
   readonly busqueda = signal('');
   readonly filtroRol = signal('');
@@ -50,12 +50,7 @@ export class AdminFachada {
   readonly actividad = signal<readonly ApiAuditEvent[]>([]);
   private temporizador: ReturnType<typeof setTimeout> | null = null;
 
-  readonly organizacionActual = computed(
-    () =>
-      this.store.organizations().find((organizacion) => organizacion.id === this.organizacionId()) ??
-      this.store.organizations()[0] ??
-      null,
-  );
+  readonly organizacionActual = this.store.organizacionActual;
 
   readonly miembrosDeOrganizacion = computed(() => {
     const id = this.organizacionActual()?.id;

@@ -7,6 +7,9 @@ import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { RemoteBootstrap } from '@core/session';
 import { AppStore } from '@core/state';
 import { sesionDe } from '@testing/sesion-de-prueba';
+import { seccionesPermitidas } from '../../shell/secciones-permitidas';
+import { AdminFlagsStore } from './stores/admin-flags.store';
+import { FlagsFachada } from './componentes/flags/flags.fachada';
 import { AdminFachada } from './admin.fachada';
 import { ADMIN_STORE_PROVIDERS } from './admin.providers';
 import { AdminStore } from './admin.store';
@@ -43,6 +46,7 @@ describe('fachada de administración', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
+        FlagsFachada,
         { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
         ...ADMIN_STORE_PROVIDERS,
         AdminFachada,
@@ -73,6 +77,39 @@ describe('fachada de administración', () => {
     ] as never);
     return TestBed.inject(AdminFachada);
   }
+
+  it('Funcionalidades comienza en la organización de la sesión y comparte la selección administrativa', () => {
+    const app = TestBed.inject(AppStore);
+    app.organization.set({ id: 'o2', name: 'Oficina' });
+    const admin = sembrar();
+    const flags = TestBed.inject(FlagsFachada);
+    expect(flags.organizationId()).toBe('o2');
+    admin.organizacionId.set('o1');
+    expect(flags.organizationId()).toBe('o1');
+    flags.selectedOrganizationId.set('o2');
+    expect(admin.organizacionActual()?.id).toBe('o2');
+    expect(app.organization()?.id).toBe('o2');
+  });
+
+  it('muestra Carga histórica en Funcionalidades y el menú solo con bandera efectiva y permiso', () => {
+    const app = TestBed.inject(AppStore);
+    const store = TestBed.inject(AdminFlagsStore);
+    const flags = TestBed.inject(FlagsFachada);
+    const menu = TestBed.runInInjectionContext(() => seccionesPermitidas());
+    const visible = () => menu().some((item) => item.path === 'import');
+    store.flags.set([
+      { key: 'import', isEnabled: true, organizationId: null, userId: null, updatedAt: '2026-01-01T00:00:00Z' },
+    ]);
+    expect(flags.paginaActual().some((row) => row.key === 'import')).toBe(true);
+    expect(flags.flagValue('import', 'o2', null)).toBe(false);
+    app.featureFlagsLoaded.set(true);
+    app.featureFlags.set({ import: true });
+    expect(visible()).toBe(false);
+    app.user.set(sesionDe().conCapacidad(P.importacion.ver).construir());
+    expect(visible()).toBe(true);
+    app.featureFlags.set({ import: false });
+    expect(visible()).toBe(false);
+  });
 
   it('lista solo los miembros de la organización elegida', () => {
     const fachada = sembrar();

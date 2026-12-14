@@ -142,6 +142,18 @@
   }
 }
 
+/* Mantener el foco de teclado sin mostrar una barra de edición en el control. */
+:is(hlm-switch, hlm-checkbox, [role='switch'], [role='checkbox'], [role='radio']),
+:is(hlm-switch, hlm-checkbox, [role='switch'], [role='checkbox'], [role='radio'])
+  :not(input, textarea, [contenteditable='true']) {
+  caret-color: transparent;
+  user-select: none;
+}
+:is(hlm-switch, hlm-checkbox) [role]:not(:disabled):not([aria-disabled='true']),
+:is(hlm-switch, hlm-checkbox) [role]:not(:disabled):not([aria-disabled='true']) [data-slot='switch-thumb'] {
+  cursor: pointer;
+}
+
 /* El botón de Spartan expone el estado real del interruptor. */
 hlm-switch button[role='switch'][data-size='default'] {
   display: inline-flex;

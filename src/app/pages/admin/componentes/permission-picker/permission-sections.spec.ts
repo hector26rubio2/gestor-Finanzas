@@ -17,7 +17,10 @@ function montar() {
   TestBed.configureTestingModule({
     providers: [
       FlagsFachada,
-      { provide: AdminStore, useValue: { organizations: signal([]) } },
+      {
+        provide: AdminStore,
+        useValue: { organizations: signal([]), organizacionId: signal(''), organizacionActual: signal(null) },
+      },
       { provide: AdminFlagsStore, useValue: flags },
       { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
     ],

@@ -53,6 +53,12 @@ export class AdminStore {
   readonly rolesOrganizationFilter = signal('');
   private readonly rolesByOrganization = signal<Readonly<Record<string, readonly ApiAdminRole[]>>>({});
   readonly organizations = signal<readonly ApiAdminOrganization[]>([]);
+  readonly organizacionId = signal('');
+  readonly organizacionActual = computed<ApiAdminOrganization | null>(() => {
+    const id = this.organizacionId() || this.app.organization()?.id;
+    const disponibles = this.organizations();
+    return disponibles.find((org) => org.id === id) ?? disponibles[0] ?? null;
+  });
   private readonly membersByOrganization = signal<Readonly<Record<string, readonly ApiOrganizationMember[]>>>({});
 
   readonly loading = signal(false);

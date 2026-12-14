@@ -19,13 +19,13 @@ export class FlagsFachada {
   readonly pagina = signal(1);
   readonly hojaDeFiltros = signal(false);
   readonly esqueleto = [0, 1, 2, 3, 4];
-  readonly tamano = 10;
-  readonly selectedOrganizationId = signal('');
+  readonly tamano = 25;
+  readonly selectedOrganizationId = this.store.organizacionId;
 
   readonly cargando = this.store.loading;
   readonly hayBanderas = computed(() => this.banderas.flags().length > 0);
   readonly organizationOptions = computed<readonly UiOption[]>(() => this.store.organizationOptions());
-  readonly organizationId = computed(() => this.selectedOrganizationId() || this.store.organizations()[0]?.id || '');
+  readonly organizationId = computed(() => this.store.organizacionActual()?.id || '');
   readonly canEdit = computed(() => this.caps.allows(P.administracion.banderas.editar));
   readonly organizationName = computed(
     () => this.store.organizations().find((org) => org.id === this.organizationId())?.name ?? '',
@@ -43,7 +43,8 @@ export class FlagsFachada {
             .normalize('NFD')
             .replace(/\p{M}/gu, '')
             .includes(term),
-      );
+      )
+      .sort((a, b) => this.labels.feature(a.key).localeCompare(this.labels.feature(b.key)));
   });
 
   readonly paginaActual = computed(() => {
