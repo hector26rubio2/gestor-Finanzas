@@ -3,6 +3,7 @@ export const API_ROUTES = {
   organizationMembers: '/api/v1/organization/members',
   logout: '/api/v1/auth/logout',
   me: '/api/v1/me',
+  meImport: '/api/v1/me/import',
   meExport: '/api/v1/me/export',
   authMethods: '/api/v1/auth/methods',
   passwordLogin: '/api/v1/auth/login',

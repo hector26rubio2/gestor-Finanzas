@@ -325,7 +325,7 @@ export class MovementsFachada {
       });
     });
     this.headerActions.exportMovements.set(() => this.exportMovements());
-    this.headerActions.importMovements.set(() => this.importarAbierto.set(true));
+    this.headerActions.importMovements.set(() => this.abrirImportar());
     inject(DestroyRef).onDestroy(() => this.alDestruir());
   }
 
@@ -509,13 +509,22 @@ export class MovementsFachada {
     );
     this.store.toast.set(this.i18n.t('movements.exportToast', { count: filas.length }));
   }
+  puedeImportar(): boolean {
+    return (
+      this.can(P.movimientos.crear) &&
+      this.can(P.importacion.ver) &&
+      this.can(P.importacion.archivos) &&
+      this.can(P.importacion.previsualizar)
+    );
+  }
   abrirImportar(): void {
+    if (!this.puedeImportar()) return;
     this.importarAbierto.set(true);
   }
   accionDeCabecera(): AccionDeCabecera | null {
     const t = (clave: string) => this.i18n.t(clave);
     const candidatas: (OpcionDeCabecera | false)[] = [
-      this.can(P.movimientos.crear) && {
+      this.puedeImportar() && {
         icono: 'upload',
         etiqueta: t('workspace.actions.importCsv'),
         ejecutar: () => this.abrirImportar(),

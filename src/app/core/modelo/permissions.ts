@@ -114,6 +114,13 @@ export const P = {
     ver: 'notificaciones.ver',
     editar: 'notificaciones.editar',
   },
+  importacion: {
+    ver: 'importacion.ver',
+    archivos: 'importacion.archivos.crear',
+    manual: 'importacion.manual.crear',
+    pegar: 'importacion.pegar.crear',
+    previsualizar: 'importacion.previsualizacion.ver',
+  },
   preferencias: {
     ver: 'preferencias.ver',
     editar: 'preferencias.editar',

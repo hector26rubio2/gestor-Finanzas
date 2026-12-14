@@ -24,6 +24,7 @@ const paginasConMeta = [
   'people',
   'portfolio',
   'planning',
+  'import',
   'reports',
   'notifications',
   'admin',

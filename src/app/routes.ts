@@ -51,6 +51,7 @@ const workspaceFeatureLoader: Record<string, () => Promise<Type<unknown>>> = {
   people: () => import('@features/people/people-tab').then((m) => m.PeopleTabComponent),
   portfolio: () => import('@features/portfolio/portfolio-tab').then((m) => m.PortfolioTabComponent),
   planning: () => import('@features/planning/planning-tab').then((m) => m.PlanningTabComponent),
+  import: () => import('@features/importacion/carga').then((m) => m.CargaComponent),
   reports: () => import('@features/reports/reports-tab').then((m) => m.ReportsTabComponent),
   notifications: () => import('@features/notifications/notifications-tab').then((m) => m.NotificationsTabComponent),
   settings: () => import('@features/preferences/preferences-tab').then((m) => m.PreferencesTabComponent),

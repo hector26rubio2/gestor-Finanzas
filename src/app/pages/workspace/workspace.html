@@ -78,7 +78,7 @@
       >
         <fin-icon name="download" /> {{ i18n.t('workspace.actions.exportCsv') }}
       </button>
-      } @if (page() === 'movements' && can(P.movimientos.crear)) {
+      } @if (page() === 'movements' && can(P.movimientos.crear) && can(P.importacion.ver) && can(P.importacion.archivos) && can(P.importacion.previsualizar)) {
       <button hlmBtn variant="outline" size="lg" (click)="importMovements()">
         <fin-icon name="upload" /> {{ i18n.t('workspace.actions.importCsv') }}
       </button>

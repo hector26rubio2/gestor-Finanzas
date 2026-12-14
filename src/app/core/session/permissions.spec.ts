@@ -24,13 +24,14 @@ describe('permisos granulares', () => {
       people: P.personas.ver,
       portfolio: P.patrimonio.ver,
       planning: P.planificacion.ver,
+      import: P.importacion.ver,
       reports: P.reportes.ver,
       notifications: P.notificaciones.ver,
       admin: P.administracion.ver,
       settings: P.preferencias.ver,
     };
 
-    expect(navigation).toHaveLength(11);
+    expect(navigation).toHaveLength(12);
     for (const entrada of navigation) {
       expect(entrada.capability).toBe(esperado[entrada.path]);
       expect(entrada.capability.endsWith('.ver')).toBe(true);

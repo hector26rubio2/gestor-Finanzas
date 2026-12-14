@@ -556,6 +556,13 @@ const RECETAS: readonly RecetaDeGuia[] = [
     ],
   },
   {
+    id: 'carga',
+    categoria: 'carga',
+    ruta: 'import',
+    permiso: P.importacion.ver,
+    pasos: [paso('modo', 'carga-modo'), paso('datos', 'carga-datos'), paso('fin', 'carga-fin')],
+  },
+  {
     id: 'reportes-resumen',
     categoria: 'reportes',
     ruta: 'reports',

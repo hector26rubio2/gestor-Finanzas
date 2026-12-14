@@ -41,7 +41,7 @@ import { MovementsFachada } from './movements.fachada';
         }
       }
     }
-    @if (fachada.importarAbierto()) {
+    @if (fachada.importarAbierto() && fachada.puedeImportar()) {
       <fin-importar-movimientos (cerrado)="fachada.importarAbierto.set(false)" />
     }
   `,

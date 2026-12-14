@@ -1,0 +1,175 @@
+@if (acceso()) {
+<div class="layout">
+  <section data-tour="carga-datos">
+    <h2>Preparar datos</h2>
+    <fieldset [disabled]="ocupado()">
+      <div data-tour="carga-modo" class="bar">
+        @for(m of disponibles();track m.id){
+        <button [attr.aria-pressed]="modo===m.id" [disabled]="editando()!==null" (click)="modo=m.id">
+          {{m.nombre}}
+        </button>
+        }@empty{
+        <p>Solicita acceso a una modalidad de carga.</p>
+        }
+      </div>
+      @if(modo && tipos().length){
+      <label
+        >{{modo==='manual'?'Tipo de registro':'Tipo de tabla · CSV o Excel'}}
+        <select [disabled]="editando()!==null" [(ngModel)]="tipo" (ngModelChange)="fila={}">
+          @for(k of tipos();track k){
+          <option [value]="k">{{nombre(k)}}</option>
+          }
+        </select></label
+      >
+      @if(modo==='manual'){
+      <form #form="ngForm" (ngSubmit)="form.valid && agregarEntrada()">
+        <div class="fields">
+          @for(k of keys(campos());track tipo+k){ @let c=campos()[k]; @let
+          requerido=esquema()[tipo].items?.required?.includes(k)??false;
+          <label
+            >{{nombre(k)}} {{requerido?'*':''}} @if(c.enum||c.type==='boolean'){
+            <select [name]="k" [(ngModel)]="fila[k]" [required]="requerido">
+              <option value="">Elegir</option>
+              @for(v of c.enum??['true','false'];track v){
+              <option [value]="v">{{v}}</option>
+              }
+            </select>
+            }@else if(c.type==='array'){
+            <textarea [name]="k" [(ngModel)]="fila[k]" placeholder="Lista JSON [ ]"></textarea>
+            }@else{
+            <input
+              [attr.list]="c['x-ref'] && preview() ? 'refs-'+k : null"
+              [type]="c.format==='date'?'date':'text'"
+              [name]="k"
+              [required]="requerido"
+              [(ngModel)]="fila[k]"
+              [placeholder]="c['x-ref']?'Referencia de '+nombre(c['x-ref']!):k"
+            />
+            @if(c['x-ref'] && preview()){
+            <datalist [id]="'refs-'+k">
+              @for(r of referencias(c['x-ref']!);track $index){
+              <option [value]="r['ref']">{{r['name']}}</option>
+              }
+            </datalist>
+            } }
+          </label>
+          }
+        </div>
+        <button class="primary" [disabled]="!form.valid">
+          {{editando()===null?'Agregar registro':'Guardar cambios'}}
+        </button>
+        @if(editando()!==null){<button type="button" (click)="cancelar()">Cancelar edición</button>}
+      </form>
+      }@else{
+      <p>
+        El JSON v1 puede incluir todas las colecciones. Para tablas usa la primera fila como encabezado y la columna ref
+        para relacionar registros.
+      </p>
+      <details>
+        <summary>Columnas para {{nombre(tipo)}}</summary>
+        <button type="button" (click)="plantilla()">Descargar plantilla CSV</button>
+        <code>{{keys(campos()).join(';')}}</code>
+      </details>
+      @if(modo==='archivo'){
+      <label class="file"
+        >Archivo JSON o CSV · máximo 10 MB<input #file type="file" accept=".json,.csv,.tsv" (change)="archivo(file)"
+      /></label>
+      }@else{
+      <textarea
+        rows="6"
+        aria-label="Datos para pegar"
+        placeholder="Pega JSON, CSV o celdas de Excel"
+        [(ngModel)]="texto"
+      ></textarea>
+      <button class="primary" [disabled]="!texto.trim()" (click)="agregarEntrada()">Agregar datos</button>
+      } } } @else if(modo){<button (click)="iniciar()">Consultar formato</button>}
+    </fieldset>
+  </section>
+  <aside data-tour="carga-fin">
+    <h2>Resumen de carga</h2>
+    <strong>{{lotes().length}} lotes agregados</strong>
+    <p>Solo se guardarán los lotes agregados. El borrador se pierde al salir.</p>
+    @if(puedeEditar()){
+    <div class="list">
+      @for(l of lotes();track l;let i=$index){ @if(l.modo==='manual'){
+      <button [disabled]="ocupado()" (click)="editar(i)">Editar lote {{i+1}} · {{nombre(keys(l.datos)[1])}}</button>
+      } }
+    </div>
+    } @if(lotes().length && editando()===null){
+    <div class="bar">
+      <button [disabled]="ocupado()" (click)="actualizar(lotes().slice(0,-1))">Quitar último</button
+      ><button [disabled]="ocupado()" (click)="limpiar()">Vaciar</button>
+    </div>
+    @if(preview()){
+    <button class="primary" [disabled]="ocupado()" (click)="enviar(true)">Previsualizar</button>
+    }@else{
+    <p>La importación se validará al confirmar. Tu perfil no permite previsualizarla.</p>
+    }
+    <button class="primary" [disabled]="ocupado()||(preview()&&!plan()?.puedeConfirmar)" (click)="enviar(false)">
+      Confirmar importación
+    </button>
+    } @if(ocupado()){
+    <p role="status">Procesando…</p>
+    } @if(mensaje()){
+    <p role="alert">{{mensaje()}}</p>
+    } @if(resultado()){<strong role="status">{{resultado()}}</strong>}
+  </aside>
+  @if(preview() && plan();as p){
+  <section class="full">
+    <h2>Previsualización</h2>
+    <div class="bar">@for(t of entries(p.totales);track t[0]){<strong>{{nombre(t[0])}} · {{t[1]}}</strong>}</div>
+    @if(p.aplicadoAntes){
+    <p>Esta carga ya se aplicó el {{p.aplicadoAntes}}.</p>
+    } @if(p.truncado){
+    <p>El servidor limitó el detalle de la vista.</p>
+    } @for(e of p.errores;track $index){
+    <p role="alert">{{e.ruta}} · {{e.mensaje}}</p>
+    }
+  </section>
+  <section>
+    <h2>Registros</h2>
+    <select aria-label="Filtrar por estado" [ngModel]="filtro()" (ngModelChange)="filtro.set($event); pagina.set(0)">
+      <option value="">Todos los estados</option>
+      @for(v of ['nuevo','enlaza','duplicado','error','sinPermiso'];track v){
+      <option [value]="v">{{v}}</option>
+      }
+    </select>
+    <div class="list">
+      @for(r of filas();track $index){
+      <button [attr.aria-pressed]="seleccionado()===r.ref" (click)="seleccionado.set(r.ref)">
+        {{r.etiqueta}} · {{nombre(r.coleccion)}} <small>{{r.estado}} {{r.permisoFaltante}}</small>
+      </button>
+      }
+    </div>
+    <div class="bar">
+      <button [disabled]="!pagina()" (click)="pagina.set(pagina()-1)">Anterior</button>
+      <p>Página {{pagina()+1}} · {{registros().length}} registros</p>
+      <button [disabled]="(pagina()+1)*100>=registros().length" (click)="pagina.set(pagina()+1)">Siguiente</button>
+    </div>
+  </section>
+  <aside>
+    @if(nodo();as n){
+    <h2>{{n.etiqueta}}</h2>
+    @if(n.saldoHoy!==null||n.saldoDespues!==null){<strong
+      >Saldo actual {{n.saldoHoy??'—'}} → {{n.saldoDespues??'—'}} {{n.moneda}}</strong
+    >}
+    <p>Entradas {{n.entra}} · Salidas {{n.sale}}</p>
+    <h3>Relaciones</h3>
+    @for(e of enlaces();track $index){<button (click)="seleccionado.set(e.desde===n.ref?e.hacia:e.desde)">
+      {{e.desde}} → {{e.hacia}} · {{e.tipo}} {{e.monto}} {{e.moneda}}</button
+    >}
+    <h3>Movimientos</h3>
+    @for(m of movimientos();track $index){
+    <p>
+      {{m.fecha}} · {{m.descripcion||m.clase}} · {{m.contraparte}} {{m.sentido}} {{m.monto}} {{m.moneda}}
+      @if(m.saldoPendiente){ · Pendiente {{m.saldoPendiente}} }
+    </p>
+    } }@else{
+    <p>Sin relaciones para este registro.</p>
+    }
+  </aside>
+  }
+</div>
+} @else {
+<p role="status">Cambió tu sesión o tu acceso. Vuelve a abrir Carga histórica.</p>
+}

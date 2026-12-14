@@ -1,0 +1,99 @@
+import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { of } from 'rxjs';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { API_TRANSPORT, ApiRequest } from '@core/http/api-http-client';
+import { RemoteBootstrap } from '@core/session/remote-bootstrap';
+import { AppStore } from '@core/state/store';
+import { P } from '@core/modelo/permissions';
+import { CargaComponent } from './carga';
+import { leer, unir } from './borrador';
+const p = P.importacion;
+async function montar(permisos: string[]) {
+  const user = signal({ id: 'u', capabilities: permisos });
+  const request = vi.fn((r: ApiRequest) =>
+    of(
+      r.method === 'GET'
+        ? { properties: { people: { items: { properties: { ref: {}, name: {} } } } } }
+        : r.path.endsWith('/preview')
+          ? {
+              puedeConfirmar: true,
+              registros: [],
+              errores: [],
+              totales: { nuevos: 1 },
+              grafo: { nodos: [], enlaces: [] },
+              detalles: [],
+            }
+          : { creados: 1, enlazados: 0, omitidos: 0 },
+    ),
+  );
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: AppStore, useValue: { user, organization: signal(null) } },
+      { provide: RemoteBootstrap, useValue: { initialize: vi.fn() } },
+      { provide: API_TRANSPORT, useValue: { request } },
+    ],
+  });
+  const f = TestBed.createComponent(CargaComponent);
+  await f.whenStable();
+  f.detectChanges();
+  return { f, c: f.componentInstance, request, user };
+}
+describe('Carga histórica', () => {
+  afterEach(() => vi.restoreAllMocks());
+  it('sin acceso al módulo no consulta siquiera el esquema', async () => {
+    const { request, c } = await montar([p.manual, p.previsualizar]);
+    expect(request).not.toHaveBeenCalled();
+    expect(c.disponibles()).toHaveLength(0);
+  });
+  it('confirma directamente sin consultar ni mostrar el plan', async () => {
+    const { c, request, f } = await montar([p.ver, p.pegar]);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    c.texto = 'ref\tname\na\tAna';
+    c.agregarEntrada();
+    f.detectChanges();
+    expect(f.nativeElement.textContent).not.toContain('Previsualizar');
+    expect(f.nativeElement.textContent).not.toContain('Ana');
+    await c.enviar(true);
+    expect(request).toHaveBeenCalledTimes(1);
+    await c.enviar(false);
+    expect(request).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        params: { modalidad: 'pegar' },
+        body: { schemaVersion: 1, people: [{ ref: 'a', name: 'Ana' }] },
+      }),
+    );
+    expect(c.lotes()).toHaveLength(0);
+  });
+  it('invalida el plan al modificar lotes y limpia al cambiar permisos', async () => {
+    const { c, user, request, f } = await montar([p.ver, p.manual, p.archivos, p.previsualizar]);
+    c.agregar('archivo', leer('ref;name\na;"Ana; María"', 'people', c.campos()));
+    c.modo = 'manual';
+    c.fila = { ref: 'b', name: 'Luis' };
+    c.agregarEntrada();
+    await c.enviar(true);
+    f.detectChanges();
+    expect(request).toHaveBeenLastCalledWith(expect.objectContaining({ params: { modalidad: 'archivo,manual' } }));
+    expect(c.plan()?.puedeConfirmar).toBe(true);
+    c.editar(1);
+    expect(c.plan()).toBeNull();
+    c.fila['name'] = 'Luisa';
+    c.agregarEntrada();
+    expect(c.doc()['people']).toEqual([
+      { ref: 'a', name: 'Ana; María' },
+      { ref: 'b', name: 'Luisa' },
+    ]);
+    c.actualizar(c.lotes().slice(0, 1));
+    expect(c.plan()).toBeNull();
+    await c.enviar(true);
+    user.set({ id: 'u', capabilities: [p.ver, p.archivos] });
+    f.detectChanges();
+    expect(c.plan()).toBeNull();
+    expect(c.lotes()).toHaveLength(0);
+  });
+  it('rechaza columnas desconocidas, filas incompletas y documentos incompatibles', () => {
+    expect(() => leer('ref,x\na,b', 'people', { ref: {} })).toThrow();
+    expect(() => leer('ref,name\na', 'people', { ref: {}, name: {} })).toThrow();
+    expect(() => unir([{ modo: 'archivo', datos: { schemaVersion: 2 } }], ['people'])).toThrow();
+  });
+});

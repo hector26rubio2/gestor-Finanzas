@@ -8,6 +8,7 @@ export const navigation = [
   { path: 'people', label: 'Personas y deudas', icon: 'people', group: 'money', capability: P.personas.ver },
   { path: 'portfolio', label: 'Patrimonio', icon: 'portfolio', group: 'money', capability: P.patrimonio.ver },
   { path: 'planning', label: 'Planificación', icon: 'planning', group: 'analysis', capability: P.planificacion.ver },
+  { path: 'import', label: 'Carga histórica', icon: 'upload', group: 'money', capability: P.importacion.ver },
   { path: 'reports', label: 'Reportes', icon: 'reports', group: 'analysis', capability: P.reportes.ver },
   {
     path: 'notifications',
