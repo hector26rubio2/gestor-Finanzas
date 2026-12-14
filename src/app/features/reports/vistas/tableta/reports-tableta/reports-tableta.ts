@@ -59,20 +59,26 @@ import { ReportesTabletaFiltrosComponent } from '../reportes-tableta-filtros/rep
       <div
         class="grid min-w-0 items-start gap-5"
         [class]="
-          horizontal() ? 'grid-cols-[15rem_minmax(0,1fr)] min-[1180px]:grid-cols-[17rem_minmax(0,1fr)]' : 'grid-cols-1'
+          horizontal()
+            ? 'min-h-0 flex-1 grid-cols-[15rem_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] min-[1180px]:grid-cols-[17rem_minmax(0,1fr)]'
+            : 'grid-cols-1'
         "
         [attr.data-orientacion]="orientacion()"
       >
         @if (horizontal()) {
           <aside
-            class="sticky top-4 min-w-0 rounded-card bg-card p-3 shadow-card"
+            class="sticky top-4 max-h-full min-w-0 overflow-y-auto rounded-card bg-card p-3 shadow-card"
             data-slot="filtros-laterales"
             [attr.aria-label]="i18n.t('movements.filters.title')"
           >
             <app-reportes-tableta-filtros />
           </aside>
         }
-        <div class="grid min-w-0 content-start gap-5" data-slot="lienzo-de-reportes">
+        <div
+          class="grid min-w-0 content-start gap-5"
+          [class]="horizontal() ? 'relative h-full min-h-0 overflow-y-auto' : ''"
+          data-slot="lienzo-de-reportes"
+        >
           @if (f.cargando() && !f.reportMovements().length) {
             <fin-skeleton tipo="kpi" [filas]="4" />
             <fin-skeleton tipo="grafica" />
@@ -108,10 +114,19 @@ import { ReportesTabletaFiltrosComponent } from '../reportes-tableta-filtros/rep
         </div>
       </div>
     } @else {
-      <fin-seccion-explorador />
+      <fin-seccion-explorador
+        class="block"
+        [class.min-h-0]="horizontal()"
+        [class.flex-1]="horizontal()"
+        [class.overflow-y-auto]="horizontal()"
+      />
     }
   `,
-  host: { class: 'grid min-w-0 gap-5 pb-4', 'data-slot': 'reportes-tableta' },
+  host: {
+    class: 'min-w-0',
+    '[class]': "horizontal() ? 'flex min-h-0 flex-1 flex-col gap-5' : 'grid gap-5 pb-4'",
+    'data-slot': 'reportes-tableta',
+  },
 })
 export class ReportsTabletaComponent {
   protected readonly f = inject(ReportsFachada);
