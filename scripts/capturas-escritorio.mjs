@@ -6,7 +6,7 @@ const base = process.env.UI_TEST_URL ?? 'http://127.0.0.1:4300';
 const destino = process.env.CAPTURAS_DIR ?? new URL('../artifacts/escritorio/', import.meta.url).pathname.slice(1);
 const rutas = (
   process.env.RUTAS ??
-  'dashboard,movements,accounts,calendar,people,portfolio,planning,reports,notifications,preferences,admin'
+  'dashboard,movements,accounts,calendar,people,portfolio,planning,reports,notifications,settings,admin'
 ).split(',');
 const tamanos = (process.env.TAMANOS ?? '1440x900,2560x1440').split(',').map((t) => t.split('x').map(Number));
 const tema = process.env.TEMA ?? 'light';

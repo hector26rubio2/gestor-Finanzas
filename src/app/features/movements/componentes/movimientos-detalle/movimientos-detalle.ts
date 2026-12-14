@@ -7,10 +7,10 @@ import { IconoDeMovimientoComponent, claseDeMovimiento, colorDeImporte, tipoDeMo
 import { ChipEstadoComponent } from '@ui/chips';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { IconComponent } from '@ui/icon/icon';
-import { MovementsFachada } from '../../../movements.fachada';
+import { MovementsFachada } from '../../movements.fachada';
 
 @Component({
-  selector: 'app-movimientos-tableta-detalle',
+  selector: 'app-movimientos-detalle',
   imports: [HlmButton, ChipEstadoComponent, ConfirmDialogComponent, IconComponent, IconoDeMovimientoComponent],
   host: { class: 'flex min-h-0 flex-col', 'data-slot': 'tableta-detalle' },
   template: `
@@ -109,7 +109,7 @@ import { MovementsFachada } from '../../../movements.fachada';
     />
   `,
 })
-export class MovimientosTabletaDetalleComponent {
+export class MovimientosDetalleComponent {
   protected readonly f = inject(MovementsFachada);
   protected readonly P = P;
   readonly movimiento = input.required<Movement>();

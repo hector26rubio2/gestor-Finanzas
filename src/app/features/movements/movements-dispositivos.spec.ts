@@ -260,11 +260,12 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelectorAll('[role="option"]').length).toBeLessThan(antes);
   });
 
-  it('escritorio: barra de herramientas con selector de periodo y tabla densa con chips de estado', async () => {
+  it('escritorio: columna de filtros fija a la izquierda y tabla densa con chips de estado', async () => {
     const { raiz } = await montarMovimientos('expandido');
     expect(raiz.querySelector('[data-slot="movimientos-escritorio"]')).not.toBeNull();
     expect(raiz.querySelector('table')).not.toBeNull();
-    expect(raiz.querySelector('[data-slot="barra-de-herramientas"] fin-selector-periodo')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="zona-filtros"] fin-selector-periodo')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="barra-de-herramientas"] fin-selector-periodo')).toBeNull();
     expect(raiz.querySelectorAll('[data-slot="chip-estado"]').length).toBeGreaterThan(0);
     expect(raiz.querySelector('[data-slot="lista-por-dia"]')).toBeNull();
     expect(raiz.querySelector('[data-slot="panel-derecho"]')).toBeNull();

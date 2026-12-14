@@ -20,7 +20,7 @@
     data-slot="zona-filtros"
     [attr.aria-label]="f.i18n.t('movements.filters.title')"
   >
-    <app-movimientos-tableta-filtros />
+    <app-movimientos-filtros />
   </aside>
   <nav
     class="relative max-h-full self-start overflow-y-auto rounded-card bg-card py-2 shadow-card min-[1180px]:hidden"
@@ -31,7 +31,7 @@
   </nav>
   <div class="flex h-full min-h-0 min-w-0 flex-col gap-4" data-slot="zona-lista">
     <div class="flex flex-none items-center gap-2"><ng-container [ngTemplateOutlet]="busqueda" /></div>
-    <app-movimientos-tableta-lista
+    <app-movimientos-lista
       class="relative -m-1 min-h-0 flex-1 overflow-y-auto p-1"
       [seleccionado]="f.seleccionado()"
       (seleccionar)="f.elegir($event)"
@@ -44,9 +44,9 @@
     [attr.aria-label]="f.i18n.t('movements.tablet.detail.label')"
   >
     @if (f.movimientoElegido(); as movimiento) {
-    <app-movimientos-tableta-detalle [movimiento]="movimiento" (cerrar)="f.cerrarPanel()" />
+    <app-movimientos-detalle [movimiento]="movimiento" (cerrar)="f.cerrarPanel()" />
     } @else {
-    <app-movimientos-tableta-resumen />
+    <app-movimientos-resumen />
     }
   </section>
 </div>
@@ -100,7 +100,7 @@
         class="max-h-[min(36rem,calc(100dvh-8rem))] w-[min(20rem,calc(100vw-1.5rem))] overflow-y-auto p-3"
         [attr.aria-label]="f.i18n.t('movements.filters.title')"
       >
-        <app-movimientos-tableta-filtros />
+        <app-movimientos-filtros />
       </div>
     </hlm-popover>
   </div>
@@ -120,7 +120,7 @@
       (valueChange)="f.elegirPeriodo($event)"
     />
   </div>
-  <app-movimientos-tableta-lista [seleccionado]="f.seleccionado()" (seleccionar)="f.elegir($event)" />
+  <app-movimientos-lista [seleccionado]="f.seleccionado()" (seleccionar)="f.elegir($event)" />
   @if (f.movimientoElegido(); as movimiento) {
   <div
     class="fixed inset-0 z-40 bg-foreground/30"
@@ -136,7 +136,7 @@
     [attr.aria-label]="f.i18n.t('movements.tablet.detail.label')"
     (keydown.escape)="f.cerrarPanel()"
   >
-    <app-movimientos-tableta-detalle [movimiento]="movimiento" [conCierre]="true" (cerrar)="f.cerrarPanel()" />
+    <app-movimientos-detalle [movimiento]="movimiento" [conCierre]="true" (cerrar)="f.cerrarPanel()" />
   </section>
   }
 </div>

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CeldaDescripcionComponent, CeldaImporteComponent } from '@shared/movements';
 import { ChipEstadoComponent } from '@ui/chips';
@@ -28,4 +28,5 @@ import { MovementsFachada } from '../../movements.fachada';
 })
 export class MovimientosTablaComponent {
   protected readonly f = inject(MovementsFachada);
+  readonly conFiltros = input(true);
 }

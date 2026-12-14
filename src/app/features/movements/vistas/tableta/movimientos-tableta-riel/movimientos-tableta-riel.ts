@@ -3,7 +3,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { IconComponent, IconName } from '@ui/icon';
 import { MovementsFachada } from '../../../movements.fachada';
-import { MovimientosTabletaFiltrosComponent } from '../movimientos-tableta-filtros/movimientos-tableta-filtros';
+import { MovimientosFiltrosComponent } from '../../../componentes/movimientos-filtros/movimientos-filtros';
 import { SeccionDeFiltros } from '../../../dominio/seleccion-de-lista';
 
 interface BotonDeRiel {
@@ -15,7 +15,7 @@ interface BotonDeRiel {
 
 @Component({
   selector: 'app-movimientos-tableta-riel',
-  imports: [HlmButton, HlmPopoverImports, IconComponent, MovimientosTabletaFiltrosComponent],
+  imports: [HlmButton, HlmPopoverImports, IconComponent, MovimientosFiltrosComponent],
   host: { class: 'flex flex-col items-center gap-2', 'data-slot': 'tableta-filtros-riel' },
   template: `
     @for (boton of botones(); track boton.seccion) {
@@ -45,7 +45,7 @@ interface BotonDeRiel {
           class="max-h-[min(30rem,calc(100dvh-8rem))] w-[min(18rem,calc(100vw-1.5rem))] overflow-y-auto p-3"
           [attr.aria-label]="boton.etiqueta"
         >
-          <app-movimientos-tableta-filtros [seccion]="boton.seccion" />
+          <app-movimientos-filtros [seccion]="boton.seccion" />
         </div>
       </hlm-popover>
     }

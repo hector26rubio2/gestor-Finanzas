@@ -5,13 +5,13 @@ import { IconoDeMovimientoComponent, claseDeMovimiento, colorDeImporte, tipoDeMo
 import { ChipEstadoComponent } from '@ui/chips';
 import { PagerComponent } from '@ui/pager';
 import { SkeletonComponent } from '@ui/skeleton';
-import { MovementsFachada } from '../../../movements.fachada';
-import { TeclaDeLista, idDespuesDeTecla } from '../../../dominio/seleccion-de-lista';
+import { MovementsFachada } from '../../movements.fachada';
+import { TeclaDeLista, idDespuesDeTecla } from '../../dominio/seleccion-de-lista';
 
 const TECLAS_DE_LISTA: readonly string[] = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
 
 @Component({
-  selector: 'app-movimientos-tableta-lista',
+  selector: 'app-movimientos-lista',
   imports: [ChipEstadoComponent, IconoDeMovimientoComponent, PagerComponent, SkeletonComponent],
   host: { class: '@container relative block min-w-0', 'data-slot': 'tableta-lista' },
   template: `
@@ -101,7 +101,7 @@ const TECLAS_DE_LISTA: readonly string[] = ['ArrowUp', 'ArrowDown', 'Home', 'End
     </section>
   `,
 })
-export class MovimientosTabletaListaComponent {
+export class MovimientosListaComponent {
   protected readonly f = inject(MovementsFachada);
   readonly seleccionado = input<string | null>(null);
   readonly seleccionar = output<string | null>();

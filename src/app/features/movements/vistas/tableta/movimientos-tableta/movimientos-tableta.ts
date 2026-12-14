@@ -7,11 +7,11 @@ import { IconComponent } from '@ui/icon/icon';
 import { SearchFieldComponent } from '@ui/search-field';
 import { SegmentedComponent } from '@ui/segmented/segmented';
 import { MovementsFachada, enfocarBusquedaSiPiden } from '../../../movements.fachada';
-import { MovimientosTabletaDetalleComponent } from '../movimientos-tableta-detalle/movimientos-tableta-detalle';
-import { MovimientosTabletaFiltrosComponent } from '../movimientos-tableta-filtros/movimientos-tableta-filtros';
-import { MovimientosTabletaListaComponent } from '../movimientos-tableta-lista/movimientos-tableta-lista';
+import { MovimientosDetalleComponent } from '../../../componentes/movimientos-detalle/movimientos-detalle';
+import { MovimientosFiltrosComponent } from '../../../componentes/movimientos-filtros/movimientos-filtros';
+import { MovimientosListaComponent } from '../../../componentes/movimientos-lista/movimientos-lista';
 import { MovimientosTabletaRielComponent } from '../movimientos-tableta-riel/movimientos-tableta-riel';
-import { MovimientosTabletaResumenComponent } from '../movimientos-tableta-resumen/movimientos-tableta-resumen';
+import { MovimientosResumenComponent } from '../../../componentes/movimientos-resumen/movimientos-resumen';
 
 @Component({
   selector: 'app-movimientos-tableta',
@@ -22,10 +22,10 @@ import { MovimientosTabletaResumenComponent } from '../movimientos-tableta-resum
     IconComponent,
     SearchFieldComponent,
     SegmentedComponent,
-    MovimientosTabletaDetalleComponent,
-    MovimientosTabletaFiltrosComponent,
-    MovimientosTabletaListaComponent,
-    MovimientosTabletaResumenComponent,
+    MovimientosDetalleComponent,
+    MovimientosFiltrosComponent,
+    MovimientosListaComponent,
+    MovimientosResumenComponent,
     MovimientosTabletaRielComponent,
   ],
   templateUrl: './movimientos-tableta.html',
