@@ -10,7 +10,7 @@ import { IconComponent, IconName } from '@ui/icon/icon';
     'data-slot': 'panel-derecho',
     '[attr.aria-label]': 'etiqueta()',
     class:
-      'hidden min-w-0 flex-col gap-4 self-start ultra:sticky ultra:top-20 ultra:flex ultra:w-[22rem] ultra:shrink-0',
+      'hidden min-h-0 min-w-0 flex-col gap-4 self-stretch overflow-y-auto ultra:flex ultra:w-[22rem] ultra:shrink-0',
   },
   template: `<ng-content />`,
 })

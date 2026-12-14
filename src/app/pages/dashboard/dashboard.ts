@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { Pantalla } from '@ui/pantalla';
 import { SkeletonComponent } from '@ui/skeleton';
 import { DashboardFachada } from './dashboard.fachada';
@@ -17,7 +17,11 @@ import { DashboardPeriodo } from './periodo/dashboard-periodo';
     InicioEscritorioComponent,
     InicioUltraComponent,
   ],
-  host: { class: 'block w-full min-w-0', 'data-page': 'dashboard' },
+  host: {
+    class: 'block w-full min-w-0',
+    'data-page': 'dashboard',
+    '[attr.data-columnas-fijas]': 'columnasFijas() ? "" : null',
+  },
   template: `
     @switch (pantalla.dispositivo()) {
       @case ('movil') {
@@ -51,5 +55,6 @@ import { DashboardPeriodo } from './periodo/dashboard-periodo';
 })
 export class DashboardComponent {
   readonly pantalla = inject(Pantalla);
+  readonly columnasFijas = computed(() => ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()));
   readonly fachada = inject(DashboardFachada);
 }

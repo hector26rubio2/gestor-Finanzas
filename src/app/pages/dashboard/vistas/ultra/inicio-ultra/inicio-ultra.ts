@@ -52,7 +52,7 @@ import { CategoryListComponent } from '../../../widgets/category-list/category-l
     SelectorPeriodoComponent,
     SkeletonComponent,
   ],
-  host: { class: 'block min-w-0', 'data-slot': 'inicio-ultra' },
+  host: { class: 'block h-full min-h-0 min-w-0', 'data-slot': 'inicio-ultra' },
   templateUrl: './inicio-ultra.html',
 })
 export class InicioUltraComponent {

@@ -95,6 +95,9 @@ export class WorkspaceComponent {
   readonly tabletaApaisada = computed(
     () => this.pantalla.dispositivo() === 'tableta' && this.pantalla.orientacion() === 'horizontal',
   );
+  readonly columnasFijas = computed(
+    () => this.tabletaApaisada() || ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
+  );
   readonly page = computed(() => this.route.snapshot.url[0]?.path ?? 'movements');
   readonly accionesEnCabecera = computed(() => paginasConAccionesEnCabecera.includes(this.page()));
   readonly meta = computed(() => {
