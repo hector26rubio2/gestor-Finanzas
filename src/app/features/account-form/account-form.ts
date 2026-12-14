@@ -45,7 +45,7 @@ import { AsyncActionService } from '@core/utils';
 import { baseCurrency, isForeignCurrency, opcionesDeMoneda, textoDeTasa } from '@core/utils/money';
 import { mensualDesdeAnual } from '@core/utils/tasas';
 import { type DatosDeCuenta, esquemaDeCuenta } from './account-form.schema';
-import { permisoParaTipoDeCuenta } from './propuesta-de-cuenta';
+import { permisoParaTipoDeCuenta } from '@shared/cuenta-al-vuelo/propuesta-de-cuenta';
 
 export function permisoParaEditarCuenta(tipo: AccountViewType): string {
   return tipo === 'credit' ? P.cuentas.tarjetas.editar : P.cuentas.editar;

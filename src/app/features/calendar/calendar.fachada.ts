@@ -7,7 +7,7 @@ import { P } from '@core/modelo';
 import { CAPABILITIES, AppStore, montoConSigno, type Account, type Movement, type TipoDeEntidad } from '@core/state';
 import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { I18nService } from '@core/i18n';
-import { chipDeFecha } from '@features/movement-form/chips-de-fecha';
+import { chipDeFecha } from '@shared/movement-form/chips-de-fecha';
 import { ponerAccionDeCabecera } from '@shared/header-actions.service';
 import { Pantalla } from '@ui/pantalla';
 import { MovementsBookService, claseDeMovimiento } from '@shared/movements';

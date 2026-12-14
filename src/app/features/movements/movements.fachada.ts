@@ -18,6 +18,7 @@ import {
   variacion,
 } from '@shared/historia';
 import { MovementsBookService } from '@shared/movements';
+import { categoriasFrecuentes } from '@shared/movements/categorias-frecuentes';
 import { compactMoney } from '@shared/utils';
 import { formatoDeTasaDeAhorro, resumenDeTotales } from '@shared/resumen-del-periodo';
 import { TABLE_ALL_FIELDS, TableFilter } from '@ui/data-table';
@@ -30,7 +31,6 @@ import { esCuentaValida, esPeriodoValido } from './dominio/filtros-por-url';
 import { idVigente } from './dominio/seleccion-de-lista';
 import {
   TipoFiltrado,
-  categoriasFrecuentes,
   cifraDelResumen,
   filtrarPorCategoria,
   filtrarPorTexto,

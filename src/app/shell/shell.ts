@@ -13,7 +13,9 @@ import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import { CAPABILITIES, AppStore, navigation } from '@core/state/store';
 import { BugReportButtonComponent } from '@features/bug-report/bug-report';
 import { SelectorDeOrganizacionComponent } from '@features/cambiar-organizacion/selector-de-organizacion';
-import { MovementFormComponent } from '@features/movement-form/movement-form';
+import { MovementFormComponent } from '@shared/movement-form/movement-form';
+import { DEUDAS_DEL_FORMULARIO } from '@shared/movement-form/deudas-del-formulario';
+import { PeopleStore } from '@features/people/people.store';
 import { ADMIN_TABS } from '@pages/admin/admin-tabs';
 import { TablerosService } from '@pages/dashboard/tableros/tableros.service';
 import { CommandPaletteService } from '@shared/command-palette/command-palette.service';
@@ -117,6 +119,7 @@ import { HeaderActionsService } from '@shared/header-actions.service';
     HlmDropdownMenuLabel,
     HlmDropdownMenuTrigger,
   ],
+  providers: [{ provide: DEUDAS_DEL_FORMULARIO, useExisting: PeopleStore }],
   templateUrl: './shell.html',
 })
 export class ShellComponent {

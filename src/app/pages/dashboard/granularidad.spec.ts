@@ -11,7 +11,7 @@ import {
   MovementFormComponent,
   MovementInstallmentFieldsComponent,
   MovementCategoryFieldComponent,
-} from '@features/movement-form';
+} from '@shared/movement-form';
 import { DashboardComponent } from './dashboard';
 import { esperarDiseno } from './esperar-diseno';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
@@ -195,7 +195,7 @@ describe('movimientos: cada figura del ledger por separado', () => {
   it('sin el permiso de transferencia el tipo no aparece', () => {
     preparar([P.movimientos.ver, P.movimientos.crear]);
     abrirFormulario('expense');
-    const componente = TestBed.createComponent(MovementFormComponent).componentInstance;
+    const componente = TestBed.createComponent(MovementFormComponent).componentInstance.f;
 
     expect(componente.types().map((t) => t.value)).toEqual(['expense', 'income']);
     expect(componente.operationTypeOptions().map((o) => o.value)).not.toContain('transfer');
@@ -204,7 +204,7 @@ describe('movimientos: cada figura del ledger por separado', () => {
   it('con el permiso de transferencia el tipo vuelve', () => {
     preparar([P.movimientos.ver, P.movimientos.crear, P.movimientos.transferencias.crear]);
     abrirFormulario('expense');
-    const componente = TestBed.createComponent(MovementFormComponent).componentInstance;
+    const componente = TestBed.createComponent(MovementFormComponent).componentInstance.f;
 
     expect(componente.operationTypeOptions().map((o) => o.value)).toContain('transfer');
   });
@@ -212,7 +212,7 @@ describe('movimientos: cada figura del ledger por separado', () => {
   it('préstamo y crédito se ofrecen con permisos distintos', () => {
     preparar([P.movimientos.ver, P.movimientos.crear, P.movimientos.prestamos.crear, P.personas.deudas.crear]);
     abrirFormulario('income');
-    const componente = TestBed.createComponent(MovementFormComponent).componentInstance;
+    const componente = TestBed.createComponent(MovementFormComponent).componentInstance.f;
 
     const valores = componente.operationTypeOptions().map((opcion) => opcion.value);
     expect(valores).toContain('loan');
@@ -247,7 +247,7 @@ describe('movimientos: cada figura del ledger por separado', () => {
       P.personas.prestamos.crear,
     ]);
     abrirFormulario('expense');
-    const componente = TestBed.createComponent(MovementFormComponent).componentInstance;
+    const componente = TestBed.createComponent(MovementFormComponent).componentInstance.f;
 
     const valores = componente.operationTypeOptions().map((opcion) => opcion.value);
     expect(valores).toContain('loan');

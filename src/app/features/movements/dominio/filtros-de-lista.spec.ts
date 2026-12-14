@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Movement } from '@core/state';
 import {
-  categoriasFrecuentes,
   cifraDelResumen,
   filtrarPorCategoria,
   filtrarPorTexto,
@@ -34,22 +33,6 @@ describe('periodosRapidos', () => {
 
   it('cruza el año al pedir el mes anterior de enero', () => {
     expect(periodosRapidos('2026-01-05')[1]).toEqual({ id: 'anterior', periodo: '2025-12' });
-  });
-});
-
-describe('categoriasFrecuentes', () => {
-  it('ordena por cantidad de movimientos y respeta el límite', () => {
-    const lista = [
-      movimiento({ category: 'Hogar' }),
-      movimiento({ category: 'Comida' }),
-      movimiento({ category: 'Comida' }),
-      movimiento({ category: 'Ocio' }),
-    ];
-    expect(categoriasFrecuentes(lista, 2)).toEqual(['Comida', 'Hogar']);
-  });
-
-  it('ignora categorías vacías', () => {
-    expect(categoriasFrecuentes([movimiento({ category: '' })], 5)).toEqual([]);
   });
 });
 
