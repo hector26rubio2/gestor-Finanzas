@@ -170,6 +170,31 @@ describe('MovementsBookService — columnas de entrada/salida y cuotas', () => {
     expect(typeof fila['categoryIcon']).toBe('string');
   });
 
+  it('una fila de entrada sin efecto económico propio lleva tipo ingreso y una transferencia queda neutra', () => {
+    const { store, component } = pruebaRender(ComponenteLibro, {
+      data: datosDe(),
+      transport: new TransportFalso(),
+      session: sesionConPermisos,
+    });
+    const base = {
+      date: '2026-10-01',
+      description: 'Abono',
+      accountId: store.data().accounts[0]?.id ?? '',
+      category: 'Alimentación',
+      status: 'confirmed' as const,
+    };
+    store.data.update((data) => ({
+      ...data,
+      movements: [
+        { ...base, id: 'abono', kind: 'payment', amount: 25_000 },
+        { ...base, id: 'traslado', kind: 'payment', movementSubtype: 'transfer', amount: 25_000 },
+      ],
+    }));
+    const fila = (id: string) => component.book.movementRows().find((f) => f.id === id)!;
+    expect(fila('abono')['tipo']).toBe('ingreso');
+    expect(fila('traslado')['tipo']).toBe('neutro');
+  });
+
   it('un movimiento recurrente muestra el chulito con su frecuencia', () => {
     const { store, component } = pruebaRender(ComponenteLibro, {
       data: datosDe(),

@@ -8,7 +8,6 @@ import { lineasDeFlujo } from '@ui/chart';
 import { opcionDeCategoriasDelResumen } from './dominio/graficas-fijas';
 import { TipoDeImporte, agruparPorDia } from '@ui/fila-movimiento';
 import { aEscalaDelTablero, deEscalaDelTablero, type SeleccionDePeriodo } from '@ui/selector-periodo/periodo';
-import { clasificar } from '@core/state';
 import { tramosDirectos, tramosSemanales, variacionPorcentual } from './dominio/resumen-calculos';
 import { DashboardPeriodo } from './periodo/dashboard-periodo';
 import { Injectable, Injector, computed, effect, inject, runInInjectionContext, signal } from '@angular/core';
@@ -367,7 +366,7 @@ export class DashboardFachada extends DashboardKpis {
         account: this.store.account(m.accountId)?.name,
         amount: this.store.money(m.amount),
         amountAbs: this.store.money(Math.abs(m.amount)),
-        tipo: clasificar(m).tono,
+        tipo: tipoDeMovimiento(m),
       }));
   });
   alPulsarPunto(widget: Widget, nombre: string) {

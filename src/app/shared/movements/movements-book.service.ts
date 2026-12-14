@@ -3,7 +3,8 @@ import { firstValueFrom } from 'rxjs';
 import { FinanceApiClient, monthRange, periodRange } from '@core/api';
 import { UiOption } from '@ui/select';
 import { P, toMovement } from '@core/modelo';
-import { CAPABILITIES, AppStore, clasificar, esGasto, esIngreso } from '@core/state';
+import { CAPABILITIES, AppStore, clasificar } from '@core/state';
+import { tipoDeMovimiento } from './movimiento-presentacion';
 import { isForeignCurrency, parseMoney } from '@core/utils';
 import { TABLE_ALL_FIELDS, TableColumn, TableFilter } from '@ui/data-table';
 import { I18nService } from '@core/i18n';
@@ -235,7 +236,7 @@ export class MovementsBookService {
         : (this.store.account(m.accountId)?.currency ?? this.store.baseCurrency()),
       amount: this.store.money(m.amount),
       amountAbs: this.store.money(Math.abs(m.amount)),
-      tipo: esGasto(m) ? 'gasto' : esIngreso(m) ? 'ingreso' : 'neutro',
+      tipo: tipoDeMovimiento(m),
       categoryIcon: this.categoriasPorNombre().get(m.category)?.icon ?? 'tag',
       categoryColor: this.categoriasPorNombre().get(m.category)?.color ?? null,
       raw: m,
