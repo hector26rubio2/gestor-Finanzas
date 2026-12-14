@@ -22,6 +22,7 @@ const FEATURE_KEYS: ReadonlySet<string> = new Set([
   'people',
   'portfolio',
   'planning',
+  'import',
   'reports',
   'notifications',
   'settings',
@@ -111,6 +112,7 @@ export class AdminLabels {
   }
 
   resource(name: string): string {
+    if (name === 'importacion') return this.i18n.t('nav.import');
     return RESOURCE_KEYS.has(name) ? this.i18n.t(`admin.resources.${name}`) : name;
   }
 

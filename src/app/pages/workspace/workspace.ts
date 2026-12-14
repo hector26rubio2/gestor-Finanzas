@@ -12,7 +12,7 @@ import { IconComponent } from '@ui/icon';
 import { ListaYDetalleComponent } from '@ui/lista-y-detalle';
 import { SinAccesoComponent } from '@ui/sin-acceso';
 import { P } from '@core/modelo';
-import { CAPABILITIES, AppStore } from '@core/state';
+import { CAPABILITIES, FEATURES, AppStore } from '@core/state';
 import { InspectorComponent } from './inspector/inspector';
 import { I18nService } from '@core/i18n';
 import { Pantalla } from '@ui/pantalla';
@@ -63,6 +63,7 @@ export class WorkspaceComponent {
   readonly i18n = inject(I18nService);
   readonly store = inject(AppStore);
   readonly movementsBook = inject(MovementsBookService);
+  readonly features = inject(FEATURES);
   private readonly capabilities = inject(CAPABILITIES);
   readonly P = P;
   private readonly bloquesPorVista: Readonly<Record<string, readonly string[]>> = {

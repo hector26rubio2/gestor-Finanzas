@@ -9,7 +9,7 @@ import { P } from '@core/modelo/permissions';
 import { CargaComponent } from './carga';
 import { leer, unir } from './borrador';
 const p = P.importacion;
-async function montar(permisos: string[]) {
+async function montar(permisos: string[], activa = true) {
   const user = signal({ id: 'u', capabilities: permisos });
   const request = vi.fn((r: ApiRequest) =>
     of(
@@ -29,7 +29,15 @@ async function montar(permisos: string[]) {
   );
   TestBed.configureTestingModule({
     providers: [
-      { provide: AppStore, useValue: { user, organization: signal(null) } },
+      {
+        provide: AppStore,
+        useValue: {
+          user,
+          organization: signal(null),
+          featureFlagsLoaded: signal(true),
+          featureFlags: signal({ import: activa }),
+        },
+      },
       { provide: RemoteBootstrap, useValue: { initialize: vi.fn() } },
       { provide: API_TRANSPORT, useValue: { request } },
     ],
@@ -41,6 +49,11 @@ async function montar(permisos: string[]) {
 }
 describe('Carga histórica', () => {
   afterEach(() => vi.restoreAllMocks());
+  it('con bandera apagada no solicita datos aunque tenga todos los permisos', async () => {
+    const { request, c } = await montar(Object.values(p), false);
+    expect(request).not.toHaveBeenCalled();
+    expect(c.disponibles()).toHaveLength(0);
+  });
   it('sin acceso al módulo no consulta siquiera el esquema', async () => {
     const { request, c } = await montar([p.manual, p.previsualizar]);
     expect(request).not.toHaveBeenCalled();

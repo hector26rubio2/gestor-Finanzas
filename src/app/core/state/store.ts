@@ -48,7 +48,7 @@ export const FEATURES = new InjectionToken<{ enabled(key: string): boolean }>('F
     return {
       enabled: (key) => {
         if (!store.featureFlagsLoaded()) return false;
-        if (key === 'admin' || key === 'import') return true;
+        if (key === 'admin') return true;
         return store.featureFlags()[key] === true;
       },
     };

@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { API_TRANSPORT } from '@core/http/api-http-client';
 import { API_ROUTES } from '@core/api/api-routes';
 import { P } from '@core/modelo/permissions';
-import { AppStore, CAPABILITIES } from '@core/state/store';
+import { AppStore, CAPABILITIES, FEATURES } from '@core/state/store';
 import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import { Campo, Fila, Modo, Lote, Plan, leer, unir, valor } from './borrador';
 
@@ -69,12 +69,14 @@ export class CargaComponent {
   private store = inject(AppStore);
   private boot = inject(RemoteBootstrap);
   private destroy = inject(DestroyRef);
+  private flags = inject(FEATURES);
   private caps = inject(CAPABILITIES);
   private contexto = computed(() =>
     JSON.stringify([this.store.user()?.id, this.store.organization()?.id, this.store.user()?.capabilities]),
   );
   private origen = this.contexto();
-  readonly acceso = () => this.caps.allows(P.importacion.ver) && this.origen === this.contexto();
+  readonly acceso = () =>
+    this.flags.enabled('import') && this.caps.allows(P.importacion.ver) && this.origen === this.contexto();
   readonly preview = () => this.acceso() && this.caps.allows(P.importacion.previsualizar);
   readonly modos: { id: Modo; nombre: string; permiso: string }[] = [
     { id: 'archivo', nombre: 'Subir archivo', permiso: P.importacion.archivos },

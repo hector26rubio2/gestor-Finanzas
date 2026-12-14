@@ -4,7 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { periodRange } from '@core/api/shared-api-types';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
-import { AppStore, CAPABILITIES, MovementCommands, Movement, clasificar } from '@core/state';
+import { AppStore, CAPABILITIES, FEATURES, MovementCommands, Movement, clasificar } from '@core/state';
 import { puedeReversar } from '@core/state/operacion/reverso';
 import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { addDaysToIso, addMonthsToIso, downloadCsv, sumBy, toCsv } from '@core/utils';
@@ -97,6 +97,7 @@ export class MovementsFachada {
   private readonly comandos = inject(MovementCommands);
   readonly i18n = inject(I18nService);
   private readonly pantalla = inject(Pantalla);
+  private readonly features = inject(FEATURES);
   private readonly capabilities = inject(CAPABILITIES);
   private readonly route = inject(ActivatedRoute);
   private readonly headerActions = inject(HeaderActionsService);
@@ -512,6 +513,7 @@ export class MovementsFachada {
   puedeImportar(): boolean {
     return (
       this.can(P.movimientos.crear) &&
+      this.features.enabled('import') &&
       this.can(P.importacion.ver) &&
       this.can(P.importacion.archivos) &&
       this.can(P.importacion.previsualizar)
