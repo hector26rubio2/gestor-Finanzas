@@ -74,17 +74,17 @@ const BARRAS_DE_MARCA = [30, 52, 40, 80, 67, 100];
       <div class="grid gap-5">
         <header class="grid gap-1">
           <h1 class="text-3xl font-bold">{{ l.i18n.t('login.welcome') }}</h1>
-          @if (l.store.remoteState() === 'loading') {
+          @if (l.estadoRemoto() === 'loading') {
             <p class="text-base text-muted-foreground" role="status">{{ l.i18n.t('login.connecting') }}</p>
-          } @else if (l.store.remoteState() === 'anonymous') {
+          } @else if (l.estadoRemoto() === 'anonymous') {
             <p class="text-base text-muted-foreground">
               {{ l.i18n.t(l.showPassword() ? 'login.signInToContinueAny' : 'login.signInToContinue') }}
             </p>
           } @else {
-            <p class="text-base text-destructive" role="alert">{{ l.store.remoteError() }}</p>
+            <p class="text-base text-destructive" role="alert">{{ l.errorRemoto() }}</p>
           }
         </header>
-        @if (l.store.remoteState() !== 'loading') {
+        @if (l.estadoRemoto() !== 'loading') {
           @if (l.showPassword()) {
             <form class="grid gap-4" (ngSubmit)="l.loginWithPassword()">
               <label hlmLabel class="grid gap-1.5 text-sm font-medium"
@@ -163,7 +163,7 @@ const BARRAS_DE_MARCA = [30, 52, 40, 80, 67, 100];
               >{{ l.i18n.t('login.google') }}</a
             >
           }
-          @if (l.store.remoteState() === 'error') {
+          @if (l.estadoRemoto() === 'error') {
             <button hlmBtn variant="outline" class="h-12 w-full" (click)="l.retry()">
               <fin-icon name="undo" /> {{ l.i18n.t('login.retry') }}
             </button>

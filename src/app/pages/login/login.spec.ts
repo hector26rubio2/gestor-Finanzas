@@ -10,6 +10,7 @@ import { pruebaRender } from '@app/testing/prueba-render';
 import { TransportFalso } from '@app/testing/transport-falso';
 import { pantallaDe } from '@app/testing/pantalla-de-prueba';
 import { LoginComponent } from './login';
+import { LoginFachada } from './login.fachada';
 
 /**
  * Specs de la pantalla de acceso (ticket 02).
@@ -27,7 +28,7 @@ describe('pantalla de acceso', () => {
 
   interface Montado {
     fixture: ComponentFixture<LoginComponent>;
-    component: LoginComponent;
+    component: LoginFachada;
     store: AppStore;
     transport: TransportFalso;
     escribir(selector: string, valor: string): void;
@@ -70,7 +71,7 @@ describe('pantalla de acceso', () => {
     };
     return {
       fixture: resultado.fixture,
-      component: resultado.component,
+      component: resultado.component.f,
       store: resultado.store,
       transport: resultado.transport,
       escribir,
