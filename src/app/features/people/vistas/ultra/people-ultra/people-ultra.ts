@@ -18,12 +18,16 @@ import { PersonasListaComponent } from '../../../componentes/lista-de-personas/l
     PersonasListaComponent,
   ],
   template: `
-    <div class="grid min-w-0 gap-4 pb-4">
-      <fin-personas-indicadores [columnas]="4" />
-      <fin-personas-aviso-monedas />
-      <div class="grid min-w-0 items-start gap-4 [grid-template-columns:minmax(0,4fr)_minmax(0,4fr)_minmax(0,4fr)]">
-        <fin-personas-lista [seleccionadaId]="fachada.personaElegidaId()" (elegir)="fachada.elegir($event.id)" />
-        <div class="grid min-w-0 gap-4" data-slot="panel-de-ficha">
+    <div class="flex h-full min-h-0 min-w-0 flex-col gap-4">
+      <fin-personas-indicadores class="shrink-0" [columnas]="4" />
+      <fin-personas-aviso-monedas class="shrink-0" />
+      <div
+        class="grid min-h-0 min-w-0 max-w-[110rem] flex-1 grid-rows-[minmax(0,1fr)] items-stretch gap-4 [grid-template-columns:minmax(0,4fr)_minmax(0,4fr)_minmax(0,4fr)]"
+      >
+        <div class="relative min-h-0 min-w-0 overflow-y-auto" data-slot="zona-lista">
+          <fin-personas-lista [seleccionadaId]="fachada.personaElegidaId()" (elegir)="fachada.elegir($event.id)" />
+        </div>
+        <div class="relative grid min-h-0 min-w-0 content-start gap-4 overflow-y-auto" data-slot="panel-de-ficha">
           <fin-persona-ficha [conHistorial]="false" />
           <fin-grafica-de-saldos
             data-responsive-charts
@@ -34,7 +38,10 @@ import { PersonasListaComponent } from '../../../componentes/lista-de-personas/l
             [vacio]="fachada.i18n.t('people.chart.empty')"
           />
         </div>
-        <section class="grid min-w-0 gap-3" data-slot="panel-de-historial">
+        <section
+          class="relative grid min-h-0 min-w-0 content-start gap-3 overflow-y-auto"
+          data-slot="panel-de-historial"
+        >
           <h2 class="text-base font-bold">{{ fachada.i18n.t('people.ficha.debts') }}</h2>
           @if (fachada.personaElegida()) {
             <fin-persona-historial />
@@ -49,7 +56,7 @@ import { PersonasListaComponent } from '../../../componentes/lista-de-personas/l
       </div>
     </div>
   `,
-  host: { class: 'block min-w-0 flex-1', 'data-slot': 'personas-ultra' },
+  host: { class: 'block h-full min-h-0 min-w-0 flex-1', 'data-slot': 'personas-ultra' },
 })
 export class PeopleUltraComponent {
   protected readonly fachada = inject(PeopleFachada);

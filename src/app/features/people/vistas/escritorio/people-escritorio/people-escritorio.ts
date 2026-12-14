@@ -16,27 +16,33 @@ import { PersonasTablaComponent } from '../../../componentes/tabla-de-personas/t
     PersonasTablaComponent,
   ],
   template: `
-    <div class="grid min-w-0 gap-4 pb-4">
-      <fin-personas-indicadores [columnas]="4" />
-      <fin-personas-aviso-monedas />
-      <fin-personas-tabla />
+    <div class="flex h-full min-h-0 min-w-0 flex-col gap-4">
+      <fin-personas-indicadores class="shrink-0" [columnas]="4" />
+      <fin-personas-aviso-monedas class="shrink-0" />
       <div
-        class="grid min-w-0 items-start gap-4 [grid-template-columns:minmax(0,1fr)_minmax(0,1fr)]"
-        data-slot="panel-lateral"
+        class="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)] items-stretch gap-4 [grid-template-columns:minmax(0,1fr)_minmax(24rem,28rem)]"
       >
-        <fin-grafica-de-saldos
-          data-responsive-charts
-          [titulo]="fachada.i18n.t('people.chart.balances')"
-          [descripcion]="fachada.i18n.t('people.chart.balancesHint')"
-          [opcion]="fachada.balancesOption()"
-          [conDatos]="fachada.hasBalances()"
-          [vacio]="fachada.i18n.t('people.chart.empty')"
-        />
-        <fin-persona-ficha />
+        <div class="relative flex min-h-0 min-w-0 flex-col overflow-y-auto" data-slot="zona-tabla">
+          <fin-personas-tabla />
+        </div>
+        <div
+          class="relative grid min-h-0 min-w-0 content-start gap-4 self-stretch overflow-y-auto"
+          data-slot="panel-lateral"
+        >
+          <fin-grafica-de-saldos
+            data-responsive-charts
+            [titulo]="fachada.i18n.t('people.chart.balances')"
+            [descripcion]="fachada.i18n.t('people.chart.balancesHint')"
+            [opcion]="fachada.balancesOption()"
+            [conDatos]="fachada.hasBalances()"
+            [vacio]="fachada.i18n.t('people.chart.empty')"
+          />
+          <fin-persona-ficha />
+        </div>
       </div>
     </div>
   `,
-  host: { class: 'block min-w-0', 'data-slot': 'personas-escritorio' },
+  host: { class: 'block h-full min-h-0 min-w-0', 'data-slot': 'personas-escritorio' },
 })
 export class PeopleEscritorioComponent {
   protected readonly fachada = inject(PeopleFachada);
