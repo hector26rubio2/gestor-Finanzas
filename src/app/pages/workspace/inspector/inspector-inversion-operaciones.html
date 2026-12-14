@@ -1,0 +1,69 @@
+<section
+  data-tour="detalle-operaciones"
+  class="grid min-w-0 gap-1"
+  [attr.aria-label]="formato.i18n.t('workspace.investment.operations.title')"
+>
+  <h3 class="text-base font-bold">{{ formato.i18n.t('workspace.investment.operations.title') }}</h3>
+  @if (fallo()) {
+  <p class="text-xs text-destructive" role="alert">{{ formato.i18n.t('workspace.investment.history.loadFailed') }}</p>
+  }
+  <ul class="divide-y divide-border">
+    @for (operacion of operaciones() ?? []; track $index) { @let p = presentacion(operacion.type);
+    <li
+      class="flex min-h-14 min-w-0 items-center gap-3 py-2"
+      data-slot="fila-de-operacion"
+      [class.opacity-60]="operacion.reversedBy"
+      [attr.data-reversada]="operacion.reversedBy ? 'true' : null"
+    >
+      <span class="grid size-10 shrink-0 place-items-center rounded-xl" [class]="p.tinte">
+        <fin-icon [name]="p.icono" class="[--icon-size:20px]" />
+      </span>
+      <span class="grid min-w-0 flex-1">
+        <b class="truncate text-sm" [class.line-through]="operacion.reversedBy"
+          >{{ formato.i18n.t('form.investment.operation.type.' + p.clave) }}</b
+        >
+        <small class="truncate text-xs text-muted-foreground"
+          >{{ formato.fecha(operacion.date) }} @if (operacion.reversedBy) { · {{
+          formato.i18n.t('workspace.investment.reversed') }} }
+        </small>
+      </span>
+      <b
+        class="shrink-0 text-sm tabular-nums"
+        [class]="operacion.reversedBy ? '' : p.claseDeImporte"
+        [class.line-through]="operacion.reversedBy"
+        >{{ p.signo }}{{ formato.dinero(operacion.amount) }}</b
+      >
+      @if (operacion.movement && !operacion.reversedBy && puedeReversar()) {
+      <ng-template #menuDeOperacion>
+        <div hlmDropdownMenu class="min-w-[200px]">
+          <button
+            hlmDropdownMenuItem
+            type="button"
+            class="min-h-11"
+            data-testid="reversar-operacion"
+            (triggered)="reversar.emit(operacion)"
+          >
+            <fin-icon name="undo" /> {{ formato.i18n.t('workspace.investment.reverse') }}
+          </button>
+        </div>
+      </ng-template>
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="icon"
+        class="-me-2 size-11 shrink-0 rounded-full"
+        aria-haspopup="menu"
+        align="end"
+        [attr.aria-label]="formato.i18n.t('form.movement.moreOptions')"
+        [hlmDropdownMenuTrigger]="menuDeOperacion"
+      >
+        <fin-icon name="more" class="[--icon-size:20px]" />
+      </button>
+      }
+    </li>
+    } @empty { @if (operaciones() !== null) {
+    <li class="py-2 text-xs text-muted-foreground">{{ formato.i18n.t('workspace.investment.operations.empty') }}</li>
+    } }
+  </ul>
+</section>

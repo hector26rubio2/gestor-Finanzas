@@ -1,0 +1,18 @@
+<label class="grid gap-1.5 text-xs font-semibold text-muted-foreground">
+  {{ i18n.t('periodSelector.from') }}
+  <fin-date-field
+    [ngModel]="desde()"
+    [max]="hasta()"
+    [ariaLabel]="i18n.t('periodSelector.from')"
+    (ngModelChange)="desdeChange.emit($event)"
+  />
+</label>
+<label class="grid gap-1.5 text-xs font-semibold text-muted-foreground">
+  {{ i18n.t('periodSelector.to') }}
+  <fin-date-field
+    [ngModel]="hasta()"
+    [min]="desde()"
+    [ariaLabel]="i18n.t('periodSelector.to')"
+    (ngModelChange)="hastaChange.emit($event)"
+  />
+</label>

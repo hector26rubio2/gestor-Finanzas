@@ -1,0 +1,145 @@
+<ng-template #chipContenido>
+  @if (conIcono()) {
+  <fin-icon name="calendar" class="[--icon-size:16px]" />
+  }
+  <span class="truncate">{{ texto() }}</span>
+  <fin-icon name="chevronDown" />
+</ng-template>
+
+<ng-template #panel>
+  <div class="grid gap-4" data-slot="selector-periodo-panel">
+    <fin-segmented
+      estilo="acento"
+      [value]="seleccion().granularidad"
+      [options]="opciones()"
+      [ariaLabel]="i18n.t('periodSelector.granularity')"
+      (valueChange)="cambiarGranularidad($event)"
+    />
+    @switch (seleccion().granularidad) { @case ('dia') {
+    <ng-container [ngTemplateOutlet]="unaFecha" />
+    } @case ('semana') {
+    <ng-container [ngTemplateOutlet]="unaFecha" />
+    <p class="text-center text-sm text-muted-foreground" data-slot="selector-periodo-resumen">
+      {{ resumenDeSemana() }}
+    </p>
+    } @case ('rango') {
+    <app-selector-periodo-rango
+      [desde]="seleccion().desde"
+      [hasta]="seleccion().hasta"
+      (desdeChange)="elegirDesde($event)"
+      (hastaChange)="elegirHasta($event)"
+    />
+    } @default {
+    <div class="flex items-center justify-between gap-2">
+      <button
+        type="button"
+        data-slot="selector-periodo-anio-anterior"
+        [class]="botonDePaso"
+        [attr.aria-label]="i18n.t('periodSelector.prev')"
+        (click)="moverAnio(-1)"
+      >
+        <fin-icon name="previous" />
+      </button>
+      <span class="text-base font-semibold" data-slot="selector-periodo-anio">{{ anioActual() }}</span>
+      <button
+        type="button"
+        data-slot="selector-periodo-anio-siguiente"
+        [class]="botonDePaso"
+        [attr.aria-label]="i18n.t('periodSelector.next')"
+        (click)="moverAnio(1)"
+      >
+        <fin-icon name="next" />
+      </button>
+    </div>
+    @if (seleccion().granularidad === 'mes') {
+    <div class="grid grid-cols-3 gap-2">
+      @for (mes of meses(); track mes.numero) {
+      <button
+        type="button"
+        data-slot="selector-periodo-mes"
+        class="h-11 rounded-lg border border-border text-sm font-semibold capitalize hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+        [attr.aria-pressed]="mes.numero === mesActual()"
+        (click)="elegirMes(mes.numero)"
+      >
+        {{ mes.nombre }}
+      </button>
+      }
+    </div>
+    } } } @if (conBotonListo()) {
+    <button
+      hlmBtn
+      type="button"
+      data-slot="selector-periodo-listo"
+      class="h-11 w-full rounded-lg"
+      (click)="abierto.set(false)"
+    >
+      {{ i18n.t('periodSelector.apply') }}
+    </button>
+    }
+  </div>
+</ng-template>
+
+<ng-template #unaFecha>
+  <label class="grid gap-1.5 text-xs font-semibold text-muted-foreground">
+    {{ i18n.t('periodSelector.date') }}
+    <fin-date-field
+      [ngModel]="seleccion().desde"
+      [ariaLabel]="i18n.t('periodSelector.date')"
+      (ngModelChange)="elegirFecha($event)"
+    />
+  </label>
+</ng-template>
+
+@if (conFlechas()) {
+<button
+  type="button"
+  data-slot="selector-periodo-anterior"
+  [class]="botonDePaso"
+  [attr.aria-label]="i18n.t('periodSelector.prev')"
+  (click)="mover(-1)"
+>
+  <fin-icon name="previous" />
+</button>
+} @if (dispositivo() === 'movil') {
+<button
+  type="button"
+  data-slot="selector-periodo-chip"
+  aria-haspopup="dialog"
+  [class]="claseDelChip()"
+  [attr.aria-expanded]="abierto()"
+  [attr.aria-label]="etiquetaDelChip()"
+  (click)="abierto.set(true)"
+>
+  <ng-container [ngTemplateOutlet]="chipContenido" />
+</button>
+<fin-hoja [titulo]="i18n.t('periodSelector.title')" [(abierta)]="abierto">
+  <ng-container [ngTemplateOutlet]="panel" />
+</fin-hoja>
+} @else {
+<hlm-popover [state]="abierto() ? 'open' : 'closed'" (stateChanged)="abierto.set($event === 'open')">
+  <button
+    hlmPopoverTrigger
+    type="button"
+    data-slot="selector-periodo-chip"
+    aria-haspopup="dialog"
+    [class]="claseDelChip()"
+    [attr.aria-expanded]="abierto()"
+    [attr.aria-label]="etiquetaDelChip()"
+  >
+    <ng-container [ngTemplateOutlet]="chipContenido" />
+  </button>
+  <div *hlmPopoverPortal="let ctx" hlmPopoverContent class="w-[min(22rem,calc(100vw-1.5rem))] p-4">
+    <ng-container [ngTemplateOutlet]="panel" />
+  </div>
+</hlm-popover>
+} @if (conFlechas()) {
+<button
+  type="button"
+  data-slot="selector-periodo-siguiente"
+  [class]="botonDePaso"
+  [attr.aria-label]="i18n.t('periodSelector.next')"
+  (click)="mover(1)"
+>
+  <fin-icon name="next" />
+</button>
+}
