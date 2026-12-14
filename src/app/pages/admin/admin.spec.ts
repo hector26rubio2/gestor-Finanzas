@@ -62,7 +62,7 @@ describe('Administración: bloque de organizaciones y miembros', () => {
     const pagina = (fixture.nativeElement as HTMLElement).querySelector('[data-page=admin]')!;
     const hijos = [...pagina.children].map((hijo) => hijo.tagName.toLowerCase());
     expect(hijos.indexOf('nav')).toBe(hijos.indexOf('header') + 1);
-    expect(hijos.indexOf('nav')).toBeLessThan(hijos.indexOf('app-seccion-de-admin'));
+    expect(hijos.indexOf('nav')).toBeLessThan(hijos.indexOf('div'));
   });
 
   it('la tira de pestañas usa la directiva que revela la pestaña activa', async () => {

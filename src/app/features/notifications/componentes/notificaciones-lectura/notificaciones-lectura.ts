@@ -4,13 +4,13 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { IconComponent } from '@ui/icon';
-import { NotificationsFachada } from '../../../notifications.fachada';
-import { tipoDeAviso } from '../../../dominio/notification-presentation';
+import { NotificationsFachada } from '../../notifications.fachada';
+import { tipoDeAviso } from '../../dominio/notification-presentation';
 
 @Component({
-  selector: 'app-notificaciones-tableta-lectura',
+  selector: 'app-notificaciones-lectura',
   imports: [EmptyStateComponent, HlmButton, IconComponent],
-  host: { class: 'grid min-w-0 content-start gap-5', 'data-slot': 'notificaciones-tableta-lectura' },
+  host: { class: 'grid min-w-0 content-start gap-5', 'data-slot': 'notificaciones-lectura' },
   template: `
     @if (actual(); as n) {
       <article class="grid gap-5" data-slot="aviso-detalle" aria-live="polite">
@@ -83,7 +83,7 @@ import { tipoDeAviso } from '../../../dominio/notification-presentation';
     }
   `,
 })
-export class NotificacionesTabletaLecturaComponent {
+export class NotificacionesLecturaComponent {
   protected readonly f = inject(NotificationsFachada);
   protected readonly i18n = inject(I18nService);
   private readonly router = inject(Router);

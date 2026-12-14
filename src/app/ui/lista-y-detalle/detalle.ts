@@ -30,7 +30,7 @@ import { ListaYDetalleComponent } from './lista-y-detalle';
             data-cerrar-detalle
             class="size-11 flex-none"
             [attr.aria-label]="i18n.t('overlay.close')"
-            (click)="cerrado.emit()"
+            (click)="cerrar($event)"
           >
             <fin-icon name="close" />
           </button>

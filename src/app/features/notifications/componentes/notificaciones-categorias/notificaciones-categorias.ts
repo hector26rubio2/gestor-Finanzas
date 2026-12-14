@@ -1,15 +1,15 @@
 import { Component, inject } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon';
-import { NotificationsFachada } from '../../../notifications.fachada';
-import { presentacionDeAviso } from '../../../dominio/notification-presentation';
+import { NotificationsFachada } from '../../notifications.fachada';
+import { presentacionDeAviso } from '../../dominio/notification-presentation';
 
 @Component({
-  selector: 'app-notificaciones-tableta-categorias',
+  selector: 'app-notificaciones-categorias',
   imports: [IconComponent],
   host: {
     class: 'grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-5',
-    'data-slot': 'notificaciones-tableta-categorias',
+    'data-slot': 'notificaciones-categorias',
   },
   template: `
     <section class="grid gap-1" data-tour="notificaciones-filtro">
@@ -83,7 +83,7 @@ import { presentacionDeAviso } from '../../../dominio/notification-presentation'
     </section>
   `,
 })
-export class NotificacionesTabletaCategoriasComponent {
+export class NotificacionesCategoriasComponent {
   protected readonly f = inject(NotificationsFachada);
   protected readonly i18n = inject(I18nService);
 

@@ -317,7 +317,9 @@ export class AccountsFachada implements OnDestroy {
     this.store.cardPaymentMode.set(false);
   }
   readonly orientacion = this.pantalla.orientacion;
-  readonly horizontal = computed(() => this.orientacion() === 'horizontal');
+  readonly horizontal = computed(
+    () => this.orientacion() === 'horizontal' || ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
+  );
   readonly puedeCrear = computed(() => this.capabilities.allows(P.cuentas.crear));
   readonly cantidadDeCuentas = computed(() => this.store.data().accounts.length);
   readonly movimientosDeTodas = computed(() => this.store.data().movements);

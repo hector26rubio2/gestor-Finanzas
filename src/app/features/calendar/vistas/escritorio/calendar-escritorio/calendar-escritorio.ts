@@ -17,14 +17,19 @@ import { VistaDeCalendarioComponent } from '../../../componentes/vista-de-calend
   ],
   host: { class: 'flex min-h-0 min-w-0 flex-1', 'data-slot': 'calendario-escritorio' },
   template: `
-    <section class="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_22rem] gap-3.5" data-slot="calendario">
+    <section
+      class="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)] grid-cols-[minmax(0,1fr)_22rem] gap-3.5"
+      data-slot="calendario"
+    >
       <div class="flex min-h-0 flex-col overflow-hidden rounded-card border border-border bg-card shadow-card">
         <app-cabecera-de-calendario />
-        <app-vista-de-calendario [columnasDelAnio]="4" />
+        <div class="relative min-h-0 flex-1 overflow-y-auto" data-slot="cuerpo-del-calendario">
+          <app-vista-de-calendario [columnasDelAnio]="4" />
+        </div>
       </div>
       <aside
         data-tour="calendario-agenda"
-        class="max-h-[calc(100dvh-9rem)] min-w-0 self-start overflow-y-auto rounded-card border border-border bg-card p-4 shadow-card"
+        class="relative min-h-0 min-w-0 self-stretch overflow-y-auto rounded-card border border-border bg-card p-4 shadow-card"
       >
         <fin-zona-de-carga
           tipo="lista"

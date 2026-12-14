@@ -21,8 +21,10 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
     SelectorDeObjetivoComponent,
   ],
   template: `
-    <div class="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-5">
-      <div class="grid min-w-0 gap-5">
+    <div
+      class="grid h-full min-h-0 min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] items-stretch gap-5"
+    >
+      <div class="grid min-w-0 gap-5 relative min-h-0 content-start overflow-y-auto" data-slot="columna-presupuestos">
         <section class="min-w-0 rounded-2xl border border-border bg-card/40 p-4" data-slot="panel-presupuestos">
           <fin-presupuestos-del-plan [columnas]="2" />
         </section>
@@ -34,7 +36,7 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
         </section>
       </div>
       <section
-        class="grid min-w-0 gap-4 rounded-2xl border border-border bg-card p-4"
+        class="grid min-w-0 gap-4 rounded-2xl border border-border bg-card p-4 relative min-h-0 content-start overflow-y-auto"
         data-slot="panel-simulador"
         [attr.aria-label]="i18n.t('planning.overview.advanced')"
       >
@@ -48,7 +50,7 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
       </section>
     </div>
   `,
-  host: { class: 'block min-w-0', 'data-slot': 'planificacion-escritorio' },
+  host: { class: 'block h-full min-h-0 min-w-0', 'data-slot': 'planificacion-escritorio' },
 })
 export class PlanningEscritorioComponent {
   protected readonly f = inject(PlanningFachada);

@@ -7,8 +7,8 @@ import { UiSelectComponent } from '@ui/select';
 import { TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
 import { AccountsFachada } from '../../../accounts.fachada';
 import { IndicadoresDeCuentasComponent } from '../../../componentes/indicadores-de-cuentas/indicadores-de-cuentas';
-import { CuentasTabletaDetalleComponent } from '../cuentas-tableta-detalle/cuentas-tableta-detalle';
-import { CuentasTabletaListaComponent } from '../cuentas-tableta-lista/cuentas-tableta-lista';
+import { CuentasDetalleComponent } from '../../../componentes/cuentas-detalle/cuentas-detalle';
+import { CuentasListaComponent } from '../../../componentes/cuentas-lista/cuentas-lista';
 import { CuentasTabletaTarjetaComponent } from '../cuentas-tableta-tarjeta/cuentas-tableta-tarjeta';
 
 @Component({
@@ -20,8 +20,8 @@ import { CuentasTabletaTarjetaComponent } from '../cuentas-tableta-tarjeta/cuent
     TarjetaDestacadaComponent,
     UiSelectComponent,
     IndicadoresDeCuentasComponent,
-    CuentasTabletaDetalleComponent,
-    CuentasTabletaListaComponent,
+    CuentasDetalleComponent,
+    CuentasListaComponent,
     CuentasTabletaTarjetaComponent,
   ],
   templateUrl: './accounts-tableta.html',

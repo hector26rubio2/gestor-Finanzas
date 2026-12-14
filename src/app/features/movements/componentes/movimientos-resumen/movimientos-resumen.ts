@@ -1,9 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { BarraDeAvanceComponent } from '@ui/barra-de-avance';
-import { MovementsFachada } from '../../../movements.fachada';
+import { MovementsFachada } from '../../movements.fachada';
 
 @Component({
-  selector: 'app-movimientos-tableta-resumen',
+  selector: 'app-movimientos-resumen',
   imports: [BarraDeAvanceComponent],
   host: { class: 'grid min-w-0 gap-6', 'data-slot': 'tableta-resumen-del-periodo' },
   template: `
@@ -51,6 +51,6 @@ import { MovementsFachada } from '../../../movements.fachada';
     </section>
   `,
 })
-export class MovimientosTabletaResumenComponent {
+export class MovimientosResumenComponent {
   protected readonly f = inject(MovementsFachada);
 }

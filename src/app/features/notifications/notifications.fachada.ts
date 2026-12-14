@@ -71,7 +71,9 @@ export class NotificationsFachada implements OnInit, OnDestroy {
     () => this.filtradas().find((n) => n.id === this.seleccionId()) ?? this.filtradas()[0] ?? null,
   );
   readonly orientacion = this.pantalla.orientacion;
-  readonly horizontal = computed(() => this.orientacion() === 'horizontal');
+  readonly horizontal = computed(
+    () => this.orientacion() === 'horizontal' || ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
+  );
   readonly panelAbierto = signal(false);
   private readonly cabecera = ponerAccionDeCabecera(() => this.accionDeCabecera());
   seleccionar(id: string): void {

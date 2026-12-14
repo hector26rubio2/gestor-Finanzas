@@ -3,11 +3,11 @@ import { Component, computed, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { IconComponent } from '@ui/icon/icon';
 import { SelectorPeriodoComponent } from '@ui/selector-periodo';
-import { MovementsFachada } from '../../../movements.fachada';
-import { OpcionMarcable, SeccionDeFiltros, marcarOpciones, seccionVisible } from '../../../dominio/seleccion-de-lista';
+import { MovementsFachada } from '../../movements.fachada';
+import { OpcionMarcable, SeccionDeFiltros, marcarOpciones, seccionVisible } from '../../dominio/seleccion-de-lista';
 
 @Component({
-  selector: 'app-movimientos-tableta-filtros',
+  selector: 'app-movimientos-filtros',
   imports: [HlmButton, IconComponent, NgTemplateOutlet, SelectorPeriodoComponent],
   host: { class: 'grid min-w-0 gap-6', 'data-slot': 'tableta-filtros-laterales' },
   template: `
@@ -116,7 +116,7 @@ import { OpcionMarcable, SeccionDeFiltros, marcarOpciones, seccionVisible } from
     </ng-template>
   `,
 })
-export class MovimientosTabletaFiltrosComponent {
+export class MovimientosFiltrosComponent {
   protected readonly f = inject(MovementsFachada);
   readonly conPeriodoYTipo = input(true);
   readonly seccion = input<SeccionDeFiltros>('todas');

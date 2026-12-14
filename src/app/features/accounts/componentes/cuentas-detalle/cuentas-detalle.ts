@@ -7,13 +7,13 @@ import { signoDeTono } from '@core/state/economia';
 import { compactMoney } from '@shared/utils';
 import { ChartComponent, ChartThemeService, lineaConCero } from '@ui/chart';
 import { IconComponent } from '@ui/icon';
-import { AccountsFachada } from '../../../accounts.fachada';
-import { serieDeSaldoDeCuenta } from '../../../dominio/cuentas-tableta-logica';
+import { AccountsFachada } from '../../accounts.fachada';
+import { serieDeSaldoDeCuenta } from '../../dominio/cuentas-tableta-logica';
 
 @Component({
-  selector: 'app-cuentas-tableta-detalle',
+  selector: 'app-cuentas-detalle',
   imports: [ChartComponent, HlmButton, IconComponent, RouterLink],
-  host: { class: 'grid min-w-0 content-start gap-5', 'data-slot': 'cuentas-tableta-detalle' },
+  host: { class: 'grid min-w-0 content-start gap-5', 'data-slot': 'cuentas-detalle' },
   template: `
     @if (fachada.cuentaSeleccionada(); as cuenta) {
       <header class="flex items-start justify-between gap-3">
@@ -160,7 +160,7 @@ import { serieDeSaldoDeCuenta } from '../../../dominio/cuentas-tableta-logica';
     }
   `,
 })
-export class CuentasTabletaDetalleComponent {
+export class CuentasDetalleComponent {
   protected readonly fachada = inject(AccountsFachada);
   protected readonly i18n = this.fachada.i18n;
   protected readonly signoDeTono = signoDeTono;

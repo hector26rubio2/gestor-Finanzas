@@ -4,12 +4,12 @@ import { I18nService } from '@core/i18n';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { IconComponent } from '@ui/icon';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
-import { NotificationsFachada } from '../../../notifications.fachada';
+import { NotificationsFachada } from '../../notifications.fachada';
 
 @Component({
-  selector: 'app-notificaciones-tableta-lista',
+  selector: 'app-notificaciones-lista-agrupada',
   imports: [EmptyStateComponent, HlmButton, IconComponent, ZonaDeCargaComponent],
-  host: { class: 'block min-w-0', 'data-slot': 'notificaciones-tableta-lista' },
+  host: { class: 'block min-w-0', 'data-slot': 'notificaciones-lista-agrupada' },
   template: `
     @if (f.fallo()) {
       <div
@@ -118,7 +118,7 @@ import { NotificationsFachada } from '../../../notifications.fachada';
     </fin-zona-de-carga>
   `,
 })
-export class NotificacionesTabletaListaComponent {
+export class NotificacionesListaAgrupadaComponent {
   protected readonly f = inject(NotificationsFachada);
   protected readonly i18n = inject(I18nService);
 }

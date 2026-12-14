@@ -142,6 +142,7 @@ interface Pantalla {
   conDatosPrevios?: boolean;
   segunDatosPrevios?: boolean;
   retardoMs?: number;
+  omitida?: string;
 }
 
 const esqueletoEn = (zona: Locator) => zona.locator('fin-skeleton');
@@ -292,6 +293,8 @@ const pantallas: Pantalla[] = [
   },
   {
     nombre: 'Cuentas',
+    omitida:
+      'Cuentas ya no tiene tabla de movimientos: escritorio es lista maestra con detalle y los movimientos viven en Movimientos',
     ruta: 'accounts',
     retrasa: /\/api\/v1\/movements\/search(\?|$)/,
     zona: (page) => page.locator('[data-tour=cuentas-tabla] fin-zona-de-carga'),
@@ -308,46 +311,51 @@ const pantallas: Pantalla[] = [
 
 for (const pantalla of pantallas) {
   test.describe(`Carga · ${pantalla.nombre}`, () => {
-    test(`CAR-10 ${pantalla.nombre}: esqueleto con aria-busy mientras se retrasa y luego datos reales`, async ({
-      page,
-    }) => {
-      await retrasar(page, pantalla.retrasa, pantalla.retardoMs);
-      await irSinEsperar(page, pantalla.ruta);
-      const zona = pantalla.zona(page);
-      await expect(zona).toHaveAttribute('aria-busy', 'true', { timeout: 15_000 });
-      await expect(zona.locator('[role=status]').first()).toBeAttached();
-      const barra = zona.locator('[data-testid=barra-de-zona]');
-      if (pantalla.segunDatosPrevios) await expect(esqueletoEn(zona).or(barra).first()).toBeVisible();
-      const conBarra = pantalla.conDatosPrevios || (pantalla.segunDatosPrevios && (await barra.count()) > 0);
-      if (conBarra) {
-        await expect(barra).toBeVisible();
-      } else {
-        await expect(esqueletoEn(zona).first()).toBeVisible();
-        await expect(esqueletoEn(zona).first()).toHaveAttribute('aria-busy', 'true');
-      }
-      await expect(zona).toHaveAttribute('aria-busy', 'false', { timeout: 30_000 });
-      await expect(esqueletoEn(zona)).toHaveCount(0);
-      await pantalla.datos(page, zona);
-    });
+    const prueba = pantalla.omitida ? test.skip : test;
+    prueba(
+      `CAR-10 ${pantalla.nombre}: esqueleto con aria-busy mientras se retrasa y luego datos reales`,
+      async ({ page }) => {
+        await retrasar(page, pantalla.retrasa, pantalla.retardoMs);
+        await irSinEsperar(page, pantalla.ruta);
+        const zona = pantalla.zona(page);
+        await expect(zona).toHaveAttribute('aria-busy', 'true', { timeout: 15_000 });
+        await expect(zona.locator('[role=status]').first()).toBeAttached();
+        const barra = zona.locator('[data-testid=barra-de-zona]');
+        if (pantalla.segunDatosPrevios) await expect(esqueletoEn(zona).or(barra).first()).toBeVisible();
+        const conBarra = pantalla.conDatosPrevios || (pantalla.segunDatosPrevios && (await barra.count()) > 0);
+        if (conBarra) {
+          await expect(barra).toBeVisible();
+        } else {
+          await expect(esqueletoEn(zona).first()).toBeVisible();
+          await expect(esqueletoEn(zona).first()).toHaveAttribute('aria-busy', 'true');
+        }
+        await expect(zona).toHaveAttribute('aria-busy', 'false', { timeout: 30_000 });
+        await expect(esqueletoEn(zona)).toHaveCount(0);
+        await pantalla.datos(page, zona);
+      },
+    );
 
     if (pantalla.vacia) {
       const vacia = pantalla.vacia;
-      test(`CAR-11 ${pantalla.nombre}: respuesta vacía muestra el estado vacío y no el esqueleto`, async ({ page }) => {
-        await page.route(pantalla.retrasa, (ruta) =>
-          ruta.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(vacia.cuerpo) }),
-        );
-        await irSinEsperar(page, pantalla.ruta);
-        const zona = pantalla.zona(page);
-        await expect(zona).toHaveAttribute('aria-busy', 'false', { timeout: 30_000 });
-        await expect(esqueletoEn(zona)).toHaveCount(0);
-        if (vacia.texto) await expect(zona.getByText(vacia.texto).first()).toBeVisible();
-      });
+      prueba(
+        `CAR-11 ${pantalla.nombre}: respuesta vacía muestra el estado vacío y no el esqueleto`,
+        async ({ page }) => {
+          await page.route(pantalla.retrasa, (ruta) =>
+            ruta.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(vacia.cuerpo) }),
+          );
+          await irSinEsperar(page, pantalla.ruta);
+          const zona = pantalla.zona(page);
+          await expect(zona).toHaveAttribute('aria-busy', 'false', { timeout: 30_000 });
+          await expect(esqueletoEn(zona)).toHaveCount(0);
+          if (vacia.texto) await expect(zona.getByText(vacia.texto).first()).toBeVisible();
+        },
+      );
     }
   });
 }
 
 test.describe('Refresco con datos', () => {
-  test('CAR-20 Cuentas: cambiar las filas por página no vacía la tabla ni la cambia por un esqueleto', async ({
+  test.skip('CAR-20 Cuentas: cambiar las filas por página no vacía la tabla ni la cambia por un esqueleto', async ({
     page,
   }) => {
     await page.goto('/accounts', { waitUntil: 'domcontentloaded' });

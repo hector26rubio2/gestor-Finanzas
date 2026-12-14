@@ -4,18 +4,18 @@ import { FormsModule } from '@angular/forms';
 import { SegmentedComponent } from '@ui/segmented';
 import { UiSelectComponent } from '@ui/select';
 import { NotificationsFachada } from '../../../notifications.fachada';
-import { NotificacionesTabletaCategoriasComponent } from '../notificaciones-tableta-categorias/notificaciones-tableta-categorias';
-import { NotificacionesTabletaLecturaComponent } from '../notificaciones-tableta-lectura/notificaciones-tableta-lectura';
-import { NotificacionesTabletaListaComponent } from '../notificaciones-tableta-lista/notificaciones-tableta-lista';
+import { NotificacionesCategoriasComponent } from '../../../componentes/notificaciones-categorias/notificaciones-categorias';
+import { NotificacionesLecturaComponent } from '../../../componentes/notificaciones-lectura/notificaciones-lectura';
+import { NotificacionesListaAgrupadaComponent } from '../../../componentes/notificaciones-lista-agrupada/notificaciones-lista-agrupada';
 
 @Component({
   selector: 'fin-notificaciones-tableta',
   imports: [
     FormsModule,
     UiSelectComponent,
-    NotificacionesTabletaCategoriasComponent,
-    NotificacionesTabletaLecturaComponent,
-    NotificacionesTabletaListaComponent,
+    NotificacionesCategoriasComponent,
+    NotificacionesLecturaComponent,
+    NotificacionesListaAgrupadaComponent,
     SegmentedComponent,
   ],
   template: `
@@ -34,7 +34,7 @@ import { NotificacionesTabletaListaComponent } from '../notificaciones-tableta-l
           data-slot="categorias-laterales"
           [attr.aria-label]="i18n.t('notifications.filter.label')"
         >
-          <app-notificaciones-tableta-categorias />
+          <app-notificaciones-categorias />
         </aside>
       } @else {
         <div class="flex flex-wrap items-center gap-3" data-slot="barra-de-avisos">
@@ -55,7 +55,7 @@ import { NotificacionesTabletaListaComponent } from '../notificaciones-tableta-l
           />
         </div>
       }
-      <app-notificaciones-tableta-lista
+      <app-notificaciones-lista-agrupada
         [class]="f.horizontal() ? 'relative -m-1 h-full min-h-0 overflow-y-auto p-1' : ''"
       />
       @if (f.horizontal()) {
@@ -65,7 +65,7 @@ import { NotificacionesTabletaListaComponent } from '../notificaciones-tableta-l
           data-slot="lectura-persistente"
           [attr.aria-label]="i18n.t('notifications.tablet.reading')"
         >
-          <app-notificaciones-tableta-lectura />
+          <app-notificaciones-lectura />
         </section>
       }
     </div>
@@ -85,7 +85,7 @@ import { NotificacionesTabletaListaComponent } from '../notificaciones-tableta-l
         [attr.aria-label]="i18n.t('notifications.tablet.reading')"
         (keydown.escape)="f.cerrarPanel()"
       >
-        <app-notificaciones-tableta-lectura [conCierre]="true" (cerrar)="f.cerrarPanel()" />
+        <app-notificaciones-lectura [conCierre]="true" (cerrar)="f.cerrarPanel()" />
       </section>
     }
   `,

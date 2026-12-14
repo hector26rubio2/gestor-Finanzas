@@ -1,41 +1,30 @@
 import { Component, inject } from '@angular/core';
 import { I18nService } from '@core/i18n';
-import { Account } from '@core/state';
 import { PanelDerechoComponent, PanelSeccionComponent } from '@ui/panel-derecho';
-import { SaldoNoConfirmadoComponent } from '@shared/saldo-no-confirmado';
 import { AccountsFachada } from '../../../accounts.fachada';
-import { DetalleDeCuentaComponent } from '../../../componentes/detalle-de-cuenta/detalle-de-cuenta';
-import { FilaDeCuentaComponent } from '../../../componentes/fila-de-cuenta/fila-de-cuenta';
-import { FiltrosDeCuentasComponent } from '../../../componentes/filtros-de-cuentas/filtros-de-cuentas';
-import { GraficaDeFlujoComponent } from '../../../componentes/grafica-de-flujo/grafica-de-flujo';
-import { GraficaDeSaldosComponent } from '@shared/graficas/grafica-de-saldos/grafica-de-saldos';
 import { IndicadoresDeCuentasComponent } from '../../../componentes/indicadores-de-cuentas/indicadores-de-cuentas';
-import { TablaDeMovimientosComponent } from '../../../componentes/tabla-de-movimientos/tabla-de-movimientos';
-import { TarjetaCreditoVisualComponent } from '../../../componentes/tarjeta-credito-visual/tarjeta-credito-visual';
+import { AccountsEscritorioComponent } from '../../escritorio/accounts-escritorio/accounts-escritorio';
 
 @Component({
   selector: 'app-accounts-ultra',
-  imports: [
-    PanelDerechoComponent,
-    PanelSeccionComponent,
-    SaldoNoConfirmadoComponent,
-    DetalleDeCuentaComponent,
-    FilaDeCuentaComponent,
-    FiltrosDeCuentasComponent,
-    GraficaDeFlujoComponent,
-    GraficaDeSaldosComponent,
-    IndicadoresDeCuentasComponent,
-    TablaDeMovimientosComponent,
-    TarjetaCreditoVisualComponent,
-  ],
-  templateUrl: './accounts-ultra.html',
-  host: { class: 'flex min-w-0 shrink-0 items-start gap-4', 'data-slot': 'cuentas-ultra' },
+  imports: [PanelDerechoComponent, PanelSeccionComponent, AccountsEscritorioComponent, IndicadoresDeCuentasComponent],
+  template: `
+    <app-accounts-escritorio class="max-w-[110rem]" />
+    <fin-panel-derecho [etiqueta]="i18n.t('accounts.panel.label')">
+      <fin-panel-seccion [titulo]="i18n.t('accounts.panel.label')" icono="accounts">
+        <div
+          data-tour="cuentas-kpis"
+          data-slot="indicadores"
+          class="grid gap-3 [&_.truncate]:line-clamp-2 [&_.truncate]:break-words [&_.truncate]:whitespace-normal"
+        >
+          <fin-cuentas-indicadores />
+        </div>
+      </fin-panel-seccion>
+    </fin-panel-derecho>
+  `,
+  host: { class: 'flex min-h-0 min-w-0 flex-1 items-stretch gap-4', 'data-slot': 'cuentas-ultra' },
 })
 export class AccountsUltraComponent {
   protected readonly fachada = inject(AccountsFachada);
   protected readonly i18n = inject(I18nService);
-
-  protected elegir(cuenta: Account): void {
-    this.fachada.elegirCuenta(cuenta.id);
-  }
 }

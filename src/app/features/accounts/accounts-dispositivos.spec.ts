@@ -205,36 +205,32 @@ describe('Cuentas por dispositivo', () => {
     expect(raiz.querySelector('[data-tour="cuentas-nueva"]')).toBeNull();
   });
 
-  it('escritorio: columnas de cuentas y tarjetas, gráficas y tabla de movimientos', async () => {
-    const { raiz, hay } = await montar('expandido', 'escritorio');
+  it('escritorio: lista de cuentas, detalle persistente y gráficas con scroll propio', async () => {
+    const { hay } = await montar('expandido', 'escritorio');
 
     expect(hay('cuentas-escritorio')).toBe(true);
     expect(hay('lista-de-cuentas')).toBe(true);
-    expect(hay('lista-de-tarjetas')).toBe(true);
+    expect(hay('zona-detalle')).toBe(true);
     expect(hay('grafica-de-saldos')).toBe(true);
     expect(hay('grafica-de-flujo')).toBe(true);
-    expect(raiz.querySelector('[data-tour="cuentas-tabla"]')).not.toBeNull();
     expect(hay('carrusel-pista')).toBe(false);
   });
 
-  it('escritorio: elegir una cuenta abre el detalle en el inspector', async () => {
+  it('escritorio: elegir una cuenta la deja seleccionada en el detalle persistente', async () => {
     const { raiz, cambios, store } = await montar('expandido', 'escritorio');
 
     (raiz.querySelector('[data-slot="fila-de-cuenta"]') as HTMLButtonElement).click();
     cambios();
 
     expect(store.accountFilter()).toBe('a');
-    expect(store.inspector()?.id).toBe('a');
   });
 
-  it('ultra: cuentas, tarjetas, detalle y tabla a la vez con indicadores en el panel derecho', async () => {
+  it('ultra: cuentas, detalle y gráficas a la vez con indicadores en el panel derecho', async () => {
     const { raiz, hay } = await montar('ultra', 'ultra');
 
     expect(hay('cuentas-ultra')).toBe(true);
     expect(hay('lista-de-cuentas')).toBe(true);
-    expect(hay('lista-de-tarjetas')).toBe(true);
-    expect(hay('detalle-de-cuenta')).toBe(true);
-    expect(raiz.querySelector('[data-tour="cuentas-tabla"]')).not.toBeNull();
+    expect(hay('zona-detalle')).toBe(true);
     expect(raiz.querySelector('fin-panel-derecho [data-tour="cuentas-kpis"]')).not.toBeNull();
   });
 

@@ -216,17 +216,17 @@ async function devuelveElFoco(locator, mensaje) {
 }
 
 async function exerciseInteractions(page) {
-  await waitForRoute(page, 'accounts');
+  await waitForRoute(page, 'movements');
   for (const size of ['5', '10', '25']) {
     await chooseOption(page, 'Filas por página', size);
     const renderedRows = await page.locator('fin-table tbody tr').count();
     assert(renderedRows === Number(size), `The table did not render ${size} rows (rendered ${renderedRows})`);
   }
 
-  const cardTrigger = page.locator('[data-slot="fila-de-cuenta"]').first();
+  const cardTrigger = page.locator('fin-table tbody tr td button:not([role="checkbox"])').first();
   await cardTrigger.focus();
   await cardTrigger.press('Enter');
-  const inspector = page.locator('[data-slot="sheet-content"]');
+  const inspector = page.locator('[data-slot="sheet-content"], aside[role="complementary"][tabindex="-1"]');
   await inspector.waitFor({ state: 'visible' });
   assert(
     await inspector.evaluate((node) => node.contains(document.activeElement)),
