@@ -10,7 +10,7 @@ import { MovementsFachada } from '../../../movements.fachada';
   template: `
     @if (conResumen()) {
       <fin-panel-seccion [titulo]="f.i18n.t('movements.panel.label')" icono="movements">
-        <dl class="grid divide-y divide-border" data-slot="resumen-del-periodo">
+        <dl class="grid grid-cols-1! gap-x-0! divide-y divide-border" data-slot="resumen-del-periodo">
           <div class="flex items-baseline justify-between gap-3 py-2">
             <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
             <dd class="truncate font-semibold text-success tabular-nums">{{ f.dinero(f.ingresosMostrados()) }}</dd>
@@ -55,23 +55,30 @@ import { MovementsFachada } from '../../../movements.fachada';
     </fin-panel-seccion>
     @if (conIndicadores()) {
       <fin-panel-seccion [titulo]="f.i18n.t('movements.panel.indicators')" icono="trendUp">
-        <dl class="grid gap-2 text-sm" data-slot="indicadores-del-periodo">
-          <div class="flex justify-between gap-3">
-            <dt class="text-muted-foreground">{{ f.i18n.t('movements.kpi.savings.label') }}</dt>
-            <dd class="font-semibold tabular-nums">{{ f.tasaDeAhorroMostrada() }}</dd>
+        <dl
+          class="grid grid-cols-1! gap-x-0! gap-y-2! divide-y divide-border text-sm"
+          data-slot="indicadores-del-periodo"
+        >
+          <div class="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
+            <dt class="min-w-0 text-muted-foreground">{{ f.i18n.t('movements.kpi.savings.label') }}</dt>
+            <dd class="shrink-0 text-end font-semibold whitespace-nowrap tabular-nums">
+              {{ f.tasaDeAhorroMostrada() }}
+            </dd>
           </div>
-          <div class="flex justify-between gap-3">
-            <dt class="text-muted-foreground">{{ f.i18n.t('movements.kpi.records.label') }}</dt>
-            <dd class="font-semibold tabular-nums">{{ f.numero(f.registrosMostrados()) }}</dd>
+          <div class="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
+            <dt class="min-w-0 text-muted-foreground">{{ f.i18n.t('movements.kpi.records.label') }}</dt>
+            <dd class="shrink-0 text-end font-semibold whitespace-nowrap tabular-nums">
+              {{ f.numero(f.registrosMostrados()) }}
+            </dd>
           </div>
-          <div class="flex justify-between gap-3">
-            <dt class="text-muted-foreground">{{ f.i18n.t('movements.kpi.recurring.label') }}</dt>
-            <dd class="font-semibold tabular-nums">{{ f.recurringExpenses() }}</dd>
+          <div class="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
+            <dt class="min-w-0 text-muted-foreground">{{ f.i18n.t('movements.kpi.recurring.label') }}</dt>
+            <dd class="shrink-0 text-end font-semibold whitespace-nowrap tabular-nums">{{ f.recurringExpenses() }}</dd>
           </div>
           @let deuda = f.longestDebt();
-          <div class="flex justify-between gap-3">
-            <dt class="text-muted-foreground">{{ f.i18n.t('movements.kpi.installments.label') }}</dt>
-            <dd class="font-semibold">
+          <div class="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
+            <dt class="min-w-0 text-muted-foreground">{{ f.i18n.t('movements.kpi.installments.label') }}</dt>
+            <dd class="shrink-0 text-end font-semibold whitespace-nowrap">
               {{
                 deuda
                   ? f.i18n.t('movements.kpi.installments.value', { count: deuda.remaining })
@@ -80,9 +87,9 @@ import { MovementsFachada } from '../../../movements.fachada';
             </dd>
           </div>
           @let principal = f.topCategory();
-          <div class="flex justify-between gap-3">
-            <dt class="text-muted-foreground">{{ f.i18n.t('movements.kpi.topCategory.label') }}</dt>
-            <dd class="truncate font-semibold">
+          <div class="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
+            <dt class="min-w-0 text-muted-foreground">{{ f.i18n.t('movements.kpi.topCategory.label') }}</dt>
+            <dd class="min-w-0 truncate text-end font-semibold">
               {{ principal ? principal.category : f.i18n.t('movements.kpi.none') }}
             </dd>
           </div>
