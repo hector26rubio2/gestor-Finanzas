@@ -49,12 +49,14 @@
       class="grid grid-cols-[auto_1fr_110px] items-center gap-2 [&_button[role=checkbox]]:size-6 pointer-coarse:[&_button[role=checkbox]]:size-11"
       [class.opacity-50]="!f.lineaVigente(linea.id, linea.monto).incluida"
     >
-      <hlm-checkbox
-        [checked]="f.lineaVigente(linea.id, linea.monto).incluida"
-        [aria-label]="linea.nombre"
-        (checkedChange)="f.ajustarLinea(linea.id, { incluida: $event }, linea.monto)"
-      />
-      <span class="truncate text-xs" [title]="linea.nombre">{{ linea.nombre }}</span>
+      <label class="contents">
+        <hlm-checkbox
+          [checked]="f.lineaVigente(linea.id, linea.monto).incluida"
+          [aria-label]="linea.nombre"
+          (checkedChange)="f.ajustarLinea(linea.id, { incluida: $event }, linea.monto)"
+        />
+        <span class="truncate text-xs" [title]="linea.nombre">{{ linea.nombre }}</span>
+      </label>
       <input
         hlmInput
         class="h-8"
