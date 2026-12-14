@@ -1505,6 +1505,7 @@ export default {
   'nav.people.history': 'Personas · historial de compras y liquidaciones',
   'nav.settings.categories': 'Preferencias · gestión de categorías',
   'nav.admin.permissionCatalog': 'Administración · catálogo de permisos',
+  'nav.security.payloadEncryption': 'Cifrado de datos entre la aplicación y la API',
   'nav.auth.password': 'Inicio de sesión con usuario y contraseña',
   'reports.empty': 'No hay movimientos en el periodo.',
   'reports.noMovements': 'Sin movimientos en este periodo',

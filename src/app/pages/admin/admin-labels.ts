@@ -30,6 +30,7 @@ const FEATURE_KEYS: ReadonlySet<string> = new Set([
   'people.history',
   'settings.categories',
   'admin.permissionCatalog',
+  'security.payloadEncryption',
   'auth.password',
 ]);
 const RESOURCE_KEYS: ReadonlySet<string> = new Set([

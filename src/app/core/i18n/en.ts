@@ -1503,6 +1503,7 @@ export default {
   'nav.people.history': 'People · purchase and settlement history',
   'nav.settings.categories': 'Preferences · category management',
   'nav.admin.permissionCatalog': 'Administration · permission catalog',
+  'nav.security.payloadEncryption': 'Data encryption between the app and the API',
   'nav.auth.password': 'Username and password sign-in',
   'reports.empty': 'There are no transactions in the period.',
   'reports.noMovements': 'No transactions in this period',

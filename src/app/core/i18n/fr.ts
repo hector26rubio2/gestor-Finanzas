@@ -1519,6 +1519,7 @@ export default {
   'nav.people.history': 'Personnes · historique des achats et règlements',
   'nav.settings.categories': 'Préférences · gestion des catégories',
   'nav.admin.permissionCatalog': 'Administration · catalogue des permissions',
+  'nav.security.payloadEncryption': 'Chiffrement des données entre l’application et l’API',
   'nav.auth.password': 'Connexion par identifiant et mot de passe',
   'reports.empty': 'Aucun mouvement sur la période.',
   'reports.noMovements': 'Aucun mouvement sur cette période',
