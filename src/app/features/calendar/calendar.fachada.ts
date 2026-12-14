@@ -13,7 +13,7 @@ import { Pantalla } from '@ui/pantalla';
 import { MovementsBookService, claseDeMovimiento } from '@shared/movements';
 import { Rango, crearMovimientosDelPeriodo, crearResumenDelAnio } from '@shared/historia';
 import { cardDues, creditCards } from '@features/accounts/dominio/card-insights';
-import { type FechaDeTarjeta, fechasDeTarjeta } from './dominio/fechas-de-tarjeta';
+import { type FechaDeTarjeta, fechasDeTarjeta } from '@core/compromisos';
 import { resumenDelDia } from './dominio/calendario-tableta-logica';
 import { franjasDelDia, horasVisibles } from './dominio/franjas-horarias';
 import { type RangoDeFechas, enRango, rangoSiguiente, rangoVisible, tituloDeRango } from './dominio/periodos';
