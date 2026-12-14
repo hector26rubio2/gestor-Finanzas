@@ -1,0 +1,75 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { expect, it, vi } from 'vitest';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
+import { AdminFlagsStore } from '@pages/admin/stores/admin-flags.store';
+import { AdminStore } from '@pages/admin/admin.store';
+import { FlagsFachada } from '../flags/flags.fachada';
+import { PermissionSectionsComponent } from './permission-sections';
+
+function montar() {
+  const activa = signal(true);
+  const flags = {
+    organizationFlagsOf: () => [{ key: 'import', isEnabled: activa() }],
+    cargarBanderasDe: vi.fn(),
+    platformFlags: () => [{ key: 'import', isEnabled: true }],
+  };
+  TestBed.configureTestingModule({
+    providers: [
+      FlagsFachada,
+      { provide: AdminStore, useValue: { organizations: signal([]) } },
+      { provide: AdminFlagsStore, useValue: flags },
+      { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
+    ],
+  });
+  return activa;
+}
+it('encuentra la bandera de carga por nombre, clave o importador', () => {
+  montar();
+  const f = TestBed.inject(FlagsFachada);
+  for (const term of ['import', 'importador', 'importación', 'Carga historica']) {
+    f.buscar(term);
+    expect(f.rows().map((x) => x.key)).toEqual(['import']);
+  }
+});
+it('el interruptor refleja los permisos y la bandera de la organización', () => {
+  const activa = montar();
+  const fixture = TestBed.createComponent(PermissionSectionsComponent);
+  const c = fixture.componentInstance;
+  const permisos = signal<string[]>([]);
+  const items = ['importacion.previsualizacion.ver', 'importacion.ver'].map((code) => ({
+    code,
+    resource: 'importacion',
+    action: 1,
+    level: 1,
+    description: code,
+  }));
+  fixture.componentRef.setInput('organizationId', 'org1');
+  fixture.componentRef.setInput('groups', [{ name: 'importacion', items }]);
+  fixture.componentRef.setInput('checked', (code: string) => permisos().includes(code));
+  c.toggled.subscribe((code) =>
+    permisos.update((p) => (p.includes(code) ? p.filter((x) => x !== code) : [...p, code])),
+  );
+  c.bulkChange.subscribe(() => permisos.set([]));
+  fixture.detectChanges();
+  const root = fixture.nativeElement as HTMLElement;
+  const btn = root.querySelector<HTMLButtonElement>('button[role=switch]')!;
+  expect(btn.getAttribute('aria-checked')).toBe('false');
+  btn.click();
+  fixture.detectChanges();
+  expect(permisos()).toEqual(['importacion.ver']);
+  expect(btn.getAttribute('aria-checked')).toBe('true');
+  expect(root.querySelectorAll('[data-slot=fila-permiso]')).toHaveLength(2);
+  btn.click();
+  fixture.detectChanges();
+  expect(permisos()).toEqual([]);
+  expect(btn.getAttribute('aria-checked')).toBe('false');
+  btn.click();
+  fixture.detectChanges();
+  permisos.set([]);
+  fixture.detectChanges();
+  expect(btn.getAttribute('aria-checked')).toBe('false');
+  activa.set(false);
+  fixture.detectChanges();
+  expect(root.querySelector('button[role=switch]')).toBeNull();
+});

@@ -142,6 +142,36 @@
   }
 }
 
+/* El botón de Spartan expone el estado real del interruptor. */
+hlm-switch button[role='switch'][data-size='default'] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 40px;
+  height: 24px;
+  padding-inline: 1px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-color: var(--control-line);
+}
+hlm-switch button[role='switch'][data-size='default'][aria-checked='true'] {
+  background-color: var(--accent);
+}
+hlm-switch button[role='switch'][data-size='default'] [data-slot='switch-thumb'] {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  translate: 0;
+}
+hlm-switch button[role='switch'][data-size='default'][aria-checked='true'] [data-slot='switch-thumb'] {
+  background: var(--accent-contrast);
+  translate: 16px 0;
+}
+hlm-switch button[role='switch'][data-size='default'][aria-checked='true']:dir(rtl) [data-slot='switch-thumb'] {
+  translate: -16px 0;
+}
+
 @layer base {
   button[role='switch'],
   button[role='checkbox'],

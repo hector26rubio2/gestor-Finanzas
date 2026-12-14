@@ -22,7 +22,13 @@ export class PermissionCatalogFachada {
     const texto = this.filtro().trim().toLowerCase();
     return this.permisos
       .catalog()
-      .filter((permiso) => !texto || `${permiso.code} ${permiso.description}`.toLowerCase().includes(texto));
+      .filter(
+        (permiso) =>
+          !texto ||
+          `${permiso.code} ${permiso.description} ${this.labels.resource(permiso.resource)}`
+            .toLowerCase()
+            .includes(texto),
+      );
   });
 
   readonly grupos = computed(() => {

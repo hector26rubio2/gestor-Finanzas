@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, output, untracked } from '@angular/core';
 import { HlmSwitch } from '@spartan-ng/helm/switch';
 import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon';
@@ -14,6 +14,7 @@ export const RESOURCE_FEATURE: Readonly<Record<string, string>> = {
   personas: 'people',
   patrimonio: 'portfolio',
   planificacion: 'planning',
+  importacion: 'import',
   reportes: 'reports',
   notificaciones: 'notifications',
   preferencias: 'settings',
@@ -79,8 +80,6 @@ export class PermissionSectionsComponent {
   readonly toggled = output<string>();
   readonly bulkChange = output<BulkChange>();
 
-  private readonly opened = signal<ReadonlySet<string>>(new Set());
-
   private readonly disabledFeatures = computed(() => {
     return this.fachada.funcionesDeshabilitadas(this.organizationId());
   });
@@ -106,18 +105,15 @@ export class PermissionSectionsComponent {
   }
 
   enabled(group: PermissionGroup): boolean {
-    return this.opened().has(group.name) || this.countIn(group) > 0;
+    return this.countIn(group) > 0;
   }
 
   setEnabled(group: PermissionGroup, on: boolean): void {
-    this.opened.update((current) => {
-      const next = new Set(current);
-      if (on) next.add(group.name);
-      else next.delete(group.name);
-      return next;
-    });
     if (on) {
-      const base = group.items.find((permission) => permission.action === 1) ?? group.items[0];
+      const base =
+        group.items.find((p) => p.code === group.name + '.ver') ??
+        group.items.find((permission) => permission.action === 1) ??
+        group.items[0];
       if (base && this.countIn(group) === 0) this.toggled.emit(base.code);
       return;
     }

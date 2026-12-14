@@ -32,10 +32,18 @@ export class FlagsFachada {
   );
 
   readonly rows = computed(() => {
-    const term = this.search().trim().toLowerCase();
+    const term = this.search().trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
     return this.banderas
       .platformFlags()
-      .filter((flag) => !term || `${flag.key} ${this.labels.feature(flag.key)}`.toLowerCase().includes(term));
+      .filter(
+        (flag) =>
+          !term ||
+          `${flag.key} ${this.labels.feature(flag.key)} ${flag.key === 'import' ? 'importador importacion' : ''}`
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/\p{M}/gu, '')
+            .includes(term),
+      );
   });
 
   readonly paginaActual = computed(() => {
