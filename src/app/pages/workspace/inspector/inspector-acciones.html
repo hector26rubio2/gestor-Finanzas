@@ -1,0 +1,109 @@
+<footer
+  [attr.data-slot]="
+    f.isAccountInspector() || f.tipo() === 'movement' || f.inversionEnMovil() ? 'acciones-del-detalle' : null
+  "
+  [class]="
+    f.isAccountInspector()
+      ? 'sticky bottom-0 z-10 max-[599.98px]:mt-auto -mx-6 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] flex flex-wrap gap-2 border-t border-border bg-card px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] empty:hidden'
+      : f.inversionEnMovil()
+        ? 'sticky bottom-0 z-10 mt-auto -mx-6 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] grid grid-cols-2 gap-2 border-t border-border bg-card px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] [&>button]:h-11 [&>button]:min-h-11 [&>button]:whitespace-normal [&>button]:text-balance'
+      : f.tipo() === 'movement'
+        ? 'mt-[22px] flex flex-wrap gap-2 max-[599.98px]:sticky max-[599.98px]:mt-auto max-[599.98px]:bottom-0 max-[599.98px]:z-10 max-[599.98px]:-mx-6 max-[599.98px]:-mb-[calc(1.5rem+env(safe-area-inset-bottom))] max-[599.98px]:border-t max-[599.98px]:border-border max-[599.98px]:bg-card max-[599.98px]:px-6 max-[599.98px]:pt-3 max-[599.98px]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-[599.98px]:[&>button]:h-auto max-[599.98px]:[&>button]:py-2 max-[599.98px]:[&>button]:whitespace-normal max-[599.98px]:[&>button]:text-balance'
+        : 'mt-[22px] flex flex-wrap gap-2'
+  "
+>
+  @if (f.tipo() === 'movement') { @if (f.can(f.P.movimientos.editar)) {
+  <button
+    data-tour="detalle-editar"
+    hlmBtn
+    variant="outline"
+    class="min-h-11 flex-1 basis-[9rem]"
+    (click)="f.editSelected()"
+  >
+    <fin-icon name="edit" /> {{ f.i18n.t('workspace.actions.edit') }}
+  </button>
+  } @if (f.selectedMovement()?.person && f.can(f.P.personas.compras.crear)) {
+  <button
+    data-tour="detalle-compartir"
+    hlmBtn
+    variant="outline"
+    class="min-h-11 flex-1 basis-[9rem]"
+    (click)="f.shareSelected()"
+  >
+    {{ f.i18n.t('workspace.actions.registerSharedPurchase') }}
+  </button>
+  } @if (f.canReverseSelected()) {
+  <button
+    data-tour="detalle-reversar"
+    hlmBtn
+    variant="destructive"
+    class="min-h-11 flex-1 basis-[9rem]"
+    (click)="f.askReverse()"
+  >
+    {{ f.i18n.t('workspace.actions.reverse') }}
+  </button>
+  } } @if (f.tipo() === 'person' && f.can(f.P.personas.liquidaciones.crear)) {
+  <button hlmBtn class="min-h-11 flex-1 basis-[9rem]" (click)="f.issueSelectedSettlement()">
+    {{ f.i18n.t('workspace.actions.issueSettlement') }}
+  </button>
+  } @if (f.tipo() === 'person' && f.can(f.P.personas.editar)) {
+  <button hlmBtn variant="outline" class="min-h-11 flex-1 basis-[9rem]" (click)="f.editSelectedPerson()">
+    <fin-icon name="edit" /> {{ f.i18n.t('workspace.actions.edit') }}
+  </button>
+  } @if (f.tipo() === 'investment' && f.can(f.P.patrimonio.inversiones.editar)) {
+  <button
+    data-tour="detalle-operacion"
+    hlmBtn
+    class="min-h-11 flex-1 basis-[9rem]"
+    [attr.aria-label]="f.inversionEnMovil() ? f.i18n.t('workspace.actions.registerOperation') : null"
+    (click)="f.registrarOperacion()"
+  >
+    {{ f.i18n.t(f.inversionEnMovil() ? 'workspace.actions.registerOperationShort' :
+    'workspace.actions.registerOperation') }}
+  </button>
+  <button
+    data-tour="detalle-valorizacion"
+    hlmBtn
+    variant="outline"
+    class="min-h-11 flex-1 basis-[9rem]"
+    [attr.aria-label]="f.inversionEnMovil() ? f.i18n.t('workspace.actions.registerValuation') : null"
+    (click)="f.registrarValorizacion()"
+  >
+    {{ f.i18n.t(f.inversionEnMovil() ? 'workspace.actions.registerValuationShort' :
+    'workspace.actions.registerValuation') }}
+  </button>
+  @if (!f.inversionEnMovil()) {
+  <button hlmBtn variant="outline" class="min-h-11 flex-1 basis-[9rem]" (click)="f.editSelectedInvestment()">
+    <fin-icon name="edit" /> {{ f.i18n.t('workspace.actions.edit') }}
+  </button>
+  } } @if (f.tipo() === 'card' && !f.cardPaymentMode() && f.can(f.P.movimientos.pagos.crear)) {
+  <button data-tour="detalle-abonar" hlmBtn class="min-h-11 flex-1 basis-[9rem]" (click)="f.cardPaymentMode.set(true)">
+    {{ f.i18n.t('workspace.actions.registerPayment') }}
+  </button>
+  } @if ((f.tipo() === 'card' || f.tipo() === 'account') && !f.cardPaymentMode() && f.canEditSelectedAccount()) {
+  <button
+    data-tour="detalle-editar-cuenta"
+    hlmBtn
+    variant="outline"
+    class="min-h-11 flex-1 basis-[9rem]"
+    (click)="f.editSelectedAccount()"
+  >
+    <fin-icon name="edit" /> {{ f.i18n.t('workspace.actions.editAccount') }}
+  </button>
+  } @if ((f.tipo() === 'account' || f.tipo() === 'card') && !f.cardPaymentMode() && f.puedeDesactivar()) {
+  <button
+    data-tour="detalle-desactivar"
+    hlmBtn
+    variant="destructive"
+    class="min-h-11 flex-1 basis-[9rem]"
+    (click)="f.askDeactivateAccount()"
+  >
+    <fin-icon name="pause" /> {{ f.i18n.t(f.selectedAccount()?.type === 'credit' ? 'workspace.actions.deactivateCard' :
+    'workspace.actions.deactivateAccount') }}
+  </button>
+  } @if (f.tipo() === 'day') { @if (f.movimientosDelDia().length === 0) {
+  <button hlmBtn variant="outline" class="min-h-11 flex-1 basis-[9rem]" disabled>
+    {{ f.i18n.t('workspace.actions.noMovements') }}
+  </button>
+  } }
+</footer>

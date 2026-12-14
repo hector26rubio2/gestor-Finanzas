@@ -1,0 +1,23 @@
+<section class="mt-2 grid gap-1" data-slot="movimientos-del-dia">
+  <h3>{{ f.i18n.t('workspace.dayMovements.title') }}</h3>
+  <ul class="divide-y divide-border">
+    @for (movement of f.movimientosDelDia(); track movement.id) {
+    <li>
+      <button
+        type="button"
+        class="flex min-h-11 w-full items-center justify-between gap-3 rounded-md py-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        (click)="f.openDayMovement(movement.id)"
+      >
+        <span class="grid min-w-0 flex-1 gap-0.5"
+          ><span class="line-clamp-2 font-medium">{{ movement.description }}</span
+          ><small class="text-muted-foreground"
+            >{{ f.nombreDeCuenta(movement.accountId) }} · {{ movement.category }}</small
+          ></span
+        ><b class="flex-none tabular-nums">{{ f.money(movement.amount) }}</b>
+      </button>
+    </li>
+    } @empty {
+    <li class="py-2 text-sm text-muted-foreground">{{ f.i18n.t('workspace.dayMovements.empty') }}</li>
+    }
+  </ul>
+</section>

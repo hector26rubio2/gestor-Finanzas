@@ -1,0 +1,38 @@
+<section data-slot="movimientos-recientes" class="grid gap-1" [attr.aria-label]="f.i18n.t('workspace.recent.title')">
+  <div class="flex items-center justify-between gap-2">
+    <h3 class="text-sm font-semibold">{{ f.i18n.t('workspace.recent.title') }}</h3>
+    <button hlmBtn variant="link" size="sm" class="min-h-11" type="button" (click)="f.verTodosLosMovimientos(a().id)">
+      {{ f.i18n.t('workspace.recent.seeAll') }}
+    </button>
+  </div>
+  @if (f.esMovil()) {
+  <fin-movimientos-compactos
+    [movimientos]="f.recientes.movimientos()"
+    [maximo]="f.cantidadDeRecientes"
+    [cargando]="f.recientes.cargando()"
+    (abrir)="f.origenDelMovimiento.abrirMovimiento($event)"
+  />
+  } @else {
+  <ul class="-mx-2 divide-y divide-border">
+    @for (m of f.recientes.movimientos(); track m.id) {
+    <li>
+      <button
+        type="button"
+        class="flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-2 py-2 text-start text-sm hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        (click)="f.origenDelMovimiento.abrirMovimiento(m.id)"
+      >
+        <span class="grid min-w-0 gap-0.5"
+          ><b class="line-clamp-2 break-words">{{ m.description }}</b
+          ><small class="text-muted-foreground">{{ f.fechaCorta(m.date) }}</small></span
+        >
+        <b class="flex-none tabular-nums" [class]="f.claseDeFlujo(m)">{{ f.money(m.amount) }}</b>
+      </button>
+    </li>
+    } @empty {
+    <li class="px-2 py-2 text-xs text-muted-foreground">
+      {{ f.i18n.t(f.recientes.cargando() ? 'workspace.recent.loading' : 'workspace.recent.empty') }}
+    </li>
+    }
+  </ul>
+  }
+</section>

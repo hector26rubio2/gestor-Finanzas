@@ -118,7 +118,7 @@ describe('inspector de inversión: reversar operaciones y anular valorizaciones'
     botones('reversar-operacion')[0].click();
     cambios();
 
-    expect(component.pendingConfirm()?.kind).toBe('reverseInvestmentOperation');
+    expect(component.f.pendingConfirm()?.kind).toBe('reverseInvestmentOperation');
     expect(transport.peticiones.some((p) => JSON.stringify(p).includes('/reverse'))).toBe(false);
   });
 
@@ -127,7 +127,7 @@ describe('inspector de inversión: reversar operaciones y anular valorizaciones'
     botones('reversar-operacion')[0].click();
     cambios();
 
-    component.confirmPending();
+    component.f.confirmPending();
     await new Promise((listo) => setTimeout(listo));
 
     const llamada = transport.peticiones.find((p) => JSON.stringify(p).includes('/operations/m1/reverse'));
@@ -141,7 +141,7 @@ describe('inspector de inversión: reversar operaciones y anular valorizaciones'
     botones('reversar-operacion')[0].click();
     cambios();
 
-    component.dismissPending();
+    component.f.dismissPending();
 
     expect(transport.peticiones.some((p) => JSON.stringify(p).includes('/reverse'))).toBe(false);
     expect(store.inspector()).toEqual({ type: 'investment', id: 'inv-1' });
@@ -152,7 +152,7 @@ describe('inspector de inversión: reversar operaciones y anular valorizaciones'
     botones('anular-valorizacion')[0].click();
     cambios();
 
-    component.confirmPending();
+    component.f.confirmPending();
     await new Promise((listo) => setTimeout(listo));
 
     expect(transport.peticiones.some((p) => JSON.stringify(p).includes('/valuations/v1/void'))).toBe(true);

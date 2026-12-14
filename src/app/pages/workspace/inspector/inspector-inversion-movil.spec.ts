@@ -120,7 +120,7 @@ describe('ficha de inversión en móvil', () => {
     reversar.click();
     montado.cambios();
 
-    expect(montado.component.pendingConfirm()?.kind).toBe('reverseInvestmentOperation');
+    expect(montado.component.f.pendingConfirm()?.kind).toBe('reverseInvestmentOperation');
   });
 
   it('sin permiso de edición no hay menú de cabecera ni menús de fila', async () => {

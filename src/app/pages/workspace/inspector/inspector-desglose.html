@@ -1,0 +1,13 @@
+<section
+  data-testid="desglose-del-pago"
+  class="grid gap-2"
+  [attr.aria-label]="f.i18n.t('workspace.cardPayment.breakdown.title')"
+>
+  <h3>{{ f.i18n.t('workspace.cardPayment.breakdown.title') }}</h3>
+  @for (parte of f.selectedMovement()!.desglose!; track $index) {
+  <div class="flex items-baseline justify-between gap-3 border-b border-border py-2 text-sm">
+    <b class="min-w-0 truncate">{{ f.etiquetaDeConcepto(parte.concepto) }}</b>
+    <b class="flex-none tabular-nums">{{ f.money(parte.monto) }}</b>
+  </div>
+  }
+</section>

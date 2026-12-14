@@ -1,0 +1,88 @@
+<section class="grid min-w-0 gap-4">
+  <header class="flex min-w-0 items-center justify-between gap-3">
+    <div class="min-w-0">
+      <span class="text-xs tracking-wide text-muted-foreground uppercase"
+        >{{ f.i18n.t('workspace.cardPayment.title') }}</span
+      >
+      <h3 class="mt-1 truncate">{{ f.selectedAccount()?.name }}</h3>
+    </div>
+    <button hlmBtn variant="outline" size="sm" (click)="f.cardPaymentMode.set(false)">
+      {{ f.i18n.t('workspace.cardPayment.back') }}
+    </button>
+  </header>
+  <div class="grid min-w-0 gap-3 sm:grid-cols-2">
+    <label class="grid min-w-0 gap-1.5 text-muted-foreground"
+      >{{ f.i18n.t('workspace.cardPayment.sourceAccount') }}
+      <fin-select
+        data-tour="abono-origen"
+        [options]="f.tarjeta.opcionesDeOrigen()"
+        [ngModel]="f.tarjeta.cuentaDeOrigen()"
+        (ngModelChange)="f.tarjeta.cuentaDeOrigen.set($event)"
+        [ariaLabel]="f.i18n.t('workspace.cardPayment.sourceAccount')"
+    /></label>
+    <label class="grid min-w-0 gap-1.5 text-muted-foreground"
+      >{{ f.i18n.t('workspace.cardPayment.amountLabel') }}<input
+        data-tour="abono-monto"
+        hlmInput
+        finMonto
+        min="1"
+        [ngModel]="f.tarjeta.cardPaymentAmount()"
+        (ngModelChange)="f.tarjeta.cardPaymentAmount.set(+$event)"
+    /></label>
+  </div>
+  <label class="grid gap-1.5 text-muted-foreground"
+    >{{ f.i18n.t('workspace.cardPayment.reasonLabel') }}<input
+      hlmInput
+      type="text"
+      maxlength="200"
+      [placeholder]="f.i18n.t('workspace.cardPayment.reasonPlaceholder')"
+      [ngModel]="f.tarjeta.motivoDeAbono()"
+      (ngModelChange)="f.tarjeta.motivoDeAbono.set($event)"
+  /></label>
+  <div
+    class="grid min-w-0 grid-cols-3 gap-3 text-xs max-[520px]:grid-cols-1 [&_b]:text-sm [&_b]:text-foreground [&_b]:tabular-nums [&>span]:grid [&>span]:min-w-0 [&>span]:gap-[5px] [&>span]:rounded-[10px] [&>span]:border [&>span]:border-border [&>span]:p-3 [&>span]:text-muted-foreground"
+  >
+    <span>{{ f.i18n.t('workspace.cardPayment.debtBefore') }} <b>{{ f.money(f.tarjeta.cardDebt()) }}</b></span
+    ><span>{{ f.i18n.t('workspace.cardPayment.appliedAmount') }} <b>{{ f.money(f.tarjeta.appliedPayment()) }}</b></span
+    ><span
+      >{{ f.i18n.t('workspace.cardPayment.estimatedBalance') }}
+      <b>{{ f.money(Math.max(0, f.tarjeta.cardDebt() - f.tarjeta.appliedPayment())) }}</b></span
+    >
+  </div>
+  @if (f.tarjeta.saldoAFavor() > 0) {
+  <p class="rounded-[10px] border border-border bg-accent p-3 text-sm" role="status">
+    {{ f.i18n.t('workspace.cardPayment.creditBalance', { amount: f.money(f.tarjeta.saldoAFavor()) }) }}
+  </p>
+  }
+  <table
+    data-tour="abono-reparto"
+    class="w-full min-w-0 table-fixed text-xs"
+    [attr.aria-label]="f.i18n.t('workspace.cardPayment.title')"
+  >
+    <thead class="text-muted-foreground">
+      <tr class="border-b border-border [&>th]:py-2 [&>th]:font-medium">
+        @for (columna of f.tarjeta.paymentAllocationColumns().slice(1); track columna.key; let primera = $first) {
+        <th [class]="primera ? 'w-[40%] text-start' : 'text-end'">{{ columna.label }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (fila of f.tarjeta.paymentAllocationRows(); track fila.id) {
+      <tr class="border-b border-border [&>td]:py-2 [&>td]:tabular-nums">
+        <td class="truncate" [attr.title]="fila.description">{{ fila.order }}. {{ fila.description }}</td>
+        <td class="text-end">{{ fila.installment }}</td>
+        <td class="text-end">{{ fila.before }}</td>
+        <td class="text-end font-semibold" [class.text-primary]="fila.applied !== f.money(0)">{{ fila.applied }}</td>
+        <td class="text-end">{{ fila.after }}</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+  <button data-tour="abono-confirmar" hlmBtn class="h-10" (click)="f.tarjeta.confirmarAbono()">
+    <fin-icon name="check" /> {{ f.i18n.t('workspace.cardPayment.confirm') }}
+  </button>
+  <small class="text-xs text-muted-foreground"
+    >{{ f.i18n.t(f.tarjeta.porAntiguedad() ? 'workspace.cardPayment.oldestFirstNote' :
+    'workspace.cardPayment.priorityNote') }}</small
+  >
+</section>
