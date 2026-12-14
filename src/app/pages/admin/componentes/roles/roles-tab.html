@@ -1,0 +1,78 @@
+<app-admin-panel [title]="f.i18n.t('admin.roles.title')" [subtitle]="f.i18n.t('admin.roles.subtitle')">
+  <div panelActions class="flex flex-wrap items-center gap-2 max-[599.98px]:hidden">
+    <fin-select
+      class="w-64"
+      [ngModel]="f.filtroDeOrganizacion()"
+      (ngModelChange)="f.filtrarPorOrganizacion($event)"
+      [options]="f.opcionesDeOrganizacion()"
+      [ariaLabel]="f.i18n.t('admin.roles.filter.ariaLabel')"
+    />
+    @if (f.puedeCrear()) {
+    <button data-tour="admin-roles-crear" hlmBtn (click)="f.creating.set(true)">
+      <fin-icon name="plus" /> {{ f.i18n.t('admin.roles.actions.create') }}
+    </button>
+    }
+  </div>
+  <app-admin-barra-movil
+    class="pb-2"
+    [activos]="f.filtroDeOrganizacion() ? 1 : 0"
+    (abrirFiltros)="f.hojaDeFiltros.set(true)"
+  />
+  <fin-hoja [(abierta)]="f.hojaDeFiltros" [titulo]="f.i18n.t('admin.filters.sheetTitle')">
+    <div class="grid gap-3">
+      <fin-select
+        [ngModel]="f.filtroDeOrganizacion()"
+        (ngModelChange)="f.filtrarPorOrganizacion($event)"
+        [options]="f.opcionesDeOrganizacion()"
+        [ariaLabel]="f.i18n.t('admin.roles.filter.ariaLabel')"
+      />
+      <button hlmBtn type="button" class="min-h-11" (click)="f.hojaDeFiltros.set(false)">
+        {{ f.i18n.t('admin.filters.done') }}
+      </button>
+    </div>
+  </fin-hoja>
+  <app-admin-lista-movil
+    [filas]="f.filasMovil()"
+    [cargando]="f.cargando()"
+    [interactiva]="f.puedeEditar()"
+    [etiqueta]="f.i18n.t('admin.roles.title')"
+    (elegida)="f.editarPorId($event)"
+  />
+  <app-admin-roles-tabla />
+  @if (f.total() > f.pageSize) {
+  <fin-pager
+    [compactoEnMovil]="true"
+    class="border-t border-border px-5 py-3"
+    [page]="f.page()"
+    [size]="f.pageSize"
+    [total]="f.total()"
+    [summary]="f.resumen()"
+    (pageChange)="f.cargarPagina($event)"
+  />
+  }
+</app-admin-panel>
+@if (f.mostrarCatalogo()) {
+<app-admin-permission-catalog />
+} @if (f.puedeCrear()) {
+<app-admin-pie-movil>
+  <button hlmBtn data-slot="crear-rol" (click)="f.creating.set(true)">
+    <fin-icon name="plus" /> {{ f.i18n.t('admin.roles.actions.create') }}
+  </button>
+</app-admin-pie-movil>
+}
+
+<app-role-sheet
+  [role]="f.editing()"
+  [creating]="f.creating()"
+  (closed)="f.closeSheet()"
+  (deleteRequested)="f.closeSheet(); f.pedirBorrado($event)"
+/>
+<fin-confirm-dialog
+  [open]="!!f.deleting()"
+  [title]="f.i18n.t('admin.roles.confirmDeleteTitle')"
+  [description]="f.i18n.t('admin.roles.confirmDelete', { name: f.deleting()?.name ?? '' })"
+  [confirmLabel]="f.i18n.t('admin.roles.deleteAriaLabel')"
+  [cancelLabel]="f.i18n.t('admin.common.cancel')"
+  (confirmed)="f.confirmDelete()"
+  (dismissed)="f.deleting.set(null)"
+/>

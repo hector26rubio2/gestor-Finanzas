@@ -11,10 +11,11 @@ import { ManagementFormComponent } from '@features/management-form';
 import { IconComponent } from '@ui/icon';
 import { ListaYDetalleComponent } from '@ui/lista-y-detalle';
 import { SinAccesoComponent } from '@ui/sin-acceso';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { InspectorComponent } from './inspector/inspector';
 import { I18nService } from '@core/i18n';
+import { Pantalla } from '@ui/pantalla';
 
 const paginasConMeta = [
   'movements',
@@ -90,6 +91,10 @@ export class WorkspaceComponent {
     return this.capabilities.allows(permiso);
   }
   private route = inject(ActivatedRoute);
+  private readonly pantalla = inject(Pantalla);
+  readonly tabletaApaisada = computed(
+    () => this.pantalla.dispositivo() === 'tableta' && this.pantalla.orientacion() === 'horizontal',
+  );
   readonly page = computed(() => this.route.snapshot.url[0]?.path ?? 'movements');
   readonly accionesEnCabecera = computed(() => paginasConAccionesEnCabecera.includes(this.page()));
   readonly meta = computed(() => {

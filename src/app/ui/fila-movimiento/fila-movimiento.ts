@@ -1,4 +1,4 @@
-import { claseDeTono, signoDeTono, type TonoDeMovimiento } from '@core/state/economia';
+import { claseDeTono, signoDeTono, type TonoDeMovimiento } from '@core/utils/tono';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { CategoryIconComponent } from '@ui/category-icon';
 

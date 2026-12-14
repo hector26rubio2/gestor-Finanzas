@@ -1,0 +1,169 @@
+@if (f.tableta()) {
+<fin-movement-form-tableta />
+} @else {
+<fin-overlay [title]="f.title()" mode="formulario" (closed)="f.cerrar()"
+  ><form
+    class="flex flex-col gap-5 max-[599.98px]:gap-4"
+    (ngSubmit)="f.submit()"
+    (input)="f.alEditar($event)"
+    (change)="f.alEditar($event)"
+  >
+    @let vis = f.visibility();
+    <fin-segmented
+      data-tour="form-tipo"
+      [class]="f.compacto() ? 'w-full [&_[data-slot=tabs-list]]:grid [&_[data-slot=tabs-list]]:w-full [&_[data-slot=tabs-list]]:auto-cols-fr [&_[data-slot=tabs-list]]:grid-flow-col' : ''"
+      [value]="f.model['kind']"
+      [options]="f.types()"
+      [ariaLabel]="f.i18n.t('form.movement.typeGroup')"
+      (valueChange)="f.setKind($event)"
+    />
+    @if (!f.model['kind']) {
+    <div
+      class="-mt-2 flex flex-col items-center gap-3 rounded-card bg-accent px-4 py-6 text-center"
+      [class.hidden]="!f.compacto()"
+      data-slot="ayuda-de-tipo-visual"
+      aria-hidden="true"
+    >
+      <span class="grid size-12 place-items-center rounded-full bg-card text-primary"
+        ><fin-icon name="movements"
+      /></span>
+      <span class="text-sm font-semibold text-primary">{{ f.i18n.t('form.movement.chooseTypeHint') }}</span>
+    </div>
+    <p
+      class="-mt-2 px-1 text-center text-sm text-muted-foreground"
+      [class.sr-only]="f.compacto()"
+      data-slot="ayuda-de-tipo"
+    >
+      {{ f.i18n.t('form.movement.chooseTypeHint') }}
+    </p>
+    } @else {
+    <div class="flex flex-col gap-1.5" [class]="f.compacto() ? 'rounded-card bg-muted/50 p-3' : ''">
+      <fin-field data-tour="form-operacion" [label]="f.i18n.t('form.movement.field.operationType')">
+        <fin-select
+          name="operationType"
+          [ngModel]="f.model['operationType']"
+          (ngModelChange)="f.setOperationType($event)"
+          [options]="f.operationTypeOptions()"
+          [ariaLabel]="f.i18n.t('form.movement.field.operationType')"
+        />
+      </fin-field>
+      <p class="px-0.5 text-xs text-muted-foreground">{{ f.operationHint() }}</p>
+    </div>
+    <div
+      class="grid grid-cols-2 gap-4 max-[1279.98px]:grid-cols-1 min-[600px]:max-[1279.98px]:gap-3"
+      [class]="f.compacto() ? 'rounded-card bg-muted/50 p-3' : ''"
+      data-slot="campos-del-movimiento"
+    >
+      <fin-movement-core-fields
+        [model]="f.model"
+        [kind]="f.model['kind']"
+        [operation]="f.model['operationType']"
+        [showTargetAccount]="vis.showTargetAccount"
+        [showAccount]="vis.showAccount"
+      />
+      @if (vis.counterparty; as alcance) {
+      <fin-movement-counterparty-field [model]="f.model" [scope]="alcance" />
+      } @if (vis.showCategory) {
+      <fin-movement-category-field [model]="f.model" [kind]="f.model['kind']" />
+      } @if (vis.showAttribution && !f.compacto()) {
+      <fin-movement-attribution-field [model]="f.model" />
+      } @if (vis.showBorrowedCardName) {
+      <fin-field data-tour="form-tarjeta-prestada" [label]="f.i18n.t('form.movement.field.borrowedCardName')">
+        <input
+          hlmInput
+          type="text"
+          name="borrowedCardName"
+          [(ngModel)]="f.model['borrowedCardName']"
+          [placeholder]="f.i18n.t('form.movement.placeholder.borrowedCardName')"
+        />
+      </fin-field>
+      } @if (vis.showLoanTerms) {
+      <fin-movement-financing-fields
+        [model]="f.model"
+        [showProduct]="vis.showLoanProduct"
+        [showCardMode]="vis.showCardMode"
+        [soloLectura]="f.condicionesDeSoloLectura()"
+        [cuotaActual]="f.deudaVinculada()?.cuotaActual ?? null"
+      />
+      } @if (vis.showRecurrence && !f.compacto()) {
+      <fin-movement-recurrence-fields [model]="f.model" />
+      } @if (vis.showInstallments && !f.compacto()) {
+      <fin-movement-installment-fields [model]="f.model" [currentEditable]="vis.installmentCurrentEditable" />
+      } @if (vis.showPurchaseCurrency) {
+      <fin-field data-tour="form-moneda-compra" [label]="f.i18n.t('form.movement.field.purchaseCurrency')">
+        <fin-select
+          name="purchaseCurrency"
+          [options]="f.monedasDeCompra()"
+          [ngModel]="f.monedaDeCompra()"
+          (ngModelChange)="f.elegirMonedaDeCompra($event)"
+          [ariaLabel]="f.i18n.t('form.movement.field.purchaseCurrency')"
+        />
+      </fin-field>
+      } @if (vis.showCurrency) {
+      <fin-movement-currency-fields [model]="f.model" [fecha]="f.model['date']" />
+      }
+      <fin-field
+        data-tour="form-descripcion"
+        campo="description"
+        [label]="f.i18n.t('form.movement.field.description')"
+        [full]="true"
+      >
+        <input hlmInput type="text" name="description" [(ngModel)]="f.model['description']" required />
+      </fin-field>
+      @if (f.compacto() && (vis.showAttribution || vis.showRecurrence || vis.showInstallments)) {
+      <details
+        class="group col-span-full rounded-card border border-border bg-card"
+        data-slot="mas-opciones"
+        [open]="f.masAbierto()"
+        (toggle)="f.alAlternarMasOpciones($event)"
+      >
+        <summary
+          class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+        >
+          {{ f.i18n.t('form.movement.moreOptions') }}
+          <fin-icon name="chevronDown" class="transition-transform group-open:rotate-180" />
+        </summary>
+        <div class="grid grid-cols-1 gap-4 p-3 pt-1">
+          @if (vis.showAttribution) {
+          <fin-movement-attribution-field [model]="f.model" />
+          } @if (vis.showRecurrence) {
+          <fin-movement-recurrence-fields [model]="f.model" />
+          } @if (vis.showInstallments) {
+          <fin-movement-installment-fields [model]="f.model" [currentEditable]="vis.installmentCurrentEditable" />
+          }
+        </div>
+      </details>
+      }
+    </div>
+    } @if (f.error()) {
+    <p class="text-destructive" role="alert">{{ f.error() }}</p>
+    }
+    <footer
+      finAcciones
+      class="flex justify-end gap-2.5 border-t border-border pt-[18px] max-[599.98px]:sticky max-[599.98px]:bottom-0 max-[599.98px]:z-10 max-[599.98px]:grid max-[599.98px]:grid-cols-2 max-[599.98px]:bg-card max-[599.98px]:py-3 max-[599.98px]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] min-[600px]:max-[1279.98px]:sticky min-[600px]:max-[1279.98px]:bottom-0 min-[600px]:max-[1279.98px]:z-10 min-[600px]:max-[1279.98px]:bg-card min-[600px]:max-[1279.98px]:pb-3"
+    >
+      <button
+        hlmBtn
+        variant="outline"
+        size="lg"
+        type="button"
+        [class.max-[599.98px]:col-span-2]="!f.model['kind']"
+        (click)="f.cerrar()"
+      >
+        <fin-icon name="close" /> {{ f.i18n.t('form.actions.cancel') }}</button
+      >@if (f.model['kind']) {
+      <button
+        data-tour="form-guardar"
+        hlmBtn
+        size="lg"
+        type="f.submit"
+        [disabled]="f.actions.isRunning(f.saveActionKey)"
+      >
+        {{ f.actions.isRunning(f.saveActionKey) ? f.i18n.t('form.movement.actions.saving') :
+        f.i18n.t('form.movement.actions.save') }}
+      </button>
+      }
+    </footer>
+  </form></fin-overlay
+>
+}

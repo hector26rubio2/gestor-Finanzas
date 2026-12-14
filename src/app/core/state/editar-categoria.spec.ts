@@ -5,7 +5,7 @@ import { AppStore, CatalogCommands } from '@core/state';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { TransportFalso } from '@testing/transport-falso';
-import type { Movement } from './view-model';
+import type { Movement } from '../modelo/view-model';
 
 @Component({ selector: 'prueba-editar-categoria', template: '' })
 class ComponenteVacio {

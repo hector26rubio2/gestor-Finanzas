@@ -1,6 +1,6 @@
-import { addDaysToIso, addMonthsToIso, semanaIsoDe } from '@core/utils/dates';
-import { monthRange } from '@core/api/shared-api-types';
-import type { Scale } from '@shared/tablero/dashboard.model';
+import { addDaysToIso, addMonthsToIso, monthRange, semanaIsoDe } from '@core/utils/dates';
+
+export type Scale = 'day' | 'week' | 'month' | 'year';
 
 export type Granularidad = 'dia' | 'semana' | 'mes' | 'anio' | 'rango';
 

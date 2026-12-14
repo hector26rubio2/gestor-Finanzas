@@ -1,4 +1,4 @@
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 
 export const navigation = [
   { path: 'dashboard', label: 'Dashboard', icon: 'dashboard', group: 'overview', capability: P.dashboard.ver },

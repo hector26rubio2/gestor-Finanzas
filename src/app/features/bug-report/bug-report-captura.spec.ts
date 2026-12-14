@@ -4,7 +4,7 @@ import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
 import { I18nService } from '@core/i18n';
-import { RUNTIME_CONFIG } from '@core/session';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AppStore } from '@core/state';
 import { BugReportButtonComponent } from './bug-report';
 

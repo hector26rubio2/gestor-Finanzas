@@ -8,7 +8,7 @@ import {
   Validator,
 } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { PREFERENCES } from '@core/state/theme';
+import { PREFERENCES } from '@core/utils/preferencias';
 import { TECLAS_DE_CONTROL } from '@ui/numeric-input/numeric-input.directive';
 
 interface Separadores {

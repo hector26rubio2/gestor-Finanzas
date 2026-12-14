@@ -1,13 +1,13 @@
 import { type Provider, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
 import { Dispositivo, Pantalla, TamanoDePantalla, orientacionDe } from '@ui/pantalla';
-import { PeopleFachada } from './people-fachada';
+import { PeopleFachada } from './people.fachada';
 import { PeopleTabComponent } from './people-tab';
 
 const dinero = (amount: string) => ({ amount, currency: 'COP' });

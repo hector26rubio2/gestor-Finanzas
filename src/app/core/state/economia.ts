@@ -1,4 +1,7 @@
-import type { Movement } from './view-model';
+import { signoDeTono, claseDeTono, type TonoDeMovimiento } from '@core/utils/tono';
+import type { Movement } from '../modelo/view-model';
+
+export { claseDeTono, signoDeTono, type TonoDeMovimiento } from '@core/utils/tono';
 
 export type EfectoEconomico = NonNullable<Movement['effect']>;
 
@@ -28,8 +31,6 @@ export function totalDeIngresos(movimientos: readonly Movement[]): number {
 
 export type FlujoDeCaja = 'entra' | 'sale' | 'ninguno';
 
-export type TonoDeMovimiento = 'ingreso' | 'gasto' | 'neutro';
-
 export interface ClasificacionDeMovimiento {
   efecto: EfectoEconomico;
   flujo: FlujoDeCaja;
@@ -55,22 +56,6 @@ const TONO_DE_FLUJO: Readonly<Record<FlujoDeCaja, TonoDeMovimiento>> = {
   ninguno: 'neutro',
 };
 
-const SIGNO_DE_TONO: Readonly<Record<TonoDeMovimiento, MontoConSigno['signo']>> = {
-  ingreso: '+',
-  gasto: '−',
-  neutro: '',
-};
-
-const CLASE_DE_TONO: Readonly<Record<TonoDeMovimiento, string>> = {
-  ingreso: 'text-success',
-  gasto: 'text-destructive',
-  neutro: 'text-foreground',
-};
-
-export const claseDeTono = (tono: TonoDeMovimiento): string => CLASE_DE_TONO[tono];
-
-export const signoDeTono = (tono: TonoDeMovimiento): MontoConSigno['signo'] => SIGNO_DE_TONO[tono];
-
 export function flujoDe(movimiento: Pick<Movement, 'amount'>): FlujoDeCaja {
   if (movimiento.amount > 0) return 'entra';
   return movimiento.amount < 0 ? 'sale' : 'ninguno';
@@ -88,8 +73,8 @@ export function montoConSigno(
 ): MontoConSigno {
   const clasificacion = clasificar(movimiento);
   const tono = segun === 'efecto' ? clasificacion.tono : TONO_DE_FLUJO[clasificacion.flujo];
-  const signo = SIGNO_DE_TONO[tono];
-  return { texto: `${signo}${formatear(Math.abs(movimiento.amount))}`, signo, tono, clase: CLASE_DE_TONO[tono] };
+  const signo = signoDeTono(tono);
+  return { texto: `${signo}${formatear(Math.abs(movimiento.amount))}`, signo, tono, clase: claseDeTono(tono) };
 }
 
 export function claseDeMonto(movimiento: Movement, segun: 'efecto' | 'flujo' = 'efecto'): string {

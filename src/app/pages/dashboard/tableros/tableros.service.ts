@@ -1,7 +1,7 @@
 import { Injectable, computed, effect, inject, signal, untracked, Injector } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { type ApiSavedDashboard, type ApiDashboardMember, DashboardsApi } from '@core/api/dashboards.api';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { AppStore, CAPABILITIES } from '@core/state/store';
 import { DISENO_VACIO_JSON, DashboardLayoutService } from '@shared/tablero/dashboard-layout.service';
 

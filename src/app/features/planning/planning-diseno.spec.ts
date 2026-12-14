@@ -5,13 +5,13 @@ import { join } from 'node:path';
 const leer = (ruta: string) => readFileSync(join(process.cwd(), 'src', 'app', 'features', 'planning', ruta), 'utf8');
 
 describe('diseño de planificación', () => {
-  const plantilla = leer('partes/metricas-del-simulador.html');
+  const plantilla = leer('componentes/metricas-del-simulador/metricas-del-simulador.html');
 
   it('el panel de parámetros se apila bajo 1024 px y no tiene scroll propio', () => {
-    expect(leer('dispositivos/planning-movil.ts')).toContain('fin-hoja');
+    expect(leer('vistas/movil/planning-movil/planning-movil.ts')).toContain('fin-hoja');
     expect(plantilla).not.toContain('overflow-y-auto');
     expect(plantilla).not.toContain('max-h-');
-    expect(leer('partes/parametros-del-simulador.html')).not.toContain('max-height');
+    expect(leer('componentes/parametros-del-simulador/parametros-del-simulador.html')).not.toContain('max-height');
   });
 
   it('los chips de escenarios guardados usan rounded-md', () => {
@@ -24,21 +24,21 @@ describe('diseño de planificación', () => {
   });
 
   it('las pestañas no llevan subrayado ni borde inferior', () => {
-    expect(leer('partes/selector-de-objetivo.ts')).not.toContain('variant="line"');
+    expect(leer('componentes/selector-de-objetivo/selector-de-objetivo.ts')).not.toContain('variant="line"');
     expect(plantilla).not.toContain('border-b border-border');
   });
 
   it('el flujo mensual es una sección plana con borde superior', () => {
-    const flujo = leer('partes/flujo-del-plan.html');
+    const flujo = leer('componentes/flujo-del-plan/flujo-del-plan.html');
     expect(flujo).toContain('border-t border-border');
     expect(flujo).not.toContain('bg-accent');
   });
 
   it.each([
-    'partes/parametros-del-simulador.html',
-    'partes/deudas-del-plan.html',
-    'partes/eventos-del-plan.html',
-    'partes/flujo-del-plan.html',
+    'componentes/parametros-del-simulador/parametros-del-simulador.html',
+    'componentes/deudas-del-plan/deudas-del-plan.html',
+    'componentes/eventos-del-plan/eventos-del-plan.html',
+    'componentes/flujo-del-plan/flujo-del-plan.html',
   ])('los botones de %s miden 44 px en móvil', (archivo) => {
     const botones = leer(archivo).match(/<button[^>]*hlmBtn[^>]*>/gs) ?? [];
     for (const boton of botones)

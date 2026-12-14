@@ -1,6 +1,6 @@
 import { provideRouter } from '@angular/router';
 import type { Provider as CoreProvider } from '@angular/core';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { CashFlow, EconomicEffect, MovementKind } from '@core/utils/movement-kinds';
 import type { ApiMovement } from '@core/api';
 import { describe, expect, it } from 'vitest';
@@ -8,7 +8,8 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
-import { ExploradorDeReportesComponent } from './explorador/explorador';
+import { ExploradorFachada } from './explorador.fachada';
+import { ExploradorDeReportesComponent } from './componentes/explorador-de-reportes/explorador-de-reportes';
 import { pruebaConFachada } from './prueba-con-fachada';
 
 const RUTA_BUSQUEDA = 'POST /api/v1/movements/search';
@@ -156,7 +157,7 @@ describe('explorador de reportes: peticiones al cambiar el rango', () => {
       .responder(RUTA_BUSQUEDA, () => ({ body: { ...PAGINA_VACIA } }))
       .responder('GET /api/v1/reports/saved', { body: [] });
     const {
-      component,
+      fixture,
       store,
       transport: t,
       cambios,
@@ -167,6 +168,7 @@ describe('explorador de reportes: peticiones al cambiar el rango', () => {
       transport,
       providers: PROVEEDORES,
     });
+    const component = fixture.debugElement.injector.get(ExploradorFachada);
     cambios();
     await estable();
     // Al montar, además del periodo inicial, el explorador carga la vista guardada del servidor.
@@ -250,7 +252,7 @@ describe('explorador de reportes: granularidad y filtros locales', () => {
   it('el preset define la granularidad y los filtros locales (cuenta/categoría/flujo) no reemiten peticiones', async () => {
     const transport = new TransportFalso().responder(RUTA_BUSQUEDA, () => ({ body: { ...PAGINA_VACIA } }));
     const {
-      component,
+      fixture,
       store,
       transport: t,
       cambios,
@@ -261,6 +263,7 @@ describe('explorador de reportes: granularidad y filtros locales', () => {
       transport,
       providers: PROVEEDORES,
     });
+    const component = fixture.debugElement.injector.get(ExploradorFachada);
     cambios();
     await estable();
 

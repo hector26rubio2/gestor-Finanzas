@@ -1,7 +1,7 @@
 import { type Provider, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import type { Account, Movement } from '@core/state';
 import { todayIso } from '@core/utils/dates';
 import { datosDe } from '@testing/datos-de-prueba';

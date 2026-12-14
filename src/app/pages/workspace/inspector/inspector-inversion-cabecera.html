@@ -1,0 +1,44 @@
+<header class="flex min-w-0 items-start gap-3">
+  <span
+    class="grid size-12 shrink-0 place-items-center rounded-xl"
+    [class]="instrumento().tinte"
+    data-slot="icono-de-instrumento"
+  >
+    <fin-icon [name]="instrumento().icono" class="[--icon-size:24px]" />
+  </span>
+  <div class="grid min-w-0 flex-1 content-start">
+    <p class="line-clamp-2 text-lg font-semibold [overflow-wrap:anywhere]" data-slot="nombre-de-inversion">
+      {{ inversion().name }}
+    </p>
+    <small class="truncate text-xs text-muted-foreground">{{ inversion().type }}</small>
+  </div>
+  @if (puedeEditar()) {
+  <ng-template #menuDeFicha>
+    <div hlmDropdownMenu class="min-w-[200px]" data-slot="menu-de-ficha">
+      <button hlmDropdownMenuItem type="button" class="min-h-11" (triggered)="editar.emit()">
+        <fin-icon name="edit" /> {{ formato.i18n.t('workspace.actions.edit') }}
+      </button>
+    </div>
+  </ng-template>
+  <button
+    hlmBtn
+    type="button"
+    variant="ghost"
+    size="icon"
+    class="-me-2 size-11 shrink-0 rounded-full"
+    data-slot="opciones-de-ficha"
+    aria-haspopup="menu"
+    align="end"
+    [attr.aria-label]="formato.i18n.t('form.movement.moreOptions')"
+    [hlmDropdownMenuTrigger]="menuDeFicha"
+  >
+    <fin-icon name="more" class="[--icon-size:22px]" />
+  </button>
+  }
+</header>
+<p
+  data-slot="valor-de-inversion"
+  class="-mt-2 block max-w-full text-[2rem] leading-tight font-bold tabular-nums [overflow-wrap:anywhere]"
+>
+  {{ valor() }}
+</p>

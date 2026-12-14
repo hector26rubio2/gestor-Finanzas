@@ -1,4 +1,4 @@
-import { Account, Movement } from './view-model';
+import { Account, Movement } from '../modelo/view-model';
 import { anualDesdeMensual } from '@core/utils/tasas';
 import { parseMoney } from '@core/utils/money';
 import { completarPrioridad, PRIORIDAD_EN_DOLARES, PRIORIDAD_EN_PESOS } from '@core/api/card-buckets';

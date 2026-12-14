@@ -5,8 +5,8 @@ import fr from '@core/i18n/fr';
 import pt from '@core/i18n/pt';
 import type { I18nService } from '@core/i18n';
 import type { ApiNotification } from '@core/api/api-client';
-import { notificationTitle } from '@core/session/mappers/notifications.mapper';
-import { ICONO_POR_TIPO } from './notifications-tab';
+import { notificationTitle } from '@core/modelo/mappers/notifications.mapper';
+import { ICONO_POR_TIPO } from './notifications.fachada';
 
 const aviso = (kind: string): ApiNotification => ({
   id: 'n1',

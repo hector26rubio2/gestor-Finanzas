@@ -1,6 +1,6 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { RUNTIME_CONFIG } from '@core/session/runtime';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 
 const CABECERA_ACCION = 'X-Finanzas-Accion';
 

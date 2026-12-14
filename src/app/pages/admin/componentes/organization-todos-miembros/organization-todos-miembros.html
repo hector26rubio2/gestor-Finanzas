@@ -1,0 +1,39 @@
+<fin-sheet-panel
+  [open]="f.allMembersOpen() && !!f.organization()"
+  [title]="f.i18n.t('admin.organizations.members.title')"
+  [subtitle]="f.organization()?.name ?? ''"
+  (closed)="f.allMembersOpen.set(false)"
+>
+  <input
+    hlmInput
+    type="search"
+    class="min-h-11 w-full"
+    [placeholder]="f.i18n.t('admin.organizations.members.search')"
+    [attr.aria-label]="f.i18n.t('admin.organizations.members.search')"
+    [ngModel]="f.memberSearch()"
+    (ngModelChange)="f.memberSearch.set($event)"
+  />
+  <ul data-slot="lista-todos-miembros" class="divide-y divide-border">
+    @for (member of f.pagedMembers(); track member.membershipId) {
+    <li>
+      <app-organization-fila-miembro [member]="member" />
+    </li>
+    } @empty {
+    <li class="py-4 text-center text-sm text-muted-foreground">
+      {{ f.i18n.t('admin.organizations.members.noResults') }}
+    </li>
+    }
+  </ul>
+  @if (f.filteredMembers().length > f.pageSize) {
+  <fin-pager
+    [compactoEnMovil]="true"
+    [page]="f.memberPage()"
+    [size]="f.pageSize"
+    [total]="f.filteredMembers().length"
+    [summary]="f.i18n.t('admin.organizations.memberCount', { count: f.filteredMembers().length })"
+    (pageChange)="f.memberPage.set($event)"
+  />
+  }
+</fin-sheet-panel>
+
+<app-user-sheet [user]="f.managedUser()" (closed)="f.managedUserId.set(null)" />

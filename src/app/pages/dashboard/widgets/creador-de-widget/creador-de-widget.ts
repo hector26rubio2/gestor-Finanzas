@@ -3,8 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { I18nService } from '@core/i18n';
-import { CAPABILITIES } from '@core/state';
-import { P } from '@core/session';
 import { ChartComponent, ChartOption } from '@ui/chart';
 import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';
@@ -49,8 +47,8 @@ function sinTipo(config: ConfiguracionVisual): Omit<ConfiguracionVisual, 'tipo'>
 })
 export class CreadorDeWidgetComponent {
   readonly i18n = inject(I18nService);
-  private readonly caps = inject(CAPABILITIES);
 
+  readonly puedeCrear = input(true);
   readonly otherTypeOptions = input<readonly UiOption[]>([]);
   readonly dimensionOptions = input<readonly UiOption[]>([]);
   readonly measureOptions = input<readonly UiOption[]>([]);
@@ -119,7 +117,7 @@ export class CreadorDeWidgetComponent {
 
   crear(event: Event): void {
     event.preventDefault();
-    if (!this.caps.allows(P.dashboard.widget.crear)) return;
+    if (!this.puedeCrear()) return;
     const title = this.newWidgetTitle.trim();
     if (!title) return;
     const tipo = this.newWidgetMetric;

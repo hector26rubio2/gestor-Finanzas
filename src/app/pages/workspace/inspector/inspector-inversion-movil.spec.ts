@@ -1,7 +1,7 @@
 import { type Provider } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pantallaDe } from '@testing/pantalla-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
@@ -120,7 +120,7 @@ describe('ficha de inversión en móvil', () => {
     reversar.click();
     montado.cambios();
 
-    expect(montado.component.pendingConfirm()?.kind).toBe('reverseInvestmentOperation');
+    expect(montado.component.f.pendingConfirm()?.kind).toBe('reverseInvestmentOperation');
   });
 
   it('sin permiso de edición no hay menú de cabecera ni menús de fila', async () => {

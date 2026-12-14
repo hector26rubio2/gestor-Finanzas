@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RUNTIME_CONFIG, P } from '@core/session';
+import { P } from '@core/modelo';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AppStore } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { CREAR_RECORRIDO, TutorialService, type CrearRecorrido, type PasoDelRecorrido } from './tutorial.service';

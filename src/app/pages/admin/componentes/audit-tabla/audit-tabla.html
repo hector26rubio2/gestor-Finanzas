@@ -1,0 +1,42 @@
+<app-admin-grid
+  [cargando]="f.cargando()"
+  [hayDatos]="f.events().length > 0"
+  [columnas]="5"
+  class="[height:max(22rem,calc(100dvh-26rem))]! max-[599.98px]:hidden"
+>
+  <fin-table
+    data-tour="admin-auditoria"
+    [columns]="f.columns()"
+    [rows]="f.rows()"
+    [totalRows]="f.total()"
+    [remotePage]="f.page()"
+    [pageSize]="f.size()"
+    [tableLabel]="f.i18n.t('admin.audit.title')"
+    (rowSelected)="f.selected.set($event['raw'])"
+    (pageSizeChange)="f.fijarTamano($event)"
+    (pageChange)="f.cargarPagina($event)"
+  >
+    <ng-template finCell="action" let-row>
+      <b class="text-sm">{{ row.action }}</b>
+      <small class="block text-xs text-muted-foreground">{{ row.raw.action }}</small>
+    </ng-template>
+    <ng-template finCell="entity" let-row>
+      {{ row.entity }}
+      <small class="block text-xs text-muted-foreground">{{ f.entityDetail(row.raw) }}</small>
+    </ng-template>
+    <ng-template finCell="trace" let-row>
+      <button
+        hlmBtn
+        variant="outline"
+        size="xs"
+        type="button"
+        class="font-mono"
+        [attr.title]="f.i18n.t('admin.audit.trace.filterBy')"
+        [attr.aria-label]="f.i18n.t('admin.audit.trace.filterBy') + ': ' + row.raw.traceId.slice(0, 12)"
+        (click)="$event.stopPropagation(); f.filterByTrace(row.raw.traceId)"
+      >
+        <fin-icon name="filter" /> {{ row.raw.traceId.slice(0, 12) }}
+      </button>
+    </ng-template>
+  </fin-table>
+</app-admin-grid>

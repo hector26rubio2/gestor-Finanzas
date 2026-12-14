@@ -1,0 +1,41 @@
+@if (f.personPurchases(); as compras) {
+<section class="grid gap-2" [attr.aria-label]="f.i18n.t('workspace.person.purchases.title')">
+  <h3>{{ f.i18n.t('workspace.person.purchases.title') }}</h3>
+  @for (compra of compras; track compra.id) {
+  <div class="flex items-baseline justify-between gap-3 border-b border-border py-2 text-sm">
+    <span class="min-w-0"
+      ><b class="block truncate">{{ compra.description }}</b
+      ><small class="text-muted-foreground">{{ f.fechaCorta(compra.date) }}</small></span
+    >
+    <span class="text-end"
+      ><b class="block">{{ f.money(compra.share) }}</b
+      ><small class="text-muted-foreground"
+        >{{ f.i18n.t('workspace.person.purchases.ofTotal', { total: f.money(compra.total) }) }}</small
+      ></span
+    >
+  </div>
+  } @empty {
+  <p class="text-xs text-muted-foreground">{{ f.i18n.t('workspace.person.purchases.empty') }}</p>
+  }
+</section>
+} @if (f.personSettlements(); as liquidaciones) {
+<section class="grid gap-2" [attr.aria-label]="f.i18n.t('workspace.person.settlements.title')">
+  <h3>{{ f.i18n.t('workspace.person.settlements.title') }}</h3>
+  @for (liquidacion of liquidaciones; track liquidacion.id) {
+  <div class="flex items-baseline justify-between gap-3 border-b border-border py-2 text-sm">
+    <span class="min-w-0"
+      ><b class="block">{{ liquidacion.period.start }} → {{ liquidacion.period.end }}</b
+      ><small class="text-muted-foreground"
+        >{{ f.i18n.t('workspace.person.settlements.issued', { date: liquidacion.issuedAt.slice(0, 10) }) }}</small
+      ></span
+    >
+    <span class="text-end"
+      ><b class="block">{{ f.money(f.parseMoney(liquidacion.closingBalance)) }}</b
+      ><small class="text-muted-foreground">{{ f.i18n.t('workspace.person.settlements.closing') }}</small></span
+    >
+  </div>
+  } @empty {
+  <p class="text-xs text-muted-foreground">{{ f.i18n.t('workspace.person.settlements.empty') }}</p>
+  }
+</section>
+}

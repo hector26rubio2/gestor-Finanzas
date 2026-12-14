@@ -3,7 +3,7 @@ import { firstValueFrom } from 'rxjs';
 import { AdministrationApi, ApiAdminFeatureFlag, ApiAdminOrganizationFlag } from '@core/api';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { AdminChange } from '@pages/admin/admin-changes';
 import { AdminDrafts } from './admin-drafts';
 

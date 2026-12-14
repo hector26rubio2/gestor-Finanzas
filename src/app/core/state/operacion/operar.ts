@@ -6,11 +6,12 @@ import type {
 } from '@core/api/ledger.api';
 import { LOAN_CARD_MODE, LOAN_PRODUCT, OBLIGATION_DIRECTION, type CreateLoanBody } from '@core/api/obligations.api';
 import { SHARE_BASIS } from '@core/api/purchases.api';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
+import type { OpcionesDeMapeo } from '@core/modelo/opciones-de-mapeo';
 import { CashFlow, EconomicEffect, MovementKind } from '@core/utils/movement-kinds';
 import { textoDeTasa } from '@core/utils/money';
 import { anualDesdeMensual } from '@core/utils/tasas';
-import type { Account, Movement, Person } from '../view-model';
+import type { Account, Movement, Person } from '../../modelo/view-model';
 import type {
   IntencionDeCompraParaTercero,
   IntencionDeGasto,
@@ -66,19 +67,10 @@ export const CLAVE_DE_ERROR: Readonly<Record<CodigoDeError, string>> = {
   ingreso_en_tarjeta: 'form.movement.error.incomeCreditForbidden',
 };
 
+export type { OpcionesDeMapeo } from '@core/modelo/opciones-de-mapeo';
+
 export interface ErrorDeOperacion {
   readonly codigo: CodigoDeError;
-}
-
-export interface OpcionesDeMapeo {
-  readonly descripcion?: string;
-  readonly categoria?: string;
-  readonly persona?: string;
-  readonly propiedad?: 'own' | 'loaned';
-  readonly recurrente?: boolean;
-  readonly producto?: NonNullable<Movement['loanProduct']>;
-  readonly plazoMeses?: number;
-  readonly aprAnual?: number;
 }
 
 export interface RepartoCompleto {

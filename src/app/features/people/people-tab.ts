@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { TAB_PAGE_HOST_CLASS } from '@shared/tab-page-layout';
 import { Pantalla } from '@ui/pantalla';
-import { PeopleEscritorioComponent } from './dispositivos/people-escritorio';
-import { PeopleMovilComponent } from './dispositivos/people-movil';
-import { PeopleTabletaComponent } from './dispositivos/people-tableta';
-import { PeopleUltraComponent } from './dispositivos/people-ultra';
-import { PeopleFachada } from './people-fachada';
+import { PeopleEscritorioComponent } from './vistas/escritorio/people-escritorio/people-escritorio';
+import { PeopleMovilComponent } from './vistas/movil/people-movil/people-movil';
+import { PeopleTabletaComponent } from './vistas/tableta/people-tableta/people-tableta';
+import { PeopleUltraComponent } from './vistas/ultra/people-ultra/people-ultra';
+import { PeopleFachada } from './people.fachada';
 
 @Component({
   selector: 'app-people-tab',

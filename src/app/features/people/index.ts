@@ -1,2 +1,2 @@
 export * from './people.store';
-export type { DeudaConPersona } from './deudas';
+export type { DeudaConPersona } from './dominio/deudas';

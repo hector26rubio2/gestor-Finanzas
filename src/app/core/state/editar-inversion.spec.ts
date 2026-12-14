@@ -4,7 +4,7 @@ import { AppStore, CatalogCommands } from '@core/state';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { TransportFalso } from '@testing/transport-falso';
-import type { Investment } from './view-model';
+import type { Investment } from '../modelo/view-model';
 
 @Component({ selector: 'prueba-editar-inversion', template: '' })
 class ComponenteVacio {

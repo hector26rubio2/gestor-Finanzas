@@ -2,7 +2,7 @@ import { provideRouter } from '@angular/router';
 import { type Provider } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { datosDe } from '@testing/datos-de-prueba';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
@@ -49,8 +49,8 @@ describe('la pestaña de planificación (smoke)', () => {
     cambios();
     await estable();
 
-    expect(component.sim.hayDeudas()).toBe(true);
-    expect(component.sim.deudasDeHoy().length).toBe(2);
+    expect(component.hayDeudas()).toBe(true);
+    expect(component.deudasDeHoy().length).toBe(2);
     expect(fixture.nativeElement.textContent).not.toContain('planificacion.');
   });
 
@@ -83,7 +83,7 @@ describe('la pestaña de planificación (smoke)', () => {
     cambios();
     await estable();
     cambios();
-    expect(component.sim.abonoMensual()).toBe(0);
+    expect(component.abonoMensual()).toBe(0);
 
     const guardado = JSON.stringify({
       version: 1,
@@ -97,10 +97,10 @@ describe('la pestaña de planificación (smoke)', () => {
     vista.cargar.emit({ json: guardado, soloLectura: false });
     cambios();
 
-    expect(component.sim.abonoMensual()).toBe(650_000);
-    expect(component.sim.orden()).toBe('saldo');
-    expect(component.sim.compraMonto()).toBe(2_000_000);
-    expect(component.sim.compraNombre()).toBe('Portátil');
+    expect(component.abonoMensual()).toBe(650_000);
+    expect(component.orden()).toBe('saldo');
+    expect(component.compraMonto()).toBe(2_000_000);
+    expect(component.compraNombre()).toBe('Portátil');
   });
 
   it('salir y volver a la pantalla: el tab se destruye y recrea y el guardado se re-aplica en la instancia nueva', async () => {
@@ -120,7 +120,7 @@ describe('la pestaña de planificación (smoke)', () => {
     pantalla.cambios();
     await pantalla.estable();
     pantalla.cambios();
-    expect(pantalla.component.sim.abonoMensual()).toBe(0);
+    expect(pantalla.component.abonoMensual()).toBe(0);
 
     const guardado = JSON.stringify({
       version: 1,
@@ -133,7 +133,7 @@ describe('la pestaña de planificación (smoke)', () => {
       .injector.get(VistasGuardadasComponent);
     vistaSalida.cargar.emit({ json: guardado, soloLectura: false });
     await pantalla.estable();
-    expect(pantalla.component.sim.abonoMensual()).toBe(650_000);
+    expect(pantalla.component.abonoMensual()).toBe(650_000);
 
     pantalla.fixture.destroy();
     await pantalla.estable();
@@ -142,9 +142,9 @@ describe('la pestaña de planificación (smoke)', () => {
     regreso.cambios();
     await regreso.estable();
     regreso.cambios();
-    expect(regreso.component.sim.abonoMensual()).toBe(0);
-    expect(regreso.component.sim.orden()).toBe('tasa');
-    expect(regreso.component.sim.compraMonto()).toBe(0);
+    expect(regreso.component.abonoMensual()).toBe(0);
+    expect(regreso.component.orden()).toBe('tasa');
+    expect(regreso.component.compraMonto()).toBe(0);
 
     const vistaRegreso = regreso.fixture.debugElement
       .query(By.directive(VistasGuardadasComponent))
@@ -152,13 +152,13 @@ describe('la pestaña de planificación (smoke)', () => {
     vistaRegreso.cargar.emit({ json: guardado, soloLectura: false });
     await regreso.estable();
 
-    expect(regreso.component.sim.abonoMensual()).toBe(650_000);
-    expect(regreso.component.sim.orden()).toBe('saldo');
-    expect(regreso.component.sim.compraMonto()).toBe(2_000_000);
-    expect(regreso.component.sim.compraNombre()).toBe('Portátil');
-    expect(regreso.component.sim.compraCuotas()).toBe(18);
-    expect(regreso.component.sim.compraTasa()).toBe(2.2);
-    expect(regreso.component.sim.compraMes()).toBe(4);
+    expect(regreso.component.abonoMensual()).toBe(650_000);
+    expect(regreso.component.orden()).toBe('saldo');
+    expect(regreso.component.compraMonto()).toBe(2_000_000);
+    expect(regreso.component.compraNombre()).toBe('Portátil');
+    expect(regreso.component.compraCuotas()).toBe(18);
+    expect(regreso.component.compraTasa()).toBe(2.2);
+    expect(regreso.component.compraMes()).toBe(4);
   });
 });
 
@@ -216,7 +216,7 @@ describe('los montos de la planificación (separador de miles)', () => {
     cambios();
 
     expect(camposDeMonto(fixture.nativeElement)[0].value).toBe('12.500.000');
-    expect(component.sim.compraMonto()).toBe(12_500_000);
+    expect(component.compraMonto()).toBe(12_500_000);
   });
 
   it('la meta de vacaciones y el ahorro inicial usan el separador', async () => {
@@ -231,8 +231,8 @@ describe('los montos de la planificación (separador de miles)', () => {
 
     expect(meta.value).toBe('8.000.000');
     expect(ahorro.value).toBe('1.250.000');
-    expect(component.sim.metaMonto()).toBe(8_000_000);
-    expect(component.sim.metaAhorroInicial()).toBe(1_250_000);
+    expect(component.metaMonto()).toBe(8_000_000);
+    expect(component.metaAhorroInicial()).toBe(1_250_000);
   });
 
   it('el aporte inicial y el mensual de la inversión usan el separador', async () => {
@@ -247,8 +247,8 @@ describe('los montos de la planificación (separador de miles)', () => {
 
     expect(inicial.value).toBe('30.000.000');
     expect(aporte.value).toBe('450.000');
-    expect(component.sim.inversionInicial()).toBe(30_000_000);
-    expect(component.sim.inversionAporte()).toBe(450_000);
+    expect(component.inversionInicial()).toBe(30_000_000);
+    expect(component.inversionAporte()).toBe(450_000);
   });
 
   it('el abono mensual y el saldo de cada deuda usan el separador', async () => {
@@ -260,7 +260,7 @@ describe('los montos de la planificación (separador de miles)', () => {
     cambios();
 
     expect(abono.value).toBe('1.500.000');
-    expect(component.sim.abonoMensual()).toBe(1_500_000);
+    expect(component.abonoMensual()).toBe(1_500_000);
     const saldos = campos.filter((campo) => campo !== abono);
     expect(saldos.length).toBeGreaterThan(0);
     escribir(saldos[0], '4200000');

@@ -1,7 +1,7 @@
 import { type Provider } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { datosDe } from '@testing/datos-de-prueba';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
@@ -26,7 +26,7 @@ function montar() {
 
 describe('Planificación: la meta de Vacaciones usa lo ahorrado', () => {
   it('falta la meta menos el ahorro inicial', () => {
-    const { sim } = montar();
+    const sim = montar();
     sim.metaMonto.set(5_000_000);
     sim.metaAhorroInicial.set(1_200_000);
 
@@ -34,7 +34,7 @@ describe('Planificación: la meta de Vacaciones usa lo ahorrado', () => {
   });
 
   it('con lo ahorrado ya cubriendo la meta no falta nada', () => {
-    const { sim } = montar();
+    const sim = montar();
     sim.metaMonto.set(2_000_000);
     sim.metaAhorroInicial.set(3_000_000);
 
@@ -43,7 +43,7 @@ describe('Planificación: la meta de Vacaciones usa lo ahorrado', () => {
   });
 
   it('el ahorro mensual necesario reparte lo que falta entre los meses hasta la fecha', () => {
-    const { sim } = montar();
+    const sim = montar();
     sim.metaMonto.set(6_000_000);
     sim.metaAhorroInicial.set(1_200_000);
 
@@ -51,7 +51,7 @@ describe('Planificación: la meta de Vacaciones usa lo ahorrado', () => {
   });
 
   it('con la meta ya ahorrada se llega ya en el primer mes, y sin ahorro no se llega', () => {
-    const { sim } = montar();
+    const sim = montar();
     sim.metaMonto.set(10_000_000);
     const sinAhorro = sim.escenario().mesDeMeta;
     sim.metaAhorroInicial.set(100_000_000);
@@ -62,8 +62,8 @@ describe('Planificación: la meta de Vacaciones usa lo ahorrado', () => {
 
   it('la pestaña muestra la tarjeta «falta para la meta» con el monto', () => {
     const componente = montar();
-    componente.sim.metaMonto.set(5_000_000);
-    componente.sim.metaAhorroInicial.set(1_000_000);
+    componente.metaMonto.set(5_000_000);
+    componente.metaAhorroInicial.set(1_000_000);
 
     const montos = componente.metricas().map((m) => m.value.replace(/\D/g, ''));
 

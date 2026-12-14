@@ -20,12 +20,12 @@ import { ADMIN_STORE_PROVIDERS } from './admin.providers';
 import { AdminStore } from './admin.store';
 import { AdminErrorsStore } from './stores/admin-errors.store';
 import { AdminPermissionsStore } from './stores/admin-permissions.store';
-import { PermissionPickerComponent } from './permission-picker/permission-picker';
-import { AuditTabComponent } from './tabs/audit/audit-tab';
-import { ErrorsTabComponent } from './tabs/errors/errors-tab';
-import { OrganizationSheetComponent } from './tabs/organizations/organization-sheet';
-import { RoleSheetComponent } from './tabs/roles/role-sheet';
-import { UserSheetComponent } from './tabs/users/user-sheet';
+import { PermissionPickerComponent } from './componentes/permission-picker/permission-picker';
+import { AuditTabComponent } from './componentes/audit/audit-tab';
+import { ErrorsTabComponent } from './componentes/errors/errors-tab';
+import { OrganizationSheetComponent } from './componentes/organizations/organization-sheet';
+import { RoleSheetComponent } from './componentes/roles/role-sheet';
+import { UserSheetComponent } from './componentes/users/user-sheet';
 
 const permiso = (code: string, description: string, action = 1): ApiPermissionDescriptor => ({
   code,
@@ -263,7 +263,7 @@ describe('hoja de organización', () => {
 
   it('el buscador filtra los miembros por nombre o correo', async () => {
     const r = await conOrganizacion();
-    (r.component as OrganizationSheetComponent).memberSearch.set('miembro7@');
+    (r.component as OrganizationSheetComponent).f.memberSearch.set('miembro7@');
     await abrir(r);
     const filas = cuerpo().querySelectorAll('[data-slot=lista-miembros] [data-slot=fila-miembro]');
     expect(filas.length).toBe(1);
@@ -330,7 +330,7 @@ describe('detalles de auditoría y errores', () => {
 
   it('el detalle de auditoría es un dl en grilla de dos columnas y el payload tiene scroll propio', async () => {
     const r = montar(AuditTabComponent);
-    r.component.selected.set(evento);
+    r.component.f.selected.set(evento);
     await abrir(r);
     const dl = cuerpo().querySelector<HTMLElement>('dl')!;
     expect(dl.className).toContain('grid-cols-[');
@@ -344,7 +344,7 @@ describe('detalles de auditoría y errores', () => {
   it('el detalle de errores es un dl en grilla y el mensaje va en bloque monoespaciado', async () => {
     const r = montar(ErrorsTabComponent);
     r.fixture.debugElement.injector.get(AdminErrorsStore).items.set([falla]);
-    r.component.selected.set(falla);
+    r.component.f.selected.set(falla);
     await abrir(r);
     const dl = cuerpo().querySelector<HTMLElement>('dl')!;
     expect(dl.className).toContain('grid-cols-[');

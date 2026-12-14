@@ -1,13 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 import type { ApiCard } from '@core/api/cards.api';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { AppStore, CatalogCommands, type CondicionesDeTarjeta } from '@core/state';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
-import type { Account } from './view-model';
+import type { Account } from '../modelo/view-model';
 
 @Component({ selector: 'prueba-editar-tarjeta', template: '' })
 class ComponenteVacio {

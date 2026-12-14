@@ -1,0 +1,86 @@
+<section data-tour="explorador-filtros" class="grid min-w-0 gap-4">
+  <fin-field [label]="e.i18n.t('reports.explorer.period')">
+    <fin-select
+      class="w-full"
+      [ngModel]="e.preset()"
+      (ngModelChange)="e.preset.set($event)"
+      [options]="e.presets()"
+      [ariaLabel]="e.i18n.t('reports.explorer.period')"
+    />
+  </fin-field>
+  @if (e.preset() === 'custom') {
+  <fin-field [label]="e.i18n.t('reports.explorer.from')">
+    <fin-date-field class="w-full" [ngModel]="e.desde()" (ngModelChange)="e.desde.set($event)" />
+  </fin-field>
+  <fin-field [label]="e.i18n.t('reports.explorer.to')">
+    <fin-date-field class="w-full" [ngModel]="e.hasta()" (ngModelChange)="e.hasta.set($event)" />
+  </fin-field>
+  } @else {
+  <div class="flex items-center justify-between gap-1">
+    <button
+      hlmBtn
+      variant="outline"
+      size="icon"
+      type="button"
+      class="size-11"
+      [attr.aria-label]="e.i18n.t('carousel.previous')"
+      (click)="e.moverAncla(-1)"
+    >
+      <fin-icon name="previous" />
+    </button>
+    <span class="px-2 text-center text-sm font-medium" aria-live="polite">{{ e.etiquetaDelRango() }}</span>
+    <button
+      hlmBtn
+      variant="outline"
+      size="icon"
+      type="button"
+      class="size-11"
+      [attr.aria-label]="e.i18n.t('carousel.next')"
+      (click)="e.moverAncla(1)"
+    >
+      <fin-icon name="next" />
+    </button>
+  </div>
+  }
+  <fin-field [label]="e.i18n.t('dashboard.dimension.account')">
+    <fin-select
+      class="w-full"
+      [ngModel]="e.cuenta()"
+      (ngModelChange)="e.cuenta.set($event)"
+      [options]="e.cuentas()"
+      [ariaLabel]="e.i18n.t('dashboard.dimension.account')"
+    />
+  </fin-field>
+  <fin-field [label]="e.i18n.t('dashboard.dimension.category')">
+    <fin-select
+      class="w-full"
+      [ngModel]="e.categoria()"
+      (ngModelChange)="e.categoria.set($event)"
+      [options]="e.categorias()"
+      [ariaLabel]="e.i18n.t('dashboard.dimension.category')"
+    />
+  </fin-field>
+  <fin-field [label]="e.i18n.t('dashboard.dimension.flow')">
+    <fin-select
+      class="w-full"
+      [ngModel]="e.flujo()"
+      (ngModelChange)="e.flujo.set($event)"
+      [options]="e.flujos()"
+      [ariaLabel]="e.i18n.t('dashboard.dimension.flow')"
+    />
+  </fin-field>
+  <div class="grid gap-2 border-t border-border pt-4">
+    <button hlmBtn variant="ghost" type="button" class="min-h-11 justify-start" (click)="e.restaurar()">
+      <fin-icon name="undo" /> {{ e.i18n.t('reports.explorer.reset') }}
+    </button>
+    <button
+      data-tour="explorador-agregar"
+      hlmBtn
+      type="button"
+      class="min-h-11 justify-start"
+      (click)="e.editando.set(null)"
+    >
+      <fin-icon name="plus" /> {{ e.i18n.t('reports.explorer.addView') }}
+    </button>
+  </div>
+</section>

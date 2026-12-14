@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, firstValueFrom, map, Observable, of, Subject, switchMap } from 'rxjs';
 import { type ApiExchangeRate, ExchangeRatesApi, type ParDeTasa } from '@core/api/exchange-rates.api';
 import { ApiRequestError } from '@core/http/api-http-client';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { CAPABILITIES } from './store';
 
 export type ConsultaDeTasa =

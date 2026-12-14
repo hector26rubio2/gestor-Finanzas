@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IR_AL_INICIO } from '@core/session/ir-al-inicio';
-import { RUNTIME_CONFIG } from '@core/session/runtime';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { ApiRequest, HttpApiTransport } from './api-http-client';
 import { OrganizacionDeLaSesion } from './organizacion-de-la-sesion';
 

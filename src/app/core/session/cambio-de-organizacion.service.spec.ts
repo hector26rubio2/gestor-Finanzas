@@ -7,7 +7,7 @@ import { CambioDeOrganizacion } from './cambio-de-organizacion.service';
 import { GuardadosPendientes } from './guardados-pendientes';
 import { IR_AL_INICIO } from './ir-al-inicio';
 import { RemoteBootstrap } from './remote-bootstrap';
-import { RUNTIME_CONFIG } from './runtime';
+import { RUNTIME_CONFIG } from '../arranque/runtime';
 
 const RUTA = 'PUT /api/v1/session/organization';
 

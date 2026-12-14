@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { FinanceApiClient } from '@core/api/api-client';
 import { parseMoney } from '@core/utils/money';
-import type { Investment } from './view-model';
+import type { Investment } from '../modelo/view-model';
 import { I18nService } from '@core/i18n';
 import { AppStore } from './store';
 

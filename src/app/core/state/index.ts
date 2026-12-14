@@ -13,4 +13,4 @@ export * from './entidad-seleccionada';
 export * from './store';
 export * from './tasa-de-cambio';
 export * from './theme';
-export * from './view-model';
+export * from '../modelo/view-model';

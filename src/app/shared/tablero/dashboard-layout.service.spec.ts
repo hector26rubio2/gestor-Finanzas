@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
-import { RUNTIME_CONFIG } from '@core/session';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { GuardadosPendientes } from '@core/session/guardados-pendientes';
 import { AppStore } from '@core/state';
 import { DashboardLayoutService } from './dashboard-layout.service';

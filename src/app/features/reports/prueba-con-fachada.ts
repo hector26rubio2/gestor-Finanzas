@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { pruebaRender, type OpcionesPruebaRender } from '@testing/prueba-render';
 import { Pantalla } from '@ui/pantalla';
-import { ReportsFachada } from './reports-fachada';
+import { ReportsFachada } from './reports.fachada';
 import { ReportsTabComponent } from './reports-tab';
 
 export function pruebaConFachada(opciones: OpcionesPruebaRender = {}) {

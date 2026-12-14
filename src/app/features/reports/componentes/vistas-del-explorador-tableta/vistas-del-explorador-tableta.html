@@ -1,0 +1,143 @@
+<section
+  class="grid min-w-0 items-start gap-5"
+  [class]="e.horizontal() ? 'grid-cols-[repeat(2,minmax(0,1fr))]' : 'grid-cols-1'"
+  data-slot="vistas-del-explorador"
+>
+  @for (vista of e.vistas(); track vista.id; let primero = $first, ultimo = $last) { @let opcion =
+  e.opcionDeVista(vista); @let tabla = e.tablaDe(vista.id);
+  <article
+    class="grid min-w-0 content-start gap-3 rounded-card bg-card p-4 shadow-card"
+    data-slot="vista-del-explorador"
+    [class.col-span-full]="vista.wide || !e.horizontal()"
+    [attr.aria-label]="vista.title"
+  >
+    <header class="flex min-w-0 flex-wrap items-center gap-1">
+      <h2 class="min-w-40 flex-1 text-base font-bold break-words">{{ vista.title }}</h2>
+      <div class="flex flex-none items-center">
+        <button
+          data-tour="explorador-mover"
+          hlmBtn
+          variant="ghost"
+          size="icon"
+          type="button"
+          class="size-11"
+          [disabled]="primero"
+          [attr.aria-label]="e.i18n.t('dashboard.widgetActions.moveUp')"
+          (click)="e.moverVista(vista.id, -1)"
+        >
+          <fin-icon name="chevronUp" />
+        </button>
+        <button
+          hlmBtn
+          variant="ghost"
+          size="icon"
+          type="button"
+          class="size-11"
+          [disabled]="ultimo"
+          [attr.aria-label]="e.i18n.t('dashboard.widgetActions.moveDown')"
+          (click)="e.moverVista(vista.id, 1)"
+        >
+          <fin-icon name="chevronDown" />
+        </button>
+        @if (e.horizontal()) {
+        <button
+          data-tour="explorador-ancho"
+          hlmBtn
+          variant="ghost"
+          size="icon"
+          type="button"
+          class="size-11"
+          [attr.aria-label]="e.i18n.t('reports.explorer.toggleWidth')"
+          (click)="e.alternarAncho(vista)"
+        >
+          <fin-icon name="columns" />
+        </button>
+        }
+        <button
+          data-tour="explorador-duplicar"
+          hlmBtn
+          variant="ghost"
+          size="icon"
+          type="button"
+          class="size-11"
+          [attr.aria-label]="e.i18n.t('reports.explorer.duplicate')"
+          (click)="e.duplicarVista(vista)"
+        >
+          <fin-icon name="copy" />
+        </button>
+        <button
+          data-tour="explorador-editar"
+          hlmBtn
+          variant="ghost"
+          size="icon"
+          type="button"
+          class="size-11"
+          [attr.aria-label]="e.i18n.t('reports.explorer.editView')"
+          (click)="e.editando.set(vista)"
+        >
+          <fin-icon name="edit" />
+        </button>
+        <button
+          data-tour="explorador-quitar"
+          hlmBtn
+          variant="ghost"
+          size="icon"
+          type="button"
+          class="size-11"
+          [attr.aria-label]="e.i18n.t('reports.explorer.remove')"
+          (click)="e.quitarVista(vista.id)"
+        >
+          <fin-icon name="trash" />
+        </button>
+      </div>
+    </header>
+    @if (e.movimientos().length) {
+    <div
+      class="grid min-w-0 items-start gap-4"
+      [class]="
+            tabla && e.horizontal() && vista.wide ? 'grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'grid-cols-1'
+          "
+    >
+      <fin-chart [option]="opcion" [height]="320" [ariaLabel]="vista.title" />
+      @if (tabla; as datos) {
+      <div
+        class="max-h-80 min-w-0 overflow-auto rounded-xl bg-muted/40"
+        tabindex="0"
+        role="region"
+        data-slot="tabla-de-datos"
+        [attr.aria-label]="e.i18n.t('reports.tablet.dataTable', { name: vista.title })"
+      >
+        <table class="w-full text-sm tabular-nums">
+          <caption class="sr-only">
+            {{ vista.title }}
+          </caption>
+          <thead>
+            <tr class="text-start text-muted-foreground">
+              @for (columna of datos.columnas; track $index; let primera = $first) {
+              <th scope="col" class="sticky top-0 bg-muted px-3 py-2 font-semibold" [class.text-end]="!primera">
+                {{ columna || e.i18n.t('reports.tablet.table.label') }}
+              </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of datos.filas; track $index) {
+            <tr class="border-t border-border">
+              @for (celda of fila; track $index; let primera = $first) { @if (primera) {
+              <th scope="row" class="px-3 py-2 text-start font-medium">{{ celda }}</th>
+              } @else {
+              <td class="px-3 py-2 text-end whitespace-nowrap">{{ celda }}</td>
+              } }
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+    </div>
+    } @else {
+    <fin-grafica-fantasma [tipo]="tipoFantasmaDe(opcion)" [mensaje]="e.i18n.t('reports.empty')" [alto]="240" />
+    }
+  </article>
+  }
+</section>

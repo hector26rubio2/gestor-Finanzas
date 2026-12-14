@@ -1,0 +1,27 @@
+<section
+  data-tour="detalle-extracto"
+  class="grid w-full gap-3 rounded-xl border border-primary/30 bg-accent p-3.5"
+  [attr.aria-label]="f.i18n.t('workspace.statement.title')"
+>
+  <header class="grid gap-0.5">
+    <span class="text-xs tracking-wide text-muted-foreground uppercase">
+      {{ f.i18n.t('workspace.statement.title') }} · @if (f.tarjeta.periodoActual(); as periodo) { {{
+      f.fechaCorta(periodo.statementDate) }} } @else { {{ f.i18n.t('workspace.statement.day', { day:
+      f.selectedAccount()?.cutDay ?? '' }) }} }
+    </span>
+    <b class="text-xl leading-tight tabular-nums">{{ f.money(f.tarjeta.cardStatementTotal()) }}</b>
+  </header>
+  <dl class="grid grid-cols-2 gap-2 text-xs [&_dd]:font-semibold [&_dd]:tabular-nums [&_dt]:text-muted-foreground">
+    <div class="min-w-0">
+      <dt>{{ f.i18n.t('workspace.statement.minimumPayment') }}</dt>
+      <dd>{{ f.tarjeta.pagoMinimo() !== null ? f.money(f.tarjeta.pagoMinimo()!) : '—' }}</dd>
+    </div>
+    <div class="min-w-0">
+      <dt>{{ f.i18n.t('workspace.statement.dueDate') }}</dt>
+      <dd>
+        @if (f.tarjeta.periodoActual()?.dueDate; as limite) { {{ f.fechaCorta(limite) }} } @else { {{
+        f.i18n.t('workspace.statement.day', { day: f.selectedAccount()?.dueDay ?? '' }) }} }
+      </dd>
+    </div>
+  </dl>
+</section>

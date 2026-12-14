@@ -3,13 +3,13 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AdministrationApi } from '@core/api';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { RemoteBootstrap } from '@core/session';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { Dispositivo, Pantalla, TamanoDePantalla, orientacionDe } from '@ui/pantalla';
 import { AdminComponent } from './admin';
-import { AdminFachada } from './admin-fachada';
+import { AdminFachada } from './admin.fachada';
 import { AdminStore } from './admin.store';
 
 const pagina = <T>(items: T[]) => ({ items, page: 1, size: 10, total: items.length, totalPages: 1, hasNext: false });

@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiWritesBus, ObligationsApi, PeopleApi } from '@core/api';
-import { P, RUNTIME_CONFIG } from '@core/session';
+import { P } from '@core/modelo';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AppStore } from '@core/state';
 import { PeopleStore } from './people.store';
 

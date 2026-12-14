@@ -1,7 +1,7 @@
 import { AccionDeUsuario } from '@core/http/accion';
 import { CODIGO_CANCELADA, RegistroDePeticiones } from '@core/http/registro-de-peticiones';
 import { HistorialDeNavegacion } from '@core/routing/historial-de-navegacion';
-import { RUNTIME_CONFIG } from '@core/session/runtime';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { BrnQuestionnaireImports } from '@spartan-ng/brain/questionnaire';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';

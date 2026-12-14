@@ -1,12 +1,13 @@
 import { type Provider } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
-import { NotificationsTabComponent, TAMANO_DE_PAGINA_DE_AVISOS } from './notifications-tab';
+import { NotificationsTabComponent } from './notifications-tab';
+import { NotificationsFachada, TAMANO_DE_PAGINA_DE_AVISOS } from './notifications.fachada';
 
 const aviso = (n: number, leida = false) => ({
   id: `n${n}`,
@@ -39,7 +40,7 @@ async function montar(transport: TransportFalso) {
   montado.cambios();
   await montado.estable();
   montado.cambios();
-  return montado;
+  return { ...montado, fachada: montado.fixture.debugElement.injector.get(NotificationsFachada) };
 }
 
 const titulos = () =>
@@ -49,12 +50,12 @@ const boton = (testid: string) => document.body.querySelector<HTMLButtonElement>
 describe('Notificaciones: paginación, carga y error', () => {
   it('con más avisos que una página muestra solo la primera y ofrece mostrar más', async () => {
     const total = TAMANO_DE_PAGINA_DE_AVISOS + 5;
-    const { component } = await montar(
+    const { fachada } = await montar(
       new TransportFalso().responder('GET /api/v1/notifications', { body: lote(total) }),
     );
 
     expect(titulos()).toHaveLength(TAMANO_DE_PAGINA_DE_AVISOS);
-    expect(component.restantes()).toBe(5);
+    expect(fachada.restantes()).toBe(5);
     expect(boton('mostrar-mas-avisos')).not.toBeNull();
   });
 
@@ -89,25 +90,25 @@ describe('Notificaciones: paginación, carga y error', () => {
 
   it('cambiar el filtro vuelve a la primera página', async () => {
     const total = TAMANO_DE_PAGINA_DE_AVISOS * 2 + 3;
-    const { component, cambios } = await montar(
+    const { fachada, cambios } = await montar(
       new TransportFalso().responder('GET /api/v1/notifications', { body: lote(total) }),
     );
-    component.mostrarMas();
+    fachada.mostrarMas();
     cambios();
     expect(titulos()).toHaveLength(TAMANO_DE_PAGINA_DE_AVISOS * 2);
 
-    component.cambiarFiltro('unread');
+    fachada.cambiarFiltro('unread');
     cambios();
 
     expect(titulos()).toHaveLength(TAMANO_DE_PAGINA_DE_AVISOS);
   });
 
   it('el filtro de no leídas pagina solo sobre las no leídas', async () => {
-    const { component, cambios } = await montar(
+    const { fachada, cambios } = await montar(
       new TransportFalso().responder('GET /api/v1/notifications', { body: lote(30, 11) }),
     );
 
-    component.cambiarFiltro('unread');
+    fachada.cambiarFiltro('unread');
     cambios();
 
     expect(titulos()).toHaveLength(10);
@@ -115,11 +116,11 @@ describe('Notificaciones: paginación, carga y error', () => {
   });
 
   it('si la carga falla avisa con un botón de reintento', async () => {
-    const { component } = await montar(
+    const { fachada } = await montar(
       new TransportFalso().responder('GET /api/v1/notifications', { error: { status: 500 } }),
     );
 
-    expect(component.fallo()).toBe(true);
+    expect(fachada.fallo()).toBe(true);
     expect(document.body.querySelector('[data-testid="error-de-avisos"]')).not.toBeNull();
     expect(boton('reintentar-avisos')).not.toBeNull();
   });
@@ -136,8 +137,8 @@ describe('Notificaciones: paginación, carga y error', () => {
     const transport = new TransportFalso().responder('GET /api/v1/notifications', () =>
       falla ? { error: { status: 500 } } : { body: lote(3) },
     );
-    const { component, cambios } = await montar(transport);
-    expect(component.fallo()).toBe(true);
+    const { fachada, cambios } = await montar(transport);
+    expect(fachada.fallo()).toBe(true);
 
     falla = false;
     boton('reintentar-avisos')!.click();
@@ -145,7 +146,7 @@ describe('Notificaciones: paginación, carga y error', () => {
     await esperar();
     cambios();
 
-    expect(component.fallo()).toBe(false);
+    expect(fachada.fallo()).toBe(false);
     expect(document.body.querySelector('[data-testid="error-de-avisos"]')).toBeNull();
     expect(titulos()).toHaveLength(3);
   });

@@ -1,3 +1,4 @@
+import { AdminFachada } from './admin.fachada';
 import { AdminStore } from './admin.store';
 import { AdminAuditStore } from './stores/admin-audit.store';
 import { AdminCommands } from './stores/admin-commands';
@@ -14,4 +15,5 @@ export const ADMIN_STORE_PROVIDERS = [
   AdminAuditStore,
   AdminErrorsStore,
   AdminPermissionsStore,
+  AdminFachada,
 ];

@@ -1,0 +1,112 @@
+<div
+  class="min-w-0 gap-5"
+  [class]="fachada.horizontal() ? 'flex h-full min-h-0 flex-col' : 'grid pb-4'"
+  [attr.data-orientacion]="fachada.orientacion()"
+>
+  <fin-saldo-no-confirmado class="shrink-0" />
+  <div
+    class="grid min-w-0 shrink-0 items-stretch gap-4"
+    [class]="fachada.horizontal() ? 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : 'grid-cols-1'"
+    data-slot="resumen-de-cuentas"
+  >
+    <fin-tarjeta-destacada
+      class="flex flex-col justify-center"
+      data-slot="saldo-total"
+      [etiqueta]="i18n.t('accounts.total.label')"
+      [cifra]="fachada.totalDisponible()"
+    >
+      <p class="mt-2 text-sm text-white/80">{{ i18n.t('accounts.total.debt', { amount: fachada.deudaTotal() }) }}</p>
+    </fin-tarjeta-destacada>
+    <div
+      data-tour="cuentas-kpis"
+      data-slot="indicadores"
+      class="grid min-w-0 items-stretch gap-3 [&_.truncate]:whitespace-normal [&_.truncate]:[overflow-wrap:anywhere]"
+      [class]="fachada.horizontal() ? 'grid-cols-2' : 'grid-cols-4'"
+    >
+      <fin-cuentas-indicadores [desde]="2" [cantidad]="4" disposicion="apilada" />
+    </div>
+  </div>
+  @if (fachada.horizontal()) {
+  <div
+    class="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,22rem)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] items-start gap-5"
+    data-slot="cuentas-horizontal"
+  >
+    <app-cuentas-tableta-lista
+      class="relative -m-1 h-full min-h-0 auto-rows-max content-start overflow-y-auto p-1"
+      [seleccionada]="fachada.elegida()"
+      (elegir)="fachada.elegirEnHorizontal($event)"
+    />
+    <section
+      role="region"
+      class="relative max-h-full self-start overflow-y-auto rounded-card bg-card p-6 shadow-card"
+      data-slot="zona-detalle"
+      [attr.aria-label]="i18n.t('accounts.tablet.detail.label')"
+    >
+      <app-cuentas-tableta-detalle />
+    </section>
+  </div>
+  } @else {
+  <div class="grid min-w-0 gap-4" data-slot="cuentas-vertical">
+    <div
+      class="flex min-w-0 flex-wrap items-center gap-2"
+      role="search"
+      [attr.aria-label]="i18n.t('accounts.filters.ariaLabel')"
+    >
+      <fin-search-field
+        class="min-w-48 flex-1 [&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:border-transparent [&_[data-slot=input-group]]:bg-muted"
+        [value]="fachada.accountQuery()"
+        (valueChange)="fachada.setAccountQuery($event)"
+        [placeholder]="i18n.t('accounts.filters.search.placeholder')"
+        [ariaLabel]="i18n.t('accounts.filters.search.label')"
+      />
+      <fin-select
+        class="w-48 shrink-0"
+        [ngModel]="fachada.accountType()"
+        (ngModelChange)="fachada.setAccountType($event)"
+        [options]="fachada.book.accountTypeOptions()"
+        [ariaLabel]="i18n.t('accounts.filters.type.label')"
+      />
+    </div>
+    @if (!fachada.filteredAccounts().length) {
+    <p class="rounded-card bg-card p-6 text-center text-base text-muted-foreground shadow-card">
+      {{ i18n.t('accounts.section.accountsEmpty') }}
+    </p>
+    } @for (grupo of fachada.grupos(); track grupo.tipo) {
+    <section
+      class="grid min-w-0 gap-3"
+      data-slot="grupo-de-cuentas"
+      [attr.aria-label]="i18n.t('form.account.type.' + grupo.tipo)"
+    >
+      <h2 class="text-base font-bold">{{ i18n.t('form.account.type.' + grupo.tipo) }}</h2>
+      <div class="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-4">
+        @for (cuenta of grupo.cuentas; track cuenta.id) {
+        <app-cuentas-tableta-tarjeta
+          [cuenta]="cuenta"
+          [seleccionada]="fachada.elegida() === cuenta.id"
+          (elegir)="fachada.elegirEnVertical($event)"
+        />
+        }
+      </div>
+    </section>
+    }
+  </div>
+  @if (fachada.panelAbierto() && fachada.cuentaSeleccionada()) {
+  <div
+    class="fixed inset-0 z-40 bg-foreground/30"
+    data-slot="velo-del-panel"
+    aria-hidden="true"
+    (click)="fachada.cerrarPanel()"
+  ></div>
+  <section
+    #panelLateral
+    role="region"
+    tabindex="-1"
+    class="fixed inset-y-0 end-0 z-50 w-[420px] max-w-full overflow-y-auto bg-card p-6 shadow-card outline-none"
+    data-slot="panel-lateral"
+    [attr.aria-label]="i18n.t('accounts.tablet.detail.label')"
+    (keydown.escape)="fachada.cerrarPanel()"
+  >
+    <app-cuentas-tableta-detalle [conCierre]="true" (cerrar)="fachada.cerrarPanel()" />
+  </section>
+  } }
+</div>

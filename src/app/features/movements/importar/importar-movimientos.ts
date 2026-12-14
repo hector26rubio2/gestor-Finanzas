@@ -6,7 +6,7 @@ import { EconomicEffect, CashFlow, MovementKind } from '@core/utils/movement-kin
 import { I18nService } from '@core/i18n';
 import { FinanceApiClient, type CreateMovementBody } from '@core/api';
 import { CAPABILITIES, AppStore, type Account, type Movement } from '@core/state';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';
 import { OverlayComponent } from '@ui/overlay';
@@ -14,7 +14,7 @@ import { UiOption, UiSelectComponent } from '@ui/select';
 import { TableZoneComponent } from '@ui/table-zone';
 import { DataTableComponent } from '@ui/data-table';
 import { MovementsBookService } from '@shared/movements';
-import { ExtractoParseado, FilaDelExtracto, interpretarExtracto, normalizar } from './extracto-parse';
+import { ExtractoParseado, FilaDelExtracto, interpretarExtracto, normalizar } from '../dominio/extracto-parse';
 
 export function clavesDelLibro(movimientos: readonly Movement[]): ReadonlySet<string> {
   return new Set(movimientos.map((m) => `${m.date}|${m.amount}|${normalizar(m.description ?? '')}`));

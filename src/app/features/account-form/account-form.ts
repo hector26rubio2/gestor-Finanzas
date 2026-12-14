@@ -33,7 +33,7 @@ import {
   traerMovimientosDeTarjetas,
 } from '@shared/tarjetas';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { UiSelectOrCreateComponent } from '@ui/select-or-create';
@@ -45,7 +45,7 @@ import { AsyncActionService } from '@core/utils';
 import { baseCurrency, isForeignCurrency, opcionesDeMoneda, textoDeTasa } from '@core/utils/money';
 import { mensualDesdeAnual } from '@core/utils/tasas';
 import { type DatosDeCuenta, esquemaDeCuenta } from './account-form.schema';
-import { permisoParaTipoDeCuenta } from './propuesta-de-cuenta';
+import { permisoParaTipoDeCuenta } from '@shared/cuenta-al-vuelo/propuesta-de-cuenta';
 
 export function permisoParaEditarCuenta(tipo: AccountViewType): string {
   return tipo === 'credit' ? P.cuentas.tarjetas.editar : P.cuentas.editar;

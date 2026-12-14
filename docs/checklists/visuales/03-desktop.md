@@ -11,7 +11,7 @@ Una casilla marcada significa revisión visual completa del componente en esta f
 - **Primitiva reutilizada:** componente o directiva base; se revisa dentro de las vistas que lo usan. No se migra creando cuatro copias.
 - **Migrar confirmado:** usar este estado únicamente tras encontrar una adaptación insuficiente, con ruta, captura y criterio de aceptación.
 
-Inventario de esta fase: 485 declaraciones (288 componentes y 197 directivas). Se excluyen las composiciones específicas de los otros tres dispositivos. El inventario registra declaraciones existentes, no asegura que todas estén montadas o alcanzables.
+Inventario de esta fase: 483 declaraciones (286 componentes y 197 directivas). Se excluyen las composiciones específicas de los otros tres dispositivos. El inventario registra declaraciones existentes, no asegura que todas estén montadas o alcanzables.
 
 ## Criterio de revisión
 
@@ -34,29 +34,29 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Inicio
 
-- [ ] [InicioAvisosComponent](../../../src/app/pages/dashboard/bloques/inicio-avisos.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioCategoriaLocalComponent](../../../src/app/pages/dashboard/bloques/inicio-categoria-local.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioFiltrosComponent](../../../src/app/pages/dashboard/bloques/inicio-filtros.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioKpisComponent](../../../src/app/pages/dashboard/bloques/inicio-kpis.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioOverlaysComponent](../../../src/app/pages/dashboard/bloques/inicio-overlays.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioPersonalizarComponent](../../../src/app/pages/dashboard/bloques/inicio-personalizar.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioPresupuestosComponent](../../../src/app/pages/dashboard/bloques/inicio-presupuestos.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioRecientesListaComponent](../../../src/app/pages/dashboard/bloques/inicio-recientes-lista.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioRecientesTablaComponent](../../../src/app/pages/dashboard/bloques/inicio-recientes-tabla.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioTablaExplorarComponent](../../../src/app/pages/dashboard/bloques/inicio-tabla-explorar.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioTableroGridComponent](../../../src/app/pages/dashboard/bloques/inicio-tablero-grid.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioWidgetControlesComponent](../../../src/app/pages/dashboard/bloques/inicio-widget-controles.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioWidgetCuerpoComponent](../../../src/app/pages/dashboard/bloques/inicio-widget-cuerpo.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioAvisosComponent](../../../src/app/pages/dashboard/componentes/inicio-avisos/inicio-avisos.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioCategoriaLocalComponent](../../../src/app/pages/dashboard/componentes/inicio-categoria-local/inicio-categoria-local.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioFiltrosComponent](../../../src/app/pages/dashboard/componentes/inicio-filtros/inicio-filtros.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioKpisComponent](../../../src/app/pages/dashboard/componentes/inicio-kpis/inicio-kpis.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioOverlaysComponent](../../../src/app/pages/dashboard/componentes/inicio-overlays/inicio-overlays.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioPersonalizarComponent](../../../src/app/pages/dashboard/componentes/inicio-personalizar/inicio-personalizar.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioPresupuestosComponent](../../../src/app/pages/dashboard/componentes/inicio-presupuestos/inicio-presupuestos.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioRecientesListaComponent](../../../src/app/pages/dashboard/componentes/inicio-recientes-lista/inicio-recientes-lista.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioRecientesTablaComponent](../../../src/app/pages/dashboard/componentes/inicio-recientes-tabla/inicio-recientes-tabla.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioTablaExplorarComponent](../../../src/app/pages/dashboard/componentes/inicio-tabla-explorar/inicio-tabla-explorar.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioTableroGridComponent](../../../src/app/pages/dashboard/componentes/inicio-tablero-grid/inicio-tablero-grid.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioWidgetControlesComponent](../../../src/app/pages/dashboard/componentes/inicio-widget-controles/inicio-widget-controles.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [InicioWidgetCuerpoComponent](../../../src/app/pages/dashboard/componentes/inicio-widget-cuerpo/inicio-widget-cuerpo.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [ComparativosComponent](../../../src/app/pages/dashboard/comparativos/comparativos.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [DashboardComponent](../../../src/app/pages/dashboard/dashboard.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [InicioEscritorioComponent](../../../src/app/pages/dashboard/dispositivos/inicio-escritorio.ts) — Propio implementado. Revisión pendiente.
+- [ ] [InicioEscritorioComponent](../../../src/app/pages/dashboard/vistas/escritorio/inicio-escritorio/inicio-escritorio.ts) — Propio implementado. Revisión pendiente.
 - [ ] [KpiRangesEditorComponent](../../../src/app/pages/dashboard/kpis/kpi-ranges-editor/kpi-ranges-editor.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [KpiStripComponent](../../../src/app/pages/dashboard/kpis/kpi-strip/kpi-strip.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [FlowItemComponent](../../../src/app/pages/dashboard/layout/flow-item/flow-item.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ResumenAgendaComponent](../../../src/app/pages/dashboard/resumen/agenda/agenda.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ResumenCuentasComponent](../../../src/app/pages/dashboard/resumen/cuentas/cuentas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ResumenDeudoresComponent](../../../src/app/pages/dashboard/resumen/deudores/deudores.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ResumenTarjetasComponent](../../../src/app/pages/dashboard/resumen/tarjetas/tarjetas.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ResumenAgendaComponent](../../../src/app/pages/dashboard/componentes/resumen-agenda/resumen-agenda.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ResumenCuentasComponent](../../../src/app/pages/dashboard/componentes/resumen-cuentas/resumen-cuentas.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ResumenDeudoresComponent](../../../src/app/pages/dashboard/componentes/resumen-deudores/resumen-deudores.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ResumenTarjetasComponent](../../../src/app/pages/dashboard/componentes/resumen-tarjetas/resumen-tarjetas.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [SelectorDeTablerosComponent](../../../src/app/pages/dashboard/tableros/selector-de-tableros.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [AccountListComponent](../../../src/app/pages/dashboard/widgets/account-list/account-list.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [CategoryListComponent](../../../src/app/pages/dashboard/widgets/category-list/category-list.ts) — Compartido por evaluar. Revisión pendiente.
@@ -70,11 +70,10 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Movimientos
 
-- [ ] [MovimientosEscritorioComponent](../../../src/app/features/movements/dispositivos/movimientos-escritorio.ts) — Propio implementado. Revisión pendiente.
-- [ ] [MovimientosHojaFiltrosComponent](../../../src/app/features/movements/dispositivos/movimientos-hoja-filtros.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovimientosListaPorDiaComponent](../../../src/app/features/movements/dispositivos/movimientos-lista-por-dia.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovimientosResumenDelPeriodoComponent](../../../src/app/features/movements/dispositivos/movimientos-resumen-del-periodo.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovimientosTablaComponent](../../../src/app/features/movements/dispositivos/movimientos-tabla.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MovimientosEscritorioComponent](../../../src/app/features/movements/vistas/escritorio/movimientos-escritorio/movimientos-escritorio.ts) — Propio implementado. Revisión pendiente.
+- [ ] [MovimientosHojaFiltrosComponent](../../../src/app/features/movements/vistas/movil/movimientos-hoja-filtros/movimientos-hoja-filtros.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MovimientosResumenDelPeriodoComponent](../../../src/app/features/movements/vistas/ultra/movimientos-resumen-del-periodo/movimientos-resumen-del-periodo.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MovimientosTablaComponent](../../../src/app/features/movements/componentes/tabla-de-movimientos/tabla-de-movimientos.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [ImportarMovimientosComponent](../../../src/app/features/movements/importar/importar-movimientos.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [MovementsTabComponent](../../../src/app/features/movements/movements-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
@@ -82,68 +81,67 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Formulario de movimiento
 
-- [ ] [MovementAttributionFieldComponent](../../../src/app/features/movement-form/attribution-field/attribution-field.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovementCategoryFieldComponent](../../../src/app/features/movement-form/category-field/category-field.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovementCoreFieldsComponent](../../../src/app/features/movement-form/core-fields/core-fields.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovementCounterpartyFieldComponent](../../../src/app/features/movement-form/counterparty-field/counterparty-field.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovementCurrencyFieldsComponent](../../../src/app/features/movement-form/currency-fields/currency-fields.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovementFinancingFieldsComponent](../../../src/app/features/movement-form/financing-fields/financing-fields.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovementInstallmentFieldsComponent](../../../src/app/features/movement-form/installment-fields/installment-fields.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovementFormComponent](../../../src/app/features/movement-form/movement-form.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovementRecurrenceFieldsComponent](../../../src/app/features/movement-form/recurrence-fields/recurrence-fields.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MovementAttributionFieldComponent](../../../src/app/shared/movement-form/attribution-field/attribution-field.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MovementCategoryFieldComponent](../../../src/app/shared/movement-form/category-field/category-field.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MovementCoreFieldsComponent](../../../src/app/shared/movement-form/core-fields/core-fields.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MovementCounterpartyFieldComponent](../../../src/app/shared/movement-form/counterparty-field/counterparty-field.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MovementCurrencyFieldsComponent](../../../src/app/shared/movement-form/currency-fields/currency-fields.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MovementFinancingFieldsComponent](../../../src/app/shared/movement-form/financing-fields/financing-fields.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MovementInstallmentFieldsComponent](../../../src/app/shared/movement-form/installment-fields/installment-fields.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MovementFormComponent](../../../src/app/shared/movement-form/movement-form.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MovementRecurrenceFieldsComponent](../../../src/app/shared/movement-form/recurrence-fields/recurrence-fields.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Cuentas y tarjetas
 
 - [ ] [AccountsTabComponent](../../../src/app/features/accounts/accounts-tab.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AccountsEscritorioComponent](../../../src/app/features/accounts/dispositivos/accounts-escritorio.ts) — Propio implementado. Revisión pendiente.
-- [ ] [AccionesDeCuentaComponent](../../../src/app/features/accounts/partes/acciones-de-cuenta.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [DetalleDeCuentaComponent](../../../src/app/features/accounts/partes/detalle-de-cuenta.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [FilaDeCuentaComponent](../../../src/app/features/accounts/partes/fila-de-cuenta.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [FiltrosDeCuentasComponent](../../../src/app/features/accounts/partes/filtros-de-cuentas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [GraficaDeFlujoComponent](../../../src/app/features/accounts/partes/grafica-de-flujo.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [GraficaDeSaldosComponent](../../../src/app/features/accounts/partes/grafica-de-saldos.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [IndicadoresDeCuentasComponent](../../../src/app/features/accounts/partes/indicadores-de-cuentas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MovimientosDeCuentaComponent](../../../src/app/features/accounts/partes/movimientos-de-cuenta.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [TablaDeMovimientosComponent](../../../src/app/features/accounts/partes/tabla-de-movimientos.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [TarjetaCreditoVisualComponent](../../../src/app/features/accounts/partes/tarjeta-credito-visual.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AccountsEscritorioComponent](../../../src/app/features/accounts/vistas/escritorio/accounts-escritorio/accounts-escritorio.ts) — Propio implementado. Revisión pendiente.
+- [ ] [AccionesDeCuentaComponent](../../../src/app/features/accounts/componentes/acciones-de-cuenta/acciones-de-cuenta.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [DetalleDeCuentaComponent](../../../src/app/features/accounts/componentes/detalle-de-cuenta/detalle-de-cuenta.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [FilaDeCuentaComponent](../../../src/app/features/accounts/componentes/fila-de-cuenta/fila-de-cuenta.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [FiltrosDeCuentasComponent](../../../src/app/features/accounts/componentes/filtros-de-cuentas/filtros-de-cuentas.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [GraficaDeFlujoComponent](../../../src/app/features/accounts/componentes/grafica-de-flujo/grafica-de-flujo.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [GraficaDeSaldosComponent](../../../src/app/shared/graficas/grafica-de-saldos/grafica-de-saldos.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [IndicadoresDeCuentasComponent](../../../src/app/features/accounts/componentes/indicadores-de-cuentas/indicadores-de-cuentas.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MovimientosDeCuentaComponent](../../../src/app/features/accounts/componentes/movimientos-de-cuenta/movimientos-de-cuenta.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [TablaDeMovimientosComponent](../../../src/app/features/accounts/componentes/tabla-de-movimientos/tabla-de-movimientos.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [TarjetaCreditoVisualComponent](../../../src/app/features/accounts/componentes/tarjeta-credito-visual/tarjeta-credito-visual.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Formulario de cuenta y tarjeta
 
 - [ ] [AccountFormComponent](../../../src/app/features/account-form/account-form.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CrearCuentaAlVueloComponent](../../../src/app/features/account-form/crear-cuenta-al-vuelo.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [CrearCuentaAlVueloComponent](../../../src/app/shared/cuenta-al-vuelo/crear-cuenta-al-vuelo.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Calendario
 
 - [ ] [CalendarTabComponent](../../../src/app/features/calendar/calendar-tab.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CalendarEscritorioComponent](../../../src/app/features/calendar/dispositivos/calendar-escritorio.ts) — Propio implementado. Revisión pendiente.
-- [ ] [CabeceraDeCalendarioComponent](../../../src/app/features/calendar/partes/cabecera-de-calendario.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CalendarioAnioComponent](../../../src/app/features/calendar/partes/calendario-anio.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CalendarioHorasComponent](../../../src/app/features/calendar/partes/calendario-horas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CalendarioMesCompactoComponent](../../../src/app/features/calendar/partes/calendario-mes-compacto.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CalendarioMesGrandeComponent](../../../src/app/features/calendar/partes/calendario-mes-grande.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [DiaElegidoComponent](../../../src/app/features/calendar/partes/dia-elegido.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ObligacionesDeCalendarioComponent](../../../src/app/features/calendar/partes/obligaciones-de-calendario.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [RecurrentesDeCalendarioComponent](../../../src/app/features/calendar/partes/recurrentes-de-calendario.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [VistaDeCalendarioComponent](../../../src/app/features/calendar/partes/vista-de-calendario.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [CalendarEscritorioComponent](../../../src/app/features/calendar/vistas/escritorio/calendar-escritorio/calendar-escritorio.ts) — Propio implementado. Revisión pendiente.
+- [ ] [CabeceraDeCalendarioComponent](../../../src/app/features/calendar/componentes/cabecera-de-calendario/cabecera-de-calendario.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [CalendarioAnioComponent](../../../src/app/features/calendar/componentes/calendario-anio/calendario-anio.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [CalendarioHorasComponent](../../../src/app/features/calendar/componentes/calendario-horas/calendario-horas.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [CalendarioMesCompactoComponent](../../../src/app/features/calendar/componentes/calendario-mes-compacto/calendario-mes-compacto.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [CalendarioMesGrandeComponent](../../../src/app/features/calendar/componentes/calendario-mes-grande/calendario-mes-grande.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [DiaElegidoComponent](../../../src/app/features/calendar/componentes/dia-elegido/dia-elegido.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ObligacionesDeCalendarioComponent](../../../src/app/features/calendar/componentes/obligaciones-de-calendario/obligaciones-de-calendario.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [RecurrentesDeCalendarioComponent](../../../src/app/features/calendar/componentes/recurrentes-de-calendario/recurrentes-de-calendario.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [VistaDeCalendarioComponent](../../../src/app/features/calendar/componentes/vista-de-calendario/vista-de-calendario.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Personas
 
-- [ ] [PeopleEscritorioComponent](../../../src/app/features/people/dispositivos/people-escritorio.ts) — Propio implementado. Revisión pendiente.
-- [ ] [AvisoOtrasMonedasComponent](../../../src/app/features/people/partes/aviso-otras-monedas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PersonaFichaComponent](../../../src/app/features/people/partes/ficha-de-persona.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PersonasGraficaComponent](../../../src/app/features/people/partes/grafica-de-saldos.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PersonaHistorialComponent](../../../src/app/features/people/partes/historial-de-persona.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [IndicadoresDePersonasComponent](../../../src/app/features/people/partes/indicadores-de-personas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PersonasListaComponent](../../../src/app/features/people/partes/lista-de-personas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PersonasTablaComponent](../../../src/app/features/people/partes/tabla-de-personas.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PeopleEscritorioComponent](../../../src/app/features/people/vistas/escritorio/people-escritorio/people-escritorio.ts) — Propio implementado. Revisión pendiente.
+- [ ] [AvisoOtrasMonedasComponent](../../../src/app/features/people/componentes/aviso-otras-monedas/aviso-otras-monedas.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PersonaFichaComponent](../../../src/app/features/people/componentes/ficha-de-persona/ficha-de-persona.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PersonaHistorialComponent](../../../src/app/features/people/componentes/historial-de-persona/historial-de-persona.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [IndicadoresDePersonasComponent](../../../src/app/features/people/componentes/indicadores-de-personas/indicadores-de-personas.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PersonasListaComponent](../../../src/app/features/people/componentes/lista-de-personas/lista-de-personas.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PersonasTablaComponent](../../../src/app/features/people/componentes/tabla-de-personas/tabla-de-personas.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [PeopleTabComponent](../../../src/app/features/people/people-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
@@ -156,13 +154,13 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Patrimonio
 
-- [ ] [PortfolioEscritorioComponent](../../../src/app/features/portfolio/dispositivos/portfolio-escritorio.ts) — Propio implementado. Revisión pendiente.
-- [ ] [CarteraDetalleComponent](../../../src/app/features/portfolio/partes/detalle-de-inversion.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CarteraDistribucionComponent](../../../src/app/features/portfolio/partes/distribucion.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CarteraCostoValorComponent](../../../src/app/features/portfolio/partes/grafica-costo-valor.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [IndicadoresDeCarteraComponent](../../../src/app/features/portfolio/partes/indicadores-de-cartera.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CarteraListaComponent](../../../src/app/features/portfolio/partes/lista-de-inversiones.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [CarteraTablaComponent](../../../src/app/features/portfolio/partes/tabla-de-inversiones.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PortfolioEscritorioComponent](../../../src/app/features/portfolio/vistas/escritorio/portfolio-escritorio/portfolio-escritorio.ts) — Propio implementado. Revisión pendiente.
+- [ ] [CarteraDetalleComponent](../../../src/app/features/portfolio/componentes/detalle-de-inversion/detalle-de-inversion.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [CarteraDistribucionComponent](../../../src/app/features/portfolio/componentes/distribucion/distribucion.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [CarteraCostoValorComponent](../../../src/app/features/portfolio/componentes/grafica-costo-valor/grafica-costo-valor.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [IndicadoresDeCarteraComponent](../../../src/app/features/portfolio/componentes/indicadores-de-cartera/indicadores-de-cartera.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [CarteraListaComponent](../../../src/app/features/portfolio/componentes/lista-de-inversiones/lista-de-inversiones.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [CarteraTablaComponent](../../../src/app/features/portfolio/componentes/tabla-de-inversiones/tabla-de-inversiones.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [PortfolioTabComponent](../../../src/app/features/portfolio/portfolio-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
@@ -181,16 +179,16 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Planificación
 
-- [ ] [PlanningEscritorioComponent](../../../src/app/features/planning/dispositivos/planning-escritorio.ts) — Propio implementado. Revisión pendiente.
-- [ ] [DeudasDelPlanComponent](../../../src/app/features/planning/partes/deudas-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [EventosDelPlanComponent](../../../src/app/features/planning/partes/eventos-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [FlujoDelPlanComponent](../../../src/app/features/planning/partes/flujo-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [GraficasDelSimuladorComponent](../../../src/app/features/planning/partes/graficas-del-simulador.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MetasDelPlanComponent](../../../src/app/features/planning/partes/metas-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [MetricasDelSimuladorComponent](../../../src/app/features/planning/partes/metricas-del-simulador.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ParametrosDelSimuladorComponent](../../../src/app/features/planning/partes/parametros-del-simulador.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PresupuestosDelPlanComponent](../../../src/app/features/planning/partes/presupuestos-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SelectorDeObjetivoComponent](../../../src/app/features/planning/partes/selector-de-objetivo.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PlanningEscritorioComponent](../../../src/app/features/planning/vistas/escritorio/planning-escritorio/planning-escritorio.ts) — Propio implementado. Revisión pendiente.
+- [ ] [DeudasDelPlanComponent](../../../src/app/features/planning/componentes/deudas-del-plan/deudas-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [EventosDelPlanComponent](../../../src/app/features/planning/componentes/eventos-del-plan/eventos-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [FlujoDelPlanComponent](../../../src/app/features/planning/componentes/flujo-del-plan/flujo-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [GraficasDelSimuladorComponent](../../../src/app/features/planning/componentes/graficas-del-simulador/graficas-del-simulador.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MetasDelPlanComponent](../../../src/app/features/planning/componentes/metas-del-plan/metas-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [MetricasDelSimuladorComponent](../../../src/app/features/planning/componentes/metricas-del-simulador/metricas-del-simulador.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ParametrosDelSimuladorComponent](../../../src/app/features/planning/componentes/parametros-del-simulador/parametros-del-simulador.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PresupuestosDelPlanComponent](../../../src/app/features/planning/componentes/presupuestos-del-plan/presupuestos-del-plan.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [SelectorDeObjetivoComponent](../../../src/app/features/planning/componentes/selector-de-objetivo/selector-de-objetivo.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [PlanningTabComponent](../../../src/app/features/planning/planning-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
@@ -203,70 +201,70 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Reportes
 
-- [ ] [ReportsEscritorioComponent](../../../src/app/features/reports/dispositivos/reports-escritorio.ts) — Propio implementado. Revisión pendiente.
-- [ ] [ExploradorDeReportesComponent](../../../src/app/features/reports/explorador/explorador.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [DetalleDeReportesComponent](../../../src/app/features/reports/partes/detalle-de-reportes.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [IndicadoresDeReportesComponent](../../../src/app/features/reports/partes/indicadores-de-reportes.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PestanasDeReportesComponent](../../../src/app/features/reports/partes/pestanas-de-reportes.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [RangoDeReportesComponent](../../../src/app/features/reports/partes/rango-de-reportes.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ReporteComponent](../../../src/app/features/reports/partes/reporte.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SeccionExploradorComponent](../../../src/app/features/reports/partes/seccion-explorador.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ReportsEscritorioComponent](../../../src/app/features/reports/vistas/escritorio/reports-escritorio/reports-escritorio.ts) — Propio implementado. Revisión pendiente.
+- [ ] [ExploradorDeReportesComponent](../../../src/app/features/reports/componentes/explorador-de-reportes/explorador-de-reportes.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [DetalleDeReportesComponent](../../../src/app/features/reports/componentes/detalle-de-reportes/detalle-de-reportes.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [IndicadoresDeReportesComponent](../../../src/app/features/reports/componentes/indicadores-de-reportes/indicadores-de-reportes.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PestanasDeReportesComponent](../../../src/app/features/reports/componentes/pestanas-de-reportes/pestanas-de-reportes.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [RangoDeReportesComponent](../../../src/app/features/reports/componentes/rango-de-reportes/rango-de-reportes.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ReporteComponent](../../../src/app/features/reports/componentes/reporte/reporte.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [SeccionExploradorComponent](../../../src/app/features/reports/componentes/seccion-explorador/seccion-explorador.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [ReportsTabComponent](../../../src/app/features/reports/reports-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Notificaciones
 
-- [ ] [NotificacionesEscritorioComponent](../../../src/app/features/notifications/dispositivos/escritorio/notificaciones-escritorio.ts) — Propio implementado. Revisión pendiente.
+- [ ] [NotificacionesEscritorioComponent](../../../src/app/features/notifications/vistas/escritorio/notificaciones-escritorio/notificaciones-escritorio.ts) — Propio implementado. Revisión pendiente.
 - [ ] [NotificationsTabComponent](../../../src/app/features/notifications/notifications-tab.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [NotificacionesDetalleComponent](../../../src/app/features/notifications/partes/detalle/notificaciones-detalle.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [NotificacionesListaComponent](../../../src/app/features/notifications/partes/lista/notificaciones-lista.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [NotificacionesDetalleComponent](../../../src/app/features/notifications/componentes/notificaciones-detalle/notificaciones-detalle.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [NotificacionesListaComponent](../../../src/app/features/notifications/componentes/notificaciones-lista/notificaciones-lista.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración
 
 - [ ] [AdminComponent](../../../src/app/pages/admin/admin.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AdminEscritorioComponent](../../../src/app/pages/admin/dispositivos/admin-escritorio.ts) — Propio implementado. Revisión pendiente.
-- [ ] [AdminOverviewComponent](../../../src/app/pages/admin/overview/admin-overview.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AdminBotonFiltrosComponent](../../../src/app/pages/admin/panel/admin-boton-filtros.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AdminFilaInterruptorComponent](../../../src/app/pages/admin/panel/admin-fila-interruptor.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AdminGridComponent](../../../src/app/pages/admin/panel/admin-grid.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AdminListaMovilComponent](../../../src/app/pages/admin/panel/admin-lista-movil.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AdminPanelComponent](../../../src/app/pages/admin/panel/admin-panel.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [BarraDeUsuariosComponent](../../../src/app/pages/admin/partes/barra-de-usuarios.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ChipsDeMiembrosComponent](../../../src/app/pages/admin/partes/chips-de-miembros.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [FichaUsuarioComponent](../../../src/app/pages/admin/partes/ficha-usuario.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [FilaDeListaComponent](../../../src/app/pages/admin/partes/fila-de-lista.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [FilaDeMiembroComponent](../../../src/app/pages/admin/partes/fila-de-miembro.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ListaDeMiembrosComponent](../../../src/app/pages/admin/partes/lista-de-miembros.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PanelDeFichaComponent](../../../src/app/pages/admin/partes/panel-de-ficha.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SeccionDeAdminComponent](../../../src/app/pages/admin/partes/seccion-de-admin.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SelectorDeOrganizacionComponent](../../../src/app/pages/admin/partes/selector-de-organizacion.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [TablaDeUsuariosComponent](../../../src/app/pages/admin/partes/tabla-de-usuarios.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PermissionPickerComponent](../../../src/app/pages/admin/permission-picker/permission-picker.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PermissionSectionsComponent](../../../src/app/pages/admin/permission-picker/permission-sections.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AdminSaveBarComponent](../../../src/app/pages/admin/save-bar/admin-save-bar.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AdminEscritorioComponent](../../../src/app/pages/admin/vistas/escritorio/admin-escritorio/admin-escritorio.ts) — Propio implementado. Revisión pendiente.
+- [ ] [AdminOverviewComponent](../../../src/app/pages/admin/componentes/overview/admin-overview.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AdminBotonFiltrosComponent](../../../src/app/pages/admin/componentes/panel/admin-boton-filtros.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AdminFilaInterruptorComponent](../../../src/app/pages/admin/componentes/panel/admin-fila-interruptor.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AdminGridComponent](../../../src/app/pages/admin/componentes/panel/admin-grid.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AdminListaMovilComponent](../../../src/app/pages/admin/componentes/panel/admin-lista-movil.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AdminPanelComponent](../../../src/app/pages/admin/componentes/panel/admin-panel.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [BarraDeUsuariosComponent](../../../src/app/pages/admin/componentes/barra-de-usuarios/barra-de-usuarios.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ChipsDeMiembrosComponent](../../../src/app/pages/admin/componentes/chips-de-miembros/chips-de-miembros.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [FichaUsuarioComponent](../../../src/app/pages/admin/componentes/ficha-usuario/ficha-usuario.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [FilaDeListaComponent](../../../src/app/pages/admin/componentes/fila-de-lista/fila-de-lista.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [FilaDeMiembroComponent](../../../src/app/pages/admin/componentes/fila-de-miembro/fila-de-miembro.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ListaDeMiembrosComponent](../../../src/app/pages/admin/componentes/lista-de-miembros/lista-de-miembros.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PanelDeFichaComponent](../../../src/app/pages/admin/componentes/panel-de-ficha/panel-de-ficha.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [SeccionDeAdminComponent](../../../src/app/pages/admin/componentes/seccion-de-admin/seccion-de-admin.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [SelectorDeOrganizacionComponent](../../../src/app/features/cambiar-organizacion/selector-de-organizacion.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [TablaDeUsuariosComponent](../../../src/app/pages/admin/componentes/tabla-de-usuarios/tabla-de-usuarios.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PermissionPickerComponent](../../../src/app/pages/admin/componentes/permission-picker/permission-picker.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PermissionSectionsComponent](../../../src/app/pages/admin/componentes/permission-picker/permission-sections.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AdminSaveBarComponent](../../../src/app/pages/admin/componentes/save-bar/admin-save-bar.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Preferencias
 
-- [ ] [PreferencesEscritorioComponent](../../../src/app/features/preferences/dispositivos/preferences-escritorio.ts) — Propio implementado. Revisión pendiente.
-- [ ] [AjusteDeIdiomaYFuenteComponent](../../../src/app/features/preferences/partes/ajuste-de-idioma-y-fuente.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [AjusteDeTemasComponent](../../../src/app/features/preferences/partes/ajuste-de-temas.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [DetalleDeSeccionComponent](../../../src/app/features/preferences/partes/detalle-de-seccion.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ListaDeSeccionesComponent](../../../src/app/features/preferences/partes/lista-de-secciones.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PerfilDeUsuarioComponent](../../../src/app/features/preferences/partes/perfil-de-usuario.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SeccionDeCategoriasComponent](../../../src/app/features/preferences/partes/seccion-de-categorias.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SeccionDeDatosComponent](../../../src/app/features/preferences/partes/seccion-de-datos.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SeccionDeMiembrosComponent](../../../src/app/features/preferences/partes/seccion-de-miembros.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SeccionDeTutorialComponent](../../../src/app/features/preferences/partes/seccion-de-tutorial.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [SelectorDeTemaComponent](../../../src/app/features/preferences/partes/selector-de-tema.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PreferencesEscritorioComponent](../../../src/app/features/preferences/vistas/escritorio/preferences-escritorio/preferences-escritorio.ts) — Propio implementado. Revisión pendiente.
+- [ ] [AjusteDeIdiomaYFuenteComponent](../../../src/app/features/preferences/componentes/ajuste-de-idioma-y-fuente/ajuste-de-idioma-y-fuente.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AjusteDeTemasComponent](../../../src/app/features/preferences/componentes/ajuste-de-temas/ajuste-de-temas.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [DetalleDeSeccionComponent](../../../src/app/features/preferences/componentes/detalle-de-seccion/detalle-de-seccion.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ListaDeSeccionesComponent](../../../src/app/features/preferences/componentes/lista-de-secciones/lista-de-secciones.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PerfilDeUsuarioComponent](../../../src/app/features/preferences/componentes/perfil-de-usuario/perfil-de-usuario.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [SeccionDeCategoriasComponent](../../../src/app/features/preferences/componentes/seccion-de-categorias/seccion-de-categorias.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [SeccionDeDatosComponent](../../../src/app/features/preferences/componentes/seccion-de-datos/seccion-de-datos.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [SeccionDeMiembrosComponent](../../../src/app/features/preferences/componentes/seccion-de-miembros/seccion-de-miembros.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [SeccionDeTutorialComponent](../../../src/app/features/preferences/componentes/seccion-de-tutorial/seccion-de-tutorial.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [SelectorDeTemaComponent](../../../src/app/features/preferences/componentes/selector-de-tema/selector-de-tema.ts) — Compartido por evaluar. Revisión pendiente.
 - [ ] [PreferencesTabComponent](../../../src/app/features/preferences/preferences-tab.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [PrivacySectionComponent](../../../src/app/features/preferences/privacy/privacy-section.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ThemePreviewComponent](../../../src/app/features/preferences/theme-preview/theme-preview.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [ThemeStudioComponent](../../../src/app/features/preferences/theme-studio/theme-studio.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PrivacySectionComponent](../../../src/app/features/preferences/componentes/privacy-section/privacy-section.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ThemePreviewComponent](../../../src/app/features/preferences/componentes/theme-preview/theme-preview.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ThemeStudioComponent](../../../src/app/features/preferences/componentes/theme-studio/theme-studio.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
@@ -278,47 +276,47 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Administración / audit
 
-- [ ] [AuditTabComponent](../../../src/app/pages/admin/tabs/audit/audit-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [AuditTabComponent](../../../src/app/pages/admin/componentes/audit/audit-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / errors
 
-- [ ] [ErrorsTabComponent](../../../src/app/pages/admin/tabs/errors/errors-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [ErrorsTabComponent](../../../src/app/pages/admin/componentes/errors/errors-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / flags
 
-- [ ] [FlagsTabComponent](../../../src/app/pages/admin/tabs/flags/flags-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [FlagsTabComponent](../../../src/app/pages/admin/componentes/flags/flags-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / organizations
 
-- [ ] [OrganizationSheetComponent](../../../src/app/pages/admin/tabs/organizations/organization-sheet.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [OrganizationsTabComponent](../../../src/app/pages/admin/tabs/organizations/organizations-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [OrganizationSheetComponent](../../../src/app/pages/admin/componentes/organizations/organization-sheet.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [OrganizationsTabComponent](../../../src/app/pages/admin/componentes/organizations/organizations-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / roles
 
-- [ ] [PermissionCatalogComponent](../../../src/app/pages/admin/tabs/roles/permission-catalog.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [RoleSheetComponent](../../../src/app/pages/admin/tabs/roles/role-sheet.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [RolesTabComponent](../../../src/app/pages/admin/tabs/roles/roles-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [PermissionCatalogComponent](../../../src/app/pages/admin/componentes/roles/permission-catalog.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [RoleSheetComponent](../../../src/app/pages/admin/componentes/roles/role-sheet.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [RolesTabComponent](../../../src/app/pages/admin/componentes/roles/roles-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / summary
 
-- [ ] [SummaryTabComponent](../../../src/app/pages/admin/tabs/summary/summary-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [SummaryTabComponent](../../../src/app/pages/admin/componentes/summary/summary-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
 ### Administración / users
 
-- [ ] [UserSheetComponent](../../../src/app/pages/admin/tabs/users/user-sheet.ts) — Compartido por evaluar. Revisión pendiente.
-- [ ] [UsersTabComponent](../../../src/app/pages/admin/tabs/users/users-tab.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [UserSheetComponent](../../../src/app/pages/admin/componentes/users/user-sheet.ts) — Compartido por evaluar. Revisión pendiente.
+- [ ] [UsersTabComponent](../../../src/app/pages/admin/componentes/users/users-tab.ts) — Compartido por evaluar. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 
@@ -582,7 +580,7 @@ Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante 
 
 ### Componentes base / saldo-no-confirmado
 
-- [ ] [SaldoNoConfirmadoComponent](../../../src/app/ui/saldo-no-confirmado/saldo-no-confirmado.ts) — Primitiva reutilizada. Revisión pendiente.
+- [ ] [SaldoNoConfirmadoComponent](../../../src/app/shared/saldo-no-confirmado/saldo-no-confirmado.ts) — Primitiva reutilizada. Revisión pendiente.
 
 Cierre del módulo: pendiente. Migraciones confirmadas: por determinar mediante revisión visual.
 

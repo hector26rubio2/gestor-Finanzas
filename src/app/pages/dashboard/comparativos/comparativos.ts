@@ -1,11 +1,10 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { HlmCard } from '@spartan-ng/helm/card';
-import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
-import { AppStore, CAPABILITIES } from '@core/state';
+import { P } from '@core/modelo';
 import { IconComponent } from '@ui/icon';
-import type { DatosDelTablero } from '../dashboard-datos';
-import { gastoInusual, variacionPorcentual } from '../resumen/resumen-calculos';
+import { DashboardFachada } from '../dashboard.fachada';
+import type { DatosDelTablero } from '../dominio/dashboard-datos';
+import { gastoInusual, variacionPorcentual } from '../dominio/resumen-calculos';
 
 interface FilaDeVariacion {
   readonly clave: string;
@@ -24,11 +23,10 @@ interface FilaDeVariacion {
 export class ComparativosComponent {
   readonly datos = input.required<DatosDelTablero>();
 
-  readonly store = inject(AppStore);
-  readonly i18n = inject(I18nService);
-  private readonly caps = inject(CAPABILITIES);
+  private readonly f = inject(DashboardFachada);
+  protected readonly i18n = this.f.i18n;
 
-  readonly verMovimientos = computed(() => this.caps.allows(P.dashboard.tabla.ver));
+  readonly verMovimientos = computed(() => this.f.permite(P.dashboard.tabla.ver));
 
   readonly variaciones = computed<readonly FilaDeVariacion[]>(() => {
     const datos = this.datos();
@@ -49,16 +47,16 @@ export class ComparativosComponent {
         contraAnio: variacionPorcentual(actual, anio ? base(anio) : null),
         subirEsBueno: subir,
       });
-    if (this.caps.allows(P.dashboard.kpi.ingresos)) agregar('income', datos.income(), (punto) => punto.income, true);
-    if (this.caps.allows(P.dashboard.kpi.gastos)) agregar('expense', datos.expense(), (punto) => punto.expense, false);
-    if (this.caps.allows(P.dashboard.kpi.balance)) agregar('net', datos.net(), (punto) => punto.net, true);
+    if (this.f.permite(P.dashboard.kpi.ingresos)) agregar('income', datos.income(), (punto) => punto.income, true);
+    if (this.f.permite(P.dashboard.kpi.gastos)) agregar('expense', datos.expense(), (punto) => punto.expense, false);
+    if (this.f.permite(P.dashboard.kpi.balance)) agregar('net', datos.net(), (punto) => punto.net, true);
     return filas;
   });
 
   readonly inusual = computed(() => gastoInusual(this.datos().movements()));
 
   dinero(valor: number): string {
-    return this.store.money(valor);
+    return this.f.dinero(valor);
   }
 
   porcentajeConSigno(valor: number | null): string {

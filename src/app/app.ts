@@ -3,7 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { safeReturnPath } from '@core/session/return-url';
 import { I18nService } from '@core/i18n';
 import { LogoDeArranqueComponent } from '@ui/icon/logo-de-arranque';

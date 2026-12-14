@@ -1,77 +1,77 @@
-@if (tableta()) {
+@if (f.tableta()) {
 <app-login-tableta />
-} @else if (compacta()) {
-<main [class]="claseDeLaPagina()" data-slot="login-movil">
-  <div [class]="claseDeLaTarjeta()">
+} @else if (f.compacta()) {
+<main [class]="f.claseDeLaPagina()" data-slot="login-movil">
+  <div [class]="f.claseDeLaTarjeta()">
     <header class="flex flex-col gap-1 pt-4">
       <b class="mb-5 flex items-center gap-2 text-xl text-primary"><fin-logo class="text-2xl" /> Finanzas</b>
-      <h1 class="text-2xl font-bold">{{ i18n.t('login.welcome') }}</h1>
-      @if (store.remoteState() === 'loading') {
-      <p class="text-sm text-muted-foreground" role="status">{{ i18n.t('login.connecting') }}</p>
-      } @else if (store.remoteState() === 'anonymous') {
+      <h1 class="text-2xl font-bold">{{ f.i18n.t('login.welcome') }}</h1>
+      @if (f.estadoRemoto() === 'loading') {
+      <p class="text-sm text-muted-foreground" role="status">{{ f.i18n.t('login.connecting') }}</p>
+      } @else if (f.estadoRemoto() === 'anonymous') {
       <p class="text-sm text-muted-foreground">
-        {{ i18n.t(showPassword() ? 'login.signInToContinueAny' : 'login.signInToContinue') }}
+        {{ f.i18n.t(f.showPassword() ? 'login.signInToContinueAny' : 'login.signInToContinue') }}
       </p>
       } @else {
-      <p class="text-sm text-destructive" role="alert">{{ store.remoteError() }}</p>
+      <p class="text-sm text-destructive" role="alert">{{ f.errorRemoto() }}</p>
       }
     </header>
     <div class="flex flex-1 flex-col justify-center gap-4 py-8">
-      @if (store.remoteState() !== 'loading') { @if (showPassword()) {
-      <form class="grid gap-4" (ngSubmit)="loginWithPassword()">
+      @if (f.estadoRemoto() !== 'loading') { @if (f.showPassword()) {
+      <form class="grid gap-4" (ngSubmit)="f.loginWithPassword()">
         <label hlmLabel class="grid gap-1.5 text-sm font-medium"
-          >{{ i18n.t('login.password.user') }}<input
+          >{{ f.i18n.t('login.password.user') }}<input
             hlmInput
             class="h-12"
             name="userName"
             autocomplete="username"
             autocapitalize="none"
             spellcheck="false"
-            [placeholder]="i18n.t('login.password.userPlaceholder')"
-            [(ngModel)]="userName"
-            [disabled]="signingIn()"
+            [placeholder]="f.i18n.t('login.password.userPlaceholder')"
+            [(ngModel)]="f.userName"
+            [disabled]="f.signingIn()"
             required
         /></label>
         <label hlmLabel class="grid gap-1.5 text-sm font-medium"
-          >{{ i18n.t('login.password.password') }}<span class="relative block"
+          >{{ f.i18n.t('login.password.password') }}<span class="relative block"
             ><input
               hlmInput
               class="h-12 w-full pe-12"
               name="password"
               autocomplete="current-password"
-              [type]="verPassword() ? 'text' : 'password'"
-              [placeholder]="i18n.t('login.password.passwordPlaceholder')"
-              [(ngModel)]="password"
-              [disabled]="signingIn()"
+              [type]="f.verPassword() ? 'text' : 'password'"
+              [placeholder]="f.i18n.t('login.password.passwordPlaceholder')"
+              [(ngModel)]="f.password"
+              [disabled]="f.signingIn()"
               required /><button
               type="button"
               class="absolute end-0 top-0 grid size-12 place-items-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              [attr.aria-pressed]="verPassword()"
-              [attr.aria-label]="i18n.t('login.password.toggle')"
-              (click)="verPassword.set(!verPassword())"
+              [attr.aria-pressed]="f.verPassword()"
+              [attr.aria-label]="f.i18n.t('login.password.toggle')"
+              (click)="f.verPassword.set(!f.verPassword())"
             >
-              <fin-icon [name]="verPassword() ? 'eyeOff' : 'eye'" /></button
+              <fin-icon [name]="f.verPassword() ? 'eyeOff' : 'eye'" /></button
           ></span>
         </label>
-        @if (passwordError()) {
-        <p class="text-sm text-destructive" role="alert">{{ passwordError() }}</p>
+        @if (f.passwordError()) {
+        <p class="text-sm text-destructive" role="alert">{{ f.passwordError() }}</p>
         }
-        <button hlmBtn type="submit" class="h-12 w-full text-base" [disabled]="signingIn()">
-          {{ signingIn() ? i18n.t('login.password.signingIn') : i18n.t('login.password.submit') }}
+        <button hlmBtn type="submit" class="h-12 w-full text-base" [disabled]="f.signingIn()">
+          {{ f.signingIn() ? f.i18n.t('login.password.signingIn') : f.i18n.t('login.password.submit') }}
         </button>
       </form>
-      } @if (showGoogle()) { @if (showPassword()) {
+      } @if (f.showGoogle()) { @if (f.showPassword()) {
       <p class="flex items-center gap-3 text-sm text-muted-foreground">
-        <span class="h-px flex-1 bg-border"></span>{{ i18n.t('login.divider.or') }}<span
+        <span class="h-px flex-1 bg-border"></span>{{ f.i18n.t('login.divider.or') }}<span
           class="h-px flex-1 bg-border"
         ></span>
       </p>
       }
       <a
         hlmBtn
-        [variant]="showPassword() ? 'outline' : 'default'"
+        [variant]="f.showPassword() ? 'outline' : 'default'"
         class="api-login h-12 w-full text-base"
-        [href]="googleLoginUrl()"
+        [href]="f.googleLoginUrl()"
         ><svg viewBox="0 0 48 48" class="mr-2.5 size-5" aria-hidden="true">
           <path
             fill="#EA4335"
@@ -89,40 +89,40 @@
             fill="#34A853"
             d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
           /></svg
-        >{{ i18n.t('login.google') }}</a
+        >{{ f.i18n.t('login.google') }}</a
       >
-      } } @if (store.remoteState() === 'error') {
-      <button hlmBtn variant="outline" class="h-12 w-full" (click)="retry()">
-        <fin-icon name="undo" /> {{ i18n.t('login.retry') }}
+      } } @if (f.estadoRemoto() === 'error') {
+      <button hlmBtn variant="outline" class="h-12 w-full" (click)="f.retry()">
+        <fin-icon name="undo" /> {{ f.i18n.t('login.retry') }}
       </button>
       }
     </div>
     <footer class="flex flex-col items-center gap-3">
       <div class="flex flex-wrap justify-center gap-2">
-        <button type="button" [class]="claseChip" (click)="hojaIdioma.set(true)">
-          <fin-icon name="globe" /> <span class="sr-only">{{ i18n.t('login.language') }}: </span>{{ idiomaCorto() }}
+        <button type="button" [class]="f.claseChip" (click)="f.hojaIdioma.set(true)">
+          <fin-icon name="globe" /> <span class="sr-only">{{ f.i18n.t('login.language') }}: </span>{{ f.idiomaCorto() }}
         </button>
-        <button type="button" [class]="claseChip" (click)="hojaTema.set(true)">
-          <fin-icon name="palette" /> <span class="sr-only">{{ i18n.t('login.theme') }}: </span>{{ temaActual() }}
+        <button type="button" [class]="f.claseChip" (click)="f.hojaTema.set(true)">
+          <fin-icon name="palette" /> <span class="sr-only">{{ f.i18n.t('login.theme') }}: </span>{{ f.temaActual() }}
         </button>
       </div>
-      <small class="text-center text-xs text-muted-foreground">{{ i18n.t('login.localAccessShort') }}</small>
+      <small class="text-center text-xs text-muted-foreground">{{ f.i18n.t('login.localAccessShort') }}</small>
     </footer>
   </div>
 </main>
 <app-hoja-de-opciones
-  [(abierta)]="hojaIdioma"
-  [titulo]="i18n.t('login.language')"
-  [opciones]="languages"
-  [valor]="selectedLocale"
-  (elegida)="elegirIdioma($event)"
+  [(abierta)]="f.hojaIdioma"
+  [titulo]="f.i18n.t('login.language')"
+  [opciones]="f.languages"
+  [valor]="f.selectedLocale"
+  (elegida)="f.elegirIdioma($event)"
 />
 <app-hoja-de-opciones
-  [(abierta)]="hojaTema"
-  [titulo]="i18n.t('login.theme')"
-  [opciones]="temasMovil()"
-  [valor]="selectedTheme"
-  (elegida)="elegirTema($event)"
+  [(abierta)]="f.hojaTema"
+  [titulo]="f.i18n.t('login.theme')"
+  [opciones]="f.temasMovil()"
+  [valor]="f.selectedTheme"
+  (elegida)="f.elegirTema($event)"
 />
 } @else {
 <main class="grid min-h-dvh grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] bg-background max-[900px]:block">
@@ -132,9 +132,9 @@
     <b class="text-[1.25rem] text-primary"><fin-icon name="dashboard" /> Finanzas</b>
     <div class="max-w-[600px]">
       <p class="my-[18px] font-display text-[clamp(2.6rem,5vw,5.5rem)] leading-none tracking-[-0.03em]">
-        {{ i18n.t('login.title') }}
+        {{ f.i18n.t('login.title') }}
       </p>
-      <p class="leading-[1.65] text-muted-foreground">{{ i18n.t('login.subtitle') }}</p>
+      <p class="leading-[1.65] text-muted-foreground">{{ f.i18n.t('login.subtitle') }}</p>
       <div class="mt-[34px] flex h-[180px] items-end gap-4" aria-hidden="true">
         <i class="block h-[30%] w-[42px] rounded-t-[7px] bg-primary"></i>
         <i class="block h-[52%] w-[42px] rounded-t-[7px] bg-primary"></i>
@@ -151,120 +151,120 @@
     >
       <fin-icon name="dashboard" class="text-[2.2rem] text-primary" />
       <h1 class="mt-[18px] mb-1 text-[1.8rem] max-[599.98px]:mt-3 max-[599.98px]:text-2xl">
-        {{ i18n.t('login.welcome') }}
+        {{ f.i18n.t('login.welcome') }}
       </h1>
-      @if (store.remoteState() === 'loading') {
-      <p class="leading-[1.65] text-muted-foreground" role="status">{{ i18n.t('login.connecting') }}</p>
-      } @else if (store.remoteState() === 'anonymous') {
+      @if (f.estadoRemoto() === 'loading') {
+      <p class="leading-[1.65] text-muted-foreground" role="status">{{ f.i18n.t('login.connecting') }}</p>
+      } @else if (f.estadoRemoto() === 'anonymous') {
       <p class="leading-[1.65] text-muted-foreground">
-        {{ i18n.t(showPassword() ? 'login.signInToContinueAny' : 'login.signInToContinue') }}
+        {{ f.i18n.t(f.showPassword() ? 'login.signInToContinueAny' : 'login.signInToContinue') }}
       </p>
-      @if (showGoogle()) {
-      <a hlmBtn class="api-login mt-3 h-[45px] w-full" [href]="googleLoginUrl()"
+      @if (f.showGoogle()) {
+      <a hlmBtn class="api-login mt-3 h-[45px] w-full" [href]="f.googleLoginUrl()"
         ><span class="mr-2.5 grid size-6 place-items-center rounded-md bg-muted text-xs font-bold text-foreground"
           >G</span
         >
-        {{ i18n.t('login.google') }}</a
+        {{ f.i18n.t('login.google') }}</a
       >
-      } @if (showPassword()) { @if (showGoogle()) {
+      } @if (f.showPassword()) { @if (f.showGoogle()) {
       <p class="my-4 flex items-center gap-3 text-xs text-muted-foreground">
-        <span class="h-px flex-1 bg-border"></span>{{ i18n.t('login.password.or') }}<span
+        <span class="h-px flex-1 bg-border"></span>{{ f.i18n.t('login.password.or') }}<span
           class="h-px flex-1 bg-border"
         ></span>
       </p>
       }
-      <form class="grid gap-3" (ngSubmit)="loginWithPassword()">
+      <form class="grid gap-3" (ngSubmit)="f.loginWithPassword()">
         <label hlmLabel class="grid gap-1.5 text-xs text-muted-foreground"
-          >{{ i18n.t('login.password.user') }}<input
+          >{{ f.i18n.t('login.password.user') }}<input
             hlmInput
             name="userName"
             autocomplete="username"
-            [(ngModel)]="userName"
-            [disabled]="signingIn()"
+            [(ngModel)]="f.userName"
+            [disabled]="f.signingIn()"
             required
         /></label>
         <label hlmLabel class="grid gap-1.5 text-xs text-muted-foreground"
-          >{{ i18n.t('login.password.password') }}<input
+          >{{ f.i18n.t('login.password.password') }}<input
             hlmInput
             name="password"
             type="password"
             autocomplete="current-password"
-            [(ngModel)]="password"
-            [disabled]="signingIn()"
+            [(ngModel)]="f.password"
+            [disabled]="f.signingIn()"
             required
         /></label>
-        @if (passwordError()) {
-        <p class="text-xs text-destructive" role="alert">{{ passwordError() }}</p>
+        @if (f.passwordError()) {
+        <p class="text-xs text-destructive" role="alert">{{ f.passwordError() }}</p>
         }
-        <button hlmBtn type="submit" variant="outline" class="h-[45px] w-full" [disabled]="signingIn()">
-          {{ signingIn() ? i18n.t('login.password.signingIn') : i18n.t('login.password.submit') }}
+        <button hlmBtn type="submit" variant="outline" class="h-[45px] w-full" [disabled]="f.signingIn()">
+          {{ f.signingIn() ? f.i18n.t('login.password.signingIn') : f.i18n.t('login.password.submit') }}
         </button>
       </form>
       } } @else {
-      <p class="leading-[1.65] text-destructive" role="alert">{{ store.remoteError() }}</p>
-      @if (showGoogle()) {
-      <a hlmBtn class="api-login mt-3 h-[45px] w-full" [href]="googleLoginUrl()"
+      <p class="leading-[1.65] text-destructive" role="alert">{{ f.errorRemoto() }}</p>
+      @if (f.showGoogle()) {
+      <a hlmBtn class="api-login mt-3 h-[45px] w-full" [href]="f.googleLoginUrl()"
         ><span class="mr-2.5 grid size-6 place-items-center rounded-md bg-muted text-xs font-bold text-foreground"
           >G</span
         >
-        {{ i18n.t('login.google') }}</a
+        {{ f.i18n.t('login.google') }}</a
       >
-      } @if (showPassword()) { @if (showGoogle()) {
+      } @if (f.showPassword()) { @if (f.showGoogle()) {
       <p class="my-4 flex items-center gap-3 text-xs text-muted-foreground">
-        <span class="h-px flex-1 bg-border"></span>{{ i18n.t('login.password.or') }}<span
+        <span class="h-px flex-1 bg-border"></span>{{ f.i18n.t('login.password.or') }}<span
           class="h-px flex-1 bg-border"
         ></span>
       </p>
       }
-      <form class="grid gap-3" (ngSubmit)="loginWithPassword()">
+      <form class="grid gap-3" (ngSubmit)="f.loginWithPassword()">
         <label hlmLabel class="grid gap-1.5 text-xs text-muted-foreground"
-          >{{ i18n.t('login.password.user') }}<input
+          >{{ f.i18n.t('login.password.user') }}<input
             hlmInput
             name="userName"
             autocomplete="username"
-            [(ngModel)]="userName"
-            [disabled]="signingIn()"
+            [(ngModel)]="f.userName"
+            [disabled]="f.signingIn()"
             required
         /></label>
         <label hlmLabel class="grid gap-1.5 text-xs text-muted-foreground"
-          >{{ i18n.t('login.password.password') }}<input
+          >{{ f.i18n.t('login.password.password') }}<input
             hlmInput
             name="password"
             type="password"
             autocomplete="current-password"
-            [(ngModel)]="password"
-            [disabled]="signingIn()"
+            [(ngModel)]="f.password"
+            [disabled]="f.signingIn()"
             required
         /></label>
-        @if (passwordError()) {
-        <p class="text-xs text-destructive" role="alert">{{ passwordError() }}</p>
+        @if (f.passwordError()) {
+        <p class="text-xs text-destructive" role="alert">{{ f.passwordError() }}</p>
         }
-        <button hlmBtn type="submit" variant="outline" class="h-[45px] w-full" [disabled]="signingIn()">
-          {{ signingIn() ? i18n.t('login.password.signingIn') : i18n.t('login.password.submit') }}
+        <button hlmBtn type="submit" variant="outline" class="h-[45px] w-full" [disabled]="f.signingIn()">
+          {{ f.signingIn() ? f.i18n.t('login.password.signingIn') : f.i18n.t('login.password.submit') }}
         </button>
       </form>
       }
-      <button hlmBtn variant="outline" class="mt-3 h-[45px] w-full" (click)="retry()">
-        <fin-icon name="undo" /> {{ i18n.t('login.retry') }}
+      <button hlmBtn variant="outline" class="mt-3 h-[45px] w-full" (click)="f.retry()">
+        <fin-icon name="undo" /> {{ f.i18n.t('login.retry') }}
       </button>
       }
       <hr class="mt-6 mb-3.5 border-0 border-t border-border max-[599.98px]:mt-4 max-[599.98px]:mb-2" />
       <label hlmLabel class="mt-3 block text-xs text-muted-foreground"
-        >{{ i18n.t('login.language') }}<fin-select
+        >{{ f.i18n.t('login.language') }}<fin-select
           class="mt-3"
-          [options]="languages"
-          [(ngModel)]="selectedLocale"
-          (ngModelChange)="locale($event)"
-          [ariaLabel]="i18n.t('login.language')" /></label
+          [options]="f.languages"
+          [(ngModel)]="f.selectedLocale"
+          (ngModelChange)="f.locale($event)"
+          [ariaLabel]="f.i18n.t('login.language')" /></label
       ><label hlmLabel class="mt-3 block text-xs text-muted-foreground"
-        >{{ i18n.t('login.theme') }}<fin-select
+        >{{ f.i18n.t('login.theme') }}<fin-select
           class="mt-3"
-          [options]="themes"
-          [(ngModel)]="selectedTheme"
-          (ngModelChange)="theme($event)"
-          [ariaLabel]="i18n.t('login.theme')" /></label
+          [options]="f.themes"
+          [(ngModel)]="f.selectedTheme"
+          (ngModelChange)="f.theme($event)"
+          [ariaLabel]="f.i18n.t('login.theme')" /></label
       ><small class="mt-[22px] block text-center max-[599.98px]:mt-4 text-muted-foreground"
-        >{{ i18n.t('login.localAccessNote') }}</small
+        >{{ f.i18n.t('login.localAccessNote') }}</small
       >
     </div>
   </section>

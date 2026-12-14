@@ -1,0 +1,38 @@
+<fin-sheet-panel
+  [open]="f.creating()"
+  [title]="f.i18n.t('admin.organizations.actions.create')"
+  [subtitle]="f.i18n.t('admin.organizations.drawer.subtitle')"
+  [footer]="true"
+  (closed)="f.creating.set(false)"
+>
+  <label hlmLabel class="flex items-start flex-col gap-1.5">
+    {{ f.i18n.t('admin.organizations.drawer.nameLabel') }}
+    <input hlmInput [ngModel]="f.name()" (ngModelChange)="f.name.set($event)" />
+  </label>
+  <label hlmLabel class="flex items-start flex-col gap-1.5">
+    {{ f.i18n.t('admin.organizations.drawer.currencyLabel') }}
+    <fin-select
+      name="moneda"
+      [ngModel]="f.currency()"
+      (ngModelChange)="f.currency.set($event)"
+      [options]="f.currencyOptions()"
+      [ariaLabel]="f.i18n.t('admin.organizations.drawer.currencyLabel')"
+    />
+    @if (!f.monedaValida()) {
+    <small class="text-destructive" role="alert">{{ f.i18n.t('admin.organizations.error.currencyInvalid') }}</small>
+    }
+  </label>
+  <div sheetFooter class="flex gap-2 max-[599.98px]:w-full">
+    <button hlmBtn variant="outline" class="max-[599.98px]:min-h-11" (click)="f.creating.set(false)">
+      <fin-icon name="close" /> {{ f.i18n.t('admin.common.cancel') }}
+    </button>
+    <button
+      hlmBtn
+      class="max-[599.98px]:min-h-11"
+      [disabled]="f.saving() || !f.name().trim() || !f.monedaValida()"
+      (click)="f.create()"
+    >
+      <fin-icon name="check" /> {{ f.i18n.t('admin.roles.drawer.save') }}
+    </button>
+  </div>
+</fin-sheet-panel>

@@ -1,14 +1,14 @@
 import { type Provider } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import type { Investment } from '@core/state';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pantallaDe } from '@testing/pantalla-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import type { TamanoDePantalla } from '@ui/pantalla';
-import { PortfolioFachada } from './portfolio-fachada';
+import { PortfolioFachada } from './portfolio.fachada';
 import { PortfolioTabComponent } from './portfolio-tab';
 
 const INVERSIONES: Investment[] = [
@@ -70,7 +70,7 @@ describe('Patrimonio por dispositivo', () => {
   });
 
   it('móvil: tocar una inversión la elige y abre su ficha en el inspector, sin otra hoja encima', async () => {
-    const { raiz, fachada, cambios, estable } = await montar('compacto');
+    const { raiz, fachada, store, cambios, estable } = await montar('compacto');
 
     raiz.querySelector<HTMLButtonElement>('[data-slot="fila-de-inversion"]')?.click();
     cambios();
@@ -78,7 +78,7 @@ describe('Patrimonio por dispositivo', () => {
     cambios();
 
     expect(fachada.inversionElegida()?.id).toBe('i1');
-    expect(fachada.store.inspector()).toEqual({ type: 'investment', id: 'i1' });
+    expect(store.inspector()).toEqual({ type: 'investment', id: 'i1' });
     expect(document.body.querySelector('[data-slot="detalle-de-inversion"]')).toBeNull();
     expect(document.body.querySelectorAll('hlm-sheet-content').length).toBe(0);
   });

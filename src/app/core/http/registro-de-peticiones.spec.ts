@@ -2,7 +2,7 @@ import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { RUNTIME_CONFIG } from '@core/session/runtime';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import {
   CODIGO_CANCELADA,
   RegistroDePeticiones,

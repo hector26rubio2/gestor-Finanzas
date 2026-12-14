@@ -5,7 +5,7 @@ import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { ApiRequestError } from '@core/http/api-http-client';
 import { I18nService } from '@core/i18n';
-import { sincronizarConLaUrl } from '@core/routing/url-state';
+import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { IconComponent } from '@ui/icon';
 import { UiSelectComponent, type UiOption } from '@ui/select';

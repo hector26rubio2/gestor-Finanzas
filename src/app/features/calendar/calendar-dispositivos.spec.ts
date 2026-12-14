@@ -1,7 +1,8 @@
 import { type Provider, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
+import { HeaderActionsService } from '@shared/header-actions.service';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
@@ -10,6 +11,7 @@ import { Dispositivo, Pantalla, TamanoDePantalla, orientacionDe } from '@ui/pant
 import { CalendarTabComponent } from './calendar-tab';
 
 async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisado = false) {
+  const dispositivoActual = signal(dispositivo);
   const transport = new TransportFalso()
     .responder(/^POST \/api\/v1\/movements\/search/, { body: { items: [], hasNext: false } })
     .responder('GET /api/v1/calendar/projected', { body: [] })
@@ -25,7 +27,7 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisa
         provide: Pantalla,
         useValue: {
           tamano: signal(tamano),
-          dispositivo: signal(dispositivo),
+          dispositivo: dispositivoActual,
           orientacion: signal(orientacionDe(tamano, apaisado)),
         },
       },
@@ -35,10 +37,31 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisa
   await montado.estable();
   montado.cambios();
   const raiz = montado.fixture.nativeElement as HTMLElement;
-  return { ...montado, raiz, hay: (slot: string) => raiz.querySelector(`[data-slot="${slot}"]`) !== null };
+  return {
+    ...montado,
+    dispositivoActual,
+    raiz,
+    hay: (slot: string) => raiz.querySelector(`[data-slot="${slot}"]`) !== null,
+  };
 }
 
 describe('Calendario por dispositivo', () => {
+  it('registra el filtro solo en móvil y lo limpia al cambiar de dispositivo o salir', async () => {
+    const { fixture, component, cambios, dispositivoActual } = await montar('compacto', 'movil');
+    const cabecera = fixture.debugElement.injector.get(HeaderActionsService);
+    expect(cabecera.accionMovil()?.icono).toBe('filter');
+    cabecera.accionMovil()?.ejecutar();
+    expect(component.fachada.hojaDeVista()).toBe(true);
+    dispositivoActual.set('escritorio');
+    cambios();
+    expect(cabecera.accionMovil()).toBeNull();
+    dispositivoActual.set('movil');
+    cambios();
+    expect(cabecera.accionMovil()?.icono).toBe('filter');
+    fixture.destroy();
+    expect(cabecera.accionMovil()).toBeNull();
+  });
+
   it('móvil: mes de la composición móvil con puntos, día elegido y recurrentes en hoja, sin botones de granularidad', async () => {
     const { raiz, hay } = await montar('compacto', 'movil');
 
@@ -84,7 +107,8 @@ describe('Calendario por dispositivo', () => {
     expect(raiz.querySelectorAll('[data-slot="calendar-day"]').length).toBeGreaterThanOrEqual(35);
     expect(hay('zona-agenda')).toBe(true);
     expect(hay('dia-elegido')).toBe(true);
-    expect(raiz.querySelector('[data-slot="columna-lateral"]')?.className).toContain('sticky');
+    expect(raiz.querySelector('[data-slot="columna-lateral"]')?.className).toContain('overflow-y-auto');
+    expect(raiz.querySelector('[data-slot="columna-lateral"]')?.className).not.toContain('sticky');
     expect(raiz.querySelectorAll('[data-slot="proximo-dia"]')).toHaveLength(7);
     expect(raiz.querySelector('[role="tablist"]')).not.toBeNull();
     expect(hay('calendario-movil')).toBe(false);

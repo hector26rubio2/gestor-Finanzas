@@ -1,12 +1,12 @@
 import type { Provider } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { pruebaRender } from '@testing/prueba-render';
 import { datosDe } from '@testing/datos-de-prueba';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { PreferencesTabComponent } from './preferences-tab';
-import { PreferencesFachada } from './preferences-fachada';
+import { PreferencesFachada } from './preferences.fachada';
 import { pantallaDe } from '@testing/pantalla-de-prueba';
 
 async function montar() {

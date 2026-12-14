@@ -3,7 +3,7 @@ import { firstValueFrom } from 'rxjs';
 import { AdministrationApi, ApiAuditEvent, ApiAuditFilter, ApiClientError, ApiPage } from '@core/api';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 
 @Injectable()
 export class AdminAuditStore {

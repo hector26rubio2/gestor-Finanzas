@@ -2,11 +2,11 @@ import { Component, OnInit, inject } from '@angular/core';
 import { TAB_PAGE_HOST_CLASS } from '@shared/tab-page-layout';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { Pantalla } from '@ui/pantalla';
-import { CalendarFachada } from './calendar-fachada';
-import { CalendarEscritorioComponent } from './dispositivos/calendar-escritorio';
-import { CalendarMovilComponent } from './dispositivos/calendar-movil';
-import { CalendarTabletaComponent } from './dispositivos/calendar-tableta';
-import { CalendarUltraComponent } from './dispositivos/calendar-ultra';
+import { CalendarFachada } from './calendar.fachada';
+import { CalendarEscritorioComponent } from './vistas/escritorio/calendar-escritorio/calendar-escritorio';
+import { CalendarMovilComponent } from './vistas/movil/calendar-movil/calendar-movil';
+import { CalendarTabletaComponent } from './vistas/tableta/calendar-tableta/calendar-tableta';
+import { CalendarUltraComponent } from './vistas/ultra/calendar-ultra/calendar-ultra';
 
 @Component({
   selector: 'app-calendar-tab',

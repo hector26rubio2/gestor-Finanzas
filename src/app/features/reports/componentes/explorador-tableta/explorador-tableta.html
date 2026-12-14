@@ -1,0 +1,57 @@
+<div
+  class="grid min-w-0 items-start gap-5"
+  [class]="
+    e.horizontal() ? 'grid-cols-[15rem_minmax(0,1fr)] min-[1180px]:grid-cols-[17rem_minmax(0,1fr)]' : 'grid-cols-1'
+  "
+>
+  @if (e.horizontal()) {
+  <aside
+    class="sticky top-4 grid max-h-[calc(100dvh-2rem)] min-w-0 content-start gap-4 overflow-y-auto rounded-card bg-card p-4 shadow-card"
+    data-slot="filtros-laterales"
+    [attr.aria-label]="e.i18n.t('reports.explorer.filtersAriaLabel')"
+  >
+    <app-filtros-del-explorador-tableta />
+  </aside>
+  }
+  <div class="grid min-w-0 content-start gap-5">
+    <div class="flex flex-wrap items-center gap-3" data-slot="barra-del-explorador">
+      @if (!e.horizontal()) {
+      <hlm-popover align="start">
+        <button
+          hlmPopoverTrigger
+          hlmBtn
+          variant="outline"
+          type="button"
+          data-slot="abrir-filtros"
+          class="h-11 shrink-0 gap-2 rounded-lg px-4"
+          aria-haspopup="dialog"
+        >
+          <fin-icon name="filter" /><span>{{ e.i18n.t('movements.filters.title') }}</span>
+        </button>
+        <div
+          *hlmPopoverPortal="let ctx"
+          hlmPopoverContent
+          class="max-h-[min(36rem,calc(100dvh-8rem))] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto p-4"
+          [attr.aria-label]="e.i18n.t('reports.explorer.filtersAriaLabel')"
+        >
+          <div class="grid gap-4"><app-filtros-del-explorador-tableta /></div>
+        </div>
+      </hlm-popover>
+      }
+      <span class="min-w-48 flex-1 text-sm text-muted-foreground" role="status">
+        {{ e.cargando() ? e.i18n.t('reports.explorer.loading') : e.i18n.t('reports.explorer.count', { count:
+        e.movimientos().length }) }} @if (!e.completos()) { · {{ e.i18n.t('reports.explorer.partial') }} }
+      </span>
+      <fin-vistas-guardadas
+        data-tour="explorador-guardado"
+        tipo="reporte"
+        [estado]="e.estado()"
+        [etiqueta]="e.i18n.t('reports.saved.label')"
+        [vacia]="e.i18n.t('reports.saved.none')"
+        [plantillas]="e.plantillas()"
+        (cargar)="e.cargarReporte($event.json)"
+      />
+    </div>
+    <app-vistas-del-explorador-tableta />
+  </div>
+</div>

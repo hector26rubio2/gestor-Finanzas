@@ -2,11 +2,11 @@ import { Component, inject } from '@angular/core';
 import { TAB_PAGE_HOST_CLASS } from '@shared/tab-page-layout';
 import { Pantalla } from '@ui/pantalla';
 import { ImportarMovimientosComponent } from './importar/importar-movimientos';
-import { MovimientosEscritorioComponent } from './dispositivos/movimientos-escritorio';
-import { MovimientosMovilComponent } from './dispositivos/movimientos-movil';
-import { MovimientosTabletaComponent } from './dispositivos/movimientos-tableta';
-import { MovimientosUltraComponent } from './dispositivos/movimientos-ultra';
-import { MovimientosFachada } from './movimientos-fachada';
+import { MovimientosEscritorioComponent } from './vistas/escritorio/movimientos-escritorio/movimientos-escritorio';
+import { MovimientosMovilComponent } from './vistas/movil/movimientos-movil/movimientos-movil';
+import { MovimientosTabletaComponent } from './vistas/tableta/movimientos-tableta/movimientos-tableta';
+import { MovimientosUltraComponent } from './vistas/ultra/movimientos-ultra/movimientos-ultra';
+import { MovementsFachada } from './movements.fachada';
 
 @Component({
   selector: 'app-movements-tab',
@@ -17,7 +17,7 @@ import { MovimientosFachada } from './movimientos-fachada';
     MovimientosEscritorioComponent,
     MovimientosUltraComponent,
   ],
-  providers: [MovimientosFachada],
+  providers: [MovementsFachada],
   template: `
     @switch (pantalla.dispositivo()) {
       @case ('movil') {
@@ -49,5 +49,5 @@ import { MovimientosFachada } from './movimientos-fachada';
 })
 export class MovementsTabComponent {
   protected readonly pantalla = inject(Pantalla);
-  protected readonly fachada = inject(MovimientosFachada);
+  protected readonly fachada = inject(MovementsFachada);
 }

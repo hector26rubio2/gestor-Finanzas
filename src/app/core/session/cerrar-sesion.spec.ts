@@ -4,7 +4,7 @@ import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api/api-client';
 import { RemoteBootstrap } from './remote-bootstrap';
-import { RUNTIME_CONFIG } from './runtime';
+import { RUNTIME_CONFIG } from '../arranque/runtime';
 import { AppStore } from '@core/state/store';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { arranqueDe } from '@testing/arranque-de-prueba';

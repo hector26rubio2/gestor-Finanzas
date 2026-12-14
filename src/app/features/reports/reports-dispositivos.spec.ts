@@ -5,9 +5,9 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { type Dispositivo, Pantalla, type TamanoDePantalla, orientacionDe } from '@ui/pantalla';
-import { ReportsFachada } from './reports-fachada';
+import { ReportsFachada } from './reports.fachada';
 import { ReportsTabComponent } from './reports-tab';
 
 const transporte = () =>

@@ -1,7 +1,7 @@
 import { NgScrollbar } from 'ngx-scrollbar';
 import { HlmScrollAreaImports } from '@spartan-ng/helm/scroll-area';
 import { Component, inject, input, output } from '@angular/core';
-import { AppStore } from '@core/state';
+import { DashboardFachada } from '../../dashboard.fachada';
 import { GraficaFantasmaComponent } from '@ui/chart';
 
 export interface CategoryListItem {
@@ -18,7 +18,7 @@ export interface CategoryListItem {
   templateUrl: './category-list.html',
 })
 export class CategoryListComponent {
-  private readonly store = inject(AppStore);
+  private readonly f = inject(DashboardFachada);
   readonly items = input<readonly CategoryListItem[]>([]);
   readonly selected = input('all');
   readonly emptyText = input('');
@@ -26,6 +26,6 @@ export class CategoryListComponent {
   readonly pick = output<string>();
 
   money(value: number): string {
-    return this.store.money(value);
+    return this.f.dinero(value);
   }
 }

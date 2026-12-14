@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { clasificar, montoConSigno } from './economia';
-import type { Movement } from './view-model';
+import type { Movement } from '../modelo/view-model';
 
 function movimiento(parcial: Partial<Movement>): Movement {
   return {

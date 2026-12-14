@@ -1,0 +1,35 @@
+import { Component, inject, input } from '@angular/core';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { P } from '@core/modelo';
+import { claseDeFlujo } from '@core/state';
+import { ChipEstadoComponent } from '@ui/chips';
+import { EmptyStateComponent } from '@ui/empty-state/empty-state';
+import { EncabezadoSeccionComponent } from '@ui/encabezado-seccion';
+import { IconComponent } from '@ui/icon/icon';
+import { CalendarFachada, type EntradaDeAgenda } from '../../calendar.fachada';
+
+@Component({
+  selector: 'app-obligaciones-de-calendario',
+  imports: [HlmButton, ChipEstadoComponent, EmptyStateComponent, EncabezadoSeccionComponent, IconComponent],
+  host: { class: 'block min-w-0' },
+  templateUrl: './obligaciones-de-calendario.html',
+})
+export class ObligacionesDeCalendarioComponent {
+  protected readonly fachada = inject(CalendarFachada);
+  protected readonly P = P;
+  protected readonly claseDeFlujo = claseDeFlujo;
+  readonly entradas = input.required<readonly EntradaDeAgenda[]>();
+  readonly titulo = input.required<string>();
+  readonly tour = input.required<string>();
+  readonly limite = input(8);
+  readonly testidMas = input<string | null>(null);
+  readonly textoVacio = input('');
+  readonly tarjeta = input(false);
+
+  protected claseDeIcono(entrada: EntradaDeAgenda, clasicas: string): string {
+    return this.tarjeta() ? this.fachada.presentacionDe(entrada).tono : clasicas;
+  }
+  protected nombreDeIcono(entrada: EntradaDeAgenda, clasico: string): string {
+    return this.tarjeta() ? this.fachada.presentacionDe(entrada).icono : clasico;
+  }
+}

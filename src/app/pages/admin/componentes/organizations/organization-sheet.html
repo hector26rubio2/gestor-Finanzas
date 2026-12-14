@@ -1,0 +1,22 @@
+<fin-sheet-panel
+  [open]="!!f.organization()"
+  [title]="f.organization()?.name ?? ''"
+  [subtitle]="f.organization() ? f.organization()!.slug + ' · ' + f.organization()!.baseCurrency : ''"
+  (closed)="closed.emit()"
+>
+  @if (f.organization(); as org) {
+  <div class="flex min-w-0 flex-col divide-y divide-border">
+    @if (f.puedeEditar()) {
+    <app-organization-nombre [org]="org" />
+    <app-organization-estado [org]="org" (deleteRequested)="deleteRequested.emit($event)" />
+    }
+    <app-organization-miembros [org]="org" />
+    <app-organization-roles [org]="org" (abrir)="abrirRoles(org)" />
+    @if (f.puedeVerBanderas()) {
+    <app-organization-banderas [org]="org" />
+    }
+  </div>
+  }
+</fin-sheet-panel>
+
+<app-organization-todos-miembros />

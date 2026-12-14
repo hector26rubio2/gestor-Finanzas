@@ -1,0 +1,43 @@
+<section
+  class="rounded-card border border-border bg-card max-[599.98px]:rounded-none max-[599.98px]:border-0 max-[599.98px]:bg-transparent"
+>
+  <header class="flex flex-col gap-3 p-4 max-[599.98px]:px-1 max-[599.98px]:pt-1">
+    <div>
+      <h2 class="text-base font-semibold compacto:sr-only">{{ f.i18n.t('admin.audit.title') }}</h2>
+      <p class="text-sm text-muted-foreground max-[599.98px]:line-clamp-2">{{ f.i18n.t('admin.audit.subtitle') }}</p>
+    </div>
+    <app-admin-audit-filtros variante="rejilla" />
+    <app-admin-barra-movil [activos]="f.activeFilters()" (abrirFiltros)="f.hojaDeFiltros.set(true)" />
+    <fin-hoja [(abierta)]="f.hojaDeFiltros" [titulo]="f.i18n.t('admin.filters.sheetTitle')">
+      <app-admin-audit-filtros variante="hoja" />
+    </fin-hoja>
+    <app-admin-audit-traza />
+    @if (f.hasFilters()) {
+    <div>
+      <button hlmBtn variant="ghost" size="sm" class="max-[599.98px]:min-h-11" (click)="f.clear()">
+        <fin-icon name="close" /> {{ f.i18n.t('admin.audit.clearFilters') }}
+      </button>
+    </div>
+    }
+  </header>
+  <app-admin-lista-movil
+    [filas]="f.filasMovil()"
+    [cargando]="f.cargando()"
+    [etiqueta]="f.i18n.t('admin.audit.title')"
+    (elegida)="f.abrirEvento($event)"
+  />
+  @if (f.total() > f.size()) {
+  <fin-pager
+    [compactoEnMovil]="true"
+    class="border-t border-border px-1 py-3 min-[600px]:hidden"
+    [page]="f.page()"
+    [size]="f.size()"
+    [total]="f.total()"
+    [summary]="f.i18n.t('admin.audit.title') + ': ' + f.total()"
+    (pageChange)="f.cargarPagina($event)"
+  />
+  }
+  <app-admin-audit-tabla />
+</section>
+
+<app-admin-audit-detalle />

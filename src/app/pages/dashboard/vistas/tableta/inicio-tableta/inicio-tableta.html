@@ -1,0 +1,228 @@
+<div class="flex min-w-0 flex-col gap-5 [&>:empty]:hidden" [class]="panelEnFlujo() ? 'min-[1024px]:pe-[27rem]' : ''">
+  <h1 class="sr-only">{{ f.saludo() }}</h1>
+  <fin-bienvenida-beta />
+  <fin-inicio-avisos />
+  @if (!f.nadaQueMostrar()) {
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2" data-slot="barra-tableta">
+    <div class="flex min-w-0 items-center gap-2">
+      <fin-segmented
+        class="w-56 shrink-0"
+        data-tour="dashboard-vista"
+        [value]="f.pestana() === 'resumen' ? 'resumen' : 'tablero'"
+        [options]="f.opcionesDeVista()"
+        [ariaLabel]="f.i18n.t('dashboard.view.ariaLabel')"
+        (valueChange)="f.elegirPestana($event)"
+      />
+      @if (f.puedePersonalizar() && !f.enResumen()) {
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="h-11 shrink-0 rounded-lg px-3 max-[899px]:w-11 max-[899px]:px-0 min-[900px]:px-4"
+        data-tour="dashboard-personalizar"
+        data-slot="personalizar"
+        [attr.aria-pressed]="f.customizing()"
+        [attr.title]="f.customizing() ? f.i18n.t('dashboard.actions.finish') : f.i18n.t('dashboard.actions.customize')"
+        (click)="alternarPersonalizacion()"
+      >
+        <fin-icon name="settings" /><span class="max-[899px]:sr-only"
+          >{{ f.customizing() ? f.i18n.t('dashboard.actions.finish') : f.i18n.t('dashboard.actions.customize') }}</span
+        >
+      </button>
+      }
+    </div>
+    <div class="ms-auto flex min-w-0 items-center gap-2">
+      <fin-selector-periodo
+        data-tour="dashboard-periodo"
+        [conFlechas]="true"
+        [seleccion]="f.seleccionDePeriodo()"
+        (seleccionChange)="f.cambiarSeleccionDePeriodo($event)"
+      />
+      <hlm-popover align="end">
+        <button
+          hlmPopoverTrigger
+          hlmBtn
+          variant="outline"
+          type="button"
+          class="h-11 shrink-0 rounded-lg px-3 max-[899px]:w-11 max-[899px]:px-0 min-[900px]:px-4"
+          data-slot="abrir-filtros"
+          data-tour="dashboard-filtros"
+          aria-haspopup="dialog"
+          [attr.title]="f.i18n.t('dashboard.filters.open')"
+        >
+          <fin-icon name="filter" /><span class="max-[899px]:sr-only">{{ f.i18n.t('dashboard.filters.open') }}</span>
+          @if (f.filtrosActivos()) {
+          <span class="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground"
+            >{{ f.filtrosActivos() }}</span
+          >
+          }
+        </button>
+        <div
+          *hlmPopoverPortal="let ctx"
+          hlmPopoverContent
+          class="w-[min(22rem,calc(100vw-1.5rem))] max-h-[min(36rem,calc(100dvh-8rem))] overflow-y-auto p-4"
+          data-slot="popover-de-filtros"
+          [attr.aria-label]="f.i18n.t('dashboard.filters.open')"
+        >
+          <fin-inicio-filtros class="grid gap-3" [conEtiquetas]="true" />
+        </div>
+      </hlm-popover>
+    </div>
+  </div>
+  @if (f.enResumen()) {
+  <div class="flex min-w-0 flex-col gap-5" data-slot="resumen-tableta" [attr.data-orientacion]="orientacion()">
+    @if (orientacion() === 'horizontal') {
+    <div class="grid grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)] items-start gap-5" data-slot="tablero-horizontal">
+      <div class="grid min-w-0 gap-5" data-slot="columna-principal">
+        @if (f.puedeVerSaldo()) {
+        <fin-inicio-tableta-saldo
+          [etiqueta]="f.i18n.t('home.totalBalance')"
+          [cifra]="f.cifraCompacta(f.disponible(), 1_000_000_000)"
+          [detalle]="f.periodo.periodLabel()"
+          [(oculto)]="cifrasOcultas"
+        />
+        } @if (f.visuales().flujo) {
+        <ng-container [ngTemplateOutlet]="flujo" />
+        }
+        <fin-inicio-tableta-recientes [cantidad]="6" />
+        <ng-container [ngTemplateOutlet]="graficasSecundarias" />
+      </div>
+      <aside class="grid min-w-0 gap-5" data-slot="columna-lateral">
+        @if (f.visuales().indicadores) { @if (f.cargandoSinDatos()) {
+        <fin-skeleton tipo="kpi" data-visual="indicadores" />
+        } @else {
+        <fin-inicio-tableta-indicadores modo="lista" />
+        } } @if (f.visuales().presupuestos) {
+        <fin-inicio-tableta-presupuestos />
+        } @if (f.visuales().agenda) {
+        <fin-resumen-agenda variante="tableta" data-slot="proximos-tableta" data-visual="agenda" />
+        } @if (f.visuales().deudores) {
+        <fin-resumen-deudores variante="tableta" data-slot="personas-tableta" data-visual="deudores" />
+        } @if (f.visuales().tarjetas) {
+        <fin-resumen-tarjetas data-visual="tarjetas" />
+        }
+      </aside>
+    </div>
+    } @else {
+    <div class="grid min-w-0 gap-5" data-slot="tablero-vertical">
+      @if (f.puedeVerSaldo()) {
+      <fin-inicio-tableta-saldo
+        [etiqueta]="f.i18n.t('home.totalBalance')"
+        [cifra]="f.cifraCompacta(f.disponible(), 1_000_000_000)"
+        [detalle]="f.periodo.periodLabel()"
+        [(oculto)]="cifrasOcultas"
+      />
+      } @if (f.visuales().indicadores) { @if (f.cargandoSinDatos()) {
+      <fin-skeleton tipo="kpi" data-visual="indicadores" />
+      } @else {
+      <fin-inicio-tableta-indicadores modo="mosaicos" />
+      } } @if (f.visuales().flujo) {
+      <ng-container [ngTemplateOutlet]="flujo" />
+      }
+      <div
+        class="grid grid-cols-[minmax(0,1fr)] items-stretch gap-5 min-[680px]:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]"
+        data-slot="widgets-tableta"
+      >
+        <fin-inicio-tableta-recientes class="h-full [&>section]:h-full" [cantidad]="8" [completa]="false" />
+        <div class="grid min-w-0 content-start gap-5" data-slot="widgets-apilados">
+          @if (f.visuales().presupuestos) {
+          <fin-inicio-tableta-presupuestos />
+          } @if (f.visuales().agenda) {
+          <fin-resumen-agenda variante="tableta" data-slot="proximos-tableta" data-visual="agenda" />
+          } @if (f.visuales().deudores) {
+          <fin-resumen-deudores variante="tableta" data-slot="personas-tableta" data-visual="deudores" />
+          }
+        </div>
+        @if (f.visuales().tarjetas) {
+        <fin-resumen-tarjetas class="min-[680px]:col-span-2" data-visual="tarjetas" />
+        }
+      </div>
+      <ng-container [ngTemplateOutlet]="graficasSecundarias" />
+    </div>
+    }
+  </div>
+  <ng-template #flujo>
+    @if (f.cargandoSinDatos()) {
+    <fin-skeleton tipo="grafica" data-visual="flujo" />
+    } @else {
+    <fin-chart-card
+      data-visual="flujo"
+      [plana]="true"
+      [title]="f.tituloDelFlujo()"
+      [description]="f.i18n.t('summary.flow.description')"
+      [option]="f.graficaDelFlujo()"
+      [hasData]="f.flujoConDatos()"
+      [empty]="f.i18n.t('summary.flow.empty')"
+      [height]="f.tramos().length > 0 ? 340 : 140"
+    />
+    }
+  </ng-template>
+  <ng-template #graficasSecundarias>
+    @if (f.visuales().categorias || f.puedeVerTendencia()) {
+    <div
+      class="grid grid-cols-[minmax(0,1fr)] items-start gap-5 min-[680px]:grid-cols-[repeat(2,minmax(0,1fr))]"
+      data-slot="graficas-secundarias"
+    >
+      @if (f.visuales().categorias) {
+      <section class="grid h-full content-start gap-3 rounded-card bg-card p-5 shadow-card" data-visual="categorias">
+        <h2 class="text-base font-bold">{{ f.i18n.t('summary.categories.title') }}</h2>
+        @if (f.cargandoSinDatos()) {
+        <fin-skeleton tipo="lista" />
+        } @else { @if (f.categoryDistribution().length) {
+        <fin-chart
+          [option]="f.graficaDeCategorias()"
+          [height]="200"
+          [ariaLabel]="f.i18n.t('summary.categories.title')"
+          (pick)="f.datos.alternarCategoria($event)"
+        />
+        }
+        <div class="max-h-40 overflow-y-auto">
+          <fin-category-list
+            [items]="f.categoryDistribution()"
+            [selected]="f.globalCategory()"
+            [emptyText]="f.i18n.t('dashboard.widget.categories.empty')"
+            [ariaLabel]="f.i18n.t('dashboard.category.list.ariaLabel')"
+            (pick)="f.datos.alternarCategoria($event)"
+          />
+        </div>
+        }
+      </section>
+      } @if (f.puedeVerTendencia()) {
+      <fin-chart-card
+        data-visual="tendencia"
+        [plana]="true"
+        [title]="f.i18n.t('dashboard.widget.trend.title')"
+        [option]="f.tendenciaOption()"
+        [hasData]="f.tendenciaConDatos()"
+        [empty]="f.i18n.t('dashboard.widget.trend.empty')"
+        [height]="f.timeline().length > 0 ? 280 : 120"
+      />
+      }
+    </div>
+    }
+  </ng-template>
+  } @else {
+  <fin-inicio-tableta-explorar />
+  } }
+</div>
+
+@if (f.hoja() === 'personalizar') { @if (orientacion() === 'vertical') {
+<div
+  class="fixed inset-0 z-40 bg-foreground/30"
+  data-slot="velo-del-panel"
+  aria-hidden="true"
+  (click)="terminarPersonalizacion()"
+></div>
+}
+<aside
+  tabindex="-1"
+  class="fixed inset-y-0 end-0 z-50 w-[420px] max-w-full overflow-y-auto bg-card p-6 shadow-card outline-none"
+  data-slot="panel-lateral"
+  [attr.aria-label]="f.i18n.t('dashboard.customize.sheetTitle')"
+  (keydown.escape)="terminarPersonalizacion()"
+>
+  <fin-inicio-tableta-personalizar (terminar)="terminarPersonalizacion()" />
+</aside>
+}
+
+<fin-inicio-overlays />

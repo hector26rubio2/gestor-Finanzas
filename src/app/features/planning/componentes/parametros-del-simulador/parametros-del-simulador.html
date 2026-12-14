@@ -1,0 +1,201 @@
+<header>
+  <span class="text-xs font-bold tracking-widest text-primary">{{ i18n.t('planning.parametersLabel') }}</span>
+  <h2 class="mt-1 mb-1 text-[1.05rem]">{{ i18n.t('planning.sim.title.' + f.sufijo(f.planningTab())) }}</h2>
+  <p class="text-xs leading-normal text-muted-foreground">
+    {{ i18n.t('planning.sim.helper.' + f.sufijo(f.planningTab())) }}
+  </p>
+</header>
+
+@switch (f.planningTab()) { @case ('Compra') {
+<fin-seccion-del-plan [titulo]="i18n.t('planning.sim.section.params')" [plegable]="f.movil()" [abierta]="true">
+  <div class="grid grid-cols-2 gap-3">
+    <fin-field [label]="i18n.t('planning.sim.purchase.name')" [full]="true">
+      <input
+        hlmInput
+        [ngModel]="f.compraNombre()"
+        (ngModelChange)="f.compraNombre.set($event)"
+        [placeholder]="i18n.t('planning.sim.purchase.defaultName')"
+      />
+    </fin-field>
+    <fin-field [label]="i18n.t('planning.sim.purchase.amount')" [full]="true">
+      <input
+        hlmInput
+        finMonto
+        min="0"
+        step="50000"
+        [ngModel]="f.compraMonto()"
+        (ngModelChange)="f.compraMonto.set(f.numero($event))"
+      />
+    </fin-field>
+    <fin-field [label]="i18n.t('planning.sim.field.installments')">
+      <input
+        hlmInput
+        type="number"
+        min="1"
+        max="360"
+        [ngModel]="f.compraCuotas()"
+        (ngModelChange)="f.compraCuotas.set(f.numero($event))"
+      />
+    </fin-field>
+    <fin-field [label]="i18n.t('planning.sim.field.monthlyRate')">
+      <input
+        hlmInput
+        type="number"
+        min="0"
+        step="0.05"
+        [ngModel]="f.compraTasa()"
+        (ngModelChange)="f.compraTasa.set(f.numero($event))"
+      />
+    </fin-field>
+    <fin-field [label]="i18n.t('planning.sim.purchase.startMonth')" [full]="true">
+      <input
+        hlmInput
+        type="number"
+        min="0"
+        max="120"
+        [ngModel]="f.compraMes()"
+        (ngModelChange)="f.compraMes.set(f.numero($event))"
+      />
+    </fin-field>
+  </div>
+</fin-seccion-del-plan>
+<p class="text-xs text-muted-foreground">{{ i18n.t('planning.sim.purchase.note') }}</p>
+} @case ('Vacaciones') {
+<fin-seccion-del-plan [titulo]="i18n.t('planning.sim.section.params')" [plegable]="f.movil()" [abierta]="true">
+  <div class="grid grid-cols-2 gap-3">
+    <fin-field [label]="i18n.t('planning.sim.goal.amount')" [full]="true">
+      <input
+        hlmInput
+        finMonto
+        min="0"
+        step="100000"
+        [ngModel]="f.metaMonto()"
+        (ngModelChange)="f.metaMonto.set(f.numero($event))"
+      />
+    </fin-field>
+    <fin-field [label]="i18n.t('planning.sim.goal.saved')" [full]="true">
+      <input
+        hlmInput
+        finMonto
+        min="0"
+        step="100000"
+        [ngModel]="f.metaAhorroInicial()"
+        (ngModelChange)="f.metaAhorroInicial.set(f.numero($event))"
+      />
+    </fin-field>
+    <fin-field [label]="i18n.t('planning.sim.goal.date')" [full]="true">
+      <fin-date-field
+        [min]="f.manana()"
+        [max]="f.limiteDeFechas()"
+        [ngModel]="f.metaFecha()"
+        (ngModelChange)="f.metaFecha.set($event)"
+      />
+    </fin-field>
+  </div>
+</fin-seccion-del-plan>
+} @case ('Inversión') {
+<fin-seccion-del-plan [titulo]="i18n.t('planning.sim.section.params')" [plegable]="f.movil()" [abierta]="true">
+  <div class="grid grid-cols-2 gap-3">
+    <fin-field [label]="i18n.t('planning.sim.investment.initial')" [full]="true">
+      <input
+        hlmInput
+        finMonto
+        min="0"
+        step="100000"
+        [ngModel]="f.inversionInicial()"
+        (ngModelChange)="f.inversionInicial.set(f.numero($event))"
+      />
+    </fin-field>
+    <fin-field [label]="i18n.t('planning.sim.investment.monthly')">
+      <input
+        hlmInput
+        finMonto
+        min="0"
+        step="50000"
+        [ngModel]="f.inversionAporte()"
+        (ngModelChange)="f.inversionAporte.set(f.numero($event))"
+      />
+    </fin-field>
+    <fin-field [label]="i18n.t('planning.sim.investment.annualRate')">
+      <input
+        hlmInput
+        type="number"
+        min="0"
+        step="0.1"
+        [ngModel]="f.inversionTasa()"
+        (ngModelChange)="f.inversionTasa.set(f.numero($event))"
+      />
+    </fin-field>
+    <fin-field [label]="i18n.t('planning.sim.investment.until')" [full]="true">
+      <fin-date-field
+        [min]="f.manana()"
+        [max]="f.limiteDeFechas()"
+        [ngModel]="f.inversionFecha()"
+        (ngModelChange)="f.inversionFecha.set($event)"
+      />
+    </fin-field>
+  </div>
+</fin-seccion-del-plan>
+<p class="text-xs text-muted-foreground">
+  {{ i18n.t('planning.sim.investment.current', { amount: f.money(f.valorInvertido()) }) }}
+</p>
+} @default {
+<fin-seccion-del-plan [titulo]="i18n.t('planning.sim.section.params')" [plegable]="f.movil()" [abierta]="true">
+  <div class="grid grid-cols-2 gap-3">
+    <fin-field [label]="i18n.t('planning.sim.extraMonthly')">
+      <input
+        hlmInput
+        finMonto
+        min="0"
+        step="50000"
+        [ngModel]="f.abonoMensual()"
+        (ngModelChange)="f.abonoMensual.set(f.numero($event))"
+      />
+    </fin-field>
+    <fin-field [label]="i18n.t('planning.sim.order.label')">
+      <fin-select
+        [options]="f.ordenes()"
+        [ngModel]="f.orden()"
+        (ngModelChange)="f.orden.set($event)"
+        [ariaLabel]="i18n.t('planning.sim.order.label')"
+      />
+    </fin-field>
+    <fin-field [label]="i18n.t('planning.sim.debtFreeBy')" [full]="true">
+      <fin-date-field
+        [min]="f.manana()"
+        [max]="f.limiteDeFechas()"
+        [ngModel]="f.fechaSinDeudas()"
+        (ngModelChange)="f.fechaSinDeudas.set($event)"
+      />
+    </fin-field>
+  </div>
+</fin-seccion-del-plan>
+
+<fin-seccion-del-plan
+  [titulo]="i18n.t('planning.sim.debts')"
+  [resumen]="'' + f.deudasDelEscenario().length"
+  [plegable]="f.movil()"
+>
+  <fin-deudas-del-plan />
+</fin-seccion-del-plan>
+
+<fin-seccion-del-plan
+  [titulo]="i18n.t('planning.sim.events')"
+  [resumen]="f.eventos().length ? '' + f.eventos().length : ''"
+  [plegable]="f.movil()"
+>
+  <fin-eventos-del-plan />
+</fin-seccion-del-plan>
+} }
+
+<fin-flujo-del-plan />
+<button
+  hlmBtn
+  variant="ghost"
+  size="sm"
+  type="button"
+  class="self-start max-[599.98px]:min-h-11 max-[599.98px]:text-primary max-[599.98px]:underline"
+  (click)="f.restablecer()"
+>
+  {{ i18n.t('planning.sim.reset') }}
+</button>

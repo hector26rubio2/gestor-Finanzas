@@ -2,7 +2,7 @@ import { HttpClient, HttpContext, HttpErrorResponse, HttpHeaders, HttpParams } f
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import { Observable, catchError, of, shareReplay, switchMap, throwError } from 'rxjs';
 import { I18nService } from '@core/i18n/i18n.service';
-import { RUNTIME_CONFIG } from '@core/session/runtime';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { API_ROUTES } from '@core/api/api-routes';
 import { IR_AL_INICIO } from '@core/session/ir-al-inicio';
 import { CABECERA_DE_ORGANIZACION, OrganizacionDeLaSesion } from './organizacion-de-la-sesion';

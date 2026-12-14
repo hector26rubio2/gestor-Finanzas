@@ -18,17 +18,17 @@ const normalizar = (clave: string): string => {
 const indiceDeFuentes = new Map(Object.entries(fuentes).map(([clave, texto]) => [normalizar(clave), texto]));
 
 const FICHEROS_DE_IMPORTES = [
-  'src/app/core/state/view-model.ts',
+  'src/app/core/modelo/view-model.ts',
   'src/app/features/people/people-tab.ts',
   'src/app/features/portfolio/portfolio-tab.ts',
   'src/app/features/planning/planning-tab.ts',
   'src/app/features/reports/reports-tab.ts',
   'src/app/pages/dashboard/dashboard.ts',
-  'src/app/pages/dashboard/dashboard-kpis.ts',
+  'src/app/pages/dashboard/dominio/dashboard-kpis.ts',
   'src/app/pages/workspace/inspector/inspector.ts',
 ];
 
-const KPI_DE_DIAS = 'src/app/pages/dashboard/dashboard-kpis.ts';
+const KPI_DE_DIAS = 'src/app/pages/dashboard/dominio/dashboard-kpis.ts';
 
 const EXCEPCIONES: Record<string, (linea: string) => boolean> = {
   [KPI_DE_DIAS]: (linea) => linea.includes('averagePaymentDays'),

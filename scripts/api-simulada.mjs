@@ -289,10 +289,11 @@ function paginaDeMovimientos(cuerpo) {
   const pagina = pedido.page?.page ?? 1;
   const tamano = pedido.page?.size ?? 25;
   const desde = (pagina - 1) * tamano;
-  const items = Array.from({ length: Math.max(0, Math.min(tamano, TOTAL_MOVIMIENTOS - desde)) }, (_, i) =>
-    movimiento(desde + i),
-  );
-  return { items, page: pagina, size: tamano, total: TOTAL_MOVIMIENTOS };
+  const filtro = pedido.filter?.accounts;
+  const indices = Array.from({ length: TOTAL_MOVIMIENTOS }, (_, i) => i);
+  const seleccion = filtro?.length ? indices.filter((i) => filtro.includes(cuentas[i % cuentas.length].id)) : indices;
+  const items = seleccion.slice(desde, desde + tamano).map(movimiento);
+  return { items, page: pagina, size: tamano, total: seleccion.length };
 }
 
 export function sesionConPermisos(permisos, organizaciones = []) {

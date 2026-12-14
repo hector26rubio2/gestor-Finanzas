@@ -1,11 +1,11 @@
 import { Provider, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { Dispositivo, Pantalla, TamanoDePantalla, orientacionDe } from '@ui/pantalla';
-import { PreferencesFachada } from './preferences-fachada';
+import { PreferencesFachada } from './preferences.fachada';
 import { PreferencesTabComponent } from './preferences-tab';
 
 async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
@@ -112,13 +112,17 @@ describe('Preferencias por dispositivo', () => {
   });
 
   it('escritorio: navegación, formulario y vista previa del tema a la derecha', async () => {
-    const { hay, raiz } = await montar('expandido', 'escritorio');
+    const { hay, raiz, cambios } = await montar('expandido', 'escritorio');
 
     expect(hay('preferencias-escritorio')).toBe(true);
     expect(hay('lista-de-secciones')).toBe(true);
     expect(hay('ajuste-de-idioma-y-fuente')).toBe(true);
     expect(hay('vista-previa-del-tema')).toBe(true);
     expect(raiz.querySelector('fin-theme-preview')).not.toBeNull();
+    const secciones = raiz.querySelectorAll<HTMLButtonElement>('[data-slot="lista-de-secciones"] button');
+    secciones[secciones.length - 1].click();
+    cambios();
+    expect(hay('vista-previa-del-tema')).toBe(false);
   });
 
   it('ultrawide: secciones, ajustes y estudio de temas en vivo a la vez', async () => {

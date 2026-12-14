@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, Injector, afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
 import { form, validate } from '@angular/forms/signals';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES } from '@core/state';
 import { FilaDePresupuesto, filasDePresupuesto, limiteDeTexto } from '@shared/presupuestos';
 import { BudgetsStore } from './budgets.store';

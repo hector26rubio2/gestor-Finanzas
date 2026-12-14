@@ -1,4 +1,4 @@
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import type { AppStore } from '@core/state/store';
 
 export type FormularioDeGuia = NonNullable<ReturnType<AppStore['form']>>;

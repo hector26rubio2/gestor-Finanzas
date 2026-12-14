@@ -1,0 +1,136 @@
+@switch (widget().type) { @case ('flow') {
+<fin-inicio-widget-grafica
+  fantasma="barras"
+  [opcion]="f.timeline().length ? f.flujoOption() : null"
+  [etiqueta]="
+        f.i18n.t('dashboard.widget.flow.ariaLabel', {
+          income: f.dinero(f.income()),
+          expense: f.dinero(f.expense()),
+          count: f.timeline().length,
+        })
+      "
+  [mensaje]="f.i18n.t('dashboard.widget.empty.generic')"
+  (pick)="f.alPulsarDimension('date', $event)"
+/>
+} @case ('categories') {
+<fin-category-list
+  [items]="f.categoryDistribution()"
+  [selected]="f.globalCategory()"
+  [emptyText]="f.i18n.t('dashboard.widget.categories.empty')"
+  [ariaLabel]="f.i18n.t('dashboard.category.list.ariaLabel')"
+  (pick)="f.datos.alternarCategoria($event)"
+/>
+} @case ('accounts') {
+<fin-account-list
+  [items]="f.accountDistribution()"
+  [selected]="f.accountId()"
+  [emptyText]="f.i18n.t('dashboard.widget.accounts.empty')"
+  (pick)="f.datos.alternarCuenta($event)"
+/>
+} @case ('trend') {
+<fin-inicio-widget-grafica
+  fantasma="area"
+  [opcion]="f.tendenciaConDatos() ? f.tendenciaOption() : null"
+  [etiqueta]="f.i18n.t('dashboard.widget.trend.ariaLabel', { total: f.dinero(f.expense()) })"
+  [mensaje]="f.i18n.t('dashboard.widget.trend.empty')"
+  (pick)="f.alPulsarDimension('date', $event)"
+/>
+} @case ('scatter') {
+<fin-inicio-widget-grafica
+  fantasma="linea"
+  [opcion]="f.movements().length ? f.dispersionOption() : null"
+  [etiqueta]="f.i18n.t('dashboard.widget.scatter.ariaLabel')"
+  [mensaje]="f.i18n.t('dashboard.widget.scatter.empty')"
+  (pick)="f.alPulsarMovimiento($event)"
+/>
+} @case ('donut') {
+<fin-inicio-widget-grafica
+  fantasma="anillo"
+  [opcion]="f.categoryDistribution().length ? f.anilloOption() : null"
+  [etiqueta]="f.i18n.t('dashboard.widget.donut.ariaLabel', { total: f.dinero(f.expense()) })"
+  [mensaje]="f.i18n.t('dashboard.widget.donut.empty')"
+  (pick)="f.datos.alternarCategoria($event)"
+/>
+} @case ('stacked') {
+<fin-inicio-widget-grafica
+  fantasma="barras"
+  [opcion]="f.timeline().length ? f.apiladoOption() : null"
+  [etiqueta]="f.i18n.t('dashboard.widget.stacked.ariaLabel')"
+  [mensaje]="f.i18n.t('dashboard.widget.empty.generic')"
+  (pick)="f.alPulsarDimension('date', $event)"
+/>
+} @case ('gauge') {
+<fin-inicio-widget-grafica
+  fantasma="anillo"
+  [opcion]="f.income() > 0 ? f.medidorOption() : null"
+  [etiqueta]="
+        f.i18n.t('dashboard.widget.gauge.ariaLabel', {
+          rate: f.tasaDeAhorro(),
+          net: f.dinero(f.net()),
+          income: f.dinero(f.income()),
+        })
+      "
+  [mensaje]="f.i18n.t('dashboard.widget.gauge.empty')"
+/>
+} @case ('heatmap') {
+<fin-inicio-widget-grafica
+  fantasma="barras"
+  [opcion]="f.timeline().length ? f.intensidadOption() : null"
+  [etiqueta]="f.i18n.t('dashboard.widget.heatmap.ariaLabel')"
+  [mensaje]="f.i18n.t('dashboard.widget.empty.generic')"
+/>
+} @case ('histogram') {
+<fin-inicio-widget-grafica
+  fantasma="barras"
+  [opcion]="f.movements().length ? f.histogramaOption() : null"
+  [etiqueta]="f.i18n.t('dashboard.widget.histogram.ariaLabel')"
+  [mensaje]="f.i18n.t('dashboard.widget.empty.generic')"
+  (pick)="f.alPulsarHistograma($event)"
+/>
+} @case ('card') {
+<fin-kpi
+  [bare]="true"
+  [label]="f.measureLabel(widget())"
+  [value]="f.formatMeasure(f.cardValue(widget()), widget())"
+  [delta]="f.kpiTrend(widget().measure ?? 'expense')"
+  [subirEsBueno]="(widget().measure ?? 'expense') !== 'expense'"
+/>
+} @case ('table') {
+<fin-table
+  [columns]="f.tableColumns()"
+  [rows]="f.tableRows(widget())"
+  [selectable]="false"
+  [toolbar]="false"
+  [pageSize]="f.filasDeWidgetTabla()"
+  [tableLabel]="widget().title"
+/>
+} @case ('indicator') {
+<fin-inicio-widget-indicador [widget]="widget()" />
+} @case ('colorScale') {
+<fin-color-scale
+  [value]="f.formatMeasure(f.cardValue(widget()), widget())"
+  [label]="f.measureLabel(widget())"
+  [min]="f.formatMeasure(widget().goalMin ?? 0, widget())"
+  [target]="
+        f.i18n.t('dashboard.widget.indicator.metaLabel', {
+          value: f.formatMeasure(widget().goalTarget ?? 0, widget()),
+        })
+      "
+  [max]="f.formatMeasure(widget().goalMax ?? 0, widget())"
+  [pointerPercent]="f.colorScalePercent(widget())"
+  [metaPercent]="f.colorScaleMetaPercent(widget())"
+  [statusLabel]="f.indicatorStatus(widget()).label"
+  [statusColor]="f.indicatorStatus(widget()).color"
+/>
+} @case ('statusBars') {
+<fin-status-bars [rows]="f.statusBarsRows(widget())" [emptyText]="f.i18n.t('dashboard.widget.empty.generic')" />
+} @default {
+<fin-inicio-widget-grafica
+  fantasma="barras"
+  [centrada]="true"
+  [opcion]="f.movements().length ? f.widgetOption(widget()) : null"
+  [etiqueta]="widget().title"
+  [mensaje]="f.i18n.t('dashboard.widget.empty.generic')"
+  (pick)="f.alPulsarPunto(widget(), $event)"
+/>
+} }

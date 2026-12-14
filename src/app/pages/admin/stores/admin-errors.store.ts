@@ -3,7 +3,7 @@ import { firstValueFrom } from 'rxjs';
 import { AdministrationApi, ApiBugReportResult, ApiClientError, ApiPage } from '@core/api';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { I18nService } from '@core/i18n';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 
 const serverStatus = (status: string): string => (status === 'new' ? 'open' : status);
 

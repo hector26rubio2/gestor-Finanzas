@@ -5,7 +5,7 @@ import { ApiWritesBus } from '@core/api/api-writes';
 import { FinanceApiClient } from '@core/api/api-client';
 import { AppStore } from '@core/state/store';
 import { todayIso } from '@core/utils/dates';
-import { RUNTIME_CONFIG } from './runtime';
+import { RUNTIME_CONFIG } from '../arranque/runtime';
 import { SaldosService } from './saldos.service';
 
 describe('SaldosService', () => {

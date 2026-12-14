@@ -1,0 +1,19 @@
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmInput } from '@spartan-ng/helm/input';
+import { IconComponent } from '@ui/icon';
+import { MontoInputDirective } from '@ui/monto-input';
+import { UiSelectComponent } from '@ui/select';
+import { InspectorFachada } from './inspector.fachada';
+
+@Component({
+  selector: 'app-inspector-abono',
+  imports: [FormsModule, HlmButton, HlmInput, IconComponent, MontoInputDirective, UiSelectComponent],
+  host: { class: 'contents' },
+  templateUrl: './inspector-abono.html',
+})
+export class InspectorAbonoComponent {
+  readonly f = inject(InspectorFachada);
+  readonly Math = Math;
+}

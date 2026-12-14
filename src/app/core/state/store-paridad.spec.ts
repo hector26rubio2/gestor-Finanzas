@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { datosDe } from '@testing/datos-de-prueba';
 import { AppStore } from './store';
-import { Account, accountBalance, Movement } from './view-model';
+import { Account, accountBalance, Movement } from '../modelo/view-model';
 import { totalDeGastos, totalDeIngresos } from './economia';
 
 const gasto = (id: string, date: string, overrides: Partial<Movement> = {}): Movement => ({

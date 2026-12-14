@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { pruebaRender, type OpcionesPruebaRender } from '@testing/prueba-render';
 import { Pantalla } from '@ui/pantalla';
-import { PlanningFachada } from './planning-fachada';
+import { PlanningFachada } from './planning.fachada';
 import { PlanningTabComponent } from './planning-tab';
 
 export function pruebaConFachada(opciones: OpcionesPruebaRender = {}) {

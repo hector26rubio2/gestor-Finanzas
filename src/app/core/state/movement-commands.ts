@@ -1,10 +1,10 @@
 import { inject, Injectable, Injector } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import type { Movement } from './view-model';
+import type { Movement } from '../modelo/view-model';
 import { FinanceApiClient } from '@core/api/api-client';
 import { ApiRequestError } from '@core/http/api-http-client';
-import { P } from '@core/session/permissions';
-import { toMovement } from '@core/session/mappers/movements.mapper';
+import { P } from '@core/modelo/permissions';
+import { toMovement } from '@core/modelo/mappers/movements.mapper';
 import { I18nService } from '@core/i18n';
 import { AppStore, CAPABILITIES } from './store';
 import type { IntencionDeMovimiento } from './operacion/intencion';

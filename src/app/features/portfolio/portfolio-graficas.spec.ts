@@ -1,12 +1,12 @@
 import { type Provider } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
 import type { Investment } from '@core/state';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
-import { PortfolioFachada } from './portfolio-fachada';
+import { PortfolioFachada } from './portfolio.fachada';
 import { PortfolioTabComponent } from './portfolio-tab';
 
 const inversion = (id: string, sobre: Partial<Investment> = {}): Investment =>

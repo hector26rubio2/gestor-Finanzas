@@ -1,0 +1,64 @@
+<section
+  data-tour="detalle-valorizaciones"
+  class="grid min-w-0 gap-1"
+  [attr.aria-label]="formato.i18n.t('workspace.investment.valuations.title')"
+>
+  <h3 class="text-base font-bold">{{ formato.i18n.t('workspace.investment.valuations.title') }}</h3>
+  <ul class="divide-y divide-border">
+    @for (valorizacion of valorizaciones() ?? []; track valorizacion.id) { @let v =
+    presentacionDeFuente(valorizacion.source);
+    <li
+      class="flex min-h-14 min-w-0 items-center gap-3 py-2"
+      data-slot="fila-de-valorizacion"
+      [class.opacity-60]="valorizacion.voided"
+      [attr.data-anulada]="valorizacion.voided ? 'true' : null"
+    >
+      <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary">
+        <fin-icon [name]="v.icono" class="[--icon-size:20px]" />
+      </span>
+      <span class="grid min-w-0 flex-1">
+        <b class="truncate text-sm" [class.line-through]="valorizacion.voided"
+          >{{ formato.i18n.t('form.investment.valuation.source.' + v.clave) }}</b
+        >
+        <small class="truncate text-xs text-muted-foreground"
+          >{{ formato.fecha(valorizacion.date) }} @if (valorizacion.reference) { · {{ valorizacion.reference }} } @if
+          (valorizacion.voided) { · {{ formato.i18n.t('workspace.investment.voided') }} }
+        </small>
+      </span>
+      <b class="shrink-0 text-sm tabular-nums" [class.line-through]="valorizacion.voided"
+        >{{ formato.dinero(valorizacion.value) }}</b
+      >
+      @if (!valorizacion.voided && puedeReversar()) {
+      <ng-template #menuDeValorizacion>
+        <div hlmDropdownMenu class="min-w-[200px]">
+          <button
+            hlmDropdownMenuItem
+            type="button"
+            class="min-h-11"
+            data-testid="anular-valorizacion"
+            (triggered)="anular.emit(valorizacion)"
+          >
+            <fin-icon name="close" /> {{ formato.i18n.t('workspace.investment.void') }}
+          </button>
+        </div>
+      </ng-template>
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="icon"
+        class="-me-2 size-11 shrink-0 rounded-full"
+        aria-haspopup="menu"
+        align="end"
+        [attr.aria-label]="formato.i18n.t('form.movement.moreOptions')"
+        [hlmDropdownMenuTrigger]="menuDeValorizacion"
+      >
+        <fin-icon name="more" class="[--icon-size:20px]" />
+      </button>
+      }
+    </li>
+    } @empty { @if (valorizaciones() !== null) {
+    <li class="py-2 text-xs text-muted-foreground">{{ formato.i18n.t('workspace.investment.valuations.empty') }}</li>
+    } }
+  </ul>
+</section>

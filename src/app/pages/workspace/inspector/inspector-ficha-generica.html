@@ -1,0 +1,39 @@
+<div class="flex flex-col gap-4">
+  <div class="min-w-0 flex-1">
+    @if (f.tipo() === 'movement') {
+    <div class="flex items-start gap-3" data-slot="cabecera-de-movimiento">
+      <fin-icono-de-movimiento
+        [clase]="f.claseDelMovimiento()"
+        [icono]="f.iconoDeCategoria()"
+        [color]="f.colorDeCategoria()"
+        [cuadrado]="true"
+        [grande]="true"
+      />
+      <div class="min-w-0 flex-1">
+        <p class="line-clamp-2 text-lg font-semibold break-words text-foreground" data-slot="concepto">
+          {{ f.inspectorSubtitle() }}
+        </p>
+        <span
+          data-slot="monto-del-movimiento"
+          class="block max-w-full text-[2rem] leading-tight font-bold tabular-nums [overflow-wrap:anywhere]"
+          [class]="f.colorDelMonto()"
+          >{{ f.inspectorAmount() }}</span
+        >
+      </div>
+    </div>
+    } @else {
+    <span class="block max-w-full text-[2rem] font-bold text-primary [overflow-wrap:anywhere]"
+      >{{ f.inspectorAmount() }}</span
+    >
+    <p class="text-muted-foreground">{{ f.inspectorSubtitle() }}</p>
+    }
+    <dl data-tour="detalle-datos" class="min-[600px]:max-[1279.98px]:grid-cols-1!">
+      @for (item of f.inspectorFacts(); track item[0]) {
+      <div class="flex justify-between border-b border-border py-3">
+        <dt class="text-xs text-muted-foreground">{{ item[0] }}</dt>
+        <dd class="font-semibold">{{ item[1] }}</dd>
+      </div>
+      }
+    </dl>
+  </div>
+</div>

@@ -1,0 +1,21 @@
+<app-admin-fila-interruptor
+  [label]="f.i18n.t('admin.organizations.column.active')"
+  [checked]="f.isActive(org())"
+  [disabled]="f.isDefault(org())"
+  (toggled)="f.setActive(org(), $event)"
+/>
+@if (!f.isDefault(org()) && f.isActive(org())) {
+<button hlmBtn variant="outline" type="button" class="min-h-11" (click)="f.setDefault(org())">
+  {{ f.i18n.t('admin.organizations.makeDefault') }}
+</button>
+} @if (!org().isActive && !org().isDefault) {
+<button
+  hlmBtn
+  variant="outline"
+  type="button"
+  class="min-h-11 border-destructive text-destructive"
+  (click)="deleteRequested.emit(org())"
+>
+  <fin-icon name="trash" /> {{ f.i18n.t('admin.organizations.delete.action', { name: org().name }) }}
+</button>
+}

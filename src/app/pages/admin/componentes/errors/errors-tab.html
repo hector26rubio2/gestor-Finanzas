@@ -1,0 +1,91 @@
+<section
+  class="rounded-card border border-border bg-card max-[599.98px]:rounded-none max-[599.98px]:border-0 max-[599.98px]:bg-transparent"
+>
+  <header class="flex flex-wrap items-end justify-between gap-3 p-4 max-[599.98px]:px-1 max-[599.98px]:pt-1">
+    <div>
+      <h2 class="text-base font-semibold">{{ f.i18n.t('admin.errors.title') }}</h2>
+      <p class="text-sm text-muted-foreground max-[599.98px]:line-clamp-2">{{ f.i18n.t('admin.errors.subtitle') }}</p>
+    </div>
+    <fin-select
+      data-tour="admin-errores-estado"
+      class="w-52 max-[599.98px]:hidden"
+      [ngModel]="f.estado()"
+      (ngModelChange)="f.filtrarPorEstado($event)"
+      [options]="f.statusOptions()"
+      [ariaLabel]="f.i18n.t('admin.errors.statusFilterAriaLabel')"
+    />
+    <app-admin-barra-movil
+      class="basis-full"
+      [activos]="f.estado() ? 1 : 0"
+      (abrirFiltros)="f.hojaDeFiltros.set(true)"
+    />
+    <fin-hoja [(abierta)]="f.hojaDeFiltros" [titulo]="f.i18n.t('admin.filters.sheetTitle')">
+      <div class="grid gap-3">
+        <fin-select
+          [ngModel]="f.estado()"
+          (ngModelChange)="f.filtrarPorEstado($event)"
+          [options]="f.statusOptions()"
+          [ariaLabel]="f.i18n.t('admin.errors.statusFilterAriaLabel')"
+        />
+        <button hlmBtn type="button" class="min-h-11" (click)="f.hojaDeFiltros.set(false)">
+          {{ f.i18n.t('admin.filters.done') }}
+        </button>
+      </div>
+    </fin-hoja>
+  </header>
+  <app-admin-lista-movil
+    [filas]="f.filasMovil()"
+    [cargando]="f.cargando()"
+    [etiqueta]="f.i18n.t('admin.errors.title')"
+    (elegida)="f.abrirError($event)"
+  />
+  @if (f.total() > f.size()) {
+  <fin-pager
+    [compactoEnMovil]="true"
+    class="border-t border-border px-1 py-3 min-[600px]:hidden"
+    [page]="f.page()"
+    [size]="f.size()"
+    [total]="f.total()"
+    [summary]="f.i18n.t('admin.errors.title') + ': ' + f.total()"
+    (pageChange)="f.cargarPagina($event)"
+  />
+  }
+  <app-admin-grid
+    class="max-[599.98px]:hidden"
+    [cargando]="f.cargando()"
+    [hayDatos]="f.items().length > 0"
+    [columnas]="5"
+  >
+    <fin-table
+      data-tour="admin-errores"
+      [columns]="f.columns()"
+      [rows]="f.rows()"
+      [totalRows]="f.total()"
+      [remotePage]="f.page()"
+      [pageSize]="f.size()"
+      [tableLabel]="f.i18n.t('admin.errors.title')"
+      (rowSelected)="f.selected.set($event['raw'])"
+      (pageSizeChange)="f.fijarTamano($event)"
+      (pageChange)="f.cargarPagina($event)"
+    >
+      <ng-template finCell="source" let-row>
+        <span hlmBadge variant="outline">{{ row.raw.source }}</span>
+      </ng-template>
+      <ng-template finCell="message" let-row>
+        <span class="flex min-w-0 flex-col gap-0.5">
+          <b class="line-clamp-2 text-sm [overflow-wrap:anywhere]" [attr.title]="row.raw.title || row.raw.message"
+            >{{ row.raw.title || row.raw.message }}</b
+          >
+          <small class="truncate text-xs text-muted-foreground">
+            {{ row.raw.version }} · {{ f.i18n.t('admin.errors.affectedUsersLabel', { count: row.raw.affectedUsers }) }}
+          </small>
+        </span>
+      </ng-template>
+      <ng-template finCell="status" let-row>
+        <span hlmBadge [variant]="row.raw.status === 'resolved' ? 'secondary' : 'destructive'">{{ row.status }}</span>
+      </ng-template>
+    </fin-table>
+  </app-admin-grid>
+</section>
+
+<app-admin-errors-detalle />

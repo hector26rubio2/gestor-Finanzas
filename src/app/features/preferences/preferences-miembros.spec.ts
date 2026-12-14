@@ -3,10 +3,11 @@ import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
-import { P, RUNTIME_CONFIG } from '@core/session';
+import { P } from '@core/modelo';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AppStore } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
-import { PreferencesFachada } from './preferences-fachada';
+import { PreferencesFachada } from './preferences.fachada';
 
 const miembro = (cambios: Record<string, unknown> = {}) => ({
   membershipId: 'm1',

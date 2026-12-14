@@ -1,0 +1,81 @@
+<div data-slot="ficha-movil" class="flex min-w-0 flex-col divide-y divide-border">
+  @if (f.permite(f.P.administracion.usuarios.deshabilitar)) {
+  <app-admin-fila-interruptor
+    class="py-2"
+    [label]="f.i18n.t('admin.users.drawer.accessTitle')"
+    [description]="f.i18n.t('admin.users.drawer.accessDetail')"
+    [checked]="f.isUserActive(u())"
+    [changed]="f.isUserActive(u()) !== u().isActive"
+    (toggled)="f.setUserActive(u(), $event)"
+  />
+  } @if (f.permite(f.P.administracion.usuarios.organizacion.editar) && f.organizationOptions().length > 1) {
+  <section>
+    <button
+      type="button"
+      data-slot="fila-con-valor"
+      class="flex min-h-14 w-full items-center gap-3 py-2 text-start focus-visible:outline-2 focus-visible:outline-ring"
+      [attr.aria-expanded]="f.abierta() === 'organizacion'"
+      (click)="f.alternar('organizacion')"
+    >
+      <span class="min-w-0 flex-1 text-sm font-semibold">{{ f.i18n.t('admin.users.drawer.organizationTitle') }}</span>
+      <span class="max-w-[50%] truncate text-sm text-muted-foreground">{{ f.organizationName() }}</span>
+      <fin-icon
+        [name]="f.abierta() === 'organizacion' ? 'chevronDown' : 'next'"
+        class="shrink-0 text-muted-foreground"
+      />
+    </button>
+    @if (f.abierta() === 'organizacion') {
+    <div class="flex flex-col gap-2 pb-3">
+      <fin-select
+        class="w-full min-w-0"
+        [ngModel]="f.targetOrganizationId(u()) ?? ''"
+        (ngModelChange)="f.setUserOrganization(u(), $event)"
+        [options]="f.organizationOptions()"
+        [ariaLabel]="f.i18n.t('admin.users.drawer.organizationTitle')"
+      />
+      @if (f.hasPendingMove(u())) {
+      <p class="text-xs text-warning">{{ f.i18n.t('admin.users.drawer.pendingMove') }}</p>
+      }
+    </div>
+    }
+  </section>
+  }
+  <section>
+    <button
+      type="button"
+      data-slot="fila-con-valor"
+      class="flex min-h-14 w-full items-center gap-3 py-2 text-start focus-visible:outline-2 focus-visible:outline-ring"
+      [attr.aria-expanded]="f.abierta() === 'rol'"
+      (click)="f.alternar('rol')"
+    >
+      <span class="min-w-0 flex-1 text-sm font-semibold">{{ f.i18n.t('admin.users.drawer.rolesTitle') }}</span>
+      <span class="max-w-[50%] truncate text-sm text-muted-foreground">{{ f.nombreDelRol(u()) }}</span>
+      <fin-icon [name]="f.abierta() === 'rol' ? 'chevronDown' : 'next'" class="shrink-0 text-muted-foreground" />
+    </button>
+    @if (f.abierta() === 'rol') {
+    <div class="flex flex-col gap-2 pb-3">
+      <p class="text-xs text-muted-foreground">{{ f.i18n.t('admin.users.drawer.rolesHint') }}</p>
+      <app-ficha-roles [u]="u()" />
+    </div>
+    }
+  </section>
+  <section>
+    <button
+      type="button"
+      data-slot="fila-con-valor"
+      class="flex min-h-14 w-full items-center gap-3 py-2 text-start focus-visible:outline-2 focus-visible:outline-ring"
+      [attr.aria-expanded]="f.abierta() === 'permisos'"
+      (click)="f.alternar('permisos')"
+    >
+      <span class="min-w-0 flex-1 text-sm font-semibold">{{ f.i18n.t('admin.users.drawer.effectiveTitle') }}</span>
+      <span class="text-sm text-muted-foreground tabular-nums">{{ f.effective().length }}</span>
+      <fin-icon [name]="f.abierta() === 'permisos' ? 'chevronDown' : 'next'" class="shrink-0 text-muted-foreground" />
+    </button>
+    @if (f.abierta() === 'permisos') {
+    <div class="flex flex-col gap-2 pb-3">
+      <p class="text-xs text-muted-foreground">{{ f.i18n.t('admin.users.drawer.effectiveHint') }}</p>
+      <app-ficha-permisos />
+    </div>
+    }
+  </section>
+</div>

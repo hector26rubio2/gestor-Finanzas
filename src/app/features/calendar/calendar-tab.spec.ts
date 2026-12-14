@@ -1,14 +1,14 @@
 import { provideRouter } from '@angular/router';
 import { type Provider } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { P, toMovement } from '@core/session';
+import { P, toMovement } from '@core/modelo';
 import { I18nService } from '@core/i18n';
 import { EMPTY_KIND_CATALOG } from '@core/utils/movement-kinds';
 import type { ApiMovement } from '@core/api';
 import type { Movement } from '@core/state';
 import type { TamanoDePantalla } from '@ui/pantalla';
 import { datosDe } from '@testing/datos-de-prueba';
-import { pantallaDe } from './pantalla-de-prueba';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
@@ -180,7 +180,7 @@ describe('calendario, vista anual (ticket 25)', () => {
     expect(conteos).toEqual(esperado);
 
     // 3) paridad de la agenda: los próximos posteriores a hoy provienen del año (30/12 incluido)
-    const hoy = component.fachada.store.hoy();
+    const hoy = component.fachada.hoy();
     const oracle = anioDeEstres()
       .filter((m) => m.date > hoy)
       .sort((a, b) => a.date.localeCompare(b.date))
@@ -230,7 +230,7 @@ describe('calendario, vista anual (ticket 25)', () => {
     const dias = component.fachada.calendarDays();
     expect(rango?.start).toBe(dias[0].iso);
     expect(rango?.end).toBe(dias.at(-1)?.iso);
-    expect(component.fachada.store.dayMoves(component.fachada.store.hoy()).length).toBe(0);
+    expect(component.fachada.movimientosDe(component.fachada.hoy()).length).toBe(0);
   });
 });
 
@@ -264,7 +264,7 @@ describe('calendario, botón Hoy', () => {
   const estado = (component: CalendarTabComponent) => ({
     anio: component.fachada.calendarYear(),
     mes: component.fachada.calendarMonth(),
-    seleccionado: component.fachada.store.selectedCalendarDate(),
+    seleccionado: component.fachada.fechaElegida(),
   });
 
   afterEach(() => vi.useRealTimers());

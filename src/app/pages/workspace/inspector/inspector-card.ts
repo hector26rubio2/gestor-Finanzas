@@ -12,7 +12,7 @@ import {
 import { isForeignCurrency, parseMoney, sumBy } from '@core/utils';
 import { AsyncActionService } from '@core/utils/async-action.service';
 import { I18nService } from '@core/i18n';
-import { toMovement } from '@core/session';
+import { toMovement } from '@core/modelo';
 import type { Account, Movement } from '@core/state';
 import { AppStore, MovementCommands } from '@core/state';
 import { aplicarAbono, comprasPendientes, ordenDeAbono, saldosPorConcepto } from '@shared/tarjetas';

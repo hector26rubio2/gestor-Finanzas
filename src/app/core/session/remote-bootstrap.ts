@@ -17,15 +17,15 @@ import {
   identidadDe,
   mismaLista,
 } from './remote-slices';
-import { toViewData } from './mappers/view-data.mapper';
-import { toViewUser } from './mappers/session.mapper';
+import { toViewData } from '../modelo/mappers/view-data.mapper';
+import { toViewUser } from '../modelo/mappers/session.mapper';
 import { AppStore } from '@core/state/store';
 import { applyStoredAppearance, clearAppearanceOverrides, parsePalette } from '@core/state/theme';
 import { mapaDesdeBootstrap } from '@core/saldos';
 import { setCurrencyCatalog } from '@core/utils/money';
 import { todayIso } from '@core/utils/dates';
 import { I18nService } from '@core/i18n/i18n.service';
-import { Movement } from '@core/state/view-model';
+import { Movement } from '@core/modelo/view-model';
 import { SaldosService } from './saldos.service';
 import { IR_AL_INICIO } from './ir-al-inicio';
 import { OrganizacionDeLaSesion } from '@core/http/organizacion-de-la-sesion';

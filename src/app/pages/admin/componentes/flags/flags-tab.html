@@ -1,0 +1,56 @@
+<app-admin-panel [title]="f.i18n.t('admin.flags.title')" [subtitle]="f.i18n.t('admin.flags.hierarchyNote')">
+  <div panelActions class="flex flex-wrap items-center gap-2 max-[599.98px]:hidden">
+    <fin-search-field
+      data-tour="admin-banderas-buscar"
+      class="w-64"
+      [value]="f.search()"
+      (valueChange)="f.buscar($event)"
+      [placeholder]="f.i18n.t('admin.flags.searchPlaceholder')"
+      [ariaLabel]="f.i18n.t('admin.flags.searchPlaceholder')"
+    />
+    <fin-select
+      class="w-64"
+      [ngModel]="f.organizationId()"
+      (ngModelChange)="f.selectedOrganizationId.set($event)"
+      [options]="f.organizationOptions()"
+      [ariaLabel]="f.i18n.t('admin.flags.organizationAriaLabel')"
+    />
+  </div>
+  <app-admin-barra-movil
+    class="pb-2"
+    [activos]="f.selectedOrganizationId() ? 1 : 0"
+    (abrirFiltros)="f.hojaDeFiltros.set(true)"
+  >
+    <fin-search-field
+      class="min-w-0 flex-1"
+      [value]="f.search()"
+      (valueChange)="f.buscar($event)"
+      [placeholder]="f.i18n.t('admin.flags.searchPlaceholder')"
+      [ariaLabel]="f.i18n.t('admin.flags.searchPlaceholder')"
+    />
+  </app-admin-barra-movil>
+  <fin-hoja [(abierta)]="f.hojaDeFiltros" [titulo]="f.i18n.t('admin.filters.sheetTitle')">
+    <div class="grid gap-3">
+      <fin-select
+        [ngModel]="f.organizationId()"
+        (ngModelChange)="f.selectedOrganizationId.set($event)"
+        [options]="f.organizationOptions()"
+        [ariaLabel]="f.i18n.t('admin.flags.organizationAriaLabel')"
+      />
+      <button hlmBtn type="button" class="min-h-11" (click)="f.hojaDeFiltros.set(false)">
+        {{ f.i18n.t('admin.filters.done') }}
+      </button>
+    </div>
+  </fin-hoja>
+  <app-admin-flags-lista-movil />
+  <app-admin-flags-tabla />
+  <fin-pager
+    [compactoEnMovil]="true"
+    class="border-t border-border px-5 py-3"
+    [page]="f.pagina()"
+    [size]="f.tamano"
+    [total]="f.rows().length"
+    [summary]="f.i18n.t('admin.flags.countLabel', { count: f.rows().length })"
+    (pageChange)="f.pagina.set($event)"
+  />
+</app-admin-panel>

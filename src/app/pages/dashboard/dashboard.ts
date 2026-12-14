@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { Pantalla } from '@ui/pantalla';
 import { SkeletonComponent } from '@ui/skeleton';
-import { DashboardFachada } from './dashboard-fachada';
-import { InicioEscritorioComponent } from './dispositivos/inicio-escritorio';
-import { InicioMovilComponent } from './dispositivos/inicio-movil';
-import { InicioTabletaComponent } from './dispositivos/inicio-tableta';
-import { InicioUltraComponent } from './dispositivos/inicio-ultra';
+import { DashboardFachada } from './dashboard.fachada';
+import { InicioEscritorioComponent } from './vistas/escritorio/inicio-escritorio/inicio-escritorio';
+import { InicioMovilComponent } from './vistas/movil/inicio-movil/inicio-movil';
+import { InicioTabletaComponent } from './vistas/tableta/inicio-tableta/inicio-tableta';
+import { InicioUltraComponent } from './vistas/ultra/inicio-ultra/inicio-ultra';
 import { DashboardPeriodo } from './periodo/dashboard-periodo';
 
 @Component({

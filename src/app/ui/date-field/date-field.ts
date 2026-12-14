@@ -14,7 +14,7 @@ import { BrnCalendarI18nService, BrnCalendarI18nToken } from '@spartan-ng/brain/
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
 import { I18nService } from '@core/i18n';
-import { PREFERENCES } from '@core/state/theme';
+import { PREFERENCES } from '@core/utils/preferencias';
 import { CalendarLocale } from './calendar-locale';
 
 const NOON = 12;

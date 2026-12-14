@@ -1,14 +1,14 @@
 import { Provider } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import { P } from '@core/session';
+import { P } from '@core/modelo';
+import { MovementsBookService } from '@shared/movements';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
 import { MovementsTabComponent } from './movements-tab';
-import { MovimientosFachada } from './movimientos-fachada';
-import { pantallaSimulada } from './montaje-de-prueba';
+import { pantallaSimulada } from '../../testing/montaje-de-movimientos';
 
 describe('indicador de carga de Movimientos', () => {
   async function montar(filas: number) {
@@ -23,7 +23,7 @@ describe('indicador de carga de Movimientos', () => {
     });
     montado.cambios();
     await montado.estable();
-    const book = montado.fixture.debugElement.injector.get(MovimientosFachada).book;
+    const book = montado.fixture.debugElement.injector.get(MovementsBookService);
     Object.defineProperty(book, 'movementRows', {
       value: () => new Array(filas).fill({ raw: { date: '2026-09-01' } }),
     });

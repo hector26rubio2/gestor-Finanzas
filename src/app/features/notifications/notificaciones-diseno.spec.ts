@@ -6,7 +6,7 @@ const leer = (ruta: string) =>
   readFileSync(join(process.cwd(), 'src', 'app', 'features', 'notifications', ruta), 'utf8');
 
 describe('diseño de notificaciones', () => {
-  const lista = leer('partes/lista/notificaciones-lista.html');
+  const lista = leer('componentes/notificaciones-lista/notificaciones-lista.html');
 
   it('las filas sin leer no llevan fondo teñido y marcan con un punto dentro de la fila', () => {
     expect(lista).not.toContain('bg-primary/5');
@@ -24,6 +24,6 @@ describe('diseño de notificaciones', () => {
   });
 
   it('el detalle no usa rounded-2xl', () => {
-    expect(leer('partes/detalle/notificaciones-detalle.html')).not.toContain('rounded-2xl');
+    expect(leer('componentes/notificaciones-detalle/notificaciones-detalle.html')).not.toContain('rounded-2xl');
   });
 });

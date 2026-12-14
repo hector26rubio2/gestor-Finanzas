@@ -3,7 +3,7 @@ import en from '@core/i18n/en';
 import es from '@core/i18n/es';
 import fr from '@core/i18n/fr';
 import pt from '@core/i18n/pt';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import { navigation } from '@core/state/navigation';
 import { guiasDisponibles, selectoresDeGuia, type AccionDeGuia, type ContextoDeGuias } from './catalogo-de-guias';
 

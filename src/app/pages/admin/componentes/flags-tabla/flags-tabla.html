@@ -1,0 +1,80 @@
+<fin-zona-de-carga
+  class="max-[599.98px]:hidden"
+  tipo="tabla"
+  [cargando]="f.cargando()"
+  [hayDatos]="f.hayBanderas()"
+  [columnas]="4"
+  [vacioEnContenido]="true"
+>
+  <div data-tour="admin-banderas" hlmTableContainer>
+    <table hlmTable [attr.aria-label]="f.i18n.t('admin.flags.title')">
+      <thead hlmTHead class="bg-muted/40">
+        <tr hlmTr>
+          <th hlmTh class="h-11 px-5">{{ f.i18n.t('admin.flags.column.feature') }}</th>
+          <th hlmTh class="w-56 px-4">{{ f.i18n.t('admin.flags.audience.global') }}</th>
+          <th hlmTh class="w-72 px-4">
+            {{ f.i18n.t('admin.flags.audience.organization') }} @if (f.organizationName()) {
+            <span class="font-normal text-muted-foreground">· {{ f.organizationName() }}</span>
+            }
+          </th>
+          <th hlmTh class="w-44 px-5">{{ f.i18n.t('admin.flags.column.updated') }}</th>
+        </tr>
+      </thead>
+      <tbody hlmTBody>
+        @for (row of f.paginaActual(); track row.key) {
+        <tr hlmTr>
+          <td hlmTd class="px-5 py-3">
+            <div class="flex items-center gap-3">
+              <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-primary">
+                <fin-icon name="flag" />
+              </span>
+              <span class="flex min-w-0 flex-col">
+                <b class="text-sm">{{ f.labels.feature(row.key) }}</b>
+                <small class="text-xs text-muted-foreground">{{ row.key }}</small>
+              </span>
+            </div>
+          </td>
+          <td hlmTd class="px-4">
+            <span class="flex items-center gap-2">
+              <hlm-switch
+                [checked]="f.flagValue(row.key, null, null)"
+                [disabled]="!f.canEdit()"
+                [aria-label]="row.key + ' · ' + f.i18n.t('admin.flags.audience.global')"
+                (checkedChange)="f.setFlag(row.key, null, null, $event)"
+              />
+              @if (f.flagChanged(row.key, null, null)) {
+              <span hlmBadge variant="secondary">{{ f.i18n.t('admin.common.unsaved') }}</span>
+              }
+            </span>
+          </td>
+          <td hlmTd class="px-4">
+            @if (f.organizationId()) {
+            <span class="flex items-center gap-2">
+              <hlm-switch
+                [checked]="f.flagValue(row.key, f.organizationId(), null)"
+                [disabled]="!f.canEdit() || !f.globalFlagValue(row.key)"
+                [aria-label]="row.key + ' · ' + f.organizationName()"
+                (checkedChange)="f.setFlag(row.key, f.organizationId(), null, $event)"
+              />
+              <span class="text-xs text-muted-foreground">
+                @if (!f.globalFlagValue(row.key)) {
+                <fin-icon name="warning" class="[--icon-size:13px]" />
+                {{ f.i18n.t('admin.flags.blockedByGlobal') }} } @else { {{ f.sourceLabel(row.key) }} }
+              </span>
+              @if (f.flagChanged(row.key, f.organizationId(), null)) {
+              <span hlmBadge variant="secondary">{{ f.i18n.t('admin.common.unsaved') }}</span>
+              }
+            </span>
+            }
+          </td>
+          <td hlmTd class="px-5 text-muted-foreground">{{ f.labels.dateTime(row.updatedAt) }}</td>
+        </tr>
+        } @empty {
+        <tr hlmTr>
+          <td hlmTd colspan="4" class="py-10 text-center text-muted-foreground">{{ f.i18n.t('table.empty') }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</fin-zona-de-carga>

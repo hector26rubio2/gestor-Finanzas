@@ -1,0 +1,102 @@
+<fin-confirm-dialog
+  [open]="f.confirmingConsolidation()"
+  [title]="f.i18n.t('admin.organizations.consolidate.title')"
+  [description]="f.i18n.t('admin.organizations.consolidate.description')"
+  [confirmLabel]="f.i18n.t('admin.organizations.consolidate.confirm')"
+  [cancelLabel]="f.i18n.t('admin.common.cancel')"
+  (confirmed)="f.consolidate()"
+  (dismissed)="f.confirmingConsolidation.set(false)"
+/>
+<fin-confirm-dialog
+  [open]="!!f.deleting()"
+  [title]="f.i18n.t('admin.organizations.delete.title', { name: f.deleting()?.name ?? '' })"
+  [description]="f.i18n.t('admin.organizations.delete.description')"
+  [confirmLabel]="f.i18n.t('admin.organizations.delete.confirm')"
+  [cancelLabel]="f.i18n.t('admin.common.cancel')"
+  (confirmed)="f.confirmDelete()"
+  (dismissed)="f.deleting.set(null)"
+/>
+<app-admin-panel
+  [title]="f.i18n.t('admin.organizations.title')"
+  [subtitle]="f.i18n.t('admin.organizations.subtitle')"
+  [fullWidthActions]="true"
+>
+  <div
+    panelActions
+    data-slot="acciones-escritorio"
+    class="ml-auto flex flex-wrap items-center gap-2 max-[599.98px]:hidden"
+  >
+    @if (f.canConsolidate()) {
+    <button hlmBtn variant="outline" (click)="f.confirmingConsolidation.set(true)">
+      <fin-icon name="layers" /> {{ f.i18n.t('admin.organizations.consolidate.action') }}
+    </button>
+    }
+    <label class="flex min-h-9 items-center gap-2 text-sm text-muted-foreground">
+      <hlm-switch
+        [checked]="f.showArchived()"
+        [aria-label]="f.i18n.t('admin.organizations.showArchived')"
+        (checkedChange)="f.showArchived.set($event)"
+      />
+      {{ f.i18n.t('admin.organizations.showArchived') }}
+    </label>
+    @if (f.puedeCrear()) {
+    <button hlmBtn (click)="f.creating.set(true)">
+      <fin-icon name="plus" /> {{ f.i18n.t('admin.organizations.actions.create') }}
+    </button>
+    }
+  </div>
+  <app-admin-barra-movil
+    data-slot="acciones-movil"
+    class="pb-2"
+    [activos]="f.showArchived() ? 1 : 0"
+    (abrirFiltros)="f.hojaDeFiltros.set(true)"
+  />
+  <fin-hoja [(abierta)]="f.hojaDeFiltros" [titulo]="f.i18n.t('admin.filters.sheetTitle')">
+    <div class="grid gap-3">
+      <label data-slot="fila-archivadas" class="flex min-h-11 items-center justify-between gap-3 text-sm">
+        {{ f.i18n.t('admin.organizations.showArchived') }}
+        <hlm-switch
+          [checked]="f.showArchived()"
+          [aria-label]="f.i18n.t('admin.organizations.showArchived')"
+          (checkedChange)="f.showArchived.set($event)"
+        />
+      </label>
+      @if (f.canConsolidate()) {
+      <button
+        hlmBtn
+        data-slot="consolidar"
+        variant="outline"
+        type="button"
+        class="min-h-11"
+        (click)="f.hojaDeFiltros.set(false); f.confirmingConsolidation.set(true)"
+      >
+        <fin-icon name="layers" /> {{ f.i18n.t('admin.organizations.consolidate.action') }}
+      </button>
+      }
+      <button hlmBtn type="button" class="min-h-11" (click)="f.hojaDeFiltros.set(false)">
+        {{ f.i18n.t('admin.filters.done') }}
+      </button>
+    </div>
+  </fin-hoja>
+  <app-admin-lista-movil
+    [filas]="f.filasMovil()"
+    [cargando]="f.cargando()"
+    [etiqueta]="f.i18n.t('admin.organizations.title')"
+    (elegida)="f.managingId.set($event)"
+  />
+  <app-admin-organizations-tabla />
+  @if (f.puedeCrear()) {
+  <app-admin-pie-movil>
+    <button hlmBtn data-slot="crear-organizacion" (click)="f.creating.set(true)">
+      <fin-icon name="plus" /> {{ f.i18n.t('admin.organizations.actions.create') }}
+    </button>
+  </app-admin-pie-movil>
+  }
+</app-admin-panel>
+
+<app-organization-sheet
+  [organization]="f.managing()"
+  (closed)="f.managingId.set(null)"
+  (deleteRequested)="f.managingId.set(null); f.deleting.set($event)"
+/>
+<app-admin-organization-crear />

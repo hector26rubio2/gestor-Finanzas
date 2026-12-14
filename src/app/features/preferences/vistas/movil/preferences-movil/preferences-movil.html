@@ -1,0 +1,74 @@
+<section class="flex flex-col gap-2" aria-labelledby="grupo-cuenta">
+  <h2 id="grupo-cuenta" class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+    {{ fachada.i18n.t('preferences.group.account') }}
+  </h2>
+  <app-perfil-de-usuario [conChevron]="true" />
+</section>
+<section class="flex flex-col gap-2" aria-labelledby="grupo-personalizacion">
+  <h2 id="grupo-personalizacion" class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+    {{ fachada.i18n.t('preferences.group.personalization') }}
+  </h2>
+  <app-ajustes-rapidos-movil />
+</section>
+@if (fachada.hayFinanzas()) {
+<section class="flex flex-col gap-2" aria-labelledby="grupo-finanzas">
+  <h2 id="grupo-finanzas" class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+    {{ fachada.i18n.t('preferences.group.finance') }}
+  </h2>
+  <app-lista-de-secciones
+    [movil]="true"
+    [solo]="fachada.seccionesDeFinanzas"
+    [etiqueta]="fachada.i18n.t('preferences.group.finance')"
+    (elegida)="fachada.abrirSeccion($event)"
+  />
+</section>
+}
+<section class="flex flex-col gap-2" aria-labelledby="grupo-datos-y-ayuda">
+  <h2 id="grupo-datos-y-ayuda" class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+    {{ fachada.i18n.t('preferences.group.dataHelp') }}
+  </h2>
+  <app-lista-de-secciones
+    [movil]="true"
+    [solo]="fachada.seccionesDeDatosYAyuda"
+    [etiqueta]="fachada.i18n.t('preferences.group.dataHelp')"
+    (elegida)="fachada.abrirSeccion($event)"
+  />
+</section>
+<fin-hoja
+  [abierta]="fachada.detalleVisible()"
+  (abiertaChange)="fachada.cambiarDetalle($event)"
+  [titulo]="fachada.tituloDeSeccion()"
+  [subtitulo]="fachada.subtituloDeSeccion()"
+>
+  @if (fachada.detalleVisible()) {
+  <app-detalle-de-seccion [seccion]="fachada.seccion()" [conSelectorDeModo]="false" [plano]="true" />
+  } @if (fachada.seccion() === 'categories' && fachada.can(fachada.P.cuentas.categorias.crear)) {
+  <button
+    hojaPie
+    hlmBtn
+    type="button"
+    class="min-h-11 w-full"
+    data-testid="nueva-categoria"
+    (click)="fachada.crearCategoria()"
+  >
+    <fin-icon name="plus" /> {{ fachada.i18n.t('preferences.categories.newButton') }}
+  </button>
+  } @if (fachada.seccion() === 'organization' && fachada.can(fachada.P.organizacion.miembros.crear)) {
+  <button
+    hojaPie
+    hlmBtn
+    type="submit"
+    form="formulario-de-invitacion"
+    class="min-h-11 w-full"
+    [disabled]="!fachada.rolesDisponibles().length"
+  >
+    <fin-icon name="check" /> {{ fachada.i18n.t('preferences.invite.submitButton') }}
+  </button>
+  }
+</fin-hoja>
+<app-hoja-de-tema
+  [abierta]="fachada.temaAbierto()"
+  (abiertaChange)="fachada.cambiarTema($event)"
+  (crearMiTema)="fachada.crearMiTema()"
+/>
+<app-hojas-de-ajuste-movil />

@@ -1,0 +1,26 @@
+<app-inspector-inversion-cabecera [inversion]="inversion()" [puedeEditar]="puedeEditar()" (editar)="editar.emit()" />
+@if (datos().length) {
+<dl
+  data-tour="detalle-datos"
+  class="grid grid-cols-2 gap-2 [&>div]:min-w-0 [&_dd]:[overflow-wrap:anywhere]"
+  data-slot="datos-de-inversion"
+>
+  @for (dato of datos(); track dato.etiqueta) {
+  <div class="rounded-card bg-background p-3">
+    <dt class="text-xs text-muted-foreground">{{ dato.etiqueta }}</dt>
+    <dd class="text-sm font-bold tabular-nums" [class]="dato.clase">{{ dato.valor }}</dd>
+  </div>
+  }
+</dl>
+}
+<app-inspector-inversion-operaciones
+  [operaciones]="operaciones()"
+  [fallo]="fallo()"
+  [puedeReversar]="puedeReversar()"
+  (reversar)="reversarOperacion.emit($event)"
+/>
+<app-inspector-inversion-valorizaciones
+  [valorizaciones]="valorizaciones()"
+  [puedeReversar]="puedeReversar()"
+  (anular)="anularValorizacion.emit($event)"
+/>

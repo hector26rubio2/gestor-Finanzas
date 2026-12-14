@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import type { ApiMovement } from '@core/api/api-client';
 import { CARD_BUCKET } from '@core/api';
-import { P } from '@core/session/permissions';
+import { P } from '@core/modelo/permissions';
 import type { Account, Movement } from '@core/state';
 import { todayIso } from '@core/utils/dates';
 import { datosDe } from '@testing/datos-de-prueba';

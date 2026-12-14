@@ -7,9 +7,9 @@ import { BASE_CURRENCY, baseCurrency, currencyCatalog, LOCAL_CURRENCIES } from '
 import { arranqueDe } from '@testing/arranque-de-prueba';
 import { IR_AL_INICIO } from './ir-al-inicio';
 import { OrganizacionDeLaSesion } from '@core/http/organizacion-de-la-sesion';
-import { P } from './permissions';
+import { P } from '../modelo/permissions';
 import { RemoteBootstrap } from './remote-bootstrap';
-import { RUNTIME_CONFIG } from './runtime';
+import { RUNTIME_CONFIG } from '../arranque/runtime';
 import { ApiWritesBus } from '@core/api/api-writes';
 import { AppStore } from '@core/state/store';
 

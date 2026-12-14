@@ -1,0 +1,129 @@
+<main
+  class="min-h-dvh bg-background"
+  [class]="horizontal() ? 'grid grid-cols-[minmax(0,1fr)_minmax(0,28rem)]' : 'grid place-items-center p-8'"
+  [attr.data-orientacion]="orientacion()"
+>
+  @if (horizontal()) {
+  <section
+    class="relative flex flex-col justify-between overflow-hidden bg-hero px-12 py-12"
+    data-slot="marca-de-login"
+  >
+    <b class="flex items-center gap-2 text-xl text-white"><fin-logo class="text-2xl" /> Finanzas</b>
+    <div class="grid max-w-xl gap-4">
+      <h2 class="font-display text-5xl leading-none font-semibold tracking-tight text-white">
+        {{ l.i18n.t('login.title') }}
+      </h2>
+      <p class="text-lg leading-relaxed text-white/90">{{ l.i18n.t('login.subtitle') }}</p>
+      <div class="mt-6 flex h-40 items-end gap-3" aria-hidden="true">
+        @for (alto of barras; track $index) {
+        <i class="block w-9 rounded-t-md" [class]="$index % 2 ? 'bg-white' : 'bg-white/50'" [style.height.%]="alto"></i>
+        }
+      </div>
+    </div>
+    <small class="text-sm text-white/90">{{ l.i18n.t('login.localAccessShort') }}</small>
+  </section>
+  <section class="grid place-items-center p-10" data-slot="formulario-de-login">
+    <div class="w-full max-w-md"><ng-container [ngTemplateOutlet]="acceso" /></div>
+  </section>
+  } @else {
+  <section
+    class="grid w-full max-w-[34rem] gap-6 rounded-card bg-card p-10 shadow-card"
+    data-slot="formulario-de-login"
+  >
+    <header class="grid gap-3">
+      <b class="flex items-center gap-2 text-xl text-primary"><fin-logo class="text-2xl" /> Finanzas</b>
+      <p class="text-base leading-relaxed text-muted-foreground">{{ l.i18n.t('login.subtitle') }}</p>
+    </header>
+    <ng-container [ngTemplateOutlet]="acceso" />
+  </section>
+  }
+</main>
+<ng-template #acceso>
+  <div class="grid gap-5">
+    <header class="grid gap-1">
+      <h1 class="text-3xl font-bold">{{ l.i18n.t('login.welcome') }}</h1>
+      @if (l.estadoRemoto() === 'loading') {
+      <p class="text-base text-muted-foreground" role="status">{{ l.i18n.t('login.connecting') }}</p>
+      } @else if (l.estadoRemoto() === 'anonymous') {
+      <p class="text-base text-muted-foreground">
+        {{ l.i18n.t(l.showPassword() ? 'login.signInToContinueAny' : 'login.signInToContinue') }}
+      </p>
+      } @else {
+      <p class="text-base text-destructive" role="alert">{{ l.errorRemoto() }}</p>
+      }
+    </header>
+    @if (l.estadoRemoto() !== 'loading') { @if (l.showPassword()) {
+    <form class="grid gap-4" (ngSubmit)="l.loginWithPassword()">
+      <label hlmLabel class="grid gap-1.5 text-sm font-medium"
+        >{{ l.i18n.t('login.password.user') }}<input
+          hlmInput
+          class="h-12"
+          name="userName"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          [placeholder]="l.i18n.t('login.password.userPlaceholder')"
+          [(ngModel)]="l.userName"
+          [disabled]="l.signingIn()"
+          required
+      /></label>
+      <label hlmLabel class="grid gap-1.5 text-sm font-medium"
+        >{{ l.i18n.t('login.password.password') }}<span class="relative block"
+          ><input
+            hlmInput
+            class="h-12 w-full pe-12"
+            name="password"
+            autocomplete="current-password"
+            [type]="l.verPassword() ? 'text' : 'password'"
+            [placeholder]="l.i18n.t('login.password.passwordPlaceholder')"
+            [(ngModel)]="l.password"
+            [disabled]="l.signingIn()"
+            required /><button
+            type="button"
+            class="absolute end-0 top-0 grid size-12 place-items-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            [attr.aria-pressed]="l.verPassword()"
+            [attr.aria-label]="l.i18n.t('login.password.toggle')"
+            (click)="l.verPassword.set(!l.verPassword())"
+          >
+            <fin-icon [name]="l.verPassword() ? 'eyeOff' : 'eye'" /></button
+        ></span>
+      </label>
+      @if (l.passwordError()) {
+      <p class="text-sm text-destructive" role="alert">{{ l.passwordError() }}</p>
+      }
+      <button hlmBtn type="submit" class="h-12 w-full text-base" [disabled]="l.signingIn()">
+        {{ l.signingIn() ? l.i18n.t('login.password.signingIn') : l.i18n.t('login.password.submit') }}
+      </button>
+    </form>
+    } @if (l.showGoogle()) { @if (l.showPassword()) {
+    <p class="flex items-center gap-3 text-sm text-muted-foreground">
+      <span class="h-px flex-1 bg-border"></span>{{ l.i18n.t('login.divider.or') }}<span
+        class="h-px flex-1 bg-border"
+      ></span>
+    </p>
+    }
+    <app-login-boton-google />
+    } @if (l.estadoRemoto() === 'error') {
+    <button hlmBtn variant="outline" class="h-12 w-full" (click)="l.retry()">
+      <fin-icon name="undo" /> {{ l.i18n.t('login.retry') }}
+    </button>
+    } }
+    <div class="grid grid-cols-2 gap-3 border-t border-border pt-5" data-slot="idioma-y-tema">
+      <label hlmLabel class="grid gap-1.5 text-sm text-muted-foreground"
+        >{{ l.i18n.t('login.language') }}<fin-select
+          [options]="l.languages"
+          [(ngModel)]="l.selectedLocale"
+          (ngModelChange)="l.locale($event)"
+          [ariaLabel]="l.i18n.t('login.language')"
+      /></label>
+      <label hlmLabel class="grid gap-1.5 text-sm text-muted-foreground"
+        >{{ l.i18n.t('login.theme') }}<fin-select
+          [options]="l.temasMovil()"
+          [(ngModel)]="l.selectedTheme"
+          (ngModelChange)="l.theme($event)"
+          [ariaLabel]="l.i18n.t('login.theme')"
+      /></label>
+    </div>
+    <small class="text-center text-sm text-muted-foreground">{{ l.i18n.t('login.localAccessNote') }}</small>
+  </div>
+</ng-template>

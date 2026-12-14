@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { finalize, tap } from 'rxjs';
-import { RUNTIME_CONFIG } from '@core/session/runtime';
+import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 
 const MAX_PETICIONES = 40;
 const CABECERA_ACCION = 'X-Finanzas-Accion';
