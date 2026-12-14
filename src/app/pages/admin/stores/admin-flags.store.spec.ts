@@ -53,6 +53,19 @@ function montar(api: Record<string, unknown> = {}, permisos: string[] = [P.admin
 describe('banderas de la organización', () => {
   beforeEach(() => TestBed.resetTestingModule());
 
+  it('respeta la carga desactivada por defecto y permite habilitarla para una sola entidad', async () => {
+    const flag = { ...efectiva('import', null, true, 'default'), isEnabled: false };
+    const { banderas } = montar({ adminOrganizationFlags: () => of([flag]) });
+    banderas.flags.set([global('import', true)]);
+    await banderas.cargarBanderasDe('org1');
+    await banderas.cargarBanderasDe('org2');
+    expect(banderas.flagValue('import', 'org1', null)).toBe(false);
+    banderas.setFlag('import', 'org1', null, true);
+    expect(banderas.flagChanged('import', 'org1', null)).toBe(true);
+    expect(banderas.flagValue('import', 'org1', null)).toBe(true);
+    expect(banderas.flagValue('import', 'org2', null)).toBe(false);
+  });
+
   it('la lista de plataforma solo trae las globales, sin repetir y ordenadas', () => {
     const { banderas } = montar();
     banderas.flags.set([

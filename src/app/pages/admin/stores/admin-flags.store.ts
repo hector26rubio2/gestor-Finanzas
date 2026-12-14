@@ -91,7 +91,8 @@ export class AdminFlagsStore {
   private flagBase(key: string, organizationId: string | null, userId: string | null): boolean {
     if (organizationId && !userId) {
       const efectiva = this.flagsByOrganization()[organizationId]?.find((flag) => flag.key === key);
-      if (efectiva) return efectiva.organizationValue ?? true;
+      if (efectiva)
+        return efectiva.organizationValue ?? (efectiva.globalEnabled ? efectiva.isEnabled : key !== 'import');
     }
     const candidatas = this.flags().filter((flag) => flag.key === key);
     const propia = userId
