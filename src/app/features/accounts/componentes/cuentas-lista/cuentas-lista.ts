@@ -4,13 +4,13 @@ import { Account } from '@core/state';
 import { IconComponent } from '@ui/icon';
 import { SearchFieldComponent } from '@ui/search-field';
 import { UiSelectComponent } from '@ui/select';
-import { AccountsFachada } from '../../../accounts.fachada';
-import { agruparCuentasPorTipo } from '../../../dominio/cuentas-tableta-logica';
+import { AccountsFachada } from '../../accounts.fachada';
+import { agruparCuentasPorTipo } from '../../dominio/cuentas-tableta-logica';
 
 @Component({
-  selector: 'app-cuentas-tableta-lista',
+  selector: 'app-cuentas-lista',
   imports: [FormsModule, IconComponent, SearchFieldComponent, UiSelectComponent],
-  host: { class: 'grid min-w-0 gap-4', 'data-slot': 'cuentas-tableta-lista' },
+  host: { class: 'grid min-w-0 gap-4', 'data-slot': 'cuentas-lista' },
   template: `
     <div
       class="flex min-w-0 flex-wrap items-center gap-2"
@@ -72,7 +72,7 @@ import { agruparCuentasPorTipo } from '../../../dominio/cuentas-tableta-logica';
     }
   `,
 })
-export class CuentasTabletaListaComponent {
+export class CuentasListaComponent {
   protected readonly fachada = inject(AccountsFachada);
   protected readonly i18n = this.fachada.i18n;
   readonly seleccionada = input<string | null>(null);

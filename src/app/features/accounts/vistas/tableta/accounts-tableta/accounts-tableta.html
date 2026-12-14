@@ -31,7 +31,7 @@
     class="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,22rem)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] items-start gap-5"
     data-slot="cuentas-horizontal"
   >
-    <app-cuentas-tableta-lista
+    <app-cuentas-lista
       class="relative -m-1 h-full min-h-0 auto-rows-max content-start overflow-y-auto p-1"
       [seleccionada]="fachada.elegida()"
       (elegir)="fachada.elegirEnHorizontal($event)"
@@ -42,7 +42,7 @@
       data-slot="zona-detalle"
       [attr.aria-label]="i18n.t('accounts.tablet.detail.label')"
     >
-      <app-cuentas-tableta-detalle />
+      <app-cuentas-detalle />
     </section>
   </div>
   } @else {
@@ -106,7 +106,7 @@
     [attr.aria-label]="i18n.t('accounts.tablet.detail.label')"
     (keydown.escape)="fachada.cerrarPanel()"
   >
-    <app-cuentas-tableta-detalle [conCierre]="true" (cerrar)="fachada.cerrarPanel()" />
+    <app-cuentas-detalle [conCierre]="true" (cerrar)="fachada.cerrarPanel()" />
   </section>
   } }
 </div>
