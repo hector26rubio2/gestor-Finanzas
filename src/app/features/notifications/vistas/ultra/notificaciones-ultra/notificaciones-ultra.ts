@@ -1,14 +1,10 @@
-import { Component, inject } from '@angular/core';
-import { NotificacionesListaComponent } from '../../../componentes/notificaciones-lista/notificaciones-lista';
-import { NotificacionesDetalleComponent } from '../../../componentes/notificaciones-detalle/notificaciones-detalle';
-import { HlmButton } from '@spartan-ng/helm/button';
-import { NotificationsFachada } from '../../../notifications.fachada';
+import { Component } from '@angular/core';
+import { NotificacionesEscritorioComponent } from '../../escritorio/notificaciones-escritorio/notificaciones-escritorio';
+
 @Component({
   selector: 'fin-notificaciones-ultra',
-  imports: [NotificacionesListaComponent, NotificacionesDetalleComponent, HlmButton],
-  templateUrl: './notificaciones-ultra.html',
-  host: { class: 'block min-w-0', 'data-slot': 'notificaciones-ultra' },
+  imports: [NotificacionesEscritorioComponent],
+  template: `<fin-notificaciones-escritorio class="max-w-[110rem]" />`,
+  host: { class: 'block h-full min-h-0 min-w-0', 'data-slot': 'notificaciones-ultra' },
 })
-export class NotificacionesUltraComponent {
-  readonly f = inject(NotificationsFachada);
-}
+export class NotificacionesUltraComponent {}

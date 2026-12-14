@@ -24,7 +24,7 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
   ],
   template: `
     <div
-      class="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl border border-border bg-card px-4 py-2"
+      class="flex flex-none flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl border border-border bg-card px-4 py-2"
       data-slot="barra-de-filtros"
     >
       <fin-pestanas-de-reportes />
@@ -52,28 +52,30 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
         </div>
       }
     </div>
-    @if (f.seccion() === 'summary') {
-      @if (f.cargando() && !f.reportMovements().length) {
-        <fin-skeleton tipo="kpi" [filas]="4" />
-        <fin-skeleton tipo="grafica" />
+    <div class="relative grid min-h-0 flex-1 content-start gap-4 overflow-y-auto" data-slot="lienzo-de-reportes">
+      @if (f.seccion() === 'summary') {
+        @if (f.cargando() && !f.reportMovements().length) {
+          <fin-skeleton tipo="kpi" [filas]="4" />
+          <fin-skeleton tipo="grafica" />
+        } @else {
+          <fin-indicadores-de-reportes [columnas]="4" />
+          <div class="grid items-start gap-4 grid-cols-2" data-slot="rejilla-de-reportes">
+            @for (clave of f.reportesVisibles(); track clave) {
+              <fin-reporte
+                [clave]="clave"
+                [altura]="240"
+                [conTabla]="true"
+                [class.col-span-2]="clave === 'tendencia' || clave === 'hallazgos'"
+              />
+            }
+          </div>
+        }
       } @else {
-        <fin-indicadores-de-reportes [columnas]="4" />
-        <div class="grid items-start gap-4 grid-cols-2" data-slot="rejilla-de-reportes">
-          @for (clave of f.reportesVisibles(); track clave) {
-            <fin-reporte
-              [clave]="clave"
-              [altura]="240"
-              [conTabla]="true"
-              [class.col-span-2]="clave === 'tendencia' || clave === 'hallazgos'"
-            />
-          }
-        </div>
+        <fin-seccion-explorador />
       }
-    } @else {
-      <fin-seccion-explorador />
-    }
+    </div>
   `,
-  host: { class: 'grid min-w-0 gap-4', 'data-slot': 'reportes-escritorio' },
+  host: { class: 'flex h-full min-h-0 min-w-0 flex-col gap-4', 'data-slot': 'reportes-escritorio' },
 })
 export class ReportsEscritorioComponent {
   protected readonly f = inject(ReportsFachada);

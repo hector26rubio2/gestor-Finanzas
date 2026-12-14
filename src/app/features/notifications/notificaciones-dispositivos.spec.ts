@@ -57,7 +57,7 @@ describe('Notificaciones en tableta', () => {
     const { hay } = await montar('amplio', 'tableta', true);
 
     expect(hay('categorias-laterales')).toBe(true);
-    expect(hay('notificaciones-tableta-lista')).toBe(true);
+    expect(hay('notificaciones-lista-agrupada')).toBe(true);
     expect(hay('lectura-persistente')).toBe(true);
     expect(hay('panel-lateral')).toBe(false);
   });
