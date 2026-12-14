@@ -40,8 +40,8 @@ describe('botón flotante de reportes', () => {
     expect(boton.className).not.toContain('bg-primary');
   });
 
-  it('arranca en la esquina inferior derecha, por encima de la barra inferior', () => {
-    expect(montar().component.fab()).toEqual({ right: 68, bottom: 90 });
+  it('arranca en la esquina inferior derecha', () => {
+    expect(montar().component.fab()).toEqual({ right: 8, bottom: 8 });
   });
 
   it('arrastrarlo con el dedo no selecciona texto ni desplaza la página', () => {
@@ -60,7 +60,7 @@ describe('botón flotante de reportes', () => {
     component.moveFab(puntero(400, 450));
     component.endFabDrag();
 
-    expect(component.fab()).toEqual({ right: 168, bottom: 140 });
+    expect(component.fab()).toEqual({ right: 108, bottom: 58 });
     component.press();
     expect(component.preparando()).toBe(false);
     expect(component.open()).toBe(false);
@@ -88,11 +88,11 @@ describe('botón flotante de reportes', () => {
   it('con teclado se mueve con Alt y flechas y Alt+Inicio lo restablece', () => {
     const { component } = montar();
     component.moveFabByKey(new KeyboardEvent('keydown', { key: 'ArrowLeft', altKey: true }));
-    expect(component.fab().right).toBe(84);
+    expect(component.fab().right).toBe(24);
     component.moveFabByKey(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
-    expect(component.fab().right).toBe(84);
+    expect(component.fab().right).toBe(24);
     component.moveFabByKey(new KeyboardEvent('keydown', { key: 'Home', altKey: true }));
-    expect(component.fab()).toEqual({ right: 68, bottom: 90 });
+    expect(component.fab()).toEqual({ right: 8, bottom: 8 });
     expect(localStorage.getItem('finanzas.bug-report.fab.v1')).toBeNull();
   });
 

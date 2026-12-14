@@ -51,7 +51,7 @@ function conexion(): string | null {
 const FAB_POSITION_KEY = 'finanzas.bug-report.fab.v1';
 const FAB_SIZE = 44;
 const FAB_MARGIN = 8;
-const FAB_DEFAULT = { right: 68, bottom: 90 };
+const FAB_DEFAULT = { right: 8, bottom: 8 };
 const FAB_DRAG_THRESHOLD = 4;
 
 interface FabPosition {
