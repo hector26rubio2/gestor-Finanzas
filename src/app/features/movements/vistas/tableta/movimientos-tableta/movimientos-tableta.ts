@@ -1,3 +1,4 @@
+import { MovimientosCompromisosComponent } from '../../../componentes/movimientos-compromisos/movimientos-compromisos';
 import { NgTemplateOutlet } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -16,6 +17,7 @@ import { MovimientosResumenComponent } from '../../../componentes/movimientos-re
 @Component({
   selector: 'app-movimientos-tableta',
   imports: [
+    MovimientosCompromisosComponent,
     HlmButton,
     NgTemplateOutlet,
     HlmPopoverImports,

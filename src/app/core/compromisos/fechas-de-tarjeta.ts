@@ -1,5 +1,11 @@
-import type { RangoDeFechas } from './periodos';
-import { enRango } from './periodos';
+export interface RangoDeFechas {
+  desde: string;
+  hasta: string;
+}
+
+function enRango(iso: string, rango: RangoDeFechas): boolean {
+  return iso >= rango.desde && iso <= rango.hasta;
+}
 
 export interface TarjetaConDias {
   id: string;

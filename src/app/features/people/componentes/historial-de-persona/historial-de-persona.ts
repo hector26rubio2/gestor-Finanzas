@@ -25,6 +25,10 @@ import { PeopleFachada } from '../../people.fachada';
           <dd class="text-end tabular-nums text-foreground">{{ fachada.cuotaDe(deuda) }}</dd>
           <dt>{{ fachada.i18n.t('people.debts.column.installmentNumber') }}</dt>
           <dd class="text-end text-foreground">{{ fachada.numeroDeCuota(deuda) }}</dd>
+          @if (fachada.proximaCuotaDe(deuda); as proxima) {
+            <dt>{{ fachada.i18n.t('compromisos.proximaCuota') }}</dt>
+            <dd class="text-end tabular-nums text-foreground" data-slot="proxima-cuota">{{ proxima }}</dd>
+          }
         </dl>
         @if (deuda.abonos.length) {
           <div data-slot="historial-abonos" class="text-xs text-muted-foreground">

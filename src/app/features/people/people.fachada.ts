@@ -1,4 +1,5 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { CompromisosService } from '@core/compromisos';
 import { P } from '@core/modelo';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { I18nService } from '@core/i18n';
@@ -38,6 +39,7 @@ export class PeopleFachada {
   private readonly store = inject(AppStore);
   private readonly capabilities = inject(CAPABILITIES);
   readonly i18n = inject(I18nService);
+  private readonly compromisos = inject(CompromisosService);
   private readonly pantalla = inject(Pantalla);
   private readonly people = inject(PeopleStore);
   readonly personas = this.people.personas;
@@ -231,6 +233,18 @@ export class PeopleFachada {
     return deuda.cuotasRestantes === null
       ? posicion
       : `${posicion} · ${this.i18n.t('people.debts.installmentsLeft', { count: deuda.cuotasRestantes })}`;
+  }
+  proximaCuotaDe(deuda: DeudaConPersona): string | null {
+    const cuota = this.compromisos
+      .todos()
+      .find((c) => c.tipo === 'cuota-obligacion' && c.origenId === deuda.id && c.estado !== 'pagado');
+    if (!cuota) return null;
+    const fecha = new Intl.DateTimeFormat(this.store.preferences().locale, {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    }).format(new Date(`${cuota.fecha}T12:00:00Z`));
+    return cuota.monto === null ? fecha : `${fecha} · ${this.importe(cuota.monto, cuota.moneda)}`;
   }
   estadoDeDeuda(deuda: DeudaConPersona): string {
     return deuda.saldada

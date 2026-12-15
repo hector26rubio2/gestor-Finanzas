@@ -32,15 +32,19 @@
           [class]="saldo < 0 ? 'text-destructive' : ''"
           >{{ fachada.i18n.t('calendar.balance.projected', { amount: fachada.dinero(saldo) }) }}</small
         >
-        } @for (fecha of fachada.tarjetasDelDia(day.iso); track fecha.tarjetaId + fecha.tipo) {
+        } @if (fachada.calendarView() === 'day' && fachada.compromisosDe(day.iso).length) {
+        <small data-slot="compromisos-titulo" class="px-1.5 text-xs font-semibold text-muted-foreground"
+          >{{ fachada.i18n.t('compromisos.dia.titulo') }}</small
+        >
+        } @for (item of fachada.compromisosDe(day.iso); track item.id) {
         <button
           type="button"
           data-slot="calendar-card-date"
           class="block w-full rounded-md border border-warning/40 px-1.5 py-1 text-start text-xs font-medium break-words text-warning"
-          [attr.title]="fachada.etiquetaDeTarjeta(fecha)"
-          (click)="fachada.inspeccionar('account', fecha.tarjetaId)"
+          [attr.title]="item.titulo + ' · ' + item.estado"
+          (click)="fachada.inspeccionarCompromiso(item.compromiso)"
         >
-          {{ fachada.etiquetaDeTarjeta(fecha) }}
+          {{ item.titulo }}
         </button>
         } @for (m of day.sinHora; track m.id) {
         <button

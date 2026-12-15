@@ -1,8 +1,6 @@
-import type { ApiProjectedOccurrence } from '@core/api';
 import { P } from '@core/modelo';
 import type { Account, Person } from '@core/state';
-import { type CardDue, cardDues } from '@features/accounts/dominio/card-insights';
-import { ordenarAgenda } from '@features/calendar/dominio/agenda';
+import { cardDues } from '@features/accounts/dominio/card-insights';
 
 export const DIAS_DE_AGENDA = 14;
 
@@ -57,27 +55,6 @@ export function quienMeDebe(personas: readonly Person[]): Person[] {
   return personas
     .filter((persona) => persona.owed > 0 || (persona.otherCurrencies?.some((otra) => otra.owed > 0) ?? false))
     .sort((a, b) => b.owed - a.owed);
-}
-
-export type EntradaDeAgenda =
-  | { readonly tipo: 'recurrente'; readonly fecha: string; readonly ocurrencia: ApiProjectedOccurrence }
-  | { readonly tipo: 'vencimiento'; readonly fecha: string; readonly pago: CardDue };
-
-export function agendaProxima(fuentes: {
-  ocurrencias: readonly ApiProjectedOccurrence[];
-  vencimientos: readonly CardDue[];
-  hoy: string;
-  hasta: string;
-}): EntradaDeAgenda[] {
-  const entradas: EntradaDeAgenda[] = [
-    ...fuentes.ocurrencias.map((ocurrencia) => ({
-      tipo: 'recurrente' as const,
-      fecha: ocurrencia.occurrence,
-      ocurrencia,
-    })),
-    ...fuentes.vencimientos.map((pago) => ({ tipo: 'vencimiento' as const, fecha: pago.date, pago })),
-  ];
-  return ordenarAgenda(entradas.filter((entrada) => entrada.fecha >= fuentes.hoy && entrada.fecha <= fuentes.hasta));
 }
 
 export function fechaCorta(iso: string, locale: string): string {

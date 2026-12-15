@@ -1,0 +1,114 @@
+import { DestroyRef, Injectable, Injector, computed, inject } from '@angular/core';
+import { ObligationsApi, RecurrencesApi } from '@core/api';
+import { I18nService } from '@core/i18n';
+import { P } from '@core/modelo';
+import { AppStore, crearRecursoRemoto } from '@core/state';
+import { addDaysToIso } from '@core/utils/dates';
+import {
+  type Compromiso,
+  compromisosDelDia,
+  derivarCompromisos,
+  proximos,
+  type TarjetaDeCompromisos,
+} from './derivar-compromisos';
+
+const DIAS_ATRAS = 45;
+const DIAS_ADELANTE = 400;
+
+@Injectable({ providedIn: 'root' })
+export class CompromisosService {
+  private readonly store = inject(AppStore);
+  private readonly inyector = inject(Injector);
+  private readonly i18n = inject(I18nService);
+
+  private readonly desde = addDaysToIso(this.store.hoy(), -DIAS_ATRAS);
+  private readonly hasta = addDaysToIso(this.store.hoy(), DIAS_ADELANTE);
+
+  private readonly proyeccion = crearRecursoRemoto({
+    permiso: P.calendario.ver,
+    cargar: () => this.inyector.get(RecurrencesApi).projectedCalendar(this.desde, this.hasta),
+  });
+  private readonly recurrentes = crearRecursoRemoto({
+    permiso: P.calendario.recurrencias.listar,
+    cargar: () => this.inyector.get(RecurrencesApi).recurrences(),
+  });
+  readonly obligaciones = crearRecursoRemoto({
+    permiso: P.personas.obligaciones.listar,
+    cargar: () => this.inyector.get(ObligationsApi).obligations(),
+  });
+
+  private readonly tarjetas = computed<TarjetaDeCompromisos[]>(() =>
+    this.store
+      .data()
+      .accounts.filter((cuenta) => cuenta.type === 'credit')
+      .map((cuenta) => ({
+        id: cuenta.id,
+        name: cuenta.name,
+        currency: cuenta.currency,
+        cutDay: cuenta.cutDay,
+        dueDay: cuenta.dueDay,
+      })),
+  );
+
+  readonly todos = computed(() =>
+    derivarCompromisos({
+      desde: this.desde,
+      hasta: this.hasta,
+      hoy: this.store.hoy(),
+      tarjetas: this.tarjetas(),
+      deudaDeTarjeta: (id) => {
+        const cuenta = this.store.data().accounts.find((c) => c.id === id);
+        return cuenta ? this.store.deudaDe(cuenta) : 0;
+      },
+      ocurrencias: this.proyeccion.valor() ?? [],
+      recurrentes: this.recurrentes.valor() ?? [],
+      obligaciones: this.obligaciones.valor() ?? [],
+    }),
+  );
+
+  readonly cargando = computed(() =>
+    [this.proyeccion, this.recurrentes, this.obligaciones].some((recurso) =>
+      ['inactivo', 'cargando'].includes(recurso.estado()),
+    ),
+  );
+  readonly fallo = computed(() => this.proyeccion.estado() === 'error');
+
+  solicitar(destruccion: DestroyRef = inject(DestroyRef)): void {
+    this.proyeccion.solicitar(destruccion);
+    this.recurrentes.solicitar(destruccion);
+    this.obligaciones.solicitar(destruccion);
+  }
+
+  recargar(): void {
+    this.proyeccion.recargar();
+    this.recurrentes.recargar();
+    this.obligaciones.recargar();
+  }
+
+  entre(desde: string, hasta: string): Compromiso[] {
+    return this.todos().filter((compromiso) => compromiso.fecha >= desde && compromiso.fecha <= hasta);
+  }
+
+  delDia(fecha: string): Compromiso[] {
+    return compromisosDelDia(this.todos(), fecha);
+  }
+
+  proximos(dias: number): Compromiso[] {
+    return proximos(this.todos(), this.store.hoy(), dias);
+  }
+
+  titulo(compromiso: Compromiso): string {
+    const claves = {
+      'corte-tarjeta': 'calendar.card.cut',
+      'pago-tarjeta': 'calendar.card.due',
+      'cuota-obligacion': 'compromisos.cuota',
+      recurrente: 'compromisos.recurrente',
+    } as const;
+    return this.i18n.t(claves[compromiso.tipo], { name: compromiso.titulo });
+  }
+
+  estado(compromiso: Compromiso): string {
+    const cerrado = compromiso.tipo === 'corte-tarjeta' && compromiso.estado === 'pagado';
+    return this.i18n.t(`compromisos.estado.${cerrado ? 'cerrado' : compromiso.estado}`);
+  }
+}

@@ -19,16 +19,16 @@
   </div>
   } @else if (visibles().length) {
   <ul class="grid gap-3.5">
-    @for (entrada of visibles(); track agenda.clave(entrada)) {
+    @for (entrada of visibles(); track entrada.id) {
     <li class="flex min-w-0 items-center gap-3">
       <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary">
-        <fin-icon [name]="entrada.tipo === 'vencimiento' ? 'accounts' : 'calendar'" />
+        <fin-icon [name]="entrada.icono" />
       </span>
       <div class="min-w-0 flex-1">
-        <p class="truncate text-base font-medium">{{ agenda.titulo(entrada) }}</p>
-        <p class="text-sm text-muted-foreground">{{ agenda.cuando(entrada) }}</p>
+        <p class="truncate text-base font-medium">{{ entrada.titulo }}</p>
+        <p class="text-sm text-muted-foreground">{{ entrada.fecha }}</p>
       </div>
-      <b class="shrink-0 text-base tabular-nums">{{ agenda.importe(entrada) }}</b>
+      <b class="shrink-0 text-base tabular-nums">{{ entrada.monto }}</b>
     </li>
     }
   </ul>
@@ -60,13 +60,13 @@
   </div>
   } @if (visibles().length) {
   <ul class="grid gap-3">
-    @for (entrada of visibles(); track agenda.clave(entrada)) {
+    @for (entrada of visibles(); track entrada.id) {
     <li class="flex min-w-0 items-baseline justify-between gap-3">
       <div class="min-w-0">
-        <p class="truncate text-sm font-medium">{{ agenda.titulo(entrada) }}</p>
-        <p class="text-xs text-muted-foreground">{{ agenda.cuando(entrada) }}</p>
+        <p class="truncate text-sm font-medium">{{ entrada.titulo }}</p>
+        <p class="text-xs text-muted-foreground">{{ entrada.fecha }}</p>
       </div>
-      <b class="shrink-0 text-sm tabular-nums">{{ agenda.importe(entrada) }}</b>
+      <b class="shrink-0 text-sm tabular-nums">{{ entrada.monto }}</b>
     </li>
     }
   </ul>

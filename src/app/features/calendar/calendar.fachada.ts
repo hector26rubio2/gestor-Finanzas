@@ -3,17 +3,19 @@ import { ordenarAgenda, presentacionDeEntrada } from './dominio/agenda';
 import { fechaDeHoy } from './dominio/fecha-de-hoy';
 import { firstValueFrom } from 'rxjs';
 import { ApiProjectedOccurrence, ApiRecurrence, FinanceApiClient } from '@core/api';
+import { type Compromiso, CompromisosService } from '@core/compromisos';
 import { P } from '@core/modelo';
 import { CAPABILITIES, AppStore, montoConSigno, type Account, type Movement, type TipoDeEntidad } from '@core/state';
 import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { I18nService } from '@core/i18n';
+import { CompromisoPresentado, PresentadorDeCompromisos } from '@shared/compromisos';
 import { chipDeFecha } from '@shared/movement-form/chips-de-fecha';
 import { ponerAccionDeCabecera } from '@shared/header-actions.service';
 import { Pantalla } from '@ui/pantalla';
 import { MovementsBookService, claseDeMovimiento } from '@shared/movements';
 import { Rango, crearMovimientosDelPeriodo, crearResumenDelAnio } from '@shared/historia';
 import { cardDues, creditCards } from '@features/accounts/dominio/card-insights';
-import { type FechaDeTarjeta, fechasDeTarjeta } from './dominio/fechas-de-tarjeta';
+import { type FechaDeTarjeta, fechasDeTarjeta } from '@core/compromisos';
 import { resumenDelDia } from './dominio/calendario-tableta-logica';
 import { franjasDelDia, horasVisibles } from './dominio/franjas-horarias';
 import { type RangoDeFechas, enRango, rangoSiguiente, rangoVisible, tituloDeRango } from './dominio/periodos';
@@ -52,6 +54,7 @@ const TONO_DE_ESTADO: Readonly<Record<EstadoDeObligacion, TonoDeEstado>> = {
 export type EntradaDeAgenda =
   | { tipo: 'recurrente'; fecha: string; item: ApiProjectedOccurrence }
   | { tipo: 'vencimiento'; fecha: string; vencimiento: ReturnType<typeof cardDues>[number] }
+  | { tipo: 'cuota'; fecha: string; cuota: CompromisoPresentado }
   | { tipo: 'movimiento'; fecha: string; movimiento: Movement };
 
 @Injectable()
@@ -62,6 +65,8 @@ export class CalendarFachada {
   private readonly capabilities = inject(CAPABILITIES);
   private api = inject(FinanceApiClient);
   private readonly movementsBook = inject(MovementsBookService);
+  private readonly compromisos = inject(CompromisosService);
+  private readonly presentador = inject(PresentadorDeCompromisos);
   readonly P = P;
 
   numeroDelDia(day: { iso: string }): string {
@@ -112,7 +117,6 @@ export class CalendarFachada {
     { value: 'agenda', label: this.i18n.t('calendar.panel.agenda') },
     { value: 'recurrentes', label: this.i18n.t('calendar.recurring.title') },
   ]);
-  readonly tarjetasDelDiaElegido = computed(() => this.tarjetasDelDia(this.fechaElegida()));
   readonly resumenDelDiaElegido = computed(() => resumenDelDia(this.movimientosDelDiaElegido()));
   dinero(valor: number, moneda?: string): string {
     return this.store.money(valor, moneda);
@@ -130,6 +134,7 @@ export class CalendarFachada {
     return this.store.balance(cuenta);
   }
   constructor() {
+    this.compromisos.solicitar();
     ponerAccionDeCabecera(() =>
       this.pantalla.dispositivo() === 'movil'
         ? {
@@ -225,13 +230,17 @@ export class CalendarFachada {
     const previstos = new Map<string, number>();
     for (const item of this.projectedOccurrences())
       previstos.set(item.occurrence, (previstos.get(item.occurrence) ?? 0) + 1);
+    const cuotas = new Map<string, number>();
+    for (const compromiso of this.compromisos.todos())
+      if (compromiso.tipo === 'cuota-obligacion' && compromiso.estado !== 'pagado')
+        cuotas.set(compromiso.fecha, (cuotas.get(compromiso.fecha) ?? 0) + 1);
     return new Map(
       this.calendarDays().map((dia) => {
         const movimientos = this.store.dayMoves(dia.iso);
         const conteo: ConteoDeDia = {
           ...conteoDeMovimientos(movimientos),
           tarjetas: this.tarjetasDelDia(dia.iso).length,
-          previstos: previstos.get(dia.iso) ?? 0,
+          previstos: (previstos.get(dia.iso) ?? 0) + (cuotas.get(dia.iso) ?? 0),
         };
         return [dia.iso, { conteo, movimientos: movimientos.length }] as const;
       }),
@@ -395,6 +404,26 @@ export class CalendarFachada {
     else if (fallaronProyecciones) this.store.toast.set(this.i18n.t('calendar.load.failedProjections'));
     else if (fallaronRecurrentes) this.store.toast.set(this.i18n.t('calendar.load.failedRecurrences'));
   }
+  compromisosDe(iso: string): readonly CompromisoPresentado[] {
+    return this.presentador.presentarTodos(this.compromisos.delDia(iso));
+  }
+  readonly compromisosDelDiaElegido = computed(() => this.compromisosDe(this.fechaElegida()));
+  inspeccionarCompromiso(compromiso: Compromiso): void {
+    if (compromiso.tipo === 'recurrente') this.irAFecha(compromiso.fecha);
+    else this.presentador.inspeccionar(compromiso);
+  }
+  proximaFechaDe(recurrenteId: string): string | null {
+    const siguiente = this.compromisos
+      .todos()
+      .find((c) => c.tipo === 'recurrente' && c.origenId === recurrenteId && c.estado !== 'pagado');
+    return siguiente?.fecha ?? null;
+  }
+  private cuotasEn(rango: RangoDeFechas): EntradaDeAgenda[] {
+    return this.compromisos
+      .entre(rango.desde, rango.hasta)
+      .filter((c) => c.tipo === 'cuota-obligacion' && c.estado !== 'pagado')
+      .map((c) => ({ tipo: 'cuota' as const, fecha: c.fecha, cuota: this.presentador.presentar(c) }));
+  }
   readonly vencimientos = computed(() =>
     cardDues(creditCards(this.store.data().accounts), (tarjeta) => this.store.deudaDe(tarjeta), this.store.hoy()),
   );
@@ -434,14 +463,23 @@ export class CalendarFachada {
   readonly movimientosProximos = computed(() =>
     this.proximosMovimientos().filter((movimiento) => enRango(movimiento.date, this.periodoSiguiente())),
   );
+  readonly cuotasPendientes = computed(() => this.cuotasEn(this.periodoVisible()));
+  readonly cuotasProximas = computed(() => this.cuotasEn(this.periodoSiguiente()));
   readonly hayPendientes = computed(
     () =>
-      this.ocurrenciasPendientes().length + this.vencimientosPendientes().length + this.movimientosPendientes().length >
+      this.ocurrenciasPendientes().length +
+        this.vencimientosPendientes().length +
+        this.cuotasPendientes().length +
+        this.movimientosPendientes().length >
       0,
   );
   readonly hayProximos = computed(
     () =>
-      this.ocurrenciasProximas().length + this.vencimientosProximos().length + this.movimientosProximos().length > 0,
+      this.ocurrenciasProximas().length +
+        this.vencimientosProximos().length +
+        this.cuotasProximas().length +
+        this.movimientosProximos().length >
+      0,
   );
   readonly proximosMovimientos = computed(() => {
     const hoy = this.store.hoy();
@@ -452,6 +490,7 @@ export class CalendarFachada {
       .slice(0, 7);
   });
   readonly agendaPendiente = computed<readonly EntradaDeAgenda[]>(() => [
+    ...this.cuotasPendientes(),
     ...this.ocurrenciasPendientes().map((item) => ({ tipo: 'recurrente' as const, fecha: item.occurrence, item })),
     ...this.vencimientosPendientes().map((vencimiento) => ({
       tipo: 'vencimiento' as const,
@@ -466,6 +505,7 @@ export class CalendarFachada {
   ]);
   readonly agendaProxima = computed<readonly EntradaDeAgenda[]>(() =>
     ordenarAgenda<EntradaDeAgenda>([
+      ...this.cuotasProximas(),
       ...this.ocurrenciasProximas().map((item) => ({ tipo: 'recurrente' as const, fecha: item.occurrence, item })),
       ...this.vencimientosProximos().map((vencimiento) => ({
         tipo: 'vencimiento' as const,
@@ -485,7 +525,9 @@ export class CalendarFachada {
         ? entrada.item.recurrence.id
         : entrada.tipo === 'vencimiento'
           ? entrada.vencimiento.account.id
-          : entrada.movimiento.id;
+          : entrada.tipo === 'cuota'
+            ? entrada.cuota.id
+            : entrada.movimiento.id;
     return `${entrada.tipo}:${entrada.fecha}:${id}`;
   }
   readonly sinCompromisos = computed(() => !this.hayPendientes() && !this.hayProximos());

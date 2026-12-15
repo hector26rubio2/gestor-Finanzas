@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { P } from '@core/modelo';
 import type { Account, Person } from '@core/state';
-import { agendaProxima, quienMeDebe, tarjetasPorPagar, visualesDelResumen } from './resumen-visuales';
+import { quienMeDebe, tarjetasPorPagar, visualesDelResumen } from './resumen-visuales';
 
 const tarjeta = (id: string, dueDay?: number): Account => ({
   id,
@@ -56,30 +56,5 @@ describe('visuales del resumen', () => {
     ]);
 
     expect(filas.map((fila) => fila.id)).toEqual(['mucho', 'poco', 'dolares']);
-  });
-
-  it('arma la agenda desde hoy hasta el horizonte, en orden de fecha', () => {
-    const ocurrencia = (id: string, fecha: string) => ({
-      recurrence: { id, name: id },
-      occurrence: fecha,
-      amount: { amount: '1000', currency: 'COP' },
-      kind: 1,
-    });
-    const agenda = agendaProxima({
-      ocurrencias: [
-        ocurrencia('despues', '2026-10-20'),
-        ocurrencia('ayer', '2026-10-09'),
-        ocurrencia('hoy', '2026-10-10'),
-      ],
-      vencimientos: [
-        { account: tarjeta('visa'), date: '2026-10-15', days: 5 },
-        { account: tarjeta('lejos'), date: '2026-11-15', days: 36 },
-      ],
-      hoy: '2026-10-10',
-      hasta: '2026-10-24',
-    });
-
-    expect(agenda.map((entrada) => entrada.fecha)).toEqual(['2026-10-10', '2026-10-15', '2026-10-20']);
-    expect(agenda.map((entrada) => entrada.tipo)).toEqual(['recurrente', 'vencimiento', 'recurrente']);
   });
 });

@@ -1,3 +1,4 @@
+import { MovimientosCompromisosComponent } from '../../../componentes/movimientos-compromisos/movimientos-compromisos';
 import { AfterViewInit, Component, ElementRef, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ChipFiltroComponent } from '@ui/chips';
@@ -13,6 +14,7 @@ import { MovimientosListaMovilComponent } from '../movimientos-lista-movil/movim
 @Component({
   selector: 'app-movimientos-movil',
   imports: [
+    MovimientosCompromisosComponent,
     HlmButton,
     ChipFiltroComponent,
     IconComponent,

@@ -2,7 +2,7 @@ import { ApplicationRef, DestroyRef, Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiWritesBus, ObligationsApi, PeopleApi } from '@core/api';
+import { ApiWritesBus, ObligationsApi, PeopleApi, RecurrencesApi } from '@core/api';
 import { P } from '@core/modelo';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AppStore } from '@core/state';
@@ -33,6 +33,7 @@ describe('PeopleStore', () => {
       providers: [
         { provide: PeopleApi, useValue: { debts } },
         { provide: ObligationsApi, useValue: { obligations } },
+        { provide: RecurrencesApi, useValue: {} },
         { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } },
       ],
     });

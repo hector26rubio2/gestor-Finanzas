@@ -1,4 +1,5 @@
 import { Component, inject, input } from '@angular/core';
+import { CompromisosListaComponent } from '@shared/compromisos';
 import { MovimientosCompactosComponent } from '@shared/movements';
 import { FilaMovimientoComponent } from '@ui/fila-movimiento';
 import { IconComponent } from '@ui/icon/icon';
@@ -6,17 +7,30 @@ import { CalendarFachada } from '../../calendar.fachada';
 
 @Component({
   selector: 'app-dia-elegido',
-  imports: [FilaMovimientoComponent, IconComponent, MovimientosCompactosComponent],
+  imports: [CompromisosListaComponent, FilaMovimientoComponent, IconComponent, MovimientosCompactosComponent],
   host: { class: 'block min-w-0', 'data-slot': 'dia-elegido' },
   template: `
     <p class="mb-2 text-xs text-muted-foreground first-letter:uppercase">{{ fachada.tituloDelDiaElegido() }}</p>
+    @if (fachada.compromisosDelDiaElegido().length) {
+      <section class="mb-3 grid gap-1" data-slot="compromisos-del-dia">
+        <h3 class="m-0 text-sm font-semibold">{{ fachada.i18n.t('compromisos.dia.titulo') }}</h3>
+        <fin-compromisos-lista
+          [items]="fachada.compromisosDelDiaElegido()"
+          [mostrarFecha]="false"
+          [etiqueta]="fachada.i18n.t('compromisos.dia.titulo')"
+          (abrir)="fachada.inspeccionarCompromiso($event.compromiso)"
+        />
+      </section>
+    }
     @if (!fachada.movimientosDelDiaElegido().length) {
-      @if (compacto()) {
-        <p class="flex min-h-11 items-center gap-2 text-sm text-muted-foreground" data-slot="dia-sin-movimientos">
-          <fin-icon name="calendar" class="shrink-0 [--icon-size:16px]" />{{ fachada.i18n.t('calendar.panel.empty') }}
-        </p>
-      } @else {
-        <p class="text-sm text-muted-foreground">{{ fachada.i18n.t('calendar.panel.empty') }}</p>
+      @if (!fachada.compromisosDelDiaElegido().length) {
+        @if (compacto()) {
+          <p class="flex min-h-11 items-center gap-2 text-sm text-muted-foreground" data-slot="dia-sin-movimientos">
+            <fin-icon name="calendar" class="shrink-0 [--icon-size:16px]" />{{ fachada.i18n.t('calendar.panel.empty') }}
+          </p>
+        } @else {
+          <p class="text-sm text-muted-foreground">{{ fachada.i18n.t('calendar.panel.empty') }}</p>
+        }
       }
     } @else {
       @if (compacto()) {

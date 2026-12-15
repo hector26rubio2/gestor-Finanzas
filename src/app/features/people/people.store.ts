@@ -1,5 +1,6 @@
 import { DestroyRef, Injectable, computed, inject } from '@angular/core';
-import { ObligationsApi, PeopleApi } from '@core/api';
+import { PeopleApi } from '@core/api';
+import { CompromisosService } from '@core/compromisos';
 import { P, conPosicionesDeDeuda } from '@core/modelo';
 import { AppStore, CAPABILITIES, crearRecursoRemoto } from '@core/state';
 import { deudasDe } from './dominio/deudas';
@@ -7,7 +8,7 @@ import { deudasDe } from './dominio/deudas';
 @Injectable({ providedIn: 'root' })
 export class PeopleStore {
   private readonly api = inject(PeopleApi);
-  private readonly obligacionesApi = inject(ObligationsApi);
+  private readonly compromisos = inject(CompromisosService);
   private readonly store = inject(AppStore);
   private readonly capacidades = inject(CAPABILITIES);
 
@@ -16,10 +17,7 @@ export class PeopleStore {
     cargar: () => this.api.debts(),
   });
 
-  private readonly obligaciones = crearRecursoRemoto({
-    permiso: P.personas.obligaciones.listar,
-    cargar: () => this.obligacionesApi.obligations(),
-  });
+  private readonly obligaciones = this.compromisos.obligaciones;
 
   readonly estado = this.posiciones.estado;
   readonly refrescando = computed(() => this.posiciones.refrescando() || this.obligaciones.refrescando());

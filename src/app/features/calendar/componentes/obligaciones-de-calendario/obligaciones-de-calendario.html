@@ -85,6 +85,38 @@
         >
       </span>
     </button>
+    } @case ('cuota') {
+    <button
+      hlmBtn
+      variant="ghost"
+      data-slot="agenda-item"
+      class="h-auto min-h-14 w-full justify-between gap-3 rounded-xl px-1.5 py-2 text-start text-xs font-normal whitespace-normal text-foreground"
+      (click)="fachada.inspeccionarCompromiso(entrada.cuota.compromiso)"
+    >
+      <i
+        class="grid size-10 shrink-0 place-items-center not-italic"
+        [class]="claseDeIcono(entrada, 'bg-info-soft text-primary')"
+        [class.rounded-full]="!tarjeta()"
+        [class.rounded-xl]="tarjeta()"
+        aria-hidden="true"
+        ><fin-icon [name]="nombreDeIcono(entrada, 'people')" class="[--icon-size:20px]"
+      /></i>
+      <span data-slot="agenda-texto" class="grid min-w-0 flex-1">
+        <span
+          class="text-sm font-semibold"
+          [class]="tarjeta() ? 'truncate' : 'break-words'"
+          [attr.title]="entrada.cuota.titulo"
+          >{{ entrada.cuota.titulo }}</span
+        >
+        <small class="text-muted-foreground">{{ entrada.cuota.fecha }}</small>
+      </span>
+      <span class="grid shrink-0 justify-items-end gap-1">
+        @if (entrada.cuota.monto) {
+        <b class="text-destructive tabular-nums whitespace-nowrap">{{ entrada.cuota.monto }}</b>
+        }
+        <fin-chip-estado [tono]="entrada.cuota.tono">{{ entrada.cuota.estado }}</fin-chip-estado>
+      </span>
+    </button>
     } @case ('movimiento') {
     <button
       hlmBtn

@@ -1,10 +1,7 @@
 import type { ApiObligation } from '@core/api/obligations.api';
+import { OBLIGACION_SALDADA, abonosDeObligacion, capitalDeObligacion, cuotaDeObligacion } from '@core/compromisos';
 import { cuotaEnCurso } from '@core/modelo/mappers/movements.mapper';
 import { parseMoney } from '@core/utils/money';
-import { cuotaFija, enFraccion } from '@core/utils/tasas';
-
-const ASIENTO = { desembolso: 1, cargo: 2, pago: 4 } as const;
-const SALDADA = 2;
 
 export interface AbonoDeDeuda {
   fecha: string;
@@ -41,12 +38,9 @@ export interface Comportamiento {
 
 export function deudasDe(obligaciones: readonly ApiObligation[], hoy: string): DeudaConPersona[] {
   return obligaciones.map((o) => {
-    const asientos = o.entries ?? [];
-    const valor = asientos
-      .filter((a) => a.type === ASIENTO.desembolso || a.type === ASIENTO.cargo)
-      .reduce((total, a) => total + parseMoney(a.principalDelta), 0);
+    const valor = capitalDeObligacion(o);
     const totalCuotas = o.terms?.termMonths ?? null;
-    const abonos = asientos.filter((a) => a.type === ASIENTO.pago);
+    const abonos = abonosDeObligacion(o);
     return {
       id: o.id,
       personaId: o.counterparty.id,
@@ -57,7 +51,7 @@ export function deudasDe(obligaciones: readonly ApiObligation[], hoy: string): D
       valor,
       producto: o.terms?.product ?? null,
       tasaMensual: o.terms?.monthlyRate == null ? null : Math.round(o.terms.monthlyRate * 1e6) / 1e4,
-      cuota: totalCuotas ? Math.round(cuotaFija(valor, enFraccion(o.terms?.monthlyRate ?? 0), totalCuotas)) : null,
+      cuota: cuotaDeObligacion(o),
       cuotaActual: totalCuotas ? cuotaEnCurso(o.openedOn, totalCuotas, hoy) : null,
       totalCuotas,
       cuotasRestantes: totalCuotas ? Math.max(0, totalCuotas - abonos.length) : null,
@@ -67,7 +61,7 @@ export function deudasDe(obligaciones: readonly ApiObligation[], hoy: string): D
       abonos: abonos
         .map((a) => ({ fecha: a.date, monto: Math.abs(parseMoney(a.principalDelta)), nota: a.note?.trim() || null }))
         .sort((a, b) => b.fecha.localeCompare(a.fecha)),
-      saldada: o.status === SALDADA,
+      saldada: o.status === OBLIGACION_SALDADA,
       abiertaEl: o.openedOn,
     };
   });

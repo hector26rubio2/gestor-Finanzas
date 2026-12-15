@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { periodRange } from '@core/api/shared-api-types';
 import { I18nService } from '@core/i18n';
+import { CompromisosService, type Compromiso } from '@core/compromisos';
 import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES, FEATURES, MovementCommands, Movement, clasificar } from '@core/state';
 import { puedeReversar } from '@core/state/operacion/reverso';
@@ -17,6 +18,7 @@ import {
   rangosMensuales,
   variacion,
 } from '@shared/historia';
+import { PresentadorDeCompromisos } from '@shared/compromisos';
 import { MovementsBookService } from '@shared/movements';
 import { categoriasFrecuentes } from '@shared/movements/categorias-frecuentes';
 import { compactMoney } from '@shared/utils';
@@ -46,6 +48,8 @@ export function movementsKpiHintKey(kpi: MovementsKpi): string {
   return `movements.kpi.page.${kpi}.hint`;
 }
 
+const DIAS_DE_COMPROMISOS = 14;
+const DIAS_DE_COMPROMISOS_EN_ULTRA = 30;
 const DIAS_MAXIMOS_DEL_RESUMEN = 3650;
 const ID_DE_BUSQUEDA_MOVIL = 'busqueda-movil';
 const CATEGORIAS_EN_CHIPS = 6;
@@ -104,6 +108,20 @@ export class MovementsFachada {
   private readonly raiz = inject<ElementRef<HTMLElement>>(ElementRef, { optional: true });
   private readonly lista = inject(ListaYDetalleComponent, { optional: true });
   readonly orientacion = this.pantalla.orientacion;
+  readonly dispositivo = this.pantalla.dispositivo;
+  private readonly compromisos = inject(CompromisosService);
+  private readonly presentadorDeCompromisos = inject(PresentadorDeCompromisos);
+  readonly compromisosPendientes = computed(() => {
+    const dias = this.pantalla.dispositivo() === 'ultra' ? DIAS_DE_COMPROMISOS_EN_ULTRA : DIAS_DE_COMPROMISOS;
+    const cuenta = this.store.accountFilter();
+    const lista = this.compromisos
+      .proximos(dias)
+      .filter((compromiso) => cuenta === 'all' || compromiso.cuentaId === cuenta);
+    return this.presentadorDeCompromisos.presentarTodos(lista);
+  });
+  abrirCompromiso(compromiso: Compromiso): void {
+    this.presentadorDeCompromisos.abrir(compromiso);
+  }
   readonly P = P;
   readonly variacion = variacion;
 
@@ -290,6 +308,7 @@ export class MovementsFachada {
   private claveDelListado = this.claveActual();
 
   constructor() {
+    this.compromisos.solicitar();
     sincronizarConLaUrl('periodo', this.store.period, 'all', esPeriodoValido);
     sincronizarConLaUrl('cuenta', this.store.accountFilter, 'all', esCuentaValida);
     const parametros = toSignal(this.route.queryParamMap);

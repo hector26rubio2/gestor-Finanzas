@@ -21,6 +21,11 @@ import { CalendarFachada } from '../../calendar.fachada';
             <span class="grid min-w-0">
               <b class="font-medium break-words">{{ recurrente.name }}</b>
               <small class="text-muted-foreground">{{ fachada.frecuencia(recurrente) }}</small>
+              @if (fachada.proximaFechaDe(recurrente.id); as proxima) {
+                <small class="text-muted-foreground" data-slot="recurrente-proximo">{{
+                  fachada.i18n.t('compromisos.proximo', { date: fachada.fechaCorta(proxima) })
+                }}</small>
+              }
             </span>
             <span class="flex items-center gap-1">
               <b>{{ fachada.dinero(+recurrente.amount.amount, recurrente.amount.currency) }}</b>
