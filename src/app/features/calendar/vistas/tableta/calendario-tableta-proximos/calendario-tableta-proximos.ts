@@ -18,7 +18,7 @@ import { cifraDeCelda, proximosDias, resumenDelDia } from '../../../dominio/cale
             (click)="fachada.elegirDia(dia.iso)"
           >
             <span class="text-sm font-semibold first-letter:uppercase">{{ nombre(dia.iso) }}</span>
-            <span class="truncate text-xs font-medium text-warning">{{ dia.marcas.join(' · ') }}</span>
+            <span class="truncate text-xs font-medium text-foreground">{{ dia.marcas.join(' · ') }}</span>
             <span class="flex gap-2 text-[13px] font-semibold tabular-nums">
               @if (dia.ingresos) {
                 <span class="text-success">+{{ cifra(dia.ingresos) }}</span>
