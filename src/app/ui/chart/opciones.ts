@@ -1,3 +1,4 @@
+import { conAlfa } from './color';
 import type { ChartOption } from './chart';
 import type { ChartPalette } from './chart-theme';
 import {
@@ -244,8 +245,8 @@ const degradadoDeArea = (color: string) => ({
   x2: 0,
   y2: 1,
   colorStops: [
-    { offset: 0, color: `color-mix(in srgb, ${color} 24%, transparent)` },
-    { offset: 1, color: `color-mix(in srgb, ${color} 2%, transparent)` },
+    { offset: 0, color: conAlfa(color, 0.24) },
+    { offset: 1, color: conAlfa(color, 0.02) },
   ],
 });
 
