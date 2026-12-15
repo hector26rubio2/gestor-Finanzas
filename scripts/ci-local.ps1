@@ -54,7 +54,8 @@ foreach ($nombre in 'api','web','e2e') {
     if ($Modo -eq 'listar') { $opciones += '-l' }
     else {
       if ($Modo -eq 'validar') { $opciones += @('--validate','--strict') }
-      $yaml = [IO.File]::ReadAllText($flujo).Replace('Host=localhost;Port=5432','Host=postgres;Port=5432')
+      # El runner de act usa la red host y PostgreSQL publica el puerto 5432 en localhost.
+      $yaml = [IO.File]::ReadAllText($flujo)
       if ($nombre -eq 'e2e') {
         # Empaqueta el estado local versionado, sin .git, secretos ni dependencias.
         $tar = Join-Path $tmp 'api.tar'
