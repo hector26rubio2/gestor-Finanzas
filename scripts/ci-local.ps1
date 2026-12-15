@@ -8,10 +8,35 @@ $ErrorActionPreference = 'Stop'
 $web = (Resolve-Path "$PSScriptRoot/..").Path
 $act = Join-Path $web '../.tools/act-0.2.99/act.exe'
 if (!(Test-Path $act)) { $act = (Get-Command act -ErrorAction Stop).Source }
-if ($Modo -eq 'ejecutar') {
-  docker info --format '{{.OSType}}'
-  if ($LASTEXITCODE) { throw 'Inicia Docker Desktop con contenedores Linux y vuelve a ejecutar.' }
+function EsperarDockerLinux {
+  $desktop = Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe'
+  $limite = [DateTime]::UtcNow.AddSeconds(120)
+  $iniciando = $false
+  do {
+    $resultado = docker info --format '{{.OSType}}' 2>&1
+    if ($LASTEXITCODE -eq 0) {
+      if ($resultado -notcontains 'linux') { throw 'Selecciona contenedores Linux en Docker Desktop.' }
+      Write-Host 'Docker Linux disponible.'
+      return
+    }
+    if (!$iniciando) {
+      if ($env:DOCKER_HOST -and $env:DOCKER_HOST -notlike 'npipe:*') { throw "Docker no responde. $resultado" }
+      if (!(Test-Path $desktop)) { throw "Docker Desktop no encontrado. $resultado" }
+      if (!(Get-Process -Name 'Docker Desktop' -ErrorAction SilentlyContinue)) {
+        Write-Host 'Iniciando Docker Desktop...'
+        $proceso = Start-Process -FilePath $desktop -WindowStyle Hidden -PassThru
+      }
+      Write-Host 'Esperando el motor Linux hasta 120 segundos...'
+      $iniciando = $true
+    }
+    Start-Sleep -Seconds 3
+    if ($proceso -and $proceso.HasExited -and $proceso.ExitCode -ne 0 -and !(Get-Process -Name 'Docker Desktop' -ErrorAction SilentlyContinue)) {
+      throw "Docker Desktop no pudo iniciar (código $($proceso.ExitCode)). Revisa Docker Desktop desde tu sesión de Windows. $resultado"
+    }
+  } while ([DateTime]::UtcNow -lt $limite)
+  throw "Docker no respondió en 120 segundos. Comprueba el motor Linux y docker context ls. $resultado"
 }
+if ($Modo -eq 'ejecutar') { EsperarDockerLinux }
 $fallos = @()
 foreach ($nombre in 'api','web','e2e') {
   if ($Grupo -ne 'todo' -and $Grupo -ne $nombre -and !($Grupo -eq 'rapido' -and $nombre -ne 'e2e')) { continue }
