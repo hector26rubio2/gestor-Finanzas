@@ -46,7 +46,7 @@ foreach ($nombre in 'api','web','e2e') {
   $repo = if ($nombre -eq 'api') { (Resolve-Path $Api).Path } else { $web }
   $archivo = if ($nombre -eq 'e2e') { 'e2e.yml' } else { 'ci.yml' }
   $flujo = Join-Path $repo ".github/workflows/$archivo"
-  $opciones = @('workflow_dispatch','-P',"ubuntu-latest=$Imagen",'--secret-file','.act-empty-secrets','--env-file','.act-empty-env')
+  $opciones = @('workflow_dispatch','--rm','-P',"ubuntu-latest=$Imagen",'--secret-file','.act-empty-secrets','--env-file','.act-empty-env')
   $tmp = Join-Path ([IO.Path]::GetTempPath()) ("fin-act-"+[guid]::NewGuid())
   [void](New-Item -ItemType Directory -Path $tmp)
   Push-Location $repo
@@ -55,7 +55,7 @@ foreach ($nombre in 'api','web','e2e') {
     else {
       if ($Modo -eq 'validar') { $opciones += @('--validate','--strict') }
       # El runner de act usa la red host y PostgreSQL publica el puerto 5432 en localhost.
-      $yaml = [IO.File]::ReadAllText($flujo)
+      $yaml = [IO.File]::ReadAllText($flujo).Replace('--health-cmd "pg_isready', '--tmpfs /var/lib/postgresql --health-cmd "pg_isready')
       if ($nombre -eq 'e2e') {
         # Empaqueta el estado local versionado, sin .git, secretos ni dependencias.
         $tar = Join-Path $tmp 'api.tar'
@@ -67,7 +67,7 @@ foreach ($nombre in 'api','web','e2e') {
         $yaml = $yaml -replace $patron,"      - name: API local`n        run: mkdir api && tar -xf /tmp/api.tar -C api`n"
       }
       if ($nombre -ne 'api') {
-        $yaml = $yaml.Replace('      - name: Configurar pnpm', "      - name: Preparar Chrome`n        run: command -v google-chrome || (curl -fsSL https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o /tmp/chrome.deb && apt-get update && apt-get install -y /tmp/chrome.deb)`n      - name: Configurar pnpm")
+        $yaml = $yaml.Replace('      - name: Configurar pnpm', "      - name: Preparar Chrome`n        run: command -v google-chrome || (curl --retry 4 --retry-all-errors --speed-limit 1024 --speed-time 30 -C - -fsSL https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o /tmp/chrome.deb && apt-get update && apt-get install -y /tmp/chrome.deb)`n      - name: Configurar pnpm")
       }
       $flujo = Join-Path $tmp $archivo
       [IO.File]::WriteAllText($flujo,$yaml,[Text.UTF8Encoding]::new($false))
