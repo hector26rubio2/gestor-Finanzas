@@ -19,6 +19,9 @@ function EsperarDockerLinux {
       Write-Host 'Docker Linux disponible.'
       return
     }
+    if (($resultado -join ' ') -match 'permission denied while trying to connect|pipe.*access is denied') {
+      throw "La terminal no tiene permiso para acceder al motor Docker. $resultado"
+    }
     if (!$iniciando) {
       if ($env:DOCKER_HOST -and $env:DOCKER_HOST -notlike 'npipe:*') { throw "Docker no responde. $resultado" }
       if (!(Test-Path $desktop)) { throw "Docker Desktop no encontrado. $resultado" }
