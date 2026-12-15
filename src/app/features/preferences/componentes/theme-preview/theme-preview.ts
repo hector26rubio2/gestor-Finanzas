@@ -10,10 +10,10 @@ const BARRAS = [42, 68, 55, 80, 47, 90, 62];
 @Component({
   selector: 'fin-theme-preview',
   imports: [HlmButton, HlmBadge, IconComponent],
-  host: { class: 'block' },
+  host: { class: 'block h-full' },
   template: `
     <div
-      class="grid min-h-[340px] grid-cols-[132px_minmax(0,1fr)] overflow-hidden rounded-lg bg-background font-sans text-foreground max-[520px]:grid-cols-1"
+      class="grid h-full min-h-[340px] grid-cols-[132px_minmax(0,1fr)] overflow-hidden rounded-lg bg-background font-sans text-foreground max-[520px]:grid-cols-1"
       [style]="estilo()"
       role="img"
       [attr.aria-label]="i18n.t('preferences.preview.ariaLabel')"

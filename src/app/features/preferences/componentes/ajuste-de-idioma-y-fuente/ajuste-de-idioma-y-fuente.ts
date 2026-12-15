@@ -8,9 +8,9 @@ import { PreferencesFachada } from '../../preferences.fachada';
 @Component({
   selector: 'app-ajuste-de-idioma-y-fuente',
   imports: [HlmCard, FormsModule, FieldComponent, UiSelectComponent],
-  host: { class: 'block min-w-0', 'data-slot': 'ajuste-de-idioma-y-fuente' },
+  host: { class: 'block h-full min-w-0', 'data-slot': 'ajuste-de-idioma-y-fuente' },
   template: `
-    <article hlmCard class="gap-4 p-5">
+    <article hlmCard class="h-full justify-start gap-4 p-5">
       <header>
         <h2 class="text-base font-semibold">{{ fachada.i18n.t('preferences.typographyLanguage.title') }}</h2>
       </header>
