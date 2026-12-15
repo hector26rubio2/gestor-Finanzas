@@ -1,4 +1,5 @@
 import { HlmButton } from '@spartan-ng/helm/button';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { MovementsBookService } from '@shared/movements';
 import { HeaderActionsService } from '@shared/header-actions.service';
@@ -55,6 +56,7 @@ const paginasConAccionesEnCabecera: readonly string[] = [
     InvestmentValuationComponent,
     SinAccesoComponent,
     IconComponent,
+    NgTemplateOutlet,
   ],
   templateUrl: './workspace.html',
 })
@@ -121,6 +123,7 @@ export class WorkspaceComponent {
   }
 
   readonly puedeMarcarTodas = this.headerActions.puedeMarcarTodas;
+  readonly plantillaDePagina = this.headerActions.plantillaDePagina;
 
   readAll(): void {
     this.headerActions.readAll()?.();

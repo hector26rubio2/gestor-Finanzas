@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, TemplateRef, computed, effect, inject, signal } from '@angular/core';
 import type { IconName } from '@ui/icon/icon';
 
 export interface OpcionDeCabecera {
@@ -25,6 +25,7 @@ export class HeaderActionsService {
   readonly sinLeer = signal(0);
   readonly puedeMarcarTodas = computed(() => this.readAll() !== null && this.sinLeer() > 0);
   readonly accionMovil = signal<AccionDeCabecera | null>(null);
+  readonly plantillaDePagina = signal<TemplateRef<unknown> | null>(null);
 }
 
 export function ponerAccionDeCabecera(fuente: () => AccionDeCabecera | null): void {
