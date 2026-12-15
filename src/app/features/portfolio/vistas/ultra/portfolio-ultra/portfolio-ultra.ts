@@ -23,7 +23,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
       >
         <div
           data-responsive-charts
-          class="relative grid min-h-0 min-w-0 content-start gap-4 overflow-y-auto"
+          class="relative grid min-h-0 min-w-0 grid-rows-[auto_minmax(16rem,1fr)] gap-4 overflow-y-auto"
           data-slot="columna-de-graficas"
         >
           <fin-cartera-distribucion />

@@ -7,7 +7,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
 @Component({
   selector: 'fin-cartera-detalle',
   imports: [HlmButton, IconComponent],
-  host: { class: 'grid min-w-0 gap-3', 'data-slot': 'detalle-de-inversion' },
+  host: { class: 'grid min-w-0 gap-3 [&>section]:h-full', 'data-slot': 'detalle-de-inversion' },
   template: `
     @if (fachada.inversionElegida(); as inversion) {
       <header class="flex items-center gap-3 rounded-card border border-border bg-card p-3.5 shadow-card">
@@ -58,7 +58,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
         </div>
       </dl>
     } @else {
-      <section data-slot="resumen-de-cartera" class="grid gap-3">
+      <section data-slot="resumen-de-cartera" class="grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-3">
         <div class="rounded-card border border-border bg-card p-3.5 shadow-card">
           <h3 class="mb-2 text-sm font-bold">{{ fachada.i18n.t('portfolio.summary.top') }}</h3>
           <ul class="grid gap-1">
