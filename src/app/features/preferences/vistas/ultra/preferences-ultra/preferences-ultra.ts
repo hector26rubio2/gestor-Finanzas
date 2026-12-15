@@ -10,7 +10,7 @@ import { ThemeStudioComponent } from '../../../componentes/theme-studio/theme-st
   imports: [DetalleDeSeccionComponent, ListaDeSeccionesComponent, PerfilDeUsuarioComponent, ThemeStudioComponent],
   host: {
     class:
-      'grid h-full min-h-0 min-w-0 grid-cols-[16rem_minmax(0,36rem)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] items-stretch gap-6',
+      'grid h-full min-h-0 min-w-0 grid-cols-[16rem_minmax(0,1fr)_minmax(0,30rem)] grid-rows-[minmax(0,1fr)] items-stretch gap-6',
     'data-slot': 'preferencias-ultra',
   },
   template: `
@@ -23,7 +23,7 @@ import { ThemeStudioComponent } from '../../../componentes/theme-studio/theme-st
         (elegida)="fachada.seccion.set($event)"
       />
     </div>
-    <div class="relative min-h-0 min-w-0 overflow-y-auto" data-slot="columna-de-detalle">
+    <div class="@container relative min-h-0 min-w-0 overflow-y-auto" data-slot="columna-de-detalle">
       <app-detalle-de-seccion [seccion]="fachada.seccionVisibleEnUltra()" />
     </div>
     <section

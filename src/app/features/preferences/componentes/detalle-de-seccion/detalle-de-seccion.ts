@@ -26,7 +26,10 @@ import { SeccionDeTutorialComponent } from '../seccion-de-tutorial/seccion-de-tu
     SeccionDeTutorialComponent,
     ThemeStudioComponent,
   ],
-  host: { class: 'flex min-w-0 flex-col gap-4', 'data-slot': 'detalle-de-seccion' },
+  host: {
+    class: 'grid min-w-0 grid-cols-1 items-start gap-4 @3xl:grid-cols-2 @3xl:[&>*:only-child]:col-span-full',
+    'data-slot': 'detalle-de-seccion',
+  },
   template: `
     @switch (seccion()) {
       @case ('appearance') {

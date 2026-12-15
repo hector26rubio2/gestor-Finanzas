@@ -13,7 +13,7 @@ import { NotificacionesListaAgrupadaComponent } from '../../../componentes/notif
       class="grid h-full min-h-0 min-w-0 grid-cols-[15rem_minmax(0,1fr)_26rem] grid-rows-[minmax(0,1fr)] items-stretch gap-5 ultra:grid-cols-[17rem_minmax(0,1fr)_32rem]"
     >
       <aside
-        class="relative max-h-full self-start overflow-y-auto rounded-card bg-card p-3 shadow-card"
+        class="relative max-h-full self-stretch overflow-y-auto rounded-card bg-card p-3 shadow-card"
         data-slot="categorias-laterales"
         [attr.aria-label]="i18n.t('notifications.filter.label')"
       >
@@ -22,7 +22,7 @@ import { NotificacionesListaAgrupadaComponent } from '../../../componentes/notif
       <app-notificaciones-lista-agrupada class="relative -m-1 h-full min-h-0 overflow-y-auto p-1" />
       <section
         role="region"
-        class="relative max-h-full min-w-0 self-start overflow-y-auto rounded-card bg-card p-5 shadow-card"
+        class="relative max-h-full min-w-0 self-stretch overflow-y-auto rounded-card bg-card p-5 shadow-card"
         data-slot="lectura-persistente"
         [attr.aria-label]="i18n.t('notifications.tablet.reading')"
       >

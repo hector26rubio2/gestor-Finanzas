@@ -19,7 +19,7 @@ import { PerfilDeUsuarioComponent } from '../../../componentes/perfil-de-usuario
       <app-lista-de-secciones [marcarActiva]="true" [conChevron]="false" (elegida)="fachada.seccion.set($event)" />
     </div>
     <div
-      class="relative flex min-h-0 min-w-0 flex-col gap-5 overflow-y-auto"
+      class="@container relative flex min-h-0 min-w-0 flex-col gap-5 overflow-y-auto"
       data-slot="columna-de-detalle"
       [class.min-[1600px]:col-span-2]="fachada.seccion() !== 'appearance'"
     >
