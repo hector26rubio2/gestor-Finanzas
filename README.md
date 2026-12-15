@@ -76,3 +76,18 @@ src/app/
 
 - Diagramas de arquitectura: `docs/diagramas/index.html` (portal) y `docs/diagramas/README.md`.
 - Reglas para agentes (GitNexus, niveles de cambio, diagramas): `CLAUDE.md`.
+
+### CI local con act en Windows
+
+Desde la raíz del frontend, con PowerShell, act y Docker Desktop en modo Linux. El script busca act en el PATH o en la instalación portátil de la carpeta padre.
+
+```powershell
+./scripts/ci-local.ps1 listar
+./scripts/ci-local.ps1 validar
+./scripts/ci-local.ps1 ejecutar rapido
+./scripts/ci-local.ps1 ejecutar todo
+```
+
+También admite los grupos web, api y e2e. El modo rápido incluye la CI web y build-and-test de la API. El modo completo añade auditoría, construcción Docker y E2E. La validación comprueba los esquemas sin ejecutar pruebas. No se seleccionan despliegues ni CodeQL.
+
+Se espera el repositorio hermano v2-api-finanzas. Usa -Api con una ruta absoluta para cambiarlo. E2E empaqueta el último commit local de la API sin enviar cambios a GitHub. Los cambios pendientes de la API deben estar en un commit local para esta prueba. Las copias temporales usan el servicio postgres por nombre y preparan Chrome en Linux. La primera ejecución requiere acceso a Internet para descargar imágenes y dependencias. Ejecuta únicamente con código de confianza dado que la compilación Docker utiliza el motor local.
