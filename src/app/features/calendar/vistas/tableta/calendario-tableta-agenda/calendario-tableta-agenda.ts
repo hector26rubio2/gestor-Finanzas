@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { CompromisosListaComponent } from '@shared/compromisos';
 import { SegmentedComponent } from '@ui/segmented';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 import { CalendarFachada } from '../../../calendar.fachada';
@@ -8,6 +9,7 @@ import { RecurrentesDeCalendarioComponent } from '../../../componentes/recurrent
 @Component({
   selector: 'app-calendario-tableta-agenda',
   imports: [
+    CompromisosListaComponent,
     ObligacionesDeCalendarioComponent,
     RecurrentesDeCalendarioComponent,
     SegmentedComponent,
@@ -27,21 +29,18 @@ import { RecurrentesDeCalendarioComponent } from '../../../componentes/recurrent
     } @else {
       <section class="grid gap-2" data-slot="dia-elegido" [attr.aria-label]="fachada.tituloDelDiaElegido()">
         <h2 class="text-lg font-bold first-letter:uppercase">{{ fachada.tituloDelDiaElegido() }}</h2>
-        @if (fachada.tarjetasDelDiaElegido().length) {
-          <ul class="grid gap-1" data-slot="tarjetas-del-dia">
-            @for (marca of fachada.tarjetasDelDiaElegido(); track marca.tarjetaId + marca.tipo) {
-              <li class="flex min-h-11 items-center gap-2 rounded-lg bg-muted/60 px-3 text-base font-medium">
-                <span
-                  class="size-2.5 flex-none rounded-full"
-                  [class]="marca.tipo === 'corte' ? 'bg-warning' : 'bg-primary'"
-                  aria-hidden="true"
-                ></span>
-                <span class="min-w-0">{{ fachada.etiquetaDeTarjeta(marca) }}</span>
-              </li>
-            }
-          </ul>
+        @if (fachada.compromisosDelDiaElegido().length) {
+          <div class="grid gap-1" data-slot="compromisos-del-dia">
+            <h3 class="m-0 text-base font-semibold">{{ fachada.i18n.t('compromisos.dia.titulo') }}</h3>
+            <fin-compromisos-lista
+              [items]="fachada.compromisosDelDiaElegido()"
+              [mostrarFecha]="false"
+              [etiqueta]="fachada.i18n.t('compromisos.dia.titulo')"
+              (abrir)="fachada.inspeccionarCompromiso($event.compromiso)"
+            />
+          </div>
         }
-        @if (!fachada.movimientosDelDiaElegido().length) {
+        @if (!fachada.movimientosDelDiaElegido().length && !fachada.compromisosDelDiaElegido().length) {
           <p class="py-3 text-base text-muted-foreground" data-slot="dia-sin-movimientos">
             {{ fachada.i18n.t('calendar.panel.empty') }}
           </p>

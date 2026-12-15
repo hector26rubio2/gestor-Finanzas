@@ -6,6 +6,7 @@ import type { ApiInvestmentOperation, ApiSharedPurchase, ApiSettlement, ApiValua
 import { parseMoney } from '@core/utils';
 import { fechaDeReverso } from '@core/utils/dates';
 import { I18nService } from '@core/i18n';
+import { CompromisosService, type Compromiso } from '@core/compromisos';
 import { P } from '@core/modelo';
 import { permisoParaEditarCuenta } from '@features/account-form';
 import { PeopleStore } from '@features/people';
@@ -29,6 +30,7 @@ import {
   colorDeImporte,
   tipoDeMovimiento,
 } from '@shared/movements';
+import { PresentadorDeCompromisos } from '@shared/compromisos';
 import { SIN_DATO, variacionDeInversion } from '@shared/utils';
 
 import { Pantalla } from '@ui/pantalla';
@@ -71,6 +73,16 @@ export class InspectorFachada {
   readonly tipo = computed(() => this.store.inspector()?.type);
   readonly diaInspeccionado = computed(() => this.store.inspector()?.id ?? this.store.selectedCalendarDate());
   readonly movimientosDelDia = computed(() => this.store.dayMoves(this.diaInspeccionado()));
+  private readonly compromisos = inject(CompromisosService);
+  private readonly solicitudDeCompromisos = this.compromisos.solicitar();
+  private readonly presentadorDeCompromisos = inject(PresentadorDeCompromisos);
+  readonly compromisosDelDia = computed(() =>
+    this.presentadorDeCompromisos.presentarTodos(this.compromisos.delDia(this.diaInspeccionado())),
+  );
+  abrirCompromiso(compromiso: Compromiso): void {
+    if (compromiso.tipo === 'recurrente') this.presentadorDeCompromisos.abrir(compromiso);
+    else this.presentadorDeCompromisos.inspeccionar(compromiso);
+  }
 
   money(valor: number, moneda?: string): string {
     return this.store.money(valor, moneda);

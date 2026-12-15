@@ -1,3 +1,14 @@
+@if (f.compromisosDelDia().length) {
+<section class="mt-2 grid gap-1" data-slot="compromisos-del-dia">
+  <h3>{{ f.i18n.t('compromisos.dia.titulo') }}</h3>
+  <fin-compromisos-lista
+    [items]="f.compromisosDelDia()"
+    [mostrarFecha]="false"
+    [etiqueta]="f.i18n.t('compromisos.dia.titulo')"
+    (abrir)="f.abrirCompromiso($event.compromiso)"
+  />
+</section>
+}
 <section class="mt-2 grid gap-1" data-slot="movimientos-del-dia">
   <h3>{{ f.i18n.t('workspace.dayMovements.title') }}</h3>
   <ul class="divide-y divide-border">
@@ -16,8 +27,8 @@
         ><b class="flex-none tabular-nums">{{ f.money(movement.amount) }}</b>
       </button>
     </li>
-    } @empty {
+    } @empty { @if (!f.compromisosDelDia().length) {
     <li class="py-2 text-sm text-muted-foreground">{{ f.i18n.t('workspace.dayMovements.empty') }}</li>
-    }
+    } }
   </ul>
 </section>

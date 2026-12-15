@@ -20,6 +20,7 @@ export interface Compromiso {
   origenId: string;
   estado: EstadoDeCompromiso;
   ruta?: string;
+  personaId?: string;
 }
 
 export interface TarjetaDeCompromisos {
@@ -38,6 +39,10 @@ export interface EntradaDeCompromisos extends RangoDeFechas {
   recurrentes: readonly ApiRecurrence[];
   obligaciones: readonly ApiObligation[];
 }
+
+const RUTA_DE_CUENTAS = '/accounts';
+const RUTA_DE_PERSONAS = '/people';
+const RUTA_DEL_CALENDARIO = '/calendar';
 
 const PESO_DEL_ESTADO: Readonly<Record<EstadoDeCompromiso, number>> = {
   vencido: 0,
@@ -81,6 +86,7 @@ function deTarjetas(entrada: EntradaDeCompromisos): Compromiso[] {
         moneda: tarjeta.currency,
         cuentaId: item.tarjetaId,
         origenId: item.tarjetaId,
+        ruta: RUTA_DE_CUENTAS,
       };
       if (item.tipo === 'corte')
         return {
@@ -122,6 +128,7 @@ function deRecurrentes(entrada: EntradaDeCompromisos): Compromiso[] {
       moneda: item.amount.currency,
       cuentaId: cuentaDe(item.recurrence.id),
       origenId: item.recurrence.id,
+      ruta: RUTA_DEL_CALENDARIO,
       estado: estadoPorFecha(item.occurrence, entrada.hoy),
     }));
   const materializadas = entrada.recurrentes.flatMap((recurrente) =>
@@ -136,6 +143,7 @@ function deRecurrentes(entrada: EntradaDeCompromisos): Compromiso[] {
         moneda: recurrente.amount.currency,
         cuentaId: cuentaDe(recurrente.id),
         origenId: recurrente.id,
+        ruta: RUTA_DEL_CALENDARIO,
         estado: 'pagado',
       })),
   );
@@ -150,6 +158,8 @@ function deObligacion(obligacion: ApiObligation, entrada: EntradaDeCompromisos):
     moneda: obligacion.currency,
     cuentaId: null,
     origenId: obligacion.id,
+    ruta: RUTA_DE_PERSONAS,
+    personaId: obligacion.counterparty.id,
   };
   const total = obligacion.terms?.termMonths;
   if (!total) {

@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, computed, inject } from '@angular/core';
+import { DestroyRef, Injectable, Injector, computed, inject } from '@angular/core';
 import { ObligationsApi, RecurrencesApi } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
@@ -18,8 +18,7 @@ const DIAS_ADELANTE = 400;
 @Injectable({ providedIn: 'root' })
 export class CompromisosService {
   private readonly store = inject(AppStore);
-  private readonly recurrenciasApi = inject(RecurrencesApi);
-  private readonly obligacionesApi = inject(ObligationsApi);
+  private readonly inyector = inject(Injector);
   private readonly i18n = inject(I18nService);
 
   private readonly desde = addDaysToIso(this.store.hoy(), -DIAS_ATRAS);
@@ -27,15 +26,15 @@ export class CompromisosService {
 
   private readonly proyeccion = crearRecursoRemoto({
     permiso: P.calendario.ver,
-    cargar: () => this.recurrenciasApi.projectedCalendar(this.desde, this.hasta),
+    cargar: () => this.inyector.get(RecurrencesApi).projectedCalendar(this.desde, this.hasta),
   });
   private readonly recurrentes = crearRecursoRemoto({
     permiso: P.calendario.recurrencias.listar,
-    cargar: () => this.recurrenciasApi.recurrences(),
+    cargar: () => this.inyector.get(RecurrencesApi).recurrences(),
   });
   readonly obligaciones = crearRecursoRemoto({
     permiso: P.personas.obligaciones.listar,
-    cargar: () => this.obligacionesApi.obligations(),
+    cargar: () => this.inyector.get(ObligationsApi).obligations(),
   });
 
   private readonly tarjetas = computed<TarjetaDeCompromisos[]>(() =>

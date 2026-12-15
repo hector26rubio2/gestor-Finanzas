@@ -3541,4 +3541,6 @@ export default {
   'compromisos.estado.programado': 'Programado',
   'compromisos.estado.pagado': 'Pagado',
   'compromisos.estado.cerrado': 'Cerrado',
+  'compromisos.dia.titulo': 'Compromisos del día',
+  'compromisos.proximo': 'Próximo: {date}',
 } as const;
