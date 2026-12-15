@@ -1,5 +1,5 @@
 <article
-  class="flex flex-col gap-4 max-[599.98px]:h-auto max-[599.98px]:min-h-[calc(100dvh-100px)] max-[599.98px]:gap-3"
+  class="flex flex-col gap-4 [&>fin-lista-y-detalle>router-outlet+*]:min-h-0 [&>fin-lista-y-detalle>router-outlet+*]:flex-1 max-[599.98px]:h-auto max-[599.98px]:min-h-[calc(100dvh-100px)] max-[599.98px]:gap-3"
   [class]="
     page() === 'calendar' && !columnasFijas()
       ? 'min-h-[max(560px,calc(100dvh-72px-2rem))]'

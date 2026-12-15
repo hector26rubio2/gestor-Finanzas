@@ -7,7 +7,7 @@ import { CIFRA_OCULTA } from '@ui/tarjeta-destacada';
   selector: 'fin-inicio-tableta-saldo',
   imports: [IconComponent],
   host: {
-    class: 'relative block min-w-0 overflow-hidden rounded-card bg-hero p-6 text-white shadow-hero',
+    class: '@container relative block min-w-0 overflow-hidden rounded-card bg-hero p-6 text-white shadow-hero',
     'data-slot': 'saldo-tableta',
   },
   template: `
@@ -31,7 +31,8 @@ import { CIFRA_OCULTA } from '@ui/tarjeta-destacada';
     </div>
     <p
       data-slot="cifra-destacada"
-      class="relative mt-2 text-[clamp(2.25rem,5vw,3.25rem)] leading-none font-semibold tracking-tight whitespace-nowrap tabular-nums"
+      class="relative mt-2 text-[clamp(1.5rem,calc((100cqw-3rem)/(var(--cifras)*0.62)),3.25rem)] leading-none font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere]"
+      [style.--cifras]="cifraVisible().length"
     >
       {{ cifraVisible() }}
       @if (oculto()) {
