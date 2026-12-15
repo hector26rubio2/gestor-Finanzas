@@ -39,7 +39,7 @@ export interface GrupoDeMenuDeGrafica {
     HlmDropdownMenuTrigger,
     IconComponent,
   ],
-  host: { class: 'block min-w-0' },
+  host: { class: 'block min-w-0', '[class.h-full]': "height() === 'fill'" },
   template: `
     <div hlmCard class="h-full gap-0 p-4" [class.border-transparent]="plana()" [class.shadow-card]="plana()">
       <header class="flex items-start justify-between gap-2" [class.flex-wrap]="!menu()">
@@ -96,7 +96,13 @@ export interface GrupoDeMenuDeGrafica {
       @if (hasData()) {
         <fin-chart class="mt-2" [option]="option()" [height]="height()" [ariaLabel]="title()" />
       } @else {
-        <fin-grafica-fantasma class="mt-2" [tipo]="tipoEfectivo()" [mensaje]="empty()" [alto]="height()" />
+        <fin-grafica-fantasma
+          class="mt-2"
+          [class.flex-1]="height() === 'fill'"
+          [tipo]="tipoEfectivo()"
+          [mensaje]="empty()"
+          [alto]="altoFantasma()"
+        />
       }
     </div>
   `,
@@ -108,7 +114,11 @@ export class ChartCardComponent {
   readonly option = input.required<ChartOption>();
   readonly hasData = input(true);
   readonly empty = input('');
-  readonly height = input(200);
+  readonly height = input<number | 'fill'>(200);
+  protected readonly altoFantasma = computed(() => {
+    const alto = this.height();
+    return alto === 'fill' ? 200 : alto;
+  });
   readonly plana = input(false);
   readonly menu = input(false);
   readonly grupos = input<readonly GrupoDeMenuDeGrafica[]>([]);

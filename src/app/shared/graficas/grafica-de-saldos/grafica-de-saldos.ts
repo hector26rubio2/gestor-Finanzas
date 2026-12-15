@@ -5,7 +5,7 @@ import type { ChartOption } from '@ui/chart/chart';
 @Component({
   selector: 'fin-grafica-de-saldos',
   imports: [ChartCardComponent],
-  host: { 'data-slot': 'grafica-de-saldos', class: 'block min-w-0' },
+  host: { 'data-slot': 'grafica-de-saldos', class: 'block min-w-0', '[class.h-full]': "alto() === 'fill'" },
   template: `
     <fin-chart-card
       [title]="titulo()"
@@ -23,5 +23,5 @@ export class GraficaDeSaldosComponent {
   readonly opcion = input.required<ChartOption>();
   readonly conDatos = input(true);
   readonly vacio = input('');
-  readonly alto = input(200);
+  readonly alto = input<number | 'fill'>(200);
 }

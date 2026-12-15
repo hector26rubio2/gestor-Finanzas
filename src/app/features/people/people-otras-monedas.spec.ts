@@ -76,8 +76,8 @@ describe('Personas, deudas en otra moneda', () => {
   it('en la tabla la moneda de cada persona dice cuáles otras monedas tiene', async () => {
     const { fixture } = await montar(true);
 
-    const filas = [...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')].map((fila) =>
-      fila.textContent?.replace(/\s+/g, ' '),
+    const filas = [...(fixture.nativeElement as HTMLElement).querySelectorAll('[data-slot=fila-de-persona]')].map(
+      (fila) => fila.textContent?.replace(/\s+/g, ' '),
     );
     expect(filas.some((fila) => fila?.includes('Ana') && fila.includes('COP + USD'))).toBe(true);
   });

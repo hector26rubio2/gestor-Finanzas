@@ -131,15 +131,17 @@ describe('Personas por dispositivo', () => {
     expect(raiz.querySelectorAll('[aria-pressed="true"]')).toHaveLength(1);
   });
 
-  it('escritorio: tabla de personas, gráfica y ficha lateral', async () => {
+  it('escritorio: lista, ficha con gráfica y deudas con abonos en zonas', async () => {
     const { raiz, hay } = await montar('expandido', 'escritorio');
 
     expect(hay('personas-escritorio')).toBe(true);
-    expect(hay('tabla-de-personas')).toBe(true);
-    expect(hay('panel-lateral')).toBe(true);
+    expect(hay('lista-de-personas')).toBe(true);
+    expect(hay('panel-de-ficha')).toBe(true);
+    expect(hay('panel-de-historial')).toBe(true);
+    expect(hay('abonos-de-persona')).toBe(true);
     expect(hay('grafica-de-saldos')).toBe(true);
     expect(hay('ficha-de-persona')).toBe(true);
-    expect(raiz.querySelector('table')).not.toBeNull();
+    expect(raiz.querySelector('table')).toBeNull();
   });
 
   it('ultrawide: lista, ficha e historial a la vez', async () => {

@@ -14,13 +14,11 @@ describe('diseño de personas', () => {
 
   it('la lista móvil y la tabla de escritorio tienen composiciones propias', () => {
     expect(leer('vistas/movil/people-movil/people-movil.ts')).toContain('<fin-personas-lista');
-    expect(leer('vistas/movil/people-movil/people-movil.ts')).not.toContain('<fin-personas-tabla');
-    expect(leer('vistas/escritorio/people-escritorio/people-escritorio.ts')).toContain('<fin-personas-tabla');
+    expect(leer('vistas/escritorio/people-escritorio/people-escritorio.ts')).toContain('<fin-personas-en-zonas');
   });
 
   it('el resumen y la tabla son regiones con nombres distintos', () => {
     expect(leer('componentes/indicadores-de-personas/indicadores-de-personas.ts')).toContain('people.overview.title');
-    expect(leer('componentes/tabla-de-personas/tabla-de-personas.ts')).toContain('people.table.title');
   });
 
   it('la tabla respeta la vista elegida para no perder el filtro', () => {
