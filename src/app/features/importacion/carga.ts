@@ -1,3 +1,4 @@
+import { ApiObligation, OBLIGATION_DIRECTION } from '@core/api/obligations.api';
 import { Component, inject, signal, computed, effect, DestroyRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -9,6 +10,10 @@ import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import { Campo, Fila, Modo, Lote, Plan, leer, unir, valor } from './borrador';
 
 const nombres: Record<string, string> = {
+  purchaseRef: 'Compra compartida a la que corresponde el cargo',
+  shares: 'Reparto por personas',
+  capitalPagado: 'Abono a capital',
+  interesesPagados: 'Intereses pagados',
   people: 'Personas',
   cards: 'Tarjetas',
   accounts: 'Cuentas',
@@ -58,12 +63,19 @@ const nombres: Record<string, string> = {
   interval: 'Intervalo',
   start: 'Inicio',
   end: 'Fin',
-  installments: 'Cuotas',
+  installments: 'Cuotas totales',
+  paidInstallments: 'Cuotas pagadas al corte (no genera pagos)',
   isActive: 'Activo',
   institution: 'Entidad',
   lastFour: 'Últimos cuatro dígitos',
 };
-@Component({ selector: 'fin-carga', imports: [FormsModule], templateUrl: './carga.html', styleUrl: './carga.css' })
+@Component({
+  selector: 'fin-carga',
+  host: { 'data-page': 'import' },
+  imports: [FormsModule],
+  templateUrl: './carga.html',
+  styleUrl: './carga.css',
+})
 export class CargaComponent {
   private api = inject(API_TRANSPORT);
   private store = inject(AppStore);
@@ -88,7 +100,15 @@ export class CargaComponent {
   esquema = signal<Record<string, Campo>>({});
   tipos = computed(() => Object.keys(this.esquema()).filter((k) => this.esquema()[k].items?.properties));
   tipo = 'people';
-  campos = () => this.esquema()[this.tipo]?.items?.properties ?? {};
+  campos = (): Record<string, Campo> => {
+    const campos = this.esquema()[this.tipo]?.items?.properties ?? {};
+    return this.tipo === 'movements' &&
+      this.modo === 'manual' &&
+      this.fila['kind'] === 'LoanRepayment' &&
+      this.fila['obligationRef']?.startsWith('vinculo:')
+      ? { ...campos, capitalPagado: { type: 'string' }, interesesPagados: { type: 'string' } }
+      : campos;
+  };
   keys = Object.keys;
   entries = Object.entries;
   nombre = (k: string) => nombres[k] ?? k;
@@ -116,11 +136,26 @@ export class CargaComponent {
   pagina = signal(0);
   registros = computed(() => this.plan()?.registros.filter((r) => !this.filtro() || r.estado === this.filtro()) ?? []);
   filas = computed(() => this.registros().slice(100 * this.pagina(), 100 * (this.pagina() + 1)));
+  readonly deudas = signal<readonly ApiObligation[]>([]);
   readonly existentes = computed<Partial<Record<string, Fila[]>>>(() => {
     if (!this.disponibles().some((m) => m.id === 'manual')) return {};
     const datos = this.store.data();
     const base = (p: { id: string; name: string }) => ({ ref: 'vinculo:' + p.id, name: p.name });
     return {
+      obligations:
+        this.caps.allows(P.personas.obligaciones.listar) && this.caps.allows(P.personas.ver)
+          ? this.deudas()
+              .filter((d) => d.description && datos.people.some((p) => p.id === d.counterparty.id))
+              .map((d) => ({
+                ref: 'vinculo:' + d.id,
+                name: d.description,
+                currency: d.currency,
+                openedOn: d.openedOn,
+                direction: d.direction === OBLIGATION_DIRECTION.payable ? 'Payable' : 'Receivable',
+                counterpartyRef: 'vinculo:' + d.counterparty.id,
+                principal: '0',
+              }))
+          : [],
       people: this.caps.allows(P.personas.ver) ? datos.people.map(base) : [],
       categories: this.caps.allows(P.cuentas.categorias.listar)
         ? this.store.categories().map((c) => ({ ...base(c), type: c.type === 1 ? 'Income' : 'Expense' }))
@@ -146,24 +181,56 @@ export class CargaComponent {
   });
 
   private vincular(doc: Fila): void {
+    const incluir = (destino: string, ref: unknown) => {
+      if (typeof ref !== 'string' || !ref.startsWith('vinculo:')) return;
+      const lista = (doc[destino] ?? []) as Fila[];
+      if (lista.some((r) => r['ref'] === ref)) return;
+      const registro = this.existentes()[destino]?.find((r) => r['ref'] === ref);
+      if (!registro) throw Error('El registro seleccionado ya no está disponible.');
+      doc[destino] = [...lista, { ...registro }];
+      if (destino === 'obligations') incluir('people', registro['counterpartyRef']);
+    };
     for (const [tipo, filas] of Object.entries(doc)) {
       if (!Array.isArray(filas)) continue;
       for (const [k, c] of Object.entries(this.esquema()[tipo]?.items?.properties ?? {})) {
         const destino = c['x-ref'];
-        if (!destino) continue;
         for (const fila of filas) {
-          const ref = fila[k];
-          if (typeof ref !== 'string' || !ref.startsWith('vinculo:')) continue;
-          const lista = (doc[destino] ?? []) as Fila[];
-          if (lista.some((r) => r['ref'] === ref)) continue;
-          const registro = this.existentes()[destino]?.find((r) => r['ref'] === ref);
-          if (!registro) throw Error('El registro seleccionado ya no está disponible.');
-          doc[destino] = [...lista, registro];
+          if (destino) incluir(destino, fila[k]);
+          if (k === 'shares' && Array.isArray(fila[k]))
+            for (const parte of fila[k]) incluir('people', parte?.counterpartyRef);
         }
       }
     }
   }
 
+  private prepararPagos(doc: Fila) {
+    const movimientos = (doc['movements'] ?? []) as Fila[];
+    const deudas = (doc['obligations'] ?? []) as Fila[];
+    for (const [i, m] of movimientos.entries()) {
+      if (m['capitalPagado'] == null && m['interesesPagados'] == null) continue;
+      const deuda = deudas.find((d) => d['ref'] === m['obligationRef']);
+      const capital = String(m['capitalPagado'] ?? '');
+      const intereses = String(m['interesesPagados'] ?? '');
+      if (!deuda || m['kind'] !== 'LoanRepayment' || ![capital, intereses].every((v) => /^\d+(?:\.\d+)?$/.test(v)))
+        throw Error('Indica capital e intereses por separado. Si no hubo intereses escribe 0.');
+      const asiento = {
+        ref: 'abono-' + i,
+        type: 'Payment',
+        date: m['date'],
+        principalDelta: '-' + capital,
+        interestDelta: '-' + intereses,
+        movementRef: m['ref'],
+      };
+      const indice = deudas.indexOf(deuda);
+      deudas[indice] = { ...deuda, entries: [...((deuda['entries'] ?? []) as Fila[]), asiento] };
+      const pago = { ...m, counterpartyRef: deuda['counterpartyRef'] } as Fila;
+      delete pago['capitalPagado'];
+      delete pago['interesesPagados'];
+      movimientos[i] = pago;
+    }
+  }
+
+  // Las sugerencias de la organización no dependen del permiso de previsualizar el archivo.
   referencias(destino: string): Fila[] {
     if (!this.preview()) return this.existentes()[destino] ?? [];
     const [tipo, sub] = destino.split('.');
@@ -214,7 +281,22 @@ export class CargaComponent {
     this.mensaje.set('');
     try {
       const s = await firstValueFrom(this.api.request<Campo>({ method: 'GET', path: API_ROUTES.meImport + '/schema' }));
+      if (!this.acceso() || this.destroy.destroyed) return;
       this.esquema.set(s.properties ?? {});
+      if (
+        this.caps.allows(P.importacion.manual) &&
+        this.caps.allows(P.personas.ver) &&
+        this.caps.allows(P.personas.obligaciones.listar)
+      ) {
+        try {
+          const deudas = await firstValueFrom(
+            this.api.request<readonly ApiObligation[]>({ method: 'GET', path: API_ROUTES.obligations }),
+          );
+          if (this.acceso() && !this.destroy.destroyed) this.deudas.set(deudas);
+        } catch {
+          this.mensaje.set('No se pudieron consultar las deudas existentes.');
+        }
+      }
     } catch {
       this.mensaje.set('No se pudo consultar el formato de carga.');
     }
@@ -227,7 +309,10 @@ export class CargaComponent {
   }
   actualizar(lotes: Lote[]) {
     const doc = lotes.length ? unir(lotes, this.tipos()) : {};
-    if (lotes.some((l) => l.modo === 'manual')) this.vincular(doc);
+    if (lotes.some((l) => l.modo === 'manual')) {
+      this.vincular(doc);
+      this.prepararPagos(doc);
+    }
     this.plan.set(null);
     this.pagina.set(0);
     this.filtro.set('');
@@ -266,9 +351,11 @@ export class CargaComponent {
       if (this.modo === 'manual') {
         const fila = Object.fromEntries(
           Object.entries(this.fila)
-            .filter(([, v]) => v?.trim())
+            .filter(([k, v]) => v?.trim() && Object.hasOwn(this.campos(), k))
             .map(([k, v]) => [k, valor(v.trim(), this.campos()[k])]),
         );
+        if ('capitalPagado' in this.campos() && (!fila['capitalPagado'] || !fila['interesesPagados']))
+          throw Error('Indica capital e intereses. Usa 0 cuando corresponda.');
         const datos = { schemaVersion: 1, [this.tipo]: [fila] };
         const i = this.editando();
         if (i === null) this.agregar('manual', datos);

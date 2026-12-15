@@ -3,7 +3,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright-core';
-import { simularApi } from './api-simulada.mjs';
+import { CON_IMPORTACION, simularApi } from './api-simulada.mjs';
 
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -21,7 +21,8 @@ const rutas = [
   'reports',
   'notifications',
   'settings',
-  'settings?section=budgets',
+  'settings?section=categories',
+  'import',
   'admin',
 ];
 
@@ -47,12 +48,15 @@ async function isReady() {
 async function ensureServer() {
   if (await isReady()) return console.log(`Reusing server at ${baseUrl}`);
   console.log(`Starting Angular server at ${baseUrl}`);
-  server = spawn(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', ['start'], {
-    stdio: ['ignore', 'pipe', 'pipe'],
-    windowsHide: true,
-    shell: true,
-    detached: process.platform !== 'win32',
-  });
+  server = spawn(
+    process.execPath,
+    ['node_modules/@angular/cli/bin/ng.js', 'serve', '--port', new URL(baseUrl).port || '4300'],
+    {
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+      detached: process.platform !== 'win32',
+    },
+  );
   let salida = '';
   server.stdout.on('data', (chunk) => (salida += chunk));
   server.stderr.on('data', (chunk) => (salida += chunk));
@@ -67,8 +71,7 @@ async function ensureServer() {
 
 function stopServer() {
   if (!server?.pid) return;
-  if (process.platform === 'win32')
-    spawnSync('taskkill', ['/pid', String(server.pid), '/t', '/f'], { windowsHide: true, stdio: 'ignore' });
+  if (process.platform === 'win32') server.kill('SIGTERM');
   else
     try {
       process.kill(-server.pid, 'SIGTERM');
@@ -116,7 +119,7 @@ async function revisarEscenario(browser, escenario) {
     viewport: escenario.viewport,
     colorScheme: escenario.colorScheme,
   });
-  await simularApi(context);
+  await simularApi(context, { funcionalidades: CON_IMPORTACION });
   const page = await context.newPage();
   const fallos = [];
   try {

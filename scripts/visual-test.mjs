@@ -3,7 +3,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-import { simularApi, TODOS_LOS_PERMISOS } from './api-simulada.mjs';
+import { CON_IMPORTACION, simularApi, TODOS_LOS_PERMISOS } from './api-simulada.mjs';
 
 const webRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const artifacts = join(webRoot, 'artifacts');
@@ -21,7 +21,8 @@ const routes = [
   'notifications',
   'admin',
   'settings',
-  'settings?section=budgets',
+  'settings?section=categories',
+  'import',
 ];
 const viewports = [
   { width: 360, height: 780 },
@@ -56,13 +57,16 @@ async function ensureServer() {
     return;
   }
   console.log(`Starting Angular server at ${baseUrl}`);
-  server = spawn(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', ['start'], {
-    cwd: webRoot,
-    stdio: ['ignore', 'pipe', 'pipe'],
-    windowsHide: true,
-    shell: true,
-    detached: process.platform !== 'win32',
-  });
+  server = spawn(
+    process.execPath,
+    ['node_modules/@angular/cli/bin/ng.js', 'serve', '--port', new URL(baseUrl).port || '4300'],
+    {
+      cwd: webRoot,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+      detached: process.platform !== 'win32',
+    },
+  );
   let output = '';
   server.stdout.on('data', (chunk) => (output += chunk));
   server.stderr.on('data', (chunk) => (output += chunk));
@@ -78,7 +82,7 @@ async function ensureServer() {
 function stopServer() {
   if (!server?.pid) return;
   if (process.platform === 'win32') {
-    spawnSync('taskkill', ['/pid', String(server.pid), '/t', '/f'], { windowsHide: true, stdio: 'ignore' });
+    server.kill('SIGTERM');
   } else {
     try {
       process.kill(-server.pid, 'SIGTERM');
@@ -260,6 +264,7 @@ async function testViewport(browser, viewport) {
   const context = await browser.newContext({ locale: 'es-CO', viewport, colorScheme: 'light' });
   const page = await context.newPage();
   await simularApi(context, {
+    funcionalidades: CON_IMPORTACION,
     permisos: [...new Set([...TODOS_LOS_PERMISOS, 'administracion.ver', 'administracion.usuarios.listar'])],
   });
   const consoleErrors = [];

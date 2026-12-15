@@ -6,6 +6,7 @@ export const API_SIMULADA = 'http://api.invalido.local';
 
 const clases = fixture('movement-kinds');
 const banderas = fixture('feature-flags');
+export const CON_IMPORTACION = banderas.map((f) => (f.key === 'import' ? { ...f, isEnabled: true } : f));
 export const TODOS_LOS_PERMISOS = fixture('permisos');
 
 const ahora = '2026-01-01T00:00:00Z';
@@ -381,7 +382,27 @@ export async function simularApi(
       return;
     }
   });
+  if (process.env.UI_TEST_OFFLINE_FONTS === '1')
+    await context.route('https://fonts.googleapis.com/**', (route) =>
+      route.fulfill({ contentType: 'text/css', body: '' }),
+    );
   await context.route('**/api/v1/**', (route) => route.fulfill(json([])));
+  await context.route('**/api/v1/me/import/schema*', (route) =>
+    route.fulfill(
+      json({
+        properties: {
+          people: {
+            items: { required: ['ref', 'name'], properties: { ref: { type: 'string' }, name: { type: 'string' } } },
+          },
+          movements: {
+            items: {
+              properties: { ref: { type: 'string' }, paidInstallments: { type: 'integer' }, shares: { type: 'array' } },
+            },
+          },
+        },
+      }),
+    ),
+  );
   await context.route('**/config.js', (route) =>
     route.fulfill({
       status: 200,

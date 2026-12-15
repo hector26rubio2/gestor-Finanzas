@@ -490,6 +490,7 @@ function operarTarjetaPrestada(
   return exito({
     via: 'tarjetaPrestada',
     cuerpo: {
+      ...enlaceCategoria(intencion.categoria, env),
       date: intencion.fecha,
       direction: OBLIGATION_DIRECTION.payable,
       counterparty: prestamista.id,

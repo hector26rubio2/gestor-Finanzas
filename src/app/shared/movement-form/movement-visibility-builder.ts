@@ -64,7 +64,7 @@ export class MovementVisibilityBuilder {
 
   withCategory(): this {
     return this.set({
-      showCategory: !!this.kind && this.operationType !== 'borrowedCard',
+      showCategory: !!this.kind,
     });
   }
 

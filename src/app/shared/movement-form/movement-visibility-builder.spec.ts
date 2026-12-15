@@ -26,11 +26,11 @@ describe('MovementVisibilityBuilder', () => {
     }
   });
 
-  it('una compra con tarjeta prestada pide la persona y no pide cuenta propia, categoría ni cuotas', () => {
+  it('una compra con tarjeta prestada pide la persona y no pide cuenta propia ni cuotas, pero admite categoría', () => {
     const visible = new MovementVisibilityBuilder('expense', undefined, false, 'borrowedCard').withAll().build();
     expect(visible.showAccount).toBe(false);
     expect(visible.counterparty).toBe('person');
-    expect(visible.showCategory).toBe(false);
+    expect(visible.showCategory).toBe(true);
     expect(visible.showInstallments).toBe(false);
     expect(visible.showAttribution).toBe(false);
     expect(visible.showLoanTerms).toBe(true);

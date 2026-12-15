@@ -49,7 +49,7 @@ const tasaMensualDeTarjeta = (tarjeta: Account): number =>
 const cuotasRestantesDeTarjeta = (tarjeta: Account, movimientos: readonly Movement[]): number => {
   const restantes = movimientos
     .filter((m) => m.accountId === tarjeta.id && m.installmentTotal && m.installmentTotal > 1)
-    .map((m) => (m.installmentTotal ?? 0) - (m.installmentCurrent ?? 1) + 1);
+    .map((m) => (m.installmentTotal ?? 0) - (m.paidInstallments ?? (m.installmentCurrent ?? 1) - 1));
   return restantes.length ? Math.max(1, ...restantes) : CUOTAS_SUPUESTAS;
 };
 

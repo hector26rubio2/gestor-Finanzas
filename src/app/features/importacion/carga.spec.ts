@@ -64,6 +64,62 @@ describe('Carga histórica', () => {
     expect(c.doc()['people']).toEqual([{ name: 'Ana', ref: 'vinculo:abc' }]);
     expect(c.referencias('movements')).toEqual([]);
   });
+  it('incluye los responsables vinculados de un reparto una sola vez', async () => {
+    const { c } = await montar([p.ver, p.manual, P.personas.ver]);
+    c.esquema.set({
+      people: { items: { properties: {} } },
+      movements: { items: { properties: { shares: { type: 'array' } } } },
+    });
+    const shares = [{ ref: 'p1', counterpartyRef: 'vinculo:abc', percent: 40 }];
+    c.actualizar([
+      {
+        modo: 'manual',
+        datos: {
+          schemaVersion: 1,
+          movements: [
+            { ref: 'm1', shares },
+            { ref: 'm2', shares },
+          ],
+        },
+      },
+    ]);
+    expect(c.doc()['people']).toEqual([{ name: 'Ana', ref: 'vinculo:abc' }]);
+  });
+  it('prepara el abono a una deuda vinculada sin modificar los importes del lote', async () => {
+    const { c } = await montar([p.ver, p.manual, P.personas.ver, P.personas.obligaciones.listar]);
+    c.esquema.set({
+      people: { items: { properties: {} } },
+      obligations: { items: { properties: {} } },
+      movements: { items: { properties: { obligationRef: { 'x-ref': 'obligations' } } } },
+    });
+    c.deudas.set([
+      {
+        id: 'deuda',
+        description: 'Préstamo',
+        currency: 'COP',
+        openedOn: '2026-01-01',
+        counterparty: { id: 'abc', name: 'Ana' },
+        direction: 2,
+        dueOn: null,
+        status: 1,
+        interestPolicies: [],
+        totalOutstanding: { currency: 'COP', amount: '300' },
+      },
+    ]);
+    const pago = {
+      kind: 'LoanRepayment',
+      ref: 'm1',
+      date: '2026-03-01',
+      obligationRef: 'vinculo:deuda',
+      capitalPagado: '45',
+      interesesPagados: '5',
+    };
+    c.actualizar([{ modo: 'manual', datos: { schemaVersion: 1, movements: [pago] } }]);
+    expect(c.doc()['obligations']).toMatchObject([
+      { entries: [{ movementRef: 'm1', principalDelta: '-45', interestDelta: '-5' }] },
+    ]);
+    expect(pago.capitalPagado).toBe('45');
+  });
   it('con bandera apagada no solicita datos aunque tenga todos los permisos', async () => {
     const { request, c } = await montar(Object.values(p), false);
     expect(request).not.toHaveBeenCalled();

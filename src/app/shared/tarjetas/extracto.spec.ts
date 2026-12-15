@@ -16,6 +16,11 @@ const mov = (parcial: Partial<Movement>): Movement => ({
 });
 
 describe('extracto de tarjeta', () => {
+  it('no descuenta dos veces las cuotas declaradas y pagadas en el historial', () => {
+    const compra = mov({ amount: -1200000, installmentTotal: 12, paidInstallments: 5 });
+    expect(comprasPendientes([compra, mov({ kind: 'income', amount: 500000 })])[0].pendiente).toBe(700000);
+    expect(comprasPendientes([{ ...compra, paidInstallments: 12 }])).toEqual([]);
+  });
   it('deja pendiente solo las cuotas que faltan y descuenta los pagos según la prioridad', () => {
     const compras = comprasPendientes([
       mov({ id: 'tv', date: '2026-06-10', amount: -1_200_000, installmentTotal: 12, installmentCurrent: 4 }),

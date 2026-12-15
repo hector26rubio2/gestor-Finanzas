@@ -3,7 +3,7 @@
   overflow: auto;
   min-width: 0;
   flex: 1;
-  color: var(--foreground);
+  color: var(--text);
   font-size: 0.875rem;
 }
 .layout,
@@ -27,8 +27,8 @@ label {
 }
 section,
 aside {
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: var(--surface);
+  border: 1px solid var(--line);
   padding: clamp(1rem, 2vw, 1.6rem);
   border-radius: 1.1rem;
   overflow-wrap: anywhere;
@@ -47,10 +47,10 @@ label {
 }
 p,
 small {
-  color: var(--muted-foreground);
+  color: var(--muted);
 }
 [role='alert'] {
-  color: var(--destructive);
+  color: var(--danger);
 }
 .bar {
   display: flex;
@@ -66,10 +66,10 @@ input,
 textarea,
 strong,
 .file {
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 0.7rem;
   padding: 0.7rem;
-  background: var(--background);
+  background: var(--bg);
   min-width: 0;
   max-width: 100%;
 }
@@ -79,12 +79,13 @@ summary {
 }
 button:hover,
 strong {
-  background: var(--accent);
+  color: var(--text);
+  background: var(--accent-soft);
 }
 button[aria-pressed='true'],
 .primary {
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--accent);
+  color: var(--accent-contrast);
 }
 button:disabled {
   opacity: 0.5;
@@ -110,6 +111,22 @@ button:disabled {
 }
 .full {
   grid-column: 1/-1;
+}
+@media (min-width: 760px) and (max-width: 1049px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 32%);
+  }
+  .fields {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+}
+@media (min-width: 760px) {
+  aside {
+    position: sticky;
+    top: 0;
+    max-height: calc(100dvh - 8rem);
+    overflow: auto;
+  }
 }
 @media (min-width: 1050px) {
   .layout {

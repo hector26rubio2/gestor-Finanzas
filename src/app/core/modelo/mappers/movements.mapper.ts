@@ -53,7 +53,15 @@ export function toMovement(
     exchangeRate: parseRate(source.amount.rate),
     exchangeRateExact: source.amount.rate,
     ...(source.installments
-      ? { installmentTotal: source.installments, installmentCurrent: cuotaEnCurso(source.date, source.installments) }
+      ? {
+          installmentTotal: source.installments,
+          ...(source.paidInstallments != null
+            ? {
+                paidInstallments: source.paidInstallments,
+                installmentCurrent: Math.min(source.installments, source.paidInstallments + 1),
+              }
+            : { installmentCurrent: cuotaEnCurso(source.date, source.installments) }),
+        }
       : opciones.plazoMeses
         ? { installmentTotal: opciones.plazoMeses, installmentCurrent: 1 }
         : {}),

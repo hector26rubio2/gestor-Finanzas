@@ -31,7 +31,7 @@ export function longestInstallmentDebt(movements: readonly Movement[]): LongestI
     .map((movement) => ({
       description: movement.description,
       total: movement.installmentTotal!,
-      remaining: movement.installmentTotal! - movement.installmentCurrent!,
+      remaining: movement.installmentTotal! - (movement.paidInstallments ?? movement.installmentCurrent!),
     }))
     .filter((debt) => debt.remaining > 0)
     .sort((a, b) => b.remaining - a.remaining);

@@ -18,6 +18,7 @@ export interface Movement {
   recurring?: boolean;
   recurrence?: 'weekly' | 'monthly' | 'yearly';
   installmentCurrent?: number;
+  paidInstallments?: number;
   installmentTotal?: number;
   purchaseApr?: number;
   cardBucket?: number;

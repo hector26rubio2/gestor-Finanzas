@@ -47,7 +47,8 @@ export function comprasPendientes(
   );
   const brutas = cargos.map((m) => {
     const cuotas = Math.max(1, m.installmentTotal ?? 1);
-    const cuotaActual = Math.min(cuotas, Math.max(1, m.installmentCurrent ?? 1));
+    const cuotaActual =
+      m.paidInstallments != null ? m.paidInstallments + 1 : Math.min(cuotas, Math.max(1, m.installmentCurrent ?? 1));
     const monto = Math.abs(m.amount);
     const concepto = conceptoDeCompra({
       kind: m.kind,

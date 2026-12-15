@@ -306,7 +306,6 @@ export class MovementFormFachada {
     if (value !== 'normal') this.model.partes = undefined;
     if (value !== 'transfer' && value !== 'advance') this.model.targetId = '';
     if (value !== 'normal') this.model.recurring = 'false';
-    if (value === 'borrowedCard') this.model.category = '';
     if (value !== 'normal') this.model.person = '';
     if (value === 'normal' || value === 'transfer' || value === 'advance') this.model.counterpartyId = '';
     if (!this.cuentaAdmitida(this.store.account(this.model.accountId)?.type)) this.model.accountId = '';

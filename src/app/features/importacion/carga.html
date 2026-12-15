@@ -21,20 +21,34 @@
           }
         </select></label
       >
-      @if(modo==='manual'){
+      @if(modo==='manual'){ @if(tipo==='movements'){
+      <p>
+        En compras a cuotas indica el plazo total y las cuotas ya pagadas. Registra los pagos reales por separado para
+        conciliar el saldo. Para abonar a una deuda elige LoanRepayment y selecciona la deuda existente.
+      </p>
+      }
       <form #form="ngForm" (ngSubmit)="form.valid && agregarEntrada()">
         <div class="fields">
           @for(k of keys(campos());track tipo+k){ @let c=campos()[k]; @let
           requerido=esquema()[tipo].items?.required?.includes(k)??false;
-          <label
-            >{{nombre(k)}} {{requerido?'*':''}} @if(c.enum||c.type==='boolean'){
+          <label [class.full]="c.type==='array'"
+            >{{nombre(k)}} {{requerido?'*':''}} @if(k==='purchaseRef'){<small
+              >Para intereses (CardInterest), seguros o comisiones (CardFee), indica la referencia de la compra
+              repartida del documento.</small
+            >} @if(c.enum||c.type==='boolean'){
             <select [name]="k" [(ngModel)]="fila[k]" [required]="requerido">
               <option value="">Elegir</option>
               @for(v of c.enum??['true','false'];track v){
               <option [value]="v">{{v}}</option>
               }
             </select>
-            }@else if(c.type==='array'){
+            }@else if(c.type==='array'){ @if(k==='shares'){
+            <small
+              >Solo para compras de tarjeta. Usa una referencia única por parte y porcentajes de 0,01 a 100. El resto
+              corresponde al titular.</small
+            >
+            <code>{{ '[{"ref":"parte1","counterpartyRef":"ana","percent":40}]' }}</code>
+            }
             <textarea [name]="k" [(ngModel)]="fila[k]" placeholder="Lista JSON [ ]"></textarea>
             }@else{
             <input
@@ -48,7 +62,7 @@
             @if(c['x-ref']){
             <datalist [id]="'refs-'+k">
               @for(r of referencias(c['x-ref']!);track $index){
-              <option [value]="r['ref']">{{r['name']}} {{r['currency'] ?? ''}}</option>
+              <option [value]="r['ref']">{{r['name']}} {{r['currency'] ?? ''}} {{r['openedOn'] ?? ''}}</option>
               }
             </datalist>
             } }
