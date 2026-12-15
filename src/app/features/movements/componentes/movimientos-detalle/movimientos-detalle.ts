@@ -132,6 +132,12 @@ export class MovimientosDetalleComponent {
     const filas: (readonly [string, string])[] = [
       [t('workspace.inspector.facts.date'), fecha],
       [t('workspace.inspector.facts.account'), this.f.cuentaDe(m)],
+      [t('workspace.inspector.facts.product'), this.f.productoDe(m)],
+      [
+        t('workspace.inspector.facts.nature'),
+        t(m.amount < 0 ? 'movements.column.effect.debit' : 'movements.column.effect.credit'),
+      ],
+      [t('workspace.inspector.facts.originalCurrency'), this.f.monedaOriginalDe(m)],
       [t('workspace.inspector.facts.category'), m.category || '—'],
       [
         t('workspace.inspector.facts.status'),

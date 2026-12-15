@@ -188,7 +188,7 @@
         @if (widget.type === 'categories' && !f.customizing()) {
         <fin-inicio-categoria-local />
         } @defer (on idle) {
-        <div class="flex min-h-0 flex-col overflow-auto" [class]="esLista(widget) ? 'max-h-64' : 'h-72'">
+        <div tabindex="0" class="flex min-h-0 flex-col overflow-auto" [class]="esLista(widget) ? 'max-h-64' : 'h-72'">
           <fin-inicio-widget-cuerpo [widget]="widget" />
         </div>
         } @placeholder {

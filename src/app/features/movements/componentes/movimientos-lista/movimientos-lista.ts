@@ -52,7 +52,10 @@ const TECLAS_DE_LISTA: readonly string[] = ['ArrowUp', 'ArrowDown', 'Home', 'End
                   [class.group-focus-visible/lista:outline-2]="activo"
                   [class.group-focus-visible/lista:-outline-offset-2]="activo"
                   [class.group-focus-visible/lista:outline-ring]="activo"
+                  tabindex="-1"
+                  [attr.aria-current]="activo ? 'true' : null"
                   [attr.aria-selected]="activo"
+                  (keydown.enter)="seleccionar.emit(movimiento.id); $event.stopPropagation()"
                   (click)="seleccionar.emit(movimiento.id)"
                 >
                   <fin-icono-de-movimiento

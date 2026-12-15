@@ -1,7 +1,7 @@
 import { Provider, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { AdministrationApi } from '@core/api';
 import { P } from '@core/modelo';
 import { RemoteBootstrap } from '@core/session';
@@ -108,6 +108,16 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, ruta =
 }
 
 describe('Administración por dispositivo', () => {
+  beforeAll(async () => {
+    // Carga los módulos diferidos antes de medir el renderizado de cada dispositivo.
+    await Promise.all([
+      import('./vistas/movil/admin-movil/admin-movil'),
+      import('./vistas/tableta/admin-tableta/admin-tableta'),
+      import('./vistas/escritorio/admin-escritorio/admin-escritorio'),
+      import('./vistas/ultra/admin-ultra/admin-ultra'),
+    ]);
+  });
+
   it('móvil: selector de organización, accesos con icono y miembros como filas, sin tablas', async () => {
     const { raiz, hay } = await montar('compacto', 'movil');
 

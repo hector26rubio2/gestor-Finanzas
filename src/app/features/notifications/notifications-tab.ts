@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { Pantalla } from '@ui/pantalla';
 import { NotificationsFachada } from './notifications.fachada';
 import { NotificacionesMovilComponent } from './vistas/movil/notificaciones-movil/notificaciones-movil';
@@ -18,6 +18,12 @@ import { NotificacionesUltraComponent } from './vistas/ultra/notificaciones-ultr
   templateUrl: './notifications-tab.html',
   host: { class: 'flex min-h-0 min-w-0 flex-col' },
 })
-export class NotificationsTabComponent {
+export class NotificationsTabComponent implements OnInit {
+  private readonly fachada = inject(NotificationsFachada);
+
+  ngOnInit(): void {
+    this.fachada.ngOnInit();
+  }
+
   protected readonly pantalla = inject(Pantalla);
 }

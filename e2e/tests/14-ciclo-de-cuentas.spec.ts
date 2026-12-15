@@ -62,12 +62,8 @@ async function abrirDetalle(page: Page, nombre: string) {
   await page.reload({ waitUntil: 'domcontentloaded' });
   const pagina = page.locator('main');
   await pagina.getByPlaceholder('Nombre o terminación').fill(nombre);
-  await pagina
-    .locator('[data-slot="fila-de-cuenta"]', { hasText: nombre })
-    .or(pagina.locator('[data-slot="tarjeta-de-cuenta"] button', { hasText: nombre }))
-    .or(pagina.getByRole('button', { name: `Ver extracto y detalle · ${nombre}`, exact: true }))
-    .first()
-    .click();
+  await pagina.locator('[data-slot="fila-de-cuenta"]', { hasText: nombre }).click();
+  await pagina.getByRole('button', { name: `Ver extracto y detalle · ${nombre}`, exact: true }).click();
   const detalle = panelLateral(page);
   await expect(detalle.getByText('Últimos movimientos')).toBeVisible();
   return detalle;
@@ -81,10 +77,18 @@ async function renombrar(page: Page, vigilancia: Vigilancia, detalle: ReturnType
   await expect(formulario).toBeHidden();
 }
 
-async function desactivar(page: Page, vigilancia: Vigilancia, detalle: ReturnType<typeof panelLateral>) {
-  await detalle.getByRole('button', { name: 'Desactivar cuenta' }).click();
+async function desactivar(
+  page: Page,
+  vigilancia: Vigilancia,
+  detalle: ReturnType<typeof panelLateral>,
+  tipo: 'cuenta' | 'tarjeta',
+) {
+  await detalle.getByRole('button', { name: 'Desactivar ' + tipo, exact: true }).click();
   const marca = vigilancia.marca();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Desactivar cuenta' }).click();
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Desactivar ' + tipo, exact: true })
+    .click();
   await expect.poll(() => vigilancia.exitosasDesde(marca, /(accounts|cards)/).length).toBeGreaterThan(0);
 }
 
@@ -123,7 +127,7 @@ test.describe('Ciclo de cuentas', () => {
         .toBe(true);
       await capturar(page, info, '3-editada');
 
-      await desactivar(page, vigilancia, detalle);
+      await desactivar(page, vigilancia, detalle, 'cuenta');
       await expect
         .poll(
           async () =>
@@ -208,7 +212,7 @@ test.describe('Ciclo de cuentas', () => {
       )
       .toBe(true);
 
-    await desactivar(page, vigilancia, panelLateral(page));
+    await desactivar(page, vigilancia, panelLateral(page), 'tarjeta');
     await expect
       .poll(
         async () =>

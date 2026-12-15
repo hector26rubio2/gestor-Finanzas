@@ -5,6 +5,7 @@ import { IconComponent, IconName } from '@ui/icon/icon';
 export interface SegmentedOption {
   value: string;
   label: string;
+  tour?: string;
   icon?: IconName;
   insignia?: number;
 }
@@ -22,6 +23,7 @@ export interface SegmentedOption {
       >
         @for (opcion of options(); track opcion.value) {
           <button
+            [attr.data-tour]="opcion.tour ?? null"
             [hlmTabsTrigger]="opcion.value"
             type="button"
             class="group h-auto min-h-9 compacto:min-h-11 tactil:min-h-11 gap-2 rounded-lg px-2 py-1 text-center min-w-0 leading-tight font-semibold whitespace-nowrap data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none dark:data-active:bg-primary dark:data-active:text-primary-foreground min-[600px]:px-5"

@@ -3,7 +3,15 @@ import { analizarAxe } from '../support/auditoria';
 import { identificadorDeCorrida } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
 import { nombres } from '../support/semilla';
-import { atajo, dialogo, elegir, esperarMovimiento, guardarMovimientoCompacto, ir } from '../support/ui';
+import {
+  atajo,
+  dialogo,
+  elegir,
+  elegirCuentaCompacta,
+  esperarMovimiento,
+  guardarMovimientoCompacto,
+  ir,
+} from '../support/ui';
 
 const corrida = identificadorDeCorrida;
 const ANCHO_DE_HOJA = 480;
@@ -198,7 +206,10 @@ for (const tableta of TABLETAS) {
       );
       expect(chicos).toEqual([]);
       await hoja.locator('[data-slot=select-trigger]').first().click();
-      const lista = page.locator('[role=listbox]').first();
+      const lista = page
+        .locator('[role=listbox]:visible')
+        .filter({ hasNot: page.locator('[data-slot=fila-de-movimiento]') })
+        .last();
       await expect(lista).toBeVisible();
       const caja = await medidas(lista);
       expect(caja.x).toBeGreaterThanOrEqual(0);

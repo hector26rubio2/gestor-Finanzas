@@ -431,6 +431,18 @@ export class MovementsFachada {
   categoriaConocida(categoria: string): boolean {
     return this.categoriasPorNombre().has(categoria);
   }
+  productoDe(movimiento: Movement): string {
+    return this.i18n.t(
+      this.store.account(movimiento.accountId)?.type === 'credit'
+        ? 'movements.column.product.credit'
+        : 'movements.column.product.debit',
+    );
+  }
+  monedaOriginalDe(movimiento: Movement): string {
+    return (
+      movimiento.originalCurrency ?? this.store.account(movimiento.accountId)?.currency ?? this.store.baseCurrency()
+    );
+  }
   cuentaDe(movimiento: Movement): string {
     return (
       movimiento.accountName ??
@@ -464,10 +476,18 @@ export class MovementsFachada {
   }
   elegir(id: string | null): void {
     this.elegido.set(id);
+    if (id && this.orientacion() === 'horizontal') {
+      requestAnimationFrame(() =>
+        this.raizDeLaVista()
+          ?.querySelector<HTMLElement>('[data-slot=zona-detalle] [role=complementary]')
+          ?.focus({ preventScroll: true }),
+      );
+    }
   }
   cerrarPanel(): void {
+    const fila = this.raizDeLaVista()?.querySelector<HTMLElement>('[role=option][aria-selected=true]');
     this.elegido.set(null);
-    queueMicrotask(() => this.raizDeLaVista()?.querySelector<HTMLElement>('[role=listbox]')?.focus());
+    queueMicrotask(() => (fila ?? this.raizDeLaVista()?.querySelector<HTMLElement>('[role=listbox]'))?.focus());
   }
   fechaLarga(fecha: string): string {
     return new Intl.DateTimeFormat(this.store.preferences().locale, { dateStyle: 'long', timeZone: 'UTC' }).format(

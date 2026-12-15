@@ -8,7 +8,7 @@ import { MovementsFachada } from '../../movements.fachada';
   host: { class: 'grid min-w-0 gap-6', 'data-slot': 'tableta-resumen-del-periodo' },
   template: `
     <h2 class="text-lg font-semibold">{{ f.i18n.t('movements.panel.label') }}</h2>
-    <dl class="grid gap-4" data-slot="resumen-del-periodo">
+    <dl class="grid gap-4" data-slot="resumen-del-periodo" data-testid="movimientos-kpis-resumen">
       <div class="grid gap-0.5">
         <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
         <dd class="text-[clamp(1.5rem,2.6vw,1.875rem)] font-bold tabular-nums [overflow-wrap:anywhere]">

@@ -50,8 +50,9 @@ test.describe('Inspector: acciones por comandos del dominio', () => {
     vigilancia,
   }) => {
     await ir(page, 'people');
-    const tabla = page.getByRole('region', { name: 'Personas y deudas' });
+    const tabla = page.locator('fin-personas-lista');
     await tabla.getByText(nombres.persona, { exact: true }).first().click();
+    await page.locator('[data-slot=editar-persona]').click();
     const detalle = panelLateral(page);
     const liquidar = detalle.getByRole('button', { name: 'Generar liquidación' });
     await expect(liquidar).toBeVisible();

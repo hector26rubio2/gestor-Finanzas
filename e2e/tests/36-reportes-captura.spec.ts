@@ -5,9 +5,9 @@ import { dialogo, ir } from '../support/ui';
 import type { Page } from '../support/fixtures';
 
 const titulo = `E2E captura de reportes ${identificadorDeCorrida}`;
-const fotoQueNuncaLlega = 'https://fotos.e2e.invalid/perfil.png';
 
 async function dejarUnaImagenColgada(page: Page): Promise<void> {
+  const fotoQueNuncaLlega = new URL('/perfil.png', page.url()).href;
   await page.route(fotoQueNuncaLlega, () => undefined);
   await page.evaluate((url) => {
     const imagen = document.createElement('img');

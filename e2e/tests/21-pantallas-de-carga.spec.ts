@@ -4,8 +4,8 @@ import { elegir } from '../support/ui';
 import { nombres } from '../support/semilla';
 
 const RETARDO_MS = 2500;
-const FONDO_CLARO = 'rgb(247, 248, 251)';
-const FONDO_OSCURO = 'rgb(15, 18, 34)';
+const FONDO_CLARO = 'rgb(246, 245, 251)';
+const FONDO_OSCURO = 'rgb(13, 12, 20)';
 const NEGRO = ['rgb(0, 0, 0)', 'rgba(0, 0, 0, 0)'];
 
 const pausa = (ms: number) => new Promise((listo) => setTimeout(listo, ms));
@@ -159,8 +159,8 @@ const pantallas: Pantalla[] = [
     nombre: 'Administración · Usuarios',
     ruta: 'admin?tab=users',
     retrasa: /\/api\/v1\/superadmin\/users(\?|$)/,
-    zona: (page) => page.locator('app-admin-users-tab fin-zona-de-carga'),
-    vacia: { cuerpo: paginaVacia, texto: vacioDeTabla },
+    zona: (page) => page.locator('app-tabla-de-usuarios fin-zona-de-carga'),
+    vacia: { cuerpo: paginaVacia, texto: /Ningún usuario coincide con la búsqueda/ },
     datos: (page, zona) => tablaConNombres(page, zona, '/api/v1/superadmin/users', 'displayName'),
   },
   {
@@ -222,14 +222,15 @@ const pantallas: Pantalla[] = [
     zona: (page) => page.locator('app-people-tab fin-zona-de-carga').last(),
     vacia: { cuerpo: [] },
     datos: async (page, zona) => {
-      await expect(zona.getByText(nombres.persona).first()).toBeVisible();
+      await expect(page.locator('app-people-tab').getByText(nombres.persona).first()).toBeVisible();
     },
   },
   {
     nombre: 'Patrimonio',
+    retardoMs: 6000,
     ruta: 'portfolio',
     retrasa: /\/api\/v1\/investments(\?|$)/,
-    zona: (page) => page.locator('app-portfolio-tab fin-zona-de-carga').last(),
+    zona: (page) => page.locator('fin-cartera-tabla fin-zona-de-carga'),
     vacia: { cuerpo: [], texto: vacioDeTabla },
     datos: (page, zona) => tablaConNombres(page, zona, '/api/v1/investments', 'name'),
   },
@@ -251,7 +252,7 @@ const pantallas: Pantalla[] = [
     retardoMs: 4000,
     ruta: 'planning',
     retrasa: /\/api\/v1\/movements\/search(\?|$)/,
-    zona: (page) => page.locator('app-planning-tab fin-zona-de-carga').first(),
+    zona: (page) => page.locator('fin-metricas-del-simulador fin-zona-de-carga').first(),
     datos: async (_page, zona) => {
       await expect(zona.locator('article').first()).toBeVisible();
     },
@@ -273,7 +274,7 @@ const pantallas: Pantalla[] = [
     nombre: 'Preferencias · Organización',
     ruta: 'settings?section=organization',
     retrasa: /\/api\/v1\/organization\/members(\?|$)/,
-    zona: (page) => page.locator('[hlmTabsContent=organization] fin-zona-de-carga').first(),
+    zona: (page) => page.locator('app-seccion-de-miembros fin-zona-de-carga').first(),
     vacia: { cuerpo: [] },
     datos: async (page, zona) => {
       const miembros = listaDe(await leerApi(page, '/api/v1/organization/members'));
@@ -380,7 +381,7 @@ test.describe('Refresco con datos', () => {
     await retrasar(page, /\/api\/v1\/notifications(\?|$)/, 3000);
     await page.evaluate(() => {
       const ng = (window as any).ng;
-      ng.getComponent(document.querySelector('app-notifications-tab')).notifications.recargar();
+      ng.getComponent(document.querySelector('app-notifications-tab')).fachada.reintentar();
     });
     await expect(zona).toHaveAttribute('aria-busy', 'true');
     await expect(esqueletoEn(zona)).toHaveCount(0);

@@ -152,13 +152,7 @@
       >
         <fin-icon name="close" /> {{ f.i18n.t('form.actions.cancel') }}</button
       >@if (f.model['kind']) {
-      <button
-        data-tour="form-guardar"
-        hlmBtn
-        size="lg"
-        type="submit"
-        [disabled]="f.actions.isRunning(f.saveActionKey)"
-      >
+      <button data-tour="form-guardar" hlmBtn size="lg" type="submit" [disabled]="f.actions.isRunning(f.saveActionKey)">
         {{ f.actions.isRunning(f.saveActionKey) ? f.i18n.t('form.movement.actions.saving') :
         f.i18n.t('form.movement.actions.save') }}
       </button>

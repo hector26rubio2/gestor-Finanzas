@@ -51,7 +51,7 @@ test.describe('Separador de miles en los demás formularios', () => {
   }) => {
     await ir(page, 'settings?section=budgets');
     const fila = page.locator(`li[data-categoria="${nombres.restaurantes}"]`);
-    await fila.getByRole('button').first().click();
+    await fila.locator('[data-slot=acciones-presupuesto]').getByRole('button').first().click();
     const limite = fila.locator('input[data-slot=limite]');
     await limite.click();
     await limite.pressSequentially('3500000');

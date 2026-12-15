@@ -1,6 +1,6 @@
 <div class="flex items-center gap-2" role="search" data-slot="busqueda-movil">
   <fin-search-field
-    class="min-w-0 flex-1 [&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:border-transparent [&_[data-slot=input-group]]:bg-muted"
+    class="min-w-0 flex-1 [&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:border-muted-foreground [&_[data-slot=input-group]]:bg-muted"
     [value]="f.busqueda()"
     (valueChange)="f.buscar($event)"
     [placeholder]="f.i18n.t('movements.search.placeholder')"

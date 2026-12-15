@@ -458,9 +458,20 @@ export class DashboardFachada extends DashboardKpis {
     this.customizing.set(false);
     this.cambiarVista(valor);
   }
-  readonly opcionesDePestana = computed<readonly { value: string; label: string }[]>(() => [
-    ...this.opcionesDeVista(),
-    ...(this.puedePersonalizar() ? [{ value: 'personalizar', label: this.i18n.t('dashboard.actions.customize') }] : []),
+  readonly opcionesDePestana = computed<readonly { value: string; label: string; tour?: string }[]>(() => [
+    ...this.opcionesDeVista().map((opcion) => ({
+      ...opcion,
+      tour: opcion.value === 'tablero' && this.customizing() ? 'dashboard-personalizar' : undefined,
+    })),
+    ...(this.puedePersonalizar()
+      ? [
+          {
+            value: 'personalizar',
+            tour: this.customizing() ? undefined : 'dashboard-personalizar',
+            label: this.i18n.t('dashboard.actions.customize'),
+          },
+        ]
+      : []),
   ]);
 
   private readonly previo = computed(() => {

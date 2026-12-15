@@ -53,7 +53,7 @@
       [attr.aria-label]="i18n.t('accounts.filters.ariaLabel')"
     >
       <fin-search-field
-        class="min-w-48 flex-1 [&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:border-transparent [&_[data-slot=input-group]]:bg-muted"
+        class="min-w-48 flex-1 [&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:border-muted-foreground [&_[data-slot=input-group]]:bg-muted"
         [value]="fachada.accountQuery()"
         (valueChange)="fachada.setAccountQuery($event)"
         [placeholder]="i18n.t('accounts.filters.search.placeholder')"

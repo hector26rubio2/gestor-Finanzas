@@ -12,6 +12,7 @@ test.describe('Una sola recarga al liquidar', () => {
     vigilancia,
   }) => {
     await ir(page, 'movements');
+    await page.waitForLoadState('networkidle');
     await atajo(page, 'n', 'l');
     await guardarMovimiento(page, vigilancia, {
       monto: 33_000,
@@ -20,11 +21,12 @@ test.describe('Una sola recarga al liquidar', () => {
     });
 
     await ir(page, 'people');
-    const tabla = page.getByRole('region', { name: 'Personas y deudas' });
-    const fila = tabla.getByRole('row').filter({ hasText: nombres.persona }).first();
+    const tabla = page.locator('fin-personas-lista');
+    const fila = tabla.locator('[data-slot=fila-de-persona]').filter({ hasText: nombres.persona }).first();
     await page.waitForLoadState('networkidle');
     const saldoAntes = await fila.innerText();
     await tabla.getByText(nombres.persona, { exact: true }).first().click();
+    await page.locator('[data-slot=editar-persona]').click();
     const detalle = panelLateral(page);
     const liquidar = detalle.getByRole('button', { name: 'Generar liquidación' });
     await expect(liquidar).toBeVisible();
@@ -43,7 +45,9 @@ test.describe('Una sola recarga al liquidar', () => {
     expect(lecturas.filter((ruta) => POSICIONES.test(ruta)).length).toBeLessThanOrEqual(1);
 
     await page.reload();
-    const tablaNueva = page.getByRole('region', { name: 'Personas y deudas' });
-    await expect(tablaNueva.getByRole('row').filter({ hasText: nombres.persona }).first()).toHaveText(saldoAntes);
+    const tablaNueva = page.locator('fin-personas-lista');
+    await expect(
+      tablaNueva.locator('[data-slot=fila-de-persona]').filter({ hasText: nombres.persona }).first(),
+    ).toHaveText(saldoAntes);
   });
 });

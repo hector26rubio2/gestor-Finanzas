@@ -70,6 +70,7 @@ import { tipoDeAviso } from '../../dominio/notification-presentation';
                 type="button"
                 class="min-h-11"
                 [disabled]="f.marcando().has(n.id)"
+                [attr.aria-label]="i18n.t('notifications.markReadAria', { title: n.title })"
                 (click)="f.mark(n.id)"
               >
                 <fin-icon name="check" /> {{ i18n.t('notifications.markReadButton') }}

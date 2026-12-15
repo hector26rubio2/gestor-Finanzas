@@ -33,7 +33,7 @@ test.describe('Tipo de cuenta', () => {
       const pagina = page.locator('main');
       await pagina.getByPlaceholder('Nombre o terminación').fill(nombre);
       await elegir(pagina, 'Tipo de cuenta', new RegExp(`^\\s*${tipo.etiqueta}\\s*$`));
-      const chip = pagina.getByRole('button', { name: nombre, exact: true });
+      const chip = pagina.getByRole('button').filter({ has: page.getByText(nombre, { exact: true }) });
       await expect(chip, 'la cuenta aparece al filtrar por su tipo').toBeVisible();
       await chip.click();
       await expect(

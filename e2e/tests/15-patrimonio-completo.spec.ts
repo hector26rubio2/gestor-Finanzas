@@ -45,7 +45,11 @@ test.describe('Patrimonio completo', () => {
       .getByPlaceholder(/Buscar/)
       .first()
       .fill(nombre);
-    await page.getByRole('button', { name: `Ver detalle: ${nombre}`, exact: true }).click();
+    await page
+      .getByRole('row')
+      .filter({ hasText: nombre })
+      .getByRole('button', { name: 'Editar', exact: true })
+      .click();
     const detalle = panelLateral(page);
     await expect(detalle.getByText('Sin valorización').first()).toBeVisible();
 
