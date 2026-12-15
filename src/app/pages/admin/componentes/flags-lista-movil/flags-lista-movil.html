@@ -20,7 +20,7 @@
     [attr.aria-label]="f.i18n.t('admin.flags.title')"
   >
     @for (row of f.paginaActual(); track row.key) {
-    <li class="flex flex-col gap-2 px-4 py-3">
+    <li class="flex min-h-36 flex-col gap-2 px-4 py-3">
       <div class="flex min-w-0 items-center gap-3">
         <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-primary">
           <fin-icon name="flag" />
