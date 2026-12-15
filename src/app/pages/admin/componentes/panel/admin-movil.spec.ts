@@ -22,7 +22,7 @@ import { ErrorsTabComponent } from '../errors/errors-tab';
 import { FlagsTabComponent } from '../flags/flags-tab';
 import { OrganizationsTabComponent } from '../organizations/organizations-tab';
 import { RolesTabComponent } from '../roles/roles-tab';
-import { UsersTabComponent } from '../users/users-tab';
+import { FilaDeMiembroComponent } from '../fila-de-miembro/fila-de-miembro';
 import { AdminPanelComponent } from './admin-panel';
 import { AdminListaMovilComponent } from './admin-lista-movil';
 
@@ -119,8 +119,30 @@ const raiz = (r: { fixture: { nativeElement: unknown } }) => r.fixture.nativeEle
 const lista = (el: HTMLElement) => el.querySelector<HTMLElement>('[data-slot=lista-movil]');
 const filaMovil = (el: HTMLElement) => lista(el)!.querySelector<HTMLButtonElement>('li button')!;
 
+@Component({
+  imports: [FilaDeMiembroComponent],
+  template: '<app-fila-de-miembro [usuario]="miembro" [movil]="true" (elegido)="seleccion = $event" />',
+})
+class MiembroMovil {
+  miembro = usuario;
+  seleccion = '';
+}
+
+describe('Usuarios en móvil', () => {
+  it('usa una fila táctil sin tabla ni acciones anidadas', () => {
+    const el = raiz(montar(MiembroMovil));
+    expect(el.querySelector('table')).toBeNull();
+    expect(el.querySelectorAll('button')).toHaveLength(1);
+    expect(el.querySelector('button')!.className).toContain('min-h-[4.5rem]');
+  });
+  it('envía el identificador del usuario al tocar su fila', () => {
+    const r = montar(MiembroMovil);
+    raiz(r).querySelector('button')!.click();
+    expect(r.fixture.componentInstance.seleccion).toBe(usuario.id);
+  });
+});
+
 const casos: ReadonlyArray<readonly [string, Type<unknown>, string]> = [
-  ['usuarios', UsersTabComponent, 'selectedId'],
   ['roles', RolesTabComponent, 'editing'],
   ['organizaciones', OrganizationsTabComponent, 'managingId'],
   ['auditoría', AuditTabComponent, 'selected'],

@@ -30,7 +30,7 @@ aside {
   background: var(--surface);
   border: 1px solid var(--line);
   padding: clamp(1rem, 2vw, 1.6rem);
-  border-radius: 1.1rem;
+  border-radius: calc(var(--radius) * 1.25);
   overflow-wrap: anywhere;
 }
 h2 {
@@ -67,7 +67,7 @@ textarea,
 strong,
 .file {
   border: 1px solid var(--line);
-  border-radius: 0.7rem;
+  border-radius: calc(var(--radius) * 0.8);
   padding: 0.7rem;
   background: var(--bg);
   min-width: 0;

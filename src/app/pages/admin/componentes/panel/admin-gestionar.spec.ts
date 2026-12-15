@@ -8,7 +8,7 @@ import { pruebaRender } from '@testing/prueba-render';
 import { ADMIN_STORE_PROVIDERS } from '../../admin.providers';
 import { AdminStore } from '../../admin.store';
 import { OrganizationsTabComponent } from '../organizations/organizations-tab';
-import { UsersTabComponent } from '../users/users-tab';
+import { TablaDeUsuariosComponent } from '../tabla-de-usuarios/tabla-de-usuarios';
 import { AdminGridComponent } from './admin-grid';
 
 const usuario: ApiAdminUser = {
@@ -19,7 +19,17 @@ const usuario: ApiAdminUser = {
   lastSeenAt: null,
   roles: ['Colaborador'],
   capabilities: [],
-  memberships: [],
+  memberships: [
+    {
+      id: 'm1',
+      organizationId: 'o1',
+      organizationName: 'Espacio o1',
+      status: 'Active',
+      effectiveCapabilities: [],
+      effectivePermissions: [],
+      roles: [],
+    },
+  ],
 };
 
 const organizacion = (id: string, activa: boolean): ApiAdminOrganization => ({
@@ -53,14 +63,20 @@ const gestionar = (raiz: HTMLElement) =>
   [...raiz.querySelectorAll<HTMLButtonElement>('button')].find((boton) => /gestionar/i.test(boton.textContent ?? ''));
 
 describe('Administración: botón Gestionar', () => {
-  it('tiene el mismo estilo y objetivo táctil de 44 px en usuarios y organizaciones', () => {
-    const usuarios = gestionar(montar(UsersTabComponent).fixture.nativeElement as HTMLElement);
-    const organizaciones = gestionar(montar(OrganizationsTabComponent).fixture.nativeElement as HTMLElement);
-
+  it('permite seleccionar al usuario con un objetivo táctil de 44 px', () => {
+    const tabla = montar(TablaDeUsuariosComponent);
+    const usuarios = gestionar(tabla.fixture.nativeElement as HTMLElement);
     expect(usuarios).toBeDefined();
+    expect(usuarios!.className).toContain('pointer-coarse:min-h-11');
+    usuarios!.click();
+    tabla.cambios();
+    expect(usuarios!.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('mantiene un objetivo táctil de 44 px en organizaciones', () => {
+    const organizaciones = gestionar(montar(OrganizationsTabComponent).fixture.nativeElement as HTMLElement);
     expect(organizaciones).toBeDefined();
-    expect(usuarios!.className).toContain('max-[599.98px]:min-h-11');
-    expect(usuarios!.className).toBe(organizaciones!.className);
+    expect(organizaciones!.className).toContain('max-[599.98px]:min-h-11');
   });
 
   it('el borrado de una organización también mide 44 px en móvil', () => {

@@ -42,12 +42,10 @@ async function asegurarServidor() {
   if (await servidorListo()) return avisar(`Reutilizando el servidor de ${baseUrl}`);
   const puerto = new URL(baseUrl).port || '4300';
   avisar(`Levantando Angular en ${baseUrl}`);
-  const orden = puerto === '4300' ? 'pnpm start' : `pnpm exec ng serve --port ${Number(puerto)}`;
-  servidor = spawn(orden, {
+  servidor = spawn(process.execPath, ['node_modules/@angular/cli/bin/ng.js', 'serve', '--port', puerto], {
     env: { NG_BUILD_PARALLEL_TS: '0', ...process.env },
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
-    shell: true,
     detached: process.platform !== 'win32',
   });
   let salida = '';

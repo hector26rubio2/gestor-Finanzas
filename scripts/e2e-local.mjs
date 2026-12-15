@@ -178,28 +178,31 @@ async function principal() {
     SuperAdmin__Email: propietario.correo,
     RateLimiting__GlobalPermitLimit: '6000',
   });
-  const resultado = spawnSync('pnpm', ['e2e', ...process.argv.slice(2)], {
-    cwd: webRoot,
-    stdio: 'inherit',
-    shell: esWindows,
-    env: {
-      ...process.env,
-      API_BASE_URL: apiUrl,
-      E2E_BASE_URL: carril.webUrl,
-      E2E_USER: propietario.usuario,
-      E2E_PASSWORD: propietario.clave,
-      E2E_VIEWER_USER: lector.usuario,
-      E2E_VIEWER_PASSWORD: lector.clave,
-      E2E_CIERRE_USER: cierre.usuario,
-      E2E_CIERRE_PASSWORD: cierre.clave,
-      ...Object.fromEntries(
-        cuentas.flatMap((cuenta) => [
-          [`E2E_${cuenta.etiqueta}_USER`, cuenta.usuario],
-          [`E2E_${cuenta.etiqueta}_PASSWORD`, cuenta.clave],
-        ]),
-      ),
+  const resultado = spawnSync(
+    process.execPath,
+    ['node_modules/@playwright/test/cli.js', 'test', '-c', 'e2e/playwright.config.ts', ...process.argv.slice(2)],
+    {
+      cwd: webRoot,
+      stdio: 'inherit',
+      env: {
+        ...process.env,
+        API_BASE_URL: apiUrl,
+        E2E_BASE_URL: carril.webUrl,
+        E2E_USER: propietario.usuario,
+        E2E_PASSWORD: propietario.clave,
+        E2E_VIEWER_USER: lector.usuario,
+        E2E_VIEWER_PASSWORD: lector.clave,
+        E2E_CIERRE_USER: cierre.usuario,
+        E2E_CIERRE_PASSWORD: cierre.clave,
+        ...Object.fromEntries(
+          cuentas.flatMap((cuenta) => [
+            [`E2E_${cuenta.etiqueta}_USER`, cuenta.usuario],
+            [`E2E_${cuenta.etiqueta}_PASSWORD`, cuenta.clave],
+          ]),
+        ),
+      },
     },
-  });
+  );
   stopApi();
   process.exit(resultado.status ?? 1);
 }

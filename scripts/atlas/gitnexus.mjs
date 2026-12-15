@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 
 const SHIM_PNPM = /"\$basedir\/([^"]+?cli\/index\.js)"/;
 
@@ -13,7 +13,10 @@ export function cliGitnexus() {
     const encontrado = readFileSync(shim, 'utf8').match(SHIM_PNPM);
     if (encontrado && existsSync(join(carpeta, encontrado[1]))) return join(carpeta, encontrado[1]);
   }
-  const npmGlobal = spawnSync('npm', ['root', '-g'], { encoding: 'utf8', shell: true }).stdout?.trim();
+  const npm = join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
+  const npmGlobal = existsSync(npm)
+    ? spawnSync(process.execPath, [npm, 'root', '-g'], { encoding: 'utf8' }).stdout?.trim()
+    : spawnSync('npm', ['root', '-g'], { encoding: 'utf8' }).stdout?.trim();
   const candidato = npmGlobal ? join(npmGlobal, 'gitnexus', 'dist', 'cli', 'index.js') : '';
   return candidato && existsSync(candidato) ? candidato : null;
 }
