@@ -1,3 +1,4 @@
+import { BudgetsPanelComponent } from '@features/budgets/budgets-panel';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -12,6 +13,7 @@ import { PreferencesFachada } from '../../preferences.fachada';
 @Component({
   selector: 'app-seccion-de-categorias',
   imports: [
+    BudgetsPanelComponent,
     CategoryIconComponent,
     EmptyStateComponent,
     HlmButton,

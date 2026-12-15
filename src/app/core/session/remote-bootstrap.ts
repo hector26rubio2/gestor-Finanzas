@@ -295,7 +295,7 @@ export class RemoteBootstrap {
     this.store.featureFlagsLoaded.set(true);
   }
 
-  private async cargarSesion(): Promise<void> {
+  private async cargarSesion(forzar = false): Promise<void> {
     if (this.cerradaAProposito) return;
     if (this.store.remoteState() === 'loading' || this.refrescando) return;
     this.refrescando = true;
@@ -328,7 +328,7 @@ export class RemoteBootstrap {
       this.permisos = ahora;
 
       const huella = huellaDeCatalogos(boot);
-      if (huella !== this.huella || retiradas.length) {
+      if (forzar || huella !== this.huella || retiradas.length) {
         this.huella = huella;
         this.raw = fusionarCatalogos(this.raw, boot);
         this.aplicarAvisos(boot);
@@ -347,6 +347,7 @@ export class RemoteBootstrap {
         await this.pedirIniciarSesion();
         return;
       }
+      if (forzar) this.store.toast.set(this.i18n.t('shell.partialLoad'));
     } finally {
       this.refrescando = false;
     }
@@ -406,6 +407,11 @@ export class RemoteBootstrap {
     await this.router
       .navigate(['/login'], { replaceUrl: true, queryParams: volver ? { returnUrl: volver } : {} })
       .catch(() => false);
+  }
+
+  async actualizarDatos(): Promise<void> {
+    await this.cargarSesion(true);
+    await this.recargar('investments');
   }
 
   async pollSession(): Promise<void> {

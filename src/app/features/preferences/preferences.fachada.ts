@@ -97,7 +97,8 @@ export class PreferencesFachada {
     inject(ActivatedRoute)
       .queryParamMap.pipe(takeUntilDestroyed())
       .subscribe((params) => {
-        const pedida = params.get('section');
+        const destino = params.get('section');
+        const pedida = destino === 'budgets' ? 'categories' : destino;
         if (pedida && SECCIONES.includes(pedida as Seccion)) {
           this.seccion.set(pedida as Seccion);
           this.detalleAbierto.set(true);
@@ -123,12 +124,6 @@ export class PreferencesFachada {
         id: 'categories',
         label: 'preferences.sections.categories',
         icon: 'tag',
-        visible: this.can(P.cuentas.categorias.listar) && this.features.enabled('settings.categories'),
-      },
-      {
-        id: 'budgets',
-        label: 'preferences.sections.budgets',
-        icon: 'percent',
         visible: this.can(P.cuentas.categorias.listar) && this.features.enabled('settings.categories'),
       },
       { id: 'data', label: 'preferences.sections.data', icon: 'settings', visible: true },

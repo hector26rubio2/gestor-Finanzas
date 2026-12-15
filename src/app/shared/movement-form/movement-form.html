@@ -66,7 +66,7 @@
       } @if (vis.showCategory) {
       <fin-movement-category-field [model]="f.model" [kind]="f.model['kind']" />
       } @if (vis.showAttribution && !f.compacto()) {
-      <fin-movement-attribution-field [model]="f.model" />
+      <fin-movement-attribution-field [divisible]="vis.showInstallments && !f.model.id" [model]="f.model" />
       } @if (vis.showBorrowedCardName) {
       <fin-field data-tour="form-tarjeta-prestada" [label]="f.i18n.t('form.movement.field.borrowedCardName')">
         <input
@@ -125,7 +125,7 @@
         </summary>
         <div class="grid grid-cols-1 gap-4 p-3 pt-1">
           @if (vis.showAttribution) {
-          <fin-movement-attribution-field [model]="f.model" />
+          <fin-movement-attribution-field [divisible]="vis.showInstallments && !f.model.id" [model]="f.model" />
           } @if (vis.showRecurrence) {
           <fin-movement-recurrence-fields [model]="f.model" />
           } @if (vis.showInstallments) {

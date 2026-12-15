@@ -90,7 +90,12 @@ import { serieDeSaldoDeCuenta } from '../../dominio/cuentas-tableta-logica';
             {{ fachada.cargandoMovimientos() ? i18n.t('accounts.detail.loading') : i18n.t('accounts.detail.empty') }}
           </p>
         } @else {
-          <div role="table" [attr.aria-label]="fachada.tituloDeMovimientos()" data-slot="tabla-de-movimientos-cuenta">
+          <div
+            role="table"
+            [attr.aria-label]="fachada.tituloDeMovimientos()"
+            data-slot="tabla-de-movimientos-cuenta"
+            data-tour="cuentas-tabla"
+          >
             <div role="rowgroup">
               <div
                 role="row"

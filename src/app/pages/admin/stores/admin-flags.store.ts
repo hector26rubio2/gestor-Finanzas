@@ -106,7 +106,7 @@ export class AdminFlagsStore {
     return (propia ?? deOrganizacion ?? global)?.isEnabled ?? false;
   }
 
-  private async recargarBanderasDeOrganizaciones(): Promise<void> {
+  async recargarBanderasDeOrganizaciones(): Promise<void> {
     for (const id of Object.keys(this.flagsByOrganization())) await this.cargarBanderasDe(id);
   }
 

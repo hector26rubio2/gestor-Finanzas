@@ -5,16 +5,19 @@ import {
   NavigationEnd,
   NavigationError,
   NavigationStart,
-  RouteConfigLoadStart,
+  NavigationSkipped,
   Router,
 } from '@angular/router';
 
 export const RETARDO_DE_BARRA_MS = 120;
 export const UMBRAL_DE_LENTITUD_MS = 400;
 
-const empieza = (evento: Event) => evento instanceof NavigationStart || evento instanceof RouteConfigLoadStart;
+const empieza = (evento: Event) => evento instanceof NavigationStart;
 const termina = (evento: Event) =>
-  evento instanceof NavigationEnd || evento instanceof NavigationCancel || evento instanceof NavigationError;
+  evento instanceof NavigationSkipped ||
+  evento instanceof NavigationEnd ||
+  evento instanceof NavigationCancel ||
+  evento instanceof NavigationError;
 
 @Injectable({ providedIn: 'root' })
 export class CargaDePagina {

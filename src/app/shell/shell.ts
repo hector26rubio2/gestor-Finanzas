@@ -143,6 +143,25 @@ export class ShellComponent {
 
   readonly menuAbierto = computed(() => (this.sidebar.isMobile() ? this.mobileOpen() : this.sidebar.open()));
 
+  readonly actualizando = signal(false);
+  readonly panel = signal<{ actualizarPanel?: () => Promise<void>; actualizacionBloqueada?: () => boolean } | null>(
+    null,
+  );
+
+  async actualizar(): Promise<void> {
+    const panel = this.panel();
+    if (this.actualizando() || panel?.actualizacionBloqueada?.()) return;
+    this.actualizando.set(true);
+    try {
+      if (panel?.actualizarPanel) await panel.actualizarPanel();
+      else await this.arranque.actualizarDatos();
+    } catch {
+      this.store.toast.set(this.i18n.t('shell.partialLoad'));
+    } finally {
+      this.actualizando.set(false);
+    }
+  }
+
   private readonly rutaActual = signal('');
   readonly mostrarAccionMovimientoMovil = computed(() => ['/dashboard', '/movements'].includes(this.rutaActual()));
   readonly ocultarCampanaMovil = computed(() => this.rutaActual().split('/')[1] === 'notifications');

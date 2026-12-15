@@ -53,6 +53,15 @@ const original: Movement = {
 };
 
 describe('intencionDelFormulario', () => {
+  it('mantiene la categoría al dividir una compra de cartera con tasa cero', () => {
+    const partes = [
+      { personaId: 'a', porcentaje: 30 },
+      { personaId: 'b', porcentaje: 70 },
+    ];
+    expect(
+      intencionDelFormulario(modelo({ cardBucket: 15, installmentTotal: 12, installmentRate: 0, partes }), contexto()),
+    ).toMatchObject({ tipo: 'compraParaTercero', categoria: 'Mercado', balde: 15, cuotas: 12, tasaDeCuota: 0, partes });
+  });
   it('gasto normal', () => {
     expect(intencionDelFormulario(modelo(), contexto())).toEqual({
       tipo: 'gasto',

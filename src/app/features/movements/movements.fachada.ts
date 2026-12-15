@@ -507,6 +507,10 @@ export class MovementsFachada {
     if (page === 1) this.claveDelListado = this.claveActual();
     void this.book.loadMovementPage(page);
   }
+  async actualizarPagina(): Promise<void> {
+    await this.book.loadMovementPage(this.pagina());
+  }
+
   cargarMasMovil(): void {
     if (this.book.movementsLoading() || !this.hayMasMovil()) return;
     void this.book.cargarMasMovimientos();

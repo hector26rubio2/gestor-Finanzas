@@ -33,6 +33,8 @@ async function montar(permisos: string[], activa = true) {
         provide: AppStore,
         useValue: {
           user,
+          data: signal({ people: [{ id: 'abc', name: 'Ana' }], accounts: [] }),
+          categories: signal([]),
           organization: signal(null),
           featureFlagsLoaded: signal(true),
           featureFlags: signal({ import: activa }),
@@ -49,6 +51,19 @@ async function montar(permisos: string[], activa = true) {
 }
 describe('Carga histórica', () => {
   afterEach(() => vi.restoreAllMocks());
+  it('vincula al catálogo permitido sin revelar el borrador sin vista previa', async () => {
+    const { c } = await montar([p.ver, p.manual, P.personas.ver]);
+    c.esquema.set({
+      people: { items: { properties: {} } },
+      movements: { items: { properties: { counterpartyRef: { 'x-ref': 'people' } } } },
+    });
+    expect(c.referencias('people')).toEqual([{ name: 'Ana', ref: 'vinculo:abc' }]);
+    c.actualizar([
+      { modo: 'manual', datos: { schemaVersion: 1, movements: [{ ref: 'm', counterpartyRef: 'vinculo:abc' }] } },
+    ]);
+    expect(c.doc()['people']).toEqual([{ name: 'Ana', ref: 'vinculo:abc' }]);
+    expect(c.referencias('movements')).toEqual([]);
+  });
   it('con bandera apagada no solicita datos aunque tenga todos los permisos', async () => {
     const { request, c } = await montar(Object.values(p), false);
     expect(request).not.toHaveBeenCalled();

@@ -5,6 +5,20 @@ import { operacionCompartida, repartoCompleto } from './operar';
 const reparto = { terceroId: 'camilo', descripcion: 'Mercado compartido' };
 
 describe('reparto de una compra compartida', () => {
+  it('envía fracciones exactas y reserva el resto para el titular', () => {
+    const reparto = {
+      terceroId: 'a',
+      descripcion: null,
+      partes: [
+        { personaId: 'a', porcentaje: 12.35 },
+        { personaId: 'b', porcentaje: 60 },
+      ],
+    };
+    expect(repartoCompleto('m', reparto).shares).toEqual([
+      { counterparty: 'a', basis: SHARE_BASIS.percentage, percent: { rate: '0.1235' } },
+      { counterparty: 'b', basis: SHARE_BASIS.percentage, percent: { rate: '0.6' } },
+    ]);
+  });
   it('compartir una compra ya hecha la reparte entera con el tercero', () => {
     expect(repartoCompleto('mov-1', reparto)).toEqual({
       purchaseMovement: 'mov-1',

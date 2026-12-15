@@ -180,7 +180,7 @@ export class MovementCommands {
           this.movimientoDeCompraCompartida(
             solicitud.cuerpo,
             compartida,
-            solicitud.reparto.terceroId,
+            solicitud.reparto.partes ? '' : solicitud.reparto.terceroId,
             solicitud.presentacion,
           ),
         ]);

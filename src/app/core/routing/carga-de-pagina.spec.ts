@@ -66,13 +66,11 @@ describe('CargaDePagina', () => {
     expect(carga.lenta()).toBe(false);
   });
 
-  it('la descarga de configuración de ruta también cuenta como carga', () => {
+  it('la precarga en segundo plano no deja una barra pendiente', () => {
     eventos.next(new RouteConfigLoadStart(ruta));
     vi.advanceTimersByTime(RETARDO_DE_BARRA_MS);
-    expect(carga.navegando()).toBe(true);
+    expect(carga.navegando()).toBe(false);
     eventos.next(new RouteConfigLoadEnd(ruta));
-    expect(carga.navegando()).toBe(true);
-    fin();
     expect(carga.navegando()).toBe(false);
   });
 

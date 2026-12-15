@@ -7,7 +7,9 @@
   [ariaLabel]="fachada.i18n.t('preferences.categories.tabsAria')"
   (valueChange)="fachada.elegirTipoDeCategoria($event)"
 />
-@if (fachada.categoriasDelTipo().length) {
+@if (fachada.tipoDeCategoria() === '2' && fachada.categoriasDelTipo().length) {
+<fin-budgets-panel [plano]="true" [acciones]="acciones" />
+} @else if (fachada.categoriasDelTipo().length) {
 <ul data-slot="lista-categorias" class="divide-y divide-border">
   @for (category of fachada.categoriasDelTipo(); track category.id) {
   <li class="flex items-center gap-1">
@@ -92,6 +94,9 @@
   </div>
   @for (grupo of fachada.categoryGroups(); track grupo.type) {
   <h3 class="mt-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{{ grupo.label }}</h3>
+  @if (grupo.type === 2) {
+  <fin-budgets-panel [plano]="true" [acciones]="acciones" />
+  } @else {
   <ul data-slot="lista-categorias" class="divide-y divide-border">
     @for (category of grupo.items; track category.id) {
     <li class="flex items-center gap-2.5 px-3 py-2">
@@ -102,34 +107,38 @@
         ><fin-category-icon class="text-white" [icon]="category.icon"
       /></span>
       <span class="min-w-0 flex-1 truncate text-sm">{{ category.name }}</span>
-      @if (fachada.can(fachada.P.cuentas.categorias.editar)) {
-      <button
-        hlmBtn
-        variant="ghost"
-        size="icon-sm"
-        class="max-[599.98px]:size-11"
-        [attr.aria-label]="fachada.i18n.t('preferences.categories.editAria', { name: category.name })"
-        (click)="fachada.editarCategoria(category.id)"
-      >
-        <fin-icon name="edit" />
-      </button>
-      <button
-        hlmBtn
-        variant="ghost"
-        size="icon-sm"
-        class="max-[599.98px]:size-11"
-        data-testid="desactivar-categoria"
-        [attr.aria-label]="fachada.i18n.t('preferences.categories.deactivateAria', { name: category.name })"
-        (click)="fachada.porDesactivar.set(category)"
-      >
-        <fin-icon name="trash" />
-      </button>
-      }
+      <ng-container [ngTemplateOutlet]="acciones" [ngTemplateOutletContext]="{ $implicit: category }" />
     </li>
     }
   </ul>
-  } @empty {
+  } } @empty {
   <p class="text-xs text-muted-foreground">{{ fachada.i18n.t('preferences.categories.empty') }}</p>
   }
 </article>
 }
+
+<ng-template #acciones let-category
+  >@if (fachada.can(fachada.P.cuentas.categorias.editar)) {
+  <button
+    hlmBtn
+    variant="ghost"
+    size="icon-sm"
+    class="max-[599.98px]:size-11"
+    [attr.aria-label]="fachada.i18n.t('preferences.categories.editAria', { name: category.name })"
+    (click)="fachada.editarCategoria(category.id)"
+  >
+    <fin-icon name="edit" />
+  </button>
+  <button
+    hlmBtn
+    variant="ghost"
+    size="icon-sm"
+    class="max-[599.98px]:size-11"
+    data-testid="desactivar-categoria"
+    [attr.aria-label]="fachada.i18n.t('preferences.categories.deactivateAria', { name: category.name })"
+    (click)="fachada.porDesactivar.set(category)"
+  >
+    <fin-icon name="trash" />
+  </button>
+  }
+</ng-template>

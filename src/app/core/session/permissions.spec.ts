@@ -1,3 +1,5 @@
+import secciones from '../../../../scripts/fixtures/secciones.json';
+import { seccionesPermitidas } from '../../shell/secciones-permitidas';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -16,26 +18,35 @@ describe('permisos granulares', () => {
   });
 
   it('cada entrada de navegación pide el permiso «ver» de su recurso', () => {
-    const esperado: Record<string, string> = {
-      dashboard: P.dashboard.ver,
-      movements: P.movimientos.ver,
-      calendar: P.calendario.ver,
-      accounts: P.cuentas.ver,
-      people: P.personas.ver,
-      portfolio: P.patrimonio.ver,
-      planning: P.planificacion.ver,
-      import: P.importacion.ver,
-      reports: P.reportes.ver,
-      notifications: P.notificaciones.ver,
-      admin: P.administracion.ver,
-      settings: P.preferencias.ver,
-    };
-
-    expect(navigation).toHaveLength(12);
+    const esperado: Record<string, string> = secciones;
+    expect(navigation.map((n) => n.path).sort()).toEqual(Object.keys(esperado).sort());
     for (const entrada of navigation) {
       expect(entrada.capability).toBe(esperado[entrada.path]);
       expect(entrada.capability.endsWith('.ver')).toBe(true);
     }
+  });
+
+  it.each(Object.entries(secciones))('menú de %s con y sin permiso o bandera', (ruta, permiso) => {
+    const store = TestBed.inject(AppStore);
+    const menu = TestBed.runInInjectionContext(() => seccionesPermitidas());
+    const permisos = (capabilities: string[]) =>
+      store.user.set({ ...USUARIO_DE_PRUEBA, capabilities: ['sesion.ver', ...capabilities] });
+    const activas = Object.fromEntries(
+      Object.keys(secciones)
+        .filter((k) => k !== 'admin')
+        .map((k) => [k, true]),
+    );
+    store.featureFlagsLoaded.set(true);
+    store.featureFlags.set(activas);
+    permisos([permiso]);
+    expect(menu().map((n) => n.path)).toEqual([ruta]);
+    permisos(Object.values(secciones).filter((p) => p !== permiso));
+    expect(menu().some((n) => n.path === ruta)).toBe(false);
+    permisos([permiso]);
+    store.featureFlags.set({ ...activas, [ruta]: false });
+    expect(menu().some((n) => n.path === ruta)).toBe(ruta === 'admin');
+    store.featureFlags.set({});
+    expect(menu().some((n) => n.path === ruta)).toBe(ruta === 'admin');
   });
 
   it('los códigos respetan la convención recurso.subrecurso.accion', () => {

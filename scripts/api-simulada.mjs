@@ -228,6 +228,7 @@ const banderasAdmin = [
   'people.history',
   'settings.categories',
   'admin.permissionCatalog',
+  'import',
 ].map((key, indice) => ({
   key,
   organizationId: null,
@@ -243,13 +244,18 @@ const catalogoDePermisos = [
   ['movimientos', 'editar', 4, 'Editar movimientos'],
   ['cuentas', 'ver', 1, 'Ver cuentas'],
   ['cuentas', 'crear', 3, 'Crear cuentas'],
+  ['importacion', 'ver', 1, 'Abrir Carga histórica'],
+  ['importacion', 'archivos.crear', 3, 'Importar archivos'],
+  ['importacion', 'manual.crear', 3, 'Crear registros manualmente'],
+  ['importacion', 'pegar.crear', 3, 'Pegar datos'],
+  ['importacion', 'previsualizacion.ver', 1, 'Previsualizar registros, relaciones y saldos'],
   ['reportes', 'ver', 1, 'Ver reportes'],
   ['reportes', 'exportar', 7, 'Exportar reportes'],
 ].map(([resource, accion, action, description]) => ({
   code: `${resource}.${accion}`,
   resource,
   action,
-  level: 1,
+  level: resource === 'importacion' ? 2 : 1,
   description,
 }));
 
@@ -442,9 +448,11 @@ export async function simularApi(
         conDatos
           ? banderasAdmin.map((b) => ({
               key: b.key,
-              isEnabled: b.isEnabled,
-              source: 'global',
-              organizationValue: null,
+              isEnabled:
+                b.key === 'import' ? funcionalidades.some((f) => f.key === 'import' && f.isEnabled) : b.isEnabled,
+              source: b.key === 'import' ? 'organization' : 'global',
+              organizationValue:
+                b.key === 'import' ? funcionalidades.some((f) => f.key === 'import' && f.isEnabled) : null,
               globalEnabled: b.isEnabled,
             }))
           : [],

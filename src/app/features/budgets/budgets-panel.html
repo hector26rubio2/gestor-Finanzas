@@ -46,7 +46,11 @@
     }
     <ul class="grid divide-y divide-border border-y border-border" [attr.aria-label]="i18n.t('budgets.title')">
       @for (fila of filas(); track fila.categoria.id) {
-      <li class="grid gap-3 py-3.5" [class.fila-ampliable]="!plano()" [attr.data-categoria]="fila.categoria.name">
+      <li
+        class="grid gap-3 py-3.5"
+        [class.fila-ampliable]="!plano() || !!acciones()"
+        [attr.data-categoria]="fila.categoria.name"
+      >
         <div class="flex min-w-0 items-center gap-2.5">
           <span
             class="grid size-7 flex-none place-items-center rounded-full text-sm"
@@ -55,6 +59,7 @@
             ><fin-category-icon class="text-white" [icon]="fila.categoria.icon"
           /></span>
           <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ fila.categoria.name }}</span>
+          <ng-container [ngTemplateOutlet]="acciones()" [ngTemplateOutletContext]="{ $implicit: fila.categoria }" />
         </div>
         @if (editando() === fila.categoria.id) {
         <form class="flex flex-wrap items-start gap-2" [formRoot]="formulario">

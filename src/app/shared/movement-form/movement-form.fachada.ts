@@ -1,3 +1,4 @@
+import type { ParteDeCompra } from '@core/state/operacion/intencion';
 import {
   Injectable,
   DestroyRef,
@@ -55,6 +56,7 @@ export type MovementFormModel = {
   targetId: string;
   category: string;
   person: string;
+  partes?: ParteDeCompra[];
   counterpartyId: string;
   borrowedCardName: string;
   amount: number;
@@ -288,6 +290,10 @@ export class MovementFormFachada {
 
   setKind(value: string) {
     if (!isMovementKind(value)) return;
+    if (this.model.kind !== value) {
+      this.model.category = '';
+      this.model.partes = undefined;
+    }
     this.model.kind = value;
     const disponibles = value === 'income' ? OPERACIONES_DE_INGRESO : OPERACIONES_DE_GASTO;
     if (!disponibles.includes(this.model.operationType)) this.setOperationType('normal');
@@ -297,9 +303,10 @@ export class MovementFormFachada {
   setOperationType(value: string) {
     if (!isMovementOperationType(value)) return;
     this.model.operationType = value;
+    if (value !== 'normal') this.model.partes = undefined;
     if (value !== 'transfer' && value !== 'advance') this.model.targetId = '';
     if (value !== 'normal') this.model.recurring = 'false';
-    if (value !== 'normal' && value !== 'received') this.model.category = '';
+    if (value === 'borrowedCard') this.model.category = '';
     if (value !== 'normal') this.model.person = '';
     if (value === 'normal' || value === 'transfer' || value === 'advance') this.model.counterpartyId = '';
     if (!this.cuentaAdmitida(this.store.account(this.model.accountId)?.type)) this.model.accountId = '';
@@ -394,6 +401,7 @@ export class MovementFormFachada {
       const condiciones = this.condicionesNuevas();
       const original = this.model.id ? this.store.movimiento(this.model.id) : undefined;
       if (condiciones && original?.loanRole) return await this.guardarSoloCondiciones(condiciones);
+      if (!this.visibility().showInstallments) this.model.partes = undefined;
       const intencion = intencionDelFormulario(this.model, {
         moneda: this.visibility().showCurrency ? 'USD' : this.monedaDeCompra(),
         personaPorNombre: (nombre) => this.store.data().people.find((persona) => persona.name === nombre),

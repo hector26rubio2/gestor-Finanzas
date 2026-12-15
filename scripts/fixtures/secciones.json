@@ -1,0 +1,14 @@
+{
+  "dashboard": "dashboard.ver",
+  "movements": "movimientos.ver",
+  "calendar": "calendario.ver",
+  "accounts": "cuentas.ver",
+  "people": "personas.ver",
+  "portfolio": "patrimonio.ver",
+  "planning": "planificacion.ver",
+  "reports": "reportes.ver",
+  "notifications": "notificaciones.ver",
+  "settings": "preferencias.ver",
+  "admin": "administracion.ver",
+  "import": "importacion.ver"
+}

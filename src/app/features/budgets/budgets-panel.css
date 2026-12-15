@@ -10,7 +10,7 @@
 
 @container (min-width: 36rem) {
   .fila-ampliable {
-    grid-template-columns: minmax(8rem, 24%) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(14rem, 34%) minmax(0, 1fr) auto;
     align-items: center;
   }
 

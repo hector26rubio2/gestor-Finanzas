@@ -116,15 +116,63 @@ export class CargaComponent {
   pagina = signal(0);
   registros = computed(() => this.plan()?.registros.filter((r) => !this.filtro() || r.estado === this.filtro()) ?? []);
   filas = computed(() => this.registros().slice(100 * this.pagina(), 100 * (this.pagina() + 1)));
+  readonly existentes = computed<Partial<Record<string, Fila[]>>>(() => {
+    if (!this.disponibles().some((m) => m.id === 'manual')) return {};
+    const datos = this.store.data();
+    const base = (p: { id: string; name: string }) => ({ ref: 'vinculo:' + p.id, name: p.name });
+    return {
+      people: this.caps.allows(P.personas.ver) ? datos.people.map(base) : [],
+      categories: this.caps.allows(P.cuentas.categorias.listar)
+        ? this.store.categories().map((c) => ({ ...base(c), type: c.type === 1 ? 'Income' : 'Expense' }))
+        : [],
+      accounts: this.caps.allows(P.cuentas.ver)
+        ? datos.accounts
+            .filter((a) => a.type !== 'credit')
+            .map((a) => ({ ...base(a), currency: a.currency, kind: a.type[0].toUpperCase() + a.type.slice(1) }))
+        : [],
+      cards: this.caps.allows(P.cuentas.tarjetas.listar)
+        ? datos.accounts
+            .filter((a) => a.type === 'credit' && a.limit && a.cutDay && a.dueDay)
+            .map((a) => ({
+              ...base(a),
+              currency: a.currency,
+              creditLimit: a.limit,
+              statementDay: a.cutDay,
+              paymentDueDay: a.dueDay,
+              purchaseApr: a.annualRate ?? 0,
+            }))
+        : [],
+    };
+  });
+
+  private vincular(doc: Fila): void {
+    for (const [tipo, filas] of Object.entries(doc)) {
+      if (!Array.isArray(filas)) continue;
+      for (const [k, c] of Object.entries(this.esquema()[tipo]?.items?.properties ?? {})) {
+        const destino = c['x-ref'];
+        if (!destino) continue;
+        for (const fila of filas) {
+          const ref = fila[k];
+          if (typeof ref !== 'string' || !ref.startsWith('vinculo:')) continue;
+          const lista = (doc[destino] ?? []) as Fila[];
+          if (lista.some((r) => r['ref'] === ref)) continue;
+          const registro = this.existentes()[destino]?.find((r) => r['ref'] === ref);
+          if (!registro) throw Error('El registro seleccionado ya no está disponible.');
+          doc[destino] = [...lista, registro];
+        }
+      }
+    }
+  }
+
   referencias(destino: string): Fila[] {
-    if (!this.preview()) return [];
+    if (!this.preview()) return this.existentes()[destino] ?? [];
     const [tipo, sub] = destino.split('.');
     const filas = (this.doc()[tipo] ?? []) as Fila[];
     return sub
       ? filas
           .flatMap((r) => (Array.isArray(r[sub]) ? (r[sub] as Fila[]) : []))
           .filter((r) => !!r && typeof r === 'object')
-      : filas;
+      : [...filas, ...(this.existentes()[tipo] ?? []).filter((r) => !filas.some((f) => f['ref'] === r['ref']))];
   }
   puedeEditar = computed(() => this.preview() && this.disponibles().some((m) => m.id === 'manual'));
   editando = signal<number | null>(null);
@@ -179,6 +227,7 @@ export class CargaComponent {
   }
   actualizar(lotes: Lote[]) {
     const doc = lotes.length ? unir(lotes, this.tipos()) : {};
+    if (lotes.some((l) => l.modo === 'manual')) this.vincular(doc);
     this.plan.set(null);
     this.pagina.set(0);
     this.filtro.set('');

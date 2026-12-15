@@ -5,7 +5,6 @@ import { PreferencesFachada, Seccion } from '../../preferences.fachada';
 const ICONO_MOVIL: Readonly<Record<string, IconName>> = {
   appearance: 'paintbrush',
   studio: 'ruler',
-  budgets: 'piggyBank',
   data: 'database',
   tutorial: 'graduationCap',
 };

@@ -12,6 +12,7 @@ export type LoanProductKey = keyof typeof LOAN_PRODUCT;
 export type LoanCardModeKey = keyof typeof LOAN_CARD_MODE;
 
 export interface CreateLoanBody {
+  category?: string;
   date: string;
   direction: (typeof OBLIGATION_DIRECTION)[keyof typeof OBLIGATION_DIRECTION];
   counterparty: string;

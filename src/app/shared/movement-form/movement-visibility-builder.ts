@@ -64,7 +64,7 @@ export class MovementVisibilityBuilder {
 
   withCategory(): this {
     return this.set({
-      showCategory: (this.isNormal && !!this.kind) || (this.kind === 'income' && this.operationType === 'received'),
+      showCategory: !!this.kind && this.operationType !== 'borrowedCard',
     });
   }
 

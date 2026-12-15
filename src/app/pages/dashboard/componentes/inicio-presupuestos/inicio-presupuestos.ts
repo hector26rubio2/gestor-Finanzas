@@ -28,7 +28,7 @@ import { DashboardFachada } from '../../dashboard.fachada';
           <p class="text-xs text-muted-foreground">{{ f.etiquetaDelMes() }}</p>
         </div>
         @if (f.puedeEditarPresupuestos()) {
-          <a hlmBtn variant="ghost" size="sm" routerLink="/settings" [queryParams]="{ section: 'budgets' }">
+          <a hlmBtn variant="ghost" size="sm" routerLink="/settings" [queryParams]="{ section: 'categories' }">
             {{ f.i18n.t('summary.budgets.manage') }}<fin-icon name="next" />
           </a>
         }
@@ -89,7 +89,7 @@ import { DashboardFachada } from '../../dashboard.fachada';
               "
             >
               @if (f.puedeEditarPresupuestos()) {
-                <a hlmBtn variant="outline" size="sm" routerLink="/settings" [queryParams]="{ section: 'budgets' }">
+                <a hlmBtn variant="outline" size="sm" routerLink="/settings" [queryParams]="{ section: 'categories' }">
                   {{ f.i18n.t('summary.budgets.manage') }}
                 </a>
               }

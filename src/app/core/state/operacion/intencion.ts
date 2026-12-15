@@ -8,6 +8,7 @@ export interface MontoEnDolares {
 }
 
 interface DatosBase {
+  readonly categoria?: string;
   readonly fecha: string;
   readonly descripcion: string;
 }
@@ -34,9 +35,15 @@ export interface IntencionDeIngreso extends DatosDeCompra {
   readonly exigeContraparte?: boolean;
 }
 
+export interface ParteDeCompra {
+  personaId: string;
+  porcentaje: number;
+}
+
 export interface IntencionDeCompraParaTercero extends DatosDeCompra {
   readonly tipo: 'compraParaTercero';
   readonly terceroId: string;
+  readonly partes?: readonly ParteDeCompra[];
 }
 
 export interface IntencionDeTransferencia extends DatosBase {

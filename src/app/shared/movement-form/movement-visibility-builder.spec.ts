@@ -13,7 +13,7 @@ describe('MovementVisibilityBuilder', () => {
     expect(ver('expense', tarjeta).showInstallments).toBe(true);
   });
 
-  it('préstamo y crédito piden tasa y plazo, sin categoría ni recurrencia', () => {
+  it('préstamo y crédito piden tasa y plazo, con categoría y sin recurrencia', () => {
     for (const [tipo, operacion] of [
       ['expense', 'loan'],
       ['income', 'loan'],
@@ -21,7 +21,7 @@ describe('MovementVisibilityBuilder', () => {
     ]) {
       const visible = ver(tipo, ahorros, operacion);
       expect(visible.showLoanTerms).toBe(true);
-      expect(visible.showCategory).toBe(false);
+      expect(visible.showCategory).toBe(true);
       expect(visible.showRecurrence).toBe(false);
     }
   });
@@ -50,11 +50,11 @@ describe('MovementVisibilityBuilder', () => {
     expect(ver('expense', ahorros, 'loan').showCardMode).toBe(false);
   });
 
-  it('el avance pide cuotas y tasa, y no clasifica', () => {
+  it('el avance pide cuotas y tasa, y admite categoría', () => {
     const visible = ver('expense', tarjeta, 'advance');
     expect(visible.showInstallments).toBe(true);
     expect(visible.showTargetAccount).toBe(true);
-    expect(visible.showCategory).toBe(false);
+    expect(visible.showCategory).toBe(true);
   });
 
   it('una transferencia recibida pregunta quién envió y admite categoría', () => {

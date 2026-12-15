@@ -45,6 +45,7 @@ export interface CreateMovementBody {
 }
 
 export interface CreateTransferBody {
+  category?: string;
   date: string;
   amount: ApiMoney;
   sourceAccount: string;
@@ -59,6 +60,7 @@ export interface ApiCardPaymentPart {
 }
 
 export interface CreateCardPaymentBody {
+  category?: string;
   date: string;
   amount: ApiMoney;
   account: string;
@@ -69,6 +71,7 @@ export interface CreateCardPaymentBody {
 }
 
 export interface CreateCashAdvanceBody {
+  category?: string;
   date: string;
   amount: ApiMoney;
   card: string;

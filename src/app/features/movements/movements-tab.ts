@@ -50,4 +50,10 @@ import { MovementsFachada } from './movements.fachada';
 export class MovementsTabComponent {
   protected readonly pantalla = inject(Pantalla);
   protected readonly fachada = inject(MovementsFachada);
+  actualizacionBloqueada() {
+    return this.fachada.cargando();
+  }
+  actualizarPanel() {
+    return this.fachada.actualizarPagina();
+  }
 }

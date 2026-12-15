@@ -38,17 +38,17 @@
             <textarea [name]="k" [(ngModel)]="fila[k]" placeholder="Lista JSON [ ]"></textarea>
             }@else{
             <input
-              [attr.list]="c['x-ref'] && preview() ? 'refs-'+k : null"
+              [attr.list]="c['x-ref'] ? 'refs-'+k : null"
               [type]="c.format==='date'?'date':'text'"
               [name]="k"
               [required]="requerido"
               [(ngModel)]="fila[k]"
               [placeholder]="c['x-ref']?'Referencia de '+nombre(c['x-ref']!):k"
             />
-            @if(c['x-ref'] && preview()){
+            @if(c['x-ref']){
             <datalist [id]="'refs-'+k">
               @for(r of referencias(c['x-ref']!);track $index){
-              <option [value]="r['ref']">{{r['name']}}</option>
+              <option [value]="r['ref']">{{r['name']}} {{r['currency'] ?? ''}}</option>
               }
             </datalist>
             } }

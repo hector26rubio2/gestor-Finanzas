@@ -78,9 +78,42 @@ export class AdminStore {
         : org.name,
     })),
   );
+  async actualizarPanel(): Promise<void> {
+    if (this.loading() || this.dirty()) return;
+    switch (this.tab()) {
+      case 'users':
+        return this.cargarUsuarios();
+      case 'roles':
+        return this.cargarRoles(this.rolesPage());
+      case 'flags':
+        await this.cargar();
+        return this.banderas.recargarBanderasDeOrganizaciones();
+      case 'audit':
+        if (!this.auditoria.cargando()) await this.auditoria.cargar(1);
+        return;
+      case 'errors':
+        if (!this.errores.cargando()) await this.errores.cargar(1);
+        return;
+      default:
+        return this.cargar();
+    }
+  }
+
   async cargar(): Promise<void> {
     if (!this.caps.allows(P.administracion.ver)) return;
+    if (this.loading()) return;
     this.loading.set(true);
+    try {
+      await this.cargarPanel();
+    } catch {
+      this.loadFailed.set(true);
+      this.app.toast.set(this.i18n.t('admin.toast.loadFailed'));
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  private async cargarPanel(): Promise<void> {
     this.loadFailed.set(false);
     const puede = (permiso: string) => this.caps.allows(permiso);
     const vacio = <T>(): Promise<ApiPage<T>> => Promise.resolve(EMPTY_PAGE as ApiPage<T>);
@@ -109,7 +142,6 @@ export class AdminStore {
     if (p.status === 'fulfilled') this.permisos.catalog.set(p.value);
     this.loadFailed.set(resultados.some((x) => x.status === 'rejected'));
     if (this.loadFailed()) this.app.toast.set(this.i18n.t('admin.toast.loadFailed'));
-    this.loading.set(false);
   }
 
   private aplicarUsuarios(page: ApiPage<ApiAdminUser>): void {

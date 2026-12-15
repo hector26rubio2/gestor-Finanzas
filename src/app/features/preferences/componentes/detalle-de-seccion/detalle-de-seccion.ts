@@ -1,6 +1,5 @@
 import { Component, inject, input } from '@angular/core';
 import { HlmCard } from '@spartan-ng/helm/card';
-import { BudgetsPanelComponent } from '@features/budgets/budgets-panel';
 import { PreferencesFachada, Seccion } from '../../preferences.fachada';
 import { TARJETA_PLANA } from '@ui/tarjeta-plana';
 import { PrivacySectionComponent } from '../privacy-section/privacy-section';
@@ -18,7 +17,6 @@ import { SeccionDeTutorialComponent } from '../seccion-de-tutorial/seccion-de-tu
     HlmCard,
     AjusteDeIdiomaYFuenteComponent,
     AjusteDeTemasComponent,
-    BudgetsPanelComponent,
     PrivacySectionComponent,
     SeccionDeCategoriasComponent,
     SeccionDeDatosComponent,
@@ -52,9 +50,6 @@ import { SeccionDeTutorialComponent } from '../seccion-de-tutorial/seccion-de-tu
       }
       @case ('categories') {
         <app-seccion-de-categorias [plano]="plano()" />
-      }
-      @case ('budgets') {
-        <fin-budgets-panel [plano]="plano()" />
       }
       @case ('data') {
         <app-seccion-de-datos [plano]="plano()" />

@@ -1,3 +1,4 @@
+import type { ParteDeCompra } from './intencion';
 import type {
   CreateCardPaymentBody,
   CreateCashAdvanceBody,
@@ -74,6 +75,7 @@ export interface ErrorDeOperacion {
 }
 
 export interface RepartoCompleto {
+  readonly partes?: readonly ParteDeCompra[];
   readonly terceroId: string;
   readonly descripcion: string | null;
 }
@@ -123,18 +125,25 @@ const tasaValida = (tasa: number | undefined): boolean => {
   return Number.isFinite(valor) && valor >= 0 && valor <= 100;
 };
 
-const repartirEntero = (reparto: RepartoCompleto) => [{ counterparty: reparto.terceroId, basis: SHARE_BASIS.full }];
+const participaciones = (reparto: RepartoCompleto) =>
+  reparto.partes?.length
+    ? reparto.partes.map((p) => ({
+        counterparty: p.personaId,
+        basis: SHARE_BASIS.percentage,
+        percent: { rate: String(Math.round(p.porcentaje * 100) / 10000) },
+      }))
+    : [{ counterparty: reparto.terceroId, basis: SHARE_BASIS.full }];
 
 export function repartoCompleto(movimientoId: string, reparto: RepartoCompleto) {
   return {
     purchaseMovement: movimientoId,
-    shares: repartirEntero(reparto),
+    shares: participaciones(reparto),
     description: reparto.descripcion,
   };
 }
 
 export function operacionCompartida(cuerpo: CreateMovementBody, reparto: RepartoCompleto) {
-  return { purchase: cuerpo, shares: repartirEntero(reparto), description: reparto.descripcion };
+  return { purchase: cuerpo, shares: participaciones(reparto), description: reparto.descripcion };
 }
 
 type CuerpoSinClave = Omit<CreateMovementBody, 'idempotencyKey'>;
@@ -228,11 +237,18 @@ function operarCompra(
   });
 }
 
+function enlaceCategoria(nombre: string | undefined, env: EntornoDeOperacion) {
+  if (!nombre) return {};
+  const category = env.categoria(nombre)?.id;
+  return category ? { category } : {};
+}
+
 function solicitudDePrestamo(
   datos: {
     fecha: string;
     descripcion: string;
     monto: number;
+    categoria?: string;
     sentido: IntencionDePrestamo['sentido'];
     contraparte: Person;
     cuenta: Account;
@@ -250,6 +266,7 @@ function solicitudDePrestamo(
     via: 'prestamo',
     cuerpo: {
       date: datos.fecha,
+      ...enlaceCategoria(datos.categoria, env),
       direction: recibido ? OBLIGATION_DIRECTION.payable : OBLIGATION_DIRECTION.receivable,
       counterparty: datos.contraparte.id,
       amount: { amount: String(datos.monto), currency: datos.cuenta.currency },
@@ -264,7 +281,7 @@ function solicitudDePrestamo(
     },
     presentacion: {
       descripcion: datos.descripcion || datos.contraparte.name,
-      categoria: '',
+      categoria: datos.categoria ?? '',
       persona: datos.contraparte.name,
       propiedad: 'loaned',
       producto: datos.producto,
@@ -293,6 +310,24 @@ function operarCompraParaTercero(
 ): ResultadoDeOperacion {
   const validada = validarCompra(intencion, env, P.movimientos.crear);
   if (esError(validada)) return fallo(validada.codigo);
+  const partes = intencion.partes;
+  if (partes) {
+    if (!esTarjeta(validada.cuenta)) return fallo('cuenta_invalida');
+    if (
+      !partes.length ||
+      partes.some((p) => !env.persona(p.personaId) || env.persona(p.personaId)?.kind === 'institution') ||
+      new Set(partes.map((p) => p.personaId)).size !== partes.length
+    )
+      return fallo('contraparte_requerida');
+    if (
+      partes.some(
+        (p) =>
+          !Number.isFinite(p.porcentaje) || p.porcentaje <= 0 || Math.round(p.porcentaje * 100) / 100 !== p.porcentaje,
+      ) ||
+      partes.reduce((s, p) => s + Math.round(p.porcentaje * 100), 0) > 10000
+    )
+      return fallo('monto_invalido');
+  }
   const tercero = env.persona(intencion.terceroId);
   if (!tercero) return fallo('contraparte_requerida');
   if (!esTarjeta(validada.cuenta))
@@ -300,6 +335,7 @@ function operarCompraParaTercero(
       solicitudDePrestamo(
         {
           fecha: intencion.fecha,
+          categoria: intencion.categoria,
           descripcion: intencion.descripcion,
           monto: intencion.monto,
           sentido: 'otorgado',
@@ -309,7 +345,7 @@ function operarCompraParaTercero(
         env,
       ),
     );
-  const reparto = { terceroId: tercero.id, descripcion: intencion.descripcion || null };
+  const reparto = { ...(partes ? { partes } : {}), terceroId: tercero.id, descripcion: intencion.descripcion || null };
   const sinClave = cuerpoSinClave(intencion, validada.cuenta, env);
   return exito({
     via: 'compraCompartida',
@@ -319,7 +355,7 @@ function operarCompraParaTercero(
       descripcion: intencion.descripcion,
       categoria: intencion.categoria,
       recurrente: intencion.recurrente,
-      persona: tercero.name,
+      persona: partes ? partes.map((p) => env.persona(p.personaId)?.name).join(', ') : tercero.name,
       propiedad: 'loaned',
     },
   });
@@ -361,6 +397,7 @@ function operarTransferencia(
   return exito({
     via: 'transferencia',
     cuerpo: {
+      ...enlaceCategoria(intencion.categoria, env),
       date: intencion.fecha,
       amount: { amount: String(intencion.monto), currency: origen.currency },
       sourceAccount: origen.id,
@@ -386,6 +423,7 @@ function operarAvance(
   return exito({
     via: 'avance',
     cuerpo: {
+      ...enlaceCategoria(intencion.categoria, env),
       date: intencion.fecha,
       amount: { amount: String(intencion.monto), currency: tarjeta.currency },
       card: tarjeta.id,
@@ -414,6 +452,7 @@ function operarPagoDeTarjeta(
   return exito({
     via: 'pagoDeTarjeta',
     cuerpo: {
+      ...enlaceCategoria(intencion.categoria, env),
       date: intencion.fecha,
       amount: { amount: String(intencion.monto), currency: origen.currency },
       account: origen.id,

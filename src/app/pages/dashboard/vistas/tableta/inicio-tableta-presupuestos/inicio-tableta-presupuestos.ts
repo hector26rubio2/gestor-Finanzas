@@ -24,7 +24,7 @@ import { DashboardFachada } from '../../../dashboard.fachada';
             size="sm"
             class="min-h-11 rounded-lg text-primary"
             routerLink="/settings"
-            [queryParams]="{ section: 'budgets' }"
+            [queryParams]="{ section: 'categories' }"
             >{{ f.i18n.t('summary.budgets.manage') }}<fin-icon name="next"
           /></a>
         }

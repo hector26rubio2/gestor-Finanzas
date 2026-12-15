@@ -84,7 +84,7 @@
         @if (vis.counterparty; as alcance) {
         <fin-movement-counterparty-field [model]="f.model" [scope]="alcance" />
         } @if (vis.showAttribution) {
-        <fin-movement-attribution-field [model]="f.model" />
+        <fin-movement-attribution-field [divisible]="vis.showInstallments && !f.model.id" [model]="f.model" />
         } @if (vis.showBorrowedCardName) {
         <fin-field data-tour="form-tarjeta-prestada" [label]="f.i18n.t('form.movement.field.borrowedCardName')">
           <input

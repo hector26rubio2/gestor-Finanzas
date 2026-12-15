@@ -36,7 +36,7 @@ import { TablaDeUsuariosComponent } from '../../../componentes/tabla-de-usuarios
           {{ i18n.t(fachada.etiquetaActual()) }} · {{ i18n.t('admin.subtitle') }}
         </p>
       </div>
-      <app-selector-de-organizacion class="w-80" />
+      <app-selector-de-organizacion class="w-[clamp(16rem,22vw,20rem)]" />
     </header>
     <nav
       finTiraDePestanas
@@ -61,7 +61,7 @@ import { TablaDeUsuariosComponent } from '../../../componentes/tabla-de-usuarios
     @if (fachada.tab() === 'users') {
       <app-barra-de-usuarios class="flex-none" />
       <div
-        class="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_24rem] grid-rows-[minmax(0,1fr)] items-stretch gap-4"
+        class="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_clamp(18rem,25vw,24rem)] grid-rows-[minmax(0,1fr)] items-stretch gap-4"
         data-slot="consola-de-usuarios"
       >
         <div class="relative min-h-0 min-w-0 overflow-y-auto" data-slot="zona-tabla">

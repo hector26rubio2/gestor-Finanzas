@@ -52,7 +52,7 @@ import { AdminTabletaNavegacionComponent } from '../admin-tableta-navegacion/adm
             <h2 class="text-2xl font-bold" aria-hidden="true">{{ i18n.t(fachada.etiquetaActual()) }}</h2>
             <p class="text-sm text-muted-foreground">{{ i18n.t('admin.subtitle') }}</p>
           </div>
-          <div class="flex flex-wrap items-end gap-3">
+          <div class="flex min-w-0 flex-wrap items-end gap-3">
             @if (!horizontal()) {
               <fin-select
                 class="w-56"
@@ -63,13 +63,16 @@ import { AdminTabletaNavegacionComponent } from '../admin-tableta-navegacion/adm
                 [ariaLabel]="i18n.t('admin.title')"
               />
             }
-            <app-selector-de-organizacion class="w-64" />
+            <app-selector-de-organizacion class="w-full min-[840px]:w-64" />
           </div>
         </header>
         @if (fachada.tab() === 'users') {
           <app-barra-de-usuarios />
           @if (horizontal()) {
-            <div class="grid min-w-0 grid-cols-[minmax(0,1fr)_21rem] items-start gap-4" data-slot="consola-de-usuarios">
+            <div
+              class="grid min-w-0 grid-cols-1 min-[1024px]:grid-cols-[minmax(0,1fr)_clamp(16rem,26vw,20rem)] items-start gap-4"
+              data-slot="consola-de-usuarios"
+            >
               <app-tabla-de-usuarios [conOrganizacion]="false" [conActividad]="false" />
               <section
                 class="sticky top-4 grid min-w-0 gap-4 rounded-card bg-card p-5 shadow-card"

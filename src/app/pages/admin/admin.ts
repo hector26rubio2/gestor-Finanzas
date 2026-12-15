@@ -73,6 +73,14 @@ export class AdminComponent implements OnInit {
     });
   }
 
+  actualizacionBloqueada(): boolean {
+    return this.store.loading() || this.store.dirty();
+  }
+
+  actualizarPanel(): Promise<void> {
+    return this.store.actualizarPanel();
+  }
+
   ngOnInit(): void {
     void this.store.cargar();
   }

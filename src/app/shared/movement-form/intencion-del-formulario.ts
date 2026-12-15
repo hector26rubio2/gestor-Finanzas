@@ -87,7 +87,12 @@ export function intencionDelFormulario(
   contexto: ContextoDelFormulario,
 ): IntencionDeMovimiento {
   if (modelo.id) return deEdicion(modelo, modelo.id, contexto);
-  const base = { fecha: modelo.date, descripcion: modelo.description, monto: modelo.amount };
+  const base = {
+    ...(modelo.category ? { categoria: modelo.category } : {}),
+    fecha: modelo.date,
+    descripcion: modelo.description,
+    monto: modelo.amount,
+  };
   switch (modelo.operationType) {
     case 'transfer':
       return { tipo: 'transferencia', ...base, origenId: modelo.accountId, destinoId: modelo.targetId };
@@ -128,6 +133,14 @@ export function intencionDelFormulario(
 }
 
 function normal(modelo: MovementFormModel, contexto: ContextoDelFormulario): IntencionDeMovimiento {
+  if (modelo.kind === 'expense' && modelo.partes?.length) {
+    return {
+      tipo: 'compraParaTercero',
+      ...datosDeCompra(modelo, contexto),
+      terceroId: modelo.partes[0].personaId,
+      partes: modelo.partes,
+    };
+  }
   const tercero = modelo.kind === 'income' ? undefined : contexto.personaPorNombre(modelo.person);
   if (!tercero) return gastoOIngreso(modelo, contexto);
   const paraTercero: IntencionDeCompraParaTercero = {

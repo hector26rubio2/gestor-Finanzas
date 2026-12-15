@@ -1,4 +1,5 @@
-import { Component, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, input, TemplateRef } from '@angular/core';
 import { FormField, FormRoot } from '@angular/forms/signals';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -19,6 +20,7 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 @Component({
   selector: 'fin-budgets-panel',
   imports: [
+    NgTemplateOutlet,
     BarraDeAvanceComponent,
     CategoryIconComponent,
     ConfirmDialogComponent,
@@ -41,6 +43,7 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
   styleUrl: './budgets-panel.css',
 })
 export class BudgetsPanelComponent extends BudgetsFachada {
+  readonly acciones = input<TemplateRef<{ $implicit: unknown }> | null>(null);
   readonly plano = input(false);
   protected readonly tarjetaPlana = TARJETA_PLANA;
 }

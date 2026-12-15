@@ -488,3 +488,37 @@ body {
     justify-content: center;
   }
 }
+
+:where(
+  button,
+  a[href],
+  label[for],
+  label:has(input:is([type='checkbox'], [type='radio'])),
+  [role='button'],
+  [role='switch'],
+  [role='checkbox'],
+  [role='tab'],
+  summary
+):not(:disabled, [aria-disabled='true']) {
+  cursor: pointer;
+  caret-color: transparent;
+  user-select: none;
+}
+:where(button, [role='button'], [role='switch'], [role='checkbox'], label[for]) :where(span, svg, fin-icon) {
+  cursor: inherit;
+  caret-color: transparent;
+}
+:where(input, textarea, [contenteditable='true']) {
+  caret-color: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #contenido-principal > router-outlet + * {
+    animation: entrada-vista 160ms ease-out;
+  }
+  @keyframes entrada-vista {
+    from {
+      opacity: 0.65;
+      transform: translateY(3px);
+    }
+  }
+}
