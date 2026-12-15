@@ -3564,4 +3564,5 @@ export default {
   'compromisos.estado.cerrado': 'Clôturé',
   'compromisos.dia.titulo': 'Échéances du jour',
   'compromisos.proximo': 'Prochain : {date}',
+  'compromisos.movimientos.titulo': 'En attente et échéances',
 } as const;

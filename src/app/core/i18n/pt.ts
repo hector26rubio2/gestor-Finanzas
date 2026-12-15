@@ -3520,4 +3520,5 @@ export default {
   'compromisos.estado.cerrado': 'Fechado',
   'compromisos.dia.titulo': 'Compromissos do dia',
   'compromisos.proximo': 'Próximo: {date}',
+  'compromisos.movimientos.titulo': 'Pendentes e compromissos',
 } as const;

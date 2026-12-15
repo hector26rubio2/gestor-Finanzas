@@ -3521,4 +3521,5 @@ export default {
   'compromisos.estado.cerrado': 'Closed',
   'compromisos.dia.titulo': 'Commitments of the day',
   'compromisos.proximo': 'Next: {date}',
+  'compromisos.movimientos.titulo': 'Pending and commitments',
 } as const;
