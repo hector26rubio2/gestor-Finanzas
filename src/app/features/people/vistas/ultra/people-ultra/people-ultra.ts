@@ -22,7 +22,7 @@ import { PersonasListaComponent } from '../../../componentes/lista-de-personas/l
       <fin-personas-indicadores class="shrink-0" [columnas]="4" />
       <fin-personas-aviso-monedas class="shrink-0" />
       <div
-        class="grid min-h-0 min-w-0 max-w-[110rem] flex-1 grid-rows-[minmax(0,1fr)] items-stretch gap-4 [grid-template-columns:minmax(0,4fr)_minmax(0,4fr)_minmax(0,4fr)]"
+        class="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)] items-stretch gap-4 [grid-template-columns:minmax(0,4fr)_minmax(0,4fr)_minmax(0,4fr)]"
       >
         <div class="relative min-h-0 min-w-0 overflow-y-auto" data-slot="zona-lista">
           <fin-personas-lista [seleccionadaId]="fachada.personaElegidaId()" (elegir)="fachada.elegir($event.id)" />

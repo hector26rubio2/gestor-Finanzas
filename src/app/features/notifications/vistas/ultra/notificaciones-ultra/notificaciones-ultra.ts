@@ -4,7 +4,7 @@ import { NotificacionesEscritorioComponent } from '../../escritorio/notificacion
 @Component({
   selector: 'fin-notificaciones-ultra',
   imports: [NotificacionesEscritorioComponent],
-  template: `<fin-notificaciones-escritorio class="max-w-[110rem]" />`,
+  template: `<fin-notificaciones-escritorio />`,
   host: { class: 'block h-full min-h-0 min-w-0', 'data-slot': 'notificaciones-ultra' },
 })
 export class NotificacionesUltraComponent {}

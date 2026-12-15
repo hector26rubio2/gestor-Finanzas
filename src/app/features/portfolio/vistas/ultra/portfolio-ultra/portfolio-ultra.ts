@@ -19,7 +19,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
     <div class="flex h-full min-h-0 min-w-0 flex-col gap-4" data-slot="terminal">
       <fin-cartera-indicadores class="shrink-0" />
       <div
-        class="grid min-h-0 min-w-0 max-w-[110rem] flex-1 grid-rows-[minmax(0,1fr)] items-stretch gap-4 [grid-template-columns:minmax(0,3fr)_minmax(0,5fr)_minmax(0,3fr)]"
+        class="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)] items-stretch gap-4 [grid-template-columns:minmax(0,3fr)_minmax(0,5fr)_minmax(0,3fr)]"
       >
         <div
           data-responsive-charts
@@ -29,7 +29,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
           <fin-cartera-distribucion />
           <fin-cartera-costo-valor />
         </div>
-        <div class="relative min-h-0 min-w-0 overflow-y-auto" data-slot="columna-de-activos">
+        <div class="relative flex min-h-0 min-w-0 flex-col overflow-y-auto" data-slot="columna-de-activos">
           <fin-cartera-tabla />
         </div>
         <div class="relative min-h-0 min-w-0 overflow-y-auto" data-slot="columna-de-detalle">

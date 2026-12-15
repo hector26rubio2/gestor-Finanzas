@@ -58,12 +58,53 @@ import { PortfolioFachada } from '../../portfolio.fachada';
         </div>
       </dl>
     } @else {
-      <p
-        data-slot="detalle-vacio"
-        class="rounded-card border border-border bg-card p-6 text-center text-sm text-muted-foreground shadow-card"
-      >
-        {{ fachada.i18n.t('portfolio.detail.empty') }}
-      </p>
+      <section data-slot="resumen-de-cartera" class="grid gap-3">
+        <div class="rounded-card border border-border bg-card p-3.5 shadow-card">
+          <h3 class="mb-2 text-sm font-bold">{{ fachada.i18n.t('portfolio.summary.top') }}</h3>
+          <ul class="grid gap-1">
+            @for (posicion of fachada.topPosiciones(); track posicion.id) {
+              <li>
+                <button
+                  type="button"
+                  class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-2 py-1.5 text-start hover:bg-accent"
+                  (click)="fachada.elegir(posicion.id)"
+                >
+                  <span class="grid min-w-0">
+                    <strong class="truncate text-sm">{{ posicion.nombre }}</strong>
+                    <small class="truncate text-xs text-muted-foreground">{{ posicion.tipo }}</small>
+                  </span>
+                  <span class="grid justify-items-end">
+                    <strong class="text-sm tabular-nums">{{ posicion.valor }}</strong>
+                    <small
+                      class="text-xs tabular-nums"
+                      [class.text-success]="posicion.sube"
+                      [class.text-destructive]="!posicion.sube"
+                      >{{ posicion.rendimiento }}</small
+                    >
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+        <div class="rounded-card border border-border bg-card p-3.5 shadow-card">
+          <h3 class="mb-2 text-sm font-bold">{{ fachada.i18n.t('portfolio.summary.distribution') }}</h3>
+          <ul class="grid gap-2">
+            @for (tipo of fachada.distribucionPorTipo(); track tipo.tipo) {
+              <li class="grid gap-1">
+                <span class="flex items-baseline justify-between gap-2 text-xs">
+                  <span class="truncate">{{ tipo.tipo }}</span>
+                  <span class="tabular-nums text-muted-foreground">{{ fachada.porcentaje(tipo.porcentaje) }}</span>
+                </span>
+                <span class="block h-1.5 overflow-hidden rounded-full bg-muted">
+                  <span class="block h-full rounded-full bg-primary" [style.width.%]="tipo.porcentaje"></span>
+                </span>
+              </li>
+            }
+          </ul>
+        </div>
+        <p class="px-1 text-xs text-muted-foreground">{{ fachada.i18n.t('portfolio.detail.empty') }}</p>
+      </section>
     }
   `,
 })

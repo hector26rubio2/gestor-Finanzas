@@ -9,8 +9,10 @@ export interface FranjasDelDia<T> {
   porHora: Map<number, T[]>;
 }
 
-const PRIMERA_HORA_DE_JORNADA = 7;
-const ULTIMA_HORA_DE_JORNADA = 20;
+const PRIMERA_HORA_SIN_MOVIMIENTOS = 8;
+const ULTIMA_HORA_SIN_MOVIMIENTOS = 18;
+const MARGEN_DE_HORAS = 1;
+const MINIMO_DE_HORAS = 8;
 
 function fechaLocalIso(fecha: Date): string {
   const mes = String(fecha.getMonth() + 1).padStart(2, '0');
@@ -38,7 +40,13 @@ export function franjasDelDia<T extends ConFechaYRegistro>(movimientos: readonly
 }
 
 export function horasVisibles(horasConMovimientos: readonly number[]): number[] {
-  const primera = Math.min(PRIMERA_HORA_DE_JORNADA, ...horasConMovimientos);
-  const ultima = Math.max(ULTIMA_HORA_DE_JORNADA, ...horasConMovimientos);
+  if (!horasConMovimientos.length) return rango(PRIMERA_HORA_SIN_MOVIMIENTOS, ULTIMA_HORA_SIN_MOVIMIENTOS);
+  const primera = Math.max(0, Math.min(...horasConMovimientos) - MARGEN_DE_HORAS);
+  const ultimaConMargen = Math.min(23, Math.max(...horasConMovimientos) + MARGEN_DE_HORAS);
+  const ultima = Math.min(23, Math.max(ultimaConMargen, primera + MINIMO_DE_HORAS - 1));
+  return rango(Math.max(0, Math.min(primera, ultima - MINIMO_DE_HORAS + 1)), ultima);
+}
+
+function rango(primera: number, ultima: number): number[] {
   return Array.from({ length: ultima - primera + 1 }, (_, indice) => primera + indice);
 }

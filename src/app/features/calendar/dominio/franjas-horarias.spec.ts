@@ -44,14 +44,26 @@ describe('franjas de un día', () => {
 });
 
 describe('horas visibles', () => {
-  it('sin movimientos con hora muestra la jornada de 7 a 20', () => {
-    expect(horasVisibles([])).toEqual([7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
+  it('sin movimientos con hora muestra una jornada corta de 8 a 18', () => {
+    expect(horasVisibles([])).toEqual([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
   });
 
-  it('se amplía para incluir lo más temprano y lo más tardío', () => {
-    const horas = horasVisibles([5, 22, 9]);
-    expect(horas[0]).toBe(5);
-    expect(horas.at(-1)).toBe(22);
-    expect(horas).toHaveLength(18);
+  it('arranca una hora antes del primer movimiento y termina una después del último', () => {
+    const horas = horasVisibles([9, 17]);
+    expect(horas[0]).toBe(8);
+    expect(horas.at(-1)).toBe(18);
+  });
+
+  it('no oculta lo más temprano ni lo más tardío', () => {
+    const horas = horasVisibles([0, 23]);
+    expect(horas[0]).toBe(0);
+    expect(horas.at(-1)).toBe(23);
+    expect(horas).toHaveLength(24);
+  });
+
+  it('con un solo movimiento conserva un mínimo de ocho horas', () => {
+    const horas = horasVisibles([15]);
+    expect(horas).toContain(15);
+    expect(horas.length).toBeGreaterThanOrEqual(8);
   });
 });

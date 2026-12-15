@@ -69,8 +69,11 @@ export class PeopleFachada {
   readonly puedeVerObligaciones = computed(() => this.can(P.personas.obligaciones.listar));
   private readonly mantenerVigente = effect(() => {
     const primera = this.personasVisibles()[0];
-    if (this.pantalla.dispositivo() === 'tableta' && this.horizontal() && !this.personaElegidaId() && primera)
-      this.elegir(primera.id);
+    const conFichaPersistente =
+      this.pantalla.dispositivo() === 'escritorio' ||
+      this.pantalla.dispositivo() === 'ultra' ||
+      (this.pantalla.dispositivo() === 'tableta' && this.horizontal());
+    if (conFichaPersistente && !this.personaElegidaId() && primera) this.elegir(primera.id);
   });
   private readonly cabecera = ponerAccionDeCabecera(() => this.accionDeCabecera());
 

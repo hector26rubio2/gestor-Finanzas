@@ -3,6 +3,7 @@ import { I18nService } from '@core/i18n';
 import { IconComponent, IconName } from '@ui/icon/icon';
 import { ChartComponent } from '@ui/chart/chart';
 import { ChartThemeService } from '@ui/chart/chart-theme';
+import { conAlfa } from '@ui/chart/color';
 import { KpiGridContext } from '@ui/kpi-grid/kpi-grid';
 
 function suavizar(serie: readonly number[], puntos: number): number[] {
@@ -163,8 +164,8 @@ export class KpiComponent {
               x2: 0,
               y2: 1,
               colorStops: [
-                { offset: 0, color: `color-mix(in srgb, ${color} ${fondo ? 22 : 16}%, transparent)` },
-                { offset: 1, color: `color-mix(in srgb, ${color} 2%, transparent)` },
+                { offset: 0, color: conAlfa(color, fondo ? 0.22 : 0.16) },
+                { offset: 1, color: conAlfa(color, 0.02) },
               ],
             },
           },

@@ -53,11 +53,7 @@ import { OpcionMarcable, SeccionDeFiltros, marcarOpciones, seccionVisible } from
         <h3 class="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {{ f.i18n.t('movements.filters.account') }}
         </h3>
-        <div
-          role="radiogroup"
-          class="grid max-h-56 gap-0.5 overflow-y-auto"
-          [attr.aria-label]="f.i18n.t('movements.filters.account')"
-        >
+        <div role="radiogroup" class="grid gap-0.5" [attr.aria-label]="f.i18n.t('movements.filters.account')">
           @for (opcion of cuentas(); track opcion.value) {
             <ng-container
               [ngTemplateOutlet]="fila"
@@ -72,11 +68,7 @@ import { OpcionMarcable, SeccionDeFiltros, marcarOpciones, seccionVisible } from
         <h3 class="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {{ f.i18n.t('movements.filters.category') }}
         </h3>
-        <div
-          role="radiogroup"
-          class="grid max-h-72 gap-0.5 overflow-y-auto"
-          [attr.aria-label]="f.i18n.t('movements.filters.category')"
-        >
+        <div role="radiogroup" class="grid gap-0.5" [attr.aria-label]="f.i18n.t('movements.filters.category')">
           @for (opcion of categorias(); track opcion.value) {
             <ng-container
               [ngTemplateOutlet]="fila"

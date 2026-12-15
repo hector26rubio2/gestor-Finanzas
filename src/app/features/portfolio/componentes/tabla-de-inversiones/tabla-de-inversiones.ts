@@ -16,7 +16,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
     TableZoneComponent,
     ZonaDeCargaComponent,
   ],
-  host: { class: 'block min-w-0 overflow-x-auto', 'data-slot': 'tabla-de-inversiones' },
+  host: { class: 'flex min-h-0 min-w-0 flex-1 flex-col overflow-x-auto', 'data-slot': 'tabla-de-inversiones' },
   template: `
     <fin-table-zone data-tour="inversiones-tabla" class="min-h-[360px]">
       <fin-zona-de-carga

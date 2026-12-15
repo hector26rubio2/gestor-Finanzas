@@ -11,16 +11,26 @@ import { MovementsFachada } from '../../movements.fachada';
     <dl class="grid gap-4" data-slot="resumen-del-periodo">
       <div class="grid gap-0.5">
         <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
-        <dd class="text-3xl font-bold tabular-nums">{{ f.dinero(f.netoMostrado()) }}</dd>
+        <dd class="text-[clamp(1.5rem,2.6vw,1.875rem)] font-bold tabular-nums [overflow-wrap:anywhere]">
+          {{ f.dinero(f.netoMostrado()) }}
+        </dd>
       </div>
       <div class="grid grid-cols-2 gap-4">
-        <div class="grid gap-0.5 rounded-xl bg-success-soft p-3">
+        <div class="grid min-w-0 gap-0.5 rounded-xl bg-success-soft p-3">
           <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
-          <dd class="text-base font-bold text-success tabular-nums">{{ f.dinero(f.ingresosMostrados()) }}</dd>
+          <dd
+            class="min-w-0 text-[clamp(0.8rem,1.4vw,1rem)] font-bold text-success tabular-nums [overflow-wrap:anywhere]"
+          >
+            {{ f.dinero(f.ingresosMostrados()) }}
+          </dd>
         </div>
-        <div class="grid gap-0.5 rounded-xl bg-danger-soft p-3">
+        <div class="grid min-w-0 gap-0.5 rounded-xl bg-danger-soft p-3">
           <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
-          <dd class="text-base font-bold text-destructive tabular-nums">{{ f.dinero(f.gastosMostrados()) }}</dd>
+          <dd
+            class="min-w-0 text-[clamp(0.8rem,1.4vw,1rem)] font-bold text-destructive tabular-nums [overflow-wrap:anywhere]"
+          >
+            {{ f.dinero(f.gastosMostrados()) }}
+          </dd>
         </div>
       </div>
     </dl>

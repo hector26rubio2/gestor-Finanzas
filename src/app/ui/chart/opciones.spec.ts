@@ -100,6 +100,29 @@ describe('medidor', () => {
   });
 });
 
+describe('degradados de área', () => {
+  it('usan colores que el motor sabe aclarar al resaltar la serie', () => {
+    const flujo = {
+      etiquetas: ['S1'],
+      ingresos: [1],
+      gastos: [1],
+      saldo: [1],
+      nombres: { ingresos: 'I', gastos: 'G', saldo: 'S' },
+    };
+    const opcion = lineasDeFlujo(
+      palette,
+      flujo,
+      (v) => String(v),
+      (v) => String(v),
+    ) as unknown as {
+      series: { areaStyle?: { color: { colorStops: { color: string }[] } } }[];
+    };
+    const colores = opcion.series.flatMap((serie) => serie.areaStyle?.color.colorStops.map((p) => p.color) ?? []);
+    expect(colores.length).toBeGreaterThan(0);
+    colores.forEach((color) => expect(color).toMatch(/^rgba\(/));
+  });
+});
+
 describe('lineasDeFlujo', () => {
   const flujo = {
     etiquetas: ['S1', 'S2', 'S3'],

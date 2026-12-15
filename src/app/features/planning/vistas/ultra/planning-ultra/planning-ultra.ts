@@ -22,7 +22,7 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
   ],
   template: `
     <div
-      class="grid h-full min-h-0 min-w-0 max-w-[120rem] grid-cols-[minmax(0,1.1fr)_minmax(22rem,0.75fr)_minmax(0,1.5fr)] grid-rows-[minmax(0,1fr)] items-stretch gap-5"
+      class="grid h-full min-h-0 min-w-0 grid-cols-[minmax(0,1.1fr)_minmax(22rem,0.75fr)_minmax(0,1.5fr)] grid-rows-[minmax(0,1fr)] items-stretch gap-5"
     >
       <div class="grid min-w-0 gap-5 relative min-h-0 content-start overflow-y-auto" data-slot="columna-presupuestos">
         <section class="min-w-0 rounded-2xl border border-border bg-card/40 p-4" data-slot="panel-presupuestos">

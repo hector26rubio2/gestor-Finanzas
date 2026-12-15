@@ -29,7 +29,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
           <fin-cartera-distribucion />
           <fin-cartera-costo-valor />
         </div>
-        <div class="relative grid min-h-0 min-w-0 content-start gap-4 overflow-y-auto" data-slot="columna-de-activos">
+        <div class="relative flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto" data-slot="columna-de-activos">
           <fin-cartera-tabla />
           @if (fachada.inversionElegida()) {
             <fin-cartera-detalle data-slot="panel-lateral" />
