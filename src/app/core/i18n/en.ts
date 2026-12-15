@@ -2390,6 +2390,8 @@ export default {
   'portfolio.kpi.investments.otherCurrencies': 'Other currencies: {value}',
   'portfolio.column.actions': 'Actions',
   'portfolio.section.investments': 'My investments',
+  'portfolio.summary.top': 'Top positions',
+  'portfolio.summary.distribution': 'Distribution by type',
   'portfolio.detail.edit': 'Edit',
   'portfolio.detail.empty': 'Pick an investment to see its details.',
   'portfolio.carousel.charts': 'Investment charts and summary',

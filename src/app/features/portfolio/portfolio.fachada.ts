@@ -141,6 +141,24 @@ export class PortfolioFachada {
       .map(([tipo, valor]) => ({ tipo, valor, porcentaje: total > 0 ? (valor / total) * 100 : 0 }))
       .sort((a, b) => b.valor - a.valor);
   });
+  readonly topPosiciones = computed(() => {
+    const total = this.inversiones().reduce(
+      (suma, i) => suma + (i.currency === this.store.baseCurrency() ? i.value : 0),
+      0,
+    );
+    return [...this.inversiones()]
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 5)
+      .map((i) => ({
+        id: i.id,
+        nombre: i.name,
+        tipo: i.type,
+        valor: this.dinero(i.value, i.currency),
+        rendimiento: formatReturnRate(i.value, i.cost),
+        sube: i.value >= i.cost,
+        peso: i.currency === this.store.baseCurrency() && total > 0 ? (i.value / total) * 100 : 0,
+      }));
+  });
   readonly leyendaDelAnillo = computed(() => {
     const colores = this.temaGrafica.palette().categorical;
     const porTipo = new Map<string, number>();
