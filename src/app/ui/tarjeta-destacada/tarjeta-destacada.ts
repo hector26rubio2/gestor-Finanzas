@@ -10,7 +10,7 @@ export const CIFRA_OCULTA = '••••••';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     'data-slot': 'tarjeta-destacada',
-    class: 'relative block min-w-0 overflow-hidden rounded-card bg-hero p-5 text-white shadow-hero',
+    class: '@container relative block min-w-0 overflow-hidden rounded-card bg-hero p-5 text-white shadow-hero',
   },
   template: `
     <div
@@ -35,7 +35,8 @@ export const CIFRA_OCULTA = '••••••';
     </div>
     <p
       data-slot="cifra-destacada"
-      class="relative mt-1 truncate text-[clamp(1.6rem,6vw,2.1rem)] leading-tight font-semibold tracking-tight tabular-nums"
+      class="relative mt-1 text-[clamp(1.1rem,calc((100cqw-2.5rem)/(var(--cifras)*0.62)),2.1rem)] leading-tight font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere]"
+      [style.--cifras]="cifraVisible().length"
       [attr.title]="oculto() ? null : cifra()"
     >
       {{ cifraVisible() }}
