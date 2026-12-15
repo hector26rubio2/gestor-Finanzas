@@ -3521,4 +3521,5 @@ export default {
   'compromisos.dia.titulo': 'Compromissos do dia',
   'compromisos.proximo': 'Próximo: {date}',
   'compromisos.movimientos.titulo': 'Pendentes e compromissos',
+  'compromisos.proximaCuota': 'Próxima parcela',
 } as const;
