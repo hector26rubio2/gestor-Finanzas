@@ -70,6 +70,12 @@ export class NotificationsFachada implements OnInit, OnDestroy {
   readonly seleccionada = computed(
     () => this.filtradas().find((n) => n.id === this.seleccionId()) ?? this.filtradas()[0] ?? null,
   );
+  readonly relacionados = computed(() => {
+    const actual = this.seleccionada();
+    return this.todas()
+      .filter((n) => n.id !== actual?.id)
+      .slice(0, 6);
+  });
   readonly orientacion = this.pantalla.orientacion;
   readonly horizontal = computed(
     () => this.orientacion() === 'horizontal' || ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
