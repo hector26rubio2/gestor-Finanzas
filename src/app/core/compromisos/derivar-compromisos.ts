@@ -70,12 +70,6 @@ function enRango(fecha: string, rango: RangoDeFechas): boolean {
 function deTarjetas(entrada: EntradaDeCompromisos): Compromiso[] {
   const tarjetas = new Map(entrada.tarjetas.map((tarjeta) => [tarjeta.id, tarjeta]));
   const fechas = fechasDeTarjeta(entrada.tarjetas, entrada);
-  const ultimoPagoPasado = new Map<string, string>();
-  for (const [fecha, dia] of fechas)
-    for (const item of dia)
-      if (item.tipo === 'pago' && fecha < entrada.hoy && fecha > (ultimoPagoPasado.get(item.tarjetaId) ?? ''))
-        ultimoPagoPasado.set(item.tarjetaId, fecha);
-
   return [...fechas].flatMap(([fecha, dia]) =>
     dia.map((item): Compromiso => {
       const tarjeta = tarjetas.get(item.tarjetaId)!;
@@ -96,16 +90,7 @@ function deTarjetas(entrada: EntradaDeCompromisos): Compromiso[] {
           estado: fecha < entrada.hoy ? 'pagado' : 'programado',
         };
       const deuda = entrada.deudaDeTarjeta(item.tarjetaId);
-      const estado: EstadoDeCompromiso =
-        deuda <= 0
-          ? fecha < entrada.hoy
-            ? 'pagado'
-            : 'programado'
-          : fecha < entrada.hoy
-            ? ultimoPagoPasado.get(item.tarjetaId) === fecha
-              ? 'vencido'
-              : 'pagado'
-            : 'pendiente';
+      const estado: EstadoDeCompromiso = fecha < entrada.hoy ? 'pagado' : deuda > 0 ? 'pendiente' : 'programado';
       return { ...base, tipo: 'pago-tarjeta', monto: deuda > 0 ? deuda : null, estado };
     }),
   );
@@ -174,7 +159,7 @@ function deObligacion(obligacion: ApiObligation, entrada: EntradaDeCompromisos):
       },
     ];
   }
-  const monto = cuotaDeObligacion(obligacion);
+  const monto = cuotaDeObligacion(obligacion) || null;
   const abonos = abonosDeObligacion(obligacion).length;
   const primera = Math.max(1, cuotaEnCurso(obligacion.openedOn, total, entrada.desde) - 1);
   const cuotas: Compromiso[] = [];
@@ -217,5 +202,13 @@ export function compromisosDelDia(lista: readonly Compromiso[], fecha: string): 
 
 export function proximos(lista: readonly Compromiso[], hoy: string, dias: number): Compromiso[] {
   const limite = addDaysToIso(hoy, dias);
-  return lista.filter((compromiso) => compromiso.estado !== 'pagado' && compromiso.fecha <= limite);
+  const vencidosVistos = new Set<string>();
+  return lista.filter((compromiso) => {
+    if (compromiso.estado === 'pagado' || compromiso.fecha > limite) return false;
+    if (compromiso.estado !== 'vencido') return true;
+    const clave = `${compromiso.tipo}:${compromiso.origenId}`;
+    if (vencidosVistos.has(clave)) return false;
+    vencidosVistos.add(clave);
+    return true;
+  });
 }

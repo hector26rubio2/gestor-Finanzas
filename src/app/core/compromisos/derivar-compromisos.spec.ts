@@ -87,11 +87,11 @@ describe('derivarCompromisos', () => {
     expect(pago?.monto).toBeNull();
   });
 
-  it('el pago pasado con deuda queda vencido y sin deuda pagado', () => {
+  it('un pago de tarjeta que ya pasó queda pagado, con o sin deuda', () => {
     const conDeuda = derivarCompromisos(entrada({ tarjetas: [visa], deudaDeTarjeta: () => 10 }));
     const sinDeuda = derivarCompromisos(entrada({ tarjetas: [visa] }));
 
-    expect(conDeuda.find((c) => c.tipo === 'pago-tarjeta')?.estado).toBe('vencido');
+    expect(conDeuda.find((c) => c.tipo === 'pago-tarjeta')?.estado).toBe('pagado');
     expect(sinDeuda.find((c) => c.tipo === 'pago-tarjeta')?.estado).toBe('pagado');
   });
 
@@ -215,7 +215,7 @@ describe('derivarCompromisos', () => {
 
     expect(lista.map((c) => [c.fecha, c.estado])).toEqual([
       ['2026-12-05', 'vencido'],
-      ['2026-12-05', 'vencido'],
+      ['2026-12-05', 'pagado'],
       ['2026-12-15', 'pendiente'],
       ['2026-12-15', 'programado'],
     ]);
@@ -235,10 +235,15 @@ describe('compromisosDelDia y proximos', () => {
   it('proximos da vencidos más los de la ventana y deja los pagados fuera', () => {
     const ventana = proximos(lista, '2026-12-10', 14);
 
-    expect(ventana.map((c) => [c.fecha, c.tipo])).toEqual([
-      ['2026-12-05', 'pago-tarjeta'],
-      ['2026-12-15', 'corte-tarjeta'],
-    ]);
+    expect(ventana.map((c) => [c.fecha, c.tipo])).toEqual([['2026-12-15', 'corte-tarjeta']]);
     expect(proximos(lista, '2026-12-10', 30).map((c) => c.fecha)).toContain('2026-12-30');
+  });
+
+  it('proximos deja solo el vencido más antiguo de cada obligación', () => {
+    const cuotas = derivarCompromisos(
+      entrada({ obligaciones: [obligacion()], desde: '2026-01-01', hasta: '2026-12-31', hoy: '2026-04-20' }),
+    );
+
+    expect(proximos(cuotas, '2026-04-20', 14).map((c) => [c.fecha, c.estado])).toEqual([['2026-02-15', 'vencido']]);
   });
 });
