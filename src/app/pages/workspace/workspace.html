@@ -2,8 +2,8 @@
   class="flex flex-col gap-4 max-[599.98px]:h-auto max-[599.98px]:min-h-[calc(100dvh-100px)] max-[599.98px]:gap-3"
   [class]="
     page() === 'calendar' && !columnasFijas()
-      ? 'min-h-[max(560px,calc(100dvh-112px))]'
-      : 'h-[calc(100dvh-112px)] min-h-[560px]'
+      ? 'min-h-[max(560px,calc(100dvh-72px-2rem))]'
+      : 'h-[calc(100dvh-72px-2rem)] min-h-[560px]'
   "
   data-page="workspace"
   [attr.data-columnas-fijas]="columnasFijas() ? '' : null"
@@ -11,12 +11,12 @@
 >
   <h1 class="sr-only min-[1280px]:hidden">{{ meta().title }}</h1>
   <header
-    class="flex flex-none flex-wrap items-end justify-between gap-x-[18px] gap-y-3 max-[599.98px]:hidden min-[600px]:max-[1279.98px]:justify-end"
+    class="flex min-h-12 flex-none flex-wrap items-center justify-between gap-x-[18px] gap-y-2 max-[599.98px]:hidden min-[600px]:max-[1279.98px]:justify-end"
     [class]="accionesEnCabecera() ? 'min-[600px]:max-[1279.98px]:hidden' : ''"
   >
-    <div class="min-[600px]:max-[1279.98px]:hidden">
-      <h1 class="my-1 font-display text-[clamp(1.5rem,2vw,2rem)]">{{ meta().title }}</h1>
-      <p class="text-xs text-muted-foreground max-[700px]:hidden">{{ meta().description }}</p>
+    <div class="flex min-w-0 flex-1 items-baseline gap-x-3 min-[600px]:max-[1279.98px]:hidden">
+      <h1 class="m-0 flex-none font-display text-[clamp(1.25rem,1.5vw,1.75rem)] leading-tight">{{ meta().title }}</h1>
+      <p class="m-0 min-w-0 truncate text-xs text-muted-foreground max-[700px]:hidden">{{ meta().description }}</p>
     </div>
     <div
       class="no-scrollbar flex max-w-full flex-wrap items-center gap-2.5 max-[700px]:-mx-3.5 max-[700px]:flex-nowrap max-[700px]:overflow-x-auto max-[700px]:px-3.5 max-[700px]:pb-1 [&>button]:max-[700px]:h-9 [&>button]:max-[700px]:shrink-0 [&>button]:max-[700px]:px-3"
