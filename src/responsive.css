@@ -122,23 +122,20 @@ fin-flow-item {
     grid-template-columns: minmax(0, 1fr) 22rem;
     align-items: start;
   }
-  [data-responsive-content] {
-    padding-inline: clamp(28px, 2vw, 64px);
-  }
   [data-page] {
     gap: 22px;
   }
 }
 
 [data-page][data-columnas-fijas] {
-  height: calc(100dvh - 4rem - var(--safe-top) - 2.5rem - var(--safe-bottom));
+  height: calc(100dvh - 4rem - var(--safe-top) - 2rem - var(--safe-bottom));
   min-height: 560px;
   overflow: clip;
   overflow-clip-margin: 0.5rem;
 }
 #contenido-principal:has([data-columnas-fijas]) {
-  padding-top: 1.25rem;
-  padding-bottom: calc(1.25rem + var(--safe-bottom));
+  padding-top: 1rem;
+  padding-bottom: calc(1rem + var(--safe-bottom));
 }
 
 @media (max-width: 1199px) {

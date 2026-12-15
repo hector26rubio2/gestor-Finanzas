@@ -20,7 +20,10 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
     IconComponent,
     ZonaDeCargaComponent,
   ],
-  host: { class: 'grid min-w-0 content-start gap-4', 'data-slot': 'plan-tableta-presupuestos' },
+  host: {
+    '[class]': "llena() ? 'flex h-full min-h-0 min-w-0 flex-col gap-4' : 'grid min-w-0 content-start gap-4'",
+    'data-slot': 'plan-tableta-presupuestos',
+  },
   template: `
     @if (!b.puedeEditar()) {
       <div hlmAlert role="status" data-slot="solo-lectura">
@@ -44,6 +47,7 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
       </div>
     } @else {
       <fin-zona-de-carga
+        [class]="llena() ? 'flex! min-h-0 flex-col' : ''"
         tipo="lista"
         [filas]="5"
         [cargando]="b.presupuestos.cargando()"
@@ -78,6 +82,7 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
         <div
           role="table"
           class="min-w-0 rounded-card bg-card p-2 shadow-card empty:hidden"
+          [class]="llena() ? 'flex min-h-0 flex-1 flex-col' : ''"
           data-slot="tabla-de-presupuestos"
           [attr.aria-label]="b.i18n.t('budgets.title')"
         >
@@ -93,14 +98,19 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
               <span role="columnheader">{{ b.i18n.t('planning.tablet.budgets.progress') }}</span>
             </div>
           </div>
-          <div role="rowgroup" class="divide-y divide-border">
+          <div
+            role="rowgroup"
+            class="divide-y divide-border"
+            [class]="llena() ? 'flex min-h-0 flex-1 flex-col overflow-y-auto' : ''"
+          >
             @for (fila of b.filas(); track fila.categoria.id) {
               <button
                 type="button"
                 role="row"
                 data-slot="fila-de-presupuesto"
-                class="grid min-h-14 w-full items-center gap-x-3 rounded-lg px-3 py-1.5 text-start transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                class="grid min-h-14 w-full items-center gap-x-3 rounded-lg px-3 py-1.5 text-start transition-colors data-[llena=true]:flex-1 hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                 [class]="columnas()"
+                [attr.data-llena]="llena()"
                 [class.bg-accent]="fila.categoria.id === seleccionadaId()"
                 [attr.aria-selected]="fila.categoria.id === seleccionadaId()"
                 [attr.data-categoria]="fila.categoria.name"
@@ -162,6 +172,7 @@ export class PlanTabletaPresupuestosComponent {
   protected readonly f = inject(PlanningFachada);
   protected readonly b = this.f.presupuestos;
   readonly seleccionadaId = input<string | null>(null);
+  readonly llena = input(false);
   readonly elegir = output<FilaDePresupuesto>();
   protected readonly columnas = () =>
     'grid-cols-[minmax(0,1.3fr)_minmax(5.75rem,auto)_minmax(5.75rem,auto)_minmax(7rem,1fr)]';

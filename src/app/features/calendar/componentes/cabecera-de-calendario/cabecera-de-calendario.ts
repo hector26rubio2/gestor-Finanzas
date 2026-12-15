@@ -9,7 +9,11 @@ import { CalendarFachada } from '../../calendar.fachada';
   imports: [FormsModule, HlmButton, DateFieldComponent],
   host: { class: 'block min-w-0', 'data-slot': 'cabecera-de-calendario' },
   template: `
-    <header class="flex flex-wrap items-center gap-[9px] px-3.5 py-2.5" [class.justify-between]="!compacta()">
+    <header
+      class="flex flex-wrap items-center gap-[9px]"
+      [class]="enCabecera() ? 'justify-end' : 'px-3.5 py-2.5'"
+      [class.justify-between]="!compacta() && !enCabecera()"
+    >
       <button
         hlmBtn
         variant="outline"
@@ -93,4 +97,5 @@ import { CalendarFachada } from '../../calendar.fachada';
 export class CabeceraDeCalendarioComponent {
   protected readonly fachada = inject(CalendarFachada);
   readonly compacta = input(false);
+  readonly enCabecera = input(false);
 }

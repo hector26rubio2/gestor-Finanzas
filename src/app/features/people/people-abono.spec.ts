@@ -74,7 +74,7 @@ async function montar(capacidades: string[]) {
   return { ...montado, raiz };
 }
 
-const botones = (raiz: HTMLElement) => [...raiz.querySelectorAll<HTMLButtonElement>('[data-testid="abonar-deuda"]')];
+const botones = (raiz: HTMLElement) => [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="abonar-deuda"]')];
 
 describe('Personas, abono a una deuda', () => {
   it('cada deuda abierta ofrece abonar; la saldada no', async () => {
@@ -100,7 +100,7 @@ describe('Personas, abono a una deuda', () => {
   it('muestra en el historial cada abono con su motivo', async () => {
     const { raiz } = await montar([P.movimientos.pagos.crear]);
 
-    const historial = raiz.querySelector('[data-testid="historial-abonos"]')?.textContent?.replace(/\s+/g, ' ') ?? '';
+    const historial = raiz.querySelector('[data-slot="historial-abonos"]')?.textContent?.replace(/\s+/g, ' ') ?? '';
     expect(historial).toContain('2026-09-15');
     expect(historial).toMatch(/50[.,]000/);
     expect(historial).toContain('Cuota de septiembre');

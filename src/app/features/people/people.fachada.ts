@@ -59,6 +59,18 @@ export class PeopleFachada {
     () => this.people.personas().find((p) => p.id === this.personaElegidaId()) ?? null,
   );
   readonly deudasDeLaElegida = computed(() => this.deudasDe(this.personaElegidaId()));
+  readonly abonosDeLaElegida = computed(() =>
+    this.deudasDeLaElegida()
+      .flatMap((deuda) =>
+        deuda.abonos.map((abono) => ({
+          clave: `${deuda.id}-${abono.fecha}-${abono.monto}`,
+          fecha: abono.fecha,
+          concepto: this.detalleDeDeuda(deuda),
+          texto: this.textoDeAbonoConMoneda(abono, deuda.moneda),
+        })),
+      )
+      .sort((a, b) => b.fecha.localeCompare(a.fecha)),
+  );
 
   readonly orientacion = this.pantalla.orientacion;
   readonly horizontal = computed(() => this.orientacion() === 'horizontal');
@@ -150,6 +162,17 @@ export class PeopleFachada {
     { key: 'lastMovement', label: this.i18n.t('people.column.lastMovement') },
     { key: 'actions', label: this.i18n.t('people.column.actions'), sortable: false },
   ]);
+  detalleDeFila(persona: Person): string {
+    return [persona.relationship || this.relacionVisual(persona), this.monedasVisual(persona)]
+      .filter(Boolean)
+      .join(' · ');
+  }
+
+  monedasVisual(persona: Person): string {
+    const monedas = monedasDe(persona, this.store.baseCurrency());
+    return monedas.includes('+') ? monedas : '';
+  }
+
   readonly peopleRows = computed(() =>
     this.personasVisibles().map((p) => ({
       id: p.id,

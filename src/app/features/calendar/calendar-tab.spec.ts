@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing';
+import { HeaderActionsService } from '@shared/header-actions.service';
 import { provideRouter } from '@angular/router';
 import { type Provider } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -145,6 +147,13 @@ function montarCalendario(transport = transportDeCalendario(), movements = SEMIL
   return { ...montado, recordadas };
 }
 
+function cabeceraEnRaiz(raiz: HTMLElement): void {
+  const plantilla = TestBed.inject(HeaderActionsService).plantillaDePagina();
+  const vista = plantilla!.createEmbeddedView({});
+  vista.detectChanges();
+  vista.rootNodes.forEach((nodo) => raiz.appendChild(nodo));
+}
+
 function verAnio(component: CalendarTabComponent): void {
   component.fachada.setCalendarView('year');
   component.fachada.calendarYear.set(ANIO);
@@ -288,7 +297,9 @@ describe('calendario, botón Hoy', () => {
     cambios();
 
     expect(estado(component)).toEqual({ anio: 2024, mes: 1, seleccionado: '2024-02-29' });
-    const campo = (fixture.nativeElement as HTMLElement).querySelector('[data-tour="calendario-ir-a-fecha"]');
+    const raizDelCalendario = fixture.nativeElement as HTMLElement;
+    cabeceraEnRaiz(raizDelCalendario);
+    const campo = raizDelCalendario.querySelector('[data-tour="calendario-ir-a-fecha"]');
     expect(campo).not.toBeNull();
   });
 
@@ -349,6 +360,7 @@ describe('calendario, controles del encabezado', () => {
     montado.cambios();
     await montado.estable();
     const raiz = montado.fixture.nativeElement as HTMLElement;
+    cabeceraEnRaiz(raiz);
     const controles = ['calendario-anterior', 'calendario-siguiente', 'calendario-hoy'].map((tour) =>
       raiz.querySelector<HTMLElement>(`[data-tour="${tour}"]`)!,
     );

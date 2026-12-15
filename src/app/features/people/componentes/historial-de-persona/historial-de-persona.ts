@@ -12,18 +12,20 @@ import { PeopleFachada } from '../../people.fachada';
         <header class="flex items-start justify-between gap-3">
           <div class="grid min-w-0">
             <strong class="truncate text-sm">{{ fachada.detalleDeDeuda(deuda) }}</strong>
-            <small class="text-xs text-muted-foreground"
+            <small class="text-xs text-muted-foreground" data-tour="deuda-columna-comportamiento"
               >{{ fachada.tipoDeDeuda(deuda) }} · {{ fachada.estadoDeDeuda(deuda) }}</small
             >
           </div>
-          <strong class="shrink-0 text-sm tabular-nums">{{ fachada.importe(deuda.pendiente, deuda.moneda) }}</strong>
+          <strong class="shrink-0 text-sm tabular-nums" data-tour="deuda-columna-pendiente">{{
+            fachada.importe(deuda.pendiente, deuda.moneda)
+          }}</strong>
         </header>
         <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <dt>{{ fachada.i18n.t('people.debts.column.value') }}</dt>
+          <dt data-tour="deuda-columna-valor">{{ fachada.i18n.t('people.debts.column.value') }}</dt>
           <dd class="text-end tabular-nums text-foreground">{{ fachada.importe(deuda.valor, deuda.moneda) }}</dd>
-          <dt>{{ fachada.i18n.t('people.debts.column.installment') }}</dt>
+          <dt data-tour="deuda-columna-cuota">{{ fachada.i18n.t('people.debts.column.installment') }}</dt>
           <dd class="text-end tabular-nums text-foreground">{{ fachada.cuotaDe(deuda) }}</dd>
-          <dt>{{ fachada.i18n.t('people.debts.column.installmentNumber') }}</dt>
+          <dt data-tour="deuda-columna-numero">{{ fachada.i18n.t('people.debts.column.installmentNumber') }}</dt>
           <dd class="text-end text-foreground">{{ fachada.numeroDeCuota(deuda) }}</dd>
           @if (fachada.proximaCuotaDe(deuda); as proxima) {
             <dt>{{ fachada.i18n.t('compromisos.proximaCuota') }}</dt>

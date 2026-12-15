@@ -8,9 +8,9 @@ import { PreferencesFachada } from '../../preferences.fachada';
 @Component({
   selector: 'app-ajuste-de-temas',
   imports: [HlmCard, HlmButton, IconComponent, SelectorDeTemaComponent],
-  host: { class: 'block min-w-0', 'data-slot': 'ajuste-de-temas' },
+  host: { class: 'block h-full min-w-0', 'data-slot': 'ajuste-de-temas' },
   template: `
-    <article hlmCard class="gap-4 p-5">
+    <article hlmCard class="h-full gap-4 p-5">
       <header>
         <h2 data-tour="preferencias-tema" class="text-base font-semibold">
           {{ fachada.i18n.t('preferences.appearance.title') }}

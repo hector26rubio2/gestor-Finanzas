@@ -198,7 +198,7 @@
   <div class="flex min-h-dvh min-w-0 flex-1 flex-col">
     <header
       data-slot="topbar"
-      class="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background/90 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] backdrop-blur-[14px] min-[600px]:ps-[max(1.25rem,env(safe-area-inset-left))] min-[600px]:pe-[max(1.25rem,env(safe-area-inset-right))] min-[1280px]:gap-4 min-[1280px]:ps-[max(1.75rem,env(safe-area-inset-left))] min-[1280px]:pe-[max(1.75rem,env(safe-area-inset-right))]"
+      class="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background/90 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] backdrop-blur-[14px] min-[1280px]:gap-4 min-[1280px]:ps-[max(20px,env(safe-area-inset-left))] min-[1280px]:pe-[max(20px,env(safe-area-inset-right))] min-[1920px]:ps-[max(24px,env(safe-area-inset-left))] min-[1920px]:pe-[max(24px,env(safe-area-inset-right))]"
     >
       <a
         routerLink="/dashboard"
@@ -348,7 +348,7 @@
       id="contenido-principal"
       data-responsive-content
       tabindex="-1"
-      class="min-w-0 flex-1 scroll-pb-16 px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] transition-opacity max-[599.98px]:px-4 max-[599.98px]:pt-3 max-[599.98px]:pb-[calc(9.5rem+env(safe-area-inset-bottom))]"
+      class="min-w-0 flex-1 scroll-pb-16 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] transition-opacity min-[1280px]:px-[20px] min-[1920px]:px-[24px] max-[599.98px]:pt-3 max-[599.98px]:pb-[calc(9.5rem+env(safe-area-inset-bottom))]"
       [class.opacity-60]="carga.navegando()"
       [attr.aria-busy]="carga.navegando() ? 'true' : null"
     >

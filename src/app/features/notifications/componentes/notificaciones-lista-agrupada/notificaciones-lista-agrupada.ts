@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
 import { EmptyStateComponent } from '@ui/empty-state';
@@ -44,7 +44,7 @@ import { NotificationsFachada } from '../../notifications.fachada';
             >
               {{ grupo.titulo }}
             </h2>
-            <ul class="grid divide-y divide-border rounded-card bg-card p-1 shadow-card">
+            <ul class="grid divide-y divide-border" [class]="plana() ? '' : 'rounded-card bg-card p-1 shadow-card'">
               @for (n of grupo.elementos; track n.id) {
                 <li>
                   <button
@@ -121,4 +121,5 @@ import { NotificationsFachada } from '../../notifications.fachada';
 export class NotificacionesListaAgrupadaComponent {
   protected readonly f = inject(NotificationsFachada);
   protected readonly i18n = inject(I18nService);
+  readonly plana = input(false);
 }

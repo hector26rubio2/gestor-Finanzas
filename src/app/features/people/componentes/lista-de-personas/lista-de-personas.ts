@@ -10,7 +10,7 @@ import { PeopleFachada } from '../../people.fachada';
 @Component({
   selector: 'fin-personas-lista',
   imports: [AvatarInicialesComponent, ChipEstadoComponent, EmptyStateComponent, IconComponent, SegmentedComponent],
-  host: { class: 'grid min-w-0 gap-3', 'data-slot': 'lista-de-personas' },
+  host: { class: 'grid min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-3', 'data-slot': 'lista-de-personas' },
   template: `
     <fin-segmented
       estilo="acento"
@@ -62,9 +62,11 @@ import { PeopleFachada } from '../../people.fachada';
         </div>
       }
     } @else {
-      <ul class="divide-y divide-border overflow-hidden rounded-card border border-border bg-card shadow-card">
+      <ul
+        class="flex min-h-0 flex-col divide-y divide-border overflow-hidden rounded-card border border-border bg-card shadow-card"
+      >
         @for (persona of fachada.personasVisibles(); track persona.id) {
-          <li>
+          <li class="flex min-h-16 flex-1 basis-16 [&>button]:h-full">
             <button
               type="button"
               data-slot="fila-de-persona"
@@ -77,7 +79,7 @@ import { PeopleFachada } from '../../people.fachada';
               <span class="grid min-w-0 flex-1 justify-items-start gap-0.5">
                 <strong class="max-w-full truncate text-sm">{{ persona.name }}</strong>
                 <small class="max-w-full truncate text-xs text-muted-foreground">{{
-                  persona.relationship || fachada.relacionVisual(persona)
+                  fachada.detalleDeFila(persona)
                 }}</small>
                 @if (fachada.conEstado(persona.id)) {
                   <fin-chip-estado [tono]="fachada.estadoVisual(persona.id).tono">{{

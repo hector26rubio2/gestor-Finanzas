@@ -12,18 +12,31 @@ const ICONO_MOVIL: Readonly<Record<string, IconName>> = {
 @Component({
   selector: 'app-lista-de-secciones',
   imports: [IconComponent],
-  host: { class: 'block min-w-0', 'data-slot': 'lista-de-secciones' },
+  host: {
+    class: 'block min-w-0',
+    '[class.min-h-0]': 'llena()',
+    '[class.flex-1]': 'llena()',
+    'data-slot': 'lista-de-secciones',
+  },
   template: `
     <nav
+      class="block"
+      [class.h-full]="llena()"
       [attr.aria-label]="etiqueta() || fachada.i18n.t('preferences.sections.ariaLabel')"
       data-tour="preferencias-secciones"
     >
-      <ul class="overflow-hidden rounded-2xl bg-card" [class]="movil() ? 'shadow-card' : 'border border-border'">
+      <ul
+        class="overflow-hidden rounded-2xl bg-card"
+        [class]="movil() ? 'shadow-card' : 'border border-border'"
+        [class.flex]="llena()"
+        [class.h-full]="llena()"
+        [class.flex-col]="llena()"
+      >
         @for (item of visibles(); track item.id) {
-          <li class="border-b border-border last:border-b-0">
+          <li class="border-b border-border last:border-b-0" [class.flex-1]="llena()" [class.flex]="llena()">
             <button
               type="button"
-              class="flex min-h-14 w-full items-center gap-3 px-4 text-start font-semibold hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-[activa=true]:bg-accent data-[activa=true]:text-primary"
+              class="flex min-h-14 w-full flex-1 items-center gap-3 px-4 text-start font-semibold hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-[activa=true]:bg-accent data-[activa=true]:text-primary"
               [attr.data-activa]="marcarActiva() && fachada.seccion() === item.id"
               [attr.aria-current]="marcarActiva() && fachada.seccion() === item.id ? 'page' : null"
               (click)="elegida.emit($any(item.id))"
@@ -51,6 +64,7 @@ export class ListaDeSeccionesComponent {
   readonly movil = input(false);
   readonly marcarActiva = input(false);
   readonly conChevron = input(true);
+  readonly llena = input(false);
   readonly ocultas = input<readonly Seccion[]>([]);
   readonly solo = input<readonly Seccion[] | null>(null);
   readonly etiqueta = input('');

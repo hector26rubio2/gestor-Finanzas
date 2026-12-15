@@ -16,7 +16,7 @@ type ColorKey = 'primary' | 'background' | 'surface' | 'text' | 'border' | 'seco
   selector: 'fin-theme-studio',
   imports: [FormsModule, HlmButton, HlmInput, HlmSliderImports, FieldComponent, IconComponent, ThemePreviewComponent],
   templateUrl: './theme-studio.html',
-  host: { class: 'block' },
+  host: { class: 'block h-full @container' },
 })
 export class ThemeStudioComponent {
   protected readonly fachada = inject(PreferencesFachada);

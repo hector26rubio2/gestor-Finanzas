@@ -16,7 +16,7 @@ import { NotificacionesUltraComponent } from './vistas/ultra/notificaciones-ultr
   ],
   providers: [NotificationsFachada],
   templateUrl: './notifications-tab.html',
-  host: { class: 'block min-w-0' },
+  host: { class: 'flex min-h-0 min-w-0 flex-col' },
 })
 export class NotificationsTabComponent {
   protected readonly pantalla = inject(Pantalla);
