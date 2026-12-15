@@ -21,17 +21,17 @@ import { PlanTabletaSimuladorComponent } from '../plan-tableta-simulador/plan-ta
   ],
   template: `
     <div
-      class="grid min-w-0 items-start gap-5"
+      class="grid min-w-0 items-stretch gap-4"
       [class]="
         f.horizontal()
           ? 'h-full min-h-0 grid-cols-[3.5rem_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] min-[1180px]:grid-cols-[11rem_minmax(0,1fr)]'
-          : 'grid-cols-[minmax(0,1fr)] pb-4'
+          : 'h-full min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)]'
       "
       [attr.data-orientacion]="f.orientacion()"
     >
       @if (f.horizontal()) {
         <nav
-          class="relative grid max-h-full gap-1 self-start overflow-y-auto rounded-card bg-card p-1.5 shadow-card"
+          class="relative grid content-start gap-1 self-stretch overflow-y-auto rounded-card bg-card p-1.5 shadow-card"
           data-slot="navegacion-del-plan"
           [attr.aria-label]="i18n.t('planning.overview.label')"
         >
@@ -63,34 +63,35 @@ import { PlanTabletaSimuladorComponent } from '../plan-tableta-simulador/plan-ta
       }
       <div
         class="min-w-0 gap-4"
-        [class]="f.horizontal() ? 'relative flex h-full min-h-0 flex-col overflow-y-auto' : 'grid content-start'"
+        class="relative flex h-full min-h-0 flex-col overflow-y-auto"
         data-slot="contenido-del-plan"
       >
         @switch (f.seccion()) {
           @case ('presupuestos') {
-            <div class="flex shrink-0 items-center justify-between gap-3">
-              <h2 class="text-lg font-bold">
-                {{ i18n.t('planning.overview.budget') }} ·
-                <span class="inline-block first-letter:uppercase">{{ presupuestos.etiquetaDelMes() }}</span>
-              </h2>
-            </div>
             <div
-              class="grid min-w-0 items-start gap-5"
+              class="grid min-h-0 min-w-0 flex-1 items-stretch gap-4"
               [class]="
                 f.horizontal()
-                  ? 'min-h-0 flex-1 grid-cols-[minmax(0,1fr)_19rem] grid-rows-[minmax(0,1fr)] min-[1180px]:grid-cols-[minmax(0,1fr)_21rem]'
+                  ? 'grid-cols-[minmax(0,1fr)_19rem] grid-rows-[minmax(0,1fr)] min-[1180px]:grid-cols-[minmax(0,1fr)_21rem]'
                   : 'grid-cols-[minmax(0,1fr)]'
               "
             >
-              <app-plan-tableta-presupuestos
-                [class]="f.horizontal() ? 'relative -m-1 h-full min-h-0 auto-rows-max overflow-y-auto p-1' : ''"
-                [seleccionadaId]="f.presupuestoElegidoId()"
-                (elegir)="f.elegirPresupuesto($event)"
-              />
+              <div class="flex min-h-0 min-w-0 flex-col gap-3">
+                <h2 class="shrink-0 text-lg font-bold">
+                  {{ i18n.t('planning.overview.budget') }} ·
+                  <span class="inline-block first-letter:uppercase">{{ presupuestos.etiquetaDelMes() }}</span>
+                </h2>
+                <app-plan-tableta-presupuestos
+                  class="min-h-0 flex-1"
+                  [llena]="true"
+                  [seleccionadaId]="f.presupuestoElegidoId()"
+                  (elegir)="f.elegirPresupuesto($event)"
+                />
+              </div>
               @if (f.horizontal()) {
                 <section
                   role="region"
-                  class="relative max-h-full min-w-0 self-start overflow-y-auto rounded-card bg-card p-5 shadow-card"
+                  class="relative min-w-0 overflow-y-auto rounded-card bg-card p-5 shadow-card"
                   data-slot="panel-de-presupuesto"
                   [attr.aria-label]="i18n.t('planning.tablet.budgets.detail')"
                 >
@@ -100,7 +101,10 @@ import { PlanTabletaSimuladorComponent } from '../plan-tableta-simulador/plan-ta
             </div>
           }
           @case ('metas') {
-            <app-plan-tableta-metas class="shrink-0" [columnas]="f.horizontal() ? 3 : 2" />
+            <app-plan-tableta-metas
+              class="min-h-0 flex-1 [&>ul]:h-full [&>ul>li]:content-center"
+              [columnas]="f.horizontal() ? 3 : 2"
+            />
           }
           @case ('simulador') {
             <app-plan-tableta-simulador class="shrink-0" [horizontal]="f.horizontal()" />
@@ -138,8 +142,7 @@ import { PlanTabletaSimuladorComponent } from '../plan-tableta-simulador/plan-ta
     }
   `,
   host: {
-    class: 'min-w-0',
-    '[class]': "f.horizontal() ? 'flex min-h-0 flex-1 flex-col' : 'block'",
+    class: 'flex min-h-0 min-w-0 flex-1 flex-col',
     'data-slot': 'planificacion-tableta',
   },
 })

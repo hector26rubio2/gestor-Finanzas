@@ -73,43 +73,45 @@ import { SummaryFachada } from './summary.fachada';
         <fin-icon name="list" class="text-primary [--icon-size:21px]" />{{ f.i18n.t('admin.tabs.audit') }}
       </button>
     </section>
-    <app-admin-panel
-      class="max-[599.98px]:hidden"
-      [title]="f.i18n.t('admin.summary.users.title')"
-      [subtitle]="f.i18n.t('admin.summary.users.subtitle')"
+    <section
+      class="grid items-stretch gap-4 max-[599.98px]:hidden xl:grid-cols-2 min-[1600px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
     >
-      <button panelActions hlmBtn variant="outline" size="sm" (click)="f.irA('users')">
-        {{ f.i18n.t('admin.summary.accessControl.manage') }}
-      </button>
-      <app-admin-grid class="h-[24rem]!">
-        <fin-table
-          [columns]="f.userColumns()"
-          [rows]="f.userRows()"
-          [selectable]="false"
-          [toolbar]="false"
-          [pageSize]="10"
-          [tableLabel]="f.i18n.t('admin.summary.users.title')"
-        >
-          <ng-template finCell="user" let-row>
-            <div class="flex items-center gap-3">
-              <span
-                class="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-xs font-semibold text-primary"
-              >
-                {{ f.labels.initials(row.raw.displayName) }}
-              </span>
-              <span class="flex min-w-0 flex-col">
-                <b class="truncate text-sm">{{ row.raw.displayName }}</b>
-                <small class="truncate text-xs text-muted-foreground">{{ row.raw.email }}</small>
-              </span>
-            </div>
-          </ng-template>
-          <ng-template finCell="status" let-row>
-            <span hlmBadge [variant]="row.raw.isActive ? 'secondary' : 'outline'">{{ row.status }}</span>
-          </ng-template>
-        </fin-table>
-      </app-admin-grid>
-    </app-admin-panel>
-    <section class="grid items-stretch gap-4 xl:grid-cols-2 max-[599.98px]:hidden">
+      <app-admin-panel
+        class="xl:col-span-2 min-[1600px]:col-span-1 min-[1600px]:row-span-2"
+        [title]="f.i18n.t('admin.summary.users.title')"
+        [subtitle]="f.i18n.t('admin.summary.users.subtitle')"
+      >
+        <button panelActions hlmBtn variant="outline" size="sm" (click)="f.irA('users')">
+          {{ f.i18n.t('admin.summary.accessControl.manage') }}
+        </button>
+        <app-admin-grid class="h-[24rem]! min-[1600px]:h-[max(24rem,calc(100dvh-29rem))]!">
+          <fin-table
+            [columns]="f.userColumns()"
+            [rows]="f.userRows()"
+            [selectable]="false"
+            [toolbar]="false"
+            [pageSize]="10"
+            [tableLabel]="f.i18n.t('admin.summary.users.title')"
+          >
+            <ng-template finCell="user" let-row>
+              <div class="flex items-center gap-3">
+                <span
+                  class="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-xs font-semibold text-primary"
+                >
+                  {{ f.labels.initials(row.raw.displayName) }}
+                </span>
+                <span class="flex min-w-0 flex-col">
+                  <b class="truncate text-sm">{{ row.raw.displayName }}</b>
+                  <small class="truncate text-xs text-muted-foreground">{{ row.raw.email }}</small>
+                </span>
+              </div>
+            </ng-template>
+            <ng-template finCell="status" let-row>
+              <span hlmBadge [variant]="row.raw.isActive ? 'secondary' : 'outline'">{{ row.status }}</span>
+            </ng-template>
+          </fin-table>
+        </app-admin-grid>
+      </app-admin-panel>
       <app-admin-panel
         [title]="f.i18n.t('admin.summary.organizations.title')"
         [subtitle]="f.i18n.t('admin.summary.organizations.subtitle')"
@@ -117,7 +119,7 @@ import { SummaryFachada } from './summary.fachada';
         <button panelActions hlmBtn variant="outline" size="sm" (click)="f.irA('organizations')">
           {{ f.i18n.t('admin.summary.accessControl.manage') }}
         </button>
-        <app-admin-grid class="h-[24rem]!">
+        <app-admin-grid class="h-[24rem]! min-[1600px]:h-[max(11rem,calc((100dvh-35rem)/2))]!">
           <fin-table
             [columns]="f.organizationColumns()"
             [rows]="f.organizationRows()"
@@ -147,7 +149,7 @@ import { SummaryFachada } from './summary.fachada';
         <button panelActions hlmBtn variant="outline" size="sm" (click)="f.irA('audit')">
           {{ f.i18n.t('admin.summary.recentActivity.viewAudit') }}
         </button>
-        <app-admin-grid class="h-[24rem]!">
+        <app-admin-grid class="h-[24rem]! min-[1600px]:h-[max(11rem,calc((100dvh-35rem)/2))]!">
           <fin-table
             [columns]="f.activityColumns()"
             [rows]="f.activityRows()"
