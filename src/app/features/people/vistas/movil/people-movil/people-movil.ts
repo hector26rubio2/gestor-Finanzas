@@ -43,35 +43,37 @@ import { PersonasListaComponent } from '../../../componentes/lista-de-personas/l
         [seleccionadaId]="fachada.personaElegidaId()"
         (elegir)="fachada.elegirEnVertical($event.id)"
       />
-      <fin-grafica-de-saldos
-        data-responsive-charts
-        [titulo]="fachada.i18n.t('people.chart.balances')"
-        [descripcion]="fachada.i18n.t('people.chart.balancesHint')"
-        [opcion]="fachada.balancesOption()"
-        [conDatos]="fachada.hasBalances()"
-        [vacio]="fachada.i18n.t('people.chart.empty')"
-      />
-      <section
-        data-slot="indicadores"
-        class="grid grid-cols-2 gap-3"
-        [attr.aria-label]="fachada.i18n.t('people.overview.title')"
-      >
-        <fin-indicador
-          [etiqueta]="fachada.i18n.t('people.kpi.count.label')"
-          icono="people"
-          disposicion="apilada"
-          [valor]="fachada.cantidadDePersonas().toString()"
-          [pista]="fachada.i18n.t('people.kpi.count.hint')"
+      @if (fachada.posicionesListas()) {
+        <fin-grafica-de-saldos
+          data-responsive-charts
+          [titulo]="fachada.i18n.t('people.chart.balances')"
+          [descripcion]="fachada.i18n.t('people.chart.balancesHint')"
+          [opcion]="fachada.balancesOption()"
+          [conDatos]="fachada.hasBalances()"
+          [vacio]="fachada.i18n.t('people.chart.empty')"
         />
-        <fin-indicador
-          [etiqueta]="fachada.i18n.t('people.kpi.slowest.label')"
-          icono="clock"
-          tono="aviso"
-          disposicion="apilada"
-          [valor]="fachada.slowestPayer().name"
-          [pista]="fachada.i18n.t(fachada.slowestPayer().hintKey, { days: fachada.slowestPayer().days })"
-        />
-      </section>
+        <section
+          data-slot="indicadores"
+          class="grid grid-cols-2 gap-3"
+          [attr.aria-label]="fachada.i18n.t('people.overview.title')"
+        >
+          <fin-indicador
+            [etiqueta]="fachada.i18n.t('people.kpi.count.label')"
+            icono="people"
+            disposicion="apilada"
+            [valor]="fachada.cantidadDePersonas().toString()"
+            [pista]="fachada.i18n.t('people.kpi.count.hint')"
+          />
+          <fin-indicador
+            [etiqueta]="fachada.i18n.t('people.kpi.slowest.label')"
+            icono="clock"
+            tono="aviso"
+            disposicion="apilada"
+            [valor]="fachada.slowestPayer().name"
+            [pista]="fachada.i18n.t(fachada.slowestPayer().hintKey, { days: fachada.slowestPayer().days })"
+          />
+        </section>
+      }
     </div>
     <fin-hoja [(abierta)]="fachada.panelAbierto" [titulo]="fachada.i18n.t('workspace.inspector.title.person')">
       <fin-persona-ficha variante="movil" />

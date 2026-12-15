@@ -45,6 +45,7 @@
   <app-admin-flags-lista-movil />
   <app-admin-flags-tabla />
   <fin-pager
+    [class]="f.cargando() ? 'max-[599.98px]:hidden' : ''"
     [compactoEnMovil]="true"
     class="border-t border-border px-5 py-3"
     [page]="f.pagina()"

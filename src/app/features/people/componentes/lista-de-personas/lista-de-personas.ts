@@ -56,6 +56,12 @@ import { PeopleFachada } from '../../people.fachada';
             </li>
           }
         </ul>
+      } @else if (fachada.cargando()) {
+        <div aria-busy="true" class="grid gap-3 rounded-card bg-card p-3 shadow-card">
+          @for (fila of [1, 2, 3]; track fila) {
+            <span class="h-14 animate-pulse rounded-xl bg-muted"></span>
+          }
+        </div>
       } @else {
         <div class="rounded-card bg-card shadow-card">
           <fin-empty icon="people" [title]="fachada.i18n.t('people.noData')" [detail]="''" />

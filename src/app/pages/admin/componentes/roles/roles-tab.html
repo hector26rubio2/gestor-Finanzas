@@ -52,7 +52,7 @@
   }
 </app-admin-panel>
 @if (f.mostrarCatalogo()) {
-<app-admin-permission-catalog />
+<app-admin-permission-catalog [class]="f.cargando() && !f.filasMovil().length ? 'max-[599.98px]:hidden' : ''" />
 } @if (f.puedeCrear()) {
 <app-admin-pie-movil>
   <button hlmBtn data-slot="crear-rol" (click)="f.creating.set(true)">
