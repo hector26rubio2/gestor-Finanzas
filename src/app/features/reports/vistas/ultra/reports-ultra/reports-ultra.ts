@@ -70,7 +70,7 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
       }
     </div>
   `,
-  host: { class: 'flex h-full min-h-0 min-w-0 max-w-[120rem] flex-col gap-4', 'data-slot': 'reportes-ultra' },
+  host: { class: 'flex h-full min-h-0 min-w-0 flex-col gap-4', 'data-slot': 'reportes-ultra' },
 })
 export class ReportsUltraComponent {
   protected readonly f = inject(ReportsFachada);

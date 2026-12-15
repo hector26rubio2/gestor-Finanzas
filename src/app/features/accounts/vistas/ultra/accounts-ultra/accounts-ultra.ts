@@ -9,7 +9,7 @@ import { AccountsEscritorioComponent } from '../../escritorio/accounts-escritori
   selector: 'app-accounts-ultra',
   imports: [PanelDerechoComponent, PanelSeccionComponent, AccountsEscritorioComponent, IndicadoresDeCuentasComponent],
   template: `
-    <app-accounts-escritorio class="max-w-[110rem]" />
+    <app-accounts-escritorio />
     <fin-panel-derecho [etiqueta]="i18n.t('accounts.panel.label')">
       <fin-panel-seccion [titulo]="i18n.t('accounts.panel.label')" icono="accounts">
         <div

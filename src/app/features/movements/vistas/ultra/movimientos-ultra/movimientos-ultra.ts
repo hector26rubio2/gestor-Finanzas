@@ -8,7 +8,7 @@ import { MovimientosResumenDelPeriodoComponent } from '../movimientos-resumen-de
   selector: 'app-movimientos-ultra',
   imports: [PanelDerechoComponent, MovimientosEscritorioComponent, MovimientosResumenDelPeriodoComponent],
   template: `
-    <app-movimientos-escritorio class="max-w-[110rem]" />
+    <app-movimientos-escritorio />
     <fin-panel-derecho [etiqueta]="f.i18n.t('movements.panel.label')">
       <app-movimientos-resumen-del-periodo [conIndicadores]="true" />
     </fin-panel-derecho>
