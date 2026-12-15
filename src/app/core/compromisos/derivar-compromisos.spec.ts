@@ -246,4 +246,39 @@ describe('compromisosDelDia y proximos', () => {
 
     expect(proximos(cuotas, '2026-04-20', 14).map((c) => [c.fecha, c.estado])).toEqual([['2026-02-15', 'vencido']]);
   });
+
+  it('proximos junta los vencidos de una obligación en uno con la cantidad y la suma', () => {
+    const cuotas = derivarCompromisos(
+      entrada({ obligaciones: [obligacion()], desde: '2026-01-01', hasta: '2026-12-31', hoy: '2026-04-20' }),
+    );
+
+    const [unico] = proximos(cuotas, '2026-04-20', 14);
+
+    expect(unico).toMatchObject({ fecha: '2026-02-15', estado: 'vencido', cantidad: 3, monto: 3000 });
+  });
+
+  it('proximos pone los vencidos antes que los próximos', () => {
+    const lista = derivarCompromisos(
+      entrada({ hoy: '2026-12-10', ocurrencias: [ocurrencia('2026-12-05'), ocurrencia('2026-12-12')] }),
+    );
+    const otra = derivarCompromisos(entrada({ tarjetas: [visa], hoy: '2026-12-10' }));
+
+    expect(proximos([...otra, ...lista], '2026-12-10', 14).map((c) => c.estado)).toEqual([
+      'vencido',
+      'programado',
+      'programado',
+    ]);
+  });
+});
+
+describe('cuota de una obligación sin asientos de desembolso', () => {
+  it('usa lo pendiente como capital para dar un monto', () => {
+    const sinAsientos = obligacion({ entries: [], totalOutstanding: { amount: '3000', currency: 'DOP' } });
+
+    const lista = derivarCompromisos(
+      entrada({ obligaciones: [sinAsientos], desde: '2026-02-01', hasta: '2026-02-28', hoy: '2026-01-20' }),
+    );
+
+    expect(lista[0].monto).toBe(1000);
+  });
 });

@@ -3523,4 +3523,5 @@ export default {
   'compromisos.proximo': 'Next: {date}',
   'compromisos.movimientos.titulo': 'Pending and commitments',
   'compromisos.proximaCuota': 'Next installment',
+  'compromisos.cuotasVencidas': '{count} installments',
 } as const;

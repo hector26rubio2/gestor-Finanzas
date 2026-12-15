@@ -3522,4 +3522,5 @@ export default {
   'compromisos.proximo': 'Próximo: {date}',
   'compromisos.movimientos.titulo': 'Pendentes e compromissos',
   'compromisos.proximaCuota': 'Próxima parcela',
+  'compromisos.cuotasVencidas': '{count} parcelas',
 } as const;

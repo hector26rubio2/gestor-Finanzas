@@ -3566,4 +3566,5 @@ export default {
   'compromisos.proximo': 'Prochain : {date}',
   'compromisos.movimientos.titulo': 'En attente et échéances',
   'compromisos.proximaCuota': 'Prochaine échéance',
+  'compromisos.cuotasVencidas': '{count} échéances',
 } as const;

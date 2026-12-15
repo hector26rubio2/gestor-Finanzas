@@ -19,5 +19,5 @@ export function cuotaDeObligacion(obligacion: ApiObligation): number | null {
   const total = obligacion.terms?.termMonths;
   if (!total) return null;
   const tasa = enFraccion(obligacion.terms?.monthlyRate ?? 0);
-  return Math.round(cuotaFija(capitalDeObligacion(obligacion), tasa, total));
+  return Math.round(cuotaFija(capitalDeObligacion(obligacion) || parseMoney(obligacion.totalOutstanding), tasa, total));
 }

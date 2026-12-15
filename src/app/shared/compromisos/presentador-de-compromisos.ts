@@ -50,7 +50,7 @@ export class PresentadorDeCompromisos {
     return {
       id: compromiso.id,
       compromiso,
-      titulo: this.compromisos.titulo(compromiso),
+      titulo: this.titulo(compromiso),
       estado: this.compromisos.estado(compromiso),
       tono: cerrado ? 'neutro' : TONO_DE_ESTADO[compromiso.estado],
       monto: compromiso.monto === null ? null : this.store.money(compromiso.monto, compromiso.moneda),
@@ -76,6 +76,13 @@ export class PresentadorDeCompromisos {
     const despues = () => this.inspeccionar(compromiso);
     if (this.router.url.split('?')[0] === ruta) despues();
     else void this.router.navigateByUrl(ruta).then(despues);
+  }
+
+  private titulo(compromiso: Compromiso): string {
+    const base = this.compromisos.titulo(compromiso);
+    return compromiso.cantidad && compromiso.cantidad > 1
+      ? `${base} · ${this.i18n.t('compromisos.cuotasVencidas', { count: compromiso.cantidad })}`
+      : base;
   }
 
   private fecha(iso: string): string {

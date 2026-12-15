@@ -21,6 +21,7 @@ export interface Compromiso {
   estado: EstadoDeCompromiso;
   ruta?: string;
   personaId?: string;
+  cantidad?: number;
 }
 
 export interface TarjetaDeCompromisos {
@@ -202,13 +203,26 @@ export function compromisosDelDia(lista: readonly Compromiso[], fecha: string): 
 
 export function proximos(lista: readonly Compromiso[], hoy: string, dias: number): Compromiso[] {
   const limite = addDaysToIso(hoy, dias);
-  const vencidosVistos = new Set<string>();
-  return lista.filter((compromiso) => {
-    if (compromiso.estado === 'pagado' || compromiso.fecha > limite) return false;
-    if (compromiso.estado !== 'vencido') return true;
+  const vencidos = new Map<string, Compromiso>();
+  const futuros: Compromiso[] = [];
+  for (const compromiso of lista) {
+    if (compromiso.estado === 'pagado' || compromiso.fecha > limite) continue;
+    if (compromiso.estado !== 'vencido') {
+      futuros.push(compromiso);
+      continue;
+    }
     const clave = `${compromiso.tipo}:${compromiso.origenId}`;
-    if (vencidosVistos.has(clave)) return false;
-    vencidosVistos.add(clave);
-    return true;
-  });
+    const previo = vencidos.get(clave);
+    vencidos.set(
+      clave,
+      previo
+        ? {
+            ...previo,
+            cantidad: (previo.cantidad ?? 1) + 1,
+            monto: previo.monto === null || compromiso.monto === null ? null : previo.monto + compromiso.monto,
+          }
+        : compromiso,
+    );
+  }
+  return [...vencidos.values(), ...futuros];
 }
