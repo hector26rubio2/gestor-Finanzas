@@ -30,7 +30,7 @@ const usuario = (id: string, rol: string, isActive: boolean, organizationId: str
       status: 'Active',
       effectiveCapabilities: [],
       effectivePermissions: [],
-      roles: [],
+      roles: [{ id: rol, name: rol, organizationId }],
     },
   ],
 });
@@ -139,7 +139,24 @@ describe('fachada de administración', () => {
     expect(api.adminUsers).not.toHaveBeenCalled();
     vi.advanceTimersByTime(2);
     expect(api.adminUsers).toHaveBeenCalledTimes(1);
-    expect(api.adminUsers).toHaveBeenCalledWith(1, 10, 'ana');
+    expect(api.adminUsers).toHaveBeenCalledWith(1, 10, 'ana', 'o1');
+  });
+
+  it('envia rol y estado al servidor desde la primera pagina al cambiar los filtros', async () => {
+    const fachada = sembrar();
+    TestBed.inject(AdminStore).usersPage.set(3);
+    fachada.aplicarFiltroDeRol('Consultor');
+    fachada.aplicarFiltroDeEstado('desactivados');
+
+    expect(api.adminUsers).toHaveBeenLastCalledWith(1, 10, '', 'o1', {
+      role: 'Consultor',
+      isActive: false,
+    });
+    await Promise.resolve();
+    expect(fachada.usersPage()).toBe(1);
+    expect(fachada.usersTotal()).toBe(0);
+    fachada.limpiarFiltros();
+    expect(api.adminUsers).toHaveBeenLastCalledWith(1, 10, '', 'o1');
   });
 
   it('elige y suelta usuario; volver al inicio cierra la sección y la ficha', () => {

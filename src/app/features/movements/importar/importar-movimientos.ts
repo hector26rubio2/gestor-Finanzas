@@ -16,12 +16,34 @@ import { DataTableComponent } from '@ui/data-table';
 import { MovementsBookService } from '@shared/movements';
 import { ExtractoParseado, FilaDelExtracto, interpretarExtracto, normalizar } from '../dominio/extracto-parse';
 
-export function clavesDelLibro(movimientos: readonly Movement[], cuentaId: string): ReadonlySet<string> {
-  return new Set(
-    movimientos
-      .filter((m) => m.accountId === cuentaId && !m.anulado)
-      .map((m) => `${m.date}|${m.amount}|${normalizar(m.description ?? '')}`),
-  );
+export function clavesDelLibro(movimientos: readonly Movement[], cuentaId: string): ReadonlyMap<string, number> {
+  const claves = new Map<string, number>();
+  for (const m of movimientos) {
+    if (m.accountId !== cuentaId || m.anulado) continue;
+    const clave = `${m.date}|${m.amount}|${normalizar(m.description ?? '')}`;
+    claves.set(clave, (claves.get(clave) ?? 0) + 1);
+  }
+  return claves;
+}
+
+export function filasConOcurrencia(
+  filas: readonly FilaDelExtracto[],
+  existentes: ReadonlyMap<string, number>,
+  invertir: boolean,
+  fallidas: readonly string[] | null,
+) {
+  const repeticiones = new Map<string, number>();
+  const reintentar = fallidas ? new Set(fallidas) : null;
+  return filas
+    .map((fila) => {
+      const importe = invertir ? -fila.importe : fila.importe;
+      const clave = `${fila.fecha}|${importe}|${normalizar(fila.descripcion)}`;
+      const ocurrencia = repeticiones.get(clave) ?? 0;
+      repeticiones.set(clave, ocurrencia + 1);
+      // En un reintento, las filas fallidas conservan su clave; el servidor decide si ya se aplicaron.
+      return { ...fila, importe, ocurrencia, duplicada: !reintentar && ocurrencia < (existentes.get(clave) ?? 0) };
+    })
+    .filter((fila) => !reintentar || reintentar.has(fila.id));
 }
 
 function llaveDeImportacion(texto: string): string {
@@ -81,18 +103,7 @@ export class ImportarMovimientosComponent {
     if (!archivo) return null;
     const invertir = this.cuentaSeleccionada()?.type === 'credit' && this.cargosPositivos();
     const claves = clavesDelLibro(this.store.data().movements, this.cuentaId());
-    const fallidas = this.fallidas();
-    const repeticiones = new Map<string, number>();
-    const filas = archivo.filas
-      .map((fila) => {
-        const importe = invertir ? -fila.importe : fila.importe;
-        const clave = `${fila.fecha}|${importe}|${normalizar(fila.descripcion)}`;
-        const ocurrencia = repeticiones.get(clave) ?? 0;
-        repeticiones.set(clave, ocurrencia + 1);
-        return { ...fila, importe, ocurrencia, duplicada: claves.has(clave) };
-      })
-      .filter((fila) => !fallidas || fallidas.includes(fila.id));
-    return { ...archivo, filas };
+    return { ...archivo, filas: filasConOcurrencia(archivo.filas, claves, invertir, this.fallidas()) };
   });
   readonly nombreArchivo = signal('');
   readonly importando = signal(false);

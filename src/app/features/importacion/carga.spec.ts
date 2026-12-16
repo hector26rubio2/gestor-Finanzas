@@ -179,7 +179,6 @@ describe('Carga histórica', () => {
   });
   it('confirma directamente sin consultar ni mostrar el plan', async () => {
     const { c, request, f } = await montar([p.ver, p.pegar]);
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     c.texto = 'ref\tname\na\tAna';
     c.agregarEntrada();
     f.detectChanges();
@@ -188,6 +187,10 @@ describe('Carga histórica', () => {
     await c.enviar(true);
     expect(request).toHaveBeenCalledTimes(1);
     await c.enviar(false);
+    expect(c.confirmacion()).toBe('aplicar');
+    expect(request).toHaveBeenCalledTimes(1);
+    await c.aceptar();
+    expect(c.resultado()).toContain('Carga completada');
     expect(request).toHaveBeenLastCalledWith(
       expect.objectContaining({
         params: { modalidad: 'pegar' },

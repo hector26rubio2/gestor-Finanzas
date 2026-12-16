@@ -33,7 +33,7 @@
         class="font-mono"
         [attr.title]="f.i18n.t('admin.audit.trace.filterBy')"
         [attr.aria-label]="f.i18n.t('admin.audit.trace.filterBy') + ': ' + row.raw.traceId.slice(0, 12)"
-        (click)="$event.stopPropagation(); f.filterByTrace(row.raw.traceId)"
+        (click)="$event.stopPropagation(); f.abrirTraza(row.raw)"
       >
         <fin-icon name="filter" /> {{ row.raw.traceId.slice(0, 12) }}
       </button>

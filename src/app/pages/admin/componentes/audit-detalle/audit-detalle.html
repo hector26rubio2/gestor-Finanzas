@@ -31,7 +31,7 @@
         variant="outline"
         type="button"
         class="min-h-11"
-        (click)="f.filterByTrace(event.traceId); f.selected.set(null)"
+        (click)="f.abrirTraza(event); f.selected.set(null)"
       >
         <fin-icon name="filter" /> {{ f.i18n.t('admin.audit.trace.filterBy') }}
       </button>

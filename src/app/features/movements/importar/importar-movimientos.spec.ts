@@ -1,5 +1,5 @@
 import { interpretarExtracto } from '../dominio/extracto-parse';
-import { clavesDelLibro, cuerpoDeMovimientoImportado } from './importar-movimientos';
+import { clavesDelLibro, cuerpoDeMovimientoImportado, filasConOcurrencia } from './importar-movimientos';
 
 const cuentaCorriente = {
   id: 'cta-1',
@@ -67,6 +67,17 @@ describe('el cuerpo del movimiento importado', () => {
     expect(cuerpo.effect).toBe(1);
     expect(cuerpo.flow).toBe(1);
     expect(cuerpo.amount).toEqual({ amount: '3500000', currency: 'COP' });
+  });
+
+  it('dos cargos iguales no se descartan cuando solo existe uno en el libro', () => {
+    const fila = extracto.filas[0];
+    const filas = [fila, { ...fila, id: 'otra' }];
+    const claves = new Map([['2026-10-01|-50000|mercado', 1]]);
+    const clasificacion = filasConOcurrencia(filas, claves, false, null);
+    expect(clasificacion.map(({ duplicada }) => duplicada)).toEqual([true, false]);
+    expect(clasificacion.map(({ ocurrencia }) => ocurrencia)).toEqual([0, 1]);
+    expect(filasConOcurrencia(filas, claves, false, [fila.id])).toMatchObject([{ ocurrencia: 0, duplicada: false }]);
+    expect(filasConOcurrencia(filas, claves, false, ['otra'])).toMatchObject([{ ocurrencia: 1, duplicada: false }]);
   });
 
   it('la llave de idempotencia depende de la fila: reimportar el mismo archivo no duplica', () => {

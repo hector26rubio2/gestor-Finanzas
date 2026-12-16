@@ -19,7 +19,7 @@ export class FichaUsuarioFachada {
 
   readonly organizationId = computed(() => {
     const user = this.user();
-    return user ? (this.admin.userOrganizationId(user) ?? null) : null;
+    return user ? (this.admin.targetOrganizationId(user) ?? null) : null;
   });
 
   readonly organizationName = computed(() => {
@@ -87,7 +87,9 @@ export class FichaUsuarioFachada {
   nombreDelRol(user: ApiAdminUser): string {
     const id = this.selectedRoleId(user);
     return (
-      this.roles().find((role) => role.id === id)?.name ?? user.roles[0] ?? this.i18n.t('admin.users.directAccess')
+      this.roles().find((role) => role.id === id)?.name ??
+      (this.hasPendingMove(user) ? this.i18n.t('admin.users.drawer.noRoles') : user.roles[0]) ??
+      this.i18n.t('admin.users.directAccess')
     );
   }
 
@@ -127,6 +129,11 @@ export class FichaUsuarioFachada {
 
   rolesChanged(user: ApiAdminUser): boolean {
     const organizationId = this.organizationId();
-    return !!organizationId && this.admin.changes().some((c) => c.kind === 'userRoles' && c.userId === user.id);
+    return (
+      !!organizationId &&
+      this.admin
+        .changes()
+        .some((c) => (c.kind === 'userRoles' || (c.kind === 'userOrganization' && !!c.roleId)) && c.userId === user.id)
+    );
   }
 }

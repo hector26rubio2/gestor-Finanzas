@@ -391,3 +391,44 @@ describe('MovementsBookService — cargar más (acumulativo)', () => {
     expect(idsDe(component)).toEqual(['mov-3']);
   });
 });
+
+describe('MovementsBookService - exportacion filtrada', () => {
+  it('pide todas las paginas del filtro economico y no modifica la pagina visible', async () => {
+    const search = 'POST /api/v1/movements/search';
+    const transport = new TransportFalso().responder(search, ({ body }) => {
+      const peticion = body as { page: { page: number }; after?: string };
+      if (peticion.page.page === 1) {
+        const { body: pagina } = paginaCon(['primero'], 2);
+        return { body: { ...pagina, hasNext: true, nextCursor: 'cursor-2' } };
+      }
+      const { body: pagina } = paginaCon(['segundo'], 2);
+      return { body: { ...pagina, total: null, page: 2 } };
+    });
+    const { store, component } = pruebaRender(ComponenteLibro, {
+      data: datosDe(),
+      transport,
+      session: sesionConPermisos,
+    });
+    component.book.filtroDeVista.set({ tipo: 'ingreso', categoria: null });
+    const filas = await component.book.obtenerFilasParaExportar();
+    expect(filas.map((fila) => fila.id)).toEqual(['primero', 'segundo']);
+    const consultas = transport.peticiones.filter((peticion) => peticion.path === '/api/v1/movements/search');
+    expect(consultas.map((peticion) => peticion.body)).toEqual([
+      expect.objectContaining({
+        filter: expect.objectContaining({ effects: [EconomicEffect.income] }),
+        after: undefined,
+      }),
+      expect.objectContaining({
+        filter: expect.objectContaining({ effects: [EconomicEffect.income] }),
+        after: 'cursor-2',
+      }),
+    ]);
+    expect(store.remoteMovementPage()).toBe(1);
+  });
+
+  it('rechaza una descarga si llegan menos filas que el total del filtro', async () => {
+    const transport = new TransportFalso().responder('POST /api/v1/movements/search', paginaCon(['unico'], 2));
+    const { component } = pruebaRender(ComponenteLibro, { data: datosDe(), transport, session: sesionConPermisos });
+    await expect(component.book.obtenerFilasParaExportar()).rejects.toThrow();
+  });
+});

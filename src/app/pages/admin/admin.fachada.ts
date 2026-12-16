@@ -55,24 +55,41 @@ export class AdminFachada {
   readonly miembrosDeOrganizacion = computed(() => {
     const id = this.organizacionActual()?.id;
     return id
-      ? this.store.users().filter((usuario) => this.store.targetOrganizationId(usuario) === id)
+      ? this.store
+          .users()
+          .filter((usuario) =>
+            this.store.hasPendingMove(usuario)
+              ? this.store.targetOrganizationId(usuario) === id
+              : usuario.memberships?.some((miembro) => miembro.organizationId === id) ||
+                this.store.targetOrganizationId(usuario) === id,
+          )
       : this.store.users();
   });
 
   readonly rolesDisponibles = computed(() => [
-    ...new Set(this.miembrosDeOrganizacion().flatMap((usuario) => usuario.roles)),
+    ...new Set([
+      ...this.store.rolesOf(this.organizacionActual()?.id).map((rol) => rol.name),
+      ...this.miembrosDeOrganizacion().flatMap((usuario) => this.nombresDeRoles(usuario)),
+      ...(this.filtroRol() ? [this.filtroRol()] : []),
+    ]),
   ]);
 
   readonly miembros = computed(() => {
     const rol = this.filtroRol();
     const estado = this.filtroEstado();
     return this.miembrosDeOrganizacion().filter((usuario) => {
-      if (rol && !usuario.roles.includes(rol)) return false;
+      if (rol && !this.nombresDeRoles(usuario).includes(rol)) return false;
       if (estado === 'activos') return this.store.isUserActive(usuario);
       if (estado === 'desactivados') return !this.store.isUserActive(usuario);
       return true;
     });
   });
+
+  private nombresDeRoles(usuario: ApiAdminUser): readonly string[] {
+    const id = this.organizacionActual()?.id;
+    const membresia = usuario.memberships?.find((m) => m.organizationId === id);
+    return membresia ? membresia.roles.map((rol) => rol.name) : usuario.roles;
+  }
 
   readonly hayFiltros = computed(() => !!this.filtroRol() || this.filtroEstado() !== 'todos' || !!this.busqueda());
 
@@ -141,7 +158,7 @@ export class AdminFachada {
   }
 
   setUserOrganization(user: ApiAdminUser, organizationId: string): void {
-    this.store.setUserOrganization(user, organizationId);
+    this.store.setUserOrganization(user, organizationId, true);
   }
 
   descartar(): void {
@@ -150,6 +167,27 @@ export class AdminFachada {
 
   describe(change: AdminChange): string {
     return this.store.describe(change);
+  }
+
+  async elegirOrganizacion(id: string): Promise<void> {
+    if (!id || id === this.organizacionActual()?.id) return;
+    if (this.temporizador) clearTimeout(this.temporizador);
+    this.organizacionId.set(id);
+    this.usuarioId.set(null);
+    this.busqueda.set('');
+    this.filtroRol.set('');
+    this.filtroEstado.set('todos');
+    this.store.filtroDeUsuarios.set({});
+    this.store.users.set([]);
+    this.store.usersTotal.set(0);
+    this.store.usersPage.set(1);
+    this.store.roles.set([]);
+    this.store.rolesTotal.set(0);
+    this.store.rolesPage.set(1);
+    if (this.store.tab() === 'roles') await this.store.cargarRoles(1);
+    else {
+      await Promise.all([this.store.cargarUsuarios(1, ''), this.store.cargarRolesDe(id)]);
+    }
   }
 
   abrirSeccion(id: (typeof ADMIN_TABS)[number]['id']): void {
@@ -183,13 +221,40 @@ export class AdminFachada {
   buscar(texto: string): void {
     this.busqueda.set(texto);
     if (this.temporizador) clearTimeout(this.temporizador);
-    this.temporizador = setTimeout(() => void this.store.cargarUsuarios(1, texto.trim()), ESPERA_DE_BUSQUEDA_MS);
+    this.temporizador = setTimeout(() => {
+      this.temporizador = null;
+      void this.store.cargarUsuarios(1, texto.trim());
+    }, ESPERA_DE_BUSQUEDA_MS);
+  }
+
+  aplicarFiltroDeRol(rol: string): void {
+    this.filtroRol.set(rol);
+    this.recargarConFiltros();
+  }
+
+  aplicarFiltroDeEstado(estado: FiltroDeEstado): void {
+    this.filtroEstado.set(estado);
+    this.recargarConFiltros();
   }
 
   limpiarFiltros(): void {
+    if (!this.hayFiltros()) return;
     this.filtroRol.set('');
     this.filtroEstado.set('todos');
-    if (this.busqueda()) this.buscar('');
+    this.busqueda.set('');
+    this.recargarConFiltros();
+  }
+
+  private recargarConFiltros(): void {
+    if (this.temporizador) clearTimeout(this.temporizador);
+    this.temporizador = null;
+    const role = this.filtroRol();
+    const estado = this.filtroEstado();
+    this.store.filtroDeUsuarios.set({
+      ...(role ? { role } : {}),
+      ...(estado !== 'todos' ? { isActive: estado === 'activos' } : {}),
+    });
+    void this.store.cargarUsuarios(1, this.busqueda().trim());
   }
 
   puedeSalir(): boolean | Promise<boolean> {

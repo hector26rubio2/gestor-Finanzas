@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { Pantalla } from '@ui/pantalla';
 import { SkeletonComponent } from '@ui/skeleton';
@@ -11,6 +12,7 @@ import { DashboardPeriodo } from './periodo/dashboard-periodo';
 @Component({
   providers: [DashboardPeriodo, DashboardFachada],
   imports: [
+    NgTemplateOutlet,
     SkeletonComponent,
     InicioMovilComponent,
     InicioTabletaComponent,
@@ -23,31 +25,45 @@ import { DashboardPeriodo } from './periodo/dashboard-periodo';
     '[attr.data-columnas-fijas]': 'columnasFijas() ? "" : null',
   },
   template: `
+    @if (fachada.periodoParcial()) {
+      <p role="status" class="mb-3 rounded-lg border border-border bg-card p-3">
+        {{ fachada.i18n.t('dashboard.partialWarning') }}
+      </p>
+    }
+    <ng-template #cargandoInicio>
+      <div class="grid gap-3" data-slot="esqueleto-inicio" aria-hidden="true">
+        <fin-skeleton tipo="kpi" />
+        <fin-skeleton tipo="grafica" />
+        <fin-skeleton tipo="lista" />
+      </div>
+    </ng-template>
     @switch (pantalla.dispositivo()) {
       @case ('movil') {
         @defer (on immediate) {
           <fin-inicio-movil />
         } @placeholder {
-          <div class="grid gap-3" data-slot="esqueleto-inicio">
-            <fin-skeleton tipo="kpi" />
-            <fin-skeleton tipo="grafica" />
-            <fin-skeleton tipo="lista" />
-          </div>
+          <ng-container [ngTemplateOutlet]="cargandoInicio" />
         }
       }
       @case ('tableta') {
         @defer (on immediate) {
           <fin-inicio-tableta />
+        } @placeholder {
+          <ng-container [ngTemplateOutlet]="cargandoInicio" />
         }
       }
       @case ('escritorio') {
         @defer (on immediate) {
           <fin-inicio-escritorio />
+        } @placeholder {
+          <ng-container [ngTemplateOutlet]="cargandoInicio" />
         }
       }
       @case ('ultra') {
         @defer (on immediate) {
           <fin-inicio-ultra />
+        } @placeholder {
+          <ng-container [ngTemplateOutlet]="cargandoInicio" />
         }
       }
     }

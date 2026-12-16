@@ -2,7 +2,7 @@
   "name": "gestor-finanzas-web",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@10.34.5",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=22.12 <25"
   },
@@ -32,7 +32,8 @@
     "test:e2e-carril": "node --test scripts/e2e-carril.test.mjs",
     "e2e:local": "node scripts/e2e-local.mjs",
     "prepare": "husky",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json"
+    "typecheck:e2e": "tsc --noEmit -p e2e/tsconfig.json",
+    "typecheck": "pnpm typecheck:e2e && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json"
   },
   "dependencies": {
     "@angular/cdk": "22.3.2",
@@ -64,6 +65,7 @@
     "@playwright/test": "1.65.2",
     "@spartan-ng/cli": "1.11.3",
     "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.19.5",
     "@typescript-eslint/eslint-plugin": "^8.75.0",
     "@typescript-eslint/parser": "^8.75.0",
     "axe-core": "4.14.1",

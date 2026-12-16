@@ -116,6 +116,16 @@ describe('diseño del dashboard guardado en el servidor', () => {
     expect(save).toHaveBeenCalledTimes(1);
   });
 
+  it('restablecer Inicio conserva las vistas del Explorador de Reportes', () => {
+    const layout = montar();
+    layout.hydrate(
+      '{"version":2,"widgets":[],"kpis":[],"reports":[{"id":"vista","title":"Gastos","wide":false,"config":{}}]}',
+    );
+    layout.reset();
+    expect(layout.reportViews()?.[0]?.id).toBe('vista');
+    vi.advanceTimersByTime(1000);
+    expect(save).toHaveBeenCalledWith(expect.stringContaining('"reports"'));
+  });
   it('un diseño roto del servidor se ignora y restablecer lo borra allá', () => {
     const layout = montar();
     layout.hydrate('{"version":9}');

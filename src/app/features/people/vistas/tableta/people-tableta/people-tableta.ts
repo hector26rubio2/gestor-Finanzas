@@ -36,7 +36,7 @@ import { PersonasTabletaListaComponent } from '../personas-tableta-lista/persona
           [etiqueta]="fachada.i18n.t('people.summary.net')"
           [cifra]="fachada.dinero(fachada.neto())"
         >
-          <dl class="mt-3 grid grid-cols-2 gap-3 text-sm">
+          <dl class="mt-3 grid grid-cols-2 gap-3 text-sm [overflow-wrap:anywhere]">
             <div>
               <dt class="text-white/75">{{ fachada.i18n.t('people.kpi.owed.label') }}</dt>
               <dd class="text-base font-bold tabular-nums">{{ fachada.dinero(fachada.peopleOwed()) }}</dd>
@@ -76,12 +76,12 @@ import { PersonasTabletaListaComponent } from '../personas-tableta-lista/persona
           data-slot="personas-horizontal"
         >
           <app-personas-tableta-lista
-            class="relative -m-1 h-full min-h-0 auto-rows-max content-start overflow-y-auto p-1"
+            class="relative h-full min-h-0 auto-rows-max content-start overflow-y-auto p-1"
             [seleccionadaId]="fachada.personaElegidaId()"
             (elegir)="elegir($event)"
           />
           <div
-            class="relative -m-1 grid h-full min-h-0 min-w-0 auto-rows-max content-start gap-5 overflow-y-auto p-1"
+            class="relative grid h-full min-h-0 min-w-0 auto-rows-max content-start gap-5 overflow-y-auto p-1"
             data-slot="columna-de-ficha"
           >
             <section

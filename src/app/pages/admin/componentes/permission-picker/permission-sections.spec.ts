@@ -53,7 +53,11 @@ it('el interruptor refleja los permisos y la bandera de la organización', () =>
   c.toggled.subscribe((code) =>
     permisos.update((p) => (p.includes(code) ? p.filter((x) => x !== code) : [...p, code])),
   );
-  c.bulkChange.subscribe(() => permisos.set([]));
+  c.bulkChange.subscribe(({ items, value }) => {
+    const codes = items.map((item) => item.code);
+    if (value) permisos.update((p) => [...new Set([...p, ...codes])]);
+    else permisos.update((p) => p.filter((code) => !codes.includes(code)));
+  });
   fixture.detectChanges();
   const root = fixture.nativeElement as HTMLElement;
   const btn = root.querySelector<HTMLButtonElement>('button[role=switch]')!;
@@ -63,12 +67,22 @@ it('el interruptor refleja los permisos y la bandera de la organización', () =>
   expect(permisos()).toEqual(['importacion.ver']);
   expect(btn.getAttribute('aria-checked')).toBe('true');
   expect(root.querySelectorAll('[data-slot=fila-permiso]')).toHaveLength(2);
+  permisos.set(['importacion.previsualizacion.ver']);
+  fixture.detectChanges();
   btn.click();
   fixture.detectChanges();
   expect(permisos()).toEqual([]);
   expect(btn.getAttribute('aria-checked')).toBe('false');
   btn.click();
   fixture.detectChanges();
+  expect(permisos()).toEqual(['importacion.previsualizacion.ver']);
+  btn.click();
+  fixture.detectChanges();
+  fixture.componentRef.setInput('borrador', 'otro-rol');
+  fixture.detectChanges();
+  btn.click();
+  fixture.detectChanges();
+  expect(permisos()).toEqual(['importacion.ver']);
   permisos.set([]);
   fixture.detectChanges();
   expect(btn.getAttribute('aria-checked')).toBe('false');

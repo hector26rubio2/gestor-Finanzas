@@ -64,6 +64,11 @@ export class ExploradorFachada {
   private readonly delPeriodo = crearMovimientosDelPeriodo(this.rango);
   readonly cargando = this.delPeriodo.cargando;
   readonly completos = this.delPeriodo.completos;
+  readonly errorDeCarga = this.delPeriodo.error;
+  readonly reintentar = this.delPeriodo.reintentar;
+  readonly parcial = computed(
+    () => this.store.remoteState() === 'ready' && !this.cargando() && !this.errorDeCarga() && !this.completos(),
+  );
 
   readonly movimientos = computed(() =>
     filtrarMovimientos(this.delPeriodo.movimientos(), {

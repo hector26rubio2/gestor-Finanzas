@@ -35,8 +35,14 @@ import { PeopleFachada } from '../../../people.fachada';
             >
               <fin-avatar [nombre]="persona.name" />
               <span class="grid min-w-0">
-                <span class="truncate text-base font-semibold" [attr.title]="persona.name">{{ persona.name }}</span>
-                <span class="truncate text-sm text-muted-foreground">{{ fachada.subtituloVisual(persona) }}</span>
+                <span
+                  class="whitespace-normal [overflow-wrap:anywhere] text-base font-semibold"
+                  [attr.title]="persona.name"
+                  >{{ persona.name }}</span
+                >
+                <span class="whitespace-normal [overflow-wrap:anywhere] text-sm text-muted-foreground">{{
+                  fachada.subtituloVisual(persona)
+                }}</span>
               </span>
               @if (ancha()) {
                 <span class="justify-self-end">
@@ -48,7 +54,7 @@ import { PeopleFachada } from '../../../people.fachada';
                 </span>
               }
               <span
-                class="text-end text-base font-bold whitespace-nowrap tabular-nums"
+                class="text-end text-base font-bold [overflow-wrap:anywhere] tabular-nums"
                 [class.text-muted-foreground]="fachada.sinSaldo(persona)"
                 >{{ fachada.importeVisual(persona) }}</span
               >

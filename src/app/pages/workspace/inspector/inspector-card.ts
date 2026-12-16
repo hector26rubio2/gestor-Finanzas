@@ -13,6 +13,7 @@ import { isForeignCurrency, parseMoney, sumBy } from '@core/utils';
 import { AsyncActionService } from '@core/utils/async-action.service';
 import { I18nService } from '@core/i18n';
 import { toMovement } from '@core/modelo';
+import { CashFlow } from '@core/utils/movement-kinds';
 import type { Account, Movement } from '@core/state';
 import { AppStore, MovementCommands } from '@core/state';
 import { fraccionMensualDesdeEA } from '@core/utils/tasas';
@@ -77,15 +78,19 @@ export class InspectorCard {
   });
   readonly periodoActual = computed(() => this.estadoDeTarjeta()?.currentPeriod ?? null);
   readonly paymentAllocation = computed(() =>
-    aplicarAbono(
-      this.saldosPorConcepto(),
-      Math.min(this.cardPaymentAmount(), this.cardDebt() || Infinity),
-      this.porAntiguedad(),
+    aplicarAbono(this.saldosPorConcepto(), this.appliedPayment(), this.porAntiguedad()),
+  );
+  readonly appliedPayment = computed(() => Math.max(0, Math.min(this.cardPaymentAmount(), this.cardDebt())));
+  readonly sinDistribuir = computed(() =>
+    Math.max(
+      0,
+      Math.round((this.appliedPayment() - sumBy(this.paymentAllocation(), (row) => row.aplicado)) * 100) / 100,
     ),
   );
-  readonly appliedPayment = computed(() => sumBy(this.paymentAllocation(), (row) => row.aplicado));
   readonly motivoDeAbono = signal('');
-  readonly saldoAFavor = computed(() => Math.max(0, this.cardPaymentAmount() - this.appliedPayment()));
+  readonly saldoAFavor = computed(() =>
+    Math.max(0, Math.round((this.cardPaymentAmount() - this.appliedPayment()) * 100) / 100),
+  );
   readonly paymentAllocationRows = computed(() =>
     this.paymentAllocation().map((row, indice) => ({
       id: String(row.concepto),
@@ -113,13 +118,20 @@ export class InspectorCard {
       : compras.filter((m) => m.date.slice(0, 7) === this.store.hoy().slice(0, 7));
     return sumBy(delPeriodo, (m) => Math.abs(m.amount));
   });
-  readonly nextInstallments = computed(() =>
-    sumBy(this.comprasPendientes(), (c) => Math.min(c.pendiente, c.cuotaDelMes)),
-  );
+  readonly comprasAlCorte = computed(() => {
+    const periodo = this.periodoActual();
+    if (!periodo) return this.comprasPendientes();
+    const corte = periodo.statementDate < periodo.range.end ? periodo.statementDate : periodo.range.end;
+    return comprasPendientes(
+      this.movimientosDeTarjeta().filter((m) => m.date <= corte),
+      this.ordenDeAbono(),
+    );
+  });
+  readonly nextInstallments = computed(() => sumBy(this.comprasAlCorte(), (c) => Math.min(c.pendiente, c.cuotaDelMes)));
   readonly cardEstimatedInterest = computed(() => {
     const tasaTarjeta = this.tarjeta()?.annualRate;
     const porId = new Map(this.movimientosDeTarjeta().map((m) => [m.id, m]));
-    const intereses = this.comprasPendientes().map((compra) => {
+    const intereses = this.comprasAlCorte().map((compra) => {
       if (
         compra.concepto === CARD_BUCKET.zeroRatePurchases ||
         compra.concepto === CARD_BUCKET.singleInstallmentPurchases
@@ -130,7 +142,7 @@ export class InspectorCard {
         ? compra.pendiente * fraccionMensualDesdeEA(anual)
         : null;
     });
-    if (intereses.every((x) => x === null)) return null;
+    if (!intereses.length || intereses.some((x) => x === null)) return null;
     return Math.round(sumBy(intereses, (x) => x ?? 0));
   });
   readonly cuotaDeManejo = computed(() => this.tarjeta()?.monthlyFee ?? 0);
@@ -144,7 +156,13 @@ export class InspectorCard {
 
   async confirmarAbono(): Promise<void> {
     const card = this.tarjeta();
-    if (!card) return;
+    if (
+      !card ||
+      this.sinDistribuir() > 0 ||
+      !Number.isFinite(this.cardPaymentAmount()) ||
+      this.cardPaymentAmount() <= 0
+    )
+      return;
     const guardado = await this.acciones
       .run(
         'card:payment',
@@ -176,7 +194,11 @@ export class InspectorCard {
     this.store.cardPaymentMode.set(false);
   }
 
+  private versionCarga = 0;
   private async cargar(id: string): Promise<void> {
+    const version = ++this.versionCarga;
+    this.estadoDeTarjeta.set(null);
+    this.movimientosDeTarjeta.set([]);
     const catalogo = this.store.kindCatalog();
     const movimientos: Movement[] = [];
     try {
@@ -184,18 +206,29 @@ export class InspectorCard {
         const respuesta = await firstValueFrom(
           this.api.movements({ page: pagina, pageSize: 100, filter: { cards: [id] } }),
         );
-        movimientos.push(...respuesta.items.map((m) => toMovement(this.i18n, catalogo, m)));
+        // El reparto de una compra crea cuentas por cobrar sin flujo en la tarjeta.
+        movimientos.push(
+          ...respuesta.items
+            .filter((m) => m.flow !== CashFlow.none)
+            .map((m) => {
+              const movimiento = toMovement(this.i18n, catalogo, m);
+              return m.installments && m.paidInstallments == null
+                ? { ...movimiento, installmentCurrent: 1 }
+                : movimiento;
+            }),
+        );
         if (!respuesta.hasNext) break;
       }
     } catch {
       movimientos.length = 0;
     }
-    if (this.tarjeta()?.id !== id) return;
+    if (version !== this.versionCarga || this.tarjeta()?.id !== id) return;
     this.movimientosDeTarjeta.set(movimientos);
     try {
-      this.estadoDeTarjeta.set((await firstValueFrom(this.api.cardStatus(id))) as ApiCardStatus);
+      const estado = (await firstValueFrom(this.api.cardStatus(id))) as ApiCardStatus;
+      if (version === this.versionCarga && this.tarjeta()?.id === id) this.estadoDeTarjeta.set(estado);
     } catch {
-      this.estadoDeTarjeta.set(null);
+      if (version === this.versionCarga) this.estadoDeTarjeta.set(null);
     }
   }
 }

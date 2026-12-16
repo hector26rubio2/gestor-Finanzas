@@ -8,7 +8,7 @@ import { PreferencesFachada } from '../../../preferences.fachada';
   host: { class: 'block min-w-0', 'data-slot': 'preferencias-tableta-secciones' },
   template: `
     <nav [attr.aria-label]="fachada.i18n.t('preferences.sections.ariaLabel')" data-tour="preferencias-secciones">
-      <ul class="grid gap-1">
+      <ul class="grid grid-cols-1 gap-1">
         @for (item of fachada.secciones(); track item.id) {
           <li>
             <button
@@ -25,7 +25,7 @@ import { PreferencesFachada } from '../../../preferences.fachada';
               >
                 <fin-icon [name]="item.icon" />
               </span>
-              <span class="min-w-0 flex-1 leading-tight break-words max-[767.98px]:sr-only">{{
+              <span class="min-w-0 flex-1 leading-tight [overflow-wrap:anywhere] max-[767.98px]:sr-only">{{
                 fachada.i18n.t(item.label)
               }}</span>
             </button>

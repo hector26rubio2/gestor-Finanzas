@@ -48,7 +48,9 @@ const ICONO_MOVIL: Readonly<Record<string, IconName>> = {
                   <fin-icon [name]="item.icon" />
                 }
               </span>
-              <span class="min-w-0 flex-1 truncate">{{ fachada.i18n.t(item.label) }}</span>
+              <span class="min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere]">{{
+                fachada.i18n.t(item.label)
+              }}</span>
               @if (conChevron()) {
                 <fin-icon name="next" class="text-muted-foreground" />
               }

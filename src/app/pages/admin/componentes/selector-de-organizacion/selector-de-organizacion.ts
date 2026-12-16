@@ -17,7 +17,7 @@ import { AdminFachada } from '@pages/admin/admin.fachada';
           <select
             class="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
             [value]="fachada.organizacionActual()?.id ?? ''"
-            (change)="fachada.organizacionId.set($any($event.target).value)"
+            (change)="fachada.elegirOrganizacion($any($event.target).value)"
           >
             @for (organizacion of fachada.organizations(); track organizacion.id) {
               <option [value]="organizacion.id" [selected]="organizacion.id === fachada.organizacionActual()?.id">
@@ -40,7 +40,7 @@ import { AdminFachada } from '@pages/admin/admin.fachada';
           <select
             class="min-h-11 w-full appearance-none bg-transparent font-semibold outline-none"
             [value]="fachada.organizacionActual()?.id ?? ''"
-            (change)="fachada.organizacionId.set($any($event.target).value)"
+            (change)="fachada.elegirOrganizacion($any($event.target).value)"
           >
             @for (organizacion of fachada.organizations(); track organizacion.id) {
               <option [value]="organizacion.id" [selected]="organizacion.id === fachada.organizacionActual()?.id">

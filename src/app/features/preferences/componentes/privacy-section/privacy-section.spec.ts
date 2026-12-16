@@ -27,7 +27,12 @@ describe('PrivacySectionComponent', () => {
         { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } },
       ],
     });
-    TestBed.inject(AppStore).user.set({ id: 'u1', name: 'Ana', email: 'Ana@Correo.test', capabilities: [] });
+    TestBed.inject(AppStore).user.set({
+      id: 'u1',
+      name: 'Ana',
+      email: 'Ana@Correo.test',
+      capabilities: ['preferencias.datos.eliminar'],
+    });
   });
 
   async function abrirDialogo() {

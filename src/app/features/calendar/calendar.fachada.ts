@@ -639,12 +639,6 @@ export class CalendarFachada {
     this.irAFecha(iso);
   }
   selectCalendarDay(iso: string): void {
-    this.store.selectedCalendarDate.set(iso);
-    this.store.calendarReturnDate.set(null);
-    const movements = this.store.dayMoves(iso);
-    if (movements.length === 1) {
-      this.store.calendarReturnDate.set(iso);
-      this.store.inspect('movement', movements[0].id);
-    } else this.store.inspect('day', iso);
+    this.elegirDia(iso);
   }
 }

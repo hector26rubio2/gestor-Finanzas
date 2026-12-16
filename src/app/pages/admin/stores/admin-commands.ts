@@ -122,7 +122,12 @@ export class AdminCommands {
         await firstValueFrom(this.api.assignAdminUserRoles(change.userId, change.organizationId, change.roleIds));
         return;
       case 'userOrganization':
-        await firstValueFrom(this.api.addAdminOrganizationMember(change.organizationId, change.userId));
+        if (change.requiereRol && !change.roleId) throw new Error(this.i18n.t('admin.users.destinationRole'));
+        await firstValueFrom(
+          change.roleId
+            ? this.api.moveAdminUserOrganization(change.userId, change.organizationId, change.roleId)
+            : this.api.addAdminOrganizationMember(change.organizationId, change.userId),
+        );
         this.store.olvidarMiembros();
         return;
       case 'roleActive':

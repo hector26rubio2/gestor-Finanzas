@@ -23,7 +23,20 @@ export class AuditFachada {
   readonly total = this.auditoria.total;
   readonly page = this.auditoria.page;
   readonly size = this.auditoria.size;
-  readonly erroresDeLaAccion = this.auditoria.erroresDeLaAccion;
+  readonly traza = this.auditoria.traza;
+
+  abrirTraza(event: ApiAuditEvent): void {
+    if (event.organizationId) void this.auditoria.abrirTraza(event.traceId, event.organizationId);
+  }
+
+  cerrarTraza(): void {
+    this.auditoria.cerrarTraza();
+  }
+
+  reintentarTraza(): void {
+    const t = this.traza();
+    if (t) void this.auditoria.abrirTraza(t.id, t.org);
+  }
   readonly cargando = computed(() => this.store.loading() || this.auditoria.cargando());
 
   readonly action = signal(this.auditoria.filter().action ?? '');

@@ -45,11 +45,17 @@ export class AdministrationApi {
     });
   }
 
-  adminUsers(page = 1, size = 25, search = '') {
+  adminUsers(
+    page = 1,
+    size = 25,
+    search = '',
+    organizationId?: string,
+    filters?: { readonly role?: string; readonly isActive?: boolean },
+  ) {
     return this.transport.request<ApiPage<ApiAdminUser>>({
       method: 'GET',
       path: API_ROUTES.adminUsers,
-      params: { page, size, search },
+      params: { page, size, search, ...(organizationId ? { organizationId } : {}), ...filters },
     });
   }
 
@@ -96,11 +102,11 @@ export class AdministrationApi {
     });
   }
 
-  moveAdminUserOrganization(id: string, organizationId: string) {
+  moveAdminUserOrganization(id: string, organizationId: string, roleId?: string) {
     return this.transport.request<void>({
       method: 'PUT',
       path: API_ROUTES.adminUserOrganization(id),
-      body: { organizationId },
+      body: roleId ? { organizationId, roleId } : { organizationId },
     });
   }
 

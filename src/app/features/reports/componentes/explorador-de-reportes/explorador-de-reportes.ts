@@ -1,4 +1,6 @@
 import { Component, inject } from '@angular/core';
+import { SkeletonComponent } from '@ui/skeleton';
+import { ErrorDeReporteComponent } from '../error-de-reporte';
 import { EditorDeVistaComponent } from '@shared/graficas';
 import { VistasGuardadasComponent } from '@shared/vistas-guardadas';
 import { ExploradorFachada } from '../../explorador.fachada';
@@ -10,6 +12,8 @@ import { TarjetasDelExploradorComponent } from '../tarjetas-del-explorador/tarje
 @Component({
   selector: 'fin-explorador-de-reportes',
   imports: [
+    SkeletonComponent,
+    ErrorDeReporteComponent,
     EditorDeVistaComponent,
     ExploradorTabletaComponent,
     FiltrosDelExploradorComponent,

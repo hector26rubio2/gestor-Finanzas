@@ -52,11 +52,7 @@
       } @else {
       <div class="grid grid-cols-4 gap-4" data-visual="indicadores">
         @if (f.verKpis().balance) {
-        <fin-indicador
-          icono="wallet"
-          [etiqueta]="f.i18n.t('home.availableBalance')"
-          [valor]="f.dinero(f.disponible())"
-        />
+        <fin-indicador icono="wallet" [etiqueta]="f.i18n.t('home.currentBalance')" [valor]="f.dinero(f.disponible())" />
         } @if (f.verKpis().ingresos) {
         <fin-indicador
           icono="arrowDown"

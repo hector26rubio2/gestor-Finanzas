@@ -13,7 +13,7 @@
     [class.border-primary]="f.selectedRoleId(u()) === role.id"
     [attr.aria-checked]="f.selectedRoleId(u()) === role.id"
     [attr.tabindex]="f.tabIndexOf(u(), role.id, i)"
-    [disabled]="!role.isActive || f.hasPendingMove(u())"
+    [disabled]="!role.isActive || !f.permite(f.P.administracion.usuarios.editar)"
     (click)="f.pickRole(u(), role.id)"
     (keydown)="f.onRoleKey($event, u(), i)"
   >

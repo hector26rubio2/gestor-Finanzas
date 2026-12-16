@@ -23,7 +23,9 @@ import { PortfolioFachada } from '../../portfolio.fachada';
                 class="grid min-h-11 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 py-2 text-sm"
               >
                 <span class="size-2.5 rounded-full" [style.background]="parte.color" aria-hidden="true"></span>
-                <span class="truncate" [attr.title]="parte.tipo">{{ parte.tipo }}</span>
+                <span class="whitespace-normal [overflow-wrap:anywhere]" [attr.title]="parte.tipo">{{
+                  parte.tipo
+                }}</span>
                 <span class="text-xs text-muted-foreground tabular-nums">{{
                   fachada.porcentaje(parte.porcentaje)
                 }}</span>
@@ -44,8 +46,12 @@ import { PortfolioFachada } from '../../portfolio.fachada';
             <ul data-slot="porcentajes" class="grid min-w-0 gap-2 text-sm">
               @for (parte of fachada.distribucionPorTipo(); track parte.tipo) {
                 <li class="grid min-w-0 leading-tight">
-                  <span class="truncate text-xs text-muted-foreground">{{ parte.tipo }}</span>
-                  <strong class="truncate tabular-nums">{{ fachada.dinero(parte.valor) }}</strong>
+                  <span class="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{{
+                    parte.tipo
+                  }}</span>
+                  <strong class="whitespace-normal [overflow-wrap:anywhere] tabular-nums">{{
+                    fachada.dinero(parte.valor)
+                  }}</strong>
                   <small class="text-xs text-muted-foreground tabular-nums">{{
                     fachada.porcentaje(parte.porcentaje)
                   }}</small>

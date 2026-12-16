@@ -37,17 +37,34 @@ function sumBy<T>(items: Iterable<T>, valor: (item: T) => number): number {
 export function comprasPendientes(
   movimientos: readonly Movement[],
   prioridad: readonly CardBucket[] = PRIORIDAD_EN_PESOS,
+  modo: 'extracto' | 'confirmado' = 'extracto',
 ): CompraPendiente[] {
   const cargos = movimientos
-    .filter((m) => !m.anulado && m.kind === 'expense' && clasificar(m).flujo === 'sale')
+    .filter(
+      (m) =>
+        !m.anulado &&
+        (modo !== 'confirmado' || m.status === 'confirmed') &&
+        m.kind === 'expense' &&
+        clasificar(m).flujo === 'sale',
+    )
     .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   const pagos = movimientos
-    .filter((m) => !m.anulado && m.kind !== 'expense' && clasificar(m).flujo === 'entra')
+    .filter(
+      (m) =>
+        !m.anulado &&
+        (modo !== 'confirmado' || m.status === 'confirmed') &&
+        m.kind !== 'expense' &&
+        clasificar(m).flujo === 'entra',
+    )
     .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   const brutas = cargos.map((m) => {
     const cuotas = Math.max(1, m.installmentTotal ?? 1);
     const cuotaActual =
-      m.paidInstallments != null ? m.paidInstallments + 1 : Math.min(cuotas, Math.max(1, m.installmentCurrent ?? 1));
+      m.paidInstallments != null
+        ? m.paidInstallments + 1
+        : modo === 'confirmado'
+          ? 1
+          : Math.min(cuotas, Math.max(1, m.installmentCurrent ?? 1));
     const monto = Math.abs(m.amount);
     const concepto = conceptoDeCompra({
       kind: m.kind,
@@ -110,7 +127,17 @@ export function comprasPendientes(
       }
     }
   }
-  return brutas.filter((compra) => compra.pendiente > 0.005);
+  const pendientes = brutas.filter((compra) => compra.pendiente > 0.005);
+  if (modo === 'confirmado') {
+    for (const { compra, cargo } of ordenadas) {
+      if (compra.pendiente <= 0.005) continue;
+      const monto = Math.abs(cargo.amount);
+      // Una cuota parcial permanece pendiente. La tolerancia evita una cuota extra por redondeo.
+      const restantes = Math.max(1, Math.ceil(((compra.pendiente - 0.005) * compra.cuotas) / monto));
+      compra.cuotaActual = Math.max(compra.cuotaActual, compra.cuotas - restantes + 1);
+    }
+  }
+  return pendientes;
 }
 
 export function saldosPorConcepto(

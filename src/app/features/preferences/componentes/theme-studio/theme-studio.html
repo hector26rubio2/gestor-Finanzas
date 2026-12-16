@@ -3,7 +3,7 @@
   {{ i18n.t('preferences.customizeRestricted') }}
 </p>
 } @else {
-<div class="grid h-full grid-cols-[minmax(0,1fr)] gap-5 @2xl:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]">
+<div class="grid items-start grid-cols-[minmax(0,1fr)] gap-5 @2xl:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]">
   <div class="flex flex-col gap-4">
     <fin-field [label]="i18n.t('preferences.themeName.label')">
       <input hlmInput name="themeName" [ngModel]="borrador().name" (ngModelChange)="cambiarNombre($event)" />
@@ -22,7 +22,7 @@
         }
       </div>
     </div>
-    <div class="grid grid-cols-2 gap-3">
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
       @for (color of colores; track color.key) {
       <label class="flex items-center gap-2.5 rounded-lg border border-border bg-card p-2">
         <input
@@ -33,7 +33,7 @@
           (ngModelChange)="cambiarColor(color.key, $event)"
         />
         <span class="grid min-w-0">
-          <span class="truncate text-xs font-medium">{{ i18n.t(color.label) }}</span>
+          <span class="whitespace-normal [overflow-wrap:anywhere] text-xs font-medium">{{ i18n.t(color.label) }}</span>
           <code class="text-xs text-muted-foreground uppercase">{{ borrador()[color.key] }}</code>
         </span>
       </label>
@@ -56,7 +56,7 @@
     </p>
     }
     <div
-      class="mt-auto flex flex-wrap justify-end gap-2 border-t border-border pt-3 max-[599.98px]:sticky max-[599.98px]:bottom-0 max-[599.98px]:-mx-5 max-[599.98px]:bg-card max-[599.98px]:px-5 max-[599.98px]:pb-3 max-[599.98px]:[&>button]:min-h-11 max-[599.98px]:[&>button]:flex-1"
+      class="mt-auto [&>button]:h-auto [&>button]:min-h-10 [&>button]:max-w-full [&>button]:whitespace-normal flex flex-wrap justify-end gap-2 border-t border-border pt-3 max-[599.98px]:sticky max-[599.98px]:bottom-0 max-[599.98px]:-mx-5 max-[599.98px]:bg-card max-[599.98px]:px-5 max-[599.98px]:pb-3 max-[599.98px]:[&>button]:min-h-11 max-[599.98px]:[&>button]:flex-1"
     >
       <button hlmBtn variant="outline" type="button" [disabled]="!hayCambios()" (click)="descartar()">
         <fin-icon name="undo" /> {{ i18n.t('preferences.studio.discard') }}

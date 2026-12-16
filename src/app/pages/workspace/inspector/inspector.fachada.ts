@@ -132,7 +132,14 @@ export class InspectorFachada {
   }
   returnToCalendarDay() {
     const date = this.store.calendarReturnDate();
-    if (date) this.store.inspect('day', date);
+    if (!date) return;
+    if (this.router.url.split('?')[0] === '/calendar') {
+      this.store.selectedCalendarDate.set(date);
+      this.store.calendarReturnDate.set(null);
+      this.store.inspector.set(null);
+      return;
+    }
+    this.store.inspect('day', date);
   }
   readonly selectedMovement = computed(() => this.store.movimiento(this.store.inspector()?.id));
   readonly claseDelMovimiento = computed(() => {

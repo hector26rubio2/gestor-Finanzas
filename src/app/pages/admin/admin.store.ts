@@ -46,11 +46,13 @@ export class AdminStore {
   readonly usersTotal = signal(0);
   readonly usersSize = 10;
   readonly userSearch = signal('');
+  readonly filtroDeUsuarios = signal<{ readonly role?: string; readonly isActive?: boolean }>({});
+  private versionUsuarios = 0;
   readonly roles = signal<readonly ApiAdminRole[]>([]);
   readonly rolesPage = signal(1);
   readonly rolesTotal = signal(0);
   readonly rolesSize = 5;
-  readonly rolesOrganizationFilter = signal('');
+  private rolesRequest = 0;
   private readonly rolesByOrganization = signal<Readonly<Record<string, readonly ApiAdminRole[]>>>({});
   readonly organizations = signal<readonly ApiAdminOrganization[]>([]);
   readonly organizacionId = signal('');
@@ -117,12 +119,16 @@ export class AdminStore {
     this.loadFailed.set(false);
     const puede = (permiso: string) => this.caps.allows(permiso);
     const vacio = <T>(): Promise<ApiPage<T>> => Promise.resolve(EMPTY_PAGE as ApiPage<T>);
+    const organizacionUsuarios = this.organizacionParaUsuarios();
+    const versionUsuarios = ++this.versionUsuarios;
+    const organizationId = this.organizacionActual()?.id ?? this.app.organization()?.id;
+    const solicitudDeRoles = ++this.rolesRequest;
     const resultados = await Promise.allSettled([
       puede(P.administracion.usuarios.listar)
-        ? firstValueFrom(this.api.adminUsers(1, this.usersSize, this.userSearch()))
+        ? this.consultarUsuarios(1, this.userSearch(), organizacionUsuarios)
         : vacio<ApiAdminUser>(),
       puede(P.administracion.roles.listar)
-        ? firstValueFrom(this.api.adminRoles(1, this.rolesSize, this.rolesOrganizationFilter() || undefined))
+        ? firstValueFrom(this.api.adminRoles(1, this.rolesSize, organizationId))
         : vacio<ApiAdminRole>(),
       puede(P.administracion.organizaciones.listar)
         ? firstValueFrom(this.api.adminOrganizations(1, 100))
@@ -133,9 +139,18 @@ export class AdminStore {
       puede(P.administracion.capacidades.listar) ? this.permisos.cargarCatalogo() : Promise.resolve([]),
     ]);
     const [u, r, o, a, e, f, p] = resultados;
-    if (u.status === 'fulfilled') this.aplicarUsuarios(u.value);
-    if (r.status === 'fulfilled') this.aplicarRoles(r.value);
     if (o.status === 'fulfilled') this.organizations.set(o.value.items);
+    if (u.status === 'fulfilled' && versionUsuarios === this.versionUsuarios) {
+      if (organizacionUsuarios === this.organizacionParaUsuarios() || !puede(P.administracion.usuarios.listar))
+        this.aplicarUsuarios(u.value);
+      else await this.cargarUsuarios(1);
+    }
+    const actualParaRoles = this.organizacionActual()?.id ?? this.app.organization()?.id;
+    if (r.status === 'fulfilled' && actualParaRoles === organizationId && this.rolesRequest === solicitudDeRoles) {
+      this.aplicarRoles(r.value);
+    } else if (actualParaRoles !== organizationId && this.rolesRequest === solicitudDeRoles) {
+      await this.cargarRoles(1);
+    }
     if (a.status === 'fulfilled') this.auditoria.aplicar(a.value);
     if (e.status === 'fulfilled') this.errores.aplicar(e.value);
     if (f.status === 'fulfilled') this.banderas.flags.set(f.value);
@@ -162,25 +177,52 @@ export class AdminStore {
     this.rolesTotal.set(page.total);
   }
 
+  private organizacionParaUsuarios(): string | undefined {
+    return this.organizacionActual()?.id ?? this.app.organization()?.id;
+  }
+
+  private consultarUsuarios(page: number, search: string, organizationId = this.organizacionParaUsuarios()) {
+    const filtros = this.filtroDeUsuarios();
+    if (filtros.role || filtros.isActive !== undefined) {
+      return firstValueFrom(this.api.adminUsers(page, this.usersSize, search, organizationId, filtros));
+    }
+    return firstValueFrom(
+      organizationId
+        ? this.api.adminUsers(page, this.usersSize, search, organizationId)
+        : this.api.adminUsers(page, this.usersSize, search),
+    );
+  }
+
   async cargarUsuarios(page = this.usersPage(), search = this.userSearch()): Promise<void> {
     if (!this.caps.allows(P.administracion.usuarios.listar)) return;
+    const version = ++this.versionUsuarios;
+    const organizacion = this.organizacionParaUsuarios();
     this.loading.set(true);
     try {
       this.userSearch.set(search);
-      this.aplicarUsuarios(await firstValueFrom(this.api.adminUsers(page, this.usersSize, search)));
+      const resultado = await this.consultarUsuarios(page, search, organizacion);
+      if (version === this.versionUsuarios && organizacion === this.organizacionParaUsuarios())
+        this.aplicarUsuarios(resultado);
     } catch {
-      this.app.toast.set(this.i18n.t('admin.toast.loadFailed'));
+      if (version === this.versionUsuarios) this.app.toast.set(this.i18n.t('admin.toast.loadFailed'));
     } finally {
-      this.loading.set(false);
+      if (version === this.versionUsuarios) this.loading.set(false);
     }
   }
 
-  async cargarRoles(page: number, organizationId = this.rolesOrganizationFilter()): Promise<void> {
+  async cargarRoles(page: number): Promise<void> {
+    const organizationId = this.organizacionActual()?.id ?? this.app.organization()?.id;
+    const solicitud = ++this.rolesRequest;
     if (!this.caps.allows(P.administracion.roles.listar)) return;
     this.loading.set(true);
     try {
-      this.rolesOrganizationFilter.set(organizationId);
-      this.aplicarRoles(await firstValueFrom(this.api.adminRoles(page, this.rolesSize, organizationId || undefined)));
+      const resultado = await firstValueFrom(this.api.adminRoles(page, this.rolesSize, organizationId));
+      if (
+        solicitud === this.rolesRequest &&
+        organizationId === (this.organizacionActual()?.id ?? this.app.organization()?.id)
+      ) {
+        this.aplicarRoles(resultado);
+      }
     } catch {
       this.app.toast.set(this.i18n.t('admin.toast.loadFailed'));
     } finally {
@@ -261,6 +303,8 @@ export class AdminStore {
   }
 
   userRoleIds(user: ApiAdminUser): readonly string[] {
+    const mudanza = this.drafts.draft('userOrganization', `userOrganization:${user.id}`);
+    if (mudanza) return mudanza.roleId ? [mudanza.roleId] : [];
     const organizationId = this.userOrganizationId(user);
     if (!organizationId) return [];
     return (
@@ -275,6 +319,8 @@ export class AdminStore {
   }
 
   effectivePermissions(user: ApiAdminUser): readonly string[] {
+    const mudanza = this.drafts.draft('userOrganization', `userOrganization:${user.id}`);
+    if (mudanza) return [];
     const organizationId = this.userOrganizationId(user);
     if (!organizationId) return [];
     const draft = this.drafts.draft('userRoles', `userRoles:${user.id}:${organizationId}`);
@@ -317,14 +363,23 @@ export class AdminStore {
   }
 
   setUserRole(user: ApiAdminUser, roleId: string): void {
+    if (!this.caps.allows(P.administracion.usuarios.editar)) return;
+    const mudanza = this.drafts.draft('userOrganization', `userOrganization:${user.id}`);
+    if (mudanza) {
+      const disponible = this.rolesOf(mudanza.organizationId).some(
+        (rol) => rol.id === roleId && this.isRoleActive(rol),
+      );
+      if (disponible) this.drafts.put({ ...mudanza, roleId }, false);
+      return;
+    }
     const organizationId = this.userOrganizationId(user);
-    if (!organizationId || this.hasPendingMove(user)) return;
+    if (!organizationId) return;
     const roleIds = [roleId];
     const base = this.membership(user, organizationId)?.roles.map((role) => role.id) ?? [];
     this.drafts.put({ kind: 'userRoles', userId: user.id, organizationId, roleIds }, sameIds(roleIds, base));
   }
 
-  setUserOrganization(user: ApiAdminUser, organizationId: string): void {
+  setUserOrganization(user: ApiAdminUser, organizationId: string, requiereRol = false): void {
     const actual = this.userOrganizationId(user);
     if (organizationId === actual) {
       this.drafts.put({ kind: 'userOrganization', userId: user.id, organizationId }, true);
@@ -333,7 +388,7 @@ export class AdminStore {
     this.drafts.quitarDonde(
       (change) => (change.kind === 'userRoles' || change.kind === 'flag') && change.userId === user.id,
     );
-    this.drafts.put({ kind: 'userOrganization', userId: user.id, organizationId }, false);
+    this.drafts.put({ kind: 'userOrganization', userId: user.id, organizationId, requiereRol }, false);
   }
 
   setRoleActive(role: ApiAdminRole, value: boolean): void {

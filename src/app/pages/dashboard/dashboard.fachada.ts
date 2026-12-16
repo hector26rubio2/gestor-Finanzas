@@ -507,6 +507,7 @@ export class DashboardFachada extends DashboardKpis {
   readonly visuales = computed(() => visualesDelResumen((permiso) => this.caps.allows(permiso)));
   readonly puedeVerTendencia = computed(() => this.caps.allows(P.dashboard.widget.tendencia));
   readonly cargandoSinDatos = computed(() => this.datos.cargandoPeriodo() && !this.movements().length);
+  readonly periodoParcial = computed(() => !this.nadaQueMostrar() && this.datos.periodoParcial());
 
   readonly tramos = computed(() => {
     const puntos = this.timeline();

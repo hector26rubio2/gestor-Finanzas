@@ -136,6 +136,17 @@ describe('escenarios de planificación', () => {
     });
   });
 
+  it('actualiza la prioridad al cambiar la tasa en el escenario', () => {
+    const deudas = [
+      { id: 'a', nombre: 'A', tipo: 'credito' as const, saldo: 1200000, tasaMensual: 2, cuotas: 12 },
+      { id: 'b', nombre: 'B', tipo: 'credito' as const, saldo: 1200000, tasaMensual: 1, cuotas: 12 },
+    ];
+    expect(
+      planDeAbonos(deudas, flujo, 3, 10000, 'tasa', [
+        { tipo: 'tasa', id: 't', deudaId: 'b', mes: 1, tasaMensual: 5 },
+      ]).map((p) => p.tipo === 'abono' && p.deudaId),
+    ).toEqual(['a', 'b', 'b']);
+  });
   it('reasigna el extra mensual si un abono puntual ya cubrió la primera deuda', () => {
     const deudas = [
       { id: 'a', nombre: 'A', tipo: 'credito' as const, saldo: 1_200_000, tasaMensual: 0, cuotas: 12 },
@@ -225,6 +236,52 @@ describe('escenarios de planificación', () => {
     expect(todas.map((d) => d.id)).toEqual(['obligacion:o1']);
   });
 
+  it('respeta el mes del primer vencimiento y la cuota pactada de un abono a capital', () => {
+    const dinero = (amount: string) => ({ amount, currency: 'COP' });
+    const credito = {
+      id: 'capital',
+      counterparty: { id: 'banco', name: 'Banco' },
+      direction: 2 as const,
+      currency: 'COP',
+      openedOn: '2026-02-15',
+      dueOn: '2027-02-15',
+      description: null,
+      status: 1,
+      totalOutstanding: dinero('900000'),
+      terms: {
+        product: 1,
+        monthlyRate: 0,
+        termMonths: 12,
+        cardMode: null,
+        capitalSchedule: {
+          entryId: 'abono',
+          appliedOn: '2026-09-20',
+          firstPayment: '2026-10-15',
+          mode: 1 as const,
+          principalAfter: dinero('900000'),
+          plan: {
+            remainingPayments: 9,
+            regularPayment: dinero('100000'),
+            lastPayment: dinero('100000'),
+            interestTotal: dinero('0'),
+          },
+        },
+      },
+      interestPolicies: [],
+    };
+    const [deuda] = deudasDeObligaciones([credito], '2026-09-20');
+    expect(deuda).toMatchObject({ saldo: 900000, cuotas: 9, desdeMes: 1, cuotaPactada: 100000 });
+    const proyeccion = proyectar(
+      [deuda],
+      [],
+      { ingresoMensual: 300000, gastoMensual: 50000, recorteDeGasto: 0, metaDeAhorro: 0 },
+      12,
+    );
+    expect(proyeccion.saldoTotal.slice(0, 2)).toEqual([900000, 800000]);
+    expect(proyeccion.cuotaTotal.slice(0, 2)).toEqual([0, 100000]);
+    expect(proyeccion.saldoTotal[9]).toBe(0);
+  });
+
   it('el saldo tras cuotas llega a cero al final del plazo', () => {
     expect(saldoTrasCuotas(1_200_000, 0, 12, 6)).toBe(600_000);
     expect(saldoTrasCuotas(1_200_000, 2, 12, 12)).toBe(0);
@@ -301,7 +358,14 @@ describe('escenarios de planificación', () => {
     };
     const movimientos = [
       movimiento({ id: 'avance', accountId: 'visa', amount: -500_000, movementSubtype: 'advance' }),
-      movimiento({ id: 'tv', accountId: 'visa', amount: -1_200_000, installmentTotal: 12, installmentCurrent: 3 }),
+      movimiento({
+        id: 'tv',
+        accountId: 'visa',
+        amount: -1_200_000,
+        installmentTotal: 12,
+        installmentCurrent: 3,
+        paidInstallments: 2,
+      }),
       movimiento({ id: 'cero', accountId: 'visa', amount: -300_000, installmentTotal: 3, cardBucket: 17 }),
     ];
     const deudas = deudasDeTarjeta(visa, 1_800_000, movimientos, (c) => `c${c}`);
@@ -309,6 +373,33 @@ describe('escenarios de planificación', () => {
     expect(deudas[0]).toMatchObject({ saldo: 1_000_000, cuotas: 10, grupo: 'tarjeta:visa' });
     expect(deudas[0].tasaMensual).toBeCloseTo(2, 1);
     expect(deudas[2].tasaMensual).toBe(0);
+  });
+
+  it('un vencimiento sin abono no reduce las cuotas ni inventa comisiones', () => {
+    const tarjeta: Account = { id: 'visa', name: 'Visa', type: 'credit', currency: 'COP', openingBalance: 0 };
+    const compra = movimiento({
+      id: 'nevera',
+      accountId: 'visa',
+      date: '2026-10-09',
+      amount: -400_000,
+      installmentTotal: 4,
+      installmentCurrent: 3,
+      cardBucket: 17,
+    });
+    const abono = movimiento({
+      id: 'abono',
+      accountId: 'visa',
+      date: '2026-11-08',
+      amount: 100_000,
+      kind: 'payment',
+    });
+    const deudas = deudasDeTarjeta(tarjeta, 300_000, [compra, abono], (c) => 'c' + c);
+    expect(deudas).toHaveLength(1);
+    expect(deudas[0]).toMatchObject({ saldo: 300_000, cuotas: 3, tasaMensual: 0 });
+    const sinAbono = deudasDeTarjeta(tarjeta, 400_000, [compra], (c) => 'c' + c);
+    expect(sinAbono[0]).toMatchObject({ saldo: 400_000, cuotas: 4 });
+    const parcial = deudasDeTarjeta(tarjeta, 350_000, [compra, { ...abono, amount: 50_000 }], (c) => 'c' + c);
+    expect(parcial[0]).toMatchObject({ saldo: 350_000, cuotas: 4 });
   });
 
   it('el abono respeta la prioridad dentro de una tarjeta y la estrategia entre deudas', () => {

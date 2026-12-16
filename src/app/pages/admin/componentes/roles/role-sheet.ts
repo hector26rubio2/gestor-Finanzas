@@ -95,6 +95,9 @@ import { RoleSheetFachada } from './role-sheet.fachada';
           <app-permission-sections
             [groups]="f.groups()"
             [checked]="f.isChecked"
+            [changed]="f.cambioPermiso"
+            [disabled]="!f.edicionPermitida()"
+            [borrador]="f.role()?.id ?? (f.creating() ? 'nuevo' : null)"
             [organizationId]="f.organizationId()"
             [showLevel]="true"
             (toggled)="f.toggle($event)"
@@ -106,7 +109,12 @@ import { RoleSheetFachada } from './role-sheet.fachada';
         <button hlmBtn variant="outline" class="min-h-11 max-[599.98px]:flex-1" (click)="closed.emit()">
           <fin-icon name="close" /> {{ f.i18n.t('admin.common.cancel') }}
         </button>
-        <button hlmBtn class="min-h-11 max-[599.98px]:flex-1" [disabled]="f.saving()" (click)="guardar()">
+        <button
+          hlmBtn
+          class="min-h-11 max-[599.98px]:flex-1"
+          [disabled]="f.saving() || !f.edicionPermitida()"
+          (click)="guardar()"
+        >
           <fin-icon name="check" /> {{ f.i18n.t('admin.roles.drawer.save') }}
         </button>
       </div>

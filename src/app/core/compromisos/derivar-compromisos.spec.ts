@@ -67,7 +67,7 @@ function entrada(cambios: Partial<EntradaDeCompromisos> = {}): EntradaDeCompromi
 
 describe('derivarCompromisos', () => {
   it('da corte sin monto y pago con la deuda de la tarjeta', () => {
-    const lista = derivarCompromisos(entrada({ tarjetas: [visa], deudaDeTarjeta: () => 1200 }));
+    const lista = derivarCompromisos(entrada({ tarjetas: [visa], deudaDeTarjeta: () => 1200, hoy: '2026-12-01' }));
 
     const corte = lista.find((c) => c.tipo === 'corte-tarjeta');
     const pago = lista.find((c) => c.tipo === 'pago-tarjeta');
@@ -87,12 +87,16 @@ describe('derivarCompromisos', () => {
     expect(pago?.monto).toBeNull();
   });
 
-  it('un pago de tarjeta que ya pasó queda pagado, con o sin deuda', () => {
-    const conDeuda = derivarCompromisos(entrada({ tarjetas: [visa], deudaDeTarjeta: () => 10 }));
-    const sinDeuda = derivarCompromisos(entrada({ tarjetas: [visa] }));
+  it.each([0, 10])('no deduce el pago de un extracto anterior de una deuda actual de %i', (deuda) => {
+    const lista = derivarCompromisos(entrada({ tarjetas: [visa], deudaDeTarjeta: () => deuda }));
+    expect(lista.find((c) => c.tipo === 'pago-tarjeta')).toMatchObject({ monto: null, estado: 'sin-confirmar' });
+    expect(proximos(lista, '2026-12-10', 10).some((c) => c.tipo === 'pago-tarjeta')).toBe(false);
+  });
 
-    expect(conDeuda.find((c) => c.tipo === 'pago-tarjeta')?.estado).toBe('pagado');
-    expect(sinDeuda.find((c) => c.tipo === 'pago-tarjeta')?.estado).toBe('pagado');
+  it('una ocurrencia registrada prevalece sobre la misma ocurrencia proyectada', () => {
+    const fecha = '2026-12-03';
+    const lista = derivarCompromisos(entrada({ ocurrencias: [ocurrencia(fecha)], recurrentes: [recurrente([fecha])] }));
+    expect(lista).toMatchObject([{ fecha, estado: 'pagado', monto: 500 }]);
   });
 
   it('el pago de hoy con deuda queda pendiente', () => {
@@ -215,7 +219,7 @@ describe('derivarCompromisos', () => {
 
     expect(lista.map((c) => [c.fecha, c.estado])).toEqual([
       ['2026-12-05', 'vencido'],
-      ['2026-12-05', 'pagado'],
+      ['2026-12-05', 'sin-confirmar'],
       ['2026-12-15', 'pendiente'],
       ['2026-12-15', 'programado'],
     ]);

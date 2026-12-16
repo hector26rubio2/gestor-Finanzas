@@ -41,7 +41,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
                 type="button"
                 role="row"
                 data-slot="fila-de-inversion"
-                class="grid min-h-14 w-full items-center gap-x-3 rounded-lg px-2 py-1.5 text-start transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                class="grid min-h-14 [overflow-wrap:anywhere] w-full items-center gap-x-3 rounded-lg px-2 py-1.5 text-start transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                 [class]="columnas()"
                 [class.bg-accent]="inversion.id === seleccionadaId()"
                 [attr.aria-selected]="inversion.id === seleccionadaId()"
@@ -56,8 +56,14 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
                     <fin-icon [name]="instrumento(inversion).icono" class="[--icon-size:20px]" />
                   </span>
                   <span class="grid min-w-0">
-                    <strong class="truncate text-base" [attr.title]="inversion.name">{{ inversion.name }}</strong>
-                    <small class="truncate text-sm text-muted-foreground">{{ inversion.type }}</small>
+                    <strong
+                      class="whitespace-normal [overflow-wrap:anywhere] text-base"
+                      [attr.title]="inversion.name"
+                      >{{ inversion.name }}</strong
+                    >
+                    <small class="whitespace-normal [overflow-wrap:anywhere] text-sm text-muted-foreground">{{
+                      inversion.type
+                    }}</small>
                   </span>
                 </span>
                 <span
@@ -66,7 +72,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
                   [class]="claseDeCosto()"
                   >{{ fachada.dinero(inversion.cost, inversion.currency) }}</span
                 >
-                <span role="cell" class="text-end text-base font-bold whitespace-nowrap tabular-nums">{{
+                <span role="cell" class="text-end text-base font-bold [overflow-wrap:anywhere] tabular-nums">{{
                   fachada.dinero(inversion.value, inversion.currency)
                 }}</span>
                 <span

@@ -8,7 +8,9 @@ export interface Deuda {
   readonly saldo: number;
   readonly tasaMensual: number;
   readonly cuotas: number;
+  readonly cuotaPactada?: number;
   readonly desdeMes?: number;
+  readonly saldoDesdeInicio?: boolean;
   readonly grupo?: string;
   readonly prioridad?: number;
 }
@@ -98,26 +100,37 @@ export class CursorDeDeuda {
   readonly inicio: number;
   pendiente: number;
   private tasa: number;
+  get tasaVigente(): number {
+    return this.tasa;
+  }
   private restantes: number;
   private cuota: number;
+  private cuotaPactada: boolean;
 
   constructor(deuda: Deuda) {
     this.inicio = Math.max(0, deuda.desdeMes ?? 0);
     this.pendiente = deuda.saldo;
     this.tasa = deuda.tasaMensual;
     this.restantes = Math.max(1, Math.round(deuda.cuotas));
-    this.cuota = cuotaFija(this.pendiente, enPorcentaje(this.tasa), this.restantes);
+    this.cuotaPactada = !!deuda.cuotaPactada && Number.isFinite(deuda.cuotaPactada) && deuda.cuotaPactada > 0;
+    this.cuota = this.cuotaPactada
+      ? deuda.cuotaPactada!
+      : cuotaFija(this.pendiente, enPorcentaje(this.tasa), this.restantes);
   }
 
   cobrar(mes: number, tasaNueva?: number): { interes: number; capital: number } | null {
     if (mes < this.inicio) return null;
     if (tasaNueva !== undefined) {
+      this.cuotaPactada = false;
       this.tasa = tasaNueva;
       this.cuota = cuotaFija(this.pendiente, enPorcentaje(this.tasa), this.restantes);
     }
     if (this.pendiente <= 0.005) return null;
     const interes = this.pendiente * (this.tasa / 100);
-    const capital = Math.min(this.pendiente, Math.max(0, this.cuota - interes));
+    const capital =
+      this.cuotaPactada && this.restantes === 1
+        ? this.pendiente
+        : Math.min(this.pendiente, Math.max(0, this.cuota - interes));
     this.pendiente -= capital;
     this.restantes = Math.max(1, this.restantes - 1);
     return { interes, capital };
@@ -141,7 +154,7 @@ function simularDeuda(deuda: Deuda, palancas: PalancasPorMes, meses: number): Se
   for (let mes = 0; mes < meses; mes++) {
     const paso = cursor.cobrar(mes, palancas.tasas.get(claveDeMes(deuda.id, mes)));
     if (!paso) {
-      saldo.push(0);
+      saldo.push(deuda.saldoDesdeInicio && mes < inicio ? redondear(cursor.pendiente) : 0);
       interes.push(0);
       capital.push(0);
       abonos.push(0);

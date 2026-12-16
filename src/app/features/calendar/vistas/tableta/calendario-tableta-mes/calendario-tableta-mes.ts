@@ -11,7 +11,7 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../../dominio/
   template: `
     <div class="grid grid-cols-[repeat(7,minmax(0,1fr))] py-2" aria-hidden="true">
       @for (dia of fachada.week(); track dia) {
-        <b class="text-center text-sm font-semibold text-muted-foreground">{{ dia }}</b>
+        <b class="text-center text-sm font-semibold text-foreground">{{ dia }}</b>
       }
     </div>
     <fin-zona-de-carga class="flex min-h-0 flex-1 flex-col" [cargando]="fachada.cargandoRango()" [hayDatos]="true">
@@ -29,7 +29,7 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../../dominio/
             type="button"
             data-tour="calendario-dia"
             data-slot="calendar-day"
-            class="flex h-auto min-h-[6.5rem] min-w-0 flex-col items-stretch justify-start gap-0.5 overflow-hidden rounded-xl bg-muted/40 p-1.5 text-start font-normal whitespace-normal text-foreground hover:bg-accent/60"
+            class="flex h-auto min-h-[5rem] min-w-0 flex-col items-stretch justify-start gap-0 overflow-hidden rounded-xl bg-muted/40 p-1 text-start font-normal whitespace-normal text-foreground hover:bg-accent/60 hover:text-foreground"
             [class.bg-accent]="dia.iso === fachada.fechaElegida()"
             [class.ring-2]="dia.iso === fachada.fechaElegida()"
             [class.ring-primary]="dia.iso === fachada.fechaElegida()"
@@ -38,14 +38,14 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../../dominio/
             (click)="fachada.elegirDia(dia.iso)"
           >
             <b
-              class="grid size-8 shrink-0 place-items-center rounded-full text-base font-semibold"
-              [class]="fachada.numeroDelDia(dia) || (dia.current ? '' : 'text-muted-foreground')"
+              class="grid size-6 shrink-0 place-items-center rounded-full text-base font-semibold"
+              [class]="fachada.numeroDelDia(dia)"
               >{{ dia.day }}</b
             >
             @if (resumen.ingresos) {
               <span
                 data-slot="importe-ingresos"
-                class="truncate text-[13px] font-semibold text-success tabular-nums"
+                class="truncate text-[13px] leading-4 font-semibold text-[color:color-mix(in_oklab,var(--success)_40%,var(--text))] tabular-nums"
                 [attr.title]="fachada.dinero(resumen.ingresos)"
                 >+{{ cifra(resumen.ingresos) }}</span
               >
@@ -53,7 +53,7 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../../dominio/
             @if (resumen.gastos) {
               <span
                 data-slot="importe-gastos"
-                class="truncate text-[13px] font-semibold text-destructive tabular-nums"
+                class="truncate text-[13px] leading-4 font-semibold text-[color:color-mix(in_oklab,var(--danger)_40%,var(--text))] tabular-nums"
                 [attr.title]="fachada.dinero(resumen.gastos)"
                 >−{{ cifra(resumen.gastos) }}</span
               >
@@ -79,7 +79,7 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../../dominio/
 export class CalendarioTabletaMesComponent {
   protected readonly fachada = inject(CalendarFachada);
   protected readonly dias = computed(() => sinSemanasAjenas(this.fachada.visibleCalendarDays()));
-  protected readonly filas = computed(() => `repeat(${Math.ceil(this.dias().length / 7)}, minmax(6.5rem, 1fr))`);
+  protected readonly filas = computed(() => `repeat(${Math.ceil(this.dias().length / 7)}, minmax(5rem, 1fr))`);
 
   protected cifra(valor: number): string {
     return cifraDeCelda(valor);

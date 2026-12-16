@@ -85,8 +85,9 @@
   </div>
   <div class="ms-auto flex flex-wrap items-center gap-2">
     <span class="text-xs text-muted-foreground" role="status">
-      {{ e.cargando() ? e.i18n.t('reports.explorer.loading') : e.i18n.t('reports.explorer.count', { count:
-      e.movimientos().length }) }} @if (!e.completos()) { · {{ e.i18n.t('reports.explorer.partial') }} }
+      @if (e.cargando()) { {{ e.i18n.t('reports.explorer.loading') }} } @else if (!e.errorDeCarga()) { {{
+      e.i18n.t('reports.explorer.count', { count: e.movimientos().length }) }} @if (e.parcial()) { · {{
+      e.i18n.t('reports.explorer.partial') }} } }
     </span>
     <button hlmBtn variant="ghost" size="sm" type="button" (click)="e.restaurar()">
       <fin-icon name="undo" /> {{ e.i18n.t('reports.explorer.reset') }}

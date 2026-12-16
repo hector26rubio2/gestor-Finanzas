@@ -27,7 +27,7 @@ import { todayIso } from '@core/utils/dates';
 import { I18nService } from '@core/i18n/i18n.service';
 import { Movement } from '@core/modelo/view-model';
 import { SaldosService } from './saldos.service';
-import { IR_AL_INICIO } from './ir-al-inicio';
+import { IR_AL_INICIO, seccionTrasCambiarOrganizacion } from './ir-al-inicio';
 import { OrganizacionDeLaSesion } from '@core/http/organizacion-de-la-sesion';
 
 const INTERVALO_MINIMO_AL_ENFOCAR_MS = 60_000;
@@ -306,7 +306,7 @@ export class RemoteBootstrap {
       if (generacion !== this.generacion || this.cerradaAProposito || this.destroyRef.destroyed) return;
       const session = boot.session;
       if (this.identidad !== null && esOtraOrganizacion(this.identidad, session)) {
-        this.irAlInicio();
+        this.irAlInicio(seccionTrasCambiarOrganizacion(this.router.url));
         return;
       }
       if (this.identidad !== null && identidadDe(session) !== this.identidad) {

@@ -64,7 +64,7 @@ const PAGO = {
   },
 };
 
-function abrir(opciones: { cuentas?: typeof CUENTAS } = {}) {
+function abrir(opciones: { cuentas?: typeof CUENTAS; deuda?: DeudaConPersona } = {}) {
   const transport = new TransportFalso().responder('POST /api/v1/obligations/deuda-1/payments', { body: PAGO });
   const recargar = vi.fn();
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'https://api.prueba.test' };
@@ -73,7 +73,7 @@ function abrir(opciones: { cuentas?: typeof CUENTAS } = {}) {
     providers: [
       provideRouter([]),
       { provide: API_TRANSPORT, useValue: transport },
-      { provide: PeopleStore, useValue: { deudas: signal([DEUDA]), recargar } },
+      { provide: PeopleStore, useValue: { deudas: signal([opciones.deuda ?? DEUDA]), recargar } },
     ],
   });
   const store = TestBed.inject(AppStore);
@@ -100,6 +100,60 @@ describe('formulario de abono a una deuda', () => {
     expect(componente.modelo().account).toBe('cop-1');
     expect(componente.accountOptions().map((o) => o.value)).toEqual(['cop-1']);
     expect(cuerpo().querySelector('[data-testid="abono-pendiente"]')?.textContent).toMatch(/200[.,]000/);
+  });
+
+  it('compara dos alternativas sin guardar y no muestra un resultado de otro monto', async () => {
+    const { fixture, store, transport, recargar } = abrir({
+      deuda: { ...DEUDA, producto: 1, tasaMensual: 0 },
+    });
+    const money = (amount: string) => ({ amount, currency: 'COP' });
+    transport.responder('POST /api/v1/obligations/deuda-1/capital-prepayment/preview', {
+      body: {
+        outstandingPrincipal: money('200000'),
+        outstandingInterest: money('0'),
+        remainingPrincipal: money('150000'),
+        nextPayment: '2026-12-20',
+        reduceTerm: { remainingPayments: 3, regularPayment: money('50000'), lastPayment: money('50000') },
+        reducePayment: { remainingPayments: 5, regularPayment: money('30000'), lastPayment: money('30000') },
+      },
+    });
+    await fixture.whenStable();
+    const componente = fixture.componentInstance;
+    await componente.compararCapital();
+    expect(componente.comparacionActual()?.resultado?.reduceTerm.remainingPayments).toBe(3);
+    expect(componente.comparacionActual()?.resultado?.reducePayment.remainingPayments).toBe(5);
+    expect(transport.peticiones.map((p) => p.path)).toEqual(['/api/v1/obligations/deuda-1/capital-prepayment/preview']);
+    expect(recargar).not.toHaveBeenCalled();
+    expect(store.form()).not.toBeNull();
+    componente.modelo.update((m) => ({ ...m, amount: 60000 }));
+    expect(componente.comparacionActual()).toBeNull();
+  });
+
+  it('confirma la modalidad elegida con el capital de la misma previa', async () => {
+    const { fixture, transport } = abrir({ deuda: { ...DEUDA, producto: 1, tasaMensual: 0 } });
+    const money = (amount: string) => ({ amount, currency: 'COP' });
+    const opcion = { remainingPayments: 5, regularPayment: money('30000'), lastPayment: money('30000') };
+    transport.responder('POST /api/v1/obligations/deuda-1/capital-prepayment/preview', {
+      body: {
+        outstandingPrincipal: money('200000'),
+        outstandingInterest: money('0'),
+        reducePayment: opcion,
+        reduceTerm: opcion,
+      },
+    });
+    await fixture.whenStable();
+    const componente = fixture.componentInstance;
+    await componente.compararCapital();
+    expect(componente.puedeElegirCapital()).toBe(true);
+    componente.modoCapital.set(2);
+    await componente.save();
+
+    const pago = transport.peticiones.find((p) => p.path === '/api/v1/obligations/deuda-1/payments');
+    expect(pago?.body).toMatchObject({
+      amount: money('50000'),
+      capitalPrepayment: { mode: 2, expectedPrincipal: money('200000') },
+      idempotencyKey: expect.any(String),
+    });
   });
 
   it('al guardar registra el abono, recarga las deudas, cierra y avisa', async () => {

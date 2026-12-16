@@ -4,6 +4,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon';
 import { SkeletonComponent } from '@ui/skeleton';
+import { ErrorDeReporteComponent } from '../../../componentes/error-de-reporte';
 import { TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
 import { ReportsFachada } from '../../../reports.fachada';
 import { DetalleDeReportesComponent } from '../../../componentes/detalle-de-reportes/detalle-de-reportes';
@@ -20,6 +21,7 @@ import { ReportesTabletaFiltrosComponent } from '../reportes-tableta-filtros/rep
     HlmPopoverImports,
     IconComponent,
     SkeletonComponent,
+    ErrorDeReporteComponent,
     TarjetaDestacadaComponent,
     DetalleDeReportesComponent,
     IndicadoresDeReportesComponent,
@@ -79,10 +81,17 @@ import { ReportesTabletaFiltrosComponent } from '../reportes-tableta-filtros/rep
           [class]="horizontal() ? 'relative h-full min-h-0 overflow-y-auto' : ''"
           data-slot="lienzo-de-reportes"
         >
-          @if (f.cargando() && !f.reportMovements().length) {
+          @if (f.errorDeCarga()) {
+            <fin-error-de-reporte (reintentar)="f.reintentar()" />
+          } @else if (f.cargando()) {
             <fin-skeleton tipo="kpi" [filas]="4" />
             <fin-skeleton tipo="grafica" />
           } @else {
+            @if (f.parcial()) {
+              <p role="status" class="rounded-lg border border-border bg-muted p-3 font-semibold">
+                {{ i18n.t('reports.partialWarning') }}
+              </p>
+            }
             <div class="grid min-w-0 grid-cols-1 items-stretch gap-4">
               <fin-tarjeta-destacada
                 class="flex flex-col justify-center"

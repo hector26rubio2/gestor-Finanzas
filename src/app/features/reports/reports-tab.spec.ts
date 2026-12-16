@@ -137,8 +137,22 @@ describe('reports-tab: peticiones de datos al servidor', () => {
   it('una página con hasNext encadena la página siguiente con el cursor recibido', async () => {
     const transport = new TransportFalso().responder(RUTA_BUSQUEDA, (peticion) =>
       (peticion.body as CuerpoDeBusqueda)?.page?.page === 1
-        ? { body: { ...PAGINA_VACIA, hasNext: true, nextCursor: 'cursor-1' } }
-        : { body: { ...PAGINA_VACIA } },
+        ? {
+            body: {
+              ...PAGINA_VACIA,
+              items: [movimientoRemoto(new Date().toISOString().slice(0, 10))],
+              total: 2,
+              hasNext: true,
+              nextCursor: 'cursor-1',
+            },
+          }
+        : {
+            body: {
+              ...PAGINA_VACIA,
+              items: [{ ...movimientoRemoto(new Date().toISOString().slice(0, 10)), id: 'remoto-2' }],
+              total: null,
+            },
+          },
     );
     const { cambios, estable } = montar(transport);
     cambios();

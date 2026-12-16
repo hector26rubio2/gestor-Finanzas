@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { Pantalla } from '@ui/pantalla';
 import { AvatarInicialesComponent } from '@ui/avatar';
@@ -23,7 +23,7 @@ import { AdminFachada } from '../../admin.fachada';
           <select
             class="min-h-11 w-full appearance-none bg-transparent font-semibold outline-none"
             [value]="organizacionActual()?.id ?? ''"
-            (change)="organizacionId.set($any($event.target).value)"
+            (change)="fachada.elegirOrganizacion($any($event.target).value)"
           >
             @for (organizacion of fachada.organizations(); track organizacion.id) {
               <option [value]="organizacion.id">{{ organizacion.name }}</option>
@@ -80,17 +80,6 @@ export class AdminOverviewComponent {
   private readonly pantalla = inject(Pantalla);
   protected readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
 
-  readonly organizacionId = signal('');
-  readonly organizacionActual = computed(
-    () =>
-      this.fachada.organizations().find((organizacion) => organizacion.id === this.organizacionId()) ??
-      this.fachada.organizations()[0] ??
-      null,
-  );
-  readonly miembrosVisuales = computed(() => {
-    const id = this.organizacionActual()?.id;
-    return id
-      ? this.fachada.users().filter((usuario) => this.fachada.targetOrganizationId(usuario) === id)
-      : this.fachada.users();
-  });
+  readonly organizacionActual = this.fachada.organizacionActual;
+  readonly miembrosVisuales = this.fachada.miembrosDeOrganizacion;
 }

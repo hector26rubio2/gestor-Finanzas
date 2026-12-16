@@ -15,7 +15,7 @@ import { PeopleFachada } from '../../people.fachada';
       <ul class="grid gap-2">
         @for (abono of fachada.abonosDeLaElegida(); track abono.clave) {
           <li class="grid min-w-0 text-xs text-muted-foreground">
-            <strong class="truncate text-sm text-foreground">{{ abono.concepto }}</strong>
+            <strong class="[overflow-wrap:anywhere] text-sm text-foreground">{{ abono.concepto }}</strong>
             <span class="tabular-nums">{{ abono.texto }}</span>
           </li>
         }

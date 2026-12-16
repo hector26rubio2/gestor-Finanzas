@@ -78,7 +78,18 @@
       }
     </tbody>
   </table>
-  <button data-tour="abono-confirmar" hlmBtn class="h-10" (click)="f.tarjeta.confirmarAbono()">
+  @if (f.tarjeta.sinDistribuir() > 0) {
+  <p role="alert">
+    {{ f.i18n.t('workspace.cardPayment.unallocated', { amount: f.money(f.tarjeta.sinDistribuir()) }) }}
+  </p>
+  }
+  <button
+    data-tour="abono-confirmar"
+    hlmBtn
+    class="h-10"
+    [disabled]="f.tarjeta.sinDistribuir() > 0 || !(f.tarjeta.cardPaymentAmount() > 0)"
+    (click)="f.tarjeta.confirmarAbono()"
+  >
     <fin-icon name="check" /> {{ f.i18n.t('workspace.cardPayment.confirm') }}
   </button>
   <small class="text-xs text-muted-foreground"

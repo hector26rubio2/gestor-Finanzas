@@ -20,6 +20,7 @@
     </div>
   </article>
 
+  @if(puedeEliminarCuenta()){
   <article
     hlmCard
     [class]="plano() ? tarjetaPlana + ' border-t border-destructive/40 pt-4' : 'gap-3 border-destructive/40 p-5'"
@@ -42,9 +43,13 @@
       </button>
     </div>
   </article>
+  }
 </div>
 
-<hlm-alert-dialog [state]="dialogOpen() ? 'open' : 'closed'" (stateChanged)="onDialogState($event)">
+<hlm-alert-dialog
+  [state]="dialogOpen() && puedeEliminarCuenta() ? 'open' : 'closed'"
+  (stateChanged)="onDialogState($event)"
+>
   <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
     <hlm-alert-dialog-header>
       <h2 hlmAlertDialogTitle>{{ i18n.t('privacy.delete.dialogTitle') }}</h2>

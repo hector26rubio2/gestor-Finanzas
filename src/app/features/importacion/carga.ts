@@ -1,6 +1,7 @@
 import { ApiObligation, OBLIGATION_DIRECTION } from '@core/api/obligations.api';
 import { Component, inject, signal, computed, effect, DestroyRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ConfirmDialogComponent } from '@ui/confirm-dialog/confirm-dialog';
 import { firstValueFrom } from 'rxjs';
 import { API_TRANSPORT } from '@core/http/api-http-client';
 import { API_ROUTES } from '@core/api/api-routes';
@@ -72,7 +73,7 @@ const nombres: Record<string, string> = {
 @Component({
   selector: 'fin-carga',
   host: { 'data-page': 'import' },
-  imports: [FormsModule],
+  imports: [FormsModule, ConfirmDialogComponent],
   templateUrl: './carga.html',
   styleUrl: './carga.css',
 })
@@ -194,7 +195,24 @@ export class CargaComponent {
   });
   ocupado = signal(false);
   mensaje = signal('');
-  resultado = signal('');
+  confirmacion = signal<'aplicar' | number | null>(null);
+  private readonly claveRecibo =
+    'finanzas.recibo.' + JSON.stringify([this.store.user()?.id, this.store.organization()?.id]);
+  private recuperarRecibo() {
+    try {
+      return sessionStorage.getItem(this.claveRecibo) ?? '';
+    } catch {
+      return '';
+    }
+  }
+  resultado = signal(this.recuperarRecibo());
+  async aceptar() {
+    const accion = this.confirmacion();
+    this.confirmacion.set(null);
+    if (!this.acceso() || accion === null) return;
+    if (accion === 'aplicar') await this.enviar(false, true);
+    else this.editar(accion, true);
+  }
   descargarRecibo() {
     if (!this.acceso() || !this.resultado()) return;
     const enlace = document.createElement('a');
@@ -367,12 +385,12 @@ export class CargaComponent {
     this.editando.set(null);
     this.fila = {};
   }
-  editar(i: number) {
+  editar(i: number, confirmado = false) {
     const lote = this.lotes()[i];
     if (!this.puedeEditar() || lote?.modo !== 'manual' || this.ocupado()) return;
     const tipo = this.tipos().find((k) => lote.datos[k]);
     if (!tipo) return;
-    if (Object.values(this.fila).some(Boolean) && !window.confirm('¿Reemplazar los campos sin agregar?')) return;
+    if (!confirmado && Object.values(this.fila).some(Boolean)) return this.confirmacion.set(i);
     this.modo = 'manual';
     this.tipo = tipo;
     this.fila = Object.fromEntries(
@@ -442,7 +460,7 @@ export class CargaComponent {
     this.seleccionado.set('');
     this.lotes.set(lotes);
     this.doc.set(doc);
-    this.resultado.set('');
+    this.confirmacion.set(null);
     this.mensaje.set('');
   }
   agregar(modo: Modo, datos: Fila) {
@@ -493,7 +511,7 @@ export class CargaComponent {
       this.error(e);
     }
   }
-  async enviar(ver: boolean) {
+  async enviar(ver: boolean, confirmado = false) {
     if (
       !this.acceso() ||
       this.ocupado() ||
@@ -511,7 +529,7 @@ export class CargaComponent {
       this.mensaje.set('La carga cambió. Vuelve a previsualizar antes de confirmar.');
       return;
     }
-    if (!ver && !window.confirm('¿Aplicar todos los lotes agregados? Se guardarán juntos en tu organización.')) return;
+    if (!ver && !confirmado) return this.confirmacion.set('aplicar');
     this.ocupado.set(true);
     this.mensaje.set('');
     this.plan.set(null);
@@ -550,6 +568,11 @@ export class CargaComponent {
             ' omitidos' +
             (r.hashDelArchivo ? ' · Huella del archivo: ' + r.hashDelArchivo : ''),
         );
+        try {
+          sessionStorage.setItem(this.claveRecibo, this.resultado());
+        } catch {
+          /* El comprobante sigue disponible en pantalla. */
+        }
         void this.boot.initialize();
       }
     } catch (e) {

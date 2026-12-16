@@ -35,6 +35,37 @@ export interface RegisterPaymentBody {
   account: string;
   note?: string;
   idempotencyKey: string;
+  capitalPrepayment?: CapitalPrepaymentSelectionBody;
+}
+
+export interface CapitalPrepaymentSelectionBody {
+  mode: 1 | 2;
+  expectedPrincipal: ApiMoney;
+}
+
+export interface ApiCapitalPrepaymentOption {
+  remainingPayments: number;
+  regularPayment: ApiMoney;
+  lastPayment: ApiMoney;
+  interestTotal: ApiMoney;
+}
+
+export interface ApiCapitalPrepaymentPreview {
+  outstandingPrincipal: ApiMoney;
+  outstandingInterest: ApiMoney;
+  remainingPrincipal: ApiMoney;
+  nextPayment: string;
+  reduceTerm: ApiCapitalPrepaymentOption;
+  reducePayment: ApiCapitalPrepaymentOption;
+}
+
+export interface ApiCapitalSchedule {
+  entryId: string;
+  appliedOn: string;
+  firstPayment: string;
+  mode: 1 | 2;
+  principalAfter: ApiMoney;
+  plan: ApiCapitalPrepaymentOption;
 }
 
 export interface UpdateObligationTermsBody {
@@ -64,7 +95,14 @@ export interface ApiObligation {
   description: string | null;
   status: number;
   totalOutstanding: ApiMoney;
-  entries?: readonly { type: number; date: string; principalDelta: ApiMoney; note?: string | null }[];
+  entries?: readonly {
+    id?: string;
+    reversalOf?: string | null;
+    type: number;
+    date: string;
+    principalDelta: ApiMoney;
+    note?: string | null;
+  }[];
   terms?: {
     product: number;
     monthlyRate: number | null;
@@ -72,6 +110,7 @@ export interface ApiObligation {
     cardMode: number | null;
     borrowedCard?: boolean;
     borrowedCardName?: string | null;
+    capitalSchedule?: ApiCapitalSchedule | null;
   } | null;
   interestPolicies: readonly {
     effectiveFrom: string;
@@ -92,6 +131,14 @@ export class ObligationsApi {
       method: 'POST',
       path: `${API_ROUTES.obligations}/${obligationId}/payments`,
       body: request,
+    });
+  }
+
+  previsualizarAbonoCapital(obligationId: string, date: string, amount: ApiMoney) {
+    return this.transport.request<ApiCapitalPrepaymentPreview>({
+      method: 'POST',
+      path: `${API_ROUTES.obligations}/${obligationId}/capital-prepayment/preview`,
+      body: { date, amount },
     });
   }
 

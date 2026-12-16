@@ -57,8 +57,11 @@ export default async function globalSetup(): Promise<void> {
   await api.iniciarSesion(credenciales.usuario, credenciales.clave);
   await asignarRolPropietario(api);
   await restablecerIdioma(api);
-  const ids = await sembrarBase(api);
-  writeFileSync(archivoSemilla, JSON.stringify(ids));
+  // La conciliación aporta su propio saldo de apertura y todos los movimientos.
+  if (!/^finanzas_e2e_concil_\d+$/.test(process.env.E2E_DB_NAME ?? '')) {
+    const ids = await sembrarBase(api);
+    writeFileSync(archivoSemilla, JSON.stringify(ids));
+  }
   guardarSesion(estadoPropietario, api);
   await sembrarUsuariosPorRol(api);
 }

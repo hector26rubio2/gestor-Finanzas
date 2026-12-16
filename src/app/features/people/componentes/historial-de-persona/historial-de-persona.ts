@@ -9,9 +9,11 @@ import { PeopleFachada } from '../../people.fachada';
   template: `
     @for (deuda of fachada.deudasDeLaElegida(); track deuda.id) {
       <article class="grid gap-2 rounded-card border border-border bg-card p-3.5 shadow-card">
-        <header class="flex items-start justify-between gap-3">
+        <header class="flex flex-wrap items-start justify-between gap-3">
           <div class="grid min-w-0">
-            <strong class="truncate text-sm">{{ fachada.detalleDeDeuda(deuda) }}</strong>
+            <strong class="whitespace-normal [overflow-wrap:anywhere] text-sm">{{
+              fachada.detalleDeDeuda(deuda)
+            }}</strong>
             <small class="text-xs text-muted-foreground" data-tour="deuda-columna-comportamiento"
               >{{ fachada.tipoDeDeuda(deuda) }} · {{ fachada.estadoDeDeuda(deuda) }}</small
             >
@@ -20,7 +22,7 @@ import { PeopleFachada } from '../../people.fachada';
             fachada.importe(deuda.pendiente, deuda.moneda)
           }}</strong>
         </header>
-        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        <dl class="grid grid-cols-2 [overflow-wrap:anywhere] gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <dt data-tour="deuda-columna-valor">{{ fachada.i18n.t('people.debts.column.value') }}</dt>
           <dd class="text-end tabular-nums text-foreground">{{ fachada.importe(deuda.valor, deuda.moneda) }}</dd>
           <dt data-tour="deuda-columna-cuota">{{ fachada.i18n.t('people.debts.column.installment') }}</dt>

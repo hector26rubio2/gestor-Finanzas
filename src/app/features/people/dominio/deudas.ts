@@ -8,6 +8,7 @@ import {
 } from '@core/compromisos';
 import { cuotaEnCurso } from '@core/modelo/mappers/movements.mapper';
 import { parseMoney } from '@core/utils/money';
+import { addMonthsToIso } from '@core/utils/dates';
 
 export interface AbonoDeDeuda {
   fecha: string;
@@ -45,7 +46,8 @@ export interface Comportamiento {
 export function deudasDe(obligaciones: readonly ApiObligation[], hoy: string): DeudaConPersona[] {
   return obligaciones.map((o) => {
     const valor = capitalDeObligacion(o);
-    const totalCuotas = o.terms?.termMonths ?? null;
+    const cronograma = o.terms?.capitalSchedule;
+    const totalCuotas = cronograma?.plan.remainingPayments ?? o.terms?.termMonths ?? null;
     const abonos = abonosDeObligacion(o);
     const cuota = cuotaDeObligacion(o);
     const pagos = totalCuotas ? cuotasCubiertas(o) : abonos.length;
@@ -60,7 +62,9 @@ export function deudasDe(obligaciones: readonly ApiObligation[], hoy: string): D
       producto: o.terms?.product ?? null,
       tasaMensual: o.terms?.monthlyRate == null ? null : Math.round(o.terms.monthlyRate * 1e6) / 1e4,
       cuota,
-      cuotaActual: totalCuotas ? cuotaEnCurso(o.openedOn, totalCuotas, hoy) : null,
+      cuotaActual: totalCuotas
+        ? cuotaEnCurso(cronograma ? addMonthsToIso(cronograma.firstPayment, -1) : o.openedOn, totalCuotas, hoy)
+        : null,
       totalCuotas,
       cuotasRestantes: totalCuotas ? Math.max(0, totalCuotas - pagos) : null,
       pendiente: parseMoney(o.totalOutstanding),

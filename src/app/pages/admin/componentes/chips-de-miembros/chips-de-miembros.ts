@@ -19,7 +19,7 @@ import { AdminFachada, FiltroDeEstado } from '@pages/admin/admin.fachada';
             @for (estado of estados; track estado.valor) {
               <fin-chip-filtro
                 [activo]="fachada.filtroEstado() === estado.valor"
-                (pulsado)="fachada.filtroEstado.set(estado.valor)"
+                (pulsado)="fachada.aplicarFiltroDeEstado(estado.valor)"
               >
                 {{ i18n.t(estado.clave) }}
               </fin-chip-filtro>
@@ -33,7 +33,7 @@ import { AdminFachada, FiltroDeEstado } from '@pages/admin/admin.fachada';
               @for (rol of fachada.rolesDisponibles(); track rol) {
                 <fin-chip-filtro
                   [activo]="fachada.filtroRol() === rol"
-                  (pulsado)="fachada.filtroRol.set(fachada.filtroRol() === rol ? '' : rol)"
+                  (pulsado)="fachada.aplicarFiltroDeRol(fachada.filtroRol() === rol ? '' : rol)"
                 >
                   {{ rol }}
                 </fin-chip-filtro>
@@ -46,7 +46,7 @@ import { AdminFachada, FiltroDeEstado } from '@pages/admin/admin.fachada';
       @for (estado of estados; track estado.valor) {
         <fin-chip-filtro
           [activo]="fachada.filtroEstado() === estado.valor"
-          (pulsado)="fachada.filtroEstado.set(estado.valor)"
+          (pulsado)="fachada.aplicarFiltroDeEstado(estado.valor)"
         >
           {{ i18n.t(estado.clave) }}
         </fin-chip-filtro>
@@ -54,7 +54,7 @@ import { AdminFachada, FiltroDeEstado } from '@pages/admin/admin.fachada';
       @for (rol of fachada.rolesDisponibles(); track rol) {
         <fin-chip-filtro
           [activo]="fachada.filtroRol() === rol"
-          (pulsado)="fachada.filtroRol.set(fachada.filtroRol() === rol ? '' : rol)"
+          (pulsado)="fachada.aplicarFiltroDeRol(fachada.filtroRol() === rol ? '' : rol)"
         >
           {{ rol }}
         </fin-chip-filtro>

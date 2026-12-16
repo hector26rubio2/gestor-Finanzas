@@ -131,8 +131,8 @@
       (valueChange)="f.elegirPeriodo($event)"
     />
   </div>
-  <app-movimientos-compromisos />
   <app-movimientos-lista [seleccionado]="f.seleccionado()" (seleccionar)="f.elegir($event)" />
+  <app-movimientos-compromisos />
   @if (f.movimientoElegido(); as movimiento) {
   <div
     class="fixed inset-0 z-40 bg-foreground/30"

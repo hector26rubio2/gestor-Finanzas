@@ -293,7 +293,8 @@ export class DashboardLayoutService {
   }
 
   reset(): void {
-    this.commit(EMPTY);
+    const reports = this.stored().reports;
+    this.commit(reports ? { ...EMPTY, reports } : EMPTY);
   }
 
   saveDefinitions(definitions: readonly KpiDefinition[]): void {

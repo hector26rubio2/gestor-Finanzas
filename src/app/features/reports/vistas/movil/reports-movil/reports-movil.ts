@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { type IconName, IconComponent } from '@ui/icon';
 import { SkeletonComponent } from '@ui/skeleton';
+import { ErrorDeReporteComponent } from '../../../componentes/error-de-reporte';
 import { CIFRA_OCULTA, TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
 import type { TonoDeMuestra } from '../../../dominio/muestras-de-secciones';
 import { type ClaveDeReporte, ReportsFachada } from '../../../reports.fachada';
@@ -31,6 +32,7 @@ const PASTILLA_DE_TONO: Record<TonoDeMuestra, string> = {
   imports: [
     IconComponent,
     SkeletonComponent,
+    ErrorDeReporteComponent,
     TarjetaDestacadaComponent,
     PestanasDeReportesComponent,
     RangoDeReportesComponent,
@@ -41,10 +43,17 @@ const PASTILLA_DE_TONO: Record<TonoDeMuestra, string> = {
     <fin-pestanas-de-reportes />
     @if (f.seccion() === 'summary') {
       <fin-rango-de-reportes />
-      @if (f.cargando() && !f.reportMovements().length) {
+      @if (f.errorDeCarga()) {
+        <fin-error-de-reporte (reintentar)="f.reintentar()" />
+      } @else if (f.cargando()) {
         <fin-skeleton tipo="kpi" [filas]="4" />
         <fin-skeleton tipo="grafica" />
       } @else {
+        @if (f.parcial()) {
+          <p role="status" class="rounded-lg border border-border bg-muted p-3 font-semibold">
+            {{ i18n.t('reports.partialWarning') }}
+          </p>
+        }
         <fin-tarjeta-destacada
           class="flex flex-col justify-center"
           data-slot="flujo-neto"

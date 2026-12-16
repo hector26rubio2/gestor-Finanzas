@@ -76,9 +76,9 @@
       <div class="grid min-w-0 gap-5" data-slot="columna-principal">
         @if (f.puedeVerSaldo()) {
         <fin-inicio-tableta-saldo
-          [etiqueta]="f.i18n.t('home.totalBalance')"
+          [etiqueta]="f.i18n.t('home.currentBalance')"
           [cifra]="f.cifraCompacta(f.disponible(), 1_000_000_000)"
-          [detalle]="f.periodo.periodLabel()"
+          [detalle]="f.i18n.t('home.currentBalanceScope')"
           [(oculto)]="cifrasOcultas"
         />
         } @if (f.visuales().flujo) {
@@ -107,9 +107,9 @@
     <div class="grid min-w-0 gap-5" data-slot="tablero-vertical">
       @if (f.puedeVerSaldo()) {
       <fin-inicio-tableta-saldo
-        [etiqueta]="f.i18n.t('home.totalBalance')"
+        [etiqueta]="f.i18n.t('home.currentBalance')"
         [cifra]="f.cifraCompacta(f.disponible(), 1_000_000_000)"
-        [detalle]="f.periodo.periodLabel()"
+        [detalle]="f.i18n.t('home.currentBalanceScope')"
         [(oculto)]="cifrasOcultas"
       />
       } @if (f.visuales().indicadores) { @if (f.cargandoSinDatos()) {

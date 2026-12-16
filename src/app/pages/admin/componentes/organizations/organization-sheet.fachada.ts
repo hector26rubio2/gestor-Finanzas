@@ -159,8 +159,12 @@ export class OrganizationSheetFachada {
   }
 
   verRoles(org: ApiAdminOrganization): void {
-    void this.store.cargarRoles(1, org.id);
+    this.store.organizacionId.set(org.id);
+    this.store.roles.set([]);
+    this.store.rolesTotal.set(0);
+    this.store.rolesPage.set(1);
     this.store.tab.set('roles');
+    void this.store.cargarRoles(1);
   }
 
   async rename(org: ApiAdminOrganization): Promise<void> {

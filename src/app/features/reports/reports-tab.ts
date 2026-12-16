@@ -12,41 +12,25 @@ import { ReportsFachada } from './reports.fachada';
   imports: [ReportsMovilComponent, ReportsTabletaComponent, ReportsEscritorioComponent, ReportsUltraComponent],
   providers: [ReportsFachada],
   template: `
-    @if (fachada.errorDeCarga()) {
-      <section role="alert" class="grid justify-items-start gap-3 p-4">
-        {{ fachada.i18n.t('reports.loadError') }}
-        <button
-          type="button"
-          class="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground"
-          (click)="fachada.reintentar()"
-        >
-          {{ fachada.i18n.t('table.error.retry') }}
-        </button>
-      </section>
-    } @else {
-      @if (fachada.parcial()) {
-        <p role="status" class="p-3 font-semibold">{{ fachada.i18n.t('reports.partialWarning') }}</p>
+    @switch (pantalla.dispositivo()) {
+      @case ('movil') {
+        @defer (on immediate) {
+          <app-reports-movil />
+        }
       }
-      @switch (pantalla.dispositivo()) {
-        @case ('movil') {
-          @defer (on immediate) {
-            <app-reports-movil />
-          }
+      @case ('tableta') {
+        @defer (on immediate) {
+          <app-reports-tableta />
         }
-        @case ('tableta') {
-          @defer (on immediate) {
-            <app-reports-tableta />
-          }
+      }
+      @case ('escritorio') {
+        @defer (on immediate) {
+          <app-reports-escritorio />
         }
-        @case ('escritorio') {
-          @defer (on immediate) {
-            <app-reports-escritorio />
-          }
-        }
-        @case ('ultra') {
-          @defer (on immediate) {
-            <app-reports-ultra />
-          }
+      }
+      @case ('ultra') {
+        @defer (on immediate) {
+          <app-reports-ultra />
         }
       }
     }
@@ -55,5 +39,4 @@ import { ReportsFachada } from './reports.fachada';
 })
 export class ReportsTabComponent {
   protected readonly pantalla = inject(Pantalla);
-  protected readonly fachada = inject(ReportsFachada);
 }

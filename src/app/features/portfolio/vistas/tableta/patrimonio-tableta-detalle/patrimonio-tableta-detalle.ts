@@ -15,8 +15,12 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
           <fin-icon name="trendUp" class="[--icon-size:24px]" />
         </span>
         <div class="grid min-w-0 flex-1">
-          <h2 class="truncate text-xl font-bold" [attr.title]="inversion.name">{{ inversion.name }}</h2>
-          <span class="truncate text-sm text-muted-foreground">{{ inversion.type }}</span>
+          <h2 class="whitespace-normal [overflow-wrap:anywhere] text-xl font-bold" [attr.title]="inversion.name">
+            {{ inversion.name }}
+          </h2>
+          <span class="whitespace-normal [overflow-wrap:anywhere] text-sm text-muted-foreground">{{
+            inversion.type
+          }}</span>
         </div>
         @if (conCierre()) {
           <button
@@ -36,13 +40,13 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
       <dl class="grid grid-cols-2 gap-2">
         <div class="grid min-w-0 gap-0.5 rounded-xl bg-muted/60 p-3">
           <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('portfolio.column.value') }}</dt>
-          <dd class="m-0 truncate text-lg font-bold tabular-nums">
+          <dd class="m-0 whitespace-normal [overflow-wrap:anywhere] text-lg font-bold tabular-nums">
             {{ fachada.dinero(inversion.value, inversion.currency) }}
           </dd>
         </div>
         <div class="grid min-w-0 gap-0.5 rounded-xl bg-muted/60 p-3">
           <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('portfolio.column.cost') }}</dt>
-          <dd class="m-0 truncate text-lg font-bold tabular-nums">
+          <dd class="m-0 whitespace-normal [overflow-wrap:anywhere] text-lg font-bold tabular-nums">
             {{ fachada.dinero(inversion.cost, inversion.currency) }}
           </dd>
         </div>
@@ -58,7 +62,10 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
         </div>
         <div class="grid min-w-0 gap-0.5 rounded-xl bg-muted/60 p-3">
           <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('portfolio.column.institution') }}</dt>
-          <dd class="m-0 truncate text-lg font-bold" [attr.title]="inversion.institution || sinDato">
+          <dd
+            class="m-0 whitespace-normal [overflow-wrap:anywhere] text-lg font-bold"
+            [attr.title]="inversion.institution || sinDato"
+          >
             {{ inversion.institution || sinDato }}
           </dd>
         </div>

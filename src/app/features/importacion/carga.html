@@ -1,4 +1,14 @@
 @if (acceso()) {
+<fin-confirm-dialog
+  [open]="confirmacion()!==null"
+  [title]="confirmacion()==='aplicar'?'Confirmar importación':'Reemplazar campos'"
+  [description]="confirmacion()==='aplicar'?'Se guardarán juntos los lotes agregados en tu organización.':'Se perderán los cambios que aún no agregaste.'"
+  [confirmLabel]="confirmacion()==='aplicar'?'Importar':'Reemplazar'"
+  cancelLabel="Cancelar"
+  tone="default"
+  (confirmed)="aceptar()"
+  (dismissed)="confirmacion.set(null)"
+/>
 <div class="layout">
   <section data-tour="carga-datos">
     <h2>Preparar datos</h2>
@@ -130,7 +140,9 @@
     <p role="status">Procesando…</p>
     } @if(mensaje()){
     <p role="alert">{{mensaje()}}</p>
-    } @if(resultado()){<strong role="status">{{resultado()}}</strong>
+    } @if(resultado()){
+    <h3>Último comprobante de esta sesión</h3>
+    <strong role="status">{{resultado()}}</strong>
     <button type="button" (click)="descargarRecibo()">Descargar comprobante</button>}
   </aside>
   @if(preview() && plan();as p){

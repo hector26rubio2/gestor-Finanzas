@@ -39,8 +39,9 @@
       </hlm-popover>
       }
       <span class="min-w-48 flex-1 text-sm text-muted-foreground" role="status">
-        {{ e.cargando() ? e.i18n.t('reports.explorer.loading') : e.i18n.t('reports.explorer.count', { count:
-        e.movimientos().length }) }} @if (!e.completos()) { · {{ e.i18n.t('reports.explorer.partial') }} }
+        @if (e.cargando()) { {{ e.i18n.t('reports.explorer.loading') }} } @else if (!e.errorDeCarga()) { {{
+        e.i18n.t('reports.explorer.count', { count: e.movimientos().length }) }} @if (e.parcial()) { · {{
+        e.i18n.t('reports.explorer.partial') }} } }
       </span>
       <fin-vistas-guardadas
         data-tour="explorador-guardado"
@@ -52,6 +53,12 @@
         (cargar)="e.cargarReporte($event.json)"
       />
     </div>
+    @if (e.errorDeCarga()) {
+    <fin-error-de-reporte (reintentar)="e.reintentar()" />
+    } @else if (e.cargando()) {
+    <fin-skeleton tipo="grafica" />
+    } @else {
     <app-vistas-del-explorador-tableta />
+    }
   </div>
 </div>

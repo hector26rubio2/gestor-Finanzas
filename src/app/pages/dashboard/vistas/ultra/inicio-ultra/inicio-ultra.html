@@ -55,7 +55,7 @@
           @if (f.verKpis().balance) {
           <fin-indicador
             icono="wallet"
-            [etiqueta]="f.i18n.t('home.availableBalance')"
+            [etiqueta]="f.i18n.t('home.currentBalance')"
             [valor]="f.dinero(f.disponible())"
           />
           } @if (f.verKpis().ingresos) {

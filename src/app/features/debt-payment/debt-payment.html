@@ -58,7 +58,84 @@
         [attr.aria-label]="i18n.t('form.debtPayment.field.note')"
       />
     </fin-field>
-    @if (error()) {
+    @if (puedeCompararCapital()) {
+    <section
+      class="col-span-full grid min-w-0 gap-2 rounded-lg border border-border p-3"
+      [attr.aria-busy]="comparandoCapital()"
+    >
+      <p class="text-sm text-muted-foreground">{{ i18n.t('form.debtPayment.preview.help') }}</p>
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="w-fit"
+        (click)="compararCapital()"
+        [disabled]="comparandoCapital() || !modelo().amount || !modelo().date"
+      >
+        {{ i18n.t('form.debtPayment.preview.button') }}
+      </button>
+      @if (comparacionActual()?.resultado; as previa) {
+      <div role="status" class="grid gap-2 text-sm">
+        <p>
+          {{ i18n.t('form.debtPayment.preview.remaining', { amount: store.money(+previa.remainingPrincipal.amount,
+          currency()) }) }}
+        </p>
+        @if (+previa.outstandingInterest.amount > 0) {
+        <p>
+          {{ i18n.t('form.debtPayment.preview.outstandingInterest', { amount:
+          store.money(+previa.outstandingInterest.amount, currency()) }) }}
+        </p>
+        }
+        <dl class="grid grid-cols-1 gap-2 min-[600px]:grid-cols-2">
+          <div class="min-w-0 rounded-lg bg-muted p-2">
+            <dt class="font-semibold">{{ i18n.t('form.debtPayment.preview.term') }}</dt>
+            <dd>
+              {{ i18n.t('form.debtPayment.preview.installments', { count: previa.reduceTerm.remainingPayments, amount:
+              store.money(+previa.reduceTerm.regularPayment.amount, currency()), last:
+              store.money(+previa.reduceTerm.lastPayment.amount, currency()) }) }}
+            </dd>
+          </div>
+          <div class="min-w-0 rounded-lg bg-muted p-2">
+            <dt class="font-semibold">{{ i18n.t('form.debtPayment.preview.payment') }}</dt>
+            <dd>
+              {{ i18n.t('form.debtPayment.preview.installments', { count: previa.reducePayment.remainingPayments,
+              amount: store.money(+previa.reducePayment.regularPayment.amount, currency()), last:
+              store.money(+previa.reducePayment.lastPayment.amount, currency()) }) }}
+            </dd>
+          </div>
+        </dl>
+        @if (puedeElegirCapital()) {
+        <div role="group" [attr.aria-label]="i18n.t('form.debtPayment.capital.choose')" class="flex flex-wrap gap-2">
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            [attr.aria-pressed]="modoCapital() === 1"
+            (click)="modoCapital.set(1)"
+          >
+            {{ i18n.t('form.debtPayment.preview.term') }}
+          </button>
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            [attr.aria-pressed]="modoCapital() === 2"
+            (click)="modoCapital.set(2)"
+          >
+            {{ i18n.t('form.debtPayment.preview.payment') }}
+          </button>
+        </div>
+        }
+      </div>
+      } @else if (comparacionActual()?.error) {
+      <p role="alert" class="text-sm text-destructive">{{ i18n.t('form.debtPayment.preview.error') }}</p>
+      } @if (modoCapital()) {
+      <button hlmBtn type="button" variant="outline" class="w-fit" (click)="modoCapital.set(null)">
+        {{ i18n.t('form.debtPayment.capital.ordinary') }}
+      </button>
+      }
+    </section>
+    } @if (error()) {
     <p class="col-span-full text-destructive max-[500px]:col-auto" role="alert">{{ error() }}</p>
     }
     <footer
@@ -67,8 +144,14 @@
     >
       <button hlmBtn variant="outline" size="lg" type="button" (click)="store.form.set(null)">
         <fin-icon name="close" /> {{ i18n.t('form.actions.cancel') }}</button
-      ><button data-tour="form-abono-guardar" hlmBtn size="lg" type="submit" [disabled]="!accountOptions().length">
-        {{ i18n.t('form.actions.save') }}
+      ><button
+        data-tour="form-abono-guardar"
+        hlmBtn
+        size="lg"
+        type="submit"
+        [disabled]="!accountOptions().length || (!!modoCapital() && !puedeElegirCapital())"
+      >
+        {{ i18n.t(modoCapital() ? 'form.debtPayment.capital.confirm' : 'form.actions.save') }}
       </button>
     </footer>
   </form>

@@ -68,6 +68,63 @@ async function montar(movimientos: ApiMovement[], cuenta: Account = tarjeta()) {
 }
 
 describe('extracto estimado de una tarjeta', () => {
+  it.each([0, 22500, 45000])('no descuenta %i por cobrar de la deuda del emisor', async (porCobrar) => {
+    const movimientos = [compra('compra', 242000)];
+    if (porCobrar > 0) movimientos.push(compra('reparto', porCobrar, { flow: 0, effect: 1 }));
+    const inspector = await montar(movimientos);
+    expect(inspector.movimientosDeTarjeta().map((m) => m.id)).toEqual(['compra']);
+    for (const [pago, deuda, aFavor] of [
+      [20000, 222000, 0],
+      [219500, 22500, 0],
+      [242000, 0, 0],
+      [250000, 0, 8000],
+    ]) {
+      inspector.cardPaymentAmount.set(pago);
+      expect(inspector.cardDebt() - inspector.appliedPayment()).toBe(deuda);
+      expect(inspector.sinDistribuir()).toBe(0);
+      expect(inspector.saldoAFavor()).toBe(aFavor);
+    }
+  });
+  it.each([
+    [242000, 0],
+    [250000, 8000],
+  ])('aplica %i contra la deuda bruta del emisor', async (pago, favor) => {
+    const inspector = await montar([compra('compartida', 219500)]);
+    const deuda = { amount: '242000', currency: 'COP' };
+    inspector.estadoDeTarjeta.set({
+      debt: deuda,
+      availableCredit: deuda,
+      minimumPayment: deuda,
+      currentPeriod: {
+        range: { start: '2026-12-01', end: '2026-12-15' },
+        statementDate: '2026-12-15',
+        dueDate: '2026-12-30',
+      },
+    });
+    inspector.cardPaymentAmount.set(pago);
+    expect(inspector.appliedPayment()).toBe(242000);
+    expect(inspector.saldoAFavor()).toBe(favor);
+    expect(inspector.sinDistribuir()).toBe(22500);
+  });
+  it('el corte del día 15 excluye la compra del 16 y su interés', async () => {
+    const inspector = await montar([
+      compra('antes', 100000, { date: '2026-12-15' }),
+      compra('después', 50000, { date: '2026-12-16', installments: 2 }),
+    ]);
+    const deuda = { amount: '150000', currency: 'COP' };
+    inspector.estadoDeTarjeta.set({
+      debt: deuda,
+      availableCredit: deuda,
+      minimumPayment: deuda,
+      currentPeriod: {
+        range: { start: '2026-11-16', end: '2026-12-15' },
+        statementDate: '2026-12-15',
+        dueDate: '2026-12-30',
+      },
+    });
+    expect(inspector.nextInstallments()).toBe(100000);
+    expect(inspector.cardEstimatedInterest()).toBe(0);
+  });
   it('convierte el 24 % efectivo anual a interés efectivo mensual', async () => {
     const inspector = await montar([
       compra('compra', 600_000, { installments: 6, cardBucket: CARD_BUCKET.deferredInstallmentPurchases }),

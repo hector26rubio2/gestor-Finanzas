@@ -63,6 +63,8 @@ describe('AdminStore', () => {
     assignAdminUserRoles: vi.fn(() => of(undefined)),
     setAdminRoleActive: vi.fn(() => of(undefined)),
     addAdminOrganizationMember: vi.fn(() => of(undefined)),
+    moveAdminUserOrganization: vi.fn(() => of(undefined)),
+    adminRoles: vi.fn(() => of({ items: [role({ id: 'rd', name: 'Destino', organizationId: 'o2' })] })),
     updateAdminFeatureFlag: vi.fn(),
     updateAdminOrganization: vi.fn(),
     setDefaultAdminOrganization: vi.fn(),
@@ -79,7 +81,7 @@ describe('AdminStore', () => {
         ...ADMIN_STORE_PROVIDERS,
         { provide: AdministrationApi, useValue: api },
         { provide: RemoteBootstrap, useValue: { pollSession } },
-        { provide: AppStore, useValue: { runtime: { mode: 'api' }, toast } },
+        { provide: AppStore, useValue: { runtime: { mode: 'api' }, toast, organization: () => ({ id: 'o1' }) } },
         { provide: CAPABILITIES, useValue: { allows: () => true } },
       ],
     });
@@ -202,6 +204,34 @@ describe('AdminStore', () => {
     expect(store.hasPendingMove(daniel)).toBe(true);
     store.setUserRole(daniel, 'r2');
     expect(store.count()).toBe(2);
+  });
+
+  it('conserva el borrador del traslado sin rol y no agrega al usuario', async () => {
+    const store = create();
+    store.setUserOrganization(store.users()[0], 'o2', true);
+    await TestBed.inject(AdminCommands).guardarBorrador();
+    expect(store.dirty()).toBe(true);
+    expect(api.addAdminOrganizationMember).not.toHaveBeenCalled();
+    expect(api.moveAdminUserOrganization).not.toHaveBeenCalled();
+  });
+
+  it('envia el traslado y el rol valido de destino en una sola operacion', async () => {
+    const store = create();
+    const daniel = store.users()[0];
+    await store.cargarRolesDe('o2');
+    store.setUserOrganization(daniel, 'o2');
+
+    store.setUserRole(daniel, 'r1');
+    expect(store.userRoleIds(daniel)).toEqual([]);
+    store.setUserRole(daniel, 'rd');
+    expect(store.userRoleIds(daniel)).toEqual(['rd']);
+    expect(store.count()).toBe(1);
+    expect(api.moveAdminUserOrganization).not.toHaveBeenCalled();
+    await TestBed.inject(AdminCommands).guardarBorrador();
+    expect(api.moveAdminUserOrganization).toHaveBeenCalledExactlyOnceWith(daniel.id, 'o2', 'rd');
+    expect(api.assignAdminUserRoles).not.toHaveBeenCalled();
+    expect(api.addAdminOrganizationMember).not.toHaveBeenCalled();
+    expect(store.dirty()).toBe(false);
   });
 
   it('los permisos efectivos salen de los roles elegidos y no de excepciones', () => {

@@ -217,8 +217,9 @@ export function deudasDeTarjeta(
   saldoTotal: number,
   movimientos: readonly Movement[],
   etiqueta: (concepto: number) => string,
+  etiquetaSinConciliar?: string,
 ): DeudaActual[] {
-  return DeudaDeTarjetas({ tarjeta, saldoTotal, movimientos, etiqueta });
+  return DeudaDeTarjetas({ tarjeta, saldoTotal, movimientos, etiqueta, etiquetaSinConciliar });
 }
 
 export function deudasActuales(
@@ -234,7 +235,13 @@ export function deudasActuales(
     .filter((c) => c.type === 'credit' && saldo(c) < 0)
     .flatMap<DeudaActual>((c) =>
       porConcepto
-        ? deudasDeTarjeta(c, redondear(-saldo(c)), porConcepto.movimientos, porConcepto.etiqueta)
+        ? deudasDeTarjeta(
+            c,
+            redondear(-saldo(c)),
+            porConcepto.movimientos,
+            porConcepto.etiqueta,
+            porConcepto.etiquetaSinConciliar,
+          )
         : [DeudaDeTarjetaSimple({ tarjeta: c, saldo: -saldo(c), movimientos })],
     );
   return [...tarjetas, ...DeudaDeObligaciones({ obligaciones, hoy }), ...DeudaPorAcreedor({ personas, obligaciones })];
@@ -270,7 +277,6 @@ export function planDeAbonos(
   eventos: readonly Palanca[] = [],
 ): Palanca[] {
   if (abonoMensual <= 0 || !deudas.length) return [];
-  const prioridad = ordenar(deudas, orden);
   const cursores = new Map(deudas.map((d) => [d.id, new CursorDeDeuda(d)]));
   const palancas: Palanca[] = [];
   for (let mes = 0; mes < meses; mes++) {
@@ -285,6 +291,12 @@ export function planDeAbonos(
       pendientes.set(id, paso ? redondear(Math.max(0, cursor.pendiente)) : 0);
     }
     let disponible = abonoMensual;
+    const prioridad = ordenar(
+      deudas
+        .filter((d) => (pendientes.get(d.id) ?? 0) > 0.005)
+        .map((d) => ({ ...d, saldo: pendientes.get(d.id)!, tasaMensual: cursores.get(d.id)!.tasaVigente })),
+      orden,
+    );
     for (const deuda of prioridad) {
       if (disponible <= 0) break;
       const pendiente = pendientes.get(deuda.id) ?? 0;

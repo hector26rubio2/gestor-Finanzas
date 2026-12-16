@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { CompromisosListaComponent } from '@shared/compromisos';
 import { MovimientosCompactosComponent } from '@shared/movements';
 import { FilaMovimientoComponent } from '@ui/fila-movimiento';
@@ -41,13 +41,13 @@ import { CalendarFachada } from '../../calendar.fachada';
         <fin-movimientos-compactos
           data-slot="movimientos-del-dia"
           [movimientos]="fachada.movimientosDelDiaElegido()"
-          [maximo]="limite()"
+          [maximo]="cantidadVisible()"
           [sinEncabezados]="true"
           (abrir)="fachada.abrirMovimiento(fachada.fechaElegida(), $event)"
         />
       } @else {
         <ul class="divide-y divide-border" data-slot="movimientos-del-dia">
-          @for (m of fachada.movimientosDelDiaElegido().slice(0, limite()); track m.id) {
+          @for (m of fachada.movimientosDelDiaElegido().slice(0, cantidadVisible()); track m.id) {
             <li>
               <button
                 type="button"
@@ -67,14 +67,18 @@ import { CalendarFachada } from '../../calendar.fachada';
           }
         </ul>
       }
-      @if (fachada.movimientosDelDiaElegido().length > limite()) {
+      @if (fachada.movimientosDelDiaElegido().length > cantidadVisible()) {
         <button
           type="button"
           data-slot="ver-todos-del-dia"
           class="min-h-11 w-full rounded-lg text-start text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          (click)="fachada.inspeccionar('day', fachada.fechaElegida())"
+          (click)="fechaAmpliada.set(fachada.fechaElegida())"
         >
-          {{ fachada.i18n.t('calendar.day.more', { count: fachada.movimientosDelDiaElegido().length - limite() }) }}
+          {{
+            fachada.i18n.t('calendar.day.more', {
+              count: fachada.movimientosDelDiaElegido().length - cantidadVisible(),
+            })
+          }}
         </button>
       }
     }
@@ -83,6 +87,12 @@ import { CalendarFachada } from '../../calendar.fachada';
 export class DiaElegidoComponent {
   protected readonly fachada = inject(CalendarFachada);
   readonly limite = input(1000);
+  protected readonly fechaAmpliada = signal<string | null>(null);
+  protected readonly cantidadVisible = computed(() =>
+    this.fechaAmpliada() === this.fachada.fechaElegida()
+      ? this.fachada.movimientosDelDiaElegido().length
+      : this.limite(),
+  );
   readonly compacto = input(false);
 
   protected abs(valor: number): number {

@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmSliderImports } from '@spartan-ng/helm/slider';
-import { StoredPalette, contraste } from '@core/state';
+import { PreferencesActions, StoredPalette, contraste } from '@core/state';
 import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';
 import { PUNTOS_DE_PARTIDA, type Borrador } from '../../dominio/puntos-de-partida';
@@ -19,6 +19,8 @@ type ColorKey = 'primary' | 'background' | 'surface' | 'text' | 'border' | 'seco
   host: { class: 'block h-full @container' },
 })
 export class ThemeStudioComponent {
+  private readonly acciones = inject(PreferencesActions);
+  private guardando = false;
   protected readonly fachada = inject(PreferencesFachada);
   readonly i18n = this.fachada.i18n;
   readonly puedeEditar = this.fachada.canCustomize;
@@ -62,9 +64,13 @@ export class ThemeStudioComponent {
     this.borrador.set(this.guardado());
   }
 
-  guardarYAplicar(): void {
-    if (!this.puedeEditar()) return;
-    const tema = this.borrador();
-    this.fachada.guardarTemaPropio(tema);
+  async guardarYAplicar(): Promise<void> {
+    if (!this.puedeEditar() || this.guardando) return;
+    this.guardando = true;
+    try {
+      await this.acciones.guardarTemaPropio(this.borrador());
+    } finally {
+      this.guardando = false;
+    }
   }
 }

@@ -33,9 +33,11 @@ import { PortfolioFachada } from '../../portfolio.fachada';
                 </span>
                 <span class="grid min-w-0 flex-1">
                   <strong class="truncate text-sm" [attr.title]="inversion.name">{{ inversion.name }}</strong>
-                  <small class="truncate text-xs text-muted-foreground">{{ inversion.type }}</small>
+                  <small class="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{{
+                    inversion.type
+                  }}</small>
                 </span>
-                <span class="grid shrink-0 justify-items-end">
+                <span class="grid min-w-0 max-w-[45%] justify-items-end text-end [overflow-wrap:anywhere]">
                   <strong class="text-sm tabular-nums">{{
                     fachada.dinero(inversion.value, inversion.currency)
                   }}</strong>
@@ -76,9 +78,11 @@ import { PortfolioFachada } from '../../portfolio.fachada';
               </span>
               <span class="grid min-w-0 flex-1">
                 <strong class="line-clamp-2 text-sm [overflow-wrap:anywhere]">{{ inversion.name }}</strong>
-                <small class="truncate text-xs text-muted-foreground">{{ inversion.type }}</small>
+                <small class="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{{
+                  inversion.type
+                }}</small>
               </span>
-              <span class="grid shrink-0 justify-items-end">
+              <span class="grid min-w-0 max-w-[45%] justify-items-end text-end [overflow-wrap:anywhere]">
                 <strong class="text-sm tabular-nums">{{ fachada.dinero(inversion.value, inversion.currency) }}</strong>
                 <small
                   class="text-xs font-semibold tabular-nums"

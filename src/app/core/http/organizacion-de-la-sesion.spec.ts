@@ -40,6 +40,16 @@ describe('cada petición dice para qué organización es', () => {
     return { pedir, red };
   }
 
+  it('descarta una respuesta anterior incluso al volver a la organización inicial', async () => {
+    const { pedir } = montar('o1');
+    const { enviada, resultado } = pedir({ method: 'GET', path: '/api/v1/accounts' });
+    const sesion = TestBed.inject(OrganizacionDeLaSesion);
+    sesion.actual = 'o2';
+    sesion.actual = 'o1';
+    enviada.flush({ id: 'vieja' });
+    expect(await resultado).toMatchObject({ name: 'EmptyError' });
+  });
+
   const rechazar = (enviada: TestRequest, code: string) =>
     enviada.flush({ code } satisfies Partial<HttpErrorResponse['error']>, { status: 403, statusText: 'Forbidden' });
 
@@ -51,7 +61,6 @@ describe('cada petición dice para qué organización es', () => {
     for (const peticion of [
       { method: 'GET', path: '/api/v1/accounts' },
       { method: 'POST', path: '/api/v1/accounts' },
-      { method: 'GET', path: '/api/v1/session' },
     ] as const) {
       const { enviada } = pedir(peticion);
       expect(enviada.request.headers.get(CABECERA)).toBe('o1');
@@ -65,6 +74,8 @@ describe('cada petición dice para qué organización es', () => {
     for (const peticion of [
       { method: 'POST', path: '/api/v1/auth/login' },
       { method: 'GET', path: '/api/v1/auth/methods' },
+      { method: 'GET', path: '/api/v1/session' },
+      { method: 'GET', path: '/api/v1/bootstrap' },
       { method: 'PUT', path: '/api/v1/session/organization' },
       { method: 'POST', path: '/api/v1/session/revoke-all' },
     ] as const) {

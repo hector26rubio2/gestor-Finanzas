@@ -34,16 +34,13 @@ import { ThemeStudioComponent } from '../../../componentes/theme-studio/theme-st
     </div>
     <div class="@container relative min-h-0 min-w-0 overflow-y-auto" data-slot="columna-de-detalle">
       @if (fachada.seccionVisibleEnUltra() === 'appearance') {
-        <div
-          class="grid h-full min-h-[40rem] grid-cols-2 grid-rows-[auto_minmax(0,1fr)] gap-4 @min-[1500px]:grid-cols-3 @min-[1500px]:grid-rows-[minmax(0,1fr)]"
-          data-slot="detalle-de-seccion"
-        >
+        <div class="grid min-h-full grid-cols-2 gap-4 @min-[1500px]:grid-cols-3" data-slot="detalle-de-seccion">
           <app-ajuste-de-temas class="col-start-1 row-start-1" />
           <app-ajuste-de-idioma-y-fuente
             class="col-start-1 row-start-2 @min-[1500px]:col-start-2 @min-[1500px]:row-start-1"
           />
           <section
-            class="relative col-start-2 row-span-2 row-start-1 flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto rounded-2xl border border-border bg-card p-5 @min-[1500px]:col-start-3 @min-[1500px]:row-span-1"
+            class="relative col-start-2 row-span-2 row-start-1 flex min-h-0 min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-5 @min-[1500px]:col-start-3 @min-[1500px]:row-span-1"
             data-slot="estudio-en-vivo"
             [attr.aria-label]="fachada.i18n.t('preferences.studio.title')"
           >
@@ -51,7 +48,7 @@ import { ThemeStudioComponent } from '../../../componentes/theme-studio/theme-st
               <h2 class="text-base font-semibold">{{ fachada.i18n.t('preferences.studio.title') }}</h2>
               <p class="text-xs text-muted-foreground">{{ fachada.i18n.t('preferences.studio.description') }}</p>
             </header>
-            <fin-theme-studio class="min-h-0 flex-1" />
+            <fin-theme-studio class="shrink-0" />
           </section>
         </div>
       } @else {

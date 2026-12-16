@@ -52,7 +52,7 @@
   <div class="flex min-w-0 flex-col gap-4" data-slot="resumen-movil">
     @if (f.puedeVerSaldo()) {
     <fin-tarjeta-destacada
-      [etiqueta]="f.i18n.t('home.totalBalance')"
+      [etiqueta]="f.i18n.t('home.currentBalance')"
       [cifra]="f.dinero(f.disponible())"
       [(oculto)]="cifrasOcultas"
     />

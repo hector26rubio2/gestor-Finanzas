@@ -16,8 +16,12 @@ import { PreferencesFachada } from '../../preferences.fachada';
       >
         <fin-avatar [nombre]="usuario.name" [foto]="usuario.photoUrl" [tamano]="grande() ? 'lg' : 'md'" />
         <span class="min-w-0 flex-1">
-          <strong id="preferences-profile-name" class="block truncate">{{ usuario.name }}</strong>
-          <small class="block truncate text-muted-foreground">{{ usuario.email }}</small>
+          <strong id="preferences-profile-name" class="block whitespace-normal [overflow-wrap:anywhere]">{{
+            usuario.name
+          }}</strong>
+          <small class="block whitespace-normal [overflow-wrap:anywhere] text-muted-foreground">{{
+            usuario.email
+          }}</small>
         </span>
         @if (conChevron()) {
           <fin-icon name="next" class="text-muted-foreground" />

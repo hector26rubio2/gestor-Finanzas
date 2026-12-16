@@ -59,7 +59,7 @@ export class ReportsFachada {
 
   private accionDeCabecera(): AccionDeCabecera | null {
     const dispositivo = this.pantalla.dispositivo();
-    if (dispositivo !== 'movil' && dispositivo !== 'tableta') return null;
+    if ((dispositivo !== 'movil' && dispositivo !== 'tableta') || this.seccion() !== 'summary') return null;
     if (!this.can(P.reportes.exportar) || this.exportacionBloqueada()) return null;
     return { icono: 'download', etiqueta: this.i18n.t('reports.exportReport'), ejecutar: () => this.exportReport() };
   }

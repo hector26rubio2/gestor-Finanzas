@@ -193,7 +193,11 @@ export class MovementsFachada {
   });
   private readonly totalDelPeriodo = crearHistoriaDeFlujo(this.rangoDelPeriodo);
   readonly totalesDelServidor = computed(() => {
-    const sinFiltros = this.store.accountFilter() === 'all' && !this.book.pinned().length;
+    const sinFiltros =
+      this.store.accountFilter() === 'all' &&
+      !this.book.pinned().length &&
+      this.tipoElegido() === 'todos' &&
+      !this.categoriaElegida();
     const punto = this.totalDelPeriodo()[0];
     return sinFiltros && punto && !punto.movs ? punto : null;
   });
@@ -320,7 +324,10 @@ export class MovementsFachada {
     });
     effect(() => {
       const clave = this.claveActual();
+      const tipo = this.tipoElegido();
+      const categoria = this.categoriaElegida();
       untracked(() => {
+        this.book.filtroDeVista.set({ tipo, categoria });
         if (clave === this.claveDelListado) return;
         this.claveDelListado = clave;
         void this.book.loadMovementPage(1);
@@ -356,13 +363,21 @@ export class MovementsFachada {
     this.headerActions.importMovements.set(null);
     const habiaCuenta = this.store.accountFilter() !== 'all';
     const habiaFiltrosFijados = this.book.pinned().length > 0;
+    const filtroDeVista = this.book.filtroDeVista();
+    const habiaFiltroDeVista = filtroDeVista.tipo !== 'todos' || filtroDeVista.categoria !== null;
+    if (habiaFiltroDeVista) this.book.filtroDeVista.set({ tipo: 'todos', categoria: null });
     if (habiaCuenta) this.store.accountFilter.set('all');
     if (habiaFiltrosFijados) this.book.pinned.set([]);
-    if (habiaCuenta || habiaFiltrosFijados) void this.book.loadMovementPage(1);
+    if (habiaCuenta || habiaFiltrosFijados || habiaFiltroDeVista) void this.book.loadMovementPage(1);
   }
 
   private claveActual(): string {
-    return `${this.store.period()}|${this.store.accountFilter()}`;
+    return JSON.stringify([
+      this.store.period(),
+      this.store.accountFilter(),
+      this.tipoElegido(),
+      this.categoriaElegida(),
+    ]);
   }
 
   pideEnfocarBusqueda(): boolean {
@@ -539,20 +554,32 @@ export class MovementsFachada {
   changeMovementPageSize(size: number): void {
     this.book.changeMovementPageSize(size);
   }
-  exportMovements(): void {
-    if (!this.can(P.movimientos.exportar)) return;
-    const filas = this.book.movementRows();
-    downloadCsv(
-      `finanzas-movimientos-${new Date().toISOString().slice(0, 10)}.csv`,
-      toCsv(
-        filas,
-        this.book.movementColumns().map((columna) => ({
-          header: columna.label,
-          value: (fila: Record<string, unknown>) => fila[columna.key],
-        })),
-      ),
-    );
-    this.store.toast.set(this.i18n.t('movements.exportToast', { count: filas.length }));
+  private exportando = false;
+  async exportMovements(): Promise<void> {
+    if (this.exportando || !this.can(P.movimientos.exportar)) return;
+    this.exportando = true;
+    const categoria = this.categoriaElegida();
+    const tipo = this.tipoElegido();
+    const texto = this.busqueda();
+    try {
+      const resultados = await this.book.obtenerFilasParaExportar();
+      const filas = filtrarPorTexto(filtrarPorTipo(filtrarPorCategoria(resultados, categoria), tipo), texto);
+      downloadCsv(
+        `finanzas-movimientos-${new Date().toISOString().slice(0, 10)}.csv`,
+        toCsv(
+          filas,
+          this.book.movementColumns().map((columna) => ({
+            header: columna.label,
+            value: (fila: Record<string, unknown>) => fila[columna.key],
+          })),
+        ),
+      );
+      this.store.toast.set(this.i18n.t('movements.exportToast', { count: filas.length }));
+    } catch {
+      this.store.toast.set(this.i18n.t('movements.exportIncomplete'));
+    } finally {
+      this.exportando = false;
+    }
   }
   puedeImportar(): boolean {
     return (

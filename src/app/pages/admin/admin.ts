@@ -1,5 +1,6 @@
 import { Component, OnInit, effect, inject, untracked } from '@angular/core';
 import { I18nService } from '@core/i18n';
+import { P } from '@core/modelo';
 import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { Pantalla } from '@ui/pantalla';
@@ -69,6 +70,8 @@ export class AdminComponent implements OnInit {
   constructor() {
     sincronizarConLaUrl('tab', this.store.tab, 'summary', (value) => ADMIN_TAB_IDS.includes(value));
     effect(() => {
+      const organizationId = this.fachada.organizacionActual()?.id;
+      if (organizationId) untracked(() => void this.store.cargarRolesDe(organizationId));
       if (this.store.tab() !== 'summary') untracked(() => this.fachada.seccionAbierta.set(true));
     });
   }
@@ -86,7 +89,7 @@ export class AdminComponent implements OnInit {
   }
 
   puedeSalir(): boolean | Promise<boolean> {
-    return this.fachada.puedeSalir();
+    return this.fachada.permite(P.administracion.ver) ? this.fachada.puedeSalir() : true;
   }
 
   warnBeforeUnload(event: BeforeUnloadEvent): void {

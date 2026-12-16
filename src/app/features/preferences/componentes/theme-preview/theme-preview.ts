@@ -10,33 +10,39 @@ const BARRAS = [42, 68, 55, 80, 47, 90, 62];
 @Component({
   selector: 'fin-theme-preview',
   imports: [HlmButton, HlmBadge, IconComponent],
-  host: { class: 'block h-full' },
+  host: { class: '@container block min-w-0' },
   template: `
     <div
-      class="grid h-full min-h-[340px] grid-cols-[132px_minmax(0,1fr)] overflow-hidden rounded-lg bg-background font-sans text-foreground max-[520px]:grid-cols-1"
+      class="grid min-h-[340px] grid-cols-[148px_minmax(0,1fr)] overflow-hidden rounded-lg bg-background font-sans text-foreground @max-[33rem]:grid-cols-1"
       [style]="estilo()"
       role="img"
       [attr.aria-label]="i18n.t('preferences.preview.ariaLabel')"
     >
-      <aside class="flex flex-col gap-1 border-r border-border bg-sidebar p-3 text-xs max-[520px]:hidden">
+      <aside class="flex flex-col gap-1 border-r border-border bg-sidebar p-3 text-xs @max-[33rem]:hidden">
         <b class="mb-2 flex items-center gap-1.5 font-display text-xs"><fin-icon name="dashboard" /> Finanzas</b>
-        <span class="rounded-md bg-sidebar-accent px-2 py-1.5 font-semibold text-sidebar-accent-foreground">
+        <span
+          class="rounded-md bg-sidebar-accent px-2 py-1.5 [overflow-wrap:anywhere] font-semibold text-sidebar-accent-foreground"
+        >
           {{ i18n.t('preferences.preview.dashboard') }}
         </span>
-        <span class="px-2 py-1.5 text-muted-foreground">{{ i18n.t('preferences.preview.movements') }}</span>
-        <span class="px-2 py-1.5 text-muted-foreground">{{ i18n.t('preferences.preview.accounts') }}</span>
+        <span class="px-2 py-1.5 [overflow-wrap:anywhere] text-muted-foreground">{{
+          i18n.t('preferences.preview.movements')
+        }}</span>
+        <span class="px-2 py-1.5 [overflow-wrap:anywhere] text-muted-foreground">{{
+          i18n.t('preferences.preview.accounts')
+        }}</span>
       </aside>
       <div class="flex min-w-0 flex-col gap-3 p-3.5">
-        <header class="flex items-center justify-between gap-2">
+        <header class="flex flex-wrap items-center justify-between gap-2">
           <div class="min-w-0">
             <small class="text-xs text-muted-foreground">{{ i18n.t('preferences.preview.label') }}</small>
-            <h3 class="truncate font-display text-sm font-semibold">{{ nombre() }}</h3>
+            <h3 class="[overflow-wrap:anywhere] font-display text-sm font-semibold">{{ nombre() }}</h3>
           </div>
           <button hlmBtn size="sm" type="button" tabindex="-1">
             <fin-icon name="plus" /> {{ i18n.t('preferences.preview.actionButton') }}
           </button>
         </header>
-        <div class="grid grid-cols-3 gap-2 max-[520px]:grid-cols-1">
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))] gap-2">
           <div class="rounded-lg border border-border bg-card p-2.5">
             <small class="text-xs text-muted-foreground">{{ i18n.t('preferences.preview.balance') }}</small>
             <b class="block text-sm">$12,4 M</b>

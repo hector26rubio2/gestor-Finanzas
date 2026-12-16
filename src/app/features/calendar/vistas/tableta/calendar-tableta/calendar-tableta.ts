@@ -1,4 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { SkeletonComponent } from '@ui/skeleton';
 import { CalendarFachada } from '../../../calendar.fachada';
 import { CalendarioAnioComponent } from '../../../componentes/calendario-anio/calendario-anio';
 import { CalendarioHorasComponent } from '../../../componentes/calendario-horas/calendario-horas';
@@ -16,6 +17,7 @@ import { CalendarioTabletaProximosComponent } from '../calendario-tableta-proxim
     CalendarioTabletaBarraComponent,
     CalendarioTabletaMesComponent,
     CalendarioTabletaProximosComponent,
+    SkeletonComponent,
   ],
   host: {
     class: 'min-w-0',
@@ -51,28 +53,39 @@ import { CalendarioTabletaProximosComponent } from '../calendario-tableta-proxim
           }
         }
       </div>
-      <div
-        data-slot="columna-lateral"
-        class="grid min-w-0 content-start gap-5"
-        [class]="fachada.horizontal() ? 'relative max-h-full self-start overflow-y-auto' : ''"
-      >
-        <aside
-          data-tour="calendario-agenda"
-          class="min-w-0 rounded-card bg-card p-5 shadow-card"
-          data-slot="zona-agenda"
-          [attr.aria-label]="fachada.i18n.t('calendar.agenda.title')"
+      @if (agendaLista() || fachada.horizontal()) {
+        <div
+          data-slot="columna-lateral"
+          class="grid min-w-0 content-start gap-3"
+          [class]="fachada.horizontal() ? 'relative max-h-full self-start overflow-y-auto' : ''"
         >
-          <app-calendario-tableta-agenda />
-        </aside>
-        <section class="min-w-0 rounded-card bg-card p-4 shadow-card" data-slot="zona-proximos">
-          <app-calendario-tableta-proximos />
-        </section>
-      </div>
+          <aside
+            data-tour="calendario-agenda"
+            class="min-w-0 rounded-card bg-card p-4 shadow-card"
+            data-slot="zona-agenda"
+            [attr.aria-label]="fachada.i18n.t('calendar.agenda.title')"
+          >
+            <app-calendario-tableta-agenda />
+          </aside>
+          <section class="min-w-0 rounded-card bg-card p-4 shadow-card" data-slot="zona-proximos">
+            <app-calendario-tableta-proximos />
+          </section>
+        </div>
+      } @else {
+        <fin-skeleton tipo="lista" [filas]="4" />
+      }
     </section>
   `,
 })
 export class CalendarTabletaComponent {
   protected readonly fachada = inject(CalendarFachada);
+  protected readonly agendaLista = signal(!this.fachada.cargandoAgenda());
+  constructor() {
+    effect(() => {
+      if (!this.fachada.cargandoAgenda()) this.agendaLista.set(true);
+    });
+  }
+
   protected readonly alturaDelMes = computed(() => {
     const vista = this.fachada.calendarView();
     if (this.fachada.horizontal()) return 'relative h-full min-h-0 overflow-y-auto';

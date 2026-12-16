@@ -24,7 +24,7 @@ import { AdminFachada, FiltroDeEstado } from '@pages/admin/admin.fachada';
       class="min-h-11 rounded-lg border border-border bg-card px-3 text-sm font-medium"
       [attr.aria-label]="i18n.t('admin.users.column.roles')"
       [value]="fachada.filtroRol()"
-      (change)="fachada.filtroRol.set($any($event.target).value)"
+      (change)="fachada.aplicarFiltroDeRol($any($event.target).value)"
     >
       <option value="">{{ i18n.t('admin.users.role.all') }}</option>
       @for (rol of fachada.rolesDisponibles(); track rol) {
@@ -35,7 +35,7 @@ import { AdminFachada, FiltroDeEstado } from '@pages/admin/admin.fachada';
       class="min-h-11 rounded-lg border border-border bg-card px-3 text-sm font-medium"
       [attr.aria-label]="i18n.t('admin.users.statusFilterAriaLabel')"
       [value]="fachada.filtroEstado()"
-      (change)="fachada.filtroEstado.set($any($event.target).value)"
+      (change)="fachada.aplicarFiltroDeEstado($any($event.target).value)"
     >
       @for (estado of estados; track estado.valor) {
         <option [value]="estado.valor">{{ i18n.t(estado.clave) }}</option>

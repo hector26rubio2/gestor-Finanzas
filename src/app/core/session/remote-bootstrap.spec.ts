@@ -74,12 +74,13 @@ describe('RemoteBootstrap', () => {
     const irAlInicio = vi.fn();
     TestBed.overrideProvider(IR_AL_INICIO, { useValue: irAlInicio });
     const arranque = montar(api);
+    vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/accounts?cuenta=origen#saldo');
     await arranque.initialize();
     actual = { ...session, organization: { ...session.organization, id: 'o2', name: 'Negocio' } };
 
     await arranque.pollSession();
 
-    expect(irAlInicio).toHaveBeenCalledOnce();
+    expect(irAlInicio).toHaveBeenCalledExactlyOnceWith('accounts');
     expect(TestBed.inject(AppStore).organization()?.id).toBe('o1');
   });
 

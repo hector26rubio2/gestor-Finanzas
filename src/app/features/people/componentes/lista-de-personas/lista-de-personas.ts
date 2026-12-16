@@ -10,7 +10,7 @@ import { PeopleFachada } from '../../people.fachada';
 @Component({
   selector: 'fin-personas-lista',
   imports: [AvatarInicialesComponent, ChipEstadoComponent, EmptyStateComponent, IconComponent, SegmentedComponent],
-  host: { class: 'grid min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-3', 'data-slot': 'lista-de-personas' },
+  host: { class: 'grid min-w-0 content-start gap-3', 'data-slot': 'lista-de-personas' },
   template: `
     <fin-segmented
       estilo="acento"
@@ -36,8 +36,10 @@ import { PeopleFachada } from '../../people.fachada';
               >
                 <fin-avatar [nombre]="persona.name" />
                 <span class="grid min-w-0 flex-1 justify-items-start gap-0.5">
-                  <strong class="max-w-full truncate text-sm">{{ persona.name }}</strong>
-                  <small class="max-w-full truncate text-xs text-muted-foreground">{{
+                  <strong class="max-w-full whitespace-normal [overflow-wrap:anywhere] text-sm">{{
+                    persona.name
+                  }}</strong>
+                  <small class="max-w-full whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{{
                     fachada.subtituloVisual(persona)
                   }}</small>
                   @if (fachada.conEstado(persona.id) && fachada.estadoVisual(persona.id).tono !== 'aviso') {
@@ -47,7 +49,7 @@ import { PeopleFachada } from '../../people.fachada';
                   }
                 </span>
                 <strong
-                  class="shrink-0 text-sm tabular-nums"
+                  class="min-w-0 max-w-[42%] text-end text-sm tabular-nums [overflow-wrap:anywhere]"
                   [class.text-muted-foreground]="fachada.sinSaldo(persona)"
                   >{{ fachada.importeVisual(persona) }}</strong
                 >
@@ -72,7 +74,7 @@ import { PeopleFachada } from '../../people.fachada';
         class="flex min-h-0 flex-col divide-y divide-border overflow-hidden rounded-card border border-border bg-card shadow-card"
       >
         @for (persona of fachada.personasVisibles(); track persona.id) {
-          <li class="flex min-h-16 flex-1 basis-16 [&>button]:h-full">
+          <li class="flex min-h-16">
             <button
               type="button"
               data-slot="fila-de-persona"
@@ -83,8 +85,10 @@ import { PeopleFachada } from '../../people.fachada';
             >
               <fin-avatar [nombre]="persona.name" />
               <span class="grid min-w-0 flex-1 justify-items-start gap-0.5">
-                <strong class="max-w-full truncate text-sm">{{ persona.name }}</strong>
-                <small class="max-w-full truncate text-xs text-muted-foreground">{{
+                <strong class="max-w-full whitespace-normal [overflow-wrap:anywhere] text-sm">{{
+                  persona.name
+                }}</strong>
+                <small class="max-w-full whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{{
                   fachada.detalleDeFila(persona)
                 }}</small>
                 @if (fachada.conEstado(persona.id)) {
@@ -93,7 +97,7 @@ import { PeopleFachada } from '../../people.fachada';
                   }}</fin-chip-estado>
                 }
               </span>
-              <span class="grid shrink-0 justify-items-end">
+              <span class="grid min-w-0 max-w-[45%] justify-items-end text-end [overflow-wrap:anywhere]">
                 <strong class="text-sm tabular-nums">{{ fachada.importeVisual(persona) }}</strong>
                 <small class="text-xs text-muted-foreground">{{ fachada.relacionVisual(persona) }}</small>
               </span>

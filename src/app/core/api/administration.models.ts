@@ -16,6 +16,7 @@ export interface ApiAuditFilter {
   actorUserId?: string;
   userId?: string;
   traceId?: string;
+  exactTrace?: 'true';
   entityId?: string;
   action?: string;
   entityType?: string;

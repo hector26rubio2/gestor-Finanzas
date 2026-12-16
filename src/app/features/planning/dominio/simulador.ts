@@ -89,6 +89,7 @@ export class SimuladorDePlanificacion {
     return movimientos
       ? {
           movimientos,
+          etiquetaSinConciliar: this.i18n.t('planning.sim.debt.unreconciled'),
           etiqueta: (concepto: number) => this.i18n.t(`card.bucket.${claveDeConcepto(concepto) ?? 'fees'}`),
         }
       : undefined;
@@ -122,18 +123,24 @@ export class SimuladorDePlanificacion {
   readonly metaAhorroInicial = signal(0);
   readonly metaFecha = linkedSignal(() => addMonthsToIso(this.hoy(), 12));
 
-  readonly valorInvertido = computed(() => sumBy(this.store.data().investments, (i) => i.value));
+  private readonly inversionesBase = computed(() =>
+    this.store.data().investments.filter((i) => i.currency === this.store.baseCurrency()),
+  );
+  readonly valorInvertido = computed(() => sumBy(this.inversionesBase(), (i) => i.value));
   readonly inversionInicial = linkedSignal(() => this.valorInvertido());
   readonly inversionAporte = signal(0);
-  readonly inversionTasa = linkedSignal(() =>
-    tasaPromedioDeInversiones(this.store.data().investments, RENDIMIENTO_SUPUESTO),
-  );
+  readonly inversionTasa = linkedSignal(() => tasaPromedioDeInversiones(this.inversionesBase(), RENDIMIENTO_SUPUESTO));
   readonly inversionFecha = linkedSignal(() => addMonthsToIso(this.hoy(), 60));
 
   readonly deudasDeHoy = computed<DeudaActual[]>(() =>
     this.deudasReales()
       .filter((d) => !this.excluidas().has(d.id))
-      .map((d) => ({ ...d, ...this.ajustes()[d.id] })),
+      .map((d) => {
+        const ajuste = this.ajustes()[d.id];
+        const cambiaCondiciones =
+          ajuste?.saldo !== undefined || ajuste?.tasaMensual !== undefined || ajuste?.cuotas !== undefined;
+        return { ...d, ...ajuste, ...(cambiaCondiciones ? { cuotaPactada: undefined } : {}) };
+      }),
   );
 
   readonly compra = computed<Deuda | null>(() =>
@@ -217,7 +224,7 @@ export class SimuladorDePlanificacion {
 
   readonly deudaTotal = computed(() =>
     sumBy(
-      this.deudasDelEscenario().filter((d) => !d.desdeMes),
+      this.deudasDelEscenario().filter((d) => d.saldoDesdeInicio || !d.desdeMes),
       (d) => d.saldo,
     ),
   );

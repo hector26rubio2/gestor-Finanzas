@@ -1,7 +1,7 @@
 export type AdminChange =
   | { kind: 'userActive'; userId: string; value: boolean }
   | { kind: 'userRoles'; userId: string; organizationId: string; roleIds: readonly string[] }
-  | { kind: 'userOrganization'; userId: string; organizationId: string }
+  | { kind: 'userOrganization'; userId: string; organizationId: string; roleId?: string; requiereRol?: boolean }
   | { kind: 'roleActive'; roleId: string; value: boolean }
   | { kind: 'flag'; key: string; organizationId: string | null; userId: string | null; value: boolean }
   | { kind: 'organizationActive'; organizationId: string; value: boolean }

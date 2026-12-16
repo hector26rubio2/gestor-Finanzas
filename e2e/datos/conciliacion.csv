@@ -1,0 +1,13 @@
+ref;date;kind;effect;flow;amount;currency;description;accountRef;categoryRef;cardRef;operationRef;installments
+a;2026-10-01;OpeningBalance;Neutral;Inflow;1000000;COP;Apertura;rio;;;;
+i1;2026-10-02;Income;Income;Inflow;2000000;COP;Nomina octubre;rio;sueldo;;;
+g1;2026-10-04;Expense;Expense;Outflow;200000;COP;Mercado octubre;rio;comida;;;
+g2;2026-10-06;Expense;Expense;Outflow;100000;COP;Agua octubre;rio;hogar;;;
+t1;2026-10-08;TransferOut;Neutral;Outflow;500000;COP;Traslado;rio;;;traslado;
+t2;2026-10-08;TransferIn;Neutral;Inflow;500000;COP;Traslado;lago;;;traslado;
+c;2026-10-09;CardPurchase;Expense;Outflow;400000;COP;Nevera;;hogar;sol;;4
+i2;2026-11-02;Income;Income;Inflow;1800000;COP;Nomina noviembre;rio;sueldo;;;
+p1;2026-11-08;TransferOut;Neutral;Outflow;100000;COP;Abono;rio;;;abono;
+p2;2026-11-08;CardPayment;Neutral;Inflow;100000;COP;Abono;;;sol;abono;
+g3;2026-11-12;Expense;Expense;Outflow;150000;COP;Mercado noviembre;lago;comida;;;
+g4;2026-11-14;Expense;Expense;Outflow;50000;COP;Agua noviembre;rio;hogar;;;

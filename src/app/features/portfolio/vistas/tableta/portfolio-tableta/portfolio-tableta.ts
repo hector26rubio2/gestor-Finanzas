@@ -32,7 +32,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
           data-slot="patrimonio-horizontal"
         >
           <div
-            class="relative -m-1 grid h-full min-h-0 min-w-0 auto-rows-max content-start gap-5 overflow-y-auto p-1"
+            class="relative grid h-full min-h-0 min-w-0 grid-cols-1 auto-rows-max content-start gap-5 overflow-y-auto p-1"
             data-slot="columna-resumen"
           >
             <ng-container [ngTemplateOutlet]="resumen" />
@@ -40,7 +40,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
             <app-patrimonio-tableta-costo-valor />
           </div>
           <div
-            class="relative -m-1 grid h-full min-h-0 min-w-0 auto-rows-max content-start gap-5 overflow-y-auto p-1"
+            class="relative grid h-full min-h-0 min-w-0 grid-cols-1 auto-rows-max content-start gap-5 overflow-y-auto p-1"
             data-slot="columna-activos"
           >
             <app-patrimonio-tableta-tabla
@@ -85,19 +85,21 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
         >
           <div data-slot="kpi-patrimonio-liquido">
             <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.available.label') }}</dt>
-            <dd class="truncate text-base font-bold tabular-nums">
+            <dd class="whitespace-normal [overflow-wrap:anywhere] text-base font-bold tabular-nums">
               {{ visible(fachada.dinero(fachada.patrimonioLiquido())) }}
             </dd>
           </div>
           <div>
             <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.investments.label') }}</dt>
-            <dd class="truncate text-base font-bold tabular-nums">
+            <dd class="whitespace-normal [overflow-wrap:anywhere] text-base font-bold tabular-nums">
               {{ visible(fachada.dinero(fachada.investmentValue())) }}
             </dd>
           </div>
           <div [class.col-span-2]="fachada.horizontal()">
             <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.gain.label') }}</dt>
-            <dd class="inline-flex max-w-full items-center gap-0.5 truncate text-base font-bold tabular-nums">
+            <dd
+              class="inline-flex max-w-full items-center gap-0.5 whitespace-normal [overflow-wrap:anywhere] text-base font-bold tabular-nums"
+            >
               <fin-icon [name]="fachada.gainIcon()" class="shrink-0 [--icon-size:14px]" />
               {{ visible(fachada.dinero(fachada.investmentGain())) }}
             </dd>
@@ -105,7 +107,9 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
         </dl>
         @if (fachada.otrasMonedasTexto(); as otras) {
           @if (!cifrasOcultas()) {
-            <p class="mt-2 truncate text-sm text-white/75" data-slot="otras-monedas">{{ otras }}</p>
+            <p class="mt-2 whitespace-normal [overflow-wrap:anywhere] text-sm text-white/75" data-slot="otras-monedas">
+              {{ otras }}
+            </p>
           }
         }
       </fin-tarjeta-destacada>

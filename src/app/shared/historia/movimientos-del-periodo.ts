@@ -102,6 +102,10 @@ export async function traerTodos(
   cancelar?: Subject<void>,
 ): Promise<{ movs: ApiMovement[]; completos: boolean }> {
   const movs: ApiMovement[] = [];
+  const ids = new Set<string>();
+  const cursores = new Set<string>();
+  let total: number | null = null;
+  let coherente = true;
   let cursor: string | undefined;
   for (let pagina = 1; pagina <= PAGINAS_MAXIMAS; pagina++) {
     const consulta = api.movements({
@@ -111,9 +115,27 @@ export async function traerTodos(
       filter: { range: { start: rango.start, end: rango.end } },
     });
     const respuesta = await firstValueFrom(cancelar ? consulta.pipe(takeUntil(cancelar)) : consulta);
-    movs.push(...respuesta.items);
-    if (!respuesta.hasNext) return { movs, completos: true };
-    cursor = respuesta.nextCursor ?? undefined;
+    if (typeof respuesta.total === 'number') {
+      if (total !== null && total !== respuesta.total) coherente = false;
+      total ??= respuesta.total;
+    }
+    for (const movimiento of respuesta.items) {
+      if (ids.has(movimiento.id)) {
+        coherente = false;
+        continue;
+      }
+      ids.add(movimiento.id);
+      movs.push(movimiento);
+    }
+    if (!respuesta.hasNext) {
+      return { movs, completos: coherente && (total === null || total === movs.length) };
+    }
+    const siguiente = respuesta.nextCursor ?? undefined;
+    if (!respuesta.items.length || (cursor && !siguiente) || (siguiente && cursores.has(siguiente))) {
+      return { movs, completos: false };
+    }
+    if (siguiente) cursores.add(siguiente);
+    cursor = siguiente;
   }
   return { movs, completos: false };
 }

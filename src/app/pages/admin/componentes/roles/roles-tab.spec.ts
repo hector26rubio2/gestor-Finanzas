@@ -1,5 +1,6 @@
 import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
+import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdministrationApi, ApiAdminRole, ApiAdminUser } from '@core/api';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
@@ -46,22 +47,31 @@ const persona = (id: string, roles: ApiAdminRole[]): ApiAdminUser => ({
 function montar() {
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'http://api.test' };
   const toast = { set: vi.fn() };
+  const adminRoles = vi.fn();
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
       ...ADMIN_STORE_PROVIDERS,
-      { provide: AdministrationApi, useValue: {} },
+      { provide: AdministrationApi, useValue: { adminRoles } },
       { provide: RemoteBootstrap, useValue: { pollSession: vi.fn() } },
-      { provide: AppStore, useValue: { runtime: { mode: 'api' }, toast, featureFlagsLoaded: () => false } },
+      {
+        provide: AppStore,
+        useValue: {
+          runtime: { mode: 'api' },
+          organization: () => ({ id: 'o1' }),
+          toast,
+          featureFlagsLoaded: () => false,
+        },
+      },
       { provide: CAPABILITIES, useValue: { allows: () => true } },
     ],
   });
   const store = TestBed.inject(AdminStore);
   const comandos = TestBed.inject(AdminCommands);
   const pestana = TestBed.createComponent(RolesTabComponent).componentInstance.f;
-  return { store, comandos, pestana, toast };
+  return { store, comandos, pestana, toast, adminRoles };
 }
 
 describe('Administración: roles', () => {
@@ -163,23 +173,32 @@ describe('Administración: roles', () => {
     expect(pestana.creating()).toBe(false);
   });
 
-  it('filtrar por organización pide la primera página de esa organización', () => {
-    const { store, pestana } = montar();
-    const cargar = vi.spyOn(store, 'cargarRoles').mockResolvedValue();
+  it('consulta la organizacion de cabecera y descarta una respuesta anterior fuera de orden', async () => {
+    const { store, adminRoles } = montar();
+    store.organizations.set([{ id: 'o1', name: 'Alfa' } as never, { id: 'o2', name: 'Beta' } as never]);
+    const anterior = new Subject<{ items: ApiAdminRole[]; page: number; total: number }>();
+    adminRoles
+      .mockReturnValueOnce(anterior)
+      .mockReturnValueOnce(of({ items: [rol('r2', { organizationId: 'o2' })], page: 1, total: 1 }));
 
-    pestana.filtrarPorOrganizacion('o2');
+    const consultaAnterior = store.cargarRoles(2);
+    store.organizacionId.set('o2');
+    await store.cargarRoles(1);
+    anterior.next({ items: [rol('r1')], page: 2, total: 6 });
+    await consultaAnterior;
 
-    expect(cargar).toHaveBeenCalledWith(1, 'o2');
+    expect(adminRoles.mock.calls).toEqual([
+      [2, store.rolesSize, 'o1'],
+      [1, store.rolesSize, 'o2'],
+    ]);
+    expect(store.roles().map((r) => r.id)).toEqual(['r2']);
+    expect(store.rolesPage()).toBe(1);
+    expect(store.rolesTotal()).toBe(1);
   });
 
-  it('las opciones del filtro empiezan por todas las organizaciones', () => {
-    const { store, pestana } = montar();
-    store.organizations.set([{ id: 'o1', name: 'Alfa', isDefault: false } as never]);
-
-    const opciones = pestana.opcionesDeOrganizacion();
-
-    expect(opciones[0].value).toBe('');
-    expect(opciones.map((o) => o.value)).toEqual(['', 'o1']);
+  it('la tabla no agrega un segundo filtro de organizacion', () => {
+    const { pestana } = montar();
+    expect(pestana.columns().find((col) => col.key === 'organization')?.facet).toBeUndefined();
   });
 
   it('la fila móvil muestra la organización para distinguir roles homónimos', () => {

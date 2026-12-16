@@ -4,6 +4,7 @@ import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon';
 import { SegmentedComponent } from '@ui/segmented';
 import { SkeletonComponent } from '@ui/skeleton';
+import { ErrorDeReporteComponent } from '../../../componentes/error-de-reporte';
 import { ReportsFachada } from '../../../reports.fachada';
 import { IndicadoresDeReportesComponent } from '../../../componentes/indicadores-de-reportes/indicadores-de-reportes';
 import { PestanasDeReportesComponent } from '../../../componentes/pestanas-de-reportes/pestanas-de-reportes';
@@ -17,6 +18,7 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
     IconComponent,
     SegmentedComponent,
     SkeletonComponent,
+    ErrorDeReporteComponent,
     IndicadoresDeReportesComponent,
     PestanasDeReportesComponent,
     ReporteComponent,
@@ -56,10 +58,17 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
     </div>
     <div class="relative grid min-h-0 flex-1 content-start gap-4 overflow-y-auto" data-slot="lienzo-de-reportes">
       @if (f.seccion() === 'summary') {
-        @if (f.cargando() && !f.reportMovements().length) {
+        @if (f.errorDeCarga()) {
+          <fin-error-de-reporte (reintentar)="f.reintentar()" />
+        } @else if (f.cargando()) {
           <fin-skeleton tipo="kpi" [filas]="4" />
           <fin-skeleton tipo="grafica" />
         } @else {
+          @if (f.parcial()) {
+            <p role="status" class="rounded-lg border border-border bg-muted p-3 font-semibold">
+              {{ i18n.t('reports.partialWarning') }}
+            </p>
+          }
           <fin-indicadores-de-reportes [columnas]="4" />
           <div class="grid items-start gap-4 grid-cols-2" data-slot="rejilla-de-reportes">
             @for (clave of f.reportesVisibles(); track clave) {

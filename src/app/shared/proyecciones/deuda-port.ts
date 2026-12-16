@@ -1,8 +1,9 @@
 import type { ApiObligation } from '@core/api';
+import { cuotasCubiertas } from '@core/compromisos';
 import type { Account, Movement, Person } from '@core/state';
 import { CARD_BUCKET, PRIORIDAD_EN_DOLARES, PRIORIDAD_EN_PESOS, completarPrioridad } from '@core/api';
 import { cuotaFija, enPorcentaje, mensualDesdeAnual } from '@core/utils/tasas';
-import { isForeignCurrency, sumBy } from '@core/utils';
+import { isForeignCurrency, sumBy, addMonthsToIso } from '@core/utils';
 import type { Deuda } from './amortizacion';
 import { type CompraPendiente, comprasPendientes, ordenDeAbono, saldosPorConcepto } from '@shared/tarjetas/extracto';
 
@@ -15,6 +16,7 @@ export interface DeudaActual extends Deuda {
 }
 
 export interface TarjetasPorConcepto {
+  readonly etiquetaSinConciliar?: string;
   readonly movimientos: readonly Movement[];
   readonly etiqueta: (concepto: number) => string;
 }
@@ -46,10 +48,21 @@ export function saldoTrasCuotas(capital: number, tasaMensual: number, cuotas: nu
 const tasaMensualDeTarjeta = (tarjeta: Account): number =>
   tarjeta.annualRate != null ? mensualDesdeAnual(tarjeta.annualRate) : TASA_MENSUAL_SUPUESTA_TARJETA;
 
+const prioridadDeTarjeta = (tarjeta: Account) =>
+  ordenDeAbono(
+    isForeignCurrency(tarjeta.currency)
+      ? completarPrioridad(tarjeta.foreignPaymentPriority, PRIORIDAD_EN_DOLARES)
+      : completarPrioridad(tarjeta.paymentPriority, PRIORIDAD_EN_PESOS),
+    tarjeta.applyPaymentPriority !== false,
+  );
+
 const cuotasRestantesDeTarjeta = (tarjeta: Account, movimientos: readonly Movement[]): number => {
-  const restantes = movimientos
-    .filter((m) => m.accountId === tarjeta.id && m.installmentTotal && m.installmentTotal > 1)
-    .map((m) => (m.installmentTotal ?? 0) - (m.paidInstallments ?? (m.installmentCurrent ?? 1) - 1));
+  const compras = comprasPendientes(
+    movimientos.filter((m) => m.accountId === tarjeta.id),
+    prioridadDeTarjeta(tarjeta),
+    'confirmado',
+  );
+  const restantes = compras.map((c) => c.cuotas - c.cuotaActual + 1);
   return restantes.length ? Math.max(1, ...restantes) : CUOTAS_SUPUESTAS;
 };
 
@@ -67,6 +80,13 @@ export function DeudaDeObligaciones(fuente: PuertaDeObligaciones): DeudaActual[]
       const tasa = vigente && vigente.kind !== SIN_INTERES ? Number(vigente.rate.rate) * 100 : 0;
       const tasaMensual = vigente?.period === PERIODO_MENSUAL ? redondear(tasa * 100) / 100 : mensualDesdeAnual(tasa);
       const capital = Number(o.totalOutstanding.amount);
+      const cronograma = o.terms?.capitalSchedule;
+      const cubiertas = cronograma ? cuotasCubiertas(o) : 0;
+      const restantesConfirmadas = cronograma ? Math.max(1, cronograma.plan.remainingPayments - cubiertas) : null;
+      const siguiente = cronograma ? addMonthsToIso(cronograma.firstPayment, cubiertas) : null;
+      const desdeMes = siguiente
+        ? Math.max(0, diferenciaDeMeses(hoy.slice(0, 7) + '-01', siguiente.slice(0, 7) + '-01'))
+        : 0;
       const plazo = o.dueOn ? Math.max(1, diferenciaDeMeses(o.openedOn, o.dueOn)) : null;
       const pagadas = plazo ? Math.min(plazo, Math.max(0, diferenciaDeMeses(o.openedOn, hoy))) : 0;
       return {
@@ -76,13 +96,23 @@ export function DeudaDeObligaciones(fuente: PuertaDeObligaciones): DeudaActual[]
         saldo: capital,
         tasaMensual,
         tasaConocida: Boolean(vigente),
-        cuotas: plazo ? Math.max(1, plazo - pagadas) : CUOTAS_SUPUESTAS,
+        cuotas: restantesConfirmadas ?? (plazo ? Math.max(1, plazo - pagadas) : CUOTAS_SUPUESTAS),
+        ...(cronograma
+          ? {
+              desdeMes,
+              saldoDesdeInicio: true,
+              cuotaPactada: Number(
+                (restantesConfirmadas === 1 ? cronograma.plan.lastPayment : cronograma.plan.regularPayment).amount,
+              ),
+            }
+          : {}),
       };
     })
     .filter((d) => d.saldo > 0);
 }
 
 export interface PuertaDeTarjeta {
+  readonly etiquetaSinConciliar?: string;
   readonly tarjeta: Account;
   readonly saldoTotal: number;
   readonly movimientos: readonly Movement[];
@@ -90,15 +120,13 @@ export interface PuertaDeTarjeta {
 }
 
 export function DeudaDeTarjetas(fuente: PuertaDeTarjeta): DeudaActual[] {
-  const { tarjeta, saldoTotal, movimientos, etiqueta } = fuente;
+  const { tarjeta, saldoTotal, movimientos, etiqueta, etiquetaSinConciliar = 'Saldo sin conciliar' } = fuente;
   const tasaTarjeta = tasaMensualDeTarjeta(tarjeta);
-  const prioridadConfigurada = isForeignCurrency(tarjeta.currency)
-    ? completarPrioridad(tarjeta.foreignPaymentPriority, PRIORIDAD_EN_DOLARES)
-    : completarPrioridad(tarjeta.paymentPriority, PRIORIDAD_EN_PESOS);
-  const prioridad = ordenDeAbono(prioridadConfigurada, tarjeta.applyPaymentPriority !== false);
+  const prioridad = prioridadDeTarjeta(tarjeta);
   const compras = comprasPendientes(
     movimientos.filter((m) => m.accountId === tarjeta.id),
     prioridad,
+    'confirmado',
   );
   const saldos = saldosPorConcepto(compras, prioridad);
   const pendiente = sumBy(saldos, (s) => s.saldo);
@@ -133,7 +161,7 @@ export function DeudaDeTarjetas(fuente: PuertaDeTarjeta): DeudaActual[] {
   if (resto > 1)
     deudas.push({
       id: `tarjeta:${tarjeta.id}:${CARD_BUCKET.fees}`,
-      nombre: `${tarjeta.name} · ${etiqueta(CARD_BUCKET.fees)}`,
+      nombre: `${tarjeta.name} · ${etiquetaSinConciliar}`,
       tipo: 'tarjeta',
       saldo: resto,
       tasaMensual: tasaTarjeta,

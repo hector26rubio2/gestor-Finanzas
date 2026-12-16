@@ -68,7 +68,10 @@ function montar(permite: (c: string) => boolean = () => true) {
       ...ADMIN_STORE_PROVIDERS,
       { provide: AdministrationApi, useValue: api },
       { provide: RemoteBootstrap, useValue: { pollSession } },
-      { provide: AppStore, useValue: { runtime: { mode: 'api' }, toast, currencyCatalog: () => [] } },
+      {
+        provide: AppStore,
+        useValue: { runtime: { mode: 'api' }, organization: () => null, toast, currencyCatalog: () => [] },
+      },
       { provide: CAPABILITIES, useValue: { allows: permite } },
     ],
   });

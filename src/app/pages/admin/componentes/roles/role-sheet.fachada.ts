@@ -33,6 +33,11 @@ export class RoleSheetFachada {
   readonly puedeEliminar = computed(() => this.caps.allows(P.administracion.roles.eliminar));
 
   readonly isChecked = (code: string): boolean => this.permissions().includes(code);
+  readonly cambioPermiso = (code: string): boolean =>
+    this.isChecked(code) !== !!this.role()?.permissions.includes(code);
+  readonly edicionPermitida = computed(() =>
+    this.role() ? this.puedeEditar() : this.caps.allows(P.administracion.roles.crear),
+  );
 
   abrir(role: ApiAdminRole | null, creating: boolean): void {
     this.role.set(role);
@@ -40,7 +45,7 @@ export class RoleSheetFachada {
     untracked(() => {
       this.name.set(role?.name ?? '');
       this.description.set(role?.description ?? '');
-      this.organizationId.set(role?.organizationId ?? this.store.organizations()[0]?.id ?? '');
+      this.organizationId.set(role?.organizationId ?? this.store.organizacionActual()?.id ?? '');
       this.permissions.set(role?.permissions ?? []);
       if (!role && !creating) this.saving.set(false);
     });
@@ -69,7 +74,7 @@ export class RoleSheetFachada {
   }
 
   async guardar(): Promise<boolean> {
-    if (!this.name().trim()) return false;
+    if (!this.edicionPermitida() || !this.name().trim()) return false;
     if (!this.organizationId()) {
       this.app.toast.set(this.i18n.t('admin.toast.selectOrganization'));
       return false;
@@ -80,7 +85,7 @@ export class RoleSheetFachada {
         organizationId: this.organizationId(),
         name: this.name(),
         description: this.description(),
-        capabilities: this.role()?.capabilities ?? [],
+        capabilities: [],
         permissions: this.permissions(),
       });
       return true;

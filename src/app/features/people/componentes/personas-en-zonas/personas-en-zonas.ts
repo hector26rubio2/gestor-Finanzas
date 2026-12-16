@@ -37,7 +37,7 @@ import { PersonasListaComponent } from '../lista-de-personas/lista-de-personas';
         data-tour="personas-tabla"
       >
         <fin-personas-lista
-          class="min-h-full flex-1"
+          class="shrink-0"
           [seleccionadaId]="fachada.personaElegidaId()"
           (elegir)="fachada.elegir($event.id)"
         />
@@ -62,7 +62,7 @@ import { PersonasListaComponent } from '../lista-de-personas/lista-de-personas';
             <div class="min-h-0 overflow-y-auto" data-slot="deudas-de-persona">
               <fin-persona-historial />
             </div>
-            <fin-persona-abonos class="min-h-40 flex-1" />
+            <fin-persona-abonos class="min-h-40 max-h-[50%]" />
           } @else {
             <p
               class="rounded-card border border-border bg-card p-6 text-center text-sm text-muted-foreground shadow-card"

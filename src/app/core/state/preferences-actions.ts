@@ -42,18 +42,41 @@ export class PreferencesActions {
   }
 
   usarTemaPropio(tema: TemaPropio): void {
-    const base = esColorOscuro(tema.background) ? 'dark' : 'light';
-    this.store.preferences.update((p) => ({
-      ...p,
+    this.aplicarTemaPropio(this.conTemaPropio(tema));
+    this.guardarPreferenciasEnSegundoPlano();
+  }
+
+  async guardarTemaPropio(tema: TemaPropio): Promise<void> {
+    const usuario = this.store.user();
+    if (!usuario?.capabilities.includes(P.preferencias.tema.editar)) return;
+    const anteriores = this.store.preferences();
+    const nuevas = this.conTemaPropio(tema);
+    try {
+      await this.persistPreferences(nuevas);
+    } catch {
+      if (this.store.user()?.id === usuario.id) this.store.toast.set(this.i18n.t('preferences.saveError'));
+      return;
+    }
+    if (this.store.user()?.id !== usuario.id || this.store.preferences() !== anteriores) return;
+    this.aplicarTemaPropio(nuevas);
+    this.store.toast.set(this.i18n.t('preferences.themeSavedLog', { name: tema.name }));
+  }
+
+  private conTemaPropio(tema: TemaPropio): Preferences {
+    return {
+      ...this.store.preferences(),
       ...tema,
       accent: tema.primary,
-      theme: base,
+      theme: esColorOscuro(tema.background) ? 'dark' : 'light',
       custom: true,
       customSaved: tema,
-    }));
-    aplicarTemaBase(base);
-    aplicarPaleta({ ...tema, accent: tema.primary, custom: true });
-    this.guardarPreferenciasEnSegundoPlano();
+    };
+  }
+
+  private aplicarTemaPropio(preferencias: Preferences): void {
+    this.store.preferences.set(preferencias);
+    aplicarTemaBase(preferencias.theme);
+    aplicarPaleta(preferencias);
   }
 
   borrarTemaPropio(): void {
@@ -74,8 +97,7 @@ export class PreferencesActions {
     );
   }
 
-  async persistPreferences() {
-    const value = this.store.preferences();
+  async persistPreferences(value = this.store.preferences()) {
     const puedeTemaPropio = !!this.store.user()?.capabilities.includes(P.preferencias.tema.editar);
     await firstValueFrom(
       this.injector.get(FinanceApiClient).updatePreferences({

@@ -1,4 +1,6 @@
 import { Component, inject } from '@angular/core';
+import { SkeletonComponent } from '@ui/skeleton';
+import { ErrorDeReporteComponent } from '../error-de-reporte';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { VistasGuardadasComponent } from '@shared/vistas-guardadas';
@@ -10,6 +12,8 @@ import { VistasDelExploradorTabletaComponent } from '../vistas-del-explorador-ta
 @Component({
   selector: 'app-explorador-tableta',
   imports: [
+    SkeletonComponent,
+    ErrorDeReporteComponent,
     FiltrosDelExploradorTabletaComponent,
     HlmButton,
     HlmPopoverImports,

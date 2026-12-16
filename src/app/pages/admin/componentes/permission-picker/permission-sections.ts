@@ -41,6 +41,9 @@ export const RESOURCE_FEATURE: Readonly<Record<string, string>> = {
               <small class="text-xs text-muted-foreground">{{
                 i18n.t('admin.permissions.section.count', { selected: countIn(group), total: group.items.length })
               }}</small>
+              @if (alterado(group)) {
+                <small class="text-xs text-muted-foreground">{{ i18n.t('admin.common.unsaved') }}</small>
+              }
             </span>
           </header>
           @if (enabled(group)) {
@@ -75,6 +78,17 @@ export class PermissionSectionsComponent {
   readonly checked = input.required<(code: string) => boolean>();
   readonly changed = input<(code: string) => boolean>(() => false);
   readonly organizationId = input<string | null>(null);
+  readonly borrador = input<string | null>(null);
+  private borradorSuspendido = new Map<string, readonly PermissionGroup['items'][number][]>();
+  private contextoSuspendido = '';
+
+  private sincronizarContexto(): void {
+    const contexto = JSON.stringify([this.borrador(), this.organizationId()]);
+    if (contexto !== this.contextoSuspendido) {
+      this.contextoSuspendido = contexto;
+      this.borradorSuspendido.clear();
+    }
+  }
   readonly disabled = input(false);
   readonly showLevel = input(false);
   readonly toggled = output<string>();
@@ -94,6 +108,7 @@ export class PermissionSectionsComponent {
 
   constructor() {
     effect(() => {
+      this.sincronizarContexto();
       const organizationId = this.organizationId();
       if (organizationId) untracked(() => this.fachada.cargarDe(organizationId));
     });
@@ -108,8 +123,23 @@ export class PermissionSectionsComponent {
     return this.countIn(group) > 0;
   }
 
+  alterado(group: PermissionGroup): boolean {
+    return group.items.some((permiso) => this.changed()(permiso.code));
+  }
+
   setEnabled(group: PermissionGroup, on: boolean): void {
+    this.sincronizarContexto();
     if (on) {
+      const previos = this.borradorSuspendido.get(group.name);
+      if (previos?.length) {
+        this.borradorSuspendido.delete(group.name);
+        const vigentes = new Set(group.items.map((p) => p.code));
+        const items = previos.filter((p) => vigentes.has(p.code));
+        if (items.length) {
+          this.bulkChange.emit({ items, value: true });
+          return;
+        }
+      }
       const base =
         group.items.find((p) => p.code === group.name + '.ver') ??
         group.items.find((permission) => permission.action === 1) ??
@@ -117,6 +147,10 @@ export class PermissionSectionsComponent {
       if (base && this.countIn(group) === 0) this.toggled.emit(base.code);
       return;
     }
-    if (this.countIn(group) > 0) this.bulkChange.emit({ items: group.items, value: false });
+    const elegidos = group.items.filter((p) => this.checked()(p.code));
+    if (elegidos.length) {
+      this.borradorSuspendido.set(group.name, elegidos);
+      this.bulkChange.emit({ items: group.items, value: false });
+    }
   }
 }

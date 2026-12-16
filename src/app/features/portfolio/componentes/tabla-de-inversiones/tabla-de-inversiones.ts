@@ -16,9 +16,9 @@ import { PortfolioFachada } from '../../portfolio.fachada';
     TableZoneComponent,
     ZonaDeCargaComponent,
   ],
-  host: { class: 'flex min-h-0 min-w-0 flex-1 flex-col overflow-x-auto', 'data-slot': 'tabla-de-inversiones' },
+  host: { class: 'flex min-w-0 shrink-0 flex-col', 'data-slot': 'tabla-de-inversiones' },
   template: `
-    <fin-table-zone data-tour="inversiones-tabla" class="min-h-[360px]">
+    <fin-table-zone data-tour="inversiones-tabla">
       <fin-zona-de-carga
         class="flex min-w-0 flex-1 flex-col"
         tipo="tabla"
@@ -41,16 +41,29 @@ import { PortfolioFachada } from '../../portfolio.fachada';
                 <fin-icon name="trendUp" class="[--icon-size:16px]" />
               </span>
               <span class="grid min-w-0 leading-tight">
-                <strong class="truncate text-sm" [attr.title]="row.name">{{ row.name }}</strong>
-                <small class="truncate text-xs text-muted-foreground" [attr.title]="row.type">{{ row.type }}</small>
+                <strong class="whitespace-normal [overflow-wrap:anywhere] text-sm" [attr.title]="row.name">{{
+                  row.name
+                }}</strong>
+                <small
+                  class="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground"
+                  [attr.title]="row.type"
+                  >{{ row.type }}</small
+                >
               </span>
             </span>
           </ng-template>
           <ng-template finCell="cost" let-row>
-            <span class="block truncate text-end tabular-nums" [attr.title]="row.cost">{{ row.cost }}</span>
+            <span
+              class="block whitespace-normal [overflow-wrap:anywhere] text-end tabular-nums"
+              [attr.title]="row.cost"
+              >{{ row.cost }}</span
+            >
           </ng-template>
           <ng-template finCell="value" let-row>
-            <span class="block truncate text-end font-semibold tabular-nums" [attr.title]="row.value">
+            <span
+              class="block whitespace-normal [overflow-wrap:anywhere] text-end font-semibold tabular-nums"
+              [attr.title]="row.value"
+            >
               @if (row.sinValoracion) {
                 <span class="underline decoration-dotted" [attr.title]="fachada.i18n.t('portfolio.value.noValuation')"
                   >{{ row.value }} *</span
@@ -62,7 +75,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
           </ng-template>
           <ng-template finCell="return" let-row>
             <strong
-              class="block truncate text-end tabular-nums"
+              class="block whitespace-normal [overflow-wrap:anywhere] text-end tabular-nums"
               [class.text-success]="row.ganancia > 0"
               [class.text-destructive]="row.ganancia < 0"
               >{{ row.return }}</strong
@@ -74,7 +87,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
               variant="outline"
               size="sm"
               type="button"
-              class="h-8"
+              class="h-auto min-h-8 max-w-full whitespace-normal"
               data-slot="editar-inversion"
               (click)="$event.stopPropagation(); fachada.editar(row.id)"
             >

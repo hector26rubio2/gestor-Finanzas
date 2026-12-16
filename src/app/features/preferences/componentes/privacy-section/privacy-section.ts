@@ -30,6 +30,7 @@ export class PrivacySectionComponent {
   readonly typedEmail = signal('');
   readonly errorMessage = signal('');
   readonly accountEmail = this.fachada.correoDeLaCuenta;
+  readonly puedeEliminarCuenta = this.fachada.puedeEliminarCuenta;
   readonly confirmationMatches = computed(
     () => this.accountEmail() !== '' && this.typedEmail().trim().toLowerCase() === this.accountEmail().toLowerCase(),
   );
@@ -48,6 +49,7 @@ export class PrivacySectionComponent {
   }
 
   openDialog(): void {
+    if (!this.puedeEliminarCuenta()) return;
     this.typedEmail.set('');
     this.errorMessage.set('');
     this.dialogOpen.set(true);
@@ -62,7 +64,7 @@ export class PrivacySectionComponent {
   }
 
   async deleteAccount(context: { close: () => void }): Promise<void> {
-    if (!this.confirmationMatches() || this.deleting()) return;
+    if (!this.puedeEliminarCuenta() || !this.confirmationMatches() || this.deleting()) return;
     this.deleting.set(true);
     this.errorMessage.set('');
     try {

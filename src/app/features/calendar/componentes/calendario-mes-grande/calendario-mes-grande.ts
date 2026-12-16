@@ -24,7 +24,7 @@ import { CalendarFachada } from '../../calendar.fachada';
             hlmBtn
             variant="ghost"
             data-slot="calendar-day"
-            class="@container flex h-auto min-h-[74px] min-w-0 flex-col items-start justify-start gap-0 rounded-none border-e border-b border-border bg-card p-[7px] text-start font-normal whitespace-normal text-foreground"
+            class="@container flex h-auto min-h-[74px] min-w-0 flex-col items-start justify-start gap-0 rounded-none border-e border-b border-border bg-card p-1 text-start font-normal whitespace-normal text-foreground"
             [class.bg-accent]="day.iso === fachada.fechaElegida()"
             [class.text-muted-foreground]="!day.current"
             [attr.aria-pressed]="day.iso === fachada.fechaElegida()"
@@ -55,24 +55,24 @@ import { CalendarFachada } from '../../calendar.fachada';
             @for (fecha of fachada.tarjetasDelDia(day.iso); track fecha.tarjetaId + fecha.tipo) {
               <span
                 data-slot="calendar-card-mark"
-                class="mt-[5px] block w-full shrink-0 text-xs font-medium break-words @max-[4rem]:size-2 @max-[4rem]:rounded-sm @max-[4rem]:bg-current"
+                class="mt-0.5 block w-full shrink-0 text-xs font-medium break-words @max-[4rem]:size-2 @max-[4rem]:rounded-sm @max-[4rem]:bg-current"
                 [class.text-warning]="day.iso !== fachada.fechaElegida()"
                 [class.text-foreground]="day.iso === fachada.fechaElegida()"
                 [attr.title]="fachada.etiquetaDeTarjeta(fecha)"
-                ><span class="block @max-[4rem]:sr-only">{{ fachada.etiquetaDeTarjeta(fecha) }}</span></span
+                ><span class="block truncate @max-[4rem]:sr-only">{{ fachada.etiquetaDeTarjeta(fecha) }}</span></span
               >
             }
             @for (m of fachada.movimientosDe(day.iso).slice(0, 2); track m.id) {
               <span
                 data-slot="calendar-movement"
-                class="mt-[5px] block w-full shrink-0 text-xs break-words @max-[4rem]:size-2 @max-[4rem]:rounded-full @max-[4rem]:bg-current"
+                class="mt-0.5 block w-full shrink-0 text-xs break-words @max-[4rem]:size-2 @max-[4rem]:rounded-full @max-[4rem]:bg-current"
                 [class]="claseDeFlujo(m)"
                 [attr.title]="m.description"
-                ><span class="block @max-[4rem]:sr-only">{{ m.description }}</span></span
+                ><span class="block truncate @max-[4rem]:sr-only">{{ m.description }}</span></span
               >
             }
             @if (fachada.movimientosDe(day.iso).length > 2) {
-              <em class="mt-[5px] block w-full shrink-0 text-xs break-words text-primary not-italic">{{
+              <em class="mt-0.5 block w-full shrink-0 text-xs break-words text-primary not-italic">{{
                 fachada.i18n.t('calendar.day.more', { count: fachada.movimientosDe(day.iso).length - 2 })
               }}</em>
             }

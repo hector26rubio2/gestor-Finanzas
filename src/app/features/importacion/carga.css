@@ -160,7 +160,7 @@ figcaption {
 .pista {
   height: 0.8rem;
   background: var(--line);
-  border-radius: 0.4rem;
+  border-radius: calc(var(--radius) * 0.8);
   overflow: hidden;
 }
 .pista > div {
@@ -184,7 +184,7 @@ figcaption {
   }
 }
 @media (min-width: 760px) {
-  aside {
+  aside:not([data-tour='carga-fin']) {
     position: sticky;
     top: 0;
     max-height: calc(100dvh - 8rem);

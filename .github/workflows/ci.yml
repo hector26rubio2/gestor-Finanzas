@@ -39,6 +39,9 @@ jobs:
           pnpm api:tipos
           git diff --exit-code -- src/app/core/api/generado
 
+      - name: TypeScript E2E
+        run: pnpm typecheck:e2e
+
       - name: Lint
         run: pnpm lint
 

@@ -36,6 +36,7 @@ const TONO_DE_ESTADO: Readonly<Record<Compromiso['estado'], TonoDeEstado>> = {
   pendiente: 'aviso',
   programado: 'info',
   pagado: 'exito',
+  'sin-confirmar': 'neutro',
 };
 
 @Injectable({ providedIn: 'root' })

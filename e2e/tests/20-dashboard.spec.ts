@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { nombresDeMedidas } from '../support/datos-de-medidas';
 import {
   apiUrl,
   archivoSemilla,
@@ -241,9 +242,14 @@ test.describe('Tablero: periodo, filtros y cifras', () => {
     await expect.poll(() => numeroDeKpi(page, 'Gastos')).toBe(total.gastos);
     await expect.poll(() => numeroDeKpi(page, 'Movimientos')).toBe(todos.length);
 
-    const cuentasDeAhorro = todos.filter((m) => m.linkNames.account?.name === nombres.ahorros);
+    // El recorrido de medidas crea otra cuenta de tipo 3 en la misma base.
+    const principal = todos.filter((m) => m.linkNames.account?.name === nombres.ahorros);
+    const vivienda = todos.filter((m) => m.linkNames.account?.name === nombresDeMedidas.cuentaLarga);
+    expect(principal.length).toBeGreaterThan(0);
+    const cuentasDeAhorro = [...principal, ...vivienda];
     await aplicarFiltro(page, 'tipo', /Cuentas? de ahorro|Ahorro/i);
     const porTipo = totalesDe(cuentasDeAhorro);
+    expect(porTipo.gastos).toBe(totalesDe(principal).gastos + totalesDe(vivienda).gastos);
     await expect.poll(() => numeroDeKpi(page, 'Gastos')).toBe(porTipo.gastos);
     await expect.poll(() => numeroDeKpi(page, 'Ingresos')).toBe(porTipo.ingresos);
     await expect(page).toHaveURL(/tipo=savings/);

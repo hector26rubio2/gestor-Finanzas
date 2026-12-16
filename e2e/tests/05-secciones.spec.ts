@@ -95,7 +95,14 @@ test.describe('Secciones', () => {
       'líneas del día cortadas',
     ).toEqual([]);
     await dia.click();
-    await expect(page.getByText(/Agenda del|Detalle del movimiento/).first()).toBeVisible();
+    await expect(dia).toHaveAttribute('aria-pressed', 'true');
+    const ficha = page.locator('[data-slot=movimientos-del-dia]');
+    const inspectorDia = page.locator('app-inspector-dia');
+    await expect(ficha).toBeVisible();
+    await expect(inspectorDia).toHaveCount(0);
+    await ficha.getByRole('button').first().click();
+    await expect(page.getByText(/Detalle del movimiento/).first()).toBeVisible();
+    await expect(inspectorDia).toHaveCount(0);
   });
 
   test('PER-01 personas muestra la moneda del saldo y el detalle de deudas con cuotas', async ({
@@ -119,8 +126,9 @@ test.describe('Secciones', () => {
       .first();
     await expect(fila.locator('strong').last()).toContainText('COP');
     await fila.click();
-    const deuda = page.getByRole('article').filter({ hasText: 'N.º de cuota' }).first();
+    const deuda = page.locator('[data-slot=historial-de-persona] article').filter({ hasText: 'N.º de cuota' }).first();
     await expect(deuda.getByText('N.º de cuota', { exact: true })).toBeVisible();
+    await expect(deuda.locator('[data-tour=deuda-columna-numero] + dd')).toHaveText(/\d/);
     await expect(deuda.locator('strong').last()).toHaveText(/\d/);
   });
 

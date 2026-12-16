@@ -15,9 +15,13 @@
 <app-filtros-del-explorador-movil />
 } @else {
 <app-filtros-del-explorador />
-}
+} @if (e.errorDeCarga()) {
+<fin-error-de-reporte (reintentar)="e.reintentar()" />
+} @else if (e.cargando()) {
+<fin-skeleton tipo="grafica" />
+} @else {
 <app-tarjetas-del-explorador />
-} @if (e.editando() !== undefined) {
+} } @if (e.editando() !== undefined) {
 <fin-editor-de-vista
   [vista]="e.editando() ?? null"
   [movimientos]="e.movimientos()"

@@ -114,6 +114,9 @@ export class DatosDelTablero {
 
   private readonly delPeriodo = crearMovimientosDelPeriodo(computed(() => this.periodo.range()));
   readonly cargandoPeriodo = this.delPeriodo.cargando;
+  readonly periodoParcial = computed(
+    () => this.store.remoteState() === 'ready' && !this.cargandoPeriodo() && !this.delPeriodo.completos(),
+  );
   readonly base = computed(() =>
     this.delPeriodo.movimientos().filter((m) => {
       const a = this.store.account(m.accountId);

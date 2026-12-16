@@ -4,7 +4,6 @@ import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES, FEATURES } from '@core/state';
 import { TableColumn } from '@ui/data-table';
-import { UiOption } from '@ui/select';
 import { AdminStore } from '@pages/admin/admin.store';
 import { FilaMovilAdmin } from '@pages/admin/componentes/panel/admin-lista-movil';
 import { AdminCommands } from '@pages/admin/stores/admin-commands';
@@ -23,10 +22,8 @@ export class RolesFachada {
   readonly editing = signal<ApiAdminRole | null>(null);
   readonly creating = signal(false);
   readonly deleting = signal<ApiAdminRole | null>(null);
-  readonly hojaDeFiltros = signal(false);
 
   readonly cargando = this.store.loading;
-  readonly filtroDeOrganizacion = this.store.rolesOrganizationFilter;
   readonly total = this.store.rolesTotal;
   readonly page = this.store.rolesPage;
   readonly pageSize = this.store.rolesSize;
@@ -42,16 +39,11 @@ export class RolesFachada {
       this.permisos.catalog().length > 0,
   );
 
-  readonly opcionesDeOrganizacion = computed<readonly UiOption[]>(() => [
-    { value: '', label: this.i18n.t('admin.roles.filter.all') },
-    ...this.store.organizations().map((org) => ({ value: org.id, label: org.name })),
-  ]);
-
   readonly resumen = computed(() => this.i18n.t('admin.roles.countLabel', { count: this.store.rolesTotal() }));
 
   readonly columns = computed<TableColumn[]>(() => [
     { key: 'role', label: this.i18n.t('admin.roles.column.role') },
-    { key: 'organization', label: this.i18n.t('admin.roles.drawer.organizationLabel'), facet: true },
+    { key: 'organization', label: this.i18n.t('admin.roles.drawer.organizationLabel') },
     { key: 'members', label: this.i18n.t('admin.roles.column.members') },
     { key: 'permissions', label: this.i18n.t('admin.roles.column.permissions'), sortKey: 'permissionCount' },
     { key: 'active', label: this.i18n.t('admin.roles.column.active'), facet: true },
@@ -98,10 +90,6 @@ export class RolesFachada {
 
   cargarPagina(page: number): void {
     void this.store.cargarRoles(page);
-  }
-
-  filtrarPorOrganizacion(organizationId: string): void {
-    void this.store.cargarRoles(1, organizationId);
   }
 
   editarPorId(id: string): void {

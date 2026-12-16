@@ -1,11 +1,12 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { FinanceApiClient, monthRange, periodRange } from '@core/api';
+import { FinanceApiClient, monthRange, periodRange, type MovementQuery } from '@core/api';
 import { UiOption } from '@ui/select';
 import { P, toMovement } from '@core/modelo';
 import { CAPABILITIES, AppStore, clasificar } from '@core/state';
 import { tipoDeMovimiento } from './movimiento-presentacion';
 import { isForeignCurrency, parseMoney } from '@core/utils';
+import { EconomicEffect } from '@core/utils/movement-kinds';
 import { TABLE_ALL_FIELDS, TableColumn, TableFilter } from '@ui/data-table';
 import { I18nService } from '@core/i18n';
 import type { Dispositivo } from '@ui/pantalla';
@@ -36,6 +37,10 @@ export class MovementsBookService {
   private readonly cursores = new Map<number, string>();
 
   readonly pinned = signal<readonly TableFilter[]>([]);
+  readonly filtroDeVista = signal<{ tipo: 'todos' | 'ingreso' | 'gasto'; categoria: string | null }>({
+    tipo: 'todos',
+    categoria: null,
+  });
   readonly accountTypeOptions = computed<readonly UiOption[]>(() => [
     { value: 'all', label: this.i18n.t('movements.filters.accountType.all') },
     ...Object.entries(ACCOUNT_TYPE_LABEL_KEYS).map(([value, key]) => ({
@@ -131,6 +136,17 @@ export class MovementsBookService {
 
   private filtroDelServidor(): Record<string, unknown> {
     const filtro: Record<string, unknown> = {};
+    const { tipo, categoria } = this.filtroDeVista();
+    if (tipo !== 'todos') filtro['effects'] = [tipo === 'ingreso' ? EconomicEffect.income : EconomicEffect.expense];
+    if (categoria) {
+      const ids = this.store
+        .categories()
+        .filter((item) => item.name === categoria)
+        .map((item) => item.id);
+      if (ids.length) filtro['categories'] = ids;
+      else if (categoria === this.i18n.t('movements.fallback.noCategory')) filtro['uncategorized'] = true;
+      else filtro['categories'] = ['00000000-0000-0000-0000-000000000000'];
+    }
     const textos = this.valoresDe(
       TABLE_ALL_FIELDS,
       'description',
@@ -183,8 +199,10 @@ export class MovementsBookService {
   private readonly categoriasPorNombre = computed(
     () => new Map(this.store.categories().map((categoria) => [categoria.name, categoria])),
   );
-  readonly movementRows = computed(() =>
-    this.store.movements().map((m) => ({
+  readonly movementRows = computed(() => this.filasDe(this.store.movements()));
+
+  private filasDe(movimientos: readonly Movement[]) {
+    return movimientos.map((m) => ({
       id: m.id,
       date: this.formatDate(m.date),
       dateIso: m.date,
@@ -240,8 +258,8 @@ export class MovementsBookService {
       categoryIcon: this.categoriasPorNombre().get(m.category)?.icon ?? 'tag',
       categoryColor: this.categoriasPorNombre().get(m.category)?.color ?? null,
       raw: m,
-    })),
-  );
+    }));
+  }
 
   private accountLabel(accountId: string, fallback?: string): string {
     const account = this.store.account(accountId);
@@ -270,6 +288,45 @@ export class MovementsBookService {
     return this.cursores.get(page) ?? siguiente ?? undefined;
   }
 
+  private consultaDeLista(): Omit<MovementQuery, 'page' | 'pageSize' | 'after'> {
+    const periodo = this.store.period();
+    const cuenta = this.cuentaFiltrada();
+    return {
+      search: this.store.query() || undefined,
+      accountId: cuenta?.type === 'credit' ? undefined : cuenta?.id,
+      period: periodo === 'all' ? undefined : periodo,
+      filter:
+        cuenta?.type === 'credit' ? { ...this.filtroDelServidor(), cards: [cuenta.id] } : this.filtroDelServidor(),
+    };
+  }
+
+  async obtenerFilasParaExportar() {
+    if (!this.can(P.movimientos.exportar)) throw new Error(this.i18n.t('movements.exportIncomplete'));
+    const organizacion = this.store.organization()?.id;
+    const consulta = this.consultaDeLista();
+    const vistos = new Map<string, Movement>();
+    const catalogo = this.store.kindCatalog();
+    let cursor: string | undefined;
+    let total: number | null = null;
+    for (let pagina = 1; pagina <= 40; pagina++) {
+      if (organizacion !== this.store.organization()?.id) break;
+      const resultado = await firstValueFrom(
+        this.api.movements({ ...consulta, page: pagina, pageSize: 100, after: cursor }),
+      );
+      if (organizacion !== this.store.organization()?.id || !this.can(P.movimientos.exportar)) break;
+      if (pagina === 1) total = resultado.total;
+      for (const fila of resultado.items) vistos.set(fila.id, toMovement(this.i18n, catalogo, fila));
+      if (!resultado.hasNext) {
+        if (total !== null && vistos.size !== total) break;
+        return this.filasDe([...vistos.values()]);
+      }
+      const siguiente = resultado.nextCursor ?? undefined;
+      if (siguiente !== undefined && siguiente === cursor) break;
+      cursor = siguiente;
+    }
+    throw new Error(this.i18n.t('movements.exportIncomplete'));
+  }
+
   async loadMovementPage(page: number, acumular = false): Promise<void> {
     if (!this.can(P.movimientos.ver)) return;
     const request = ++this.movementRequest;
@@ -279,19 +336,12 @@ export class MovementsBookService {
     this.ultimaAcumulaba = acumular;
     if (page === 1) this.cursores.clear();
     try {
-      const period = this.store.period();
       const result = await firstValueFrom(
         this.api.movements({
+          ...this.consultaDeLista(),
           page,
           after: this.cursorPara(page),
           pageSize: this.store.remoteMovementSize(),
-          search: this.store.query() || undefined,
-          accountId: this.cuentaFiltrada()?.type === 'credit' ? undefined : this.cuentaFiltrada()?.id,
-          period: period === 'all' ? undefined : period,
-          filter:
-            this.cuentaFiltrada()?.type === 'credit'
-              ? { ...this.filtroDelServidor(), cards: [this.cuentaFiltrada()!.id] }
-              : this.filtroDelServidor(),
         }),
       );
       if (request !== this.movementRequest) return;
@@ -358,6 +408,8 @@ export class MovementsBookService {
     return (
       this.store.movimientosListos() ||
       this.pinned().length > 0 ||
+      this.filtroDeVista().tipo !== 'todos' ||
+      this.filtroDeVista().categoria !== null ||
       !!this.store.query() ||
       this.store.accountFilter() !== 'all'
     );

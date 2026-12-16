@@ -7,7 +7,7 @@ import { OBLIGACION_SALDADA, cuotasCubiertas, cuotaDeObligacion } from './cuota-
 import { fechasDeTarjeta, type RangoDeFechas } from './fechas-de-tarjeta';
 
 export type TipoDeCompromiso = 'pago-tarjeta' | 'corte-tarjeta' | 'cuota-obligacion' | 'recurrente';
-export type EstadoDeCompromiso = 'vencido' | 'pendiente' | 'programado' | 'pagado';
+export type EstadoDeCompromiso = 'vencido' | 'pendiente' | 'programado' | 'pagado' | 'sin-confirmar';
 
 export interface Compromiso {
   id: string;
@@ -50,6 +50,7 @@ const PESO_DEL_ESTADO: Readonly<Record<EstadoDeCompromiso, number>> = {
   pendiente: 1,
   programado: 2,
   pagado: 3,
+  'sin-confirmar': 4,
 };
 
 const PESO_DEL_TIPO: Readonly<Record<TipoDeCompromiso, number>> = {
@@ -90,8 +91,10 @@ function deTarjetas(entrada: EntradaDeCompromisos): Compromiso[] {
           monto: null,
           estado: fecha < entrada.hoy ? 'pagado' : 'programado',
         };
+      // La deuda actual no demuestra qué pasó con un extracto anterior.
+      if (fecha < entrada.hoy) return { ...base, tipo: 'pago-tarjeta', monto: null, estado: 'sin-confirmar' };
       const deuda = entrada.deudaDeTarjeta(item.tarjetaId);
-      const estado: EstadoDeCompromiso = fecha < entrada.hoy ? 'pagado' : deuda > 0 ? 'pendiente' : 'programado';
+      const estado: EstadoDeCompromiso = deuda > 0 ? 'pendiente' : 'programado';
       return { ...base, tipo: 'pago-tarjeta', monto: deuda > 0 ? deuda : null, estado };
     }),
   );
@@ -133,7 +136,8 @@ function deRecurrentes(entrada: EntradaDeCompromisos): Compromiso[] {
         estado: 'pagado',
       })),
   );
-  return [...proyectadas, ...materializadas];
+  const materializadasPorId = new Map(materializadas.map((item) => [item.id, item]));
+  return [...proyectadas.filter((item) => !materializadasPorId.has(item.id)), ...materializadasPorId.values()];
 }
 
 function deObligacion(obligacion: ApiObligation, entrada: EntradaDeCompromisos): Compromiso[] {
@@ -147,7 +151,9 @@ function deObligacion(obligacion: ApiObligation, entrada: EntradaDeCompromisos):
     ruta: RUTA_DE_PERSONAS,
     personaId: obligacion.counterparty.id,
   };
-  const total = obligacion.terms?.termMonths;
+  const cronograma = obligacion.terms?.capitalSchedule;
+  const total = cronograma?.plan.remainingPayments ?? obligacion.terms?.termMonths;
+  if (cronograma && !total) return [];
   if (!total) {
     if (!obligacion.dueOn || !enRango(obligacion.dueOn, entrada)) return [];
     return [
@@ -162,17 +168,19 @@ function deObligacion(obligacion: ApiObligation, entrada: EntradaDeCompromisos):
   }
   const monto = cuotaDeObligacion(obligacion) || null;
   const abonos = cuotasCubiertas(obligacion);
-  const primera = Math.max(1, cuotaEnCurso(obligacion.openedOn, total, entrada.desde) - 1);
+  const primera = cronograma ? 1 : Math.max(1, cuotaEnCurso(obligacion.openedOn, total, entrada.desde) - 1);
   const cuotas: Compromiso[] = [];
   for (let numero = primera; numero <= total; numero++) {
-    const fecha = addMonthsToIso(obligacion.openedOn, numero);
+    const fecha = cronograma
+      ? addMonthsToIso(cronograma.firstPayment, numero - 1)
+      : addMonthsToIso(obligacion.openedOn, numero);
     if (fecha > entrada.hasta) break;
     if (fecha < entrada.desde) continue;
     cuotas.push({
       ...base,
       id: `cuota-obligacion:${obligacion.id}:${fecha}`,
       fecha,
-      monto,
+      monto: cronograma && numero === total ? parseMoney(cronograma.plan.lastPayment) : monto,
       estado: saldada || numero <= abonos ? 'pagado' : estadoPorFecha(fecha, entrada.hoy),
     });
   }
@@ -206,7 +214,7 @@ export function proximos(lista: readonly Compromiso[], hoy: string, dias: number
   const vencidos = new Map<string, Compromiso>();
   const futuros: Compromiso[] = [];
   for (const compromiso of lista) {
-    if (compromiso.estado === 'pagado' || compromiso.fecha > limite) continue;
+    if (compromiso.estado === 'pagado' || compromiso.estado === 'sin-confirmar' || compromiso.fecha > limite) continue;
     if (compromiso.estado !== 'vencido') {
       futuros.push(compromiso);
       continue;

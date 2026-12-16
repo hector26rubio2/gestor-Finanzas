@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, linkedSignal } from '@angular/core';
 import { CompromisosListaComponent } from '@shared/compromisos';
 import { SegmentedComponent } from '@ui/segmented';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
@@ -45,22 +45,30 @@ import { RecurrentesDeCalendarioComponent } from '../../../componentes/recurrent
             {{ fachada.i18n.t('calendar.panel.empty') }}
           </p>
         } @else {
-          <dl class="grid grid-cols-3 gap-2 rounded-xl bg-muted/60 p-3" data-slot="resumen-del-dia">
+          <dl
+            [class]="fachada.horizontal() ? '[&>div]:grid-cols-[auto_minmax(0,1fr)] [&_dd]:text-end' : 'grid-cols-3'"
+            class="grid gap-2 [&>div]:gap-2 rounded-xl bg-muted/60 p-3"
+            data-slot="resumen-del-dia"
+          >
             <div class="grid">
               <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('movements.kpi.summary.income') }}</dt>
-              <dd class="m-0 truncate text-base font-bold text-success tabular-nums">
+              <dd
+                class="m-0 [overflow-wrap:anywhere] text-base font-bold text-[color:color-mix(in_oklab,var(--success)_40%,var(--text))] tabular-nums"
+              >
                 {{ fachada.dinero(fachada.resumenDelDiaElegido().ingresos) }}
               </dd>
             </div>
             <div class="grid">
               <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('movements.kpi.summary.expense') }}</dt>
-              <dd class="m-0 truncate text-base font-bold text-destructive tabular-nums">
+              <dd
+                class="m-0 [overflow-wrap:anywhere] text-base font-bold text-[color:color-mix(in_oklab,var(--danger)_40%,var(--text))] tabular-nums"
+              >
                 {{ fachada.dinero(fachada.resumenDelDiaElegido().gastos) }}
               </dd>
             </div>
             <div class="grid">
               <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('movements.kpi.summary.net') }}</dt>
-              <dd class="m-0 truncate text-base font-bold tabular-nums">
+              <dd class="m-0 [overflow-wrap:anywhere] text-base font-bold tabular-nums">
                 {{ fachada.dinero(fachada.resumenDelDiaElegido().neto) }}
               </dd>
             </div>
@@ -70,14 +78,14 @@ import { RecurrentesDeCalendarioComponent } from '../../../componentes/recurrent
               <li>
                 <button
                   type="button"
-                  class="grid min-h-14 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-2 text-start hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  class="grid min-h-14 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-2 py-2 text-start hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   (click)="fachada.abrirMovimiento(fachada.fechaElegida(), m.id)"
                 >
                   <span class="grid min-w-0">
-                    <span class="truncate text-base font-semibold" [attr.title]="m.description">{{
+                    <span class="[overflow-wrap:anywhere] text-base font-semibold" [attr.title]="m.description">{{
                       m.description
                     }}</span>
-                    <span class="truncate text-sm text-muted-foreground">{{ m.category }}</span>
+                    <span class="[overflow-wrap:anywhere] text-sm text-muted-foreground">{{ m.category }}</span>
                   </span>
                   <span
                     class="text-base font-bold whitespace-nowrap tabular-nums"
@@ -119,5 +127,5 @@ import { RecurrentesDeCalendarioComponent } from '../../../componentes/recurrent
 })
 export class CalendarioTabletaAgendaComponent {
   protected readonly fachada = inject(CalendarFachada);
-  protected readonly panel = signal('agenda');
+  protected readonly panel = linkedSignal({ source: this.fachada.fechaElegida, computation: () => 'agenda' });
 }

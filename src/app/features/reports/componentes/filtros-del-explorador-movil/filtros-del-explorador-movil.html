@@ -22,8 +22,9 @@
   </div>
   <div class="flex flex-wrap items-center gap-x-2">
     <span class="min-w-0 flex-1 text-xs whitespace-nowrap text-muted-foreground" role="status">
-      {{ e.cargando() ? e.i18n.t('reports.explorer.loading') : e.i18n.t('reports.explorer.count', { count:
-      e.movimientos().length }) }} @if (!e.completos()) { · {{ e.i18n.t('reports.explorer.partial') }} }
+      @if (e.cargando()) { {{ e.i18n.t('reports.explorer.loading') }} } @else if (!e.errorDeCarga()) { {{
+      e.i18n.t('reports.explorer.count', { count: e.movimientos().length }) }} @if (e.parcial()) { · {{
+      e.i18n.t('reports.explorer.partial') }} } }
     </span>
     <button hlmBtn variant="ghost" size="sm" type="button" class="min-h-11" (click)="e.restaurar()">
       <fin-icon name="undo" /> {{ e.i18n.t('reports.explorer.reset') }}

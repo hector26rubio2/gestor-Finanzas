@@ -338,6 +338,7 @@ export class PreferencesFachada {
   }
 
   readonly puedeEditar = computed(() => this.capabilities.allows(P.preferencias.editar));
+  readonly puedeEliminarCuenta = computed(() => this.capabilities.allows(P.preferencias.datos.eliminar));
   readonly tituloDeSeccion = computed(() => {
     const actual = this.secciones().find((item) => item.id === this.seccion());
     return actual ? this.i18n.t(actual.label) : '';
@@ -440,6 +441,7 @@ export class PreferencesFachada {
     return firstValueFrom(this.api.exportMyData());
   }
   eliminarMiCuenta(correo: string): Promise<unknown> {
+    if (!this.puedeEliminarCuenta()) return Promise.reject(new Error('Sin permiso para eliminar la cuenta'));
     return firstValueFrom(this.api.deleteMyAccount(correo));
   }
 }

@@ -32,7 +32,12 @@ describe('Privacidad: casos de borrar y exportar mis datos', () => {
         { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } },
       ],
     });
-    TestBed.inject(AppStore).user.set({ id: 'u1', name: 'Ana', email: 'ana@correo.test', capabilities: [] });
+    TestBed.inject(AppStore).user.set({
+      id: 'u1',
+      name: 'Ana',
+      email: 'ana@correo.test',
+      capabilities: ['preferencias.datos.eliminar'],
+    });
   });
 
   const montar = () => TestBed.runInInjectionContext(() => new PrivacySectionComponent());
