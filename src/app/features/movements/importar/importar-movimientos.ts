@@ -16,8 +16,12 @@ import { DataTableComponent } from '@ui/data-table';
 import { MovementsBookService } from '@shared/movements';
 import { ExtractoParseado, FilaDelExtracto, interpretarExtracto, normalizar } from '../dominio/extracto-parse';
 
-export function clavesDelLibro(movimientos: readonly Movement[]): ReadonlySet<string> {
-  return new Set(movimientos.map((m) => `${m.date}|${m.amount}|${normalizar(m.description ?? '')}`));
+export function clavesDelLibro(movimientos: readonly Movement[], cuentaId: string): ReadonlySet<string> {
+  return new Set(
+    movimientos
+      .filter((m) => m.accountId === cuentaId && !m.anulado)
+      .map((m) => `${m.date}|${m.amount}|${normalizar(m.description ?? '')}`),
+  );
 }
 
 function llaveDeImportacion(texto: string): string {
@@ -33,6 +37,7 @@ export function cuerpoDeMovimientoImportado(
 ): CreateMovementBody {
   const esIngreso = fila.importe > 0;
   const esTarjeta = cuenta.type === 'credit';
+  if (esTarjeta && esIngreso) throw new Error('El abono requiere una cuenta de origen');
   return {
     date: fila.fecha,
     kind: esIngreso ? MovementKind.income : esTarjeta ? MovementKind.cardPurchase : MovementKind.expense,
@@ -68,7 +73,27 @@ export class ImportarMovimientosComponent {
   private readonly book = inject(MovementsBookService);
   readonly cerrado = output<void>();
 
-  readonly extracto = signal<ExtractoParseado | null>(null);
+  private readonly archivo = signal<ExtractoParseado | null>(null);
+  readonly cargosPositivos = signal(false);
+  readonly fallidas = signal<readonly string[] | null>(null);
+  readonly extracto = computed(() => {
+    const archivo = this.archivo();
+    if (!archivo) return null;
+    const invertir = this.cuentaSeleccionada()?.type === 'credit' && this.cargosPositivos();
+    const claves = clavesDelLibro(this.store.data().movements, this.cuentaId());
+    const fallidas = this.fallidas();
+    const repeticiones = new Map<string, number>();
+    const filas = archivo.filas
+      .map((fila) => {
+        const importe = invertir ? -fila.importe : fila.importe;
+        const clave = `${fila.fecha}|${importe}|${normalizar(fila.descripcion)}`;
+        const ocurrencia = repeticiones.get(clave) ?? 0;
+        repeticiones.set(clave, ocurrencia + 1);
+        return { ...fila, importe, ocurrencia, duplicada: claves.has(clave) };
+      })
+      .filter((fila) => !fallidas || fallidas.includes(fila.id));
+    return { ...archivo, filas };
+  });
   readonly nombreArchivo = signal('');
   readonly importando = signal(false);
   readonly cuentaId = signal('');
@@ -84,7 +109,7 @@ export class ImportarMovimientosComponent {
   );
   readonly cuentaSeleccionada = computed(() => this.cuentas().find((cuenta) => cuenta.id === this.cuentaId()) ?? null);
   readonly filasImportables = computed(() =>
-    this.extracto()?.filas.filter((fila) => fila.importe > 0 || this.cuentaSeleccionada()?.type !== 'credit'),
+    this.extracto()?.filas.filter((fila) => fila.importe < 0 || this.cuentaSeleccionada()?.type !== 'credit'),
   );
   readonly filasDescartadas = computed(
     () =>
@@ -93,7 +118,7 @@ export class ImportarMovimientosComponent {
   );
   readonly filasNuevas = computed(() => this.filasImportables()?.filter((fila) => !fila.duplicada) ?? []);
   readonly duplicadasEnElArchivo = computed(() => this.extracto()?.filas.filter((fila) => fila.duplicada).length ?? 0);
-  readonly vistaPrevia = computed(() => (this.extracto()?.filas ?? []).slice(0, 25));
+  readonly vistaPrevia = computed(() => this.extracto()?.filas ?? []);
   readonly columnas = computed(() => [
     { key: 'date', label: this.i18n.t('movements.column.date') },
     { key: 'description', label: this.i18n.t('movements.column.description') },
@@ -105,12 +130,19 @@ export class ImportarMovimientosComponent {
       id: fila.id,
       date: fila.fecha,
       description: fila.descripcion || '—',
-      amount: this.store.money(fila.importe),
-      duplicada: fila.duplicada ? this.i18n.t('movements.import.duplicate') : '—',
+      amount: this.store.money(fila.importe, this.cuentaSeleccionada()?.currency),
+      duplicada:
+        this.cuentaSeleccionada()?.type === 'credit' && fila.importe > 0
+          ? this.i18n.t('movements.import.summary.cardIncome')
+          : fila.duplicada
+            ? this.i18n.t('movements.import.duplicate')
+            : '—',
     })),
   );
 
   elegirCuenta(value: string): void {
+    if (this.importando() || this.fallidas()) return;
+    this.cargosPositivos.set(false);
     this.cuentaId.set(value);
   }
 
@@ -124,7 +156,9 @@ export class ImportarMovimientosComponent {
     const lector = new FileReader();
     lector.onload = () => {
       const texto = typeof lector.result === 'string' ? lector.result : '';
-      this.extracto.set(interpretarExtracto(texto, clavesDelLibro(this.store.data().movements)));
+      this.fallidas.set(null);
+      this.cargosPositivos.set(false);
+      this.archivo.set(interpretarExtracto(texto));
       if (!this.cuentaId())
         this.cuentaId.set(this.cuentas().find((cuenta) => cuenta.isDefault)?.id ?? this.cuentas()[0]?.id ?? '');
     };
@@ -133,7 +167,9 @@ export class ImportarMovimientosComponent {
   }
 
   soltarArchivo(): void {
-    this.extracto.set(null);
+    if (this.importando()) return;
+    this.archivo.set(null);
+    this.fallidas.set(null);
     this.nombreArchivo.set('');
     this.cifraDeCreados.set(null);
     this.cifraDeFallos.set(0);
@@ -149,28 +185,32 @@ export class ImportarMovimientosComponent {
     void this.importar(filas, cuenta);
   }
 
-  private async importar(filas: readonly FilaDelExtracto[], cuenta: Account): Promise<void> {
+  private async importar(filas: readonly (FilaDelExtracto & { ocurrencia: number })[], cuenta: Account): Promise<void> {
     let creadas = 0;
-    let fallos = 0;
+    const errores: string[] = [];
     const porLote = 4;
     for (let inicio = 0; inicio < filas.length; inicio += porLote) {
       const lote = filas.slice(inicio, inicio + porLote);
       const resultados = await Promise.allSettled(
-        lote.map((fila, dentroDelLote) => {
-          const cuerpo = cuerpoDeMovimientoImportado(fila, cuenta, inicio + dentroDelLote);
+        lote.map(async (fila) => {
+          const cuerpo = cuerpoDeMovimientoImportado(fila, cuenta, fila.ocurrencia);
           return firstValueFrom(this.api.createMovement(cuerpo));
         }),
       );
-      for (const resultado of resultados) {
+      for (const [indice, resultado] of resultados.entries()) {
         if (resultado.status === 'fulfilled') creadas++;
-        else fallos++;
+        else errores.push(lote[indice].id);
       }
       this.cifraDeCreados.set(creadas);
     }
+    const fallos = errores.length;
+    this.cifraDeFallos.set(fallos);
+    if (fallos) this.fallidas.set(errores);
     this.importando.set(false);
     if (creadas) {
       this.store.toast.set(this.i18n.t('movements.import.doneToast', { count: creadas, failed: fallos }));
       await this.book.loadMovementPage(1);
+      if (fallos) return;
       this.soltarArchivo();
       this.cerrado.emit();
     } else {

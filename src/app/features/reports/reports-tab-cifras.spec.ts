@@ -137,8 +137,8 @@ describe('Reportes: con datos sembrados cada cifra coincide con el cálculo a ma
     expect(montar().utilization()).toBeCloseTo(16, 5);
   });
 
-  it('el interés estimado es la deuda por la tasa anual entre 12: 800 mil × 24 % / 12 = 16 mil', () => {
-    expect(montar().estimatedInterest()).toBeCloseTo(16_000, 5);
+  it('calcula un mes de intereses sobre 800 mil al 24 % efectivo anual', () => {
+    expect(montar().estimatedInterest()).toBeCloseTo(14_470.07, 2);
   });
 
   it('el próximo vencimiento es el de la tarjeta con deuda', () => {

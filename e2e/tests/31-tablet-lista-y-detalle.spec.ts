@@ -157,8 +157,9 @@ test.describe('Detalle superpuesto en tablet vertical 768x1024 (control)', () =>
   test('LYD-07 el detalle se abre encima como hoy y no hay panel acoplado', async ({ page }) => {
     await abrirMovimientos(page);
     await botonDeFila(page, 0).tap();
-    await expect(page.locator('[data-slot=sheet-content]')).toBeVisible();
-    await expect(page.locator('main').getByRole('complementary')).toHaveCount(0);
+    await expect(page.locator('[data-slot=panel-lateral] app-movimientos-detalle')).toBeVisible();
+    await expect(page.locator('[data-slot=velo-del-panel]')).toBeVisible();
+    await expect(page.locator('[data-slot=zona-detalle]')).toBeHidden();
   });
 });
 
@@ -168,12 +169,13 @@ test.describe('Detalle acoplado en escritorio 1280x800', () => {
   test('LYD-07 el detalle queda fijo junto a la lista, sin telón ni solaparse', async ({ page }) => {
     await abrirMovimientosEnTabla(page);
     await botonDeFilaDeTabla(page, 0).tap();
-    await expect(detalle(page)).toBeVisible();
+    const acoplado = page.getByRole('complementary', { name: 'Detalle del movimiento' });
+    await expect(acoplado).toBeVisible();
     await expect(page.locator('[data-slot=sheet-content]')).toHaveCount(0);
     await expect(telon(page)).toHaveCount(0);
     await sinScrollHorizontal(page);
     const tabla = (await page.locator('main table').boundingBox())!;
-    const panel = (await detalle(page).boundingBox())!;
+    const panel = (await acoplado.boundingBox())!;
     expect(tabla.x + tabla.width).toBeLessThanOrEqual(panel.x + 1);
     expect(panel.x + panel.width).toBeLessThanOrEqual(1280);
   });

@@ -76,10 +76,12 @@ export abstract class DashboardVisuals {
 
   readonly tasaDeAhorro = computed(() => {
     const tasa = this.resumen().tasaDeAhorro;
-    return tasa === null ? 0 : Math.max(0, Math.min(100, Math.round(tasa)));
+    return tasa === null ? null : Math.round(tasa);
   });
 
-  readonly medidorOption = computed<ChartOption>(() => opcionDeMedidor(this.contextoDeGrafica(), this.tasaDeAhorro()));
+  readonly medidorOption = computed<ChartOption>(() =>
+    opcionDeMedidor(this.contextoDeGrafica(), this.tasaDeAhorro() ?? 0),
+  );
 
   readonly intensidadOption = computed<ChartOption>(() =>
     opcionDeIntensidad(this.contextoDeGrafica(), this.timeline()),

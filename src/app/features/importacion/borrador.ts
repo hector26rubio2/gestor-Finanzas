@@ -44,6 +44,7 @@ export interface Plan {
       moneda: string;
       contraparte: string;
       sentido: string;
+      estado?: string;
       saldoPendiente: string;
     }[];
   }[];
@@ -95,7 +96,17 @@ export function unir(lotes: Lote[], tipos: string[]): Fila {
       if (!tipos.includes(k) || !Array.isArray(v) || v.some((r) => !r || typeof r !== 'object' || Array.isArray(r)))
         throw Error('Colección o moneda incompatible: ' + k);
       const filas = (doc[k] ??= []) as Fila[];
-      for (const r of v) filas.push(r);
+      for (const r of v) {
+        for (const [campo, tasa] of Object.entries(r)) {
+          if (!campo.endsWith('Apr') || tasa == null) continue;
+          if (!/^\d+(\.\d+)?$/.test(String(tasa)) || Number(tasa) > 1) {
+            throw Error(
+              `${k}, fila ${filas.length + 1}, ${campo}: usa una fracción entre 0 y 1. Para 28 % EA escribe 0.28.`,
+            );
+          }
+        }
+        filas.push(r);
+      }
     }
   }
   if (!tipos.some((k) => (doc[k] as Fila[])?.length)) throw Error('Agrega al menos un registro.');

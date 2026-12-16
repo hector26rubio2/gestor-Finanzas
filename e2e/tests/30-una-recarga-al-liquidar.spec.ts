@@ -48,6 +48,6 @@ test.describe('Una sola recarga al liquidar', () => {
     const tablaNueva = page.locator('fin-personas-lista');
     await expect(
       tablaNueva.locator('[data-slot=fila-de-persona]').filter({ hasText: nombres.persona }).first(),
-    ).toHaveText(saldoAntes);
+    ).toHaveText(saldoAntes, { useInnerText: true });
   });
 });

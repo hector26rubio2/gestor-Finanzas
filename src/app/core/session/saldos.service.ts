@@ -15,11 +15,14 @@ export class SaldosService {
   private readonly escrituras = inject(ApiWritesBus);
   private temporizador: ReturnType<typeof setTimeout> | null = null;
   private versionVista: number | null = null;
+  private solicitud = 0;
 
   constructor() {
     effect(() => {
       const version = this.escrituras.version();
       if (this.store.remoteState() !== 'ready') {
+        this.solicitud++;
+        if (this.temporizador) clearTimeout(this.temporizador);
         this.versionVista = null;
         return;
       }
@@ -42,12 +45,19 @@ export class SaldosService {
 
   async refrescar(): Promise<void> {
     const hoy = todayIso();
+    const numero = ++this.solicitud;
+    const organizacion = this.store.organization()?.id;
+    const vigente = () =>
+      numero === this.solicitud &&
+      organizacion === this.store.organization()?.id &&
+      this.store.remoteState() === 'ready';
     try {
       const tablero = await firstValueFrom(this.api.dashboard(hoy, hoy));
+      if (!vigente()) return;
       this.store.saldosDelServidor.set(mapaDesdeTablero(tablero));
       this.store.saldosNoConfirmados.set(false);
     } catch {
-      this.store.saldosDelServidor.set(null);
+      if (!vigente()) return;
       this.store.saldosNoConfirmados.set(true);
     }
   }

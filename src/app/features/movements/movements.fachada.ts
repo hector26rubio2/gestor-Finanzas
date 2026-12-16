@@ -311,6 +311,7 @@ export class MovementsFachada {
     this.compromisos.solicitar();
     sincronizarConLaUrl('periodo', this.store.period, 'all', esPeriodoValido);
     sincronizarConLaUrl('cuenta', this.store.accountFilter, 'all', esCuentaValida);
+    sincronizarConLaUrl('categoria', this.categoriaElegida, null);
     const parametros = toSignal(this.route.queryParamMap);
     effect(() => {
       const mapa = parametros();

@@ -16,6 +16,34 @@ const mov = (parcial: Partial<Movement>): Movement => ({
 });
 
 describe('extracto de tarjeta', () => {
+  it('un abono no se reasigna a una comisión posterior', () => {
+    const pendientes = comprasPendientes([
+      mov({ id: 'comision', cardBucket: CARD_BUCKET.fees, amount: -50000, date: '2026-09-03' }),
+      mov({ id: 'pago', kind: 'payment', amount: 250000, date: '2026-09-02' }),
+      mov({ id: 'avance', movementSubtype: 'advance', amount: -300000 }),
+    ]);
+    expect(pendientes.map((c) => [c.id, c.pendiente])).toEqual([
+      ['avance', 50000],
+      ['comision', 50000],
+    ]);
+  });
+
+  it('el desglose guardado prevalece sobre la prioridad actual', () => {
+    const pendientes = comprasPendientes([
+      mov({ cardBucket: CARD_BUCKET.fees, amount: -50000 }),
+      mov({ movementSubtype: 'advance', amount: -300000 }),
+      mov({ kind: 'payment', amount: 250000, desglose: [{ concepto: CARD_BUCKET.cashAdvances, monto: 250000 }] }),
+    ]);
+    expect(pendientes.map((c) => c.pendiente)).toEqual([50000, 50000]);
+  });
+
+  it('aplica un abono nuevo tras cinco cuotas importadas', () => {
+    const [compra] = comprasPendientes([
+      mov({ amount: -1200000, installmentTotal: 12, paidInstallments: 5 }),
+      mov({ kind: 'payment', date: '2026-09-02', amount: 100000 }),
+    ]);
+    expect(compra.pendiente).toBe(600000);
+  });
   it('no descuenta dos veces las cuotas declaradas y pagadas en el historial', () => {
     const compra = mov({ amount: -1200000, installmentTotal: 12, paidInstallments: 5 });
     expect(comprasPendientes([compra, mov({ kind: 'income', amount: 500000 })])[0].pendiente).toBe(700000);

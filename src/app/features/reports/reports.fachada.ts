@@ -1,4 +1,5 @@
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { fraccionMensualDesdeEA } from '@core/utils/tasas';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
 import type { Account } from '@core/state';
@@ -6,7 +7,7 @@ import { fechaDeVencimiento } from './dominio/fecha-de-vencimiento';
 import { CAPABILITIES, AppStore, esEconomico, esGasto, montoDeGasto, montoDeIngreso, totalDeGastos } from '@core/state';
 import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { addMonthsToIso, downloadCsv, toCsv, sumBy } from '@core/utils';
-import { HeaderActionsService, ponerAccionDeCabecera, type AccionDeCabecera } from '@shared/header-actions.service';
+import { ponerAccionDeCabecera, type AccionDeCabecera } from '@shared/header-actions.service';
 import { Pantalla } from '@ui/pantalla';
 import { Rango, crearMovimientosDelPeriodo } from '@shared/historia';
 import { formatoDeTasaDeAhorro, resumenDelPeriodo } from '@shared/resumen-del-periodo';
@@ -43,7 +44,6 @@ export class ReportsFachada {
   private readonly store = inject(AppStore);
   private readonly pantalla = inject(Pantalla);
   private readonly capabilities = inject(CAPABILITIES);
-  private readonly headerActions = inject(HeaderActionsService);
   private readonly temaGrafica = inject(ChartThemeService);
   readonly i18n = inject(I18nService);
   readonly P = P;
@@ -60,17 +60,12 @@ export class ReportsFachada {
   private accionDeCabecera(): AccionDeCabecera | null {
     const dispositivo = this.pantalla.dispositivo();
     if (dispositivo !== 'movil' && dispositivo !== 'tableta') return null;
-    if (!this.can(P.reportes.exportar)) return null;
+    if (!this.can(P.reportes.exportar) || this.exportacionBloqueada()) return null;
     return { icono: 'download', etiqueta: this.i18n.t('reports.exportReport'), ejecutar: () => this.exportReport() };
   }
 
   can(permiso: string): boolean {
     return this.capabilities.allows(permiso);
-  }
-
-  constructor() {
-    this.headerActions.exportReport.set(() => this.exportReport());
-    inject(DestroyRef).onDestroy(() => this.headerActions.exportReport.set(null));
   }
 
   private readonly clavesDeTitulo: Record<ClaveDeReporte, string> = {
@@ -129,6 +124,13 @@ export class ReportsFachada {
   }));
   private readonly delPeriodo = crearMovimientosDelPeriodo(this.rangoDelReporte);
   readonly cargando = this.delPeriodo.cargando;
+  readonly errorDeCarga = this.delPeriodo.error;
+  readonly reintentar = this.delPeriodo.reintentar;
+  readonly parcial = computed(
+    () =>
+      this.store.remoteState() === 'ready' && !this.cargando() && !this.errorDeCarga() && !this.delPeriodo.completos(),
+  );
+  readonly exportacionBloqueada = computed(() => this.cargando() || this.errorDeCarga() || this.parcial());
   readonly reportMovements = this.delPeriodo.movimientos;
   private readonly economicos = computed(() => this.reportMovements().filter(esEconomico));
   private readonly gastos = computed(() => this.economicos().filter(esGasto));
@@ -153,6 +155,9 @@ export class ReportsFachada {
     })),
   );
   readonly reportAverageExpense = computed(() => gastoPromedioMensual(this.gastosConMonto(), this.mesesCerrados()));
+  readonly gastoPromedioVisible = computed(() =>
+    this.mesesCerrados().length ? this.dinero(this.reportAverageExpense()) : this.i18n.t('reports.noClosedMonths'),
+  );
 
   private readonly nombreDeMes = computed(() => {
     const formato = new Intl.DateTimeFormat(this.store.preferences().locale, { month: 'short', timeZone: 'UTC' });
@@ -200,7 +205,13 @@ export class ReportsFachada {
 
   readonly hayMovimientos = computed(() => this.economicos().length > 0);
 
-  readonly investmentValue = computed(() => sumBy(this.store.data().investments, (inversion) => inversion.value));
+  readonly investmentValue = computed(() => {
+    const moneda = this.store.baseCurrency();
+    return sumBy(
+      this.store.data().investments.filter((i) => i.currency === moneda),
+      (i) => i.value,
+    );
+  });
 
   compactMoney(value: number): string {
     return formatCompactMoney(value, this.store.preferences().locale);
@@ -318,7 +329,11 @@ export class ReportsFachada {
   readonly estimatedInterest = computed(() => {
     const conTasa = this.tarjetas().filter((tarjeta) => tarjeta.annualRate !== undefined);
     if (!conTasa.length) return null;
-    return sumBy(conTasa, (tarjeta) => (this.deudaDe(tarjeta) * (tarjeta.annualRate ?? 0)) / 100 / 12);
+    const total = conTasa.reduce(
+      (suma, tarjeta) => suma + this.deudaDe(tarjeta) * fraccionMensualDesdeEA(tarjeta.annualRate ?? 0),
+      0,
+    );
+    return Math.round(total * 100) / 100;
   });
 
   readonly insights = computed(() => {
@@ -367,7 +382,7 @@ export class ReportsFachada {
 
   exportReport(): void {
     const SALTO = '\r\n';
-    if (!this.can(P.reportes.exportar)) return;
+    if (!this.can(P.reportes.exportar) || this.exportacionBloqueada()) return;
     const meses = toCsv(this.reportSeries(), [
       { header: this.i18n.t('reports.csv.month'), value: (fila) => fila.month },
       { header: this.i18n.t('reports.csv.income'), value: (fila) => fila.income },

@@ -1,21 +1,9 @@
 import type { Page } from '@playwright/test';
 import { analizarAxe } from '../support/auditoria';
 import { expect, test } from '../support/fixtures';
-import { ir, panelLateral } from '../support/ui';
+import { ir } from '../support/ui';
 
-const COLUMNA_OCULTA_DE_ENTRADA = 'Moneda / tasa';
-const CABECERAS_DE_ESCRITORIO = [
-  'Fecha',
-  'Descripción',
-  'Importe',
-  'Cuenta o tarjeta',
-  'Crédito o débito',
-  'Entrada / salida',
-  COLUMNA_OCULTA_DE_ENTRADA,
-  'Cuotas / préstamo',
-  'Responsabilidad',
-  'Recurrencia',
-];
+const CABECERAS_DE_ESCRITORIO = ['Fecha', 'Descripción', 'Cuenta o tarjeta', 'Estado', 'Importe'];
 
 const TABLETAS = [
   { nombre: 'tablet vertical', ancho: 768, alto: 1024, filasMinimas: 5 },
@@ -80,10 +68,12 @@ for (const tableta of TABLETAS) {
       expect(medidas.paginaScroll).toBeLessThanOrEqual(medidas.paginaVista);
     });
 
-    test(`TAB-02 la lista usa filas con chips de filtro y no una tabla`, async ({ page }) => {
+    test(`TAB-02 la lista usa filas con filtros accesibles y no una tabla`, async ({ page }) => {
       await expect(page.locator('main table')).toHaveCount(0);
-      await expect(page.locator('main [data-slot=fila-de-chips]')).toBeVisible();
-      await expect(page.locator('main [data-slot=abrir-filtros]')).toBeVisible();
+      const vertical = tableta.alto > tableta.ancho;
+      const filtros = page.locator(vertical ? '[data-slot=barra-de-filtros]' : '[data-slot=zona-riel]');
+      await expect(filtros).toBeVisible();
+      await expect(filtros.locator(vertical ? '[data-slot=abrir-filtros]' : 'button').first()).toBeVisible();
     });
 
     test(`TAB-03 caben al menos ${tableta.filasMinimas} filas a la vista`, async ({ page }) => {
@@ -92,7 +82,7 @@ for (const tableta of TABLETAS) {
 
     test(`TAB-04 el detalle trae los datos que la fila no muestra`, async ({ page }) => {
       await filas(page).first().click();
-      const detalle = panelLateral(page);
+      const detalle = page.locator('main app-movimientos-detalle:visible');
       for (const dato of ['Crédito o débito', 'Entrada / salida', 'Responsabilidad', 'Moneda original'])
         await expect(detalle.getByText(dato, { exact: true })).toBeVisible();
     });
@@ -116,19 +106,21 @@ for (const tableta of TABLETAS) {
 test.describe('Movimientos en escritorio 1280x800 (control)', () => {
   test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true });
 
-  test('TAB-07 conserva todas las cabeceras y la franja completa de KPI', async ({ page }) => {
+  test('TAB-07 muestra las columnas principales, el detalle y los indicadores desplegables', async ({ page }) => {
     await ir(page, 'movements');
     await page.waitForLoadState('networkidle');
     await expect(page.locator('main table tbody tr').first()).toBeVisible();
-    expect(await cabeceras(page)).toEqual(CABECERAS_DE_ESCRITORIO.filter((c) => c !== COLUMNA_OCULTA_DE_ENTRADA));
-    await page.getByRole('button', { name: 'Elegir columnas visibles' }).click();
-    await page.getByRole('menuitemcheckbox', { name: COLUMNA_OCULTA_DE_ENTRADA }).click();
-    await page.keyboard.press('Escape');
-    await expect.poll(() => cabeceras(page)).toEqual(CABECERAS_DE_ESCRITORIO);
-    await expect(page.locator('fin-kpi-grid')).toBeVisible();
+    expect(await cabeceras(page)).toEqual(CABECERAS_DE_ESCRITORIO);
+    await page.getByTestId('movimientos-kpis-resumen').getByRole('button').click();
+    await expect(page.locator('[data-slot=indicadores-escritorio]')).toBeVisible();
     await expect(page.getByTestId('movimientos-kpis-resumen').getByRole('button')).toHaveAttribute(
       'aria-expanded',
       'true',
     );
+    await page.locator('main table tbody tr').first().click();
+    for (const dato of ['Crédito o débito', 'Entrada / salida', 'Responsabilidad', 'Moneda original'])
+      await expect(
+        page.getByRole('complementary', { name: 'Detalle del movimiento' }).getByText(dato, { exact: true }),
+      ).toBeVisible();
   });
 });

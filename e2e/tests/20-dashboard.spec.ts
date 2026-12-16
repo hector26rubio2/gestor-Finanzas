@@ -34,7 +34,7 @@ import {
   descripcionesDeLaTabla,
   elegirEscala,
   enRango,
-  escalaDelPanel,
+  comprobarEscala,
   etiquetaDelPeriodo,
   hoy,
   iniciarApi,
@@ -157,7 +157,7 @@ test.describe('Tablero: periodo, filtros y cifras', () => {
 
     await elegirEscala(page, 'Día');
     await page.getByRole('button', { name: 'Periodo anterior' }).click();
-    const ancla = sumarDias(mesActual.start, -1);
+    const ancla = sumarDias(hoy(), -1);
     const ayer = rangoDe(ancla, 'day');
     const enAyer = (['hoy', 'hace8', 'hace40'] as const).filter((c) => enRango(fechas[c], ayer));
     await expect.poll(() => numeroDeKpi(page, 'Gastos')).toBe(enAyer.reduce((suma, c) => suma + montos[c], 0));
@@ -232,7 +232,7 @@ test.describe('Tablero: periodo, filtros y cifras', () => {
     await expect.poll(() => numeroDeKpi(page, 'Movimientos')).toBe(0);
     await expect.poll(() => numeroDeKpi(page, 'Gastos')).toBe(0);
     await page.getByRole('button', { name: 'Limpiar filtros' }).click();
-    await expect(escalaDelPanel(page, 'Mes')).toHaveAttribute('aria-pressed', 'true');
+    await comprobarEscala(page, 'Mes');
     await expect(page).not.toHaveURL(/escala=|cuenta=|categoria=/);
     const delMes = totalesDe(await movimientosDelRango(page, rangoDe(hoy(), 'month')));
     await expect.poll(() => numeroDeKpi(page, 'Gastos')).toBe(delMes.gastos);
@@ -267,7 +267,7 @@ test.describe('Tablero: widgets propios, orden, tipo y KPI con fórmula', () => 
 
   async function personalizar(page: import('@playwright/test').Page) {
     await abrirTablero(page, ruta());
-    await page.getByRole('button', { name: 'Personalizar' }).click();
+    await page.getByRole('tab', { name: 'Personalizar' }).click();
     await expect(page.locator('[data-slot=customize]')).toBeVisible();
   }
 
@@ -467,7 +467,7 @@ test.describe('Tablero: widgets propios, orden, tipo y KPI con fórmula', () => 
     vigilancia,
   }) => {
     await abrirTablero(page);
-    await page.getByRole('button', { name: 'Personalizar' }).click();
+    await page.getByRole('tab', { name: 'Personalizar' }).click();
     try {
       const marca = vigilancia.marca();
       await page
@@ -535,7 +535,7 @@ test.describe('Tablero: indicadores propios con fórmula', () => {
       Math.round((Date.parse(`${mes.end}T12:00:00Z`) - Date.parse(`${mes.start}T12:00:00Z`)) / 86_400_000) + 1;
 
     await abrirTablero(page, ruta());
-    await page.getByRole('button', { name: 'Personalizar' }).click();
+    await page.getByRole('tab', { name: 'Personalizar' }).click();
     const crearIndicador = async (nombre: string, metrica: string | RegExp) => {
       await page.locator('[data-slot=customize]').getByRole('button', { name: 'Crear indicador' }).click();
       const formulario = dialogo(page);
@@ -568,7 +568,7 @@ test.describe('Tablero: indicadores propios con fórmula', () => {
     await expect.poll(() => numeroDeKpi(page, etiquetaDos)).toBe(restaurantes);
     expect(await kpisRecortados(page)).toEqual([]);
 
-    await page.getByRole('button', { name: 'Personalizar' }).click();
+    await page.getByRole('tab', { name: 'Personalizar' }).click();
     const marcaBorrado = vigilancia.marca();
     await etiquetaDeKpi(page, etiquetaDos)
       .locator('xpath=ancestor::fin-flow-item[1]')
@@ -587,7 +587,7 @@ test.describe('Tablero: indicadores propios con fórmula', () => {
 
   test('DAS-15 no se puede crear un indicador sin nombre ni con un filtro sin valor', async ({ page, vigilancia }) => {
     await abrirTablero(page, ruta());
-    await page.getByRole('button', { name: 'Personalizar' }).click();
+    await page.getByRole('tab', { name: 'Personalizar' }).click();
     const antes = (await disenoDelTablero(page, tableroId)).definitions.length;
     const marca = vigilancia.marca();
     await page.locator('[data-slot=customize]').getByRole('button', { name: 'Crear indicador' }).click();
@@ -620,16 +620,15 @@ test.describe('Tablero: indicadores ocultos y campos de los creadores', () => {
   const ruta = () => `dashboard?tablero=${tableroId}`;
   const etiquetasDeKpi = (page: Pagina) =>
     page
-      .locator('fin-kpi span.line-clamp-2')
-      .allTextContents()
-      .then((x) => x.map((t) => t.trim()));
+      .locator('fin-kpi')
+      .evaluateAll((kpis) => kpis.map((kpi) => kpi.querySelector('span[title]')?.textContent?.trim() ?? ''));
   const panel = (page: Pagina) => page.locator('[data-slot=customize]');
   const tarjetaDeKpi = (page: Pagina, etiqueta: string) =>
     etiquetaDeKpi(page, etiqueta).locator('xpath=ancestor::fin-flow-item[1]');
 
   async function personalizar(page: Pagina) {
     await abrirTablero(page, ruta());
-    await page.getByRole('button', { name: 'Personalizar' }).click();
+    await page.getByRole('tab', { name: 'Personalizar' }).click();
     await expect(panel(page)).toBeVisible();
   }
 
@@ -768,8 +767,8 @@ test.describe('Tablero: varios tableros', () => {
       (window as unknown as { __navegaciones: string[] }).__navegaciones = registro;
       const reemplazar = history.replaceState.bind(history);
       history.replaceState = (estado, titulo, url) => {
-        registro.push(String(url));
-        return reemplazar(estado, titulo, url);
+        reemplazar(estado, titulo, url);
+        registro.push(location.href);
       };
     });
     await abrirTablero(page, `dashboard?tablero=${tableroId}`);
@@ -837,7 +836,7 @@ test.describe('Tablero: varios tableros', () => {
     vigilancia,
   }) => {
     await abrirTablero(page, `dashboard?tablero=${idA}`);
-    await page.getByRole('button', { name: 'Personalizar' }).click();
+    await page.getByRole('tab', { name: 'Personalizar' }).click();
     const marca = vigilancia.marca();
     await page
       .locator('fin-widget-card', { has: page.getByRole('heading', { name: 'Flujo de caja' }) })
@@ -970,9 +969,8 @@ test.describe('Tablero: un tablero nuevo es independiente', () => {
 
   const etiquetasDeKpi = (page: Pagina) =>
     page
-      .locator('fin-kpi span.line-clamp-2')
-      .allTextContents()
-      .then((x) => x.map((t) => t.trim()).sort());
+      .locator('fin-kpi')
+      .evaluateAll((kpis) => kpis.map((kpi) => kpi.querySelector('span[title]')?.textContent?.trim() ?? '').sort());
   const tarjetas = (page: Pagina) => page.locator('fin-widget-card');
   const panel = (page: Pagina) => page.locator('[data-slot=customize]');
 
@@ -992,7 +990,7 @@ test.describe('Tablero: un tablero nuevo es independiente', () => {
   }
 
   async function agregarWidget(page: Pagina, vigilancia: Vigilante, titulo: string) {
-    if (!(await panel(page).isVisible())) await page.getByRole('button', { name: 'Personalizar' }).click();
+    if (!(await panel(page).isVisible())) await page.getByRole('tab', { name: 'Personalizar' }).click();
     const marca = vigilancia.marca();
     await page.getByRole('button', { name: 'Crear widget' }).click();
     const formulario = dialogo(page);
@@ -1033,7 +1031,7 @@ test.describe('Tablero: un tablero nuevo es independiente', () => {
 
     await page.reload();
     await esperarVacio(page);
-    await page.getByRole('button', { name: 'Personalizar' }).click();
+    await page.getByRole('tab', { name: 'Personalizar' }).click();
     await expect(panel(page)).toContainText('Todos visibles');
   });
 
@@ -1254,7 +1252,7 @@ test.describe('Tablero: piezas según el permiso del rol', () => {
     await expect.poll(async () => (await titulosDe(page)).length).toBeGreaterThan(5);
     const delDueno = (await titulosDe(page)).map((x) => x.trim());
     for (const titulo of soloAvanzados) expect(delDueno).toContain(titulo);
-    await expect(page.getByRole('button', { name: 'Personalizar' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Personalizar' })).toBeVisible();
 
     const sesion = await (await page.request.get(`${apiUrl}/api/v1/session`)).json();
     expect(sesion.permissions).toEqual(
@@ -1275,7 +1273,7 @@ test.describe('Tablero: piezas según el permiso del rol', () => {
       expect(delLector).toEqual(delDueno.filter((titulo) => !soloAvanzados.includes(titulo)));
       for (const titulo of soloAvanzados) expect(delLector).not.toContain(titulo);
 
-      await expect(paginaLector.getByRole('button', { name: 'Personalizar' })).toHaveCount(0);
+      await expect(paginaLector.getByRole('tab', { name: 'Personalizar' })).toHaveCount(0);
       await expect(paginaLector.getByRole('button', { name: 'Crear widget' })).toHaveCount(0);
       await expect(paginaLector.locator('[data-slot=solo-lectura]')).toBeVisible();
       for (const kpi of ['Balance del periodo', 'Ingresos', 'Gastos', 'Movimientos'])
@@ -1315,13 +1313,19 @@ test.describe('Tablero: tabla «Movimientos del periodo»', () => {
   }
 
   const rangoDeFilas = (tabla: import('@playwright/test').Locator) => tabla.locator('footer span[aria-live=polite]');
-  const celdasDe = (tabla: import('@playwright/test').Locator, columna: number) =>
-    tabla
+  const celdasDe = (tabla: import('@playwright/test').Locator, columna: 'fecha' | 'descripcion' | 'importe') => {
+    const selector = {
+      fecha: 'td:first-child',
+      descripcion: 'fin-celda-descripcion span[title]',
+      importe: 'fin-celda-importe',
+    }[columna];
+    return tabla
       .locator('tbody tr')
       .evaluateAll(
-        (filas, indice) => filas.map((fila) => (fila.querySelectorAll('td')[indice]?.textContent ?? '').trim()),
-        columna,
+        (filas, campo) => filas.map((fila) => fila.querySelector(campo)?.textContent?.trim() ?? ''),
+        selector,
       );
+  };
 
   test('DAS-19 la tabla pagina de 15 en 15 y muestra todas las filas del periodo', async ({ page }) => {
     const tabla = await prepararTabla(page);
@@ -1332,10 +1336,10 @@ test.describe('Tablero: tabla «Movimientos del periodo»', () => {
     await expect(rangoDeFilas(tabla)).toContainText(`16–${total} de ${total}`);
     await expect(tabla.locator('tbody tr')).toHaveCount(total - 15);
     await expect(tabla.getByRole('button', { name: 'Página siguiente' })).toBeDisabled();
-    const vistas = [...(await celdasDe(tabla, 1))];
+    const vistas = [...(await celdasDe(tabla, 'descripcion'))];
     await tabla.getByRole('button', { name: 'Primera página' }).click();
     await expect(rangoDeFilas(tabla)).toContainText(`1–15 de ${total}`);
-    const primeras = await celdasDe(tabla, 1);
+    const primeras = await celdasDe(tabla, 'descripcion');
     expect([...primeras, ...vistas].sort()).toEqual(
       Array.from({ length: total }, (_, i) => descripcionDe(i + 1)).sort(),
     );
@@ -1367,9 +1371,9 @@ test.describe('Tablero: tabla «Movimientos del periodo»', () => {
   test('DAS-19 ordenar por importe y por fecha reordena la tabla en ambos sentidos', async ({ page }) => {
     const tabla = await prepararTabla(page);
     await ordenarPor(tabla, 'Importe');
-    const primero = await celdasDe(tabla, 4);
+    const primero = await celdasDe(tabla, 'importe');
     await ordenarPor(tabla, 'Importe');
-    const segundo = await celdasDe(tabla, 4);
+    const segundo = await celdasDe(tabla, 'importe');
     const valores = (lista: string[]) => lista.map(numeroDe);
     const sentido = (lista: number[]) =>
       lista.every((v, i) => i === 0 || v >= lista[i - 1])
@@ -1389,11 +1393,11 @@ test.describe('Tablero: tabla «Movimientos del periodo»', () => {
     ]);
 
     await ordenarPor(tabla, 'Fecha');
-    const fechas = await celdasDe(tabla, 0);
+    const fechas = await celdasDe(tabla, 'fecha');
     expect(fechas).toEqual([...fechas].sort());
     expect(fechas[0]).toBe(sumarDias(hoy(), -8));
     await ordenarPor(tabla, 'Fecha');
-    const alReves = await celdasDe(tabla, 0);
+    const alReves = await celdasDe(tabla, 'fecha');
     expect(alReves).toEqual([...alReves].sort().reverse());
     expect(alReves[0]).toBe(hoy());
   });
@@ -1445,12 +1449,14 @@ test.describe('Tablero: tabla «Movimientos del periodo»', () => {
     await expect(page.getByRole('button', { name: /Nuevo movimiento/ }).first()).toBeVisible();
   });
 
-  test.fixme('DAS-19 «Ver todos» conserva el periodo y los filtros del tablero', async ({ page }) => {
+  test('DAS-19 «Ver todos» conserva el periodo y los filtros del tablero', async ({ page }) => {
     await prepararTabla(page);
     await contenedorDeTabla(page)
       .getByRole('link', { name: /Ver todos/ })
       .click();
-    await expect(page).toHaveURL(/categoria=|cuenta=|desde=/);
+    await expect(page).toHaveURL(/\/movements/);
+    await expect.poll(() => new URL(page.url()).searchParams.get('categoria')).toBe(categoriaTabla);
+    await expect.poll(() => new URL(page.url()).searchParams.get('periodo')).toBe(hoy().slice(0, 4));
   });
 });
 
@@ -1469,20 +1475,20 @@ test.describe('Tablero: Resumen y Explorar', () => {
     expect(esperado.gastos).toBeGreaterThan(0);
     await expect.poll(() => numeroDeKpi(page, 'Gastos')).toBe(esperado.gastos);
 
-    await page.getByRole('button', { name: 'Resumen', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Resumen', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('tab', { name: 'Resumen', exact: true }).click();
+    await expect(page.getByRole('tab', { name: 'Resumen', exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect(page).toHaveURL(/vista=resumen/);
     await expect(page).toHaveURL(/escala=year/);
     await expect(page).toHaveURL(/categoria=/);
-    await expect(page.getByRole('button', { name: 'Personalizar' })).toHaveCount(0);
+    await expect(page.getByRole('tab', { name: 'Personalizar' })).toHaveAttribute('aria-selected', 'false');
     await expect.poll(() => valorDeKpiDeResumen(page, 'Gastos')).toBe(esperado.gastos);
-    await expect(escalaDelPanel(page, 'Año')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('button', { name: /^Filtrar por categoría/ })).toContainText(nombres.restaurantes);
+    await comprobarEscala(page, 'Año');
+    await expect(page.getByRole('combobox', { name: /^Filtrar por categoría/ })).toContainText(nombres.restaurantes);
 
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Resumen', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('tab', { name: 'Resumen', exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect.poll(() => valorDeKpiDeResumen(page, 'Gastos')).toBe(esperado.gastos);
-    await expect(escalaDelPanel(page, 'Año')).toHaveAttribute('aria-pressed', 'true');
+    await comprobarEscala(page, 'Año');
 
     const anterior = rangoDe(desplazar(hoy(), 'year', -1), 'year');
     await page.getByRole('button', { name: 'Periodo anterior' }).click();
@@ -1491,17 +1497,17 @@ test.describe('Tablero: Resumen y Explorar', () => {
     );
     await expect.poll(() => valorDeKpiDeResumen(page, 'Gastos')).toBe(delAnterior.gastos);
 
-    await page.getByRole('button', { name: 'Explorar', exact: true }).click();
+    await page.getByRole('tab', { name: 'Explorar', exact: true }).click();
     await expect(page).toHaveURL(/vista=tablero/);
     await expect(page).toHaveURL(/escala=year/);
-    await expect(page.getByRole('button', { name: 'Personalizar' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Personalizar' })).toBeVisible();
     await expect.poll(() => numeroDeKpi(page, 'Gastos')).toBe(delAnterior.gastos);
-    await expect(page.getByRole('button', { name: /^Filtrar por categoría/ })).toContainText(nombres.restaurantes);
+    await expect(page.getByRole('combobox', { name: /^Filtrar por categoría/ })).toContainText(nombres.restaurantes);
 
     await page.goto('/dashboard?vista=inventada');
     await expect(page.locator('[data-page=dashboard]')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Resumen', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('button', { name: 'Personalizar' })).toHaveCount(0);
+    await expect(page.getByRole('tab', { name: 'Resumen', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: 'Personalizar' })).toHaveAttribute('aria-selected', 'false');
   });
 
   test('DAS-21 el tablero abre en Resumen con siete visuales y lo gestionado persiste tras recargar', async ({
@@ -1522,7 +1528,7 @@ test.describe('Tablero: Resumen y Explorar', () => {
     const recurrente = `E2E resumen recurrente ${corrida}`;
 
     await ir(page, 'dashboard');
-    await expect(page.getByRole('button', { name: 'Resumen', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('tab', { name: 'Resumen', exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('[data-visual]')).toHaveCount(7);
     expect(await page.locator('[data-visual]').evaluateAll((n) => n.map((x) => x.getAttribute('data-visual')))).toEqual(
       ['indicadores', 'flujo', 'categorias', 'tarjetas', 'presupuestos', 'deudores', 'agenda'],
@@ -1551,8 +1557,8 @@ test.describe('Tablero: Resumen y Explorar', () => {
 
     const creado = await api.exigir('POST', '/api/v1/dashboards', { name: `E2E resumen ${corrida}` });
     await abrirTablero(page, `dashboard?tablero=${creado.id}`);
-    await expect(page.getByRole('button', { name: 'Explorar', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await page.getByRole('button', { name: 'Personalizar' }).click();
+    await expect(page.getByRole('tab', { name: 'Explorar', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await page.getByRole('tab', { name: 'Personalizar' }).click();
     const marca = vigilancia.marca();
     const oculto = 'Mapa de árbol de gastos';
     await page
@@ -1563,19 +1569,28 @@ test.describe('Tablero: Resumen y Explorar', () => {
     await expect.poll(() => vigilancia.exitosasDesde(marca, /PUT .*\/dashboards\//).length).toBeGreaterThan(0);
     const guardado = await disenoDelTablero(page, creado.id);
 
-    await page.getByRole('button', { name: 'Resumen', exact: true }).click();
+    await page.getByRole('tab', { name: 'Resumen', exact: true }).click();
     await expect(page.locator('[data-visual]')).toHaveCount(7);
     await page.reload();
     await expect(page.locator('[data-visual]')).toHaveCount(7);
     expect(await disenoDelTablero(page, creado.id)).toEqual(guardado);
-    await page.getByRole('button', { name: 'Explorar', exact: true }).click();
+    await page.getByRole('tab', { name: 'Explorar', exact: true }).click();
     await expect(page.locator('fin-widget-card').first()).toBeVisible();
     await expect(page.locator('fin-widget-card h2', { hasText: oculto })).toHaveCount(0);
 
     for (const ancho of [390, 820, 1440]) {
       await page.setViewportSize({ width: ancho, height: 900 });
       await ir(page, 'dashboard?vista=resumen');
-      await expect(page.locator('[data-visual]')).toHaveCount(7);
+      for (const visual of ['indicadores', 'flujo', 'categorias']) {
+        await expect(page.locator(`[data-visual="${visual}"]`)).toBeAttached();
+      }
+      if (ancho === 390) {
+        await page.getByRole('button', { name: 'Más del periodo' }).click();
+        await expect(page.locator('[data-slot=hoja-mas]')).toBeVisible();
+      }
+      for (const visual of ['tarjetas', 'presupuestos', 'deudores', 'agenda']) {
+        await expect(page.locator(`[data-visual="${visual}"]`)).toBeVisible();
+      }
       const medida = await desbordeHorizontal(page);
       expect(medida.scroll, `desborde a ${ancho}`).toBeLessThanOrEqual(medida.vista);
     }

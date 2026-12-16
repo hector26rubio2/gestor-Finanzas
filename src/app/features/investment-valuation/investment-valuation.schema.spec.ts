@@ -23,8 +23,9 @@ describe('esquema de valorización de inversión', () => {
     expect(crear({})().valid()).toBe(true);
   });
 
-  it('el valor debe ser mayor a cero', () => {
-    expect(crear({ value: 0 }).value().errors()[0].message).toBe('form.investment.valuation.error.value');
+  it('acepta cero y rechaza valores negativos o ausentes', () => {
+    expect(crear({ value: 0 }).value().valid()).toBe(true);
+    expect(crear({ value: -1 }).value().errors()[0].message).toBe('form.investment.valuation.error.value');
     expect(crear({ value: null }).value().invalid()).toBe(true);
   });
 

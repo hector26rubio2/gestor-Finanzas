@@ -108,7 +108,7 @@ async function auditar(page, etiqueta) {
   return resultado.violations
     .filter((violacion) => impactosQueFallan.has(violacion.impact))
     .map((violacion) => {
-      const ejemplo = violacion.nodes[0]?.target?.join(' ') ?? '';
+      const ejemplo = violacion.nodes[0]?.html ?? '';
       return `${etiqueta}: ${violacion.id} (${violacion.impact}, ${violacion.nodes.length}) en ${ejemplo}`;
     });
 }

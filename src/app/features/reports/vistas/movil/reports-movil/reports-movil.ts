@@ -61,7 +61,7 @@ const PASTILLA_DE_TONO: Record<TonoDeMuestra, string> = {
             <div>
               <dt class="text-white/75">{{ i18n.t('reports.kpi.averageExpense.label') }}</dt>
               <dd class="truncate text-sm font-bold tabular-nums">
-                {{ visible(f.dinero(f.reportAverageExpense())) }}
+                {{ visible(f.gastoPromedioVisible()) }}
               </dd>
             </div>
             <div class="col-span-2">

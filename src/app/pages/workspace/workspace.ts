@@ -112,9 +112,6 @@ export class WorkspaceComponent {
     };
   });
   private readonly headerActions = inject(HeaderActionsService);
-  exportReport(): void {
-    this.headerActions.exportReport()?.();
-  }
   exportMovements(): void {
     this.headerActions.exportMovements()?.();
   }

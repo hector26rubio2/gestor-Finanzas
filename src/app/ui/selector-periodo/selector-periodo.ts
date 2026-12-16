@@ -5,7 +5,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { I18nService } from '@core/i18n';
 import { PREFERENCES } from '@core/utils/preferencias';
-import { addMonthsToIso } from '@core/utils/dates';
+import { addMonthsToIso, todayIso } from '@core/utils/dates';
 import { DateFieldComponent } from '@ui/date-field/date-field';
 import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon/icon';
@@ -162,10 +162,12 @@ export class SelectorPeriodoComponent {
     const granularidad = valor as Granularidad;
     const actual = this.seleccion();
     if (granularidad === actual.granularidad) return;
+    const hoy = todayIso();
+    const ancla = actual.desde <= hoy && hoy <= actual.hasta ? hoy : actual.desde;
     this.seleccion.set(
       granularidad === 'rango'
         ? { granularidad, desde: actual.desde, hasta: actual.hasta }
-        : seleccionDeAncla(actual.desde, granularidad),
+        : seleccionDeAncla(ancla, granularidad),
     );
   }
 }

@@ -15,6 +15,23 @@ export function abonosDeObligacion(obligacion: ApiObligation) {
   return (obligacion.entries ?? []).filter((a) => a.type === ASIENTO_DE_OBLIGACION.pago);
 }
 
+/** Compara el capital amortizado con el capital exigible de cada cuota, sin contar intereses como capital. */
+export function cuotasCubiertas(obligacion: ApiObligation): number {
+  const meses = obligacion.terms?.termMonths;
+  const capital = capitalDeObligacion(obligacion);
+  if (!meses || capital <= 0) return 0;
+  if (obligacion.status === OBLIGACION_SALDADA) return meses;
+  const pagado = abonosDeObligacion(obligacion).reduce((suma, pago) => suma - parseMoney(pago.principalDelta), 0);
+  const tasa = Math.max(0, obligacion.terms?.monthlyRate ?? 0);
+  const cuota = cuotaFija(capital, enFraccion(tasa), meses);
+  let pendiente = capital;
+  for (let numero = 1; numero <= meses; numero++) {
+    pendiente = Math.max(0, pendiente * (1 + tasa) - cuota);
+    if (capital - pendiente > pagado + 0.005) return numero - 1;
+  }
+  return meses;
+}
+
 export function cuotaDeObligacion(obligacion: ApiObligation): number | null {
   const total = obligacion.terms?.termMonths;
   if (!total) return null;

@@ -3,7 +3,7 @@ import type { ApiProjectedOccurrence, ApiRecurrence } from '@core/api/recurrence
 import { cuotaEnCurso } from '@core/modelo/mappers/movements.mapper';
 import { addDaysToIso, addMonthsToIso } from '@core/utils/dates';
 import { parseMoney } from '@core/utils/money';
-import { OBLIGACION_SALDADA, abonosDeObligacion, cuotaDeObligacion } from './cuota-de-obligacion';
+import { OBLIGACION_SALDADA, cuotasCubiertas, cuotaDeObligacion } from './cuota-de-obligacion';
 import { fechasDeTarjeta, type RangoDeFechas } from './fechas-de-tarjeta';
 
 export type TipoDeCompromiso = 'pago-tarjeta' | 'corte-tarjeta' | 'cuota-obligacion' | 'recurrente';
@@ -161,7 +161,7 @@ function deObligacion(obligacion: ApiObligation, entrada: EntradaDeCompromisos):
     ];
   }
   const monto = cuotaDeObligacion(obligacion) || null;
-  const abonos = abonosDeObligacion(obligacion).length;
+  const abonos = cuotasCubiertas(obligacion);
   const primera = Math.max(1, cuotaEnCurso(obligacion.openedOn, total, entrada.desde) - 1);
   const cuotas: Compromiso[] = [];
   for (let numero = primera; numero <= total; numero++) {

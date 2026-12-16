@@ -1,7 +1,9 @@
 import { identificadorDeCorrida } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
 import { generarNotificacionDeRoles } from '../support/notificaciones';
-import { dialogo, ir } from '../support/ui';
+import { nombres } from '../support/semilla';
+import { abrirTablero } from '../support/tablero';
+import { atajo, dialogo, guardarMovimiento, ir } from '../support/ui';
 
 const corrida = identificadorDeCorrida;
 
@@ -96,20 +98,34 @@ test.describe('Secciones', () => {
     await expect(page.getByText(/Agenda del|Detalle del movimiento/).first()).toBeVisible();
   });
 
-  test('PER-01 personas muestra moneda aparte y el detalle de deudas con cuotas', async ({ page }) => {
+  test('PER-01 personas muestra la moneda del saldo y el detalle de deudas con cuotas', async ({
+    page,
+    vigilancia,
+  }) => {
+    await ir(page, 'movements');
+    await atajo(page, 'n', 'l');
+    await dialogo(page).locator('input[name=termMonths]').fill('6');
+    await dialogo(page).locator('input[name=monthlyRate]').fill('0');
+    await guardarMovimiento(page, vigilancia, {
+      monto: 60_000,
+      descripcion: `E2E cuotas ${corrida}`,
+      selecciones: { '¿A quién le prestaste?:': nombres.persona },
+    });
     await ir(page, 'people');
-    await expect(page.getByRole('columnheader', { name: 'Moneda' }).first()).toBeVisible();
-    const tabla = page.getByRole('region', { name: 'Personas y deudas' });
-    await expect(tabla).toBeVisible();
-    const verDetalle = tabla.getByRole('button', { name: /^Ver deudas \(\d+\)$/ }).first();
-    await expect(verDetalle).toBeVisible();
-    await verDetalle.click();
-    await expect(tabla.getByRole('columnheader', { name: 'N.º de cuota' })).toBeVisible();
-    await expect(tabla.getByRole('columnheader', { name: 'Falta por pagar' })).toBeVisible();
+    const fila = page
+      .locator('[data-slot=fila-de-persona]')
+      .filter({ hasText: nombres.persona })
+      .filter({ hasText: /COP\s*[1-9]/ })
+      .first();
+    await expect(fila.locator('strong').last()).toContainText('COP');
+    await fila.click();
+    const deuda = page.getByRole('article').filter({ hasText: 'N.º de cuota' }).first();
+    await expect(deuda.getByText('N.º de cuota', { exact: true })).toBeVisible();
+    await expect(deuda.locator('strong').last()).toHaveText(/\d/);
   });
 
   test('DAS-05 crear un tablero nuevo', async ({ page, vigilancia }) => {
-    await ir(page, 'dashboard');
+    await abrirTablero(page);
     await page
       .getByRole('button', { name: /Nuevo tablero/i })
       .first()

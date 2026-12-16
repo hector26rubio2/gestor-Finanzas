@@ -1,5 +1,11 @@
 import type { ApiObligation } from '@core/api/obligations.api';
-import { OBLIGACION_SALDADA, abonosDeObligacion, capitalDeObligacion, cuotaDeObligacion } from '@core/compromisos';
+import {
+  OBLIGACION_SALDADA,
+  abonosDeObligacion,
+  capitalDeObligacion,
+  cuotaDeObligacion,
+  cuotasCubiertas,
+} from '@core/compromisos';
 import { cuotaEnCurso } from '@core/modelo/mappers/movements.mapper';
 import { parseMoney } from '@core/utils/money';
 
@@ -41,6 +47,8 @@ export function deudasDe(obligaciones: readonly ApiObligation[], hoy: string): D
     const valor = capitalDeObligacion(o);
     const totalCuotas = o.terms?.termMonths ?? null;
     const abonos = abonosDeObligacion(o);
+    const cuota = cuotaDeObligacion(o);
+    const pagos = totalCuotas ? cuotasCubiertas(o) : abonos.length;
     return {
       id: o.id,
       personaId: o.counterparty.id,
@@ -51,13 +59,13 @@ export function deudasDe(obligaciones: readonly ApiObligation[], hoy: string): D
       valor,
       producto: o.terms?.product ?? null,
       tasaMensual: o.terms?.monthlyRate == null ? null : Math.round(o.terms.monthlyRate * 1e6) / 1e4,
-      cuota: cuotaDeObligacion(o),
+      cuota,
       cuotaActual: totalCuotas ? cuotaEnCurso(o.openedOn, totalCuotas, hoy) : null,
       totalCuotas,
-      cuotasRestantes: totalCuotas ? Math.max(0, totalCuotas - abonos.length) : null,
+      cuotasRestantes: totalCuotas ? Math.max(0, totalCuotas - pagos) : null,
       pendiente: parseMoney(o.totalOutstanding),
       tarjeta: o.terms?.borrowedCardName ?? null,
-      pagos: abonos.length,
+      pagos,
       abonos: abonos
         .map((a) => ({ fecha: a.date, monto: Math.abs(parseMoney(a.principalDelta)), nota: a.note?.trim() || null }))
         .sort((a, b) => b.fecha.localeCompare(a.fecha)),
@@ -78,9 +86,10 @@ export function comportamientoDePago(deudas: readonly DeudaConPersona[]): Compor
 
 export function masAtrasado(deudas: readonly DeudaConPersona[]): { persona: string; atrasadas: number } | null {
   const porPersona = new Map<string, DeudaConPersona[]>();
-  for (const deuda of deudas) porPersona.set(deuda.persona, [...(porPersona.get(deuda.persona) ?? []), deuda]);
+  for (const deuda of deudas) porPersona.set(deuda.personaId, [...(porPersona.get(deuda.personaId) ?? []), deuda]);
   let peor: { persona: string; atrasadas: number } | null = null;
-  for (const [persona, suyas] of porPersona) {
+  for (const suyas of porPersona.values()) {
+    const persona = suyas[0].persona;
     const { atrasadas } = comportamientoDePago(suyas);
     if (atrasadas > (peor?.atrasadas ?? 0)) peor = { persona, atrasadas };
   }

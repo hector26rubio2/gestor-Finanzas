@@ -169,12 +169,13 @@ async function graficasConScroll(page, label) {
   await page.getByRole('tab', { name: 'Año', exact: true }).first().click();
   await page.locator('[data-slot=selector-periodo-listo]').first().click();
   const tarjetas = page.locator('fin-widget-card');
+  await page.locator('fin-widget-card, fin-chart').first().waitFor({ state: 'attached' });
   const total = await tarjetas.count();
   for (let i = 0; i < total; i++) {
     await tarjetas.nth(i).scrollIntoViewIfNeeded();
     await page.waitForTimeout(250);
   }
-  await page.waitForTimeout(800);
+  await page.locator('fin-chart:visible').first().waitFor({ state: 'visible' });
   const montadas = await page.locator('fin-chart').count();
   const conScroll = await page.evaluate(() =>
     [...document.querySelectorAll('fin-chart')].flatMap((grafica) => {

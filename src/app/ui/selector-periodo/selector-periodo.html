@@ -35,7 +35,7 @@
         type="button"
         data-slot="selector-periodo-anio-anterior"
         [class]="botonDePaso"
-        [attr.aria-label]="i18n.t('periodSelector.prev')"
+        [attr.aria-label]="i18n.t('periodSelector.prevYear')"
         (click)="moverAnio(-1)"
       >
         <fin-icon name="previous" />
@@ -45,7 +45,7 @@
         type="button"
         data-slot="selector-periodo-anio-siguiente"
         [class]="botonDePaso"
-        [attr.aria-label]="i18n.t('periodSelector.next')"
+        [attr.aria-label]="i18n.t('periodSelector.nextYear')"
         (click)="moverAnio(1)"
       >
         <fin-icon name="next" />

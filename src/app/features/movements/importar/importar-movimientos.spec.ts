@@ -1,5 +1,5 @@
 import { interpretarExtracto } from '../dominio/extracto-parse';
-import { cuerpoDeMovimientoImportado } from './importar-movimientos';
+import { clavesDelLibro, cuerpoDeMovimientoImportado } from './importar-movimientos';
 
 const cuentaCorriente = {
   id: 'cta-1',
@@ -40,6 +40,25 @@ describe('el cuerpo del movimiento importado', () => {
     const cuerpo = cuerpoDeMovimientoImportado(extracto.filas[0], tarjeta, 1);
     expect(cuerpo.kind).toBe(20);
     expect(cuerpo.links).toEqual({ card: 'tar-1' });
+  });
+
+  it('un abono de tarjeta nunca se contabiliza como ingreso', () => {
+    expect(() => cuerpoDeMovimientoImportado(extracto.filas[1], tarjeta, 1)).toThrow();
+  });
+
+  it('el mismo cargo en otra cuenta no es un duplicado', () => {
+    const movimiento = {
+      id: 'm',
+      accountId: tarjeta.id,
+      date: '2026-10-01',
+      amount: -50000,
+      category: 'Casa',
+      description: 'Mercado',
+      kind: 'expense' as const,
+      status: 'confirmed' as const,
+    };
+    expect(clavesDelLibro([movimiento], cuentaCorriente.id).size).toBe(0);
+    expect(clavesDelLibro([movimiento], tarjeta.id).size).toBe(1);
   });
 
   it('un ingreso en cuenta corriente usa la clase ingreso con entrada', () => {

@@ -170,7 +170,9 @@ export async function kpisRecortados(page: Page): Promise<string[]> {
 }
 
 export const resumenDelPanel = (page: Page): Locator =>
-  page.locator('[data-tour=dashboard-filtros] p[role=status]').filter({ hasText: /movimiento/ });
+  page
+    .locator('[data-slot=barra-herramientas] p[role=status], [data-tour=dashboard-filtros] p[role=status]')
+    .filter({ hasText: /movimiento/ });
 
 export async function conteoDelResumen(page: Page): Promise<number> {
   const texto = (await resumenDelPanel(page).textContent()) ?? '';
@@ -178,13 +180,23 @@ export async function conteoDelResumen(page: Page): Promise<number> {
 }
 
 export const escalaDelPanel = (page: Page, nombre: string): Locator =>
-  page.locator('[data-tour=dashboard-periodo] button', { hasText: new RegExp(`^\\s*${nombre}\\s*$`) });
+  page.locator('[data-slot=selector-periodo-panel]').getByRole('tab', { name: nombre, exact: true });
 
-export const etiquetaDelPeriodo = (page: Page): Locator => page.getByRole('button', { name: /^Periodo activo:/ });
+export const etiquetaDelPeriodo = (page: Page): Locator =>
+  page.locator('[data-tour=dashboard-periodo] [data-slot=selector-periodo-chip]');
+
+export async function comprobarEscala(page: Page, nombre: string): Promise<void> {
+  await etiquetaDelPeriodo(page).click();
+  await expect(escalaDelPanel(page, nombre)).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-slot=selector-periodo-panel]')).toHaveCount(0);
+}
 
 export async function elegirEscala(page: Page, nombre: 'Día' | 'Semana' | 'Mes' | 'Año'): Promise<void> {
+  await page.locator('[data-tour=dashboard-periodo] [data-slot=selector-periodo-chip]').click();
   await escalaDelPanel(page, nombre).click();
-  await expect(escalaDelPanel(page, nombre)).toHaveAttribute('aria-pressed', 'true');
+  await expect(escalaDelPanel(page, nombre)).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('Escape');
 }
 
 const filtros = {
@@ -194,13 +206,25 @@ const filtros = {
 } as const;
 
 export async function aplicarFiltro(page: Page, filtro: keyof typeof filtros, opcion: string | RegExp): Promise<void> {
+  const selector = page.getByRole('combobox', { name: filtros[filtro] });
+  if (await selector.isVisible()) {
+    await selector.click();
+    await page.getByRole('option', { name: opcion }).click();
+    return;
+  }
   await page.getByRole('button', { name: filtros[filtro] }).click();
   await page.getByRole('menuitemcheckbox', { name: opcion }).click();
   await page.keyboard.press('Escape');
 }
 
 export async function quitarFiltro(page: Page, etiqueta: 'Cuenta' | 'Tipo' | 'Categoría'): Promise<void> {
-  await page.getByRole('button', { name: new RegExp(`^Quitar filtro.*${etiqueta}|^Quitar.*${etiqueta}`) }).click();
+  const opciones = {
+    Cuenta: ['cuenta', 'Todas las cuentas'],
+    Tipo: ['tipo', 'Todos los tipos'],
+    Categoría: ['categoria', 'Todas las categorías'],
+  } as const;
+  const [filtro, opcion] = opciones[etiqueta];
+  await aplicarFiltro(page, filtro, opcion);
 }
 
 export const contenedorDeTabla = (page: Page): Locator =>
@@ -210,14 +234,18 @@ export async function descripcionesDeLaTabla(page: Page): Promise<string[]> {
   const filas = contenedorDeTabla(page).locator('tbody tr');
   await expect(filas.first()).toBeVisible();
   const textos = await filas.evaluateAll((trs) =>
-    trs.map((tr) => (tr.querySelectorAll('td')[1]?.textContent ?? '').trim()),
+    trs.map((tr) => (tr.querySelectorAll('td')[1]?.innerText ?? '').trim().split('\n')[0].trim()),
   );
   return textos.filter((texto) => texto && !/^No hay registros|^Ningún resultado/.test(texto));
 }
 
 export async function abrirTablero(page: Page, ruta = 'dashboard?vista=tablero'): Promise<void> {
   await ir(page, ruta);
-  await expect(page.locator('fin-kpi').first()).toBeVisible();
+  await expect(
+    ruta.includes('vista=resumen')
+      ? page.locator('[data-slot=resumen-escritorio] fin-indicador').first()
+      : page.locator('fin-kpi').first(),
+  ).toBeVisible();
 }
 
 export async function escribirComo(
@@ -281,7 +309,7 @@ export async function contextoCon(browser: import('@playwright/test').Browser, e
 export const contextoDelLector = (browser: import('@playwright/test').Browser) => contextoCon(browser, estadoLector);
 
 export async function valorDeKpiDeResumen(page: Page, etiqueta: string): Promise<number> {
-  const kpi = page.locator('fin-kpi', { has: page.getByText(etiqueta, { exact: true }) }).first();
+  const kpi = page.locator('fin-indicador', { has: page.getByText(etiqueta, { exact: true }) }).first();
   await expect(kpi).toBeVisible();
-  return numeroDe(((await kpi.locator('strong').first().textContent()) ?? '').trim());
+  return numeroDe((await kpi.locator('[data-slot=cifra-del-indicador]').innerText()).trim());
 }

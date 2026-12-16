@@ -26,7 +26,7 @@ import { ReportsFachada } from '../../reports.fachada';
         [label]="i18n.t('reports.kpi.averageExpense.label')"
         icon="trendDown"
         tone="danger"
-        [value]="f.dinero(f.reportAverageExpense())"
+        [value]="f.gastoPromedioVisible()"
         [hint]="i18n.t('reports.kpi.averageExpense.hint')"
       />
       <fin-kpi

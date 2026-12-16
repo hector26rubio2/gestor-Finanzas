@@ -2,6 +2,10 @@
 <div class="layout">
   <section data-tour="carga-datos">
     <h2>Preparar datos</h2>
+    <p>
+      En las tasas anuales (Apr), escribe 0.28 para 28 % EA y 0 para una tasa sin interés. Si desconoces la tasa, omite
+      el campo cuando sea opcional.
+    </p>
     <fieldset [disabled]="ocupado()">
       <div data-tour="carga-modo" class="bar">
         @for(m of disponibles();track m.id){
@@ -126,11 +130,12 @@
     <p role="status">Procesando…</p>
     } @if(mensaje()){
     <p role="alert">{{mensaje()}}</p>
-    } @if(resultado()){<strong role="status">{{resultado()}}</strong>}
+    } @if(resultado()){<strong role="status">{{resultado()}}</strong>
+    <button type="button" (click)="descargarRecibo()">Descargar comprobante</button>}
   </aside>
   @if(preview() && plan();as p){
   <section class="full">
-    <h2>Previsualización</h2>
+    <h2>Previsualización · Aún no se guardó</h2>
     <div class="bar">@for(t of entries(p.totales);track t[0]){<strong>{{nombre(t[0])}} · {{t[1]}}</strong>}</div>
     @if(p.aplicadoAntes){
     <p>Esta carga ya se aplicó el {{p.aplicadoAntes}}.</p>
@@ -142,12 +147,163 @@
   </section>
   <section>
     <h2>Registros</h2>
-    <select aria-label="Filtrar por estado" [ngModel]="filtro()" (ngModelChange)="filtro.set($event); pagina.set(0)">
+    <button type="button" (click)="descargarValidacion()">Descargar validación</button>
+    <input
+      type="search"
+      aria-label="Buscar registros"
+      placeholder="Nombre, referencia o tipo"
+      [ngModel]="buscar()"
+      (ngModelChange)="filtrar(filtro(), $event)"
+    />
+    <select aria-label="Filtrar por estado" [ngModel]="filtro()" (ngModelChange)="filtrar($event, buscar())">
       <option value="">Todos los estados</option>
       @for(v of ['nuevo','enlaza','duplicado','error','sinPermiso'];track v){
       <option [value]="v">{{v}}</option>
       }
     </select>
+    <div class="bar">
+      <select
+        aria-label="Filtrar por tipo"
+        [ngModel]="coleccion()"
+        (ngModelChange)="coleccion.set($event); filtrar(filtro(),buscar())"
+      >
+        <option value="">Todos los tipos</option>
+        @for(t of tiposDelPlan();track t){
+        <option [value]="t">{{nombre(t)}}</option>
+        }
+      </select>
+      <select
+        aria-label="Filtrar por moneda"
+        [ngModel]="moneda()"
+        (ngModelChange)="moneda.set($event); filtrar(filtro(),buscar())"
+      >
+        <option value="">Todas las monedas</option>
+        @for(m of monedasDelPlan();track m){
+        <option [value]="m">{{m}}</option>
+        }
+      </select>
+      <select
+        aria-label="Filtrar por persona"
+        [ngModel]="persona()"
+        (ngModelChange)="persona.set($event); filtrar(filtro(),buscar())"
+      >
+        <option value="">Todas las personas</option>
+        @for(r of personasDelPlan();track $index){
+        <option [value]="r.ref">{{r.etiqueta}}</option>
+        }
+      </select>
+    </div>
+    <div class="bar" role="group" aria-label="Vista de la carga">
+      @for (opcion of ['Mapa','Tabla','Gráfica']; track opcion) {
+      <button type="button" [attr.aria-pressed]="vista()===opcion" (click)="vista.set($any(opcion))">
+        {{ opcion }}
+      </button>
+      }
+    </div>
+    @if (vista()==='Tabla') {
+    <div class="tabla-carga" tabindex="0" role="region" aria-label="Registros del lote">
+      <table>
+        <thead>
+          <tr>
+            <th>Registro</th>
+            <th>Tipo</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of filas(); track $index) {
+          <tr>
+            <td>
+              <button type="button" [attr.aria-pressed]="seleccionado()===r.ref" (click)="seleccionado.set(r.ref)">
+                {{r.etiqueta}} · {{r.ref}}
+              </button>
+            </td>
+            <td>{{nombre(r.coleccion)}}</td>
+            <td>{{r.estado}} {{r.permisoFaltante}}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if(movimientos()?.length){
+    <div class="tabla-carga" tabindex="0" role="region" aria-label="Detalle financiero">
+      <table>
+        <caption>
+          Movimientos de {{nodo()?.etiqueta}}
+        </caption>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Contraparte</th>
+            <th>Concepto</th>
+            <th>Importe</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for(m of movimientos(); track $index){
+          <tr>
+            <td>{{m.fecha}}</td>
+            <td>{{m.clase}}</td>
+            <td>{{m.contraparte || '—'}}</td>
+            <td>{{m.descripcion || m.ref}}</td>
+            <td class="importe">{{m.sentido}} {{m.monto}} {{m.moneda}}</td>
+            <td>{{m.estado || '—'}}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    } } @else { @if(vista()==='Mapa') { @if(nodo(); as actual) {
+    <div
+      class="mapa"
+      aria-label="Relaciones del registro"
+      role="group"
+      (keydown.escape)="seleccionado.set(''); $event.stopPropagation()"
+    >
+      <h3>{{actual.etiqueta}} · {{actual.moneda}}</h3>
+      @for (e of rutas(); track $index) {
+      <div class="ruta">
+        <button type="button" (click)="seleccionado.set(e.desde)">{{etiquetas().get(e.desde) || e.desde}}</button>
+        <span
+          >{{e.tipo}} → <b [style.border-top]="'solid '+e.grosor+'px currentColor'">{{e.monto}} {{e.moneda}}</b></span
+        >
+        <button type="button" (click)="seleccionado.set(e.hacia)">{{etiquetas().get(e.hacia) || e.hacia}}</button>
+      </div>
+      } @empty {
+      <p>Sin relaciones para este registro.</p>
+      }
+    </div>
+    } @else {
+    <p>Selecciona una cuenta, tarjeta, categoría o persona para ver sus relaciones.</p>
+    } } @else {
+    <figure>
+      <figcaption>Cuentas y tarjetas de esta página · Escala por moneda</figcaption>
+      <div class="bar">
+        <button type="button" [attr.aria-pressed]="metrica()==='saldo'" (click)="metrica.set('saldo')">Saldos</button>
+        <button type="button" [attr.aria-pressed]="metrica()==='flujo'" (click)="metrica.set('flujo')">
+          Entradas y salidas
+        </button>
+      </div>
+      @for (serie of comparacion(); track serie.nodo.ref) {
+      <button
+        type="button"
+        [attr.aria-pressed]="seleccionado()===serie.nodo.ref"
+        (click)="seleccionado.set(serie.nodo.ref)"
+      >
+        {{serie.nodo.etiqueta}} · {{serie.nodo.moneda}}
+      </button>
+      @for (barra of serie.barras; track barra.nombre) {
+      <div>{{barra.nombre}} <strong>{{barra.valor ?? '—'}} {{serie.nodo.moneda}}</strong></div>
+      <div class="pista" aria-hidden="true">
+        <div [style.width.%]="barra.ancho" [class.negativo]="barra.valor?.startsWith('-')"></div>
+      </div>
+      } } @empty {
+      <p>No hay cuentas ni tarjetas en esta página.</p>
+      }
+    </figure>
+    }
     <div class="list">
       @for(r of filas();track $index){
       <button [attr.aria-pressed]="seleccionado()===r.ref" (click)="seleccionado.set(r.ref)">
@@ -155,6 +311,9 @@
       </button>
       }
     </div>
+    } @if(!registros().length){
+    <p role="status">No hay registros con estos filtros.</p>
+    }
     <div class="bar">
       <button [disabled]="!pagina()" (click)="pagina.set(pagina()-1)">Anterior</button>
       <p>Página {{pagina()+1}} · {{registros().length}} registros</p>

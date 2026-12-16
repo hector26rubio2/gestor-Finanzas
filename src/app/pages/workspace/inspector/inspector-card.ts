@@ -15,6 +15,7 @@ import { I18nService } from '@core/i18n';
 import { toMovement } from '@core/modelo';
 import type { Account, Movement } from '@core/state';
 import { AppStore, MovementCommands } from '@core/state';
+import { fraccionMensualDesdeEA } from '@core/utils/tasas';
 import { aplicarAbono, comprasPendientes, ordenDeAbono, saldosPorConcepto } from '@shared/tarjetas';
 
 interface ApiCardStatus {
@@ -126,7 +127,7 @@ export class InspectorCard {
         return 0;
       const anual = porId.get(compra.id)?.purchaseApr ?? tasaTarjeta;
       return anual !== undefined && anual !== null && Number.isFinite(anual)
-        ? compra.pendiente * (anual / 100 / 12)
+        ? compra.pendiente * fraccionMensualDesdeEA(anual)
         : null;
     });
     if (intereses.every((x) => x === null)) return null;

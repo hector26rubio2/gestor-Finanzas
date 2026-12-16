@@ -73,7 +73,7 @@ test.describe('Reportes: captura y descarga', () => {
 
     await ir(page, 'admin?tab=errors');
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.locator('main').getByText(titulo).first().click();
+    await page.locator('main').getByText(titulo, { exact: true }).filter({ visible: true }).first().click();
     const imagen = page.getByRole('img', { name: /captura/i }).first();
     await expect.poll(() => imagen.evaluate((nodo) => (nodo as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     const origen = (await imagen.getAttribute('src'))!;

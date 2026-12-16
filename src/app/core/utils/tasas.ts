@@ -1,7 +1,11 @@
 const redondear = (valor: number, decimales: number) => Math.round(valor * 10 ** decimales) / 10 ** decimales;
 
+export function fraccionMensualDesdeEA(anualPorcentaje: number): number {
+  return Math.expm1(Math.log1p(anualPorcentaje / 100) / 12);
+}
+
 export function mensualDesdeAnual(anualPorcentaje: number): number {
-  return redondear(((1 + anualPorcentaje / 100) ** (1 / 12) - 1) * 100, 4);
+  return redondear(fraccionMensualDesdeEA(anualPorcentaje) * 100, 4);
 }
 
 export function anualDesdeMensual(mensualPorcentaje: number): number {

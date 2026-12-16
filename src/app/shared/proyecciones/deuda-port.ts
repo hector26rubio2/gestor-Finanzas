@@ -44,7 +44,7 @@ export function saldoTrasCuotas(capital: number, tasaMensual: number, cuotas: nu
 }
 
 const tasaMensualDeTarjeta = (tarjeta: Account): number =>
-  tarjeta.annualRate ? mensualDesdeAnual(tarjeta.annualRate) : TASA_MENSUAL_SUPUESTA_TARJETA;
+  tarjeta.annualRate != null ? mensualDesdeAnual(tarjeta.annualRate) : TASA_MENSUAL_SUPUESTA_TARJETA;
 
 const cuotasRestantesDeTarjeta = (tarjeta: Account, movimientos: readonly Movement[]): number => {
   const restantes = movimientos
@@ -120,7 +120,10 @@ export function DeudaDeTarjetas(fuente: PuertaDeTarjeta): DeudaActual[] {
         tipo: 'tarjeta' as const,
         saldo: redondear(sumBy(compras, (c) => c.pendiente) * escala),
         tasaMensual: tasa,
-        tasaConocida: Boolean(tarjeta.annualRate) || compras.every((c) => c.tasaAnual !== undefined),
+        tasaConocida:
+          SIN_INTERES_EN.includes(s.concepto) ||
+          tarjeta.annualRate != null ||
+          compras.every((c) => c.tasaAnual !== undefined),
         cuotas: Math.max(1, ...compras.map((c) => c.cuotas - c.cuotaActual + 1)),
         grupo: `tarjeta:${tarjeta.id}`,
         prioridad: prioridad.indexOf(s.concepto),
@@ -134,7 +137,7 @@ export function DeudaDeTarjetas(fuente: PuertaDeTarjeta): DeudaActual[] {
       tipo: 'tarjeta',
       saldo: resto,
       tasaMensual: tasaTarjeta,
-      tasaConocida: Boolean(tarjeta.annualRate),
+      tasaConocida: tarjeta.annualRate != null,
       cuotas: CUOTAS_SUPUESTAS,
       grupo: `tarjeta:${tarjeta.id}`,
       prioridad: prioridad.indexOf(CARD_BUCKET.fees),
@@ -156,7 +159,7 @@ export function DeudaDeTarjetaSimple(fuente: PuertaDeTarjetaSimple): DeudaActual
     tipo: 'tarjeta',
     saldo: redondear(saldo),
     tasaMensual: tasaMensualDeTarjeta(tarjeta),
-    tasaConocida: Boolean(tarjeta.annualRate),
+    tasaConocida: tarjeta.annualRate != null,
     cuotas: cuotasRestantesDeTarjeta(tarjeta, movimientos),
   };
 }

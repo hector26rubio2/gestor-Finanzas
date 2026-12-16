@@ -16,9 +16,7 @@
   >
     <div class="flex min-w-0 flex-1 items-baseline gap-x-3 min-[600px]:max-[1279.98px]:hidden">
       <h1 class="m-0 flex-none font-display text-[clamp(22px,1.2vw+8px,28px)] leading-tight">{{ meta().title }}</h1>
-      <p class="m-0 min-w-0 flex-1 truncate text-xs text-muted-foreground max-[700px]:hidden">
-        {{ meta().description }}
-      </p>
+      <p class="m-0 min-w-0 flex-1 text-xs text-muted-foreground max-[700px]:hidden">{{ meta().description }}</p>
     </div>
     <div
       class="no-scrollbar flex max-w-full flex-wrap items-center gap-2.5 max-[700px]:-mx-3.5 max-[700px]:flex-nowrap max-[700px]:overflow-x-auto max-[700px]:px-3.5 max-[700px]:pb-1 [&>button]:max-[700px]:h-9 [&>button]:max-[700px]:shrink-0 [&>button]:max-[700px]:px-3"
@@ -64,10 +62,6 @@
         (click)="store.form.set({ kind: 'investment' })"
       >
         <fin-icon name="plus" /> {{ i18n.t('workspace.actions.newInvestment') }}
-      </button>
-      } @if (page() === 'reports' && can(P.reportes.exportar)) {
-      <button hlmBtn variant="outline" size="lg" data-tour="reportes-exportar" (click)="exportReport()">
-        <fin-icon name="download" /> {{ i18n.t('workspace.actions.exportCsv') }}
       </button>
       } @if (page() === 'movements' && can(P.movimientos.exportar)) {
       <button

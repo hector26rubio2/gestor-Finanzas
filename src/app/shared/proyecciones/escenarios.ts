@@ -267,6 +267,7 @@ export function planDeAbonos(
   meses: number,
   abonoMensual: number,
   orden: OrdenDeAbono,
+  eventos: readonly Palanca[] = [],
 ): Palanca[] {
   if (abonoMensual <= 0 || !deudas.length) return [];
   const prioridad = ordenar(deudas, orden);
@@ -275,7 +276,12 @@ export function planDeAbonos(
   for (let mes = 0; mes < meses; mes++) {
     const pendientes = new Map<string, number>();
     for (const [id, cursor] of cursores) {
-      const paso = cursor.cobrar(mes);
+      const delMes = eventos.filter((p) => p.tipo !== 'compra' && p.deudaId === id && p.mes === mes);
+      const tasa = delMes.find((p) => p.tipo === 'tasa');
+      const paso = cursor.cobrar(mes, tasa?.tasaMensual);
+      if (paso) {
+        for (const evento of delMes) if (evento.tipo === 'abono') cursor.abonar(evento.monto);
+      }
       pendientes.set(id, paso ? redondear(Math.max(0, cursor.pendiente)) : 0);
     }
     let disponible = abonoMensual;

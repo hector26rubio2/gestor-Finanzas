@@ -28,7 +28,7 @@ function escribirEnLaUrl(router: Router, tareas: PendingTasks, cambios: Record<s
   });
 }
 
-export function sincronizarConLaUrl<T extends string>(
+export function sincronizarConLaUrl<T extends string | null>(
   clave: string,
   senal: WritableSignal<T>,
   porDefecto: T,
@@ -42,6 +42,10 @@ export function sincronizarConLaUrl<T extends string>(
 
   effect(() => {
     const crudo = parametros()?.get(clave);
+    if (crudo === null && porDefecto === null) {
+      if (untracked(senal) !== porDefecto) senal.set(porDefecto);
+      return;
+    }
     if (crudo === null || crudo === undefined) return;
     if (esValido && !esValido(crudo)) return;
     if (untracked(senal) === crudo) return;

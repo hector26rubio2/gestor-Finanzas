@@ -61,7 +61,7 @@ describe('formulario de valorización de inversión', () => {
     expect(fixture.componentInstance.modelo().value).toBe(85_000_000);
   });
 
-  it('un valor en cero no es válido', async () => {
+  it('un valor en cero es válido', async () => {
     const fixture = await abrir();
     const campo = document.body.querySelector<HTMLInputElement>('fin-field[data-tour=form-valorizacion-valor] input')!;
 
@@ -69,7 +69,7 @@ describe('formulario de valorización de inversión', () => {
     campo.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.formulario.value().invalid()).toBe(true);
+    expect(fixture.componentInstance.formulario.value().valid()).toBe(true);
   });
 
   describe('en móvil', () => {

@@ -211,7 +211,7 @@
   class="fixed inset-0 z-40 bg-foreground/30"
   data-slot="velo-del-panel"
   aria-hidden="true"
-  (click)="terminarPersonalizacion()"
+  (click)="f.cerrarHoja()"
 ></div>
 }
 <aside
@@ -219,7 +219,7 @@
   class="fixed inset-y-0 end-0 z-50 w-[420px] max-w-full overflow-y-auto bg-card p-6 shadow-card outline-none"
   data-slot="panel-lateral"
   [attr.aria-label]="f.i18n.t('dashboard.customize.sheetTitle')"
-  (keydown.escape)="terminarPersonalizacion()"
+  (keydown.escape)="f.cerrarHoja()"
 >
   <fin-inicio-tableta-personalizar (terminar)="terminarPersonalizacion()" />
 </aside>

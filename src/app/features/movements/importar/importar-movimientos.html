@@ -27,12 +27,26 @@
     <fin-field [label]="i18n.t('movements.import.account')">
       <fin-select
         name="cuentaImportar"
+        [disabled]="importando() || !!fallidas()"
         [ngModel]="cuentaId()"
         (ngModelChange)="elegirCuenta($event)"
         [options]="cuentaOptions()"
         [ariaLabel]="i18n.t('movements.import.account')"
       />
     </fin-field>
+    @if (cuentaSeleccionada()?.type === 'credit') {
+    <label class="flex min-h-11 items-center gap-2">
+      <input
+        type="checkbox"
+        [checked]="cargosPositivos()"
+        [disabled]="importando() || !!fallidas()"
+        (change)="cargosPositivos.set(!cargosPositivos())"
+      />
+      {{ i18n.t('movements.import.positiveCharges') }}
+    </label>
+    } @if (cifraDeFallos()) {
+    <p role="alert">{{ i18n.t('movements.import.retry', { count: cifraDeFallos() }) }}</p>
+    }
     <p class="grid gap-1 text-xs text-muted-foreground" role="status">
       <span>{{ i18n.t('movements.import.summary.rows', { count: extracto.filas.length }) }}</span>
       <span>{{ i18n.t('movements.import.summary.new', { count: filasNuevas().length }) }}</span>

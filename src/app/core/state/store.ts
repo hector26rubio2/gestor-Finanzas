@@ -201,9 +201,12 @@ export class AppStore {
   });
   readonly saldos = computed(() =>
     crearSaldos({
-      cuentas: this.data().accounts,
+      cuentas: this.data().accounts.filter((cuenta) => cuenta.currency === this.baseCurrency()),
       delServidor: this.saldosDelServidor(),
-      calculoLocal: (cuenta) => this.saldosPorCuenta().get(cuenta.id) ?? accountBalance(cuenta, this.data().movements),
+      calculoLocal: (cuenta) =>
+        this.remoteState() === 'ready' && (this.saldosNoConfirmados() || this.saldosDelServidor() !== null)
+          ? cuenta.openingBalance
+          : (this.saldosPorCuenta().get(cuenta.id) ?? accountBalance(cuenta, this.data().movements)),
       noConfirmado: this.saldosNoConfirmados(),
     }),
   );

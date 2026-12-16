@@ -259,7 +259,7 @@ const pantallas: Pantalla[] = [
   },
   {
     nombre: 'Notificaciones',
-    conDatosPrevios: true,
+    segunDatosPrevios: true,
     ruta: 'notifications',
     retrasa: /\/api\/v1\/notifications(\?|$)/,
     zona: (page) => page.locator('app-notifications-tab fin-zona-de-carga'),

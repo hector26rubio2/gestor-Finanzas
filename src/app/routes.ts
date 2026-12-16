@@ -77,7 +77,11 @@ const cargarAlEntrar =
     const carga = CARGAS_POR_RUTA[ruta];
     if (!carga) return true;
     const injector = inject(Injector);
-    if (carga.datos) await injector.get(RemoteBootstrap).asegurar(...carga.datos);
+    if (carga.datos) {
+      const datos = injector.get(RemoteBootstrap).asegurar(...carga.datos);
+      // Patrimonio muestra su propia zona de carga mientras llegan las inversiones.
+      if (ruta !== 'portfolio') await datos;
+    }
     if (carga.movimientos) {
       const { MovementsBookService } = await import('@shared/movements/movements-book.service');
       await injector.get(MovementsBookService).asegurarPrimeraPagina();

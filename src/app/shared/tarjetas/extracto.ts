@@ -41,10 +41,9 @@ export function comprasPendientes(
   const cargos = movimientos
     .filter((m) => !m.anulado && m.kind === 'expense' && clasificar(m).flujo === 'sale')
     .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
-  const pagos = sumBy(
-    movimientos.filter((m) => !m.anulado && m.kind !== 'expense' && clasificar(m).flujo === 'entra'),
-    (m) => m.amount,
-  );
+  const pagos = movimientos
+    .filter((m) => !m.anulado && m.kind !== 'expense' && clasificar(m).flujo === 'entra')
+    .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   const brutas = cargos.map((m) => {
     const cuotas = Math.max(1, m.installmentTotal ?? 1);
     const cuotaActual =
@@ -69,20 +68,49 @@ export function comprasPendientes(
       ...(m.purchaseApr !== undefined && m.purchaseApr !== null ? { tasaAnual: m.purchaseApr } : {}),
     };
   });
-  let porDescontar = pagos - sumBy(brutas, (c) => Math.max(0, c.cuotaDelMes * (c.cuotaActual - 1)));
   const posicion = (concepto: CardBucket) => {
     const indice = prioridad.indexOf(concepto);
     return indice < 0 ? prioridad.length : indice;
   };
-  const descuentos = new Map<string, number>();
-  for (const compra of [...brutas].sort((a, b) => posicion(a.concepto) - posicion(b.concepto))) {
-    const descuento = Math.min(compra.pendiente, Math.max(0, porDescontar));
-    porDescontar -= descuento;
-    descuentos.set(compra.id, descuento);
+  // El contador de cuotas importado ya reduce el capital. Los pagos explícitos
+  // posteriores al corte se aplican sobre ese saldo, sin exigir el historial previo.
+  const ordenadas = brutas
+    .map((compra, i) => ({
+      compra,
+      cargo: cargos[i],
+      historico: redondear(Math.abs(cargos[i].amount) - compra.pendiente),
+    }))
+    .sort((a, b) => posicion(a.compra.concepto) - posicion(b.compra.concepto));
+  for (const pago of pagos) {
+    let disponible = Math.abs(pago.amount);
+    const partes = pago.desglose?.length ? pago.desglose : [{ concepto: null, monto: disponible }];
+    for (const parte of partes) {
+      let restante = Math.min(disponible, Math.max(0, parte.monto));
+      disponible = redondear(disponible - restante);
+      const elegibles = ordenadas.filter(
+        ({ compra, cargo }) =>
+          compra.fecha <= pago.date &&
+          cargo.accountId === pago.accountId &&
+          (parte.concepto === null || parte.concepto === compra.concepto),
+      );
+      // Los registros antiguos sin desglose pueden incluir las cuotas ya contadas.
+      if (parte.concepto === null) {
+        for (const fila of elegibles) {
+          if (fila.cargo.paidInstallments != null && pago.kind === 'payment') continue;
+          const cubierto = Math.min(restante, fila.historico);
+          fila.historico = redondear(fila.historico - cubierto);
+          restante = redondear(restante - cubierto);
+        }
+      }
+      for (const { compra } of elegibles) {
+        if (restante <= 0) break;
+        const aplicado = Math.min(compra.pendiente, restante);
+        compra.pendiente = redondear(compra.pendiente - aplicado);
+        restante = redondear(restante - aplicado);
+      }
+    }
   }
-  return brutas
-    .map((compra) => ({ ...compra, pendiente: redondear(compra.pendiente - (descuentos.get(compra.id) ?? 0)) }))
-    .filter((compra) => compra.pendiente > 0.005);
+  return brutas.filter((compra) => compra.pendiente > 0.005);
 }
 
 export function saldosPorConcepto(

@@ -136,6 +136,17 @@ describe('escenarios de planificación', () => {
     });
   });
 
+  it('reasigna el extra mensual si un abono puntual ya cubrió la primera deuda', () => {
+    const deudas = [
+      { id: 'a', nombre: 'A', tipo: 'credito' as const, saldo: 1_200_000, tasaMensual: 0, cuotas: 12 },
+      { id: 'b', nombre: 'B', tipo: 'credito' as const, saldo: 2_400_000, tasaMensual: 0, cuotas: 12 },
+    ];
+    const puntual = { tipo: 'abono' as const, id: 'extra', deudaId: 'a', mes: 0, monto: 1_100_000 };
+    const plan = planDeAbonos(deudas, flujo, 12, 300_000, 'tasa', [puntual]);
+    expect(plan[0]).toMatchObject({ deudaId: 'b', mes: 0, monto: 300_000 });
+    expect(plan.at(-1)).toMatchObject({ deudaId: 'b', mes: 4 });
+  });
+
   it('el abono mensual va primero a la deuda más cara y luego a la siguiente', () => {
     const deudas = [
       { id: 'barata', nombre: 'Barata', tipo: 'credito' as const, saldo: 1_000_000, tasaMensual: 1, cuotas: 12 },

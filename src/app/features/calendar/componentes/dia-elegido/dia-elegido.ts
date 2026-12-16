@@ -8,7 +8,11 @@ import { CalendarFachada } from '../../calendar.fachada';
 @Component({
   selector: 'app-dia-elegido',
   imports: [CompromisosListaComponent, FilaMovimientoComponent, IconComponent, MovimientosCompactosComponent],
-  host: { class: 'block min-w-0', 'data-slot': 'dia-elegido' },
+  host: {
+    class:
+      'block min-w-0 [&_.line-clamp-1]:line-clamp-none [&_.truncate]:overflow-visible [&_.truncate]:wrap-anywhere [&_.truncate]:whitespace-normal',
+    'data-slot': 'dia-elegido',
+  },
   template: `
     <p class="mb-2 text-xs text-muted-foreground first-letter:uppercase">{{ fachada.tituloDelDiaElegido() }}</p>
     @if (fachada.compromisosDelDiaElegido().length) {

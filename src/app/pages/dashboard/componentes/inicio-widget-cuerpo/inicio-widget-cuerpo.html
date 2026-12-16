@@ -65,7 +65,7 @@
   [opcion]="f.income() > 0 ? f.medidorOption() : null"
   [etiqueta]="
         f.i18n.t('dashboard.widget.gauge.ariaLabel', {
-          rate: f.tasaDeAhorro(),
+          rate: f.tasaDeAhorro() ?? '—',
           net: f.dinero(f.net()),
           income: f.dinero(f.income()),
         })

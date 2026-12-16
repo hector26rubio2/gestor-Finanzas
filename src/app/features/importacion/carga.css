@@ -112,6 +112,69 @@ button:disabled {
 .full {
   grid-column: 1/-1;
 }
+.tabla-carga,
+.mapa {
+  max-height: 26rem;
+  overflow: auto;
+}
+.importe {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+.bar select {
+  min-width: 0;
+  flex: 1 1 10rem;
+}
+strong[role='status'] {
+  overflow-wrap: anywhere;
+}
+.tabla-carga table {
+  width: 100%;
+  text-align: start;
+}
+.tabla-carga th,
+.tabla-carga td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+.ruta,
+figure {
+  display: grid;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem 0;
+}
+.ruta {
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+.ruta b {
+  display: block;
+}
+figcaption {
+  font-size: 1rem;
+  font-weight: 650;
+}
+.pista {
+  height: 0.8rem;
+  background: var(--line);
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+.pista > div {
+  height: 100%;
+  background: var(--primary);
+}
+.pista > .negativo {
+  background: var(--danger);
+}
+@media (min-width: 960px) {
+  .ruta {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 @media (min-width: 760px) and (max-width: 1049px) {
   .layout {
     grid-template-columns: minmax(0, 1fr) minmax(15rem, 32%);

@@ -11,7 +11,7 @@ export function esquemaDeValorizacion(traducir: (clave: string) => string): Sche
   return (campo) => {
     required(campo.date, { message: () => traducir('form.management.error.startRequired') });
     validate(campo.value, ({ value }) =>
-      (value() ?? 0) > 0
+      Number.isFinite(value()) && (value() ?? -1) >= 0
         ? undefined
         : { kind: 'valuePositive', message: traducir('form.investment.valuation.error.value') },
     );

@@ -45,7 +45,7 @@ test.describe('Tablero: gráficas ECharts propias', () => {
     ajustar: (formulario: Locator) => Promise<void> = async () => undefined,
   ) {
     await abrirTablero(page, `dashboard?tablero=${tableroId}`);
-    await page.getByRole('button', { name: 'Personalizar' }).click();
+    await page.getByRole('tab', { name: 'Personalizar' }).click();
     await page.getByRole('button', { name: 'Crear widget' }).click();
     const formulario = dialogo(page);
     await formulario.getByRole('textbox', { name: 'Nombre' }).fill(titulo);

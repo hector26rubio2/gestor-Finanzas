@@ -72,7 +72,8 @@ export class DashboardFachada extends DashboardKpis {
   readonly verTodosParams = computed(() => {
     const periodo = periodoDeLaEscala(this.scale(), this.range().start);
     const cuenta = this.datos.accountId();
-    return cuenta === 'all' ? { periodo } : { periodo, cuenta };
+    const categoria = this.datos.globalCategory();
+    return { periodo, ...(cuenta === 'all' ? {} : { cuenta }), ...(categoria === 'all' ? {} : { categoria }) };
   });
 
   readonly P = P;
@@ -496,7 +497,7 @@ export class DashboardFachada extends DashboardKpis {
   readonly serieDelNeto = computed(() => this.historial().map((punto) => punto.net));
   readonly pistaDeAhorro = computed(() => {
     const tasa = this.tasaDeAhorro();
-    return tasa === null ? '' : `${this.i18n.t('summary.kpi.savings')}: ${tasa} %`;
+    return `${this.i18n.t('summary.kpi.savings')}: ${tasa === null ? '—' : tasa + ' %'}`;
   });
   readonly verKpis = computed(() => ({
     ingresos: this.caps.allows(P.dashboard.kpi.ingresos),

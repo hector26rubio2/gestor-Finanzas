@@ -202,7 +202,8 @@ export async function textosCortados(page: Page, raiz = 'main [data-page]'): Pro
             linea.bottom > marco.bottom + 2 ||
             linea.top < marco.top - 2,
         );
-        if (fuera) cortados.add(`${padre.tagName.toLowerCase()} «${texto.slice(0, 40)}»`);
+        if (fuera)
+          cortados.add(`${padre.tagName.toLowerCase()} «${texto.slice(0, 40)}» en ${nivel.tagName}.${nivel.className}`);
       }
     }
     return [...cortados];

@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { archivoSemilla, identificadorDeCorrida } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
-import { elegir } from '../support/ui';
 import {
   abrirTablero,
   aplicarFiltro,
@@ -28,22 +27,28 @@ const ventanaDeReportes: Rango = { start: rangoDe(desplazar(hoy(), 'month', -2),
 
 function valorDeTasa(page: Page): Locator {
   return page
-    .locator('main fin-kpi', { has: page.getByText('Tasa de ahorro', { exact: true }) })
+    .locator('main fin-kpi, main fin-indicador', { has: page.getByText('Tasa de ahorro', { exact: true }) })
     .first()
-    .locator('strong')
+    .locator('strong, [data-slot=cifra-del-indicador]')
     .first();
 }
 
 async function leerTasa(page: Page): Promise<string> {
+  if (page.url().includes('/dashboard'))
+    return (await page.locator('[data-slot=pista-del-indicador][title^="Tasa de ahorro:"]').innerText())
+      .trim()
+      .replace(/^Tasa de ahorro:\s*/, '');
+  const desplegar = page.getByTestId('movimientos-kpis-resumen').locator('button[aria-expanded=false]');
+  if (await desplegar.isVisible()) await desplegar.click();
   return ((await valorDeTasa(page).textContent()) ?? '').trim();
 }
 
 async function elegirMesActualEnMovimientos(page: Page): Promise<void> {
-  const fecha = new Date(`${hoy()}T12:00:00`);
-  const mes = new Intl.DateTimeFormat('es', { month: 'long' }).format(fecha);
-  const main = page.locator('main');
-  await elegir(main, 'Año', String(fecha.getFullYear()));
-  await elegir(main, 'Mes', new RegExp(`^\\s*${mes}`, 'i'));
+  await page
+    .locator('main [data-slot=opcion-de-filtro]')
+    .filter({ hasText: /^\s*(Este mes|Mes)\s*$/ })
+    .first()
+    .click();
 }
 
 test.describe.configure({ mode: 'serial' });

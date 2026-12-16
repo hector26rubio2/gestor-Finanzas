@@ -51,6 +51,53 @@ async function montar(permisos: string[], activa = true) {
 }
 describe('Carga histórica', () => {
   afterEach(() => vi.restoreAllMocks());
+  it('distingue cero de ausencia y rechaza porcentajes enteros en tasas fraccionarias', () => {
+    const combinar = (cards: Record<string, unknown>[]) =>
+      unir([{ modo: 'archivo', datos: { schemaVersion: 1, cards } }], ['cards']);
+    const filas = [{ purchaseApr: 0 }, { purchaseApr: '0.28' }, { ref: 'sin-tasa' }];
+    expect(combinar(filas).cards).toEqual(filas);
+    expect(() => combinar([...filas, { purchaseApr: 28 }])).toThrow(/cards.*4.*purchaseApr/);
+    expect(() => combinar([{ cashAdvanceApr: '28' }])).toThrow(/cashAdvanceApr/);
+  });
+  it('sincroniza selección y moneda entre vistas sin aplicar el lote', async () => {
+    const { c, request } = await montar([p.ver, p.manual, p.previsualizar]);
+    const registros = ['a', 'b'].map((ref) => ({ ref, etiqueta: ref, coleccion: 'accounts', estado: 'nuevo' }));
+    const nodos = registros.map((r) => ({
+      ...r,
+      ref: 'accounts:' + r.ref,
+      moneda: r.ref === 'a' ? 'COP' : 'USD',
+      saldoHoy: '0',
+      saldoDespues: r.ref === 'a' ? '100000' : '1',
+      entra: '1',
+      sale: '0',
+    }));
+    c.plan.set({
+      registros,
+      grafo: {
+        nodos,
+        enlaces: [{ desde: 'accounts:a', hacia: 'accounts:b', moneda: 'COP', monto: '1', tipo: 'transferencia' }],
+      },
+      errores: [],
+      detalles: [],
+      aplicadoAntes: null,
+      truncado: false,
+      totales: {},
+      puedeConfirmar: true,
+    });
+    const llamadas = request.mock.calls.length;
+    c.filtrar('', '');
+    expect(c.enlaces()).toHaveLength(1);
+    expect(c.comparacion().map((s) => s.barras[1].ancho)).toEqual([100, 100]);
+    expect(c.rutas()[0].grosor).toBe(6);
+    c.moneda.set('USD');
+    c.filtrar('', '');
+    c.vista.set('Gráfica');
+    expect(c.nodo()?.ref).toBe('accounts:b');
+    expect(c.enlaces()).toEqual([]);
+    c.vista.set('Tabla');
+    expect(c.filas().map((r) => r.ref)).toEqual(['accounts:b']);
+    expect(request.mock.calls).toHaveLength(llamadas);
+  });
   it('vincula al catálogo permitido sin revelar el borrador sin vista previa', async () => {
     const { c } = await montar([p.ver, p.manual, P.personas.ver]);
     c.esquema.set({
@@ -116,7 +163,7 @@ describe('Carga histórica', () => {
     };
     c.actualizar([{ modo: 'manual', datos: { schemaVersion: 1, movements: [pago] } }]);
     expect(c.doc()['obligations']).toMatchObject([
-      { entries: [{ movementRef: 'm1', principalDelta: '-45', interestDelta: '-5' }] },
+      { entries: [{ ref: 'abono-m1', movementRef: 'm1', principalDelta: '-45', interestDelta: '-5' }] },
     ]);
     expect(pago.capitalPagado).toBe('45');
   });

@@ -27,7 +27,7 @@
       @if (tarjeta()) {
       <span data-slot="agenda-texto" class="grid min-w-0 flex-1">
         <span
-          class="truncate text-sm font-semibold"
+          class="text-sm font-semibold wrap-anywhere"
           [attr.title]="fachada.i18n.t('calendar.agenda.projected', { name: entrada.item.recurrence.name })"
           >{{ fachada.i18n.t('calendar.agenda.projected', { name: entrada.item.recurrence.name }) }}</span
         >
@@ -65,10 +65,7 @@
         ><fin-icon [name]="nombreDeIcono(entrada, 'accounts')" class="[--icon-size:20px]"
       /></i>
       <span data-slot="agenda-texto" class="grid min-w-0 flex-1">
-        <span
-          class="text-sm font-semibold"
-          [class]="tarjeta() ? 'truncate' : 'break-words'"
-          [attr.title]="entrada.vencimiento.account.name"
+        <span class="text-sm font-semibold wrap-anywhere" [attr.title]="entrada.vencimiento.account.name"
           >{{ fachada.i18n.t('calendar.agenda.cardDue', { name: entrada.vencimiento.account.name }) }}</span
         >
         <small class="text-muted-foreground"
@@ -102,10 +99,7 @@
         ><fin-icon [name]="nombreDeIcono(entrada, 'people')" class="[--icon-size:20px]"
       /></i>
       <span data-slot="agenda-texto" class="grid min-w-0 flex-1">
-        <span
-          class="text-sm font-semibold"
-          [class]="tarjeta() ? 'truncate' : 'break-words'"
-          [attr.title]="entrada.cuota.titulo"
+        <span class="text-sm font-semibold wrap-anywhere" [attr.title]="entrada.cuota.titulo"
           >{{ entrada.cuota.titulo }}</span
         >
         <small class="text-muted-foreground">{{ entrada.cuota.fecha }}</small>
@@ -135,7 +129,9 @@
       /></i>
       @if (tarjeta()) {
       <span data-slot="agenda-texto" class="grid min-w-0 flex-1">
-        <span class="truncate text-sm font-semibold" [attr.title]="entrada.movimiento.description"
+        <span
+          class="min-w-0 text-sm font-semibold wrap-anywhere whitespace-normal"
+          [attr.title]="entrada.movimiento.description"
           >{{ entrada.movimiento.description }}</span
         >
         <small class="text-muted-foreground">{{ fachada.fechaCorta(entrada.movimiento.date) }}</small>

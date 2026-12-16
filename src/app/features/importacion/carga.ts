@@ -117,14 +117,102 @@ export class CargaComponent {
   lotes = signal<Lote[]>([]);
   doc = signal<Fila>({});
   plan = signal<Plan | null>(null);
+  private documentoValidado = '';
+  vista = signal<'Mapa' | 'Tabla' | 'Gráfica'>(
+    globalThis.matchMedia?.('(max-width: 599px)').matches ? 'Tabla' : 'Mapa',
+  );
+  moneda = signal('');
+  coleccion = signal('');
+  persona = signal('');
+  tiposDelPlan = computed(() => [...new Set(this.plan()?.registros.map((r) => r.coleccion))]);
+  // El grafo identifica los nodos por colección y referencia. El plan devuelve ambas por separado.
+  registrosDelPlan = computed(
+    () => this.plan()?.registros.map((r) => ({ ...r, ref: r.coleccion + ':' + r.ref })) ?? [],
+  );
+  personasDelPlan = computed(() => this.registrosDelPlan().filter((r) => r.coleccion === 'people'));
+  monedasDelPlan = computed(() => [
+    ...new Set(
+      this.plan()
+        ?.grafo.nodos.map((n) => n.moneda)
+        .filter(Boolean),
+    ),
+  ]);
+  referenciasVisibles = computed(() => {
+    const refs = new Set(this.registros().map((r) => r.ref));
+    if (!this.filtro() && !this.moneda() && !this.coleccion() && !this.persona() && !this.buscar().trim())
+      for (const n of this.plan()?.grafo.nodos ?? []) refs.add(n.ref);
+    return refs;
+  });
+  descargarValidacion() {
+    const plan = this.plan();
+    if (!plan || !this.acceso()) return;
+    const enlace = document.createElement('a');
+    enlace.download = 'validacion.json';
+    enlace.href = URL.createObjectURL(
+      new Blob([JSON.stringify({ errores: plan.errores, totales: plan.totales, truncado: plan.truncado }, null, 2)], {
+        type: 'application/json',
+      }),
+    );
+    enlace.click();
+    setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+  }
+  metrica = signal<'saldo' | 'flujo'>('saldo');
+  buscar = signal('');
+  etiquetas = computed(() => new Map(this.plan()?.grafo.nodos.map((n) => [n.ref, n.etiqueta])));
+  comparacion = computed(() => {
+    const visibles = new Set(this.filas().map((r) => r.ref));
+    const nodos =
+      this.plan()?.grafo.nodos.filter(
+        (n) => visibles.has(n.ref) && n.moneda && (n.ref.startsWith('accounts:') || n.ref.startsWith('cards:')),
+      ) ?? [];
+    const maximos = new Map<string, number>();
+    const series = nodos.map((nodo) => {
+      const valores =
+        this.metrica() === 'saldo'
+          ? ([
+              ['Antes', nodo.saldoHoy],
+              ['Después', nodo.saldoDespues],
+            ] as const)
+          : ([
+              ['Entradas', nodo.entra],
+              ['Salidas', nodo.sale],
+            ] as const);
+      maximos.set(
+        nodo.moneda,
+        Math.max(maximos.get(nodo.moneda) ?? 0, ...valores.map(([, v]) => Math.abs(Number(v)) || 0)),
+      );
+      return { nodo, valores };
+    });
+    return series.map(({ nodo, valores }) => ({
+      nodo,
+      barras: valores.map(([nombre, valor]) => ({
+        nombre,
+        valor,
+        ancho: (Math.abs(Number(valor)) / (maximos.get(nodo.moneda) || 1)) * 100,
+      })),
+    }));
+  });
   ocupado = signal(false);
   mensaje = signal('');
   resultado = signal('');
+  descargarRecibo() {
+    if (!this.acceso() || !this.resultado()) return;
+    const enlace = document.createElement('a');
+    enlace.download = 'comprobante-importacion.txt';
+    enlace.href = URL.createObjectURL(new Blob([this.resultado()], { type: 'text/plain;charset=utf-8' }));
+    enlace.click();
+    setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+  }
   seleccionado = signal('');
   nodo = computed(() => this.plan()?.grafo.nodos.find((n) => n.ref === this.seleccionado()));
   enlaces = computed(() =>
     this.plan()
-      ?.grafo.enlaces.filter((e) => [e.desde, e.hacia].includes(this.seleccionado()))
+      ?.grafo.enlaces.filter(
+        (e) =>
+          [e.desde, e.hacia].includes(this.seleccionado()) &&
+          this.referenciasVisibles().has(e.desde) &&
+          this.referenciasVisibles().has(e.hacia),
+      )
       .slice(0, 100),
   );
   movimientos = computed(() =>
@@ -132,9 +220,40 @@ export class CargaComponent {
       ?.detalles.find((d) => d.ref === this.seleccionado())
       ?.movimientos.slice(0, 100),
   );
+  rutas = computed(() => {
+    const enlaces = this.enlaces() ?? [];
+    const maximos = new Map<string, number>();
+    for (const e of enlaces) maximos.set(e.moneda, Math.max(maximos.get(e.moneda) ?? 0, Math.abs(Number(e.monto))));
+    return enlaces.map((e) => ({ ...e, grosor: 1 + (5 * Math.abs(Number(e.monto))) / (maximos.get(e.moneda) || 1) }));
+  });
   filtro = signal('');
   pagina = signal(0);
-  registros = computed(() => this.plan()?.registros.filter((r) => !this.filtro() || r.estado === this.filtro()) ?? []);
+  registros = computed(() => {
+    const texto = this.buscar().trim().toLocaleLowerCase();
+    const monedas = new Map(this.plan()?.grafo.nodos.map((n) => [n.ref, n.moneda]));
+    const persona = this.persona();
+    const relacionados = new Set([persona]);
+    if (persona)
+      for (const e of this.plan()?.grafo.enlaces ?? []) {
+        if (e.desde === persona) relacionados.add(e.hacia);
+        if (e.hacia === persona) relacionados.add(e.desde);
+      }
+    return this.registrosDelPlan().filter(
+      (r) =>
+        (!this.filtro() || r.estado === this.filtro()) &&
+        (!this.moneda() || monedas.get(r.ref) === this.moneda()) &&
+        (!this.coleccion() || r.coleccion === this.coleccion()) &&
+        (!persona || relacionados.has(r.ref)) &&
+        [r.ref, r.etiqueta, this.nombre(r.coleccion)].some((v) => v.toLocaleLowerCase().includes(texto)),
+    );
+  });
+  filtrar(estado: string, texto: string) {
+    this.filtro.set(estado);
+    this.buscar.set(texto);
+    this.pagina.set(0);
+    if (!this.registros().some((r) => r.ref === this.seleccionado()))
+      this.seleccionado.set(this.registros()[0]?.ref ?? '');
+  }
   filas = computed(() => this.registros().slice(100 * this.pagina(), 100 * (this.pagina() + 1)));
   readonly deudas = signal<readonly ApiObligation[]>([]);
   readonly existentes = computed<Partial<Record<string, Fila[]>>>(() => {
@@ -213,8 +332,9 @@ export class CargaComponent {
       const intereses = String(m['interesesPagados'] ?? '');
       if (!deuda || m['kind'] !== 'LoanRepayment' || ![capital, intereses].every((v) => /^\d+(?:\.\d+)?$/.test(v)))
         throw Error('Indica capital e intereses por separado. Si no hubo intereses escribe 0.');
+      if (typeof m['ref'] !== 'string' || !m['ref'].trim()) throw Error('Indica la referencia única del abono.');
       const asiento = {
-        ref: 'abono-' + i,
+        ref: 'abono-' + m['ref'],
         type: 'Payment',
         date: m['date'],
         principalDelta: '-' + capital,
@@ -314,6 +434,9 @@ export class CargaComponent {
       this.prepararPagos(doc);
     }
     this.plan.set(null);
+    this.moneda.set('');
+    this.coleccion.set('');
+    this.persona.set('');
     this.pagina.set(0);
     this.filtro.set('');
     this.seleccionado.set('');
@@ -380,9 +503,15 @@ export class CargaComponent {
     )
       return;
     if (ver ? !this.preview() : this.preview() && !this.plan()?.puedeConfirmar) return;
-    if (!ver && !window.confirm('¿Aplicar todos los lotes agregados? Se guardarán juntos en tu organización.')) return;
     const modalidad = [...new Set(this.lotes().map((l) => l.modo))].join(',');
     const request = { method: 'POST' as const, body: this.doc(), params: { modalidad } };
+    const documento = JSON.stringify(request);
+    if (!ver && this.preview() && documento !== this.documentoValidado) {
+      this.plan.set(null);
+      this.mensaje.set('La carga cambió. Vuelve a previsualizar antes de confirmar.');
+      return;
+    }
+    if (!ver && !window.confirm('¿Aplicar todos los lotes agregados? Se guardarán juntos en tu organización.')) return;
     this.ocupado.set(true);
     this.mensaje.set('');
     this.plan.set(null);
@@ -391,14 +520,20 @@ export class CargaComponent {
         const plan = await firstValueFrom(
           this.api.request<Plan>({ ...request, path: API_ROUTES.meImport + '/preview' }),
         );
-        if (this.preview() && !this.destroy.destroyed) {
+        if (this.preview() && !this.destroy.destroyed && this.doc() === request.body) {
+          this.documentoValidado = documento;
+          this.moneda.set('');
+          this.coleccion.set('');
+          this.persona.set('');
+          this.buscar.set('');
+          this.filtro.set('');
           this.pagina.set(0);
           this.plan.set(plan);
           this.seleccionado.set(plan.grafo.nodos[0]?.ref ?? '');
         }
       } else {
         const r = await firstValueFrom(
-          this.api.request<{ creados: number; enlazados: number; omitidos: number }>({
+          this.api.request<{ hashDelArchivo?: string; creados: number; enlazados: number; omitidos: number }>({
             ...request,
             path: API_ROUTES.meImport,
           }),
@@ -406,7 +541,14 @@ export class CargaComponent {
         if (!this.acceso()) return;
         this.limpiar();
         this.resultado.set(
-          'Carga completada · ' + r.creados + ' creados · ' + r.enlazados + ' vinculados · ' + r.omitidos + ' omitidos',
+          'Carga completada · ' +
+            r.creados +
+            ' creados · ' +
+            r.enlazados +
+            ' vinculados · ' +
+            r.omitidos +
+            ' omitidos' +
+            (r.hashDelArchivo ? ' · Huella del archivo: ' + r.hashDelArchivo : ''),
         );
         void this.boot.initialize();
       }

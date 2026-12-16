@@ -262,7 +262,7 @@ export class RemoteBootstrap {
 
   private aplicarSaldos(boot: ApiBootstrap): void {
     this.store.saldosDelServidor.set(mapaDesdeBootstrap(boot.balances));
-    this.store.saldosNoConfirmados.set(false);
+    this.store.saldosNoConfirmados.set(!boot.balances);
   }
 
   private aplicarSesion(session: ApiSession, flags: readonly { key: string; isEnabled: boolean }[] | null): void {

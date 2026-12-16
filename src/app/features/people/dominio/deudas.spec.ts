@@ -41,7 +41,21 @@ describe('deudasDe', () => {
     });
   });
 
-  it('las cuotas que faltan bajan con cada abono y nunca son negativas', () => {
+  it('tres abonos parciales suman una sola cuota cubierta', () => {
+    const o = obligacion({
+      entries: [
+        { type: 2, date: '2026-08-15', principalDelta: { amount: '300000', currency: 'COP' } },
+        ...['-10000', '-15000', '-25000'].map((amount) => ({
+          type: 4,
+          date: '2026-09-01',
+          principalDelta: { amount, currency: 'COP' },
+        })),
+      ],
+    });
+    expect(deudasDe([o], '2026-10-28')[0]).toMatchObject({ pagos: 1, cuotasRestantes: 5 });
+  });
+
+  it('las cuotas que faltan bajan con cada cuota cubierta y nunca son negativas', () => {
     const conAbonos = (cantidad: number) =>
       obligacion({
         terms: { ...obligacion().terms!, termMonths: 6 },

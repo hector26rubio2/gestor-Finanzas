@@ -57,11 +57,14 @@ export async function llenarNumerosVacios(contenedor: Locator, valor: string): P
 
 export async function elegir(contenedor: Locator, etiqueta: string, opcion?: string | RegExp): Promise<void> {
   const page = contenedor.page();
-  await contenedor.locator(`[data-slot=select-trigger][aria-label^="${etiqueta}"]`).first().click();
-  const opciones = page.locator('[role=option]');
+  const disparador = contenedor.locator(`[data-slot=select-trigger][aria-label^="${etiqueta}"]`).first();
+  await disparador.evaluate((nodo) => nodo.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await disparador.click();
+  const opciones = page.locator('hlm-select-content:visible [role=option]:visible');
   const objetivo = opcion
     ? opciones.filter({ hasText: opcion }).first()
     : opciones.filter({ hasNotText: /^\s*Selecciona/ }).first();
+  await expect(objetivo).toBeVisible();
   await objetivo.click();
   await expect(opciones.first()).toBeHidden();
 }
@@ -107,6 +110,13 @@ export async function esperarMovimiento(page: Page, descripcion: string, monto: 
 }
 
 export async function elegirCuentaCompacta(formulario: Locator, nombre: string | RegExp): Promise<void> {
+  const selector = formulario.locator('[data-slot=select-trigger][aria-label^="Cuenta o tarjeta"]');
+  await expect(selector.or(formulario.locator('[data-slot=chips-de-cuenta]')).first()).toBeVisible();
+  if (await selector.isVisible()) {
+    await elegir(formulario, 'Cuenta o tarjeta', nombre);
+    await expect(selector).toContainText(nombre);
+    return;
+  }
   const chip = formulario.locator('[data-slot=chips-de-cuenta] button').filter({ hasText: nombre }).first();
   await chip.click();
   await expect(chip).toHaveAttribute('aria-checked', 'true');

@@ -15,6 +15,8 @@ export interface MovimientosDelPeriodo {
   readonly movimientos: Signal<readonly Movement[]>;
   readonly cargando: Signal<boolean>;
   readonly completos: Signal<boolean>;
+  readonly error: Signal<boolean>;
+  reintentar(): void;
 }
 
 export function crearMovimientosDelPeriodo(rango: Signal<Rango | null>): MovimientosDelPeriodo {
@@ -24,12 +26,17 @@ export function crearMovimientosDelPeriodo(rango: Signal<Rango | null>): Movimie
   const escrituras = inject(ApiWritesBus);
   const remotos = signal<{ clave: string; movs: readonly ApiMovement[]; completos: boolean } | null>(null);
   const cargando = signal(false);
+  const error = signal(false);
+  const intento = signal(0);
   let pedido = 0;
 
   effect((onCleanup) => {
     const actual = rango();
+    intento();
+    error.set(false);
     escrituras.version();
     if (!actual || store.remoteState() !== 'ready') {
+      remotos.set(null);
       cargando.set(false);
       return;
     }
@@ -48,7 +55,10 @@ export function crearMovimientosDelPeriodo(rango: Signal<Rango | null>): Movimie
           if (numero === pedido) remotos.set({ clave, movs, completos });
         })
         .catch(() => {
-          if (numero === pedido) remotos.set(null);
+          if (numero === pedido) {
+            remotos.set(null);
+            error.set(true);
+          }
         })
         .finally(() => {
           if (numero === pedido) cargando.set(false);
@@ -75,7 +85,13 @@ export function crearMovimientosDelPeriodo(rango: Signal<Rango | null>): Movimie
   return {
     movimientos,
     cargando: cargando.asReadonly(),
-    completos: computed(() => remotos()?.completos ?? false),
+    error: error.asReadonly(),
+    reintentar: () => intento.update((n) => n + 1),
+    completos: computed(() => {
+      const actual = rango();
+      const datos = remotos();
+      return !!actual && !cargando() && datos?.clave === `${actual.start}|${actual.end}` && datos.completos;
+    }),
   };
 }
 

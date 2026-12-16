@@ -234,7 +234,7 @@ for (const pantalla of PANTALLAS_DE_PIE) {
 
     async function pegadoAlBorde(hoja: Locator): Promise<void> {
       const caja = await medidas(hoja);
-      const pie = await medidas(hoja.locator('footer[finAcciones]'));
+      const pie = await medidas(hoja.locator('[data-slot=acciones-del-formulario]'));
       expect(Math.abs(caja.y + caja.height - (pie.y + pie.height))).toBeLessThanOrEqual(1);
     }
 
@@ -242,7 +242,7 @@ for (const pantalla of PANTALLAS_DE_PIE) {
       await ir(page, 'movements');
       await atajo(page, 'n', 'g');
       const hoja = dialogo(page);
-      await expect(hoja).toHaveAttribute('data-superficie', 'hoja');
+      await expect(hoja).toHaveAttribute('data-superficie', pantalla.ancho > pantalla.alto ? 'dialogo' : 'hoja');
       await pegadoAlBorde(hoja);
       await expect(hoja.locator('button[type=submit]')).toBeInViewport({ ratio: 1 });
       await expect(hoja.getByRole('button', { name: 'Cancelar' })).toBeInViewport({ ratio: 1 });
@@ -255,8 +255,8 @@ for (const pantalla of PANTALLAS_DE_PIE) {
       await atajo(page, 'n', 'g');
       const hoja = dialogo(page);
       await elegirCuentaCompacta(hoja, nombres.tarjeta);
-      const barra = hoja.locator('footer[finAcciones]');
-      const cuerpo = hoja.locator('[data-slot=cuerpo-de-hoja]');
+      const barra = hoja.locator('[data-slot=acciones-del-formulario]');
+      const cuerpo = hoja.locator('[data-slot=cuerpo-de-hoja], ng-scrollbar > *').first();
       await pegadoAlBorde(hoja);
       await cuerpo.evaluate((nodo) => nodo.scrollTo({ top: nodo.scrollHeight }));
       await pegadoAlBorde(hoja);

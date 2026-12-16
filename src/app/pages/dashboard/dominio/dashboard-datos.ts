@@ -1,5 +1,4 @@
 import { computed, effect, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
 import { ApiDashboard, FinanceApiClient } from '@core/api';
 import { parseMoney, sumBy } from '@core/utils';
 import { I18nService } from '@core/i18n';
@@ -102,12 +101,15 @@ export class DatosDelTablero {
   );
   readonly remote = signal<ApiDashboard | null>(null);
 
-  private readonly cargaRemota = effect(() => {
+  private readonly cargaRemota = effect((alLimpiar) => {
     const rango = this.periodo.range();
+    this.remote.set(null);
     if (this.deps.nadaQueMostrar()) return;
-    void firstValueFrom(this.api.dashboard(rango.start, rango.end))
-      .then((valor) => this.remote.set(valor))
-      .catch(() => this.remote.set(null));
+    const consulta = this.api.dashboard(rango.start, rango.end).subscribe({
+      next: (valor) => this.remote.set(valor),
+      error: () => this.remote.set(null),
+    });
+    alLimpiar(() => consulta.unsubscribe());
   });
 
   private readonly delPeriodo = crearMovimientosDelPeriodo(computed(() => this.periodo.range()));

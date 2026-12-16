@@ -68,12 +68,12 @@ async function montar(movimientos: ApiMovement[], cuenta: Account = tarjeta()) {
 }
 
 describe('extracto estimado de una tarjeta', () => {
-  it('el interés del mes es el saldo pendiente por la tasa anual de la tarjeta entre doce', async () => {
+  it('convierte el 24 % efectivo anual a interés efectivo mensual', async () => {
     const inspector = await montar([
       compra('compra', 600_000, { installments: 6, cardBucket: CARD_BUCKET.deferredInstallmentPurchases }),
     ]);
 
-    expect(inspector.cardEstimatedInterest()).toBe(12_000);
+    expect(inspector.cardEstimatedInterest()).toBe(10_853);
   });
 
   it('una compra con tasa propia usa esa tasa y no la de la tarjeta', async () => {
@@ -85,7 +85,7 @@ describe('extracto estimado de una tarjeta', () => {
       }),
     ]);
 
-    expect(inspector.cardEstimatedInterest()).toBe(6_000);
+    expect(inspector.cardEstimatedInterest()).toBe(5_693);
   });
 
   it('las compras a una cuota y a tasa cero no generan interés', async () => {
@@ -113,6 +113,6 @@ describe('extracto estimado de una tarjeta', () => {
 
     expect(inspector.nextInstallments()).toBe(100_000);
     expect(inspector.cuotaDeManejo()).toBe(10_000);
-    expect(inspector.cardStatementTotal()).toBe(100_000 + 12_000 + 10_000);
+    expect(inspector.cardStatementTotal()).toBe(100_000 + 10_853 + 10_000);
   });
 });

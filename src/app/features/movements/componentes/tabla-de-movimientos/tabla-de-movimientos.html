@@ -9,6 +9,7 @@
   ></div>
   } }
   <fin-table
+    [class]="f.columnasOcultas().length ? '[&_table]:table-fixed [&_th]:truncate [&_td]:min-w-0! [&_td]:w-auto! [&_td]:truncate' : ''"
     data-tour="movimientos-tabla"
     urlKey="pagina"
     recordarColumnas="movimientos"

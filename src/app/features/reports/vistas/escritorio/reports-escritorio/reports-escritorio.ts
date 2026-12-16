@@ -44,6 +44,8 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
               type="button"
               class="min-h-11 border-primary text-primary"
               data-slot="exportar"
+              data-tour="reportes-exportar"
+              [disabled]="f.exportacionBloqueada()"
               (click)="f.exportReport()"
             >
               <fin-icon name="download" /> {{ i18n.t('reports.exportButton') }}

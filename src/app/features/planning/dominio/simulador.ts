@@ -198,7 +198,14 @@ export class SimuladorDePlanificacion {
   readonly etiquetasDeInversion = computed(() => this.etiquetasDesdeHoy(this.mesesDeInversion() + 1));
 
   readonly planDeAbono = computed<Palanca[]>(() =>
-    planDeAbonos(this.deudasDelEscenario(), this.flujo(), this.meses(), this.abonoMensual(), this.orden()),
+    planDeAbonos(
+      this.deudasDelEscenario(),
+      this.flujo(),
+      this.meses(),
+      this.abonoMensual(),
+      this.orden(),
+      this.eventos(),
+    ),
   );
 
   readonly palancas = computed<Palanca[]>(() => [...this.eventos(), ...this.planDeAbono()]);
