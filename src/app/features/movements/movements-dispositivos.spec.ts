@@ -74,18 +74,28 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelector('[data-slot="cargar-mas"]')?.textContent).toContain('3 de 30');
   });
 
-  it('móvil: los días son rótulos fijos sin chevron ni botón plegable', async () => {
+  it('móvil: plegar un día conserva su saldo y los demás grupos', async () => {
     const mesActual = todayIso().slice(0, 7);
     const dias = ['01', '02', '03', '04', '05'].map((dia) =>
       movimiento(`m${dia}`, { date: `${mesActual}-${dia}`, amount: -100 }),
     );
-    const { raiz } = await montarMovimientos('compacto', dias);
+    const { raiz, cambios } = await montarMovimientos('compacto', dias);
     const cabeceras = [...raiz.querySelectorAll<HTMLElement>('[data-slot="cabecera-de-dia"]')];
     expect(cabeceras.length).toBe(5);
     for (const cabecera of cabeceras) {
       expect(cabecera.tagName).toBe('H3');
       expect(cabecera.querySelector('fin-icon')).toBeNull();
     }
+    const boton = cabeceras[0].querySelector('button')!;
+    const total = raiz.querySelector('[data-slot=resumen-movil]')!.textContent;
+    boton.click();
+    await cambios();
+    expect(boton.getAttribute('aria-expanded')).toBe('false');
+    expect(raiz.querySelectorAll('[data-slot=grupo-de-dia] ul[hidden]')).toHaveLength(1);
+    expect(raiz.querySelector('[data-slot=resumen-movil]')!.textContent).toBe(total);
+    boton.click();
+    await cambios();
+    expect(boton.getAttribute('aria-expanded')).toBe('true');
     expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(5);
     expect(raiz.querySelector('[data-slot="lista-por-dia"]')!.className).toContain('pb-24');
   });
@@ -258,6 +268,23 @@ describe('Movimientos según el dispositivo', () => {
     cambios();
     expect(gastos.getAttribute('aria-checked')).toBe('true');
     expect(raiz.querySelectorAll('[role="option"]').length).toBeLessThan(antes);
+  });
+
+  it('escritorio: el panel vuelve con la misma selección y no cambia el resumen', async () => {
+    const { raiz, cambios } = await montarMovimientos('expandido');
+    const boton = raiz.querySelector<HTMLButtonElement>('[aria-controls="movimientos-filtros-panel"]')!;
+    const panel = raiz.querySelector<HTMLElement>('#movimientos-filtros-panel')!;
+    const seleccionado = panel.querySelector('[aria-checked=true]');
+    const resumen = raiz.querySelector('[data-slot=resumen-escritorio] dl')!.textContent;
+    expect(seleccionado).not.toBeNull();
+    boton.click();
+    await cambios();
+    expect(panel.hidden).toBe(true);
+    boton.click();
+    await cambios();
+    expect(panel.hidden).toBe(false);
+    expect(panel.querySelector('[aria-checked=true]')).toBe(seleccionado);
+    expect(raiz.querySelector('[data-slot=resumen-escritorio] dl')!.textContent).toBe(resumen);
   });
 
   it('escritorio: columna de filtros fija a la izquierda y tabla densa con chips de estado', async () => {

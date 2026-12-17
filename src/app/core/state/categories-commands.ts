@@ -31,10 +31,10 @@ export class CategoriesCommands {
     return creada;
   }
 
-  private async crear(name: string, color: string, icon: string, kind: 'income' | 'expense') {
+  async crear(name: string, color: string, icon: string, kind: 'income' | 'expense') {
     const type = kind === 'income' ? 1 : 2;
     const created = await firstValueFrom(this.client.createCategory({ name, type, color, icon }));
-    this.store.categories.update((items) => [...items, created]);
+    this.store.categories.update((items) => [...items.filter((item) => item.id !== created.id), created]);
     return created;
   }
 

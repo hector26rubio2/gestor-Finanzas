@@ -29,7 +29,7 @@
   }
 }
 
-@media (min-width: 1920px) {
+@media (min-width: 2560px) and (min-aspect-ratio: 2/1) {
   ul[aria-label] {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

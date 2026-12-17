@@ -338,9 +338,7 @@ export class CalendarFachada {
       };
     }),
   );
-  readonly horasDeLaVista = computed(() =>
-    horasVisibles(this.diasConFranjas().flatMap((day) => [...day.porHora.keys()])),
-  );
+  readonly horasDeLaVista = computed(horasVisibles);
   readonly columnasDeHoras = computed(
     () =>
       `4.5rem repeat(${this.visibleCalendarDays().length}, minmax(${this.calendarView() === 'week' ? '7rem' : '0'}, 1fr))`,

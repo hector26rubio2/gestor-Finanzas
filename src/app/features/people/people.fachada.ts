@@ -49,6 +49,7 @@ export class PeopleFachada {
   readonly vista = signal<VistaDePersonas>('personas');
   readonly opcionesDeVista = computed<readonly SegmentedOption[]>(() => [
     { value: 'personas', label: this.i18n.t('people.kpi.count.label') },
+    { value: 'entidades', label: this.i18n.t('people.entities') },
     { value: 'me-deben', label: this.i18n.t('people.kpi.owed.label') },
     { value: 'debo', label: this.i18n.t('people.column.owing') },
   ]);
@@ -163,9 +164,7 @@ export class PeopleFachada {
     { key: 'actions', label: this.i18n.t('people.column.actions'), sortable: false },
   ]);
   detalleDeFila(persona: Person): string {
-    return [persona.relationship || this.relacionVisual(persona), this.monedasVisual(persona)]
-      .filter(Boolean)
-      .join(' · ');
+    return [this.tipoVisual(persona), persona.relationship, this.monedasVisual(persona)].filter(Boolean).join(' · ');
   }
 
   monedasVisual(persona: Person): string {
@@ -316,8 +315,13 @@ export class PeopleFachada {
   });
   cambiarVista(valor: string): void {
     this.vista.set(valor as VistaDePersonas);
+    if (!this.personasVisibles().some((p) => p.id === this.personaElegidaId())) this.personaElegidaId.set(null);
+  }
+  tipoVisual(persona: Person): string {
+    return this.i18n.t(persona.kind === 'institution' ? 'people.kind.institution' : 'people.kind.person');
   }
   relacionVisual(persona: Person): string {
+    if (this.sinSaldo(persona)) return this.i18n.t('people.noBalance');
     return this.i18n.t(
       saldoPrincipal(persona, this.vista()).tipo === 'owed' ? 'people.column.owed' : 'people.column.owing',
     );

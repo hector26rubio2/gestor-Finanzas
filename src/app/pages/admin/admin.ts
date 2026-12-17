@@ -71,7 +71,13 @@ export class AdminComponent implements OnInit {
     sincronizarConLaUrl('tab', this.store.tab, 'summary', (value) => ADMIN_TAB_IDS.includes(value));
     effect(() => {
       const organizationId = this.fachada.organizacionActual()?.id;
-      if (organizationId) untracked(() => void this.store.cargarRolesDe(organizationId));
+      const tab = this.store.tab();
+      if (organizationId)
+        untracked(() => {
+          if (tab === 'roles') void this.store.cargarRoles(this.store.rolesPage());
+          else void this.store.cargarRolesDe(organizationId);
+          this.store.auditoria.cambiarAmbito(organizationId);
+        });
       if (this.store.tab() !== 'summary') untracked(() => this.fachada.seccionAbierta.set(true));
     });
   }

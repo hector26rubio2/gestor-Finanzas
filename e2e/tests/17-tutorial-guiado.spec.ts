@@ -39,6 +39,10 @@ test.describe('Tutorial guiado', () => {
     page,
   }) => {
     await ir(page, 'settings?section=tutorial');
+    const catalogo = page.getByTestId('catalogo-de-tutoriales');
+    await expect(catalogo.locator('[data-guia="gasto"]')).toBeVisible();
+    await page.getByTestId('buscar-guia').fill('gasto');
+    await expect(catalogo.locator('[data-guia="crear-widget"]')).toHaveCount(0);
     await page.getByTestId('abrir-centro-de-tutoriales').click();
     const centro = page.getByTestId('centro-de-tutoriales');
     await expect(centro).toBeVisible();

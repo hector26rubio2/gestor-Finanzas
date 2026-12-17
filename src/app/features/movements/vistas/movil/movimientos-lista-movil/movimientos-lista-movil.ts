@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { Movement } from '@core/state';
 import { ChipEstadoComponent } from '@ui/chips';
@@ -67,16 +67,26 @@ import { MovementsFachada } from '../../../movements.fachada';
           @for (grupo of f.gruposDeDias(); track grupo.fecha) {
             @let neto = netoDe(grupo.items);
             <section data-slot="grupo-de-dia">
-              <h3
-                data-slot="cabecera-de-dia"
-                class="flex items-baseline justify-between gap-3 bg-muted/60 px-4 py-1.5 text-xs font-semibold text-muted-foreground"
-              >
-                <span class="min-w-0 truncate">{{ grupo.etiqueta }}</span>
-                <span class="shrink-0 whitespace-nowrap tabular-nums"
-                  >{{ signoDeNeto(neto) }}{{ f.dinero(abs(neto)) }}</span
+              <h3 data-slot="cabecera-de-dia">
+                <button
+                  type="button"
+                  class="flex min-h-11 w-full items-center gap-3 bg-muted/60 px-4 py-1.5 text-start text-xs font-semibold text-foreground"
+                  [attr.aria-expanded]="!plegados().has(grupo.fecha)"
+                  [attr.aria-controls]="'mov-dia-' + grupo.fecha"
+                  (click)="alternar(grupo.fecha)"
                 >
+                  <span aria-hidden="true">{{ plegados().has(grupo.fecha) ? '+' : '−' }}</span>
+                  <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ grupo.etiqueta }}</span>
+                  <span class="shrink-0 whitespace-nowrap tabular-nums"
+                    >{{ signoDeNeto(neto) }}{{ f.dinero(abs(neto)) }}</span
+                  >
+                </button>
               </h3>
-              <ul class="divide-y divide-border px-4">
+              <ul
+                [id]="'mov-dia-' + grupo.fecha"
+                [hidden]="plegados().has(grupo.fecha)"
+                class="divide-y divide-border px-4"
+              >
                 @for (movimiento of grupo.items; track movimiento.id) {
                   @let clase = claseDe(movimiento);
                   @let tipo = tipoDe(movimiento);
@@ -141,6 +151,13 @@ import { MovementsFachada } from '../../../movements.fachada';
   `,
 })
 export class MovimientosListaMovilComponent {
+  protected readonly plegados = signal(new Set<string>());
+  protected alternar(fecha: string) {
+    const dias = new Set(this.plegados());
+    if (!dias.delete(fecha)) dias.add(fecha);
+    this.plegados.set(dias);
+  }
+
   protected readonly f = inject(MovementsFachada);
 
   protected readonly hayFiltrosActivos = computed(

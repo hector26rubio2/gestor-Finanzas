@@ -162,7 +162,7 @@
         <th
           hlmTh
           scope="col"
-          class="sticky top-0 z-[1] h-10 border-b border-border bg-card px-3 py-2 text-xs font-semibold tracking-wide whitespace-nowrap text-muted-foreground"
+          class="sticky top-0 z-[1] h-[var(--alto-cabecera-tabla,2.5rem)] border-b border-border bg-card px-3 py-[var(--espacio-fila-tabla,0.5rem)] text-xs font-semibold tracking-wide whitespace-nowrap text-muted-foreground"
           [class]="alineacion(column.id) + (densa() ? ' px-3!' : '')"
           [attr.aria-sort]="column.getCanSort() ? ariaSort(direction) : null"
         >
@@ -205,7 +205,7 @@
         (!columnaFijadaPorTamano(key)) {
         <td
           hlmTd
-          class="h-12 border-b border-border/70 px-3 py-2 compacto:h-auto compacto:flex compacto:min-w-0 compacto:max-w-full compacto:flex-col compacto:items-start compacto:gap-0.5 compacto:overflow-hidden compacto:border-0 compacto:px-0 compacto:py-1 compacto:text-start! compacto:text-[0.857rem] compacto:leading-tight compacto:whitespace-normal compacto:[overflow-wrap:anywhere] compacto:[word-break:break-word] compacto:before:block compacto:before:text-xs compacto:before:leading-none compacto:before:font-semibold compacto:before:text-muted-foreground compacto:before:content-[attr(data-label)] compacto:[&>*]:max-w-full"
+          class="h-[var(--alto-fila-tabla,3rem)] border-b border-border/70 px-3 py-[var(--espacio-fila-tabla,0.5rem)] compacto:h-auto compacto:flex compacto:min-w-0 compacto:max-w-full compacto:flex-col compacto:items-start compacto:gap-0.5 compacto:overflow-hidden compacto:border-0 compacto:px-0 compacto:py-1 compacto:text-start! compacto:text-[0.857rem] compacto:leading-tight compacto:whitespace-normal compacto:[overflow-wrap:anywhere] compacto:[word-break:break-word] compacto:before:block compacto:before:text-xs compacto:before:leading-none compacto:before:font-semibold compacto:before:text-muted-foreground compacto:before:content-[attr(data-label)] compacto:[&>*]:max-w-full"
           [class]="(key === '__select' ? '' : detailClass(columnOf(key)!, rowIndex) + ' ' + alineacion(key)) + (densa() ? ' px-3! whitespace-normal!' : '')"
           [attr.data-label]="columnOf(key)?.label"
           [attr.data-key]="key"

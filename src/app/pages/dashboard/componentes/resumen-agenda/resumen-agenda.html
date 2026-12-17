@@ -33,7 +33,17 @@
     }
   </ul>
   @if (ocultas() > 0) {
-  <p class="text-sm text-muted-foreground">{{ f.i18n.t('summary.agenda.more', { count: ocultas() }) }}</p>
+  <button
+    hlmBtn
+    type="button"
+    variant="ghost"
+    class="min-h-11 justify-self-start"
+    data-slot="ampliar-agenda"
+    [attr.aria-expanded]="ampliada()"
+    (click)="ampliada.set(!ampliada())"
+  >
+    {{ ampliada() ? f.i18n.t('table.detailToggle.hide') : f.i18n.t('summary.agenda.more', { count: ocultas() }) }}
+  </button>
   } } @else {
   <p class="text-base text-muted-foreground">{{ f.i18n.t('summary.agenda.empty', { days: agenda.dias }) }}</p>
   }
@@ -71,7 +81,17 @@
     }
   </ul>
   @if (ocultas() > 0) {
-  <p class="text-xs text-muted-foreground">{{ f.i18n.t('summary.agenda.more', { count: ocultas() }) }}</p>
+  <button
+    hlmBtn
+    type="button"
+    variant="ghost"
+    class="min-h-11 justify-self-start"
+    data-slot="ampliar-agenda"
+    [attr.aria-expanded]="ampliada()"
+    (click)="ampliada.set(!ampliada())"
+  >
+    {{ ampliada() ? f.i18n.t('table.detailToggle.hide') : f.i18n.t('summary.agenda.more', { count: ocultas() }) }}
+  </button>
   } } @else if (!agenda.fallo()) {
   <p class="text-sm text-muted-foreground">{{ f.i18n.t('summary.agenda.empty', { days: agenda.dias }) }}</p>
   } }

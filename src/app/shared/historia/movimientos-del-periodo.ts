@@ -9,7 +9,7 @@ import { AppStore } from '@core/state';
 import type { Rango } from './historia';
 
 const TAMANO_DE_PAGINA = 100;
-const PAGINAS_MAXIMAS = 40;
+const PAGINAS_SIN_TOTAL = 40;
 
 export interface MovimientosDelPeriodo {
   readonly movimientos: Signal<readonly Movement[]>;
@@ -107,7 +107,8 @@ export async function traerTodos(
   let total: number | null = null;
   let coherente = true;
   let cursor: string | undefined;
-  for (let pagina = 1; pagina <= PAGINAS_MAXIMAS; pagina++) {
+  let limite = PAGINAS_SIN_TOTAL;
+  for (let pagina = 1; pagina <= limite; pagina++) {
     const consulta = api.movements({
       page: pagina,
       pageSize: TAMANO_DE_PAGINA,
@@ -117,7 +118,10 @@ export async function traerTodos(
     const respuesta = await firstValueFrom(cancelar ? consulta.pipe(takeUntil(cancelar)) : consulta);
     if (typeof respuesta.total === 'number') {
       if (total !== null && total !== respuesta.total) coherente = false;
-      total ??= respuesta.total;
+      if (total === null && Number.isSafeInteger(respuesta.total) && respuesta.total >= 0) {
+        total = respuesta.total;
+        limite = Math.max(limite, Math.ceil(total / TAMANO_DE_PAGINA));
+      }
     }
     for (const movimiento of respuesta.items) {
       if (ids.has(movimiento.id)) {

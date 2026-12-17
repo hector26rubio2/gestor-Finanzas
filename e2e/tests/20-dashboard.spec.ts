@@ -1532,6 +1532,13 @@ test.describe('Tablero: Resumen y Explorar', () => {
       idempotencyKey: `e2e-das21-${corrida}`,
     });
     const recurrente = `E2E resumen recurrente ${corrida}`;
+    const comprobarAgenda = async () => {
+      const agenda = page.locator('[data-visual=agenda]');
+      await expect(agenda.locator('li').first()).toBeVisible();
+      const ampliar = agenda.locator('[data-slot=ampliar-agenda]');
+      if (await ampliar.isVisible()) await ampliar.click();
+      await expect(agenda).toContainText(recurrente);
+    };
 
     await ir(page, 'dashboard');
     await expect(page.getByRole('tab', { name: 'Resumen', exact: true })).toHaveAttribute('aria-selected', 'true');
@@ -1554,11 +1561,11 @@ test.describe('Tablero: Resumen y Explorar', () => {
     await guardarDialogo(page, vigilancia, /POST .*recurrences/);
 
     await ir(page, 'dashboard');
-    await expect(page.locator('[data-visual=agenda]')).toContainText(recurrente);
+    await comprobarAgenda();
 
     await page.reload();
     await expect(page.locator('[data-visual]')).toHaveCount(7);
-    await expect(page.locator('[data-visual=agenda]')).toContainText(recurrente);
+    await comprobarAgenda();
     await expect(page.locator('[data-visual=deudores]')).toContainText(nombres.persona);
 
     const creado = await api.exigir('POST', '/api/v1/dashboards', { name: `E2E resumen ${corrida}` });

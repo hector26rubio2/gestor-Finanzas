@@ -59,7 +59,9 @@ import { CalendarFachada } from '../../calendar.fachada';
                 [class.text-warning]="day.iso !== fachada.fechaElegida()"
                 [class.text-foreground]="day.iso === fachada.fechaElegida()"
                 [attr.title]="fachada.etiquetaDeTarjeta(fecha)"
-                ><span class="block truncate @max-[4rem]:sr-only">{{ fachada.etiquetaDeTarjeta(fecha) }}</span></span
+                ><span class="block whitespace-normal [overflow-wrap:anywhere] @max-[4rem]:sr-only">{{
+                  fachada.etiquetaDeTarjeta(fecha)
+                }}</span></span
               >
             }
             @for (m of fachada.movimientosDe(day.iso).slice(0, 2); track m.id) {
@@ -68,7 +70,9 @@ import { CalendarFachada } from '../../calendar.fachada';
                 class="mt-0.5 block w-full shrink-0 text-xs break-words @max-[4rem]:size-2 @max-[4rem]:rounded-full @max-[4rem]:bg-current"
                 [class]="claseDeFlujo(m)"
                 [attr.title]="m.description"
-                ><span class="block truncate @max-[4rem]:sr-only">{{ m.description }}</span></span
+                ><span class="block whitespace-normal [overflow-wrap:anywhere] @max-[4rem]:sr-only">{{
+                  m.description
+                }}</span></span
               >
             }
             @if (fachada.movimientosDe(day.iso).length > 2) {

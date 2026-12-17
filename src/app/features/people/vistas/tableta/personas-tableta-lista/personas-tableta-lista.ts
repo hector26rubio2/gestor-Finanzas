@@ -41,7 +41,7 @@ import { PeopleFachada } from '../../../people.fachada';
                   >{{ persona.name }}</span
                 >
                 <span class="whitespace-normal [overflow-wrap:anywhere] text-sm text-muted-foreground">{{
-                  fachada.subtituloVisual(persona)
+                  fachada.tipoVisual(persona) + ' · ' + fachada.subtituloVisual(persona)
                 }}</span>
               </span>
               @if (ancha()) {

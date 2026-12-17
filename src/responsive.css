@@ -113,9 +113,9 @@ fin-flow-item {
   }
 }
 
-@media (min-width: 1920px) {
-  html:not([data-density='compact']) {
-    font-size: clamp(18px, calc(18px + (100vw - 1920px) * 0.003125), 20px);
+@media (min-width: 2560px) and (min-aspect-ratio: 2/1) {
+  html {
+    font-size: clamp(112.5%, calc(112.5% + (100vw - 2560px) * 0.0023), 125%);
   }
   fin-resumen {
     display: grid;

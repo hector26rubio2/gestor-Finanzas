@@ -19,7 +19,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
   template: `
     <div class="grid min-w-0 gap-4 pb-4">
       <fin-tarjeta-destacada
-        class="flex flex-col justify-center"
+        class="flex min-h-[13.5rem] flex-col justify-center"
         data-slot="patrimonio-neto"
         data-tour="inversiones-kpis"
         [etiqueta]="fachada.i18n.t('portfolio.overview.netWorth')"
@@ -57,8 +57,13 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
           }
         }
       </fin-tarjeta-destacada>
-      <fin-cartera-distribucion variante="movil" />
-      <fin-cartera-lista variante="movil" [seleccionadaId]="fachada.inversionElegidaId()" (elegir)="abrir($event)" />
+      <fin-cartera-distribucion class="min-h-[12.5rem]" variante="movil" />
+      <fin-cartera-lista
+        class="min-h-24"
+        variante="movil"
+        [seleccionadaId]="fachada.inversionElegidaId()"
+        (elegir)="abrir($event)"
+      />
       <fin-cartera-costo-valor-movil />
     </div>
   `,

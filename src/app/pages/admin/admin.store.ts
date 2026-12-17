@@ -33,7 +33,7 @@ export class AdminStore {
   private readonly app = inject(AppStore);
   private readonly caps = inject(CAPABILITIES);
   private readonly i18n = inject(I18nService);
-  private readonly auditoria = inject(AdminAuditStore);
+  readonly auditoria = inject(AdminAuditStore);
   private readonly errores = inject(AdminErrorsStore);
   private readonly permisos = inject(AdminPermissionsStore);
   private readonly drafts = inject(AdminDrafts);
@@ -63,7 +63,11 @@ export class AdminStore {
   });
   private readonly membersByOrganization = signal<Readonly<Record<string, readonly ApiOrganizationMember[]>>>({});
 
-  readonly loading = signal(false);
+  private readonly cargandoPanel = signal(false);
+  private readonly cargandoUsuarios = signal(false);
+  private readonly cargandoRoles = signal(false);
+  readonly falloRoles = signal(false);
+  readonly loading = computed(() => this.cargandoPanel() || this.cargandoUsuarios() || this.cargandoRoles());
   readonly loadFailed = signal(false);
 
   readonly changes = this.drafts.changes;
@@ -104,14 +108,14 @@ export class AdminStore {
   async cargar(): Promise<void> {
     if (!this.caps.allows(P.administracion.ver)) return;
     if (this.loading()) return;
-    this.loading.set(true);
+    this.cargandoPanel.set(true);
     try {
       await this.cargarPanel();
     } catch {
       this.loadFailed.set(true);
       this.app.toast.set(this.i18n.t('admin.toast.loadFailed'));
     } finally {
-      this.loading.set(false);
+      this.cargandoPanel.set(false);
     }
   }
 
@@ -123,6 +127,9 @@ export class AdminStore {
     const versionUsuarios = ++this.versionUsuarios;
     const organizationId = this.organizacionActual()?.id ?? this.app.organization()?.id;
     const solicitudDeRoles = ++this.rolesRequest;
+    this.cargandoRoles.set(false);
+    this.cargandoUsuarios.set(false);
+    const filtroAuditoria = this.auditoria.filter();
     const resultados = await Promise.allSettled([
       puede(P.administracion.usuarios.listar)
         ? this.consultarUsuarios(1, this.userSearch(), organizacionUsuarios)
@@ -151,7 +158,12 @@ export class AdminStore {
     } else if (actualParaRoles !== organizationId && this.rolesRequest === solicitudDeRoles) {
       await this.cargarRoles(1);
     }
-    if (a.status === 'fulfilled') this.auditoria.aplicar(a.value);
+    if (
+      a.status === 'fulfilled' &&
+      filtroAuditoria === this.auditoria.filter() &&
+      organizationId === this.organizacionParaUsuarios()
+    )
+      this.auditoria.aplicar(a.value);
     if (e.status === 'fulfilled') this.errores.aplicar(e.value);
     if (f.status === 'fulfilled') this.banderas.flags.set(f.value);
     if (p.status === 'fulfilled') this.permisos.catalog.set(p.value);
@@ -197,7 +209,7 @@ export class AdminStore {
     if (!this.caps.allows(P.administracion.usuarios.listar)) return;
     const version = ++this.versionUsuarios;
     const organizacion = this.organizacionParaUsuarios();
-    this.loading.set(true);
+    this.cargandoUsuarios.set(true);
     try {
       this.userSearch.set(search);
       const resultado = await this.consultarUsuarios(page, search, organizacion);
@@ -206,7 +218,7 @@ export class AdminStore {
     } catch {
       if (version === this.versionUsuarios) this.app.toast.set(this.i18n.t('admin.toast.loadFailed'));
     } finally {
-      if (version === this.versionUsuarios) this.loading.set(false);
+      if (version === this.versionUsuarios) this.cargandoUsuarios.set(false);
     }
   }
 
@@ -214,7 +226,8 @@ export class AdminStore {
     const organizationId = this.organizacionActual()?.id ?? this.app.organization()?.id;
     const solicitud = ++this.rolesRequest;
     if (!this.caps.allows(P.administracion.roles.listar)) return;
-    this.loading.set(true);
+    this.cargandoRoles.set(true);
+    this.falloRoles.set(false);
     try {
       const resultado = await firstValueFrom(this.api.adminRoles(page, this.rolesSize, organizationId));
       if (
@@ -224,9 +237,12 @@ export class AdminStore {
         this.aplicarRoles(resultado);
       }
     } catch {
-      this.app.toast.set(this.i18n.t('admin.toast.loadFailed'));
+      if (solicitud === this.rolesRequest && organizationId === this.organizacionParaUsuarios()) {
+        this.falloRoles.set(true);
+        this.app.toast.set(this.i18n.t('admin.toast.loadFailed'));
+      }
     } finally {
-      this.loading.set(false);
+      if (solicitud === this.rolesRequest) this.cargandoRoles.set(false);
     }
   }
 

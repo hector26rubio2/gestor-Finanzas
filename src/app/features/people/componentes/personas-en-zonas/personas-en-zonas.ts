@@ -21,10 +21,10 @@ import { PersonasListaComponent } from '../lista-de-personas/lista-de-personas';
   ],
   host: { class: 'flex h-full min-h-0 min-w-0 flex-col gap-4', 'data-slot': 'personas-en-zonas' },
   template: `
-    <fin-personas-indicadores class="shrink-0" [columnas]="4" />
+    <fin-personas-indicadores class="min-h-[6.5rem] shrink-0 [&_fin-skeleton]:py-3" [columnas]="4" />
     <fin-personas-aviso-monedas class="shrink-0" />
     <div
-      class="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)] gap-4"
+      class="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(18rem,1fr)_minmax(0,2fr)] grid-rows-[minmax(0,1fr)] gap-4"
       [class]="
         proporcion() === 'amplia'
           ? '[grid-template-columns:minmax(20rem,1fr)_minmax(0,2.4fr)]'
@@ -44,7 +44,7 @@ import { PersonasListaComponent } from '../lista-de-personas/lista-de-personas';
       </div>
       <div class="grid min-h-0 min-w-0 grid-cols-2 grid-rows-[minmax(0,1fr)] gap-4">
         <div class="relative flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto" data-slot="panel-de-ficha">
-          <fin-persona-ficha class="shrink-0" [conHistorial]="false" />
+          <fin-persona-ficha class="min-h-48 shrink-0" [conHistorial]="false" />
           <fin-grafica-de-saldos
             class="min-h-72 flex-1"
             data-responsive-charts

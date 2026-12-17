@@ -2,18 +2,42 @@ import type { Page } from '@playwright/test';
 import { MAXIMO_CULPABLES, type MedidasConCulpables } from './medidas-base';
 
 export async function observarSaltosDeDiseno(page: Page): Promise<void> {
-  await page.addInitScript(() => {
+  const diagnosticar = process.env.E2E_DIAGNOSTICO_CLS === '1';
+  if (diagnosticar)
+    page.on('console', (mensaje) => {
+      if (mensaje.text().startsWith('CLS ')) console.log(mensaje.text());
+    });
+  await page.addInitScript((diagnosticar) => {
     const ventana = window as unknown as { __cls: number };
     ventana.__cls = 0;
     try {
       new PerformanceObserver((lista) => {
-        for (const entrada of lista.getEntries() as unknown as { value: number; hadRecentInput: boolean }[])
-          if (!entrada.hadRecentInput) ventana.__cls += entrada.value;
+        type Fuente = { node: Node | null; previousRect: DOMRectReadOnly; currentRect: DOMRectReadOnly };
+        type Salto = { value: number; hadRecentInput: boolean; sources?: readonly Fuente[] };
+        for (const entrada of lista.getEntries() as unknown as Salto[]) {
+          if (entrada.hadRecentInput) continue;
+          ventana.__cls += entrada.value;
+          if (!diagnosticar || entrada.value < 0.005) continue;
+          const fuentes = entrada.sources?.map(({ node, previousRect, currentRect }) => {
+            const elemento = node instanceof Element ? node : node?.parentElement;
+            const fuentes = [elemento, elemento?.parentElement, elemento?.parentElement?.parentElement];
+            return {
+              elementos: fuentes.map((e) => e?.nodeName + ':' + (e?.getAttribute('data-slot') ?? e?.id ?? '')),
+              antes: [previousRect.x, previousRect.y, previousRect.width, previousRect.height],
+              ahora: [currentRect.x, currentRect.y, currentRect.width, currentRect.height],
+              previos: Array.from(elemento?.parentElement?.children ?? [])
+                .slice(0, 6)
+                .map((e) => [e.nodeName, e.getAttribute('data-slot'), e.getBoundingClientRect().height]),
+              orientacion: elemento?.closest('[data-orientacion]')?.getAttribute('data-orientacion'),
+            };
+          });
+          console.log('CLS ' + location.pathname + ' ' + entrada.value + ' ' + JSON.stringify(fuentes));
+        }
       }).observe({ type: 'layout-shift', buffered: true });
     } catch {
       ventana.__cls = 0;
     }
-  });
+  }, diagnosticar);
 }
 
 export async function medirPantalla(page: Page, tactil: boolean): Promise<MedidasConCulpables> {

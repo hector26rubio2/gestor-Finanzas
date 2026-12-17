@@ -66,6 +66,9 @@ export class CompromisosService {
     }),
   );
 
+  readonly consultando = computed(() =>
+    [this.proyeccion, this.recurrentes, this.obligaciones].some((recurso) => recurso.estado() === 'cargando'),
+  );
   readonly cargando = computed(() =>
     [this.proyeccion, this.recurrentes, this.obligaciones].some((recurso) =>
       ['inactivo', 'cargando'].includes(recurso.estado()),

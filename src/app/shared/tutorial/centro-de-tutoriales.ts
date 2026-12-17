@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '@core/i18n';
 import { CAPABILITIES, FEATURES } from '@core/state/store';
@@ -27,10 +28,28 @@ export function agruparGuias(guias: readonly Guia[], busqueda: string): GrupoDeG
 
 @Component({
   selector: 'fin-centro-de-tutoriales',
-  imports: [FormsModule, HlmButton, HlmInput, IconComponent, OverlayComponent, SelectorDeIdiomaComponent],
+  imports: [
+    NgTemplateOutlet,
+    FormsModule,
+    HlmButton,
+    HlmInput,
+    IconComponent,
+    OverlayComponent,
+    SelectorDeIdiomaComponent,
+  ],
   template: `
-    <fin-overlay [title]="i18n.t('tutorial.center.title')" mode="inspector" (closed)="tutorial.cerrarCentro()">
-      <div class="grid gap-5" data-testid="centro-de-tutoriales">
+    @if (integrado()) {
+      <ng-container [ngTemplateOutlet]="catalogo" />
+    } @else {
+      <fin-overlay [title]="i18n.t('tutorial.center.title')" mode="inspector" (closed)="tutorial.cerrarCentro()">
+        <ng-container [ngTemplateOutlet]="catalogo" />
+      </fin-overlay>
+    }
+    <ng-template #catalogo>
+      <div
+        class="grid min-w-0 gap-5"
+        [attr.data-testid]="integrado() ? 'catalogo-de-tutoriales' : 'centro-de-tutoriales'"
+      >
         <p class="text-sm text-muted-foreground">{{ i18n.t('tutorial.center.description') }}</p>
         <section class="grid gap-2" [attr.aria-label]="i18n.t('tutorial.center.language')">
           <h3 class="text-sm font-semibold">{{ i18n.t('tutorial.center.language') }}</h3>
@@ -43,7 +62,7 @@ export function agruparGuias(guias: readonly Guia[], busqueda: string): GrupoDeG
             hlmInput
             type="search"
             name="buscarTutorial"
-            data-testid="buscar-tutorial"
+            [attr.data-testid]="integrado() ? 'buscar-guia' : 'buscar-tutorial'"
             [placeholder]="i18n.t('tutorial.center.searchPlaceholder')"
             [ngModel]="busqueda()"
             (ngModelChange)="busqueda.set($event)"
@@ -57,7 +76,7 @@ export function agruparGuias(guias: readonly Guia[], busqueda: string): GrupoDeG
             <h3 class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{{ grupo.categoria }}</h3>
             @for (guia of grupo.guias; track guia.id) {
               <article
-                class="flex items-start justify-between gap-3 rounded-lg border border-border bg-card p-3"
+                class="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-lg border border-border bg-card p-3"
                 [attr.data-guia]="guia.id"
               >
                 <div class="grid min-w-0 gap-0.5">
@@ -82,7 +101,7 @@ export function agruparGuias(guias: readonly Guia[], busqueda: string): GrupoDeG
           <p class="text-sm text-muted-foreground" role="status">{{ i18n.t('tutorial.center.empty') }}</p>
         }
       </div>
-    </fin-overlay>
+    </ng-template>
   `,
 })
 export class CentroDeTutorialesComponent {
@@ -90,6 +109,7 @@ export class CentroDeTutorialesComponent {
   readonly tutorial = inject(TutorialService);
   private readonly caps = inject(CAPABILITIES);
   private readonly features = inject(FEATURES);
+  readonly integrado = input(false);
   readonly busqueda = signal('');
 
   readonly guias = computed(() =>
@@ -107,7 +127,7 @@ export class CentroDeTutorialesComponent {
   }
 
   empezar(id: string): void {
-    this.tutorial.cerrarCentro();
+    if (!this.integrado()) this.tutorial.cerrarCentro();
     setTimeout(() => void this.tutorial.iniciarGuia(id), 150);
   }
 }

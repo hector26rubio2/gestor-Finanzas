@@ -1,7 +1,13 @@
-<div class="grid h-full min-h-0 grid-cols-[14.5rem_minmax(0,1fr)] gap-5" data-slot="zonas-de-movimientos">
+<div
+  class="grid h-full min-h-0 grid-cols-[14.5rem_minmax(0,1fr)] gap-5"
+  [style.grid-template-columns]="mostrarFiltros() ? '14.5rem minmax(0,1fr)' : 'minmax(0,1fr)'"
+  data-slot="zonas-de-movimientos"
+>
   <aside
     class="relative max-h-full self-start overflow-y-auto rounded-card bg-card p-4 shadow-card"
     data-slot="zona-filtros"
+    id="movimientos-filtros-panel"
+    [hidden]="!mostrarFiltros()"
     [attr.aria-label]="f.i18n.t('movements.filters.title')"
   >
     <app-movimientos-filtros />
@@ -11,7 +17,7 @@
       data-testid="movimientos-kpis-resumen"
       data-slot="resumen-escritorio"
       role="group"
-      class="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-card border border-border bg-card ps-4 pe-2 py-1 shadow-card"
+      class="flex min-h-11 flex-wrap items-center [&:not([aria-label])]:invisible gap-x-6 gap-y-1 rounded-card border border-border bg-card ps-4 pe-2 py-1 shadow-card"
       [attr.aria-label]="f.i18n.t('movements.kpi.summary.label')"
     >
       <dl class="flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1">
@@ -41,6 +47,18 @@
           >{{ f.i18n.t(f.kpisDesplegados() ? 'movements.kpi.summary.collapse' : 'movements.kpi.summary.expand') }}</span
         >
         <fin-icon [name]="f.kpisDesplegados() ? 'chevronUp' : 'chevronDown'" />
+      </button>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        size="sm"
+        aria-controls="movimientos-filtros-panel"
+        [attr.aria-expanded]="mostrarFiltros()"
+        (click)="mostrarFiltros.set(!mostrarFiltros())"
+      >
+        {{ f.i18n.t('movements.filters.title') }} ({{ f.filtrosActivos() }})
+        <fin-icon [name]="mostrarFiltros() ? 'chevronUp' : 'chevronDown'" />
       </button>
     </div>
     @if (f.kpisDesplegados()) {

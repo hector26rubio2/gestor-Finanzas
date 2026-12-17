@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdministrationApi, ApiAdminOrganization, ApiAdminRole, ApiAdminUser } from '@core/api';
 import { RemoteBootstrap } from '@core/session';
@@ -213,6 +213,24 @@ describe('AdminStore', () => {
     expect(store.dirty()).toBe(true);
     expect(api.addAdminOrganizationMember).not.toHaveBeenCalled();
     expect(api.moveAdminUserOrganization).not.toHaveBeenCalled();
+  });
+
+  it('un fallo de Roles anterior no termina la carga del nuevo ámbito', async () => {
+    const store = create();
+    const anterior = new Subject<{ items: ApiAdminRole[] }>();
+    const actual = new Subject<{ items: ApiAdminRole[]; page: number; total: number }>();
+    api.adminRoles.mockReturnValueOnce(anterior).mockReturnValueOnce(actual);
+    const primera = store.cargarRoles(1);
+    store.organizacionId.set('o2');
+    const segunda = store.cargarRoles(1);
+    anterior.error(new Error('anterior'));
+    await primera;
+    expect(store.loading()).toBe(true);
+    expect(store.falloRoles()).toBe(false);
+    actual.next({ items: [role({ id: 'nuevo', organizationId: 'o2' })], total: 1, page: 1 });
+    await segunda;
+    expect(store.roles().map((r) => r.id)).toEqual(['nuevo']);
+    expect(store.loading()).toBe(false);
   });
 
   it('envia el traslado y el rol valido de destino en una sola operacion', async () => {

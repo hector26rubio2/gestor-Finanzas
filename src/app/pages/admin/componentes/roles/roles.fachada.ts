@@ -23,6 +23,7 @@ export class RolesFachada {
   readonly creating = signal(false);
   readonly deleting = signal<ApiAdminRole | null>(null);
 
+  readonly falloRoles = this.store.falloRoles;
   readonly cargando = this.store.loading;
   readonly total = this.store.rolesTotal;
   readonly page = this.store.rolesPage;

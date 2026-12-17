@@ -31,7 +31,16 @@ const viewports = [
   { width: 768, height: 1024 },
   { width: 820, height: 1180, label: 'ipad-air' },
   { width: 1024, height: 768 },
+  { width: 1180, height: 820 },
+  { width: 1279, height: 800 },
+  { width: 1280, height: 800 },
+  { width: 1440, height: 700, label: 'escritorio-bajo' },
   { width: 1440, height: 900 },
+  { width: 1536, height: 864, label: 'full-hd-125' },
+  { width: 1919, height: 1080 },
+  { width: 1920, height: 1080, label: 'full-hd' },
+  { width: 2560, height: 1440, label: 'qhd' },
+  { width: 2560, height: 1080, label: 'ultra-1080' },
   { width: 3440, height: 1440, label: 'ultrawide' },
   { width: 720, height: 450, label: 'zoom-200' },
 ];
@@ -280,10 +289,32 @@ async function testViewport(browser, viewport) {
     const viewportLabel = viewport.label ?? `${viewport.width}px`;
     await page.waitForURL(/\/dashboard/);
 
-    if (viewport.width === 1440) await exerciseInteractions(page);
+    if (viewport.width === 1440 && viewport.height === 900) await exerciseInteractions(page);
 
     for (const route of routes) {
       await waitForRoute(page, route);
+      if (route === 'movements' && viewport.width >= 1440) {
+        const ultra = viewport.label === 'ultra-1080' || viewport.label === 'ultrawide';
+        const vista = ultra ? 'app-movimientos-ultra' : 'app-movimientos-escritorio';
+        assert(await page.locator(vista).isVisible(), viewportLabel + ' debe mostrar ' + vista);
+      }
+      if (viewport.width >= 1280 && (route === 'people' || route === 'movements')) {
+        const filas = page.locator(route === 'people' ? '[data-slot=fila-de-persona]' : 'fin-table tbody tr');
+        await filas.first().waitFor({ state: 'visible' });
+        const errores = await filas.evaluateAll((nodos) => {
+          const raiz = document.documentElement;
+          const previa = raiz.dataset.density;
+          const fuente = getComputedStyle(raiz).fontSize;
+          const alturas = nodos.map((nodo) => nodo.getBoundingClientRect().height);
+          raiz.dataset.density = 'compact';
+          const crece = nodos.some((nodo, i) => nodo.getBoundingClientRect().height > alturas[i] + 1);
+          const cambiaFuente = getComputedStyle(raiz).fontSize !== fuente;
+          if (previa === undefined) delete raiz.dataset.density;
+          else raiz.dataset.density = previa;
+          return crece || cambiaFuente;
+        });
+        assert(!errores, viewportLabel + ' ' + route + ': la densidad compacta agranda filas o cambia la fuente');
+      }
       const destino = new URL(page.url());
       assert(
         destino.pathname === '/' + route.split('?')[0],
@@ -293,6 +324,8 @@ async function testViewport(browser, viewport) {
       if (overflow) failures.push(overflow);
       const kpis = await kpisRecortados(page, `${viewportLabel} ${route}`);
       if (kpis) failures.push(kpis);
+      await page.locator('main[aria-busy=true]').waitFor({ state: 'hidden' });
+      await page.evaluate(() => document.fonts.ready.then(() => true));
       await page.screenshot({
         path: join(artifacts, viewport.label ?? String(viewport.width), `${route.replace(/[?=]/g, '-')}.png`),
         fullPage: true,

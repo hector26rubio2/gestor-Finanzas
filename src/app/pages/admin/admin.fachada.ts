@@ -184,10 +184,7 @@ export class AdminFachada {
     this.store.roles.set([]);
     this.store.rolesTotal.set(0);
     this.store.rolesPage.set(1);
-    if (this.store.tab() === 'roles') await this.store.cargarRoles(1);
-    else {
-      await Promise.all([this.store.cargarUsuarios(1, ''), this.store.cargarRolesDe(id)]);
-    }
+    await Promise.all([this.store.cargarUsuarios(1, ''), this.store.cargarRolesDe(id)]);
   }
 
   abrirSeccion(id: (typeof ADMIN_TABS)[number]['id']): void {

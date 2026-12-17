@@ -10,7 +10,7 @@ import { AdminFachada } from '@pages/admin/admin.fachada';
   template: `
     @if (compacto()) {
       <label data-slot="cabecera-organizacion" class="flex min-h-11 min-w-0 items-center gap-2 px-1">
-        <span class="sr-only">{{ i18n.t('admin.tabs.organizations') }}</span>
+        <span class="sr-only">{{ i18n.t('admin.managedOrganization') }}</span>
         <span class="relative inline-flex min-w-0 items-center gap-1 text-lg font-bold">
           <span class="truncate">{{ fachada.organizacionActual()?.name ?? '' }}</span>
           <fin-icon name="chevronDown" class="shrink-0 text-muted-foreground" />
@@ -32,7 +32,7 @@ import { AdminFachada } from '@pages/admin/admin.fachada';
       </label>
     } @else {
       <label class="grid gap-1.5 text-sm font-semibold">
-        <span class="text-muted-foreground">{{ i18n.t('admin.tabs.organizations') }}</span>
+        <span class="text-muted-foreground">{{ i18n.t('admin.managedOrganization') }}</span>
         <span
           class="grid min-h-12 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border bg-card px-3"
         >

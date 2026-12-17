@@ -266,7 +266,7 @@ const pantallas: Pantalla[] = [
     vacia: { cuerpo: [], texto: /Estás al día/ },
     datos: async (page, zona) => {
       const avisos = listaDe(await leerApi(page, '/api/v1/notifications'));
-      if (avisos.length) await expect(zona.locator('li').first()).toBeVisible();
+      if (avisos.some((aviso) => !aviso.read)) await expect(zona.locator('li').first()).toBeVisible();
       else await expect(zona.getByText(/Estás al día/)).toBeVisible();
     },
   },

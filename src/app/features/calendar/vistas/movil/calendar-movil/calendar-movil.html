@@ -30,7 +30,7 @@
   </header>
 
   <section
-    class="flex min-h-0 min-w-0 flex-col rounded-card bg-card p-2 shadow-card"
+    class="flex min-h-[19rem] min-w-0 flex-col rounded-card bg-card p-2 shadow-card"
     [class]="fachada.calendarView() === 'day' || fachada.calendarView() === 'week' ? 'h-[min(58dvh,480px)]' : ''"
     data-slot="calendario"
   >
@@ -47,6 +47,7 @@
   }
 
   <fin-zona-de-carga
+    class="[&:not([aria-busy])]:min-h-[18rem]"
     tipo="lista"
     [filas]="3"
     [cargando]="fachada.cargandoAgenda()"

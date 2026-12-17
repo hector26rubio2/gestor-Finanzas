@@ -168,7 +168,7 @@ export class RemoteBootstrap {
     try {
       const datos = await this.traer(clave);
       if (generacion !== this.generacion) return;
-      this.raw = { ...this.raw, ...datos };
+      this.raw = { ...this.raw, ...datos, categories: this.store.categories() };
       this.aplicarDatos(this.store.data().movements);
     } catch {}
   }
@@ -183,7 +183,7 @@ export class RemoteBootstrap {
     const carga = this.traer(clave)
       .then((datos) => {
         if (generacion !== this.generacion) return;
-        this.raw = { ...this.raw, ...datos };
+        this.raw = { ...this.raw, ...datos, categories: this.store.categories() };
         this.cargadas.add(clave);
         this.fallidas.delete(clave);
         this.aplicarDatos(this.store.data().movements);
@@ -299,6 +299,7 @@ export class RemoteBootstrap {
     if (this.cerradaAProposito) return;
     if (this.store.remoteState() === 'loading' || this.refrescando) return;
     this.refrescando = true;
+    const categoriasAlPedir = this.store.categories();
     const generacion = this.generacion;
     this.ultimaRevision = Date.now();
     try {
@@ -330,7 +331,13 @@ export class RemoteBootstrap {
       const huella = huellaDeCatalogos(boot);
       if (forzar || huella !== this.huella || retiradas.length) {
         this.huella = huella;
-        this.raw = fusionarCatalogos(this.raw, boot);
+        const categories = this.store.categories();
+        this.raw = fusionarCatalogos({ ...this.raw, categories }, boot);
+        // Un alta o edición confirmada después de iniciar esta petición tiene prioridad.
+        if (boot.categories && categories !== categoriasAlPedir) {
+          this.raw = { ...this.raw, categories };
+          this.huella = '';
+        }
         this.aplicarAvisos(boot);
         this.aplicarDatos(this.store.data().movements);
         this.aplicarPreferencias();

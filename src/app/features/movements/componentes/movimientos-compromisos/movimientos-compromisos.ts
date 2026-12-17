@@ -6,9 +6,14 @@ import { MovementsFachada } from '../../movements.fachada';
 @Component({
   selector: 'app-movimientos-compromisos',
   imports: [CompromisosListaComponent, IconComponent],
-  host: { class: 'block min-w-0' },
+  host: {
+    class: 'block min-w-0 min-[1280px]:[&:not([aria-busy])]:min-h-[9.5rem]',
+    '[attr.aria-busy]': 'f.consultandoCompromisos()',
+  },
   template: `
-    @if (f.compromisosPendientes().length) {
+    @if (!f.compromisosPendientes().length && f.consultandoCompromisos()) {
+      <div class="h-11 rounded-card bg-muted min-[1280px]:h-[9.5rem]" aria-busy="true"></div>
+    } @else if (f.compromisosPendientes().length) {
       <section class="grid min-w-0 gap-2" data-slot="movimientos-compromisos">
         @if (f.dispositivo() === 'movil') {
           <button

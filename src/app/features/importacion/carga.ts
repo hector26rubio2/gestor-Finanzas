@@ -1,3 +1,5 @@
+import { conciliaSaldo, desgloseDelLote, subtotales } from './conciliacion';
+import { HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete';
 import { ApiObligation, OBLIGATION_DIRECTION } from '@core/api/obligations.api';
 import { Component, inject, signal, computed, effect, DestroyRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -73,7 +75,7 @@ const nombres: Record<string, string> = {
 @Component({
   selector: 'fin-carga',
   host: { 'data-page': 'import' },
-  imports: [FormsModule, ConfirmDialogComponent],
+  imports: [FormsModule, ConfirmDialogComponent, HlmAutocompleteImports],
   templateUrl: './carga.html',
   styleUrl: './carga.css',
 })
@@ -118,6 +120,8 @@ export class CargaComponent {
   lotes = signal<Lote[]>([]);
   doc = signal<Fila>({});
   plan = signal<Plan | null>(null);
+  readonly descuadres = computed(() => this.plan()?.grafo.nodos.filter((n) => !conciliaSaldo(n)) ?? []);
+  readonly planConfirmable = computed(() => !!this.plan()?.puedeConfirmar && !this.descuadres().length);
   private documentoValidado = '';
   vista = signal<'Mapa' | 'Tabla' | 'Gráfica'>(
     globalThis.matchMedia?.('(max-width: 599px)').matches ? 'Tabla' : 'Mapa',
@@ -157,7 +161,13 @@ export class CargaComponent {
     enlace.click();
     setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
   }
-  metrica = signal<'saldo' | 'flujo'>('saldo');
+  metrica = signal<'saldo' | 'flujo' | 'componentes' | 'deudas'>('saldo');
+  readonly desglose = computed(() => {
+    const modo = this.metrica();
+    if (modo === 'saldo' || modo === 'flujo') return [];
+    const moneda = this.moneda();
+    return desgloseDelLote(this.doc(), this.registros(), modo).filter((g) => !moneda || g.moneda === moneda);
+  });
   buscar = signal('');
   etiquetas = computed(() => new Map(this.plan()?.grafo.nodos.map((n) => [n.ref, n.etiqueta])));
   comparacion = computed(() => {
@@ -205,6 +215,15 @@ export class CargaComponent {
       return '';
     }
   }
+  private readonly destinos = signal(this.recuperarDestinos());
+  private recuperarDestinos() {
+    try {
+      const datos = JSON.parse(sessionStorage.getItem(this.claveRecibo + '.destinos') ?? 'null');
+      return datos?.resumen === this.recuperarRecibo() && typeof datos.texto === 'string' ? String(datos.texto) : '';
+    } catch {
+      return '';
+    }
+  }
   resultado = signal(this.recuperarRecibo());
   async aceptar() {
     const accion = this.confirmacion();
@@ -217,7 +236,9 @@ export class CargaComponent {
     if (!this.acceso() || !this.resultado()) return;
     const enlace = document.createElement('a');
     enlace.download = 'comprobante-importacion.txt';
-    enlace.href = URL.createObjectURL(new Blob([this.resultado()], { type: 'text/plain;charset=utf-8' }));
+    enlace.href = URL.createObjectURL(
+      new Blob([this.resultado(), this.preview() ? this.destinos() : ''], { type: 'text/plain;charset=utf-8' }),
+    );
     enlace.click();
     setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
   }
@@ -233,11 +254,19 @@ export class CargaComponent {
       )
       .slice(0, 100),
   );
-  movimientos = computed(() =>
-    this.plan()
-      ?.detalles.find((d) => d.ref === this.seleccionado())
-      ?.movimientos.slice(0, 100),
-  );
+  detalleCompleto = computed(() => this.plan()?.detalles.find((d) => d.ref === this.seleccionado())?.movimientos ?? []);
+  readonly totalesDetalle = computed(() => subtotales(this.detalleCompleto()));
+  readonly limiteDetalle = signal(100);
+  readonly movimientos = computed(() => this.detalleCompleto().slice(0, this.limiteDetalle()));
+  readonly familias = computed(() => {
+    const grupos = new Map<string, ReturnType<typeof this.filas>>();
+    for (const fila of this.filas()) {
+      const grupo = grupos.get(fila.coleccion) ?? [];
+      grupo.push(fila);
+      grupos.set(fila.coleccion, grupo);
+    }
+    return Array.from(grupos, ([coleccion, filas]) => ({ coleccion, filas }));
+  });
   rutas = computed(() => {
     const enlaces = this.enlaces() ?? [];
     const maximos = new Map<string, number>();
@@ -249,6 +278,17 @@ export class CargaComponent {
   registros = computed(() => {
     const texto = this.buscar().trim().toLocaleLowerCase();
     const monedas = new Map(this.plan()?.grafo.nodos.map((n) => [n.ref, n.moneda]));
+    for (const tipo of ['movements', 'obligations']) {
+      const filas = this.doc()[tipo];
+      if (!Array.isArray(filas)) continue;
+      for (const fila of filas) {
+        if (!fila?.currency) continue;
+        monedas.set(tipo + ':' + fila.ref, String(fila.currency).toUpperCase());
+        if (tipo === 'obligations' && Array.isArray(fila.entries))
+          for (const asiento of fila.entries)
+            monedas.set('obligations.entries:' + asiento.ref, String(fila.currency).toUpperCase());
+      }
+    }
     const persona = this.persona();
     const relacionados = new Set([persona]);
     if (persona)
@@ -295,7 +335,10 @@ export class CargaComponent {
           : [],
       people: this.caps.allows(P.personas.ver) ? datos.people.map(base) : [],
       categories: this.caps.allows(P.cuentas.categorias.listar)
-        ? this.store.categories().map((c) => ({ ...base(c), type: c.type === 1 ? 'Income' : 'Expense' }))
+        ? this.store
+            .categories()
+            .filter((c) => c.isActive)
+            .map((c) => ({ ...base(c), type: c.type === 1 ? 'Income' : 'Expense' }))
         : [],
       accounts: this.caps.allows(P.cuentas.ver)
         ? datos.accounts
@@ -379,6 +422,45 @@ export class CargaComponent {
           .filter((r) => !!r && typeof r === 'object')
       : [...filas, ...(this.existentes()[tipo] ?? []).filter((r) => !filas.some((f) => f['ref'] === r['ref']))];
   }
+  private readonly busquedas = new WeakMap<Record<string, string>, Record<string, string>>();
+
+  opcionesDeReferencia(destino: string) {
+    const repeticiones = new Map<string, number>();
+    return this.referencias(destino)
+      .filter((r) => typeof r['ref'] === 'string' && r['isActive'] !== false)
+      .map((r) => {
+        const ref = String(r['ref']);
+        const titulo = r['name'] || r['description'] || (ref.startsWith('vinculo:') ? this.nombre(destino) : ref);
+        const texto = [titulo, r['alias'], r['currency'], r['lastFour'], r['openedOn']].filter(Boolean).join(' · ');
+        const n = (repeticiones.get(texto) ?? 0) + 1;
+        repeticiones.set(texto, n);
+        return { ref, label: n === 1 ? texto : texto + ' (' + n + ')' };
+      });
+  }
+
+  textoDeReferencia(k: string, destino: string): string {
+    const seleccion = this.fila[k];
+    if (!seleccion) return this.busquedas.get(this.fila)?.[k] ?? '';
+    return this.opcionesDeReferencia(destino).find((o) => o.ref === seleccion)?.label ?? 'Referencia no disponible';
+  }
+
+  buscarReferencia(k: string, destino: string, texto: string) {
+    const busquedas = this.busquedas.get(this.fila) ?? {};
+    busquedas[k] = texto;
+    this.busquedas.set(this.fila, busquedas);
+    this.fila[k] = this.opcionesDeReferencia(destino).find((o) => o.label === texto)?.ref ?? '';
+  }
+
+  referenciasValidas() {
+    const requeridos = this.esquema()[this.tipo]?.items?.required ?? [];
+    return Object.entries(this.campos()).every(([k, campo]) => {
+      const destino = campo['x-ref'];
+      if (!destino) return true;
+      if (!this.fila[k]) return !requeridos.includes(k) && !this.busquedas.get(this.fila)?.[k];
+      return this.opcionesDeReferencia(destino).some((o) => o.ref === this.fila[k]);
+    });
+  }
+
   puedeEditar = computed(() => this.preview() && this.disponibles().some((m) => m.id === 'manual'));
   editando = signal<number | null>(null);
   cancelar() {
@@ -490,6 +572,7 @@ export class CargaComponent {
   agregarEntrada() {
     try {
       if (this.modo === 'manual') {
+        if (!this.referenciasValidas()) throw Error('Selecciona una referencia disponible.');
         const fila = Object.fromEntries(
           Object.entries(this.fila)
             .filter(([k, v]) => v?.trim() && Object.hasOwn(this.campos(), k))
@@ -520,7 +603,7 @@ export class CargaComponent {
       this.lotes().some((l) => !this.disponibles().some((m) => m.id === l.modo))
     )
       return;
-    if (ver ? !this.preview() : this.preview() && !this.plan()?.puedeConfirmar) return;
+    if (ver ? !this.preview() : this.preview() && !this.planConfirmable()) return;
     const modalidad = [...new Set(this.lotes().map((l) => l.modo))].join(',');
     const request = { method: 'POST' as const, body: this.doc(), params: { modalidad } };
     const documento = JSON.stringify(request);
@@ -551,7 +634,13 @@ export class CargaComponent {
         }
       } else {
         const r = await firstValueFrom(
-          this.api.request<{ hashDelArchivo?: string; creados: number; enlazados: number; omitidos: number }>({
+          this.api.request<{
+            hashDelArchivo?: string;
+            destinos?: { coleccion: string; ref: string; id: string; estado: string }[];
+            creados: number;
+            enlazados: number;
+            omitidos: number;
+          }>({
             ...request,
             path: API_ROUTES.meImport,
           }),
@@ -568,8 +657,19 @@ export class CargaComponent {
             ' omitidos' +
             (r.hashDelArchivo ? ' · Huella del archivo: ' + r.hashDelArchivo : ''),
         );
+        const texto =
+          this.preview() && r.destinos?.length
+            ? '\n\nDestinos identificados\n' + JSON.stringify(r.destinos, null, 2)
+            : '';
+        this.destinos.set(texto);
         try {
+          sessionStorage.removeItem(this.claveRecibo + '.destinos');
           sessionStorage.setItem(this.claveRecibo, this.resultado());
+          if (texto)
+            sessionStorage.setItem(
+              this.claveRecibo + '.destinos',
+              JSON.stringify({ resumen: this.resultado(), texto }),
+            );
         } catch {
           /* El comprobante sigue disponible en pantalla. */
         }

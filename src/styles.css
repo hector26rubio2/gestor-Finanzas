@@ -115,8 +115,11 @@
   --success: #6ee7b7;
 }
 :root[data-density='compact'] {
-  --text-xs: 12px;
-  font-size: 14px;
+  --alto-fila-lista: 3.5rem;
+  --espacio-fila-lista: 0.375rem;
+  --alto-fila-tabla: 2.75rem;
+  --alto-cabecera-tabla: 2.25rem;
+  --espacio-fila-tabla: 0.25rem;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {

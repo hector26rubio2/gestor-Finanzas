@@ -67,6 +67,9 @@ export class CatalogCommands {
   createCategory(name: string, color: string, icon: string, kind: 'income' | 'expense' = 'expense') {
     return this.categorias.createCategory(name, color, icon, kind);
   }
+  crearCategoriaParaLimite(name: string, color: string, icon: string) {
+    return this.categorias.crear(name, color, icon, 'expense');
+  }
   createCategoryInline(name: string, kind: 'income' | 'expense') {
     return this.categorias.createCategoryInline(name, kind);
   }

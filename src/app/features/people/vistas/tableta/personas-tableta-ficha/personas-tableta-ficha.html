@@ -7,8 +7,7 @@
     </h2>
     <span class="flex max-w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
       <small class="whitespace-normal [overflow-wrap:anywhere] text-sm text-muted-foreground"
-        >{{ persona.relationship || fachada.i18n.t(persona.kind === 'institution' ? 'people.kind.institution' :
-        'people.kind.person') }}</small
+        >{{ fachada.tipoVisual(persona) + (persona.relationship ? ' · ' + persona.relationship : '') }}</small
       >
       @if (fachada.conEstado(persona.id)) {
       <fin-chip-estado [tono]="fachada.estadoVisual(persona.id).tono"

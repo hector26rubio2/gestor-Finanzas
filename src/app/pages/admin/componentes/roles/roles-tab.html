@@ -6,6 +6,9 @@
     </button>
     }
   </div>
+  @if (f.falloRoles()) {
+  <p role="alert">{{ f.i18n.t('admin.toast.loadFailed') }}</p>
+  } @else {
   <app-admin-lista-movil
     [filas]="f.filasMovil()"
     [cargando]="f.cargando()"
@@ -24,7 +27,7 @@
     [summary]="f.resumen()"
     (pageChange)="f.cargarPagina($event)"
   />
-  }
+  } }
 </app-admin-panel>
 @if (f.mostrarCatalogo()) {
 <app-admin-permission-catalog [class]="f.cargando() && !f.filasMovil().length ? 'max-[599.98px]:hidden' : ''" />

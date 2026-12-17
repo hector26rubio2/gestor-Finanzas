@@ -1,3 +1,4 @@
+import { CentroDeTutorialesComponent } from '@shared/tutorial/centro-de-tutoriales';
 import { Component, inject, input } from '@angular/core';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -8,7 +9,7 @@ import { TARJETA_PLANA } from '@ui/tarjeta-plana';
 
 @Component({
   selector: 'app-seccion-de-tutorial',
-  imports: [HlmCard, HlmButton, HlmSwitchImports, IconComponent],
+  imports: [CentroDeTutorialesComponent, HlmCard, HlmButton, HlmSwitchImports, IconComponent],
   host: { class: 'block min-w-0', 'data-slot': 'seccion-de-tutorial' },
   template: `
     <article hlmCard [class]="plano() ? tarjetaPlana : 'max-w-2xl gap-4 p-5'" data-tour="preferencias-tutorial">
@@ -75,6 +76,7 @@ import { TARJETA_PLANA } from '@ui/tarjeta-plana';
           (checkedChange)="fachada.ofrecerAlEntrar($event)"
         />
       </div>
+      <fin-centro-de-tutoriales [integrado]="true" />
     </article>
   `,
 })

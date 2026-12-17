@@ -111,6 +111,7 @@ export class MovementsFachada {
   readonly dispositivo = this.pantalla.dispositivo;
   private readonly compromisos = inject(CompromisosService);
   private readonly presentadorDeCompromisos = inject(PresentadorDeCompromisos);
+  readonly consultandoCompromisos = this.compromisos.consultando;
   readonly compromisosPendientes = computed(() => {
     const dias = this.pantalla.dispositivo() === 'ultra' ? DIAS_DE_COMPROMISOS_EN_ULTRA : DIAS_DE_COMPROMISOS;
     const cuenta = this.store.accountFilter();

@@ -11,6 +11,19 @@ function consulta(...respuestas: unknown[]) {
   return { movements, api: { movements } as unknown as FinanceApiClient };
 }
 describe('historial para informes', () => {
+  it('recoge el movimiento 4.001 aunque solo la primera página anuncie el total', async () => {
+    const filas = Array.from({ length: 4001 }, (_, i) => fila(String(i)));
+    const { api, movements } = consulta(
+      ...Array.from({ length: 41 }, (_, i) => ({
+        items: filas.slice(i * 100, (i + 1) * 100),
+        total: i === 0 ? filas.length : null,
+        hasNext: i < 40,
+        nextCursor: i < 40 ? String(i + 1) : null,
+      })),
+    );
+    await expect(traerTodos(api, rango)).resolves.toEqual({ movs: filas, completos: true });
+    expect(movements).toHaveBeenCalledTimes(41);
+  });
   it('reúne cursores y compara el total de la primera página con el resultado completo', async () => {
     const { movements, api } = consulta(
       { items: [fila('a')], hasNext: true, total: 2, nextCursor: 'uno' },

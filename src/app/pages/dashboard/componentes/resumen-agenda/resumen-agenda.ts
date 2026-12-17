@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
@@ -22,7 +22,10 @@ export class ResumenAgendaComponent {
   protected readonly agenda = this.f.agenda;
   readonly variante = input<'resumen' | 'tableta'>('resumen');
 
-  protected readonly visibles = computed(() => this.agenda.entradas().slice(0, ENTRADAS_POR_VARIANTE[this.variante()]));
+  protected readonly ampliada = signal(false);
+  protected readonly visibles = computed(() =>
+    this.ampliada() ? this.agenda.entradas() : this.agenda.entradas().slice(0, ENTRADAS_POR_VARIANTE[this.variante()]),
+  );
   protected readonly ocultas = computed(() =>
     Math.max(0, this.agenda.entradas().length - ENTRADAS_POR_VARIANTE[this.variante()]),
   );

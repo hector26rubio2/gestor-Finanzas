@@ -5,7 +5,7 @@ export type TamanoDePantalla = 'compacto' | 'medio' | 'amplio' | 'expandido' | '
 
 export type Dispositivo = 'movil' | 'tableta' | 'escritorio' | 'ultra';
 
-export const CORTES_DE_PANTALLA = { medio: 600, amplio: 1024, expandido: 1280, ultra: 1920 } as const;
+export const CORTES_DE_PANTALLA = { medio: 600, amplio: 1024, expandido: 1280, ultra: 2560 } as const;
 
 export function esTableta(tamano: TamanoDePantalla): boolean {
   return tamano === 'medio' || tamano === 'amplio';
@@ -46,11 +46,12 @@ export class Pantalla {
     ].map((corte) => vista.matchMedia(`(min-width: ${corte}px)`));
     const [medio, amplio, expandido, ultra] = consultas;
     const apaisado = vista.matchMedia('(orientation: landscape)');
-    consultas.push(apaisado);
+    const panoramica = vista.matchMedia('(min-aspect-ratio: 2/1)');
+    consultas.push(apaisado, panoramica);
     const actualizar = () => {
       this._apaisado.set(apaisado.matches);
       this._tamano.set(
-        ultra.matches
+        ultra.matches && panoramica.matches
           ? 'ultra'
           : expandido.matches
             ? 'expandido'

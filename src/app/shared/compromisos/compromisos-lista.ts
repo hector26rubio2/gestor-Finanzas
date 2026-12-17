@@ -16,7 +16,7 @@ import type { CompromisoPresentado } from './presentador-de-compromisos';
             <button
               type="button"
               data-slot="compromiso"
-              class="grid min-h-11 w-72 gap-1 rounded-lg border border-border bg-card px-3 py-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              class="grid min-h-[5.5rem] w-72 gap-1 rounded-lg border border-border bg-card px-3 py-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               (click)="abrir.emit(item)"
             >
               <span class="flex items-center justify-between gap-2 text-xs text-muted-foreground">

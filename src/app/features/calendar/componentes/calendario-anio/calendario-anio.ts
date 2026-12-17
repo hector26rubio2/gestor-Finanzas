@@ -5,10 +5,10 @@ import { CalendarFachada } from '../../calendar.fachada';
 @Component({
   selector: 'app-calendario-anio',
   imports: [HlmButton],
-  host: { class: 'block min-w-0 flex-1', 'data-slot': 'calendario-anio' },
+  host: { class: 'flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto', 'data-slot': 'calendario-anio' },
   template: `
     <div
-      class="grid gap-2.5 p-3.5"
+      class="grid flex-1 auto-rows-[minmax(min-content,1fr)] gap-2.5 p-3.5"
       [style.grid-template-columns]="'repeat(' + columnas() + ', minmax(0, 1fr))'"
       [attr.aria-label]="fachada.i18n.t('calendar.year.ariaLabel')"
     >
@@ -18,10 +18,12 @@ import { CalendarFachada } from '../../calendar.fachada';
           variant="outline"
           data-slot="calendar-month"
           type="button"
-          class="grid h-auto min-h-11 place-content-center gap-1 rounded-xl bg-background font-normal text-foreground capitalize hover:border-primary hover:bg-accent"
+          class="grid h-auto min-h-11 min-w-0 place-content-center whitespace-normal [overflow-wrap:anywhere] gap-1 rounded-xl bg-background font-normal text-foreground capitalize hover:border-primary hover:bg-accent"
           (click)="fachada.openCalendarMonth(month.value)"
         >
-          <span>{{ month.label }}</span><b class="text-xl text-primary">{{ fachada.monthMovementCount(month.value) }}</b
+          <span>{{ month.label }}</span><b class="text-xl text-foreground">{{
+            fachada.monthMovementCount(month.value)
+          }}</b
           ><small class="text-muted-foreground">{{ fachada.i18n.t('calendar.year.operationsLabel') }}</small>
         </button>
       }

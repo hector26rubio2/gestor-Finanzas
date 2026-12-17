@@ -38,6 +38,20 @@ async function mover(page: Page, marca: 'siguiente' | 'anterior'): Promise<strin
   return antes;
 }
 
+for (const vista of ['day', 'week'] as const) {
+  test(`CAL-01 eje completo de 24 horas en ${vista}`, async ({ page }) => {
+    await irAlCalendario(page, vista);
+    const porHora = vista === 'day' ? 1 : 7;
+    const celdas = page.locator('[data-slot=calendar-hour]');
+    await expect(celdas).toHaveCount(24 * porHora);
+    for (let hora = 0; hora < 24; hora++) {
+      await expect(page.locator(`[data-slot=calendar-hour][data-hora="${hora}"]`)).toHaveCount(porHora);
+    }
+    await celdas.last().scrollIntoViewIfNeeded();
+    await expect(celdas.last()).toBeInViewport();
+  });
+}
+
 async function movimientosDelDia(page: Page, fecha: string): Promise<number> {
   const respuesta = await page.request.post(`${apiUrl}/api/v1/movements/search`, {
     data: { page: { page: 1, size: 100 }, filter: { range: { start: fecha, end: fecha } } },

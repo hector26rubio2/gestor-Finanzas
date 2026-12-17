@@ -45,7 +45,10 @@ export interface Plan {
       contraparte: string;
       sentido: string;
       estado?: string;
-      saldoPendiente: string;
+      saldoPendiente: string | null;
+      interes?: string | null;
+      cuotas?: number | null;
+      cuotasPagadas?: number | null;
     }[];
   }[];
 }

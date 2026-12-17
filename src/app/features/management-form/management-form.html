@@ -10,7 +10,7 @@
         (valueChange)="elegirTipoDePersona($event)"
       />
     </div>
-    }
+    } @if (!creada()) {
     <fin-field
       data-tour="form-gestion-nombre"
       campo="name"
@@ -37,6 +37,19 @@
       } @placeholder {
       <span class="block h-9 rounded-md border border-border"></span>
       }
+    </fin-field>
+    } } @else {
+    <p class="col-span-full text-sm">{{ i18n.t('toast.category.created', { name: modelo().name }) }}</p>
+    } @if (admiteLimite()) {
+    <fin-field class="col-span-full" [label]="i18n.t('budgets.field.limit', { currency: store.baseCurrency() })">
+      <input
+        hlmInput
+        inputmode="decimal"
+        [value]="limite()"
+        [disabled]="guardandoCategoria()"
+        [attr.aria-label]="i18n.t('budgets.field.limit', { currency: store.baseCurrency() })"
+        (input)="limite.set($any($event.target).value)"
+      />
     </fin-field>
     } @if (kind() === 'person' && modelo().personKind === 'person') {
     <fin-field

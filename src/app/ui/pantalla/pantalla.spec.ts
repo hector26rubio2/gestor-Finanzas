@@ -13,6 +13,7 @@ import {
 } from './pantalla';
 
 class PantallaFalsa {
+  alto = 1080;
   ancho = 1400;
   apaisado = false;
   oyentes = new Map<string, Set<() => void>>();
@@ -20,10 +21,12 @@ class PantallaFalsa {
     const minimo = Number(/min-width:\s*(\d+)px/.exec(consulta)?.[1] ?? 0);
     const pideApaisado = consulta.includes('orientation: landscape');
     const oyentes = this.oyentes;
+    const altoActual = () => this.alto;
     const anchoActual = () => this.ancho;
     const apaisadoActual = () => this.apaisado;
     return {
       get matches() {
+        if (consulta === '(min-aspect-ratio: 2/1)') return anchoActual() >= 2 * altoActual();
         return pideApaisado ? apaisadoActual() : anchoActual() >= minimo;
       },
       media: consulta,
@@ -61,7 +64,9 @@ describe('Pantalla', () => {
     [1279, 'amplio'],
     [1280, 'expandido'],
     [1919, 'expandido'],
-    [1920, 'ultra'],
+    [1920, 'expandido'],
+    [2559, 'expandido'],
+    [2560, 'ultra'],
     [3440, 'ultra'],
   ])('a %ipx el tamaño es %s', (ancho, esperado) => {
     const falsa = new PantallaFalsa();
@@ -77,6 +82,10 @@ describe('Pantalla', () => {
     expect(pantalla.tamano()).toBe('medio');
     falsa.mover(1100);
     expect(pantalla.tamano()).toBe('amplio');
+    falsa.alto = 1440;
+    falsa.mover(2560);
+    expect(pantalla.dispositivo()).toBe('escritorio');
+    falsa.alto = 1080;
     falsa.mover(2560);
     expect(pantalla.tamano()).toBe('ultra');
     falsa.mover(400);
@@ -115,8 +124,8 @@ describe('Pantalla', () => {
     ).toEqual([false, false, false, true, true]);
   });
 
-  it('los cortes incluyen ultra a 1920', () => {
-    expect(CORTES_DE_PANTALLA.ultra).toBe(1920);
+  it('los cortes incluyen ultra a 2560', () => {
+    expect(CORTES_DE_PANTALLA.ultra).toBe(2560);
   });
 
   it.each<[TamanoDePantalla, Dispositivo]>([
@@ -137,6 +146,10 @@ describe('Pantalla', () => {
     expect(pantalla.dispositivo()).toBe('movil');
     falsa.mover(820);
     expect(pantalla.dispositivo()).toBe('tableta');
+    falsa.alto = 1440;
+    falsa.mover(2560);
+    expect(pantalla.dispositivo()).toBe('escritorio');
+    falsa.alto = 1080;
     falsa.mover(2560);
     expect(pantalla.dispositivo()).toBe('ultra');
   });

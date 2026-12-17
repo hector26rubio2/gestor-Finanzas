@@ -1,3 +1,4 @@
+import { BudgetsStore } from '../budgets/budgets.store';
 import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
@@ -9,12 +10,13 @@ import { AppStore, CatalogCommands } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { ManagementFormComponent } from './management-form';
 
-async function abrir(kind: 'person' | 'recurrence' | 'investment' = 'person', targetId?: string) {
+async function abrir(kind: 'category' | 'person' | 'recurrence' | 'investment' = 'person', targetId?: string) {
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'http://api.test' };
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
+      { provide: BudgetsStore, useValue: { fijar: vi.fn() } },
       { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
       { provide: FinanceApiClient, useValue: { dashboard: vi.fn(() => of(null)) } },
     ],
@@ -23,6 +25,8 @@ async function abrir(kind: 'person' | 'recurrence' | 'investment' = 'person', ta
   store.user.set({
     ...USUARIO_DE_PRUEBA,
     capabilities: [
+      P.cuentas.categorias.crear,
+      P.cuentas.categorias.editar,
       P.personas.ver,
       P.personas.crear,
       P.calendario.recurrencias.crear,
@@ -241,5 +245,41 @@ describe('formulario de gestión: aspecto', () => {
     const { componente } = await abrir('person');
 
     expect(componente.modelo().color).toBe('#115e59');
+  });
+});
+
+describe('categoría con límite mensual', () => {
+  it('valida antes de crear y reintenta solo el límite tras un fallo parcial', async () => {
+    const { componente, fixture } = await abrir('category');
+    const crear = vi.spyOn(TestBed.inject(CatalogCommands), 'crearCategoriaParaLimite').mockResolvedValue({
+      id: 'cat',
+      name: 'Prueba',
+      type: 2,
+      color: 'red',
+      icon: 'tag',
+      isActive: true,
+      parent: null,
+      createdAt: '',
+    });
+    const fijar = vi
+      .spyOn(TestBed.inject(BudgetsStore), 'fijar')
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(true);
+    await escribir(fixture, 'name', 'Prueba');
+    for (const invalido of ['0', '-1', 'abc']) {
+      componente.limite.set(invalido);
+      await componente.save();
+      expect(crear).not.toHaveBeenCalled();
+      expect(componente.error()).toBeTruthy();
+    }
+    componente.limite.set('1200');
+    await componente.save();
+    expect(componente.error()).toBeTruthy();
+    expect(componente.store.form()).not.toBeNull();
+    await componente.save();
+    expect(crear).toHaveBeenCalledTimes(1);
+    expect(fijar).toHaveBeenCalledTimes(2);
+    expect(fijar).toHaveBeenLastCalledWith('cat', 1200);
+    expect(componente.store.form()).toBeNull();
   });
 });

@@ -1,3 +1,5 @@
+import { BudgetsStore } from '../budgets/budgets.store';
+import { limiteDeTexto } from '@shared/presupuestos';
 import { DateFieldComponent } from '@ui/date-field';
 import { todayIso } from '@core/utils/dates';
 import { baseCurrency, opcionesDeMoneda } from '@core/utils/money';
@@ -5,7 +7,7 @@ import { IconComponent } from '@ui/icon';
 import { IconPickerComponent } from '@ui/icon-picker';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, Injector, signal } from '@angular/core';
 import { FormField, FormRoot, form, type FieldTree } from '@angular/forms/signals';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
@@ -53,6 +55,17 @@ export class ManagementFormComponent {
   readonly store = inject(AppStore);
   private readonly catalogCommands = inject(CatalogCommands);
   readonly i18n = inject(I18nService);
+  private readonly injector = inject(Injector);
+  readonly limite = signal('');
+  readonly creada = signal<string | null>(null);
+  readonly guardandoCategoria = signal(false);
+  readonly admiteLimite = computed(
+    () =>
+      !this.editingId &&
+      this.kind() === 'category' &&
+      this.modelo().categoryType === 'expense' &&
+      this.capabilities.allows(P.cuentas.categorias.editar),
+  );
   readonly error = signal('');
   private readonly errores = inject(ErroresDeFormulario);
   readonly kind = computed(() => this.store.form()?.kind ?? 'category');
@@ -204,6 +217,38 @@ export class ManagementFormComponent {
     this.error.set(error instanceof Error ? error.message : this.i18n.t('form.management.error.saveFailed'));
   }
 
+  private async guardarCategoria() {
+    if (this.guardandoCategoria()) return;
+    const datos = this.modelo();
+    const texto = this.limite().trim();
+    this.guardandoCategoria.set(true);
+    try {
+      if (!this.creada() && (!texto || !this.admiteLimite())) {
+        await this.catalogCommands.createCategory(datos.name, datos.color, this.icon, datos.categoryType);
+        return;
+      }
+      if (!this.admiteLimite()) throw new Error(this.i18n.t('form.error.forbidden'));
+      const monto = limiteDeTexto(texto, this.store.baseCurrency());
+      if (monto === null) {
+        this.error.set(this.i18n.t('budgets.error.invalid'));
+        return;
+      }
+      const presupuestos = this.injector.get(BudgetsStore);
+      if (!this.creada()) {
+        const categoria = await this.catalogCommands.crearCategoriaParaLimite(datos.name, datos.color, this.icon);
+        this.creada.set(categoria.id);
+      }
+      if (!(await presupuestos.fijar(this.creada()!, monto))) {
+        this.error.set(this.i18n.t('budgets.categoryPartial'));
+        return;
+      }
+      this.store.form.set(null);
+      this.store.toast.set(this.i18n.t('budgets.toast.saved', { name: datos.name }));
+    } finally {
+      this.guardandoCategoria.set(false);
+    }
+  }
+
   async save() {
     if (this.editingId) return this.saveChanges(this.editingId);
     const datos = this.modelo();
@@ -218,8 +263,7 @@ export class ManagementFormComponent {
       };
       const permiso = permisos[this.kind()];
       if (permiso && !this.capabilities.allows(permiso)) throw new Error(this.i18n.t('form.error.forbidden'));
-      if (this.kind() === 'category')
-        await this.catalogCommands.createCategory(datos.name, datos.color, this.icon, datos.categoryType);
+      if (this.kind() === 'category') return await this.guardarCategoria();
       if (this.kind() === 'person')
         await this.catalogCommands.createPerson(
           datos.name,

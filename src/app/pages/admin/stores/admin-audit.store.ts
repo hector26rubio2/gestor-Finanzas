@@ -71,6 +71,15 @@ export class AdminAuditStore {
     }
   }
 
+  cambiarAmbito(organizationId: string): void {
+    if (this.filter().organizationId === organizationId) return;
+    this.events.set([]);
+    this.total.set(0);
+    this.page.set(1);
+    this.cerrarTraza();
+    void this.cargar(1, { organizationId });
+  }
+
   primeraPagina(): Promise<ApiPage<ApiAuditEvent>> {
     return firstValueFrom(this.api.superAdminAudit(1, this.size(), this.filter()));
   }
@@ -87,6 +96,7 @@ export class AdminAuditStore {
     this.cerrarTraza();
     this.cargando.set(true);
     try {
+      filter = { ...filter, organizationId: filter.organizationId ?? this.filter().organizationId };
       this.filter.set(filter);
       const auditoria = await firstValueFrom(this.api.superAdminAudit(page, this.size(), filter));
       if (solicitud === this.solicitud && this.caps.allows(P.administracion.auditoria.listar)) this.aplicar(auditoria);

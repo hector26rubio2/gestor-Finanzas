@@ -89,6 +89,8 @@ test.describe('PWA', () => {
     });
     await esperarControl(page);
     await page.waitForLoadState('networkidle');
+    const estado = await page.evaluate(async (url) => (await fetch(url)).status, `${apiUrl}/api/v1/auth/methods`);
+    expect(estado).toBe(200);
     const urlsEnCache = await page.evaluate(async () => {
       const urls: string[] = [];
       for (const nombre of await caches.keys()) {

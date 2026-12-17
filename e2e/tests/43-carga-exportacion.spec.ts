@@ -337,6 +337,20 @@ test('Carga histórica y CSV de Movimientos por fecha, cuenta y categoría', asy
       expect(ficheros).toEqual([]);
       console.log('Resultado incompleto', n, 'peticiones, descargas', ficheros.length);
     });
+    await test.step('IMP-01 busca una cuenta por nombre y conserva el vínculo al desplazarse', async () => {
+      await page.goto('/import');
+      await boton('Crear manualmente').click();
+      await page.getByLabel('Tipo de registro').selectOption('movements');
+      const campo = page.locator('#ref-accountRef');
+      await campo.fill('Banco Rio');
+      await expect(page.getByRole('option').filter({ hasText: 'Banco Rio' })).toBeVisible();
+      await campo.press('ArrowDown');
+      await campo.press('Enter');
+      await expect(campo).toHaveValue(/Banco Rio/);
+      await page.mouse.wheel(0, 400);
+      await expect(campo).not.toHaveValue(/vinculo:/);
+      await expect(campo).toHaveValue(/Banco Rio/);
+    });
     expect(errores).toEqual([]);
   } finally {
     await cerrar();

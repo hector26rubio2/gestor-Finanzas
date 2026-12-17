@@ -126,7 +126,7 @@ test.describe('Secciones', () => {
       .first();
     await expect(fila.locator('strong').last()).toContainText('COP');
     await fila.click();
-    const deuda = page.locator('[data-slot=historial-de-persona] article').filter({ hasText: 'N.º de cuota' }).first();
+    const deuda = page.locator('[data-slot=historial-de-persona] article').filter({ hasText: `E2E cuotas ${corrida}` });
     await expect(deuda.getByText('N.º de cuota', { exact: true })).toBeVisible();
     await expect(deuda.locator('[data-tour=deuda-columna-numero] + dd')).toHaveText(/\d/);
     await expect(deuda.locator('strong').last()).toHaveText(/\d/);

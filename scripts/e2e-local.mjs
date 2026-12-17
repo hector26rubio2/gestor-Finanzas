@@ -153,6 +153,7 @@ async function principal() {
     ASPNETCORE_ENVIRONMENT: 'Development',
     ASPNETCORE_URLS: apiUrl,
     Security__AllowedReturnOrigins__0: carril.webUrl,
+    Security__AllowedReturnOrigins__1: `http://localhost:${Number(process.env.PWA_PUERTO ?? 4310)}`,
     ConnectionStrings__Finanzas: `Host=localhost;Port=${puertoPostgres};Database=${dbName};Username=finanzas;Password=finanzas-local-dev`,
     Security__PasswordLogin__Enabled: 'true',
     Security__PasswordLogin__Accounts__50__UserName: propietario.usuario,

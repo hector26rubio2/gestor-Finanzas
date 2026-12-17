@@ -29,7 +29,7 @@ import { PeopleFachada } from '../../people.fachada';
               <button
                 type="button"
                 data-slot="fila-de-persona"
-                class="flex min-h-16 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                class="flex min-h-[var(--alto-fila-lista,4rem)] w-full items-center gap-3 rounded-xl px-3 py-[var(--espacio-fila-lista,0.625rem)] text-start hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                 [class.bg-accent]="persona.id === seleccionadaId()"
                 [attr.aria-current]="persona.id === seleccionadaId() ? 'true' : null"
                 (click)="elegir.emit(persona)"
@@ -40,7 +40,7 @@ import { PeopleFachada } from '../../people.fachada';
                     persona.name
                   }}</strong>
                   <small class="max-w-full whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{{
-                    fachada.subtituloVisual(persona)
+                    fachada.tipoVisual(persona) + ' · ' + fachada.subtituloVisual(persona)
                   }}</small>
                   @if (fachada.conEstado(persona.id) && fachada.estadoVisual(persona.id).tono !== 'aviso') {
                     <fin-chip-estado class="max-w-full" [tono]="fachada.estadoVisual(persona.id).tono">{{
@@ -74,11 +74,11 @@ import { PeopleFachada } from '../../people.fachada';
         class="flex min-h-0 flex-col divide-y divide-border overflow-hidden rounded-card border border-border bg-card shadow-card"
       >
         @for (persona of fachada.personasVisibles(); track persona.id) {
-          <li class="flex min-h-16">
+          <li class="flex min-h-[var(--alto-fila-lista,4rem)]">
             <button
               type="button"
               data-slot="fila-de-persona"
-              class="flex min-h-16 w-full items-center gap-3 px-3.5 py-2.5 text-start hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+              class="flex min-h-[var(--alto-fila-lista,4rem)] w-full items-center gap-3 px-3.5 py-[var(--espacio-fila-lista,0.625rem)] text-start hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
               [class.bg-accent]="persona.id === seleccionadaId()"
               [attr.aria-current]="persona.id === seleccionadaId() ? 'true' : null"
               (click)="elegir.emit(persona)"

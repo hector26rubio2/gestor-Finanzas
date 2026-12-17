@@ -1,5 +1,5 @@
 import { MovimientosCompromisosComponent } from '../../../componentes/movimientos-compromisos/movimientos-compromisos';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { IconComponent } from '@ui/icon/icon';
 import { IndicadorComponent } from '@ui/indicador';
@@ -21,5 +21,6 @@ import { MovimientosTablaComponent } from '../../../componentes/tabla-de-movimie
   host: { class: 'flex min-h-0 min-w-0 flex-1 flex-col gap-3', 'data-slot': 'movimientos-escritorio' },
 })
 export class MovimientosEscritorioComponent {
+  protected readonly mostrarFiltros = signal(true);
   protected readonly f = inject(MovementsFachada);
 }

@@ -56,7 +56,7 @@ import { MovementsFachada } from '../../movements.fachada';
       data-slot="datos-del-movimiento"
     >
       @for (dato of datos(); track dato[0]) {
-        <dt class="text-sm text-muted-foreground">{{ dato[0] }}</dt>
+        <dt class="text-sm text-foreground">{{ dato[0] }}</dt>
         <dd class="m-0 min-w-0 text-base font-medium break-words">{{ dato[1] }}</dd>
       }
     </dl>
@@ -94,7 +94,9 @@ import { MovementsFachada } from '../../movements.fachada';
           data-slot="reversar"
           (click)="confirmando.set(true)"
         >
-          <fin-icon name="trash" /><span class="text-sm">{{ f.i18n.t('workspace.actions.reverse') }}</span>
+          <fin-icon name="trash" /><span class="text-sm text-foreground">{{
+            f.i18n.t('workspace.actions.reverse')
+          }}</span>
         </button>
       }
     </footer>

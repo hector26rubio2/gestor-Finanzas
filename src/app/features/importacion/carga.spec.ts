@@ -84,6 +84,12 @@ describe('Carga histórica', () => {
       totales: {},
       puedeConfirmar: true,
     });
+    expect(c.planConfirmable()).toBe(false);
+    c.plan.update(
+      (plan) =>
+        plan && { ...plan, grafo: { ...plan.grafo, nodos: nodos.map((n) => ({ ...n, entra: n.saldoDespues })) } },
+    );
+    expect(c.planConfirmable()).toBe(true);
     const llamadas = request.mock.calls.length;
     c.filtrar('', '');
     expect(c.enlaces()).toHaveLength(1);
@@ -105,6 +111,17 @@ describe('Carga histórica', () => {
       movements: { items: { properties: { counterpartyRef: { 'x-ref': 'people' } } } },
     });
     expect(c.referencias('people')).toEqual([{ name: 'Ana', ref: 'vinculo:abc' }]);
+    c.tipo = 'movements';
+    c.buscarReferencia('counterpartyRef', 'people', 'An');
+    expect(c.referenciasValidas()).toBe(false);
+    c.buscarReferencia('counterpartyRef', 'people', 'Ana');
+    expect(c.fila['counterpartyRef']).toBe('vinculo:abc');
+    expect(c.textoDeReferencia('counterpartyRef', 'people')).toBe('Ana');
+    expect(c.referenciasValidas()).toBe(true);
+    c.fila['counterpartyRef'] = 'vinculo:eliminada';
+    expect(c.referenciasValidas()).toBe(false);
+    expect(c.textoDeReferencia('counterpartyRef', 'people')).not.toContain('vinculo:');
+    c.cancelar();
     c.actualizar([
       { modo: 'manual', datos: { schemaVersion: 1, movements: [{ ref: 'm', counterpartyRef: 'vinculo:abc' }] } },
     ]);

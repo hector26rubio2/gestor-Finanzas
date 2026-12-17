@@ -1,4 +1,4 @@
-<fin-table-zone class="relative min-h-0" [attr.aria-busy]="f.cargando()">
+<fin-table-zone class="relative min-h-0 [&:not([aria-busy])]:invisible" [attr.aria-busy]="f.cargando()">
   @if (f.cargando()) { @if (!f.hayFilasCargadas()) {
   <fin-skeleton class="absolute inset-0 z-[2] overflow-hidden opacity-90" />
   } @else {

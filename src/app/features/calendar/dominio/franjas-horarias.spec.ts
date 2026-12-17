@@ -44,26 +44,17 @@ describe('franjas de un día', () => {
 });
 
 describe('horas visibles', () => {
-  it('sin movimientos con hora muestra una jornada corta de 8 a 18', () => {
-    expect(horasVisibles([])).toEqual([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
+  it('mantiene las 24 franjas consecutivas incluso sin movimientos', () => {
+    expect(horasVisibles()).toEqual(Array.from({ length: 24 }, (_, i) => i));
   });
 
-  it('arranca una hora antes del primer movimiento y termina una después del último', () => {
-    const horas = horasVisibles([9, 17]);
-    expect(horas[0]).toBe(8);
-    expect(horas.at(-1)).toBe(18);
-  });
-
-  it('no oculta lo más temprano ni lo más tardío', () => {
-    const horas = horasVisibles([0, 23]);
-    expect(horas[0]).toBe(0);
-    expect(horas.at(-1)).toBe(23);
-    expect(horas).toHaveLength(24);
-  });
-
-  it('con un solo movimiento conserva un mínimo de ocho horas', () => {
-    const horas = horasVisibles([15]);
-    expect(horas).toContain(15);
-    expect(horas.length).toBeGreaterThanOrEqual(8);
+  it('incluye ambos extremos de la jornada y separa las fechas sin hora', () => {
+    const date = '2026-11-30';
+    const franjas = franjasDelDia(
+      ['00:05', '18:01', '22:00', '23:55', '24:00', '23:60', undefined].map((hora) => ({ date, hora })),
+    );
+    expect([...franjas.porHora.keys()]).toEqual([0, 18, 22, 23]);
+    expect(franjas.sinHora.map((m) => m.hora)).toEqual(['24:00', '23:60', undefined]);
+    expect(horaLocalDe({ date, registradoEl: '2026-12-01T00:00:00' })).toBeNull();
   });
 });

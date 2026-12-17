@@ -64,26 +64,36 @@
             <code>{{ '[{"ref":"parte1","counterpartyRef":"ana","percent":40}]' }}</code>
             }
             <textarea [name]="k" [(ngModel)]="fila[k]" placeholder="Lista JSON [ ]"></textarea>
-            }@else{
+            } @else if (c['x-ref']; as destino) {
+            <hlm-autocomplete
+              scrollStrategy="reposition"
+              [search]="textoDeReferencia(k, destino)"
+              (searchChange)="buscarReferencia(k, destino, $event)"
+              (valueChange)="buscarReferencia(k, destino, $event ?? '')"
+            >
+              <hlm-autocomplete-input [inputId]="'ref-'+k" [placeholder]="'Buscar '+nombre(destino)" />
+              <hlm-autocomplete-content *hlmAutocompletePortal>
+                <hlm-autocomplete-empty>Sin coincidencias disponibles</hlm-autocomplete-empty>
+                <div hlmAutocompleteList>
+                  @for (opcion of opcionesDeReferencia(destino); track opcion.ref) {
+                  <hlm-autocomplete-item [value]="opcion.label">{{ opcion.label }}</hlm-autocomplete-item>
+                  }
+                </div>
+              </hlm-autocomplete-content>
+            </hlm-autocomplete>
+            } @else {
             <input
-              [attr.list]="c['x-ref'] ? 'refs-'+k : null"
               [type]="c.format==='date'?'date':'text'"
               [name]="k"
               [required]="requerido"
               [(ngModel)]="fila[k]"
-              [placeholder]="c['x-ref']?'Referencia de '+nombre(c['x-ref']!):k"
+              [placeholder]="k"
             />
-            @if(c['x-ref']){
-            <datalist [id]="'refs-'+k">
-              @for(r of referencias(c['x-ref']!);track $index){
-              <option [value]="r['ref']">{{r['name']}} {{r['currency'] ?? ''}} {{r['openedOn'] ?? ''}}</option>
-              }
-            </datalist>
-            } }
+            }
           </label>
           }
         </div>
-        <button class="primary" [disabled]="!form.valid">
+        <button class="primary" [disabled]="!form.valid || !referenciasValidas()">
           {{editando()===null?'Agregar registro':'Guardar cambios'}}
         </button>
         @if(editando()!==null){<button type="button" (click)="cancelar()">Cancelar edición</button>}
@@ -133,7 +143,7 @@
     }@else{
     <p>La importación se validará al confirmar. Tu perfil no permite previsualizarla.</p>
     }
-    <button class="primary" [disabled]="ocupado()||(preview()&&!plan()?.puedeConfirmar)" (click)="enviar(false)">
+    <button class="primary" [disabled]="ocupado()||(preview()&&!planConfirmable())" (click)="enviar(false)">
       Confirmar importación
     </button>
     } @if(ocupado()){
@@ -153,6 +163,11 @@
     <p>Esta carga ya se aplicó el {{p.aplicadoAntes}}.</p>
     } @if(p.truncado){
     <p>El servidor limitó el detalle de la vista.</p>
+    } @for (n of descuadres(); track n.ref) {
+    <p role="alert">
+      El saldo de {{n.etiqueta}} ({{n.moneda}}) no coincide con sus entradas y salidas. Revisa el lote antes de
+      confirmar.
+    </p>
     } @for(e of p.errores;track $index){
     <p role="alert">{{e.ruta}} · {{e.mensaje}}</p>
     }
@@ -237,7 +252,7 @@
         </tbody>
       </table>
     </div>
-    @if(movimientos()?.length){
+    @if(movimientos().length){
     <div class="tabla-carga" tabindex="0" role="region" aria-label="Detalle financiero">
       <table>
         <caption>
@@ -291,13 +306,33 @@
     <p>Selecciona una cuenta, tarjeta, categoría o persona para ver sus relaciones.</p>
     } } @else {
     <figure>
-      <figcaption>Cuentas y tarjetas de esta página · Escala por moneda</figcaption>
+      <figcaption>Comparación por moneda</figcaption>
       <div class="bar">
+        <button type="button" [attr.aria-pressed]="metrica()==='componentes'" (click)="metrica.set('componentes')">
+          Capital, intereses y cargos
+        </button>
+        <button type="button" [attr.aria-pressed]="metrica()==='deudas'" (click)="metrica.set('deudas')">Deudas</button>
         <button type="button" [attr.aria-pressed]="metrica()==='saldo'" (click)="metrica.set('saldo')">Saldos</button>
         <button type="button" [attr.aria-pressed]="metrica()==='flujo'" (click)="metrica.set('flujo')">
           Entradas y salidas
         </button>
       </div>
+      @if (metrica()==='componentes' || metrica()==='deudas') {
+      <p>
+        {{metrica()==='deudas' ? 'Capital inicial de las deudas nuevas' : 'Variaciones registradas, sin cuotas
+        proyectadas'}} · Solo registros nuevos del filtro, en todas las páginas.
+      </p>
+      @for (grupo of desglose(); track grupo.moneda) {
+      <h3>{{grupo.moneda}}</h3>
+      @for(barra of grupo.barras;track barra.nombre){
+      <div>{{barra.nombre}} <strong class="importe">{{barra.valor}} {{grupo.moneda}}</strong></div>
+      <div class="pista" aria-hidden="true">
+        <div [style.width.%]="barra.ancho" [class.negativo]="barra.valor.startsWith('-')"></div>
+      </div>
+      } } @empty {
+      <p>No hay registros nuevos de este tipo con los filtros actuales.</p>
+      } } @else {
+      <p>Cuentas y tarjetas de esta página · Los flujos incluyen traslados entre cuentas.</p>
       @for (serie of comparacion(); track serie.nodo.ref) {
       <button
         type="button"
@@ -313,15 +348,17 @@
       </div>
       } } @empty {
       <p>No hay cuentas ni tarjetas en esta página.</p>
-      }
+      } }
     </figure>
     }
     <div class="list">
-      @for(r of filas();track $index){
+      @for (grupo of familias(); track grupo.coleccion) {
+      <h3>{{nombre(grupo.coleccion)}} · {{grupo.filas.length}}</h3>
+      @for(r of grupo.filas;track $index){
       <button [attr.aria-pressed]="seleccionado()===r.ref" (click)="seleccionado.set(r.ref)">
-        {{r.etiqueta}} · {{nombre(r.coleccion)}} <small>{{r.estado}} {{r.permisoFaltante}}</small>
+        {{r.etiqueta}} <small>{{r.estado}} {{r.permisoFaltante}}</small>
       </button>
-      }
+      } }
     </div>
     } @if(!registros().length){
     <p role="status">No hay registros con estos filtros.</p>
@@ -337,8 +374,17 @@
     <h2>{{n.etiqueta}}</h2>
     @if(n.saldoHoy!==null||n.saldoDespues!==null){<strong
       >Saldo actual {{n.saldoHoy??'—'}} → {{n.saldoDespues??'—'}} {{n.moneda}}</strong
-    >}
-    <p>Entradas {{n.entra}} · Salidas {{n.sale}}</p>
+    >} @if (n.moneda) {
+    <p>Entradas {{n.entra}} {{n.moneda}} · Salidas {{n.sale}} {{n.moneda}}</p>
+    } @if (totalesDetalle().length) {
+    <details>
+      <summary>Subtotales por tipo y estado ({{detalleCompleto().length}} registros)</summary>
+      <p>Importes del archivo, incluidos duplicados. No representan cambios del saldo.</p>
+      @for (t of totalesDetalle(); track $index) {
+      <p>{{t.clase}} · {{t.estado}} · {{t.cantidad}} · {{t.sentido}} <b class="importe">{{t.total}} {{t.moneda}}</b></p>
+      }
+    </details>
+    }
     <h3>Relaciones</h3>
     @for(e of enlaces();track $index){<button (click)="seleccionado.set(e.desde===n.ref?e.hacia:e.desde)">
       {{e.desde}} → {{e.hacia}} · {{e.tipo}} {{e.monto}} {{e.moneda}}</button
@@ -346,9 +392,14 @@
     <h3>Movimientos</h3>
     @for(m of movimientos();track $index){
     <p>
-      {{m.fecha}} · {{m.descripcion||m.clase}} · {{m.contraparte}} {{m.sentido}} {{m.monto}} {{m.moneda}}
-      @if(m.saldoPendiente){ · Pendiente {{m.saldoPendiente}} }
+      {{m.fecha}} · {{m.descripcion||m.clase}} · {{m.contraparte}} {{m.sentido}} {{m.monto}} {{m.moneda}} @if(m.cuotas){
+      · Cuotas pagadas {{m.cuotasPagadas ?? 'sin dato'}} de {{m.cuotas}} · Interés estimado {{m.interes ?? 'sin dato'}}
+      {{m.moneda}} · Pendiente estimado {{m.saldoPendiente ?? 'sin dato'}} {{m.moneda}} }
     </p>
+    } @if (movimientos().length < detalleCompleto().length) {
+    <button type="button" (click)="limiteDetalle.set(limiteDetalle()+100)">
+      Ver más movimientos ({{movimientos().length}} de {{detalleCompleto().length}})
+    </button>
     } }@else{
     <p>Sin relaciones para este registro.</p>
     }

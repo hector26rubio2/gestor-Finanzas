@@ -253,8 +253,21 @@ describe('RemoteBootstrap', () => {
     await bootstrap.initialize();
     store.data.update((data) => ({ ...data, movements: [{ id: 'm1' } as never] }));
 
+    store.categories.set([
+      {
+        id: 'nueva',
+        name: 'Nueva',
+        type: 2,
+        isActive: true,
+        icon: 'tag',
+        color: '#ffffff',
+        parent: null,
+        createdAt: '2026-11-30',
+      },
+    ]);
     await bootstrap.asegurar('investments');
 
+    expect(store.categories().map((c) => c.id)).toEqual(['nueva']);
     expect(store.data().investments.map((i) => i.name)).toEqual(['CDT']);
     expect(store.data().movements.map((m) => m.id)).toEqual(['m1']);
     const inversion = store.data().investments[0];

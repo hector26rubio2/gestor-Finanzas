@@ -9,6 +9,15 @@ const personas: Person[] = [
 ];
 
 describe('vista visual de personas', () => {
+  it('separa entidades sin perder sus relaciones financieras', () => {
+    const banco: Person = { id: 'b', name: 'Banco', kind: 'institution', owed: 0, owing: 350 };
+    const datos = [...personas, banco];
+    expect(personasDeVista(datos, 'personas')).toEqual(personas);
+    expect(personasDeVista(datos, 'entidades')).toEqual([banco]);
+    expect(personasDeVista(datos, 'debo')).toContain(banco);
+    expect(personasDeVista(datos, 'entidades')).toEqual([banco]);
+  });
+
   it('filtra quién debe y a quién se debe sin ocultar la vista completa', () => {
     expect(personasDeVista(personas, 'personas')).toEqual(personas);
     expect(personasDeVista(personas, 'me-deben').map((persona) => persona.name)).toEqual(['Ana', 'Laura']);
