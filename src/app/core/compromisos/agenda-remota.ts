@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, Injector, inject } from '@angular/core';
 import { type ApiProjectedOccurrence, type ApiRecurrence, RecurrencesApi } from '@core/api';
 import { ApiWritesBus } from '@core/api/api-writes';
 import { AppStore } from '@core/state';
@@ -27,22 +27,30 @@ function compartirEnCurso<T>() {
 
 @Injectable({ providedIn: 'root' })
 export class AgendaRemota {
-  private readonly api = inject(RecurrencesApi);
+  private readonly injector = inject(Injector);
   private readonly store = inject(AppStore);
   private readonly escrituras = inject(ApiWritesBus);
   private readonly leerProyeccion = compartirEnCurso<readonly ApiProjectedOccurrence[]>();
   private readonly leerRecurrentes = compartirEnCurso<readonly ApiRecurrence[]>();
 
   proyeccion(desde: string, hasta: string) {
-    return defer(() => this.leerProyeccion(this.clave(desde, hasta), () => this.api.projectedCalendar(desde, hasta)));
+    return defer(() =>
+      this.leerProyeccion(this.clave(desde, hasta), () =>
+        this.injector.get(RecurrencesApi).projectedCalendar(desde, hasta),
+      ),
+    );
   }
 
   recurrentes() {
-    return defer(() => this.leerRecurrentes(this.clave('activos'), () => this.api.recurrences()));
+    return defer(() =>
+      this.leerRecurrentes(this.clave('activos'), () => this.injector.get(RecurrencesApi).recurrences()),
+    );
   }
 
   inactivos() {
-    return defer(() => this.leerRecurrentes(this.clave('inactivos'), () => this.api.inactiveRecurrences()));
+    return defer(() =>
+      this.leerRecurrentes(this.clave('inactivos'), () => this.injector.get(RecurrencesApi).inactiveRecurrences()),
+    );
   }
 
   private clave(...partes: string[]): string {
