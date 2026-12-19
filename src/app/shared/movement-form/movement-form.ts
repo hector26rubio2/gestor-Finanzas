@@ -1,6 +1,4 @@
 import { Component, Injector, forwardRef, inject } from '@angular/core';
-import { AppStore } from '@core/state';
-import { DebtPaymentComponent } from '@features/debt-payment/debt-payment';
 import { IconComponent } from '@ui/icon/icon';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -49,7 +47,6 @@ export type {
     UiSelectComponent,
     FieldComponent,
     MovementFormTabletaComponent,
-    DebtPaymentComponent,
   ],
   templateUrl: './movement-form.html',
   providers: [
@@ -60,7 +57,6 @@ export type {
 })
 export class MovementFormComponent {
   private readonly injector = inject(Injector);
-  protected readonly store = inject(AppStore);
   get f(): MovementFormFachada {
     return this.injector.get(MovementFormFachada);
   }

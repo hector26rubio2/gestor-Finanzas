@@ -7,9 +7,6 @@ import { ChartCardComponent, type ChartOption } from '@ui/chart';
 import { cierreDelMes, contextoDelMes } from '../dominio/escala-temporal-del-plan';
 import { PlanningFachada } from '../planning.fachada';
 
-type Grafica =
-  'balances' | 'payments' | 'interest' | 'timeline' | 'map' | 'cashflow' | 'monthByMonth' | 'compare' | 'investment';
-
 @Component({
   selector: 'fin-explorador-del-plan',
   imports: [FormsModule, UiSelectComponent, HlmButton, ChartCardComponent],

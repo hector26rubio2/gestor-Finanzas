@@ -1,6 +1,4 @@
-@if (store.form()?.kind === 'debt-payment') {
-<fin-debt-payment />
-} @else if (f.trayectoDeInversion(); as trayecto) {
+@if (f.trayectoDeInversion(); as trayecto) {
 <fin-overlay [title]="f.title()" mode="formulario" (closed)="f.cerrar()">
   <form class="grid gap-4" (ngSubmit)="f.submit()" (input)="f.alEditar($event)" (change)="f.alEditar($event)">
     <dl

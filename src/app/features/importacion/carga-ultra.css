@@ -1,0 +1,268 @@
+/* En las demás vistas se conserva la cuadrícula y el orden existentes. */
+.previsualizacion-carga {
+  display: contents;
+}
+
+:host([data-dispositivo='ultra']) .layout {
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  min-height: 27rem;
+  margin: 0;
+  padding: 2px;
+  grid-template-columns: minmax(17rem, 0.72fr) minmax(18rem, 0.86fr) minmax(0, 1.72fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: 'preparar detalle previsualizar' 'preparar resumen resumen';
+  align-items: stretch;
+}
+
+:host([data-dispositivo='ultra']) .preparacion-carga {
+  grid-area: preparar;
+  overflow: auto;
+}
+
+:host([data-dispositivo='ultra']) .previsualizacion-carga {
+  grid-area: previsualizar;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+  min-width: 0;
+  min-height: 0;
+  gap: 0.75rem;
+  padding: 1rem;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 1.25);
+}
+
+:host([data-dispositivo='ultra']) .previsualizacion-carga > :is(section, aside) {
+  position: static;
+  max-height: none;
+  padding: 0.75rem;
+}
+
+:host([data-dispositivo='ultra']) .previsualizacion-carga > .estado-previsualizacion {
+  grid-column: 1 / -1;
+  min-height: 9rem;
+  place-content: center;
+  text-align: center;
+  border-style: dashed;
+}
+
+:host([data-dispositivo='ultra']) .resumen-carga {
+  grid-area: resumen;
+  max-height: min(27vh, 15rem);
+  overscroll-behavior: contain;
+  overflow: auto;
+  gap: 0.6rem;
+  padding: 1rem;
+}
+
+:host([data-dispositivo='ultra']) .resumen-carga .list {
+  max-height: 5.5rem;
+}
+
+:host([data-dispositivo='ultra']) .tabla-carga {
+  overscroll-behavior: contain;
+}
+
+:host([data-dispositivo='ultra']) .tabla-carga thead {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+
+:host([data-dispositivo='ultra']) .previsualizacion-carga:has(fin-mapa-de-carga) {
+  grid-template-rows: minmax(0, 1fr);
+  align-content: stretch;
+  align-items: stretch;
+  padding: 0.4rem;
+  overflow: hidden;
+}
+
+:host([data-dispositivo='ultra']) .vista-previa-activa:has(fin-mapa-de-carga) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  padding: 0;
+}
+
+:host([data-dispositivo='ultra']) .cabecera-previa {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+}
+
+:host([data-dispositivo='ultra']) .totales-previa {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: 0.4rem;
+}
+
+:host([data-dispositivo='ultra']) .totales-previa strong {
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--line);
+}
+
+:host([data-dispositivo='ultra']) .estado-borrador {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+:host([data-dispositivo='ultra']) .leyenda-previa i {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-inline-end: 0.35em;
+  border-radius: 50%;
+}
+
+:host([data-dispositivo='ultra']) .detalle-previa-ultra [data-slot='carga-detalle-nodo'] {
+  position: static;
+  max-height: none;
+}
+
+:host([data-dispositivo='ultra']) .opciones-previa summary {
+  cursor: pointer;
+}
+:host([data-dispositivo='ultra']) .detalle-previa-ultra {
+  grid-area: detalle;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.9rem;
+}
+
+:host([data-dispositivo='ultra']) .detalle-previa-ultra [data-slot='carga-detalle-nodo'] {
+  border: 0;
+  padding: 0;
+}
+
+:host([data-dispositivo='ultra']) .resumen-carga {
+  position: relative;
+  padding-block: 0.6rem;
+}
+
+:host([data-dispositivo='ultra']) .cabecera-previa {
+  position: sticky;
+  top: -0.6rem;
+  z-index: 1;
+  padding-block: 0.4rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+:host([data-dispositivo='ultra']) .resumen-carga button,
+:host([data-dispositivo='ultra']) .resumen-carga strong {
+  padding-block: 0.35rem;
+}
+
+:host([data-dispositivo='ultra']) .resumen-carga .primary {
+  justify-self: start;
+}
+:host([data-dispositivo='ultra']) .preparacion-carga {
+  padding: 0.85rem;
+  gap: 0.6rem;
+  container-type: inline-size;
+}
+:host([data-dispositivo='ultra']) .preparacion-carga :is(fieldset, form, .fields) {
+  gap: 0.6rem;
+}
+:host([data-dispositivo='ultra']) .preparacion-carga .fields,
+:host([data-dispositivo='ultra']) .filtros-compactos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 0.7rem;
+}
+:host([data-dispositivo='ultra']) .filtros-compactos {
+  padding-block: 0.35rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+}
+:host([data-dispositivo='ultra']) .preparacion-carga .fields label {
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  align-content: start;
+}
+:host([data-dispositivo='ultra']) .preparacion-carga .fields label:has(small),
+:host([data-dispositivo='ultra']) .preparacion-carga .fields label:has(textarea) {
+  grid-column: 1 / -1;
+}
+:host([data-dispositivo='ultra']) .preparacion-carga .modos-compactos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+:host([data-dispositivo='ultra']) .modos-compactos button {
+  padding-inline: 0.32rem;
+  font-size: 0.76rem;
+}
+:host([data-dispositivo='ultra']) .archivo-compacto {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+:host([data-dispositivo='ultra']) .preparacion-carga ::ng-deep [data-slot='select-trigger'],
+:host([data-dispositivo='ultra']) .filtros-compactos ::ng-deep [data-slot='select-trigger'],
+:host([data-dispositivo='ultra']) .preparacion-carga input[hlmInput],
+:host([data-dispositivo='ultra']) .filtros-compactos input[hlmInput] {
+  height: 2rem;
+  min-height: 2rem;
+  padding-block: 0.2rem;
+  min-width: 0;
+}
+:host([data-dispositivo='ultra']) .preparacion-carga ::ng-deep [data-slot='select-value'] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@container (max-width: 17rem) {
+  :host([data-dispositivo='ultra']) .preparacion-carga .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.preparacion-modos {
+  display: grid;
+  gap: 0.45rem;
+}
+.estado-preparacion {
+  font-size: 0.8rem;
+}
+
+:host([data-dispositivo='ultra']) .preparacion-modos {
+  position: sticky;
+  inset-block-start: -0.85rem;
+  z-index: 2;
+  padding-block: 0.35rem 0.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+:host([data-dispositivo='ultra']) .acciones-preparacion {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+:host([data-dispositivo='ultra']) textarea[aria-label='Datos para pegar'] {
+  field-sizing: fixed;
+  box-sizing: border-box;
+  height: 9rem;
+  min-height: 9rem;
+  max-height: 9rem;
+  resize: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+}

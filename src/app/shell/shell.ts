@@ -13,6 +13,7 @@ import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import { CAPABILITIES, AppStore, navigation } from '@core/state/store';
 import { BugReportButtonComponent } from '@features/bug-report/bug-report';
 import { SelectorDeOrganizacionComponent } from '@features/cambiar-organizacion/selector-de-organizacion';
+import { DebtPaymentComponent } from '@features/debt-payment/debt-payment';
 import { MovementFormComponent } from '@shared/movement-form/movement-form';
 import { DEUDAS_DEL_FORMULARIO } from '@shared/movement-form/deudas-del-formulario';
 import { PeopleStore } from '@features/people/people.store';
@@ -105,6 +106,7 @@ import { HeaderActionsService } from '@shared/header-actions.service';
     RouterLink,
     RouterLinkActive,
     MovementFormComponent,
+    DebtPaymentComponent,
     IconComponent,
     LogoComponent,
     BugReportButtonComponent,

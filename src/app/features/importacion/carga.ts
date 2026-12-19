@@ -104,7 +104,7 @@ const nombres: Record<string, string> = {
     MapaDeCargaComponent,
   ],
   templateUrl: './carga.html',
-  styleUrl: './carga.css',
+  styleUrls: ['./carga.css', './carga-ultra.css', './carga-detalle.css'],
 })
 export class CargaComponent {
   protected readonly formularioManual = viewChild<NgForm>('form');
