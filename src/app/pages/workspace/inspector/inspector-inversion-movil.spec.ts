@@ -76,7 +76,9 @@ describe('ficha de inversión en móvil', () => {
   it('muestra una sola ficha con cabecera, valor grande, rejilla sin repetir el valor y las dos secciones', async () => {
     await montar('compacto');
 
-    expect(ficha()).not.toBeNull();
+    const detalle = una('app-inspector-ficha-inversion');
+    expect(detalle?.querySelector('[data-slot="ficha-de-inversion-movil"]')).not.toBeNull();
+    expect(detalle?.querySelector('[data-slot="inversion-informacion-general"]')).toBeNull();
     expect(una('[data-slot="nombre-de-inversion"]')?.textContent).toContain('CDT Bancolombia');
     expect(una('[data-slot="valor-de-inversion"]')?.textContent).toContain('1.100.000');
     const etiquetas = [...document.body.querySelectorAll('[data-slot="datos-de-inversion"] dt')].map((dt) =>
@@ -136,6 +138,8 @@ describe('ficha de inversión en móvil', () => {
     await montar('expandido');
 
     expect(ficha()).toBeNull();
+    expect(una('app-inspector-ficha-inversion > app-inspector-ficha-generica')).not.toBeNull();
+    expect(una('app-inspector-ficha-inversion > app-inspector-historial-inversion')).not.toBeNull();
     expect(una('[data-testid="reversar-operacion"]')).not.toBeNull();
     const textos = [...document.body.querySelectorAll('footer button')].map((b) => b.textContent?.trim());
     expect(textos).toContain('Editar');

@@ -1,3 +1,7 @@
+@if (!f.cardPaymentMode()) {
+<app-inspector-ficha-generica />
+}
+<app-inspector-acciones />
 @if (f.compromisosDelDia().length) {
 <section class="mt-2 grid gap-1" data-slot="compromisos-del-dia">
   <h3>{{ f.i18n.t('compromisos.dia.titulo') }}</h3>

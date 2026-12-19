@@ -100,6 +100,9 @@ describe('detalle rediseñado', () => {
     await montado.estable();
     montado.cambios();
     expect(montado.store.inspector()).toMatchObject({ type: 'day', id: '2026-10-05' });
-    expect(document.body.querySelector('[data-slot="movimientos-del-dia"] li')?.textContent).toContain('Supermercado');
+    expect(document.body.querySelector('app-inspector-ficha-movimiento')).toBeNull();
+    expect(
+      document.body.querySelector('app-inspector-dia [data-slot="movimientos-del-dia"] li')?.textContent,
+    ).toContain('Supermercado');
   });
 });

@@ -1,0 +1,33 @@
+@if (!f.cardPaymentMode()) { @if (f.inversionEnUltra()) {
+<details class="group min-w-0 rounded-card border border-border bg-card" data-slot="inversion-informacion-general">
+  <summary
+    class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-3 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+  >
+    {{ f.i18n.t('workspace.investment.general.title') }}
+    <span
+      aria-hidden="true"
+      class="text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
+      >></span
+    >
+  </summary>
+  <div class="border-t border-border px-3 pt-2 pb-3"><app-inspector-ficha-generica /></div>
+</details>
+} @else if (!f.inversionEnMovil()) {
+<app-inspector-ficha-generica />
+} } @if (f.inversionEnMovil() && f.selectedInvestment(); as inversion) {
+<fin-inspector-inversion-movil
+  [inversion]="inversion"
+  [datos]="f.datosDeInversionMovil()"
+  [operaciones]="f.historialDeInversion.operaciones()"
+  [valorizaciones]="f.historialDeInversion.valorizaciones()"
+  [fallo]="f.historialDeInversion.fallo()"
+  [puedeEditar]="f.can(f.P.patrimonio.inversiones.editar)"
+  [puedeReversar]="f.puedeReversarInversion()"
+  (editar)="f.editSelectedInvestment()"
+  (reversarOperacion)="f.askReverseInvestmentOperation($event)"
+  (anularValorizacion)="f.askVoidInvestmentValuation($event)"
+/>
+} @else {
+<app-inspector-historial-inversion />
+}
+<app-inspector-acciones />
