@@ -61,7 +61,7 @@ export function crearResumenDelAnio(
       numero === pedido && store.organization()?.id === organizacion && store.user()?.id === persona;
     untracked(() => {
       cargando.set(true);
-      void traerTodos(api, actual)
+      void traerTodos(api, actual, { vigente })
         .then(({ movs, completos }) => {
           if (vigente()) remotos.set({ clave, movs, completos });
         })

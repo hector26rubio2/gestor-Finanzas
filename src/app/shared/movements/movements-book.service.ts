@@ -6,6 +6,7 @@ import { P, toMovement } from '@core/modelo';
 import { CompromisosService, describirNumeroDeCuota, pagosQueCubrenCuotas } from '@core/compromisos';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { presentarFilaDeMovimiento } from './movimiento-presentacion';
+import { recorrerMovimientos } from './recorrer-movimientos';
 import { isForeignCurrency, parseMoney } from '@core/utils';
 
 import { EconomicEffect, MovementKind } from '@core/utils/movement-kinds';
@@ -400,28 +401,17 @@ export class MovementsBookService {
   async obtenerFilasParaExportar() {
     if (!this.can(P.movimientos.exportar)) throw new Error(this.i18n.t('movements.exportIncomplete'));
     const organizacion = this.store.organization()?.id;
-    const consulta = this.consultaDeLista();
-    const vistos = new Map<string, Movement>();
+    const usuario = this.store.user()?.id;
     const catalogo = this.store.kindCatalog();
-    let cursor: string | undefined;
-    let total: number | null = null;
-    for (let pagina = 1; pagina <= 40; pagina++) {
-      if (organizacion !== this.store.organization()?.id) break;
-      const resultado = await firstValueFrom(
-        this.api.movements({ ...consulta, page: pagina, pageSize: 100, after: cursor }),
-      );
-      if (organizacion !== this.store.organization()?.id || !this.can(P.movimientos.exportar)) break;
-      if (pagina === 1) total = resultado.total;
-      for (const fila of resultado.items) vistos.set(fila.id, toMovement(this.i18n, catalogo, fila));
-      if (!resultado.hasNext) {
-        if (total !== null && vistos.size !== total) break;
-        return this.filasDe([...vistos.values()]);
-      }
-      const siguiente = resultado.nextCursor ?? undefined;
-      if (siguiente !== undefined && siguiente === cursor) break;
-      cursor = siguiente;
-    }
-    throw new Error(this.i18n.t('movements.exportIncomplete'));
+    const resultado = await recorrerMovimientos(this.api, this.consultaDeLista(), {
+      maximoDePaginas: 40,
+      vigente: () =>
+        organizacion === this.store.organization()?.id &&
+        usuario === this.store.user()?.id &&
+        this.can(P.movimientos.exportar),
+    });
+    if (!resultado.completos) throw new Error(this.i18n.t('movements.exportIncomplete'));
+    return this.filasDe(resultado.movs.map((fila) => toMovement(this.i18n, catalogo, fila)));
   }
 
   async loadMovementPage(page: number, acumular = false): Promise<void> {

@@ -1,5 +1,5 @@
 import { Signal, computed, effect, inject, signal, untracked } from '@angular/core';
-import { Subject, firstValueFrom, takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
 import { FinanceApiClient, ApiWritesBus } from '@core/api';
 import type { ApiMovement } from '@core/api';
 import type { MovementQuery } from '@core/api/shared-api-types';
@@ -9,8 +9,7 @@ import type { Movement } from '@core/state';
 import { AppStore } from '@core/state';
 import type { Rango } from './historia';
 
-const TAMANO_DE_PAGINA = 100;
-const PAGINAS_SIN_TOTAL = 40;
+import { type OpcionesDeRecorrido, recorrerMovimientos } from '../movements/recorrer-movimientos';
 
 export interface MovimientosDelPeriodo {
   readonly movimientos: Signal<readonly Movement[]>;
@@ -30,6 +29,8 @@ export function crearMovimientosDelPeriodo(rango: Signal<Rango | null>): Movimie
   const error = signal(false);
   const intento = signal(0);
   let pedido = 0;
+  const claveDe = (actual: Rango) =>
+    JSON.stringify([store.user()?.id, store.organization()?.id, actual.start, actual.end]);
 
   effect((onCleanup) => {
     const actual = rango();
@@ -41,8 +42,12 @@ export function crearMovimientosDelPeriodo(rango: Signal<Rango | null>): Movimie
       cargando.set(false);
       return;
     }
-    const clave = `${actual.start}|${actual.end}`;
+    const clave = claveDe(actual);
     const numero = ++pedido;
+    const vigente = () => {
+      const visible = rango();
+      return numero === pedido && store.remoteState() === 'ready' && !!visible && clave === claveDe(visible);
+    };
     const cancelar = new Subject<void>();
     onCleanup(() => {
       ++pedido;
@@ -51,18 +56,18 @@ export function crearMovimientosDelPeriodo(rango: Signal<Rango | null>): Movimie
     });
     untracked(() => {
       cargando.set(true);
-      void traerTodos(api, actual, cancelar)
+      void traerTodos(api, actual, { cancelar, vigente })
         .then(({ movs, completos }) => {
-          if (numero === pedido) remotos.set({ clave, movs, completos });
+          if (vigente()) remotos.set({ clave, movs, completos });
         })
         .catch(() => {
-          if (numero === pedido) {
+          if (vigente()) {
             remotos.set(null);
             error.set(true);
           }
         })
         .finally(() => {
-          if (numero === pedido) cargando.set(false);
+          if (vigente()) cargando.set(false);
         });
     });
   });
@@ -71,7 +76,7 @@ export function crearMovimientosDelPeriodo(rango: Signal<Rango | null>): Movimie
     const actual = rango();
     if (!actual) return [];
     const servidor = remotos();
-    if (servidor?.clave === `${actual.start}|${actual.end}`) {
+    if (servidor?.clave === claveDe(actual)) {
       const catalogo = store.kindCatalog();
       return servidor.movs.map((m) => toMovement(i18n, catalogo, m));
     }
@@ -91,7 +96,7 @@ export function crearMovimientosDelPeriodo(rango: Signal<Rango | null>): Movimie
     completos: computed(() => {
       const actual = rango();
       const datos = remotos();
-      return !!actual && !cargando() && datos?.clave === `${actual.start}|${actual.end}` && datos.completos;
+      return !!actual && !cargando() && datos?.clave === claveDe(actual) && datos.completos;
     }),
   };
 }
@@ -100,55 +105,15 @@ export function crearMovimientosDelPeriodo(rango: Signal<Rango | null>): Movimie
 export async function traerTodos(
   api: FinanceApiClient,
   rango: Rango,
-  cancelar?: Subject<void>,
+  opciones?: OpcionesDeRecorrido,
 ): Promise<{ movs: ApiMovement[]; completos: boolean }> {
-  return traerMovimientosFiltrados(api, { range: { start: rango.start, end: rango.end } }, cancelar);
+  return traerMovimientosFiltrados(api, { range: { start: rango.start, end: rango.end } }, opciones);
 }
 
 export async function traerMovimientosFiltrados(
   api: FinanceApiClient,
   filter: NonNullable<MovementQuery['filter']>,
-  cancelar?: Subject<void>,
+  opciones?: OpcionesDeRecorrido,
 ): Promise<{ movs: ApiMovement[]; completos: boolean }> {
-  const movs: ApiMovement[] = [];
-  const ids = new Set<string>();
-  const cursores = new Set<string>();
-  let total: number | null = null;
-  let coherente = true;
-  let cursor: string | undefined;
-  let limite = PAGINAS_SIN_TOTAL;
-  for (let pagina = 1; pagina <= limite; pagina++) {
-    const consulta = api.movements({
-      page: pagina,
-      pageSize: TAMANO_DE_PAGINA,
-      after: cursor,
-      filter,
-    });
-    const respuesta = await firstValueFrom(cancelar ? consulta.pipe(takeUntil(cancelar)) : consulta);
-    if (typeof respuesta.total === 'number') {
-      if (total !== null && total !== respuesta.total) coherente = false;
-      if (total === null && Number.isSafeInteger(respuesta.total) && respuesta.total >= 0) {
-        total = respuesta.total;
-        limite = Math.max(limite, Math.ceil(total / TAMANO_DE_PAGINA));
-      }
-    }
-    for (const movimiento of respuesta.items) {
-      if (ids.has(movimiento.id)) {
-        coherente = false;
-        continue;
-      }
-      ids.add(movimiento.id);
-      movs.push(movimiento);
-    }
-    if (!respuesta.hasNext) {
-      return { movs, completos: coherente && (total === null || total === movs.length) };
-    }
-    const siguiente = respuesta.nextCursor ?? undefined;
-    if (!respuesta.items.length || (cursor && !siguiente) || (siguiente && cursores.has(siguiente))) {
-      return { movs, completos: false };
-    }
-    if (siguiente) cursores.add(siguiente);
-    cursor = siguiente;
-  }
-  return { movs, completos: false };
+  return recorrerMovimientos(api, { filter }, opciones);
 }
