@@ -159,7 +159,22 @@ test('Publicar plan en Ultrawide abre la vista previa y guarda solo las acciones
   const nombre = 'Compra para publicar ' + identificadorDeCorrida;
   const plan = await api.exigir<{ id: string }>('POST', '/api/v1/planning/plans/purchases', {
     name: nombre,
-    layoutJson: JSON.stringify({ version: 1, compra: { nombre, monto: 90000, cuotas: 1, tasa: 0, mes: 0 } }),
+    layoutJson: JSON.stringify({
+      version: 1,
+      // La compra del mes siguiente se financia con una entrada ficticia prevista,
+      // sin depender del día de corte ni crear un ingreso real en el libro.
+      cambiosDeFlujo: [
+        {
+          id: 'ingreso-para-compra',
+          nombre: 'Ingreso de prueba',
+          tipo: 'ingreso',
+          monto: 10000000,
+          desde: 1,
+          hasta: 1,
+        },
+      ],
+      compra: { nombre, monto: 90000, cuotas: 1, tasa: 0, mes: 1 },
+    }),
   });
   await page.setViewportSize({ width: 3440, height: 1440 });
   await ir(page, 'planning');

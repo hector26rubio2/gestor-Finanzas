@@ -6,7 +6,7 @@ import { OBLIGACION_SALDADA } from '@core/compromisos/cuota-de-obligacion';
 import { fechaDeHoy } from './dominio/fecha-de-hoy';
 import { firstValueFrom } from 'rxjs';
 import { ApiProjectedOccurrence, ApiRecurrence, FinanceApiClient } from '@core/api';
-import { type Compromiso, CompromisosService, moraDePrestamo, proximoVencimientoSinPagar } from '@core/compromisos';
+import { AgendaRemota, type Compromiso, CompromisosService, moraDePrestamo, proximoVencimientoSinPagar } from '@core/compromisos';
 import { P, toMovement } from '@core/modelo';
 import { CAPABILITIES, AppStore, montoConSigno, type Account, type Movement, type TipoDeEntidad } from '@core/state';
 import { sincronizarConLaUrl } from '@core/utils/url-state';
@@ -69,6 +69,7 @@ export class CalendarFachada {
   private api = inject(FinanceApiClient);
   private readonly movementsBook = inject(MovementsBookService);
   private readonly compromisos = inject(CompromisosService);
+  private readonly agenda = inject(AgendaRemota);
   private readonly presentador = inject(PresentadorDeCompromisos);
   readonly P = P;
 
@@ -391,7 +392,7 @@ export class CalendarFachada {
 
     if (this.can(P.calendario.ver)) {
       try {
-        const proyeccion = await firstValueFrom(this.api.projectedCalendar(start, end));
+        const proyeccion = await firstValueFrom(this.agenda.proyeccion(start, end));
         if (vigente()) this.projectedOccurrences.set(proyeccion);
       } catch {
         fallaronProyecciones = true;
@@ -400,14 +401,14 @@ export class CalendarFachada {
     if (!vigente()) return;
     if (this.can(P.calendario.recurrencias.listar)) {
       try {
-        const recurrentes = await firstValueFrom(this.api.recurrences());
+        const recurrentes = await firstValueFrom(this.agenda.recurrentes());
         if (vigente()) this.recurrences.set(recurrentes);
       } catch {
         fallaronRecurrentes = true;
       }
       try {
         if (!vigente()) return;
-        const inactivos = await firstValueFrom(this.api.inactiveRecurrences());
+        const inactivos = await firstValueFrom(this.agenda.inactivos());
         if (vigente()) this.recurrentesDesactivados.set(inactivos);
       } catch {
         if (vigente()) this.recurrentesDesactivados.set([]);

@@ -10,6 +10,7 @@ import { DashboardComponent } from './dashboard';
 import { esperarDiseno } from './esperar-diseno';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { todayIso } from '@core/utils';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
 
 function preparar(permisos: readonly string[]) {
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'http://api.test' };
@@ -17,6 +18,7 @@ function preparar(permisos: readonly string[]) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
+      pantallaDe('compacto'),
       { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
       {
         provide: FinanceApiClient,

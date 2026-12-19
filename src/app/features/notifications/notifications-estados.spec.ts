@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { P } from '@core/modelo';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
 import { NotificationsTabComponent } from './notifications-tab';
@@ -29,7 +30,7 @@ async function montar(transport: TransportFalso) {
   const montado = pruebaRender(NotificationsTabComponent, {
     session: sesionDe().conCapacidad(P.notificaciones.ver, P.notificaciones.editar),
     data: datosDe(),
-    providers: [provideRouter([]) as unknown as Provider],
+    providers: [provideRouter([]) as unknown as Provider, pantallaDe('compacto')],
     transport,
   });
   montado.store.organization.set({ id: 'o1', name: 'Personal' });
@@ -129,7 +130,7 @@ describe('Notificaciones: paginación, carga y error', () => {
     await montar(new TransportFalso().responder('GET /api/v1/notifications', { error: { status: 500 } }));
 
     expect(document.body.querySelector('[data-testid="error-de-avisos"]')).not.toBeNull();
-    expect(document.body.querySelector('fin-empty')).toBeNull();
+    expect(document.body.querySelector('fin-notificaciones-lista fin-empty[finvacio]')).toBeNull();
   });
 
   it('reintentar vuelve a pedir y, si sale bien, quita el aviso y muestra los avisos', async () => {

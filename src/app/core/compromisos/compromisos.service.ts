@@ -1,9 +1,10 @@
 import { DestroyRef, Injectable, Injector, computed, inject } from '@angular/core';
-import { ObligationsApi, RecurrencesApi } from '@core/api';
+import { ObligationsApi } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
 import { AppStore, crearRecursoRemoto } from '@core/state';
 import { addDaysToIso } from '@core/utils/dates';
+import { AgendaRemota } from './agenda-remota';
 import {
   type Compromiso,
   compromisosDelDia,
@@ -20,17 +21,18 @@ export class CompromisosService {
   private readonly store = inject(AppStore);
   private readonly inyector = inject(Injector);
   private readonly i18n = inject(I18nService);
+  private readonly agenda = inject(AgendaRemota);
 
   private readonly desde = addDaysToIso(this.store.hoy(), -DIAS_ATRAS);
   private readonly hasta = addDaysToIso(this.store.hoy(), DIAS_ADELANTE);
 
   private readonly proyeccion = crearRecursoRemoto({
     permiso: P.calendario.ver,
-    cargar: () => this.inyector.get(RecurrencesApi).projectedCalendar(this.desde, this.hasta),
+    cargar: () => this.agenda.proyeccion(this.desde, this.hasta),
   });
   private readonly recurrentes = crearRecursoRemoto({
     permiso: P.calendario.recurrencias.listar,
-    cargar: () => this.inyector.get(RecurrencesApi).recurrences(),
+    cargar: () => this.agenda.recurrentes(),
   });
   readonly obligaciones = crearRecursoRemoto({
     permiso: P.personas.obligaciones.listar,

@@ -11,6 +11,7 @@ import { DashboardComponent } from './dashboard';
 import { esperarDiseno } from './esperar-diseno';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { todayIso } from '@core/utils';
+import { pantallaDe } from '@testing/pantalla-de-prueba';
 
 describe('DashboardComponent y las cifras del servidor', () => {
   const dinero = (amount: string) => ({ amount, currency: 'COP' });
@@ -53,6 +54,7 @@ describe('DashboardComponent y las cifras del servidor', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        pantallaDe('compacto'),
         {
           provide: RUNTIME_CONFIG,
           useValue: { apiBaseUrl: 'https://api.example.test' },
