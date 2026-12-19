@@ -25,6 +25,7 @@ import { ClassValue } from 'clsx';
       [class]="_computedClass()"
       [disabled]="_disabled()"
       [attr.aria-invalid]="_ariaInvalid()"
+      [attr.aria-label]="_accessibleName()"
       [attr.data-invalid]="_ariaInvalid()"
       [attr.data-touched]="_touched?.() ? 'true' : null"
       [attr.data-dirty]="_dirty?.() ? 'true' : null"
@@ -86,4 +87,10 @@ export class HlmDatePickerTrigger implements BrnDatePickerTriggerBase {
   protected readonly _popover = this._datePicker.popover;
   protected readonly _disabled = this._datePicker.disabledState;
   protected readonly _formattedDate = this._datePicker.formattedDate;
+  public readonly ariaLabel = input('');
+  protected readonly _accessibleName = computed(() => {
+    const context = this.ariaLabel();
+    const date = this._formattedDate();
+    return context ? (date ? `${date}: ${context}` : context) : null;
+  });
 }

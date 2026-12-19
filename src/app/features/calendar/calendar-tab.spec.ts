@@ -147,11 +147,12 @@ function montarCalendario(transport = transportDeCalendario(), movements = SEMIL
   return { ...montado, recordadas };
 }
 
-function cabeceraEnRaiz(raiz: HTMLElement): void {
+function cabeceraEnRaiz(raiz: HTMLElement) {
   const plantilla = TestBed.inject(HeaderActionsService).plantillaDePagina();
   const vista = plantilla!.createEmbeddedView({});
   vista.detectChanges();
   vista.rootNodes.forEach((nodo) => raiz.appendChild(nodo));
+  return vista;
 }
 
 function verAnio(component: CalendarTabComponent): void {
@@ -298,9 +299,15 @@ describe('calendario, botón Hoy', () => {
 
     expect(estado(component)).toEqual({ anio: 2024, mes: 1, seleccionado: '2024-02-29' });
     const raizDelCalendario = fixture.nativeElement as HTMLElement;
-    cabeceraEnRaiz(raizDelCalendario);
+    const cabecera = cabeceraEnRaiz(raizDelCalendario);
+    await fixture.whenStable();
+    cabecera.detectChanges();
     const campo = raizDelCalendario.querySelector('[data-tour="calendario-ir-a-fecha"]');
     expect(campo).not.toBeNull();
+    const boton = campo?.querySelector('button');
+    const fechaVisible = boton?.querySelector('span')?.textContent?.trim();
+    expect(fechaVisible).toContain('2024');
+    expect(boton?.getAttribute('aria-label')).toBe(`${fechaVisible}: Ir a una fecha`);
   });
 
   it('ir a una fecha vacía o inválida no mueve el calendario', async () => {

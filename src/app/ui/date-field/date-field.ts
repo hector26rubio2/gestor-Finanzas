@@ -1,15 +1,4 @@
-import {
-  Component,
-  ElementRef,
-  afterRenderEffect,
-  computed,
-  effect,
-  forwardRef,
-  inject,
-  input,
-  signal,
-  untracked,
-} from '@angular/core';
+import { Component, computed, effect, forwardRef, inject, input, signal, untracked } from '@angular/core';
 import { BrnCalendarI18nService, BrnCalendarI18nToken } from '@spartan-ng/brain/calendar';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
@@ -49,7 +38,7 @@ function fromIsoDate(value: string | undefined): Date | undefined {
       [disabled]="isDisabled()"
       (dateChange)="pick($event)"
     >
-      <hlm-date-picker-trigger class="w-full" variant="outline">{{
+      <hlm-date-picker-trigger class="w-full" variant="outline" [ariaLabel]="ariaLabel()">{{
         placeholder() || i18n.t('date.placeholder')
       }}</hlm-date-picker-trigger>
     </hlm-date-picker>
@@ -61,14 +50,6 @@ export class DateFieldComponent implements ControlValueAccessor {
   private readonly calendarLocale = inject(CalendarLocale);
   readonly placeholder = input('');
   readonly ariaLabel = input('');
-  private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly etiquetaDelBoton = afterRenderEffect(() => {
-    const etiqueta = this.ariaLabel();
-    const boton = this.anfitrion.querySelector('button');
-    if (!boton) return;
-    if (etiqueta) boton.setAttribute('aria-label', etiqueta);
-    else boton.removeAttribute('aria-label');
-  });
   readonly min = input<string | undefined>('');
   readonly max = input<string | undefined>('');
   readonly minDate = computed(() => fromIsoDate(this.min()));
