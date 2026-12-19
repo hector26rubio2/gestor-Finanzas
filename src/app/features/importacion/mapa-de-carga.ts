@@ -1,6 +1,6 @@
 import { IconComponent } from '@ui/icon';
 import { UiSelectOrCreateComponent } from '@ui/select-or-create';
-import { Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, input, output, signal, viewChild, viewChildren } from '@angular/core';
 import { EFMarkerType, FCanvasComponent, FFlowModule, FZoomDirective } from '@foblex/flow';
 import { HlmButton } from '@spartan-ng/helm/button';
 import type { Plan } from './borrador';
@@ -46,7 +46,7 @@ const colores: Record<string, string> = {
         <div class="buscador" role="search" aria-label="Buscar en el mapa">
           <fin-select-or-create
             [options]="opcionesBusqueda()"
-            [value]="seleccion()"
+            [value]="busquedaDelMapa()"
             ariaLabel="Buscar nodo en el mapa"
             placeholder="Busca por nombre, p. ej. CDT"
             [ajustarAncho]="true"
@@ -76,8 +76,14 @@ const colores: Record<string, string> = {
             +
           </button>
         </div>
-        <f-flow fDraggable (fFullRendered)="ajustarInicial()">
-          <f-canvas [fZoom]="true" [fZoomMinimum]="0.2" [fZoomMaximum]="2.5">
+        <f-flow #flujo fDraggable (fFullRendered)="ajustarInicial()">
+          <f-canvas
+            #areaDelMapa
+            [position]="posicionBusqueda()"
+            [fZoom]="true"
+            [fZoomMinimum]="0.2"
+            [fZoomMaximum]="2.5"
+          >
             <ng-container ngProjectAs="[fConnections]">
               @for (e of escena().enlaces; track $index) {
                 <f-connection
@@ -141,9 +147,11 @@ const colores: Record<string, string> = {
                     aria-hidden="true"
                   ></span>
                   <button
+                    #nodoMapa
                     hlmBtn
                     variant="outline"
                     type="button"
+                    [attr.data-ref-mapa]="n.ref"
                     [attr.aria-pressed]="seleccion() === n.ref"
                     (click)="elegir.emit(n.ref)"
                     (focus)="focoNodo.set(n.ref)"
@@ -327,6 +335,12 @@ export class MapaDeCargaComponent {
   protected readonly zoomMapa = viewChild(FZoomDirective);
   protected readonly canvas = viewChild(FCanvasComponent);
   private readonly lienzo = viewChild<ElementRef<HTMLElement>>('lienzo');
+  private readonly flujo = viewChild<unknown, ElementRef<HTMLElement>>('flujo', { read: ElementRef });
+  private readonly areaDelMapa = viewChild<unknown, ElementRef<HTMLElement>>('areaDelMapa', { read: ElementRef });
+  private readonly nodosDelMapa = viewChildren<ElementRef<HTMLButtonElement>>('nodoMapa');
+  protected readonly posicionBusqueda = signal({ x: 0, y: 0 });
+  protected readonly busquedaDelMapa = signal('');
+  private versionDeBusqueda = 0;
   protected readonly sinDestinos: string[] = [];
   protected readonly marcadorFinal = EFMarkerType.END_ALL_STATES;
   protected iconoDe(tipo: string): string {
@@ -355,14 +369,41 @@ export class MapaDeCargaComponent {
       .sort((a, b) => a.label.localeCompare(b.label, 'es') || a.value.localeCompare(b.value)),
   );
   protected encontrarNodo(ref: string): void {
+    const version = ++this.versionDeBusqueda;
     this.focoNodo.set('');
     if (!ref) {
+      this.busquedaDelMapa.set('');
       this.elegir.emit('');
       return;
     }
     if (!this.opcionesBusqueda().some((n) => n.value === ref)) return;
+    this.busquedaDelMapa.set(ref);
     this.elegir.emit(ref);
-    this.canvas()?.resetScaleAndCenterGroupOrNode(ref, false);
+    requestAnimationFrame(() => {
+      if (version !== this.versionDeBusqueda) return;
+      this.centrarNodoEnElMapa(ref);
+      // La búsqueda es una acción, no el estado del detalle. Volver a elegir
+      // el mismo nodo debe centrarlo de nuevo después de mover el mapa.
+      this.busquedaDelMapa.set('');
+    });
+  }
+  private centrarNodoEnElMapa(ref: string): void {
+    const canvas = this.canvas();
+    const area = this.areaDelMapa()?.nativeElement.getBoundingClientRect();
+    const flujo = this.flujo()?.nativeElement.getBoundingClientRect();
+    const objetivo = this.nodosDelMapa()
+      .find(({ nativeElement }) => nativeElement.dataset['refMapa'] === ref)
+      ?.nativeElement.getBoundingClientRect();
+    if (!canvas || !area || !flujo?.width || !flujo.height || !objetivo?.width) return;
+
+    // La búsqueda no cambia los nodos ni conexiones, así que no espera otro
+    // render de Foblex. Medimos el botón real, incluso si se arrastró el nodo.
+    const escalaActual = canvas.getScale();
+    const x = (objetivo.left + objetivo.width / 2 - area.left) / escalaActual;
+    const y = (objetivo.top + objetivo.height / 2 - area.top) / escalaActual;
+    canvas.setScale(1);
+    canvas.redraw();
+    this.posicionBusqueda.set({ x: flujo.width / 2 - x, y: flujo.height / 2 - y });
   }
   private ajustado = false;
   protected ajustarMapa(): void {

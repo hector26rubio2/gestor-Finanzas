@@ -110,14 +110,17 @@ test('Ultrawide: formato por tipo, moneda, referencia y detalle sin guardar', as
     await buscador.press('Enter');
     await expect(nodo).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.detalle-previa-ultra').getByText(nombreUSD, { exact: true }).first()).toBeVisible();
-    const cajaNodo = await nodo.boundingBox();
-    const lienzo = await mapa.locator('f-flow').boundingBox();
-    expect(cajaNodo).not.toBeNull();
-    expect(lienzo).not.toBeNull();
-    if (cajaNodo && lienzo) {
-      expect(Math.abs(cajaNodo.x + cajaNodo.width / 2 - lienzo.x - lienzo.width / 2)).toBeLessThan(24);
-      expect(Math.abs(cajaNodo.y + cajaNodo.height / 2 - lienzo.y - lienzo.height / 2)).toBeLessThan(24);
-    }
+    // Foblex centra el objetivo después de medir y renderizar los nodos y conexiones.
+    await expect
+      .poll(async () => {
+        const [cajaNodo, lienzo] = await Promise.all([nodo.boundingBox(), mapa.locator('f-flow').boundingBox()]);
+        if (!cajaNodo || !lienzo) return Infinity;
+        return Math.max(
+          Math.abs(cajaNodo.x + cajaNodo.width / 2 - lienzo.x - lienzo.width / 2),
+          Math.abs(cajaNodo.y + cajaNodo.height / 2 - lienzo.y - lienzo.height / 2),
+        );
+      })
+      .toBeLessThan(24);
     await boton('Tabla').click();
     const tabla = page.getByRole('region', { name: 'Registros y relaciones del lote' });
     await expect(tabla.locator('tbody tr')).toHaveCount(100);

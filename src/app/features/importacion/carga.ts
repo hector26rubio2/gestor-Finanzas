@@ -1,6 +1,6 @@
 import { relacionarVistaPrevia } from './tabla-del-lote';
 import { NgTemplateOutlet } from '@angular/common';
-import { conciliaSaldo, desgloseDelLote, subtotales } from './conciliacion';
+import { desgloseDelLote, subtotales } from './conciliacion';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
@@ -19,8 +19,8 @@ import { API_ROUTES } from '@core/api/api-routes';
 import { P } from '@core/modelo/permissions';
 import { AppStore, CAPABILITIES, FEATURES } from '@core/state/store';
 import { RemoteBootstrap } from '@core/session/remote-bootstrap';
-import { Campo, Fila, Modo, Lote, Plan, leer, valor } from './borrador';
-import { CargaFachada } from './carga.fachada';
+import { Campo, Fila, Modo, Lote, leer, valor } from './borrador';
+import { CargaFachada, ReciboDeCarga } from './carga.fachada';
 
 const nombres: Record<string, string> = {
   purchaseRef: 'Compra compartida a la que corresponde el cargo',
@@ -215,8 +215,8 @@ export class CargaComponent {
   protected estadoDeVista(estado: string) {
     return this.estadosDeFiltro.find((e) => e.value === estado)?.label ?? estado;
   }
-  readonly descuadres = computed(() => this.plan()?.grafo.nodos.filter((n) => !conciliaSaldo(n)) ?? []);
-  readonly planConfirmable = computed(() => !!this.plan()?.puedeConfirmar && !this.descuadres().length);
+  readonly descuadres = this.fachada.descuadres;
+  readonly planConfirmable = this.fachada.planConfirmable;
   vista = signal<'Mapa' | 'Tabla' | 'Gráfica'>(
     globalThis.matchMedia?.('(max-width: 599px)').matches ? 'Tabla' : 'Mapa',
   );
@@ -267,10 +267,7 @@ export class CargaComponent {
     ),
   );
   protected readonly faltaPermisoParaGuardar = computed(() => (this.plan()?.totales['sinPermiso'] ?? 0) > 0);
-  protected readonly loteYaGuardadoSinCambios = computed(() => {
-    const plan = this.plan();
-    return !!plan?.aplicadoAntes && !plan.totales['nuevos'] && !plan.totales['errores'] && !plan.totales['sinPermiso'];
-  });
+  protected readonly loteYaGuardadoSinCambios = this.fachada.loteYaGuardadoSinCambios;
   protected readonly estadoImportacion = computed(() => {
     if (this.editando() !== null) return 'Guarda o cancela la edición antes de confirmar.';
     if (!this.lotes().length) return 'Agrega datos para revisar el borrador.';
@@ -430,7 +427,7 @@ export class CargaComponent {
       })),
     }));
   });
-  ocupado = signal(false);
+  readonly ocupado = this.fachada.ocupado;
   mensaje = signal('');
   confirmacion = signal<'aplicar' | number | null>(null);
   private readonly claveRecibo =
@@ -904,14 +901,12 @@ export class CargaComponent {
   async archivo(input: HTMLInputElement) {
     const file = input.files?.[0];
     input.value = '';
-    if (!file) return;
-    this.ocupado.set(true);
+    if (!file || this.ocupado()) return;
     try {
-      this.agregar('archivo', this.leerEntrada(await this.fachada.leerArchivo(file)));
+      const texto = await this.fachada.leerArchivo(file);
+      if (texto !== undefined) this.agregar('archivo', this.leerEntrada(texto));
     } catch (e) {
       this.error(e);
-    } finally {
-      this.ocupado.set(false);
     }
   }
   error(e: unknown) {
@@ -945,96 +940,73 @@ export class CargaComponent {
     }
   }
   async enviar(ver: boolean, confirmado = false) {
-    if (
-      !this.acceso() ||
-      this.ocupado() ||
-      this.editando() !== null ||
-      !this.lotes().length ||
-      this.lotes().some((l) => !this.disponibles().some((m) => m.id === l.modo))
-    )
-      return;
-    if (ver ? !this.preview() : this.preview() && (!this.planConfirmable() || this.loteYaGuardadoSinCambios())) return;
-    const borrador = this.fachada.solicitud();
-    const { request } = borrador;
-    if (!ver && this.preview() && !this.fachada.coincideConVistaPrevia(borrador)) {
-      this.plan.set(null);
-      this.mensaje.set('La carga cambió. Vuelve a previsualizar antes de confirmar.');
-      return;
-    }
-    if (!ver && !confirmado) return this.confirmacion.set('aplicar');
-    this.ocupado.set(true);
-    this.mensaje.set('');
-    this.plan.set(null);
-    try {
-      if (ver) {
-        const plan = await firstValueFrom(
-          this.api.request<Plan>({ ...request, path: API_ROUTES.meImport + '/preview' }),
+    const resultado = await this.fachada.enviar(ver, confirmado, {
+      acceso: this.acceso,
+      vistaPrevia: this.preview,
+      permiteModo: (modo) => this.disponibles().some((m) => m.id === modo),
+      editando: () => this.editando() !== null,
+      vigente: () => !this.destroy.destroyed,
+      alComenzar: () => this.mensaje.set(''),
+    });
+    switch (resultado.tipo) {
+      case 'confirmar':
+        this.confirmacion.set('aplicar');
+        break;
+      case 'borrador-cambio':
+        this.mensaje.set('La carga cambió. Vuelve a previsualizar antes de confirmar.');
+        break;
+      case 'error':
+        this.mensaje.set(
+          resultado.estado === 403
+            ? 'Faltan permisos para la operación o los registros.'
+            : 'No se pudo verificar la carga. Revisa los datos y la conexión antes de reintentar.',
         );
-        if (this.preview() && !this.destroy.destroyed && this.fachada.aceptarVistaPrevia(borrador, plan)) {
-          this.moneda.set('');
-          this.coleccion.set('');
-          this.persona.set('');
-          this.buscar.set('');
-          this.filtro.set('');
-          this.pagina.set(0);
-          const prioritaria = this.ultra()
-            ? plan.grafo.nodos.find(
-                (n) => n.tipo === 'account' && plan.grafo.enlaces.some((e) => e.desde === n.ref || e.hacia === n.ref),
-              )
-            : undefined;
-          this.seleccionado.set(prioritaria?.ref ?? plan.grafo.nodos[0]?.ref ?? '');
-        }
-      } else {
-        const r = await firstValueFrom(
-          this.api.request<{
-            hashDelArchivo?: string;
-            destinos?: { coleccion: string; ref: string; id: string; estado: string }[];
-            creados: number;
-            enlazados: number;
-            omitidos: number;
-          }>({
-            ...request,
-            path: API_ROUTES.meImport,
-          }),
-        );
-        if (!this.acceso()) return;
-        this.limpiar();
-        this.resultado.set(
-          'Carga completada · ' +
-            r.creados +
-            ' creados · ' +
-            r.enlazados +
-            ' vinculados · ' +
-            r.omitidos +
-            ' omitidos' +
-            (r.hashDelArchivo ? ' · Huella del archivo: ' + r.hashDelArchivo : ''),
-        );
-        const texto =
-          this.preview() && r.destinos?.length
-            ? '\n\nDestinos identificados\n' + JSON.stringify(r.destinos, null, 2)
-            : '';
-        this.destinos.set(texto);
-        try {
-          sessionStorage.removeItem(this.claveRecibo + '.destinos');
-          sessionStorage.setItem(this.claveRecibo, this.resultado());
-          if (texto)
-            sessionStorage.setItem(
-              this.claveRecibo + '.destinos',
-              JSON.stringify({ resumen: this.resultado(), texto }),
-            );
-        } catch {
-          /* El comprobante sigue disponible en pantalla. */
-        }
-        void this.boot.initialize();
+        break;
+      case 'vista-previa': {
+        const plan = resultado.plan;
+        this.moneda.set('');
+        this.coleccion.set('');
+        this.persona.set('');
+        this.buscar.set('');
+        this.filtro.set('');
+        this.pagina.set(0);
+        const prioritaria = this.ultra()
+          ? plan.grafo.nodos.find(
+              (n) => n.tipo === 'account' && plan.grafo.enlaces.some((e) => e.desde === n.ref || e.hacia === n.ref),
+            )
+          : undefined;
+        this.seleccionado.set(prioritaria?.ref ?? plan.grafo.nodos[0]?.ref ?? '');
+        break;
       }
-    } catch (e) {
-      this.mensaje.set(
-        (e as { status?: number }).status === 403
-          ? 'Faltan permisos para la operación o los registros.'
-          : 'No se pudo verificar la carga. Revisa los datos y la conexión antes de reintentar.',
-      );
-    } finally {
-      this.ocupado.set(false);
+      case 'aplicado':
+        this.presentarRecibo(resultado.recibo);
+        break;
     }
+  }
+
+  private presentarRecibo(r: ReciboDeCarga) {
+    this.limpiar();
+    this.resultado.set(
+      'Carga completada · ' +
+        r.creados +
+        ' creados · ' +
+        r.enlazados +
+        ' vinculados · ' +
+        r.omitidos +
+        ' omitidos' +
+        (r.hashDelArchivo ? ' · Huella del archivo: ' + r.hashDelArchivo : ''),
+    );
+    const texto =
+      this.preview() && r.destinos?.length ? '\n\nDestinos identificados\n' + JSON.stringify(r.destinos, null, 2) : '';
+    this.destinos.set(texto);
+    try {
+      sessionStorage.removeItem(this.claveRecibo + '.destinos');
+      sessionStorage.setItem(this.claveRecibo, this.resultado());
+      if (texto)
+        sessionStorage.setItem(this.claveRecibo + '.destinos', JSON.stringify({ resumen: this.resultado(), texto }));
+    } catch {
+      /* El comprobante sigue disponible en pantalla. */
+    }
+    void this.boot.initialize();
   }
 }
