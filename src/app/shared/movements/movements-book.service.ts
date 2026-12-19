@@ -1,11 +1,11 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { FinanceApiClient, monthRange, periodRange, type MovementQuery } from '@core/api';
 import { UiOption } from '@ui/select';
 import { P, toMovement } from '@core/modelo';
 import { CompromisosService, describirNumeroDeCuota, pagosQueCubrenCuotas } from '@core/compromisos';
-import { CAPABILITIES, AppStore, clasificar } from '@core/state';
-import { tipoDeMovimiento } from './movimiento-presentacion';
+import { CAPABILITIES, AppStore } from '@core/state';
+import { presentarFilaDeMovimiento } from './movimiento-presentacion';
 import { isForeignCurrency, parseMoney } from '@core/utils';
 
 import { EconomicEffect, MovementKind } from '@core/utils/movement-kinds';
@@ -60,6 +60,17 @@ export class MovementsBookService {
   private can(permiso: string): boolean {
     return this.capabilities.allows(permiso);
   }
+  /** Activo solo mientras vive la vista que muestra el libro (contexto de inyección del llamador). */
+  mantenerListadoAlDia(): void {
+    let vista = this.store.revisionDeMovimientos();
+    effect(() => {
+      const revision = this.store.revisionDeMovimientos();
+      if (revision === vista || this.store.remoteState() !== 'ready') return;
+      vista = revision;
+      untracked(() => void this.loadMovementPage(1));
+    });
+  }
+
   private movementRequest = 0;
   private readonly cursores = new Map<number, string>();
 
@@ -256,70 +267,71 @@ export class MovementsBookService {
   readonly movementRows = computed(() => this.filasDe(this.store.movements()));
 
   private filasDe(movimientos: readonly Movement[]) {
-    return movimientos.map((m) => ({
-      id: m.id,
-      date: this.formatDate(m.date),
-      dateIso: m.date,
-      description: m.description,
-      category: m.category,
-      status: this.i18n.t(`movements.column.status.${m.status === 'pending' ? 'pending' : 'confirmed'}`),
-      account: this.accountLabel(m.accountId, m.accountName),
-      product: this.i18n.t(
-        `movements.column.product.${this.store.account(m.accountId)?.type === 'credit' ? 'credit' : 'debit'}`,
-      ),
-      effect:
-        m.status === 'pending'
-          ? this.i18n.t('movements.column.effect.pending')
-          : clasificar(m).flujo === 'sale'
-            ? this.i18n.t('movements.column.effect.debit')
-            : this.i18n.t('movements.column.effect.credit'),
-      financing:
-        m.loanRole === 'repayment'
-          ? this.cuotasDePago(m.id)
-          : m.installmentTotal
-            ? this.i18n.t('movements.column.financing.installment', {
-                current: m.installmentCurrent ?? 0,
-                total: m.installmentTotal,
-              })
-            : m.loanRole === 'lent'
-              ? this.i18n.t('movements.column.financing.loanGiven')
-              : m.loanRole === 'borrowed'
-                ? this.i18n.t('movements.column.financing.loanReceived')
-                : clasificar(m).flujo === 'sale' && this.store.account(m.accountId)?.type === 'credit'
-                  ? this.i18n.t('movements.column.financing.singleInstallment')
-                  : this.i18n.t('movements.column.financing.none'),
-      counterparty: m.person ?? m.entidadDeInversion?.nombre ?? this.nombreDeEntidadDeInversion(m.inversionId) ?? '—',
-      responsibility:
-        m.loanRole === 'borrowed' || (m.loanRole === 'repayment' && m.amount < 0)
-          ? this.i18n.t('movements.column.responsibility.self')
-          : m.loanRole
-            ? (m.person ?? '—')
-            : m.person
-              ? this.i18n.t('movements.column.responsibility.loaned', { person: m.person })
-              : this.i18n.t('movements.column.responsibility.own'),
-      recurrence: m.recurring
-        ? `✓ ${
-            m.recurrence === 'weekly'
-              ? this.i18n.t('movements.column.recurrence.weekly')
-              : m.recurrence === 'yearly'
-                ? this.i18n.t('movements.column.recurrence.yearly')
-                : this.i18n.t('movements.column.recurrence.monthly')
-          }`
-        : this.i18n.t('movements.column.financing.none'),
-      currency: isForeignCurrency(m.originalCurrency)
-        ? this.i18n.t('movements.column.currency.usdRate', {
-            currency: m.originalCurrency ?? '',
-            amount: m.originalAmount === undefined ? '' : this.store.number(m.originalAmount, 2),
-            rate: m.exchangeRate === undefined ? '' : this.store.number(m.exchangeRate, 2),
-          })
-        : this.monedaYTasaDe(m),
-      amount: this.store.money(m.amount),
-      amountAbs: this.store.money(Math.abs(m.amount)),
-      tipo: tipoDeMovimiento(m),
-      categoryIcon: this.categoriasPorNombre().get(m.category)?.icon ?? 'tag',
-      categoryColor: this.categoriasPorNombre().get(m.category)?.color ?? null,
-      raw: m,
-    }));
+    return movimientos.map((m) => {
+      const fila = presentarFilaDeMovimiento(m, {
+        categoria: this.categoriasPorNombre().get(m.category),
+        formatearImporte: (valor) => this.store.money(valor),
+      });
+      return {
+        id: fila.id,
+        date: this.formatDate(fila.date),
+        dateIso: fila.date,
+        description: fila.descripcion,
+        category: fila.categoria,
+        status: this.i18n.t(`movements.column.status.${m.status === 'pending' ? 'pending' : 'confirmed'}`),
+        account: this.accountLabel(m.accountId, m.accountName),
+        product: this.i18n.t(
+          `movements.column.product.${this.store.account(m.accountId)?.type === 'credit' ? 'credit' : 'debit'}`,
+        ),
+        effect: this.i18n.t(`movements.column.effect.${fila.efecto}`),
+        financing:
+          m.loanRole === 'repayment'
+            ? this.cuotasDePago(m.id)
+            : m.installmentTotal
+              ? this.i18n.t('movements.column.financing.installment', {
+                  current: m.installmentCurrent ?? 0,
+                  total: m.installmentTotal,
+                })
+              : m.loanRole === 'lent'
+                ? this.i18n.t('movements.column.financing.loanGiven')
+                : m.loanRole === 'borrowed'
+                  ? this.i18n.t('movements.column.financing.loanReceived')
+                  : fila.flujo === 'sale' && this.store.account(m.accountId)?.type === 'credit'
+                    ? this.i18n.t('movements.column.financing.singleInstallment')
+                    : this.i18n.t('movements.column.financing.none'),
+        counterparty: m.person ?? m.entidadDeInversion?.nombre ?? this.nombreDeEntidadDeInversion(m.inversionId) ?? '—',
+        responsibility:
+          m.loanRole === 'borrowed' || (m.loanRole === 'repayment' && m.amount < 0)
+            ? this.i18n.t('movements.column.responsibility.self')
+            : m.loanRole
+              ? (m.person ?? '—')
+              : m.person
+                ? this.i18n.t('movements.column.responsibility.loaned', { person: m.person })
+                : this.i18n.t('movements.column.responsibility.own'),
+        recurrence: m.recurring
+          ? `✓ ${
+              m.recurrence === 'weekly'
+                ? this.i18n.t('movements.column.recurrence.weekly')
+                : m.recurrence === 'yearly'
+                  ? this.i18n.t('movements.column.recurrence.yearly')
+                  : this.i18n.t('movements.column.recurrence.monthly')
+            }`
+          : this.i18n.t('movements.column.financing.none'),
+        currency: isForeignCurrency(m.originalCurrency)
+          ? this.i18n.t('movements.column.currency.usdRate', {
+              currency: m.originalCurrency ?? '',
+              amount: m.originalAmount === undefined ? '' : this.store.number(m.originalAmount, 2),
+              rate: m.exchangeRate === undefined ? '' : this.store.number(m.exchangeRate, 2),
+            })
+          : this.monedaYTasaDe(m),
+        amount: this.store.money(m.amount),
+        amountAbs: fila.importe,
+        tipo: fila.tipo,
+        categoryIcon: fila.icono,
+        categoryColor: fila.color,
+        raw: m,
+      };
+    });
   }
 
   private monedaYTasaDe(movimiento: Movement): string {

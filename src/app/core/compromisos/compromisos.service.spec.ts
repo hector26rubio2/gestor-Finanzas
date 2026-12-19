@@ -1,8 +1,10 @@
 import { ApplicationRef, DestroyRef, Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { Subject, firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ObligationsApi, RecurrencesApi } from '@core/api';
+import { type ApiProjectedOccurrence, type ApiRecurrence, ObligationsApi, RecurrencesApi } from '@core/api';
+import { ApiWritesBus } from '@core/api/api-writes';
+import { AgendaRemota } from './agenda-remota';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { P } from '@core/modelo';
 import { AppStore } from '@core/state';
@@ -65,6 +67,50 @@ describe('CompromisosService', () => {
     expect(projectedCalendar).toHaveBeenCalledTimes(1);
     expect(recurrences).toHaveBeenCalledTimes(1);
     expect(obligations).toHaveBeenCalledTimes(1);
+  });
+
+  it('comparte una lectura activa entre el resumen y la agenda, y no guarda una respuesta para la próxima recarga', async () => {
+    const servicio = montar();
+    const agenda = TestBed.inject(AgendaRemota);
+    const pendiente = new Subject<readonly ApiRecurrence[]>();
+    recurrences.mockReturnValueOnce(pendiente);
+    const lectura = firstValueFrom(agenda.recurrentes());
+    servicio.solicitar(TestBed.inject(Injector).get(DestroyRef));
+    TestBed.tick();
+
+    expect(recurrences).toHaveBeenCalledTimes(1);
+    pendiente.next([]);
+    pendiente.complete();
+    await expect(lectura).resolves.toEqual([]);
+    await estabilizar();
+
+    await firstValueFrom(agenda.recurrentes());
+    expect(recurrences).toHaveBeenCalledTimes(2);
+  });
+
+  it('conserva el rango exacto y separa escrituras y organizaciones aunque haya una lectura pendiente', async () => {
+    montar();
+    const agenda = TestBed.inject(AgendaRemota);
+    const rango = ['2035-08-01', '2037-01-31'] as const;
+    const pendiente = new Subject<readonly ApiProjectedOccurrence[]>();
+    projectedCalendar.mockReturnValueOnce(pendiente);
+
+    const primera = firstValueFrom(agenda.proyeccion(...rango));
+    const compartida = firstValueFrom(agenda.proyeccion(...rango));
+    expect(projectedCalendar).toHaveBeenCalledTimes(1);
+    expect(projectedCalendar).toHaveBeenCalledWith(...rango);
+
+    await firstValueFrom(agenda.proyeccion('2035-09-01', '2036-01-31'));
+    TestBed.inject(AppStore).organization.set({ id: 'o2', name: 'Otra organización' });
+    await firstValueFrom(agenda.proyeccion(...rango));
+    TestBed.inject(AppStore).organization.set({ id: 'o1', name: 'Personal' });
+    TestBed.inject(ApiWritesBus).notify();
+    await firstValueFrom(agenda.proyeccion(...rango));
+    expect(projectedCalendar).toHaveBeenCalledTimes(4);
+
+    pendiente.next([]);
+    pendiente.complete();
+    await expect(Promise.all([primera, compartida])).resolves.toEqual([[], []]);
   });
 
   it('deriva los cortes y pagos de las tarjetas del rango pedido', async () => {

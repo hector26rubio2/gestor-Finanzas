@@ -393,17 +393,11 @@ export class MovementsFachada {
 
   private temporizadorDeBusqueda: ReturnType<typeof setTimeout> | undefined;
   private claveDelListado = this.claveActual();
-  private revisionVista = this.store.revisionDeMovimientos();
 
   constructor() {
     this.compromisos.solicitar();
     const arranque = inject(RemoteBootstrap);
-    effect(() => {
-      const revision = this.store.revisionDeMovimientos();
-      if (revision === this.revisionVista || this.store.remoteState() !== 'ready') return;
-      this.revisionVista = revision;
-      untracked(() => void this.book.loadMovementPage(1));
-    });
+    this.book.mantenerListadoAlDia();
     effect(() => {
       if (this.store.remoteState() !== 'ready' || !this.store.organization() || !this.can(P.patrimonio.ver)) return;
       untracked(() => void arranque.asegurar('investments'));

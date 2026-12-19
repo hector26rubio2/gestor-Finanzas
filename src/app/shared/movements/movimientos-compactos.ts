@@ -3,7 +3,7 @@ import { I18nService } from '@core/i18n';
 import { AppStore, type Movement } from '@core/state';
 import { agruparPorDia } from '@ui/fila-movimiento';
 import { FilaClasificadaComponent } from './fila-clasificada';
-import { claseDeMovimiento, subtituloDeMovimiento, tipoDeMovimiento } from './movimiento-presentacion';
+import { presentarFilaDeMovimiento } from './movimiento-presentacion';
 
 export const MOVIMIENTOS_COMPACTOS = 5;
 
@@ -66,25 +66,13 @@ export class MovimientosCompactosComponent {
       .slice()
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, this.maximo())
-      .map((movimiento) => {
-        const categoria = categorias.get(movimiento.category);
-        return {
-          id: movimiento.id,
-          date: movimiento.date,
-          descripcion: movimiento.description,
-          subtitulo: subtituloDeMovimiento(
-            movimiento,
-            movimiento.accountName ?? this.store.account(movimiento.accountId)?.name ?? '',
-            categoria !== undefined,
-          ),
-          icono: categoria?.icon ?? 'tag',
-          color: categoria?.color ?? null,
-          categoriaConocida: categoria !== undefined,
-          clase: claseDeMovimiento(movimiento),
-          tipo: tipoDeMovimiento(movimiento),
-          importe: this.store.money(Math.abs(movimiento.amount)),
-        };
-      });
+      .map((movimiento) =>
+        presentarFilaDeMovimiento(movimiento, {
+          categoria: categorias.get(movimiento.category),
+          cuenta: movimiento.accountName ?? this.store.account(movimiento.accountId)?.name,
+          formatearImporte: (valor) => this.store.money(valor),
+        }),
+      );
   });
   protected readonly grupos = computed(() =>
     agruparPorDia(this.filas(), this.store.hoy(), this.store.preferences().locale, {

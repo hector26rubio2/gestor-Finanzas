@@ -6,7 +6,13 @@ import { OBLIGACION_SALDADA } from '@core/compromisos/cuota-de-obligacion';
 import { fechaDeHoy } from './dominio/fecha-de-hoy';
 import { firstValueFrom } from 'rxjs';
 import { ApiProjectedOccurrence, ApiRecurrence, FinanceApiClient } from '@core/api';
-import { AgendaRemota, type Compromiso, CompromisosService, moraDePrestamo, proximoVencimientoSinPagar } from '@core/compromisos';
+import {
+  AgendaRemota,
+  type Compromiso,
+  CompromisosService,
+  moraDePrestamo,
+  proximoVencimientoSinPagar,
+} from '@core/compromisos';
 import { P, toMovement } from '@core/modelo';
 import { CAPABILITIES, AppStore, montoConSigno, type Account, type Movement, type TipoDeEntidad } from '@core/state';
 import { sincronizarConLaUrl } from '@core/utils/url-state';

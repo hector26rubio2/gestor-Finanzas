@@ -16,23 +16,51 @@ const PRESENTACION: Readonly<Record<ClaseDeMovimiento, PresentacionDeClase>> = {
   prestamo: { icono: 'cash', tono: 'bg-info-soft text-primary' },
 };
 
-export function claseDeMovimiento(movimiento: Movement): ClaseDeMovimiento {
+export function claseDeMovimiento(movimiento: Movement, clasificacion = clasificar(movimiento)): ClaseDeMovimiento {
   if (movimiento.movementSubtype === 'transfer') return 'transferencia';
   if (movimiento.movementSubtype === 'advance' || movimiento.loanRole) return 'prestamo';
   if (movimiento.kind === 'payment') return 'pago';
-  const tipo = tipoDeMovimiento(movimiento);
+  const tipo = tipoDeMovimiento(movimiento, clasificacion);
   if (tipo === 'gasto') return 'gasto';
   return tipo === 'ingreso' ? 'ingreso' : 'transferencia';
 }
 
-export function tipoDeMovimiento(movimiento: Movement): TipoDeImporte {
+export function tipoDeMovimiento(movimiento: Movement, { tono, flujo } = clasificar(movimiento)): TipoDeImporte {
   if (movimiento.movementSubtype === 'transfer') return 'neutro';
-  const { tono, flujo } = clasificar(movimiento);
   if (tono !== 'neutro') return tono;
   return flujo === 'entra' ? 'ingreso' : 'neutro';
 }
 
 export const presentacionDeClase = (clase: ClaseDeMovimiento): PresentacionDeClase => PRESENTACION[clase];
+
+interface OpcionesDeFila {
+  categoria?: { icon: string; color: string };
+  formatearImporte: (valor: number) => string;
+  cuenta?: string;
+  // Cuentas distingue consumo/ingreso; el listado y los compactos también resaltan ciertas entradas de caja.
+  importeSegun?: 'economia' | 'listado';
+}
+
+export function presentarFilaDeMovimiento(movimiento: Movement, opciones: OpcionesDeFila) {
+  const { categoria, formatearImporte, cuenta = '', importeSegun = 'listado' } = opciones;
+  const clasificacion = clasificar(movimiento);
+  const categoriaConocida = categoria !== undefined;
+  return {
+    id: movimiento.id,
+    date: movimiento.date,
+    descripcion: movimiento.description,
+    categoria: movimiento.category,
+    subtitulo: subtituloDeMovimiento(movimiento, cuenta, categoriaConocida),
+    icono: categoria?.icon ?? 'tag',
+    color: categoria?.color ?? null,
+    categoriaConocida,
+    clase: claseDeMovimiento(movimiento, clasificacion),
+    tipo: importeSegun === 'economia' ? clasificacion.tono : tipoDeMovimiento(movimiento, clasificacion),
+    importe: formatearImporte(Math.abs(movimiento.amount)),
+    efecto: movimiento.status === 'pending' ? 'pending' : clasificacion.flujo === 'sale' ? 'debit' : 'credit',
+    flujo: clasificacion.flujo,
+  } as const;
+}
 
 export function subtituloDeMovimiento(
   movimiento: Pick<Movement, 'category' | 'person'>,

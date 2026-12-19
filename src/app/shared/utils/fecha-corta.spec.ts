@@ -10,6 +10,7 @@ describe('fechaCorta', () => {
   it('ignora la hora y no corre el día por zona horaria', () => {
     expect(fechaCorta('2026-10-29T23:30:00Z', 'en-US')).toBe('Oct 29');
     expect(fechaCorta('2026-01-01', 'en-US')).toBe('Jan 1');
+    expect(fechaCorta('2026-01-01', 'en-US', '2-digit')).toBe('Jan 01');
   });
 
   it('devuelve el texto original si no es una fecha', () => {

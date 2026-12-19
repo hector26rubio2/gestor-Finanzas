@@ -13,10 +13,10 @@ import { NivelDeUso, usoDeCredito } from './dominio/uso-de-credito';
 
 import { NivelDeAvance } from '@ui/barra-de-avance';
 import { IconName } from '@ui/icon/icon';
-import { AppStore, CAPABILITIES, Account, clasificar, esGasto, esIngreso } from '@core/state';
+import { AppStore, CAPABILITIES, Account, clasificar } from '@core/state';
 import { agruparPorDia } from '@ui/fila-movimiento';
 import { I18nService } from '@core/i18n';
-import { MovementsBookService } from '@shared/movements';
+import { MovementsBookService, presentarFilaDeMovimiento } from '@shared/movements';
 import { compactMoney, marcasDeValores } from '@shared/utils';
 import { ChartThemeService, barrasAgrupadas, barrasHorizontales } from '@ui/chart';
 import { Pantalla } from '@ui/pantalla';
@@ -279,20 +279,20 @@ export class AccountsFachada implements OnDestroy {
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, MOVIMIENTOS_RECIENTES)
       .map((movimiento) => {
-        const categoria = categorias.get(movimiento.category);
+        const fila = presentarFilaDeMovimiento(movimiento, {
+          categoria: categorias.get(movimiento.category),
+          formatearImporte: (valor) => this.store.money(valor),
+          importeSegun: 'economia',
+        });
         return {
-          id: movimiento.id,
-          date: movimiento.date,
-          description: movimiento.description,
-          category: movimiento.category,
-          icon: categoria?.icon ?? 'tag',
-          color: categoria?.color ?? null,
-          tipo: esGasto(movimiento)
-            ? ('gasto' as const)
-            : esIngreso(movimiento)
-              ? ('ingreso' as const)
-              : ('neutro' as const),
-          importe: this.store.money(Math.abs(movimiento.amount)),
+          id: fila.id,
+          date: fila.date,
+          description: fila.descripcion,
+          category: fila.categoria,
+          icon: fila.icono,
+          color: fila.color,
+          tipo: fila.tipo,
+          importe: fila.importe,
         };
       });
   });

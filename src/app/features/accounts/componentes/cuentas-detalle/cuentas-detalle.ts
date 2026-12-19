@@ -4,7 +4,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { P } from '@core/modelo';
 import { CAPABILITIES } from '@core/state';
 import { signoDeTono } from '@core/state/economia';
-import { compactMoney } from '@shared/utils';
+import { compactMoney, fechaCorta } from '@shared/utils';
 import { ChartComponent, ChartThemeService, lineaConCero } from '@ui/chart';
 import { IconComponent } from '@ui/icon';
 import { AccountsFachada } from '../../accounts.fachada';
@@ -231,10 +231,6 @@ export class CuentasDetalleComponent {
   });
 
   protected fechaCorta(fecha: string): string {
-    return new Intl.DateTimeFormat(this.fachada.locale(), {
-      day: '2-digit',
-      month: 'short',
-      timeZone: 'UTC',
-    }).format(new Date(`${fecha.slice(0, 10)}T12:00:00Z`));
+    return fechaCorta(fecha, this.fachada.locale(), '2-digit');
   }
 }

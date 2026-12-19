@@ -4,6 +4,7 @@ import {
   claseDeMovimiento,
   colorDeImporte,
   netoDelDia,
+  presentarFilaDeMovimiento,
   tipoDeMovimiento,
   presentacionDeClase,
   subtituloDeMovimiento,
@@ -42,6 +43,46 @@ describe('presentación de movimientos', () => {
     expect(tipoDeMovimiento(positivo)).toBe('ingreso');
     expect(tipoDeMovimiento(movimiento('b', { movementSubtype: 'transfer', amount: 20000 }))).toBe('neutro');
     expect(netoDelDia([positivo, movimiento('c', { kind: 'payment', amount: 15000 })])).toBe(35000);
+  });
+});
+
+describe('fila de movimiento', () => {
+  it.each([
+    ['gasto', movimiento('a', {}), 'gasto', 'gasto', 'debit'],
+    ['ingreso', movimiento('a', { kind: 'income', amount: 200 }), 'ingreso', 'ingreso', 'credit'],
+    ['transferencia', movimiento('a', { movementSubtype: 'transfer', amount: 200 }), 'neutro', 'neutro', 'credit'],
+    ['pago entrante', movimiento('a', { kind: 'payment', amount: 200 }), 'ingreso', 'neutro', 'credit'],
+    ['pendiente', movimiento('a', { status: 'pending' }), 'gasto', 'gasto', 'pending'],
+  ] as const)('preserva signo y etiqueta para %s', (_caso, dato, tipoListado, tipoEconomico, efecto) => {
+    const listado = presentarFilaDeMovimiento(dato, { formatearImporte: String });
+    const cuenta = presentarFilaDeMovimiento(dato, { formatearImporte: String, importeSegun: 'economia' });
+    expect(listado.tipo).toBe(tipoListado);
+    expect(cuenta.tipo).toBe(tipoEconomico);
+    expect(listado.efecto).toBe(efecto);
+    expect(cuenta.efecto).toBe(efecto);
+    expect(listado.importe).toBe(String(Math.abs(dato.amount)));
+  });
+
+  it('usa la misma descriptiva de categoría y cuenta sin introducir categorías inexistentes', () => {
+    const dato = movimiento('a', { person: 'Ana' });
+    expect(
+      presentarFilaDeMovimiento(dato, {
+        cuenta: 'Caja',
+        categoria: { icon: 'shopping', color: '#112233' },
+        formatearImporte: String,
+      }),
+    ).toMatchObject({
+      subtitulo: 'Mercado · Caja · Ana',
+      categoriaConocida: true,
+      icono: 'shopping',
+      color: '#112233',
+    });
+    expect(presentarFilaDeMovimiento(dato, { cuenta: 'Caja', formatearImporte: String })).toMatchObject({
+      subtitulo: 'Caja · Ana',
+      categoriaConocida: false,
+      icono: 'tag',
+      color: null,
+    });
   });
 });
 
