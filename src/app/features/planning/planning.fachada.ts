@@ -1,6 +1,19 @@
-import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Injectable,
+  computed,
+  effect,
+  inject,
+  Injector,
+  runInInjectionContext,
+  signal,
+  untracked,
+} from '@angular/core';
 import { P } from '@core/modelo';
-import { CAPABILITIES } from '@core/state';
+import { CAPABILITIES, type Account } from '@core/state';
+import { crearMovimientosDelPeriodo } from '@shared/historia';
+import { FuentesDeLiquidez } from './estado/fuentes-de-liquidez';
+import { EjecucionDelPlanApi } from './componentes/ejecucion-del-plan.api';
+import { BorradorEntreVistasServicio } from './borrador-entre-vistas';
 import { sincronizarConLaUrl } from '@core/utils/url-state';
 import {
   type EntornoDeProyeccion,
@@ -23,7 +36,7 @@ import { ChartThemeService, type ChartOption, type GrupoDeMenuDeGrafica } from '
 import { Pantalla } from '@ui/pantalla';
 import type { UiOption } from '@ui/select';
 import { BudgetsFachada } from '@features/budgets/budgets-fachada';
-import { SimuladorDePlanificacion } from './dominio/simulador';
+import { SimuladorDePlanificacion } from './estado/simulador';
 import { type CifraDeMetrica, cifraDeMetrica, valorVisibleDeMetrica } from './dominio/metricas';
 import { vistaDeMeta } from './dominio/vista-de-meta';
 import { type DestinoDeGuardado, destinosDeGuardado, menuDePlan } from './dominio/menu-de-plan';
@@ -63,6 +76,28 @@ export class PlanningFachada extends SimuladorDePlanificacion {
   private readonly capabilities = inject(CAPABILITIES);
   private readonly temaGrafica = inject(ChartThemeService);
   private readonly pantalla = inject(Pantalla);
+  private readonly inyector = inject(Injector);
+  private fuenteDeLiquidez?: FuentesDeLiquidez;
+  // Se solicita una sola vez al mostrar el primer consumidor, no al entrar al resumen de presupuestos.
+  get liquidez(): FuentesDeLiquidez {
+    return (this.fuenteDeLiquidez ??= runInInjectionContext(this.inyector, () => new FuentesDeLiquidez(this)));
+  }
+
+  readonly ejecucion = inject(EjecucionDelPlanApi);
+  readonly borradorEntreVistas = inject(BorradorEntreVistasServicio);
+  readonly locale = computed(() => this.store.preferences().locale);
+  readonly monedaBase = this.store.baseCurrency;
+  readonly organizacionId = computed(() => this.store.organization()?.id);
+  readonly puedeVerCalendario = computed(() => this.capabilities.allows(P.calendario.ver));
+  cuentasDeCaja(moneda = this.monedaBase()): readonly Account[] {
+    return this.store.data().accounts.filter((cuenta) => cuenta.type !== 'credit' && cuenta.currency === moneda);
+  }
+  saldoDeCuenta(cuenta: Account): number {
+    return this.store.balance(cuenta);
+  }
+  movimientosDelPeriodo(rango: Parameters<typeof crearMovimientosDelPeriodo>[0]) {
+    return crearMovimientosDelPeriodo(rango);
+  }
   readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
   readonly vistaPrincipal = signal<'presupuesto' | 'metas'>('presupuesto');
   readonly simuladorAbierto = signal(false);

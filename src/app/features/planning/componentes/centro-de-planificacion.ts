@@ -5,10 +5,8 @@ import { UiSelectComponent } from '@ui/select';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { I18nService } from '@core/i18n';
-import { AppStore } from '@core/state';
 import { ChartComponent, ChartThemeService, type ChartOption } from '@ui/chart';
 import { PlanningFachada, type Metrica } from '../planning.fachada';
-import { FuentesDeLiquidez } from '../dominio/fuentes-de-liquidez';
 import {
   cierreDelMes,
   contextoDelMes,
@@ -675,10 +673,9 @@ interface FilaDeObjetivo {
 })
 export class CentroDePlanificacionComponent {
   protected readonly f = inject(PlanningFachada);
-  protected readonly fuente = inject(FuentesDeLiquidez, { optional: true }) ?? new FuentesDeLiquidez();
+  protected readonly fuente = this.f.liquidez;
   protected readonly i18n = inject(I18nService);
   private readonly tema = inject(ChartThemeService);
-  private readonly store = inject(AppStore);
   protected readonly meses = this.fuente.mesesProyectados;
   readonly soloGrafica = input(false);
   readonly abrirEnSeguimiento = input(false);
@@ -738,7 +735,7 @@ export class CentroDePlanificacionComponent {
     });
   });
   protected formatearExtracto(monto: number, moneda: string): string {
-    return new Intl.NumberFormat(this.store.preferences().locale, {
+    return new Intl.NumberFormat(this.f.locale(), {
       style: 'currency',
       currency: moneda,
       currencyDisplay: 'code',
@@ -780,9 +777,7 @@ export class CentroDePlanificacionComponent {
     this.rangoVisible.set(rango);
   }
   protected fechaDelDetalle(timestamp: number): string {
-    return new Intl.DateTimeFormat(this.store.preferences().locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-      timestamp,
-    );
+    return new Intl.DateTimeFormat(this.f.locale(), { dateStyle: 'medium', timeZone: 'UTC' }).format(timestamp);
   }
   protected readonly grafica = computed<ChartOption>(() => {
     const meses = this.meses();
@@ -794,7 +789,7 @@ export class CentroDePlanificacionComponent {
       color: [tema.muted, tema.accent],
       ...escalaTemporalDelPlan(
         meses.map((m) => m.id),
-        this.store.preferences().locale,
+        this.f.locale(),
         tema.muted,
         tema.surface,
       ),
@@ -893,7 +888,7 @@ export class CentroDePlanificacionComponent {
   );
   protected readonly anioElegido = computed(() => this.mesElegidoParaObjetivo().slice(0, 4));
   protected readonly mesesDelAnio = computed(() => {
-    const formato = new Intl.DateTimeFormat(this.store.preferences().locale, { month: 'long', timeZone: 'UTC' });
+    const formato = new Intl.DateTimeFormat(this.f.locale(), { month: 'long', timeZone: 'UTC' });
     return this.opcionesDeMes()
       .filter((m) => m.value.startsWith(this.anioElegido() + '-'))
       .map((m) => ({ ...m, label: formato.format(inicioDelMes(m.value)) }));
@@ -1204,7 +1199,7 @@ export class CentroDePlanificacionComponent {
       color: [tema.muted, tema.accent],
       ...escalaTemporalDelPlan(
         filas.map((f) => f.id),
-        this.store.preferences().locale,
+        this.f.locale(),
         tema.muted,
         tema.surface,
       ),
@@ -1242,7 +1237,7 @@ export class CentroDePlanificacionComponent {
 
   protected mesCorto(id: string): string {
     return id
-      ? new Intl.DateTimeFormat(this.store.preferences().locale, {
+      ? new Intl.DateTimeFormat(this.f.locale(), {
           month: 'short',
           year: '2-digit',
           timeZone: 'UTC',

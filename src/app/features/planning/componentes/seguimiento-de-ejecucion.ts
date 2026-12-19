@@ -1,18 +1,11 @@
 import { I18nService } from '@core/i18n';
-import { toMovement } from '@core/modelo/mappers/movements.mapper';
-import { prepararRegistroDelPlan } from '../dominio/registro-de-ejecucion-del-plan';
+import { PlanningFachada } from '../planning.fachada';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
-import { AppStore, type RegistroDesdePlan } from '@core/state';
 import { FinEjecucionDelPlanComponent, type FilaEjecucion } from './panel-de-ejecucion-del-plan';
-import {
-  EjecucionDelPlanApi,
-  uuidDeAccion,
-  type ApiAccionDelPlan,
-  type ObjetivoDeEjecucion,
-} from './ejecucion-del-plan.api';
+import { uuidDeAccion, type ApiAccionDelPlan, type ObjetivoDeEjecucion } from './ejecucion-del-plan.api';
 import type { AccionPrevistaDelPlan } from '../dominio/ejecucion-del-plan';
 
 @Component({
@@ -156,8 +149,8 @@ export class SeguimientoDeEjecucionComponent {
   readonly planId = input('');
   readonly candidatas = input<readonly AccionPrevistaDelPlan[]>([]);
   readonly activo = input(false);
-  protected readonly api = inject(EjecucionDelPlanApi);
-  private readonly store = inject(AppStore);
+  private readonly f = inject(PlanningFachada);
+  protected readonly api = this.f.ejecucion;
   private readonly i18n = inject(I18nService);
   protected readonly cargando = signal(false);
   protected readonly error = signal('');
@@ -170,9 +163,7 @@ export class SeguimientoDeEjecucionComponent {
   protected readonly reserva = signal(0);
   protected readonly idMovimiento = signal('');
   protected readonly inversionDeDestino = signal('');
-  protected readonly inversionesDelPendiente = computed(() =>
-    this.store.data().investments.filter((x) => x.currency === this.detalle()?.currency),
-  );
+  protected readonly inversionesDelPendiente = computed(() => this.api.inversionesEn(this.detalle()?.currency));
   protected readonly real = signal<{ id: string; fecha: string; monto: string; categoria: string } | null>(null);
   private readonly acciones = computed(() => this.api.acciones()[this.tipo()] ?? []);
   protected readonly disponibles = computed(() => {
@@ -188,15 +179,13 @@ export class SeguimientoDeEjecucionComponent {
   protected readonly idValido = computed(
     () => this.idMovimiento() && uuidDeAccion(this.idMovimiento()) === this.idMovimiento(),
   );
-  protected readonly movimientosRecientes = computed(() =>
-    this.api.puedeLeerMovimientos() ? this.store.data().movements.slice(0, 60) : [],
-  );
+  protected readonly movimientosRecientes = computed(() => this.api.movimientosRecientes());
   protected readonly filas = computed<readonly FilaEjecucion[]>(() =>
     this.acciones().map((a) => ({
       clave: a.id,
       nombre: a.name,
       mes: this.mesVisible(a.month),
-      estado: a.confirmedAt ? 'cumplida' : a.month.slice(0, 7) < this.store.hoy().slice(0, 7) ? 'vencida' : 'pendiente',
+      estado: a.confirmedAt ? 'cumplida' : a.month.slice(0, 7) < this.f.hoy().slice(0, 7) ? 'vencida' : 'pendiente',
       previsto: this.monto(a.amount, a.currency),
       real: a.actualAmount == null ? undefined : this.monto(a.actualAmount, a.currency),
       fechaReal: a.actualDate ?? undefined,
@@ -208,7 +197,7 @@ export class SeguimientoDeEjecucionComponent {
 
   constructor() {
     effect(() => {
-      this.store.organization();
+      this.f.organizacionId();
       this.tipo();
       if (this.activo())
         untracked(() => {
@@ -305,64 +294,25 @@ export class SeguimientoDeEjecucionComponent {
   }
   protected async abrirMovimiento(id: string) {
     if (!this.api.puedeLeerMovimientos()) return;
-    const encontrado = this.store.movimiento(id);
-    if (encontrado) this.store.inspect('movement', id);
-    else
-      await this.operar(async () => {
-        const remoto = await this.api.consultarMovimiento(id);
-        this.store.recordarMovimientos([toMovement(this.i18n, this.store.kindCatalog(), remoto)]);
-        this.store.inspect('movement', id);
-      });
+    await this.operar(() => this.api.abrirMovimiento(id));
   }
   protected abrirFormulario(accion: ApiAccionDelPlan) {
-    const tipo = this.tipo(),
-      org = this.store.organization()?.id,
-      usuario = this.store.user()?.id;
-    const plan: RegistroDesdePlan = {
-      clave: 'ejecucion-' + accion.id,
-      nombre: accion.name,
-      montoSugerido: accion.amount,
-      tipo: accion.type,
-      moneda: accion.currency,
-      categoria: this.store.categories().find((c) => c.id === accion.categoryId && c.isActive && c.type === 2)?.name,
-      alGuardar: async (movementId) => {
-        if (org !== this.store.organization()?.id || usuario !== this.store.user()?.id) return;
-        try {
-          await this.api.confirmar(tipo, accion.id, { movementId });
-          this.cerrarDetalle();
-        } catch {
-          this.cambiarMovimiento(movementId);
-          this.modo.set('vinculo');
-          this.mensaje.set(
-            'El movimiento sí se guardó. Revisa y vincula ese mismo movimiento; no lo registres otra vez.',
-          );
-        }
-      },
-    };
-    if (
-      accion.type === 'abono' &&
-      accion.targetId &&
-      this.store.tarjetasCrudas().some((c) => c.id === accion.targetId)
-    ) {
-      this.store.abonoDesdePlan.set({ ...plan, tarjetaId: accion.targetId });
-      this.store.inspect('card', accion.targetId);
-      this.store.cardPaymentMode.set(true);
-      return;
-    }
-    const targetId = (accion.targetId ?? this.inversionDeDestino()) || undefined;
-    const kind =
-      accion.type === 'compra'
-        ? 'expense'
-        : accion.type === 'abono'
-          ? 'debt-payment'
-          : accion.type === 'inversion'
-            ? 'investment-operation'
-            : '';
-    if (!kind || (accion.type !== 'compra' && !targetId)) return;
-    this.store.form.set({ kind, targetId, importeSugerido: accion.amount, ejecucionPlan: plan });
+    const tipo = this.tipo();
+    this.api.abrirFormulario(accion, this.inversionDeDestino(), async (movementId) => {
+      try {
+        await this.api.confirmar(tipo, accion.id, { movementId });
+        this.cerrarDetalle();
+      } catch {
+        this.cambiarMovimiento(movementId);
+        this.modo.set('vinculo');
+        this.mensaje.set(
+          'El movimiento sí se guardó. Revisa y vincula ese mismo movimiento; no lo registres otra vez.',
+        );
+      }
+    });
   }
   protected explicacionContable(accion: ApiAccionDelPlan): string {
-    const ruta = prepararRegistroDelPlan(accion.type, this.store.categories()).ruta;
+    const ruta = this.api.rutaDeRegistro(accion);
     if (ruta === 'expense')
       return 'La categoría se confirma en el formulario de Movimientos. Una compra con tarjeta afecta gasto y deuda; un gasto desde cuenta afecta gasto y caja.';
     if (ruta === 'pagoDeDeuda')

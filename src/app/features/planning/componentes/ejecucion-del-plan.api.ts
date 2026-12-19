@@ -1,6 +1,9 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { API_TRANSPORT, ApiRequestError } from '@core/http/api-http-client';
-import { AppStore, CAPABILITIES } from '@core/state';
+import { AppStore, CAPABILITIES, type RegistroDesdePlan } from '@core/state';
+import { I18nService } from '@core/i18n';
+import { toMovement } from '@core/modelo/mappers/movements.mapper';
+import { prepararRegistroDelPlan } from '../dominio/registro-de-ejecucion-del-plan';
 import { FinanceApiClient } from '@core/api';
 import { firstValueFrom } from 'rxjs';
 import type { TipoDeAccionDelPlan, AccionPrevistaDelPlan } from '../dominio/ejecucion-del-plan';
@@ -38,6 +41,7 @@ export class EjecucionDelPlanApi {
   private readonly transport = inject(API_TRANSPORT);
   private readonly api = inject(FinanceApiClient);
   private readonly store = inject(AppStore);
+  private readonly i18n = inject(I18nService);
   private readonly permisos = inject(CAPABILITIES);
   private readonly cache = signal<{
     organizacion: string;
@@ -120,6 +124,68 @@ export class EjecucionDelPlanApi {
 
   consultarMovimiento(id: string) {
     return firstValueFrom(this.api.movement(id));
+  }
+
+  inversionesEn(moneda: string | undefined) {
+    return this.store.data().investments.filter((inversion) => inversion.currency === moneda);
+  }
+
+  movimientosRecientes() {
+    return this.puedeLeerMovimientos() ? this.store.data().movements.slice(0, 60) : [];
+  }
+
+  async abrirMovimiento(id: string): Promise<void> {
+    if (!this.puedeLeerMovimientos()) return;
+    if (!this.store.movimiento(id)) {
+      const remoto = await this.consultarMovimiento(id);
+      this.store.recordarMovimientos([toMovement(this.i18n, this.store.kindCatalog(), remoto)]);
+    }
+    this.store.inspect('movement', id);
+  }
+
+  rutaDeRegistro(accion: ApiAccionDelPlan) {
+    return prepararRegistroDelPlan(accion.type, this.store.categories()).ruta;
+  }
+
+  abrirFormulario(
+    accion: ApiAccionDelPlan,
+    inversionDeDestino: string,
+    alGuardar: NonNullable<RegistroDesdePlan['alGuardar']>,
+  ): void {
+    const org = this.store.organization()?.id;
+    const usuario = this.store.user()?.id;
+    const plan: RegistroDesdePlan = {
+      clave: 'ejecucion-' + accion.id,
+      nombre: accion.name,
+      montoSugerido: accion.amount,
+      tipo: accion.type,
+      moneda: accion.currency,
+      categoria: this.store.categories().find((c) => c.id === accion.categoryId && c.isActive && c.type === 2)?.name,
+      alGuardar: async (movementId) => {
+        if (org === this.store.organization()?.id && usuario === this.store.user()?.id) await alGuardar(movementId);
+      },
+    };
+    if (
+      accion.type === 'abono' &&
+      accion.targetId &&
+      this.store.tarjetasCrudas().some((c) => c.id === accion.targetId)
+    ) {
+      this.store.abonoDesdePlan.set({ ...plan, tarjetaId: accion.targetId });
+      this.store.inspect('card', accion.targetId);
+      this.store.cardPaymentMode.set(true);
+      return;
+    }
+    const targetId = (accion.targetId ?? inversionDeDestino) || undefined;
+    const kind =
+      accion.type === 'compra'
+        ? 'expense'
+        : accion.type === 'abono'
+          ? 'debt-payment'
+          : accion.type === 'inversion'
+            ? 'investment-operation'
+            : '';
+    if (!kind || (accion.type !== 'compra' && !targetId)) return;
+    this.store.form.set({ kind, targetId, importeSugerido: accion.amount, ejecucionPlan: plan });
   }
 
   mensaje(error: unknown): string {

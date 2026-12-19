@@ -1,12 +1,9 @@
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { P } from '@core/modelo';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
-import { crearMovimientosDelPeriodo } from '@shared/historia';
 import { I18nService } from '@core/i18n';
-import { AppStore, CAPABILITIES } from '@core/state';
 import { ChartComponent, ChartThemeService, type ChartOption } from '@ui/chart';
 import {
   cierreDelMes,
@@ -259,9 +256,7 @@ export class SeguimientoDelPlanComponent {
   }
   protected readonly f = inject(PlanningFachada);
   protected readonly i18n = inject(I18nService);
-  private readonly store = inject(AppStore);
-  private readonly capacidades = inject(CAPABILITIES);
-  protected readonly puedeVerCalendario = computed(() => this.capacidades.allows(P.calendario.ver));
+  protected readonly puedeVerCalendario = this.f.puedeVerCalendario;
   protected readonly semanaElegida = linkedSignal(() => {
     const mes = this.mesId();
     return this.semanaInicial().startsWith(mes + '-') ? this.semanaInicial() : '';
@@ -271,12 +266,12 @@ export class SeguimientoDelPlanComponent {
   }
   private readonly tema = inject(ChartThemeService);
   protected readonly supuesto = linkedSignal<SupuestoDelPlan>(() => {
-    this.store.organization();
+    this.f.organizacionId();
     return 'ingresos';
   });
   protected readonly impacto = linkedSignal(() => (this.supuesto() === 'ingresos' ? 10 : 0));
   protected readonly nombre = linkedSignal(() => {
-    this.store.organization();
+    this.f.organizacionId();
     return '';
   });
   protected readonly fotoElegida = linkedSignal(() => this.f.fotosDelPlan().at(0)?.id ?? '');
@@ -320,7 +315,7 @@ export class SeguimientoDelPlanComponent {
     const meses = datos.map((m) => m.id);
     const puntos = (valores: readonly number[]) => puntosDelTiempo(meses, valores, this.mesId());
     return {
-      ...escalaTemporalDelPlan(meses, this.store.preferences().locale, tema.muted, tema.surface),
+      ...escalaTemporalDelPlan(meses, this.f.locale(), tema.muted, tema.surface),
       animation: false,
       color: [tema.muted, tema.accent],
       legend: { top: 0, textStyle: { color: tema.text } },
@@ -348,14 +343,14 @@ export class SeguimientoDelPlanComponent {
   protected capturar(): void {
     const nombre = this.nombre().trim().slice(0, 60);
     if (!nombre || this.f.fotosDelPlan().length >= 8) return;
-    const foto = fotoDelPlan(crypto.randomUUID(), nombre, this.f.hoy(), this.store.baseCurrency(), this.meses());
+    const foto = fotoDelPlan(crypto.randomUUID(), nombre, this.f.hoy(), this.f.monedaBase(), this.meses());
     this.f.fotosDelPlan.update((lista) => [foto, ...lista]);
     this.nombre.set('');
   }
   private readonly versionElegida = computed(() => this.f.fotosDelPlan().find((f) => f.id === this.fotoElegida()));
   private readonly rangoCerrado = computed(() => {
     const foto = this.versionElegida();
-    if (!this.activo() || !foto || foto.moneda !== this.store.baseCurrency()) return null;
+    if (!this.activo() || !foto || foto.moneda !== this.f.monedaBase()) return null;
     const hoy = this.f.hoy();
     const cerrados = foto.meses
       .map((x) => x.mes)
@@ -366,19 +361,14 @@ export class SeguimientoDelPlanComponent {
     const fin = new Date(Date.UTC(anio, mes, 0)).toISOString().slice(0, 10);
     return { start: cerrados[0] + '-01', end: fin };
   });
-  private readonly movimientosReales = crearMovimientosDelPeriodo(this.rangoCerrado);
+  private readonly movimientosReales = this.f.movimientosDelPeriodo(this.rangoCerrado);
   protected readonly historialIncompleto = computed(
     () => this.rangoCerrado() !== null && !this.movimientosReales.completos(),
   );
   protected readonly conciliado = computed(() => {
     const foto = this.versionElegida();
     if (!foto) return [];
-    const cuentas = new Set(
-      this.store
-        .data()
-        .accounts.filter((c) => c.type !== 'credit' && c.currency === foto.moneda)
-        .map((c) => c.id),
-    );
+    const cuentas = new Set(this.f.cuentasDeCaja(foto.moneda).map((c) => c.id));
     const rango = this.rangoCerrado();
     return conciliarFoto(
       foto,

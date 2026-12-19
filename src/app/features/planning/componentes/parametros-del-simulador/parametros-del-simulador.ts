@@ -2,7 +2,6 @@ import { Component, computed, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
-import { AppStore } from '@core/state';
 import { addMonthsToIso } from '@core/utils';
 import { I18nService } from '@core/i18n';
 import { DateFieldComponent } from '@ui/date-field';
@@ -10,7 +9,6 @@ import { FieldComponent } from '@ui/field';
 import { MontoInputDirective } from '@ui/monto-input';
 import { NumericInputDirective } from '@ui/numeric-input';
 import { UiSelectComponent } from '@ui/select';
-import { FuentesDeLiquidez } from '../../dominio/fuentes-de-liquidez';
 import { PlanningFachada } from '../../planning.fachada';
 import { DeudasDelPlanComponent } from '../deudas-del-plan/deudas-del-plan';
 import { EventosDelPlanComponent } from '../eventos-del-plan/eventos-del-plan';
@@ -40,11 +38,12 @@ export class ParametrosDelSimuladorComponent {
   readonly ultra = input(false);
   protected readonly f = inject(PlanningFachada);
   protected readonly i18n = inject(I18nService);
-  private readonly preferencias = inject(AppStore).preferences;
-  private readonly liquidez = inject(FuentesDeLiquidez, { optional: true });
+  private get liquidez() {
+    return this.ultra() ? this.f.liquidez : null;
+  }
   protected readonly opcionesDeInicio = computed(() => {
     const fecha = this.f.hoy().slice(0, 7) + '-01';
-    const formato = new Intl.DateTimeFormat(this.preferencias().locale, {
+    const formato = new Intl.DateTimeFormat(this.f.locale(), {
       month: 'long',
       year: 'numeric',
       timeZone: 'UTC',
@@ -67,7 +66,7 @@ export class ParametrosDelSimuladorComponent {
     if (!this.liquidez) return this.f.etiquetaDeMes(this.f.escenario().mesSinDeudas);
     const mes = this.liquidez.pagosDelObjetivo().mesSinDeudaPropuesta;
     if (!mes) return this.i18n.t('planning.sim.never');
-    return new Intl.DateTimeFormat(this.preferencias().locale, {
+    return new Intl.DateTimeFormat(this.f.locale(), {
       month: 'short',
       year: '2-digit',
       timeZone: 'UTC',

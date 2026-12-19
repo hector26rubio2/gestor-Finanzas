@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '@core/i18n';
-import { AppStore } from '@core/state';
 import { ChartComponent, ChartThemeService, type ChartOption } from '@ui/chart';
 import { UiSelectComponent } from '@ui/select';
 import {
@@ -71,7 +70,6 @@ export class CategoriasDelPlanComponent {
   );
   protected readonly fechaDestacada = computed(() => (this.rangoDelMes() ? cierreDelMes(this.mesId()) : null));
   private readonly f = inject(PlanningFachada);
-  private readonly store = inject(AppStore);
   private readonly tema = inject(ChartThemeService);
   protected readonly i18n = inject(I18nService);
   protected readonly titulo = computed(() => this.i18n.t('planning.sim.flow.gasto'));
@@ -98,7 +96,7 @@ export class CategoriasDelPlanComponent {
   );
   protected readonly grafica = computed<ChartOption>(() => {
     const seleccion = this.seleccion();
-    const locale = this.store.preferences().locale;
+    const locale = this.f.locale();
     const datos = this.datos();
     const indiceColor = new Map(datos.categorias.map(({ id }, i) => [id, i]));
     const visibles = seleccion ? datos.categorias.filter(({ id }) => id === seleccion) : datos.categorias.slice(0, 3);
@@ -136,7 +134,7 @@ export class CategoriasDelPlanComponent {
         renderMode: 'richText',
         valueFormatter: (valor: unknown) => {
           const monto = montoEnPunto(valor);
-          return monto === null ? '-' : this.store.money(monto);
+          return monto === null ? '-' : this.f.money(monto);
         },
       },
       yAxis: { type: 'value', axisLabel: { formatter: (valor: number) => this.f.compactMoney(valor) } },
@@ -148,7 +146,7 @@ export class CategoriasDelPlanComponent {
       tablaAlternativa: {
         concepto: this.titulo(),
         locale,
-        formato: (valor) => this.store.money(valor),
+        formato: (valor) => this.f.money(valor),
         filas: lineas.flatMap(({ name, data }) =>
           data.flatMap((valor, i) =>
             valor === null

@@ -15,18 +15,18 @@ import { MovementKind } from '@core/utils/movement-kinds';
 import { lineasPorCategoria, planDeAbonos, proyectar } from '@shared/proyecciones';
 import type { Deuda, Flujo } from '@shared/proyecciones';
 import { comprasPendientes, ordenDeAbono } from '@shared/tarjetas';
-import type { TarjetaDelReparto } from './simular-extractos-de-tarjeta';
-import { cuotasDeComprasVigentes } from './cuotas-de-tarjeta-del-plan';
-import { PlanningFachada } from '../planning.fachada';
-import { abonoParaFechaDelPlan, proyectarPagosDelPlan } from './proyeccion-de-pagos';
-import { distribuirBolsaMensual } from './bolsa-mensual';
-import { proyectarCdt, proyectarMetaDeAhorro } from './proyeccion-de-metas';
-import { mesDeCumplimiento, montoRestanteDelMes, proyectarLiquidez, type PartidaDeLiquidez } from './liquidez-del-plan';
+import type { TarjetaDelReparto } from '../dominio/simular-extractos-de-tarjeta';
+import { cuotasDeComprasVigentes } from '../dominio/cuotas-de-tarjeta-del-plan';
+import type { PlanningFachada } from '../planning.fachada';
+import { abonoParaFechaDelPlan, proyectarPagosDelPlan } from '../dominio/proyeccion-de-pagos';
+import { distribuirBolsaMensual } from '../dominio/bolsa-mensual';
+import { proyectarCdt, proyectarMetaDeAhorro } from '../dominio/proyeccion-de-metas';
+import { montoRestanteDelMes, proyectarLiquidez, type PartidaDeLiquidez } from '../dominio/liquidez-del-plan';
+import { partidasProgramadasDelPlan } from '../dominio/partidas-programadas-del-plan';
 
-import { prepararAccionesDelPlan } from './acciones-previstas-del-plan';
+import { prepararAccionesDelPlan } from '../dominio/acciones-previstas-del-plan';
 
 export class FuentesDeLiquidez {
-  private readonly f = inject(PlanningFachada);
   private readonly store = inject(AppStore);
   private readonly i18n = inject(I18nService);
   private readonly compromisos = inject(CompromisosService);
@@ -49,7 +49,7 @@ export class FuentesDeLiquidez {
     cargar: () => this.api.projectedCalendar(this.f.hoy(), addMonthsToIso(this.meses()[0] + '-01', this.cantidad)),
   });
 
-  constructor() {
+  constructor(private readonly f: PlanningFachada) {
     this.compromisos.solicitar(this.destruccion);
     this.calendario.solicitar(this.destruccion);
   }
@@ -83,7 +83,7 @@ export class FuentesDeLiquidez {
     });
   }
 
-  readonly patrimonio = this.f.valorInvertido;
+  readonly patrimonio = computed(() => this.f.valorInvertido());
   readonly cobrosSinFecha = computed(() =>
     this.f
       .obligaciones()
@@ -98,77 +98,19 @@ export class FuentesDeLiquidez {
       ),
   );
 
-  private readonly partidasDelCalendario = computed(() => {
-    const hoy = this.f.hoy();
-    const moneda = this.moneda();
-    const partidas = new Map<string, (PartidaDeLiquidez & { categoria?: string })[]>();
-    const agregar = (mes: string, partida: PartidaDeLiquidez & { categoria?: string }) => {
-      if (!this.meses().includes(mes) || !Number.isFinite(partida.monto) || partida.monto === 0) return;
-      partidas.set(mes, [...(partidas.get(mes) ?? []), partida]);
-    };
-    const obligaciones = new Map((this.compromisos.obligaciones.valor() ?? []).map((o) => [o.id, o]));
-    const pendientes = new Map(
-      [...obligaciones].map(([id, o]) => [
-        id,
-        Math.max(0, Number(o.totalOutstanding.amount) + Number(o.interestOutstanding?.amount ?? 0)),
-      ]),
-    );
-    for (const c of this.compromisos.todos()) {
-      if (c.tipo !== 'cuota-obligacion' || c.estado === 'pagado' || c.moneda !== moneda || c.monto == null) continue;
-      const o = obligaciones.get(c.origenId);
-      if (!o || o.status !== 1) continue;
-      const cobro = o.direction === OBLIGATION_DIRECTION.receivable;
-      if (cobro && c.fecha < hoy) continue;
-      const saldo = pendientes.get(o.id) ?? 0;
-      const monto = Math.max(0, Math.min(c.monto, saldo));
-      pendientes.set(o.id, saldo - monto);
-      agregar(mesDeCumplimiento(c.fecha, hoy), {
-        id: c.id,
-        nombre: c.titulo,
-        monto: cobro ? monto : -monto,
-        origen: cobro ? 'cobro' : 'credito',
-        fecha: c.fecha < hoy ? hoy : c.fecha,
-        fechaOrigen: c.fecha,
-      });
-    }
-    const recurrentes = new Map(this.f.recurrentesApi().map((r) => [r.id, r]));
-    const cuentas = new Map(this.store.data().accounts.map((c) => [c.id, c]));
-    const categorias = new Map(this.store.categories().map((c) => [c.id, c.name]));
-    const ids = new Set<string>();
-    for (const p of this.calendario.valor() ?? []) {
-      const r = recurrentes.get(p.recurrence.id);
-      if (
-        !r ||
-        r.isActive === false ||
-        p.amount.currency !== moneda ||
-        p.occurrence < hoy ||
-        r.kind !== 1 ||
-        r.materializedOccurrences.includes(p.occurrence)
-      )
-        continue;
-      const id = r.id + ':' + p.occurrence;
-      if (ids.has(id)) continue;
-      const entrada = r.movementTemplate === MovementKind.income;
-      if (!entrada && r.movementTemplate !== MovementKind.expense) continue;
-      const cuenta = cuentas.get(
-        (entrada ? (r.destinationAccount ?? r.sourceAccount) : (r.sourceAccount ?? r.destinationAccount)) ??
-          r.target['account'] ??
-          '',
-      );
-      if (!cuenta || cuenta.type === 'credit' || cuenta.currency !== moneda) continue;
-      ids.add(id);
-      const categoria = categorias.get(r.target['category'] ?? '') ?? r.target['categoryName'] ?? undefined;
-      agregar(p.occurrence.slice(0, 7), {
-        id,
-        monto: Number(p.amount.amount) * (entrada ? 1 : -1),
-        nombre: r.name,
-        origen: 'recurrente',
-        fecha: p.occurrence,
-        categoria,
-      });
-    }
-    return partidas;
-  });
+  private readonly partidasDelCalendario = computed(() =>
+    partidasProgramadasDelPlan({
+      hoy: this.f.hoy(),
+      moneda: this.moneda(),
+      meses: this.meses(),
+      obligaciones: this.compromisos.obligaciones.valor() ?? [],
+      compromisos: this.compromisos.todos(),
+      recurrentes: this.f.recurrentesApi(),
+      cuentas: this.store.data().accounts,
+      categorias: this.store.categories(),
+      ocurrencias: this.calendario.valor() ?? [],
+    }),
+  );
 
   private readonly cuentasBase = computed(() => this.store.data().accounts.filter((c) => c.currency === this.moneda()));
   private readonly efectivoHistorico = computed(() => {

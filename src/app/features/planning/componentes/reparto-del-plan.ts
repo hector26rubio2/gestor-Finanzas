@@ -2,7 +2,6 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { FormsModule } from '@angular/forms';
 import { claveDeConcepto, type CardBucket } from '@core/api';
 import { I18nService } from '@core/i18n';
-import { AppStore } from '@core/state';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { ChartComponent, ChartThemeService, type ChartOption } from '@ui/chart';
@@ -370,20 +369,17 @@ export class RepartoDelPlanComponent {
   protected readonly Math = Math;
   protected readonly f = inject(PlanningFachada);
   protected readonly i18n = inject(I18nService);
-  private readonly store = inject(AppStore);
   private readonly tema = inject(ChartThemeService);
   protected readonly borrador = this.f.borradorReparto;
   protected readonly metas = this.f.metasReparto;
-  private readonly cuentasDisponibles = computed(() =>
-    this.store.data().accounts.filter((c) => c.type !== 'credit' && c.currency === this.store.baseCurrency()),
-  );
+  private readonly cuentasDisponibles = computed(() => this.f.cuentasDeCaja());
   protected readonly cuentas = computed(() => [
     { value: '', label: this.t('none') },
     ...this.cuentasDisponibles().map((c) => ({ value: c.id, label: c.name })),
   ]);
   protected readonly saldoEnOrigen = computed(() => {
     const cuenta = this.cuentasDisponibles().find((c) => c.id === this.borrador().cuenta);
-    return cuenta ? Math.max(0, this.store.balance(cuenta)) : 0;
+    return cuenta ? Math.max(0, this.f.saldoDeCuenta(cuenta)) : 0;
   });
   protected readonly bolsa = computed(() => {
     const b = this.borrador();
@@ -437,9 +433,10 @@ export class RepartoDelPlanComponent {
     ...this.bimoneda().map((t) => ({ value: t.id, label: t.nombre + ' · ' + t.moneda })),
   ]);
   private readonly extractoElegido = computed(() => this.bimoneda().find((t) => t.id === this.borrador().extracto));
-  private readonly cuentasBimoneda = computed(() =>
-    this.store.data().accounts.filter((c) => c.type !== 'credit' && c.currency === this.extractoElegido()?.moneda),
-  );
+  private readonly cuentasBimoneda = computed(() => {
+    const moneda = this.extractoElegido()?.moneda;
+    return moneda ? this.f.cuentasDeCaja(moneda) : [];
+  });
   protected readonly origenesBimoneda = computed(() => [
     { value: '', label: this.t('none') },
     ...this.cuentasBimoneda().map((c) => ({ value: c.id, label: c.name })),
@@ -457,13 +454,13 @@ export class RepartoDelPlanComponent {
       this.meses().map((m) => m.id),
       this.mesElegido(),
       borrador.abonoBimoneda,
-      cuenta ? { moneda: cuenta.currency, disponible: this.store.balance(cuenta) } : undefined,
+      cuenta ? { moneda: cuenta.currency, disponible: this.f.saldoDeCuenta(cuenta) } : undefined,
     );
   });
   protected enMoneda(monto: number): string {
-    return new Intl.NumberFormat(this.store.preferences().locale, {
+    return new Intl.NumberFormat(this.f.locale(), {
       style: 'currency',
-      currency: this.extractoElegido()?.moneda ?? this.store.baseCurrency(),
+      currency: this.extractoElegido()?.moneda ?? this.f.monedaBase(),
       currencyDisplay: 'code',
     }).format(monto);
   }
@@ -475,7 +472,7 @@ export class RepartoDelPlanComponent {
     const meses = this.meses().map((m) => m.id);
     const puntos = (valores: readonly number[]) => puntosDelTiempo(meses, valores, this.mesId());
     return {
-      ...escalaTemporalDelPlan(meses, this.store.preferences().locale, tema.muted, tema.surface),
+      ...escalaTemporalDelPlan(meses, this.f.locale(), tema.muted, tema.surface),
       animation: false,
       color: [tema.muted, tema.accent, tema.danger, tema.line],
       grid: { top: 38, left: 12, right: 12, bottom: 36, containLabel: true },

@@ -1,14 +1,12 @@
 import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SeguimientoDeEjecucionComponent } from '../../../componentes/seguimiento-de-ejecucion';
-import { EjecucionDelPlanApi, type ObjetivoDeEjecucion } from '../../../componentes/ejecucion-del-plan.api';
-import { BorradorEntreVistasServicio } from '../../../borrador-entre-vistas';
+import type { ObjetivoDeEjecucion } from '../../../componentes/ejecucion-del-plan.api';
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
 import { CentroDePlanificacionComponent } from '../../../componentes/centro-de-planificacion';
 import { SeccionDelPlanComponent } from '../../../componentes/seccion-del-plan/seccion-del-plan';
-import { FuentesDeLiquidez } from '../../../dominio/fuentes-de-liquidez';
 import { estadoConCierreAutomatico } from '../../../dominio/historial-del-plan';
 import { PlanningFachada } from '../../../planning.fachada';
 import { MetasDelPlanComponent } from '../../../componentes/metas-del-plan/metas-del-plan';
@@ -19,7 +17,6 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
 
 @Component({
   selector: 'app-planning-ultra',
-  providers: [{ provide: FuentesDeLiquidez, useFactory: () => new FuentesDeLiquidez() }],
   imports: [
     HlmButton,
     SeguimientoDeEjecucionComponent,
@@ -144,13 +141,13 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
 })
 export class PlanningUltraComponent {
   protected readonly f = inject(PlanningFachada);
-  private readonly borradorEntreVistas = inject(BorradorEntreVistasServicio);
+  private readonly borradorEntreVistas = this.f.borradorEntreVistas;
   private readonly selector = viewChild(SelectorDeObjetivoComponent);
   private readonly params = toSignal(inject(ActivatedRoute).queryParamMap);
   protected readonly desdeCalendario = computed(() => this.params()?.get('seguimiento') === 'ejecucion');
   private readonly centro = viewChild(CentroDePlanificacionComponent);
   private readonly seguimiento = viewChild(SeguimientoDeEjecucionComponent);
-  protected readonly ejecucionApi = inject(EjecucionDelPlanApi);
+  protected readonly ejecucionApi = this.f.ejecucion;
   protected readonly objetivoDeEjecucion = computed(() => this.f.tipoDePlan() as ObjetivoDeEjecucion);
   protected readonly planGuardado = computed(() => this.selector()?.planPropioGuardado() ?? '');
   protected readonly retorno = signal(this.borradorEntreVistas.recuperar());
@@ -177,7 +174,7 @@ export class PlanningUltraComponent {
     });
   }
   protected readonly i18n = inject(I18nService);
-  private readonly fuente = inject(FuentesDeLiquidez);
+  private readonly fuente = this.f.liquidez;
   protected readonly estado = computed(() => {
     const estado = this.f.estado();
     if (!this.f.visiblePlanningTabs().length || this.fuente.cargando() || this.fuente.fuentesIncompletas())

@@ -7,11 +7,17 @@ import { crearMovimientosDelPeriodo } from '@shared/historia';
 import { I18nService } from '@core/i18n';
 import { addDaysToIso, addMonthsToIso, sumBy } from '@core/utils';
 import { cuotaFija, enPorcentaje } from '@core/utils/tasas';
-import { borradorInicialDelReparto, metasInicialesDelReparto } from './bolsa-mensual';
-import { abonoParaFecha, plazoDelObjetivo } from './objetivo-de-deudas';
-import type { FotoDelPlan } from './historial-del-plan';
+import { borradorInicialDelReparto, metasInicialesDelReparto } from '../dominio/bolsa-mensual';
+import { abonoParaFecha, plazoDelObjetivo } from '../dominio/objetivo-de-deudas';
+import type { FotoDelPlan } from '../dominio/historial-del-plan';
 import { FuentesDelSimulador } from './simulador-fuentes';
-import { AjusteDeDeuda, EventoDelEscenario, aplicarEstado, leerEstado, serializarEstado } from './simulador-estado';
+import {
+  AjusteDeDeuda,
+  EventoDelEscenario,
+  aplicarEstado,
+  leerEstado,
+  serializarEstado,
+} from '../dominio/simulador-estado';
 import {
   type Deuda,
   type Palanca,
@@ -38,7 +44,7 @@ import {
   tasaPromedioDeInversiones,
 } from '@shared/proyecciones';
 
-export type { AjusteDeDeuda, EventoDelEscenario } from './simulador-estado';
+export type { AjusteDeDeuda, EventoDelEscenario } from '../dominio/simulador-estado';
 
 const ID_DE_LA_COMPRA = 'compra:simulada';
 const RENDIMIENTO_SUPUESTO = 8;

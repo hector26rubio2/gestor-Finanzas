@@ -6,7 +6,6 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { FieldComponent } from '@ui/field';
 import { addMonthsToIso } from '@core/utils';
-import { AppStore } from '@core/state';
 import type { EventoDelEscenario } from '../../dominio/simulador-estado';
 import { UiSelectComponent } from '@ui/select';
 import { PlanningFachada } from '../../planning.fachada';
@@ -30,7 +29,6 @@ import { NumericInputDirective } from '@ui/numeric-input';
 export class EventosDelPlanComponent {
   protected readonly f = inject(PlanningFachada);
   protected readonly i18n = this.f.i18n;
-  private readonly store = inject(AppStore);
   private readonly meses = computed(() => {
     const desde = this.f.hoy().slice(0, 7) + '-01';
     return Array.from({ length: 360 }, (_, i) => addMonthsToIso(desde, i).slice(0, 7)).filter(
@@ -48,7 +46,7 @@ export class EventosDelPlanComponent {
   }
   protected opcionesDeMes(evento: EventoDelEscenario): UiOption[] {
     const anio = this.fechaDeEvento(evento).slice(0, 4);
-    const f = new Intl.DateTimeFormat(this.store.preferences().locale, { month: 'long', timeZone: 'UTC' });
+    const f = new Intl.DateTimeFormat(this.f.locale(), { month: 'long', timeZone: 'UTC' });
     return this.meses()
       .filter((m) => m.startsWith(anio + '-'))
       .map((value) => ({ value, label: f.format(new Date(value + '-01T00:00:00Z')) }));
@@ -65,7 +63,7 @@ export class EventosDelPlanComponent {
     return !!evento.mesCalendario && !this.meses().includes(evento.mesCalendario);
   }
   protected fechaCompleta(evento: EventoDelEscenario): string {
-    return new Intl.DateTimeFormat(this.store.preferences().locale, {
+    return new Intl.DateTimeFormat(this.f.locale(), {
       month: 'long',
       year: 'numeric',
       timeZone: 'UTC',
