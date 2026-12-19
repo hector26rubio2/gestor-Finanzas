@@ -35,6 +35,7 @@ async function abrir(inspector: { type: 'day' | 'movement'; id: string }, movimi
   montado.cambios();
   await montado.estable();
   montado.cambios();
+  return montado;
 }
 
 describe('detalle rediseñado', () => {
@@ -84,5 +85,21 @@ describe('detalle rediseñado', () => {
     expect(etiquetas.join('|')).not.toMatch(/Cuotas|Recurrencia|Préstamo/);
     expect(document.body.querySelector('[data-tour="detalle-datos"]')?.textContent).toMatch(/5 de octubre de 2026/);
     expect(document.body.querySelector('[data-slot="acciones-del-detalle"]')?.className).toContain('sticky');
+  });
+
+  it('permite volver al día del calendario cuando el movimiento se abrió desde ese día', async () => {
+    const montado = await abrir({ type: 'movement', id: 'm1' }, [movimiento('m1', 'Supermercado')]);
+    montado.store.calendarReturnDate.set('2026-10-05');
+    montado.cambios();
+
+    const botones = document.body.querySelectorAll<HTMLButtonElement>('app-inspector-ficha-movimiento button');
+    const volver = [...botones].find((boton) => boton.textContent?.includes('Volver a movimientos del día'));
+    expect(volver).toBeDefined();
+    volver!.click();
+    montado.cambios();
+    await montado.estable();
+    montado.cambios();
+    expect(montado.store.inspector()).toMatchObject({ type: 'day', id: '2026-10-05' });
+    expect(document.body.querySelector('[data-slot="movimientos-del-dia"] li')?.textContent).toContain('Supermercado');
   });
 });

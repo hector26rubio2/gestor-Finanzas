@@ -1,0 +1,11 @@
+@if (!f.cardPaymentMode()) {
+<app-inspector-ficha-generica />
+} @if (f.selectedMovement()?.desglose?.length) {
+<app-inspector-desglose />
+}
+<app-inspector-acciones />
+@if (f.calendarReturnDate()) {
+<button hlmBtn variant="outline" size="sm" class="mt-3 self-start" (click)="f.returnToCalendarDay()">
+  {{ f.i18n.t('workspace.dayMovements.backLink') }}
+</button>
+}

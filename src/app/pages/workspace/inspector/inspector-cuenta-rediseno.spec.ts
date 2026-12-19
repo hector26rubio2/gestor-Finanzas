@@ -223,4 +223,25 @@ describe('detalle de cuenta rediseñado', () => {
     expect(pop?.getAttribute('aria-label')).toBe('Desglose en dólares');
     expect(pop?.textContent).toContain('USD');
   });
+
+  it.each([true, false])('respeta el acceso al abono de tarjeta en modo pago (%s)', async (autorizado) => {
+    const tarjeta = await abrir(
+      'ultra',
+      { ...AHORROS, id: 'tarjeta', type: 'credit' },
+      'card',
+      autorizado ? [P.movimientos.pagos.crear] : [],
+    );
+    expect(hoja()?.querySelector('[data-slot="inspector-cuenta-ultra"]')).not.toBeNull();
+
+    tarjeta.store.cardPaymentMode.set(true);
+    tarjeta.cambios();
+    await tarjeta.estable();
+    tarjeta.cambios();
+    expect(hoja()?.querySelector('[data-slot="inspector-cuenta-ultra"]')).toBeNull();
+    expect(!!hoja()?.querySelector('[data-tour="abono-monto"]')).toBe(autorizado);
+
+    tarjeta.store.cardPaymentMode.set(false);
+    tarjeta.cambios();
+    expect(hoja()?.querySelector('[data-slot="inspector-cuenta-ultra"]')).not.toBeNull();
+  });
 });

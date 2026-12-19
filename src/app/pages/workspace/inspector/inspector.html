@@ -37,20 +37,13 @@
     >
       {{ f.i18n.t('workspace.inspector.backTo', { name: cuenta.name }) }}
     </button>
-    } @if (personaEnUltra() && f.tipo() === 'person' && f.selectedPerson(); as personaUltra) {
-    <app-inspector-persona-ultra [persona]="personaUltra" />
-    } @else if (cuentaEnUltra() && f.isAccountInspector() && !f.cardPaymentMode() && f.selectedAccount(); as
-    cuentaUltra) {
-    <div data-slot="inspector-cuenta-ultra" class="grid min-w-0 content-start gap-5">
-      <app-inspector-ficha-cuenta [a]="cuentaUltra" [distribucionUltra]="true" />
-      <div class="min-w-0 rounded-card border border-border bg-card px-4 py-2">
-        <app-inspector-recientes [a]="cuentaUltra" />
-      </div>
-      <app-inspector-acciones [movimientosDeCuenta]="true" />
-    </div>
-    } @else { @if (!f.cardPaymentMode()) { @if (f.isAccountInspector() && f.selectedAccount(); as a) {
-    <app-inspector-ficha-cuenta [a]="a" />
-    } @else if (f.inversionEnUltra()) {
+    } @if (f.tipo() === 'person') {
+    <app-inspector-ficha-persona [ultra]="personaEnUltra()" />
+    } @else if (f.isAccountInspector()) {
+    <app-inspector-panel-cuenta [ultra]="cuentaEnUltra()" />
+    } @else if (f.tipo() === 'movement') {
+    <app-inspector-ficha-movimiento />
+    } @else { @if (!f.cardPaymentMode()) { @if (f.inversionEnUltra()) {
     <details class="group min-w-0 rounded-card border border-border bg-card" data-slot="inversion-informacion-general">
       <summary
         class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-3 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
@@ -66,9 +59,7 @@
     </details>
     } @else if (!f.inversionEnMovil()) {
     <app-inspector-ficha-generica />
-    } } @if (f.isAccountInspector() && !f.cardPaymentMode() && f.selectedAccount(); as a) {
-    <app-inspector-recientes [a]="a" />
-    } @if (f.inversionEnMovil() && f.selectedInvestment(); as inversion) {
+    } } @if (f.inversionEnMovil() && f.selectedInvestment(); as inversion) {
     <fin-inspector-inversion-movil
       [inversion]="inversion"
       [datos]="f.datosDeInversionMovil()"
@@ -83,20 +74,10 @@
     />
     } @else if (f.tipo() === 'investment') {
     <app-inspector-historial-inversion />
-    } @if (f.tipo() === 'person') {
-    <app-inspector-historial-persona />
-    } @if (f.tipo() === 'movement' && f.selectedMovement()?.desglose?.length) {
-    <app-inspector-desglose />
     }
     <app-inspector-acciones />
     @if (f.tipo() === 'day') {
     <app-inspector-dia />
-    } @if (f.tipo() === 'movement' && f.calendarReturnDate()) {
-    <button hlmBtn variant="outline" size="sm" class="mt-3 self-start" (click)="f.returnToCalendarDay()">
-      {{ f.i18n.t('workspace.dayMovements.backLink') }}
-    </button>
-    } @if (f.tipo() === 'card' && f.cardPaymentMode() && f.can(f.P.movimientos.pagos.crear)) {
-    <app-inspector-abono />
     } }
   </section></ng-template
 >

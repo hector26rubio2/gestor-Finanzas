@@ -31,6 +31,35 @@ function prestamo(id: string, nombre: string, persona: string): ApiObligation {
 describe('inspector de Personas ultrawide', () => {
   afterEach(() => document.body.querySelectorAll('.cdk-overlay-container *').forEach((n) => n.remove()));
 
+  it('mantiene la ficha normal al salir del modo ultrawide y la recupera al volver', async () => {
+    const prueba = pruebaRender(InspectorComponent, {
+      session: sesionDe().conCapacidad(P.personas.editar),
+      data: { people: [{ id: 'laura', name: 'Laura', owed: 0, owing: 0 }] },
+      providers: [provideRouter([{ path: '**', children: [] }]) as unknown as Provider],
+    });
+    prueba.store.inspect('person', 'laura');
+    const asentar = async (ultra: boolean) => {
+      prueba.fixture.componentRef.setInput('personaEnUltra', ultra);
+      prueba.cambios();
+      await prueba.estable();
+      prueba.cambios();
+    };
+
+    await asentar(true);
+    expect(document.body.querySelector('[data-slot=inspector-persona-ultra]')).not.toBeNull();
+
+    await asentar(false);
+    expect(document.body.querySelector('[data-slot=inspector-persona-ultra]')).toBeNull();
+    const ficha = document.body.querySelector('app-inspector-ficha-persona');
+    expect(ficha?.querySelector('app-inspector-ficha-generica')?.textContent).toContain('Laura');
+    expect(ficha?.querySelector('app-inspector-historial-persona')).not.toBeNull();
+    expect(ficha?.querySelector('app-inspector-acciones button')).not.toBeNull();
+
+    await asentar(true);
+    expect(document.body.querySelector('[data-slot=inspector-persona-ultra]')).not.toBeNull();
+    expect(document.body.querySelector('app-inspector-ficha-persona app-inspector-ficha-generica')).toBeNull();
+  });
+
   it('abre un movimiento prellenado con la contraparte y el sentido, sin guardar', async () => {
     const prueba = pruebaRender(InspectorComponent, {
       session: sesionDe().conCapacidad(

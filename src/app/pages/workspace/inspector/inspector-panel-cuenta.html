@@ -1,0 +1,20 @@
+@if (f.cardPaymentMode()) {
+<app-inspector-acciones />
+@if (f.tipo() === 'card' && f.can(f.P.movimientos.pagos.crear)) {
+<app-inspector-abono />
+} } @else if (f.selectedAccount(); as cuenta) { @if (ultra()) {
+<div data-slot="inspector-cuenta-ultra" class="grid min-w-0 content-start gap-5">
+  <app-inspector-ficha-cuenta [a]="cuenta" [distribucionUltra]="true" />
+  <div class="min-w-0 rounded-card border border-border bg-card px-4 py-2">
+    <app-inspector-recientes [a]="cuenta" />
+  </div>
+  <app-inspector-acciones [movimientosDeCuenta]="true" />
+</div>
+} @else {
+<app-inspector-ficha-cuenta [a]="cuenta" />
+<app-inspector-recientes [a]="cuenta" />
+<app-inspector-acciones />
+} } @else {
+<app-inspector-ficha-generica />
+<app-inspector-acciones />
+}

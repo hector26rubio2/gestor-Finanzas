@@ -1,0 +1,8 @@
+@if (personaUltra(); as persona) {
+<app-inspector-persona-ultra [persona]="persona" />
+} @else { @if (mostrarDatos()) {
+<app-inspector-ficha-generica />
+}
+<app-inspector-historial-persona />
+<app-inspector-acciones />
+}
