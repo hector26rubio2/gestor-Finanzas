@@ -2,7 +2,6 @@ import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SeguimientoDeEjecucionComponent } from '../../../componentes/seguimiento-de-ejecucion';
 import { EjecucionDelPlanApi, type ObjetivoDeEjecucion } from '../../../componentes/ejecucion-del-plan.api';
-import { prepararAccionesDelPlan } from '../../../dominio/acciones-previstas-del-plan';
 import { BorradorEntreVistasServicio } from '../../../borrador-entre-vistas';
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -191,25 +190,6 @@ export class PlanningUltraComponent {
       this.i18n.t('planning.health.autoVersion', { month: this.f.hoy().slice(0, 7) }),
     );
   });
-  protected readonly accionesPrevistas = computed(() => {
-    const tipo = this.objetivoDeEjecucion();
-    const ahorro = tipo === 'plan.compras' || tipo === 'plan.vacaciones' ? this.fuente.objetivoDeAhorro() : null;
-    const cdt = tipo === 'plan.inversiones' ? this.fuente.objetivoDeCdt() : null;
-    return prepararAccionesDelPlan({
-      planId: this.planGuardado(),
-      moneda: this.fuente.moneda(),
-      hoy: this.f.hoy(),
-      pagos: tipo === 'plan.deudas' ? this.fuente.pagosDelObjetivo().meses : undefined,
-      meta: ahorro
-        ? {
-            nombre: tipo === 'plan.compras' ? this.f.compraNombre() || 'Compra planificada' : 'Vacaciones',
-            puntos: ahorro.puntos,
-          }
-        : undefined,
-      cdt: cdt
-        ? { nombre: 'Constituir CDT', puntos: cdt.puntos.map((p) => ({ id: p.id, constitucion: p.aporte })) }
-        : undefined,
-    });
-  });
+  protected readonly accionesPrevistas = computed(() => this.fuente.accionesPublicables(this.planGuardado()));
   protected readonly panel = signal(true);
 }

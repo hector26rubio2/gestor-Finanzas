@@ -23,6 +23,8 @@ import { distribuirBolsaMensual } from './bolsa-mensual';
 import { proyectarCdt, proyectarMetaDeAhorro } from './proyeccion-de-metas';
 import { mesDeCumplimiento, montoRestanteDelMes, proyectarLiquidez, type PartidaDeLiquidez } from './liquidez-del-plan';
 
+import { prepararAccionesDelPlan } from './acciones-previstas-del-plan';
+
 export class FuentesDeLiquidez {
   private readonly f = inject(PlanningFachada);
   private readonly store = inject(AppStore);
@@ -604,6 +606,27 @@ export class FuentesDeLiquidez {
     const caja = this.mesesAntesDeObjetivo().map((m) => ({ id: m.id, flujo: m.flujoPropuesto }));
     return proyectarCdt(this.disponible(), caja, comoCdt);
   });
+
+  accionesPublicables(planId: string) {
+    const tipo = this.f.tipoDePlan();
+    const ahorro = tipo === 'plan.compras' || tipo === 'plan.vacaciones' ? this.objetivoDeAhorro() : null;
+    const cdt = tipo === 'plan.inversiones' ? this.objetivoDeCdt() : null;
+    return prepararAccionesDelPlan({
+      planId,
+      moneda: this.moneda(),
+      hoy: this.f.hoy(),
+      pagos: tipo === 'plan.deudas' ? this.pagosDelObjetivo().meses : undefined,
+      meta: ahorro
+        ? {
+            nombre: tipo === 'plan.compras' ? this.f.compraNombre() || 'Compra planificada' : 'Vacaciones',
+            puntos: ahorro.puntos,
+          }
+        : undefined,
+      cdt: cdt
+        ? { nombre: 'Constituir CDT', puntos: cdt.puntos.map((p) => ({ id: p.id, constitucion: p.aporte })) }
+        : undefined,
+    });
+  }
 
   private hoyParaMetas(): string {
     return this.meses()[0] + '-01';
