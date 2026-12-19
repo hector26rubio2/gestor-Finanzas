@@ -205,16 +205,19 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
       data-slot="resumen-reparto"
     >
       <div>
-        <span class="text-muted-foreground">{{ t('cash') }}</span
-        ><strong class="block tabular-nums">{{ f.money(mes()?.caja ?? 0) }}</strong>
+        <span class="text-muted-foreground">{{ t('cash') }}</span><strong class="block tabular-nums">{{
+          f.money(mes()?.caja ?? 0)
+        }}</strong>
       </div>
       <div>
-        <span class="text-muted-foreground">{{ t('reserved') }}</span
-        ><strong class="block tabular-nums">{{ f.money(mes()?.reservado ?? 0) }}</strong>
+        <span class="text-muted-foreground">{{ t('reserved') }}</span><strong class="block tabular-nums">{{
+          f.money(mes()?.reservado ?? 0)
+        }}</strong>
       </div>
       <div>
-        <span class="text-muted-foreground">{{ t('left') }}</span
-        ><strong class="block tabular-nums">{{ f.money(mes()?.noAsignado ?? 0) }}</strong>
+        <span class="text-muted-foreground">{{ t('left') }}</span><strong class="block tabular-nums">{{
+          f.money(mes()?.noAsignado ?? 0)
+        }}</strong>
       </div>
     </div>
     @if (mes(); as m) {
