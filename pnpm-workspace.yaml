@@ -4,9 +4,3 @@ allowBuilds:
   lmdb: false
   msgpackr-extract: false
   nx: false
-
-overrides:
-  'zod@>=4.0.0 <4.6.6': 4.6.6
-  'minimatch@>=11.0.0 <11.0.10': 11.0.10
-  'css-what@>=8.0.0 <8.1.0': 8.1.0
-  'semver@>=7.0.0 <7.8.6': 7.8.6
