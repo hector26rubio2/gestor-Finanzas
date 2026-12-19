@@ -228,7 +228,7 @@
   margin-block: 0.45rem;
   padding: 0.45rem 0.7rem 0.55rem;
   border: 1px solid var(--line);
-  border-radius: 0.65rem;
+  border-radius: calc(var(--radius) * 0.75);
 }
 .grupo-grafica h3 {
   font-size: 0.875rem;
@@ -242,7 +242,7 @@
 }
 .medidor-previo {
   height: 0.42rem;
-  border-radius: 1rem;
+  border-radius: calc(var(--radius) * 1.125);
   background: color-mix(in srgb, var(--text) 12%, var(--surface));
   overflow: hidden;
 }
@@ -302,7 +302,7 @@
   place-items: center;
   width: 1.55rem;
   height: 1.55rem;
-  border-radius: 0.45rem;
+  border-radius: calc(var(--radius) * 0.5);
   border: 1px solid var(--line);
 }
 .contenido-movimiento-previo {
@@ -474,7 +474,7 @@
 .flujo-previo li {
   padding: 0.5rem 0.6rem;
   border: 1px solid var(--line);
-  border-radius: 0.55rem;
+  border-radius: calc(var(--radius) * 0.625);
 }
 .encabezado-flujo {
   display: flex;
@@ -537,7 +537,7 @@
 .metricas-del-nodo div {
   padding: 0.45rem;
   border: 1px solid var(--line);
-  border-radius: 0.5rem;
+  border-radius: calc(var(--radius) * 0.5625);
 }
 .metricas-del-nodo dt {
   color: var(--muted);
@@ -551,7 +551,7 @@
 
 .desglose-del-nodo {
   border: 1px solid var(--line);
-  border-radius: 0.55rem;
+  border-radius: calc(var(--radius) * 0.625);
   padding: 0.45rem 0.55rem;
   margin-block-start: 0.15rem;
 }

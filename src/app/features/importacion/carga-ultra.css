@@ -108,7 +108,7 @@
 
 :host([data-dispositivo='ultra']) .totales-previa strong {
   padding: 0.35rem 0.5rem;
-  border-radius: 0.5rem;
+  border-radius: calc(var(--radius) * 0.5625);
   border: 1px solid var(--line);
 }
 
