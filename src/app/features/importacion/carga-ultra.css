@@ -206,6 +206,12 @@
   padding-inline: 0.32rem;
   font-size: 0.76rem;
 }
+/* El SVG no debe reservar espacio de línea dentro del icono recortado. */
+:host([data-dispositivo='ultra']) :is(.modos-compactos, .acciones-preparacion) button fin-icon ::ng-deep ng-icon {
+  display: flex;
+  align-items: center;
+  line-height: 1;
+}
 :host([data-dispositivo='ultra']) .archivo-compacto {
   display: flex;
   align-items: center;
