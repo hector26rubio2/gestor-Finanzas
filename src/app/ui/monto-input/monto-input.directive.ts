@@ -68,6 +68,7 @@ function canonicoDePegado(texto: string, separadores: Separadores): string | nul
     inputmode: 'decimal',
     autocomplete: 'off',
     '(keydown)': 'onKeydown($event)',
+    '(beforeinput)': 'onBeforeInput($event)',
     '(input)': 'onInput()',
     '(paste)': 'onPaste($event)',
     '(blur)': 'onBlur()',
@@ -107,7 +108,8 @@ export class MontoInputDirective implements ControlValueAccessor, Validator {
 
   writeValue(valor: number | string | null): void {
     const numero = valor === null || valor === undefined || valor === '' ? null : Number(valor);
-    this.valor = numero !== null && Number.isFinite(numero) ? numero : null;
+    this.valor =
+      numero !== null && Number.isFinite(numero) ? (this.sinNegativos() && numero < 0 ? this.minimo()! : numero) : null;
     this.campo.value = this.valor === null ? '' : this.formatear(String(this.valor));
   }
 
@@ -142,8 +144,20 @@ export class MontoInputDirective implements ControlValueAccessor, Validator {
     if ((event.key === '.' || event.key === ',') && this.permiteDecimales) this.reemplazarSeleccion('.');
   }
 
+  private sinNegativos(): boolean {
+    return (this.minimo() ?? -1) >= 0;
+  }
+
+  onBeforeInput(event: InputEvent): void {
+    if (this.sinNegativos() && event.data && /[-\u2212]/.test(event.data)) event.preventDefault();
+  }
+
   onInput(): void {
     const texto = this.campo.value;
+    if (this.sinNegativos() && /[-\u2212]/.test(texto)) {
+      this.mostrar(this.canonicoActual(), null);
+      return;
+    }
     const caret = this.campo.selectionStart ?? texto.length;
     this.mostrar(this.canonico(texto), this.significativos(texto.slice(0, caret)));
   }

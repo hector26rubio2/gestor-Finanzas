@@ -236,6 +236,33 @@ describe('escenarios de planificación', () => {
     expect(todas.map((d) => d.id)).toEqual(['obligacion:o1']);
   });
 
+  it('usa los 240 meses guardados en una hipoteca sin fecha final explicita', () => {
+    const [hipoteca] = deudasDeObligaciones(
+      [
+        {
+          id: 'hipoteca',
+          counterparty: { id: 'banco', name: 'Banco' },
+          direction: 2 as const,
+          currency: 'COP',
+          openedOn: '2026-12-18',
+          dueOn: null,
+          description: null,
+          status: 1,
+          totalOutstanding: { amount: '70000000', currency: 'COP' },
+          terms: { product: 2, monthlyRate: 0.009, termMonths: 240, cardMode: null },
+          interestPolicies: [{ effectiveFrom: '2026-12-18', policy: { kind: 1, period: 2, rate: { rate: '0.009' } } }],
+        },
+      ],
+      '2026-12-18',
+    );
+    expect(hipoteca).toMatchObject({ saldo: 70_000_000, cuotas: 240, desdeMes: 1, saldoDesdeInicio: true });
+    const flujo = { ingresoMensual: 0, gastoMensual: 0, recorteDeGasto: 0, metaDeAhorro: 0 };
+    const abonos = planDeAbonos([hipoteca], flujo, 241, 1_000, 'tasa');
+    const conAbonos = proyectar([hipoteca], abonos, flujo, 241);
+    expect(conAbonos.saldoTotal[11]).toBeGreaterThan(0);
+    expect(conAbonos.mesSinDeudas).toBeGreaterThan(200);
+  });
+
   it('respeta el mes del primer vencimiento y la cuota pactada de un abono a capital', () => {
     const dinero = (amount: string) => ({ amount, currency: 'COP' });
     const credito = {

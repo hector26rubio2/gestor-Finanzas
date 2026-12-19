@@ -1,0 +1,252 @@
+@if (deuda(); as d) {
+<button hlmBtn variant="outline" size="sm" type="button" class="w-fit" (click)="volver()">
+  {{ f.i18n.t('workspace.inspector.backTo', { name: persona().name }) }}
+</button>
+<section class="grid min-w-0 gap-3 rounded-card border border-border bg-card p-4" data-slot="prestamo-de-persona">
+  <header>
+    <p class="text-xs text-muted-foreground">{{ direccion(d) }}</p>
+    <h3 class="text-lg font-semibold [overflow-wrap:anywhere]">{{ nombre(d) }}</h3>
+  </header>
+  <dl class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 text-sm">
+    <dt>{{ f.i18n.t('people.debts.column.pending') }}</dt>
+    <dd class="text-end font-bold tabular-nums">{{ f.money(d.pendiente, d.moneda) }}</dd>
+    <dt>{{ f.i18n.t('people.debts.column.value') }}</dt>
+    <dd class="text-end tabular-nums">{{ f.money(d.valor, d.moneda) }}</dd>
+  </dl>
+  @if (avance(); as cuotas) {
+  <dl class="grid min-w-0 grid-cols-3 gap-2 rounded-lg bg-muted/45 p-3 text-xs" data-slot="avance-del-prestamo">
+    <div class="min-w-0">
+      <dt class="text-muted-foreground">{{ f.i18n.t('people.inspector.paidInstallments') }}</dt>
+      <dd class="m-0 text-sm font-bold tabular-nums" data-slot="cuotas-pagadas-del-prestamo">
+        {{ cuotas.pagadas }} / {{ cuotas.total }}
+      </dd>
+    </div>
+    <div class="min-w-0">
+      <dt class="text-muted-foreground">{{ f.i18n.t('people.inspector.remainingInstallments') }}</dt>
+      <dd class="m-0 text-sm font-bold tabular-nums" data-slot="cuotas-por-pagar-del-prestamo">{{ cuotas.faltan }}</dd>
+    </div>
+    <div class="min-w-0">
+      <dt class="text-muted-foreground">{{ f.i18n.t('people.inspector.nextUnpaidInstallment') }}</dt>
+      <dd class="m-0 text-sm font-bold tabular-nums" data-slot="cuota-en-curso-del-prestamo">
+        {{ cuotas.actual !== null ? cuotas.actual + ' / ' + cuotas.total : '-' }}
+      </dd>
+    </div>
+  </dl>
+  }
+  <dl
+    class="grid min-w-0 grid-cols-3 items-start gap-2 border-t border-border pt-2.5 text-xs"
+    data-slot="condiciones-del-prestamo"
+  >
+    @for (condicion of condiciones(); track condicion.id) {
+    <div class="grid min-w-0 content-start gap-0.5">
+      <dt class="text-muted-foreground">{{ condicion.nombre }}</dt>
+      <dd class="m-0 text-sm font-semibold wrap-anywhere" [attr.data-condicion]="condicion.id">
+        {{ condicion.valor }}
+      </dd>
+      @if (condicion.pista) {
+      <dd class="m-0 text-muted-foreground">{{ condicion.pista }}</dd>
+      }
+    </div>
+    }
+  </dl>
+  @if (puedeAbonar(d)) {
+  <button hlmBtn type="button" class="w-fit" (click)="abonar(d)">{{ f.i18n.t('people.debts.pay') }}</button>
+  }
+</section>
+@if (d.cronograma.length) {
+<details class="group min-w-0 rounded-card border border-border bg-card" data-slot="cronograma-prestamo">
+  <summary
+    class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-3 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+  >
+    <span>{{ f.i18n.t('people.debts.installmentSchedule') }}</span>
+    <span class="flex shrink-0 items-center gap-2 text-xs text-muted-foreground tabular-nums">
+      {{ d.cronograma.length }}
+      <span aria-hidden="true" class="text-base transition-transform group-open:rotate-90 motion-reduce:transition-none"
+        >›</span
+      >
+    </span>
+  </summary>
+  <div class="grid min-w-0 gap-2 border-t border-border px-3 pb-3 pt-2">
+    <ol class="grid gap-2">
+      @for (cuota of d.cronograma; track cuota.id) {
+      <li class="grid gap-1 rounded-card border border-border bg-card p-3 text-sm">
+        <span class="flex flex-wrap justify-between gap-2">
+          <span>@if (cuota.numeroDeCuota) { #{{ cuota.numeroDeCuota }} · }{{ f.fechaCorta(cuota.fecha) }}</span>
+          <strong
+            >{{ f.i18n.t(cuota.pagoQueCompleto && cuota.pagoQueCompleto.fecha > cuota.fecha ? 'calendar.loan.paidLate' :
+            'compromisos.estado.' + cuota.estado) }}</strong
+          >
+        </span>
+        @if (cuota.pagoQueCompleto; as pago) {
+        <span class="text-xs text-muted-foreground"
+          >{{ f.i18n.t('calendar.loan.paidOn', { date: f.fechaCorta(pago.fecha) }) }}</span
+        >
+        @if (f.can(f.P.movimientos.ver) && pago.movimientoId; as id) {
+        <button
+          hlmBtn
+          variant="link"
+          class="w-fit px-0"
+          type="button"
+          [disabled]="abriendo() !== null"
+          (click)="abrirMovimiento(id)"
+        >
+          {{ f.i18n.t('calendar.loan.openPayment') }}
+        </button>
+        } }
+      </li>
+      }
+    </ol>
+  </div>
+</details>
+}
+<details class="group min-w-0 rounded-card border border-border bg-card" data-slot="abonos-prestamo">
+  <summary
+    class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-3 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+  >
+    <span>{{ f.i18n.t('people.debts.history') }}</span>
+    <span class="flex shrink-0 items-center gap-2 text-xs text-muted-foreground tabular-nums">
+      {{ d.abonos.length }}
+      <span aria-hidden="true" class="text-base transition-transform group-open:rotate-90 motion-reduce:transition-none"
+        >›</span
+      >
+    </span>
+  </summary>
+  <div class="grid min-w-0 gap-2 border-t border-border px-3 pb-3 pt-2">
+    <ul class="grid gap-2">
+      @for (pago of d.abonos; track $index) {
+      <li class="grid gap-1 rounded-card border border-border bg-card p-3 text-sm">
+        <span class="flex flex-wrap justify-between gap-2">
+          <span>{{ f.fechaCorta(pago.fecha) }}</span><strong>{{ f.money(pago.monto, d.moneda) }}</strong>
+        </span>
+        @if (pago.nota) {
+        <p class="text-xs text-muted-foreground [overflow-wrap:anywhere]">{{ pago.nota }}</p>
+        } @if (f.can(f.P.movimientos.ver) && pago.movimientoId; as id) {
+        <button
+          hlmBtn
+          variant="link"
+          class="w-fit px-0"
+          type="button"
+          [disabled]="abriendo() !== null"
+          (click)="abrirMovimiento(id)"
+        >
+          {{ f.i18n.t('calendar.loan.openPayment') }}
+        </button>
+        }
+      </li>
+      } @empty {
+      <li class="text-sm text-muted-foreground">{{ f.i18n.t('people.abonos.empty') }}</li>
+      }
+    </ul>
+  </div>
+</details>
+@if (f.can(f.P.movimientos.ver) && relacionados().length) {
+<details class="group min-w-0 rounded-card border border-border bg-card" data-slot="movimientos-prestamo">
+  <summary
+    class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-3 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+  >
+    <span>{{ f.i18n.t('people.inspector.related') }}</span>
+    <span class="flex shrink-0 items-center gap-2 text-xs text-muted-foreground tabular-nums">
+      {{ relacionados().length }}
+      <span aria-hidden="true" class="text-base transition-transform group-open:rotate-90 motion-reduce:transition-none"
+        >›</span
+      >
+    </span>
+  </summary>
+  <div class="grid min-w-0 gap-2 border-t border-border px-3 pb-3 pt-2">
+    <ul class="grid gap-2">
+      @for (movimiento of relacionados(); track movimiento.id) {
+      <li>
+        <button
+          hlmBtn
+          variant="outline"
+          type="button"
+          class="min-h-11 w-full justify-between gap-3 text-start"
+          [disabled]="abriendo() !== null"
+          (click)="abrirMovimiento(movimiento.id)"
+        >
+          {{ f.i18n.t(movimiento.desembolso ? 'people.inspector.disbursement' : 'people.inspector.movement') }}
+          <span>{{ f.fechaCorta(movimiento.fecha) }}</span>
+        </button>
+      </li>
+      }
+    </ul>
+  </div>
+</details>
+} } @else {
+<section class="grid gap-2 rounded-card border border-border bg-card p-4" data-slot="resumen-persona">
+  <p class="text-xs font-medium text-muted-foreground">{{ f.i18n.t('people.kind.' + persona().kind) }}</p>
+  <dl class="grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+    <div class="grid gap-1">
+      <dt>{{ f.i18n.t('people.column.owed') }}</dt>
+      <dd class="font-semibold text-foreground">{{ f.money(persona().owed) }}</dd>
+    </div>
+    <div class="grid gap-1">
+      <dt>{{ f.i18n.t('people.column.owing') }}</dt>
+      <dd class="font-semibold text-foreground">{{ f.money(persona().owing) }}</dd>
+    </div>
+    <div class="grid gap-1">
+      <dt>{{ f.i18n.t('people.summary.net') }}</dt>
+      <dd class="font-semibold text-foreground">{{ f.money(persona().owed - persona().owing) }}</dd>
+    </div>
+  </dl>
+  @for (moneda of persona().otherCurrencies ?? []; track moneda.currency) {
+  <div class="border-t border-border pt-2">
+    <p class="text-xs font-semibold">{{ moneda.currency }}</p>
+    <dl class="grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+      <div class="grid gap-1">
+        <dt>{{ f.i18n.t('people.column.owed') }}</dt>
+        <dd class="font-semibold text-foreground">{{ f.money(moneda.owed, moneda.currency) }}</dd>
+      </div>
+      <div class="grid gap-1">
+        <dt>{{ f.i18n.t('people.column.owing') }}</dt>
+        <dd class="font-semibold text-foreground">{{ f.money(moneda.owing, moneda.currency) }}</dd>
+      </div>
+      <div class="grid gap-1">
+        <dt>{{ f.i18n.t('people.summary.net') }}</dt>
+        <dd class="font-semibold text-foreground">{{ f.money(moneda.owed - moneda.owing, moneda.currency) }}</dd>
+      </div>
+    </dl>
+  </div>
+  }
+</section>
+@if (f.can(f.P.personas.deudas.listar)) {
+<details open class="group min-w-0 rounded-card border border-border bg-card" data-slot="prestamos-de-persona">
+  <summary
+    class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-3 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+  >
+    <span>{{ f.i18n.t('people.inspector.loans') }}</span>
+    <span class="flex shrink-0 items-center gap-2 text-xs text-muted-foreground tabular-nums">
+      {{ deudas().length }}
+      <span aria-hidden="true" class="text-base transition-transform group-open:rotate-90 motion-reduce:transition-none"
+        >›</span
+      >
+    </span>
+  </summary>
+  <div class="grid min-w-0 gap-2 border-t border-border px-3 pb-3 pt-2">
+    @for (d of deudas(); track d.id) {
+    <button
+      hlmBtn
+      variant="outline"
+      type="button"
+      class="min-h-12 h-auto min-w-0 justify-between gap-3 py-2 text-start whitespace-normal"
+      (click)="ver(d)"
+    >
+      <span class="grid min-w-0 gap-1 [overflow-wrap:anywhere]">
+        <strong>{{ nombre(d) }}</strong>
+        <small class="text-muted-foreground">{{ direccion(d) }}</small>
+      </span>
+      <strong class="shrink-0 tabular-nums">{{ f.money(d.pendiente, d.moneda) }}</strong>
+    </button>
+    } @empty { @if (estado() === 'listo') {
+    <p class="text-sm text-muted-foreground">{{ f.i18n.t('people.ficha.noDebts') }}</p>
+    } @else if (estado() === 'cargando') {
+    <p role="status" class="text-sm text-muted-foreground">{{ f.i18n.t('people.inspector.loading') }}</p>
+    } @else if (estado() === 'error') {
+    <p role="alert" class="text-sm text-destructive">{{ f.i18n.t('people.inspector.error') }}</p>
+    } }
+  </div>
+</details>
+}
+<app-inspector-historial-persona [colapsable]="true" />
+<app-inspector-acciones [prestamosDePersona]="true" />
+}

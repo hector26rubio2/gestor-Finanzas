@@ -1,7 +1,7 @@
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import type { ApiMovement, FinanceApiClient } from '@core/api';
-import { traerTodos } from './movimientos-del-periodo';
+import { traerMovimientosFiltrados, traerTodos } from './movimientos-del-periodo';
 
 const rango = { start: '2026-11-01', end: '2026-11-30' };
 const fila = (id: string) => ({ id }) as ApiMovement;
@@ -44,4 +44,17 @@ describe('historial para informes', () => {
     const { api } = consulta({ items: [fila('a')], hasNext: false, total: 2 });
     await expect(traerTodos(api, rango)).resolves.toEqual({ movs: [fila('a')], completos: false });
   });
+});
+
+it('el recorrido de tarjeta conserva el filtro y marca incompleto si continúa sin cursor', async () => {
+  const { api, movements } = consulta(
+    { items: [fila('a')], hasNext: true, total: 3, nextCursor: 'primero' },
+    { items: [fila('b')], hasNext: true, total: null, nextCursor: null },
+  );
+  await expect(traerMovimientosFiltrados(api, { cards: ['t'] })).resolves.toEqual({
+    movs: [fila('a'), fila('b')],
+    completos: false,
+  });
+  expect(movements.mock.calls[0]?.[0]).toMatchObject({ filter: { cards: ['t'] } });
+  expect(movements.mock.calls[1]?.[0]).toMatchObject({ filter: { cards: ['t'] }, after: 'primero' });
 });

@@ -79,7 +79,7 @@ describe('deudasDe', () => {
     expect(deuda.cuotasRestantes).toBeNull();
   });
 
-  it('lista los abonos con fecha, monto y el motivo guardado', () => {
+  it('lista los abonos con fecha, monto, motivo y referencia real si existe', () => {
     const [deuda] = deudasDe(
       [
         obligacion({
@@ -90,6 +90,7 @@ describe('deudasDe', () => {
               date: '2026-09-15',
               principalDelta: { amount: '-50000', currency: 'COP' },
               note: 'Cuota de septiembre',
+              movement: 'mov-septiembre',
             },
             { type: 4, date: '2026-10-15', principalDelta: { amount: '-20000', currency: 'COP' }, note: null },
           ],
@@ -99,8 +100,8 @@ describe('deudasDe', () => {
     );
 
     expect(deuda.abonos).toEqual([
-      { fecha: '2026-10-15', monto: 20000, nota: null },
-      { fecha: '2026-09-15', monto: 50000, nota: 'Cuota de septiembre' },
+      { fecha: '2026-10-15', monto: 20000, nota: null, movimientoId: null },
+      { fecha: '2026-09-15', monto: 50000, nota: 'Cuota de septiembre', movimientoId: 'mov-septiembre' },
     ]);
   });
 

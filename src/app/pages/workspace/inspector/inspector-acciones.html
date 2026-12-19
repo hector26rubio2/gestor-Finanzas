@@ -50,6 +50,26 @@
   <button hlmBtn variant="outline" class="min-h-11 flex-1 basis-[9rem]" (click)="f.editSelectedPerson()">
     <fin-icon name="edit" /> {{ f.i18n.t('workspace.actions.edit') }}
   </button>
+  } @if (prestamosDePersona() && f.puedeIniciarPrestamo('expense')) {
+  <button
+    hlmBtn
+    variant="outline"
+    type="button"
+    class="min-h-11 flex-1 basis-[9rem]"
+    (click)="f.iniciarPrestamo('expense')"
+  >
+    {{ f.i18n.t('workspace.actions.lendMoney') }}
+  </button>
+  } @if (prestamosDePersona() && f.puedeIniciarPrestamo('income')) {
+  <button
+    hlmBtn
+    variant="outline"
+    type="button"
+    class="min-h-11 flex-1 basis-[9rem]"
+    (click)="f.iniciarPrestamo('income')"
+  >
+    {{ f.i18n.t('workspace.actions.receiveLoan') }}
+  </button>
   } @if (f.tipo() === 'investment' && f.can(f.P.patrimonio.inversiones.editar)) {
   <button
     data-tour="detalle-operacion"
@@ -76,7 +96,37 @@
   <button hlmBtn variant="outline" class="min-h-11 flex-1 basis-[9rem]" (click)="f.editSelectedInvestment()">
     <fin-icon name="edit" /> {{ f.i18n.t('workspace.actions.edit') }}
   </button>
-  } } @if (f.tipo() === 'card' && !f.cardPaymentMode() && f.can(f.P.movimientos.pagos.crear)) {
+  } } @if (movimientosDeCuenta() && f.puedeIniciarMovimientoDeCuenta('compra')) {
+  <button
+    hlmBtn
+    variant="outline"
+    type="button"
+    class="min-h-11 flex-1 basis-[9rem]"
+    (click)="f.iniciarMovimientoDeCuenta('compra')"
+  >
+    {{ f.i18n.t('workspace.actions.registerPurchase') }}
+  </button>
+  } @if (movimientosDeCuenta() && f.puedeIniciarMovimientoDeCuenta('avance')) {
+  <button
+    hlmBtn
+    variant="outline"
+    type="button"
+    class="min-h-11 flex-1 basis-[9rem]"
+    (click)="f.iniciarMovimientoDeCuenta('avance')"
+  >
+    {{ f.i18n.t('form.movement.operationType.expense.advance') }}
+  </button>
+  } @if (movimientosDeCuenta() && f.puedeIniciarMovimientoDeCuenta('cartera')) {
+  <button
+    hlmBtn
+    variant="outline"
+    type="button"
+    class="min-h-11 flex-1 basis-[9rem]"
+    (click)="f.iniciarMovimientoDeCuenta('cartera')"
+  >
+    {{ f.i18n.t('card.bucket.balanceTransfer') }}
+  </button>
+  } @if (f.tipo() === 'card' && !f.cardPaymentMode() && f.can(f.P.movimientos.pagos.crear)) {
   <button data-tour="detalle-abonar" hlmBtn class="min-h-11 flex-1 basis-[9rem]" (click)="f.cardPaymentMode.set(true)">
     {{ f.i18n.t('workspace.actions.registerPayment') }}
   </button>

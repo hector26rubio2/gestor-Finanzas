@@ -1,10 +1,20 @@
+import { leerTextoDeArchivo } from './entrada-tabular';
+import { relacionarVistaPrevia } from './tabla-del-lote';
+import { NgTemplateOutlet } from '@angular/common';
 import { conciliaSaldo, desgloseDelLote, subtotales } from './conciliacion';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmInput } from '@spartan-ng/helm/input';
+import { HlmTextarea } from '@spartan-ng/helm/textarea';
+import { UiSelectComponent } from '@ui/select';
+import { IconComponent } from '@ui/icon';
 import { HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete';
 import { ApiObligation, OBLIGATION_DIRECTION } from '@core/api/obligations.api';
-import { Component, inject, signal, computed, effect, DestroyRef } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, inject, signal, computed, effect, DestroyRef, viewChild, ElementRef } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
+import { Pantalla } from '@ui/pantalla';
+import { MapaDeCargaComponent, estilosDelMapa } from './mapa-de-carga';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog/confirm-dialog';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, retry, throwError, timer } from 'rxjs';
 import { API_TRANSPORT } from '@core/http/api-http-client';
 import { API_ROUTES } from '@core/api/api-routes';
 import { P } from '@core/modelo/permissions';
@@ -22,11 +32,17 @@ const nombres: Record<string, string> = {
   accounts: 'Cuentas',
   categories: 'Categorías',
   obligations: 'Deudas y préstamos',
+  'obligations.entries': 'Asientos de deuda',
   movements: 'Movimientos',
   investments: 'Inversiones',
+  'investments.operations': 'Operaciones de inversión',
+  'investments.valuations': 'Valorizaciones',
   budgets: 'Presupuestos',
   recurrences: 'Recurrencias',
   name: 'Nombre',
+  email: 'Correo',
+  notes: 'Notas',
+  relationship: 'Relación',
   ref: 'Referencia única',
   kind: 'Clase',
   currency: 'Moneda',
@@ -74,12 +90,41 @@ const nombres: Record<string, string> = {
 };
 @Component({
   selector: 'fin-carga',
-  host: { 'data-page': 'import' },
-  imports: [FormsModule, ConfirmDialogComponent, HlmAutocompleteImports],
+  host: { 'data-page': 'import', '[attr.data-dispositivo]': 'pantalla.dispositivo()' },
+  imports: [
+    NgTemplateOutlet,
+    FormsModule,
+    ConfirmDialogComponent,
+    HlmAutocompleteImports,
+    HlmButton,
+    HlmInput,
+    HlmTextarea,
+    UiSelectComponent,
+    IconComponent,
+    MapaDeCargaComponent,
+  ],
   templateUrl: './carga.html',
   styleUrl: './carga.css',
 })
 export class CargaComponent {
+  protected readonly formularioManual = viewChild<NgForm>('form');
+  private readonly panelDetalle = viewChild<ElementRef<HTMLElement>>('panelDetalle');
+  protected readonly pantalla = inject(Pantalla);
+  protected readonly ultra = computed(() => this.pantalla.dispositivo() === 'ultra');
+  protected readonly focoTipoMapa = signal('');
+  protected readonly leyendaMapa = computed(() => {
+    const cuenta = new Map<string, number>();
+    const referencias = this.referenciasVisibles();
+    for (const nodo of this.grafoVisible().nodos) {
+      if (!referencias.has(nodo.ref)) continue;
+      const tipo = nodo.tipo && estilosDelMapa[nodo.tipo] ? nodo.tipo : 'otro';
+      cuenta.set(tipo, (cuenta.get(tipo) ?? 0) + 1);
+    }
+    return [...cuenta].map(([clave, cantidad]) => {
+      const [etiqueta, color] = estilosDelMapa[clave];
+      return { clave, cantidad, etiqueta, color };
+    });
+  });
   private api = inject(API_TRANSPORT);
   private store = inject(AppStore);
   private boot = inject(RemoteBootstrap);
@@ -98,6 +143,39 @@ export class CargaComponent {
     { id: 'manual', nombre: 'Crear manualmente', permiso: P.importacion.manual },
     { id: 'pegar', nombre: 'Pegar datos', permiso: P.importacion.pegar },
   ];
+  protected readonly estadosDeFiltro = [
+    { value: '', label: 'Todos los estados' },
+    { value: 'nuevo', label: 'Nuevos' },
+    { value: 'enlaza', label: 'Vinculados' },
+    { value: 'duplicado', label: 'Duplicados' },
+    { value: 'error', label: 'Errores' },
+    { value: 'sinPermiso', label: 'Sin permiso' },
+  ];
+  protected readonly opcionesDeTipo = computed(() =>
+    this.tipos().map((value) => ({ value, label: this.nombre(value) })),
+  );
+  protected readonly opcionesDeFiltroTipo = computed(() => [
+    { value: '', label: 'Todos los tipos' },
+    ...this.tiposDelPlan().map((value) => ({ value, label: this.nombre(value) })),
+  ]);
+  protected readonly opcionesDeFiltroMoneda = computed(() => [
+    { value: '', label: 'Todas las monedas' },
+    ...this.monedasDelPlan().map((value) => ({ value, label: value })),
+  ]);
+  protected readonly opcionesDeFiltroPersona = computed(() => [
+    { value: '', label: 'Todas las personas' },
+    ...this.personasDelPlan().map((n) => ({ value: n.ref, label: n.etiqueta })),
+  ]);
+  protected opcionesDelCampo(campo: Campo) {
+    return [
+      { value: '', label: 'Elegir' },
+      ...(campo.enum ?? ['true', 'false']).map((value) => ({
+        value: String(value),
+        label: value === 'true' ? 'Sí' : value === 'false' ? 'No' : String(value),
+      })),
+    ];
+  }
+
   disponibles = computed(() => this.modos.filter((m) => this.acceso() && this.caps.allows(m.permiso)));
   modo: Modo | undefined = this.disponibles()[0]?.id;
   esquema = signal<Record<string, Campo>>({});
@@ -120,12 +198,91 @@ export class CargaComponent {
   lotes = signal<Lote[]>([]);
   doc = signal<Fila>({});
   plan = signal<Plan | null>(null);
+  protected readonly relacionesDeVista = computed(() => relacionarVistaPrevia(this.doc(), this.plan()));
+  protected readonly grafoVisible = computed(() => this.relacionesDeVista().grafo ?? { nodos: [], enlaces: [] });
+  protected readonly registroElegido = computed(() => this.relacionesDeVista().porRef.get(this.seleccionado()));
+  protected readonly prestamoElegido = computed(() => this.relacionesDeVista().prestamos.get(this.seleccionado()));
+  protected readonly inversionElegida = computed(() => this.relacionesDeVista().inversiones.get(this.seleccionado()));
+  protected readonly tablaDelLote = computed(() =>
+    this.registros()
+      .map((r) => this.relacionesDeVista().porRef.get(r.ref)!)
+      .filter(Boolean)
+      .sort((a, b) => b.fecha.localeCompare(a.fecha))
+      .slice(100 * this.pagina(), 100 * (this.pagina() + 1)),
+  );
+  protected estadoDeVista(estado: string) {
+    return this.estadosDeFiltro.find((e) => e.value === estado)?.label ?? estado;
+  }
   readonly descuadres = computed(() => this.plan()?.grafo.nodos.filter((n) => !conciliaSaldo(n)) ?? []);
   readonly planConfirmable = computed(() => !!this.plan()?.puedeConfirmar && !this.descuadres().length);
   private documentoValidado = '';
   vista = signal<'Mapa' | 'Tabla' | 'Gráfica'>(
     globalThis.matchMedia?.('(max-width: 599px)').matches ? 'Tabla' : 'Mapa',
   );
+  protected readonly formatoDeLote = signal<'json' | 'tabla'>('json');
+  protected readonly formatosDeLote = [
+    { id: 'json', nombre: 'Lote JSON' },
+    { id: 'tabla', nombre: 'Tabla CSV / Excel' },
+  ] as const;
+  protected readonly tiposDePlantilla = computed(() =>
+    this.tipos().map((tipo) => ({ tipo, etiqueta: this.nombre(tipo) })),
+  );
+  private leerEntrada(texto: string) {
+    if (this.ultra() && this.modo !== 'manual') {
+      const inicio = texto.trim().startsWith('{');
+      if (this.formatoDeLote() === 'json' && !inicio)
+        throw Error('Para pegar o subir una tabla CSV, selecciona Tabla CSV / Excel y el tipo de registro.');
+      if (this.formatoDeLote() === 'tabla' && inicio)
+        throw Error('Este contenido es un JSON. Selecciona Lote JSON para incluir todos los tipos.');
+    }
+    const estricto =
+      this.ultra() && this.formatoDeLote() === 'tabla'
+        ? {
+            etiqueta: this.nombre(this.tipo),
+            requeridos: this.esquema()[this.tipo]?.items?.required ?? [],
+          }
+        : undefined;
+    return leer(texto, this.tipo, this.campos(), estricto);
+  }
+  protected readonly vistasPrevias = ['Mapa', 'Tabla', 'Gráfica'] as const;
+  protected elegirVista(vista: (typeof this.vistasPrevias)[number]) {
+    if (vista === this.vista()) return;
+    if (this.ultra()) this.seleccionarDetalle('');
+    this.vista.set(vista);
+  }
+  protected seleccionarDetalle(ref: string) {
+    if (this.ultra() && this.seleccionado() !== ref) {
+      this.detalleVista.set('resumen');
+      this.limiteDetalle.set(100);
+      this.panelDetalle()?.nativeElement.scrollTo({ top: 0 });
+    }
+    this.seleccionado.set(ref);
+  }
+  protected readonly lotesManuales = computed(() =>
+    this.lotes().flatMap((lote, indice) =>
+      lote.modo === 'manual'
+        ? [{ indice, nombre: this.nombre(Object.keys(lote.datos).find((k) => k !== 'schemaVersion') ?? 'Registro') }]
+        : [],
+    ),
+  );
+  protected readonly faltaPermisoParaGuardar = computed(() => (this.plan()?.totales['sinPermiso'] ?? 0) > 0);
+  protected readonly loteYaGuardadoSinCambios = computed(() => {
+    const plan = this.plan();
+    return !!plan?.aplicadoAntes && !plan.totales['nuevos'] && !plan.totales['errores'] && !plan.totales['sinPermiso'];
+  });
+  protected readonly estadoImportacion = computed(() => {
+    if (this.editando() !== null) return 'Guarda o cancela la edición antes de confirmar.';
+    if (!this.lotes().length) return 'Agrega datos para revisar el borrador.';
+    if (this.ocupado()) return 'Procesando el lote…';
+    if (!this.preview()) return 'Tu perfil no tiene vista previa. Se validará al confirmar.';
+    if (!this.plan()) return 'Espera la vista previa antes de confirmar.';
+    if (this.loteYaGuardadoSinCambios()) return 'Este lote ya se importó. No hay registros nuevos que guardar.';
+    const total = this.plan()!.totales;
+    if (total['sinPermiso']) return 'Tu acceso no permite importar ' + total['sinPermiso'] + ' registros.';
+    if (total['errores']) return 'Corrige los errores de la vista previa antes de confirmar.';
+    if (!this.planConfirmable()) return 'Revisa los avisos del resumen antes de confirmar.';
+    return 'Lista para confirmar. Aún no se guardó nada.';
+  });
   moneda = signal('');
   coleccion = signal('');
   persona = signal('');
@@ -135,15 +292,28 @@ export class CargaComponent {
     () => this.plan()?.registros.map((r) => ({ ...r, ref: r.coleccion + ':' + r.ref })) ?? [],
   );
   personasDelPlan = computed(() => this.registrosDelPlan().filter((r) => r.coleccion === 'people'));
-  monedasDelPlan = computed(() => [
-    ...new Set(
-      this.plan()
-        ?.grafo.nodos.map((n) => n.moneda)
-        .filter(Boolean),
-    ),
-  ]);
+  monedasDelPlan = computed(() =>
+    this.ultra()
+      ? [...new Set([...this.relacionesDeVista().porRef.values()].map((r) => r.moneda).filter(Boolean))].sort()
+      : [
+          ...new Set(
+            this.plan()
+              ?.grafo.nodos.map((n) => n.moneda)
+              .filter(Boolean),
+          ),
+        ],
+  );
   referenciasVisibles = computed(() => {
-    const refs = new Set(this.registros().map((r) => r.ref));
+    const seleccion = this.registros();
+    const refs = new Set(seleccion.map((r) => r.ref));
+    if (this.ultra())
+      for (const r of seleccion) {
+        const fila = this.relacionesDeVista().porRef.get(r.ref);
+        if (fila?.origen?.ref) refs.add(fila.origen.ref);
+        if (fila?.destino?.ref) refs.add(fila.destino.ref);
+        for (const relacion of fila?.relaciones ?? []) refs.add(relacion.extremo.ref);
+        for (const ref of fila?.personas ?? []) refs.add(ref);
+      }
     if (!this.filtro() && !this.moneda() && !this.coleccion() && !this.persona() && !this.buscar().trim())
       for (const n of this.plan()?.grafo.nodos ?? []) refs.add(n.ref);
     return refs;
@@ -169,7 +339,63 @@ export class CargaComponent {
     return desgloseDelLote(this.doc(), this.registros(), modo).filter((g) => !moneda || g.moneda === moneda);
   });
   buscar = signal('');
-  etiquetas = computed(() => new Map(this.plan()?.grafo.nodos.map((n) => [n.ref, n.etiqueta])));
+  etiquetas = computed(() => new Map(this.grafoVisible().nodos.map((n) => [n.ref, n.etiqueta])));
+  protected readonly paginaDeGrafica = signal(0);
+  protected readonly graficarPorCuenta = computed(() => this.metrica() === 'saldo' || this.metrica() === 'flujo');
+  protected readonly seriesUltra = computed(() => {
+    if (!this.graficarPorCuenta()) return [];
+    const visibles = this.referenciasVisibles();
+    const nodos = (this.plan()?.grafo.nodos ?? []).filter(
+      (n) => visibles.has(n.ref) && n.moneda && (n.ref.startsWith('accounts:') || n.ref.startsWith('cards:')),
+    );
+    const maximos = new Map<string, number>();
+    const valores = nodos.map((nodo) => {
+      const puntos =
+        this.metrica() === 'saldo'
+          ? [
+              { nombre: 'Antes', valor: nodo.saldoHoy },
+              { nombre: 'Después', valor: nodo.saldoDespues },
+            ]
+          : [
+              { nombre: 'Entradas', valor: nodo.entra },
+              { nombre: 'Salidas', valor: nodo.sale },
+            ];
+      for (const punto of puntos)
+        maximos.set(nodo.moneda, Math.max(maximos.get(nodo.moneda) ?? 0, Math.abs(Number(punto.valor)) || 0));
+      return { nodo, puntos };
+    });
+    return valores.map(({ nodo, puntos }) => ({
+      nodo,
+      barras: puntos.map(({ nombre, valor }) => ({
+        nombre,
+        valor,
+        ancho: (100 * (Math.abs(Number(valor)) || 0)) / (maximos.get(nodo.moneda) || 1),
+      })),
+    }));
+  });
+  protected readonly paginasGrafica = computed(() => Math.max(1, Math.ceil(this.seriesUltra().length / 5)));
+  protected readonly indiceGrafica = computed(() => Math.min(this.paginaDeGrafica(), this.paginasGrafica() - 1));
+  protected readonly filasGrafica = computed(() =>
+    this.seriesUltra().slice(this.indiceGrafica() * 5, (this.indiceGrafica() + 1) * 5),
+  );
+  protected readonly paginasTabla = computed(() => Math.max(1, Math.ceil(this.registros().length / 100)));
+  protected readonly metricasPrevias = [
+    { id: 'componentes', nombre: 'Capital, intereses y cargos' },
+    { id: 'deudas', nombre: 'Deudas' },
+    { id: 'saldo', nombre: 'Saldos' },
+    { id: 'flujo', nombre: 'Entradas y salidas' },
+  ] as const;
+  protected elegirComparacion(metrica: (typeof this.metricasPrevias)[number]['id']) {
+    if (metrica !== this.metrica()) this.seleccionarDetalle('');
+    this.metrica.set(metrica);
+    this.paginaDeGrafica.set(0);
+  }
+  private readonly importeGrafica = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 4 });
+  protected valorDeBarra(valor: string | null, moneda: string) {
+    if (valor === null || valor === '') return 'Sin dato';
+    const numero = Number(valor);
+    return moneda + ' ' + (Number.isFinite(numero) ? this.importeGrafica.format(numero) : valor);
+  }
   comparacion = computed(() => {
     const visibles = new Set(this.filas().map((r) => r.ref));
     const nodos =
@@ -243,10 +469,12 @@ export class CargaComponent {
     setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
   }
   seleccionado = signal('');
-  nodo = computed(() => this.plan()?.grafo.nodos.find((n) => n.ref === this.seleccionado()));
+  nodo = computed(() =>
+    (this.ultra() ? this.grafoVisible().nodos : this.plan()?.grafo.nodos)?.find((n) => n.ref === this.seleccionado()),
+  );
   enlaces = computed(() =>
-    this.plan()
-      ?.grafo.enlaces.filter(
+    (this.ultra() ? this.grafoVisible().enlaces : this.plan()?.grafo.enlaces)
+      ?.filter(
         (e) =>
           [e.desde, e.hacia].includes(this.seleccionado()) &&
           this.referenciasVisibles().has(e.desde) &&
@@ -254,10 +482,99 @@ export class CargaComponent {
       )
       .slice(0, 100),
   );
-  detalleCompleto = computed(() => this.plan()?.detalles.find((d) => d.ref === this.seleccionado())?.movimientos ?? []);
+  protected detalleRelacionado(desde: string, hacia: string) {
+    const actual = this.seleccionado();
+    const ref = desde === actual ? hacia : desde;
+    const grafo = this.grafoVisible(),
+      visibles = this.referenciasVisibles();
+    const nodo = grafo.nodos.find((n) => n.ref === ref);
+    const inversion = this.relacionesDeVista().inversiones.get(ref);
+    let vista: 'resumen' | 'movimientos' | 'flujo' | null = null;
+    if (nodo && visibles.has(ref)) {
+      if (
+        nodo.saldoHoy != null ||
+        nodo.saldoDespues != null ||
+        this.relacionesDeVista().porRef.get(ref)?.monto ||
+        inversion?.movimientos.length ||
+        inversion?.ultimoCorte ||
+        inversion?.entidad
+      )
+        vista = 'resumen';
+      else if (this.plan()?.detalles.some((d) => d.ref === ref && d.movimientos.length)) vista = 'movimientos';
+      else if (
+        grafo.enlaces.some(
+          (e) =>
+            (e.desde === ref && e.hacia !== actual && visibles.has(e.hacia)) ||
+            (e.hacia === ref && e.desde !== actual && visibles.has(e.desde)),
+        )
+      )
+        vista = 'flujo';
+    }
+    return { ref, vista };
+  }
+  protected abrirRelacionado(ref: string, vista: 'resumen' | 'movimientos' | 'flujo' | null) {
+    if (vista) vista = this.detalleRelacionado(this.seleccionado(), ref).vista;
+    if (!vista) return;
+    this.seleccionarDetalle(ref);
+    this.detalleVista.set(vista);
+  }
+  protected claseDelSubtotal(clase: string) {
+    return (
+      (
+        {
+          CardPayment: 'Pago de tarjeta',
+          CardPurchase: 'Compra con tarjeta',
+          LoanRepayment: 'Pago de préstamo',
+          LoanDisbursement: 'Desembolso',
+          TransferIn: 'Traslado recibido',
+          TransferOut: 'Traslado enviado',
+          Income: 'Ingreso',
+          Expense: 'Gasto',
+          CardFee: 'Cargo de tarjeta',
+          CardInterest: 'Interés de tarjeta',
+          OpeningBalance: 'Saldo inicial',
+          Contribution: 'Aporte',
+          Withdrawal: 'Retiro',
+          Buy: 'Compra',
+          Sell: 'Venta',
+          Dividend: 'Dividendo',
+          Fee: 'Comisión',
+          CardCashAdvance: 'Avance de tarjeta',
+        } as Record<string, string>
+      )[clase] ?? clase
+    );
+  }
+  detalleCompleto = computed(
+    () =>
+      (this.ultra() ? this.prestamoElegido()?.movimientos : undefined) ??
+      this.inversionElegida()?.movimientos ??
+      this.plan()?.detalles.find((d) => d.ref === this.seleccionado())?.movimientos ??
+      [],
+  );
   readonly totalesDetalle = computed(() => subtotales(this.detalleCompleto()));
+  readonly detalleVista = signal<'resumen' | 'flujo' | 'movimientos'>('resumen');
   readonly limiteDetalle = signal(100);
   readonly movimientos = computed(() => this.detalleCompleto().slice(0, this.limiteDetalle()));
+  protected readonly movimientosDelPanel = computed(() =>
+    this.movimientos().map((m) => {
+      const fila = this.relacionesDeVista().porRef.get(
+        (this.inversionElegida() ? 'investments.operations:' : 'movements:') + m.ref,
+      );
+      const esPago = m.clase === 'CardPayment';
+      const sinNombre = !m.descripcion?.trim() || /\bundefined\b/i.test(m.descripcion);
+      const concepto =
+        sinNombre && esPago
+          ? 'Pago de tarjeta' + (fila?.destino ? ' · ' + fila.destino.etiqueta : '')
+          : fila?.concepto || (sinNombre ? fila?.tipo || 'Movimiento' : m.descripcion);
+      return {
+        ...m,
+        concepto,
+        tipo: fila?.tipo || (esPago ? 'Pago de tarjeta' : m.clase),
+        origen: fila?.origen,
+        destino: fila?.destino,
+      };
+    }),
+  );
   readonly familias = computed(() => {
     const grupos = new Map<string, ReturnType<typeof this.filas>>();
     for (const fila of this.filas()) {
@@ -296,21 +613,36 @@ export class CargaComponent {
         if (e.desde === persona) relacionados.add(e.hacia);
         if (e.hacia === persona) relacionados.add(e.desde);
       }
-    return this.registrosDelPlan().filter(
-      (r) =>
+    return this.registrosDelPlan().filter((r) => {
+      const extra = this.ultra() ? this.relacionesDeVista().porRef.get(r.ref) : undefined;
+      return (
         (!this.filtro() || r.estado === this.filtro()) &&
-        (!this.moneda() || monedas.get(r.ref) === this.moneda()) &&
+        (!this.moneda() || (extra?.moneda || monedas.get(r.ref)) === this.moneda()) &&
         (!this.coleccion() || r.coleccion === this.coleccion()) &&
-        (!persona || relacionados.has(r.ref)) &&
-        [r.ref, r.etiqueta, this.nombre(r.coleccion)].some((v) => v.toLocaleLowerCase().includes(texto)),
-    );
+        (!persona || relacionados.has(r.ref) || (extra?.personas.includes(persona) ?? false)) &&
+        [
+          r.ref,
+          r.etiqueta,
+          this.nombre(r.coleccion),
+          extra?.concepto ?? '',
+          extra?.fecha ?? '',
+          extra?.monto ?? '',
+          extra?.origen?.etiqueta ?? '',
+          extra?.destino?.etiqueta ?? '',
+          extra?.vinculo ?? '',
+          ...(extra?.relaciones.map(({ etiqueta, extremo }) => etiqueta + ' ' + extremo.etiqueta) ?? []),
+          ...(extra?.datos.map(({ etiqueta, valor }) => etiqueta + ' ' + valor) ?? []),
+        ].some((v) => v.toLocaleLowerCase().includes(texto))
+      );
+    });
   });
   filtrar(estado: string, texto: string) {
     this.filtro.set(estado);
     this.buscar.set(texto);
+    this.paginaDeGrafica.set(0);
     this.pagina.set(0);
     if (!this.registros().some((r) => r.ref === this.seleccionado()))
-      this.seleccionado.set(this.registros()[0]?.ref ?? '');
+      this.seleccionarDetalle(this.ultra() ? '' : (this.registros()[0]?.ref ?? ''));
   }
   filas = computed(() => this.registros().slice(100 * this.pagina(), 100 * (this.pagina() + 1)));
   readonly deudas = signal<readonly ApiObligation[]>([]);
@@ -438,6 +770,11 @@ export class CargaComponent {
       });
   }
 
+  protected valorDeReferenciaSeleccionada(k: string, destino: string): string | null {
+    const ref = this.fila[k];
+    return ref ? (this.opcionesDeReferencia(destino).find((opcion) => opcion.ref === ref)?.label ?? null) : null;
+  }
+
   textoDeReferencia(k: string, destino: string): string {
     const seleccion = this.fila[k];
     if (!seleccion) return this.busquedas.get(this.fila)?.[k] ?? '';
@@ -484,23 +821,84 @@ export class CargaComponent {
     this.plan.set(null);
     this.editando.set(i);
   }
-  plantilla() {
+  plantilla(formato: 'csv' | 'json', coleccion = this.tipo) {
+    const campos = coleccion === this.tipo ? this.campos() : (this.esquema()[coleccion]?.items?.properties ?? {});
+    let contenido = Object.keys(campos).join(';') + '\r\n';
+    if (formato === 'json') {
+      const requeridos = new Set(this.esquema()[coleccion]?.items?.required ?? []);
+      const fila: Fila = {};
+      for (const [clave, campo] of Object.entries(campos)) {
+        if (!requeridos.has(clave) && clave !== 'ref') continue;
+        fila[clave] =
+          campo.enum?.[0] ??
+          (campo.type === 'integer' || campo.type === 'number'
+            ? 0
+            : campo.type === 'boolean'
+              ? false
+              : campo.type === 'array'
+                ? []
+                : campo['x-ref']
+                  ? 'referencia-a-reemplazar'
+                  : campo.format === 'date'
+                    ? '2000-01-01'
+                    : clave === 'ref'
+                      ? 'mi-registro-01'
+                      : '');
+      }
+      contenido = JSON.stringify({ schemaVersion: 1, [coleccion]: [fila] }, null, 2) + '\n';
+    }
     const enlace = document.createElement('a');
-    enlace.download = this.tipo + '.csv';
-    enlace.href = URL.createObjectURL(new Blob([Object.keys(this.campos()).join(';') + '\r\n'], { type: 'text/csv' }));
+    enlace.download = coleccion + '.' + formato;
+    enlace.href = URL.createObjectURL(
+      new Blob([contenido], {
+        type: formato === 'json' ? 'application/json;charset=utf-8' : 'text/csv;charset=utf-8',
+      }),
+    );
     enlace.click();
     setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
   }
+  protected plantillaGeneral() {
+    const lote = { schemaVersion: 1, ...Object.fromEntries(this.tipos().map((tipo) => [tipo, []])) };
+    const enlace = document.createElement('a');
+    enlace.download = 'plantilla-lote-finanzas.json';
+    enlace.href = URL.createObjectURL(
+      new Blob([JSON.stringify(lote, null, 2) + '\n'], { type: 'application/json;charset=utf-8' }),
+    );
+    enlace.click();
+    setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+  }
+  protected readonly cargandoFormato = signal(false);
   constructor() {
     effect(() => {
       if (!this.acceso()) this.limpiar();
     });
+    effect((alCambiar) => {
+      if (!this.ultra() || !this.preview() || !this.lotes().length || this.editando() !== null) return;
+      const doc = this.doc();
+      const timer = setTimeout(() => {
+        if (this.doc() === doc && !this.plan()) void this.enviar(true);
+      }, 250);
+      alCambiar(() => clearTimeout(timer));
+    });
     if (this.acceso()) void this.iniciar();
   }
   async iniciar() {
+    if (this.cargandoFormato()) return;
+    this.cargandoFormato.set(true);
     this.mensaje.set('');
     try {
-      const s = await firstValueFrom(this.api.request<Campo>({ method: 'GET', path: API_ROUTES.meImport + '/schema' }));
+      const s = await firstValueFrom(
+        this.api.request<Campo>({ method: 'GET', path: API_ROUTES.meImport + '/schema' }).pipe(
+          retry({
+            count: 2,
+            delay: (error: { status?: number }, intento) => {
+              const estado = error?.status;
+              const transitorio = estado === 0 || estado === 408 || (estado != null && estado >= 500);
+              return transitorio ? timer(400 * intento) : throwError(() => error);
+            },
+          }),
+        ),
+      );
       if (!this.acceso() || this.destroy.destroyed) return;
       this.esquema.set(s.properties ?? {});
       if (
@@ -517,8 +915,14 @@ export class CargaComponent {
           this.mensaje.set('No se pudieron consultar las deudas existentes.');
         }
       }
-    } catch {
-      this.mensaje.set('No se pudo consultar el formato de carga.');
+    } catch (e) {
+      this.mensaje.set(
+        (e as { status?: number })?.status === 429
+          ? 'Hay demasiadas consultas al formato. Espera un momento antes de reintentar.'
+          : 'No se pudo consultar el formato de carga.',
+      );
+    } finally {
+      this.cargandoFormato.set(false);
     }
   }
   limpiar() {
@@ -540,6 +944,7 @@ export class CargaComponent {
     this.pagina.set(0);
     this.filtro.set('');
     this.seleccionado.set('');
+    this.paginaDeGrafica.set(0);
     this.lotes.set(lotes);
     this.doc.set(doc);
     this.confirmacion.set(null);
@@ -555,9 +960,14 @@ export class CargaComponent {
     if (!file) return;
     this.ocupado.set(true);
     try {
+      if (!/\.(json|csv|tsv)$/i.test(file.name))
+        throw Error(
+          'Formato no admitido. Sube un archivo JSON, CSV o TSV. Para Excel, guarda la hoja como CSV o TSV, o copia y pega sus celdas.',
+        );
       if (file.size > 10485760) throw Error('El archivo supera 10 MB.');
-      const texto = await file.text();
-      this.agregar('archivo', leer(texto, this.tipo, this.campos()));
+      const texto = await leerTextoDeArchivo(file);
+      if (!texto.trim()) throw Error('El archivo está vacío.');
+      this.agregar('archivo', this.leerEntrada(texto));
     } catch (e) {
       this.error(e);
     } finally {
@@ -587,7 +997,7 @@ export class CargaComponent {
           this.actualizar(this.lotes().map((l, j) => (i === j ? { modo: 'manual', datos } : l)));
         this.cancelar();
       } else if (this.modo === 'pegar') {
-        this.agregar('pegar', leer(this.texto, this.tipo, this.campos()));
+        this.agregar('pegar', this.leerEntrada(this.texto));
         this.texto = '';
       }
     } catch (e) {
@@ -603,7 +1013,7 @@ export class CargaComponent {
       this.lotes().some((l) => !this.disponibles().some((m) => m.id === l.modo))
     )
       return;
-    if (ver ? !this.preview() : this.preview() && !this.planConfirmable()) return;
+    if (ver ? !this.preview() : this.preview() && (!this.planConfirmable() || this.loteYaGuardadoSinCambios())) return;
     const modalidad = [...new Set(this.lotes().map((l) => l.modo))].join(',');
     const request = { method: 'POST' as const, body: this.doc(), params: { modalidad } };
     const documento = JSON.stringify(request);
@@ -630,7 +1040,12 @@ export class CargaComponent {
           this.filtro.set('');
           this.pagina.set(0);
           this.plan.set(plan);
-          this.seleccionado.set(plan.grafo.nodos[0]?.ref ?? '');
+          const prioritaria = this.ultra()
+            ? plan.grafo.nodos.find(
+                (n) => n.tipo === 'account' && plan.grafo.enlaces.some((e) => e.desde === n.ref || e.hacia === n.ref),
+              )
+            : undefined;
+          this.seleccionado.set(prioritaria?.ref ?? plan.grafo.nodos[0]?.ref ?? '');
         }
       } else {
         const r = await firstValueFrom(

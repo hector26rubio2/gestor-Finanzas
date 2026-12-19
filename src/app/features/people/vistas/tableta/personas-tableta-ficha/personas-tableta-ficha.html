@@ -109,18 +109,7 @@
             </div>
             }
           </dl>
-          @if (deuda.abonos.length) {
-          <details data-slot="historial-abonos" class="text-sm text-muted-foreground">
-            <summary class="min-h-11 cursor-pointer py-2 font-semibold">
-              {{ fachada.i18n.t('people.debts.history') }}
-            </summary>
-            <ul>
-              @for (abono of deuda.abonos; track $index) {
-              <li>{{ fachada.textoDeAbonoConMoneda(abono, deuda.moneda) }}</li>
-              }
-            </ul>
-          </details>
-          }
+          <fin-detalle-deuda-pagos [deuda]="deuda" />
         </span>
         <span role="cell" class="text-end text-base font-bold tabular-nums"
           >{{ fachada.importeConMoneda(deuda.pendiente, deuda.moneda) }}</span

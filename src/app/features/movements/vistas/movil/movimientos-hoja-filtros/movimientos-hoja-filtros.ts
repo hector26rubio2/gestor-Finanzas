@@ -5,11 +5,20 @@ import { ChipFiltroComponent } from '@ui/chips';
 import { HojaComponent } from '@ui/hoja';
 import { SegmentedComponent } from '@ui/segmented/segmented';
 import { UiSelectComponent } from '@ui/select';
+import { UiSelectOrCreateComponent } from '@ui/select-or-create';
 import { MovementsFachada } from '../../../movements.fachada';
 
 @Component({
   selector: 'app-movimientos-hoja-filtros',
-  imports: [FormsModule, HlmButton, ChipFiltroComponent, HojaComponent, SegmentedComponent, UiSelectComponent],
+  imports: [
+    FormsModule,
+    HlmButton,
+    ChipFiltroComponent,
+    HojaComponent,
+    SegmentedComponent,
+    UiSelectComponent,
+    UiSelectOrCreateComponent,
+  ],
   template: `
     <fin-hoja [titulo]="f.i18n.t('movements.filters.title')" [(abierta)]="f.filtrosAbiertos">
       <div class="grid gap-5" data-slot="hoja-filtros">
@@ -57,6 +66,19 @@ import { MovementsFachada } from '../../../movements.fachada';
             </div>
           }
         </section>
+        @if (f.opcionesDeInversion().length > 1) {
+          <section class="grid min-w-0 gap-2" data-slot="filtro-de-inversion">
+            <h3 class="text-xs font-semibold text-muted-foreground">{{ f.i18n.t('movements.filters.investment') }}</h3>
+            <fin-select-or-create
+              [ajustarAncho]="true"
+              [options]="f.opcionesDeInversion()"
+              [value]="f.inversionElegida() ?? ''"
+              [ariaLabel]="f.i18n.t('movements.filters.investment')"
+              [placeholder]="f.i18n.t('movements.filters.investmentUnfiltered')"
+              (valueChange)="f.elegirInversion($event)"
+            />
+          </section>
+        }
         @if (f.filtrosActivos()) {
           <div class="grid gap-2 border-t border-border pt-4" data-slot="hoja-acciones">
             <button hlmBtn variant="ghost" type="button" class="min-h-11" (click)="f.limpiarFiltros()">

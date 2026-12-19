@@ -272,11 +272,11 @@ export function planDeAbonos(
   deudas: readonly Deuda[],
   flujo: Flujo,
   meses: number,
-  abonoMensual: number,
+  abonoMensual: number | readonly number[],
   orden: OrdenDeAbono,
   eventos: readonly Palanca[] = [],
 ): Palanca[] {
-  if (abonoMensual <= 0 || !deudas.length) return [];
+  if (!deudas.length || (typeof abonoMensual === 'number' && abonoMensual <= 0)) return [];
   const cursores = new Map(deudas.map((d) => [d.id, new CursorDeDeuda(d)]));
   const palancas: Palanca[] = [];
   for (let mes = 0; mes < meses; mes++) {
@@ -290,7 +290,8 @@ export function planDeAbonos(
       }
       pendientes.set(id, paso ? redondear(Math.max(0, cursor.pendiente)) : 0);
     }
-    let disponible = abonoMensual;
+    const pedido = typeof abonoMensual === 'number' ? abonoMensual : (abonoMensual[mes] ?? 0);
+    let disponible = Number.isFinite(pedido) ? Math.max(0, pedido) : 0;
     const prioridad = ordenar(
       deudas
         .filter((d) => (pendientes.get(d.id) ?? 0) > 0.005)
@@ -306,7 +307,7 @@ export function planDeAbonos(
       cursores.get(deuda.id)?.abonar(monto);
       disponible = redondear(disponible - monto);
     }
-    if (disponible === abonoMensual && !deudas.some((d) => (d.desdeMes ?? 0) > mes)) break;
+    if (disponible === pedido && ![...cursores.values()].some((c) => c.pendiente > 0.005)) break;
   }
   return palancas;
 }

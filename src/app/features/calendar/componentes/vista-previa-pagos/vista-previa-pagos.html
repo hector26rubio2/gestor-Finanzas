@@ -1,0 +1,60 @@
+@if (activa) {
+<section class="my-3 grid gap-3 rounded-card border border-border bg-card p-3" data-slot="vista-previa-pagos">
+  <header class="grid gap-1">
+    <h3 class="text-sm font-semibold">Pagos del día · vista previa local</h3>
+    <p class="text-xs text-muted-foreground">Datos de ejemplo. Hoy simulado: {{ fachada.fechaCorta(hoy) }}.</p>
+  </header>
+  <div role="group" aria-label="Días de ejemplo de noviembre" class="flex flex-wrap gap-1">
+    @for (caso of casos; track caso.dia) {
+    <button
+      type="button"
+      class="min-h-11 min-w-11 rounded-lg border border-border px-2 text-sm aria-pressed:border-primary aria-pressed:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+      [attr.aria-pressed]="fachada.fechaElegida() === fechaDe(caso.dia)"
+      (click)="elegir(caso.dia)"
+    >
+      {{ caso.dia }}
+    </button>
+    }
+  </div>
+  @if (muestra(); as pago) {
+  <article class="grid gap-2 rounded-lg border border-border p-3">
+    <div class="flex flex-wrap items-start justify-between gap-2">
+      <h4 class="text-sm font-semibold">{{ pago.caso.titulo }}</h4>
+      <fin-chip-estado [tono]="estados[pago.estado].tono">{{ estados[pago.estado].texto }}</fin-chip-estado>
+    </div>
+    <dl class="grid gap-1 text-sm">
+      <div class="flex justify-between gap-2">
+        <dt class="text-muted-foreground">Vencimiento</dt>
+        <dd>{{ fachada.fechaCorta(pago.vencimiento.venceEl) }}</dd>
+      </div>
+      <div class="flex justify-between gap-2">
+        <dt class="text-muted-foreground">Pagado</dt>
+        <dd class="tabular-nums">{{ dinero(pago.caso.pago) }}</dd>
+      </div>
+      <div class="flex justify-between gap-2">
+        <dt class="text-muted-foreground">{{ pago.vencido ? 'Saldo vencido' : 'Por pagar' }}</dt>
+        <dd class="font-semibold tabular-nums">{{ dinero(pago.saldo ?? 0) }}</dd>
+      </div>
+    </dl>
+    @if (pago.pagos.length) {
+    <button
+      type="button"
+      class="min-h-11 rounded-lg text-start text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring"
+      [attr.aria-expanded]="verPago()"
+      (click)="verPago.set(!verPago())"
+    >
+      {{ verPago() ? 'Ocultar' : 'Ver' }} movimiento de pago
+    </button>
+    @if (verPago()) {
+    <ul class="grid gap-2 border-t border-border pt-2 text-sm">
+      @for (abono of pago.pagos; track abono.movimientoId) {
+      <li>Abono de ejemplo · {{ fachada.fechaCorta(abono.pagadoEl) }} · {{ dinero(abono.importeMenor) }}</li>
+      }
+    </ul>
+    } }
+  </article>
+  } @else {
+  <p class="text-sm text-muted-foreground">Elige uno de los días para ver su ejemplo.</p>
+  }
+</section>
+}

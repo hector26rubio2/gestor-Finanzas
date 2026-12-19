@@ -10,10 +10,19 @@ import { isForeignCurrency } from '@core/utils/money';
 import { CARD_BUCKET, TIPOS_DE_COMPRA, claveDeConcepto } from '@core/api/card-buckets';
 import { UiSelectComponent, type UiOption } from '@ui/select/select';
 import { NumericInputDirective } from '@ui/numeric-input';
+import { MovementRecurrenceFieldsComponent } from '../recurrence-fields/recurrence-fields';
 
 @Component({
   selector: 'fin-movement-installment-fields',
-  imports: [NumericInputDirective, HlmButton, HlmInput, FormsModule, FieldComponent, UiSelectComponent],
+  imports: [
+    NumericInputDirective,
+    HlmButton,
+    HlmInput,
+    FormsModule,
+    FieldComponent,
+    UiSelectComponent,
+    MovementRecurrenceFieldsComponent,
+  ],
   templateUrl: './installment-fields.html',
   host: { style: 'display: contents' },
   viewProviders: [{ provide: ControlContainer, useExisting: NgForm }],
@@ -21,6 +30,7 @@ import { NumericInputDirective } from '@ui/numeric-input';
 export class MovementInstallmentFieldsComponent {
   @Input({ required: true }) model!: Record<string, any>;
   readonly currentEditable = input(false);
+  readonly showRecurrence = input(false);
   readonly i18n = inject(I18nService);
   private readonly datos = inject(DatosDelFormularioFachada);
 

@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { AccionesDePaginaDirective } from '@shared/acciones-de-pagina';
+import { CalendarFachada } from '../../../calendar.fachada';
 import { ColumnaLateralDeCalendarioComponent } from '../../../componentes/columna-lateral-de-calendario/columna-lateral-de-calendario';
 import { CabeceraDeCalendarioComponent } from '../../../componentes/cabecera-de-calendario/cabecera-de-calendario';
 import { VistaDeCalendarioComponent } from '../../../componentes/vista-de-calendario/vista-de-calendario';
@@ -22,7 +23,11 @@ import { VistaDeCalendarioComponent } from '../../../componentes/vista-de-calend
       data-slot="calendario"
     >
       <div class="flex min-h-0 flex-col overflow-hidden rounded-card border border-border bg-card shadow-card">
-        <div class="relative min-h-0 flex-1 overflow-y-auto" data-slot="cuerpo-del-calendario">
+        <div
+          class="relative min-h-0 flex-1 overflow-y-auto"
+          [class.flex]="fachada.calendarView() === 'year'"
+          data-slot="cuerpo-del-calendario"
+        >
           <app-vista-de-calendario [columnasDelAnio]="4" />
         </div>
       </div>
@@ -30,4 +35,6 @@ import { VistaDeCalendarioComponent } from '../../../componentes/vista-de-calend
     </section>
   `,
 })
-export class CalendarEscritorioComponent {}
+export class CalendarEscritorioComponent {
+  protected readonly fachada = inject(CalendarFachada);
+}

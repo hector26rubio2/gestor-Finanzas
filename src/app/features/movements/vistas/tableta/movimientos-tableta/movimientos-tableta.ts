@@ -14,9 +14,12 @@ import { MovimientosListaComponent } from '../../../componentes/movimientos-list
 import { MovimientosTabletaRielComponent } from '../movimientos-tableta-riel/movimientos-tableta-riel';
 import { MovimientosResumenComponent } from '../../../componentes/movimientos-resumen/movimientos-resumen';
 
+import { MovimientosFlujoDeCuentasComponent } from '../../../componentes/movimientos-flujo-de-cuentas/movimientos-flujo-de-cuentas';
+
 @Component({
   selector: 'app-movimientos-tableta',
   imports: [
+    MovimientosFlujoDeCuentasComponent,
     MovimientosCompromisosComponent,
     HlmButton,
     NgTemplateOutlet,

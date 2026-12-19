@@ -19,7 +19,7 @@ import { CalendarFachada } from '../../calendar.fachada';
         variant="outline"
         size="icon"
         type="button"
-        class="size-9 rounded-lg p-0 pointer-coarse:size-11"
+        class="size-9 cursor-pointer rounded-lg p-0 pointer-coarse:size-11"
         [class.order-1]="compacta()"
         data-tour="calendario-anterior"
         [attr.aria-label]="fachada.i18n.t('calendar.nav.prevAriaLabel')"
@@ -28,7 +28,8 @@ import { CalendarFachada } from '../../calendar.fachada';
         ‹
       </button>
       <div
-        class="grid min-w-[170px]"
+        data-slot="calendario-rotulo-periodo"
+        class="grid min-w-[170px] cursor-default select-none [&_*]:cursor-default"
         [class]="compacta() ? 'order-2 flex-1 basis-[calc(100%-8rem)] justify-items-center text-center' : ''"
       >
         <span class="text-xs tracking-[0.12em] text-muted-foreground">{{
@@ -50,7 +51,7 @@ import { CalendarFachada } from '../../calendar.fachada';
             variant="ghost"
             size="sm"
             type="button"
-            class="rounded-lg px-2.5 data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary"
+            class="cursor-pointer rounded-lg px-2.5 data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary"
             [attr.data-active]="fachada.calendarView() === view.value"
             (click)="fachada.setCalendarView(view.value)"
           >
@@ -59,10 +60,10 @@ import { CalendarFachada } from '../../calendar.fachada';
         }
       </div>
       <fin-date-field
-        class="w-40"
+        class="w-40 [&_button]:cursor-pointer [&_button_*]:cursor-pointer"
         [class]="compacta() ? 'order-5 ms-auto' : ''"
         data-tour="calendario-ir-a-fecha"
-        [attr.aria-label]="fachada.i18n.t('calendar.nav.goToDate')"
+        [ariaLabel]="fachada.i18n.t('calendar.nav.goToDate')"
         [placeholder]="fachada.i18n.t('calendar.nav.goToDate')"
         [ngModel]="fachada.fechaElegida()"
         (ngModelChange)="fachada.irAFecha($event)"
@@ -83,7 +84,7 @@ import { CalendarFachada } from '../../calendar.fachada';
         variant="outline"
         size="icon"
         type="button"
-        class="size-9 rounded-lg p-0 pointer-coarse:size-11"
+        class="size-9 cursor-pointer rounded-lg p-0 pointer-coarse:size-11"
         [class.order-3]="compacta()"
         data-tour="calendario-siguiente"
         [attr.aria-label]="fachada.i18n.t('calendar.nav.nextAriaLabel')"

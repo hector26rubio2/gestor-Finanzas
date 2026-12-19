@@ -1,17 +1,19 @@
-import { Component, inject } from '@angular/core';
-import { CarteraDetalleComponent } from '../../../componentes/detalle-de-inversion/detalle-de-inversion';
+import { Component, computed, inject, signal } from '@angular/core';
+import { I18nService } from '@core/i18n';
+import { SegmentedComponent } from '@ui/segmented';
+import { CarteraEvolucionComponent } from '../../../componentes/grafica-evolucion/grafica-evolucion';
 import { CarteraDistribucionComponent } from '../../../componentes/distribucion/distribucion';
 import { CarteraCostoValorComponent } from '../../../componentes/grafica-costo-valor/grafica-costo-valor';
 import { IndicadoresDeCarteraComponent } from '../../../componentes/indicadores-de-cartera/indicadores-de-cartera';
 import { CarteraTablaComponent } from '../../../componentes/tabla-de-inversiones/tabla-de-inversiones';
-import { PortfolioFachada } from '../../../portfolio.fachada';
 
 @Component({
   selector: 'app-portfolio-ultra',
   imports: [
-    CarteraDetalleComponent,
     CarteraDistribucionComponent,
     CarteraCostoValorComponent,
+    CarteraEvolucionComponent,
+    SegmentedComponent,
     IndicadoresDeCarteraComponent,
     CarteraTablaComponent,
   ],
@@ -19,7 +21,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
     <div class="flex h-full min-h-0 min-w-0 flex-col gap-4" data-slot="terminal">
       <fin-cartera-indicadores class="shrink-0" />
       <div
-        class="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)] items-stretch gap-4 [grid-template-columns:minmax(0,3fr)_minmax(0,5fr)_minmax(0,3fr)]"
+        class="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)] items-stretch gap-4 [grid-template-columns:minmax(0,3fr)_minmax(0,8fr)]"
       >
         <div
           data-responsive-charts
@@ -27,13 +29,23 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
           data-slot="columna-de-graficas"
         >
           <fin-cartera-distribucion />
-          <fin-cartera-costo-valor />
+          <div class="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-2">
+            <fin-segmented
+              data-slot="selector-grafica-de-cartera"
+              [value]="grafica()"
+              [options]="opciones()"
+              [ariaLabel]="i18n.t('portfolio.chart.options')"
+              (valueChange)="elegirGrafica($event)"
+            />
+            @if (grafica() === 'evolucion') {
+              <fin-cartera-evolucion />
+            } @else {
+              <fin-cartera-costo-valor />
+            }
+          </div>
         </div>
-        <div class="relative flex min-h-0 min-w-0 flex-col overflow-y-auto" data-slot="columna-de-activos">
-          <fin-cartera-tabla />
-        </div>
-        <div class="relative min-h-0 min-w-0 overflow-y-auto" data-slot="columna-de-detalle">
-          <fin-cartera-detalle data-slot="panel-lateral" />
+        <div class="relative flex min-h-0 min-w-0 flex-col overflow-hidden" data-slot="columna-de-activos">
+          <fin-cartera-tabla [detalleEnInspector]="true" />
         </div>
       </div>
     </div>
@@ -41,5 +53,14 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
   host: { class: 'block h-full min-h-0 min-w-0 flex-1', 'data-slot': 'patrimonio-ultra' },
 })
 export class PortfolioUltraComponent {
-  protected readonly fachada = inject(PortfolioFachada);
+  protected readonly i18n = inject(I18nService);
+  protected readonly grafica = signal<'costo' | 'evolucion'>('costo');
+  protected readonly opciones = computed(() => [
+    { value: 'costo', label: this.i18n.t('portfolio.chart.costTab') },
+    { value: 'evolucion', label: this.i18n.t('portfolio.chart.evolutionTab') },
+  ]);
+
+  protected elegirGrafica(valor: string): void {
+    if (valor === 'costo' || valor === 'evolucion') this.grafica.set(valor);
+  }
 }

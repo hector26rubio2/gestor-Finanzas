@@ -95,11 +95,43 @@
   <button hlmBtn size="sm" type="button" (click)="guardarCambios()">
     <fin-icon name="check" /> {{ i18n.t('savedViews.saveChanges') }}
   </button>
-  } @if (puedeCrear()) {
+  } @if (puedeCrear()) { @if (formulariosFlotantes()) {
+  <ng-container
+    [ngTemplateOutlet]="accionFlotante"
+    [ngTemplateOutletContext]="{
+        $implicit: 'nuevo', etiqueta: i18n.t('savedViews.saveAs'), variante: 'outline', icono: true
+      }"
+  />
+  } @else {
   <button hlmBtn variant="outline" size="sm" type="button" (click)="abrirPanel('nuevo')">
     <fin-icon name="plus" /> {{ i18n.t('savedViews.saveAs') }}
   </button>
-  } @if (esPropia()) {
+  } } @if (esPropia()) { @if (formulariosFlotantes()) {
+  <ng-container
+    [ngTemplateOutlet]="accionFlotante"
+    [ngTemplateOutletContext]="{
+        $implicit: 'renombrar', etiqueta: i18n.t('savedViews.rename'), variante: 'ghost', icono: false
+      }"
+  />
+  @if (puedeCrear()) {
+  <ng-template #menuDeAcciones>
+    <div hlmDropdownMenu>
+      <button hlmDropdownMenuItem type="button" class="text-destructive" (triggered)="confirmarBorrado.set(true)">
+        {{ i18n.t('savedViews.delete') }}
+      </button>
+    </div>
+  </ng-template>
+  <button
+    hlmBtn
+    type="button"
+    variant="ghost"
+    size="icon-sm"
+    [attr.aria-label]="i18n.t('planning.ultra.planActions')"
+    [hlmDropdownMenuTrigger]="menuDeAcciones"
+  >
+    ⋯
+  </button>
+  } } @else {
   <button hlmBtn variant="ghost" size="sm" type="button" (click)="abrirPanel('renombrar')">
     {{ i18n.t('savedViews.rename') }}
   </button>
@@ -111,11 +143,31 @@
   <button hlmBtn variant="ghost" size="sm" type="button" class="text-destructive" (click)="confirmarBorrado.set(true)">
     {{ i18n.t('savedViews.delete') }}
   </button>
-  } }
+  } } }
 </div>
-@if (panel()) {
-<ng-container [ngTemplateOutlet]="formulario" />
-} }
+@if (panel() && !formulariosFlotantes()) { <ng-container [ngTemplateOutlet]="formulario" /> } }
+
+<ng-template #accionFlotante let-accion let-etiqueta="etiqueta" let-variante="variante" let-icono="icono">
+  <hlm-popover
+    align="end"
+    [sideOffset]="8"
+    [state]="panel() === accion ? 'open' : 'closed'"
+    (stateChanged)="alCambiarFlotante(accion, $event)"
+  >
+    <button hlmBtn hlmPopoverTrigger [variant]="variante" size="sm" type="button">
+      @if (icono) { <fin-icon name="plus" /> } {{ etiqueta }}
+    </button>
+    <div
+      *hlmPopoverPortal
+      hlmPopoverContent
+      class="max-h-[70vh] w-80 max-w-[90vw] overflow-y-auto border-0 p-0"
+      [attr.data-slot]="accion === 'renombrar' ? 'renombrar-plan-flotante' : 'guardar-plan-flotante'"
+      [attr.aria-label]="etiqueta"
+    >
+      <ng-container [ngTemplateOutlet]="formulario" />
+    </div>
+  </hlm-popover>
+</ng-template>
 
 <ng-template #formulario>
   <form

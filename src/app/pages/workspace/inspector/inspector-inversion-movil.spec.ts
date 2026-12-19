@@ -84,7 +84,7 @@ describe('ficha de inversión en móvil', () => {
     );
     expect(etiquetas).not.toContain('Valor');
     expect(etiquetas).not.toContain('Instrumento');
-    expect(etiquetas).toContain('Institución');
+    expect(etiquetas).toContain('Entidad');
     expect(una('[data-tour="detalle-operaciones"]')).not.toBeNull();
     expect(una('[data-tour="detalle-valorizaciones"]')).not.toBeNull();
     expect(document.body.querySelectorAll('[data-tour="detalle-datos"]').length).toBe(1);

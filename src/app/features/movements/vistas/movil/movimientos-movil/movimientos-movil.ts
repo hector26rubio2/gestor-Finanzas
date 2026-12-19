@@ -11,9 +11,12 @@ import { MovementsFachada, enfocarBusquedaSiPiden } from '../../../movements.fac
 import { MovimientosHojaFiltrosComponent } from '../movimientos-hoja-filtros/movimientos-hoja-filtros';
 import { MovimientosListaMovilComponent } from '../movimientos-lista-movil/movimientos-lista-movil';
 
+import { MovimientosFlujoDeCuentasComponent } from '../../../componentes/movimientos-flujo-de-cuentas/movimientos-flujo-de-cuentas';
+
 @Component({
   selector: 'app-movimientos-movil',
   imports: [
+    MovimientosFlujoDeCuentasComponent,
     MovimientosCompromisosComponent,
     HlmButton,
     ChipFiltroComponent,

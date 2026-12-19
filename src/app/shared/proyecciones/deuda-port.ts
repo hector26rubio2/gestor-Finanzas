@@ -83,11 +83,17 @@ export function DeudaDeObligaciones(fuente: PuertaDeObligaciones): DeudaActual[]
       const cronograma = o.terms?.capitalSchedule;
       const cubiertas = cronograma ? cuotasCubiertas(o) : 0;
       const restantesConfirmadas = cronograma ? Math.max(1, cronograma.plan.remainingPayments - cubiertas) : null;
-      const siguiente = cronograma ? addMonthsToIso(cronograma.firstPayment, cubiertas) : null;
+      const plazoGuardado = o.terms?.termMonths;
+      const tienePlazo = typeof plazoGuardado === 'number' && Number.isInteger(plazoGuardado) && plazoGuardado > 0;
+      const siguiente = cronograma
+        ? addMonthsToIso(cronograma.firstPayment, cubiertas)
+        : !o.dueOn && tienePlazo
+          ? addMonthsToIso(o.openedOn, 1)
+          : null;
       const desdeMes = siguiente
         ? Math.max(0, diferenciaDeMeses(hoy.slice(0, 7) + '-01', siguiente.slice(0, 7) + '-01'))
         : 0;
-      const plazo = o.dueOn ? Math.max(1, diferenciaDeMeses(o.openedOn, o.dueOn)) : null;
+      const plazo = o.dueOn ? Math.max(1, diferenciaDeMeses(o.openedOn, o.dueOn)) : tienePlazo ? plazoGuardado : null;
       const pagadas = plazo ? Math.min(plazo, Math.max(0, diferenciaDeMeses(o.openedOn, hoy))) : 0;
       return {
         id: `obligacion:${o.id}`,
@@ -97,6 +103,7 @@ export function DeudaDeObligaciones(fuente: PuertaDeObligaciones): DeudaActual[]
         tasaMensual,
         tasaConocida: Boolean(vigente),
         cuotas: restantesConfirmadas ?? (plazo ? Math.max(1, plazo - pagadas) : CUOTAS_SUPUESTAS),
+        ...(desdeMes > 0 && !cronograma ? { desdeMes, saldoDesdeInicio: true } : {}),
         ...(cronograma
           ? {
               desdeMes,

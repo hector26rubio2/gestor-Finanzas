@@ -66,6 +66,51 @@ function paginaCon(ids: readonly string[], total = ids.length) {
   };
 }
 
+describe('Flujo de cuentas en Movimientos', () => {
+  it('muestra la salida del aporte sin sumarla a gastos y conserva los totales al paginar', async () => {
+    const money = (amount: string) => ({ amount, currency: 'COP' });
+    const primera = paginaCon(['aporte'], 2).body;
+    const transport = new TransportFalso().responder('POST /api/v1/movements/search', {
+      body: {
+        ...primera,
+        totals: {
+          income: money('0'),
+          expense: money('0'),
+          net: money('0'),
+          cashIn: money('0'),
+          cashOut: money('90000'),
+          cashNet: money('-90000'),
+        },
+      },
+    });
+    const { component, store } = pruebaRender(ComponenteLibro, { transport, session: sesionConPermisos });
+    store.organization.set({ id: 'org-1', name: 'Prueba' });
+    component.book.filtroDeVista.set({ tipo: 'todos', categoria: null, posiciones: ['cdt'] });
+    await component.book.loadMovementPage(1);
+    const esperado = { income: 0, expense: 0, flujoDeCuentas: { entradas: 0, salidas: 90000, neto: -90000 } };
+    expect(store.remoteMovementTotals()).toEqual(esperado);
+    transport.responder('POST /api/v1/movements/search', paginaCon(['otra']));
+    await component.book.loadMovementPage(2);
+    expect(store.remoteMovementTotals()).toEqual(esperado);
+  });
+});
+
+describe('Filtro por inversión en el libro', () => {
+  it('filtra tanto la página como el CSV por el id exacto de la posición', async () => {
+    const posiciones = ['11111111-2222-3333-4444-555555555555'];
+    const transport = new TransportFalso().responder('POST /api/v1/movements/search', paginaCon(['aporte']));
+    const { component, store } = pruebaRender(ComponenteLibro, { transport, session: sesionConPermisos });
+    store.organization.set({ id: 'org-1', name: 'Prueba' });
+    component.book.filtroDeVista.set({ tipo: 'todos', categoria: null, posiciones });
+    await component.book.loadMovementPage(1);
+    await component.book.obtenerFilasParaExportar();
+    const consultas = transport.peticiones.filter((peticion) => peticion.path === '/api/v1/movements/search');
+    expect(consultas.length).toBeGreaterThanOrEqual(2);
+    for (const consulta of consultas.slice(-2))
+      expect(consulta.body).toMatchObject({ filter: { positions: posiciones } });
+  });
+});
+
 describe('MovementsBookService — columnas de entrada/salida y cuotas', () => {
   it('un saldo inicial de una cuenta de ahorros es una entrada sin cuotas; solo una compra con tarjeta lleva "Una cuota"', () => {
     const { store, component } = pruebaRender(ComponenteLibro, {
@@ -137,6 +182,8 @@ describe('MovementsBookService — columnas de entrada/salida y cuotas', () => {
       'description',
       'category',
       'account',
+      'financing',
+      'counterparty',
       'responsibility',
       'status',
       'amount',

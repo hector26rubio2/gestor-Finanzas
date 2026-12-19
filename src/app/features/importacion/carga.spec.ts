@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { BrnAutocomplete } from '@spartan-ng/brain/autocomplete';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
 import { describe, it, expect, vi, afterEach } from 'vitest';
@@ -11,6 +13,7 @@ import { leer, unir } from './borrador';
 const p = P.importacion;
 async function montar(permisos: string[], activa = true) {
   const user = signal({ id: 'u', capabilities: permisos });
+  const organization = signal<{ id: string } | null>(null);
   const request = vi.fn((r: ApiRequest) =>
     of(
       r.method === 'GET'
@@ -35,7 +38,7 @@ async function montar(permisos: string[], activa = true) {
           user,
           data: signal({ people: [{ id: 'abc', name: 'Ana' }], accounts: [] }),
           categories: signal([]),
-          organization: signal(null),
+          organization,
           featureFlagsLoaded: signal(true),
           featureFlags: signal({ import: activa }),
         },
@@ -47,7 +50,7 @@ async function montar(permisos: string[], activa = true) {
   const f = TestBed.createComponent(CargaComponent);
   await f.whenStable();
   f.detectChanges();
-  return { f, c: f.componentInstance, request, user };
+  return { f, c: f.componentInstance, request, user, organization };
 }
 describe('Carga histórica', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -128,6 +131,33 @@ describe('Carga histórica', () => {
     expect(c.doc()['people']).toEqual([{ name: 'Ana', ref: 'vinculo:abc' }]);
     expect(c.referencias('movements')).toEqual([]);
   });
+  it('permite la misma referencia manual después de limpiar el formulario anterior', async () => {
+    const { c, f } = await montar([p.ver, p.manual, P.personas.ver]);
+    c.esquema.set({
+      people: { items: { properties: { ref: {}, name: {} } } },
+      movements: { items: { properties: { counterpartyRef: { 'x-ref': 'people' } } } },
+    });
+    c.tipo = 'movements';
+    f.detectChanges();
+    await f.whenStable();
+
+    const obtenerControl = () => f.debugElement.query(By.directive(BrnAutocomplete)).injector.get(BrnAutocomplete);
+    c.buscarReferencia('counterpartyRef', 'people', 'Ana');
+    f.changeDetectorRef.detectChanges();
+    expect(c.fila['counterpartyRef']).toBe('vinculo:abc');
+    expect(obtenerControl().value()).toBe('Ana');
+
+    c.agregarEntrada();
+    expect(c.lotes()).toHaveLength(1);
+    f.changeDetectorRef.detectChanges();
+    expect(obtenerControl().value()).toBeNull();
+
+    obtenerControl().select('Ana');
+    f.changeDetectorRef.detectChanges();
+    expect(c.fila['counterpartyRef']).toBe('vinculo:abc');
+    expect(c.referenciasValidas()).toBe(true);
+  });
+
   it('incluye los responsables vinculados de un reparto una sola vez', async () => {
     const { c } = await montar([p.ver, p.manual, P.personas.ver]);
     c.esquema.set({
@@ -242,6 +272,83 @@ describe('Carga histórica', () => {
     expect(c.plan()).toBeNull();
     expect(c.lotes()).toHaveLength(0);
   });
+  it('descarta el plan y las referencias al cambiar de organizacion aunque conserve permisos', async () => {
+    const { c, f, request, organization } = await montar([p.ver, p.archivos, p.previsualizar]);
+    c.agregar('archivo', { schemaVersion: 1, people: [{ ref: 'a', name: 'Origen ficticio' }] });
+    await c.enviar(true);
+    expect(c.plan()?.puedeConfirmar).toBe(true);
+    const total = request.mock.calls.length;
+    organization.set({ id: 'destino-ficticio' });
+    f.detectChanges();
+    await f.whenStable();
+    expect(c.acceso()).toBe(false);
+    expect(c.plan()).toBeNull();
+    expect(c.lotes()).toHaveLength(0);
+    expect(c.doc()).toEqual({});
+    expect(c.referencias('people')).toEqual([]);
+    await c.enviar(false, true);
+    expect(request).toHaveBeenCalledTimes(total);
+
+    const nuevaVista = TestBed.createComponent(CargaComponent);
+    await nuevaVista.whenStable();
+    nuevaVista.detectChanges();
+    expect(nuevaVista.componentInstance.acceso()).toBe(true);
+    expect(nuevaVista.componentInstance.lotes()).toHaveLength(0);
+    expect(nuevaVista.componentInstance.plan()).toBeNull();
+  });
+
+  it('no envia la confirmacion abierta si se revoca el permiso antes de decidir', async () => {
+    const iniciales = [p.ver, p.archivos, p.previsualizar];
+    const { c, user, request, f } = await montar(iniciales);
+    c.agregar('archivo', { schemaVersion: 1, people: [{ ref: 'a', name: 'Persona ficticia' }] });
+    await c.enviar(true);
+    await c.enviar(false);
+    expect(c.confirmacion()).toBe('aplicar');
+    const total = request.mock.calls.length;
+    user.set({ id: 'u', capabilities: [p.ver, p.previsualizar] });
+    await c.enviar(false, true);
+    f.detectChanges();
+    await f.whenStable();
+    expect(request).toHaveBeenCalledTimes(total);
+    expect(c.confirmacion()).toBeNull();
+    expect(c.plan()).toBeNull();
+  });
+  it('descarga los campos de la plantilla elegida aunque otra colección esté seleccionada', async () => {
+    const { c, request } = await montar([p.ver, p.archivos]);
+    c.esquema.set({
+      people: { items: { required: ['ref', 'name'], properties: { ref: {}, name: {} } } },
+      cards: {
+        items: {
+          required: ['ref', 'creditLimit', 'statementDay'],
+          properties: { ref: {}, creditLimit: {}, statementDay: { type: 'integer' } },
+        },
+      },
+    });
+    c.tipo = 'people';
+    const crear = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:plantilla-qa');
+    const descargar = vi.fn<(nombre: string) => void>();
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      descargar(this.download);
+    });
+
+    c.plantilla('json', 'cards');
+
+    const [blob] = crear.mock.calls[0];
+    const texto = await new Promise<string>((resolve, reject) => {
+      const lector = new FileReader();
+      lector.onload = () => resolve(String(lector.result));
+      lector.onerror = () => reject(lector.error);
+      lector.readAsText(blob as Blob);
+    });
+    expect(descargar).toHaveBeenCalledWith('cards.json');
+    expect(JSON.parse(texto)).toEqual({
+      schemaVersion: 1,
+      cards: [{ ref: 'mi-registro-01', creditLimit: '', statementDay: 0 }],
+    });
+    expect(c.tipo).toBe('people');
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
   it('rechaza columnas desconocidas, filas incompletas y documentos incompatibles', () => {
     expect(() => leer('ref,x\na,b', 'people', { ref: {} })).toThrow();
     expect(() => leer('ref,name\na', 'people', { ref: {}, name: {} })).toThrow();

@@ -64,6 +64,20 @@ import { CalendarFachada } from '../../calendar.fachada';
                 }}</span></span
               >
             }
+            @for (item of fachada.compromisosDe(day.iso); track item.id) {
+              @if (item.compromiso.tipo === 'cuota-obligacion' || item.compromiso.tipo === 'recurrente') {
+                <span
+                  data-slot="calendar-obligation-mark"
+                  class="mt-0.5 block w-full shrink-0 text-xs font-medium break-words @max-[4rem]:size-2 @max-[4rem]:rounded-sm @max-[4rem]:bg-current"
+                  [class.text-destructive]="item.tono === 'peligro'"
+                  [class.text-primary]="item.tono !== 'peligro'"
+                  [attr.title]="item.titulo + ' · ' + item.estado"
+                  ><span class="block whitespace-normal [overflow-wrap:anywhere] @max-[4rem]:sr-only">{{
+                    item.titulo
+                  }}</span></span
+                >
+              }
+            }
             @for (m of fachada.movimientosDe(day.iso).slice(0, 2); track m.id) {
               <span
                 data-slot="calendar-movement"

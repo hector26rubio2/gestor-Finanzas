@@ -120,7 +120,7 @@ export class PeopleCommands {
     );
   }
 
-  async abonarDeuda(solicitud: SolicitudDeAbono): Promise<void> {
+  async abonarDeuda(solicitud: SolicitudDeAbono): Promise<string> {
     const puede = this.capabilities.allows(P.movimientos.pagos.crear) || this.capabilities.allows(P.movimientos.crear);
     if (!puede || (solicitud.capitalPrepayment && !this.capabilities.allows(P.movimientos.pagos.crear)))
       throw new Error(this.i18n.t('form.error.forbidden'));
@@ -130,9 +130,11 @@ export class PeopleCommands {
         date: solicitud.date,
         amount: { amount: String(solicitud.amount), currency: solicitud.currency },
         account: solicitud.accountId,
+        ...(solicitud.categoryId ? { category: solicitud.categoryId } : {}),
         ...(solicitud.note?.trim() ? { note: solicitud.note.trim() } : {}),
         idempotencyKey: solicitud.idempotencyKey ?? crypto.randomUUID(),
         ...(solicitud.capitalPrepayment ? { capitalPrepayment: solicitud.capitalPrepayment } : {}),
+        ...(solicitud.lateInterestQuote ? { lateInterestQuote: solicitud.lateInterestQuote } : {}),
       }),
     );
     const movimiento = toMovement(this.i18n, this.store.kindCatalog(), pago.movement);
@@ -140,6 +142,8 @@ export class PeopleCommands {
       ...data,
       movements: [movimiento, ...data.movements.filter((item) => item.id !== movimiento.id)],
     }));
+    this.store.invalidarListadoDeMovimientos();
+    return pago.movement.id;
   }
 }
 
@@ -152,4 +156,6 @@ export interface SolicitudDeAbono {
   note?: string;
   idempotencyKey?: string;
   capitalPrepayment?: CapitalPrepaymentSelectionBody;
+  lateInterestQuote?: string;
+  categoryId?: string;
 }

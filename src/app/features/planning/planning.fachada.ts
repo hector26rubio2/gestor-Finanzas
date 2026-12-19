@@ -191,8 +191,10 @@ export class PlanningFachada extends SimuladorDePlanificacion {
   }));
 
   readonly nombreDeEscenario = signal('');
-  guardarEscenarioConNombre(): void {
-    this.guardarEscenario(this.nombreDeEscenario());
+  guardarEscenarioConNombre(
+    instantanea?: Omit<import('@shared/proyecciones').EscenarioGuardado, 'id' | 'nombre'>,
+  ): void {
+    this.guardarEscenario(this.nombreDeEscenario(), instantanea);
     this.nombreDeEscenario.set('');
   }
   readonly vistas = computed<UiOption[]>(() =>
@@ -233,7 +235,7 @@ export class PlanningFachada extends SimuladorDePlanificacion {
   ]);
 
   readonly graficaDeSaldos = computed(() =>
-    this.conVista(saldosEnElTiempo(this.base(), this.escenario(), this.eventos(), this.entorno())),
+    this.conVista(saldosEnElTiempo(this.base(), this.escenario(), this.eventosVigentes(), this.entorno())),
   );
   readonly graficaMesAMes = computed(() =>
     this.conVista(mesAMes(this.escenario(), this.flujoMensual(), this.entorno(), this.recorte())),
@@ -359,9 +361,12 @@ export class PlanningFachada extends SimuladorDePlanificacion {
             tono: this.interesAhorrado() >= 0 ? 'bien' : 'mal',
           },
           {
-            label: t('planning.sim.metric.neededPayment'),
-            ...cifraDeMetrica(this.cuotaNecesaria(), (valor) => this.money(valor)),
-            hint: t('planning.sim.metric.neededPaymentHint', { n: this.mesesAlObjetivo() }),
+            label: t(this.modoDeDeudas() === 'fecha' ? 'planning.debtMode.required' : 'planning.sim.extraMonthly'),
+            value:
+              this.modoDeDeudas() === 'fecha' && this.abonoObjetivo() === null
+                ? t('planning.debtMode.unreachable')
+                : this.money(this.abonoAplicado()),
+            hint: this.modoDeDeudas() === 'fecha' ? t('planning.debtMode.monthEnd') : '',
           },
         ];
     }

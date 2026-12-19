@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { DataTableComponent, FinTableCellDirective } from '@ui/data-table';
 import { IconComponent } from '@ui/icon';
@@ -10,17 +11,23 @@ import { PortfolioFachada } from '../../portfolio.fachada';
   selector: 'fin-cartera-tabla',
   imports: [
     DataTableComponent,
+    NgTemplateOutlet,
     FinTableCellDirective,
     HlmButton,
     IconComponent,
     TableZoneComponent,
     ZonaDeCargaComponent,
   ],
-  host: { class: 'flex min-w-0 shrink-0 flex-col', 'data-slot': 'tabla-de-inversiones' },
+  host: {
+    class: 'flex min-w-0 flex-col',
+    '[class]': "detalleEnInspector() ? 'min-h-0 flex-1' : 'shrink-0'",
+    'data-slot': 'tabla-de-inversiones',
+  },
   template: `
-    <fin-table-zone data-tour="inversiones-tabla">
+    <fin-table-zone data-tour="inversiones-tabla" [class.min-h-0!]="detalleEnInspector()">
       <fin-zona-de-carga
         class="flex min-w-0 flex-1 flex-col"
+        [class.min-h-0]="detalleEnInspector()"
         tipo="tabla"
         [filas]="6"
         [columnas]="6"
@@ -29,13 +36,28 @@ import { PortfolioFachada } from '../../portfolio.fachada';
         [vacioEnContenido]="true"
       >
         <fin-table
-          [columns]="fachada.investmentColumns()"
+          [columns]="columnas()"
+          [class]="detalleEnInspector() ? '[&_td[data-key=actions]]:w-12' : ''"
           [rows]="fachada.investmentRows()"
           [densa]="true"
           [filaActivaId]="fachada.inversionElegidaId()"
-          (rowSelected)="fachada.elegir($event['id'])"
+          (rowSelected)="abrirFila($event['id'])"
         >
           <ng-template finCell="name" let-row>
+            @if (detalleEnInspector()) {
+              <button
+                type="button"
+                class="block w-full min-w-0 text-start rounded-md focus-visible:outline-2 focus-visible:outline-primary"
+                [attr.aria-label]="fachada.i18n.t('table.rowDetail', { value: row.name })"
+                (click)="$event.stopPropagation(); abrirFila(row.id)"
+              >
+                <ng-container *ngTemplateOutlet="nombre; context: { $implicit: row }" />
+              </button>
+            } @else {
+              <ng-container *ngTemplateOutlet="nombre; context: { $implicit: row }" />
+            }
+          </ng-template>
+          <ng-template #nombre let-row>
             <span class="flex min-w-0 items-center gap-2.5">
               <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-primary">
                 <fin-icon name="trendUp" class="[--icon-size:16px]" />
@@ -82,17 +104,21 @@ import { PortfolioFachada } from '../../portfolio.fachada';
             >
           </ng-template>
           <ng-template finCell="actions" let-row>
-            <button
-              hlmBtn
-              variant="outline"
-              size="sm"
-              type="button"
-              class="h-auto min-h-8 max-w-full whitespace-normal"
-              data-slot="editar-inversion"
-              (click)="$event.stopPropagation(); fachada.editar(row.id)"
-            >
-              {{ fachada.i18n.t('portfolio.detail.edit') }}
-            </button>
+            @if (detalleEnInspector()) {
+              <fin-icon name="next" class="text-muted-foreground" data-slot="flecha-de-inversion" aria-hidden="true" />
+            } @else {
+              <button
+                hlmBtn
+                variant="outline"
+                size="sm"
+                type="button"
+                class="h-auto min-h-8 max-w-full whitespace-normal"
+                data-slot="editar-inversion"
+                (click)="$event.stopPropagation(); fachada.editar(row.id)"
+              >
+                {{ fachada.i18n.t('portfolio.detail.edit') }}
+              </button>
+            }
           </ng-template>
         </fin-table>
       </fin-zona-de-carga>
@@ -100,5 +126,18 @@ import { PortfolioFachada } from '../../portfolio.fachada';
   `,
 })
 export class CarteraTablaComponent {
+  readonly detalleEnInspector = input(false);
   protected readonly fachada = inject(PortfolioFachada);
+  protected readonly columnas = computed(() =>
+    this.fachada
+      .investmentColumns()
+      .map((col) =>
+        this.detalleEnInspector() && col.key === 'actions' ? { ...col, label: '', hideable: false } : col,
+      ),
+  );
+
+  protected abrirFila(id: string): void {
+    if (this.detalleEnInspector()) this.fachada.editar(id);
+    else this.fachada.elegir(id);
+  }
 }

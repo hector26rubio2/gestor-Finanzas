@@ -414,6 +414,7 @@ export function mesAMes(
 }
 
 export interface EscenarioGuardado {
+  readonly mesesDeProyeccion?: readonly string[];
   readonly id: string;
   readonly nombre: string;
   readonly saldoTotal: readonly number[];

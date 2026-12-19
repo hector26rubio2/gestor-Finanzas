@@ -68,6 +68,23 @@ async function montar(movimientos: ApiMovement[], cuenta: Account = tarjeta()) {
 }
 
 describe('extracto estimado de una tarjeta', () => {
+  it.each([0, 20_000])('sin deuda muestra %i de minimo si solo se espera la cuota de manejo', async (monthlyFee) => {
+    const inspector = await montar([], tarjeta({ monthlyFee }));
+    const monto = (amount: number) => ({ amount: String(amount), currency: 'COP' });
+    inspector.estadoDeTarjeta.set({
+      debt: monto(0),
+      availableCredit: monto(5_000_000),
+      minimumPayment: monto(0),
+      currentPeriod: {
+        range: { start: '2026-12-01', end: '2026-12-31' },
+        statementDate: '2026-12-31',
+        dueDate: '2027-01-15',
+      },
+    });
+    expect(inspector.cardStatementTotal()).toBe(monthlyFee);
+    expect(inspector.minimoEstimadoDelCorte()).toBe(monthlyFee);
+  });
+
   it.each([0, 22500, 45000])('no descuenta %i por cobrar de la deuda del emisor', async (porCobrar) => {
     const movimientos = [compra('compra', 242000)];
     if (porCobrar > 0) movimientos.push(compra('reparto', porCobrar, { flow: 0, effect: 1 }));
@@ -123,6 +140,7 @@ describe('extracto estimado de una tarjeta', () => {
       },
     });
     expect(inspector.nextInstallments()).toBe(100000);
+    expect(inspector.detalleDeCuotasAlCorte().map((fila) => [fila.id, fila.importe])).toEqual([['antes', 100000]]);
     expect(inspector.cardEstimatedInterest()).toBe(0);
   });
   it('convierte el 24 % efectivo anual a interés efectivo mensual', async () => {
@@ -171,5 +189,86 @@ describe('extracto estimado de una tarjeta', () => {
     expect(inspector.nextInstallments()).toBe(100_000);
     expect(inspector.cuotaDeManejo()).toBe(10_000);
     expect(inspector.cardStatementTotal()).toBe(100_000 + 10_853 + 10_000);
+  });
+  it('proyecta por movimiento con tasas distintas e ignora pisos antiguos', async () => {
+    const inspector = await montar(
+      [
+        compra('cero', 300_000, { installments: 3, purchaseApr: 0 }),
+        compra('preferencial', 600_000, { installments: 6, purchaseApr: 12 }),
+        compra('alta', 600_000, { installments: 6, purchaseApr: 24 }),
+      ],
+      tarjeta({ monthlyFee: 20_000 }),
+    );
+    const filas = new Map(inspector.detalleDeCuotasAlCorte().map((fila) => [fila.id, fila]));
+    expect(filas.get('cero')).toMatchObject({ importe: 100_000, interes: 0, total: 100_000 });
+    expect(filas.get('preferencial')?.interes).toBeCloseTo(5_693, 0);
+    expect(filas.get('alta')?.interes).toBeCloseTo(10_853, 0);
+    const monto = (amount: number) => ({ amount: String(amount), currency: 'COP' });
+    inspector.estadoDeTarjeta.set({
+      debt: monto(1_500_000),
+      availableCredit: monto(3_500_000),
+      minimumPayment: monto(40_000),
+      currentPeriod: { range: { start: todayIso(), end: todayIso() }, statementDate: todayIso(), dueDate: todayIso() },
+    });
+    expect(inspector.minimoEstimadoDelCorte()).toBeCloseTo(320_000 + inspector.interesesAlCorte()!, 2);
+  });
+  it('convierte una compra USD con los pesos y la TRM registrados, no con la tasa del dia', async () => {
+    const fecha = todayIso();
+    const inspector = await montar([
+      compra('usd', 100, {
+        installments: 4,
+        purchaseApr: 0,
+        amount: {
+          original: { amount: '100', currency: 'USD' },
+          base: { amount: '400000', currency: 'COP' },
+          rate: '4000',
+          rateAsOf: fecha,
+        },
+      }),
+    ]);
+    expect(inspector.detalleDeCuotasAlCorte()[0]).toMatchObject({
+      importe: 100_000,
+      interes: 0,
+      cambio: { moneda: 'USD', importe: '100', tasa: '4000', fecha },
+    });
+    expect(inspector.hayConversionesPendientes()).toBe(false);
+  });
+
+  it('no calcula COP como si fueran dolares si falta una conversion a la moneda de la tarjeta', async () => {
+    const inspector = await montar([compra('cop', 100_000)], tarjeta({ currency: 'USD' }));
+    expect(inspector.detalleDeCuotasAlCorte()).toEqual([]);
+    expect(inspector.hayConversionesPendientes()).toBe(true);
+    expect(inspector.minimoEstimadoDelCorte()).toBeNull();
+  });
+  it('separa compras, TRM y cuota de manejo en cortes nativos COP y USD', async () => {
+    const fecha = todayIso();
+    const inspector = await montar(
+      [
+        compra('pesos', 120_000, { installments: 2, purchaseApr: 0 }),
+        compra('dolares', 120, {
+          installments: 2,
+          purchaseApr: 0,
+          amount: {
+            original: { amount: '120', currency: 'USD' },
+            base: { amount: '480000', currency: 'COP' },
+            rate: '4000',
+            rateAsOf: fecha,
+          },
+        }),
+      ],
+      tarjeta({ dualCurrency: true, monthlyFee: 20_000 }),
+    );
+    const monto = { amount: '600000', currency: 'COP' };
+    inspector.estadoDeTarjeta.set({
+      debt: monto,
+      availableCredit: monto,
+      minimumPayment: monto,
+      currentPeriod: { range: { start: fecha, end: fecha }, statementDate: fecha, dueDate: fecha },
+    });
+    const { COP, USD } = inspector.cortesPorMoneda();
+    expect(COP.filas.map((fila) => fila.id)).toEqual(['pesos']);
+    expect(COP).toMatchObject({ base: 60_000, interes: 0, manejo: 20_000, minimo: 80_000 });
+    expect(USD.filas).toMatchObject([{ id: 'dolares', importe: 60, cambio: { tasa: '4000' } }]);
+    expect(USD).toMatchObject({ base: 60, interes: 0, manejo: 0, minimo: 60 });
   });
 });

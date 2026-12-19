@@ -4,13 +4,30 @@
   data-slot="zonas-de-movimientos"
 >
   <aside
-    class="relative max-h-full self-start overflow-y-auto rounded-card bg-card p-4 shadow-card"
+    class="relative max-h-full self-start overflow-y-auto rounded-card bg-card p-4 shadow-card ultra:[scrollbar-width:none] ultra:[&::-webkit-scrollbar]:hidden"
     data-slot="zona-filtros"
     id="movimientos-filtros-panel"
     [hidden]="!mostrarFiltros()"
     [attr.aria-label]="f.i18n.t('movements.filters.title')"
   >
-    <app-movimientos-filtros />
+    @if (filtrosPlegables()) {
+    <div class="mb-3 flex items-center justify-between gap-2 border-b border-border pb-2">
+      <span class="text-sm font-semibold">{{ f.i18n.t('movements.filters.title') }}</span>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon"
+        type="button"
+        class="size-11"
+        aria-controls="movimientos-filtros-panel"
+        [attr.aria-label]="f.i18n.t('overlay.close') + ': ' + f.i18n.t('movements.filters.title')"
+        (click)="plegarFiltros(botonFiltros)"
+      >
+        <fin-icon name="close" aria-hidden="true" />
+      </button>
+    </div>
+    }
+    <app-movimientos-filtros [plegable]="filtrosPlegables()" [conPeriodo]="!periodoEnResumen()" />
   </aside>
   <div class="flex min-h-0 min-w-0 flex-col gap-3" data-slot="zona-tabla">
     <div
@@ -34,25 +51,45 @@
           <dd class="font-semibold tabular-nums">{{ f.dinero(f.netoMostrado()) }}</dd>
         </div>
       </dl>
-      <button
-        hlmBtn
-        variant="ghost"
-        size="sm"
-        type="button"
-        class="ms-auto gap-1.5 tactil:min-h-11 tactil:min-w-11"
-        [attr.aria-expanded]="f.kpisDesplegados()"
-        (click)="f.kpisDesplegados.set(!f.kpisDesplegados())"
-      >
-        <span
-          >{{ f.i18n.t(f.kpisDesplegados() ? 'movements.kpi.summary.collapse' : 'movements.kpi.summary.expand') }}</span
+      <div class="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2" data-slot="controles-del-resumen">
+        @if (periodoEnResumen()) {
+        <div class="flex min-w-0 flex-wrap items-center gap-2" data-slot="movimientos-periodo-resumen">
+          <fin-selector-periodo
+            [etiquetasCompletas]="true"
+            [conFlechas]="true"
+            [sinPeriodo]="f.sinPeriodo()"
+            [seleccion]="f.seleccion()"
+            (seleccionChange)="f.elegirSeleccion($event)"
+          />
+          @if (!f.sinPeriodo()) {
+          <button hlmBtn variant="ghost" size="sm" type="button" (click)="f.elegirPeriodo('all')">
+            {{ f.i18n.t('periodSelector.allTime') }}
+          </button>
+          }
+        </div>
+        }
+        <button
+          hlmBtn
+          variant="ghost"
+          size="sm"
+          type="button"
+          class="gap-1.5 tactil:min-h-11 tactil:min-w-11"
+          [attr.aria-expanded]="f.kpisDesplegados()"
+          (click)="f.kpisDesplegados.set(!f.kpisDesplegados())"
         >
-        <fin-icon [name]="f.kpisDesplegados() ? 'chevronUp' : 'chevronDown'" />
-      </button>
+          <span
+            >{{ f.i18n.t(f.kpisDesplegados() ? 'movements.kpi.summary.collapse' : 'movements.kpi.summary.expand')
+            }}</span
+          >
+          <fin-icon [name]="f.kpisDesplegados() ? 'chevronUp' : 'chevronDown'" />
+        </button>
+      </div>
       <button
         hlmBtn
         type="button"
         variant="outline"
         size="sm"
+        #botonFiltros
         aria-controls="movimientos-filtros-panel"
         [attr.aria-expanded]="mostrarFiltros()"
         (click)="mostrarFiltros.set(!mostrarFiltros())"
@@ -61,6 +98,7 @@
         <fin-icon [name]="mostrarFiltros() ? 'chevronUp' : 'chevronDown'" />
       </button>
     </div>
+    <app-movimientos-flujo-de-cuentas />
     @if (f.kpisDesplegados()) {
     <div data-tour="movimientos-kpis" data-slot="indicadores-escritorio" class="grid grid-cols-4 gap-4">
       <fin-indicador

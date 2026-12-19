@@ -29,6 +29,10 @@ export function toMovement(
   const amount = parseMoney(source.amount.base) * signoDeMovimiento(source);
   const family = catalog.family(source.kind, source.effect, source.flow);
   const loanRole = rolDePrestamo(source);
+  const posicion = source.links['position'];
+  const entidadDePosicion = posicion ? source.linkNames['positionInstitution'] : null;
+  const esAporte = source.kind === MovementKind.investmentContribution;
+  const esRetiro = source.kind === MovementKind.investmentWithdrawal;
   return {
     id: source.id,
     date: source.date,
@@ -37,6 +41,21 @@ export function toMovement(
     description: source.description ?? opciones.descripcion ?? i18n.t('movements.fallback.noDescription'),
     accountId,
     accountName: (source.linkNames['account'] ?? source.linkNames['card'])?.name,
+    ...(posicion ? { inversionId: posicion } : {}),
+    ...(entidadDePosicion?.id && entidadDePosicion.name
+      ? {
+          entidadDeInversion: { id: entidadDePosicion.id, nombre: entidadDePosicion.name },
+        }
+      : {}),
+    ...(posicion && (esAporte || esRetiro)
+      ? {
+          movimientoDeInversion: {
+            id: posicion,
+            nombre: source.linkNames['position']?.name,
+            sentido: esAporte !== Boolean(source.reversalOf) ? ('aporte' as const) : ('retiro' as const),
+          },
+        }
+      : {}),
     category: source.linkNames['category']?.name ?? opciones.categoria ?? i18n.t('movements.fallback.noCategory'),
     ...(source.kind === MovementKind.cardCashAdvance
       ? { kind: amount < 0 ? ('expense' as const) : ('income' as const), movementSubtype: 'advance' as const }
@@ -75,6 +94,7 @@ export function toMovement(
         ? { purchaseApr: opciones.aprAnual }
         : {}),
     ...(source.links['obligation'] ? { obligationId: source.links['obligation'] } : {}),
+    ...(source.links['recurrence'] ? { recurrenceId: source.links['recurrence'] } : {}),
     ...(loanRole ? { loanRole } : {}),
     ...(opciones.producto ? { loanProduct: opciones.producto } : {}),
   };

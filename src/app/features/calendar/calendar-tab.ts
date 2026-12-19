@@ -1,4 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { TAB_PAGE_HOST_CLASS } from '@shared/tab-page-layout';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { Pantalla } from '@ui/pantalla';
@@ -56,8 +57,19 @@ import { CalendarUltraComponent } from './vistas/ultra/calendar-ultra/calendar-u
 export class CalendarTabComponent implements OnInit {
   protected readonly pantalla = inject(Pantalla);
   readonly fachada = inject(CalendarFachada);
+  private readonly ruta = inject(ActivatedRoute, { optional: true });
 
   ngOnInit(): void {
+    const parametros = this.ruta?.snapshot.queryParamMap;
+    const fecha = parametros?.get('fecha');
+    if (fecha && /^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+      const instante = new Date(fecha + 'T00:00:00Z');
+      if (Number.isFinite(instante.getTime()) && instante.toISOString().slice(0, 10) === fecha) {
+        if (parametros?.get('vista') === 'day') this.fachada.calendarView.set('day');
+        this.fachada.irAFecha(fecha);
+        return;
+      }
+    }
     void this.fachada.loadCalendarProjection();
   }
 }

@@ -1,3 +1,4 @@
+import type { Account } from '@core/modelo/view-model';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -30,12 +31,13 @@ const DEUDA: DeudaConPersona = {
   tarjeta: null,
   pagos: 1,
   abonos: [],
+  cronograma: [],
   saldada: false,
   abiertaEl: '2026-08-15',
 };
 
 const CUENTAS = [
-  { id: 'cop-1', name: 'Ahorros', type: 'savings' as const, currency: 'COP', openingBalance: 0, isDefault: true },
+  { id: 'cop-1', name: 'Ahorros', type: 'savings' as const, currency: 'COP', openingBalance: 250000, isDefault: true },
   { id: 'usd-1', name: 'Dólares', type: 'savings' as const, currency: 'USD', openingBalance: 0 },
 ];
 
@@ -64,7 +66,7 @@ const PAGO = {
   },
 };
 
-function abrir(opciones: { cuentas?: typeof CUENTAS; deuda?: DeudaConPersona } = {}) {
+function abrir(opciones: { cuentas?: Account[]; deuda?: DeudaConPersona } = {}) {
   const transport = new TransportFalso().responder('POST /api/v1/obligations/deuda-1/payments', { body: PAGO });
   const recargar = vi.fn();
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'https://api.prueba.test' };
@@ -102,6 +104,160 @@ describe('formulario de abono a una deuda', () => {
     expect(cuerpo().querySelector('[data-testid="abono-pendiente"]')?.textContent).toMatch(/200[.,]000/);
   });
 
+  it('muestra el saldo de la cuenta seleccionada y actualiza el aviso de fondos', async () => {
+    const { fixture } = abrir({
+      cuentas: [CUENTAS[0], { id: 'cop-2', name: 'Efectivo', type: 'cash', currency: 'COP', openingBalance: 3000 }],
+    });
+    const componente = fixture.componentInstance;
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(componente.saldoDisponibleDeCuenta()).toBe(250000);
+    expect(cuerpo().querySelector('[data-testid="abono-saldo-disponible"]')?.textContent).toMatch(/250[.,]000/);
+    componente.modelo.update((modelo) => ({ ...modelo, account: 'cop-2' }));
+    fixture.detectChanges();
+    expect(componente.saldoDisponibleDeCuenta()).toBe(3000);
+    expect(componente.sinFondos()).toBe(true);
+    expect(cuerpo().querySelector('[data-testid="abono-saldo-disponible"]')?.textContent).toMatch(/3[.,]000/);
+  });
+
+  it('requiere una previa vigente antes de guardar un pago vencido', async () => {
+    const { fixture, transport } = abrir({
+      deuda: {
+        ...DEUDA,
+        producto: 1,
+        tasaMensual: 1.4,
+        moraEstimada: 5000,
+        cronograma: [
+          {
+            id: '1',
+            fecha: '2026-10-01',
+            numeroDeCuota: 1,
+            totalDeCuotas: 6,
+            tipo: 'cuota-obligacion',
+            titulo: 'Crédito ejemplo',
+            monto: 50000,
+            moneda: 'COP',
+            origenId: 'deuda-1',
+            cuentaId: null,
+            estado: 'vencido',
+          },
+        ],
+      },
+    });
+    const money = (amount: string) => ({ amount, currency: 'COP' });
+    transport.responder('POST /api/v1/obligations/deuda-1/payment/preview', {
+      body: {
+        lateInterest: money('5000'),
+        registeredInterest: money('2000'),
+        principal: money('13000'),
+        remainingLateInterest: money('0'),
+        total: money('20000'),
+        acceptedQuote: 'mora-vigente',
+      },
+    });
+    const componente = fixture.componentInstance;
+    componente.modelo.update((m) => ({ ...m, date: '2026-11-18', amount: 20000 }));
+    await componente.save();
+    expect(transport.peticiones.filter((p) => p.path.endsWith('/payments'))).toHaveLength(0);
+    expect(componente.previaDePagoVigente()?.lateInterest.amount).toBe('5000');
+    componente.modelo.update((m) => ({ ...m, amount: 21000 }));
+    expect(componente.previaDePagoVigente()).toBeUndefined();
+    componente.modelo.update((m) => ({ ...m, amount: 20000 }));
+    await componente.save();
+    expect(transport.peticiones.find((p) => p.path.endsWith('/payments'))?.body).toMatchObject({
+      amount: money('20000'),
+      lateInterestQuote: 'mora-vigente',
+      idempotencyKey: expect.any(String),
+    });
+  });
+
+  it('solo simula plazo o cuota con excedente después de la mora', async () => {
+    const { fixture, transport } = abrir({
+      deuda: {
+        ...DEUDA,
+        producto: 1,
+        tasaMensual: 1.4,
+        moraEstimada: 5000,
+        cronograma: [
+          {
+            id: '1',
+            fecha: '2026-10-01',
+            numeroDeCuota: 1,
+            totalDeCuotas: 6,
+            tipo: 'cuota-obligacion',
+            titulo: 'Crédito ejemplo',
+            monto: 50000,
+            moneda: 'COP',
+            origenId: 'deuda-1',
+            cuentaId: null,
+            estado: 'vencido',
+          },
+        ],
+      },
+    });
+    const componente = fixture.componentInstance;
+    const money = (amount: string) => ({ amount, currency: 'COP' });
+    const previa = 'POST /api/v1/obligations/deuda-1/payment/preview';
+    const base = {
+      lateInterest: money('5000'),
+      registeredInterest: money('2000'),
+      principal: money('48000'),
+      remainingLateInterest: money('0'),
+      total: money('55000'),
+      acceptedQuote: 'pago-al-dia',
+      minimumBeforeCapital: money('55000'),
+      eligibleCapitalExtra: money('0'),
+    };
+    transport.responder(previa, { body: base });
+    componente.modelo.update((m) => ({ ...m, date: '2026-11-18', amount: 55000 }));
+    await componente.save();
+    expect(componente.puedeCompararCapital()).toBe(false);
+    expect(transport.peticiones.filter((p) => p.path.includes('capital-prepayment'))).toHaveLength(0);
+    const plan = {
+      remainingPayments: 4,
+      regularPayment: money('30000'),
+      lastPayment: money('30000'),
+      interestTotal: money('0'),
+    };
+    transport.responder(previa, {
+      body: {
+        ...base,
+        total: money('80000'),
+        principal: money('73000'),
+        eligibleCapitalExtra: money('25000'),
+        acceptedQuote: 'pago-con-excedente',
+      },
+    });
+    transport.responder('POST /api/v1/obligations/deuda-1/capital-prepayment/preview', {
+      body: {
+        outstandingPrincipal: money('200000'),
+        outstandingInterest: money('7000'),
+        remainingPrincipal: money('127000'),
+        ordinaryPayment: money('55000'),
+        extraPrincipal: money('25000'),
+        nextPayment: '2026-12-01',
+        reduceTerm: plan,
+        reducePayment: plan,
+      },
+    });
+    componente.modelo.update((m) => ({ ...m, amount: 80000 }));
+    await componente.save();
+    await fixture.whenStable();
+    expect(componente.puedeCompararCapital()).toBe(true);
+    expect(componente.comparacionActual()?.resultado?.extraPrincipal?.amount).toBe('25000');
+    expect(transport.peticiones.find((p) => p.path.includes('capital-prepayment'))?.body).toMatchObject({
+      includeRegularPayment: true,
+      lateInterestQuote: 'pago-con-excedente',
+    });
+    expect(transport.peticiones.filter((p) => p.path.endsWith('/payments'))).toHaveLength(0);
+    componente.modoCapital.set(2);
+    await componente.save();
+    expect(transport.peticiones.find((p) => p.path.endsWith('/payments'))?.body).toMatchObject({
+      lateInterestQuote: 'pago-con-excedente',
+      capitalPrepayment: { mode: 2, expectedPrincipal: money('200000'), includeRegularPayment: true },
+    });
+  });
+
   it('compara dos alternativas sin guardar y no muestra un resultado de otro monto', async () => {
     const { fixture, store, transport, recargar } = abrir({
       deuda: { ...DEUDA, producto: 1, tasaMensual: 0 },
@@ -111,14 +267,30 @@ describe('formulario de abono a una deuda', () => {
       body: {
         outstandingPrincipal: money('200000'),
         outstandingInterest: money('0'),
-        remainingPrincipal: money('150000'),
+        remainingPrincipal: money('100000'),
+        ordinaryPayment: money('50000'),
+        extraPrincipal: money('50000'),
         nextPayment: '2026-12-20',
-        reduceTerm: { remainingPayments: 3, regularPayment: money('50000'), lastPayment: money('50000') },
-        reducePayment: { remainingPayments: 5, regularPayment: money('30000'), lastPayment: money('30000') },
+        reduceTerm: {
+          remainingPayments: 3,
+          regularPayment: money('50000'),
+          lastPayment: money('50000'),
+          interestTotal: money('0'),
+        },
+        reducePayment: {
+          remainingPayments: 5,
+          regularPayment: money('30000'),
+          lastPayment: money('30000'),
+          interestTotal: money('0'),
+        },
       },
     });
     await fixture.whenStable();
     const componente = fixture.componentInstance;
+    expect(componente.puedeCompararCapital()).toBe(false);
+    await componente.compararCapital();
+    expect(transport.peticiones).toEqual([]);
+    componente.modelo.update((modelo) => ({ ...modelo, amount: 100000 }));
     await componente.compararCapital();
     expect(componente.comparacionActual()?.resultado?.reduceTerm.remainingPayments).toBe(3);
     expect(componente.comparacionActual()?.resultado?.reducePayment.remainingPayments).toBe(5);
@@ -132,26 +304,56 @@ describe('formulario de abono a una deuda', () => {
   it('confirma la modalidad elegida con el capital de la misma previa', async () => {
     const { fixture, transport } = abrir({ deuda: { ...DEUDA, producto: 1, tasaMensual: 0 } });
     const money = (amount: string) => ({ amount, currency: 'COP' });
-    const opcion = { remainingPayments: 5, regularPayment: money('30000'), lastPayment: money('30000') };
+    const opcion = {
+      remainingPayments: 5,
+      regularPayment: money('30000'),
+      lastPayment: money('30000'),
+      interestTotal: money('0'),
+    };
     transport.responder('POST /api/v1/obligations/deuda-1/capital-prepayment/preview', {
       body: {
         outstandingPrincipal: money('200000'),
+        remainingPrincipal: money('100000'),
+        ordinaryPayment: money('50000'),
+        extraPrincipal: money('50000'),
         outstandingInterest: money('0'),
+        nextPayment: '2026-12-20',
         reducePayment: opcion,
         reduceTerm: opcion,
       },
     });
     await fixture.whenStable();
     const componente = fixture.componentInstance;
+    expect(componente.puedeCompararCapital()).toBe(false);
+    await componente.compararCapital();
+    expect(transport.peticiones).toEqual([]);
+    componente.modelo.update((modelo) => ({ ...modelo, amount: 100000 }));
     await componente.compararCapital();
     expect(componente.puedeElegirCapital()).toBe(true);
-    componente.modoCapital.set(2);
+    fixture.detectChanges();
+    const opciones = [...cuerpo().querySelectorAll<HTMLButtonElement>('button[aria-pressed]')].filter(
+      (boton) => boton.textContent?.includes('Acortar') || boton.textContent?.includes('Reducir'),
+    );
+    expect(opciones).toHaveLength(2);
+    opciones[0].click();
+    fixture.detectChanges();
+    expect(componente.modoCapital()).toBe(1);
+    expect(opciones[0].getAttribute('aria-pressed')).toBe('true');
+    const ordinario = [...cuerpo().querySelectorAll<HTMLButtonElement>('button')].find((boton) =>
+      boton.textContent?.includes('abono ordinario'),
+    );
+    expect(ordinario?.parentElement?.textContent).toContain('Simular');
+    ordinario?.click();
+    expect(componente.modoCapital()).toBeNull();
+    opciones[1].click();
+    fixture.detectChanges();
+    expect(opciones[1].getAttribute('aria-pressed')).toBe('true');
     await componente.save();
 
     const pago = transport.peticiones.find((p) => p.path === '/api/v1/obligations/deuda-1/payments');
     expect(pago?.body).toMatchObject({
-      amount: money('50000'),
-      capitalPrepayment: { mode: 2, expectedPrincipal: money('200000') },
+      amount: money('100000'),
+      capitalPrepayment: { mode: 2, expectedPrincipal: money('200000'), includeRegularPayment: true },
       idempotencyKey: expect.any(String),
     });
   });
@@ -183,6 +385,40 @@ describe('formulario de abono a una deuda', () => {
 
     expect(fixture.componentInstance.formulario.amount().errors()[0]?.kind).toBe('amountExceeds');
     expect(transport.peticiones).toEqual([]);
+  });
+
+  it('marca el monto y bloquea guardar si efectivo o la cuenta elegida no cubren el abono', async () => {
+    const { fixture, store, transport } = abrir({
+      deuda: { ...DEUDA, direccion: 'owing' },
+      cuentas: [
+        { ...CUENTAS[0], openingBalance: 500000 },
+        { id: 'cash', name: 'Caja', type: 'cash', currency: 'COP', openingBalance: 1 },
+        { id: 'checking', name: 'Corriente', type: 'checking', currency: 'COP', openingBalance: 1 },
+      ],
+    });
+    store.saldosDelServidor.set(
+      new Map([
+        ['cop-1', 50000],
+        ['cash', 10000],
+        ['checking', 20000],
+      ]),
+    );
+    const componente = fixture.componentInstance;
+    for (const cuenta of ['cash', 'checking']) {
+      componente.modelo.update((modelo) => ({ ...modelo, account: cuenta, amount: 50000 }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(cuerpo().querySelector('[data-tour="form-abono-monto"] [role="alert"]')?.textContent).toContain(
+        'La cuenta no posee fondos suficientes',
+      );
+      expect(cuerpo().querySelector<HTMLButtonElement>('[data-tour="form-abono-guardar"]')?.disabled).toBe(true);
+      await componente.save();
+      expect(transport.peticiones).toEqual([]);
+    }
+    componente.modelo.update((modelo) => ({ ...modelo, account: 'cop-1' }));
+    fixture.detectChanges();
+    expect(componente.sinFondos()).toBe(false);
+    expect(componente.errorDeMonto()).toBe('');
   });
 
   it('sin cuentas en la moneda de la deuda avisa y no deja guardar', async () => {

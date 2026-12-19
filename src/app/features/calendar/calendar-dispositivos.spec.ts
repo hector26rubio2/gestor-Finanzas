@@ -155,4 +155,28 @@ describe('Calendario por dispositivo', () => {
     expect(hay('recurrentes-y-dia')).toBe(true);
     expect(hay('dia-elegido')).toBe(true);
   });
+
+  it.each([
+    ['expandido', 'escritorio'],
+    ['ultra', 'ultra'],
+  ] as const)('en %s, año llena el marco del calendario sin desplazar la agenda', async (tamano, dispositivo) => {
+    const { component, cambios, raiz, hay } = await montar(tamano, dispositivo);
+
+    const marco = raiz.querySelector('[data-slot="calendario"]');
+    const distribucion = marco?.className;
+    component.fachada.setCalendarView('year');
+    cambios();
+
+    const meses = raiz.querySelectorAll<HTMLButtonElement>('[data-slot="calendar-month"]');
+    expect(meses).toHaveLength(12);
+    expect(marco?.className).toBe(distribucion);
+    expect(raiz.querySelector('[data-slot="cuerpo-del-calendario"]')?.classList.contains('flex')).toBe(true);
+    expect(hay('dia-elegido')).toBe(true);
+
+    meses[0].click();
+    cambios();
+
+    expect(hay('calendario-mes-grande')).toBe(true);
+    expect(hay('dia-elegido')).toBe(true);
+  });
 });

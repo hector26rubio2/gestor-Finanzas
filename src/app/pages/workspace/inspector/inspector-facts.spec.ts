@@ -4,6 +4,7 @@ import es from '@core/i18n/es';
 import type { DeudaConPersona } from '@features/people';
 import {
   hechosConDato,
+  describirMovimiento,
   hechosDeCredito,
   hechosDeCuenta,
   hechosDeInversion,
@@ -47,6 +48,19 @@ const hecho = (m: Movement, etiqueta: string) =>
   new Map(hechosDeMovimiento(m, contexto)).get(es[etiqueta as keyof typeof es] as string);
 
 describe('hechosDeMovimiento', () => {
+  it('muestra la entidad de la inversión sin cambiar la responsabilidad', () => {
+    const aporte = movimiento({
+      inversionId: 'cdt',
+      entidadDeInversion: { id: 'banco-1', nombre: 'Banco Andino' },
+    });
+    const hechos = new Map(hechosDeMovimiento(aporte, contexto));
+    expect(hechos.get('Persona o entidad')).toBe('Banco Andino');
+    expect(hechos.get('Responsabilidad')).toBe(t('workspace.inspector.facts.own'));
+    expect(new Map(hechosDeMovimiento({ ...aporte, person: 'Laura' }, contexto)).get('Persona o entidad')).toBe(
+      'Laura',
+    );
+  });
+
   it('un saldo inicial de ahorros dice Entrada, Confirmado, sin cuotas y sin recurrencia', () => {
     const saldo = movimiento({});
     expect(hecho(saldo, 'workspace.inspector.facts.nature')).toBe('Entrada');
@@ -122,12 +136,12 @@ describe('hechosDeInversion', () => {
   };
   const hechos = (i: ViewData['investments'][number]) => new Map(hechosDeInversion(i, contextoConMoneda));
 
-  it('muestra instrumento, riesgo, institución, unidades y montos en la moneda de la inversión', () => {
+  it('muestra instrumento, riesgo, entidad, unidades y montos en la moneda de la inversión', () => {
     const mapa = hechos(inversion);
 
     expect(mapa.get('Instrumento')).toBe('Fondo');
     expect(mapa.get('Riesgo')).toBe('Alto');
-    expect(mapa.get('Institución')).toBe('Broker');
+    expect(mapa.get('Entidad')).toBe('Broker');
     expect(mapa.get('Unidades')).toBe('2.5');
     expect(mapa.get('Aportes netos')).toBe('USD 900');
     expect(mapa.get('Costo')).toBe('USD 1000');
@@ -143,10 +157,10 @@ describe('hechosDeInversion', () => {
     expect(mapa.get('Ganancia no realizada')).toBe('USD 0');
   });
 
-  it('sin institución ni riesgo muestra el marcador de sin dato', () => {
+  it('sin entidad ni riesgo muestra el marcador de sin dato', () => {
     const mapa = hechos({ ...inversion, institution: undefined, risk: undefined });
 
-    expect(mapa.get('Institución')).toBe('—');
+    expect(mapa.get('Entidad')).toBe('—');
     expect(mapa.get('Riesgo')).toBe('—');
   });
 });
@@ -199,9 +213,60 @@ describe('hechosDeCredito', () => {
     expect(hechos.get('Contraparte')).toBe('Bancolombia');
     expect(hechos.get('Plazo')).toBe('24 meses');
     expect(hechos.get('Cuota actual')).toBe('Cuota 2 de 24');
-    expect(hechos.get('Tasa')).toBe('#2.00 % mensual (#26.82 % anual)');
+    expect(hechos.get('Tasa ordinaria')).toBe('#2.00 % E.M. (#26.82 % E.A.)');
     expect(hechos.get('Cuota estimada')).toBe('$52867');
     expect(hechos.get('Saldo pendiente')).toBe('$950000');
+  });
+
+  it('en el pago atrasado muestra la cuota cubierta, no la cuota vigente hoy', () => {
+    const historial = {
+      ...deuda,
+      cuotaActual: 3,
+      totalCuotas: 3,
+      cronograma: [
+        {
+          id: 'c1',
+          titulo: 'Andino',
+          tipo: 'cuota-obligacion',
+          moneda: 'COP',
+          monto: 110000,
+          cuentaId: null,
+          origenId: 'deuda',
+          estado: 'pagado',
+          numeroDeCuota: 1,
+          totalDeCuotas: 3,
+          fecha: '2026-10-09',
+          pagoQueCompleto: { fecha: '2026-10-09', movimientoId: 'anterior' },
+        },
+        {
+          id: 'c2',
+          titulo: 'Andino',
+          tipo: 'cuota-obligacion',
+          moneda: 'COP',
+          monto: 110000,
+          cuentaId: null,
+          origenId: 'deuda',
+          estado: 'pagado',
+          numeroDeCuota: 2,
+          totalDeCuotas: 3,
+          fecha: '2026-11-09',
+          pagoQueCompleto: { fecha: '2026-11-14', movimientoId: 'm' },
+        },
+      ],
+    } as DeudaConPersona;
+    const hechos = new Map(
+      hechosDeCredito(historial, contexto, movimiento({ loanRole: 'repayment', amount: -110000 })),
+    );
+    expect(hechos.get('Detalle del pago')).toBe('Pago con demora · Vencía el 2026-11-09 · Días de atraso: #5');
+    expect(hechos.get(es['people.debts.column.installmentNumber'])).toBe('2 de 3');
+    const pago = movimiento({ description: 'Banco Andino: abono', loanRole: 'repayment' });
+    expect(describirMovimiento(pago, historial, t)).toBe('Banco Andino: abono · 2 de 3');
+    expect(describirMovimiento({ ...pago, id: 'distinto' }, historial, t)).toBe('Banco Andino: abono');
+    expect(hechos.get('Interés de mora')).toContain('no trae un desglose de mora');
+    expect(hechos.has('Cuota actual')).toBe(false);
+    const otro = new Map(hechosDeCredito(historial, contexto, movimiento({ id: 'anterior', loanRole: 'repayment' })));
+    expect(otro.get('Detalle del pago')).toContain('Pago a tiempo');
+    expect(otro.has('Interés de mora')).toBe(false);
   });
 
   it('sin plazo ni tasa solo muestra contraparte y saldo', () => {

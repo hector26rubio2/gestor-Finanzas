@@ -166,14 +166,26 @@ describe('Patrimonio por dispositivo', () => {
     expect(raiz.querySelector('table')).not.toBeNull();
   });
 
-  it('ultrawide: panel terminal con indicadores, gráficas, tabla y detalle a la vez', async () => {
-    const { hay } = await montar('ultra');
+  it('ultrawide: panel terminal con indicadores, gráficas, tabla y detalle bajo demanda', async () => {
+    const { hay, raiz, store, cambios } = await montar('ultra');
 
     expect(hay('patrimonio-ultra')).toBe(true);
     expect(hay('terminal')).toBe(true);
     expect(hay('distribucion')).toBe(true);
     expect(hay('tabla-de-inversiones')).toBe(true);
-    expect(hay('panel-lateral')).toBe(true);
+    expect(hay('panel-lateral')).toBe(false);
+    expect(hay('columna-de-detalle')).toBe(false);
+    expect(store.inspector()).toBeNull();
+    raiz.querySelector<HTMLTableRowElement>('tbody tr')!.click();
+    cambios();
+    expect(store.inspector()).toEqual({ type: 'investment', id: 'i1' });
+    expect(hay('panel-lateral')).toBe(false);
+    expect(hay('flecha-de-inversion')).toBe(true);
+    expect(hay('editar-inversion')).toBe(false);
+    expect(raiz.querySelector('thead')?.textContent).not.toContain('Acciones');
+    raiz.querySelectorAll<HTMLButtonElement>('tbody td[data-key=name] > button')[1].click();
+    cambios();
+    expect(store.inspector()).toMatchObject({ type: 'investment', id: 'i2' });
   });
 
   it('la distribución por tipo suma 100 % y ordena de mayor a menor', async () => {

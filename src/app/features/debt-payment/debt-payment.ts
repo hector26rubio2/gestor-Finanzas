@@ -3,17 +3,24 @@ import { FormField, FormRoot, form, type FieldTree } from '@angular/forms/signal
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { firstValueFrom } from 'rxjs';
-import { ObligationsApi, type ApiCapitalPrepaymentPreview } from '@core/api/obligations.api';
+import {
+  ObligationsApi,
+  type ApiCapitalPrepaymentPreview,
+  type ApiDebtPaymentPreview,
+} from '@core/api/obligations.api';
+import { addMonthsToIso } from '@core/utils/dates';
+import { decimalsFor } from '@core/utils/money';
 import { I18nService } from '@core/i18n';
 import { AppStore, CAPABILITIES, PeopleCommands } from '@core/state';
 import { P } from '@core/modelo';
-import { PeopleStore } from '@features/people';
+import { PeopleStore } from '@features/people/people.store';
 import { DateFieldComponent } from '@ui/date-field';
 import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';
 import { MontoInputDirective } from '@ui/monto-input';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
 import { UiOption, UiSelectComponent } from '@ui/select';
+import { buildCategoryOptions } from '@shared/movement-form/movement-category-options.factory';
 import { type DatosDeAbono, esquemaDeAbono } from './debt-payment.schema';
 
 @Component({
@@ -38,12 +45,39 @@ export class DebtPaymentComponent {
   private readonly people = inject(PeopleStore);
   private readonly api = inject(ObligationsApi);
   private readonly capacidades = inject(CAPABILITIES);
+  readonly reducirPlazo = 1 as const;
+  readonly reducirCuota = 2 as const;
   readonly modoCapital = signal<1 | 2 | null>(null);
   private intentoDeCapital: { clave: string; id: string } | undefined;
   readonly store = inject(AppStore);
   readonly i18n = inject(I18nService);
   readonly error = signal('');
   readonly debtId = this.store.form()?.targetId ?? '';
+  private readonly vencimientoSugerido = this.store.form()?.vencimientoSugerido;
+  readonly cuotaSeleccionada = computed(() => {
+    const deuda = this.debt();
+    if (!deuda) return null;
+    const cuota = this.vencimientoSugerido
+      ? deuda.cronograma.find((item) => item.fecha === this.vencimientoSugerido)
+      : deuda.cronograma.find((item) => item.estado !== 'pagado');
+    return cuota?.monto ?? deuda.cuota;
+  });
+  readonly moraMostrada = computed(() =>
+    this.modelo().date === this.store.hoy() ? (this.debt()?.moraEstimada ?? 0) : null,
+  );
+  readonly importeParaPonerseAlDia = computed(() => {
+    const minimo = this.previaDePagoVigente()?.minimumBeforeCapital;
+    if (minimo) return Number(minimo.amount);
+    if (this.modelo().date !== this.store.hoy()) return null;
+    const atrasadas = this.debt()?.cuotasEnMora ?? [];
+    if (!atrasadas.length || atrasadas.some((item) => item.pagoEstimado === null)) return null;
+    const total = atrasadas.reduce((suma, item) => suma + (item.pagoEstimado ?? 0), 0);
+    const escala = 10 ** decimalsFor(this.currency());
+    return Math.round(total * escala) / escala;
+  });
+  usarImporteParaPonerseAlDia(importe: number): void {
+    this.modelo.update((modelo) => ({ ...modelo, amount: importe }));
+  }
   readonly debt = computed(() => this.people.deudas().find((deuda) => deuda.id === this.debtId));
   readonly currency = computed(() => this.debt()?.moneda ?? this.store.baseCurrency());
   readonly pending = computed(() => this.debt()?.pendiente ?? 0);
@@ -55,6 +89,7 @@ export class DebtPaymentComponent {
       deuda.producto &&
       deuda.totalCuotas &&
       deuda.tasaMensual !== null &&
+      (this.necesitaDesgloseDeMora() ? this.excedenteConMora() > 0 : this.montoSuperaLaCuota()) &&
       !deuda.tarjeta &&
       !deuda.saldada
     );
@@ -70,14 +105,61 @@ export class DebtPaymentComponent {
     const resultado = this.comparacionActual()?.resultado;
     return (
       !!resultado &&
-      Number(resultado.outstandingInterest.amount) === 0 &&
+      !!resultado.extraPrincipal &&
+      Number(resultado.extraPrincipal.amount) > 0 &&
       this.capacidades.allows(P.movimientos.pagos.crear)
     );
   });
+  private readonly previaDePago = signal<{ clave: string; datos: ApiDebtPaymentPreview } | null>(null);
+  readonly consultandoPago = signal(false);
+  private intentoDePago: { clave: string; id: string } | undefined;
+  readonly necesitaDesgloseDeMora = computed(() => {
+    const deuda = this.debt();
+    const fecha = this.modelo().date;
+    return !!(
+      deuda?.producto &&
+      deuda.direccion === 'owing' &&
+      !deuda.tarjeta &&
+      deuda.tasaMensual !== null &&
+      deuda.totalCuotas &&
+      deuda.cronograma.some(
+        (cuota) =>
+          cuota.fecha < fecha &&
+          (cuota.pagoQueCompleto ? cuota.pagoQueCompleto.fecha > fecha : cuota.estado !== 'pagado'),
+      )
+    );
+  });
+  readonly previaDePagoVigente = computed(() => {
+    const previa = this.previaDePago();
+    return previa?.clave === this.claveDeComparacion() ? previa.datos : undefined;
+  });
+  readonly excedenteConMora = computed(() => {
+    const previa = this.previaDePagoVigente();
+    const excedente = Number(previa?.eligibleCapitalExtra?.amount ?? 0);
+    return previa?.warning || !Number.isFinite(excedente) ? 0 : Math.max(0, excedente);
+  });
+  private readonly claveDeCapital = computed(
+    () => this.claveDeComparacion() + '|' + (this.previaDePagoVigente()?.acceptedQuote ?? ''),
+  );
+  readonly limiteDePago = computed(() => this.pending() + (this.debt()?.moraEstimada ?? 0));
   private readonly claveDeComparacion = computed(() => `${this.modelo().date}|${this.modelo().amount}`);
   readonly comparacionActual = computed(() => {
     const comparacion = this.comparacion();
-    return comparacion?.clave === this.claveDeComparacion() ? comparacion : null;
+    return comparacion?.clave === this.claveDeCapital() ? comparacion : null;
+  });
+  readonly modoCapitalVigente = computed(() => (this.puedeElegirCapital() ? this.modoCapital() : null));
+  fechaProyectada(primera: string, indice: number): string {
+    return new Intl.DateTimeFormat(this.store.preferences().locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+      new Date(addMonthsToIso(primera, indice) + 'T12:00:00Z'),
+    );
+  }
+  readonly fechasDelEscenario = computed(() => {
+    const previa = this.comparacionActual()?.resultado;
+    const modo = this.modoCapitalVigente();
+    if (!previa || !modo) return [];
+    const duracion =
+      modo === this.reducirPlazo ? previa.reduceTerm.remainingPayments : previa.reducePayment.remainingPayments;
+    return Array.from({ length: duracion }, (_, indice) => this.fechaProyectada(previa.nextPayment, indice));
   });
   readonly accounts = computed(() =>
     this.store.data().accounts.filter((cuenta) => cuenta.type !== 'credit' && cuenta.currency === this.currency()),
@@ -85,6 +167,17 @@ export class DebtPaymentComponent {
   readonly accountOptions = computed<readonly UiOption[]>(() =>
     this.accounts().map((cuenta) => ({ value: cuenta.id, label: cuenta.name })),
   );
+  readonly categoryOptions = computed<readonly UiOption[]>(() => {
+    const kind = this.debt()?.direccion === 'owed' ? 'income' : 'expense';
+    const permitidas = new Set(buildCategoryOptions(kind, this.store.categories()).map((opcion) => opcion.value));
+    return [
+      { value: '', label: this.i18n.t('form.actions.select') },
+      ...this.store
+        .categories()
+        .filter((c) => permitidas.has(c.name) && c.isActive && c.type === (kind === 'income' ? 1 : 2))
+        .map((c) => ({ value: c.id, label: c.name })),
+    ];
+  });
   readonly pendingText = computed(() =>
     this.i18n.t('form.debtPayment.hint.pending', {
       amount: this.store.money(this.pending(), this.currency()),
@@ -94,13 +187,44 @@ export class DebtPaymentComponent {
     date: this.store.hoy(),
     amount: this.montoInicial(),
     account: this.cuentaInicial(),
-    note: '',
+    note:
+      this.store.form()?.importeSugerido && this.debt()?.persona
+        ? this.i18n.t('form.debtPayment.title', { name: this.debt()?.persona ?? '' })
+        : '',
+    category: '',
   });
+  readonly montoSuperaLaCuota = computed(() => {
+    const cuota = this.store.form()?.importeSugerido ?? this.debt()?.cuota;
+    const monto = this.modelo().amount;
+    if (cuota == null || cuota <= 0 || !monto) return false;
+    const escala = 10 ** decimalsFor(this.currency());
+    return (
+      Math.round(monto * escala) > Math.round(cuota * escala) &&
+      Math.round(monto * escala) <= Math.round(this.pending() * escala)
+    );
+  });
+  readonly cuentaElegida = computed(() => this.accounts().find((cuenta) => cuenta.id === this.modelo().account));
+  readonly saldoDisponibleDeCuenta = computed(() => {
+    const cuenta = this.cuentaElegida();
+    return cuenta && !this.store.saldosNoConfirmados() ? this.store.balance(cuenta) : null;
+  });
+  readonly sinFondos = computed(() => {
+    const deuda = this.debt();
+    const { amount } = this.modelo();
+    const saldo = this.saldoDisponibleDeCuenta();
+    if (!deuda || deuda.direccion !== 'owing' || !amount || amount <= 0 || saldo === null) return false;
+    const escala = 10 ** decimalsFor(this.currency());
+    return Math.round(amount * escala) > Math.round(saldo * escala);
+  });
+  readonly errorDeMonto = computed(() =>
+    this.sinFondos() ? this.i18n.t('form.debtPayment.error.insufficientFunds') : this.mensaje(this.formulario.amount),
+  );
   readonly formulario = form(
     this.modelo,
     esquemaDeAbono(
-      () => this.pending(),
+      () => this.limiteDePago(),
       (clave) => this.i18n.t(clave),
+      () => this.sinFondos(),
     ),
     { name: 'abono-de-deuda', submission: { action: async () => this.save() } },
   );
@@ -110,12 +234,20 @@ export class DebtPaymentComponent {
     const { date, amount } = this.modelo();
     if (!deuda || !this.puedeCompararCapital() || !amount || !date) return;
     const version = ++this.versionDeComparacion;
-    const clave = this.claveDeComparacion();
+    const clave = this.claveDeCapital();
+    const valeDeMora = this.previaDePagoVigente()?.acceptedQuote;
     this.comparacion.set(null);
+    this.modoCapital.set(null);
     this.comparandoCapital.set(true);
     try {
       const resultado = await firstValueFrom(
-        this.api.previsualizarAbonoCapital(deuda.id, date, { amount: String(amount), currency: deuda.moneda }),
+        this.api.previsualizarAbonoCapital(
+          deuda.id,
+          date,
+          { amount: String(amount), currency: deuda.moneda },
+          true,
+          valeDeMora,
+        ),
       );
       if (version === this.versionDeComparacion) this.comparacion.set({ clave, resultado });
     } catch {
@@ -131,17 +263,47 @@ export class DebtPaymentComponent {
   }
 
   async save(): Promise<void> {
+    if (this.sinFondos()) {
+      this.formulario.amount().markAsTouched();
+      return;
+    }
     const datos = this.modelo();
     const deuda = this.debt();
     try {
       this.error.set('');
       if (!deuda) throw new Error(this.i18n.t('form.error.notFound'));
-      const modo = this.modoCapital();
+      if (this.consultandoPago() || this.comparandoCapital()) return;
+      const requierePrevia = this.necesitaDesgloseDeMora();
+      const previa = requierePrevia ? this.previaDePagoVigente() : undefined;
+      if (requierePrevia && !previa) {
+        if (!datos.amount || !datos.date) return;
+        const clave = this.claveDeComparacion();
+        this.consultandoPago.set(true);
+        try {
+          const resultado = await firstValueFrom(
+            this.api.previsualizarPago(deuda.id, datos.date, {
+              amount: String(datos.amount),
+              currency: deuda.moneda,
+            }),
+          );
+          if (!resultado.acceptedQuote) throw new Error(this.i18n.t('form.debtPayment.preview.error'));
+          if (this.claveDeComparacion() === clave) {
+            this.previaDePago.set({ clave, datos: resultado });
+            if (this.puedeCompararCapital()) void this.compararCapital();
+          }
+        } finally {
+          this.consultandoPago.set(false);
+        }
+        return;
+      }
+      const modo = this.modoCapitalVigente();
       const resultado = this.comparacionActual()?.resultado;
       if (modo && (!resultado || !this.puedeElegirCapital()))
         throw new Error(this.i18n.t('form.debtPayment.preview.error'));
       const capitalPrepayment =
-        modo && resultado ? { mode: modo, expectedPrincipal: resultado.outstandingPrincipal } : undefined;
+        modo && resultado
+          ? { mode: modo, expectedPrincipal: resultado.outstandingPrincipal, includeRegularPayment: true }
+          : undefined;
       if (capitalPrepayment) {
         const clave = JSON.stringify([
           deuda.id,
@@ -149,22 +311,36 @@ export class DebtPaymentComponent {
           datos.amount,
           datos.account,
           datos.note,
+          datos.category,
           capitalPrepayment,
         ]);
         if (this.intentoDeCapital?.clave !== clave) this.intentoDeCapital = { clave, id: crypto.randomUUID() };
       }
-      await this.commands.abonarDeuda({
+      if (previa?.acceptedQuote) {
+        const clave = JSON.stringify([deuda.id, datos, previa.acceptedQuote, capitalPrepayment]);
+        if (this.intentoDePago?.clave !== clave) this.intentoDePago = { clave, id: crypto.randomUUID() };
+      }
+      const plan = this.store.form()?.ejecucionPlan;
+      if (plan && (plan.tipo !== 'abono' || plan.moneda !== deuda.moneda))
+        throw new Error('Selecciona la obligación en la moneda del plan.');
+      const movimientoId = await this.commands.abonarDeuda({
         obligationId: deuda.id,
         date: datos.date,
         amount: Number(datos.amount),
         currency: deuda.moneda,
         accountId: datos.account,
         note: datos.note,
+        ...(datos.category ? { categoryId: datos.category } : {}),
         ...(capitalPrepayment ? { capitalPrepayment, idempotencyKey: this.intentoDeCapital?.id } : {}),
+        ...(previa?.acceptedQuote
+          ? { lateInterestQuote: previa.acceptedQuote, idempotencyKey: this.intentoDePago?.id }
+          : {}),
+        ...(plan ? { idempotencyKey: plan.clave } : {}),
       });
       this.people.recargar();
       this.store.form.set(null);
       this.store.toast.set(this.i18n.t('toast.debtPayment.created'));
+      if (plan) await plan.alGuardar(movimientoId);
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : this.i18n.t('form.debtPayment.error.saveFailed'));
     }
@@ -173,7 +349,12 @@ export class DebtPaymentComponent {
   private montoInicial(): number | null {
     const deuda = this.debt();
     if (!deuda) return null;
-    return Math.min(deuda.cuota ?? deuda.pendiente, deuda.pendiente) || null;
+    return (
+      Math.min(
+        this.store.form()?.importeSugerido ?? deuda.cuota ?? deuda.pendiente,
+        deuda.pendiente + (deuda.moraEstimada ?? 0),
+      ) || null
+    );
   }
 
   private cuentaInicial(): string {

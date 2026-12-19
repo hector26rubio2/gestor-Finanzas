@@ -3,11 +3,9 @@ import { I18nService } from '@core/i18n';
 import type { Account } from '@core/state';
 import { AccountsFachada } from '../../accounts.fachada';
 
-const COLORES_DE_TARJETA = ['#4338ca', '#0f766e', '#9a3412', '#9f1239', '#1d4ed8', '#6d28d9'] as const;
+import { colorDeTarjeta } from '../../dominio/apariencia-de-cuenta';
 
-export function colorDeTarjeta(tarjeta: Pick<Account, 'id' | 'color'>, posicion: number): string {
-  return tarjeta.color || COLORES_DE_TARJETA[posicion % COLORES_DE_TARJETA.length];
-}
+export { colorDeTarjeta } from '../../dominio/apariencia-de-cuenta';
 
 @Component({
   selector: 'fin-tarjeta-credito',

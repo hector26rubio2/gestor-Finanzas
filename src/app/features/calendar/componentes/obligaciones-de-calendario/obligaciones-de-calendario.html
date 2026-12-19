@@ -1,10 +1,34 @@
 <section [attr.data-tour]="tour()" [class]="tarjeta() ? 'mb-0 grid gap-1' : 'mb-3'">
-  @if (tarjeta()) {
+  @if (plegable()) {
+  <h2 class="my-0">
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      class="h-auto min-h-10 w-full justify-between gap-2 px-2 py-2 text-start text-sm font-bold whitespace-normal"
+      [attr.aria-expanded]="abierto()"
+      [attr.aria-controls]="tour() + '-contenido'"
+      (click)="abierto.update(valor => !valor)"
+    >
+      <span class="min-w-0 flex-1 wrap-anywhere">{{ titulo() }}</span>
+      <span class="text-xs font-normal tabular-nums text-muted-foreground">{{ entradas().length }}</span>
+      <span
+        aria-hidden="true"
+        class="me-1 size-2 shrink-0 border-r-2 border-b-2 border-current"
+        [class.rotate-45]="abierto()"
+        [class.-rotate-45]="!abierto()"
+      ></span>
+    </button>
+  </h2>
+  } @else if (tarjeta()) {
   <fin-encabezado-seccion [titulo]="titulo()" />
   } @else {
   <h2 class="mt-0 mb-1 text-base font-bold">{{ titulo() }}</h2>
   }
-  <div [class]="tarjeta() ? 'rounded-card bg-card p-1.5 shadow-card' : 'contents'">
+  <div
+    [id]="tour() + '-contenido'"
+    [class]="plegable() && !abierto() ? 'hidden' : tarjeta() ? 'rounded-card bg-card p-1.5 shadow-card' : 'contents'"
+  >
     @for (entrada of entradas().slice(0, limite()); track fachada.claveDeAgenda(entrada)) { @switch (entrada.tipo) {
     @case ('recurrente') {
     <button
@@ -73,13 +97,7 @@
         >
       </span>
       <span class="grid shrink-0 justify-items-end gap-1">
-        <b class="text-destructive tabular-nums whitespace-nowrap"
-          >{{ fachada.dinero( -fachada.saldoDe(entrada.vencimiento.account), entrada.vencimiento.account.currency )
-          }}</b
-        >
-        <fin-chip-estado [tono]="fachada.tonoDeEstado(fachada.estadoDe(entrada.vencimiento.date, 'tarjeta'))"
-          >{{ fachada.etiquetaDeEstado(fachada.estadoDe(entrada.vencimiento.date, 'tarjeta')) }}</fin-chip-estado
-        >
+        <fin-chip-estado tono="info">{{ fachada.i18n.t('compromisos.estado.sin-confirmar') }}</fin-chip-estado>
       </span>
     </button>
     } @case ('cuota') {

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, viewChild } from '@angular/core';
+import { Component, computed, inject, input, output, viewChild } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
 import {
@@ -94,7 +94,16 @@ export interface GrupoDeMenuDeGrafica {
         }
       </header>
       @if (hasData()) {
-        <fin-chart class="mt-2" [option]="option()" [height]="height()" [ariaLabel]="title()" />
+        <fin-chart
+          class="mt-2"
+          [option]="option()"
+          [height]="height()"
+          [ariaLabel]="title()"
+          [zoomTemporal]="!!zoomObjetivo()"
+          [zoomObjetivo]="zoomObjetivo()"
+          [fechaDestacada]="fechaDestacada()"
+          (pick)="pick.emit($event)"
+        />
       } @else {
         <fin-grafica-fantasma
           class="mt-2"
@@ -119,6 +128,9 @@ export class ChartCardComponent {
     const alto = this.height();
     return alto === 'fill' ? 200 : alto;
   });
+  readonly zoomObjetivo = input<{ desde: number; hasta: number } | null>(null);
+  readonly fechaDestacada = input<number | null>(null);
+  readonly pick = output<string>();
   readonly plana = input(false);
   readonly menu = input(false);
   readonly grupos = input<readonly GrupoDeMenuDeGrafica[]>([]);

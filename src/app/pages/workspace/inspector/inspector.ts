@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { DetalleComponent } from '@ui/lista-y-detalle';
@@ -13,6 +13,7 @@ import { InspectorFichaGenericaComponent } from './inspector-ficha-generica';
 import { InspectorHistorialInversionComponent } from './inspector-historial-inversion';
 import { InspectorHistorialPersonaComponent } from './inspector-historial-persona';
 import { InspectorInversionMovilComponent } from './inspector-inversion-movil';
+import { InspectorPersonaUltraComponent } from './inspector-persona-ultra';
 import { InspectorRecientesComponent } from './inspector-recientes';
 
 @Component({
@@ -32,11 +33,15 @@ import { InspectorRecientesComponent } from './inspector-recientes';
     InspectorHistorialPersonaComponent,
     InspectorInversionMovilComponent,
     InspectorRecientesComponent,
+    InspectorPersonaUltraComponent,
   ],
   providers: [InspectorFachada],
   templateUrl: './inspector.html',
   host: { class: 'contents' },
 })
 export class InspectorComponent {
+  readonly movimientoEnPanel = input(false);
+  readonly cuentaEnUltra = input(false);
+  readonly personaEnUltra = input(false);
   readonly f = inject(InspectorFachada);
 }

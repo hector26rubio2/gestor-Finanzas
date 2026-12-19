@@ -2,18 +2,143 @@
   <div class="flex flex-wrap items-center justify-between gap-2">
     <h3 class="text-xs font-semibold" [class.sr-only]="f.movil()">{{ i18n.t('planning.sim.debts') }}</h3>
     <button
+      #agregar
       data-tour="planificacion-agregar-deuda"
       hlmBtn
       variant="outline"
       size="sm"
       type="button"
       class="max-[599.98px]:min-h-11 max-[599.98px]:rounded-full max-[599.98px]:px-4 max-[599.98px]:text-primary"
-      (click)="f.agregarDeuda()"
+      (click)="formulario() ? cerrarFormulario() : abrirFormulario()"
+      [attr.aria-expanded]="formulario()"
     >
       {{ i18n.t('planning.sim.debt.add') }}
     </button>
   </div>
-  @for (deuda of f.deudasReales(); track deuda.id) { @if (f.movil()) {
+  @if (formulario()) {
+  <form
+    class="grid gap-3 rounded-lg border border-primary/40 bg-card p-3"
+    data-slot="formulario-deuda-simulada"
+    aria-labelledby="titulo-deuda-simulada"
+    (ngSubmit)="guardarDeuda()"
+    (keydown.escape)="cerrarFormulario()"
+  >
+    <div>
+      <h4 id="titulo-deuda-simulada" class="text-sm font-semibold">{{ i18n.t('planning.goal.newSimDebt') }}</h4>
+      <p class="mt-1 text-xs text-muted-foreground">{{ i18n.t('planning.goal.newSimDebtHint') }}</p>
+    </div>
+    <fin-field [label]="i18n.t('planning.sim.debt.name')">
+      <input
+        #nombreDeuda
+        hlmInput
+        name="nombre"
+        required
+        maxlength="100"
+        [ngModel]="nombre()"
+        (ngModelChange)="nombre.set($event)"
+      />
+    </fin-field>
+    <fin-field [label]="i18n.t('planning.sim.field.balance')">
+      <input hlmInput finMonto name="saldo" min="0" [ngModel]="saldo()" (ngModelChange)="saldo.set(f.numero($event))" />
+    </fin-field>
+    <div class="grid grid-cols-2 gap-2">
+      <fin-field [label]="i18n.t('planning.sim.field.monthlyRate')">
+        <input
+          hlmInput
+          type="number"
+          name="tasa"
+          min="0"
+          step="any"
+          required
+          [ngModel]="tasa()"
+          (ngModelChange)="tasa.set($event ?? -1)"
+        />
+      </fin-field>
+      <fin-field [label]="i18n.t('planning.sim.field.installments')">
+        <input
+          hlmInput
+          type="number"
+          name="cuotas"
+          min="1"
+          max="360"
+          step="1"
+          required
+          [ngModel]="cuotas()"
+          (ngModelChange)="cuotas.set($event ?? 0)"
+        />
+      </fin-field>
+    </div>
+    <div class="flex flex-wrap justify-end gap-2">
+      <button
+        hlmBtn
+        variant="ghost"
+        size="sm"
+        type="button"
+        class="max-[599.98px]:min-h-11"
+        (click)="cerrarFormulario()"
+      >
+        {{ i18n.t('planning.goal.cancelSimDebt') }}
+      </button>
+      <button hlmBtn size="sm" type="submit" class="max-[599.98px]:min-h-11" [disabled]="!puedeAgregar()">
+        {{ i18n.t('planning.goal.addSimDebt') }}
+      </button>
+    </div>
+  </form>
+  } @for (deuda of hipoteticasRecientes(); track deuda.id) {
+  <article data-slot="deuda-simulada" class="grid gap-2 rounded-md border border-dashed border-primary/50 p-2.5">
+    <div class="flex items-center gap-2">
+      <input
+        hlmInput
+        class="h-8 flex-1"
+        [ngModel]="deuda.nombre"
+        (ngModelChange)="f.renombrarHipotetica(deuda.id, $event)"
+        [attr.aria-label]="i18n.t('planning.sim.debt.name')"
+      />
+      <button
+        hlmBtn
+        variant="ghost"
+        size="sm"
+        type="button"
+        class="max-[599.98px]:min-h-11"
+        (click)="f.quitarHipotetica(deuda.id)"
+      >
+        {{ i18n.t('planning.sim.remove') }}
+      </button>
+    </div>
+    <div
+      class="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.8fr)] items-end gap-2 max-[599.98px]:grid-cols-2"
+    >
+      <fin-field [label]="i18n.t('planning.sim.field.balance')" class="max-[599.98px]:col-span-full">
+        <input
+          hlmInput
+          finMonto
+          min="0"
+          [ngModel]="deuda.saldo"
+          (ngModelChange)="f.ajustar(deuda.id, { saldo: f.numero($event) })"
+        />
+      </fin-field>
+      <fin-field [label]="i18n.t('planning.sim.field.monthlyRate')">
+        <input
+          hlmInput
+          type="number"
+          min="0"
+          step="0.05"
+          [ngModel]="deuda.tasaMensual"
+          (ngModelChange)="f.ajustar(deuda.id, { tasaMensual: f.numero($event) })"
+        />
+      </fin-field>
+      <fin-field [label]="i18n.t('planning.sim.field.installments')">
+        <input
+          hlmInput
+          type="number"
+          min="1"
+          [ngModel]="deuda.cuotas"
+          (ngModelChange)="f.ajustar(deuda.id, { cuotas: f.numero($event) || 1 })"
+        />
+      </fin-field>
+    </div>
+  </article>
+  } @for (deuda of f.deudasReales(); track deuda.id) { @if (f.movil()) {
   <article
     class="grid rounded-card border border-border bg-card"
     [class.opacity-60]="f.excluidas().has(deuda.id)"
@@ -132,61 +257,7 @@
     <small class="text-xs text-muted-foreground">{{ i18n.t('planning.sim.debt.assumedRate') }}</small>
     } }
   </article>
-  } } @for (deuda of f.hipoteticas(); track deuda.id) {
-  <article class="grid gap-2 rounded-md border border-dashed border-primary/50 p-2.5">
-    <div class="flex items-center gap-2">
-      <input
-        hlmInput
-        class="h-8 flex-1"
-        [ngModel]="deuda.nombre"
-        (ngModelChange)="f.renombrarHipotetica(deuda.id, $event)"
-        [attr.aria-label]="i18n.t('planning.sim.debt.name')"
-      />
-      <button
-        hlmBtn
-        variant="ghost"
-        size="sm"
-        type="button"
-        class="max-[599.98px]:min-h-11"
-        (click)="f.quitarHipotetica(deuda.id)"
-      >
-        {{ i18n.t('planning.sim.remove') }}
-      </button>
-    </div>
-    <div
-      class="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.8fr)] items-end gap-2 max-[599.98px]:grid-cols-2"
-    >
-      <fin-field [label]="i18n.t('planning.sim.field.balance')" class="max-[599.98px]:col-span-full">
-        <input
-          hlmInput
-          finMonto
-          min="0"
-          [ngModel]="deuda.saldo"
-          (ngModelChange)="f.ajustar(deuda.id, { saldo: f.numero($event) })"
-        />
-      </fin-field>
-      <fin-field [label]="i18n.t('planning.sim.field.monthlyRate')">
-        <input
-          hlmInput
-          type="number"
-          min="0"
-          step="0.05"
-          [ngModel]="deuda.tasaMensual"
-          (ngModelChange)="f.ajustar(deuda.id, { tasaMensual: f.numero($event) })"
-        />
-      </fin-field>
-      <fin-field [label]="i18n.t('planning.sim.field.installments')">
-        <input
-          hlmInput
-          type="number"
-          min="1"
-          [ngModel]="deuda.cuotas"
-          (ngModelChange)="f.ajustar(deuda.id, { cuotas: f.numero($event) || 1 })"
-        />
-      </fin-field>
-    </div>
-  </article>
-  } @if (!f.deudasReales().length && !f.hipoteticas().length) {
+  } } @if (!f.deudasReales().length && !f.hipoteticas().length) {
   <p class="text-xs text-muted-foreground">{{ i18n.t('planning.sim.debt.none') }}</p>
   }
 </div>

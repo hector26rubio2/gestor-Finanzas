@@ -62,7 +62,34 @@ export class PaginaDirective {
 @Component({
   selector: 'fin-carrusel-paginas',
   imports: [IconComponent],
-  host: { class: 'block min-w-0' },
+  host: { class: 'block min-w-0', '[class.flechas-laterales]': 'flechasLaterales()' },
+  styles: [
+    `
+      :host(.flechas-laterales) {
+        display: grid;
+        grid-template-columns: 2rem minmax(0, 1fr) 2rem;
+        align-items: center;
+        gap: 0.25rem;
+      }
+      :host(.flechas-laterales) [data-slot='carrusel-pista'] {
+        grid-area: 1 / 2;
+      }
+      :host(.flechas-laterales) [data-slot='carrusel-controles'] {
+        display: contents;
+      }
+      :host(.flechas-laterales) :is([data-slot='carrusel-anterior'], [data-slot='carrusel-siguiente']) {
+        display: flex;
+        width: 2rem;
+        min-width: 2rem;
+      }
+      :host(.flechas-laterales) [data-slot='carrusel-anterior'] {
+        grid-area: 1 / 1;
+      }
+      :host(.flechas-laterales) [data-slot='carrusel-siguiente'] {
+        grid-area: 1 / 3;
+      }
+    `,
+  ],
   template: `
     <div
       #pista
@@ -81,7 +108,7 @@ export class PaginaDirective {
     >
       <ng-content />
     </div>
-    @if (total() > 1) {
+    @if (ultimaPagina() > 0) {
       <div
         class="mt-1 flex flex-nowrap items-center justify-center"
         data-slot="carrusel-controles"
@@ -98,14 +125,14 @@ export class PaginaDirective {
         >
           <fin-icon name="previous" />
         </button>
-        @if (comoContador()) {
+        @if (!flechasLaterales() && comoContador()) {
           <span
             data-slot="carrusel-contador"
             class="min-w-16 px-2 text-center text-sm font-medium tabular-nums text-muted-foreground"
             role="status"
             >{{ pagina() + 1 }} / {{ total() }}</span
           >
-        } @else {
+        } @else if (!flechasLaterales()) {
           @for (punto of puntos(); track punto.indice) {
             <button
               type="button"
@@ -126,7 +153,7 @@ export class PaginaDirective {
           type="button"
           data-slot="carrusel-siguiente"
           class="hidden size-11 min-h-11 min-w-11 items-center justify-center rounded-lg text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-30 fino:flex"
-          [disabled]="pagina() >= total() - 1"
+          [disabled]="pagina() >= ultimaPagina()"
           [attr.aria-label]="i18n.t('carousel.next')"
           (click)="ir(pagina() + 1)"
         >
@@ -141,11 +168,15 @@ export class CarruselPaginasComponent {
   readonly ariaLabel = input.required<string>();
   readonly etiquetas = input<string[]>([]);
   readonly porVista = input(1);
+  readonly flechasLaterales = input(false);
   readonly pagina = model(0);
 
   private readonly pista = viewChild.required<ElementRef<HTMLElement>>('pista');
   private readonly paginas = contentChildren(PaginaDirective, { descendants: true });
   protected readonly total = computed(() => this.paginas().length);
+  protected readonly ultimaPagina = computed(() =>
+    Math.max(0, this.total() - (this.flechasLaterales() ? Math.floor(this.porVista()) : 1)),
+  );
   protected readonly comoContador = computed(() => this.total() > MAXIMO_DE_PUNTOS);
   protected destino: number | null = null;
   protected readonly altura = signal<number | null>(null);
@@ -191,6 +222,10 @@ export class CarruselPaginasComponent {
     const paginas = this.paginas();
     untracked(() => {
       const pista = this.pista().nativeElement;
+      if (this.flechasLaterales() && indice > this.ultimaPagina()) {
+        this.ir(this.ultimaPagina());
+        return;
+      }
       const inicio = paginas[indice]?.elemento.offsetLeft;
       if (inicio === undefined) return;
       const maximo = Math.max(0, pista.scrollWidth - pista.clientWidth);
@@ -202,7 +237,7 @@ export class CarruselPaginasComponent {
   });
 
   protected ir(indice: number): void {
-    const limitado = Math.max(0, Math.min(indice, this.total() - 1));
+    const limitado = Math.max(0, Math.min(indice, this.ultimaPagina()));
     if (limitado !== this.pagina()) this.pagina.set(limitado);
   }
 
@@ -225,7 +260,10 @@ export class CarruselPaginasComponent {
       return;
     }
     const inicios = this.paginas().map((pagina) => pagina.elemento.offsetLeft);
-    const indice = paginaMasCercana(pista.scrollLeft, inicios, pista.clientWidth, pista.scrollWidth);
+    const indice = Math.min(
+      this.ultimaPagina(),
+      paginaMasCercana(pista.scrollLeft, inicios, pista.clientWidth, pista.scrollWidth),
+    );
     if (indice !== this.pagina()) this.pagina.set(indice);
   }
 }

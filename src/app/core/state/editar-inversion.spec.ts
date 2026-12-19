@@ -56,6 +56,36 @@ const put = (transport: TransportFalso) =>
 const inversion = (store: AppStore) => store.data().investments.find((i) => i.id === 'inv-1')!;
 
 describe('editar una inversión: cada campo viaja a la API y se ve igual', () => {
+  it('envía el id de entidad y toma de la API su nombre canónico', async () => {
+    const { component, transport, store } = montar();
+    transport.responder('PUT /api/v1/investments/inv-1', {
+      body: remota({ institutionId: 'banco-uno', institution: 'Banco Andino' }),
+    });
+    await component.comandos.updateInvestment('inv-1', { ...base, institutionId: 'banco-uno' });
+    expect(put(transport)).toMatchObject({ institutionId: 'banco-uno' });
+    expect(inversion(store)).toMatchObject({ institutionId: 'banco-uno', institution: 'Banco Andino' });
+  });
+
+  it('envía null explícito al quitar el vínculo', async () => {
+    const { component, transport, store } = montar([
+      { ...local, institutionId: 'banco-uno', institution: 'Banco Andino' },
+    ]);
+    transport.responder('PUT /api/v1/investments/inv-1', {
+      body: remota({ institutionId: null, institution: null }),
+    });
+    await component.comandos.updateInvestment('inv-1', { ...base, institutionId: null });
+    expect(put(transport)).toMatchObject({ institutionId: null });
+    expect(inversion(store).institutionId).toBeUndefined();
+    expect(inversion(store).institution).toBeUndefined();
+  });
+
+  it('preserva el nombre anterior si no se modificó el vínculo', async () => {
+    const { component, transport, store } = montar([{ ...local, institution: 'Texto histórico' }]);
+    await component.comandos.updateInvestment('inv-1', base);
+    expect(put(transport)).not.toHaveProperty('institutionId');
+    expect(inversion(store).institution).toBe('Texto histórico');
+  });
+
   it('el nombre', async () => {
     const { component, transport, store } = montar();
 

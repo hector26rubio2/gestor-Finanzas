@@ -1,11 +1,27 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmInput } from '@spartan-ng/helm/input';
+import { SheetPanelComponent } from '@ui/sheet-panel';
+import { FieldComponent } from '@ui/field';
+import { UiSelectComponent } from '@ui/select';
+import type { MetaDeReparto } from '../../dominio/bolsa-mensual';
 import { BarraDeAvanceComponent } from '@ui/barra-de-avance';
 import { IconComponent } from '@ui/icon';
 import { PlanningFachada } from '../../planning.fachada';
 
 @Component({
   selector: 'fin-metas-del-plan',
-  imports: [BarraDeAvanceComponent, IconComponent],
+  imports: [
+    BarraDeAvanceComponent,
+    IconComponent,
+    FormsModule,
+    HlmButton,
+    HlmInput,
+    SheetPanelComponent,
+    FieldComponent,
+    UiSelectComponent,
+  ],
   templateUrl: './metas-del-plan.html',
   host: { class: 'block min-w-0', 'data-slot': 'metas' },
 })
@@ -13,4 +29,57 @@ export class MetasDelPlanComponent {
   protected readonly f = inject(PlanningFachada);
   protected readonly i18n = this.f.i18n;
   readonly variante = input<'tarjetas' | 'movil'>('tarjetas');
+  readonly ultra = input(false);
+  protected readonly hoja = signal(false);
+  protected readonly form = signal<MetaDeReparto>({ id: '', nombre: '', destino: 'compra', objetivo: 0, aporte: 0 });
+  protected readonly metasBase = computed(() =>
+    this.f
+      .metasDeAhorro()
+      .filter(
+        (meta) =>
+          !this.ultra() ||
+          (meta.clave === 'vacaciones' &&
+            this.f.metaMonto() > 0 &&
+            !this.f
+              .metasReparto()
+              .some((m) => m.nombre && m.destino === 'vacaciones' && m.objetivo === this.f.metaMonto())),
+      ),
+  );
+  protected readonly metasPropias = computed(() => this.f.metasReparto().filter((m) => m.nombre));
+  protected readonly tipos = computed(() =>
+    (['compra', 'vacaciones', 'inversion'] as const).map((tipo) => ({
+      value: tipo,
+      label: this.i18n.t('planning.hub.pool.' + tipo),
+    })),
+  );
+  protected readonly valida = computed(
+    () =>
+      !!this.form().nombre?.trim() &&
+      this.form().objetivo > 0 &&
+      Number.isFinite(this.form().objetivo) &&
+      Number.isFinite(this.form().aporte) &&
+      this.form().aporte >= 0,
+  );
+  protected t(clave: string): string {
+    return this.i18n.t('planning.ultra.' + clave);
+  }
+  protected abrirMeta(meta?: MetaDeReparto): void {
+    this.form.set(meta ? { ...meta } : { id: '', nombre: '', destino: 'compra', objetivo: 0, aporte: 0 });
+    this.hoja.set(true);
+  }
+  protected editar<K extends keyof MetaDeReparto>(campo: K, valor: MetaDeReparto[K]): void {
+    this.form.update((m) => ({ ...m, [campo]: valor }));
+  }
+  protected guardarMeta(): void {
+    if (!this.valida()) return;
+    const dato = this.form();
+    const meta = { ...dato, nombre: dato.nombre?.trim().slice(0, 100), id: dato.id || crypto.randomUUID() };
+    this.f.metasReparto.update((lista) =>
+      dato.id ? lista.map((m) => (m.id === dato.id ? meta : m)) : [...lista, meta],
+    );
+    this.hoja.set(false);
+  }
+  protected quitarMeta(id: string): void {
+    this.f.metasReparto.update((lista) => lista.filter((m) => m.id !== id));
+  }
 }

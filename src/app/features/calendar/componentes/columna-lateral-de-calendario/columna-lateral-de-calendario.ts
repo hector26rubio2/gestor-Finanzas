@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 import { CalendarFachada } from '../../calendar.fachada';
 import { DiaElegidoComponent } from '../dia-elegido/dia-elegido';
@@ -40,12 +40,14 @@ import { RecurrentesDeCalendarioComponent } from '../recurrentes-de-calendario/r
         @if (fachada.hayPendientes()) {
           <app-obligaciones-de-calendario
             tour="calendario-pendientes"
+            [plegable]="agendaPlegable()"
             [titulo]="fachada.i18n.t('calendar.agenda.pending')"
             [entradas]="fachada.agendaPendiente()"
           />
         }
         <app-obligaciones-de-calendario
           tour="calendario-proximos"
+          [plegable]="agendaPlegable()"
           testidMas="proximos-mas"
           [titulo]="fachada.i18n.t('calendar.agenda.title')"
           [entradas]="fachada.agendaProxima()"
@@ -59,5 +61,6 @@ import { RecurrentesDeCalendarioComponent } from '../recurrentes-de-calendario/r
   `,
 })
 export class ColumnaLateralDeCalendarioComponent {
+  readonly agendaPlegable = input(false);
   protected readonly fachada = inject(CalendarFachada);
 }

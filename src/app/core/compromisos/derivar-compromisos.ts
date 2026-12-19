@@ -3,7 +3,7 @@ import type { ApiProjectedOccurrence, ApiRecurrence } from '@core/api/recurrence
 import { cuotaEnCurso } from '@core/modelo/mappers/movements.mapper';
 import { addDaysToIso, addMonthsToIso } from '@core/utils/dates';
 import { parseMoney } from '@core/utils/money';
-import { OBLIGACION_SALDADA, cuotasCubiertas, cuotaDeObligacion } from './cuota-de-obligacion';
+import { OBLIGACION_SALDADA, pagosQueCubrenCuotas, cuotaDeObligacion } from './cuota-de-obligacion';
 import { fechasDeTarjeta, type RangoDeFechas } from './fechas-de-tarjeta';
 
 export type TipoDeCompromiso = 'pago-tarjeta' | 'corte-tarjeta' | 'cuota-obligacion' | 'recurrente';
@@ -22,6 +22,9 @@ export interface Compromiso {
   ruta?: string;
   personaId?: string;
   cantidad?: number;
+  numeroDeCuota?: number;
+  totalDeCuotas?: number;
+  pagoQueCompleto?: { fecha: string; movimientoId: string | null };
 }
 
 export interface TarjetaDeCompromisos {
@@ -144,7 +147,7 @@ function deObligacion(obligacion: ApiObligation, entrada: EntradaDeCompromisos):
   const saldada = obligacion.status === OBLIGACION_SALDADA;
   const base = {
     tipo: 'cuota-obligacion' as const,
-    titulo: obligacion.counterparty.name,
+    titulo: obligacion.description?.trim() || obligacion.counterparty.name,
     moneda: obligacion.currency,
     cuentaId: null,
     origenId: obligacion.id,
@@ -167,7 +170,7 @@ function deObligacion(obligacion: ApiObligation, entrada: EntradaDeCompromisos):
     ];
   }
   const monto = cuotaDeObligacion(obligacion) || null;
-  const abonos = cuotasCubiertas(obligacion);
+  const abonos = pagosQueCubrenCuotas(obligacion);
   const primera = cronograma ? 1 : Math.max(1, cuotaEnCurso(obligacion.openedOn, total, entrada.desde) - 1);
   const cuotas: Compromiso[] = [];
   for (let numero = primera; numero <= total; numero++) {
@@ -176,12 +179,16 @@ function deObligacion(obligacion: ApiObligation, entrada: EntradaDeCompromisos):
       : addMonthsToIso(obligacion.openedOn, numero);
     if (fecha > entrada.hasta) break;
     if (fecha < entrada.desde) continue;
+    const pago = abonos.get(numero);
     cuotas.push({
       ...base,
       id: `cuota-obligacion:${obligacion.id}:${fecha}`,
       fecha,
       monto: cronograma && numero === total ? parseMoney(cronograma.plan.lastPayment) : monto,
-      estado: saldada || numero <= abonos ? 'pagado' : estadoPorFecha(fecha, entrada.hoy),
+      numeroDeCuota: numero,
+      totalDeCuotas: total,
+      estado: saldada || pago ? 'pagado' : estadoPorFecha(fecha, entrada.hoy),
+      ...(pago ? { pagoQueCompleto: { fecha: pago.date, movimientoId: pago.movement ?? null } } : {}),
     });
   }
   return cuotas;

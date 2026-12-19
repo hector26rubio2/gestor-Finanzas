@@ -1,6 +1,105 @@
-@if (variante() === 'movil') {
+@if (ultra()) {
+<div class="mb-2 flex justify-end">
+  <button hlmBtn type="button" size="sm" variant="outline" (click)="abrirMeta()">{{ t('newGoal') }}</button>
+</div>
+@if (metasPropias().length) {
+<ul class="mb-3 divide-y divide-border" data-slot="metas-personalizadas">
+  @for (m of metasPropias(); track m.id) {
+  <li class="flex min-w-0 items-start gap-2 py-2 text-sm">
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      class="h-auto min-w-0 flex-1 justify-start p-1 text-start"
+      (click)="abrirMeta(m)"
+    >
+      <span class="min-w-0 break-words">
+        <strong>{{ m.nombre }}</strong>
+        <span class="block text-xs text-muted-foreground"
+          >{{ f.money(m.objetivo) }} · {{ f.money(m.aporte) }} / {{ t('month') }}</span
+        >
+        @if (m.mesDeUso) { <span class="block text-xs text-muted-foreground">{{ m.mesDeUso }}</span> }
+      </span>
+    </button>
+    <button
+      hlmBtn
+      type="button"
+      size="icon-sm"
+      variant="ghost"
+      (click)="quitarMeta(m.id)"
+      [attr.aria-label]="t('removeGoal') + ': ' + m.nombre"
+    >
+      ×
+    </button>
+  </li>
+  }
+</ul>
+}
+<fin-sheet-panel
+  [open]="hoja()"
+  [title]="t(form().id ? 'editGoal' : 'newGoal')"
+  [subtitle]="t('goalHint')"
+  [footer]="true"
+  (closed)="hoja.set(false)"
+>
+  <div class="grid gap-4" data-slot="form-meta-ultra">
+    <section class="grid gap-3 rounded-xl border border-border bg-card p-4">
+      <h3 class="text-sm font-semibold">{{ t('goalDetails') }}</h3>
+      <fin-field [label]="t('goalName')">
+        <input
+          hlmInput
+          maxlength="100"
+          [attr.aria-label]="t('goalName')"
+          [ngModel]="form().nombre"
+          (ngModelChange)="editar('nombre', $event)"
+        />
+      </fin-field>
+      <fin-field [label]="t('goalType')">
+        <fin-select
+          [ariaLabel]="t('goalType')"
+          [options]="tipos()"
+          [ngModel]="form().destino"
+          (ngModelChange)="editar('destino', $event)"
+        />
+      </fin-field>
+    </section>
+    <section class="grid gap-3 rounded-xl border border-border bg-card p-4">
+      <h3 class="text-sm font-semibold">{{ t('goalFunding') }}</h3>
+      <div class="grid grid-cols-2 gap-3">
+        <fin-field [label]="i18n.t('planning.hub.pool.target')">
+          <input
+            hlmInput
+            type="number"
+            min="0"
+            [attr.aria-label]="i18n.t('planning.hub.pool.target')"
+            [ngModel]="form().objetivo"
+            (ngModelChange)="editar('objetivo', $event)"
+          />
+        </fin-field>
+        <fin-field [label]="i18n.t('planning.hub.pool.monthly')">
+          <input
+            hlmInput
+            type="number"
+            min="0"
+            [attr.aria-label]="i18n.t('planning.hub.pool.monthly')"
+            [ngModel]="form().aporte"
+            (ngModelChange)="editar('aporte', $event)"
+          />
+        </fin-field>
+      </div>
+      <fin-field [label]="t('goalDate')">
+        <input hlmInput type="month" [ngModel]="form().mesDeUso ?? ''" (ngModelChange)="editar('mesDeUso', $event)" />
+      </fin-field>
+    </section>
+  </div>
+  <div sheetFooter class="flex w-full justify-end gap-2">
+    <button hlmBtn type="button" variant="outline" (click)="hoja.set(false)">{{ t('cancelGoal') }}</button>
+    <button hlmBtn type="button" [disabled]="!valida()" (click)="guardarMeta()">{{ t('saveGoal') }}</button>
+  </div>
+</fin-sheet-panel>
+} @if (variante() === 'movil') {
 <ul class="grid gap-3" [attr.aria-label]="i18n.t('planning.overview.goals')">
-  @for (meta of f.metasDeAhorro(); track meta.clave) {
+  @for (meta of metasBase(); track meta.clave) {
   <li class="grid gap-3 rounded-card bg-card p-4 shadow-card" [attr.data-meta]="meta.clave">
     <div class="flex min-w-0 items-center gap-3">
       <span class="grid size-10 flex-none place-items-center rounded-xl" [class]="meta.tinte">
@@ -45,7 +144,7 @@
 
 } @else {
 <ul class="grid gap-3" [attr.aria-label]="i18n.t('planning.overview.goals')">
-  @for (meta of f.metasDeAhorro(); track meta.clave) {
+  @for (meta of metasBase(); track meta.clave) {
   <li class="flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5" [attr.data-meta]="meta.clave">
     <span class="grid size-11 flex-none place-items-center rounded-full bg-primary/10 text-primary">
       <fin-icon [name]="meta.icono" />

@@ -2,12 +2,29 @@
   <span class="text-xs font-bold tracking-widest text-primary">{{ i18n.t('planning.parametersLabel') }}</span>
   <h2 class="mt-1 mb-1 text-[1.05rem]">{{ i18n.t('planning.sim.title.' + f.sufijo(f.planningTab())) }}</h2>
   <p class="text-xs leading-normal text-muted-foreground">
-    {{ i18n.t('planning.sim.helper.' + f.sufijo(f.planningTab())) }}
+    {{ i18n.t(ultra() && f.sufijo(f.planningTab()) === 'investment' ? 'planning.goal.investmentHint' :
+    'planning.sim.helper.' + f.sufijo(f.planningTab())) }}
   </p>
 </header>
-
-@switch (f.planningTab()) { @case ('Compra') {
-<fin-seccion-del-plan [titulo]="i18n.t('planning.sim.section.params')" [plegable]="f.movil()" [abierta]="true">
+@if (ultra()) {
+<fin-field data-slot="inicio-de-la-propuesta" [label]="i18n.t('planning.goal.proposalStart')">
+  <fin-select
+    class="w-full"
+    [compacto]="true"
+    [options]="opcionesDeInicio()"
+    [ariaLabel]="i18n.t('planning.goal.proposalStart')"
+    [ngModel]="f.mesInicialDePropuesta()"
+    (ngModelChange)="f.inicioDePropuesta.set($event)"
+  />
+  <p class="mt-1 text-xs text-muted-foreground">{{ i18n.t('planning.goal.proposalStartHint') }}</p>
+</fin-field>
+} @switch (f.planningTab()) { @case ('Compra') {
+<fin-seccion-del-plan
+  [titulo]="i18n.t('planning.sim.section.params')"
+  [plegable]="f.movil() || ultra()"
+  [spartan]="ultra()"
+  [abierta]="true"
+>
   <div class="grid grid-cols-2 gap-3">
     <fin-field [label]="i18n.t('planning.sim.purchase.name')" [full]="true">
       <input
@@ -61,7 +78,12 @@
 </fin-seccion-del-plan>
 <p class="text-xs text-muted-foreground">{{ i18n.t('planning.sim.purchase.note') }}</p>
 } @case ('Vacaciones') {
-<fin-seccion-del-plan [titulo]="i18n.t('planning.sim.section.params')" [plegable]="f.movil()" [abierta]="true">
+<fin-seccion-del-plan
+  [titulo]="i18n.t('planning.sim.section.params')"
+  [plegable]="f.movil() || ultra()"
+  [spartan]="ultra()"
+  [abierta]="true"
+>
   <div class="grid grid-cols-2 gap-3">
     <fin-field [label]="i18n.t('planning.sim.goal.amount')" [full]="true">
       <input
@@ -94,7 +116,12 @@
   </div>
 </fin-seccion-del-plan>
 } @case ('Inversión') {
-<fin-seccion-del-plan [titulo]="i18n.t('planning.sim.section.params')" [plegable]="f.movil()" [abierta]="true">
+<fin-seccion-del-plan
+  [titulo]="i18n.t('planning.sim.section.params')"
+  [plegable]="f.movil() || ultra()"
+  [spartan]="ultra()"
+  [abierta]="true"
+>
   <div class="grid grid-cols-2 gap-3">
     <fin-field [label]="i18n.t('planning.sim.investment.initial')" [full]="true">
       <input
@@ -106,6 +133,7 @@
         (ngModelChange)="f.inversionInicial.set(f.numero($event))"
       />
     </fin-field>
+    @if (!ultra()) {
     <fin-field [label]="i18n.t('planning.sim.investment.monthly')">
       <input
         hlmInput
@@ -116,6 +144,7 @@
         (ngModelChange)="f.inversionAporte.set(f.numero($event))"
       />
     </fin-field>
+    }
     <fin-field [label]="i18n.t('planning.sim.investment.annualRate')">
       <input
         hlmInput
@@ -126,7 +155,7 @@
         (ngModelChange)="f.inversionTasa.set(f.numero($event))"
       />
     </fin-field>
-    <fin-field [label]="i18n.t('planning.sim.investment.until')" [full]="true">
+    <fin-field [label]="i18n.t(ultra() ? 'planning.goal.cdtTerm' : 'planning.sim.investment.until')" [full]="true">
       <fin-date-field
         [min]="f.manana()"
         [max]="f.limiteDeFechas()"
@@ -140,8 +169,22 @@
   {{ i18n.t('planning.sim.investment.current', { amount: f.money(f.valorInvertido()) }) }}
 </p>
 } @default {
-<fin-seccion-del-plan [titulo]="i18n.t('planning.sim.section.params')" [plegable]="f.movil()" [abierta]="true">
+<fin-seccion-del-plan
+  [titulo]="i18n.t('planning.sim.section.params')"
+  [plegable]="f.movil() || ultra()"
+  [spartan]="ultra()"
+  [abierta]="true"
+>
   <div class="grid grid-cols-2 gap-3">
+    <fin-field [label]="i18n.t('planning.debtMode.label')" [full]="true">
+      <fin-select
+        [options]="objetivo()"
+        [ngModel]="f.modoDeDeudas()"
+        (ngModelChange)="elegirModo($event)"
+        [ariaLabel]="i18n.t('planning.debtMode.label')"
+      />
+    </fin-field>
+    @if (f.modoDeDeudas() === 'monto') {
     <fin-field [label]="i18n.t('planning.sim.extraMonthly')">
       <input
         hlmInput
@@ -152,6 +195,16 @@
         (ngModelChange)="f.abonoMensual.set(f.numero($event))"
       />
     </fin-field>
+    } @else {
+    <fin-field [label]="i18n.t('planning.sim.debtFreeBy')">
+      <fin-date-field
+        [min]="f.manana()"
+        [max]="f.limiteObjetivoDeudas()"
+        [ngModel]="f.fechaSinDeudas()"
+        (ngModelChange)="f.fechaSinDeudas.set($event)"
+      />
+    </fin-field>
+    }
     <fin-field [label]="i18n.t('planning.sim.order.label')">
       <fin-select
         [options]="f.ordenes()"
@@ -160,21 +213,36 @@
         [ariaLabel]="i18n.t('planning.sim.order.label')"
       />
     </fin-field>
-    <fin-field [label]="i18n.t('planning.sim.debtFreeBy')" [full]="true">
-      <fin-date-field
-        [min]="f.manana()"
-        [max]="f.limiteDeFechas()"
-        [ngModel]="f.fechaSinDeudas()"
-        (ngModelChange)="f.fechaSinDeudas.set($event)"
-      />
-    </fin-field>
+    <dl
+      class="col-span-full rounded-lg border border-border bg-muted/35 px-3 py-2"
+      data-slot="resultado-objetivo-deudas"
+      aria-live="polite"
+    >
+      @if (!f.hayDeudas()) {
+      <dt>{{ i18n.t('planning.debtMode.none') }}</dt>
+      } @else if (f.modoDeDeudas() === 'fecha') {
+      <dt class="text-xs text-muted-foreground">{{ i18n.t('planning.debtMode.required') }}</dt>
+      <dd class="font-semibold tabular-nums">
+        {{ abonoObjetivo() == null ? i18n.t('planning.debtMode.unreachable') : f.money(abonoObjetivo()!) }}
+      </dd>
+      <dd class="text-xs text-muted-foreground">{{ i18n.t('planning.debtMode.monthEnd') }}</dd>
+      } @else {
+      <dt class="text-xs text-muted-foreground">{{ i18n.t('planning.debtMode.estimated') }}</dt>
+      <dd class="font-semibold">{{ finEstimado() }}</dd>
+      } @if (faltaCaja() > 0) {
+      <dd class="text-xs font-semibold text-destructive">
+        {{ i18n.t('planning.debtMode.shortfall', { amount: f.money(faltaCaja()) }) }}
+      </dd>
+      }
+    </dl>
   </div>
 </fin-seccion-del-plan>
 
 <fin-seccion-del-plan
   [titulo]="i18n.t('planning.sim.debts')"
   [resumen]="'' + f.deudasDelEscenario().length"
-  [plegable]="f.movil()"
+  [plegable]="f.movil() || ultra()"
+  [spartan]="ultra()"
 >
   <fin-deudas-del-plan />
 </fin-seccion-del-plan>
@@ -182,13 +250,14 @@
 <fin-seccion-del-plan
   [titulo]="i18n.t('planning.sim.events')"
   [resumen]="f.eventos().length ? '' + f.eventos().length : ''"
-  [plegable]="f.movil()"
+  [plegable]="f.movil() || ultra()"
+  [spartan]="ultra()"
 >
   <fin-eventos-del-plan />
 </fin-seccion-del-plan>
 } }
 
-<fin-flujo-del-plan />
+<fin-flujo-del-plan [ultra]="ultra()" />
 <button
   hlmBtn
   variant="ghost"

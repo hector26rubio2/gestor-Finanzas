@@ -77,7 +77,7 @@ function cambiaElRegistro(original: Movement, modelo: MovementFormModel, context
 
 function deEdicion(modelo: MovementFormModel, id: string, contexto: ContextoDelFormulario): IntencionDeMovimiento {
   const original = contexto.movimiento(id);
-  if (!original || cambiaElRegistro(original, modelo, contexto))
+  if (!original?.movimientoDeInversion && (!original || cambiaElRegistro(original, modelo, contexto)))
     return { tipo: 'correccion', originalId: id, reemplazo: gastoOIngreso(modelo, contexto) };
   return { tipo: 'reclasificacion', movimientoId: id, categoria: modelo.category, descripcion: modelo.description };
 }
@@ -115,6 +115,7 @@ export function intencionDelFormulario(
         contraparteId: modelo.counterpartyId,
         producto: modelo.operationType === 'credit' ? modelo.loanProduct : undefined,
         tasaMensual: modelo.monthlyRate ?? undefined,
+        ...(modelo.lateMonthlyRate == null ? {} : { tasaMoraMensual: modelo.lateMonthlyRate }),
         plazoMeses: modelo.termMonths,
         modoDeTarjeta: modelo.cardMode === 'cashAdvance' ? 'cashAdvance' : 'purchase',
       };

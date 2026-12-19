@@ -14,6 +14,9 @@ export interface ApiMovementTotals {
   income: ApiMoney;
   expense: ApiMoney;
   net: ApiMoney;
+  cashIn?: ApiMoney | null;
+  cashOut?: ApiMoney | null;
+  cashNet?: ApiMoney | null;
 }
 
 export interface ApiMovementPage<T> {

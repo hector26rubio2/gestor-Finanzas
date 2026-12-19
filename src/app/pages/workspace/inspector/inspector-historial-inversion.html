@@ -1,14 +1,51 @@
+@if (f.inversionEnUltra()) {
+<ng-container
+  *ngTemplateOutlet="seccionPlegable; context: { $implicit: 'workspace.investment.operations.title', tour: 'detalle-operaciones', cuerpo: operaciones }"
+/>
+<ng-container
+  *ngTemplateOutlet="seccionPlegable; context: { $implicit: 'workspace.investment.valuations.title', tour: 'detalle-valorizaciones', cuerpo: valorizaciones }"
+/>
+} @else {
 <section
   data-tour="detalle-operaciones"
   class="grid gap-2"
   [attr.aria-label]="f.i18n.t('workspace.investment.operations.title')"
 >
   <h3>{{ f.i18n.t('workspace.investment.operations.title') }}</h3>
+  <ng-container *ngTemplateOutlet="operaciones" />
+</section>
+<section
+  data-tour="detalle-valorizaciones"
+  class="grid gap-2"
+  [attr.aria-label]="f.i18n.t('workspace.investment.valuations.title')"
+>
+  <h3>{{ f.i18n.t('workspace.investment.valuations.title') }}</h3>
+  <ng-container *ngTemplateOutlet="valorizaciones" />
+</section>
+}
+
+<ng-template #seccionPlegable let-titulo let-tour="tour" let-cuerpo="cuerpo">
+  <details class="group min-w-0 rounded-card border border-border bg-card" [attr.data-tour]="tour">
+    <summary
+      class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-3 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+    >
+      {{ f.i18n.t(titulo) }}
+      <span
+        aria-hidden="true"
+        class="text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
+        >></span
+      >
+    </summary>
+    <div class="grid gap-2 border-t border-border px-3 pt-2 pb-3"><ng-container *ngTemplateOutlet="cuerpo" /></div>
+  </details>
+</ng-template>
+
+<ng-template #operaciones>
   @if (f.historialDeInversion.fallo()) {
   <p class="text-xs text-destructive" role="alert">{{ f.i18n.t('workspace.investment.history.loadFailed') }}</p>
   } @for (operacion of f.historialDeInversion.operaciones() ?? []; track $index) {
   <div
-    class="flex items-baseline justify-between gap-3 border-b border-border py-2 text-sm"
+    class="flex flex-wrap items-baseline justify-between gap-2 border-b border-border py-2 text-sm"
     [class.opacity-60]="operacion.reversedBy"
     [attr.data-reversada]="operacion.reversedBy ? 'true' : null"
   >
@@ -20,11 +57,23 @@
         f.i18n.t('workspace.investment.reversed') }} }</small
       ></span
     >
-    <span class="flex flex-none items-baseline gap-2">
+    <span class="flex flex-wrap items-baseline gap-2">
       <b class="tabular-nums" [class.line-through]="operacion.reversedBy"
         >{{ f.money(f.parseMoney(operacion.amount), operacion.amount.currency) }}</b
       >
-      @if (operacion.movement && !operacion.reversedBy && f.puedeReversarInversion()) {
+      @if (f.abrirMovimientoDeInversionDisponible() && operacion.movement; as movimiento) {
+      <button
+        data-testid="abrir-movimiento-de-inversion"
+        hlmBtn
+        variant="link"
+        size="sm"
+        type="button"
+        [disabled]="f.cargandoMovimientoDeInversion() !== null"
+        (click)="f.abrirMovimientoDeInversion(movimiento)"
+      >
+        {{ f.i18n.t('people.inspector.movement') }}
+      </button>
+      } @if (operacion.movement && !operacion.reversedBy && f.puedeReversarInversion()) {
       <button
         data-testid="reversar-operacion"
         hlmBtn
@@ -41,16 +90,12 @@
   } @empty { @if (f.historialDeInversion.operaciones() !== null) {
   <p class="text-xs text-muted-foreground">{{ f.i18n.t('workspace.investment.operations.empty') }}</p>
   } }
-</section>
-<section
-  data-tour="detalle-valorizaciones"
-  class="grid gap-2"
-  [attr.aria-label]="f.i18n.t('workspace.investment.valuations.title')"
->
-  <h3>{{ f.i18n.t('workspace.investment.valuations.title') }}</h3>
+</ng-template>
+
+<ng-template #valorizaciones>
   @for (valorizacion of f.historialDeInversion.valorizaciones() ?? []; track valorizacion.id) {
   <div
-    class="flex items-baseline justify-between gap-3 border-b border-border py-2 text-sm"
+    class="flex flex-wrap items-baseline justify-between gap-2 border-b border-border py-2 text-sm"
     [class.opacity-60]="valorizacion.voided"
     [attr.data-anulada]="valorizacion.voided ? 'true' : null"
   >
@@ -62,7 +107,7 @@
         { · {{ f.i18n.t('workspace.investment.voided') }} }</small
       ></span
     >
-    <span class="flex flex-none items-baseline gap-2">
+    <span class="flex flex-wrap items-baseline gap-2">
       <b class="tabular-nums" [class.line-through]="valorizacion.voided"
         >{{ f.money(f.parseMoney(valorizacion.value), valorizacion.value.currency) }}</b
       >
@@ -83,4 +128,4 @@
   } @empty { @if (f.historialDeInversion.valorizaciones() !== null) {
   <p class="text-xs text-muted-foreground">{{ f.i18n.t('workspace.investment.valuations.empty') }}</p>
   } }
-</section>
+</ng-template>

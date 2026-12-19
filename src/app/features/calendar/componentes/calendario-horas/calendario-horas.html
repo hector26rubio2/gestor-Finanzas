@@ -40,11 +40,20 @@
         <button
           type="button"
           data-slot="calendar-card-date"
-          class="block w-full rounded-md border border-warning/40 px-1.5 py-1 text-start text-xs font-medium break-words text-warning"
+          class="grid w-full min-w-0 gap-0.5 rounded-md border border-border px-1.5 py-1 text-start text-xs font-medium break-words focus-visible:outline-2 focus-visible:outline-ring"
+          [class.text-destructive]="item.tono === 'peligro'"
+          [class.text-success]="item.tono === 'exito'"
+          [class.text-warning]="item.tono === 'aviso'"
           [attr.title]="item.titulo + ' · ' + item.estado"
           (click)="fachada.inspeccionarCompromiso(item.compromiso)"
         >
-          {{ item.titulo }}
+          <span>{{ item.titulo }}</span>
+          <span data-slot="calendar-week-payment-state">{{ item.estado }}</span>
+          @if (item.compromiso.pagoQueCompleto; as pago) {
+          <small class="text-muted-foreground"
+            >{{ fachada.i18n.t('calendar.loan.paidOn', { date: fachada.fechaCorta(pago.fecha) }) }}</small
+          >
+          }
         </button>
         } @for (m of day.sinHora; track m.id) {
         <button

@@ -15,6 +15,7 @@ export function toViewInvestment(investment: ApiInvestment): ViewData['investmen
     currency: investment.currency,
     risk: RIESGOS[investment.risk ?? 0],
     institution: investment.institution ?? undefined,
+    ...(investment.institutionId ? { institutionId: investment.institutionId } : {}),
     symbol: investment.symbol ?? undefined,
     units: Number.isFinite(units) ? units : 0,
     netContributions: investment.netContributions ? parseMoney(investment.netContributions) : 0,

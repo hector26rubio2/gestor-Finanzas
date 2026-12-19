@@ -14,32 +14,56 @@ export function capitalDeObligacion(obligacion: ApiObligation): number {
 export function abonosDeObligacion(obligacion: ApiObligation) {
   const entradas = obligacion.entries ?? [];
   const revertidos = new Set(entradas.map((a) => a.reversalOf).filter(Boolean));
-  return entradas.filter((a) => a.type === ASIENTO_DE_OBLIGACION.pago && !a.reversalOf && !revertidos.has(a.id));
+  return entradas.filter(
+    (a) => a.type === ASIENTO_DE_OBLIGACION.pago && !a.reversalOf && !a.reversedBy && !revertidos.has(a.id),
+  );
 }
 
 /** Compara el capital amortizado con el capital exigible de cada cuota, sin contar intereses como capital. */
-export function cuotasCubiertas(obligacion: ApiObligation): number {
+export function pagosQueCubrenCuotas(obligacion: ApiObligation) {
   const cronograma = obligacion.terms?.capitalSchedule;
   const meses = cronograma?.plan.remainingPayments ?? obligacion.terms?.termMonths;
   const capital = cronograma ? parseMoney(cronograma.principalAfter) : capitalDeObligacion(obligacion);
-  if (!meses || capital <= 0) return 0;
-  if (obligacion.status === OBLIGACION_SALDADA) return meses;
+  const cobertura = new Map<number, ReturnType<typeof abonosDeObligacion>[number]>();
+  if (!meses || capital <= 0) return cobertura;
   const entradas = obligacion.entries ?? [];
   const indiceDelAbono = cronograma ? entradas.findIndex((a) => a.id === cronograma.entryId) : -1;
   const pagos = abonosDeObligacion(obligacion).filter(
     (pago) =>
       !cronograma || (indiceDelAbono >= 0 ? entradas.indexOf(pago) > indiceDelAbono : pago.date > cronograma.appliedOn),
   );
-  const pagado = pagos.reduce((suma, pago) => suma - parseMoney(pago.principalDelta), 0);
+  pagos.sort((a, b) => a.date.localeCompare(b.date));
   const tasa = Math.max(0, obligacion.terms?.monthlyRate ?? 0);
   const cuota = cronograma ? parseMoney(cronograma.plan.regularPayment) : cuotaFija(capital, enFraccion(tasa), meses);
   let pendiente = capital;
+  let amortizado = 0;
+  let indice = 0;
   for (let numero = 1; numero <= meses; numero++) {
     const cuotaDelMes = cronograma && numero === meses ? parseMoney(cronograma.plan.lastPayment) : cuota;
     pendiente = Math.max(0, pendiente * (1 + tasa) - cuotaDelMes);
-    if (capital - pendiente > pagado + 0.005) return numero - 1;
+    const minimo = capital - pendiente;
+    while (indice < pagos.length && (indice === 0 || minimo > amortizado + 0.005)) {
+      amortizado -= parseMoney(pagos[indice].principalDelta);
+      indice++;
+    }
+    if (!indice || minimo > amortizado + 0.005) break;
+    cobertura.set(numero, pagos[indice - 1]);
   }
-  return meses;
+  return cobertura;
+}
+
+export function describirNumeroDeCuota(
+  numero: number,
+  total: number,
+  t: (clave: string, params: Record<string, string | number>) => string,
+): string {
+  return t('people.debts.installmentOf', { current: numero, total });
+}
+
+export function cuotasCubiertas(obligacion: ApiObligation): number {
+  if (obligacion.status === OBLIGACION_SALDADA)
+    return obligacion.terms?.capitalSchedule?.plan.remainingPayments ?? obligacion.terms?.termMonths ?? 0;
+  return pagosQueCubrenCuotas(obligacion).size;
 }
 
 export function cuotaDeObligacion(obligacion: ApiObligation): number | null {

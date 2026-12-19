@@ -25,6 +25,7 @@ import {
   precargaDeTasa,
 } from '@core/state';
 import { EstadoDeTasaComponent } from '@shared/tasas';
+import { COLORES_DE_CUENTA } from '@core/state/colores-de-cuenta';
 import {
   aplicarAbono,
   comprasPendientes,
@@ -108,6 +109,8 @@ export class AccountFormComponent implements OnInit {
   readonly i18n = inject(I18nService);
   readonly error = signal('');
   readonly editing = this.store.form()?.account ?? null;
+  readonly colores = COLORES_DE_CUENTA;
+  readonly color = signal<string | null>(this.editing?.color ?? null);
   readonly modelo = signal(datosIniciales(this.editing, this.store.form()?.accountType ?? 'savings'));
   readonly formulario = form(
     this.modelo,
@@ -329,6 +332,7 @@ export class AccountFormComponent implements OnInit {
             this.datosDeCredito(datos),
             datos.lastFour,
             datos.type === 'credit' ? undefined : datos.issuerId,
+            this.color(),
           ),
         {
           loading: this.i18n.t('form.account.toast.loading'),
@@ -357,6 +361,7 @@ export class AccountFormComponent implements OnInit {
             lastFour: datos.lastFour,
             issuerId: datos.issuerId,
             credit: this.datosDeCredito(datos),
+            color: this.color(),
           }),
         {
           loading: this.i18n.t('form.account.toast.updating'),

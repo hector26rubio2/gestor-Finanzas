@@ -13,6 +13,39 @@
     >
       {{ pendingText() }}
     </p>
+    @if (cuotaSeleccionada() !== null) {
+    <section
+      data-slot="resumen-cuota-del-abono"
+      class="col-span-full grid gap-2 rounded-lg border border-border p-3 text-sm"
+    >
+      <dl class="grid grid-cols-[1fr_auto] gap-1">
+        <dt>{{ i18n.t('form.debtPayment.summary.installment') }}</dt>
+        <dd>{{ store.money(cuotaSeleccionada() ?? 0, currency()) }}</dd>
+        @if ((debt()?.interesPendienteRegistrado ?? 0) > 0) {
+        <dt>{{ i18n.t('form.debtPayment.summary.pendingInterest') }}</dt>
+        <dd>{{ store.money(debt()?.interesPendienteRegistrado ?? 0, currency()) }}</dd>
+        } @if ((moraMostrada() ?? 0) > 0) {
+        <dt>{{ i18n.t('calendar.loan.estimatedLateInterest') }}</dt>
+        <dd>{{ store.money(moraMostrada() ?? 0, currency()) }}</dd>
+        } @if (importeParaPonerseAlDia(); as importe) {
+        <dt class="font-semibold">{{ i18n.t('form.debtPayment.summary.catchUp') }}</dt>
+        <dd class="font-semibold">{{ store.money(importe, currency()) }}</dd>
+        }
+      </dl>
+      @if (importeParaPonerseAlDia(); as importe) {
+      <button
+        hlmBtn
+        variant="ghost"
+        type="button"
+        class="min-h-9 justify-self-start"
+        (click)="usarImporteParaPonerseAlDia(importe)"
+        [disabled]="importe === modelo().amount"
+      >
+        {{ i18n.t('form.debtPayment.summary.useCatchUp') }}
+      </button>
+      }
+    </section>
+    }
     <fin-field
       data-tour="form-abono-fecha"
       [label]="i18n.t('form.debtPayment.field.date')"
@@ -23,12 +56,13 @@
     <fin-field
       data-tour="form-abono-monto"
       [label]="i18n.t('form.debtPayment.field.amount') + ' (' + currency() + ')'"
-      [error]="mensaje(formulario.amount)"
+      [error]="errorDeMonto()"
     >
       <input
         hlmInput
         finMonto
         [formField]="formulario.amount"
+        [class.border-destructive]="!!errorDeMonto()"
         [attr.aria-label]="i18n.t('form.debtPayment.field.amount')"
       />
     </fin-field>
@@ -44,11 +78,24 @@
         [options]="accountOptions()"
         [ariaLabel]="i18n.t('form.debtPayment.field.account')"
       />
-      } @else {
+      @if (cuentaElegida()) {
+      <p data-testid="abono-saldo-disponible" aria-live="polite" class="mt-1 text-sm text-muted-foreground">
+        @if (saldoDisponibleDeCuenta() !== null) { {{ i18n.t('form.debtPayment.accountBalance', { amount:
+        store.money(saldoDisponibleDeCuenta() ?? 0, currency()) }) }} } @else { {{
+        i18n.t('form.debtPayment.accountBalanceUnavailable') }} }
+      </p>
+      } } @else {
       <p class="text-sm text-destructive" data-testid="abono-sin-cuentas">
         {{ i18n.t('form.debtPayment.error.noAccounts', { currency: currency() }) }}
       </p>
       }
+    </fin-field>
+    <fin-field class="col-span-full" [label]="i18n.t('form.movement.field.category')">
+      <fin-select
+        [formField]="formulario.category"
+        [options]="categoryOptions()"
+        [ariaLabel]="i18n.t('form.movement.field.category')"
+      />
     </fin-field>
     <fin-field data-tour="form-abono-nota" class="col-span-full" [label]="i18n.t('form.debtPayment.field.note')">
       <input
@@ -58,81 +105,132 @@
         [attr.aria-label]="i18n.t('form.debtPayment.field.note')"
       />
     </fin-field>
-    @if (puedeCompararCapital()) {
+    @if (previaDePagoVigente(); as previaPago) {
+    <section
+      data-slot="desglose-de-mora"
+      class="col-span-full grid gap-2 rounded-lg border border-border p-3 text-sm"
+      aria-live="polite"
+    >
+      <h3 class="font-semibold">{{ i18n.t('form.debtPayment.latePreview.title') }}</h3>
+      @if (previaPago.warning) {
+      <p class="text-muted-foreground">{{ previaPago.warning }}</p>
+      }
+      <dl class="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
+        <dt>{{ i18n.t('form.debtPayment.latePreview.mora') }}</dt>
+        <dd>{{ store.money(+previaPago.lateInterest.amount, currency()) }}</dd>
+        <dt>{{ i18n.t('form.debtPayment.latePreview.interest') }}</dt>
+        <dd>{{ store.money(+previaPago.registeredInterest.amount, currency()) }}</dd>
+        <dt>{{ i18n.t('form.debtPayment.latePreview.principal') }}</dt>
+        <dd>{{ store.money(+previaPago.principal.amount, currency()) }}</dd>
+        <dt>{{ i18n.t('form.debtPayment.latePreview.remaining') }}</dt>
+        <dd>{{ store.money(+previaPago.remainingLateInterest.amount, currency()) }}</dd>
+        @if (previaPago.minimumBeforeCapital; as minimo) {
+        <dt>{{ i18n.t('form.debtPayment.latePreview.catchUp') }}</dt>
+        <dd>{{ store.money(+minimo.amount, currency()) }}</dd>
+        <dt>{{ i18n.t('form.debtPayment.latePreview.extraAfterInterest') }}</dt>
+        <dd>{{ store.money(excedenteConMora(), currency()) }}</dd>
+        }
+        <dt class="font-semibold">{{ i18n.t('form.debtPayment.latePreview.total') }}</dt>
+        <dd class="font-semibold">{{ store.money(+previaPago.total.amount, currency()) }}</dd>
+      </dl>
+    </section>
+    } @if (puedeCompararCapital()) {
     <section
       class="col-span-full grid min-w-0 gap-2 rounded-lg border border-border p-3"
       [attr.aria-busy]="comparandoCapital()"
     >
       <p class="text-sm text-muted-foreground">{{ i18n.t('form.debtPayment.preview.help') }}</p>
-      <button
-        hlmBtn
-        variant="outline"
-        type="button"
-        class="w-fit"
-        (click)="compararCapital()"
-        [disabled]="comparandoCapital() || !modelo().amount || !modelo().date"
-      >
-        {{ i18n.t('form.debtPayment.preview.button') }}
-      </button>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          hlmBtn
+          variant="outline"
+          type="button"
+          (click)="compararCapital()"
+          [disabled]="comparandoCapital() || !modelo().amount || !modelo().date"
+        >
+          {{ i18n.t('form.debtPayment.preview.button') }}
+        </button>
+        @if (modoCapitalVigente()) {
+        <button hlmBtn type="button" variant="ghost" (click)="modoCapital.set(null)">
+          {{ i18n.t('form.debtPayment.capital.ordinary') }}
+        </button>
+        }
+      </div>
       @if (comparacionActual()?.resultado; as previa) {
       <div role="status" class="grid gap-2 text-sm">
         <p>
           {{ i18n.t('form.debtPayment.preview.remaining', { amount: store.money(+previa.remainingPrincipal.amount,
           currency()) }) }}
         </p>
-        @if (+previa.outstandingInterest.amount > 0) {
+        @if (previa.ordinaryPayment && previa.extraPrincipal) {
         <p>
-          {{ i18n.t('form.debtPayment.preview.outstandingInterest', { amount:
-          store.money(+previa.outstandingInterest.amount, currency()) }) }}
+          {{ i18n.t('form.debtPayment.preview.split', { ordinary: store.money(+previa.ordinaryPayment.amount,
+          currency()), extra: store.money(+previa.extraPrincipal.amount, currency()) }) }}
         </p>
-        }
-        <dl class="grid grid-cols-1 gap-2 min-[600px]:grid-cols-2">
-          <div class="min-w-0 rounded-lg bg-muted p-2">
-            <dt class="font-semibold">{{ i18n.t('form.debtPayment.preview.term') }}</dt>
-            <dd>
-              {{ i18n.t('form.debtPayment.preview.installments', { count: previa.reduceTerm.remainingPayments, amount:
-              store.money(+previa.reduceTerm.regularPayment.amount, currency()), last:
-              store.money(+previa.reduceTerm.lastPayment.amount, currency()) }) }}
-            </dd>
-          </div>
-          <div class="min-w-0 rounded-lg bg-muted p-2">
-            <dt class="font-semibold">{{ i18n.t('form.debtPayment.preview.payment') }}</dt>
-            <dd>
-              {{ i18n.t('form.debtPayment.preview.installments', { count: previa.reducePayment.remainingPayments,
-              amount: store.money(+previa.reducePayment.regularPayment.amount, currency()), last:
-              store.money(+previa.reducePayment.lastPayment.amount, currency()) }) }}
-            </dd>
-          </div>
-        </dl>
-        @if (puedeElegirCapital()) {
-        <div role="group" [attr.aria-label]="i18n.t('form.debtPayment.capital.choose')" class="flex flex-wrap gap-2">
-          <button
-            hlmBtn
-            type="button"
-            variant="outline"
-            [attr.aria-pressed]="modoCapital() === 1"
-            (click)="modoCapital.set(1)"
-          >
-            {{ i18n.t('form.debtPayment.preview.term') }}
-          </button>
-          <button
-            hlmBtn
-            type="button"
-            variant="outline"
-            [attr.aria-pressed]="modoCapital() === 2"
-            (click)="modoCapital.set(2)"
-          >
-            {{ i18n.t('form.debtPayment.preview.payment') }}
-          </button>
-        </div>
+        } @else {
+        <p role="alert">{{ i18n.t('form.debtPayment.preview.error') }}</p>
         }
       </div>
-      } @else if (comparacionActual()?.error) {
-      <p role="alert" class="text-sm text-destructive">{{ i18n.t('form.debtPayment.preview.error') }}</p>
-      } @if (modoCapital()) {
-      <button hlmBtn type="button" variant="outline" class="w-fit" (click)="modoCapital.set(null)">
-        {{ i18n.t('form.debtPayment.capital.ordinary') }}
+      @if (+previa.remainingPrincipal.amount === 0 && puedeElegirCapital()) {
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        [attr.aria-pressed]="modoCapitalVigente() === reducirPlazo"
+        (click)="modoCapital.set(reducirPlazo)"
+      >
+        {{ i18n.t('form.debtPayment.preview.payoff') }}
       </button>
+      } @else if (puedeElegirCapital()) {
+      <div
+        role="group"
+        [attr.aria-label]="i18n.t('form.debtPayment.capital.choose')"
+        class="grid gap-2 min-[600px]:grid-cols-2"
+      >
+        @for (opcion of [ { modo: reducirPlazo, datos: previa.reduceTerm, clave: 'form.debtPayment.preview.term' }, {
+        modo: reducirCuota, datos: previa.reducePayment, clave: 'form.debtPayment.preview.payment' } ]; track
+        opcion.modo) {
+        <button
+          type="button"
+          class="grid min-w-0 gap-1 rounded-lg border border-border bg-muted p-3 text-start text-sm enabled:cursor-pointer enabled:hover:border-primary focus-visible:outline-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-accent"
+          [attr.aria-pressed]="modoCapitalVigente() === opcion.modo"
+          [disabled]="!puedeElegirCapital()"
+          (click)="modoCapital.set(opcion.modo)"
+        >
+          <strong>{{ i18n.t(opcion.clave) }}</strong>
+          <span>{{ i18n.t('form.debtPayment.preview.count', { count: opcion.datos.remainingPayments }) }}</span>
+          <span
+            >{{ i18n.t('form.debtPayment.preview.regularAmount', { amount:
+            store.money(+opcion.datos.regularPayment.amount, currency()) }) }}</span
+          >
+          <span
+            >{{ i18n.t('form.debtPayment.preview.lastAmount', { amount: store.money(+opcion.datos.lastPayment.amount,
+            currency()) }) }}</span
+          >
+          @if (opcion.datos.remainingPayments > 0) {
+          <span
+            >{{ i18n.t('form.debtPayment.preview.until', { date: fechaProyectada(previa.nextPayment,
+            opcion.datos.remainingPayments - 1) }) }}</span
+          >
+          }
+          <span
+            >{{ i18n.t('form.debtPayment.preview.futureInterest', { amount:
+            store.money(+opcion.datos.interestTotal.amount, currency()) }) }}</span
+          >
+        </button>
+        }
+      </div>
+      } @if (fechasDelEscenario().length) {
+      <details class="rounded-lg border border-border p-3 text-sm">
+        <summary class="min-h-10 cursor-pointer font-medium">{{ i18n.t('form.debtPayment.preview.calendar') }}</summary>
+        <ol class="max-h-48 list-decimal space-y-1 overflow-y-auto ps-6">
+          @for (fecha of fechasDelEscenario(); track fecha) {
+          <li>{{ fecha }}</li>
+          }
+        </ol>
+      </details>
+      } } @else if (comparacionActual()?.error) {
+      <p role="alert" class="text-sm text-destructive">{{ i18n.t('form.debtPayment.preview.error') }}</p>
       }
     </section>
     } @if (error()) {
@@ -149,9 +247,11 @@
         hlmBtn
         size="lg"
         type="submit"
-        [disabled]="!accountOptions().length || (!!modoCapital() && !puedeElegirCapital())"
+        [disabled]="!accountOptions().length || sinFondos() || consultandoPago() || comparandoCapital() || (!!modoCapitalVigente() && !puedeElegirCapital())"
       >
-        {{ i18n.t(modoCapital() ? 'form.debtPayment.capital.confirm' : 'form.actions.save') }}
+        {{ i18n.t(modoCapitalVigente() ? 'form.debtPayment.capital.confirm' : necesitaDesgloseDeMora() ?
+        previaDePagoVigente() ? 'form.debtPayment.latePreview.confirm' : 'form.debtPayment.latePreview.review' :
+        'form.actions.save') }}
       </button>
     </footer>
   </form>

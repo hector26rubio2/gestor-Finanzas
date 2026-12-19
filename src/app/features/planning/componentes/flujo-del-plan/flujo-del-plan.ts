@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
@@ -25,6 +25,7 @@ import { NumericInputDirective } from '@ui/numeric-input';
   host: { style: 'display: contents' },
 })
 export class FlujoDelPlanComponent {
+  readonly ultra = input(false);
   protected readonly f = inject(PlanningFachada);
   protected readonly i18n = this.f.i18n;
   readonly tiposDeLinea = ['ingreso', 'gasto'] as const;

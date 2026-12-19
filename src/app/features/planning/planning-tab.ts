@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, isDevMode } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { BudgetsFachada } from '@features/budgets/budgets-fachada';
 import { TAB_PAGE_HOST_CLASS } from '@shared/tab-page-layout';
 import { Pantalla } from '@ui/pantalla';
@@ -13,7 +14,7 @@ import { PlanningFachada } from './planning.fachada';
   imports: [PlanningMovilComponent, PlanningTabletaComponent, PlanningEscritorioComponent, PlanningUltraComponent],
   providers: [PlanningFachada, BudgetsFachada],
   template: `
-    @switch (pantalla.dispositivo()) {
+    @switch (dispositivo()) {
       @case ('movil') {
         @defer (on immediate) {
           <app-planning-movil />
@@ -39,6 +40,10 @@ import { PlanningFachada } from './planning.fachada';
   host: { class: `${TAB_PAGE_HOST_CLASS} overflow-y-auto` },
 })
 export class PlanningTabComponent {
-  protected readonly pantalla = inject(Pantalla);
+  private readonly pantalla = inject(Pantalla);
+  private readonly ruta = inject(ActivatedRoute, { optional: true });
+  // La vista de demostracion no depende del ancho cambiante del panel del navegador.
+  private readonly vistaLocalUltra = isDevMode() && this.ruta?.snapshot.queryParamMap.get('vista') === 'ultrawide';
+  protected readonly dispositivo = computed(() => (this.vistaLocalUltra ? 'ultra' : this.pantalla.dispositivo()));
   private readonly fachada = inject(PlanningFachada);
 }

@@ -6,7 +6,7 @@ import { ApiRequestError } from '@core/http/api-http-client';
 import { P } from '@core/modelo/permissions';
 import { toMovement } from '@core/modelo/mappers/movements.mapper';
 import { I18nService } from '@core/i18n';
-import { AppStore, CAPABILITIES } from './store';
+import { AppStore, CAPABILITIES, type RegistroDesdePlan } from './store';
 import type { IntencionDeMovimiento } from './operacion/intencion';
 import {
   CLAVE_DE_ERROR,
@@ -28,6 +28,7 @@ const CODIGO_FECHA_FUTURA = 'movement.date_in_future';
 export interface CondicionesDeCredito {
   readonly producto: LoanProductKey;
   readonly tasaMensual: number | null;
+  readonly tasaMoraMensual?: number | null;
   readonly plazoMeses: number | null;
 }
 
@@ -44,14 +45,33 @@ export class MovementCommands {
     return resultado.ok ? null : this.i18n.t(CLAVE_DE_ERROR[resultado.error.codigo]);
   }
 
-  async asentar(intencion: IntencionDeMovimiento): Promise<void> {
+  async asentar(intencion: IntencionDeMovimiento, plan?: RegistroDesdePlan): Promise<void> {
     const resultado = operar(intencion, this.entorno());
     if (!resultado.ok) throw new Error(this.i18n.t(CLAVE_DE_ERROR[resultado.error.codigo]));
-    await this.ejecutar(resultado.solicitud).catch((error: unknown) => {
+    const solicitud = resultado.solicitud;
+    if (plan) {
+      if (solicitud.via === 'movimiento' && plan.tipo === 'compra') {
+        if (
+          ![2, 20].some((kind) => kind === solicitud.cuerpo.kind) ||
+          solicitud.cuerpo.effect !== 2 ||
+          solicitud.cuerpo.amount.currency !== plan.moneda
+        )
+          throw new Error('Para esta acción elige un gasto o compra en la moneda del plan.');
+      } else if (
+        solicitud.via !== 'pagoDeTarjeta' ||
+        plan.tipo !== 'abono' ||
+        solicitud.cuerpo.amount.currency !== plan.moneda
+      ) {
+        throw new Error('Usa el formulario y la moneda que corresponden a esta acción del plan.');
+      }
+      solicitud.cuerpo.idempotencyKey = plan.clave;
+    }
+    const id = await this.ejecutar(solicitud).catch((error: unknown) => {
       throw this.traducido(error);
     });
     this.store.invalidarListadoDeMovimientos();
     this.store.form.set(null);
+    if (plan && id) await plan.alGuardar(id);
   }
 
   private traducido(error: unknown): unknown {
@@ -66,6 +86,11 @@ export class MovementCommands {
       this.injector.get(ObligationsApi).actualizarCondiciones(obligacionId, {
         product: LOAN_PRODUCT[condiciones.producto],
         monthlyRate: condiciones.tasaMensual === null ? undefined : condiciones.tasaMensual / 100,
+        ...(condiciones.tasaMoraMensual === null
+          ? { useOrdinaryLateRate: true }
+          : condiciones.tasaMoraMensual !== undefined
+            ? { lateMonthlyRate: condiciones.tasaMoraMensual / 100 }
+            : {}),
         termMonths: condiciones.plazoMeses ?? undefined,
       }),
     );
@@ -76,6 +101,7 @@ export class MovementCommands {
     if (!puedeReversar(movimiento, tipoDeCuenta, (permiso) => this.capabilities.allows(permiso)))
       throw new Error(this.i18n.t(CLAVE_DE_ERROR.sin_permiso));
     await firstValueFrom(this.client().reverseMovement(movimiento.id, solicitudDeReverso(movimiento)));
+    this.store.invalidarListadoDeMovimientos();
   }
 
   async compartir(movimiento: Movement): Promise<void> {
@@ -159,17 +185,20 @@ export class MovementCommands {
   private agregar(movimientos: readonly Movement[], quitar?: string): void {
     this.store.data.update((data) => ({
       ...data,
-      movements: [...movimientos, ...data.movements.filter((item) => item.id !== quitar)],
+      movements: [
+        ...movimientos,
+        ...data.movements.filter((item) => item.id !== quitar && !movimientos.some((m) => m.id === item.id)),
+      ],
     }));
   }
 
-  private async ejecutar(solicitud: SolicitudDeOperacion): Promise<void> {
+  private async ejecutar(solicitud: SolicitudDeOperacion): Promise<string | void> {
     const client = this.client();
     switch (solicitud.via) {
       case 'movimiento': {
         const creado = await firstValueFrom(client.createMovement(solicitud.cuerpo));
         this.agregar([this.aMovimiento(creado, solicitud.presentacion)]);
-        return;
+        return creado.id;
       }
       case 'compraCompartida': {
         const compartida = await firstValueFrom(
@@ -223,7 +252,9 @@ export class MovementCommands {
         );
         const opciones = { descripcion: solicitud.cuerpo.description, categoria: CATEGORIA_DE_OPERACION };
         this.agregar(operacion.legs.map((pata) => this.aMovimiento(pata, opciones)));
-        return;
+        return solicitud.via === 'pagoDeTarjeta'
+          ? operacion.legs.find((pata) => pata.links['card'] === solicitud.cuerpo.card)?.id
+          : undefined;
       }
       case 'prestamo': {
         const prestamo = await firstValueFrom(client.createLoan(solicitud.cuerpo));

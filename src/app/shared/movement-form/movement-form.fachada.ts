@@ -26,6 +26,7 @@ import { erroresPorCampo } from '@core/http/api-http-client';
 import { AsyncActionService } from '@core/utils/async-action.service';
 import { baseCurrency, opcionesDeMoneda } from '@core/utils/money';
 import { Movement } from '@core/modelo/view-model';
+import { trayectoDeInversion } from '@core/modelo/trayecto-de-inversion';
 import { intencionDelFormulario } from './intencion-del-formulario';
 import { masOpcionesAbiertas } from './mas-opciones';
 import { tipoInicial } from './tipo-inicial';
@@ -71,6 +72,7 @@ export type MovementFormModel = {
   cardBucket?: number;
   loanProduct: NonNullable<Movement['loanProduct']>;
   monthlyRate?: number;
+  lateMonthlyRate?: number | null;
   termMonths?: number;
   cardMode: 'purchase' | 'cashAdvance';
   originalCurrency: Movement['originalCurrency'];
@@ -78,6 +80,7 @@ export type MovementFormModel = {
   exchangeRate: number | null;
   exchangeRateExact?: string;
   exchangeRatePrefilled?: boolean;
+  exchangeRateDate?: string;
 };
 
 const isMovementKind = (value: string): value is MovementKind => MOVEMENT_KINDS.some((kind) => kind === value);
@@ -144,6 +147,15 @@ export class MovementFormFachada {
   readonly condicionesDeSoloLectura = computed(
     () => !!this.model['id'] && !!this.obligacionVinculada() && !this.capabilities.allows(P.movimientos.crear),
   );
+  readonly trayectoDeInversion = computed(() => {
+    const m = this.store.form()?.movement;
+    if (!m?.movimientoDeInversion) return null;
+    return trayectoDeInversion(
+      m,
+      this.store.account(m.accountId)?.name ?? m.accountName,
+      this.store.data().investments.find((i) => i.id === m.movimientoDeInversion?.id)?.name,
+    );
+  });
   readonly masAbierto = signal(false);
 
   readonly types = computed<readonly SegmentedOption[]>(() =>
@@ -187,11 +199,11 @@ export class MovementFormFachada {
       time: m?.hora ?? '',
       accountId: context.accountId ?? m?.accountId ?? this.cuentaPredeterminada(),
       targetId: context.targetId ?? '',
-      description: m?.description ?? '',
-      amount: Math.abs(m?.amount ?? 0),
-      category: m?.category ?? '',
+      description: m?.description ?? context.ejecucionPlan?.nombre ?? '',
+      amount: Math.abs(m?.amount ?? context.importeSugerido ?? 0),
+      category: m?.category ?? context.ejecucionPlan?.categoria ?? '',
       person: m?.person ?? '',
-      counterpartyId: '',
+      counterpartyId: context.counterpartyId ?? '',
       borrowedCardName: '',
       id: m?.id,
       notificationId: context.notificationId,
@@ -200,7 +212,7 @@ export class MovementFormFachada {
       recurrence: m?.recurrence ?? 'monthly',
       installmentCurrent: m?.installmentCurrent ?? 1,
       installmentTotal: m?.installmentTotal ?? 1,
-      cardBucket: m?.cardBucket,
+      cardBucket: m?.cardBucket ?? context.cardBucket,
       loanProduct: m?.loanProduct ?? 'personal',
       cardMode: 'purchase',
       operationType: m ? operacionDe(m) : operacionPedida(context.operationType, context.kind),
@@ -238,6 +250,7 @@ export class MovementFormFachada {
       this.model.operationType = 'credit';
     }
     if (deuda.tasaMensual !== null) this.model.monthlyRate = deuda.tasaMensual;
+    this.model.lateMonthlyRate = deuda.tasaMoraMensualPropia ?? null;
     if (deuda.totalCuotas) this.model.termMonths = deuda.totalCuotas;
     if (deuda.cuotaActual) this.model.installmentCurrent = deuda.cuotaActual;
   }
@@ -365,13 +378,17 @@ export class MovementFormFachada {
     const deuda = this.deudaVinculada();
     if (!deuda || !this.model.id || this.condicionesDeSoloLectura()) return null;
     const tasa = this.model.monthlyRate;
+    const moraPropia = this.model.lateMonthlyRate ?? null;
+    const cambioDeMora = moraPropia !== (deuda.tasaMoraMensualPropia ?? null);
     const plazo = Number(this.model.termMonths);
     const nuevas: CondicionesDeCredito = {
       producto: this.model.loanProduct,
       tasaMensual: tasa === undefined || tasa === null || !Number.isFinite(Number(tasa)) ? null : Number(tasa),
       plazoMeses: plazo > 0 ? Math.round(plazo) : null,
+      ...(cambioDeMora ? { tasaMoraMensual: moraPropia } : {}),
     };
     const iguales =
+      !cambioDeMora &&
       PRODUCTOS_POR_CODIGO[deuda.producto ?? 0] === nuevas.producto &&
       (deuda.tasaMensual ?? null) === nuevas.tasaMensual &&
       (deuda.totalCuotas ?? null) === nuevas.plazoMeses;
@@ -413,7 +430,7 @@ export class MovementFormFachada {
       }
       const guardar = async () => {
         if (condiciones) await this.movementCommands.actualizarCondiciones(this.obligacionVinculada()!, condiciones);
-        await this.movementCommands.asentar(intencion);
+        await this.movementCommands.asentar(intencion, this.store.form()?.ejecucionPlan);
       };
       await this.actions.run(this.saveActionKey, guardar, {
         loading: this.i18n.t('form.movement.toast.loading'),

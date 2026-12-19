@@ -1,6 +1,7 @@
 import { DestroyRef, ElementRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import { periodRange } from '@core/api/shared-api-types';
 import { I18nService } from '@core/i18n';
 import { CompromisosService, type Compromiso } from '@core/compromisos';
@@ -78,7 +79,9 @@ export function columnasConOcultasPorDefecto<T extends { key: string; hidden?: b
   tamano: TamanoDePantalla,
 ): T[] {
   return columnas.map((columna) =>
-    esEscritorio(tamano) && COLUMNAS_OCULTAS_EN_ESCRITORIO.includes(columna.key)
+    esEscritorio(tamano) &&
+    COLUMNAS_OCULTAS_EN_ESCRITORIO.includes(columna.key) &&
+    (tamano !== 'ultra' || columna.key !== 'financing')
       ? { ...columna, hidden: true }
       : columna,
   );
@@ -131,6 +134,68 @@ export class MovementsFachada {
   readonly filtrosAbiertos = signal(false);
   readonly busqueda = signal('');
   readonly categoriaElegida = signal<string | null>(null);
+  readonly contraparteElegida = signal<string | null>(null);
+  readonly prestamoElegido = signal<string | null>(null);
+  readonly inversionElegida = signal<string | null>(null);
+  private readonly inversionesDisponibles = computed(() =>
+    this.can(P.patrimonio.ver) ? this.store.data().investments : [],
+  );
+  readonly opcionesDeInversion = computed<UiOption[]>(() => [
+    { value: '', label: this.i18n.t('movements.filters.investmentUnfiltered') },
+    ...(this.inversionesDisponibles().length > 1
+      ? [{ value: 'cualquier', label: this.i18n.t('movements.filters.investmentAny') }]
+      : []),
+    ...this.inversionesDisponibles()
+      .map((inversion) => ({ value: inversion.id, label: inversion.name, description: inversion.currency }))
+      .sort((a, b) => a.label.localeCompare(b.label)),
+  ]);
+  private readonly posicionesFiltradas = computed(() => {
+    const elegida = this.inversionElegida();
+    if (!elegida || !this.can(P.patrimonio.ver)) return [];
+    if (elegida !== 'cualquier') return [elegida];
+    const ids = this.inversionesDisponibles()
+      .map((inversion) => inversion.id)
+      .sort();
+    return ids.length ? ids : ['00000000-0000-0000-0000-000000000000'];
+  });
+  elegirInversion(valor: string): void {
+    this.inversionElegida.set(valor || null);
+    if (valor) this.tipoElegido.set('todos');
+  }
+  readonly opcionesDeContraparte = computed<UiOption[]>(() => [
+    { value: '', label: this.i18n.t('movements.filters.counterpartyAll') },
+    ...this.store
+      .data()
+      .people.map((persona) => ({
+        value: persona.id,
+        label: persona.name,
+        description: this.i18n.t(persona.kind === 'institution' ? 'people.kind.institution' : 'people.kind.person'),
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label)),
+  ]);
+  readonly opcionesDePrestamo = computed<UiOption[]>(() => [
+    { value: '', label: this.i18n.t('movements.filters.loanAll') },
+    ...(this.compromisos.obligaciones.valor() ?? [])
+      .filter(
+        (deuda) =>
+          deuda.terms?.product != null &&
+          deuda.terms.product > 0 &&
+          (!this.contraparteElegida() || deuda.counterparty.id === this.contraparteElegida()),
+      )
+      .map((deuda) => ({
+        value: deuda.id,
+        label: deuda.description?.trim() || deuda.counterparty.name,
+        description: deuda.counterparty.name + ' · ' + deuda.openedOn,
+      })),
+  ]);
+  elegirContraparte(valor: string): void {
+    this.contraparteElegida.set(valor || null);
+    this.prestamoElegido.set(null);
+  }
+  elegirPrestamo(valor: string): void {
+    this.prestamoElegido.set(valor || null);
+    if (valor) this.tipoElegido.set('todos');
+  }
   readonly tipoElegido = signal<TipoFiltrado>('todos');
   readonly seleccion = signal<SeleccionDePeriodo>(deMovimientos(this.store.period(), this.store.hoy()));
   readonly sinPeriodo = computed(() => this.store.period() === 'all');
@@ -193,12 +258,20 @@ export class MovementsFachada {
     ];
   });
   private readonly totalDelPeriodo = crearHistoriaDeFlujo(this.rangoDelPeriodo);
+  readonly flujoDeCuentas = computed(() =>
+    this.book.errorDeCarga() ? null : (this.store.remoteMovementTotals()?.flujoDeCuentas ?? null),
+  );
+  readonly flujoDeCuentasCargando = this.book.movementsLoading.asReadonly();
+
   readonly totalesDelServidor = computed(() => {
     const sinFiltros =
       this.store.accountFilter() === 'all' &&
       !this.book.pinned().length &&
       this.tipoElegido() === 'todos' &&
-      !this.categoriaElegida();
+      !this.categoriaElegida() &&
+      !this.contraparteElegida() &&
+      !this.prestamoElegido() &&
+      !this.inversionElegida();
     const punto = this.totalDelPeriodo()[0];
     return sinFiltros && punto && !punto.movs ? punto : null;
   });
@@ -259,7 +332,13 @@ export class MovementsFachada {
     }),
   );
   readonly hayFiltrosLocales = computed(
-    () => !!this.busqueda() || !!this.categoriaElegida() || this.tipoElegido() !== 'todos',
+    () =>
+      !!this.busqueda() ||
+      !!this.categoriaElegida() ||
+      !!this.contraparteElegida() ||
+      !!this.prestamoElegido() ||
+      !!this.inversionElegida() ||
+      this.tipoElegido() !== 'todos',
   );
   readonly categoriasDelPanel = computed(() =>
     principalesCategoriasDeGasto(this.movimientosCargados(), CATEGORIAS_EN_EL_PANEL).map((fila) => ({
@@ -293,6 +372,9 @@ export class MovementsFachada {
   readonly filtrosActivos = computed(
     () =>
       (this.categoriaElegida() ? 1 : 0) +
+      (this.contraparteElegida() ? 1 : 0) +
+      (this.prestamoElegido() ? 1 : 0) +
+      (this.inversionElegida() ? 1 : 0) +
       (this.tipoElegido() !== 'todos' ? 1 : 0) +
       (this.store.accountFilter() !== 'all' ? 1 : 0),
   );
@@ -311,12 +393,28 @@ export class MovementsFachada {
 
   private temporizadorDeBusqueda: ReturnType<typeof setTimeout> | undefined;
   private claveDelListado = this.claveActual();
+  private revisionVista = this.store.revisionDeMovimientos();
 
   constructor() {
     this.compromisos.solicitar();
+    const arranque = inject(RemoteBootstrap);
+    effect(() => {
+      const revision = this.store.revisionDeMovimientos();
+      if (revision === this.revisionVista || this.store.remoteState() !== 'ready') return;
+      this.revisionVista = revision;
+      untracked(() => void this.book.loadMovementPage(1));
+    });
+    effect(() => {
+      if (this.store.remoteState() !== 'ready' || !this.store.organization() || !this.can(P.patrimonio.ver)) return;
+      untracked(() => void arranque.asegurar('investments'));
+    });
     sincronizarConLaUrl('periodo', this.store.period, 'all', esPeriodoValido);
     sincronizarConLaUrl('cuenta', this.store.accountFilter, 'all', esCuentaValida);
     sincronizarConLaUrl('categoria', this.categoriaElegida, null);
+    const esUuid = (v: string) => /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
+    sincronizarConLaUrl('contraparte', this.contraparteElegida, null, esUuid);
+    sincronizarConLaUrl('prestamo', this.prestamoElegido, null, esUuid);
+    sincronizarConLaUrl('inversion', this.inversionElegida, null, (v) => v === 'cualquier' || esUuid(v));
     const parametros = toSignal(this.route.queryParamMap);
     effect(() => {
       const mapa = parametros();
@@ -327,8 +425,17 @@ export class MovementsFachada {
       const clave = this.claveActual();
       const tipo = this.tipoElegido();
       const categoria = this.categoriaElegida();
+      const contraparte = this.contraparteElegida();
+      const prestamo = this.prestamoElegido();
+      const posiciones = this.posicionesFiltradas();
       untracked(() => {
-        this.book.filtroDeVista.set({ tipo, categoria });
+        this.book.filtroDeVista.set({
+          tipo,
+          categoria,
+          ...(contraparte ? { contraparte } : {}),
+          ...(prestamo ? { prestamo } : {}),
+          ...(posiciones.length ? { posiciones } : {}),
+        });
         if (clave === this.claveDelListado) return;
         this.claveDelListado = clave;
         void this.book.loadMovementPage(1);
@@ -365,7 +472,12 @@ export class MovementsFachada {
     const habiaCuenta = this.store.accountFilter() !== 'all';
     const habiaFiltrosFijados = this.book.pinned().length > 0;
     const filtroDeVista = this.book.filtroDeVista();
-    const habiaFiltroDeVista = filtroDeVista.tipo !== 'todos' || filtroDeVista.categoria !== null;
+    const habiaFiltroDeVista =
+      filtroDeVista.tipo !== 'todos' ||
+      filtroDeVista.categoria !== null ||
+      !!filtroDeVista.contraparte ||
+      !!filtroDeVista.prestamo ||
+      !!filtroDeVista.posiciones?.length;
     if (habiaFiltroDeVista) this.book.filtroDeVista.set({ tipo: 'todos', categoria: null });
     if (habiaCuenta) this.store.accountFilter.set('all');
     if (habiaFiltrosFijados) this.book.pinned.set([]);
@@ -378,6 +490,9 @@ export class MovementsFachada {
       this.store.accountFilter(),
       this.tipoElegido(),
       this.categoriaElegida(),
+      this.contraparteElegida(),
+      this.prestamoElegido(),
+      this.posicionesFiltradas(),
     ]);
   }
 
@@ -425,7 +540,10 @@ export class MovementsFachada {
     this.store.accountFilter.set(cuenta);
   }
   limpiarFiltros(): void {
+    this.inversionElegida.set(null);
     this.categoriaElegida.set(null);
+    this.contraparteElegida.set(null);
+    this.prestamoElegido.set(null);
     this.tipoElegido.set('todos');
     this.store.accountFilter.set('all');
   }

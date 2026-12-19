@@ -3,10 +3,12 @@ import { firstValueFrom } from 'rxjs';
 import { FinanceApiClient, monthRange, periodRange, type MovementQuery } from '@core/api';
 import { UiOption } from '@ui/select';
 import { P, toMovement } from '@core/modelo';
+import { CompromisosService, describirNumeroDeCuota, pagosQueCubrenCuotas } from '@core/compromisos';
 import { CAPABILITIES, AppStore, clasificar } from '@core/state';
 import { tipoDeMovimiento } from './movimiento-presentacion';
 import { isForeignCurrency, parseMoney } from '@core/utils';
-import { EconomicEffect } from '@core/utils/movement-kinds';
+
+import { EconomicEffect, MovementKind } from '@core/utils/movement-kinds';
 import { TABLE_ALL_FIELDS, TableColumn, TableFilter } from '@ui/data-table';
 import { I18nService } from '@core/i18n';
 import type { Dispositivo } from '@ui/pantalla';
@@ -29,6 +31,31 @@ export class MovementsBookService {
   private readonly store = inject(AppStore);
   private readonly capabilities = inject(CAPABILITIES);
   private readonly api = inject(FinanceApiClient);
+  private readonly compromisos = inject(CompromisosService);
+  private readonly prestamosPorId = computed(
+    () =>
+      new Map(
+        (this.can(P.personas.obligaciones.listar) ? (this.compromisos.obligaciones.valor() ?? []) : []).map((deuda) => [
+          deuda.id,
+          deuda,
+        ]),
+      ),
+  );
+  private readonly cuotasPorMovimiento = computed(() => {
+    const resultado = new Map<string, { numero: number; total: number }[]>();
+
+    for (const deuda of this.prestamosPorId().values()) {
+      const total = deuda.terms?.capitalSchedule?.plan.remainingPayments ?? deuda.terms?.termMonths;
+      if (!total) continue;
+      for (const [numero, pago] of pagosQueCubrenCuotas(deuda)) {
+        if (!pago.movement) continue;
+        const cuotas = resultado.get(pago.movement) ?? [];
+        cuotas.push({ numero, total });
+        resultado.set(pago.movement, cuotas);
+      }
+    }
+    return resultado;
+  });
   private readonly i18n = inject(I18nService);
   private can(permiso: string): boolean {
     return this.capabilities.allows(permiso);
@@ -37,7 +64,13 @@ export class MovementsBookService {
   private readonly cursores = new Map<number, string>();
 
   readonly pinned = signal<readonly TableFilter[]>([]);
-  readonly filtroDeVista = signal<{ tipo: 'todos' | 'ingreso' | 'gasto'; categoria: string | null }>({
+  readonly filtroDeVista = signal<{
+    tipo: 'todos' | 'ingreso' | 'gasto';
+    categoria: string | null;
+    contraparte?: string | null;
+    prestamo?: string | null;
+    posiciones?: readonly string[];
+  }>({
     tipo: 'todos',
     categoria: null,
   });
@@ -89,8 +122,16 @@ export class MovementsBookService {
     {
       key: 'financing',
       prioridad: 2 as const,
-      visibleEn: NINGUNO,
+      visibleEn: ULTRA,
       label: this.i18n.t('movements.column.financing'),
+      essential: false,
+    },
+    {
+      key: 'counterparty',
+      wrap: true,
+      prioridad: 2 as const,
+      visibleEn: ULTRA,
+      label: this.i18n.t('movements.column.counterparty'),
       essential: false,
     },
     {
@@ -115,6 +156,12 @@ export class MovementsBookService {
     },
     { key: 'amount', numerica: true, label: this.i18n.t('movements.column.amount') },
   ]);
+  private nombreDeEntidadDeInversion(id: string | undefined): string | undefined {
+    if (!id || !this.can(P.patrimonio.ver)) return undefined;
+    const inversion = this.store.data().investments.find((inversion) => inversion.id === id);
+    return inversion?.institutionId ? inversion.institution : undefined;
+  }
+
   private valoresDe(...campos: string[]): string[] {
     return this.pinned()
       .filter((filtro) => campos.includes(filtro.field))
@@ -136,7 +183,13 @@ export class MovementsBookService {
 
   private filtroDelServidor(): Record<string, unknown> {
     const filtro: Record<string, unknown> = {};
-    const { tipo, categoria } = this.filtroDeVista();
+    const { tipo, categoria, contraparte, prestamo, posiciones } = this.filtroDeVista();
+    if (posiciones?.length) filtro['positions'] = posiciones;
+    if (contraparte) filtro['counterparties'] = [contraparte];
+    if (prestamo) {
+      filtro['obligations'] = [prestamo];
+      filtro['kinds'] = [MovementKind.loanRepayment];
+    }
     if (tipo !== 'todos') filtro['effects'] = [tipo === 'ingreso' ? EconomicEffect.income : EconomicEffect.expense];
     if (categoria) {
       const ids = this.store
@@ -153,6 +206,7 @@ export class MovementsBookService {
       'currency',
       'financing',
       'responsibility',
+      'counterparty',
       'recurrence',
     );
     if (textos.length) filtro['text'] = textos.join(' ');
@@ -219,23 +273,30 @@ export class MovementsBookService {
           : clasificar(m).flujo === 'sale'
             ? this.i18n.t('movements.column.effect.debit')
             : this.i18n.t('movements.column.effect.credit'),
-      financing: m.installmentTotal
-        ? this.i18n.t('movements.column.financing.installment', {
-            current: m.installmentCurrent ?? 0,
-            total: m.installmentTotal,
-          })
-        : m.loanRole === 'lent'
-          ? this.i18n.t('movements.column.financing.loanGiven')
-          : m.loanRole === 'borrowed'
-            ? this.i18n.t('movements.column.financing.loanReceived')
-            : m.loanRole === 'repayment'
-              ? this.i18n.t('movements.column.financing.loanRepayment')
-              : clasificar(m).flujo === 'sale' && this.store.account(m.accountId)?.type === 'credit'
-                ? this.i18n.t('movements.column.financing.singleInstallment')
-                : this.i18n.t('movements.column.financing.none'),
-      responsibility: m.person
-        ? this.i18n.t('movements.column.responsibility.loaned', { person: m.person })
-        : this.i18n.t('movements.column.responsibility.own'),
+      financing:
+        m.loanRole === 'repayment'
+          ? this.cuotasDePago(m.id)
+          : m.installmentTotal
+            ? this.i18n.t('movements.column.financing.installment', {
+                current: m.installmentCurrent ?? 0,
+                total: m.installmentTotal,
+              })
+            : m.loanRole === 'lent'
+              ? this.i18n.t('movements.column.financing.loanGiven')
+              : m.loanRole === 'borrowed'
+                ? this.i18n.t('movements.column.financing.loanReceived')
+                : clasificar(m).flujo === 'sale' && this.store.account(m.accountId)?.type === 'credit'
+                  ? this.i18n.t('movements.column.financing.singleInstallment')
+                  : this.i18n.t('movements.column.financing.none'),
+      counterparty: m.person ?? m.entidadDeInversion?.nombre ?? this.nombreDeEntidadDeInversion(m.inversionId) ?? '—',
+      responsibility:
+        m.loanRole === 'borrowed' || (m.loanRole === 'repayment' && m.amount < 0)
+          ? this.i18n.t('movements.column.responsibility.self')
+          : m.loanRole
+            ? (m.person ?? '—')
+            : m.person
+              ? this.i18n.t('movements.column.responsibility.loaned', { person: m.person })
+              : this.i18n.t('movements.column.responsibility.own'),
       recurrence: m.recurring
         ? `✓ ${
             m.recurrence === 'weekly'
@@ -251,7 +312,7 @@ export class MovementsBookService {
             amount: m.originalAmount === undefined ? '' : this.store.number(m.originalAmount, 2),
             rate: m.exchangeRate === undefined ? '' : this.store.number(m.exchangeRate, 2),
           })
-        : (this.store.account(m.accountId)?.currency ?? this.store.baseCurrency()),
+        : this.monedaYTasaDe(m),
       amount: this.store.money(m.amount),
       amountAbs: this.store.money(Math.abs(m.amount)),
       tipo: tipoDeMovimiento(m),
@@ -259,6 +320,30 @@ export class MovementsBookService {
       categoryColor: this.categoriasPorNombre().get(m.category)?.color ?? null,
       raw: m,
     }));
+  }
+
+  private monedaYTasaDe(movimiento: Movement): string {
+    const moneda =
+      movimiento.originalCurrency ?? this.store.account(movimiento.accountId)?.currency ?? this.store.baseCurrency();
+    const tasa = movimiento.obligationId
+      ? this.prestamosPorId().get(movimiento.obligationId)?.terms?.monthlyRate
+      : null;
+    return tasa != null
+      ? this.i18n.t('movements.column.currency.loanRate', {
+          currency: moneda,
+          monthly: this.store.number(tasa * 100, 2),
+        })
+      : moneda;
+  }
+
+  private cuotasDePago(id: string): string {
+    return (
+      (this.cuotasPorMovimiento().get(id) ?? [])
+        .map(({ numero, total }) =>
+          describirNumeroDeCuota(numero, total, (clave, params) => this.i18n.t(clave, params)),
+        )
+        .join(' · ') || '—'
+    );
   }
 
   private accountLabel(accountId: string, fallback?: string): string {
@@ -363,6 +448,15 @@ export class MovementsBookService {
         this.store.remoteMovementTotals.set({
           income: parseMoney(result.totals.income),
           expense: parseMoney(result.totals.expense),
+          ...(result.totals.cashIn && result.totals.cashOut && result.totals.cashNet
+            ? {
+                flujoDeCuentas: {
+                  entradas: parseMoney(result.totals.cashIn),
+                  salidas: parseMoney(result.totals.cashOut),
+                  neto: parseMoney(result.totals.cashNet),
+                },
+              }
+            : {}),
         });
       else if (page === 1) this.store.remoteMovementTotals.set(null);
     } catch (error) {
@@ -410,6 +504,9 @@ export class MovementsBookService {
       this.pinned().length > 0 ||
       this.filtroDeVista().tipo !== 'todos' ||
       this.filtroDeVista().categoria !== null ||
+      !!this.filtroDeVista().contraparte ||
+      !!this.filtroDeVista().prestamo ||
+      !!this.filtroDeVista().posiciones?.length ||
       !!this.store.query() ||
       this.store.accountFilter() !== 'all'
     );

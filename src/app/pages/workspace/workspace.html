@@ -35,7 +35,7 @@
       <button hlmBtn variant="outline" size="lg" class="text-primary" (click)="store.form.set({ kind: 'category' })">
         <fin-icon name="plus" /> {{ i18n.t('workspace.actions.newCategory') }}
       </button>
-      } @if (page() === 'people' && can(P.personas.crear)) {
+      } @if (page() === 'people' && !detallePersonaEnUltra() && can(P.personas.crear)) {
       <button
         hlmBtn
         variant="outline"
@@ -100,7 +100,11 @@
   } @else {
   <fin-lista-y-detalle [habilitado]="page() === 'movements'">
     <router-outlet />
-    <fin-inspector />
+    <fin-inspector
+      [movimientoEnPanel]="detalleMovimientoEnPanel()"
+      [cuentaEnUltra]="detalleCuentaEnUltra()"
+      [personaEnUltra]="detallePersonaEnUltra()"
+    />
   </fin-lista-y-detalle>
   }
 </article>
@@ -112,6 +116,4 @@
 <fin-investment-operation />
 } @if (store.form()?.kind === 'investment-valuation') {
 <fin-investment-valuation />
-} @if (store.form()?.kind === 'debt-payment') {
-<fin-debt-payment />
 }

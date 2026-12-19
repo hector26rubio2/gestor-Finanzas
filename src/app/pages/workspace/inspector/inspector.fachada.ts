@@ -1,13 +1,17 @@
+import { mensualDesdeAnual } from '@core/utils/tasas';
+import { usoDeCredito } from '../../../features/accounts/dominio/uso-de-credito';
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { FinanceApiClient, claveDeConcepto } from '@core/api';
+import { CARD_BUCKET } from '@core/api/card-buckets';
 import type { ApiInvestmentOperation, ApiSharedPurchase, ApiSettlement, ApiValuation } from '@core/api';
 import { parseMoney } from '@core/utils';
 import { fechaDeReverso } from '@core/utils/dates';
 import { I18nService } from '@core/i18n';
 import { CompromisosService, type Compromiso } from '@core/compromisos';
 import { P } from '@core/modelo';
+import { toMovement } from '@core/modelo/mappers/movements.mapper';
 import { permisoParaEditarCuenta } from '@features/account-form';
 import { PeopleStore } from '@features/people';
 import { claseDeFlujo } from '@core/state';
@@ -68,6 +72,31 @@ export class InspectorFachada {
   private readonly catalogCommands = inject(CatalogCommands);
 
   readonly inspector = this.store.inspector;
+  readonly prestamoEnInspector = signal<{ persona: string; deuda: string; nombre: string; movimiento?: string } | null>(
+    null,
+  );
+  readonly volverAPrestamoDisponible = computed(() => {
+    const estado = this.prestamoEnInspector();
+    const actual = this.inspector();
+    return estado && actual?.type === 'movement' && estado.movimiento === actual.id ? estado : null;
+  });
+  private readonly limpiarPrestamoFueraDeContexto = effect(() => {
+    const actual = this.inspector();
+    const origen = this.prestamoEnInspector();
+    if (!origen) return;
+    if (
+      (actual?.type === 'person' && actual.id === origen.persona) ||
+      (actual?.type === 'movement' && actual.id === origen.movimiento)
+    )
+      return;
+    this.prestamoEnInspector.set(null);
+  });
+  volverAPrestamo(): void {
+    const estado = this.volverAPrestamoDisponible();
+    if (!estado) return;
+    this.prestamoEnInspector.set({ ...estado, movimiento: undefined });
+    this.store.inspect('person', estado.persona);
+  }
   readonly cardPaymentMode = this.store.cardPaymentMode;
   readonly calendarReturnDate = this.store.calendarReturnDate;
   readonly tipo = computed(() => this.store.inspector()?.type);
@@ -161,6 +190,29 @@ export class InspectorFachada {
     const type = this.store.inspector()?.type;
     return type === 'card' || type === 'account';
   });
+  entidadEmisoraDeCuenta(cuenta: Account): string {
+    const vinculada = this.store.data().people.find((persona) => persona.id === cuenta.issuerId);
+    const tarjeta = this.store.tarjetasCrudas().find((item) => item.id === cuenta.id);
+    return (
+      vinculada?.name?.trim() ||
+      tarjeta?.issuerEntity?.name?.trim() ||
+      tarjeta?.issuer?.trim() ||
+      cuenta.institution?.trim() ||
+      SIN_DATO
+    );
+  }
+
+  tasaMensualDeCuenta(cuenta: Account): string {
+    return cuenta.annualRate !== undefined && Number.isFinite(cuenta.annualRate)
+      ? new Intl.NumberFormat(this.store.preferences().locale, { style: 'percent', maximumFractionDigits: 4 }).format(
+          mensualDesdeAnual(cuenta.annualRate) / 100,
+        )
+      : SIN_DATO;
+  }
+
+  usoDeCuenta(account: Account): number {
+    return usoDeCredito(this.store.deudaDe(account), account.limit).porcentaje;
+  }
   displayBalance(account: Account): number {
     const value = this.store.balance(account);
     return account.type === 'credit' ? (value < 0 ? -value : 0) : value;
@@ -188,6 +240,58 @@ export class InspectorFachada {
     this.store.inspector()?.type === 'investment' ? this.store.inspector()?.id : undefined,
   );
   readonly inversionEnMovil = computed(() => this.esMovil() && this.store.inspector()?.type === 'investment');
+  readonly inversionEnUltra = computed(
+    () => this.pantalla.dispositivo() === 'ultra' && this.inspector()?.type === 'investment',
+  );
+  readonly abrirMovimientoDeInversionDisponible = computed(
+    () => this.pantalla.dispositivo() === 'ultra' && this.can(P.movimientos.ver),
+  );
+  readonly cargandoMovimientoDeInversion = signal<string | null>(null);
+  readonly inversionDeOrigen = computed(() => {
+    const actual = this.inspector();
+    if (
+      !this.abrirMovimientoDeInversionDisponible() ||
+      actual?.type !== 'movement' ||
+      actual.previous?.type !== 'investment'
+    )
+      return null;
+    return this.store.data().investments.find((inversion) => inversion.id === actual.previous?.id) ?? null;
+  });
+
+  async abrirMovimientoDeInversion(id: string): Promise<void> {
+    const origen = this.inspector();
+    const org = this.store.organization()?.id;
+    if (
+      !this.abrirMovimientoDeInversionDisponible() ||
+      origen?.type !== 'investment' ||
+      !this.historialDeInversion.operaciones()?.some((operacion) => operacion.movement === id) ||
+      this.cargandoMovimientoDeInversion()
+    )
+      return;
+    const vigente = () =>
+      this.inspector() === origen &&
+      this.store.organization()?.id === org &&
+      this.abrirMovimientoDeInversionDisponible();
+    this.cargandoMovimientoDeInversion.set(id);
+    try {
+      if (!this.store.movimiento(id)) {
+        const movimiento = await firstValueFrom(this.api.movement(id));
+        if (!vigente()) return;
+        if (movimiento.id !== id) throw new Error();
+        this.store.recordarMovimientos([toMovement(this.i18n, this.store.kindCatalog(), movimiento)]);
+      }
+      if (vigente()) this.store.inspect('movement', id);
+    } catch {
+      if (vigente()) this.store.toast.set(this.i18n.t('table.error.title'));
+    } finally {
+      this.cargandoMovimientoDeInversion.set(null);
+    }
+  }
+
+  volverAInversion(): void {
+    const inversion = this.inversionDeOrigen();
+    if (inversion) this.store.inspect('investment', inversion.id);
+  }
   readonly datosDeInversionMovil = computed(() => {
     const inversion = this.selectedInvestment();
     if (!inversion) return [];
@@ -237,6 +341,12 @@ export class InspectorFachada {
     money: (valor, moneda) => this.store.money(valor, moneda),
     number: (valor, decimales) => this.store.number(valor, decimales),
     accountName: (id) => this.store.account(id)?.name,
+    nombreDeInversion: (id: string) => this.store.data().investments.find((i) => i.id === id)?.name,
+    entidadDeInversion: (id: string) => {
+      if (!this.can(P.patrimonio.ver)) return undefined;
+      const inversion = this.store.data().investments.find((i) => i.id === id);
+      return inversion?.institutionId ? inversion.institution : undefined;
+    },
     accountType: (id) => this.store.account(id)?.type,
     fechaLarga: (iso) =>
       new Intl.DateTimeFormat(this.store.preferences().locale, { dateStyle: 'long', timeZone: 'UTC' }).format(
@@ -439,6 +549,26 @@ export class InspectorFachada {
     const account = this.selectedAccount();
     return !!account && this.can(permisoParaEditarCuenta(account.type));
   }
+  puedeIniciarPrestamo(kind: 'income' | 'expense'): boolean {
+    const person = this.tipo() === 'person' ? this.selectedPerson() : undefined;
+    if (!person || !this.can(P.movimientos.crear)) return false;
+    if (person.kind === 'institution') return kind === 'income' && this.can(P.movimientos.creditos.crear);
+    return (
+      this.can(P.movimientos.prestamos.crear) &&
+      this.can(kind === 'income' ? P.personas.deudas.crear : P.personas.prestamos.crear)
+    );
+  }
+
+  iniciarPrestamo(kind: 'income' | 'expense'): void {
+    const person = this.selectedPerson();
+    if (!person || !this.puedeIniciarPrestamo(kind)) return;
+    this.store.form.set({
+      kind,
+      operationType: person.kind === 'institution' ? 'credit' : 'loan',
+      counterpartyId: person.id,
+    });
+  }
+
   editSelectedPerson(): void {
     const person = this.selectedPerson();
     if (person) this.store.form.set({ kind: 'person', targetId: person.id });
@@ -455,6 +585,27 @@ export class InspectorFachada {
     const investment = this.selectedInvestment();
     if (investment) this.store.form.set({ kind: 'investment-valuation', targetId: investment.id });
   }
+  puedeIniciarMovimientoDeCuenta(accion: 'compra' | 'avance' | 'cartera'): boolean {
+    const cuenta = this.isAccountInspector() && !this.cardPaymentMode() ? this.selectedAccount() : undefined;
+    if (!cuenta || !this.can(P.movimientos.crear)) return false;
+    if (accion === 'compra') return true;
+    if (cuenta.type !== 'credit') return false;
+    return (
+      accion === 'cartera' || (this.can(P.movimientos.avances.crear) && this.features.enabled('movements.cashAdvance'))
+    );
+  }
+
+  iniciarMovimientoDeCuenta(accion: 'compra' | 'avance' | 'cartera'): void {
+    const cuenta = this.selectedAccount();
+    if (!cuenta || !this.puedeIniciarMovimientoDeCuenta(accion)) return;
+    this.store.form.set({
+      kind: 'expense',
+      accountId: cuenta.id,
+      operationType: accion === 'avance' ? 'advance' : 'normal',
+      ...(accion === 'cartera' ? { cardBucket: CARD_BUCKET.balanceTransfer } : {}),
+    });
+  }
+
   editSelectedAccount(): void {
     const account = this.selectedAccount();
     if (!account) return;

@@ -59,6 +59,7 @@ export class SelectorPeriodoComponent {
   readonly conFlechas = input(false);
   readonly sinPeriodo = input(false);
   readonly conIcono = input(false);
+  readonly etiquetasCompletas = input(false);
 
   protected readonly abierto = signal(false);
   protected readonly botonDePaso = BOTON_DE_PASO;

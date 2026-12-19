@@ -12,6 +12,7 @@ import { RemoteBootstrap } from './remote-bootstrap';
 import { RUNTIME_CONFIG } from '../arranque/runtime';
 import { ApiWritesBus } from '@core/api/api-writes';
 import { AppStore } from '@core/state/store';
+import { guardarColor } from '@core/state/colores-de-cuenta';
 
 describe('RemoteBootstrap', () => {
   const session = {
@@ -36,6 +37,79 @@ describe('RemoteBootstrap', () => {
       P.calendario.ver,
     ] as string[],
   };
+  it('restaura los colores de cuenta y tarjeta al arranque, sin compartirlos con otra identidad', async () => {
+    const cuenta = {
+      id: 'color-cuenta',
+      name: 'Ahorros',
+      type: 'savings' as const,
+      currency: 'COP',
+      openingBalance: 0,
+    };
+    const tarjeta = { ...cuenta, id: 'color-tarjeta', type: 'credit' as const };
+    const alcance = 'u1|o1';
+    let actual = session;
+    const arranque = montar(
+      apiCon(() =>
+        arranqueDe(actual, {
+          accounts: [
+            {
+              id: cuenta.id,
+              name: cuenta.name,
+              kind: 3,
+              currency: 'COP',
+              institution: null,
+              lastFour: null,
+              isDefault: false,
+              isActive: true,
+              createdAt: '',
+            },
+          ],
+          cards: [
+            {
+              id: tarjeta.id,
+              name: 'Crédito',
+              currency: 'COP',
+              creditLimit: money('1000'),
+              cycle: { statementDay: 10, paymentDueDay: 15 },
+              terms: null,
+              issuer: null,
+              lastFour: null,
+              isActive: true,
+              createdAt: '',
+            },
+          ],
+        }),
+      ),
+    );
+    guardarColor(alcance, cuenta, '#1d4ed8');
+    guardarColor(alcance, tarjeta, '#6d28d9');
+    try {
+      await arranque.initialize();
+      const store = TestBed.inject(AppStore);
+      expect(store.account(cuenta.id)?.color).toBe('#1d4ed8');
+      expect(store.account(tarjeta.id)?.color).toBe('#6d28d9');
+
+      actual = { ...session, user: { ...session.user, id: 'u2' } };
+      await arranque.initialize();
+      expect(store.account(cuenta.id)?.color).toBeUndefined();
+      expect(store.account(tarjeta.id)?.color).toBeUndefined();
+
+      actual = { ...session, organization: { ...session.organization, id: 'o2' } };
+      await arranque.initialize();
+      expect(store.account(cuenta.id)?.color).toBeUndefined();
+      expect(store.account(tarjeta.id)?.color).toBeUndefined();
+
+      guardarColor(alcance, cuenta, null);
+      actual = session;
+      await arranque.initialize();
+      expect(store.account(cuenta.id)?.color).toBeUndefined();
+      expect(store.account(tarjeta.id)?.color).toBe('#6d28d9');
+    } finally {
+      guardarColor(alcance, cuenta, null);
+      guardarColor(alcance, tarjeta, null);
+    }
+  });
+
   const money = (amount: string, currency = 'COP') => ({ amount, currency });
 
   beforeEach(() => TestBed.resetTestingModule());

@@ -4,6 +4,10 @@ import {
   abonosDeObligacion,
   capitalDeObligacion,
   cuotaDeObligacion,
+  moraDePrestamo,
+  derivarCompromisos,
+  type Compromiso,
+  type CuotaEnMora,
   cuotasCubiertas,
 } from '@core/compromisos';
 import { cuotaEnCurso } from '@core/modelo/mappers/movements.mapper';
@@ -14,6 +18,9 @@ export interface AbonoDeDeuda {
   fecha: string;
   monto: number;
   nota: string | null;
+  movimientoId: string | null;
+  interes?: number;
+  moraPagada?: number;
 }
 
 export interface DeudaConPersona {
@@ -27,6 +34,10 @@ export interface DeudaConPersona {
   cuota: number | null;
   producto: number | null;
   tasaMensual: number | null;
+  tasaMoraMensualPropia?: number | null;
+  moraEstimada?: number;
+  cuotasEnMora?: readonly CuotaEnMora[];
+  interesPendienteRegistrado?: number;
   cuotaActual: number | null;
   totalCuotas: number | null;
   cuotasRestantes: number | null;
@@ -34,8 +45,39 @@ export interface DeudaConPersona {
   tarjeta: string | null;
   pagos: number;
   abonos: AbonoDeDeuda[];
+  cronograma: readonly Compromiso[];
   saldada: boolean;
   abiertaEl: string;
+}
+
+export interface PagoDeCuotaVinculado {
+  readonly vencimiento: string;
+  readonly pagadoEl: string;
+  readonly numero: number | null;
+  readonly total: number | null;
+  readonly diasDeAtraso: number;
+  readonly estado: 'early' | 'onTime' | 'late';
+}
+
+export function cuotasCubiertasPorMovimiento(
+  deuda: DeudaConPersona,
+  movimientoId: string,
+): readonly PagoDeCuotaVinculado[] {
+  return deuda.cronograma.flatMap((cuota) => {
+    const pago = cuota.pagoQueCompleto;
+    if (!pago || pago.movimientoId !== movimientoId) return [];
+    const diferencia = (Date.parse(pago.fecha) - Date.parse(cuota.fecha)) / 86_400_000;
+    return [
+      {
+        vencimiento: cuota.fecha,
+        pagadoEl: pago.fecha,
+        numero: cuota.numeroDeCuota ?? null,
+        total: cuota.totalDeCuotas ?? null,
+        diasDeAtraso: Math.max(0, diferencia),
+        estado: diferencia > 0 ? 'late' : diferencia < 0 ? 'early' : 'onTime',
+      },
+    ];
+  });
 }
 
 export interface Comportamiento {
@@ -51,6 +93,7 @@ export function deudasDe(obligaciones: readonly ApiObligation[], hoy: string): D
     const abonos = abonosDeObligacion(o);
     const cuota = cuotaDeObligacion(o);
     const pagos = totalCuotas ? cuotasCubiertas(o) : abonos.length;
+    const cuotasEnMora = moraDePrestamo(o, hoy);
     return {
       id: o.id,
       personaId: o.counterparty.id,
@@ -61,6 +104,10 @@ export function deudasDe(obligaciones: readonly ApiObligation[], hoy: string): D
       valor,
       producto: o.terms?.product ?? null,
       tasaMensual: o.terms?.monthlyRate == null ? null : Math.round(o.terms.monthlyRate * 1e6) / 1e4,
+      tasaMoraMensualPropia: o.terms?.lateMonthlyRateOverride == null ? null : o.terms.lateMonthlyRateOverride * 100,
+      moraEstimada: cuotasEnMora.reduce((suma, cuota) => suma + cuota.mora, 0),
+      cuotasEnMora,
+      interesPendienteRegistrado: o.interestOutstanding ? Math.max(0, parseMoney(o.interestOutstanding)) : undefined,
       cuota,
       cuotaActual: totalCuotas
         ? cuotaEnCurso(cronograma ? addMonthsToIso(cronograma.firstPayment, -1) : o.openedOn, totalCuotas, hoy)
@@ -71,8 +118,29 @@ export function deudasDe(obligaciones: readonly ApiObligation[], hoy: string): D
       tarjeta: o.terms?.borrowedCardName ?? null,
       pagos,
       abonos: abonos
-        .map((a) => ({ fecha: a.date, monto: Math.abs(parseMoney(a.principalDelta)), nota: a.note?.trim() || null }))
+        .map((a) => ({
+          fecha: a.date,
+          monto: Math.abs(parseMoney(a.principalDelta)),
+          nota: a.note?.trim() || null,
+          movimientoId: a.movement ?? null,
+          ...(a.interestDelta ? { interes: Math.abs(parseMoney(a.interestDelta)) } : {}),
+          ...(a.lateInterestPaid ? { moraPagada: Math.abs(parseMoney(a.lateInterestPaid)) } : {}),
+        }))
         .sort((a, b) => b.fecha.localeCompare(a.fecha)),
+      cronograma: derivarCompromisos({
+        desde: o.openedOn,
+        hasta: totalCuotas
+          ? cronograma
+            ? addMonthsToIso(cronograma.firstPayment, totalCuotas - 1)
+            : addMonthsToIso(o.openedOn, totalCuotas)
+          : (o.dueOn ?? o.openedOn),
+        hoy,
+        tarjetas: [],
+        deudaDeTarjeta: () => 0,
+        ocurrencias: [],
+        recurrentes: [],
+        obligaciones: [o],
+      }),
       saldada: o.status === OBLIGACION_SALDADA,
       abiertaEl: o.openedOn,
     };

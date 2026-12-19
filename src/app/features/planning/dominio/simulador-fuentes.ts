@@ -8,6 +8,8 @@ import type { Movement } from '@core/state';
 import { I18nService } from '@core/i18n';
 import { traerMovimientosDeTarjetas } from '@shared/tarjetas';
 
+import { movimientosNativosDeTarjeta } from '@shared/tarjetas/movimientos-nativos';
+
 export class FuentesDelSimulador {
   private readonly store = inject(AppStore);
   private readonly i18n = inject(I18nService);
@@ -27,6 +29,8 @@ export class FuentesDelSimulador {
     });
   });
   readonly movimientosDeTarjetas = signal<readonly Movement[] | null>(null);
+  readonly movimientosNativosDeTarjetas = signal<readonly Movement[] | null>(null);
+  private cargaTarjetas = 0;
   private readonly traerTarjetas = effect(() => {
     this.escrituras.version();
     if (this.store.remoteState() !== 'ready') return;
@@ -35,9 +39,20 @@ export class FuentesDelSimulador {
       .accounts.filter((a) => a.type === 'credit')
       .map((a) => a.id);
     untracked(() => {
-      void traerMovimientosDeTarjetas(this.api, this.i18n, this.store.kindCatalog(), tarjetas)
-        .then((lista) => this.movimientosDeTarjetas.set(lista))
-        .catch(() => this.movimientosDeTarjetas.set(null));
+      const version = ++this.cargaTarjetas;
+      const nativos: Movement[] = [];
+      this.movimientosNativosDeTarjetas.set(null);
+      void traerMovimientosDeTarjetas(this.api, this.i18n, this.store.kindCatalog(), tarjetas, (fila, m) => {
+        nativos.push(...movimientosNativosDeTarjeta(fila, m));
+      })
+        .then((lista) => {
+          if (version !== this.cargaTarjetas) return;
+          this.movimientosDeTarjetas.set(lista);
+          this.movimientosNativosDeTarjetas.set(nativos);
+        })
+        .catch(() => {
+          if (version === this.cargaTarjetas) this.movimientosDeTarjetas.set(null);
+        });
     });
   });
   readonly recurrentesApi = signal<readonly ApiRecurrence[]>([]);

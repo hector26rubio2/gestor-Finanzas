@@ -1,10 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { DetalleDeudaPagosComponent } from './detalle-deuda-pagos';
 import { PeopleFachada } from '../../people.fachada';
 
 @Component({
   selector: 'fin-persona-historial',
-  imports: [HlmButton],
+  imports: [HlmButton, DetalleDeudaPagosComponent],
   host: { class: 'grid min-w-0 gap-3', 'data-slot': 'historial-de-persona' },
   template: `
     @for (deuda of fachada.deudasDeLaElegida(); track deuda.id) {
@@ -34,16 +35,7 @@ import { PeopleFachada } from '../../people.fachada';
             <dd class="text-end tabular-nums text-foreground" data-slot="proxima-cuota">{{ proxima }}</dd>
           }
         </dl>
-        @if (deuda.abonos.length) {
-          <div data-slot="historial-abonos" class="text-xs text-muted-foreground">
-            <p class="font-semibold">{{ fachada.i18n.t('people.debts.history') }}</p>
-            <ul>
-              @for (abono of deuda.abonos; track $index) {
-                <li>{{ fachada.textoDeAbono(abono, deuda.moneda) }}</li>
-              }
-            </ul>
-          </div>
-        }
+        <fin-detalle-deuda-pagos [deuda]="deuda" />
         @if (fachada.puedeAbonar(deuda)) {
           <button
             hlmBtn

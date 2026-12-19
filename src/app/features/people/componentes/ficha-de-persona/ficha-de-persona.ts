@@ -5,6 +5,7 @@ import { BarraDeAvanceComponent } from '@ui/barra-de-avance';
 import { ChipEstadoComponent } from '@ui/chips';
 import { IconComponent } from '@ui/icon';
 import { PeopleFachada } from '../../people.fachada';
+import { DetalleDeudaPagosComponent } from '../historial-de-persona/detalle-deuda-pagos';
 import { PersonaHistorialComponent } from '../historial-de-persona/historial-de-persona';
 
 @Component({
@@ -16,6 +17,7 @@ import { PersonaHistorialComponent } from '../historial-de-persona/historial-de-
     HlmButton,
     IconComponent,
     PersonaHistorialComponent,
+    DetalleDeudaPagosComponent,
   ],
   host: {
     '[class]': 'claseDelHost()',

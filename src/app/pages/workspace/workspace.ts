@@ -6,7 +6,6 @@ import { HeaderActionsService } from '@shared/header-actions.service';
 import { ActivatedRoute, RouterOutlet } from '@angular/router';
 import { AccountFormComponent } from '@features/account-form';
 import { InvestmentOperationComponent } from '@features/investment-operation';
-import { DebtPaymentComponent } from '@features/debt-payment';
 import { InvestmentValuationComponent } from '@features/investment-valuation';
 import { ManagementFormComponent } from '@features/management-form';
 import { IconComponent } from '@ui/icon';
@@ -52,7 +51,6 @@ const paginasConAccionesEnCabecera: readonly string[] = [
     AccountFormComponent,
     ManagementFormComponent,
     InvestmentOperationComponent,
-    DebtPaymentComponent,
     InvestmentValuationComponent,
     SinAccesoComponent,
     IconComponent,
@@ -103,6 +101,15 @@ export class WorkspaceComponent {
     () => this.tabletaApaisada() || ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
   );
   readonly page = computed(() => this.route.snapshot.url[0]?.path ?? 'movements');
+  protected readonly detalleMovimientoEnPanel = computed(
+    () => this.page() === 'movements' && this.pantalla.dispositivo() === 'ultra',
+  );
+  protected readonly detalleCuentaEnUltra = computed(
+    () => this.page() === 'accounts' && this.pantalla.dispositivo() === 'ultra',
+  );
+  protected readonly detallePersonaEnUltra = computed(
+    () => this.page() === 'people' && this.pantalla.dispositivo() === 'ultra',
+  );
   readonly accionesEnCabecera = computed(() => paginasConAccionesEnCabecera.includes(this.page()));
   readonly meta = computed(() => {
     const page = (paginasConMeta as readonly string[]).includes(this.page()) ? this.page() : 'movements';

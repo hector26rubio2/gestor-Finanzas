@@ -10,7 +10,7 @@
         type="button"
         class="max-[599.98px]:min-h-11 max-[599.98px]:rounded-full max-[599.98px]:px-4 max-[599.98px]:text-primary"
         [disabled]="!f.hayDeudas()"
-        (click)="f.agregarEvento('abono')"
+        (click)="f.agregarEvento('abono', true)"
       >
         {{ i18n.t('planning.sim.event.addPayment') }}
       </button>
@@ -22,7 +22,7 @@
         type="button"
         class="max-[599.98px]:min-h-11 max-[599.98px]:rounded-full max-[599.98px]:px-4 max-[599.98px]:text-primary"
         [disabled]="!f.hayDeudas()"
-        (click)="f.agregarEvento('tasa')"
+        (click)="f.agregarEvento('tasa', true)"
       >
         {{ i18n.t('planning.sim.event.addRate') }}
       </button>
@@ -41,15 +41,28 @@
         [ariaLabel]="i18n.t('planning.sim.event.debt')"
       />
     </fin-field>
-    <fin-field [label]="i18n.t('planning.sim.event.month')">
-      <input
-        hlmInput
-        type="number"
-        min="0"
-        [ngModel]="evento.mes"
-        (ngModelChange)="f.editarEvento(evento.id, { mes: f.numero($event) })"
-      />
-    </fin-field>
+    <div
+      class="col-span-full grid grid-cols-[minmax(5.5rem,.75fr)_minmax(0,1.25fr)] gap-2"
+      data-slot="fecha-cambio-plan"
+    >
+      <fin-field [label]="i18n.t('planning.goal.year')">
+        <fin-select
+          [options]="opcionesDeAnio()"
+          [ngModel]="fechaDeEvento(evento).slice(0, 4)"
+          (ngModelChange)="elegirAnio(evento, $event)"
+          [ariaLabel]="i18n.t('planning.goal.eventCalendarYear')"
+        />
+      </fin-field>
+      <fin-field [label]="i18n.t('planning.hub.month')">
+        <fin-select
+          [options]="opcionesDeMes(evento)"
+          [ngModel]="fechaDeEvento(evento)"
+          (ngModelChange)="elegirMes(evento, $event)"
+          [ariaLabel]="i18n.t('planning.goal.eventCalendarMonth')"
+        />
+      </fin-field>
+    </div>
+
     @if (evento.tipo === 'abono') {
     <fin-field [label]="i18n.t('planning.sim.event.amount')">
       <input
@@ -74,7 +87,11 @@
     </fin-field>
     }
     <small class="col-span-full flex items-center justify-between text-xs text-muted-foreground">
-      {{ f.etiquetaDeMes(evento.mes) }}
+      <span
+        >{{ fechaCompleta(evento) }} @if (fechaFueraDelPlan(evento)) {
+        <span class="block text-destructive">{{ i18n.t('planning.goal.eventOutOfScope') }}</span>
+        }
+      </span>
       <button
         hlmBtn
         variant="ghost"

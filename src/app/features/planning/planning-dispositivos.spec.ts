@@ -112,7 +112,7 @@ describe('Planificación por dispositivo', () => {
   });
 
   it('ultra: presupuestos, metas, parámetros y simulador a la vez', async () => {
-    const { hay } = await montar('ultra', 'ultra');
+    const { hay, raiz, cambios } = await montar('ultra', 'ultra');
 
     expect(hay('planificacion-ultra')).toBe(true);
     expect(hay('panel-presupuestos')).toBe(true);
@@ -120,6 +120,12 @@ describe('Planificación por dispositivo', () => {
     expect(hay('panel-parametros')).toBe(true);
     expect(hay('panel-simulador')).toBe(true);
     expect(hay('metricas')).toBe(true);
-    expect(hay('graficas')).toBe(true);
+    expect(hay('centro-de-planificacion')).toBe(true);
+    expect(raiz.querySelector('#brn-tabs-content-saldo h3')).not.toBeNull();
+    expect(hay('liquidez-grafica')).toBe(false);
+    raiz.querySelector<HTMLButtonElement>('#brn-tabs-label-caja')?.click();
+    cambios();
+    expect(hay('liquidez-grafica')).toBe(true);
+    expect(hay('graficas')).toBe(false);
   });
 });

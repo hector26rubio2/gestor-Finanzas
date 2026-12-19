@@ -4,6 +4,7 @@ export interface DeudaVinculable {
   id: string;
   producto: number | null;
   tasaMensual: number | null;
+  tasaMoraMensualPropia?: number | null;
   cuotaActual: number | null;
   totalCuotas: number | null;
 }

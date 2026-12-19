@@ -1,3 +1,5 @@
+import type { FotoDelPlan } from './historial-del-plan';
+import { borradorInicialDelReparto, metasInicialesDelReparto } from './bolsa-mensual';
 import { signal } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 import type { AjusteDeLinea, CambioDeFlujo, Deuda, EscenarioGuardado } from '@shared/proyecciones';
@@ -11,6 +13,9 @@ import {
 } from './simulador-estado';
 
 const senales = (): SenalesDelSimulador => ({
+  fotosDelPlan: signal<FotoDelPlan[]>([]),
+  borradorReparto: signal(borradorInicialDelReparto()),
+  metasReparto: signal(metasInicialesDelReparto()),
   recorte: signal(0),
   ajustesDeLinea: signal<Record<string, AjusteDeLinea>>({}),
   recurrentesQuitados: signal(new Set<string>()),
@@ -25,6 +30,7 @@ const senales = (): SenalesDelSimulador => ({
   orden: signal('tasa'),
   eventos: signal<readonly EventoDelEscenario[]>([]),
   fechaSinDeudas: signal('2028-10-22'),
+  inicioDePropuesta: signal(''),
   compraMonto: signal(0),
   compraNombre: signal(''),
   compraCuotas: signal(12),
@@ -49,6 +55,16 @@ const deuda: Deuda = {
 };
 
 describe('serializarEstado / aplicarEstado: estado del simulador', () => {
+  it('conserva el mes inicial al guardar y deja los anteriores con el inicio actual', () => {
+    const origen = senales();
+    origen.inicioDePropuesta!.set('2027-05');
+    const destino = senales();
+    aplicarEstado(destino, leerEstado(serializarEstado(origen))!);
+    expect(destino.inicioDePropuesta!()).toBe('2027-05');
+    aplicarEstado(destino, { version: 1 });
+    expect(destino.inicioDePropuesta!()).toBe('');
+  });
+
   it('reproduce el estado al serializar y aplicar en un simulador nuevo', () => {
     const origen = senales();
     origen.recorte.set(20);

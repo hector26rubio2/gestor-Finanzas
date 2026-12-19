@@ -8,6 +8,7 @@ import { FinanceApiClient, viewTypeToAccountKind } from '@core/api/api-client';
 import { baseCurrency, parseMoney } from '@core/utils/money';
 import { I18nService } from '@core/i18n';
 import { AppStore, type CondicionesDeTarjeta } from './store';
+import { alcanceDeColor, guardarColor } from './colores-de-cuenta';
 import { conPrioridad, conTasa, tarjetaAAccount, tasaAnualDeMensual } from './catalog-mappers';
 
 /** Comandos de alta/edición de cuentas y tarjetas. */
@@ -28,7 +29,9 @@ export class AccountsCommands {
     credit?: CondicionesDeTarjeta,
     lastFour?: string,
     issuerId?: string,
+    color?: string | null,
   ): Promise<Account> {
+    const alcance = this.alcanceActual();
     const digitos = lastFour?.trim() || undefined;
     if (digitos && !/^\d{4}$/.test(digitos)) throw new Error(this.i18n.t('form.account.error.lastFour'));
     const anual = credit?.monthlyRate === undefined ? undefined : tasaAnualDeMensual(credit.monthlyRate);
@@ -60,7 +63,7 @@ export class AccountsCommands {
           issuerEntity: credit.issuerId || null,
         }),
       );
-      const tarjeta = tarjetaAAccount(created, credit);
+      const tarjeta = guardarColor(alcance, tarjetaAAccount(created, credit), color);
       this.store.data.update((data) => ({ ...data, accounts: [...data.accounts, tarjeta] }));
       this.recordarTarjeta(created);
       return tarjeta;
@@ -86,15 +89,19 @@ export class AccountsCommands {
             }),
           );
     const created = openingResult?.account ?? (await firstValueFrom(this.client.createAccount(accountRequest)));
-    const account: Account = {
-      id: created.id,
-      name: created.name,
-      type,
-      currency: created.currency,
-      openingBalance: 0,
-      lastFour: created.lastFour ?? undefined,
-      issuerId: created.issuerEntity?.id,
-    };
+    const account: Account = guardarColor(
+      alcance,
+      {
+        id: created.id,
+        name: created.name,
+        type,
+        currency: created.currency,
+        openingBalance: 0,
+        lastFour: created.lastFour ?? undefined,
+        issuerId: created.issuerEntity?.id,
+      },
+      color,
+    );
     this.store.data.update((data) => ({ ...data, accounts: [...data.accounts, account] }));
     if (openingResult) {
       const movement = openingResult.openingMovement;
@@ -108,8 +115,15 @@ export class AccountsCommands {
 
   async updateAccount(
     account: Account,
-    changes: { name: string; lastFour?: string; credit?: CondicionesDeTarjeta; issuerId?: string },
+    changes: {
+      name: string;
+      lastFour?: string;
+      credit?: CondicionesDeTarjeta;
+      issuerId?: string;
+      color?: string | null;
+    },
   ) {
+    const alcance = this.alcanceActual();
     const name = changes.name.trim();
     if (!name) throw new Error(this.i18n.t('form.management.error.nameRequired'));
     const lastFour = changes.lastFour?.trim() || undefined;
@@ -171,11 +185,16 @@ export class AccountsCommands {
           ? {}
           : { issuerId: changes.issuerId || undefined }),
     };
+    const guardada = guardarColor(alcance, actualizada, changes.color);
     this.store.data.update((data) => ({
       ...data,
-      accounts: data.accounts.map((item) => (item.id === account.id ? actualizada : item)),
+      accounts: data.accounts.map((item) => (item.id === account.id ? guardada : item)),
     }));
     this.store.form.set(null);
+  }
+
+  private alcanceActual(): string | null {
+    return alcanceDeColor(this.store.user()?.id, this.store.organization()?.id);
   }
 
   async desactivar(cuenta: Account): Promise<void> {

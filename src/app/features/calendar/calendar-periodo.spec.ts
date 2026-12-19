@@ -159,3 +159,20 @@ describe('calendario, recurrentes y compromisos según el periodo', () => {
     expect(peticion?.params).toEqual({ from: '2026-11-01', to: '2026-12-31' });
   });
 });
+
+it('descarta la proyección que llega tarde tras consultar el siguiente mes', async () => {
+  const montado = await montar();
+  const fachada = montado.fixture.componentInstance.fachada;
+  let llamadas = 0;
+  montado.transport.responder('GET /api/v1/calendar/projected', () => {
+    llamadas++;
+    return llamadas === 1
+      ? { latenciaMs: 25, body: [ocurrencia('anterior', 'No debe aparecer', '2026-11-20')] }
+      : { body: [ocurrencia('vigente', 'Mes vigente', '2026-12-20')] };
+  });
+  const anterior = fachada.loadCalendarProjection();
+  fachada.calendarMonth.update((mes) => (mes + 1) % 12);
+  await fachada.loadCalendarProjection();
+  await anterior;
+  expect(fachada.projectedOccurrences().map((o) => o.recurrence.id)).toEqual(['vigente']);
+});

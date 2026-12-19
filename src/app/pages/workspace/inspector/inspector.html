@@ -1,15 +1,32 @@
-@if (f.inspector(); as selected) {
+@if (f.inspector(); as selected) { @let detalleEnPanel = selected.type === 'movement' && (movimientoEnPanel() ||
+!!f.inversionDeOrigen());
 <fin-detalle
   [titulo]="f.inspectorTitle()"
-  [ancho]="f.cardPaymentMode() || f.isAccountInspector()"
-  [acoplable]="selected.type === 'movement'"
+  [ancho]="f.cardPaymentMode() || f.isAccountInspector() || (personaEnUltra() && selected.type === 'person')"
+  [acoplable]="selected.type === 'movement' && !detalleEnPanel"
   (cerrado)="f.cerrar()"
   ><ng-container *ngTemplateOutlet="inspector"></ng-container
 ></fin-detalle>
 }
 <ng-template #inspector
   ><section class="flex flex-col gap-4 max-[599.98px]:flex-1">
-    @if (f.origenDelMovimiento.cuentaDeOrigen(); as cuenta) {
+    @if (personaEnUltra() && f.volverAPrestamoDisponible(); as origen) {
+    <button hlmBtn variant="outline" size="sm" class="self-start" type="button" (click)="f.volverAPrestamo()">
+      {{ f.i18n.t('workspace.inspector.backTo', { name: origen.nombre }) }}
+    </button>
+    } @if (f.inversionDeOrigen(); as inversion) {
+    <button
+      hlmBtn
+      variant="outline"
+      size="sm"
+      class="self-start"
+      type="button"
+      data-testid="volver-a-inversion"
+      (click)="f.volverAInversion()"
+    >
+      {{ f.i18n.t('workspace.inspector.backTo', { name: inversion.name }) }}
+    </button>
+    } @if (f.origenDelMovimiento.cuentaDeOrigen(); as cuenta) {
     <button
       hlmBtn
       variant="outline"
@@ -20,8 +37,33 @@
     >
       {{ f.i18n.t('workspace.inspector.backTo', { name: cuenta.name }) }}
     </button>
-    } @if (!f.cardPaymentMode()) { @if (f.isAccountInspector() && f.selectedAccount(); as a) {
+    } @if (personaEnUltra() && f.tipo() === 'person' && f.selectedPerson(); as personaUltra) {
+    <app-inspector-persona-ultra [persona]="personaUltra" />
+    } @else if (cuentaEnUltra() && f.isAccountInspector() && !f.cardPaymentMode() && f.selectedAccount(); as
+    cuentaUltra) {
+    <div data-slot="inspector-cuenta-ultra" class="grid min-w-0 content-start gap-5">
+      <app-inspector-ficha-cuenta [a]="cuentaUltra" [distribucionUltra]="true" />
+      <div class="min-w-0 rounded-card border border-border bg-card px-4 py-2">
+        <app-inspector-recientes [a]="cuentaUltra" />
+      </div>
+      <app-inspector-acciones [movimientosDeCuenta]="true" />
+    </div>
+    } @else { @if (!f.cardPaymentMode()) { @if (f.isAccountInspector() && f.selectedAccount(); as a) {
     <app-inspector-ficha-cuenta [a]="a" />
+    } @else if (f.inversionEnUltra()) {
+    <details class="group min-w-0 rounded-card border border-border bg-card" data-slot="inversion-informacion-general">
+      <summary
+        class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-3 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+      >
+        {{ f.i18n.t('workspace.investment.general.title') }}
+        <span
+          aria-hidden="true"
+          class="text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
+          >></span
+        >
+      </summary>
+      <div class="border-t border-border px-3 pt-2 pb-3"><app-inspector-ficha-generica /></div>
+    </details>
     } @else if (!f.inversionEnMovil()) {
     <app-inspector-ficha-generica />
     } } @if (f.isAccountInspector() && !f.cardPaymentMode() && f.selectedAccount(); as a) {
@@ -55,7 +97,7 @@
     </button>
     } @if (f.tipo() === 'card' && f.cardPaymentMode() && f.can(f.P.movimientos.pagos.crear)) {
     <app-inspector-abono />
-    }
+    } }
   </section></ng-template
 >
 <fin-confirm-dialog

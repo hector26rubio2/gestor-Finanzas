@@ -80,6 +80,7 @@ export interface IntencionDePrestamo extends DatosBase {
   readonly monto: number;
   readonly producto?: ProductoDePrestamo;
   readonly tasaMensual?: number;
+  readonly tasaMoraMensual?: number;
   readonly plazoMeses?: number;
   readonly modoDeTarjeta?: LoanCardModeKey;
 }

@@ -38,7 +38,9 @@
           <fin-icon [name]="menuAbierto() ? 'close' : 'menu'" class="[--icon-size:20px]" />
         </button>
       </div>
-      <div class="nav-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+      <div
+        class="nav-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto ultra:[scrollbar-width:none] ultra:[&::-webkit-scrollbar]:hidden"
+      >
         <nav id="primary-navigation" data-tour="navegacion" [attr.aria-label]="i18n.t('shell.primaryNav')">
           @for (group of groups(); track group) {
           <div hlmSidebarGroup class="p-0">

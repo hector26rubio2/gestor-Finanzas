@@ -14,6 +14,7 @@ import { P } from '@core/modelo';
 import { CAPABILITIES, AppStore, PersonKind, CatalogCommands } from '@core/state';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
 import { UiOption, UiSelectComponent } from '@ui/select';
+import { UiSelectOrCreateComponent } from '@ui/select-or-create';
 import { MontoInputDirective } from '@ui/monto-input';
 import { ErroresDeFormulario, FieldComponent } from '@ui/field';
 import { erroresPorCampo } from '@core/http/api-http-client';
@@ -43,6 +44,7 @@ const RIESGOS_NUMERICOS = { Bajo: 1, Medio: 2, Alto: 3 } as const;
     OverlayComponent,
     FinAcciones,
     UiSelectComponent,
+    UiSelectOrCreateComponent,
     MontoInputDirective,
     FieldComponent,
     SegmentedComponent,
@@ -70,6 +72,26 @@ export class ManagementFormComponent {
   private readonly errores = inject(ErroresDeFormulario);
   readonly kind = computed(() => this.store.form()?.kind ?? 'category');
   readonly editingId = this.store.form()?.targetId ?? null;
+  readonly puedeVincularEntidad = computed(() => this.capabilities.allows(P.personas.ver));
+  readonly entidadElegida = signal('');
+  readonly entidadModificada = signal(false);
+  readonly opcionesDeEntidad = computed<readonly UiOption[]>(() => {
+    const entidades = this.store
+      .data()
+      .people.filter((persona) => persona.kind === 'institution')
+      .map((persona) => ({ value: persona.id, label: persona.name }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+    const id = this.entidadElegida();
+    const legado = this.modelo().institution;
+    if (id && legado && !entidades.some((e) => e.value === id)) entidades.push({ value: id, label: legado });
+    return [{ value: '', label: this.i18n.t('form.management.institution.none') }, ...entidades];
+  });
+
+  elegirEntidad(valor: string): void {
+    if (!this.puedeVincularEntidad() || (valor && !this.opcionesDeEntidad().some((e) => e.value === valor))) return;
+    this.entidadElegida.set(valor);
+    this.entidadModificada.set(true);
+  }
   readonly title = computed(() => {
     const titulos: Record<string, string> = this.editingId
       ? {
@@ -204,6 +226,7 @@ export class ManagementFormComponent {
         institution: investment.institution ?? '',
         currency: investment.currency,
       }));
+      this.entidadElegida.set(investment.institutionId ?? '');
     }
   }
 
@@ -276,6 +299,7 @@ export class ManagementFormComponent {
           risk: Number(datos.risk),
           symbol: datos.symbol,
           institution: datos.institution,
+          ...(this.puedeVincularEntidad() && this.entidadElegida() ? { institutionId: this.entidadElegida() } : {}),
         });
       if (this.kind() === 'recurrence')
         await this.catalogCommands.createRecurrence(
@@ -318,6 +342,9 @@ export class ManagementFormComponent {
           instrumentType: datos.instrument,
           risk: Number(datos.risk),
           symbol: datos.symbol,
+          ...(this.puedeVincularEntidad() && this.entidadModificada()
+            ? { institutionId: this.entidadElegida() || null }
+            : {}),
         });
     } catch (error) {
       this.mostrarError(error);

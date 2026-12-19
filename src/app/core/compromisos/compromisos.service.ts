@@ -107,11 +107,21 @@ export class CompromisosService {
       'cuota-obligacion': 'compromisos.cuota',
       recurrente: 'compromisos.recurrente',
     } as const;
-    return this.i18n.t(claves[compromiso.tipo], { name: compromiso.titulo });
+    const titulo = this.i18n.t(claves[compromiso.tipo], { name: compromiso.titulo });
+    return compromiso.tipo === 'cuota-obligacion' && compromiso.numeroDeCuota && compromiso.totalDeCuotas
+      ? titulo +
+          ' · ' +
+          this.i18n.t('people.debts.installmentOf', {
+            current: compromiso.numeroDeCuota,
+            total: compromiso.totalDeCuotas,
+          })
+      : titulo;
   }
 
   estado(compromiso: Compromiso): string {
     const cerrado = compromiso.tipo === 'corte-tarjeta' && compromiso.estado === 'pagado';
+    if (compromiso.pagoQueCompleto && compromiso.pagoQueCompleto.fecha > compromiso.fecha)
+      return this.i18n.t('calendar.loan.paidLate');
     return this.i18n.t(`compromisos.estado.${cerrado ? 'cerrado' : compromiso.estado}`);
   }
 }

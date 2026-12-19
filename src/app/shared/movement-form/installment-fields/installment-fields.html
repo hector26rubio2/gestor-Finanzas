@@ -1,42 +1,75 @@
-<fin-field data-tour="form-tipo-compra" [full]="true" [label]="i18n.t('form.movement.field.cardBucket')">
-  <fin-select
-    name="cardBucket"
-    [options]="tiposDeCompra()"
-    [ngModel]="tipoDeCompra()"
-    (ngModelChange)="onTipoDeCompra($event)"
-    [ariaLabel]="i18n.t('form.movement.field.cardBucket')"
-  />
-</fin-field>
-<fin-field data-tour="form-cuotas" campo="installmentTotal" [label]="i18n.t('form.movement.field.installmentTotal')">
-  <input
-    hlmInput
-    type="number"
-    name="installmentTotal"
-    min="1"
-    max="120"
-    step="1"
-    [(ngModel)]="model['installmentTotal']"
-  />
-</fin-field>
-@if (currentEditable()) {
-<fin-field data-tour="form-cuota-actual" [label]="i18n.t('form.movement.field.installmentCurrent')">
-  <input hlmInput type="number" name="installmentCurrent" min="1" step="1" [(ngModel)]="model['installmentCurrent']" />
-</fin-field>
-} @if (conCuotas()) {
-<fin-field data-tour="form-tasa-cuotas" campo="installmentRate" [label]="i18n.t('form.movement.field.installmentRate')">
-  <input
-    hlmInput
-    type="number"
-    name="installmentRate"
-    min="0"
-    max="100"
-    step="0.01"
-    [ngModel]="monthlyRate()"
-    (ngModelChange)="onMonthlyRateChange($event)"
-  />
-</fin-field>
-@if (isOverridden() && cardMonthlyRate() !== undefined) { @let tasaTarjeta = cardMonthlyRate()!;
-<button hlmBtn variant="link" size="xs" type="button" class="col-span-full justify-self-start" (click)="useCardRate()">
-  {{ i18n.t('form.movement.installmentRate.useCardDefault', { rate: tasaTarjeta }) }}
-</button>
-} }
+@if (model['operationType'] !== 'advance') {
+<div
+  class="col-span-full grid min-w-0 items-start gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,10.5rem),1fr))]"
+  data-slot="opciones-de-compra"
+>
+  <fin-field data-tour="form-tipo-compra" [label]="i18n.t('form.movement.field.cardBucket')">
+    <fin-select
+      name="cardBucket"
+      [options]="tiposDeCompra()"
+      [ngModel]="tipoDeCompra()"
+      (ngModelChange)="onTipoDeCompra($event)"
+      [ariaLabel]="i18n.t('form.movement.field.cardBucket')"
+    />
+  </fin-field>
+  @if (showRecurrence()) {
+  <fin-movement-recurrence-fields [model]="model" />
+  }
+</div>
+}
+<div
+  class="col-span-full grid min-w-0 items-start gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,10.5rem),1fr))]"
+  data-slot="financiacion-de-tarjeta"
+>
+  <fin-field data-tour="form-cuotas" campo="installmentTotal" [label]="i18n.t('form.movement.field.installmentTotal')">
+    <input
+      hlmInput
+      type="number"
+      name="installmentTotal"
+      min="1"
+      max="120"
+      step="1"
+      [(ngModel)]="model['installmentTotal']"
+    />
+  </fin-field>
+  @if (currentEditable()) {
+  <fin-field data-tour="form-cuota-actual" [label]="i18n.t('form.movement.field.installmentCurrent')">
+    <input
+      hlmInput
+      type="number"
+      name="installmentCurrent"
+      min="1"
+      step="1"
+      [(ngModel)]="model['installmentCurrent']"
+    />
+  </fin-field>
+  } @if (conCuotas()) {
+  <fin-field
+    data-tour="form-tasa-cuotas"
+    campo="installmentRate"
+    [label]="i18n.t('form.movement.field.installmentRate')"
+  >
+    <input
+      hlmInput
+      type="number"
+      name="installmentRate"
+      min="0"
+      max="100"
+      step="0.01"
+      [ngModel]="monthlyRate()"
+      (ngModelChange)="onMonthlyRateChange($event)"
+    />
+  </fin-field>
+  @if (isOverridden() && cardMonthlyRate() !== undefined) { @let tasaTarjeta = cardMonthlyRate()!;
+  <button
+    hlmBtn
+    variant="link"
+    size="xs"
+    type="button"
+    class="col-span-full justify-self-start"
+    (click)="useCardRate()"
+  >
+    {{ i18n.t('form.movement.installmentRate.useCardDefault', { rate: tasaTarjeta }) }}
+  </button>
+  } }
+</div>

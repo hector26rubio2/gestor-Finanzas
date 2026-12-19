@@ -95,8 +95,13 @@ describe('campos de moneda del movimiento', () => {
     const vista = await montar();
 
     await vista.escribir('originalAmount', '-5');
+    expect(vista.campo('originalAmount').value).toBe('');
+    expect(vista.modelo['originalAmount']).toBeNull();
 
-    expect(vista.campo('originalAmount').value).toBe('5');
+    await vista.escribir('originalAmount', '12');
+    await vista.escribir('originalAmount', '−8');
+    expect(vista.campo('originalAmount').value).toBe('12');
+    expect(vista.modelo['originalAmount']).toBe(12);
   });
 
   it('precarga la tasa de USD a la moneda base para la fecha e indica el origen', async () => {
@@ -107,6 +112,11 @@ describe('campos de moneda del movimiento', () => {
     expect(vista.campo('exchangeRate').value).toBe('4.012,5');
     expect(vista.estado()).toContain('proveedor');
     expect(vista.estado()).toContain('2026-10-01');
+    expect(vista.fixture.nativeElement.querySelector('[data-slot=fecha-de-tasa]')?.textContent).toContain('2026-10-01');
+    await vista.escribir('originalAmount', '10');
+    expect(vista.fixture.nativeElement.querySelector('[data-slot=equivalente-en-moneda-base]')?.textContent).toContain(
+      '40.125',
+    );
   });
 
   it('una respuesta que llega después de pintar se refleja en el campo sin forzar la detección', async () => {
@@ -158,25 +168,24 @@ describe('campos de moneda del movimiento', () => {
     expect(vista.modelo['exchangeRate']).toBeNull();
   });
 
-  it('no pisa lo que la persona escribió, ni con la respuesta tardía ni al cambiar la fecha', async () => {
+  it('no pisa la tasa manual en su fecha, pero la reemplaza cuando cambia de fecha', async () => {
     const respuesta = new Subject<ApiExchangeRate>();
     const vista = await montar({ api: { exchangeRate: () => respuesta } });
 
     await vista.escribir('exchangeRate', '3999');
     respuesta.next(tasa());
     await asentar(vista.fixture);
-    await vista.cambiarFecha('2026-10-02');
-    respuesta.next(tasa({ asOf: '2026-10-02' }));
-    await asentar(vista.fixture);
-
-    expect(vista.modelo['exchangeRate']).toBe(3999);
     expect(vista.campo('exchangeRate').value).toBe('3.999');
+
+    await vista.cambiarFecha('2026-10-02');
+    expect(vista.campo('exchangeRate').value).toBe('');
+    respuesta.next(tasa({ asOf: '2026-10-02', rate: '4200' }));
+    await asentar(vista.fixture);
+    expect(vista.campo('exchangeRate').value).toBe('4.200');
   });
 
   it('conserva la tasa guardada del movimiento que se edita', async () => {
     const vista = await montar({ modelo: { exchangeRate: 3888, exchangeRateExact: '3888' } });
-
-    await vista.cambiarFecha('2026-10-02');
 
     expect(vista.modelo['exchangeRate']).toBe(3888);
     expect(vista.campo('exchangeRate').value).toBe('3.888');

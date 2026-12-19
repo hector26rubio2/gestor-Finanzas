@@ -2,6 +2,7 @@ import { Signal, computed, effect, inject, signal, untracked } from '@angular/co
 import { Subject, firstValueFrom, takeUntil } from 'rxjs';
 import { FinanceApiClient, ApiWritesBus } from '@core/api';
 import type { ApiMovement } from '@core/api';
+import type { MovementQuery } from '@core/api/shared-api-types';
 import { I18nService } from '@core/i18n';
 import { toMovement } from '@core/modelo';
 import type { Movement } from '@core/state';
@@ -101,6 +102,14 @@ export async function traerTodos(
   rango: Rango,
   cancelar?: Subject<void>,
 ): Promise<{ movs: ApiMovement[]; completos: boolean }> {
+  return traerMovimientosFiltrados(api, { range: { start: rango.start, end: rango.end } }, cancelar);
+}
+
+export async function traerMovimientosFiltrados(
+  api: FinanceApiClient,
+  filter: NonNullable<MovementQuery['filter']>,
+  cancelar?: Subject<void>,
+): Promise<{ movs: ApiMovement[]; completos: boolean }> {
   const movs: ApiMovement[] = [];
   const ids = new Set<string>();
   const cursores = new Set<string>();
@@ -113,7 +122,7 @@ export async function traerTodos(
       page: pagina,
       pageSize: TAMANO_DE_PAGINA,
       after: cursor,
-      filter: { range: { start: rango.start, end: rango.end } },
+      filter,
     });
     const respuesta = await firstValueFrom(cancelar ? consulta.pipe(takeUntil(cancelar)) : consulta);
     if (typeof respuesta.total === 'number') {

@@ -1,7 +1,7 @@
 <details
   class="group grid gap-3"
   [class]="f.movil() ? 'rounded-card bg-background px-3 py-1 pb-3' : 'border-t border-border pt-3'"
-  [open]="!f.movil()"
+  [open]="!f.movil() && !ultra()"
 >
   <summary
     class="cursor-pointer"

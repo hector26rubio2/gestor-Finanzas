@@ -42,23 +42,34 @@ export function crearResumenDelAnio(
   const remotos = signal<{ clave: string; movs: readonly ApiMovement[]; completos: boolean } | null>(null);
   const cargando = signal(false);
   let pedido = 0;
+  const claveDe = (rango: Rango) =>
+    `${store.user()?.id ?? ''}|${store.organization()?.id ?? ''}|${rango.start}|${rango.end}`;
 
   effect(() => {
     const actual = rangoAnual();
-    if (!actual || store.remoteState() !== 'ready') return;
-    const clave = `${actual.start}|${actual.end}`;
+    // Una escritura del libro vuelve a sincronizar los conteos del año visible.
+    store.revisionDeMovimientos();
+    const organizacion = store.organization()?.id;
+    const persona = store.user()?.id;
     const numero = ++pedido;
+    if (!actual || store.remoteState() !== 'ready') {
+      cargando.set(false);
+      return;
+    }
+    const clave = claveDe(actual);
+    const vigente = () =>
+      numero === pedido && store.organization()?.id === organizacion && store.user()?.id === persona;
     untracked(() => {
       cargando.set(true);
       void traerTodos(api, actual)
         .then(({ movs, completos }) => {
-          if (numero === pedido) remotos.set({ clave, movs, completos });
+          if (vigente()) remotos.set({ clave, movs, completos });
         })
         .catch(() => {
-          if (numero === pedido) remotos.set(null);
+          if (vigente()) remotos.set(null);
         })
         .finally(() => {
-          if (numero === pedido) cargando.set(false);
+          if (vigente()) cargando.set(false);
         });
     });
   });
@@ -69,7 +80,7 @@ export function crearResumenDelAnio(
     const anio = actual.start.slice(0, 4);
     const servidor = remotos();
     const fechas: readonly string[] =
-      servidor?.clave === `${actual.start}|${actual.end}`
+      servidor?.clave === claveDe(actual)
         ? servidor.movs.map((m) => m.date) // metadatos: O(año de fechas, sin mapear movimientos)
         : store
             .data()
@@ -83,7 +94,7 @@ export function crearResumenDelAnio(
     if (!actual) return [];
     const hoy = store.hoy();
     const servidor = remotos();
-    const posteriores = () => servidor?.clave === `${actual.start}|${actual.end}`;
+    const posteriores = () => servidor?.clave === claveDe(actual);
     if (posteriores()) {
       const catalogo = store.kindCatalog();
       return servidor!.movs

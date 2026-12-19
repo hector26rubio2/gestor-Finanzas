@@ -1,10 +1,13 @@
 import { Injectable, inject, computed, signal } from '@angular/core';
 import { ordenarAgenda, presentacionDeEntrada } from './dominio/agenda';
+
+import { OBLIGATION_DIRECTION } from '@core/api/obligations.api';
+import { OBLIGACION_SALDADA } from '@core/compromisos/cuota-de-obligacion';
 import { fechaDeHoy } from './dominio/fecha-de-hoy';
 import { firstValueFrom } from 'rxjs';
 import { ApiProjectedOccurrence, ApiRecurrence, FinanceApiClient } from '@core/api';
-import { type Compromiso, CompromisosService } from '@core/compromisos';
-import { P } from '@core/modelo';
+import { type Compromiso, CompromisosService, moraDePrestamo, proximoVencimientoSinPagar } from '@core/compromisos';
+import { P, toMovement } from '@core/modelo';
 import { CAPABILITIES, AppStore, montoConSigno, type Account, type Movement, type TipoDeEntidad } from '@core/state';
 import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { I18nService } from '@core/i18n';
@@ -205,6 +208,7 @@ export class CalendarFachada {
   });
   private readonly delRango = crearMovimientosDelPeriodo(this.rangoVisible);
   private readonly proyeccionCargando = signal(true);
+  private solicitudDeProyeccion = 0;
   readonly cargandoRango = computed(() => this.delRango.cargando() || this.resumenAnual.cargando());
   readonly visibleCalendarDays = computed(() => {
     const view = this.calendarView();
@@ -364,15 +368,22 @@ export class CalendarFachada {
   });
 
   async loadCalendarProjection(): Promise<void> {
+    const pedido = ++this.solicitudDeProyeccion;
+    const organizacion = this.store.organization()?.id;
+    const usuario = this.store.user()?.id;
+    const vigente = () =>
+      pedido === this.solicitudDeProyeccion &&
+      this.store.organization()?.id === organizacion &&
+      this.store.user()?.id === usuario;
     this.proyeccionCargando.set(true);
     try {
-      await this.cargarProyeccion();
+      await this.cargarProyeccion(vigente);
     } finally {
-      this.proyeccionCargando.set(false);
+      if (vigente()) this.proyeccionCargando.set(false);
     }
   }
 
-  private async cargarProyeccion(): Promise<void> {
+  private async cargarProyeccion(vigente: () => boolean): Promise<void> {
     const end = this.periodoSiguiente().hasta;
     const start = inicioDeLaProyeccion(this.store.hoy(), this.periodoVisible().desde, end);
     let fallaronProyecciones = false;
@@ -380,24 +391,30 @@ export class CalendarFachada {
 
     if (this.can(P.calendario.ver)) {
       try {
-        this.projectedOccurrences.set(await firstValueFrom(this.api.projectedCalendar(start, end)));
+        const proyeccion = await firstValueFrom(this.api.projectedCalendar(start, end));
+        if (vigente()) this.projectedOccurrences.set(proyeccion);
       } catch {
         fallaronProyecciones = true;
       }
     }
+    if (!vigente()) return;
     if (this.can(P.calendario.recurrencias.listar)) {
       try {
-        this.recurrences.set(await firstValueFrom(this.api.recurrences()));
+        const recurrentes = await firstValueFrom(this.api.recurrences());
+        if (vigente()) this.recurrences.set(recurrentes);
       } catch {
         fallaronRecurrentes = true;
       }
       try {
-        this.recurrentesDesactivados.set(await firstValueFrom(this.api.inactiveRecurrences()));
+        if (!vigente()) return;
+        const inactivos = await firstValueFrom(this.api.inactiveRecurrences());
+        if (vigente()) this.recurrentesDesactivados.set(inactivos);
       } catch {
-        this.recurrentesDesactivados.set([]);
+        if (vigente()) this.recurrentesDesactivados.set([]);
       }
     }
 
+    if (!vigente()) return;
     if (fallaronProyecciones && fallaronRecurrentes) this.store.toast.set(this.i18n.t('calendar.load.failedBoth'));
     else if (fallaronProyecciones) this.store.toast.set(this.i18n.t('calendar.load.failedProjections'));
     else if (fallaronRecurrentes) this.store.toast.set(this.i18n.t('calendar.load.failedRecurrences'));
@@ -406,8 +423,96 @@ export class CalendarFachada {
     return this.presentador.presentarTodos(this.compromisos.delDia(iso));
   }
   readonly compromisosDelDiaElegido = computed(() => this.compromisosDe(this.fechaElegida()));
+  private readonly cuotaElegidaId = signal<string | null>(null);
+  readonly verPrestamoDeLaCuota = signal(false);
+  readonly cuotaElegida = computed(
+    () => this.compromisosDelDiaElegido().find((item) => item.id === this.cuotaElegidaId()) ?? null,
+  );
+  readonly abriendoPagoDeCuota = signal(false);
+  async abrirPagoDeCuota(): Promise<void> {
+    const cuota = this.cuotaElegida()?.compromiso;
+    const id = cuota?.pagoQueCompleto?.movimientoId;
+    if (!cuota || !id || this.abriendoPagoDeCuota()) return;
+    const organizacion = this.store.organization()?.id;
+    this.abriendoPagoDeCuota.set(true);
+    try {
+      if (!this.store.movimiento(id)) {
+        const fila = await firstValueFrom(this.api.movement(id));
+        if (this.store.organization()?.id !== organizacion || this.cuotaElegida()?.id !== cuota.id) return;
+        this.store.recordarMovimientos([toMovement(this.i18n, this.store.kindCatalog(), fila)]);
+      }
+      this.cerrarCuotaElegida();
+      this.abrirMovimiento(cuota.fecha, id);
+    } catch {
+      this.store.toast.set(this.i18n.t('calendar.loan.paymentUnavailable'));
+    } finally {
+      this.abriendoPagoDeCuota.set(false);
+    }
+  }
+  readonly prestamoDeLaCuota = computed(() => {
+    const cuota = this.cuotaElegida()?.compromiso;
+    return this.compromisos.obligaciones.valor()?.find((prestamo) => prestamo.id === cuota?.origenId);
+  });
+  private readonly vencidasConMora = computed(() => {
+    const deuda = this.prestamoDeLaCuota();
+    return deuda ? moraDePrestamo(deuda, this.store.hoy()) : [];
+  });
+  readonly moraDeLaCuota = computed(() => {
+    const cuota = this.cuotaElegida()?.compromiso;
+    return cuota?.estado === 'vencido' ? this.vencidasConMora().find((fila) => fila.fecha === cuota.fecha) : undefined;
+  });
+  readonly moraEstimadaDelPrestamo = computed(() =>
+    this.vencidasConMora().reduce((suma, cuota) => suma + cuota.mora, 0),
+  );
+  readonly proximoVencimientoConMora = computed(() => {
+    const deuda = this.prestamoDeLaCuota();
+    return deuda ? proximoVencimientoSinPagar(deuda, this.store.hoy(), this.vencidasConMora()) : null;
+  });
+  readonly puedeRegistrarPagoDeCuota = computed(() => {
+    const deuda = this.prestamoDeLaCuota();
+    return (
+      !!deuda &&
+      deuda.direction === OBLIGATION_DIRECTION.payable &&
+      deuda.status !== OBLIGACION_SALDADA &&
+      this.cuotaElegida()?.compromiso.estado !== 'pagado' &&
+      !this.cuotaElegida()?.compromiso.pagoQueCompleto &&
+      (this.can(P.movimientos.pagos.crear) || this.can(P.movimientos.crear))
+    );
+  });
+  registrarPagoDeCuota(): void {
+    const cuota = this.cuotaElegida()?.compromiso;
+    if (!cuota || !this.puedeRegistrarPagoDeCuota()) return;
+    const sugerido = this.moraDeLaCuota()?.pagoEstimado ?? cuota.monto ?? undefined;
+    this.cerrarCuotaElegida();
+    this.store.form.set({
+      kind: 'debt-payment',
+      targetId: cuota.origenId,
+      importeSugerido: sugerido,
+      vencimientoSugerido: cuota.fecha,
+    });
+  }
+  cerrarCuotaElegida(): void {
+    this.cuotaElegidaId.set(null);
+    this.verPrestamoDeLaCuota.set(false);
+  }
+  movimientoRegistradoDe(compromiso: Compromiso): Movement | undefined {
+    if (compromiso.tipo !== 'recurrente' || compromiso.estado !== 'pagado') return undefined;
+    const candidatos = this.movimientosDe(compromiso.fecha).filter(
+      (movimiento) =>
+        movimiento.recurrenceId === compromiso.origenId && movimiento.status === 'confirmed' && !movimiento.anulado,
+    );
+    return candidatos.length === 1 ? candidatos[0] : undefined;
+  }
   inspeccionarCompromiso(compromiso: Compromiso): void {
-    if (compromiso.tipo === 'recurrente') this.irAFecha(compromiso.fecha);
+    if (compromiso.tipo === 'cuota-obligacion') {
+      this.selectCalendarDay(compromiso.fecha);
+      this.verPrestamoDeLaCuota.set(false);
+      this.cuotaElegidaId.set(compromiso.id);
+      return;
+    }
+    const movimiento = this.movimientoRegistradoDe(compromiso);
+    if (movimiento) this.abrirMovimiento(compromiso.fecha, movimiento.id);
+    else if (compromiso.tipo === 'recurrente') this.irAFecha(compromiso.fecha);
     else this.presentador.inspeccionar(compromiso);
   }
   proximaFechaDe(recurrenteId: string): string | null {
@@ -417,10 +522,16 @@ export class CalendarFachada {
     return siguiente?.fecha ?? null;
   }
   private cuotasEn(rango: RangoDeFechas): EntradaDeAgenda[] {
-    return this.compromisos
-      .entre(rango.desde, rango.hasta)
-      .filter((c) => c.tipo === 'cuota-obligacion' && c.estado !== 'pagado')
-      .map((c) => ({ tipo: 'cuota' as const, fecha: c.fecha, cuota: this.presentador.presentar(c) }));
+    const pendientes = new Map<string, Compromiso>();
+    for (const cuota of this.compromisos.entre(rango.desde, rango.hasta)) {
+      if (cuota.tipo === 'cuota-obligacion' && cuota.estado !== 'pagado' && !cuota.pagoQueCompleto)
+        pendientes.set(cuota.id, cuota);
+    }
+    return [...pendientes.values()].map((c) => ({
+      tipo: 'cuota' as const,
+      fecha: c.fecha,
+      cuota: this.presentador.presentar(c),
+    }));
   }
   readonly vencimientos = computed(() =>
     cardDues(creditCards(this.store.data().accounts), (tarjeta) => this.store.deudaDe(tarjeta), this.store.hoy()),
@@ -435,8 +546,11 @@ export class CalendarFachada {
   readonly periodoVisible = computed(() => rangoVisible(this.calendarView(), this.anclaDelPeriodo()));
   readonly periodoSiguiente = computed(() => rangoSiguiente(this.calendarView(), this.anclaDelPeriodo()));
   private ocurrenciasEn(rango: RangoDeFechas): readonly ApiProjectedOccurrence[] {
+    const registradas = new Set(
+      this.recurrences().flatMap((rec) => rec.materializedOccurrences.map((fecha) => rec.id + ':' + fecha)),
+    );
     return this.projectedOccurrences()
-      .filter((item) => enRango(item.occurrence, rango))
+      .filter((item) => enRango(item.occurrence, rango) && !registradas.has(item.recurrence.id + ':' + item.occurrence))
       .sort((a, b) => a.occurrence.localeCompare(b.occurrence));
   }
   readonly ocurrenciasPendientes = computed(() => this.ocurrenciasEn(this.periodoVisible()));

@@ -60,6 +60,7 @@ describe('formulario de movimiento: financiación al crear', () => {
         const raiz = await abrir(tamano, kind, operacion);
         expect(raiz.querySelector('input[name="monthlyRate"]')).not.toBeNull();
         expect(raiz.querySelector('input[name="termMonths"]')).not.toBeNull();
+        expect(raiz.querySelector('input[name="lateMonthlyRate"]')).not.toBeNull();
         expect(!!raiz.querySelector('[name="loanProduct"], [data-tour="form-producto"]')).toBe(operacion === 'credit');
       });
     }

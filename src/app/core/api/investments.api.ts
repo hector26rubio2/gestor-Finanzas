@@ -23,6 +23,7 @@ export interface ApiInvestment {
   risk?: number;
   symbol?: string | null;
   institution?: string | null;
+  institutionId?: string | null;
   quantity?: string;
   netContributions?: ApiMoney;
   unrealizedGain?: ApiMoney | null;
@@ -94,13 +95,21 @@ export class InvestmentsApi {
     risk: number;
     symbol?: string | null;
     institution?: string | null;
+    institutionId?: string | null;
   }) {
     return this.transport.request<ApiInvestment>({ method: 'POST', path: API_ROUTES.investments, body: request });
   }
 
   updateInvestment(
     id: string,
-    request: { name: string; instrumentType: string; risk: number; symbol: string | null; isActive: boolean },
+    request: {
+      name: string;
+      instrumentType: string;
+      risk: number;
+      symbol: string | null;
+      isActive: boolean;
+      institutionId?: string | null;
+    },
   ) {
     return this.transport.request<ApiInvestment>({ method: 'PUT', path: API_ROUTES.investment(id), body: request });
   }

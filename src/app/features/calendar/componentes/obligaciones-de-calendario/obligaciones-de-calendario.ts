@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { P } from '@core/modelo';
 import { claseDeFlujo } from '@core/state';
@@ -25,6 +25,8 @@ export class ObligacionesDeCalendarioComponent {
   readonly testidMas = input<string | null>(null);
   readonly textoVacio = input('');
   readonly tarjeta = input(false);
+  readonly plegable = input(false);
+  protected readonly abierto = signal(true);
 
   protected claseDeIcono(entrada: EntradaDeAgenda, clasicas: string): string {
     return this.tarjeta() ? this.fachada.presentacionDe(entrada).tono : clasicas;

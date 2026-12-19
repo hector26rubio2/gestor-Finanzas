@@ -5,9 +5,27 @@
 >
   <input hlmInput finMonto name="originalAmount" min="0" step="0.01" [(ngModel)]="model['originalAmount']" />
 </fin-field>
-<fin-field data-tour="form-tasa-cambio" campo="exchangeRate" [label]="i18n.t('form.movement.field.exchangeRate')">
-  <input hlmInput finMonto name="exchangeRate" min="0" [(ngModel)]="model['exchangeRate']" />
+<fin-field
+  data-tour="form-tasa-cambio"
+  campo="exchangeRate"
+  [label]="i18n.t(esTrm() ? 'form.movement.fx.trm' : 'form.movement.fx.rate', { base: monedaBase() })"
+>
+  <input
+    hlmInput
+    finMonto
+    name="exchangeRate"
+    min="0"
+    [ngModel]="model['exchangeRate']"
+    (ngModelChange)="actualizarTasa($event)"
+  />
 </fin-field>
+<p class="col-span-full text-xs text-muted-foreground" data-slot="fecha-de-tasa">
+  {{ i18n.t('form.movement.fx.date', { date: fecha() }) }} @if (valorConvertido(); as total) {
+  <strong class="block text-sm text-foreground" data-slot="equivalente-en-moneda-base">
+    {{ i18n.t('form.movement.fx.estimate', { value: total, base: monedaBase() }) }}
+  </strong>
+  }
+</p>
 <fin-estado-de-tasa
   [valor]="model['exchangeRate']"
   [exacta]="model['exchangeRateExact']"

@@ -1,4 +1,5 @@
 import { type Provider } from '@angular/core';
+import { addMonthsToIso } from '@core/utils';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { P } from '@core/modelo';
@@ -104,6 +105,21 @@ describe('simulador: deudas, abonos y tasas', () => {
     expect(tasa).toMatchObject({ tipo: 'tasa', deudaId: primera.id });
   });
 
+  it('guarda el mes de calendario y no mueve un abono si se aplaza el inicio de la propuesta', () => {
+    const sim = montar();
+    const hoy = sim.hoy().slice(0, 7) + '-01';
+    const fecha = addMonthsToIso(hoy, 15).slice(0, 7);
+    sim.agregarEvento('abono', true);
+    const id = sim.eventos()[0].id;
+    sim.editarEvento(id, { mesCalendario: fecha, monto: 450_000 });
+    expect(sim.eventosVigentes()[0]).toMatchObject({ mes: 15, monto: 450_000, mesCalendario: fecha });
+    const guardado = sim.estado();
+    sim.restaurar(guardado);
+    expect(sim.eventosVigentes()[0]).toMatchObject({ mes: 15, mesCalendario: fecha });
+    sim.inicioDePropuesta.set(addMonthsToIso(hoy, 16).slice(0, 7));
+    expect(sim.eventosVigentes()).toEqual([]);
+    expect(sim.eventos()[0].mesCalendario).toBe(fecha);
+  });
   it('editar un abono cambia solo su monto y mes', () => {
     const sim = montar();
     sim.agregarEvento('abono');

@@ -52,6 +52,19 @@ const original: Movement = {
   status: 'confirmed',
 };
 
+it('en un aporte o retiro vinculado, editar categoría nunca reclasifica el flujo original', () => {
+  const registro = {
+    ...original,
+    movimientoDeInversion: { id: 'cdt', nombre: 'Mi CDT', sentido: 'aporte' as const },
+  };
+  expect(
+    intencionDelFormulario(
+      modelo({ id: registro.id, category: 'Inversión', description: 'Aporte CDT', amount: 123, accountId: 'otra' }),
+      contexto({ movimiento: () => registro }),
+    ),
+  ).toEqual({ tipo: 'reclasificacion', movimientoId: registro.id, categoria: 'Inversión', descripcion: 'Aporte CDT' });
+});
+
 describe('intencionDelFormulario', () => {
   it('mantiene la categoría al dividir una compra de cartera con tasa cero', () => {
     const partes = [

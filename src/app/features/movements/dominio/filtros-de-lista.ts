@@ -51,14 +51,15 @@ export function principalesCategoriasDeGasto(movimientos: readonly Movement[], l
     .map(([category, amount]) => ({ category, amount, percent: suma ? Math.round((amount / suma) * 100) : 0 }));
 }
 
-export function filtrarPorTexto<T extends { description: string; category: string; account: string }>(
-  filas: readonly T[],
-  texto: string,
-): T[] {
+export function filtrarPorTexto<
+  T extends { description: string; category: string; account: string; counterparty?: string },
+>(filas: readonly T[], texto: string): T[] {
   const aguja = texto.trim().toLocaleLowerCase();
   if (!aguja) return [...filas];
   return filas.filter((fila) =>
-    [fila.description, fila.category, fila.account].some((campo) => campo.toLocaleLowerCase().includes(aguja)),
+    [fila.description, fila.category, fila.account, fila.counterparty ?? ''].some((campo) =>
+      campo.toLocaleLowerCase().includes(aguja),
+    ),
   );
 }
 

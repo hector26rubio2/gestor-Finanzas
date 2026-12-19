@@ -20,6 +20,7 @@ import {
 import { toViewData } from '../modelo/mappers/view-data.mapper';
 import { toViewUser } from '../modelo/mappers/session.mapper';
 import { AppStore } from '@core/state/store';
+import { recuperarColor } from '@core/state/colores-de-cuenta';
 import { applyStoredAppearance, clearAppearanceOverrides, parsePalette } from '@core/state/theme';
 import { mapaDesdeBootstrap } from '@core/saldos';
 import { setCurrencyCatalog } from '@core/utils/money';
@@ -221,7 +222,8 @@ export class RemoteBootstrap {
   private aplicarDatos(movimientos: Movement[]): void {
     const raw = this.raw;
     this.store.kindCatalog.set(new MovementKindCatalog(raw.movementKinds));
-    this.store.data.set(toViewData(raw, movimientos));
+    const vista = toViewData(raw, movimientos);
+    this.store.data.set({ ...vista, accounts: vista.accounts.map((cuenta) => recuperarColor(this.identidad, cuenta)) });
     this.store.categories.set(raw.categories);
     this.store.tarjetasCrudas.set(raw.cards);
   }

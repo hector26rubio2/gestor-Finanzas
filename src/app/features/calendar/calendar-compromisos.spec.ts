@@ -86,6 +86,37 @@ describe('calendario, compromisos del día', () => {
     const cuotas = component.fachada.compromisosDe('2026-11-20');
 
     expect(cuotas.map((c) => c.compromiso.tipo)).toEqual(['cuota-obligacion']);
-    expect(cuotas[0].titulo).toBe('Cuota · Juan');
+    expect(cuotas[0].titulo).toBe('Cuota · Juan · 1 de 3');
+  });
+
+  it('abre el movimiento confirmado del recurrente y no el de otro compromiso', async () => {
+    const { component, store } = await montar();
+    const base = {
+      id: 'm1',
+      date: '2026-11-15',
+      description: 'Servicio',
+      accountId: 'cuenta',
+      category: 'Servicios',
+      kind: 'expense' as const,
+      amount: -100,
+      status: 'confirmed' as const,
+    };
+    vi.spyOn(component.fachada, 'movimientosDe').mockReturnValue([
+      { ...base, id: 'otro', recurrenceId: 'otro-recurrente' },
+      { ...base, id: 'anulado', recurrenceId: 'r1', anulado: true },
+      { ...base, recurrenceId: 'r1' },
+    ]);
+    component.fachada.inspeccionarCompromiso({
+      id: 'recurrente:r1:2026-11-15',
+      origenId: 'r1',
+      fecha: '2026-11-15',
+      tipo: 'recurrente',
+      estado: 'pagado',
+      titulo: 'Servicio',
+      monto: 100,
+      moneda: 'COP',
+      cuentaId: 'cuenta',
+    });
+    expect(store.inspector()).toEqual({ type: 'movement', id: 'm1' });
   });
 });

@@ -160,6 +160,25 @@ describe('derivarCompromisos', () => {
     expect(lista.map((c) => c.estado)).toEqual(['pagado', 'vencido', 'programado']);
   });
 
+  it('distingue préstamos de la misma entidad y no vuelve a poner una cuota abonada entre los próximos', () => {
+    const pago = { type: 4, date: '2026-02-21', principalDelta: { amount: '-1000', currency: 'DOP' }, movement: 'p1' };
+    const credito = obligacion({ description: 'Compra de cartera', entries: [...(obligacion().entries ?? []), pago] });
+    const otro = obligacion({ id: 'ob2', description: 'Libre inversión' });
+    const lista = derivarCompromisos(
+      entrada({
+        obligaciones: [credito, otro],
+        desde: '2026-02-01',
+        hasta: '2026-02-28',
+        hoy: '2026-02-25',
+      }),
+    );
+    expect(lista.find((item) => item.titulo === 'Compra de cartera')).toMatchObject({
+      estado: 'pagado',
+      pagoQueCompleto: { movimientoId: 'p1' },
+    });
+    expect(proximos(lista, '2026-02-25', 10).map((item) => item.titulo)).toEqual(['Libre inversión']);
+  });
+
   it('una obligación pagada no deja nada pendiente', () => {
     const pagada = obligacion({ status: 2, totalOutstanding: { amount: '0', currency: 'DOP' } });
 

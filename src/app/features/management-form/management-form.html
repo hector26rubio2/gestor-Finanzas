@@ -97,14 +97,21 @@
         [attr.aria-label]="i18n.t('form.management.field.symbol')"
       />
     </fin-field>
-    @if (!editingId) {
+    @if (puedeVincularEntidad()) {
     <fin-field data-tour="form-inversion-institucion" [label]="i18n.t('form.management.field.institution')">
-      <input
-        hlmInput
-        [formField]="formulario.institution"
-        autocomplete="off"
-        [attr.aria-label]="i18n.t('form.management.field.institution')"
+      <fin-select-or-create
+        [ajustarAncho]="true"
+        [options]="opcionesDeEntidad()"
+        [value]="entidadElegida()"
+        [ariaLabel]="i18n.t('form.management.field.institution')"
+        [placeholder]="i18n.t('form.management.institution.none')"
+        (valueChange)="elegirEntidad($event)"
       />
+      @if (!entidadElegida() && !entidadModificada() && modelo().institution; as anterior) {
+      <small class="text-muted-foreground"
+        >{{ i18n.t('form.management.institution.legacy', { name: anterior }) }}</small
+      >
+      }
     </fin-field>
     } } @if (kind() === 'recurrence') {
     <fin-field

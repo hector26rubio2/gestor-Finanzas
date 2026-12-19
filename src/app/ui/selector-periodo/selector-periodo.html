@@ -2,7 +2,7 @@
   @if (conIcono()) {
   <fin-icon name="calendar" class="[--icon-size:16px]" />
   }
-  <span class="truncate">{{ texto() }}</span>
+  <span [class]="etiquetasCompletas() ? 'whitespace-nowrap' : 'truncate'">{{ texto() }}</span>
   <fin-icon name="chevronDown" />
 </ng-template>
 
@@ -10,6 +10,8 @@
   <div class="grid gap-4" data-slot="selector-periodo-panel">
     <fin-segmented
       estilo="acento"
+      [anchoCompleto]="etiquetasCompletas()"
+      [class]="etiquetasCompletas() ? '[&_[data-slot=tabs-trigger]]:px-2!' : ''"
       [value]="seleccion().granularidad"
       [options]="opciones()"
       [ariaLabel]="i18n.t('periodSelector.granularity')"
@@ -128,7 +130,12 @@
   >
     <ng-container [ngTemplateOutlet]="chipContenido" />
   </button>
-  <div *hlmPopoverPortal="let ctx" hlmPopoverContent class="w-[min(22rem,calc(100vw-1.5rem))] p-4">
+  <div
+    *hlmPopoverPortal="let ctx"
+    hlmPopoverContent
+    class="p-4"
+    [class]="etiquetasCompletas() ? 'w-[min(26rem,calc(100vw-1.5rem))]' : 'w-[min(22rem,calc(100vw-1.5rem))]'"
+  >
     <ng-container [ngTemplateOutlet]="panel" />
   </div>
 </hlm-popover>

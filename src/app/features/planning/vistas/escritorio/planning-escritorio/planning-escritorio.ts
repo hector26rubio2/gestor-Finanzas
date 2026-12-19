@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon';
 import { PlanningFachada } from '../../../planning.fachada';
+import { CentroDePlanificacionComponent } from '../../../componentes/centro-de-planificacion';
 import { GraficasDelSimuladorComponent } from '../../../componentes/graficas-del-simulador/graficas-del-simulador';
 import { MetasDelPlanComponent } from '../../../componentes/metas-del-plan/metas-del-plan';
 import { MetricasDelSimuladorComponent } from '../../../componentes/metricas-del-simulador/metricas-del-simulador';
@@ -13,6 +14,7 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
   selector: 'app-planning-escritorio',
   imports: [
     IconComponent,
+    CentroDePlanificacionComponent,
     GraficasDelSimuladorComponent,
     MetasDelPlanComponent,
     MetricasDelSimuladorComponent,
@@ -44,6 +46,7 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
         @if (f.visiblePlanningTabs().length) {
           <fin-parametros-del-simulador data-tour="planificacion-parametros" />
           <fin-metricas-del-simulador [columnas]="2" />
+          <fin-centro-de-planificacion [soloGrafica]="true" />
           <fin-graficas-del-simulador [columnas]="1" />
           <p class="text-xs text-muted-foreground">{{ i18n.t('planning.disclaimer') }}</p>
         }

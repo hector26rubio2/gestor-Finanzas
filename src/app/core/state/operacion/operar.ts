@@ -254,6 +254,7 @@ function solicitudDePrestamo(
     cuenta: Account;
     producto?: IntencionDePrestamo['producto'];
     tasaMensual?: number;
+    tasaMoraMensual?: number;
     plazoMeses?: number;
     modoDeTarjeta?: IntencionDePrestamo['modoDeTarjeta'];
   },
@@ -275,6 +276,7 @@ function solicitudDePrestamo(
         : { account: datos.cuenta.id }),
       product: datos.producto ? LOAN_PRODUCT[datos.producto] : LOAN_PRODUCT.informal,
       monthlyRate: tasa === undefined ? undefined : tasa / 100,
+      ...(datos.tasaMoraMensual == null ? {} : { lateMonthlyRate: datos.tasaMoraMensual / 100 }),
       termMonths: plazo,
       description: datos.descripcion || undefined,
       idempotencyKey: env.nuevaClave(),
@@ -300,7 +302,7 @@ function operarPrestamo(intencion: IntencionDePrestamo, env: EntornoDeOperacion)
   if (intencion.sentido === 'recibido' && esTarjeta(cuenta)) return fallo('ingreso_en_tarjeta');
   const contraparte = env.persona(intencion.contraparteId);
   if (!contraparte) return fallo('contraparte_requerida');
-  if (!tasaValida(intencion.tasaMensual)) return fallo('tasa_invalida');
+  if (!tasaValida(intencion.tasaMensual) || !tasaValida(intencion.tasaMoraMensual)) return fallo('tasa_invalida');
   return exito(solicitudDePrestamo({ ...intencion, contraparte, cuenta }, env));
 }
 

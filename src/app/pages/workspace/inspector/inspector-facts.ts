@@ -1,8 +1,11 @@
 import type { Account, Movement, ViewData } from '@core/state';
 import { baseCurrency, formatReturnRate, isForeignCurrency } from '@core/utils';
 import type { DeudaConPersona } from '@features/people';
+import { describirNumeroDeCuota } from '@core/compromisos';
+import { cuotasCubiertasPorMovimiento } from '@features/people/dominio/deudas';
 import { anualDesdeMensual } from '@core/utils/tasas';
 import { SIN_DATO, hechosConDato } from '@shared/utils';
+import { trayectoDeInversion } from '@core/modelo/trayecto-de-inversion';
 
 export { hechosConDato };
 
@@ -15,6 +18,8 @@ export interface InspectorFactsContext {
   money: (value: number, currency?: string) => string;
   number: (value: number, maximumFractionDigits?: number) => string;
   accountName: (id: string) => string | undefined;
+  nombreDeInversion?: (id: string) => string | undefined;
+  entidadDeInversion?: (id: string) => string | undefined;
   accountType?: (id: string) => Account['type'] | undefined;
   fechaLarga?: (iso: string) => string;
 }
@@ -22,6 +27,7 @@ export interface InspectorFactsContext {
 export type InspectorFact = readonly [string, string];
 
 function cuotasDe(m: Movement, t: Translate, accountType: InspectorFactsContext['accountType']): string {
+  if (m.loanRole === 'repayment') return SIN_DATO;
   if (m.installmentTotal)
     return t('workspace.inspector.facts.installmentsOf', {
       current: m.installmentCurrent ?? 1,
@@ -40,15 +46,25 @@ function recurrenciaDe(m: Movement, t: Translate): string {
 
 export function hechosDeMovimiento(
   m: Movement,
-  { t, accountName, accountType, number, fechaLarga }: InspectorFactsContext,
+  { t, accountName, accountType, number, fechaLarga, nombreDeInversion, entidadDeInversion }: InspectorFactsContext,
 ): InspectorFact[] {
+  const cuenta = accountName(m.accountId) ?? m.accountName;
+  const contraparte =
+    m.person ?? m.entidadDeInversion?.nombre ?? (m.inversionId ? entidadDeInversion?.(m.inversionId) : undefined);
+  const trayecto = trayectoDeInversion(m, cuenta, nombreDeInversion?.(m.movimientoDeInversion?.id ?? ''));
   return [
     [t('workspace.inspector.facts.date'), fechaLarga ? fechaLarga(m.date.slice(0, 10)) : m.date],
-    [t('workspace.inspector.facts.account'), accountName(m.accountId) ?? SIN_DATO],
+    ...(trayecto
+      ? ([
+          [t('workspace.inspector.facts.origin'), trayecto.origen ?? SIN_DATO],
+          [t('workspace.inspector.facts.destination'), trayecto.destino ?? SIN_DATO],
+        ] as const)
+      : ([[t('workspace.inspector.facts.account'), cuenta ?? SIN_DATO]] as const)),
     [
       t('workspace.inspector.facts.product'),
       t(`movements.column.product.${accountType?.(m.accountId) === 'credit' ? 'credit' : 'debit'}`),
     ],
+    ...(contraparte ? ([[t('movements.column.counterparty'), contraparte]] as const) : []),
     [t('workspace.inspector.facts.category'), m.category || t('movements.column.financing.none')],
     [
       t('workspace.inspector.facts.nature'),
@@ -128,9 +144,23 @@ function claveDePrestamo(rol: Movement['loanRole']): string {
   return 'workspace.inspector.facts.notApplicable';
 }
 
+function numeroDeCuota(cuota: ReturnType<typeof cuotasCubiertasPorMovimiento>[number], t: Translate): string {
+  return cuota.numero !== null && cuota.total !== null ? describirNumeroDeCuota(cuota.numero, cuota.total, t) : '';
+}
+
+export function describirMovimiento(movimiento: Movement, deuda: DeudaConPersona | undefined, t: Translate): string {
+  if (!deuda || movimiento.loanRole !== 'repayment') return movimiento.description;
+  const cuotas = cuotasCubiertasPorMovimiento(deuda, movimiento.id)
+    .map((cuota) => numeroDeCuota(cuota, t))
+    .filter(Boolean);
+  const faltantes = cuotas.filter((cuota) => !movimiento.description.includes(cuota));
+  return [movimiento.description, ...faltantes].filter(Boolean).join(' · ');
+}
+
 export function hechosDeCredito(
   deuda: DeudaConPersona,
-  { t, money, number }: Pick<InspectorFactsContext, 't' | 'money' | 'number'>,
+  { t, money, number, fechaLarga }: Pick<InspectorFactsContext, 't' | 'money' | 'number' | 'fechaLarga'>,
+  movimiento?: Movement,
 ): InspectorFact[] {
   const hechos: InspectorFact[] = [[t('workspace.inspector.facts.creditCounterparty'), deuda.persona]];
   if (deuda.totalCuotas)
@@ -138,7 +168,56 @@ export function hechosDeCredito(
       t('workspace.inspector.facts.creditTerm'),
       t('workspace.inspector.facts.creditTermValue', { months: deuda.totalCuotas }),
     ]);
-  if (deuda.totalCuotas && deuda.cuotaActual)
+  if (movimiento?.loanRole === 'repayment') {
+    const cuotas = cuotasCubiertasPorMovimiento(deuda, movimiento.id);
+    const numeros = cuotas.map((cuota) => numeroDeCuota(cuota, t)).filter(Boolean);
+    if (numeros.length) hechos.push([t('people.debts.column.installmentNumber'), numeros.join(' · ')]);
+    if (cuotas.length) {
+      const detalle = cuotas.map((cuota) => {
+        const resumen = t('workspace.inspector.facts.creditPaymentDetail', {
+          due: fechaLarga ? fechaLarga(cuota.vencimiento) : cuota.vencimiento,
+          status: t('workspace.inspector.facts.creditPaymentStatus.' + cuota.estado),
+        });
+        return cuota.diasDeAtraso > 0
+          ? resumen + ' · ' + t('workspace.inspector.facts.creditDelayDays') + ': ' + number(cuota.diasDeAtraso, 0)
+          : resumen;
+      });
+      hechos.push([t('workspace.inspector.facts.creditPaidInstallment'), detalle.join('; ')]);
+    }
+    const monedaDelPago = movimiento.originalCurrency ?? deuda.moneda;
+    const totalPagado = Math.abs(
+      movimiento.originalAmount ??
+        (movimiento.originalCurrency && isForeignCurrency(movimiento.originalCurrency)
+          ? Number.NaN
+          : movimiento.amount),
+    );
+    if (Number.isFinite(totalPagado))
+      hechos.push([t('workspace.inspector.facts.creditTotalPaid'), money(totalPagado, monedaDelPago)]);
+    const abono = deuda.abonos?.find((item) => item.movimientoId === movimiento.id);
+    if (abono?.interes !== undefined && abono.interes > 0)
+      hechos.push([t('workspace.inspector.facts.creditInterestPaid'), money(abono.interes, deuda.moneda)]);
+    if (abono?.moraPagada !== undefined)
+      hechos.push([t('form.debtPayment.latePreview.paidMora'), money(abono.moraPagada, deuda.moneda)]);
+    let adicionalIdentificado = abono?.moraPagada !== undefined;
+    const base =
+      cuotas.length === 1 &&
+      deuda.cronograma.find(
+        (item) => item.fecha === cuotas[0].vencimiento && item.pagoQueCompleto?.movimientoId === movimiento.id,
+      )?.monto;
+    if (typeof base === 'number' && base > 0 && cuotas[0].diasDeAtraso > 0) {
+      hechos.push([t('workspace.inspector.facts.creditOnTimeAmount'), money(base, deuda.moneda)]);
+      const adicional =
+        monedaDelPago === deuda.moneda && Number.isFinite(totalPagado)
+          ? Math.round((totalPagado - base) * 100) / 100
+          : 0;
+      if (adicional > 0) {
+        adicionalIdentificado = true;
+        hechos.push([t('workspace.inspector.facts.creditAdditionalPaid'), money(adicional, deuda.moneda)]);
+      }
+    }
+    if (!adicionalIdentificado && cuotas.some((cuota) => cuota.diasDeAtraso > 0))
+      hechos.push([t('workspace.inspector.facts.creditLateInterest'), t('calendar.loan.lateInterestNotItemized')]);
+  } else if (deuda.totalCuotas && deuda.cuotaActual)
     hechos.push([
       t('workspace.inspector.facts.creditCurrent'),
       t('workspace.inspector.facts.creditCurrentValue', { current: deuda.cuotaActual, total: deuda.totalCuotas }),
@@ -152,6 +231,6 @@ export function hechosDeCredito(
       }),
     ]);
   if (deuda.cuota !== null) hechos.push([t('workspace.inspector.facts.creditPayment'), money(deuda.cuota)]);
-  hechos.push([t('workspace.inspector.facts.creditOutstanding'), money(deuda.pendiente)]);
+  hechos.push([t('workspace.inspector.facts.creditOutstanding'), money(deuda.pendiente, deuda.moneda)]);
   return hechos;
 }

@@ -9,6 +9,7 @@
       @if (!f.nadaQueMostrar()) {
       <fin-selector-periodo
         data-tour="dashboard-periodo"
+        [etiquetasCompletas]="true"
         [conFlechas]="true"
         [seleccion]="f.seleccionDePeriodo()"
         (seleccionChange)="f.cambiarSeleccionDePeriodo($event)"

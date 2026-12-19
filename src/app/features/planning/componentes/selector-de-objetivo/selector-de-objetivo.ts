@@ -1,21 +1,32 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input, viewChild } from '@angular/core';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { I18nService } from '@core/i18n';
 import { VistasGuardadasComponent } from '@shared/vistas-guardadas';
 import { TiraDePestanasDirective } from '@ui/tira-de-pestanas';
+import { leerEstado } from '../../dominio/simulador-estado';
+import { leerFotos } from '../../dominio/historial-del-plan';
 import { PlanningFachada } from '../../planning.fachada';
 import { PlanMovilComponent } from '../plan-movil/plan-movil';
 
 @Component({
   selector: 'fin-selector-de-objetivo',
   imports: [PlanMovilComponent, HlmTabsImports, TiraDePestanasDirective, VistasGuardadasComponent],
+  styles: [
+    `
+      :host(.ultra-barra-plan) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(16rem, auto);
+        align-items: center;
+      }
+    `,
+  ],
   template: `
     <hlm-tabs [tab]="f.planningTab()" (tabActivated)="f.planningTab.set($any($event))">
       <hlm-tabs-list
         finTiraDePestanas
         data-tour="planificacion-pestanas"
         class="no-scrollbar w-full justify-start overflow-x-auto"
-        [class]="movil() ? 'h-auto gap-2 bg-transparent p-0.5' : ''"
+        [class]="movil() ? 'h-auto gap-2 bg-transparent p-0.5' : ultra() ? 'grid auto-cols-fr grid-flow-col gap-1' : ''"
         [attr.aria-label]="i18n.t('planning.tabsAriaLabel')"
       >
         @for (tab of f.visiblePlanningTabs(); track tab) {
@@ -25,7 +36,9 @@ import { PlanMovilComponent } from '../plan-movil/plan-movil';
             [class]="
               movil()
                 ? 'rounded-full border-border bg-card data-active:border-primary data-active:bg-accent data-active:text-primary data-active:shadow-none'
-                : ''
+                : ultra()
+                  ? 'min-w-0 w-full'
+                  : ''
             "
           >
             {{ f.tabLabel(tab) }}
@@ -41,11 +54,15 @@ import { PlanMovilComponent } from '../plan-movil/plan-movil';
         #vistas
         data-tour="planificacion-plan-guardado"
         [style.display]="movil() ? 'none' : null"
+        [class.min-w-0]="ultra()"
         [tipo]="f.tipoDePlan()"
-        [estado]="f.estado()"
+        [formulariosFlotantes]="ultra()"
+        [estado]="estadoUltrawide() ?? f.estado()"
+        [seleccionInicial]="planInicial()"
         [etiqueta]="i18n.t('planning.plans.label')"
         [vacia]="i18n.t('planning.plans.none')"
         (cargar)="f.restaurar($event.json)"
+        (estadoGuardado)="confirmarCierreGuardado($event)"
       />
       @if (movil()) {
         <fin-plan-movil [vistas]="vistas" />
@@ -54,10 +71,29 @@ import { PlanMovilComponent } from '../plan-movil/plan-movil';
       <p class="text-sm text-muted-foreground">{{ i18n.t('planning.noAccess') }}</p>
     }
   `,
-  host: { class: 'flex min-w-0 flex-col gap-3', 'data-slot': 'selector-de-objetivo' },
+  host: {
+    class: 'flex min-w-0 flex-col gap-3',
+    'data-slot': 'selector-de-objetivo',
+    '[class.ultra-barra-plan]': 'ultra()',
+  },
 })
 export class SelectorDeObjetivoComponent {
+  readonly ultra = input(false);
+  readonly planInicial = input<{ readonly id: string; readonly base: string | null }>();
+  private readonly vistas = viewChild(VistasGuardadasComponent);
+  estadoDelSelector(): { id: string; base: string | null } | undefined {
+    const vistas = this.vistas();
+    return vistas ? { id: vistas.seleccion(), base: vistas.guardado() } : undefined;
+  }
+  planPropioGuardado(): string {
+    const vistas = this.vistas();
+    return vistas?.esPropia() && !vistas.sinGuardar() ? vistas.seleccion() : '';
+  }
+  readonly estadoUltrawide = input<string | null>(null);
   protected readonly f = inject(PlanningFachada);
   protected readonly i18n = inject(I18nService);
   protected readonly movil = this.f.movil;
+  protected confirmarCierreGuardado(estado: string): void {
+    if (this.ultra()) this.f.fotosDelPlan.set(leerFotos(leerEstado(estado)?.fotosDelPlan));
+  }
 }

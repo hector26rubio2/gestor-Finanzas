@@ -78,6 +78,20 @@ describe('MontoInputDirective', () => {
   describe('idioma es', () => {
     beforeEach(() => montar('es-CO'));
 
+    it('no admite el signo menos ni convierte un monto negativo en abono positivo', () => {
+      const input = campo();
+      escribir(input, '200');
+      expect(tecla(input, '-')).toBe(true);
+      const antes = new InputEvent('beforeinput', { data: '\u2212', cancelable: true });
+      input.dispatchEvent(antes);
+      expect(antes.defaultPrevented).toBe(true);
+      expect(pegar(input, '-900')).toBe(true);
+      input.value = '-900';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      expect(input.value).toBe('200');
+      expect(fixture.componentInstance.valor()).toBe(200);
+    });
+
     it('es un campo de texto con teclado decimal', () => {
       expect(campo().type).toBe('text');
       expect(campo().inputMode).toBe('decimal');

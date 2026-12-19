@@ -2,23 +2,28 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import type { Account } from '@core/state';
 import { AccountsFachada } from '../../accounts.fachada';
-import { colorDeTarjeta } from '../tarjeta-credito-visual/tarjeta-credito-visual';
+import { colorDeCuentaEnUltra, colorDeTarjeta } from '../../dominio/apariencia-de-cuenta';
 
 const FONDO_DE_CUENTA = 'var(--hero-gradient)';
 
 @Component({
   selector: 'fin-cuenta-tarjeta',
-  host: { 'data-slot': 'tarjeta-de-cuenta', class: 'block min-w-0' },
+  host: { 'data-slot': 'tarjeta-de-cuenta', class: 'relative block min-w-0' },
   template: `
     <button
       type="button"
       class="relative flex h-48 w-full min-w-0 flex-col justify-between gap-2 overflow-hidden rounded-card p-4 text-start text-white shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      [class.pb-8]="conDetalle()"
+      data-slot="seleccionar-tarjeta"
       [style.background]="fondo()"
+      [attr.aria-pressed]="seleccionada()"
+      [class.ring-2]="seleccionada() === true"
+      [class.ring-ring]="seleccionada() === true"
       (click)="elegir.emit(cuenta())"
     >
       <span class="flex items-start justify-between gap-2">
         <span class="min-w-0 truncate text-xs font-bold tracking-widest uppercase opacity-90">{{
-          etiquetaDeTipo()
+          (conDetalle() && marca()) || etiquetaDeTipo()
         }}</span>
         <span class="shrink-0 rounded-full bg-black/35 px-2 py-0.5 text-xs font-semibold">{{ cuenta().currency }}</span>
       </span>
@@ -58,6 +63,17 @@ const FONDO_DE_CUENTA = 'var(--hero-gradient)';
         </span>
       }
     </button>
+    @if (conDetalle()) {
+      <button
+        type="button"
+        data-slot="ver-detalle-en-tarjeta"
+        class="absolute right-3 bottom-1.5 min-h-7 rounded-md bg-black/60 px-2 text-xs font-semibold text-white hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        [attr.aria-label]="i18n.t('table.rowDetail', { value: cuenta().name })"
+        (click)="verDetalle.emit(cuenta())"
+      >
+        {{ i18n.t('table.rowDetail.show') }}
+      </button>
+    }
   `,
 })
 export class TarjetaDeCuentaComponent {
@@ -65,10 +81,20 @@ export class TarjetaDeCuentaComponent {
   private readonly fachada = inject(AccountsFachada);
   readonly cuenta = input.required<Account>();
   readonly posicion = input(0);
+  readonly seleccionada = input<boolean | null>(null);
   readonly elegir = output<Account>();
+  readonly conDetalle = input(false);
+  readonly verDetalle = output<Account>();
   protected readonly esCredito = computed(() => this.cuenta().type === 'credit');
+  protected readonly marca = computed(() => {
+    const nombre = this.cuenta().name;
+    if (/\bvisa\b/i.test(nombre)) return 'Visa';
+    if (/\bmaster\s?card\b/i.test(nombre)) return 'Mastercard';
+    return null;
+  });
   protected readonly fondo = computed(() => {
     const cuenta = this.cuenta();
+    if (this.conDetalle()) return colorDeCuentaEnUltra(cuenta);
     return this.esCredito() ? colorDeTarjeta(cuenta, this.posicion()) : (cuenta.color ?? FONDO_DE_CUENTA);
   });
   protected readonly etiquetaDeTipo = computed(() =>

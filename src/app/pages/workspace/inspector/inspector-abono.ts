@@ -4,12 +4,12 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { IconComponent } from '@ui/icon';
 import { MontoInputDirective } from '@ui/monto-input';
-import { UiSelectComponent } from '@ui/select';
+import { UiSelectOrCreateComponent } from '@ui/select-or-create';
 import { InspectorFachada } from './inspector.fachada';
 
 @Component({
   selector: 'app-inspector-abono',
-  imports: [FormsModule, HlmButton, HlmInput, IconComponent, MontoInputDirective, UiSelectComponent],
+  imports: [FormsModule, HlmButton, HlmInput, IconComponent, MontoInputDirective, UiSelectOrCreateComponent],
   host: { class: 'contents' },
   templateUrl: './inspector-abono.html',
 })

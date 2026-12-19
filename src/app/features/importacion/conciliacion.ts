@@ -4,7 +4,7 @@ type Nodo = Plan['grafo']['nodos'][number];
 type Movimiento = Plan['detalles'][number]['movimientos'][number];
 
 // Los importes llegan como decimales de .NET. Conservar la escala sin pasar por coma flotante.
-function sumar(importes: string[]): string {
+export function sumar(importes: string[]): string {
   const escala = importes.reduce((max, v) => Math.max(max, v.split('.')[1]?.length ?? 0), 0);
   const total = importes.reduce((suma, valor) => {
     const [entero, fraccion = ''] = valor.split('.');

@@ -1,6 +1,27 @@
-@if (f.personPurchases(); as compras) {
+@if (f.personPurchases(); as compras) { @if (colapsable()) {
+<details class="group min-w-0 rounded-card border border-border bg-card" data-slot="compras-compartidas-ultra">
+  <summary
+    class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-3 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+  >
+    <span>{{ f.i18n.t('workspace.person.purchases.title') }}</span>
+    <span class="flex shrink-0 items-center gap-2 text-xs text-muted-foreground tabular-nums">
+      {{ compras.length }}
+      <span aria-hidden="true" class="text-base transition-transform group-open:rotate-90 motion-reduce:transition-none"
+        >›</span
+      >
+    </span>
+  </summary>
+  <div class="grid gap-2 border-t border-border px-3 pt-2 pb-3">
+    <ng-container [ngTemplateOutlet]="detalleCompras" />
+  </div>
+</details>
+} @else {
 <section class="grid gap-2" [attr.aria-label]="f.i18n.t('workspace.person.purchases.title')">
   <h3>{{ f.i18n.t('workspace.person.purchases.title') }}</h3>
+  <ng-container [ngTemplateOutlet]="detalleCompras" />
+</section>
+}
+<ng-template #detalleCompras>
   @for (compra of compras; track compra.id) {
   <div class="flex items-baseline justify-between gap-3 border-b border-border py-2 text-sm">
     <span class="min-w-0"
@@ -17,10 +38,31 @@
   } @empty {
   <p class="text-xs text-muted-foreground">{{ f.i18n.t('workspace.person.purchases.empty') }}</p>
   }
-</section>
-} @if (f.personSettlements(); as liquidaciones) {
+</ng-template>
+} @if (f.personSettlements(); as liquidaciones) { @if (colapsable()) {
+<details class="group min-w-0 rounded-card border border-border bg-card" data-slot="liquidaciones-ultra">
+  <summary
+    class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-3 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+  >
+    <span>{{ f.i18n.t('workspace.person.settlements.title') }}</span>
+    <span class="flex shrink-0 items-center gap-2 text-xs text-muted-foreground tabular-nums">
+      {{ liquidaciones.length }}
+      <span aria-hidden="true" class="text-base transition-transform group-open:rotate-90 motion-reduce:transition-none"
+        >›</span
+      >
+    </span>
+  </summary>
+  <div class="grid gap-2 border-t border-border px-3 pt-2 pb-3">
+    <ng-container [ngTemplateOutlet]="detalleLiquidaciones" />
+  </div>
+</details>
+} @else {
 <section class="grid gap-2" [attr.aria-label]="f.i18n.t('workspace.person.settlements.title')">
   <h3>{{ f.i18n.t('workspace.person.settlements.title') }}</h3>
+  <ng-container [ngTemplateOutlet]="detalleLiquidaciones" />
+</section>
+}
+<ng-template #detalleLiquidaciones>
   @for (liquidacion of liquidaciones; track liquidacion.id) {
   <div class="flex items-baseline justify-between gap-3 border-b border-border py-2 text-sm">
     <span class="min-w-0"
@@ -37,5 +79,5 @@
   } @empty {
   <p class="text-xs text-muted-foreground">{{ f.i18n.t('workspace.person.settlements.empty') }}</p>
   }
-</section>
+</ng-template>
 }

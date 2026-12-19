@@ -2,6 +2,15 @@ import { WritableSignal } from '@angular/core';
 import type { EscenarioGuardado, MedidaDeComparacion, VistaDeGrafica } from '@shared/proyecciones';
 import type { AjusteDeLinea, CambioDeFlujo, Deuda, OrdenDeAbono } from '@shared/proyecciones';
 
+import {
+  leerBorradorDelReparto,
+  leerMetasDelReparto,
+  type BorradorDelReparto,
+  type MetaDeReparto,
+} from './bolsa-mensual';
+
+import { leerFotos, type FotoDelPlan } from './historial-del-plan';
+
 export type AjusteDeDeuda = Partial<Pick<Deuda, 'saldo' | 'tasaMensual' | 'cuotas'>>;
 
 export type EventoDelEscenario =
@@ -10,6 +19,7 @@ export type EventoDelEscenario =
       readonly id: string;
       readonly deudaId: string;
       readonly mes: number;
+      readonly mesCalendario?: string;
       readonly monto: number;
     }
   | {
@@ -17,11 +27,15 @@ export type EventoDelEscenario =
       readonly id: string;
       readonly deudaId: string;
       readonly mes: number;
+      readonly mesCalendario?: string;
       readonly tasaMensual: number;
     };
 
 export interface EstadoGuardado {
   readonly version: number;
+  readonly fotosDelPlan?: readonly FotoDelPlan[];
+  readonly reparto?: BorradorDelReparto;
+  readonly metasReparto?: readonly MetaDeReparto[];
   readonly recorte?: number;
   readonly ajustesDeLinea?: Readonly<Record<string, AjusteDeLinea>>;
   readonly recurrentesQuitados?: readonly string[];
@@ -33,9 +47,11 @@ export interface EstadoGuardado {
   readonly excluidas?: readonly string[];
   readonly hipoteticas?: readonly Deuda[];
   readonly abonoMensual?: number;
+  readonly modoDeDeudas?: 'monto' | 'fecha';
   readonly orden?: OrdenDeAbono;
   readonly eventos?: readonly EventoDelEscenario[];
   readonly fechaSinDeudas?: string;
+  readonly inicioDePropuesta?: string;
   readonly compra?: { monto: number; nombre: string; cuotas: number; tasa: number; mes: number };
   readonly meta?: { monto: number; fecha: string; ahorroInicial?: number };
   readonly inversion?: { inicial: number; aporte: number; tasa: number; fecha: string };
@@ -43,6 +59,9 @@ export interface EstadoGuardado {
 
 export interface SenalesDelSimulador {
   readonly recorte: WritableSignal<number>;
+  readonly fotosDelPlan: WritableSignal<FotoDelPlan[]>;
+  readonly borradorReparto: WritableSignal<BorradorDelReparto>;
+  readonly metasReparto: WritableSignal<MetaDeReparto[]>;
   readonly ajustesDeLinea: WritableSignal<Readonly<Record<string, AjusteDeLinea>>>;
   readonly recurrentesQuitados: WritableSignal<ReadonlySet<string>>;
   readonly cambiosDeFlujo: WritableSignal<readonly CambioDeFlujo[]>;
@@ -53,9 +72,11 @@ export interface SenalesDelSimulador {
   readonly excluidas: WritableSignal<ReadonlySet<string>>;
   readonly hipoteticas: WritableSignal<readonly Deuda[]>;
   readonly abonoMensual: WritableSignal<number>;
+  readonly modoDeDeudas?: WritableSignal<'monto' | 'fecha'>;
   readonly orden: WritableSignal<OrdenDeAbono>;
   readonly eventos: WritableSignal<readonly EventoDelEscenario[]>;
   readonly fechaSinDeudas: WritableSignal<string>;
+  readonly inicioDePropuesta?: WritableSignal<string>;
   readonly compraMonto: WritableSignal<number>;
   readonly compraNombre: WritableSignal<string>;
   readonly compraCuotas: WritableSignal<number>;
@@ -73,6 +94,9 @@ export interface SenalesDelSimulador {
 export function serializarEstado(s: SenalesDelSimulador): string {
   return JSON.stringify({
     version: 1,
+    fotosDelPlan: s.fotosDelPlan(),
+    reparto: s.borradorReparto(),
+    metasReparto: s.metasReparto(),
     recorte: s.recorte(),
     ajustesDeLinea: s.ajustesDeLinea(),
     recurrentesQuitados: [...s.recurrentesQuitados()],
@@ -84,9 +108,11 @@ export function serializarEstado(s: SenalesDelSimulador): string {
     excluidas: [...s.excluidas()],
     hipoteticas: s.hipoteticas(),
     abonoMensual: s.abonoMensual(),
+    modoDeDeudas: s.modoDeDeudas?.(),
     orden: s.orden(),
     eventos: s.eventos(),
     fechaSinDeudas: s.fechaSinDeudas(),
+    inicioDePropuesta: s.inicioDePropuesta?.(),
     compra: {
       monto: s.compraMonto(),
       nombre: s.compraNombre(),
@@ -116,6 +142,9 @@ export function leerEstado(json: string | null): EstadoGuardado | null {
 
 export function aplicarEstado(s: SenalesDelSimulador, guardado: EstadoGuardado): void {
   s.recorte.set(guardado.recorte ?? 0);
+  s.fotosDelPlan.set(leerFotos(guardado.fotosDelPlan));
+  s.borradorReparto.set(leerBorradorDelReparto(guardado.reparto));
+  s.metasReparto.set(leerMetasDelReparto(guardado.metasReparto));
   s.ajustesDeLinea.set(guardado.ajustesDeLinea ?? {});
   s.recurrentesQuitados.set(new Set(guardado.recurrentesQuitados ?? []));
   s.cambiosDeFlujo.set(guardado.cambiosDeFlujo ?? []);
@@ -125,9 +154,16 @@ export function aplicarEstado(s: SenalesDelSimulador, guardado: EstadoGuardado):
   s.ajustes.set(guardado.ajustes ?? {});
   s.excluidas.set(new Set(guardado.excluidas ?? []));
   s.hipoteticas.set(guardado.hipoteticas ?? []);
-  s.abonoMensual.set(guardado.abonoMensual ?? 0);
+  const abono = guardado.abonoMensual ?? 0;
+  s.abonoMensual.set(Number.isFinite(abono) ? Math.max(0, abono) : 0);
+  s.modoDeDeudas?.set(guardado.modoDeDeudas === 'fecha' ? 'fecha' : 'monto');
   s.orden.set(guardado.orden ?? 'tasa');
   s.eventos.set(guardado.eventos ?? []);
+  s.inicioDePropuesta?.set(
+    typeof guardado.inicioDePropuesta === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(guardado.inicioDePropuesta)
+      ? guardado.inicioDePropuesta
+      : '',
+  );
   if (guardado.fechaSinDeudas) s.fechaSinDeudas.set(guardado.fechaSinDeudas);
   if (guardado.compra) {
     s.compraMonto.set(guardado.compra.monto);

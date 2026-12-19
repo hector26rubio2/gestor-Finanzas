@@ -2,6 +2,8 @@ import { signal, type Provider } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { P } from '@core/modelo';
+import { CARD_BUCKET } from '@core/api/card-buckets';
+import { FEATURES } from '@core/state';
 import type { Account } from '@core/state';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
@@ -18,16 +20,29 @@ const AHORROS: Account = {
   openingBalance: 500_000,
 };
 
-async function abrir(tamano: TamanoDePantalla, cuenta: Account = AHORROS, tipo: 'account' | 'card' = 'account') {
+async function abrir(
+  tamano: TamanoDePantalla,
+  cuenta: Account = AHORROS,
+  tipo: 'account' | 'card' = 'account',
+  permisos: string[] = [],
+) {
   const montado = pruebaRender(InspectorComponent, {
-    session: sesionDe().conCapacidad(P.cuentas.ver, P.movimientos.ver, P.cuentas.editar, P.cuentas.deshabilitar),
+    session: sesionDe().conCapacidad(
+      P.cuentas.ver,
+      P.movimientos.ver,
+      P.cuentas.editar,
+      P.cuentas.deshabilitar,
+      ...permisos,
+    ),
     data: datosDe({ accounts: [cuenta] }),
     providers: [
+      { provide: FEATURES, useValue: { enabled: (feature: string) => feature === 'movements.cashAdvance' } },
       provideRouter([{ path: '**', children: [] }]) as unknown as Provider,
       { provide: Pantalla, useValue: { tamano: signal(tamano), dispositivo: signal(dispositivoDe(tamano)) } },
     ],
     transport: new TransportFalso(),
   });
+  if (tamano === 'ultra') montado.fixture.componentRef.setInput('cuentaEnUltra', true);
   montado.store.inspector.set({ type: tipo, id: cuenta.id });
   montado.cambios();
   await montado.estable();
@@ -42,6 +57,36 @@ const ocurrencias = (texto: string, buscado: string) => texto.split(buscado).len
 describe('detalle de cuenta rediseñado', () => {
   afterEach(() => {
     document.body.querySelectorAll('.cdk-overlay-container *').forEach((nodo) => nodo.remove());
+  });
+
+  it('en ultrawide preselecciona cuenta y operación sin registrar el movimiento', async () => {
+    const boton = (nombre: string) =>
+      [...hoja()!.querySelectorAll<HTMLButtonElement>('footer button')].find((el) => el.textContent?.trim() === nombre);
+
+    const ahorros = await abrir('ultra', AHORROS, 'account', [P.movimientos.crear, P.movimientos.avances.crear]);
+    expect(boton('Avance de tarjeta')).toBeUndefined();
+    expect(boton('Compra de cartera')).toBeUndefined();
+    boton('Registrar compra')!.click();
+    expect(ahorros.store.form()).toEqual({ kind: 'expense', operationType: 'normal', accountId: 'ahorros' });
+    ahorros.fixture.destroy();
+
+    const tarjeta = await abrir('ultra', { ...AHORROS, id: 'tarjeta', type: 'credit' }, 'card', [
+      P.movimientos.crear,
+      P.movimientos.avances.crear,
+    ]);
+    const peticionesPrevias = tarjeta.transport.peticiones.length;
+    boton('Registrar compra')!.click();
+    expect(tarjeta.store.form()).toEqual({ kind: 'expense', operationType: 'normal', accountId: 'tarjeta' });
+    boton('Avance de tarjeta')!.click();
+    expect(tarjeta.store.form()).toEqual({ kind: 'expense', operationType: 'advance', accountId: 'tarjeta' });
+    boton('Compra de cartera')!.click();
+    expect(tarjeta.store.form()).toEqual({
+      kind: 'expense',
+      operationType: 'normal',
+      accountId: 'tarjeta',
+      cardBucket: CARD_BUCKET.balanceTransfer,
+    });
+    expect(tarjeta.transport.peticiones).toHaveLength(peticionesPrevias);
   });
 
   it('en compacto el inspector sube como hoja inferior', async () => {
@@ -125,5 +170,57 @@ describe('detalle de cuenta rediseñado', () => {
   it('en móvil los movimientos recientes usan la fila compacta con icono', async () => {
     await abrir('compacto');
     expect(hoja()!.querySelector('[data-slot="movimientos-recientes"] fin-movimientos-compactos')).not.toBeNull();
+  });
+
+  it('en ultra muestra el banco vinculado, la tasa mensual y la prioridad plegada', async () => {
+    const { store, cambios } = await abrir(
+      'ultra',
+      {
+        ...AHORROS,
+        id: 'visa',
+        name: 'Visa Prueba',
+        type: 'credit',
+        limit: 1_000_000,
+        annualRate: 26.8242,
+        cutDay: 17,
+        dueDay: 5,
+        issuerId: 'emisor',
+      },
+      'card',
+    );
+    const emisor = () => hoja()?.querySelector('[data-slot="entidad-emisora-en-detalle"]')?.textContent?.trim();
+    expect(emisor()).toMatch(/^[—-]$/);
+    store.data.update((datos) => ({
+      ...datos,
+      people: [...datos.people, { id: 'emisor', name: 'Banco Prueba', kind: 'institution', owed: 0, owing: 0 }],
+    }));
+    cambios();
+    expect(emisor()).toBe('Banco Prueba');
+    expect(hoja()?.querySelector('[data-slot="tasa-mensual-en-detalle"]')?.textContent).toMatch(/2\s*%/);
+    expect(
+      hoja()?.querySelector('[data-slot="saldo-panel-cuenta"] fin-bank-card [data-slot="moneda"]')?.textContent?.trim(),
+    ).toBe('COP');
+    expect(hoja()?.querySelector('[data-slot="fecha-estimada-de-corte"]')?.textContent).toMatch(/\b17\b/);
+    expect(hoja()?.querySelector('[data-slot="fecha-limite-extracto"]')?.textContent).toMatch(/\b5\b/);
+    const prioridad = hoja()?.querySelector<HTMLButtonElement>('[data-slot="prioridad-de-abono-en-detalle"]');
+    expect(prioridad).toBeTruthy();
+    expect(document.body.querySelector('[data-slot="popover-prioridad-abono"]')).toBeNull();
+    prioridad!.click();
+    cambios();
+    expect(document.body.querySelectorAll('[data-slot="popover-prioridad-abono"] li').length).toBeGreaterThan(0);
+  });
+  it('una tarjeta bimoneda abre dos desgloses independientes en ultrawide', async () => {
+    const { cambios } = await abrir(
+      'ultra',
+      { ...AHORROS, id: 'visa-dual', type: 'credit', dualCurrency: true },
+      'card',
+    );
+    const botones = [...hoja()!.querySelectorAll<HTMLButtonElement>('[data-slot="ver-desglose-extracto"]')];
+    expect(botones.map((boton) => boton.textContent?.trim())).toEqual(['Desglose en pesos', 'Desglose en dólares']);
+    botones[1].click();
+    cambios();
+    const pop = document.body.querySelector('[data-slot="desglose-extracto-estimado"]');
+    expect(pop?.getAttribute('aria-label')).toBe('Desglose en dólares');
+    expect(pop?.textContent).toContain('USD');
   });
 });

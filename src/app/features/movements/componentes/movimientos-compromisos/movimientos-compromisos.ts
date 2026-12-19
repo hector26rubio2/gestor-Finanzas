@@ -39,6 +39,7 @@ import { MovementsFachada } from '../../movements.fachada';
           </h2>
           <fin-compromisos-lista
             variante="chips"
+            [conFlechas]="f.dispositivo() === 'ultra'"
             [items]="f.compromisosPendientes()"
             [etiqueta]="f.i18n.t('compromisos.movimientos.titulo')"
             (abrir)="f.abrirCompromiso($event.compromiso)"

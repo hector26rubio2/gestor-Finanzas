@@ -161,8 +161,7 @@ test('Carga histórica y CSV de Movimientos por fecha, cuenta y categoría', asy
       const original = estado();
       await subir(doc);
       await expect(page.getByText(/Esta carga ya se aplicó/)).toBeVisible();
-      await aplicar();
-      await expect(resumen.locator('strong[role=status]')).toContainText('0 creados');
+      await expect(confirmar).toHaveCount(0);
       expect(estado()).toEqual(original);
     });
     await test.step('Archivo con una fila válida y otra inválida: rechazo atómico', async () => {

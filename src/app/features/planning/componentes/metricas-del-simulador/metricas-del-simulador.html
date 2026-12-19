@@ -1,9 +1,10 @@
-@if (!f.movil() && conBarra()) {
+@if (!f.movil() && conBarra() && (metricasVerificadas() === null || instantaneaDeDeuda())) {
 <section
   class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] items-end gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5"
   data-tour="planificacion-escenarios"
   [attr.aria-label]="i18n.t('planning.sim.toolbar')"
 >
+  @if (metricasVerificadas() === null) {
   <fin-field data-tour="planificacion-vista" [label]="i18n.t('planning.sim.view.label')">
     <fin-select
       class="w-full"
@@ -22,6 +23,7 @@
       [ariaLabel]="i18n.t('planning.sim.compare.measure')"
     />
   </fin-field>
+  }
   <fin-field data-tour="planificacion-nombre-escenario" [label]="i18n.t('planning.sim.compare.name')">
     <input
       hlmInput
@@ -36,12 +38,13 @@
     hlmBtn
     variant="outline"
     type="button"
-    (click)="f.guardarEscenarioConNombre()"
+    (click)="f.guardarEscenarioConNombre(instantaneaDeDeuda() ?? undefined)"
   >
     {{ i18n.t('planning.sim.compare.save') }}
   </button>
   <div class="col-span-full flex flex-wrap gap-1.5 empty:hidden">
-    @for (guardado of f.escenariosGuardados(); track guardado.id) {
+    @for (guardado of f.escenariosGuardados(); track guardado.id) { @if (metricasVerificadas() === null ||
+    guardado.mesesDeProyeccion) {
     <span class="inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-xs">
       {{ guardado.nombre }}
       <button
@@ -56,7 +59,7 @@
         ×
       </button>
     </span>
-    }
+    } }
   </div>
 </section>
 }
@@ -67,7 +70,7 @@
     data-tour="planificacion-resultados"
     [attr.aria-label]="i18n.t('planning.comparisonAriaLabel')"
   >
-    @for (metrica of f.metricas(); track metrica.label) {
+    @for (metrica of (metricasVerificadas() ?? f.metricas()); track metrica.label) {
     <article
       class="grid min-w-0 content-start gap-1 border border-border bg-card p-3.5"
       [class]="f.movil() ? 'rounded-card' : 'rounded-lg'"

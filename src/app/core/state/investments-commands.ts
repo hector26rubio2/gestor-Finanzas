@@ -17,6 +17,7 @@ export interface OperacionDeInversion {
   quantity?: number;
   unitPrice?: number;
   description?: string;
+  idempotencyKey?: string;
 }
 
 export interface ValorizacionDeInversion {
@@ -39,7 +40,11 @@ export class InvestmentsCommands {
     name: string,
     instrumentType: string,
     currency: string,
-    detalles: { risk: number; symbol: string; institution: string } = { risk: 2, symbol: '', institution: '' },
+    detalles: { risk: number; symbol: string; institution: string; institutionId?: string } = {
+      risk: 2,
+      symbol: '',
+      institution: '',
+    },
   ) {
     const symbol = detalles.symbol.trim();
     const institution = detalles.institution.trim();
@@ -51,6 +56,7 @@ export class InvestmentsCommands {
         risk: detalles.risk,
         symbol: symbol || null,
         institution: institution || null,
+        ...(detalles.institutionId ? { institutionId: detalles.institutionId } : {}),
       }),
     );
     this.store.data.update((data) => ({
@@ -63,7 +69,8 @@ export class InvestmentsCommands {
           type: created.instrumentType,
           cost: parseMoney(created.costBasis),
           value: parseMoney(created.marketValue ?? created.costBasis),
-          institution: institution || undefined,
+          institution: created.institution ?? (institution || undefined),
+          ...(created.institutionId ? { institutionId: created.institutionId } : {}),
           symbol: symbol || undefined,
           currency,
           units: 0,
@@ -78,7 +85,10 @@ export class InvestmentsCommands {
     this.store.toast.set(this.i18n.t('toast.investment.created', { name }));
   }
 
-  async updateInvestment(id: string, changes: { name: string; instrumentType: string; risk: number; symbol: string }) {
+  async updateInvestment(
+    id: string,
+    changes: { name: string; instrumentType: string; risk: number; symbol: string; institutionId?: string | null },
+  ) {
     const name = changes.name.trim();
     if (!name) throw new Error(this.i18n.t('form.management.error.nameRequired'));
     if (!this.store.data().investments.some((investment) => investment.id === id))
@@ -86,13 +96,18 @@ export class InvestmentsCommands {
     const remota = (await firstValueFrom(this.client.investments())).find((investment) => investment.id === id);
     if (!remota) throw new Error(this.i18n.t('form.error.notFound'));
     const symbol = changes.symbol.trim();
-    await firstValueFrom(
+    const actualizada = await firstValueFrom(
       this.client.updateInvestment(id, {
         name,
         instrumentType: changes.instrumentType,
         risk: changes.risk,
         symbol: symbol || null,
         isActive: remota.isActive,
+        ...(changes.institutionId === undefined
+          ? {}
+          : {
+              institutionId: changes.institutionId,
+            }),
       }),
     );
 
@@ -105,6 +120,12 @@ export class InvestmentsCommands {
               name,
               type: changes.instrumentType,
               risk: RIESGOS[changes.risk],
+              ...(changes.institutionId === undefined
+                ? {}
+                : {
+                    institutionId: actualizada.institutionId ?? undefined,
+                    institution: actualizada.institution ?? undefined,
+                  }),
               symbol: symbol || undefined,
             }
           : investment,
@@ -114,9 +135,9 @@ export class InvestmentsCommands {
     this.store.toast.set(this.i18n.t('toast.investment.updated', { name }));
   }
 
-  async registerInvestmentOperation(id: string, input: OperacionDeInversion) {
+  async registerInvestmentOperation(id: string, input: OperacionDeInversion): Promise<string | null | void> {
     const dinero = (valor: number) => ({ amount: String(valor), currency: input.currency });
-    await firstValueFrom(
+    const operacion = await firstValueFrom(
       this.client.registerInvestmentOperation(id, {
         type: input.type,
         date: input.date,
@@ -125,11 +146,13 @@ export class InvestmentsCommands {
         ...(input.quantity !== undefined ? { quantity: String(input.quantity) } : {}),
         ...(input.unitPrice !== undefined ? { unitPrice: dinero(input.unitPrice) } : {}),
         ...(input.description?.trim() ? { description: input.description.trim() } : {}),
+        ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
       }),
     );
     this.store.invalidarListadoDeMovimientos();
     this.store.form.set(null);
     this.store.toast.set(this.i18n.t('toast.investment.operationRegistered'));
+    return operacion?.movement ?? null;
   }
 
   async addInvestmentValuation(id: string, input: ValorizacionDeInversion) {

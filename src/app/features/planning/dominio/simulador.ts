@@ -7,6 +7,9 @@ import { crearMovimientosDelPeriodo } from '@shared/historia';
 import { I18nService } from '@core/i18n';
 import { addDaysToIso, addMonthsToIso, sumBy } from '@core/utils';
 import { cuotaFija, enPorcentaje } from '@core/utils/tasas';
+import { borradorInicialDelReparto, metasInicialesDelReparto } from './bolsa-mensual';
+import { abonoParaFecha, plazoDelObjetivo } from './objetivo-de-deudas';
+import type { FotoDelPlan } from './historial-del-plan';
 import { FuentesDelSimulador } from './simulador-fuentes';
 import { AjusteDeDeuda, EventoDelEscenario, aplicarEstado, leerEstado, serializarEstado } from './simulador-estado';
 import {
@@ -64,11 +67,13 @@ export class SimuladorDePlanificacion {
   }));
   private readonly delPeriodo = crearMovimientosDelPeriodo(this.rangoMedido);
   readonly cargandoMovimientos = this.delPeriodo.cargando;
+  readonly movimientosMedidos = this.delPeriodo.movimientos;
   readonly flujoMedido = computed(() => flujoPromedio(this.delPeriodo.movimientos(), this.hoy()));
   private readonly fuentes = new FuentesDelSimulador();
   readonly obligaciones = this.fuentes.obligaciones;
   readonly movimientosDeTarjetas = this.fuentes.movimientosDeTarjetas;
   readonly recurrentesApi = this.fuentes.recurrentesApi;
+  readonly movimientosNativosDeTarjetas = this.fuentes.movimientosNativosDeTarjetas;
   readonly recorte = signal(0);
   readonly categorias = computed(() => [
     ...lineasPorCategoria(this.delPeriodo.movimientos(), this.hoy()),
@@ -109,8 +114,48 @@ export class SimuladorDePlanificacion {
   readonly excluidas = signal<ReadonlySet<string>>(new Set());
   readonly hipoteticas = signal<readonly Deuda[]>([]);
   readonly abonoMensual = signal(0);
+  readonly inicioDePropuesta = signal('');
+  readonly mesInicialDePropuesta = computed(() => {
+    const actual = this.hoy().slice(0, 7);
+    const elegido = this.inicioDePropuesta();
+    return elegido && elegido > actual ? elegido : actual;
+  });
+  readonly desfaseDePropuesta = computed(() => {
+    const [anio, mes] = this.mesInicialDePropuesta().split('-').map(Number);
+    const [actual, numero] = this.hoy().split('-').map(Number);
+    return Math.max(0, (anio - actual) * 12 + mes - numero);
+  });
+  readonly modoDeDeudas = signal<'monto' | 'fecha'>('monto');
+  readonly limiteObjetivoDeudas = computed(() => addMonthsToIso(this.hoy(), 359));
+  readonly plazoDelObjetivo = computed(() => plazoDelObjetivo(this.hoy(), this.fechaSinDeudas()));
+  readonly abonoObjetivo = computed(() => {
+    if (this.modoDeDeudas() !== 'fecha') return null;
+    const plazo = this.plazoDelObjetivo();
+    return plazo === null
+      ? null
+      : abonoParaFecha(this.deudasDelEscenario(), plazo, this.orden(), this.eventosVigentes());
+  });
+  readonly abonoAplicado = computed(() =>
+    this.modoDeDeudas() === 'fecha' ? (this.abonoObjetivo() ?? 0) : this.abonoMensual(),
+  );
   readonly orden = signal<OrdenDeAbono>('tasa');
   readonly eventos = signal<readonly EventoDelEscenario[]>([]);
+  readonly eventosVigentes = computed(() => {
+    const hoy = this.hoy().slice(0, 7);
+    return this.eventos().flatMap((evento) => {
+      if (!evento.mesCalendario) return [evento];
+      if (
+        !/^\d{4}-(0[1-9]|1[0-2])$/.test(evento.mesCalendario) ||
+        evento.mesCalendario < hoy ||
+        evento.mesCalendario < this.mesInicialDePropuesta()
+      )
+        return [];
+      const [anio, mes] = evento.mesCalendario.split('-').map(Number);
+      const [actual, numero] = hoy.split('-').map(Number);
+      const distancia = (anio - actual) * 12 + mes - numero;
+      return distancia <= 359 ? [{ ...evento, mes: distancia }] : [];
+    });
+  });
   readonly fechaSinDeudas = linkedSignal(() => addMonthsToIso(this.hoy(), 24));
 
   readonly compraMonto = signal(0);
@@ -127,7 +172,7 @@ export class SimuladorDePlanificacion {
     this.store.data().investments.filter((i) => i.currency === this.store.baseCurrency()),
   );
   readonly valorInvertido = computed(() => sumBy(this.inversionesBase(), (i) => i.value));
-  readonly inversionInicial = linkedSignal(() => this.valorInvertido());
+  readonly inversionInicial = signal(0);
   readonly inversionAporte = signal(0);
   readonly inversionTasa = linkedSignal(() => tasaPromedioDeInversiones(this.inversionesBase(), RENDIMIENTO_SUPUESTO));
   readonly inversionFecha = linkedSignal(() => addMonthsToIso(this.hoy(), 60));
@@ -152,7 +197,7 @@ export class SimuladorDePlanificacion {
           saldo: this.compraMonto(),
           tasaMensual: this.compraTasa(),
           cuotas: Math.max(1, this.compraCuotas()),
-          desdeMes: Math.max(0, this.compraMes()),
+          desdeMes: Math.max(this.desfaseDePropuesta(), this.compraMes()),
         }
       : null,
   );
@@ -172,7 +217,7 @@ export class SimuladorDePlanificacion {
       this.meses(),
     ),
   );
-  private readonly flujoMensualSinCambios = computed(() => flujoPorMes(this.categorias(), {}, [], [], this.meses()));
+  readonly flujoDeReferencia = computed(() => flujoPorMes(this.categorias(), {}, [], [], this.meses()));
 
   private readonly flujo = computed(() => ({
     ingresoMensual: this.flujoMensual().ingreso[0] ?? 0,
@@ -185,10 +230,10 @@ export class SimuladorDePlanificacion {
   }));
 
   private readonly flujoSinCambios = computed(() => ({
-    ingresoMensual: this.flujoMensualSinCambios().ingreso[0] ?? 0,
-    gastoMensual: this.flujoMensualSinCambios().gasto[0] ?? 0,
-    ingresoPorMes: this.flujoMensualSinCambios().ingreso,
-    gastoPorMes: this.flujoMensualSinCambios().gasto,
+    ingresoMensual: this.flujoDeReferencia().ingreso[0] ?? 0,
+    gastoMensual: this.flujoDeReferencia().gasto[0] ?? 0,
+    ingresoPorMes: this.flujoDeReferencia().ingreso,
+    gastoPorMes: this.flujoDeReferencia().gasto,
     recorteDeGasto: 0,
     metaDeAhorro: this.metaMonto(),
     ahorroInicial: this.metaAhorroInicial(),
@@ -199,7 +244,13 @@ export class SimuladorDePlanificacion {
   readonly mesesDeInversion = computed(() => Math.min(600, mesesHasta(this.hoy(), this.inversionFecha())));
 
   readonly pestana = signal<PestanaDelPlan>('Deudas');
-  readonly meses = computed(() => horizonteDelPlan(this.pestana(), this.deudasDelEscenario(), this.mesesAlaMeta()));
+  readonly meses = computed(() =>
+    Math.max(
+      horizonteDelPlan(this.pestana(), this.deudasDelEscenario(), this.mesesAlaMeta()),
+      this.modoDeDeudas() === 'fecha' ? (this.plazoDelObjetivo() ?? 0) : 0,
+      ...this.eventosVigentes().map((e) => e.mes + 1),
+    ),
+  );
 
   readonly etiquetas = computed(() => this.etiquetasDesdeHoy(this.meses()));
   readonly etiquetasDeInversion = computed(() => this.etiquetasDesdeHoy(this.mesesDeInversion() + 1));
@@ -209,13 +260,13 @@ export class SimuladorDePlanificacion {
       this.deudasDelEscenario(),
       this.flujo(),
       this.meses(),
-      this.abonoMensual(),
+      this.abonoAplicado(),
       this.orden(),
-      this.eventos(),
+      this.eventosVigentes(),
     ),
   );
 
-  readonly palancas = computed<Palanca[]>(() => [...this.eventos(), ...this.planDeAbono()]);
+  readonly palancas = computed<Palanca[]>(() => [...this.eventosVigentes(), ...this.planDeAbono()]);
 
   readonly base = computed<Proyeccion>(() => proyectar(this.deudasDeHoy(), [], this.flujoSinCambios(), this.meses()));
   readonly escenario = computed<Proyeccion>(() =>
@@ -272,7 +323,19 @@ export class SimuladorDePlanificacion {
     });
   }
 
-  agregarDeuda(): void {
+  agregarDeuda(datos?: Pick<Deuda, 'nombre' | 'saldo' | 'tasaMensual' | 'cuotas'>): void {
+    if (
+      datos &&
+      (!datos.nombre.trim() ||
+        !Number.isFinite(datos.saldo) ||
+        datos.saldo <= 0 ||
+        !Number.isFinite(datos.tasaMensual) ||
+        datos.tasaMensual < 0 ||
+        !Number.isInteger(datos.cuotas) ||
+        datos.cuotas < 1 ||
+        datos.cuotas > 360)
+    )
+      return;
     const numero = this.hipoteticas().length + 1;
     this.hipoteticas.update((lista) => [
       ...lista,
@@ -283,6 +346,7 @@ export class SimuladorDePlanificacion {
         saldo: 1_000_000,
         tasaMensual: TASA_MENSUAL_SUPUESTA_TARJETA,
         cuotas: CUOTAS_SUPUESTAS,
+        ...(datos ? { ...datos, nombre: datos.nombre.trim().slice(0, 100) } : {}),
       },
     ]);
   }
@@ -296,24 +360,37 @@ export class SimuladorDePlanificacion {
     this.eventos.update((lista) => lista.filter((e) => e.deudaId !== id));
   }
 
-  agregarEvento(tipo: EventoDelEscenario['tipo']): void {
+  agregarEvento(tipo: EventoDelEscenario['tipo'], usarCalendario = false): void {
     const deuda = this.deudasDelEscenario()[0];
     if (!deuda) return;
     const evento: EventoDelEscenario =
       tipo === 'abono'
         ? { tipo, id: nuevoId('evento'), deudaId: deuda.id, mes: 3, monto: 500_000 }
         : { tipo, id: nuevoId('evento'), deudaId: deuda.id, mes: 3, tasaMensual: Math.max(0, deuda.tasaMensual - 0.5) };
-    this.eventos.update((lista) => [...lista, evento]);
+    const mes = Math.max(evento.mes, this.desfaseDePropuesta());
+    this.eventos.update((lista) => [
+      ...lista,
+      usarCalendario
+        ? { ...evento, mes, mesCalendario: addMonthsToIso(this.hoy().slice(0, 7) + '-01', mes).slice(0, 7) }
+        : evento,
+    ]);
   }
 
   editarEvento(
     id: string,
-    cambio: Partial<Pick<EventoDelEscenario, 'deudaId' | 'mes'>> & { monto?: number; tasaMensual?: number },
+    cambio: Partial<Pick<EventoDelEscenario, 'deudaId' | 'mes' | 'mesCalendario'>> & {
+      monto?: number;
+      tasaMensual?: number;
+    },
   ): void {
     this.eventos.update((lista) =>
       lista.map((e) => {
         if (e.id !== id) return e;
-        const comun = { deudaId: cambio.deudaId ?? e.deudaId, mes: cambio.mes ?? e.mes };
+        const comun = {
+          deudaId: cambio.deudaId ?? e.deudaId,
+          mes: cambio.mes ?? e.mes,
+          mesCalendario: cambio.mesCalendario ?? (cambio.mes === undefined ? e.mesCalendario : undefined),
+        };
         return e.tipo === 'abono'
           ? { ...e, ...comun, monto: cambio.monto ?? e.monto }
           : { ...e, ...comun, tasaMensual: cambio.tasaMensual ?? e.tasaMensual };
@@ -331,6 +408,8 @@ export class SimuladorDePlanificacion {
     this.hipoteticas.set([]);
     this.eventos.set([]);
     this.abonoMensual.set(0);
+    this.inicioDePropuesta.set('');
+    this.modoDeDeudas.set('monto');
     this.orden.set('tasa');
     this.recorte.set(0);
     this.ajustesDeLinea.set({});
@@ -340,7 +419,7 @@ export class SimuladorDePlanificacion {
     this.metaMonto.set(0);
     this.metaAhorroInicial.set(0);
     this.inversionAporte.set(0);
-    this.inversionInicial.set(this.valorInvertido());
+    this.inversionInicial.set(0);
   }
 
   ajustarLinea(id: string, ajuste: Partial<AjusteDeLinea>, montoOriginal: number): void {
@@ -380,7 +459,7 @@ export class SimuladorDePlanificacion {
     this.cambiosDeFlujo.update((lista) => lista.filter((c) => c.id !== id));
   }
 
-  guardarEscenario(nombre: string): void {
+  guardarEscenario(nombre: string, instantanea?: Omit<EscenarioGuardado, 'id' | 'nombre'>): void {
     const escenario = this.escenario();
     this.escenariosGuardados.update((lista) => [
       ...lista.slice(1 - MAXIMO_DE_ESCENARIOS_GUARDADOS),
@@ -390,6 +469,7 @@ export class SimuladorDePlanificacion {
         saldoTotal: escenario.saldoTotal,
         ahorroAcumulado: escenario.ahorroAcumulado,
         flujoLibre: escenario.flujoLibre,
+        ...instantanea,
       },
     ]);
   }
@@ -436,12 +516,27 @@ export class SimuladorDePlanificacion {
     this.escenariosDisponibles().filter((e) => !this.escenariosOcultos().has(e.id)),
   );
 
+  readonly borradorReparto = linkedSignal({
+    source: () => this.store.organization()?.id,
+    computation: borradorInicialDelReparto,
+  });
+  readonly metasReparto = linkedSignal({
+    source: () => this.store.organization()?.id,
+    computation: metasInicialesDelReparto,
+  });
+  readonly fotosDelPlan = linkedSignal({
+    source: () => this.store.organization()?.id,
+    computation: (): FotoDelPlan[] => [],
+  });
   readonly estado = computed(() => serializarEstado(this));
 
   restaurar(json: string | null): void {
     this.restablecer();
     this.escenariosGuardados.set([]);
     this.escenariosOcultos.set(new Set());
+    this.borradorReparto.set(borradorInicialDelReparto());
+    this.metasReparto.set(metasInicialesDelReparto());
+    this.fotosDelPlan.set([]);
     const guardado = leerEstado(json);
     if (guardado) aplicarEstado(this, guardado);
   }

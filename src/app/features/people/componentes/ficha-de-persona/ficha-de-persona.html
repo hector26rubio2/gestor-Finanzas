@@ -66,16 +66,7 @@
       <dd class="text-end tabular-nums text-foreground [overflow-wrap:anywhere]">{{ hecho[1] }}</dd>
       }
     </dl>
-    @if (deuda.abonos.length) {
-    <div data-slot="historial-abonos" class="text-xs text-muted-foreground">
-      <p class="font-semibold">{{ fachada.i18n.t('people.debts.history') }}</p>
-      <ul>
-        @for (abono of deuda.abonos; track $index) {
-        <li>{{ fachada.textoDeAbonoConMoneda(abono, deuda.moneda) }}</li>
-        }
-      </ul>
-    </div>
-    } @if (fachada.puedeAbonar(deuda)) {
+    <fin-detalle-deuda-pagos [deuda]="deuda" /> @if (fachada.puedeAbonar(deuda)) {
     <footer class="flex justify-end">
       <button
         hlmBtn

@@ -60,11 +60,11 @@ export class InvestmentOperationComponent {
   readonly modelo = signal<DatosDeOperacion>({
     type: String(INVESTMENT_OPERATION.contribution),
     date: this.store.hoy(),
-    amount: null,
+    amount: this.store.form()?.importeSugerido ?? null,
     account: '',
     quantity: null,
     unitPrice: null,
-    description: '',
+    description: this.store.form()?.ejecucionPlan?.nombre ?? '',
   });
   readonly formulario = form(
     this.modelo,
@@ -109,7 +109,16 @@ export class InvestmentOperationComponent {
       this.error.set('');
       if (!this.capabilities.allows(P.patrimonio.inversiones.editar))
         throw new Error(this.i18n.t('form.investment.operation.error.forbidden'));
-      await this.commands.registerInvestmentOperation(this.investmentId, {
+      const plan = this.store.form()?.ejecucionPlan;
+      if (
+        plan &&
+        (plan.tipo !== 'inversion' ||
+          plan.moneda !== this.currency() ||
+          Number(datos.type) !== INVESTMENT_OPERATION.contribution ||
+          !datos.account)
+      )
+        throw new Error('Para esta acción, registra un aporte con una cuenta de origen.');
+      const movimientoId = await this.commands.registerInvestmentOperation(this.investmentId, {
         type: Number(datos.type),
         date: datos.date,
         amount: Number(datos.amount),
@@ -118,7 +127,9 @@ export class InvestmentOperationComponent {
         quantity: this.conCantidad() ? Number(datos.quantity) : undefined,
         unitPrice: this.conCantidad() ? Number(datos.unitPrice) : undefined,
         description: datos.description,
+        idempotencyKey: plan?.clave,
       });
+      if (plan && movimientoId) await plan.alGuardar(movimientoId);
     } catch (error) {
       this.error.set(
         error instanceof Error ? error.message : this.i18n.t('form.investment.operation.error.saveFailed'),

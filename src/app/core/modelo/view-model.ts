@@ -7,6 +7,9 @@ export interface Movement {
   description: string;
   accountId: string;
   accountName?: string;
+  inversionId?: string;
+  entidadDeInversion?: { id: string; nombre: string };
+  movimientoDeInversion?: { id: string; nombre?: string; sentido: 'aporte' | 'retiro' };
   category: string;
   kind: 'income' | 'expense' | 'payment';
   effect?: 'income' | 'expense' | 'neutral';
@@ -24,6 +27,7 @@ export interface Movement {
   cardBucket?: number;
   desglose?: readonly { readonly concepto: number; readonly monto: number }[];
   obligationId?: string;
+  recurrenceId?: string;
   loanRole?: 'lent' | 'borrowed' | 'repayment';
   loanProduct?: 'personal' | 'mortgage' | 'vehicle' | 'education' | 'other';
   movementSubtype?: 'transfer' | 'advance';
@@ -86,6 +90,7 @@ export interface Investment {
   cost: number;
   currency: string;
   institution?: string;
+  institutionId?: string;
   symbol?: string;
   netContributions: number;
   valuedAt?: string;

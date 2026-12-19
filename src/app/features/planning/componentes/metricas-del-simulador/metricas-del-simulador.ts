@@ -6,7 +6,8 @@ import { I18nService } from '@core/i18n';
 import { FieldComponent } from '@ui/field';
 import { UiSelectComponent } from '@ui/select';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
-import { PlanningFachada } from '../../planning.fachada';
+import type { EscenarioGuardado } from '../../../../shared/proyecciones';
+import { PlanningFachada, type Metrica } from '../../planning.fachada';
 
 @Component({
   selector: 'fin-metricas-del-simulador',
@@ -19,5 +20,7 @@ export class MetricasDelSimuladorComponent {
   protected readonly i18n = inject(I18nService);
   readonly columnas = input(2);
   readonly conBarra = input(true);
+  readonly metricasVerificadas = input<readonly Metrica[] | null>(null);
+  readonly instantaneaDeDeuda = input<Omit<EscenarioGuardado, 'id' | 'nombre'> | null>(null);
   protected readonly plantillaDeColumnas = computed(() => `repeat(${this.columnas()}, minmax(0, 1fr))`);
 }

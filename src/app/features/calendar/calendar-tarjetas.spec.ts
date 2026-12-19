@@ -72,7 +72,7 @@ describe('calendario, corte y pago de las tarjetas', () => {
 
     const raiz = fixture.nativeElement as HTMLElement;
     const boton = raiz.querySelector<HTMLElement>('[data-slot="calendar-card-date"]');
-    expect(boton?.textContent?.trim()).toBe('Corte · Visa Oro');
+    expect(boton?.querySelector('span')?.textContent?.trim()).toBe('Corte · Visa Oro');
     boton!.click();
     expect(inspeccionar).toHaveBeenCalledWith('account', 'visa');
   });

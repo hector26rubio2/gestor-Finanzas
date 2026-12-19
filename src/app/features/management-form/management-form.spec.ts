@@ -139,17 +139,28 @@ describe('formulario de inversión', () => {
     expect(document.body.querySelector('input[name="gestion.name"]')?.getAttribute('aria-label')).toBe('Nombre');
   });
 
-  it('crear envía riesgo, símbolo e institución', async () => {
+  it('crear envía riesgo, símbolo y la entidad por identificador', async () => {
     const { componente } = await abrir('investment');
     const createInvestment = vi.spyOn(TestBed.inject(CatalogCommands), 'createInvestment').mockResolvedValue(undefined);
     expect(document.body.querySelector('input[name="gestion.symbol"]')).not.toBeNull();
-    expect(document.body.querySelector('input[name="gestion.institution"]')).not.toBeNull();
+    expect(
+      document.body.querySelector('[data-tour="form-inversion-institucion"] input[role="combobox"]'),
+    ).not.toBeNull();
+    const store = TestBed.inject(AppStore);
+    store.data.update((datos) => ({
+      ...datos,
+      people: [
+        { id: 'entidad-1', name: 'Banco Andino', kind: 'institution', owed: 0, owing: 0 },
+        { id: 'persona-1', name: 'Laura', kind: 'person', owed: 0, owing: 0 },
+      ],
+    }));
+    expect(componente.opcionesDeEntidad().map((entidad) => entidad.value)).toEqual(['', 'entidad-1']);
+    componente.elegirEntidad('entidad-1');
     componente.modelo.update((datos) => ({
       ...datos,
       name: 'ETF',
       risk: '3',
       symbol: 'VOO',
-      institution: 'Broker',
       currency: 'USD',
     }));
 
@@ -158,7 +169,8 @@ describe('formulario de inversión', () => {
     expect(createInvestment).toHaveBeenCalledWith('ETF', 'CDT', 'USD', {
       risk: 3,
       symbol: 'VOO',
-      institution: 'Broker',
+      institution: '',
+      institutionId: 'entidad-1',
     });
   });
 
@@ -212,8 +224,11 @@ describe('formulario de inversión', () => {
   it('los campos de inversión tienen nombre accesible', async () => {
     await abrir('investment');
 
-    const sinNombre = [...document.body.querySelectorAll('form input')].filter(
-      (control) => !control.closest('fin-select') && !control.getAttribute('aria-label')?.trim(),
+    const sinNombre = [...document.body.querySelectorAll<HTMLInputElement>('form input')].filter(
+      (control) =>
+        !control.closest('fin-select') &&
+        !control.getAttribute('aria-label')?.trim() &&
+        !Array.from(control.labels ?? []).some((etiqueta) => etiqueta.textContent?.trim()),
     );
 
     expect(sinNombre.map((control) => control.outerHTML.slice(0, 90))).toEqual([]);

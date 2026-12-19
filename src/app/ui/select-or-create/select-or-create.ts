@@ -23,7 +23,7 @@ let siguienteId = 0;
 @Component({
   selector: 'fin-select-or-create',
   imports: [HlmComboboxImports],
-  host: { class: 'block' },
+  host: { class: 'block min-w-0 max-w-full' },
   template: `
     <label class="sr-only" [for]="inputId">{{ ariaLabel() }}</label>
     <hlm-combobox
@@ -35,17 +35,24 @@ let siguienteId = 0;
       (valueChange)="elegir($event)"
     >
       <hlm-combobox-input
-        class="w-full"
+        class="w-full min-w-0 max-w-full"
         [inputId]="inputId"
         [placeholder]="placeholder()"
         [triggerAriaLabel]="ariaLabel()"
         [clearAriaLabel]="i18n.t('selectOrCreate.clear')"
         showClear
       />
-      <hlm-combobox-content *hlmComboboxPortal>
+      <hlm-combobox-content *hlmComboboxPortal [class]="ajustarAncho() ? 'min-w-0!' : ''">
         <div hlmComboboxList>
           @for (opcion of options(); track opcion.value) {
-            <hlm-combobox-item [value]="opcion.value">{{ opcion.label }}</hlm-combobox-item>
+            <hlm-combobox-item [value]="opcion.value">
+              <span class="min-w-0 whitespace-normal wrap-anywhere"
+                >{{ opcion.label }}
+                @if (ajustarAncho() && opcion.description) {
+                  <small class="block text-muted-foreground">{{ opcion.description }}</small>
+                }
+              </span>
+            </hlm-combobox-item>
           }
           @if (crear()) {
             <hlm-combobox-item [value]="opcionCrear">{{
@@ -67,6 +74,7 @@ export class UiSelectOrCreateComponent {
   readonly ariaLabel = input.required<string>();
   readonly placeholder = input('');
   readonly canCreate = input(false);
+  readonly ajustarAncho = input(false);
   readonly disabled = input(false);
   readonly valueChange = output<string>();
   readonly create = output<string>();

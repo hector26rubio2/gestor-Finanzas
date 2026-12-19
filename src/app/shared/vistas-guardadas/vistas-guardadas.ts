@@ -1,5 +1,16 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, inject, input, output, signal, untracked, Injector } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+  untracked,
+  Injector,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
@@ -10,6 +21,7 @@ import {
   HlmDropdownMenuSeparator,
   HlmDropdownMenuTrigger,
 } from '@spartan-ng/helm/dropdown-menu';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { firstValueFrom } from 'rxjs';
 import { type ApiSavedDashboard, type ApiDashboardMember, DashboardsApi, type TipoDeVista } from '@core/api';
@@ -57,6 +69,7 @@ type Panel = 'nuevo' | 'renombrar' | 'compartir' | null;
     HlmDropdownMenuSeparator,
     HlmDropdownMenuTrigger,
     HlmInput,
+    HlmPopoverImports,
     ConfirmDialogComponent,
     HojaComponent,
     IconComponent,
@@ -82,12 +95,15 @@ export class VistasGuardadasComponent {
   readonly vacia = input.required<string>();
   readonly plantillas = input<readonly PlantillaDeVista[]>([]);
   readonly movil = input(false);
+  readonly formulariosFlotantes = input(false);
   readonly cargar = output<VistaCargada>();
+  readonly estadoGuardado = output<string>();
 
   readonly vistas = signal<readonly ApiSavedDashboard[]>([]);
   readonly miembros = signal<readonly ApiDashboardMember[]>([]);
-  readonly seleccion = signal(SIN_VISTA);
-  readonly guardado = signal<string | null>(null);
+  readonly seleccionInicial = input<{ readonly id: string; readonly base: string | null }>();
+  readonly seleccion = linkedSignal(() => this.seleccionInicial()?.id ?? SIN_VISTA);
+  readonly guardado = linkedSignal(() => this.seleccionInicial()?.base ?? null);
   readonly panel = signal<Panel>(null);
   readonly nombre = signal('');
   readonly elegidos = signal<ReadonlySet<string>>(new Set());
@@ -181,6 +197,11 @@ export class VistasGuardadasComponent {
     }
   }
 
+  alCambiarFlotante(accion: Exclude<Panel, null>, estado: 'open' | 'closed'): void {
+    if (estado === 'open' && this.panel() !== accion) this.abrirPanel(accion);
+    else if (estado === 'closed' && this.panel() === accion) this.panel.set(null);
+  }
+
   abrirPanel(panel: Panel): void {
     this.error.set('');
     if (this.panel() === panel) {
@@ -209,15 +230,17 @@ export class VistasGuardadasComponent {
   async guardarCambios(): Promise<void> {
     const vista = this.activa();
     if (!vista?.isMine) return;
+    const estado = this.estado();
     try {
       await firstValueFrom(
         this.api.actualizar(this.tipo(), vista.id, {
           name: vista.name,
-          layoutJson: this.estado(),
+          layoutJson: estado,
           isPinned: vista.isPinned,
         }),
       );
-      this.guardado.set(this.estado());
+      this.guardado.set(estado);
+      this.estadoGuardado.emit(estado);
       await this.recargar(this.tipo());
     } catch (error) {
       this.error.set(this.mensaje(error));
@@ -226,26 +249,27 @@ export class VistasGuardadasComponent {
 
   async confirmar(): Promise<void> {
     this.error.set('');
+    const estado = this.estado();
     try {
       const panel = this.panel();
       const vista = this.activa();
       if (panel === 'nuevo') {
-        const creada = await firstValueFrom(
-          this.api.crear(this.tipo(), { name: this.nombre(), layoutJson: this.estado() }),
-        );
+        const creada = await firstValueFrom(this.api.crear(this.tipo(), { name: this.nombre(), layoutJson: estado }));
         await this.recargar(this.tipo());
         this.seleccion.set(creada.id);
-        this.guardado.set(this.estado());
+        this.guardado.set(estado);
+        this.estadoGuardado.emit(estado);
       }
       if (panel === 'renombrar' && vista?.isMine) {
         await firstValueFrom(
           this.api.actualizar(this.tipo(), vista.id, {
             name: this.nombre(),
-            layoutJson: this.estado(),
+            layoutJson: estado,
             isPinned: vista.isPinned,
           }),
         );
-        this.guardado.set(this.estado());
+        this.guardado.set(estado);
+        this.estadoGuardado.emit(estado);
         await this.recargar(this.tipo());
       }
       if (panel === 'compartir' && vista?.isMine) {

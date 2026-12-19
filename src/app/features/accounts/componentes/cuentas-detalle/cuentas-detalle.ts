@@ -16,47 +16,49 @@ import { serieDeSaldoDeCuenta } from '../../dominio/cuentas-tableta-logica';
   host: { class: 'grid min-w-0 content-start gap-5', 'data-slot': 'cuentas-detalle' },
   template: `
     @if (fachada.cuentaSeleccionada(); as cuenta) {
-      <header class="flex items-start justify-between gap-3">
-        <div class="grid min-w-0 gap-1">
-          <span class="text-sm text-muted-foreground">{{ i18n.t('form.account.type.' + cuenta.type) }}</span>
-          <h2 class="truncate text-xl font-bold" [attr.title]="cuenta.name">{{ cuenta.name }}</h2>
+      @if (!soloActividad()) {
+        <header class="flex items-start justify-between gap-3">
+          <div class="grid min-w-0 gap-1">
+            <span class="text-sm text-muted-foreground">{{ i18n.t('form.account.type.' + cuenta.type) }}</span>
+            <h2 class="truncate text-xl font-bold" [attr.title]="cuenta.name">{{ cuenta.name }}</h2>
+          </div>
+          @if (conCierre()) {
+            <button
+              hlmBtn
+              variant="ghost"
+              size="icon"
+              type="button"
+              class="size-11 shrink-0 rounded-lg"
+              data-slot="cerrar-detalle"
+              [attr.aria-label]="i18n.t('overlay.close')"
+              (click)="cerrar.emit()"
+            >
+              <fin-icon name="close" />
+            </button>
+          }
+        </header>
+        <div class="grid gap-1" data-slot="saldo-grande">
+          <span class="text-sm text-muted-foreground">{{
+            esTarjeta() ? i18n.t('accounts.selected.debt') : i18n.t('accounts.selected.balance')
+          }}</span>
+          <strong class="text-4xl font-bold tabular-nums">{{ saldo() }}</strong>
         </div>
-        @if (conCierre()) {
-          <button
-            hlmBtn
-            variant="ghost"
-            size="icon"
-            type="button"
-            class="size-11 shrink-0 rounded-lg"
-            data-slot="cerrar-detalle"
-            [attr.aria-label]="i18n.t('overlay.close')"
-            (click)="cerrar.emit()"
-          >
-            <fin-icon name="close" />
-          </button>
+        @if (esTarjeta()) {
+          <dl class="grid grid-cols-2 gap-3 rounded-xl bg-muted/60 p-4">
+            <div class="grid">
+              <dt class="text-sm text-muted-foreground">{{ i18n.t('accounts.selected.available') }}</dt>
+              <dd class="m-0 text-base font-semibold tabular-nums">
+                {{ fachada.dinero(fachada.usoDe(cuenta).disponible) }}
+              </dd>
+            </div>
+            <div class="grid">
+              <dt class="text-sm text-muted-foreground">{{ i18n.t('accounts.selected.cycle') }}</dt>
+              <dd class="m-0 text-base font-semibold">
+                {{ i18n.t('accounts.selected.cycleDays', { cut: cuenta.cutDay ?? '—', due: cuenta.dueDay ?? '—' }) }}
+              </dd>
+            </div>
+          </dl>
         }
-      </header>
-      <div class="grid gap-1" data-slot="saldo-grande">
-        <span class="text-sm text-muted-foreground">{{
-          esTarjeta() ? i18n.t('accounts.selected.debt') : i18n.t('accounts.selected.balance')
-        }}</span>
-        <strong class="text-4xl font-bold tabular-nums">{{ saldo() }}</strong>
-      </div>
-      @if (esTarjeta()) {
-        <dl class="grid grid-cols-2 gap-3 rounded-xl bg-muted/60 p-4">
-          <div class="grid">
-            <dt class="text-sm text-muted-foreground">{{ i18n.t('accounts.selected.available') }}</dt>
-            <dd class="m-0 text-base font-semibold tabular-nums">
-              {{ fachada.dinero(fachada.usoDe(cuenta).disponible) }}
-            </dd>
-          </div>
-          <div class="grid">
-            <dt class="text-sm text-muted-foreground">{{ i18n.t('accounts.selected.cycle') }}</dt>
-            <dd class="m-0 text-base font-semibold">
-              {{ i18n.t('accounts.selected.cycleDays', { cut: cuenta.cutDay ?? '—', due: cuenta.dueDay ?? '—' }) }}
-            </dd>
-          </div>
-        </dl>
       }
       <section
         class="grid gap-2"
@@ -65,7 +67,23 @@ import { serieDeSaldoDeCuenta } from '../../dominio/cuentas-tableta-logica';
       >
         <h3 class="text-base font-bold">{{ i18n.t('accounts.tablet.chart.title') }}</h3>
         @if (opcion(); as opcionDeGrafica) {
-          <fin-chart [option]="opcionDeGrafica" [height]="200" [ariaLabel]="i18n.t('accounts.tablet.chart.title')" />
+          <fin-chart
+            [option]="opcionDeGrafica"
+            [height]="soloActividad() ? 172 : 200"
+            [ariaLabel]="i18n.t('accounts.tablet.chart.title')"
+          />
+        } @else if (soloActividad()) {
+          <div
+            class="relative flex h-[172px] items-end gap-2 rounded-lg bg-muted/35 px-5 pb-4"
+            data-slot="silueta-grafica"
+          >
+            @for (alto of barrasDeSilueta; track $index) {
+              <span class="flex-1 rounded-t-sm bg-muted" [style.height.%]="alto" aria-hidden="true"></span>
+            }
+            <p class="absolute inset-x-0 top-2 text-center text-sm text-muted-foreground" role="status">
+              {{ i18n.t('accounts.detail.empty') }}
+            </p>
+          </div>
         } @else {
           <p class="py-6 text-center text-sm text-muted-foreground">{{ i18n.t('accounts.detail.empty') }}</p>
         }
@@ -136,30 +154,32 @@ import { serieDeSaldoDeCuenta } from '../../dominio/cuentas-tableta-logica';
           </div>
         }
       </section>
-      <footer class="flex flex-wrap gap-2" data-slot="acciones-de-cuenta">
-        @if (esTarjeta() && fachada.puedePagar()) {
+      @if (!soloActividad()) {
+        <footer class="flex flex-wrap gap-2" data-slot="acciones-de-cuenta">
+          @if (esTarjeta() && fachada.puedePagar()) {
+            <button
+              hlmBtn
+              type="button"
+              class="min-h-11 rounded-lg"
+              data-tour="cuentas-abono"
+              data-slot="abonar"
+              (click)="fachada.registrarAbono(cuenta.id)"
+            >
+              {{ i18n.t('accounts.selected.payment') }}
+            </button>
+          }
           <button
             hlmBtn
+            variant="outline"
             type="button"
             class="min-h-11 rounded-lg"
-            data-tour="cuentas-abono"
-            data-slot="abonar"
-            (click)="fachada.registrarAbono(cuenta.id)"
+            data-slot="ver-extracto"
+            (click)="fachada.verDetalle(cuenta)"
           >
-            {{ i18n.t('accounts.selected.payment') }}
+            {{ i18n.t('accounts.selected.detail') }}<span class="sr-only"> · {{ cuenta.name }}</span>
           </button>
-        }
-        <button
-          hlmBtn
-          variant="outline"
-          type="button"
-          class="min-h-11 rounded-lg"
-          data-slot="ver-extracto"
-          (click)="fachada.verDetalle(cuenta)"
-        >
-          {{ i18n.t('accounts.selected.detail') }}<span class="sr-only"> · {{ cuenta.name }}</span>
-        </button>
-      </footer>
+        </footer>
+      }
     } @else {
       <p class="py-10 text-center text-base text-muted-foreground">{{ i18n.t('accounts.detail.hint') }}</p>
     }
@@ -172,6 +192,8 @@ export class CuentasDetalleComponent {
   private readonly tema = inject(ChartThemeService);
   private readonly capacidades = inject(CAPABILITIES);
   readonly conCierre = input(false);
+  readonly soloActividad = input(false);
+  protected readonly barrasDeSilueta = [30, 55, 45, 65, 55, 75, 60, 80] as const;
   readonly cerrar = output<void>();
 
   protected readonly puedeVerMovimientos = computed(() => this.capacidades.allows(P.movimientos.ver));

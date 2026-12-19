@@ -96,11 +96,16 @@ export class AppStore {
   readonly organization = signal<{ id: string; name: string } | null>(null);
   readonly organizations = signal<readonly { id: string; name: string }[]>([]);
   readonly movimientosListos = signal(false);
+  readonly revisionDeMovimientos = signal(0);
   readonly remoteMovementPage = signal(1);
   readonly remoteMovementSize = signal(25);
   readonly remoteMovementTotal = signal(0);
   readonly remoteMovementCursor = signal<string | null>(null);
-  readonly remoteMovementTotals = signal<{ readonly income: number; readonly expense: number } | null>(null);
+  readonly remoteMovementTotals = signal<{
+    readonly income: number;
+    readonly expense: number;
+    readonly flujoDeCuentas?: { readonly entradas: number; readonly salidas: number; readonly neto: number };
+  } | null>(null);
   readonly featureFlags = signal<Record<string, boolean>>(this.data().featureFlags);
   readonly featureFlagsLoaded = signal(false);
   readonly kindCatalog = signal(EMPTY_KIND_CATALOG);
@@ -112,14 +117,18 @@ export class AppStore {
   readonly accountFilter = signal('all');
   readonly toast = new CanalDeAvisos();
   readonly form = signal<{
+    ejecucionPlan?: RegistroDesdePlan;
     kind: string;
     accountId?: string;
     targetId?: string;
+    importeSugerido?: number;
+    vencimientoSugerido?: string;
     movement?: Movement;
     account?: Account;
     personKind?: PersonKind;
     categoryType?: 'income' | 'expense';
     operationType?: string;
+    counterpartyId?: string;
     accountType?: Account['type'];
     notificationId?: string;
     ownership?: Movement['ownership'];
@@ -139,6 +148,7 @@ export class AppStore {
   readonly calendarReturnDate = signal<string | null>(null);
   readonly selectedCalendarDate = signal(todayIso());
   readonly cardPaymentMode = signal(false);
+  readonly abonoDesdePlan = signal<(RegistroDesdePlan & { tarjetaId: string }) | null>(null);
   readonly movements = computed(() => {
     // Simplificación (ticket 21): el literal de búsqueda se calcula una vez por
     // recálculo (antes se recalculaba toLocaleLowerCase() por movimiento) y los
@@ -259,6 +269,7 @@ export class AppStore {
     return indice;
   });
   invalidarListadoDeMovimientos(): void {
+    this.revisionDeMovimientos.update((v) => v + 1);
     this.movimientosListos.set(false);
     this.remoteMovementPage.set(1);
     this.remoteMovementCursor.set(null);
@@ -292,4 +303,14 @@ export class AppStore {
       previous: old ? entidadSeleccionada(old.type, old.id) : undefined,
     });
   }
+}
+
+export interface RegistroDesdePlan {
+  readonly clave: string;
+  readonly nombre: string;
+  readonly categoria?: string;
+  readonly montoSugerido: number;
+  readonly tipo: 'compra' | 'abono' | 'inversion' | 'ahorro';
+  readonly moneda: string;
+  readonly alGuardar: (movimientoId: string) => Promise<void>;
 }

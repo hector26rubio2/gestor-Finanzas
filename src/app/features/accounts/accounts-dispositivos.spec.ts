@@ -226,11 +226,43 @@ describe('Cuentas por dispositivo', () => {
   });
 
   it('ultra: cuentas, detalle y gráficas a la vez con indicadores en el panel derecho', async () => {
-    const { raiz, hay } = await montar('ultra', 'ultra');
+    const { raiz, hay, cambios, store } = await montar('ultra', 'ultra');
 
     expect(hay('cuentas-ultra')).toBe(true);
-    expect(hay('lista-de-cuentas')).toBe(true);
+    expect(hay('lista-de-cuentas')).toBe(false);
+    const centro = raiz.querySelector('[data-slot="columna-detalle"]')!;
+    expect(centro.querySelector('[role="search"] fin-select-or-create')).not.toBeNull();
+    expect(centro.querySelector('[role="search"] hlm-combobox-input input[role="combobox"]')).not.toBeNull();
+    expect(centro.querySelector('[role="search"] fin-select hlm-select-trigger')).not.toBeNull();
+    const tarjetas = centro.querySelectorAll<HTMLButtonElement>(
+      '[data-slot="carrusel-pista"] [data-slot="seleccionar-tarjeta"]',
+    );
+    expect(tarjetas).toHaveLength(3);
+    tarjetas[2].click();
+    cambios();
+    expect(store.accountFilter()).toBe('v');
+    expect(tarjetas[2].getAttribute('aria-pressed')).toBe('true');
+    expect(store.inspector()).toBeNull();
+    expect(centro.querySelector('[data-slot="grafica-de-saldo"]')).not.toBeNull();
+    expect(centro.querySelector('[data-slot="titulo-de-movimientos"]')).not.toBeNull();
+    expect(centro.querySelector('[data-slot="saldo-grande"]')).toBeNull();
+    expect(centro.querySelector('[data-slot="acciones-de-cuenta"]')).toBeNull();
+    expect(tarjetas[2].textContent).toMatch(/Visa[\s\S]*disponible/i);
+    expect(centro.querySelector('[data-slot="silueta-grafica"]')).not.toBeNull();
+    expect(centro.querySelector('fin-carrusel-paginas')?.classList.contains('flechas-laterales')).toBe(true);
+    expect(centro.querySelector('[data-slot="carrusel-punto"]')).toBeNull();
+    const botones = centro.querySelectorAll<HTMLButtonElement>('[data-slot="ver-detalle-en-tarjeta"]');
+    botones[2].click();
+    cambios();
+    expect(store.inspector()).toMatchObject({ type: 'card', id: 'v' });
     expect(hay('zona-detalle')).toBe(true);
+    const resumen = raiz.querySelector('[data-slot="resumen-de-cuentas"]');
+    expect(resumen?.querySelector('[data-slot="saldo-total"]')).not.toBeNull();
+    expect(resumen?.querySelector('[data-slot="grafica-de-saldos"]')).not.toBeNull();
+    expect(resumen?.querySelector('[data-slot="grafica-de-flujo"]')).not.toBeNull();
+    const detalle = raiz.querySelector('[data-slot="zona-detalle"]');
+    expect(detalle?.querySelector('app-cuentas-detalle')).not.toBeNull();
+    expect(detalle?.querySelector('[data-slot="grafica-de-flujo"]')).toBeNull();
     expect(raiz.querySelector('fin-panel-derecho [data-tour="cuentas-kpis"]')).not.toBeNull();
   });
 

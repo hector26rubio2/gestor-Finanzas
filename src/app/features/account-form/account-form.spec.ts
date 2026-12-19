@@ -128,6 +128,19 @@ describe('formulario de cuenta nueva', () => {
     expect(crear.mock.calls[0][6]).toBe('4321');
   });
 
+  it.each(['savings', 'credit'] as const)('muestra y envía un color al crear %s', async (type) => {
+    const { fixture, vista } = await abrirFormulario(type);
+    const crear = vi.spyOn(TestBed.inject(CatalogCommands), 'createAccount').mockResolvedValue(undefined as never);
+    const color = vista.querySelector<HTMLButtonElement>('[data-slot="colores-de-cuenta"] [aria-label="Azul"]')!;
+    expect(color.getAttribute('aria-pressed')).toBe('false');
+    color.click();
+    fixture.detectChanges();
+    expect(color.getAttribute('aria-pressed')).toBe('true');
+    await escribir(fixture, 'name', 'Color de prueba');
+    await enviar(fixture);
+    expect(crear.mock.calls[0][8]).toBe('#1d4ed8');
+  });
+
   it('envía la tasa precargada como texto decimal', async () => {
     const { fixture } = await abrirFormulario('savings');
     const crear = vi.spyOn(TestBed.inject(CatalogCommands), 'createAccount').mockResolvedValue(undefined as never);

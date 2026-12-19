@@ -56,6 +56,24 @@ describe('toMovement con opciones de presentación', () => {
     expect(movimiento).toMatchObject({ description: 'Almuerzo', category: 'Mercado', amount: -1000 });
   });
 
+  it('la entidad de una inversión se muestra sin modificar contraparte ni propiedad', () => {
+    const m = toMovement(
+      i18n,
+      EMPTY_KIND_CATALOG,
+      api({
+        kind: MovementKind.investmentWithdrawal,
+        effect: EconomicEffect.neutral,
+        flow: CashFlow.inflow,
+        links: { position: 'cdt' },
+        linkNames: { positionInstitution: { id: 'banco', name: 'Banco Andino' } },
+      }),
+    );
+    expect(m.inversionId).toBe('cdt');
+    expect(m.entidadDeInversion).toEqual({ id: 'banco', nombre: 'Banco Andino' });
+    expect(m.person).toBeUndefined();
+    expect(m.ownership).toBe('own');
+  });
+
   it('el servidor manda sobre las opciones', () => {
     const movimiento = toMovement(
       i18n,

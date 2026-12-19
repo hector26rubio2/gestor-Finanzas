@@ -144,12 +144,34 @@ describe('Personas por dispositivo', () => {
     expect(raiz.querySelector('table')).toBeNull();
   });
 
-  it('ultrawide: lista, ficha e historial a la vez', async () => {
-    const { hay } = await montar('ultra', 'ultra');
-
+  it('ultrawide: directorio amplio y detalle bajo demanda sin columnas vacias', async () => {
+    const { raiz, hay, cambios, store, fachada } = await montar('ultra', 'ultra');
     expect(hay('personas-ultra')).toBe(true);
-    expect(hay('lista-de-personas')).toBe(true);
-    expect(hay('panel-de-ficha')).toBe(true);
-    expect(hay('panel-de-historial')).toBe(true);
+    expect(hay('directorio-personas-ultra')).toBe(true);
+    expect(raiz.querySelector('[data-slot=grafica-de-saldos] fin-chart')).not.toBeNull();
+    expect(hay('panel-de-ficha')).toBe(false);
+    expect(hay('panel-de-historial')).toBe(false);
+    expect(hay('abonos-de-persona')).toBe(false);
+    expect(fachada.personaElegida()).toBeNull();
+    raiz.querySelector<HTMLButtonElement>('[data-slot="fila-de-persona"]')!.click();
+    cambios();
+    expect(store.inspector()).toMatchObject({ type: 'person', id: 'ana' });
+  });
+  it('ultrawide pagina solo la tabla cuando crece el directorio', async () => {
+    const { raiz, store, cambios } = await montar('ultra', 'ultra');
+    store.data.update((datos) => ({
+      ...datos,
+      people: Array.from({ length: 25 }, (_, i) => ({ id: 'p' + i, name: 'Persona ' + i, owed: 0, owing: 0 })),
+    }));
+    cambios();
+    expect(raiz.querySelectorAll('[data-slot=fila-de-persona]')).toHaveLength(20);
+    expect(raiz.querySelector('[data-slot=grafica-de-saldos] fin-grafica-fantasma')).not.toBeNull();
+    const pie = raiz.querySelector('[data-slot=paginacion-personas-ultra]')!;
+    expect(pie.textContent).toMatch(/1[-–]20 de 25/);
+    const siguiente = [...pie.querySelectorAll('button')].find((b) => b.textContent?.includes('siguiente'))!;
+    siguiente.click();
+    cambios();
+    expect(raiz.querySelectorAll('[data-slot=fila-de-persona]')).toHaveLength(5);
+    expect(pie.textContent).toMatch(/21[-–]25 de 25/);
   });
 });

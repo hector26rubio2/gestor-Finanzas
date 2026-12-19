@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { PendientesDePlanDelCalendarioComponent } from '../../../componentes/pendientes-de-plan-del-calendario';
+import { Component, inject } from '@angular/core';
 import { AccionesDePaginaDirective } from '@shared/acciones-de-pagina';
+import { CalendarFachada } from '../../../calendar.fachada';
 import { ColumnaLateralDeCalendarioComponent } from '../../../componentes/columna-lateral-de-calendario/columna-lateral-de-calendario';
 import { CabeceraDeCalendarioComponent } from '../../../componentes/cabecera-de-calendario/cabecera-de-calendario';
 import { VistaDeCalendarioComponent } from '../../../componentes/vista-de-calendario/vista-de-calendario';
@@ -8,6 +10,7 @@ import { VistaDeCalendarioComponent } from '../../../componentes/vista-de-calend
   selector: 'app-calendar-ultra',
   imports: [
     AccionesDePaginaDirective,
+    PendientesDePlanDelCalendarioComponent,
     CabeceraDeCalendarioComponent,
     ColumnaLateralDeCalendarioComponent,
     VistaDeCalendarioComponent,
@@ -22,12 +25,22 @@ import { VistaDeCalendarioComponent } from '../../../componentes/vista-de-calend
       data-slot="calendario"
     >
       <div class="flex min-h-0 flex-col overflow-hidden rounded-card border border-border bg-card shadow-card">
-        <div class="relative min-h-0 flex-1 overflow-y-auto" data-slot="cuerpo-del-calendario">
+        <fin-pendientes-de-plan-del-calendario [mes]="mesVisible()" />
+        <div
+          class="relative min-h-0 flex-1 overflow-y-auto"
+          [class.flex]="fachada.calendarView() === 'year'"
+          data-slot="cuerpo-del-calendario"
+        >
           <app-vista-de-calendario [columnasDelAnio]="4" />
         </div>
       </div>
-      <app-columna-lateral-de-calendario />
+      <app-columna-lateral-de-calendario [agendaPlegable]="true" />
     </section>
   `,
 })
-export class CalendarUltraComponent {}
+export class CalendarUltraComponent {
+  protected readonly fachada = inject(CalendarFachada);
+  protected mesVisible() {
+    return this.fachada.calendarYear() + '-' + String(this.fachada.calendarMonth() + 1).padStart(2, '0');
+  }
+}

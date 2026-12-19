@@ -22,6 +22,7 @@ export interface CreateLoanBody {
   cardMode?: (typeof LOAN_CARD_MODE)[LoanCardModeKey];
   product: (typeof LOAN_PRODUCT)[LoanProductKey];
   monthlyRate?: number;
+  lateMonthlyRate?: number;
   termMonths?: number;
   description?: string;
   idempotencyKey: string;
@@ -36,11 +37,26 @@ export interface RegisterPaymentBody {
   note?: string;
   idempotencyKey: string;
   capitalPrepayment?: CapitalPrepaymentSelectionBody;
+  lateInterestQuote?: string;
+  category?: string;
+}
+
+export interface ApiDebtPaymentPreview {
+  lateInterest: ApiMoney;
+  registeredInterest: ApiMoney;
+  principal: ApiMoney;
+  remainingLateInterest: ApiMoney;
+  total: ApiMoney;
+  acceptedQuote: string;
+  minimumBeforeCapital?: ApiMoney;
+  eligibleCapitalExtra?: ApiMoney;
+  warning?: string | null;
 }
 
 export interface CapitalPrepaymentSelectionBody {
   mode: 1 | 2;
   expectedPrincipal: ApiMoney;
+  includeRegularPayment?: boolean;
 }
 
 export interface ApiCapitalPrepaymentOption {
@@ -57,6 +73,8 @@ export interface ApiCapitalPrepaymentPreview {
   nextPayment: string;
   reduceTerm: ApiCapitalPrepaymentOption;
   reducePayment: ApiCapitalPrepaymentOption;
+  ordinaryPayment?: ApiMoney | null;
+  extraPrincipal?: ApiMoney | null;
 }
 
 export interface ApiCapitalSchedule {
@@ -71,6 +89,8 @@ export interface ApiCapitalSchedule {
 export interface UpdateObligationTermsBody {
   product: (typeof LOAN_PRODUCT)[LoanProductKey];
   monthlyRate?: number;
+  lateMonthlyRate?: number;
+  useOrdinaryLateRate?: boolean;
   termMonths?: number;
 }
 
@@ -95,17 +115,25 @@ export interface ApiObligation {
   description: string | null;
   status: number;
   totalOutstanding: ApiMoney;
+  interestOutstanding?: ApiMoney;
   entries?: readonly {
     id?: string;
     reversalOf?: string | null;
+    reversedBy?: string | null;
+    movement?: string | null;
     type: number;
     date: string;
     principalDelta: ApiMoney;
+    interestDelta?: ApiMoney;
+    lateInterestPaid?: ApiMoney;
+    lateInterestAccrued?: ApiMoney;
     note?: string | null;
   }[];
   terms?: {
     product: number;
     monthlyRate: number | null;
+    lateMonthlyRate?: number | null;
+    lateMonthlyRateOverride?: number | null;
     termMonths: number | null;
     cardMode: number | null;
     borrowedCard?: boolean;
@@ -134,10 +162,24 @@ export class ObligationsApi {
     });
   }
 
-  previsualizarAbonoCapital(obligationId: string, date: string, amount: ApiMoney) {
+  previsualizarAbonoCapital(
+    obligationId: string,
+    date: string,
+    amount: ApiMoney,
+    includeRegularPayment = false,
+    lateInterestQuote?: string,
+  ) {
     return this.transport.request<ApiCapitalPrepaymentPreview>({
       method: 'POST',
       path: `${API_ROUTES.obligations}/${obligationId}/capital-prepayment/preview`,
+      body: { date, amount, includeRegularPayment, ...(lateInterestQuote ? { lateInterestQuote } : {}) },
+    });
+  }
+
+  previsualizarPago(obligationId: string, date: string, amount: ApiMoney) {
+    return this.transport.request<ApiDebtPaymentPreview>({
+      method: 'POST',
+      path: API_ROUTES.obligations + '/' + encodeURIComponent(obligationId) + '/payment/preview',
       body: { date, amount },
     });
   }

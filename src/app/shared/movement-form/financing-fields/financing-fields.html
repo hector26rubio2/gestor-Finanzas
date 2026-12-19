@@ -31,6 +31,21 @@
     [disabled]="soloLectura()"
   />
 </fin-field>
+@if (model['operationType'] === 'credit' || model['operationType'] === 'loan') {
+<fin-field campo="lateMonthlyRate" [label]="i18n.t('form.movement.field.lateMonthlyRate')">
+  <input
+    hlmInput
+    type="number"
+    name="lateMonthlyRate"
+    min="0"
+    max="100"
+    step="0.0001"
+    [(ngModel)]="model['lateMonthlyRate']"
+    [placeholder]="model['monthlyRate'] ?? ''"
+    [disabled]="soloLectura()"
+  />
+</fin-field>
+}
 <fin-field data-tour="form-plazo" campo="termMonths" [label]="i18n.t('form.movement.field.termMonths')">
   <input
     hlmInput
@@ -43,7 +58,9 @@
     [disabled]="soloLectura()"
   />
 </fin-field>
-@if (cuotaActual() && model['termMonths']) {
+@if (model['operationType'] === 'credit' || model['operationType'] === 'loan') {
+<p class="col-span-full -mt-1 text-xs text-muted-foreground">{{ i18n.t('form.movement.field.lateMonthlyRateHint') }}</p>
+} @if (cuotaActual() && model['termMonths']) {
 <p class="col-span-full text-sm font-medium" data-slot="cuota-actual" role="status">
   {{ i18n.t('form.movement.financing.current', { current: cuotaActual()!, total: model['termMonths'] }) }}
 </p>

@@ -53,13 +53,11 @@ export class CatalogCommands {
     credit?: CondicionesDeTarjeta,
     lastFour?: string,
     issuerId?: string,
+    color?: string | null,
   ): Promise<Account> {
-    return this.cuentas.createAccount(name, type, opening, currency, exchangeRate, credit, lastFour, issuerId);
+    return this.cuentas.createAccount(name, type, opening, currency, exchangeRate, credit, lastFour, issuerId, color);
   }
-  updateAccount(
-    account: Account,
-    changes: { name: string; lastFour?: string; credit?: CondicionesDeTarjeta; issuerId?: string },
-  ) {
+  updateAccount(account: Account, changes: Parameters<AccountsCommands['updateAccount']>[1]) {
     return this.cuentas.updateAccount(account, changes);
   }
 

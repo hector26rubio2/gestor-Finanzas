@@ -20,10 +20,10 @@ export interface UiOption {
   host: { class: 'block' },
   template: `
     <hlm-select [value]="bound()" [disabled]="isDisabled()" [itemToString]="labelOf" (valueChange)="choose($event)">
-      <hlm-select-trigger class="w-full compacto:min-h-11 tactil:min-h-11">
+      <hlm-select-trigger class="w-full compacto:min-h-11 tactil:min-h-11" [size]="compacto() ? 'sm' : 'default'">
         <hlm-select-value [placeholder]="i18n.t('select.placeholder')" />
       </hlm-select-trigger>
-      <hlm-select-content *hlmSelectPortal>
+      <hlm-select-content *hlmSelectPortal [style.min-width]="compacto() ? '0' : null">
         @for (option of options(); track option.value) {
           <hlm-select-item class="compacto:min-h-11 tactil:min-h-11" [value]="encode(option.value)">
             <span class="flex flex-col">
@@ -41,6 +41,7 @@ export interface UiOption {
 export class UiSelectComponent implements ControlValueAccessor {
   readonly i18n = inject(I18nService);
   readonly options = input.required<readonly UiOption[]>();
+  readonly compacto = input(false);
   readonly ariaLabel = input(this.i18n.t('select.defaultAriaLabel'));
   readonly disabledInput = input(false, { alias: 'disabled' });
   readonly value = signal('');

@@ -4,6 +4,7 @@ import {
   type InspectorFact,
   type InspectorFactsContext,
   hechosConDato,
+  describirMovimiento,
   hechosDeCredito,
   hechosDeCuenta,
   hechosDeInversion,
@@ -64,12 +65,12 @@ export function presentarEntidad(entidad: EntidadResuelta, contexto: ContextoDeP
       if (!movimiento) return { titulo, subtitulo: subtituloPorDefecto(contexto), monto: '', hechos: SIN_HECHOS };
       return {
         titulo,
-        subtitulo: movimiento.description,
+        subtitulo: describirMovimiento(movimiento, entidad.deuda, t),
         monto: money(movimiento.amount),
         hechos: hechosConDato(
           [
             ...hechosDeMovimiento(movimiento, contexto),
-            ...(entidad.deuda ? hechosDeCredito(entidad.deuda, contexto) : []),
+            ...(entidad.deuda ? hechosDeCredito(entidad.deuda, contexto, movimiento) : []),
           ],
           [t('workspace.inspector.facts.notApplicable')],
         ),

@@ -1,20 +1,158 @@
+@if (compacto()) {
 <section
   data-tour="detalle-extracto"
-  class="grid w-full gap-3 rounded-xl border border-primary/30 bg-accent p-3.5"
+  class="grid min-w-0 content-center gap-2 rounded-xl border border-primary/30 bg-accent px-2.5 py-1.5"
   [attr.aria-label]="f.i18n.t('workspace.statement.title')"
 >
-  <header class="grid gap-0.5">
+  <h3 class="sr-only">{{ f.i18n.t('workspace.statement.title') }}</h3>
+  <dl
+    class="grid min-w-0 grid-cols-3 items-start gap-2 text-xs [&_dd]:mt-1 [&_dd]:mb-0 [&_dd]:leading-tight [&_dt]:leading-tight [&_dd]:font-semibold [&_dd]:tabular-nums [&_dd]:wrap-anywhere [&_dt]:text-muted-foreground"
+  >
+    <div class="min-w-0">
+      <dt>{{ f.i18n.t('workspace.statement.estimatedMinimum') }}</dt>
+      <dd class="text-sm font-bold" data-slot="pago-minimo-extracto">
+        {{ f.tarjeta.minimoEstimadoDelCorte() !== null ? importeDeFila(f.tarjeta.minimoEstimadoDelCorte()!) : '-' }}
+      </dd>
+    </div>
+    <div class="min-w-0">
+      <dt>{{ f.i18n.t('workspace.statement.cutoffDate') }}</dt>
+      <dd data-slot="fecha-estimada-de-corte">
+        @if (f.tarjeta.periodoActual()?.statementDate; as fecha) { {{ f.fechaCorta(fecha) }} } @else if
+        (f.selectedAccount()?.cutDay; as dia) { {{ f.i18n.t('workspace.statement.day', { day: dia }) }} } @else { - }
+      </dd>
+    </div>
+    <div class="min-w-0">
+      <dt>{{ f.i18n.t('workspace.statement.dueDate') }}</dt>
+      <dd data-slot="fecha-limite-extracto">
+        @if (f.tarjeta.periodoActual()?.dueDate; as fecha) { {{ f.fechaCorta(fecha) }} } @else if
+        (f.selectedAccount()?.dueDay; as dia) { {{ f.i18n.t('workspace.statement.day', { day: dia }) }} } @else { - }
+      </dd>
+    </div>
+  </dl>
+  <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+    @for (boton of botones(); track boton.etiqueta) {
+    <hlm-popover align="start">
+      <button
+        hlmPopoverTrigger
+        hlmBtn
+        variant="ghost"
+        type="button"
+        size="sm"
+        class="h-7 px-1.5 text-xs text-primary"
+        data-slot="ver-desglose-extracto"
+      >
+        {{ f.i18n.t(boton.etiqueta) }}
+      </button>
+      <div
+        *hlmPopoverPortal
+        hlmPopoverContent
+        class="max-h-[min(32rem,70dvh)] w-[min(32rem,calc(100vw-2rem))] overflow-y-auto p-3 text-sm"
+        data-slot="desglose-extracto-estimado"
+        [attr.aria-label]="f.i18n.t(boton.etiqueta)"
+      >
+        @let corte = boton.moneda ? f.tarjeta.cortesPorMoneda()[boton.moneda] : null; @let filas = corte ? corte.filas :
+        f.tarjeta.detalleDeCuotasAlCorte(); @let interes = corte ? corte.interes : f.tarjeta.interesesAlCorte(); @let
+        minimo = corte ? corte.minimo : f.tarjeta.minimoEstimadoDelCorte();
+        <h3 class="font-semibold">{{ f.i18n.t(boton.etiqueta) }}</h3>
+        <ul class="mt-2 divide-y divide-border">
+          @for (fila of filas; track fila.id) {
+          <li class="grid min-w-0 gap-2 py-2.5" data-slot="movimiento-del-corte">
+            <div class="min-w-0">
+              <p class="font-medium wrap-anywhere">{{ fila.descripcion }}</p>
+              <p class="text-xs text-muted-foreground">
+                {{ f.fechaCorta(fila.fecha) }} · {{ fila.cuotaActual }} / {{ fila.cuotas }}
+              </p>
+            </div>
+            @if (fila.cambio; as cambio) {
+            <p class="text-xs text-muted-foreground" data-slot="trm-del-movimiento-en-extracto">
+              {{ f.i18n.t('workspace.inspector.facts.originalCurrencyValue', { currency: cambio.moneda, amount:
+              numeroDeCambio(cambio.importe), rate: numeroDeCambio(cambio.tasa) }) }} · {{ f.fechaCorta(cambio.fecha) }}
+            </p>
+            } @if (fila.tasaMensual !== null) {
+            <p class="text-xs text-muted-foreground">
+              {{ f.i18n.t('planning.sim.axis.monthlyRate') }}: {{ tasaDeFila(fila.tasaMensual) }}
+            </p>
+            }
+            <dl
+              class="grid min-w-0 grid-cols-3 items-start gap-2 text-xs [&_dd]:mt-1 [&_dd]:mb-0 [&_dd]:leading-tight [&_dt]:leading-tight [&_dd]:font-semibold [&_dd]:tabular-nums [&_dd]:wrap-anywhere [&_dt]:text-muted-foreground"
+            >
+              <div class="min-w-0">
+                <dt>{{ f.i18n.t('workspace.statement.installmentBase') }}</dt>
+                <dd data-slot="base-del-movimiento">{{ importeDeFila(fila.importe, boton.moneda) }}</dd>
+              </div>
+              <div class="min-w-0">
+                <dt>{{ f.i18n.t('workspace.statement.estimatedInterest') }}</dt>
+                <dd data-slot="interes-del-movimiento">
+                  {{ fila.interes !== null ? importeDeFila(fila.interes, boton.moneda) : '-' }}
+                </dd>
+              </div>
+              <div class="min-w-0">
+                <dt>{{ f.i18n.t('workspace.statement.movementTotal') }}</dt>
+                <dd data-slot="total-del-movimiento">
+                  {{ fila.total !== null ? importeDeFila(fila.total, boton.moneda) : '-' }}
+                </dd>
+              </div>
+            </dl>
+          </li>
+          } @empty {
+          <li class="py-2 text-sm text-muted-foreground">{{ f.i18n.t('accounts.detail.empty') }}</li>
+          }
+        </ul>
+        <dl
+          class="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 border-t border-border pt-2 text-xs [&_dd]:m-0 [&_dd]:text-end [&_dd]:tabular-nums"
+        >
+          <dt>{{ f.i18n.t('workspace.statement.installmentAmount') }}</dt>
+          <dd>{{ importeDeFila(corte ? corte.base : f.tarjeta.nextInstallments(), boton.moneda) }}</dd>
+          <dt>{{ f.i18n.t('workspace.statement.estimatedInterest') }}</dt>
+          <dd>{{ interes !== null ? importeDeFila(interes, boton.moneda) : '-' }}</dd>
+          <dt>{{ f.i18n.t('workspace.statement.monthlyFee') }}</dt>
+          <dd>{{ importeDeFila(corte ? corte.manejo : f.tarjeta.cuotaDeManejo(), boton.moneda) }}</dd>
+          <dt class="font-semibold">{{ f.i18n.t('workspace.statement.estimatedMinimum') }}</dt>
+          <dd class="font-semibold">{{ minimo !== null ? importeDeFila(minimo, boton.moneda) : '-' }}</dd>
+        </dl>
+        @if (f.tarjeta.historialDeTarjetaIncompleto()) {
+        <p class="text-xs text-muted-foreground" role="status">
+          {{ f.i18n.t('workspace.inspector.card.historyIncomplete') }}
+        </p>
+        } @if (!boton.moneda && f.tarjeta.hayConversionesPendientes()) {
+        <p class="mt-2 text-xs text-muted-foreground">{{ f.i18n.t('workspace.statement.missingMovementFx') }}</p>
+        } @if (interes === null) {
+        <p class="mt-2 text-xs text-muted-foreground">{{ f.i18n.t('workspace.statement.missingMovementRate') }}</p>
+        } @if (boton.moneda) {
+        <p class="mt-2 text-xs text-muted-foreground">{{ f.i18n.t('workspace.statement.nativeCurrencyNote') }}</p>
+        }
+        <p class="mt-2 text-xs text-muted-foreground">{{ f.i18n.t('workspace.statement.estimateNote') }}</p>
+      </div>
+    </hlm-popover>
+    }
+  </div>
+</section>
+} @else {
+<section
+  data-tour="detalle-extracto"
+  class="grid w-full min-w-0"
+  [class]="compacto()
+    ? 'grid-cols-[repeat(auto-fit,minmax(min(100%,6.5rem),1fr))] items-start gap-2 rounded-lg bg-accent/50 px-2.5 py-2'
+    : 'gap-3 rounded-xl border border-primary/30 bg-accent p-3.5'"
+  [attr.aria-label]="f.i18n.t('workspace.statement.title')"
+>
+  <header class="grid min-w-0 gap-0.5">
     <span class="text-xs tracking-wide text-muted-foreground uppercase">
       {{ f.i18n.t('workspace.statement.title') }} · @if (f.tarjeta.periodoActual(); as periodo) { {{
       f.fechaCorta(periodo.statementDate) }} } @else { {{ f.i18n.t('workspace.statement.day', { day:
       f.selectedAccount()?.cutDay ?? '' }) }} }
     </span>
-    <b class="text-xl leading-tight tabular-nums">{{ f.money(f.tarjeta.cardStatementTotal()) }}</b>
+    <b class="leading-tight tabular-nums wrap-anywhere" [class]="compacto() ? 'text-base' : 'text-xl'"
+      >{{ f.money(f.tarjeta.cardStatementTotal()) }}</b
+    >
   </header>
-  <dl class="grid grid-cols-2 gap-2 text-xs [&_dd]:font-semibold [&_dd]:tabular-nums [&_dt]:text-muted-foreground">
+  <dl
+    class="text-xs [&_dd]:font-semibold [&_dd]:tabular-nums [&_dd]:wrap-anywhere [&_dt]:text-muted-foreground"
+    [class]="compacto() ? 'contents' : 'grid grid-cols-2 gap-2'"
+  >
     <div class="min-w-0">
-      <dt>{{ f.i18n.t('workspace.statement.minimumPayment') }}</dt>
-      <dd>{{ f.tarjeta.pagoMinimo() !== null ? f.money(f.tarjeta.pagoMinimo()!) : '—' }}</dd>
+      <dt>{{ f.i18n.t('workspace.statement.estimatedMinimum') }}</dt>
+      <dd>{{ f.tarjeta.minimoEstimadoDelCorte() !== null ? f.money(f.tarjeta.minimoEstimadoDelCorte()!) : '—' }}</dd>
     </div>
     <div class="min-w-0">
       <dt>{{ f.i18n.t('workspace.statement.dueDate') }}</dt>
@@ -25,3 +163,4 @@
     </div>
   </dl>
 </section>
+}

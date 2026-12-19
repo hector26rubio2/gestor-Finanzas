@@ -1,6 +1,8 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { CompromisosService } from '@core/compromisos';
-import { P } from '@core/modelo';
+import { P, toMovement } from '@core/modelo';
+import { FinanceApiClient } from '@core/api';
+import { firstValueFrom } from 'rxjs';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { I18nService } from '@core/i18n';
 import { formatNumber, sumBy } from '@core/utils';
@@ -42,6 +44,9 @@ export class PeopleFachada {
   private readonly compromisos = inject(CompromisosService);
   private readonly pantalla = inject(Pantalla);
   private readonly people = inject(PeopleStore);
+  private readonly api = inject(FinanceApiClient);
+  readonly puedeVerMovimientos = computed(() => this.can(P.movimientos.ver));
+  readonly abriendoMovimiento = signal<string | null>(null);
   readonly personas = this.people.personas;
   readonly cargando = this.people.cargando;
   readonly cargandoOActualizando = computed(() => this.people.cargando() || this.people.refrescando());
@@ -83,9 +88,7 @@ export class PeopleFachada {
   private readonly mantenerVigente = effect(() => {
     const primera = this.personasVisibles()[0];
     const conFichaPersistente =
-      this.pantalla.dispositivo() === 'escritorio' ||
-      this.pantalla.dispositivo() === 'ultra' ||
-      (this.pantalla.dispositivo() === 'tableta' && this.horizontal());
+      this.pantalla.dispositivo() === 'escritorio' || (this.pantalla.dispositivo() === 'tableta' && this.horizontal());
     if (conFichaPersistente && !this.personaElegidaId() && primera) this.elegir(primera.id);
   });
   private readonly cabecera = ponerAccionDeCabecera(() => this.accionDeCabecera());
@@ -197,6 +200,26 @@ export class PeopleFachada {
   textoDeAbono(abono: AbonoDeDeuda, moneda: string): string {
     const base = `${abono.fecha} · ${this.importe(abono.monto, moneda)}`;
     return abono.nota ? `${base} · ${abono.nota}` : base;
+  }
+  async abrirMovimientoDePago(id: string): Promise<void> {
+    if (!this.puedeVerMovimientos() || this.abriendoMovimiento()) return;
+    const organizacion = this.store.organization()?.id;
+    const persona = this.personaElegidaId();
+    if (!organizacion) return;
+    this.abriendoMovimiento.set(id);
+    try {
+      if (!this.store.movimiento(id)) {
+        const fila = await firstValueFrom(this.api.movement(id));
+        if (this.store.organization()?.id !== organizacion || this.personaElegidaId() !== persona) return;
+        this.store.recordarMovimientos([toMovement(this.i18n, this.store.kindCatalog(), fila)]);
+      }
+      this.store.inspect('movement', id);
+    } catch {
+      if (this.store.organization()?.id === organizacion && this.personaElegidaId() === persona)
+        this.store.toast.set(this.i18n.t('calendar.loan.paymentUnavailable'));
+    } finally {
+      this.abriendoMovimiento.set(null);
+    }
   }
   puedeAbonar(deuda: DeudaConPersona): boolean {
     return !deuda.saldada && (this.can(P.movimientos.pagos.crear) || this.can(P.movimientos.crear));

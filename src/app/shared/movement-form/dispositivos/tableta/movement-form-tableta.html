@@ -116,10 +116,14 @@
           [soloLectura]="f.condicionesDeSoloLectura()"
           [cuotaActual]="f.deudaVinculada()?.cuotaActual ?? null"
         />
-        } @if (vis.showRecurrence) {
+        } @if (vis.showRecurrence && !vis.showInstallments) {
         <fin-movement-recurrence-fields [model]="f.model" />
         } @if (vis.showInstallments) {
-        <fin-movement-installment-fields [model]="f.model" [currentEditable]="vis.installmentCurrentEditable" />
+        <fin-movement-installment-fields
+          [model]="f.model"
+          [currentEditable]="vis.installmentCurrentEditable"
+          [showRecurrence]="vis.showRecurrence"
+        />
         }
       </section>
     </div>

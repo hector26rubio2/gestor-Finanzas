@@ -352,6 +352,21 @@ describe('SimuladorDePlanificacion: el plan que se le muestra al usuario', () =>
     ).toBe(true);
   });
 
+  it('guarda la proyección conciliada por mes en vez de regenerar sus saldos', async () => {
+    const { sim } = await simuladorListo();
+    const instantanea = {
+      mesesDeProyeccion: ['2026-12', '2027-01'],
+      saldoTotal: [190_000, 120_000],
+      ahorroAcumulado: [],
+      flujoLibre: [],
+    };
+    sim.guardarEscenario('Conciliado', instantanea);
+    expect(sim.escenariosGuardados()[0]).toMatchObject(instantanea);
+    const estado = sim.estado();
+    sim.quitarEscenario(sim.escenariosGuardados()[0].id);
+    sim.restaurar(estado);
+    expect(sim.escenariosGuardados()[0]).toMatchObject(instantanea);
+  });
   it('guarda y quita escenarios guardados para compararlos', async () => {
     const { sim } = await simuladorListo();
     sim.guardarEscenario('  Agresivo  ');
@@ -462,6 +477,37 @@ describe('SimuladorDePlanificacion: el plan que se le muestra al usuario', () =>
     expect(sim.recorte()).toBe(30);
     expect(sim.compraMonto()).toBe(700_000);
     expect(sim.compraMes()).toBe(6);
+  });
+
+  it('guarda y recupera las metas adicionales y el reparto con el plan sin duplicarlas', async () => {
+    const { sim } = await simuladorListo();
+    sim.borradorReparto.update((b) => ({ ...b, colchon: 150000, tope: 60000, peso: 65 }));
+    sim.metasReparto.update((lista) => [
+      ...lista,
+      {
+        id: 'universidad',
+        nombre: 'Universidad',
+        destino: 'compra',
+        objetivo: 1500000,
+        aporte: 150000,
+        mesDeUso: '2027-09',
+      },
+    ]);
+    const guardado = sim.estado();
+    sim.restaurar(null);
+    expect(sim.metasReparto().filter((m) => m.nombre)).toEqual([]);
+    sim.restaurar(guardado);
+    expect(sim.borradorReparto()).toMatchObject({ colchon: 150000, tope: 60000, peso: 65 });
+    expect(sim.metasReparto().filter((m) => m.nombre)).toEqual([
+      {
+        id: 'universidad',
+        nombre: 'Universidad',
+        destino: 'compra',
+        objetivo: 1500000,
+        aporte: 150000,
+        mesDeUso: '2027-09',
+      },
+    ]);
   });
 
   it('un guardado que no se entiende deja el simulador limpio en vez de romperlo', async () => {

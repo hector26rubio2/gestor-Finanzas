@@ -1,9 +1,44 @@
-@if (f.tableta()) {
+@if (store.form()?.kind === 'debt-payment') {
+<fin-debt-payment />
+} @else if (f.trayectoDeInversion(); as trayecto) {
+<fin-overlay [title]="f.title()" mode="formulario" (closed)="f.cerrar()">
+  <form class="grid gap-4" (ngSubmit)="f.submit()" (input)="f.alEditar($event)" (change)="f.alEditar($event)">
+    <dl
+      class="grid grid-cols-1 gap-3 rounded-card bg-muted/50 p-3 min-[600px]:grid-cols-2"
+      data-slot="trayecto-de-inversion"
+    >
+      <div>
+        <dt class="text-xs text-muted-foreground">{{ f.i18n.t('workspace.inspector.facts.origin') }}</dt>
+        <dd class="font-semibold wrap-anywhere" data-slot="origen-de-inversion">{{ trayecto.origen ?? '—' }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs text-muted-foreground">{{ f.i18n.t('workspace.inspector.facts.destination') }}</dt>
+        <dd class="font-semibold wrap-anywhere" data-slot="destino-de-inversion">{{ trayecto.destino ?? '—' }}</dd>
+      </div>
+    </dl>
+    <fin-movement-category-field [model]="f.model" [kind]="f.model['kind']" />
+    <fin-field data-tour="form-descripcion" campo="description" [label]="f.i18n.t('form.movement.field.description')">
+      <input hlmInput type="text" name="description" [(ngModel)]="f.model['description']" />
+    </fin-field>
+    @if (f.error()) {
+    <p class="text-destructive" role="alert">{{ f.error() }}</p>
+    }
+    <footer finAcciones class="flex flex-wrap justify-end gap-2.5 border-t border-border pt-4">
+      <button hlmBtn variant="outline" type="button" (click)="f.cerrar()">{{ f.i18n.t('form.actions.cancel') }}</button>
+      <button data-tour="form-guardar" hlmBtn type="submit" [disabled]="f.actions.isRunning(f.saveActionKey)">
+        {{ f.i18n.t(f.actions.isRunning(f.saveActionKey) ? 'form.movement.actions.saving' :
+        'form.movement.actions.save') }}
+      </button>
+    </footer>
+  </form>
+</fin-overlay>
+} @else if (f.tableta()) {
 <fin-movement-form-tableta />
 } @else {
 <fin-overlay [title]="f.title()" mode="formulario" (closed)="f.cerrar()"
   ><form
     class="flex flex-col gap-5 max-[599.98px]:gap-4"
+    [class.gap-4]="f.model.operationType === 'credit'"
     (ngSubmit)="f.submit()"
     (input)="f.alEditar($event)"
     (change)="f.alEditar($event)"
@@ -52,6 +87,7 @@
     <div
       class="grid grid-cols-2 gap-4 max-[1279.98px]:grid-cols-1 min-[600px]:max-[1279.98px]:gap-3"
       [class]="f.compacto() ? 'rounded-card bg-muted/50 p-3' : ''"
+      [class.gap-y-3]="f.model.operationType === 'credit'"
       data-slot="campos-del-movimiento"
     >
       <fin-movement-core-fields
@@ -85,10 +121,14 @@
         [soloLectura]="f.condicionesDeSoloLectura()"
         [cuotaActual]="f.deudaVinculada()?.cuotaActual ?? null"
       />
-      } @if (vis.showRecurrence && !f.compacto()) {
+      } @if (vis.showRecurrence && !vis.showInstallments && !f.compacto()) {
       <fin-movement-recurrence-fields [model]="f.model" />
-      } @if (vis.showInstallments && !f.compacto()) {
-      <fin-movement-installment-fields [model]="f.model" [currentEditable]="vis.installmentCurrentEditable" />
+      } @if (vis.showInstallments && !f.compacto() && f.model.operationType !== 'advance') {
+      <fin-movement-installment-fields
+        [model]="f.model"
+        [currentEditable]="vis.installmentCurrentEditable"
+        [showRecurrence]="vis.showRecurrence"
+      />
       } @if (vis.showPurchaseCurrency) {
       <fin-field data-tour="form-moneda-compra" [label]="f.i18n.t('form.movement.field.purchaseCurrency')">
         <fin-select
@@ -106,11 +146,13 @@
         data-tour="form-descripcion"
         campo="description"
         [label]="f.i18n.t('form.movement.field.description')"
-        [full]="true"
+        [full]="!vis.showInstallments || f.model.operationType !== 'advance' || f.compacto()"
       >
         <input hlmInput type="text" name="description" [(ngModel)]="f.model['description']" required />
       </fin-field>
-      @if (f.compacto() && (vis.showAttribution || vis.showRecurrence || vis.showInstallments)) {
+      @if (vis.showInstallments && f.model.operationType === 'advance' && !f.compacto()) {
+      <fin-movement-installment-fields [model]="f.model" [currentEditable]="vis.installmentCurrentEditable" />
+      } @if (f.compacto() && (vis.showAttribution || vis.showRecurrence || vis.showInstallments)) {
       <details
         class="group col-span-full rounded-card border border-border bg-card"
         data-slot="mas-opciones"
@@ -126,10 +168,14 @@
         <div class="grid grid-cols-1 gap-4 p-3 pt-1">
           @if (vis.showAttribution) {
           <fin-movement-attribution-field [divisible]="vis.showInstallments && !f.model.id" [model]="f.model" />
-          } @if (vis.showRecurrence) {
+          } @if (vis.showRecurrence && !vis.showInstallments) {
           <fin-movement-recurrence-fields [model]="f.model" />
           } @if (vis.showInstallments) {
-          <fin-movement-installment-fields [model]="f.model" [currentEditable]="vis.installmentCurrentEditable" />
+          <fin-movement-installment-fields
+            [model]="f.model"
+            [currentEditable]="vis.installmentCurrentEditable"
+            [showRecurrence]="vis.showRecurrence"
+          />
           }
         </div>
       </details>
