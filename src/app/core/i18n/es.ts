@@ -2133,6 +2133,8 @@ export default {
   'form.account.priority.currency': 'Moneda del pago',
   'form.account.priority.reset': 'Usar el orden del banco',
   'workspace.statement.cutoffOn': 'Corte el {date}',
+  'workspace.statement.estimateDiffers':
+    'El resumen usa el mínimo calculado por el servidor. El desglose es una estimación y puede diferir.',
   'workspace.statement.minimumPayment': 'Pago mínimo',
   'workspace.cardPayment.sourceAccount': 'Pagar desde',
   'workspace.cardPayment.priorityNote':

@@ -211,6 +211,8 @@ describe('extracto estimado de una tarjeta', () => {
       currentPeriod: { range: { start: todayIso(), end: todayIso() }, statementDate: todayIso(), dueDate: todayIso() },
     });
     expect(inspector.minimoEstimadoDelCorte()).toBeCloseTo(320_000 + inspector.interesesAlCorte()!, 2);
+    expect(inspector.minimoVisibleDelCorte()).toBe(40_000);
+    expect(inspector.minimoDifiereDelDetalle()).toBe(true);
   });
   it('convierte una compra USD con los pesos y la TRM registrados, no con la tasa del dia', async () => {
     const fecha = todayIso();

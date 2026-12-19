@@ -234,6 +234,19 @@ export class InspectorCard {
       return null;
     return Math.round((this.nextInstallments() + intereses + this.cuotaDeManejo()) * 100) / 100;
   });
+  // El resumen del corte vigente, para una sola moneda, reutiliza el mismo cálculo del servidor que Inicio.
+  // El detalle local conserva su naturaleza de estimación; no suma monedas ni afirma completitud si faltan datos.
+  readonly minimoVisibleDelCorte = computed(() => {
+    const estimado = this.minimoEstimadoDelCorte();
+    const tarjeta = this.tarjeta();
+    const reportado = this.estadoDeTarjeta()?.minimumPayment;
+    if (estimado === null || !tarjeta || tarjeta.dualCurrency || reportado?.currency !== tarjeta.currency)
+      return estimado;
+    const monto = Number(reportado.amount);
+    return Number.isFinite(monto) && monto >= 0 && (monto > 0 || estimado === 0) ? monto : estimado;
+  });
+  readonly minimoDifiereDelDetalle = computed(() => this.minimoVisibleDelCorte() !== this.minimoEstimadoDelCorte());
+
   readonly cuotaDeManejo = computed(() => this.tarjeta()?.monthlyFee ?? 0);
   readonly cardStatementTotal = computed(() =>
     Math.round(this.nextInstallments() + (this.cardEstimatedInterest() ?? 0) + this.cuotaDeManejo()),

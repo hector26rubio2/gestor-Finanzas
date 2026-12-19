@@ -2123,6 +2123,8 @@ export default {
   'form.account.priority.currency': 'Payment currency',
   'form.account.priority.reset': "Use the bank's order",
   'workspace.statement.cutoffOn': 'Statement on {date}',
+  'workspace.statement.estimateDiffers':
+    'The summary uses the minimum calculated by the server. The breakdown is an estimate and may differ.',
   'workspace.statement.minimumPayment': 'Minimum payment',
   'workspace.cardPayment.sourceAccount': 'Pay from',
   'workspace.cardPayment.priorityNote':

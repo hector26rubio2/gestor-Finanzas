@@ -2143,6 +2143,8 @@ export default {
   'form.account.priority.currency': 'Devise du paiement',
   'form.account.priority.reset': "Utiliser l'ordre de la banque",
   'workspace.statement.cutoffOn': 'Relevé le {date}',
+  'workspace.statement.estimateDiffers':
+    'Le résumé utilise le minimum calculé par le serveur. Le détail est une estimation qui peut différer.',
   'workspace.statement.minimumPayment': 'Paiement minimum',
   'workspace.cardPayment.sourceAccount': 'Payer depuis',
   'workspace.cardPayment.priorityNote':

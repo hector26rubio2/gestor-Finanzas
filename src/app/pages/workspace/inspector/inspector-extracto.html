@@ -11,7 +11,7 @@
     <div class="min-w-0">
       <dt>{{ f.i18n.t('workspace.statement.estimatedMinimum') }}</dt>
       <dd class="text-sm font-bold" data-slot="pago-minimo-extracto">
-        {{ f.tarjeta.minimoEstimadoDelCorte() !== null ? importeDeFila(f.tarjeta.minimoEstimadoDelCorte()!) : '-' }}
+        {{ f.tarjeta.minimoVisibleDelCorte() !== null ? importeDeFila(f.tarjeta.minimoVisibleDelCorte()!) : '-' }}
       </dd>
     </div>
     <div class="min-w-0">
@@ -54,6 +54,9 @@
         f.tarjeta.detalleDeCuotasAlCorte(); @let interes = corte ? corte.interes : f.tarjeta.interesesAlCorte(); @let
         minimo = corte ? corte.minimo : f.tarjeta.minimoEstimadoDelCorte();
         <h3 class="font-semibold">{{ f.i18n.t(boton.etiqueta) }}</h3>
+        @if (!corte && f.tarjeta.minimoDifiereDelDetalle()) {
+        <p class="mt-1 text-xs text-muted-foreground">{{ f.i18n.t('workspace.statement.estimateDiffers') }}</p>
+        }
         <ul class="mt-2 divide-y divide-border">
           @for (fila of filas; track fila.id) {
           <li class="grid min-w-0 gap-2 py-2.5" data-slot="movimiento-del-corte">
@@ -152,7 +155,7 @@
   >
     <div class="min-w-0">
       <dt>{{ f.i18n.t('workspace.statement.estimatedMinimum') }}</dt>
-      <dd>{{ f.tarjeta.minimoEstimadoDelCorte() !== null ? f.money(f.tarjeta.minimoEstimadoDelCorte()!) : '—' }}</dd>
+      <dd>{{ f.tarjeta.minimoVisibleDelCorte() !== null ? f.money(f.tarjeta.minimoVisibleDelCorte()!) : '—' }}</dd>
     </div>
     <div class="min-w-0">
       <dt>{{ f.i18n.t('workspace.statement.dueDate') }}</dt>
