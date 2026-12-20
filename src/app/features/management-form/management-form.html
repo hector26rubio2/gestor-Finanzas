@@ -29,7 +29,12 @@
       />
     </fin-field>
     <fin-field [label]="i18n.t('form.management.field.color')">
-      <input type="color" [formField]="formulario.color" />
+      <input
+        type="color"
+        class="h-9 w-full cursor-pointer rounded-md border border-input bg-background p-1 focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed"
+        [attr.aria-label]="i18n.t('form.management.field.color')"
+        [formField]="formulario.color"
+      />
     </fin-field>
     <fin-field [label]="i18n.t('form.management.field.icon')">
       @defer (on idle) {

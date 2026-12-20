@@ -52,30 +52,21 @@ import { tipoDeAviso } from '../../dominio/notification-presentation';
             </button>
           }
           @if (f.puedeMarcar) {
-            @if (n.read) {
-              <button
-                hlmBtn
-                variant="outline"
-                type="button"
-                class="min-h-11"
-                [disabled]="f.marcando().has(n.id)"
-                (click)="f.marcarNoLeida(n.id)"
-              >
-                <fin-icon name="undo" /> {{ i18n.t('notifications.markUnreadButton') }}
-              </button>
-            } @else {
-              <button
-                hlmBtn
-                variant="outline"
-                type="button"
-                class="min-h-11"
-                [disabled]="f.marcando().has(n.id)"
-                [attr.aria-label]="i18n.t('notifications.markReadButton') + ': ' + n.title"
-                (click)="f.mark(n.id)"
-              >
-                <fin-icon name="check" /> {{ i18n.t('notifications.markReadButton') }}
-              </button>
-            }
+            <button
+              hlmBtn
+              variant="outline"
+              type="button"
+              class="min-h-11"
+              data-slot="cambiar-lectura"
+              [attr.aria-disabled]="f.marcando().has(n.id) || null"
+              [attr.aria-label]="
+                i18n.t(n.read ? 'notifications.markUnreadButton' : 'notifications.markReadButton') + ': ' + n.title
+              "
+              (click)="n.read ? f.marcarNoLeida(n.id, $event) : f.mark(n.id, $event)"
+            >
+              <fin-icon [name]="n.read ? 'undo' : 'check'" />
+              {{ i18n.t(n.read ? 'notifications.markUnreadButton' : 'notifications.markReadButton') }}
+            </button>
           }
         </div>
         @if (conRelacionados() && f.relacionados().length) {

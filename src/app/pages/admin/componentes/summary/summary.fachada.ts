@@ -1,5 +1,8 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { I18nService } from '@core/i18n';
+import { P } from '@core/modelo';
+import { CAPABILITIES } from '@core/state';
+import { ADMIN_TABS } from '@pages/admin/admin-tabs';
 import { TableColumn } from '@ui/data-table';
 import { IconName } from '@ui/icon';
 import { AdminLabels } from '@pages/admin/admin-labels';
@@ -15,11 +18,14 @@ export interface SummaryKpi {
   detail: string;
   icon: IconName;
   warn: boolean;
+  section: AdminTab;
+  proportion?: number;
 }
 
 @Injectable()
 export class SummaryFachada {
   private readonly store = inject(AdminStore);
+  private readonly caps = inject(CAPABILITIES);
   private readonly banderas = inject(AdminFlagsStore);
   private readonly permisos = inject(AdminPermissionsStore);
   private readonly errores = inject(AdminErrorsStore);
@@ -31,47 +37,81 @@ export class SummaryFachada {
     const users = this.store.users();
     const organizations = this.store.organizations();
     const flags = this.banderas.platformFlags();
-    const open = this.errores.items().filter((error) => error.status !== 'resolved');
-    return [
+    const usuariosActivos = users.filter((user) => user.isActive).length;
+    const organizacionesActivas = organizations.filter((org) => org.isActive).length;
+    const banderasActivas = flags.filter((flag) => flag.isEnabled).length;
+    const errors = this.errores.items();
+    const open = errors.filter((error) => error.status !== 'resolved');
+    const usuariosParciales = this.store.usersTotal() > users.length;
+    const organizacionesParciales = this.store.organizationsTotal() > organizations.length;
+    const erroresParciales = this.errores.total() > errors.length || !!this.errores.status();
+    const kpis: SummaryKpi[] = [
       {
         label: this.i18n.t('admin.summary.activeUsers.label'),
-        value: users.filter((user) => user.isActive).length,
-        detail: this.i18n.t('admin.summary.activeUsers.detail', { total: users.length }),
+        value: usuariosActivos,
+        proportion: users.length ? usuariosActivos / users.length : undefined,
+        detail:
+          usuariosParciales || !!this.store.userSearch() || Object.keys(this.store.filtroDeUsuarios()).length > 0
+            ? this.muestra(users.length, Math.max(users.length, this.store.usersTotal()))
+            : this.i18n.t('admin.summary.activeUsers.detail', { total: users.length }),
+        section: 'users',
         icon: 'people',
         warn: false,
       },
       {
         label: this.i18n.t('admin.summary.organizationsKpi.label'),
-        value: organizations.filter((org) => org.isActive).length,
-        detail: this.i18n.t('admin.summary.activeUsers.detail', { total: organizations.length }),
+        value: organizacionesActivas,
+        proportion: organizations.length ? organizacionesActivas / organizations.length : undefined,
+        detail: organizacionesParciales
+          ? this.muestra(organizations.length, this.store.organizationsTotal())
+          : this.i18n.t('admin.summary.activeUsers.detail', { total: organizations.length }),
+        section: 'organizations',
         icon: 'organization',
         warn: false,
       },
       {
         label: this.i18n.t('admin.summary.roles.label'),
         value: this.store.rolesTotal(),
-        detail: this.i18n.t('admin.summary.roles.detail', { count: this.permisos.catalog().length }),
+        detail: this.caps.allows(P.administracion.capacidades.listar)
+          ? this.i18n.t('admin.summary.roles.detail', { count: this.permisos.catalog().length })
+          : '',
+        section: 'roles',
         icon: 'shield',
         warn: false,
       },
       {
         label: this.i18n.t('admin.summary.flags.label'),
-        value: flags.filter((flag) => flag.isEnabled).length,
+        value: banderasActivas,
+        proportion: flags.length ? banderasActivas / flags.length : undefined,
         detail: this.i18n.t('admin.summary.flags.detail', { total: flags.length }),
+        section: 'flags',
         icon: 'flag',
         warn: false,
       },
       {
         label: this.i18n.t('admin.summary.errors.label'),
         value: open.length,
-        detail: this.i18n.t('admin.summary.errors.detail', {
-          count: open.reduce((total, error) => total + error.occurrences, 0),
-        }),
+        detail: erroresParciales
+          ? this.muestra(errors.length, Math.max(errors.length, this.errores.total()))
+          : this.i18n.t('admin.summary.errors.detail', {
+              count: open.reduce((total, error) => total + error.occurrences, 0),
+            }),
+        section: 'errors',
         icon: 'notifications',
         warn: open.length > 0,
       },
     ];
+    return kpis.filter((kpi) => this.puedeVer(kpi.section));
   });
+
+  private muestra(count: number, total: number): string {
+    return this.i18n.t('admin.summary.ultra.sample', { count, total });
+  }
+
+  puedeVer(tab: AdminTab): boolean {
+    const permiso = ADMIN_TABS.find((item) => item.id === tab)?.capability;
+    return !!permiso && this.caps.allows(permiso);
+  }
 
   readonly userColumns = computed<TableColumn[]>(() => [
     { key: 'user', label: this.i18n.t('admin.users.column.user') },
@@ -96,7 +136,6 @@ export class SummaryFachada {
   readonly organizationColumns = computed<TableColumn[]>(() => [
     { key: 'organization', label: this.i18n.t('admin.organizations.column.organization') },
     { key: 'members', label: this.i18n.t('admin.organizations.column.members') },
-    { key: 'roles', label: this.i18n.t('admin.organizations.column.roles'), essential: false },
     { key: 'status', label: this.i18n.t('admin.organizations.column.active') },
   ]);
 
@@ -135,6 +174,6 @@ export class SummaryFachada {
   }
 
   irA(tab: AdminTab): void {
-    this.store.tab.set(tab);
+    if (this.puedeVer(tab)) this.store.tab.set(tab);
   }
 }

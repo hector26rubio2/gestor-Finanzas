@@ -27,14 +27,15 @@ import { CreadorDeWidgetComponent } from '../../widgets/creador-de-widget/creado
   ],
   host: { style: 'display: contents' },
   template: `
-    @if (f.widgetCreatorOpen()) {
+    @if (f.widgetCreatorOpen() && f.puedeCrearWidgetVisible()) {
       <fin-creador-de-widget
+        [tiposPermitidos]="f.enEstadistica() ? f.tiposEstadisticos() : null"
         [otherTypeOptions]="f.otherWidgetTypeOptions()"
         [dimensionOptions]="f.dimensionOptions()"
         [measureOptions]="f.measureOptions()"
         [opcionDe]="f.opcionDeWidget"
         [hayDatos]="f.movements().length > 0"
-        [puedeCrear]="f.permite(f.P.dashboard.widget.crear)"
+        [puedeCrear]="f.puedeCrearWidgetVisible()"
         (creado)="f.agregarWidget($event)"
         (cerrado)="f.widgetCreatorOpen.set(false)"
       />

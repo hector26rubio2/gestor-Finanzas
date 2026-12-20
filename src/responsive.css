@@ -103,12 +103,12 @@ fin-flow-item {
     justify-content: start;
     min-height: 44px;
   }
-  app-admin-summary-tab {
+  app-admin-summary-tab:not([data-layout='ultrawide']) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
-  app-admin-summary-tab > section {
+  app-admin-summary-tab:not([data-layout='ultrawide']) > section {
     grid-column: 1 / -1;
   }
 }

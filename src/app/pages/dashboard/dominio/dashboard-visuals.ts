@@ -1,6 +1,7 @@
 import { Signal, WritableSignal, computed, inject } from '@angular/core';
 import { Movement, CAPABILITIES, AppStore } from '@core/state';
 import { I18nService } from '@core/i18n';
+import { permiteTipoDeWidget } from '@shared/graficas/permiso-de-grafica';
 import { UiOption } from '@ui/select';
 import { compactMoney } from '@shared/utils';
 import { ChartOption, ChartThemeService } from '@ui/chart';
@@ -38,6 +39,7 @@ export abstract class DashboardVisuals {
   protected readonly temaGrafica = inject(ChartThemeService);
   abstract readonly scale: WritableSignal<Scale>;
   abstract readonly anchor: WritableSignal<string>;
+  abstract readonly range: Signal<{ start: string; end: string }>;
   abstract readonly movements: Signal<readonly Movement[]>;
   abstract readonly timeline: Signal<readonly TimelinePoint[]>;
   abstract readonly categoryDistribution: Signal<readonly CategorySlice[]>;
@@ -139,15 +141,26 @@ export abstract class DashboardVisuals {
     );
   }
 
+  protected permiteGraficaDeWidget(tipo: string): boolean {
+    return permiteTipoDeWidget(tipo, (permiso) => this.caps.allows(permiso));
+  }
+
   widgetOption(widget: Widget): ChartOption {
+    if (!this.permiteGraficaDeWidget(widget.type)) return { series: [] };
     if (widget.type === 'indicator') return this.indicatorOption(widget);
     if (!TIPOS_DEL_MOTOR.has(widget.type)) return { series: [] };
+    const propio = this.contextoDeDatos(this.granularidadDe(widget));
+    const rango = this.range();
+    const conservaFechas =
+      (widget.type === 'line' && widget.variant === 'trend') ||
+      ['historicalBand', 'historicalDistribution', 'spendingCorrelation'].includes(String(widget.type));
+    const ctx = conservaFechas ? { ...propio, rango: { desde: rango.start, hasta: rango.end } } : propio;
     return construirVisual({
       config: { ...widget, tipo: widget.type as TipoVisual },
       movs: this.movements(),
       entorno: {
         palette: this.temaGrafica.palette(),
-        ctx: this.contextoDeDatos(this.granularidadDe(widget)),
+        ctx,
         dinero: (valor) => this.store.money(valor),
         titulo: widget.title,
       },

@@ -1,5 +1,5 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { ApiAdminUser } from '@core/api';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ApiAdminRole, ApiAdminUser } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
 import { RESOURCE_FEATURE } from '@pages/admin/componentes/permission-picker/permission-sections';
@@ -29,14 +29,52 @@ export class FichaUsuarioFachada {
 
   readonly roles = computed(() => this.admin.rolesOf(this.organizationId() ?? undefined));
 
+  readonly currentOrganizationId = computed(() => {
+    const user = this.user();
+    return user ? (this.admin.userOrganizationId(user) ?? null) : null;
+  });
+  readonly currentOrganizationName = computed(() => {
+    const id = this.currentOrganizationId();
+    return (
+      this.organizationOptions().find((option) => option.value === id)?.label ??
+      this.user()?.memberships?.find((member) => member.organizationId === id)?.organizationName ??
+      ''
+    );
+  });
+  readonly currentRoles = computed(() => {
+    const id = this.currentOrganizationId();
+    return id && this.permite(P.administracion.roles.listar)
+      ? this.admin.rolesOf(id).filter((role) => role.organizationId === id)
+      : [];
+  });
+  readonly destinationOptions = computed(() => {
+    const user = this.user();
+    return user ? this.admin.organizacionesParaTraslado(user) : [];
+  });
+  readonly hasDestinationChoices = computed(() =>
+    this.destinationOptions().some((option) => option.value !== this.currentOrganizationId()),
+  );
+  readonly destinationRoles = computed(() => {
+    const user = this.user();
+    return user ? this.admin.rolesDeTraslado(user).map((role) => ({ value: role.id, label: role.name })) : [];
+  });
+  readonly currentEffective = computed(() => {
+    const user = this.user();
+    return user ? this.admin.currentEffectivePermissions(user) : [];
+  });
+  readonly currentEffectiveGroups = computed(() =>
+    this.agruparPermisos(this.currentEffective(), this.currentOrganizationId()),
+  );
+
   readonly effective = computed(() => {
     const user = this.user();
     return user ? this.admin.effectivePermissions(user) : [];
   });
 
-  readonly effectiveGroups = computed(() => {
-    const granted = new Set(this.effective());
-    const organizationId = this.organizationId();
+  readonly effectiveGroups = computed(() => this.agruparPermisos(this.effective(), this.organizationId()));
+
+  private agruparPermisos(permisos: readonly string[], organizationId: string | null) {
+    const granted = new Set(permisos);
     const flags = organizationId ? this.admin.banderas.organizationFlagsOf(organizationId) : undefined;
     const off = new Set((flags ?? []).filter((flag) => !flag.isEnabled).map((flag) => flag.key));
     return this.admin.permisos
@@ -44,16 +82,78 @@ export class FichaUsuarioFachada {
       .filter((group) => !off.has(RESOURCE_FEATURE[group.name] ?? ''))
       .map((group) => ({ name: group.name, items: group.items.filter((item) => granted.has(item.code)) }))
       .filter((group) => group.items.length);
-  });
+  }
 
   constructor() {
     effect(() => {
-      const organizationId = this.organizationId();
-      if (organizationId) {
-        void this.admin.cargarRolesDe(organizationId);
-        void this.admin.banderas.cargarBanderasDe(organizationId);
+      const organizaciones = new Set([this.currentOrganizationId(), this.organizationId()]);
+      for (const id of organizaciones) {
+        if (id) {
+          void untracked(() => this.admin.cargarRolesDe(id));
+          void untracked(() => this.admin.banderas.cargarBanderasDe(id));
+        }
       }
     });
+  }
+
+  canMoveWithRole(): boolean {
+    return (
+      this.permite(P.administracion.usuarios.editar) &&
+      this.permite(P.administracion.usuarios.organizacion.editar) &&
+      this.permite(P.administracion.roles.listar)
+    );
+  }
+
+  currentRoleId(user: ApiAdminUser): string | null {
+    return this.admin.userCurrentRoleIds(user)[0] ?? null;
+  }
+
+  currentRoleName(user: ApiAdminUser): string {
+    const roleId = this.currentRoleId(user);
+    return (
+      this.currentRoles().find((role) => role.id === roleId)?.name ??
+      user.memberships
+        ?.find((member) => member.organizationId === this.currentOrganizationId())
+        ?.roles.find((role) => role.id === roleId)?.name ??
+      this.i18n.t('admin.users.directAccess')
+    );
+  }
+
+  canPickCurrentRole(user: ApiAdminUser, role: ApiAdminRole): boolean {
+    const org = this.admin.userOrganizationId(user);
+    return (
+      !!org &&
+      !this.admin.hasPendingMove(user) &&
+      this.permite(P.administracion.usuarios.editar) &&
+      this.admin.rolAsignable(role, org)
+    );
+  }
+
+  pickCurrentRole(user: ApiAdminUser, roleId: string): void {
+    this.admin.setUserCurrentRole(user, roleId);
+  }
+
+  currentRoleChanged(user: ApiAdminUser): boolean {
+    const org = this.admin.userOrganizationId(user);
+    return this.admin
+      .changes()
+      .some((change) => change.kind === 'userRoles' && change.userId === user.id && change.organizationId === org);
+  }
+
+  destinationRoleId(user: ApiAdminUser): string | null {
+    return this.admin.userDestinationRoleId(user);
+  }
+
+  pickDestinationRole(user: ApiAdminUser, roleId: string): void {
+    this.admin.setUserDestinationRole(user, roleId);
+  }
+
+  elegirDestino(user: ApiAdminUser, organizationId: string): void {
+    this.admin.setUserDestination(user, organizationId);
+  }
+
+  cancelarTraslado(user: ApiAdminUser): void {
+    this.admin.cancelarTrasladoUsuario(user);
   }
 
   permite(permiso: string): boolean {

@@ -1,14 +1,30 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { I18nService } from '@core/i18n';
+import { FormsModule } from '@angular/forms';
+import { UiSelectComponent } from '@ui/select';
 import { IconComponent } from '@ui/icon';
 import { AdminFachada } from '@pages/admin/admin.fachada';
 
 @Component({
   selector: 'app-selector-de-organizacion',
-  imports: [IconComponent],
+  imports: [FormsModule, IconComponent, UiSelectComponent],
   host: { class: 'block min-w-0', 'data-slot': 'selector-organizacion' },
   template: `
-    @if (compacto()) {
+    @if (barra()) {
+      <div class="flex min-w-0 items-center gap-2">
+        <fin-icon name="organization" class="shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span class="shrink-0 text-xs font-medium text-muted-foreground">{{
+          i18n.t('admin.managedOrganization')
+        }}</span>
+        <fin-select
+          class="min-w-0 flex-1"
+          [ariaLabel]="i18n.t('admin.managedOrganization')"
+          [options]="fachada.organizationOptions()"
+          [ngModel]="fachada.organizacionActual()?.id ?? ''"
+          (ngModelChange)="fachada.elegirOrganizacion($event)"
+        />
+      </div>
+    } @else if (compacto()) {
       <label data-slot="cabecera-organizacion" class="flex min-h-11 min-w-0 items-center gap-2 px-1">
         <span class="sr-only">{{ i18n.t('admin.managedOrganization') }}</span>
         <span class="relative inline-flex min-w-0 items-center gap-1 text-lg font-bold">
@@ -56,6 +72,7 @@ import { AdminFachada } from '@pages/admin/admin.fachada';
 })
 export class SelectorDeOrganizacionComponent {
   readonly compacto = input(false);
+  readonly barra = input(false);
   protected readonly cantidadDeMiembros = computed(
     () => this.fachada.organizacionActual()?.memberCount ?? this.fachada.miembrosDeOrganizacion().length,
   );

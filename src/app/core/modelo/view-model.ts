@@ -3,6 +3,7 @@ export interface Movement {
   id: string;
   date: string;
   registradoEl?: string;
+  evidenciaDeRecurrencia?: { readonly fechaEsperada: string; readonly fechaOcurrida: string };
   hora?: string;
   description: string;
   accountId: string;

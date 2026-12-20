@@ -27,6 +27,9 @@ describe('presupuestos', () => {
     expect(estadoDelPresupuesto(500, 1000)).toEqual({ porcentaje: 50, nivel: 'ok', diferencia: 500 });
     expect(estadoDelPresupuesto(900, 1000).nivel).toBe('alerta');
     expect(estadoDelPresupuesto(1120, 1000)).toEqual({ porcentaje: 112, nivel: 'excedido', diferencia: -120 });
+    expect(estadoDelPresupuesto(1001, 1000)).toEqual({ porcentaje: 100, nivel: 'excedido', diferencia: -1 });
+    expect(estadoDelPresupuesto(1000, 1000).nivel).toBe('alerta');
+    expect(estadoDelPresupuesto(799, 1000).nivel).toBe('ok');
     expect(estadoDelPresupuesto(10, 0).porcentaje).toBe(0);
   });
 
@@ -76,6 +79,25 @@ describe('presupuestos', () => {
     });
 
     expect(fila).toMatchObject({ limite: null, estado: null, monedaAjena: 'USD' });
+  });
+
+  it('usa el gasto contabilizado por API solo para el mes vigente', () => {
+    const previo = {
+      categorias: [categoria('a', 'Mercado')],
+      presupuestos: [
+        {
+          ...presupuesto('a', '1000'),
+          usage: { usage: { amount: '1001', currency: 'COP' }, usagePercent: '100.1', status: 'excedido' },
+        },
+      ],
+      gastoPorCategoria: new Map([['Mercado', 800]]),
+      monedaBase: 'COP',
+    };
+    expect(filasDePresupuesto({ ...previo, usoVigente: true })[0]).toMatchObject({
+      gastado: 1001,
+      estado: { nivel: 'excedido', diferencia: -1 },
+    });
+    expect(filasDePresupuesto(previo)[0]).toMatchObject({ gastado: 800, estado: { nivel: 'alerta' } });
   });
 
   it('valida el texto del límite', () => {

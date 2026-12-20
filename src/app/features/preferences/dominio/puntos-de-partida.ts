@@ -70,4 +70,16 @@ export const PUNTOS_DE_PARTIDA: readonly { id: string; clave: string; paleta: Om
       background: '#09090b',
     },
   },
+  {
+    id: 'terracota',
+    clave: 'preferences.studio.start.terracotta',
+    paleta: {
+      primary: '#9a3412',
+      secondary: '#f8e7dd',
+      text: '#3b221a',
+      surface: '#fffcf8',
+      border: '#e8c9b9',
+      background: '#fff4e9',
+    },
+  },
 ];

@@ -1,0 +1,24 @@
+@media (min-height: 720px) {
+  :host([data-ajuste-ultra]) {
+    display: block;
+    height: 100%;
+    min-height: 0;
+  }
+
+  :host([data-ajuste-ultra]) .tarjeta-de-categorias {
+    height: 100%;
+    min-height: 0;
+  }
+
+  :host([data-ajuste-ultra]) .grupos-de-categorias {
+    flex: 1 1 0;
+    min-height: 0;
+    align-items: stretch;
+  }
+
+  :host([data-ajuste-ultra]) .grupo-de-categorias {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+  }
+}

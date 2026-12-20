@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSwitch } from '@spartan-ng/helm/switch';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
@@ -30,9 +30,15 @@ import { OrganizationsFachada } from './organizations.fachada';
     OrganizationsTablaComponent,
   ],
   providers: [OrganizationsFachada],
-  host: { class: 'flex min-w-0 flex-col gap-4' },
+  host: {
+    class: 'flex min-w-0 flex-col',
+    '[class.gap-4]': '!ultrawide()',
+    '[class.h-full]': 'ultrawide()',
+    '[class.min-h-0]': 'ultrawide()',
+  },
   templateUrl: './organizations-tab.html',
 })
 export class OrganizationsTabComponent {
   readonly f = inject(OrganizationsFachada);
+  readonly ultrawide = input(false);
 }

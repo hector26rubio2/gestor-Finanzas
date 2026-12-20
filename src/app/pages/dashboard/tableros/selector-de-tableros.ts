@@ -1,4 +1,5 @@
-import { Component, computed, effect, inject, output, signal, untracked } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
@@ -16,7 +17,16 @@ type Panel = 'nuevo' | 'renombrar' | 'compartir' | null;
 
 @Component({
   selector: 'fin-selector-de-tableros',
-  imports: [FormsModule, HlmButton, HlmCheckbox, HlmInput, ConfirmDialogComponent, IconComponent, UiSelectComponent],
+  imports: [
+    NgTemplateOutlet,
+    FormsModule,
+    HlmButton,
+    HlmCheckbox,
+    HlmInput,
+    ConfirmDialogComponent,
+    IconComponent,
+    UiSelectComponent,
+  ],
   host: { class: 'grid gap-2' },
   templateUrl: './selector-de-tableros.html',
 })
@@ -26,6 +36,9 @@ export class SelectorDeTablerosComponent {
   readonly layout = inject(DashboardLayoutService);
 
   readonly elegido = output<void>();
+  readonly puedePersonalizar = input(false);
+  readonly personalizando = input(false);
+  readonly personalizar = output<void>();
   readonly seleccion = signal(TABLERO_PRINCIPAL);
   private readonly url = sincronizarConLaUrl('tablero', this.seleccion, TABLERO_PRINCIPAL, (valor) => valor.length > 0);
   private readonly abrirSeleccion = effect(() => {

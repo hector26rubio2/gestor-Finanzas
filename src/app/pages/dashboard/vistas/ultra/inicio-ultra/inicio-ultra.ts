@@ -16,6 +16,7 @@ import { InicioRecientesTablaComponent } from '../../../componentes/inicio-recie
 import { InicioTableroGridComponent } from '../../../componentes/inicio-tablero-grid/inicio-tablero-grid';
 import { InicioTablaExplorarComponent } from '../../../componentes/inicio-tabla-explorar/inicio-tabla-explorar';
 import { ComparativosComponent } from '../../../comparativos/comparativos';
+import { InicioEstadisticaComponent } from '../../../componentes/inicio-estadistica/inicio-estadistica';
 import { DashboardFachada } from '../../../dashboard.fachada';
 import { ResumenAgendaComponent } from '../../../componentes/resumen-agenda/resumen-agenda';
 import { ResumenCuentasComponent } from '../../../componentes/resumen-cuentas/resumen-cuentas';
@@ -27,6 +28,7 @@ import { CategoryListComponent } from '../../../widgets/category-list/category-l
 @Component({
   selector: 'fin-inicio-ultra',
   imports: [
+    InicioEstadisticaComponent,
     BienvenidaBetaComponent,
     CategoryListComponent,
     ChartCardComponent,

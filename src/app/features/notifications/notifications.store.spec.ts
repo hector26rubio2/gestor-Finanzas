@@ -1,6 +1,6 @@
 import { ApplicationRef, DestroyRef, Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiNotification, ApiWritesBus, NotificationsApi } from '@core/api';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
@@ -134,6 +134,7 @@ describe('NotificationsStore', () => {
     store.marcarLeidas(new Set(['reciente']));
     await estabilizar();
 
+    expect(store.items().find((n) => n.id === 'reciente')?.read).toBe(true);
     expect(app.unread()).toBe(2);
   });
 
@@ -161,6 +162,30 @@ describe('NotificationsStore', () => {
     await estabilizar();
 
     expect(app.unread()).toBe(2);
+  });
+
+  it('no deshace la confirmación con una lista que se pidió antes de la escritura', async () => {
+    const respuestaAnterior = new Subject<ApiNotification[]>();
+    const notifications = vi.fn(() => respuestaAnterior.asObservable());
+    const { store } = montar(notifications);
+
+    solicitar(store);
+    TestBed.tick();
+    expect(notifications).toHaveBeenCalledOnce();
+    store.marcarLeidas(new Set(['reciente']));
+    respuestaAnterior.next([aviso('reciente')]);
+    respuestaAnterior.complete();
+    await estabilizar();
+
+    expect(store.items().find((n) => n.id === 'reciente')?.read).toBe(true);
+    notifications.mockReturnValueOnce(of([aviso('reciente', '2026-10-02T00:00:00Z')]));
+    store.recargar();
+    await estabilizar();
+
+    notifications.mockReturnValueOnce(of([aviso('reciente')]));
+    store.recargar();
+    await estabilizar();
+    expect(store.items().find((n) => n.id === 'reciente')?.read).toBe(false);
   });
 
   it('recarga tras una escritura mientras se usa', async () => {

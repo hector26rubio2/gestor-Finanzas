@@ -74,16 +74,32 @@ export class AdminFachada {
     ]),
   ]);
 
-  readonly miembros = computed(() => {
+  readonly miembros = computed(() => this.filtrarMiembros(this.miembrosDeOrganizacion()));
+
+  readonly miembrosActuales = computed(() => {
+    const id = this.organizacionActual()?.id;
+    const usuarios = this.store.users();
+    return this.filtrarMiembros(
+      id
+        ? usuarios.filter(
+            (usuario) =>
+              usuario.memberships?.some((membresia) => membresia.organizationId === id) ||
+              this.store.userOrganizationId(usuario) === id,
+          )
+        : usuarios,
+    );
+  });
+
+  private filtrarMiembros(usuarios: readonly ApiAdminUser[]): readonly ApiAdminUser[] {
     const rol = this.filtroRol();
     const estado = this.filtroEstado();
-    return this.miembrosDeOrganizacion().filter((usuario) => {
+    return usuarios.filter((usuario) => {
       if (rol && !this.nombresDeRoles(usuario).includes(rol)) return false;
       if (estado === 'activos') return this.store.isUserActive(usuario);
       if (estado === 'desactivados') return !this.store.isUserActive(usuario);
       return true;
     });
-  });
+  }
 
   private nombresDeRoles(usuario: ApiAdminUser): readonly string[] {
     const id = this.organizacionActual()?.id;
@@ -149,6 +165,53 @@ export class AdminFachada {
     return this.store.effectivePermissions(user);
   }
 
+  userCurrentRoleIds(user: ApiAdminUser): readonly string[] {
+    return this.store.userCurrentRoleIds(user);
+  }
+
+  userDestinationRoleId(user: ApiAdminUser): string | null {
+    return this.store.userDestinationRoleId(user);
+  }
+
+  currentEffectivePermissions(user: ApiAdminUser): readonly string[] {
+    return this.store.currentEffectivePermissions(user);
+  }
+
+  rolesDeTraslado(user: ApiAdminUser): readonly ApiAdminRole[] {
+    return this.store.rolesDeTraslado(user);
+  }
+
+  rolAsignable(role: ApiAdminRole, organizationId: string): boolean {
+    return this.store.rolAsignable(role, organizationId);
+  }
+
+  setUserCurrentRole(user: ApiAdminUser, roleId: string): void {
+    this.store.setUserCurrentRole(user, roleId);
+  }
+
+  setUserDestinationRole(user: ApiAdminUser, roleId: string): void {
+    this.store.setUserDestinationRole(user, roleId);
+  }
+
+  setUserDestination(user: ApiAdminUser, organizationId: string): void {
+    this.store.setUserDestination(user, organizationId);
+  }
+
+  cancelarTrasladoUsuario(user: ApiAdminUser): void {
+    this.store.cancelarTrasladoUsuario(user);
+  }
+
+  organizacionesParaTraslado(user: ApiAdminUser) {
+    const actual = this.store.userOrganizationId(user);
+    const activas = new Set(
+      this.store
+        .organizations()
+        .filter((org) => this.store.isOrganizationActive(org))
+        .map((org) => org.id),
+    );
+    return this.organizationOptions().filter((opcion) => opcion.value === actual || activas.has(opcion.value));
+  }
+
   setUserActive(user: ApiAdminUser, value: boolean): void {
     this.store.setUserActive(user, value);
   }
@@ -188,6 +251,7 @@ export class AdminFachada {
   }
 
   abrirSeccion(id: (typeof ADMIN_TABS)[number]['id']): void {
+    if (!this.secciones().some((seccion) => seccion.id === id)) return;
     this.store.tab.set(id);
     this.seccionAbierta.set(true);
   }

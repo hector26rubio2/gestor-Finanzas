@@ -129,7 +129,7 @@ describe('Privacidad: casos de borrar y exportar mis datos', () => {
 
     await componente.exportData();
 
-    expect(componente.exporting()).toBe(false);
+    expect(componente.exporting()).toBeNull();
     expect(TestBed.inject(AppStore).toast.texto()).toBe(componente.i18n.t('privacy.export.error'));
   });
 

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -49,6 +49,7 @@ export class CreadorDeWidgetComponent {
   readonly i18n = inject(I18nService);
 
   readonly puedeCrear = input(true);
+  readonly tiposPermitidos = input<readonly string[] | null>(null);
   readonly otherTypeOptions = input<readonly UiOption[]>([]);
   readonly dimensionOptions = input<readonly UiOption[]>([]);
   readonly measureOptions = input<readonly UiOption[]>([]);
@@ -67,6 +68,10 @@ export class CreadorDeWidgetComponent {
   newWidgetGoalMax = 0;
   readonly nuevoVisual = signal<ConfiguracionVisual>({ tipo: 'bar', dimension: 'category', measure: 'expense' });
   readonly otroTipo = signal<WidgetType | ''>('');
+  private readonly elegirPredeterminadaPermitida = effect(() => {
+    const tipos = this.tiposPermitidos();
+    if (tipos?.length && !tipos.includes(this.nuevoVisual().tipo)) this.elegirTipoDelMotor(tipos[0]);
+  });
 
   readonly widthOptions = computed<readonly UiOption[]>(() => [
     { value: 'wide', label: this.i18n.t('dashboard.widgetWidth.wide') },
@@ -102,7 +107,7 @@ export class CreadorDeWidgetComponent {
 
   elegirTipoDelMotor(tipo: string): void {
     const definicion = definicionDe(tipo);
-    if (!definicion) return;
+    if (!definicion || (this.tiposPermitidos() && !this.tiposPermitidos()!.includes(tipo))) return;
     this.otroTipo.set('');
     this.newWidgetWidth = definicion.ancha ? 'wide' : 'half';
     this.nuevoVisual.update((actual) => ({
@@ -121,6 +126,7 @@ export class CreadorDeWidgetComponent {
     const title = this.newWidgetTitle.trim();
     if (!title) return;
     const tipo = this.newWidgetMetric;
+    if (this.tiposPermitidos() && !this.tiposPermitidos()!.includes(tipo)) return;
     this.creado.emit({
       id: `custom-${Date.now()}`,
       title,

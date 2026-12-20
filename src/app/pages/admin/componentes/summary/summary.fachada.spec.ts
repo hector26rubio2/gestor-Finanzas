@@ -139,6 +139,33 @@ describe('Administración: el resumen refleja los números', () => {
     expect(tarjeta(resumen, 4).warn).toBe(false);
   });
 
+  it('identifica el recuento parcial y no trata una página como el total de la API', () => {
+    const { store, resumen } = montar();
+    store.users.set([usuario('a'), usuario('b', { isActive: false })]);
+    store.usersTotal.set(23);
+    store.organizations.set([organizacion('o1')]);
+    store.organizationsTotal.set(12);
+    const errores = TestBed.inject(AdminErrorsStore);
+    errores.items.set([error('e1', 'new', 3)]);
+    errores.total.set(30);
+
+    expect(tarjeta(resumen, 0).value).toBe(1);
+    expect(tarjeta(resumen, 0).detail).toContain('23');
+    expect(tarjeta(resumen, 1).detail).toContain('12');
+    expect(tarjeta(resumen, 4).value).toBe(1);
+    expect(tarjeta(resumen, 4).detail).toContain('30');
+  });
+
+  it('no muestra contadores ni navega a una sección sin el permiso correspondiente', () => {
+    const { store, resumen } = montar([
+      { provide: CAPABILITIES, useValue: { allows: (code: string) => code === 'administracion.ver' } },
+    ]);
+
+    expect(resumen.kpis()).toEqual([]);
+    resumen.irA('users');
+    expect(store.tab()).toBe('summary');
+  });
+
   it('la tabla de usuarios muestra el estado, el rol o el acceso directo y el último acceso', () => {
     const { store, resumen } = montar();
     store.users.set([

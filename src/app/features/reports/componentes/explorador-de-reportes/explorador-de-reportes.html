@@ -1,27 +1,105 @@
 @if (e.tableta()) {
+<fin-historial-de-cartera />
 <app-explorador-tableta />
 } @else {
-<fin-vistas-guardadas
-  data-tour="explorador-guardado"
-  tipo="reporte"
-  [movil]="e.enCompacto()"
-  [estado]="e.estado()"
-  [etiqueta]="e.i18n.t('reports.saved.label')"
-  [vacia]="e.i18n.t('reports.saved.none')"
-  [plantillas]="e.plantillas()"
-  (cargar)="e.cargarReporte($event.json)"
-/>
-@if (e.enCompacto()) {
-<app-filtros-del-explorador-movil />
-} @else {
-<app-filtros-del-explorador />
-} @if (e.errorDeCarga()) {
+<div
+  [class.contents]="!e.ultra()"
+  [class]="e.ultra() ? 'relative z-10 flex shrink-0 items-start gap-3' : ''"
+  data-slot="explorador-toolbar"
+>
+  <fin-vistas-guardadas
+    data-tour="explorador-guardado"
+    tipo="reporte"
+    [class.min-w-0]="e.ultra()"
+    [formulariosFlotantes]="e.ultra()"
+    [movil]="e.enCompacto()"
+    [estado]="e.estado()"
+    [etiqueta]="e.i18n.t('reports.saved.label')"
+    [vacia]="e.i18n.t('reports.saved.none')"
+    [plantillas]="e.plantillas()"
+    (cargar)="e.cargarReporte($event.json)"
+  />
+  @if (e.enCompacto()) {
+  <app-filtros-del-explorador-movil />
+  } @else if (e.ultra()) {
+
+  <details
+    class="ms-auto min-w-0 shrink-0 rounded-card border border-border bg-card"
+    data-slot="explorador-filtros-plegables"
+  >
+    <summary
+      data-tour="explorador-filtros"
+      class="cursor-pointer rounded-card px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring"
+    >
+      {{ e.i18n.t('reports.explorer.detail.filters') }}
+      <span class="ms-2 text-xs font-normal text-muted-foreground">{{ e.etiquetaDelRango() }}</span>
+    </summary>
+    <div
+      class="absolute inset-x-0 top-full z-10 mt-2 max-h-[30dvh] overflow-auto overscroll-contain rounded-card border border-border bg-card shadow-lg"
+    >
+      <app-filtros-del-explorador />
+    </div>
+  </details>
+
+  <fin-select
+    class="w-36 shrink-0"
+    [ngModel]="e.flujo()"
+    (ngModelChange)="e.flujo.set($event)"
+    [options]="e.flujos()"
+    [ariaLabel]="e.i18n.t('dashboard.dimension.flow')"
+  />
+  <input
+    hlmInput
+    type="search"
+    class="h-9 w-72 shrink-0"
+    data-slot="explorador-busqueda"
+    [attr.aria-label]="e.i18n.t('shell.search')"
+    [placeholder]="e.i18n.t('shell.searchPlaceholder')"
+    [ngModel]="e.busqueda()"
+    (ngModelChange)="e.busqueda.set($event)"
+  />
+  @if (e.puedeAgregarGrafica()) {
+  <button data-tour="explorador-agregar" hlmBtn size="sm" class="shrink-0" type="button" (click)="e.editando.set(null)">
+    {{ e.i18n.t('reports.explorer.addView') }}
+  </button>
+  } } @else {
+  <app-filtros-del-explorador />
+  }
+</div>
+@if (e.ultra()) {
+<div
+  class="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(20rem,30%)] gap-4 overflow-hidden"
+  data-slot="explorador-ultrawide"
+>
+  <div
+    class="min-h-0 min-w-0 overflow-auto overscroll-contain pe-2"
+    data-slot="explorador-tarjetas-scroll"
+    role="region"
+    tabindex="0"
+    [attr.aria-label]="e.i18n.t('reports.explorer.title')"
+  >
+    <fin-comparacion-del-explorador />
+    <fin-historial-de-cartera />
+    <fin-puntualidad-de-reportes />
+    @if (e.errorDeCarga()) {
+    <fin-error-de-reporte (reintentar)="e.reintentar()" />
+    } @else if (e.cargando()) {
+    <fin-skeleton tipo="grafica" />
+    } @else {
+    <app-tarjetas-del-explorador />
+    }
+  </div>
+  @if (!e.errorDeCarga() && !e.cargando()) {
+  <fin-detalle-del-explorador />
+  }
+</div>
+} @else if (e.errorDeCarga()) {
 <fin-error-de-reporte (reintentar)="e.reintentar()" />
 } @else if (e.cargando()) {
 <fin-skeleton tipo="grafica" />
 } @else {
 <app-tarjetas-del-explorador />
-} } @if (e.editando() !== undefined) {
+} } @if (e.editando() !== undefined && (e.editando() !== null || e.puedeAgregarGrafica())) {
 <fin-editor-de-vista
   [vista]="e.editando() ?? null"
   [movimientos]="e.movimientos()"

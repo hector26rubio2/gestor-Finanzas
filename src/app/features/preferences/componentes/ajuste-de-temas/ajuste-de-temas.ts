@@ -67,7 +67,7 @@ import { PreferencesFachada } from '../../preferences.fachada';
           </button>
         }
       </div>
-      @if (fachada.canCustomize()) {
+      @if (conAccesoAEstudio() && fachada.canCustomize()) {
         <button hlmBtn variant="outline" class="self-start" type="button" (click)="fachada.abrirSeccion('studio')">
           <fin-icon name="edit" /> {{ fachada.i18n.t('preferences.studio.open') }}
         </button>
@@ -78,4 +78,5 @@ import { PreferencesFachada } from '../../preferences.fachada';
 export class AjusteDeTemasComponent {
   protected readonly fachada = inject(PreferencesFachada);
   readonly conSelectorDeModo = input(true);
+  readonly conAccesoAEstudio = input(true);
 }

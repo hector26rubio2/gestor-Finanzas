@@ -56,13 +56,28 @@ export const cifradoInterceptor: HttpInterceptorFn = (req, next) => {
             ? req.clone({ setHeaders: { [CABECERA_CIFRADO]: cabecera } })
             : req.clone({ body: cuerpo, setHeaders: { [CABECERA_CIFRADO]: cabecera, 'Content-Type': TIPO_CIFRADO } });
         return next(cifrada).pipe(
-          switchMap((evento) =>
-            evento instanceof HttpResponse && esSobre(evento.body)
-              ? from(cifrado.abrir(evento.body, llave)).pipe(
+          switchMap((evento) => {
+            if (!(evento instanceof HttpResponse)) return of(evento);
+            const cuerpo = evento.body;
+            if (cuerpo instanceof Blob && cuerpo.type.split(';', 1)[0] === TIPO_CIFRADO) {
+              return from(
+                cuerpo.text().then((texto) => {
+                  const sobre: unknown = JSON.parse(texto);
+                  if (!esSobre(sobre)) throw Error('La descarga protegida no tiene un formato válido.');
+                  return cifrado.abrirArchivoJson(sobre, llave);
+                }),
+              ).pipe(
+                switchMap((archivo) =>
+                  of(evento.clone({ body: archivo, headers: evento.headers.set('Content-Type', archivo.type) })),
+                ),
+              );
+            }
+            return esSobre(cuerpo)
+              ? from(cifrado.abrir(cuerpo, llave)).pipe(
                   switchMap((cuerpoAbierto) => of(evento.clone({ body: cuerpoAbierto }))),
                 )
-              : of(evento),
-          ),
+              : of(evento);
+          }),
           catchError((error: unknown) => {
             if (!(error instanceof HttpErrorResponse)) return throwError(() => error);
             if (

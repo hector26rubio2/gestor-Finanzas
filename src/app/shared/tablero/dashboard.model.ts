@@ -55,6 +55,7 @@ export type Widget = {
   type: WidgetType;
   wide: boolean;
   capability?: string;
+  seccion?: 'estadistica';
   dimension?: Dimension;
   dimension2?: Dimension;
   measure?: Measure;

@@ -10,6 +10,7 @@ import { NotificacionesListaAgrupadaComponent } from '../notificaciones-lista-ag
     'data-slot': 'bandeja-de-avisos',
   },
   template: `
+    <ng-content select="[encabezado-bandeja]" />
     @if (conBarra()) {
       <fin-notificaciones-barra class="shrink-0 border-b border-border p-3" />
     }

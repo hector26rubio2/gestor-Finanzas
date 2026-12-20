@@ -37,6 +37,14 @@ export function toMovement(
     id: source.id,
     date: source.date,
     registradoEl: source.createdAt,
+    ...(source.links['recurrence'] && source.recurrenceEvidence?.scheduledOn && source.recurrenceEvidence?.occurredOn
+      ? {
+          evidenciaDeRecurrencia: {
+            fechaEsperada: source.recurrenceEvidence.scheduledOn,
+            fechaOcurrida: source.recurrenceEvidence.occurredOn,
+          },
+        }
+      : {}),
     ...(source.time ? { hora: source.time.slice(0, 5) } : {}),
     description: source.description ?? opciones.descripcion ?? i18n.t('movements.fallback.noDescription'),
     accountId,

@@ -14,7 +14,7 @@ import { MovimientosResumenDelPeriodoComponent } from '../movimientos-resumen-de
       tabindex="0"
       [etiqueta]="f.i18n.t('movements.panel.label')"
     >
-      <app-movimientos-resumen-del-periodo [conIndicadores]="true" />
+      <app-movimientos-resumen-del-periodo data-tour="movimientos-kpis" [conIndicadores]="true" />
     </fin-panel-derecho>
   `,
   host: {

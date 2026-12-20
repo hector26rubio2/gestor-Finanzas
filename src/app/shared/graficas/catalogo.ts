@@ -37,6 +37,7 @@ export const VISUALES: readonly DefinicionVisual[] = [
     ancha: true,
     sugerida: { dimension: 'monthOfYear', dimension2: 'category' },
   }),
+  v('pareto', 'barras', 1, [], { ancha: true, sugerida: { dimension: 'category', measure: 'amount' } }),
   v('waterfall', 'barras', 1, ['vertical', 'horizontal'], {
     ancha: true,
     sugerida: { dimension: 'date', measure: 'net' },
@@ -44,7 +45,14 @@ export const VISUALES: readonly DefinicionVisual[] = [
   v('polarBar', 'barras', 1, ['radial', 'columns']),
   v('pictorial', 'barras', 1, ['bars', 'dots', 'diamonds']),
   v('custom', 'barras', 1, ['vertical', 'horizontal']),
-  v('line', 'lineas', 1, ['smooth', 'straight', 'step', 'points'], { ancha: true, sugerida: { dimension: 'date' } }),
+  v('line', 'lineas', 1, ['smooth', 'straight', 'step', 'points', 'trend'], {
+    ancha: true,
+    sugerida: { dimension: 'date' },
+  }),
+  v('multiLine', 'lineas', 2, ['straight', 'smooth', 'step', 'points'], {
+    ancha: true,
+    sugerida: { dimension: 'date', dimension2: 'category', measure: 'expense' },
+  }),
   v('area', 'lineas', 1, ['gradient', 'solid', 'step'], { ancha: true, sugerida: { dimension: 'date' } }),
   v('stackedArea', 'lineas', 2, ['smooth', 'straight'], {
     ancha: true,
@@ -76,11 +84,22 @@ export const VISUALES: readonly DefinicionVisual[] = [
   v('scatterPoints', 'distribucion', 1, ['bubbles', 'effect'], { ancha: true, sugerida: { dimension: 'flow' } }),
   v('bubble', 'distribucion', 1, [], { usaMedida: false }),
   v('boxplot', 'distribucion', 1, ['vertical', 'horizontal'], { usaMedida: false }),
+  v('historicalDistribution', 'distribucion', 0, ['observed', 'normalFit'], {
+    usaMedida: false,
+    ancha: true,
+    sugerida: { dimension: 'amountRange' },
+  }),
+  v('historicalBand', 'distribucion', 0, [], { usaMedida: false, ancha: true, sugerida: { dimension: 'date' } }),
   v('histogramBins', 'distribucion', 0, ['bars', 'area'], { usaMedida: false }),
   v('matrix', 'distribucion', 2, ['heatmap', 'bubbles'], {
     ancha: true,
     sugerida: { dimension: 'weekday', dimension2: 'category' },
   }),
+  v('spendingCorrelation', 'distribucion', 0, ['byCategory', 'byCard', 'byAccount', 'byAccountType'], {
+    ancha: true,
+    sugerida: { dimension: 'date', measure: 'expense' },
+  }),
+  v('impactMatrix', 'distribucion', 1, [], { usaMedida: false, ancha: true }),
   v('map', 'distribucion', 1),
   v('calendar', 'tiempo', 0, ['heatmap', 'effect'], { ancha: true }),
   v('candlestick', 'tiempo', 0, [], { usaMedida: false, ancha: true }),

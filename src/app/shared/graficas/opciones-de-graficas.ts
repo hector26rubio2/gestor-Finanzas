@@ -1,5 +1,7 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { I18nService } from '@core/i18n';
+import { CAPABILITIES } from '@core/state';
+import { permiteTipoDeGrafica } from './permiso-de-grafica';
 import type { UiOption } from '@ui/select';
 import { GRUPOS_VISUALES, VISUALES, definicionDe } from './catalogo';
 import type { Dimension, Granularidad, GrupoVisual, Measure, TipoVisual } from './modelo';
@@ -20,7 +22,18 @@ const DIMENSIONES: readonly Dimension[] = [
   'amountRange',
 ];
 
-const MEDIDAS: readonly Measure[] = ['expense', 'income', 'amount', 'net', 'count', 'average', 'max', 'median'];
+const MEDIDAS: readonly Measure[] = [
+  'expense',
+  'income',
+  'amount',
+  'net',
+  'count',
+  'average',
+  'min',
+  'max',
+  'median',
+  'stdDev',
+];
 
 const GRANULARIDADES: readonly Granularidad[] = ['day', 'week', 'month', 'quarter', 'year'];
 
@@ -33,16 +46,21 @@ export interface GrupoDeOpciones {
 @Injectable({ providedIn: 'root' })
 export class OpcionesDeGraficas {
   private readonly i18n = inject(I18nService);
+  private readonly permisos = inject(CAPABILITIES);
+
+  permite(tipo: string): boolean {
+    return permiteTipoDeGrafica(tipo, (permiso) => this.permisos.allows(permiso));
+  }
 
   readonly grupos = computed<readonly GrupoDeOpciones[]>(() =>
     GRUPOS_VISUALES.map((grupo) => ({
       grupo,
       label: this.i18n.t(`charts.group.${grupo}`),
-      tipos: VISUALES.filter((v) => v.grupo === grupo).map((v) => ({
+      tipos: VISUALES.filter((v) => v.grupo === grupo && this.permite(v.tipo)).map((v) => ({
         tipo: v.tipo,
         label: this.i18n.t(`charts.type.${v.tipo}`),
       })),
-    })),
+    })).filter((grupo) => grupo.tipos.length > 0),
   );
 
   readonly tipos = computed<readonly UiOption[]>(() =>

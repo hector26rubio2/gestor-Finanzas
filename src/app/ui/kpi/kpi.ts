@@ -19,11 +19,23 @@ function suavizar(serie: readonly number[], puntos: number): number[] {
   selector: 'fin-kpi',
   imports: [ChartComponent, IconComponent],
   templateUrl: './kpi.html',
+  styles: `
+    @container (width < 15rem) {
+      [data-kpi-comparacion-compacta] {
+        margin-top: auto;
+        justify-content: flex-end;
+        text-align: end;
+      }
+    }
+  `,
   host: { '[class]': 'hostClass()' },
 })
 export class KpiComponent {
   readonly i18n = inject(I18nService);
   readonly label = input('');
+  readonly labelCompacta = input('');
+  readonly alineadoInicio = input(false);
+  readonly comparacionCompacta = input('');
   readonly value = input('');
   readonly hint = input('');
   readonly bare = input(false);
@@ -50,7 +62,7 @@ export class KpiComponent {
 
   readonly hostClass = computed(() => {
     if (this.layoutRow())
-      return '@container relative isolate flex min-h-[104px] min-w-0 flex-col justify-start gap-1 overflow-hidden rounded-lg border border-border bg-card px-4 py-3 text-foreground';
+      return '@container relative isolate flex min-h-[104px] min-w-0 flex-col justify-start gap-0.5 overflow-hidden rounded-lg border border-border bg-card px-4 py-1.5 text-foreground';
     const base = 'flex min-w-0 flex-col justify-center gap-1.5 text-foreground';
     if (this.bare()) return `${base} min-h-0 flex-1 items-center border-0 bg-transparent p-0 text-center`;
     const shape =
@@ -127,7 +139,7 @@ export class KpiComponent {
     const fondo = this.layoutRow();
     const valores = fondo ? suavizar(this.series(), 14) : [...this.series()];
     return {
-      grid: fondo ? { top: 6, right: 0, bottom: 0, left: 0 } : { top: 4, right: 2, bottom: 2, left: 2 },
+      grid: fondo ? { top: 4, right: 2, bottom: 3, left: 2 } : { top: 4, right: 2, bottom: 2, left: 2 },
       xAxis: {
         type: 'category' as const,
         show: true,

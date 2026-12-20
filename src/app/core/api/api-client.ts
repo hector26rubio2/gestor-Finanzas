@@ -256,8 +256,8 @@ export class FinanceApiClient {
   createCashAdvance(request: CreateCashAdvanceBody) {
     return this.ledgerApi.createCashAdvance(request);
   }
-  exportMyData() {
-    return this.privacyApi.exportMyData();
+  exportMyData(formato?: 'v1') {
+    return this.privacyApi.exportMyData(formato);
   }
   deleteMyAccount(confirmation: string) {
     return this.privacyApi.deleteMyAccount(confirmation);

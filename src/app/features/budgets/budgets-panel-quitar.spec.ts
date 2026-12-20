@@ -42,6 +42,7 @@ async function montar(deleteBudget = vi.fn(() => of(undefined))) {
   });
   const store = TestBed.inject(AppStore);
   store.user.set({ ...USUARIO_DE_PRUEBA, capabilities: PERMISOS });
+  store.organization.set({ id: 'o1', name: 'Finanzas de prueba' });
   store.categories.set([categoria('c1', 'Mercado'), categoria('c2', 'Ocio')]);
   store.remoteState.set('ready');
   const fixture = TestBed.createComponent(BudgetsPanelComponent);

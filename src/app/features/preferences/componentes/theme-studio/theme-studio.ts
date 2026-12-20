@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -19,6 +19,7 @@ type ColorKey = 'primary' | 'background' | 'surface' | 'text' | 'border' | 'seco
   host: { class: 'block h-full @container' },
 })
 export class ThemeStudioComponent {
+  readonly acotado = input(false);
   private readonly acciones = inject(PreferencesActions);
   private guardando = false;
   protected readonly fachada = inject(PreferencesFachada);

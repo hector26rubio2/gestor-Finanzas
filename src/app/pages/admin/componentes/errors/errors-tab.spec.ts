@@ -238,14 +238,28 @@ describe('Administración: bandeja de errores', () => {
   describe('ver la acción en la auditoría', () => {
     it('abre la auditoría filtrada por la traza del error y cierra la hoja', () => {
       const { pestana, store } = montar();
-      const cargar = vi.spyOn(TestBed.inject(AdminAuditStore), 'cargar').mockResolvedValue(undefined);
-      pestana.selected.set(error('e1'));
+      const auditoria = TestBed.inject(AdminAuditStore);
+      const abrir = vi.spyOn(auditoria, 'abrirTraza').mockResolvedValue(undefined);
+      const aviso = error('e1', { organizationId: 'org-del-error' });
+      auditoria.filter.set({ organizationId: 'org-administrada', action: 'another' });
+      pestana.selected.set(aviso);
 
-      pestana.verAccion('trace-1234567890');
+      pestana.verAccion(aviso);
 
       expect(store.tab()).toBe('audit');
-      expect(cargar).toHaveBeenCalledWith(1, { traceId: 'trace-1234567890' });
+      expect(abrir).toHaveBeenCalledWith('trace-1234567890', 'org-del-error');
+      expect(auditoria.filter()).toEqual({ organizationId: 'org-administrada', action: 'another' });
       expect(pestana.selected()).toBeNull();
+    });
+
+    it('no abre una búsqueda global cuando falta la organización del error', () => {
+      const { pestana, store } = montar();
+      const abrir = vi.spyOn(TestBed.inject(AdminAuditStore), 'abrirTraza');
+
+      pestana.verAccion(error('e1'));
+
+      expect(store.tab()).not.toBe('audit');
+      expect(abrir).not.toHaveBeenCalled();
     });
   });
 });

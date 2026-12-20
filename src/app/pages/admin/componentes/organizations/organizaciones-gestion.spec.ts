@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AdministrationApi, ApiAdminOrganization, ApiAdminUser } from '@core/api';
+import { AdministrationApi, ApiAdminOrganization, ApiAdminUser, ApiOrganizationMember } from '@core/api';
 import { RemoteBootstrap } from '@core/session';
 import { AppStore, CAPABILITIES } from '@core/state';
 import { ADMIN_STORE_PROVIDERS } from '@pages/admin/admin.providers';
@@ -46,7 +46,7 @@ const persona = (id: string, organizationId: string): ApiAdminUser => ({
 
 const api = {
   addAdminOrganizationMember: vi.fn(() => of(undefined)),
-  adminOrganizationMembers: vi.fn(() => of([])),
+  adminOrganizationMembers: vi.fn(() => of([] as ApiOrganizationMember[])),
   adminRoles: vi.fn(() => of({ items: [], page: 1, size: 100, total: 0, totalPages: 1, hasNext: false })),
   adminOrganizationFlags: vi.fn(() => of([])),
   adminUsers: vi.fn(() =>
@@ -180,6 +180,49 @@ describe('Administración: organizaciones', () => {
       expect(api.adminOrganizationMembers).toHaveBeenCalledWith('o2');
       expect(api.adminRoles).toHaveBeenCalledWith(1, 100, 'o2');
       expect(api.adminOrganizationFlags).toHaveBeenCalledWith('o2');
+    });
+
+    it('en Ultrawide pagina en la misma ficha y mantiene los permisos de solo consulta', async () => {
+      const store = montar(() => false);
+      api.adminOrganizationMembers.mockReturnValueOnce(
+        of(
+          Array.from({ length: 23 }, (_, index) => ({
+            membershipId: 'm' + index,
+            userId: 'u' + index,
+            displayName: 'Miembro ' + index,
+            email: 'u' + index + '@finanzas.test',
+            status: 'Active',
+            roles: [],
+            createdAt: '2026-01-01T00:00:00Z',
+          })),
+        ),
+      );
+      const fixture = TestBed.createComponent(OrganizationSheetComponent);
+      fixture.componentRef.setInput('organization', store.organizations()[1]);
+      fixture.componentRef.setInput('inline', true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const panel = fixture.nativeElement.querySelector('[data-slot=detalle-de-organizacion]') as HTMLElement;
+      const lista = panel.querySelector('[data-slot=lista-miembros]')!;
+      expect(lista.querySelectorAll('li')).toHaveLength(20);
+      expect(panel.querySelector('[data-slot=ver-todos]')).toBeNull();
+      expect(panel.querySelector('app-organization-nombre')).toBeNull();
+      expect(panel.querySelector('app-organization-estado')).toBeNull();
+      expect(panel.querySelectorAll('[data-slot=fila-miembro]:disabled')).toHaveLength(20);
+
+      panel.querySelector<HTMLButtonElement>('fin-pager button[aria-label=Siguiente]')!.click();
+      fixture.detectChanges();
+      expect(lista.querySelectorAll('li')).toHaveLength(3);
+
+      const buscador = panel.querySelector<HTMLInputElement>('input[type=search]')!;
+      buscador.value = 'Miembro 21';
+      buscador.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(lista.querySelectorAll('li')).toHaveLength(1);
+      expect(lista.textContent).toContain('Miembro 21');
+      expect(fixture.componentInstance.f.memberPage()).toBe(1);
     });
 
     it('el nombre solo cuenta como cambiado si no está vacío y difiere del actual', () => {

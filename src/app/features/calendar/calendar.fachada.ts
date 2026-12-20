@@ -4,6 +4,7 @@ import { ordenarAgenda, presentacionDeEntrada } from './dominio/agenda';
 import { OBLIGATION_DIRECTION } from '@core/api/obligations.api';
 import { OBLIGACION_SALDADA } from '@core/compromisos/cuota-de-obligacion';
 import { fechaDeHoy } from './dominio/fecha-de-hoy';
+import { esFechaOcurridaValida } from './dominio/fecha-de-ocurrencia';
 import { firstValueFrom } from 'rxjs';
 import { ApiProjectedOccurrence, ApiRecurrence, FinanceApiClient } from '@core/api';
 import {
@@ -687,19 +688,27 @@ export class CalendarFachada {
       this.store.toast.set(this.i18n.t('calendar.recurring.reactivateFailed'));
     }
   }
-  async materialize(item: ApiProjectedOccurrence): Promise<void> {
+  async materialize(item: ApiProjectedOccurrence, occurredOn?: string): Promise<boolean> {
+    if (!this.can(P.calendario.proyecciones.crear)) return false;
+    if (occurredOn !== undefined && !esFechaOcurridaValida(occurredOn)) {
+      this.store.toast.set(this.i18n.t('calendar.agenda.occurredDateInvalid'));
+      return false;
+    }
     try {
       await firstValueFrom(
         this.api.materializeRecurrence(item.recurrence.id, {
           occurrence: item.occurrence,
           idempotencyKey: crypto.randomUUID(),
+          ...(occurredOn !== undefined ? { occurredOn } : {}),
         }),
       );
       this.store.toast.set(this.i18n.t('calendar.agenda.materialized'));
       await this.loadCalendarProjection();
       void this.movementsBook.loadMovementPage(1);
+      return true;
     } catch (error) {
-      this.store.toast.set(error instanceof Error ? error.message : 'No se pudo confirmar la ocurrencia.');
+      this.store.toast.set(error instanceof Error ? error.message : this.i18n.t('calendar.agenda.materializeFailed'));
+      return false;
     }
   }
   setCalendarView(view: 'day' | 'week' | 'month' | 'year'): void {

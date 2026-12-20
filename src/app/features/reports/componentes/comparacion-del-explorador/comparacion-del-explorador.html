@@ -1,0 +1,154 @@
+@if (puedeComparar()) {
+<details
+  #panel
+  data-slot="comparacion-explorador-plegable"
+  (toggle)="abierto.set(panel.open)"
+  class="mb-3 min-w-0 rounded-card border border-border bg-card"
+>
+  <summary
+    class="cursor-pointer rounded-card px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring"
+  >
+    {{ e.i18n.t('reports.comparison.title') }}
+  </summary>
+  @if (abierto()) {
+  <div class="grid min-w-0 gap-3 border-t border-border p-3 text-sm">
+    <p class="text-muted-foreground">{{ e.i18n.t('reports.explorer.compare.explain') }}</p>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2">
+      <label class="grid gap-1">
+        <span>{{ e.i18n.t('reports.explorer.compare.context') }}</span>
+        <fin-select
+          [ngModel]="vistaElegida()"
+          (ngModelChange)="vistaElegida.set($event)"
+          [options]="graficas()"
+          [ariaLabel]="e.i18n.t('reports.explorer.compare.context')"
+        />
+      </label>
+      <label class="grid gap-1">
+        <span>{{ e.i18n.t('reports.comparison.column.indicator') }}</span>
+        <fin-select
+          [ngModel]="medida()"
+          (ngModelChange)="medida.set($event)"
+          [options]="medidas()"
+          [ariaLabel]="e.i18n.t('reports.comparison.column.indicator')"
+        />
+      </label>
+      <label class="grid gap-1">
+        <span>{{ e.i18n.t('reports.explorer.compare.group') }}</span>
+        <fin-select
+          [ngModel]="dimension()"
+          (ngModelChange)="dimension.set($event)"
+          [options]="dimensiones()"
+          [ariaLabel]="e.i18n.t('reports.explorer.compare.group')"
+        />
+      </label>
+      @if (dimension()) {
+      <label class="grid gap-1">
+        <span>{{ e.i18n.t('reports.explorer.compare.group2') }}</span>
+        <fin-select
+          [ngModel]="secundaria()"
+          (ngModelChange)="secundaria.set($event)"
+          [options]="secundarias()"
+          [ariaLabel]="e.i18n.t('reports.explorer.compare.group2')"
+        />
+      </label>
+      }
+      <label class="grid gap-1">
+        <span>{{ e.i18n.t('reports.comparison.column.previous') }}</span>
+        <fin-select
+          [ngModel]="modo()"
+          (ngModelChange)="modo.set($event)"
+          [options]="formatos()"
+          [ariaLabel]="e.i18n.t('reports.comparison.column.previous')"
+        />
+      </label>
+      @if (modo() === 'custom') {
+      <label class="grid gap-1">
+        <span>{{ e.i18n.t('reports.explorer.compare.start') }}</span>
+        <input
+          hlmInput
+          type="date"
+          min="0001-01-01"
+          [ngModel]="inicioManual()"
+          (ngModelChange)="inicioManual.set($event)"
+        />
+      </label>
+      }
+    </div>
+    @if (rangoAnterior(); as anterior) {
+    <dl class="flex flex-wrap gap-x-8 gap-y-2 text-sm" data-slot="explorador-comparacion-rangos">
+      <div>
+        <dt class="font-semibold">{{ e.i18n.t('reports.comparison.column.current') }}</dt>
+        <dd>{{ e.rango().start }} – {{ e.rango().end }}</dd>
+      </div>
+      <div>
+        <dt class="font-semibold">{{ e.i18n.t('reports.comparison.column.previous') }}</dt>
+        <dd>{{ anterior.start }} – {{ anterior.end }}</dd>
+      </div>
+    </dl>
+    } @if (resultado(); as resultado) { @if (opcionDeBarras(); as barras) {
+    <fin-chart
+      data-slot="explorador-comparacion-barras"
+      [option]="barras"
+      [height]="alturaDeBarras()"
+      [ariaLabel]="e.i18n.t('reports.comparison.title') + ': ' + e.i18n.t('dashboard.measure.' + medida())"
+    />
+    }
+    <div class="min-w-0 overflow-x-auto rounded-card border border-border">
+      <table class="w-full min-w-max border-collapse text-sm tabular-nums" data-slot="explorador-comparacion-tabla">
+        <thead class="bg-muted text-muted-foreground">
+          <tr class="text-end">
+            <th scope="col" class="px-3 py-2 text-start">{{ e.i18n.t('dashboard.measure.' + medida()) }}</th>
+            @for (columna of ['current', 'previous', 'difference', 'percent']; track columna) {
+            <th scope="col" class="px-3 py-2">{{ e.i18n.t('reports.comparison.column.' + columna) }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of [{ clave: '', etiqueta: e.i18n.t('reports.explorer.compare.total'), ...resultado.total },
+          ...filasVisibles()]; track fila.clave) {
+          <tr class="border-t border-border text-end" [class.font-semibold]="!fila.clave">
+            <th scope="row" class="max-w-72 whitespace-normal px-3 py-1.5 text-start">{{ fila.etiqueta }}</th>
+            <td class="px-3 py-1.5">{{ importe(fila.actual) }}</td>
+            <td class="px-3 py-1.5">{{ importe(fila.anterior) }}</td>
+            <td class="px-3 py-1.5">{{ importe(fila.diferencia, true) }}</td>
+            <td class="px-3 py-1.5" [attr.title]="fila.anterior === 0 ? e.i18n.t('reports.comparison.noBase') : null">
+              {{ porcentaje(fila.porcentaje) }}
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (resultado.total.anterior === 0 || sinBaseVisible()) {
+    <p class="text-xs text-muted-foreground">{{ e.i18n.t('reports.comparison.noBase') }}</p>
+    } @if (paginas() > 1) {
+    <div class="flex flex-wrap items-center justify-end gap-2">
+      <button hlmBtn variant="outline" size="sm" type="button" [disabled]="pagina() === 0" (click)="moverPagina(-1)">
+        {{ e.i18n.t('carousel.previous') }}
+      </button>
+      <span>{{ e.i18n.t('reports.explorer.detail.page', { page: pagina() + 1, total: paginas() }) }}</span>
+      <button
+        hlmBtn
+        variant="outline"
+        size="sm"
+        type="button"
+        [disabled]="pagina() + 1 >= paginas()"
+        (click)="moverPagina(1)"
+      >
+        {{ e.i18n.t('carousel.next') }}
+      </button>
+    </div>
+    } } @else {
+    <p role="status" class="text-muted-foreground">
+      {{ e.i18n.t(estado() === 'invalido' ? 'reports.explorer.compare.invalid' : 'reports.comparison.status.' +
+      estado()) }}
+    </p>
+    @if (estado() === 'error') {
+    <button hlmBtn variant="outline" size="sm" type="button" class="w-fit" (click)="reintentar()">
+      {{ e.i18n.t('reports.comparison.retry') }}
+    </button>
+    } }
+  </div>
+  }
+</details>
+}

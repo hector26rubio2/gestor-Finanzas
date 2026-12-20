@@ -10,13 +10,19 @@ import { AdminComponent } from './admin';
 import { AdminStore } from './admin.store';
 import { pantallaDe } from '@testing/pantalla-de-prueba';
 
-async function montar() {
+async function montar(
+  permitidos: readonly string[] = [
+    P.administracion.ver,
+    P.administracion.usuarios.listar,
+    P.administracion.banderas.listar,
+  ],
+) {
   const providers: Provider[] = [
     provideRouter([]) as unknown as Provider,
     pantallaDe('expandido'),
     { provide: AdministrationApi, useValue: {} },
     { provide: RemoteBootstrap, useValue: { pollSession: () => Promise.resolve() } },
-    { provide: CAPABILITIES, useValue: { allows: (permiso: string) => permiso === P.administracion.ver } },
+    { provide: CAPABILITIES, useValue: { allows: (permiso: string) => permitidos.includes(permiso) } },
   ];
   const resultado = pruebaRender(AdminComponent, { providers });
   resultado.cambios();
@@ -40,6 +46,15 @@ describe('Administración: bloque de organizaciones y miembros', () => {
     store.tab.set('flags');
     cambios();
     expect(raiz.querySelector('app-admin-overview')).toBeNull();
+  });
+
+  it('vuelve al resumen si una sección no está autorizada', async () => {
+    const { fixture, cambios } = await montar([P.administracion.ver]);
+    const store = fixture.debugElement.injector.get(AdminStore);
+    store.tab.set('audit');
+    cambios();
+    expect(store.tab()).toBe('summary');
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-admin-audit-tab')).toBeNull();
   });
 
   it('el título propio se oculta visualmente en móvil', async () => {

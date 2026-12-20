@@ -11,6 +11,7 @@ import { SelectorPeriodoComponent } from '@ui/selector-periodo';
 import { SkeletonComponent } from '@ui/skeleton';
 import { InicioAvisosComponent } from '../../../componentes/inicio-avisos/inicio-avisos';
 import { InicioOverlaysComponent } from '../../../componentes/inicio-overlays/inicio-overlays';
+import { InicioEstadisticaComponent } from '../../../componentes/inicio-estadistica/inicio-estadistica';
 import { DashboardFachada } from '../../../dashboard.fachada';
 import { CategoryListComponent } from '../../../widgets/category-list/category-list';
 import { ResumenTarjetasComponent } from '../../../componentes/resumen-tarjetas/resumen-tarjetas';
@@ -27,6 +28,7 @@ import { InicioTabletaSaldoComponent } from '../inicio-tableta-saldo/inicio-tabl
 @Component({
   selector: 'fin-inicio-tableta',
   imports: [
+    InicioEstadisticaComponent,
     BienvenidaBetaComponent,
     CategoryListComponent,
     ChartCardComponent,

@@ -8,7 +8,6 @@ const SIN_PANTALLA_TODAVIA: Readonly<Record<string, string>> = {
     'Los valores efectivos se cargan para toda sesión; este permiso solo conserva compatibilidad del contrato.',
   'organizacion.banderas.editar': 'Igual que la anterior.',
   'dashboard.widget.editar': 'Concesión paraguas: la pantalla mira las cuatro acciones concretas.',
-  'movimientos.detalle.ver': 'El inspector usa la fila ya cargada, no pide el detalle.',
   'movimientos.clases.listar': 'El servidor filtra esta parte del arranque; el cliente ya no la comprueba.',
   'cuentas.historial.ver': 'El historial de cambios vive en la auditoría de Administración.',
 };
@@ -37,8 +36,12 @@ describe('cada permiso sirve para algo', () => {
     .join('\n');
   const comprobados = new Set(comprobables.match(/P\.[A-Za-zÁÉÍÓÚáéíóúñÑ]+(?:\.[A-Za-z]+)*/g) ?? []);
 
-  it('el catálogo del cliente tiene los 122 códigos', () => {
-    expect(declarados).toHaveLength(122);
+  it('el catálogo del cliente tiene los 134 códigos', () => {
+    expect(declarados).toHaveLength(134);
+    const codigos = new Set(declarados.map(([, codigo]) => codigo));
+    expect(codigos.size).toBe(134);
+    expect(codigos.has(P.administracion.auditoria.eliminar)).toBe(true);
+    expect(codigos.has(P.administracion.errores.eliminar)).toBe(true);
   });
 
   it('ninguno se puede marcar sin que nada lo mire', () => {

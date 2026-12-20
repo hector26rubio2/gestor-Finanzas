@@ -11,3 +11,5 @@ export * from './recurrences.api';
 export * from './settlements.api';
 export * from './shared-api-types';
 export * from './budgets.api';
+
+export * from './card-statement-trace.api';

@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
@@ -27,6 +27,7 @@ function montar(permitido: boolean, markNotificationRead: ReturnType<typeof vi.f
         useValue: {
           items: signal([aviso('a'), aviso('b'), aviso('c')]),
           solicitar: vi.fn(),
+          contexto: signal('u|o'),
           marcarLeidas,
           marcarNoLeida,
         },
@@ -81,6 +82,29 @@ describe('NotificationsFachada: marcar todas', () => {
     expect(marcarLeidas).toHaveBeenCalledTimes(1);
     expect([...marcarLeidas.mock.calls[0][0]].sort()).toEqual(['a', 'c']);
     expect(store.toast.texto()).toBe(componente.i18n.t('notifications.updateError'));
+  });
+
+  it('no repite en el lote una mutación individual pendiente', async () => {
+    const respuesta = new Subject<void>();
+    const api = vi.fn((id: string) => (id === 'a' ? respuesta : of(undefined)));
+    const { componente } = montar(true, api);
+    const individual = componente.mark('a');
+    await componente.readAll();
+    expect(api.mock.calls.filter(([id]) => id === 'a')).toHaveLength(1);
+    respuesta.next();
+    await individual;
+    expect(componente.marcando().size).toBe(0);
+  });
+
+  it('permite reintentar una escritura que falló sin modificar antes la bandeja', async () => {
+    const api = vi.fn(() => of(undefined)).mockReturnValueOnce(throwError(() => new Error('Sin conexión')));
+    const { componente, marcarLeidas, store } = montar(true, api);
+    await componente.mark('a');
+    expect(marcarLeidas).not.toHaveBeenCalled();
+    expect(store.toast.texto()).toBe('Sin conexión');
+    expect(componente.marcando().size).toBe(0);
+    await componente.mark('a');
+    expect(marcarLeidas).toHaveBeenCalledWith(new Set(['a']));
   });
 
   it('si todas salen bien marca todas sin aviso', async () => {

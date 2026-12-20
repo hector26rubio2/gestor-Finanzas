@@ -1,0 +1,150 @@
+@if (verDeuda() || verPatrimonio()) {
+<header class="mb-3 space-y-1">
+  <p class="font-semibold" data-slot="posicion-fecha">{{ i18n.t('reports.position.asOf', { date: fecha() }) }}</p>
+  <p class="text-sm text-muted-foreground">{{ i18n.t('reports.position.noHistory') }}</p>
+  <fin-saldo-no-confirmado />
+</header>
+
+<div class="paneles-posicion" [class.doble]="verDeuda() && verPatrimonio()">
+  @if (verDeuda()) {
+  <article
+    hlmCard
+    class="tarjeta-posicion"
+    [attr.aria-label]="i18n.t('reports.debtHealth.title')"
+    data-slot="posicion-deuda"
+  >
+    <dl class="cifra-posicion">
+      <dt>{{ i18n.t('reports.position.cardDebt') }}</dt>
+      <dd data-slot="posicion-deuda-total">{{ importe(confirmado() && deudaComparable() ? f.deudaTotal() : null) }}</dd>
+    </dl>
+
+    @if (confirmado() && deudaComparable() && verTarjetas()) {
+    <fin-reporte clave="deuda" [altura]="280" [plano]="true" />
+    } @else if (medidorParcial(); as medidor) {
+    <section>
+      <h2 class="mb-1 text-sm font-semibold">{{ i18n.t('reports.position.baseOnly', { currency: monedaBase() }) }}</h2>
+      <fin-chart [option]="medidor" [height]="210" [ariaLabel]="i18n.t('reports.debtHealth.utilization.label')" />
+    </section>
+    } @if (!deudaComparable()) {
+    <p class="aviso-posicion" role="status">{{ i18n.t('reports.position.mixedCurrency') }}</p>
+    } @if (verTarjetas()) {
+    <div class="contenedor-tarjetas" role="region" [attr.aria-label]="i18n.t('reports.position.cards')" tabindex="0">
+      <table class="tarjetas">
+        <caption>
+          {{ i18n.t('reports.position.cards') }}
+        </caption>
+        <colgroup span="1"></colgroup>
+        <colgroup span="3"></colgroup>
+        <colgroup span="2"></colgroup>
+        <thead>
+          <tr>
+            <th scope="col" rowspan="2">{{ i18n.t('reports.position.card') }}</th>
+            <th scope="colgroup" colspan="3">{{ i18n.t('reports.position.currentBalances') }}</th>
+            <th scope="colgroup" colspan="2">{{ i18n.t('reports.position.activity') }}</th>
+          </tr>
+          <tr>
+            <th scope="col">{{ i18n.t('reports.netWorth.debt.label') }}</th>
+            <th scope="col">{{ i18n.t('reports.position.limit') }}</th>
+            <th scope="col">{{ i18n.t('reports.debtHealth.utilization.label') }}</th>
+            <th scope="col">{{ i18n.t('reports.position.purchases') }}</th>
+            <th scope="col">{{ i18n.t('reports.position.payments') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (tarjeta of tarjetasEnTabla(); track tarjeta.id) {
+          <tr [attr.data-tarjeta]="tarjeta.id">
+            <th scope="row">{{ tarjeta.nombre }}<small>{{ tarjeta.moneda }}</small></th>
+            <td>{{ importe(tarjeta.deuda, tarjeta.moneda) }}</td>
+            <td>{{ importe(tarjeta.cupo, tarjeta.moneda) }}</td>
+            <td>
+              <span>{{ porcentaje(tarjeta.uso) }}</span>
+              @if (tarjeta.uso !== null) {
+              <span class="pista-uso" aria-hidden="true"
+                ><span [style.width.%]="tarjeta.uso > 100 ? 100 : tarjeta.uso"></span
+              ></span>
+              }
+            </td>
+            <td data-slot="compras-periodo">{{ importe(tarjeta.compras) }}</td>
+            <td data-slot="pagos-periodo">{{ importe(tarjeta.pagos) }}</td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="6" class="tabla-vacia">{{ i18n.t('reports.position.noCards') }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="aviso-posicion">
+      <time [attr.datetime]="rango().start">{{ rango().start }}</time> –
+      <time [attr.datetime]="rango().end">{{ rango().end }}</time>
+      <br />
+      {{ i18n.t(actividad() ? 'reports.position.activityScope' : 'reports.position.activityUnavailable', { currency:
+      monedaBase() }) }}
+    </p>
+    @if (pagosPrestamos(); as pagos) {
+    <dl class="subtotales-posicion">
+      <div>
+        <dt>{{ i18n.t('reports.position.loanPayments') }}</dt>
+        <dd>{{ importe(pagos) }}</dd>
+      </div>
+    </dl>
+    } } @else {
+    <p class="aviso-posicion">{{ i18n.t('reports.position.noAccountDetail') }}</p>
+    }
+  </article>
+  } @if (verPatrimonio()) {
+  <article
+    hlmCard
+    class="tarjeta-posicion"
+    [attr.aria-label]="i18n.t('reports.netWorth.title')"
+    data-slot="posicion-patrimonio"
+  >
+    <dl class="cifra-posicion">
+      <dt>{{ i18n.t('portfolio.overview.netWorth') }}</dt>
+      <dd data-slot="posicion-patrimonio-neto">
+        {{ importe(confirmado() && patrimonioComparable() ? neto() : null) }}
+      </dd>
+    </dl>
+    @if (confirmado() && patrimonioComparable()) {
+    <ul class="magnitudes" aria-hidden="true">
+      @for (parte of composicion(); track parte.tipo) {
+      <li>
+        <span>{{ i18n.t(parte.etiqueta) }}</span>
+        <span class="pista-magnitud"
+          ><span [attr.data-tipo]="parte.tipo" [style.width.%]="parte.porcentaje"></span
+        ></span>
+      </li>
+      }
+    </ul>
+    <fin-reporte clave="patrimonio" [plano]="true" />
+    } @else if (confirmado()) {
+    <section data-slot="posicion-subtotal">
+      <h2 class="mb-2 text-base font-semibold">
+        {{ i18n.t('reports.position.baseOnly', { currency: monedaBase() }) }}
+      </h2>
+      <dl class="subtotales-posicion">
+        <div>
+          <dt>{{ i18n.t('reports.netWorth.liquidAssets.label') }}</dt>
+          <dd>{{ importe(liquidosEnBase()) }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('reports.netWorth.investments.label') }}</dt>
+          <dd>{{ importe(f.investmentValue()) }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('reports.netWorth.debt.label') }}</dt>
+          <dd>{{ importe(deudaEnBase()) }}</dd>
+        </div>
+      </dl>
+    </section>
+    } @if (inversionesSinValoracion()) {
+    <p class="aviso-posicion">{{ i18n.t('portfolio.value.noValuation') }}</p>
+    } @if (!patrimonioComparable()) {
+    <p class="aviso-posicion" role="status">{{ i18n.t('reports.position.mixedCurrency') }}</p>
+    }
+    <p class="aviso-posicion">{{ i18n.t('reports.position.scope') }}</p>
+  </article>
+  }
+</div>
+}

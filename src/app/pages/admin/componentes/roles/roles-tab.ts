@@ -1,14 +1,16 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { IconComponent } from '@ui/icon';
 import { PagerComponent } from '@ui/pager';
+import { Pantalla } from '@ui/pantalla';
 import { AdminListaMovilComponent } from '@pages/admin/componentes/panel/admin-lista-movil';
 import { AdminPanelComponent } from '@pages/admin/componentes/panel/admin-panel';
 import { AdminPieMovilComponent } from '@pages/admin/componentes/panel/admin-pie-movil';
 import { RolesTablaComponent } from '@pages/admin/componentes/roles-tabla/roles-tabla';
 import { PermissionCatalogComponent } from './permission-catalog';
 import { RoleSheetComponent } from './role-sheet';
+import { RevisionDeRolComponent } from './revision-de-rol';
 import { RolesFachada } from './roles.fachada';
 
 @Component({
@@ -23,12 +25,17 @@ import { RolesFachada } from './roles.fachada';
     PagerComponent,
     PermissionCatalogComponent,
     RoleSheetComponent,
+    RevisionDeRolComponent,
     RolesTablaComponent,
   ],
   providers: [RolesFachada],
-  host: { class: 'flex min-w-0 flex-col gap-4' },
+  host: { class: 'flex min-w-0 flex-col gap-4 min-[1920px]:min-h-0 min-[1920px]:flex-1' },
   templateUrl: './roles-tab.html',
 })
 export class RolesTabComponent {
   readonly f = inject(RolesFachada);
+  private readonly pantalla = inject(Pantalla);
+  readonly editarEnLinea = computed(
+    () => this.pantalla.dispositivo() === 'ultra' && !!this.f.editing() && !this.f.creating(),
+  );
 }

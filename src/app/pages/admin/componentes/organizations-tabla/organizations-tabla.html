@@ -1,5 +1,6 @@
 <app-admin-grid
   class="max-[599.98px]:hidden"
+  [class]="ultrawide() ? '[&_footer]:gap-2 [&_footer]:py-1 [&_footer_button]:h-8! [&_footer_[data-slot=select-trigger]]:h-8!' : ''"
   [cargando]="f.cargando()"
   [hayDatos]="f.hayOrganizaciones()"
   [columnas]="4"
@@ -8,17 +9,23 @@
     [columns]="f.columns()"
     [rows]="f.rows()"
     [selectable]="false"
+    [filaActivaId]="ultrawide() ? f.managingId() : null"
     [pageSize]="15"
     [tableLabel]="f.i18n.t('admin.organizations.title')"
   >
     <ng-template finCell="organization" let-row>
-      <div class="flex items-center gap-3">
+      <div class="flex min-w-0 items-center gap-3">
         <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-primary">
           <fin-icon name="organization" />
         </span>
-        <span class="flex min-w-0 flex-col">
-          <b class="text-sm">{{ row.raw.name }}</b>
-          <small class="text-xs text-muted-foreground">{{ row.raw.slug }}</small>
+        <span class="flex min-w-0 max-w-[18rem] flex-col">
+          <b class="text-sm whitespace-normal [overflow-wrap:anywhere]">{{ row.raw.name }}</b>
+          <small
+            class="block min-w-0 truncate text-xs text-muted-foreground"
+            data-slot="identificador-de-organizacion"
+            [attr.title]="row.raw.slug"
+            >{{ row.raw.slug }}</small
+          >
         </span>
       </div>
     </ng-template>
@@ -65,6 +72,10 @@
           variant="outline"
           size="sm"
           class="flex-none whitespace-nowrap max-[599.98px]:min-h-11"
+          [class]="ultrawide() ? 'h-8! px-2.5' : ''"
+          [attr.aria-label]="ultrawide() ? f.i18n.t('admin.organizations.manage') + ': ' + row.raw.name : null"
+          [attr.aria-pressed]="ultrawide() ? f.managingId() === row.raw.id : null"
+          [attr.aria-controls]="ultrawide() ? 'detalle-organizacion-ultra' : null"
           (click)="f.managingId.set(row.raw.id)"
         >
           <fin-icon name="edit" /> {{ f.i18n.t('admin.organizations.manage') }}

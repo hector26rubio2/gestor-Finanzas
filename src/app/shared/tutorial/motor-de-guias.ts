@@ -14,7 +14,7 @@ export interface EntornoDelMotor {
   inspeccionar(entidad: EntidadDeGuia): boolean | Promise<boolean>;
   cerrarFormulario(): void | Promise<void>;
   cerrarInspector(): void;
-  clic(selector: string): boolean;
+  clic(selector: string): boolean | Promise<boolean>;
   escape(): void;
   existe(selector: string): boolean;
   esperar(selector: string, milisegundos: number): Promise<boolean>;
@@ -62,9 +62,9 @@ export function crearSesionDeGuia(
       }
       case 'clic': {
         if (accion.deshacer && activos.has(accion.selector)) return true;
-        const hecho = entorno.clic(accion.selector);
+        const hecho = await entorno.clic(accion.selector);
         if (hecho && accion.deshacer) activos.set(accion.selector, accion.deshacer);
-        return hecho;
+        return hecho || accion.opcional === true;
       }
       case 'cerrar':
         await entorno.cerrarFormulario();
@@ -94,7 +94,10 @@ export function crearSesionDeGuia(
   return {
     async primero() {
       arrancada = true;
-      if (entorno.seccionActual() !== guia.ruta) await entorno.navegar(guia.ruta);
+      // A first step with an explicit location owns navigation, including its query parameters.
+      const ubicacionInicial = comoLista(guia.pasos[0]?.antes)[0];
+      const preparaRuta = ubicacionInicial?.tipo === 'navegar' && ubicacionInicial.ruta === guia.ruta;
+      if (!preparaRuta && entorno.seccionActual() !== guia.ruta) await entorno.navegar(guia.ruta);
       return buscar(0, 1);
     },
     async siguiente(indice) {

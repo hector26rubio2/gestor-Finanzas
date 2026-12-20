@@ -1,54 +1,184 @@
 @if (f.user(); as u) { @if (movil()) {
 <app-ficha-movil [u]="u" />
+} @else if (ultrawide()) {
+<div class="shrink-0 px-5 pt-3 pb-1">
+  <p data-slot="subtitulo" class="mb-2 text-xs text-muted-foreground [overflow-wrap:anywhere]">{{ u.email }}</p>
+  @if (f.permite(f.P.administracion.usuarios.deshabilitar)) {
+  <ng-container [ngTemplateOutlet]="acceso" [ngTemplateOutletContext]="{ $implicit: u }" />
+  }
+</div>
+<hlm-tabs
+  class="min-h-0 min-w-0 flex-1 gap-0"
+  data-slot="pestanas-de-ficha"
+  [tab]="pestana()"
+  activationMode="automatic"
+  (tabActivated)="pestana.set($event)"
+>
+  <div class="shrink-0 border-b border-border px-5 pb-2">
+    <hlm-tabs-list
+      class="min-h-10 w-full flex-wrap justify-start gap-1"
+      [attr.aria-label]="f.i18n.t('admin.ficha.title')"
+    >
+      <button hlmTabsTrigger="organizacion" type="button">
+        {{ f.i18n.t('admin.users.drawer.organizationTitle') }}
+      </button>
+      <button hlmTabsTrigger="rol" type="button">{{ f.i18n.t('admin.users.drawer.rolesTitle') }}</button>
+      <button hlmTabsTrigger="permisos" type="button">{{ f.i18n.t('admin.users.drawer.effectiveTitle') }}</button>
+      <button hlmTabsTrigger="actividad" type="button">{{ f.i18n.t('admin.ficha.activity') }}</button>
+    </hlm-tabs-list>
+  </div>
+  <div
+    hlmTabsContent="organizacion"
+    class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+  >
+    <dl class="mb-4 grid min-w-0 gap-0.5 rounded-lg border border-border bg-muted/25 px-3 py-2">
+      <dt class="text-xs text-muted-foreground">{{ f.i18n.t('admin.users.currentOrganization') }}</dt>
+      <dd class="font-medium [overflow-wrap:anywhere]">{{ f.currentOrganizationName() }}</dd>
+    </dl>
+    @if (f.canMoveWithRole() && f.hasDestinationChoices()) {
+    <div class="grid min-w-0 gap-2">
+      <p class="text-sm font-semibold">{{ f.i18n.t('admin.users.drawer.organizationTitle') }}</p>
+      <fin-select
+        class="w-full"
+        [options]="f.destinationOptions()"
+        [disabled]="f.currentRoleChanged(u)"
+        [ariaLabel]="f.i18n.t('admin.users.drawer.organizationTitle')"
+        [ngModel]="f.targetOrganizationId(u) ?? ''"
+        (ngModelChange)="f.elegirDestino(u, $event)"
+      />
+      @if (f.currentRoleChanged(u)) {
+      <p class="text-xs text-muted-foreground">{{ f.i18n.t('admin.users.finishRoleBeforeMove') }}</p>
+      }
+    </div>
+    @if (f.hasPendingMove(u)) {
+    <section class="mt-4 grid min-w-0 gap-2 border-t border-border pt-3" data-slot="roles-de-organizacion-destino">
+      <p class="text-sm font-semibold">{{ f.i18n.t('admin.users.destinationRole') }}</p>
+      @if (f.destinationRoles().length) {
+      <fin-select
+        class="w-full"
+        [options]="f.destinationRoles()"
+        [ariaLabel]="f.i18n.t('admin.users.destinationRole')"
+        [ngModel]="f.destinationRoleId(u) ?? ''"
+        (ngModelChange)="f.pickDestinationRole(u, $event)"
+      />
+      } @else {
+      <p class="text-xs text-muted-foreground">{{ f.i18n.t('admin.users.noDestinationRoles') }}</p>
+      }
+      <p class="text-xs text-muted-foreground">{{ f.i18n.t('admin.users.drawer.pendingMove') }}</p>
+      <p class="text-xs text-muted-foreground" data-slot="alcance-del-traslado">
+        {{ f.i18n.t('admin.users.moveKeepsFinancialData') }}
+      </p>
+      <button
+        hlmBtn
+        variant="outline"
+        size="sm"
+        type="button"
+        class="justify-self-start"
+        data-slot="cancelar-traslado"
+        (click)="f.cancelarTraslado(u)"
+      >
+        {{ f.i18n.t('admin.common.cancel') }}
+      </button>
+    </section>
+    } }
+  </div>
+  <div
+    hlmTabsContent="rol"
+    class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+  >
+    <ng-container [ngTemplateOutlet]="roles" [ngTemplateOutletContext]="{ $implicit: u }" />
+  </div>
+  <div
+    hlmTabsContent="permisos"
+    class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+  >
+    <ng-container [ngTemplateOutlet]="permisos" />
+  </div>
+  <div
+    hlmTabsContent="actividad"
+    [class.flex]="pestana() === 'actividad'"
+    [class.hidden]="pestana() !== 'actividad'"
+    class="min-h-0 flex-1 flex-col overflow-hidden px-5 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+  >
+    <ng-container [ngTemplateOutlet]="actividad()" />
+  </div>
+</hlm-tabs>
+
 } @else {
 <p data-slot="subtitulo" class="-mt-2 text-xs text-muted-foreground [overflow-wrap:anywhere]">{{ u.email }}</p>
 <div class="flex min-w-0 flex-col divide-y divide-border">
   @if (f.permite(f.P.administracion.usuarios.deshabilitar)) {
   <section data-slot="seccion" class="flex flex-col gap-2 pb-5">
-    <app-admin-fila-interruptor
-      [label]="f.i18n.t('admin.users.drawer.accessTitle')"
-      [description]="f.i18n.t('admin.users.drawer.accessDetail')"
-      [checked]="f.isUserActive(u)"
-      [changed]="f.isUserActive(u) !== u.isActive"
-      (toggled)="f.setUserActive(u, $event)"
-    />
+    <ng-container [ngTemplateOutlet]="acceso" [ngTemplateOutletContext]="{ $implicit: u }" />
   </section>
   } @if (f.permite(f.P.administracion.usuarios.organizacion.editar) && f.organizationOptions().length > 1) {
   <section data-slot="seccion" class="flex flex-col gap-2 py-5">
-    <div class="flex flex-col gap-0.5">
-      <h3 class="text-sm font-semibold">{{ f.i18n.t('admin.users.drawer.organizationTitle') }}</h3>
-      <p class="line-clamp-2 text-xs text-muted-foreground">{{ f.i18n.t('admin.users.drawer.organizationDetail') }}</p>
-    </div>
-    <div class="min-w-0" [attr.title]="f.organizationName()">
-      <fin-select
-        class="w-full min-w-0"
-        [ngModel]="f.targetOrganizationId(u) ?? ''"
-        (ngModelChange)="f.setUserOrganization(u, $event)"
-        [options]="f.organizationOptions()"
-        [ariaLabel]="f.i18n.t('admin.users.drawer.organizationTitle')"
-      />
-    </div>
-    @if (f.hasPendingMove(u)) {
-    <p class="text-xs text-warning">{{ f.i18n.t('admin.users.drawer.pendingMove') }}</p>
-    }
+    <ng-container [ngTemplateOutlet]="organizacion" [ngTemplateOutletContext]="{ $implicit: u }" />
   </section>
   }
   <section data-slot="seccion" class="flex flex-col gap-2 py-5">
-    <div class="flex flex-col gap-0.5">
-      <h3 class="text-sm font-semibold">{{ f.i18n.t('admin.users.drawer.rolesTitle') }}</h3>
-      <p class="line-clamp-2 text-xs text-muted-foreground">{{ f.i18n.t('admin.users.drawer.rolesHint') }}</p>
-    </div>
-    <app-ficha-roles [u]="u" />
+    <ng-container [ngTemplateOutlet]="roles" [ngTemplateOutletContext]="{ $implicit: u }" />
   </section>
   <section data-slot="seccion" class="flex flex-col gap-3 pt-5">
-    <div class="flex items-start justify-between gap-3">
-      <div class="flex min-w-0 flex-col gap-0.5">
-        <h3 class="text-sm font-semibold">{{ f.i18n.t('admin.users.drawer.effectiveTitle') }}</h3>
-        <p class="line-clamp-2 text-xs text-muted-foreground">{{ f.i18n.t('admin.users.drawer.effectiveHint') }}</p>
-      </div>
-      <span class="text-sm font-semibold text-muted-foreground tabular-nums">{{ f.effective().length }}</span>
-    </div>
-    <app-ficha-permisos />
+    <ng-container [ngTemplateOutlet]="permisos" />
   </section>
 </div>
 } }
+
+<ng-template #acceso let-u>
+  <app-admin-fila-interruptor
+    [label]="f.i18n.t('admin.users.drawer.accessTitle')"
+    [description]="f.i18n.t('admin.users.drawer.accessDetail')"
+    [checked]="f.isUserActive(u)"
+    [changed]="f.isUserActive(u) !== u.isActive"
+    (toggled)="f.setUserActive(u, $event)"
+  />
+</ng-template>
+<ng-template #organizacion let-u>
+  <div class="flex flex-col gap-0.5">
+    <h3 class="text-sm font-semibold">{{ f.i18n.t('admin.users.drawer.organizationTitle') }}</h3>
+    <p class="line-clamp-2 text-xs text-muted-foreground">{{ f.i18n.t('admin.users.drawer.organizationDetail') }}</p>
+  </div>
+  <div class="min-w-0" [attr.title]="f.organizationName()">
+    <fin-select
+      class="w-full min-w-0"
+      [ngModel]="f.targetOrganizationId(u) ?? ''"
+      (ngModelChange)="f.setUserOrganization(u, $event)"
+      [options]="f.organizationOptions()"
+      [ariaLabel]="f.i18n.t('admin.users.drawer.organizationTitle')"
+    />
+  </div>
+  @if (f.hasPendingMove(u)) {
+  <p class="text-xs text-warning">{{ f.i18n.t('admin.users.drawer.pendingMove') }}</p>
+  }
+</ng-template>
+<ng-template #roles let-u>
+  <div class="flex flex-col gap-0.5">
+    <h3 class="text-sm font-semibold">{{ f.i18n.t('admin.users.drawer.rolesTitle') }}</h3>
+    <p class="line-clamp-2 text-xs text-muted-foreground">{{ f.i18n.t('admin.users.drawer.rolesHint') }}</p>
+  </div>
+  @if (ultrawide()) {
+  <dl
+    class="my-2 grid min-w-0 gap-1 rounded-lg border border-border bg-muted/25 px-3 py-2"
+    data-slot="rol-de-organizacion-actual"
+  >
+    <dt class="text-xs text-muted-foreground">{{ f.currentOrganizationName() }}</dt>
+    <dd class="font-medium [overflow-wrap:anywhere]">{{ f.currentRoleName(u) }}</dd>
+  </dl>
+  @if (f.hasPendingMove(u)) {
+  <p class="my-2 text-xs text-muted-foreground">{{ f.i18n.t('admin.users.finishMoveBeforeRole') }}</p>
+  } }
+  <app-ficha-roles [u]="u" [organizacionActual]="ultrawide()" />
+</ng-template>
+<ng-template #permisos>
+  <div class="flex items-start justify-between gap-3">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <h3 class="text-sm font-semibold">{{ f.i18n.t('admin.users.drawer.effectiveTitle') }}</h3>
+      <p class="line-clamp-2 text-xs text-muted-foreground">{{ f.i18n.t('admin.users.drawer.effectiveHint') }}</p>
+    </div>
+    <span class="text-sm font-semibold text-muted-foreground tabular-nums"
+      >{{ ultrawide() ? f.currentEffective().length : f.effective().length }}</span
+    >
+  </div>
+  <app-ficha-permisos [plegable]="ultrawide()" [organizacionActual]="ultrawide()" />
+</ng-template>

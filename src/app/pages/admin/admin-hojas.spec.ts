@@ -213,13 +213,17 @@ describe('hoja de rol', () => {
     const r = montar(RoleSheetComponent);
     r.fixture.componentRef.setInput('role', rol('r1'));
     await abrir(r);
+    const plegar = cuerpo().querySelector<HTMLButtonElement>('[data-slot=plegar-permisos]')!;
+    expect(plegar.getAttribute('aria-expanded')).toBe('false');
+    plegar.click();
+    r.fixture.detectChanges();
+    await r.fixture.whenStable();
+    expect(plegar.getAttribute('aria-expanded')).toBe('true');
     const filas = cuerpo().querySelectorAll<HTMLElement>('[data-slot=fila-permiso]');
     expect(filas.length).toBeGreaterThan(0);
     expect(filas[0].className).toContain('min-h-11');
     expect(filas[0].querySelector('hlm-checkbox')).not.toBeNull();
     expect(cuerpo().querySelector('hlm-combobox-chip')).toBeNull();
-    const secciones = cuerpo().querySelectorAll<HTMLElement>('[data-slot=seccion-permisos]');
-    for (const seccion of secciones) expect(seccion.className).not.toMatch(/(^|\s)border(\s|$)/);
   });
 
   it('el pie tiene botones de al menos 44px', async () => {

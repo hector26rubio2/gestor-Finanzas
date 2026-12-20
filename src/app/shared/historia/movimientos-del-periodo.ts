@@ -13,6 +13,7 @@ import { type OpcionesDeRecorrido, recorrerMovimientos } from '../movements/reco
 
 export interface MovimientosDelPeriodo {
   readonly movimientos: Signal<readonly Movement[]>;
+  readonly movimientosApi: Signal<readonly ApiMovement[] | null>;
   readonly cargando: Signal<boolean>;
   readonly completos: Signal<boolean>;
   readonly error: Signal<boolean>;
@@ -90,6 +91,18 @@ export function crearMovimientosDelPeriodo(rango: Signal<Rango | null>): Movimie
 
   return {
     movimientos,
+    movimientosApi: computed(() => {
+      const actual = rango();
+      const datos = remotos();
+      return actual &&
+        store.remoteState() === 'ready' &&
+        !cargando() &&
+        !error() &&
+        datos?.clave === claveDe(actual) &&
+        datos.completos
+        ? datos.movs
+        : null;
+    }),
     cargando: cargando.asReadonly(),
     error: error.asReadonly(),
     reintentar: () => intento.update((n) => n + 1),

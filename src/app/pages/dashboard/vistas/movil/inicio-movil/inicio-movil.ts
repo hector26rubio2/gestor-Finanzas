@@ -22,6 +22,7 @@ import { InicioPresupuestosComponent } from '../../../componentes/inicio-presupu
 import { InicioRecientesListaComponent } from '../../../componentes/inicio-recientes-lista/inicio-recientes-lista';
 import { InicioWidgetCuerpoComponent } from '../../../componentes/inicio-widget-cuerpo/inicio-widget-cuerpo';
 import { ComparativosComponent } from '../../../comparativos/comparativos';
+import { InicioEstadisticaComponent } from '../../../componentes/inicio-estadistica/inicio-estadistica';
 import { DashboardFachada } from '../../../dashboard.fachada';
 import { CategoryListComponent } from '../../../widgets/category-list/category-list';
 import { ResumenAgendaComponent } from '../../../componentes/resumen-agenda/resumen-agenda';
@@ -35,6 +36,7 @@ const TIPOS_DE_LISTA: readonly Widget['type'][] = ['categories', 'accounts', 'st
 @Component({
   selector: 'fin-inicio-movil',
   imports: [
+    InicioEstadisticaComponent,
     BienvenidaBetaComponent,
     CarruselPaginasComponent,
     CategoryListComponent,
@@ -98,7 +100,7 @@ export class InicioMovilComponent {
 
   constructor() {
     ponerAccionDeCabecera(() =>
-      this.f.puedePersonalizar() && !this.f.enResumen() && !this.f.nadaQueMostrar()
+      this.f.puedePersonalizar() && this.f.vista() === 'tablero' && !this.f.nadaQueMostrar()
         ? {
             icono: 'settings',
             etiqueta: this.f.customizing()

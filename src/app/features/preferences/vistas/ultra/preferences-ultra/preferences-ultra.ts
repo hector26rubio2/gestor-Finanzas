@@ -5,6 +5,8 @@ import { ListaDeSeccionesComponent } from '../../../componentes/lista-de-seccion
 import { PerfilDeUsuarioComponent } from '../../../componentes/perfil-de-usuario/perfil-de-usuario';
 import { AjusteDeIdiomaYFuenteComponent } from '../../../componentes/ajuste-de-idioma-y-fuente/ajuste-de-idioma-y-fuente';
 import { AjusteDeTemasComponent } from '../../../componentes/ajuste-de-temas/ajuste-de-temas';
+import { SeccionDeTutorialComponent } from '../../../componentes/seccion-de-tutorial/seccion-de-tutorial';
+import { SeccionDeCategoriasComponent } from '../../../componentes/seccion-de-categorias/seccion-de-categorias';
 import { ThemeStudioComponent } from '../../../componentes/theme-studio/theme-studio';
 
 @Component({
@@ -15,6 +17,8 @@ import { ThemeStudioComponent } from '../../../componentes/theme-studio/theme-st
     DetalleDeSeccionComponent,
     ListaDeSeccionesComponent,
     PerfilDeUsuarioComponent,
+    SeccionDeTutorialComponent,
+    SeccionDeCategoriasComponent,
     ThemeStudioComponent,
   ],
   host: {
@@ -32,15 +36,33 @@ import { ThemeStudioComponent } from '../../../componentes/theme-studio/theme-st
         (elegida)="fachada.seccion.set($event)"
       />
     </div>
-    <div class="@container relative min-h-0 min-w-0 overflow-y-auto" data-slot="columna-de-detalle">
+    <div
+      class="@container relative min-h-0 min-w-0"
+      [class.overflow-hidden]="fachada.seccionVisibleEnUltra() === 'appearance'"
+      [class.overflow-y-auto]="
+        fachada.seccionVisibleEnUltra() !== 'appearance' && fachada.seccionVisibleEnUltra() !== 'categories'
+      "
+      [class]="
+        fachada.seccionVisibleEnUltra() === 'categories'
+          ? '[@media(min-height:720px)]:overflow-hidden [@media(max-height:719px)]:overflow-y-auto'
+          : ''
+      "
+      data-slot="columna-de-detalle"
+    >
       @if (fachada.seccionVisibleEnUltra() === 'appearance') {
-        <div class="grid min-h-full grid-cols-2 gap-4 @min-[1500px]:grid-cols-3" data-slot="detalle-de-seccion">
-          <app-ajuste-de-temas class="col-start-1 row-start-1" />
-          <app-ajuste-de-idioma-y-fuente
-            class="col-start-1 row-start-2 @min-[1500px]:col-start-2 @min-[1500px]:row-start-1"
-          />
+        <div
+          class="grid h-full min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_minmax(0,1.25fr)] items-stretch gap-4 @min-[850px]:grid-rows-[minmax(0,1fr)] @min-[850px]:grid-cols-[minmax(18rem,2fr)_minmax(0,3.5fr)] @min-[1500px]:grid-cols-[minmax(21rem,2fr)_minmax(0,4fr)]"
+          data-slot="detalle-de-seccion"
+        >
+          <div
+            class="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-4 overflow-y-auto overscroll-contain [@media(max-height:900px)]:gap-2 [@media(max-height:900px)]:[&_article]:gap-2 [@media(max-height:900px)]:[&_article]:p-3 [@media(max-height:900px)]:[&_[data-slot=ajuste-de-idioma-y-fuente]_article]:grid [@media(max-height:900px)]:[&_[data-slot=ajuste-de-idioma-y-fuente]_article]:auto-rows-min [@media(max-height:900px)]:[&_[data-slot=ajuste-de-idioma-y-fuente]_article]:grid-cols-2 [@media(max-height:900px)]:[&_[data-slot=ajuste-de-idioma-y-fuente]_header]:col-span-2 [@media(max-height:900px)]:[&_[data-slot=miniatura-tema]]:h-9"
+            data-slot="apariencia-ajustes"
+          >
+            <app-ajuste-de-temas [conAccesoAEstudio]="false" />
+            <app-ajuste-de-idioma-y-fuente />
+          </div>
           <section
-            class="relative col-start-2 row-span-2 row-start-1 flex min-h-0 min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-5 @min-[1500px]:col-start-3 @min-[1500px]:row-span-1"
+            class="@container relative flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-card p-5 [@media(max-height:900px)]:gap-2 [@media(max-height:900px)]:p-3"
             data-slot="estudio-en-vivo"
             [attr.aria-label]="fachada.i18n.t('preferences.studio.title')"
           >
@@ -48,9 +70,17 @@ import { ThemeStudioComponent } from '../../../componentes/theme-studio/theme-st
               <h2 class="text-base font-semibold">{{ fachada.i18n.t('preferences.studio.title') }}</h2>
               <p class="text-xs text-muted-foreground">{{ fachada.i18n.t('preferences.studio.description') }}</p>
             </header>
-            <fin-theme-studio class="shrink-0" />
+            <fin-theme-studio class="min-h-0 flex-1" [acotado]="true" />
           </section>
         </div>
+      } @else if (fachada.seccionVisibleEnUltra() === 'tutorial') {
+        <app-seccion-de-tutorial
+          class="h-full min-h-0 [@media(max-height:599px)]:h-auto"
+          [amplio]="true"
+          data-slot="detalle-de-seccion"
+        />
+      } @else if (fachada.seccionVisibleEnUltra() === 'categories') {
+        <app-seccion-de-categorias [ajusteUltrawide]="true" data-slot="detalle-de-seccion" />
       } @else {
         <app-detalle-de-seccion [seccion]="fachada.seccionVisibleEnUltra()" />
       }

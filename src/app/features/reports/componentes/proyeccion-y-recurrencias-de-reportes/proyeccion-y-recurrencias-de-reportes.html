@@ -1,0 +1,106 @@
+@if (!f.cifrasOcultas() && (puedeVerPrevision() || puedeVerSuscripciones())) {
+<div class="resumen-de-cierre">
+  @if (estadoDePrevision(); as estado) {
+  <section class="tarjeta" data-slot="prevision-del-mes-actual">
+    <header class="cabecera">
+      <h3>{{ f.i18n.t('reports.projection.title') }}</h3>
+      <p class="corte">
+        {{ f.i18n.t('reports.projection.currentRange', { start: rangoDelMes().start, end: rangoDelMes().end }) }}
+      </p>
+    </header>
+    @if (estado === 'sinSolicitar') {
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      size="sm"
+      class="accion"
+      data-slot="cargar-prevision-del-mes-actual"
+      (click)="cargarEsteMes()"
+    >
+      {{ f.i18n.t('reports.projection.loadCurrent') }}
+    </button>
+    } @else if (estado === 'cargando') {
+    <p role="status" class="estado">{{ f.i18n.t('reports.projection.loading') }}</p>
+    } @else if (prevision(); as p) { @if (p.estado === 'lista') {
+    <dl class="indicadores">
+      <div class="indicador">
+        <dt>{{ f.i18n.t('reports.projection.spent') }}</dt>
+        <dd data-slot="gasto-registrado">{{ f.dinero(p.registrado) }}</dd>
+      </div>
+      <div class="indicador">
+        <dt>{{ f.i18n.t('reports.projection.projected') }}</dt>
+        <dd data-slot="gasto-estimado">{{ f.dinero(p.estimado) }}</dd>
+      </div>
+    </dl>
+    <details class="metodo">
+      <summary>{{ f.i18n.t('reports.projection.methodTitle') }}</summary>
+      <p>
+        {{ f.i18n.t('reports.projection.formula', { spent: f.dinero(p.registrado), elapsed: p.transcurridos, days:
+        p.diasDelMes, }) }}
+      </p>
+    </details>
+    } @else {
+    <p role="status" class="estado">{{ f.i18n.t('reports.projection.' + p.estado) }}</p>
+    @if (p.estado === 'partial') {
+    <button hlmBtn type="button" variant="outline" size="sm" class="accion" (click)="cargarEsteMes()">
+      {{ f.i18n.t('reports.projection.retry') }}
+    </button>
+    } } }
+  </section>
+  } @if (puedeVerSuscripciones()) {
+  <section class="tarjeta" data-slot="suscripciones-del-periodo">
+    <header class="cabecera">
+      <h3>{{ f.i18n.t('reports.subscriptions.title') }}</h3>
+      <p class="corte">
+        {{ f.i18n.t('reports.subscriptions.selectedRange', { start: rangoDeSuscripciones().start, end:
+        rangoDeSuscripciones().end, }) }}
+      </p>
+    </header>
+    @if (suscripciones(); as resultado) { @if (!resultado.confirmadas.length && !resultado.candidatas.length) {
+    <p class="estado">{{ f.i18n.t('reports.subscriptions.empty') }}</p>
+    } @for (grupo of ['confirmed', 'candidates']; track grupo) { @let filas = grupo === 'confirmed' ?
+    resultado.confirmadas : resultado.candidatas; @if (filas.length) {
+    <details open class="grupo">
+      <summary>
+        {{ f.i18n.t('reports.subscriptions.' + grupo) }} <span class="cantidad">({{ filas.length }})</span>
+      </summary>
+      <ul class="evidencias">
+        @for (fila of filas; track fila.clave) {
+        <li class="evidencia">
+          <div class="registro">
+            <span class="nombre">{{ fila.descripcion }}</span>
+            <span class="meta">
+              {{ f.i18n.t('reports.subscriptions.observations', { count: fila.observaciones }) }}
+              <span aria-hidden="true">·</span>
+              <time [attr.datetime]="fila.ultimaFecha">{{ fila.ultimaFecha }}</time>
+            </span>
+          </div>
+          @if (fila.ultimoImporte; as importe) {
+          <dl class="importe-de-evidencia">
+            <div>
+              <dt>{{ f.i18n.t('reports.subscriptions.lastAmount') }}</dt>
+              <dd>{{ importe }}</dd>
+            </div>
+          </dl>
+          }
+        </li>
+        }
+      </ul>
+    </details>
+    } } @if (rangoCorto() && !resultado.candidatas.length) {
+    <p class="ayuda">{{ f.i18n.t('reports.subscriptions.chooseRange') }}</p>
+    }
+    <details class="metodo">
+      <summary>{{ f.i18n.t('reports.subscriptions.methodTitle') }}</summary>
+      <p>{{ f.i18n.t('reports.subscriptions.method') }}</p>
+    </details>
+    } @else {
+    <p role="status" class="estado">
+      {{ f.i18n.t(f.cargando() ? 'reports.quality.loading' : 'reports.subscriptions.partial') }}
+    </p>
+    }
+  </section>
+  }
+</div>
+}

@@ -1,8 +1,14 @@
-<div class="flex flex-col gap-0.5">
+<div class="flex shrink-0 flex-col gap-0.5">
   <h3 class="text-sm font-semibold">{{ f.i18n.t('admin.organizations.roles.title') }}</h3>
   <p class="line-clamp-2 text-xs text-muted-foreground">{{ f.i18n.t('admin.organizations.roles.hint') }}</p>
 </div>
-<ul class="divide-y divide-border">
+<ul
+  data-slot="roles-de-organizacion"
+  class="divide-y divide-border"
+  [class]="acotado() ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring' : ''"
+  [attr.tabindex]="acotado() ? 0 : null"
+  [attr.aria-label]="acotado() ? f.i18n.t('table.scrollRegion', { label: f.i18n.t('admin.organizations.roles.title') }) : null"
+>
   @for (role of f.roles(); track role.id) {
   <li>
     <button
@@ -22,6 +28,6 @@
   </li>
   }
 </ul>
-<button hlmBtn variant="outline" type="button" class="min-h-11" (click)="abrir.emit()">
+<button hlmBtn variant="outline" type="button" class="min-h-11 shrink-0" (click)="abrir.emit()">
   {{ f.i18n.t('admin.organizations.roles.manage') }}
 </button>

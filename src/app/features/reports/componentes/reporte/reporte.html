@@ -1,18 +1,60 @@
-<article hlmCard class="h-full gap-0 p-4" [class.border-0]="plano()" [class.shadow-card]="plano()">
+<article
+  hlmCard
+  class="h-full min-h-0 gap-0"
+  [class.p-3]="altura() === 'fill'"
+  [class.p-4]="altura() !== 'fill'"
+  [class.border-0]="plano()"
+  [class.shadow-card]="plano()"
+>
   @switch (clave()) { @case ('ingresos') {
   <h2 class="mb-1 text-base font-semibold">{{ i18n.t('reports.incomeExpense.title') }}</h2>
   @if (!movil()) {
   <p class="mb-3 text-xs text-muted-foreground">{{ i18n.t('reports.incomeExpense.description') }}</p>
   } @if (movil() && !f.hayMovimientos()) {
   <fin-empty icon="reports" [title]="i18n.t('reports.noMovements')" [detail]="''" />
-  } @else if (f.reportSeries().length) {
+  } @else if (f.reportSeries().length) { @if (controlesDeSerie()) {
+  <div
+    class="mb-2 flex flex-wrap items-center gap-2"
+    role="group"
+    [attr.aria-label]="i18n.t('reports.overview.series')"
+    data-slot="reportes-series"
+  >
+    @for (serie of seriesDeIngresosYGastos; track serie) {
+    <button
+      hlmBtn
+      size="sm"
+      type="button"
+      class="cursor-pointer disabled:cursor-default"
+      [variant]="seriesVisibles()[serie] ? 'secondary' : 'outline'"
+      [attr.aria-pressed]="seriesVisibles()[serie]"
+      [disabled]="seriesVisibles()[serie] && (!seriesVisibles().income || !seriesVisibles().expense)"
+      [attr.title]="i18n.t('reports.overview.series')"
+      (click)="alternarSerie(serie)"
+    >
+      {{ i18n.t('reports.legend.' + serie) }}
+    </button>
+    } @if (trazable() && f.can(f.P.movimientos.ver)) {
+    <span class="text-xs text-muted-foreground">{{ i18n.t('reports.overview.traceHint') }}</span>
+    }
+  </div>
+  }
+
   <fin-chart
-    [option]="movil() ? f.incomeExpenseMovilOption() : f.incomeExpenseOption()"
+    [option]="opcionDeIngresos()"
     [height]="altura()"
+    [class.flex-1]="altura() === 'fill'"
+    [class.min-h-0]="altura() === 'fill'"
     [ariaLabel]="i18n.t('reports.incomeExpense.ariaLabel')"
+    (pick)="seleccionar($event)"
   />
   @if (conTabla()) {
-  <details class="mt-3 text-xs" data-slot="tabla-equivalente">
+  <details
+    class="mt-3 text-xs"
+    [class.max-h-44]="trazable()"
+    [class.shrink-0]="trazable()"
+    [class.overflow-y-auto]="trazable()"
+    data-slot="tabla-equivalente"
+  >
     <summary class="min-h-11 cursor-pointer py-3 font-medium text-primary">{{ i18n.t('reports.viewAsTable') }}</summary>
     <table class="w-full tabular-nums">
       <caption class="sr-only">
@@ -29,7 +71,20 @@
       <tbody>
         @for (fila of f.reportSeries(); track fila.key) {
         <tr class="border-t border-border">
-          <th scope="row" class="py-1 text-left font-medium">{{ fila.month }}</th>
+          <th scope="row" class="py-1 text-left font-medium">
+            @if (trazable() && f.can(f.P.movimientos.ver)) {
+            <button
+              type="button"
+              hlmBtn
+              variant="link"
+              size="sm"
+              class="min-h-9 cursor-pointer px-0 text-start"
+              (click)="seleccionar(fila.month)"
+            >
+              {{ fila.month }}
+            </button>
+            } @else { {{ fila.month }} }
+          </th>
           <td class="py-1 text-right">{{ f.compactMoney(fila.income) }}</td>
           <td class="py-1 text-right">{{ f.compactMoney(fila.expense) }}</td>
           <td class="py-1 text-right">{{ f.compactMoney(fila.net) }}</td>
@@ -44,7 +99,12 @@
   <h2 class="mb-1 text-base font-semibold">{{ i18n.t('reports.categories.title') }}</h2>
   <p class="mb-3 text-xs text-muted-foreground">{{ i18n.t('reports.categories.description') }}</p>
   @if (f.reportCategories().length) { @if (movil()) {
-  <fin-chart [option]="f.categoriesMovilOption()" [height]="170" [ariaLabel]="i18n.t('reports.categories.title')" />
+  <fin-chart
+    [option]="f.categoriesMovilOption()"
+    [height]="170"
+    [ariaLabel]="i18n.t('reports.categories.title')"
+    (pick)="seleccionar($event)"
+  />
   <ul data-slot="leyenda-de-categorias" class="grid min-w-0 divide-y divide-border">
     @for (categoria of f.leyendaDeCategorias(); track categoria.name) {
     <li class="grid min-h-11 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 py-2 text-sm">
@@ -56,9 +116,22 @@
     }
   </ul>
   } @else {
-  <fin-chart [option]="f.categoriesOption()" [height]="altura()" [ariaLabel]="i18n.t('reports.categories.title')" />
+  <fin-chart
+    [option]="f.categoriesOption()"
+    [height]="altura()"
+    [class.flex-1]="altura() === 'fill'"
+    [class.min-h-0]="altura() === 'fill'"
+    [ariaLabel]="i18n.t('reports.categories.title')"
+    (pick)="seleccionar($event)"
+  />
   } @if (conTabla()) {
-  <details class="mt-3 text-xs" data-slot="tabla-equivalente">
+  <details
+    class="mt-3 text-xs"
+    [class.max-h-44]="trazable()"
+    [class.shrink-0]="trazable()"
+    [class.overflow-y-auto]="trazable()"
+    data-slot="tabla-equivalente"
+  >
     <summary class="min-h-11 cursor-pointer py-3 font-medium text-primary">{{ i18n.t('reports.viewAsTable') }}</summary>
     <table class="w-full tabular-nums">
       <caption class="sr-only">
@@ -74,7 +147,20 @@
       <tbody>
         @for (fila of f.reportCategories(); track fila.name) {
         <tr class="border-t border-border">
-          <th scope="row" class="py-1 text-left font-medium">{{ fila.name }}</th>
+          <th scope="row" class="py-1 text-left font-medium">
+            @if (trazable() && f.can(f.P.movimientos.ver)) {
+            <button
+              type="button"
+              hlmBtn
+              variant="link"
+              size="sm"
+              class="min-h-9 cursor-pointer px-0 text-start"
+              (click)="seleccionar(fila.name)"
+            >
+              {{ fila.name }}
+            </button>
+            } @else { {{ fila.name }} }
+          </th>
           <td class="py-1 text-right">{{ f.compactMoney(fila.value) }}</td>
           <td class="py-1 text-right">{{ fila.percent }} %</td>
         </tr>
@@ -91,10 +177,19 @@
   <fin-chart
     [option]="movil() ? f.trendMovilOption() : f.trendOption()"
     [height]="altura()"
+    [class.flex-1]="altura() === 'fill'"
+    [class.min-h-0]="altura() === 'fill'"
     [ariaLabel]="i18n.t('reports.trend.ariaLabel')"
+    (pick)="seleccionar($event)"
   />
   @if (conTabla()) {
-  <details class="mt-3 text-xs" data-slot="tabla-equivalente">
+  <details
+    class="mt-3 text-xs"
+    [class.max-h-44]="trazable()"
+    [class.shrink-0]="trazable()"
+    [class.overflow-y-auto]="trazable()"
+    data-slot="tabla-equivalente"
+  >
     <summary class="min-h-11 cursor-pointer py-3 font-medium text-primary">{{ i18n.t('reports.viewAsTable') }}</summary>
     <table class="w-full tabular-nums">
       <caption class="sr-only">
@@ -109,7 +204,20 @@
       <tbody>
         @for (fila of f.reportSeries(); track fila.key) {
         <tr class="border-t border-border">
-          <th scope="row" class="py-1 text-left font-medium">{{ fila.month }}</th>
+          <th scope="row" class="py-1 text-left font-medium">
+            @if (trazable() && f.can(f.P.movimientos.ver)) {
+            <button
+              type="button"
+              hlmBtn
+              variant="link"
+              size="sm"
+              class="min-h-9 cursor-pointer px-0 text-start"
+              (click)="seleccionar(fila.month)"
+            >
+              {{ fila.month }}
+            </button>
+            } @else { {{ fila.month }} }
+          </th>
           <td class="py-1 text-right">{{ f.compactMoney(fila.net) }}</td>
         </tr>
         }
@@ -123,7 +231,7 @@
   @if (f.utilization() !== null) {
   <fin-chart
     [option]="f.utilizationOption()"
-    [height]="altura() * 0.75"
+    [height]="alturaSecundaria()"
     [ariaLabel]="i18n.t('reports.debtHealth.utilization.label')"
   />
   }
@@ -170,10 +278,99 @@
   </dl>
   } @case ('hallazgos') {
   <h2 class="mb-3 text-base font-semibold">{{ i18n.t('reports.insights.title') }}</h2>
+  @if (hallazgosAccionables()) { @if (f.parcial()) {
+  <p role="status" class="rounded-lg border border-border bg-card p-2 text-sm text-foreground">
+    {{ i18n.t('reports.partialWarning') }}
+  </p>
+  } @else {
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2" data-slot="hallazgos-accionables">
+    @if (categoriaPrincipal(); as categoria) {
+    <section class="min-w-0 rounded-lg border border-border bg-muted/40 p-2.5">
+      <h3 class="text-xs font-medium text-muted-foreground">{{ i18n.t('reports.findings.top') }}</h3>
+      <p class="mt-1 truncate text-sm font-semibold text-foreground" [title]="categoria.name">{{ categoria.name }}</p>
+      <p class="text-base font-semibold tabular-nums text-foreground">{{ f.dinero(categoria.value) }}</p>
+      <p class="text-xs text-muted-foreground">
+        {{ i18n.t('reports.findings.share', { percent: categoria.percent }) }}
+      </p>
+      @if (f.can(f.P.movimientos.ver)) {
+      <button
+        hlmBtn
+        variant="link"
+        size="sm"
+        type="button"
+        class="mt-1 cursor-pointer px-0"
+        (click)="seleccionar(categoria.name)"
+      >
+        {{ i18n.t('reports.findings.seeMovements') }}
+      </button>
+      }
+    </section>
+    } @if (f.comparacionDisponible()) {
+    <section class="min-w-0 rounded-lg border border-border bg-muted/40 p-2.5">
+      <h3 class="text-xs font-medium text-muted-foreground">{{ i18n.t('reports.findings.biggestIncrease') }}</h3>
+      @if (categoriaQueMasSubio(); as alza) {
+      <p class="mt-1 truncate text-sm font-semibold text-foreground" [title]="alza.categoria.nombre">
+        {{ alza.categoria.nombre }}
+      </p>
+      <p class="text-base font-semibold tabular-nums text-foreground">+{{ f.dinero(alza.categoria.diferencia) }}</p>
+      <p class="text-xs text-muted-foreground">
+        {{ alza.periodo.start }} – {{ alza.periodo.end }} @if (alza.categoria.porcentaje !== null) {
+        <span class="font-semibold tabular-nums">{{ formatoDeVariacion(alza.categoria.porcentaje) }}</span>
+        }
+      </p>
+      @if (f.can(f.P.movimientos.ver)) {
+      <button
+        hlmBtn
+        variant="link"
+        size="sm"
+        type="button"
+        class="mt-1 cursor-pointer px-0"
+        (click)="abrirHallazgoComparado(alza.categoria)"
+      >
+        {{ i18n.t('reports.findings.seeMovements') }}
+      </button>
+      } } @else {
+      <p class="mt-1 text-xs text-muted-foreground">
+        {{ i18n.t(f.comparacion()?.estado === 'lista' && f.can(f.P.reportes.categorias.ver) ?
+        'reports.insights.noIncreaseAgainstReference' : 'reports.insights.noComparison') }}
+      </p>
+      <button
+        hlmBtn
+        variant="link"
+        size="sm"
+        type="button"
+        class="mt-1 cursor-pointer px-0"
+        (click)="comparacionSolicitada.emit()"
+      >
+        {{ i18n.t('reports.compare.change') }}
+      </button>
+      }
+    </section>
+    } @if (f.can(f.P.movimientos.ver)) {
+    <section class="min-w-0 rounded-lg border border-border bg-muted/40 p-2.5">
+      <h3 class="text-xs font-medium text-muted-foreground">{{ i18n.t('reports.quality.title') }}</h3>
+      <p class="mt-1 text-base font-semibold tabular-nums text-foreground">{{ gastosSinCategoria() }}</p>
+      <p class="text-xs text-muted-foreground">{{ i18n.t('reports.findings.uncategorized') }}</p>
+      <button
+        hlmBtn
+        variant="link"
+        size="sm"
+        type="button"
+        class="mt-1 cursor-pointer px-0"
+        (click)="calidadSolicitada.emit()"
+      >
+        {{ i18n.t('reports.findings.seeQuality') }}
+      </button>
+    </section>
+    } @if (!categoriaPrincipal() && !f.comparacionDisponible() && !f.can(f.P.movimientos.ver)) {
+    <p class="text-sm text-muted-foreground">{{ i18n.t('reports.noMovements') }}</p>
+    }
+  </div>
+  } } @else {
   <ul class="grid gap-3 text-sm text-muted-foreground">
     @for (hallazgo of f.insights(); track $index) {
     <li>{{ hallazgo }}</li>
     }
   </ul>
-  } }
+  } } }
 </article>

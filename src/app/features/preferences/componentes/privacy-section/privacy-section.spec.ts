@@ -45,7 +45,7 @@ describe('PrivacySectionComponent', () => {
     return fixture;
   }
 
-  const accion = () => document.querySelector<HTMLButtonElement>('button[hlmAlertDialogAction]')!;
+  const accion = () => document.querySelector<HTMLButtonElement>('#privacy-delete-account-confirm')!;
   const campo = () => document.querySelector<HTMLInputElement>('#privacy-delete-email')!;
 
   function escribir(texto: string) {
@@ -68,6 +68,43 @@ describe('PrivacySectionComponent', () => {
     crear.mockRestore();
     revocar.mockRestore();
     clic.mockRestore();
+  });
+
+  it('exporta un segundo archivo, con formato y nombre importables', async () => {
+    const fixture = TestBed.createComponent(PrivacySectionComponent);
+    fixture.detectChanges();
+    api.exportMyData.mockReturnValue(of(new Blob(['{"schemaVersion":1}'], { type: 'application/json' })));
+    const crear = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:prueba');
+    const revocar = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const visto: string[] = [];
+    const clic = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      visto.push(this.download);
+    });
+
+    try {
+      const boton = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === 'Exportar para Carga histórica',
+      );
+      expect(boton).toBeDefined();
+      boton!.click();
+      await fixture.whenStable();
+      expect(api.exportMyData).toHaveBeenCalledWith('v1');
+      expect(visto[0]).toMatch(/^finanzas-carga-historica-v1-\d{4}-\d{2}-\d{2}\.json$/);
+    } finally {
+      crear.mockRestore();
+      revocar.mockRestore();
+      clic.mockRestore();
+    }
+  });
+
+  it('distingue la eliminación de datos de la eliminación de la cuenta', () => {
+    const fixture = TestBed.createComponent(PrivacySectionComponent);
+    fixture.detectChanges();
+    const vista = fixture.nativeElement as HTMLElement;
+    expect(vista.textContent).toContain('Eliminar datos sin cerrar mi cuenta');
+    expect(vista.textContent).toContain('Aún no está disponible el borrado selectivo');
+    expect(vista.querySelectorAll('button')).toHaveLength(3);
+    expect(api.deleteMyAccount).not.toHaveBeenCalled();
   });
 
   it('solo habilita el borrado cuando se escribe el correo de la cuenta', async () => {

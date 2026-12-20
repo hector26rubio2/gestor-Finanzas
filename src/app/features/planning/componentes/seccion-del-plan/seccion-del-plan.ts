@@ -17,6 +17,7 @@ let secuencia = 0;
           type="button"
           variant="ghost"
           class="h-auto min-h-10 w-full justify-between px-3 py-2 text-start"
+          [attr.data-tour]="guia() || null"
           [attr.aria-expanded]="expandida()"
           [attr.aria-controls]="contenidoId"
           (click)="expandida.set(!expandida())"
@@ -36,6 +37,7 @@ let secuencia = 0;
     } @else if (plegable()) {
       <details class="group rounded-card bg-background" [open]="abierta()" data-slot="seccion-plegable">
         <summary
+          [attr.data-tour]="guia() || null"
           class="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
         >
           <span class="min-w-0 flex-1 truncate">{{ titulo() }}</span>
@@ -57,6 +59,7 @@ let secuencia = 0;
 })
 export class SeccionDelPlanComponent {
   readonly titulo = input.required<string>();
+  readonly guia = input('');
   readonly resumen = input('');
   readonly plegable = input(false);
   readonly abierta = input(false);

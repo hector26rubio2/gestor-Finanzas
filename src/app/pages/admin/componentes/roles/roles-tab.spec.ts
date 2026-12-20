@@ -98,6 +98,27 @@ describe('Administración: roles', () => {
     expect(pestana.resourcesOf(rol('r1'))).toEqual(['cuentas', 'movimientos']);
   });
 
+  it('agrupa los permisos del rol seleccionado y filtra por modulo o accion sin cambiarlos', () => {
+    const { store, pestana } = montar();
+    const seleccionado = rol('r1', {
+      permissions: ['movimientos.ver', 'movimientos.crear', 'cuentas.ver', 'cuentas.ver'],
+    });
+    store.roles.set([seleccionado, rol('r2', { permissions: ['calendario.ver'] })]);
+    pestana.revisarRol('r1');
+    expect(pestana.permisosDelRol().map(({ id, acciones }) => [id, acciones.length])).toEqual([
+      ['cuentas', 1],
+      ['movimientos', 2],
+    ]);
+    pestana.filtroDePermisos.set('CREAR');
+    expect(pestana.permisosDelRol().flatMap((g) => g.acciones.map((a) => a.code))).toEqual(['movimientos.crear']);
+    expect(pestana.rolSeleccionado()?.permissions).toEqual(seleccionado.permissions);
+    pestana.revisarRol('r2');
+    expect(pestana.filtroDePermisos()).toBe('');
+    store.roles.set([]);
+    expect(pestana.rolSeleccionado()).toBeNull();
+    expect(pestana.permisosDelRol()).toEqual([]);
+  });
+
   it('un rol en uso no se puede borrar: avisa cuántas personas lo tienen y no abre la confirmación', () => {
     const { store, pestana, toast } = montar();
     const colaborador = rol('r1');

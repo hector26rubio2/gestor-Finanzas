@@ -1,4 +1,7 @@
-import { Component, computed, effect, inject, input, output, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmSwitch } from '@spartan-ng/helm/switch';
 import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon';
@@ -22,43 +25,116 @@ export const RESOURCE_FEATURE: Readonly<Record<string, string>> = {
 
 @Component({
   selector: 'app-permission-sections',
-  imports: [HlmSwitch, IconComponent, PermissionPickerComponent],
+  imports: [HlmButton, HlmSwitch, HlmPopoverImports, IconComponent, NgTemplateOutlet, PermissionPickerComponent],
   providers: [PermissionSectionsFachada],
   host: { class: 'flex min-w-0 flex-col gap-3' },
   template: `
-    <div class="flex min-w-0 flex-col divide-y divide-border">
+    <div
+      class="@container min-w-0"
+      [class]="
+        colapsables() ? 'grid items-start gap-2 @min-[42rem]:grid-cols-2' : 'flex flex-col divide-y divide-border'
+      "
+    >
       @for (group of visibleGroups(); track group.name) {
-        <section data-slot="seccion-permisos" class="flex min-w-0 flex-col" [class.opacity-70]="!enabled(group)">
-          <header class="flex min-h-11 items-center gap-3 py-2">
+        <section
+          data-slot="seccion-permisos"
+          [attr.data-modulo-permisos]="group.name"
+          class="flex min-w-0 flex-col"
+          [class]="colapsables() ? 'rounded-lg border border-border px-2.5' : ''"
+        >
+          <header class="flex min-h-11 min-w-0 items-center gap-2 py-1.5">
             <hlm-switch
               [checked]="enabled(group)"
-              [disabled]="disabled()"
+              [disabled]="disabled() || funcionDeshabilitada(group)"
               [aria-label]="i18n.t('admin.permissions.section.toggle', { name: labels.resource(group.name) })"
               (checkedChange)="setEnabled(group, $event)"
             />
-            <span class="flex min-w-0 flex-1 flex-col">
-              <b class="text-sm [overflow-wrap:anywhere]">{{ labels.resource(group.name) }}</b>
+            @if (superpuestos()) {
+              <hlm-popover class="min-w-0 flex-1" align="start">
+                <button
+                  hlmPopoverTrigger
+                  hlmBtn
+                  variant="ghost"
+                  type="button"
+                  data-slot="plegar-permisos"
+                  class="min-h-10 w-full min-w-0 justify-between gap-2 whitespace-normal px-2 text-start"
+                >
+                  <span class="grid min-w-0 gap-0.5">
+                    <b class="text-sm [overflow-wrap:anywhere]">{{ labels.resource(group.name) }}</b>
+                    <ng-container [ngTemplateOutlet]="estado" />
+                  </span>
+                  <fin-icon name="chevronDown" aria-hidden="true" />
+                </button>
+                <div
+                  *hlmPopoverPortal
+                  hlmPopoverContent
+                  data-slot="permisos-modulo-superpuesto"
+                  [attr.data-modulo]="group.name"
+                  [attr.aria-label]="labels.resource(group.name)"
+                  class="min-h-0 max-h-[min(32rem,65dvh)] w-[min(29rem,calc(100vw-2rem))] gap-2 overflow-hidden p-3"
+                >
+                  <h4 class="shrink-0 text-sm font-semibold">{{ labels.resource(group.name) }}</h4>
+                  <div
+                    data-slot="permisos-modulo-scroll"
+                    class="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1"
+                  >
+                    <ng-container [ngTemplateOutlet]="permisos" />
+                  </div>
+                </div>
+              </hlm-popover>
+            } @else if (colapsables()) {
+              <button
+                hlmBtn
+                variant="ghost"
+                type="button"
+                data-slot="plegar-permisos"
+                class="min-h-10 min-w-0 flex-1 justify-between gap-2 whitespace-normal px-2 text-start"
+                [attr.aria-expanded]="expandida(group)"
+                [attr.aria-controls]="idDeGrupo(group)"
+                (click)="alternarVisibilidad(group)"
+              >
+                <span class="grid min-w-0 gap-0.5">
+                  <b class="text-sm [overflow-wrap:anywhere]">{{ labels.resource(group.name) }}</b>
+                  <ng-container [ngTemplateOutlet]="estado" />
+                </span>
+                <fin-icon [name]="expandida(group) ? 'chevronUp' : 'chevronDown'" aria-hidden="true" />
+              </button>
+            } @else {
+              <span class="flex min-w-0 flex-1 flex-col">
+                <b class="text-sm [overflow-wrap:anywhere]">{{ labels.resource(group.name) }}</b>
+                <ng-container [ngTemplateOutlet]="estado" />
+              </span>
+            }
+            <ng-template #estado>
               <small class="text-xs text-muted-foreground">{{
                 i18n.t('admin.permissions.section.count', { selected: countIn(group), total: group.items.length })
               }}</small>
+              @if (funcionDeshabilitada(group)) {
+                <small class="text-xs text-muted-foreground">{{
+                  i18n.t('admin.permissions.section.savedFlagOff')
+                }}</small>
+              }
               @if (alterado(group)) {
                 <small class="text-xs text-muted-foreground">{{ i18n.t('admin.common.unsaved') }}</small>
               }
-            </span>
+            </ng-template>
           </header>
-          @if (enabled(group)) {
-            <div class="pb-3 ps-1">
-              <app-permission-picker
-                [groups]="[group]"
-                [checked]="checked()"
-                [changed]="changed()"
-                [disabled]="disabled()"
-                [showLevel]="showLevel()"
-                [hideSummary]="true"
-                (toggled)="toggled.emit($event)"
-              />
+          @if (!superpuestos() && expandida(group)) {
+            <div class="border-t border-border pb-2.5 ps-1" [id]="idDeGrupo(group)">
+              <ng-container [ngTemplateOutlet]="permisos" />
             </div>
           }
+          <ng-template #permisos>
+            <app-permission-picker
+              [groups]="[group]"
+              [checked]="checked()"
+              [changed]="changed()"
+              [disabled]="disabled() || funcionDeshabilitada(group)"
+              [showLevel]="showLevel()"
+              [hideSummary]="true"
+              (toggled)="toggled.emit($event)"
+            />
+          </ng-template>
         </section>
       }
     </div>
@@ -81,12 +157,16 @@ export class PermissionSectionsComponent {
   readonly borrador = input<string | null>(null);
   private borradorSuspendido = new Map<string, readonly PermissionGroup['items'][number][]>();
   private contextoSuspendido = '';
+  readonly colapsables = input(false);
+  readonly superpuestos = input(false);
+  private readonly abiertos = signal<ReadonlySet<string>>(new Set());
 
   private sincronizarContexto(): void {
     const contexto = JSON.stringify([this.borrador(), this.organizationId()]);
     if (contexto !== this.contextoSuspendido) {
       this.contextoSuspendido = contexto;
       this.borradorSuspendido.clear();
+      this.abiertos.set(new Set());
     }
   }
   readonly disabled = input(false);
@@ -99,10 +179,7 @@ export class PermissionSectionsComponent {
   });
 
   readonly visibleGroups = computed(() =>
-    this.groups().filter((group) => {
-      const feature = RESOURCE_FEATURE[group.name];
-      return !feature || !this.disabledFeatures().has(feature);
-    }),
+    this.groups().filter((group) => !this.funcionDeshabilitada(group) || this.enabled(group) || this.alterado(group)),
   );
   readonly hiddenCount = computed(() => this.groups().length - this.visibleGroups().length);
 
@@ -127,7 +204,30 @@ export class PermissionSectionsComponent {
     return group.items.some((permiso) => this.changed()(permiso.code));
   }
 
+  funcionDeshabilitada(group: PermissionGroup): boolean {
+    const feature = RESOURCE_FEATURE[group.name];
+    return !!feature && this.disabledFeatures().has(feature);
+  }
+
+  idDeGrupo(group: PermissionGroup): string {
+    return 'rol-permisos-' + group.name;
+  }
+
+  expandida(group: PermissionGroup): boolean {
+    return this.colapsables() ? this.abiertos().has(group.name) : this.enabled(group);
+  }
+
+  alternarVisibilidad(group: PermissionGroup): void {
+    this.abiertos.update((actual) => {
+      const siguientes = new Set(actual);
+      if (siguientes.has(group.name)) siguientes.delete(group.name);
+      else siguientes.add(group.name);
+      return siguientes;
+    });
+  }
+
   setEnabled(group: PermissionGroup, on: boolean): void {
+    if (this.disabled() || this.funcionDeshabilitada(group)) return;
     this.sincronizarContexto();
     if (on) {
       const previos = this.borradorSuspendido.get(group.name);

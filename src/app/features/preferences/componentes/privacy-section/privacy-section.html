@@ -12,15 +12,47 @@
         variant="outline"
         type="button"
         class="max-[599.98px]:min-h-11 max-[599.98px]:w-full"
-        [disabled]="exporting()"
+        [disabled]="exporting() !== null"
         (click)="exportData()"
       >
-        {{ exporting() ? i18n.t('privacy.export.busy') : i18n.t('privacy.export.button') }}
+        {{ exporting() === 'personal' ? i18n.t('privacy.export.busy') : i18n.t('privacy.export.button') }}
+      </button>
+    </div>
+  </article>
+
+  <article hlmCard [class]="plano() ? tarjetaPlana : 'gap-3 p-5'">
+    <header>
+      <h2 [class]="plano() ? 'text-sm font-semibold' : 'text-base font-semibold'">
+        {{ i18n.t('privacy.portable.title') }}
+      </h2>
+      <p class="text-xs text-muted-foreground">{{ i18n.t('privacy.portable.description') }}</p>
+    </header>
+    <div>
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="max-[599.98px]:min-h-11 max-[599.98px]:w-full"
+        [disabled]="exporting() !== null"
+        (click)="exportData('historico')"
+      >
+        {{ exporting() === 'historico' ? i18n.t('privacy.export.busy') : i18n.t('privacy.portable.button') }}
       </button>
     </div>
   </article>
 
   @if(puedeEliminarCuenta()){
+  <article
+    hlmCard
+    [class]="plano() ? tarjetaPlana + ' border-t border-destructive/40 pt-4' : 'gap-3 border-destructive/40 p-5'"
+  >
+    <header>
+      <h2 [class]="plano() ? 'text-sm font-semibold' : 'text-base font-semibold'">
+        {{ i18n.t('privacy.clearData.title') }}
+      </h2>
+      <p class="text-xs text-muted-foreground">{{ i18n.t('privacy.clearData.unavailable') }}</p>
+    </header>
+  </article>
   <article
     hlmCard
     [class]="plano() ? tarjetaPlana + ' border-t border-destructive/40 pt-4' : 'gap-3 border-destructive/40 p-5'"
@@ -78,8 +110,10 @@
     <hlm-alert-dialog-footer>
       <button hlmAlertDialogCancel>{{ i18n.t('privacy.delete.cancel') }}</button>
       <button
-        hlmAlertDialogAction
+        id="privacy-delete-account-confirm"
+        hlmBtn
         variant="destructive"
+        type="button"
         [disabled]="!confirmationMatches() || deleting()"
         (click)="deleteAccount(ctx)"
       >

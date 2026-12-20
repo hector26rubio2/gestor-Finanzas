@@ -7,20 +7,85 @@
   [ariaLabel]="fachada.i18n.t('preferences.categories.tabsAria')"
   (valueChange)="fachada.elegirTipoDeCategoria($event)"
 />
-@if (fachada.tipoDeCategoria() === '2' && fachada.categoriasDelTipo().length) {
-<fin-budgets-panel [plano]="true" [acciones]="acciones" />
-} @else if (fachada.categoriasDelTipo().length) {
-<ul data-slot="lista-categorias" class="divide-y divide-border">
-  @for (category of fachada.categoriasDelTipo(); track category.id) {
-  <li class="flex items-center gap-1">
-    @if (fachada.can(fachada.P.cuentas.categorias.editar)) {
+@for (grupo of fachada.pestanasDeCategoria(); track grupo.value) {
+<div [hidden]="fachada.tipoDeCategoria() !== grupo.value">
+  <ng-container
+    [ngTemplateOutlet]="contenidoDelGrupo"
+    [ngTemplateOutletContext]="{ $implicit: grupo.value, titulo: grupo.label }"
+  />
+</div>
+} } @else {
+<article hlmCard class="tarjeta-de-categorias @container min-w-0 gap-3 p-5">
+  <div class="flex shrink-0 flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2 data-tour="preferencias-categorias" class="text-base font-semibold">
+        {{ fachada.i18n.t('preferences.categories.title') }}
+      </h2>
+      <p class="text-xs text-muted-foreground">{{ fachada.i18n.t('preferences.categories.description') }}</p>
+    </div>
+    @if (fachada.can(fachada.P.cuentas.categorias.crear)) {
+    <button hlmBtn variant="outline" type="button" (click)="fachada.nuevaCategoria()">
+      <fin-icon name="plus" /> {{ fachada.i18n.t('preferences.categories.newButton') }}
+    </button>
+    }
+  </div>
+  <div
+    class="grupos-de-categorias grid min-w-0 items-start gap-5 @min-[1000px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+  >
+    @for (grupo of fachada.pestanasDeCategoria(); track grupo.value) {
+    <section class="grupo-de-categorias grid min-w-0 gap-2" [attr.aria-label]="grupo.label">
+      <h3 class="shrink-0 text-xs leading-normal font-semibold tracking-wide text-muted-foreground uppercase">
+        {{ grupo.label }}
+      </h3>
+      <ng-container
+        [ngTemplateOutlet]="contenidoDelGrupo"
+        [ngTemplateOutletContext]="{ $implicit: grupo.value, titulo: grupo.label }"
+      />
+    </section>
+    }
+  </div>
+</article>
+}
+
+<ng-template #contenidoDelGrupo let-tipo let-titulo="titulo">
+  @if (tipo === '2' && gastos().length) {
+  <fin-budgets-panel
+    [plano]="true"
+    [acciones]="acciones"
+    [tituloDeTabla]="titulo"
+    [ajusteUltrawideDeTabla]="ajusteUltrawide()"
+  />
+  } @else if (tipo === '1' && ingresos().length) {
+  <fin-tabla-paginada-de-categorias
+    [titulo]="titulo"
+    [filas]="ingresos()"
+    [identificar]="idDeCategoria"
+    [fila]="filaDeIngreso"
+    [ajusteUltrawide]="ajusteUltrawide()"
+  />
+  } @else {
+  <fin-empty
+    icon="tag"
+    [title]="
+      fachada.i18n.t(
+        tipo === '2' ? 'preferences.categories.emptyExpense' : 'preferences.categories.emptyIncome'
+      )
+    "
+    [detail]="fachada.i18n.t('preferences.categories.emptyDetail')"
+  />
+  }
+</ng-template>
+
+<ng-template #filaDeIngreso let-category>
+  <div class="flex items-center gap-1">
+    @if (plano() && fachada.can(fachada.P.cuentas.categorias.editar)) {
     <button
       type="button"
-      class="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg text-start focus-visible:outline-2 focus-visible:outline-ring"
+      class="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg text-start focus-visible:outline-2 focus-visible:outline-ring"
       [attr.aria-label]="fachada.i18n.t('preferences.categories.editAria', { name: category.name })"
       (click)="fachada.editarCategoria(category.id)"
     >
-      <ng-container [ngTemplateOutlet]="fila" [ngTemplateOutletContext]="{ $implicit: category }" />
+      <ng-container [ngTemplateOutlet]="identidadDeCategoria" [ngTemplateOutletContext]="{ $implicit: category }" />
       <fin-icon name="next" class="text-muted-foreground" />
     </button>
     <ng-template #opcionesDeCategoria>
@@ -50,77 +115,29 @@
       <fin-icon name="more" class="[--icon-size:20px]" />
     </button>
     } @else {
-    <div class="flex min-h-14 min-w-0 flex-1 items-center gap-3">
-      <ng-container [ngTemplateOutlet]="fila" [ngTemplateOutletContext]="{ $implicit: category }" />
+    <div class="flex min-w-0 flex-1 items-center gap-2.5">
+      <ng-container [ngTemplateOutlet]="identidadDeCategoria" [ngTemplateOutletContext]="{ $implicit: category }" />
     </div>
+    <ng-container [ngTemplateOutlet]="acciones" [ngTemplateOutletContext]="{ $implicit: category }" />
     }
-  </li>
-  }
-</ul>
-} @else {
-<fin-empty
-  icon="tag"
-  [title]="
-        fachada.i18n.t(
-          fachada.tipoDeCategoria() === '2' ? 'preferences.categories.emptyExpense' : 'preferences.categories.emptyIncome'
-        )
-      "
-  [detail]="fachada.i18n.t('preferences.categories.emptyDetail')"
-/>
-}
-<ng-template #fila let-category>
+  </div>
+</ng-template>
+
+<ng-template #identidadDeCategoria let-category>
   <span
-    class="grid size-10 flex-none place-items-center rounded-xl text-sm"
+    class="grid size-7 flex-none place-items-center rounded-full text-sm"
     [style.background]="category.color"
     aria-hidden="true"
     ><fin-category-icon class="text-white" [icon]="category.icon"
   /></span>
-  <span class="min-w-0 flex-1 truncate font-medium">{{ category.name }}</span>
+  <span class="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">{{ category.name }}</span>
 </ng-template>
-} @else {
-<article hlmCard class="gap-3 p-5">
-  <div class="flex flex-wrap items-start justify-between gap-3">
-    <div>
-      <h2 data-tour="preferencias-categorias" class="text-base font-semibold">
-        {{ fachada.i18n.t('preferences.categories.title') }}
-      </h2>
-      <p class="text-xs text-muted-foreground">{{ fachada.i18n.t('preferences.categories.description') }}</p>
-    </div>
-    @if (fachada.can(fachada.P.cuentas.categorias.crear)) {
-    <button hlmBtn variant="outline" (click)="fachada.nuevaCategoria()">
-      <fin-icon name="plus" /> {{ fachada.i18n.t('preferences.categories.newButton') }}
-    </button>
-    }
-  </div>
-  @for (grupo of fachada.categoryGroups(); track grupo.type) {
-  <h3 class="mt-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{{ grupo.label }}</h3>
-  @if (grupo.type === 2) {
-  <fin-budgets-panel [plano]="true" [acciones]="acciones" />
-  } @else {
-  <ul data-slot="lista-categorias" class="divide-y divide-border">
-    @for (category of grupo.items; track category.id) {
-    <li class="flex items-center gap-2.5 px-3 py-2">
-      <span
-        class="grid size-7 flex-none place-items-center rounded-full text-sm"
-        [style.background]="category.color"
-        aria-hidden="true"
-        ><fin-category-icon class="text-white" [icon]="category.icon"
-      /></span>
-      <span class="min-w-0 flex-1 truncate text-sm">{{ category.name }}</span>
-      <ng-container [ngTemplateOutlet]="acciones" [ngTemplateOutletContext]="{ $implicit: category }" />
-    </li>
-    }
-  </ul>
-  } } @empty {
-  <p class="text-xs text-muted-foreground">{{ fachada.i18n.t('preferences.categories.empty') }}</p>
-  }
-</article>
-}
 
 <ng-template #acciones let-category
   >@if (fachada.can(fachada.P.cuentas.categorias.editar)) {
   <button
     hlmBtn
+    type="button"
     variant="ghost"
     size="icon-sm"
     class="max-[599.98px]:size-11"
@@ -131,6 +148,7 @@
   </button>
   <button
     hlmBtn
+    type="button"
     variant="ghost"
     size="icon-sm"
     class="max-[599.98px]:size-11"

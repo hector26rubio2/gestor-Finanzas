@@ -1,9 +1,17 @@
 import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmInput } from '@spartan-ng/helm/input';
+import { UiSelectComponent } from '@ui/select';
 import { SkeletonComponent } from '@ui/skeleton';
 import { ErrorDeReporteComponent } from '../error-de-reporte';
 import { EditorDeVistaComponent } from '@shared/graficas';
 import { VistasGuardadasComponent } from '@shared/vistas-guardadas';
 import { ExploradorFachada } from '../../explorador.fachada';
+import { HistorialDeCarteraComponent } from '../historial-de-cartera/historial-de-cartera';
+import { ComparacionDelExploradorComponent } from '../comparacion-del-explorador/comparacion-del-explorador';
+import { PuntualidadDeReportesComponent } from '../puntualidad-de-reportes/puntualidad-de-reportes';
+import { DetalleDelExploradorComponent } from '../detalle-del-explorador/detalle-del-explorador';
 import { ExploradorTabletaComponent } from '../explorador-tableta/explorador-tableta';
 import { FiltrosDelExploradorComponent } from '../filtros-del-explorador/filtros-del-explorador';
 import { FiltrosDelExploradorMovilComponent } from '../filtros-del-explorador-movil/filtros-del-explorador-movil';
@@ -12,6 +20,10 @@ import { TarjetasDelExploradorComponent } from '../tarjetas-del-explorador/tarje
 @Component({
   selector: 'fin-explorador-de-reportes',
   imports: [
+    FormsModule,
+    HlmInput,
+    HlmButton,
+    UiSelectComponent,
     SkeletonComponent,
     ErrorDeReporteComponent,
     EditorDeVistaComponent,
@@ -19,11 +31,29 @@ import { TarjetasDelExploradorComponent } from '../tarjetas-del-explorador/tarje
     FiltrosDelExploradorComponent,
     FiltrosDelExploradorMovilComponent,
     TarjetasDelExploradorComponent,
+    DetalleDelExploradorComponent,
+    PuntualidadDeReportesComponent,
+    ComparacionDelExploradorComponent,
+    HistorialDeCarteraComponent,
     VistasGuardadasComponent,
   ],
   templateUrl: './explorador-de-reportes.html',
+  styles: [
+    `
+      [data-slot='explorador-busqueda']:focus-visible {
+        outline: 2px solid var(--color-ring, var(--accent));
+        outline-offset: -2px;
+        box-shadow: none;
+      }
+    `,
+  ],
   providers: [ExploradorFachada],
-  host: { class: 'flex flex-col gap-3.5' },
+  host: {
+    class: 'flex flex-col gap-3.5',
+    '[class.min-h-0]': 'e.ultra()',
+    '[class.flex-1]': 'e.ultra()',
+    '[class.overflow-hidden]': 'e.ultra()',
+  },
 })
 export class ExploradorDeReportesComponent {
   protected readonly e = inject(ExploradorFachada);

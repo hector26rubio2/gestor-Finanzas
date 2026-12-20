@@ -8,7 +8,7 @@ export type AccionDeGuia =
   | { tipo: 'navegar'; ruta: string; params?: Readonly<Record<string, string>> }
   | { tipo: 'abrirFormulario'; form: FormularioDeGuia; con?: 'tarjeta' | 'inversion' }
   | { tipo: 'inspeccionar'; entidad: EntidadDeGuia }
-  | { tipo: 'clic'; selector: string; deshacer?: string }
+  | { tipo: 'clic'; selector: string; deshacer?: string; opcional?: boolean }
   | { tipo: 'cerrar' };
 
 export interface PasoDeGuia {
@@ -65,6 +65,15 @@ const clic = (tour: string, deshacer?: string): AccionDeGuia => ({
   selector: `[data-tour="${tour}"]`,
   deshacer: deshacer === undefined ? undefined : deshacer === 'escape' ? 'escape' : `[data-tour="${deshacer}"]`,
 });
+const abrirSiEstaPlegado = (tour: string): AccionDeGuia => {
+  const ancla = `[data-tour="${tour}"]`;
+  return {
+    tipo: 'clic',
+    selector: `${ancla}[aria-expanded="false"], details:not([open]) > summary${ancla}`,
+    deshacer: `${ancla}[aria-expanded="true"], details[open] > summary${ancla}`,
+    opcional: true,
+  };
+};
 const inspeccionar = (entidad: EntidadDeGuia): AccionDeGuia => ({ tipo: 'inspeccionar', entidad });
 const navegar = (ruta: string, params?: Record<string, string>): AccionDeGuia => ({ tipo: 'navegar', ruta, params });
 const paso = (id: string, tour: string, extra: Partial<Receta> = {}): Receta => ({ id, tour, ...extra });
@@ -132,10 +141,10 @@ const RECETAS: readonly RecetaDeGuia[] = [
     bandera: 'movements',
     pasos: [
       paso('cuenta', 'form-cuenta', { antes: abrir({ kind: 'expense', operationType: 'normal' }, 'tarjeta') }),
-      paso('tipo-compra', 'form-tipo-compra'),
-      paso('cuotas', 'form-cuotas'),
+      paso('tipo-compra', 'form-tipo-compra', { interactivo: true }),
+      paso('cuotas', 'form-cuotas', { interactivo: true }),
       paso('tasa', 'form-tasa-cuotas'),
-      paso('cuota-actual', 'form-cuota-actual'),
+      paso('cuota-actual', 'form-cuotas'),
       paso('moneda', 'form-moneda-compra'),
       paso('guardar', 'form-guardar'),
     ],
@@ -228,7 +237,7 @@ const RECETAS: readonly RecetaDeGuia[] = [
     pasos: [
       paso('kpis', 'movimientos-kpis'),
       paso('busqueda', 'tabla-busqueda', { interactivo: true }),
-      paso('filtros', 'tabla-filtros'),
+      paso('filtros', 'tabla-filtros', { interactivo: true }),
       paso('columnas', 'tabla-columnas'),
       paso('tabla', 'movimientos-tabla'),
       paso('exportar', 'movimientos-exportar', { permiso: P.movimientos.exportar }),
@@ -291,7 +300,7 @@ const RECETAS: readonly RecetaDeGuia[] = [
     bandera: 'accounts',
     pasos: [
       paso('tarjetas', 'cuentas-tarjetas'),
-      paso('detalle', 'detalle-datos', { antes: inspeccionar('tarjeta') }),
+      paso('detalle', 'detalle-tarjeta', { antes: inspeccionar('tarjeta') }),
       paso('boton', 'detalle-abonar'),
       paso('origen', 'abono-origen', { antes: clic('detalle-abonar') }),
       paso('monto', 'abono-monto'),
@@ -368,8 +377,8 @@ const RECETAS: readonly RecetaDeGuia[] = [
     bandera: 'people',
     pasos: [
       paso('tabla', 'personas-tabla'),
-      paso('expandir', 'tabla-detalle'),
-      paso('valor', 'deuda-columna-valor', { antes: clic('tabla-detalle', 'tabla-detalle') }),
+      paso('expandir', 'personas-ficha-deudas', { antes: inspeccionar('persona') }),
+      paso('valor', 'deuda-columna-valor', { antes: clic('persona-prestamo-detalle') }),
       paso('cuota', 'deuda-columna-cuota'),
       paso('numero', 'deuda-columna-numero'),
       paso('pendiente', 'deuda-columna-pendiente'),
@@ -401,6 +410,7 @@ const RECETAS: readonly RecetaDeGuia[] = [
     pasos: [
       paso('acceso', 'detalle-operacion', { antes: inspeccionar('inversion') }),
       paso('tipo', 'form-operacion-tipo', {
+        interactivo: true,
         antes: [{ tipo: 'cerrar' }, abrir({ kind: 'investment-operation' }, 'inversion')],
       }),
       paso('fecha', 'form-operacion-fecha'),
@@ -437,7 +447,7 @@ const RECETAS: readonly RecetaDeGuia[] = [
     pasos: [
       paso('kpis', 'inversiones-kpis'),
       paso('tabla', 'inversiones-tabla'),
-      paso('detalle', 'detalle-datos', { antes: inspeccionar('inversion') }),
+      paso('detalle', 'detalle-inversion', { antes: inspeccionar('inversion') }),
       paso('operaciones', 'detalle-operaciones'),
       paso('valorizaciones', 'detalle-valorizaciones'),
     ],
@@ -495,7 +505,7 @@ const RECETAS: readonly RecetaDeGuia[] = [
     permiso: [P.dashboard.ver, P.dashboard.tableros.crear],
     bandera: 'dashboard',
     pasos: [
-      paso('selector', 'tableros-selector'),
+      paso('selector', 'tableros-selector', { antes: EXPLORAR, interactivo: true }),
       paso('nuevo', 'tablero-nuevo'),
       paso('nombre', 'tablero-nombre', { antes: clic('tablero-nuevo', 'tablero-cancelar') }),
       paso('guardar', 'tablero-guardar'),
@@ -510,12 +520,12 @@ const RECETAS: readonly RecetaDeGuia[] = [
     permiso: [P.planificacion.ver, P.planificacion.deudas.ver],
     bandera: 'planning',
     pasos: [
-      paso('pestanas', 'planificacion-pestanas', { antes: navegar('planning', { objetivo: 'Deudas' }) }),
+      paso('pestanas', 'planificacion-pestanas', { antes: navegar('planning') }),
       paso('parametros', 'planificacion-parametros'),
-      paso('deuda', 'planificacion-agregar-deuda'),
-      paso('abono', 'planificacion-abono'),
+      paso('deuda', 'planificacion-agregar-deuda', { antes: abrirSiEstaPlegado('planificacion-abrir-deudas') }),
+      paso('abono', 'planificacion-abono', { antes: abrirSiEstaPlegado('planificacion-abrir-eventos') }),
       paso('tasa', 'planificacion-cambio-tasa'),
-      paso('ingreso', 'planificacion-flujo-ingreso'),
+      paso('ingreso', 'planificacion-flujo-ingreso', { antes: abrirSiEstaPlegado('planificacion-abrir-flujo') }),
       paso('gasto', 'planificacion-flujo-gasto'),
     ],
   },
@@ -548,10 +558,8 @@ const RECETAS: readonly RecetaDeGuia[] = [
     permiso: P.planificacion.ver,
     bandera: 'planning',
     pasos: [
-      paso('vista', 'planificacion-vista', { interactivo: true }),
-      paso('nombre', 'planificacion-nombre-escenario'),
-      paso('guardar', 'planificacion-guardar-escenario'),
-      paso('plan', 'planificacion-plan-guardado'),
+      paso('vista', 'planificacion-pestanas', { interactivo: true }),
+      paso('plan', 'planificacion-plan-guardado', { interactivo: true }),
       paso('resultados', 'planificacion-resultados'),
     ],
   },
@@ -583,11 +591,11 @@ const RECETAS: readonly RecetaDeGuia[] = [
     permiso: P.reportes.ver,
     bandera: 'reports',
     pasos: [
-      paso('filtros', 'explorador-filtros', { antes: clic('reportes-explorador') }),
-      paso('agregar', 'explorador-agregar'),
+      paso('filtros', 'explorador-filtros', { antes: navegar('reports', { vista: 'explorer' }), interactivo: true }),
+      paso('agregar', 'explorador-agregar', { permiso: P.reportes.propios.crear }),
       paso('mover', 'explorador-mover'),
       paso('ancho', 'explorador-ancho'),
-      paso('duplicar', 'explorador-duplicar'),
+      paso('duplicar', 'explorador-duplicar', { permiso: P.reportes.propios.crear }),
       paso('editar', 'explorador-editar'),
       paso('quitar', 'explorador-quitar'),
       paso('guardar', 'explorador-guardado'),
@@ -642,7 +650,7 @@ const RECETAS: readonly RecetaDeGuia[] = [
     permiso: P.administracion.ver,
     bandera: 'admin',
     pasos: [
-      paso('titulo', 'admin-titulo', { antes: navegar('admin', { tab: 'summary' }) }),
+      paso('titulo', 'admin-titulo', { antes: navegar('admin') }),
       paso('usuarios', 'admin-usuarios', {
         permiso: P.administracion.usuarios.listar,
         antes: navegar('admin', { tab: 'users' }),

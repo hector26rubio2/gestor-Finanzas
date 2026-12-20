@@ -17,9 +17,11 @@
       <div class="flex max-h-[62vh] min-w-0 flex-col gap-4 overflow-y-auto pe-1">
         <fin-galeria-visual
           data-tour="widget-tipo"
+          [tiposPermitidos]="tiposPermitidos()"
           [valor]="otroTipo() ? '' : nuevoVisual().tipo"
           (valorChange)="elegirTipoDelMotor($event)"
         />
+        @if (!tiposPermitidos()) {
         <fin-field [label]="i18n.t('charts.group.others')">
           <fin-select
             name="otroTipo"
@@ -29,10 +31,16 @@
             [ariaLabel]="i18n.t('charts.group.others')"
           />
         </fin-field>
+        }
       </div>
       <div class="flex min-w-0 flex-col gap-3">
         @if (!otroTipo()) {
-        <fin-configurador-visual data-tour="widget-datos" [conTipo]="false" [(config)]="nuevoVisual" />
+        <fin-configurador-visual
+          data-tour="widget-datos"
+          [avanzado]="true"
+          [conTipo]="false"
+          [(config)]="nuevoVisual"
+        />
         @if (previaVacia()) {
         <p
           class="grid min-h-[300px] place-items-center rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground"

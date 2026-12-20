@@ -173,6 +173,7 @@ export class DashboardLayoutService {
   readonly kpiDefaults = signal<readonly FlowDefault[]>([]);
 
   readonly widgetFlow = computed(() => reconcileFlow(this.stored().widgets, this.widgetDefaults()));
+  readonly idsDeKpisGuardados = computed(() => new Set(this.stored().kpis.map((item) => item.id)));
   readonly kpiFlow = computed(() => reconcileFlow(this.stored().kpis, this.kpiDefaults()));
   readonly customized = computed(
     () =>
@@ -284,6 +285,27 @@ export class DashboardLayoutService {
     this.commitKpis(moveItem(this.kpiFlow(), from, to));
   }
 
+  reordenarWidgetsVisibles(ids: readonly string[], from: number, to: number): void {
+    const universo = this.widgetFlow();
+    const porId = new Map(universo.map((item) => [item.id, item]));
+    const seleccion = ids.flatMap((id) => {
+      const item = porId.get(id);
+      return item ? [item] : [];
+    });
+    const orden = moveItem(seleccion, from, to);
+    if (orden === seleccion) return;
+    const buscados = new Set(ids);
+    let i = 0;
+    this.commitWidgets(universo.map((item) => (buscados.has(item.id) ? orden[i++] : item)));
+  }
+  intercambiarWidgets(primero: string, segundo: string): void {
+    const widgets = [...this.widgetFlow()];
+    const a = widgets.findIndex((w) => w.id === primero);
+    const b = widgets.findIndex((w) => w.id === segundo);
+    if (a < 0 || b < 0 || a === b) return;
+    [widgets[a], widgets[b]] = [widgets[b], widgets[a]];
+    this.commitWidgets(widgets);
+  }
   moveWidget(id: string, direction: number): void {
     this.commitWidgets(swapAdjacent(this.widgetFlow(), id, direction));
   }

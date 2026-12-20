@@ -22,14 +22,18 @@ export interface EntradaDeFilas {
   readonly presupuestos: readonly ApiBudget[];
   readonly gastoPorCategoria: ReadonlyMap<string, number>;
   readonly monedaBase: string;
+  /** El uso devuelto por API corresponde únicamente al mes en curso. */
+  readonly usoVigente?: boolean;
 }
 
 const TIPO_DE_GASTO = 2;
 const UMBRAL_DE_ALERTA = 80;
 
 export function estadoDelPresupuesto(gastado: number, limite: number): EstadoDePresupuesto {
-  const porcentaje = limite > 0 ? Math.round((gastado / limite) * 100) : 0;
-  const nivel: NivelDePresupuesto = porcentaje > 100 ? 'excedido' : porcentaje >= UMBRAL_DE_ALERTA ? 'alerta' : 'ok';
+  const avance = limite > 0 ? (gastado / limite) * 100 : 0;
+  const porcentaje = Math.round(avance);
+  const nivel: NivelDePresupuesto =
+    limite > 0 && gastado > limite ? 'excedido' : avance >= UMBRAL_DE_ALERTA ? 'alerta' : 'ok';
   return { porcentaje, nivel, diferencia: limite - gastado };
 }
 
@@ -40,11 +44,16 @@ export function filasDePresupuesto(entrada: EntradaDeFilas): FilaDePresupuesto[]
     .filter((categoria) => categoria.type === TIPO_DE_GASTO && categoria.isActive)
     .map((categoria) => {
       const presupuesto = porCategoria.get(categoria.id);
-      const gastado = entrada.gastoPorCategoria.get(categoria.name) ?? 0;
-      if (!presupuesto) return { categoria, limite: null, gastado, estado: null, monedaAjena: null };
+      const gastoDelPeriodo = entrada.gastoPorCategoria.get(categoria.name) ?? 0;
+      if (!presupuesto) return { categoria, limite: null, gastado: gastoDelPeriodo, estado: null, monedaAjena: null };
       const moneda = presupuesto.monthlyLimit.currency.trim().toUpperCase();
-      if (moneda !== base) return { categoria, limite: null, gastado, estado: null, monedaAjena: moneda };
+      if (moneda !== base)
+        return { categoria, limite: null, gastado: gastoDelPeriodo, estado: null, monedaAjena: moneda };
       const limite = parseMoney(presupuesto.monthlyLimit);
+      const gastado =
+        entrada.usoVigente && presupuesto.usage?.usage?.currency === base
+          ? parseMoney(presupuesto.usage.usage)
+          : gastoDelPeriodo;
       return { categoria, limite, gastado, estado: estadoDelPresupuesto(gastado, limite), monedaAjena: null };
     })
     .sort(

@@ -1,3 +1,32 @@
+@if (inline()) {
+<div class="flex shrink-0 flex-wrap items-start justify-between gap-2">
+  <div class="min-w-36 flex-1">
+    <h3 class="text-sm font-semibold">
+      {{ f.i18n.t('admin.organizations.members.title') }}
+      <span class="ml-1 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground tabular-nums"
+        >{{ f.members().length }}</span
+      >
+    </h3>
+    <p class="mt-0.5 text-xs text-muted-foreground">{{ f.i18n.t('admin.organizations.members.hint') }}</p>
+  </div>
+  @if (inline() && f.puedeAgregarMiembros()) {
+  <button
+    hlmBtn
+    type="button"
+    variant="outline"
+    size="sm"
+    data-slot="sumar-persona"
+    aria-controls="alta-de-miembro"
+    [attr.aria-expanded]="mostrandoAlta()"
+    (click)="alternarAlta()"
+  >
+    <fin-icon [name]="mostrandoAlta() ? 'close' : 'plus'" />
+    {{ f.i18n.t(mostrandoAlta() ? 'admin.common.cancel' : 'admin.organizations.members.add') }}
+  </button>
+  }
+</div>
+
+} @else {
 <div class="flex items-start justify-between gap-3">
   <div class="flex min-w-0 flex-col gap-0.5">
     <h3 class="text-sm font-semibold">{{ f.i18n.t('admin.organizations.members.title') }}</h3>
@@ -5,17 +34,33 @@
   </div>
   <span class="text-sm font-semibold text-muted-foreground tabular-nums">{{ f.members().length }}</span>
 </div>
+
+}
 <input
   hlmInput
   type="search"
-  class="min-h-11 w-full"
+  class="min-h-11 w-full shrink-0"
   [placeholder]="f.i18n.t('admin.organizations.members.search')"
   [attr.aria-label]="f.i18n.t('admin.organizations.members.search')"
   [ngModel]="f.memberSearch()"
-  (ngModelChange)="f.memberSearch.set($event)"
+  (ngModelChange)="buscarMiembros($event)"
 />
-<ul data-slot="lista-miembros" class="divide-y divide-border">
-  @for (member of f.previewMembers(); track member.membershipId) {
+@if (inline() && mostrandoAlta() && f.puedeAgregarMiembros()) {
+<section
+  id="alta-de-miembro"
+  class="flex shrink-0 min-w-0 flex-col gap-2 rounded-lg border border-border bg-accent/20 p-3"
+>
+  <ng-container [ngTemplateOutlet]="alta" />
+</section>
+}
+<ul
+  data-slot="lista-miembros"
+  class="divide-y divide-border"
+  [class]="inline() ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring' : ''"
+  [attr.tabindex]="inline() ? 0 : null"
+  [attr.aria-label]="inline() ? f.i18n.t('table.scrollRegion', {label: f.i18n.t('admin.organizations.members.title')}) : null"
+>
+  @for (member of (inline() ? f.pagedMembers() : f.previewMembers()); track member.membershipId) {
   <li>
     <app-organization-fila-miembro [member]="member" />
   </li>
@@ -30,7 +75,16 @@
   </li>
   }
 </ul>
-@if (f.filteredMembers().length > f.previewSize) {
+@if (inline()) { @if (f.filteredMembers().length > f.pageSize) {
+<fin-pager
+  class="shrink-0"
+  [page]="f.memberPage()"
+  [size]="f.pageSize"
+  [total]="f.filteredMembers().length"
+  [summary]="f.i18n.t('admin.organizations.memberCount', { count: f.filteredMembers().length })"
+  (pageChange)="f.memberPage.set($event)"
+/>
+} } @else if (f.filteredMembers().length > f.previewSize) {
 <button
   hlmBtn
   variant="outline"
@@ -41,37 +95,48 @@
 >
   {{ f.i18n.t('admin.organizations.members.viewAll', { count: f.members().length }) }}
 </button>
-} @if (f.puedeAgregarMiembros()) {
-<label hlmLabel class="flex flex-col items-start gap-1.5">
-  {{ f.i18n.t('admin.organizations.members.add') }}
-  <input
-    hlmInput
-    class="min-h-11 w-full"
-    [ngModel]="f.query()"
-    (ngModelChange)="f.onQuery($event)"
-    [placeholder]="f.i18n.t('admin.users.searchPlaceholder')"
-  />
-</label>
-@if (f.results().length) {
-<ul class="divide-y divide-border">
-  @for (user of f.results(); track user.id) {
-  <li class="flex min-h-11 items-center justify-between gap-3 py-2">
-    <span class="flex min-w-0 flex-col">
-      <b class="text-sm [overflow-wrap:anywhere]">{{ user.displayName }}</b>
-      <small class="text-xs text-muted-foreground [overflow-wrap:anywhere]">{{ user.email }}</small>
-    </span>
-    <button
-      hlmBtn
-      variant="outline"
-      size="sm"
-      class="min-h-11 shrink-0"
-      [disabled]="f.isMember(user, org().id)"
-      (click)="f.add(user, org())"
-    >
-      {{ f.i18n.t( f.isMember(user, org().id) ? 'admin.organizations.members.already' :
-      'admin.organizations.members.addAction' ) }}
-    </button>
-  </li>
+} @if (!inline() && f.puedeAgregarMiembros()) {
+<ng-container [ngTemplateOutlet]="alta" />
+}
+<ng-template #alta>
+  <label hlmLabel class="flex flex-col items-start gap-1.5">
+    {{ f.i18n.t('admin.organizations.members.add') }}
+    <input
+      #entradaDeAlta
+      hlmInput
+      class="min-h-11 w-full shrink-0"
+      [ngModel]="f.query()"
+      (ngModelChange)="f.onQuery($event)"
+      [placeholder]="f.i18n.t('admin.users.searchPlaceholder')"
+    />
+  </label>
+  @if (f.results().length) {
+  <ul
+    data-slot="resultados-de-alta"
+    class="divide-y divide-border"
+    [class]="inline() ? 'max-h-[min(22dvh,12rem)] overflow-y-auto overscroll-contain' : ''"
+    [attr.tabindex]="inline() ? 0 : null"
+    [attr.aria-label]="inline() ? f.i18n.t('admin.organizations.members.add') : null"
+  >
+    @for (user of f.results(); track user.id) {
+    <li class="flex min-h-11 items-center justify-between gap-3 py-2">
+      <span class="flex min-w-0 flex-col">
+        <b class="text-sm [overflow-wrap:anywhere]">{{ user.displayName }}</b>
+        <small class="text-xs text-muted-foreground [overflow-wrap:anywhere]">{{ user.email }}</small>
+      </span>
+      <button
+        hlmBtn
+        variant="outline"
+        size="sm"
+        class="min-h-11 shrink-0"
+        [disabled]="f.isMember(user, org().id)"
+        (click)="f.add(user, org())"
+      >
+        {{ f.i18n.t( f.isMember(user, org().id) ? 'admin.organizations.members.already' :
+        'admin.organizations.members.addAction' ) }}
+      </button>
+    </li>
+    }
+  </ul>
   }
-</ul>
-} }
+</ng-template>

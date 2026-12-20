@@ -21,17 +21,42 @@ const CAPA_SUPERIOR_DE_CDK = '.cdk-overlay-popover';
 
 function alFrente(elemento: Element | null): void {
   if (!elemento) return;
-  const capas = document.querySelectorAll(CAPA_SUPERIOR_DE_CDK);
-  const destino = capas[capas.length - 1] ?? document.body;
+  const objetivo = document.querySelector('.driver-active-element');
+  const capas = objetivo ? [] : document.querySelectorAll(CAPA_SUPERIOR_DE_CDK);
+  const destino = objetivo?.closest(CAPA_SUPERIOR_DE_CDK) ?? capas[capas.length - 1] ?? document.body;
   if (elemento.parentElement !== destino) destino.appendChild(elemento);
 }
 
 function traerAlFrente(): void {
   alFrente(document.querySelector('.driver-overlay'));
   alFrente(document.querySelector('.driver-popover'));
+  document.body.classList.toggle('fin-tour-desplegable', desplegablesDelPaso().length > 0);
 }
 
 const DESPLEGABLES = '[role=listbox], [role=menu]';
+const DESPLEGABLE_ABIERTO = '[aria-expanded="true"]:is([aria-haspopup="listbox"],[aria-haspopup="menu"])';
+
+function desplegablesDelPaso(): Element[] {
+  const activo = document.querySelector('.driver-active-element:not(.driver-no-interaction)');
+  if (!activo) return [];
+  const controles = [
+    ...(activo.matches(DESPLEGABLE_ABIERTO) ? [activo] : []),
+    ...Array.from(activo.querySelectorAll(DESPLEGABLE_ABIERTO)),
+  ];
+  const porId = controles.flatMap((control) =>
+    (control.getAttribute('aria-controls') ?? control.getAttribute('aria-owns') ?? '').split(/\s+/).flatMap((id) => {
+      const panel = document.getElementById(id);
+      return panel?.matches(DESPLEGABLES) ? [panel] : Array.from(panel?.querySelectorAll(DESPLEGABLES) ?? []);
+    }),
+  );
+  if (porId.length || controles.length !== 1 || controles[0].getAttribute('aria-haspopup') !== 'listbox') return porId;
+  // Some Spartan selects portal a listbox without a registered aria-controls target.
+  if (document.querySelectorAll(DESPLEGABLE_ABIERTO).length !== 1) return [];
+  const listasVisibles = Array.from(document.querySelectorAll('hlm-select-content [role=listbox]')).filter(
+    (lista) => lista.getClientRects().length > 0,
+  );
+  return listasVisibles.length === 1 ? listasVisibles : [];
+}
 
 function estaEnUnDesplegable(destino: EventTarget | null): boolean {
   return destino instanceof Element && destino.closest(DESPLEGABLES) !== null;
@@ -48,6 +73,7 @@ export const crearRecorridoConDriver: CrearRecorrido = async (pasos, textos, alC
     cerrado = true;
     escuchaDeEscape.abort();
     vigiaDeLaCapa.disconnect();
+    document.body.classList.remove('fin-tour-desplegable');
     alCerrar();
   };
 
@@ -86,6 +112,7 @@ export const crearRecorridoConDriver: CrearRecorrido = async (pasos, textos, alC
     steps: pasos.map((paso) => ({
       element: () => elementoEfectivo(document.querySelector(paso.element)) ?? document.body,
       disableActiveInteraction: !paso.interactivo,
+      allowedElements: paso.interactivo ? desplegablesDelPaso : undefined,
       popover: paso.popover,
     })),
     onNextClick: navegacion ? () => void irA(navegacion.siguiente, (i) => recorrido.moveTo(i)) : undefined,
@@ -114,7 +141,11 @@ export const crearRecorridoConDriver: CrearRecorrido = async (pasos, textos, alC
         return;
       }
       window.addEventListener('keydown', terminarConEscape, { capture: true, signal: escuchaDeEscape.signal });
-      vigiaDeLaCapa.observe(document.body, { childList: true });
+      vigiaDeLaCapa.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributeFilter: ['aria-expanded', 'aria-controls', 'aria-owns'],
+      });
       recorrido.drive(inicio);
     },
   };

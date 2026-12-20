@@ -92,6 +92,7 @@ export class DataTableComponent {
   readonly selectable = input(true);
   readonly filaActivaId = input<string | null>(null);
   readonly densa = input(false);
+  readonly footerCompacto = input(false);
   readonly columnasOcultas = input<readonly string[]>([]);
   readonly multiSelect = input(false);
   readonly toolbar = input<boolean | null>(null);

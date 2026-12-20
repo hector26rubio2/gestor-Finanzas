@@ -3,6 +3,7 @@ import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiBudget, BudgetsApi } from '@core/api';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
+import { AppStore } from '@core/state';
 import { BudgetsStore } from './budgets.store';
 
 const presupuesto = (categoryId: string, amount: string, currency = 'COP'): ApiBudget => ({
@@ -23,6 +24,10 @@ describe('BudgetsStore', () => {
         { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'https://api.example.test' } },
       ],
     });
+    const cuenta = TestBed.inject(AppStore);
+    cuenta.user.set({ id: 'u1', name: 'Ana', email: 'ana@example.test', capabilities: [] });
+    cuenta.organization.set({ id: 'o1', name: 'Finanzas de prueba' });
+    cuenta.remoteState.set('ready');
     return TestBed.inject(BudgetsStore);
   }
 

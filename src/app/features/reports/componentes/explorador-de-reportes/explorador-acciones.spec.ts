@@ -1,11 +1,13 @@
 import { type Provider } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { P } from '@core/modelo';
 import type { Movement } from '@core/state';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
+import type { ChartComponent } from '@ui/chart';
 import { ExploradorFachada } from '../../explorador.fachada';
 import { ExploradorDeReportesComponent } from './explorador-de-reportes';
 
@@ -26,12 +28,15 @@ const movimiento = (id: string, parcial: Partial<Movement>): Movement =>
     ...parcial,
   }) as Movement;
 
-function montar(movimientos: Movement[] = []) {
+function montar(
+  movimientos: Movement[] = [],
+  permisos: readonly string[] = [P.reportes.propios.crear, ...Object.values(P.graficas.familias)],
+) {
   const transport = new TransportFalso()
     .responder('POST /api/v1/movements/search', () => ({ body: { ...PAGINA_VACIA } }))
     .responder('GET /api/v1/reports/saved', { body: [] });
   const montado = pruebaRender(ExploradorDeReportesComponent, {
-    session: sesionDe(),
+    session: sesionDe().conCapacidad(...permisos),
     data: datosDe({ movements: movimientos }),
     transport,
     providers: PROVEEDORES,
@@ -45,6 +50,23 @@ beforeEach(() => localStorage.clear());
 const ids = (componente: ExploradorFachada) => componente.vistas().map((vista) => vista.id);
 
 describe('explorador de reportes: acciones sobre las gráficas', () => {
+  it('no muestra ni guarda familias denegadas en un reporte cargado', () => {
+    const e = montar([], [P.graficas.familias.barras]);
+    const linea = { id: 'linea-restringida', title: 'Restringida', config: { tipo: 'line' } as const, wide: true };
+    e.cargarReporte(JSON.stringify({ version: 1, preset: 'month', vistas: [linea] }));
+    expect(e.vistas()).toEqual([]);
+    e.guardarVista(linea);
+    expect(e.vistas()).toEqual([]);
+    expect(e.permiteGrafica('bar')).toBe(true);
+    expect(e.permiteGrafica('line')).toBe(false);
+  });
+
+  it('requiere permiso de creación y al menos una familia para agregar gráficas', () => {
+    expect(montar([], [P.reportes.propios.crear]).puedeAgregarGrafica()).toBe(false);
+    expect(montar([], [P.graficas.familias.barras]).puedeAgregarGrafica()).toBe(false);
+    expect(montar([], [P.reportes.propios.crear, P.graficas.familias.barras]).puedeAgregarGrafica()).toBe(true);
+  });
+
   it('arranca con las seis gráficas iniciales', () => {
     const componente = montar();
 
@@ -279,4 +301,49 @@ describe('explorador de reportes: rango de fechas', () => {
 
     expect(componente.rango().start < antes.start).toBe(true);
   });
+});
+
+describe('plantillas y exportación del Explorador', () => {
+  it('carga cuatro plantillas analíticas distintas y mantiene sus configuraciones al guardar', () => {
+    const e = montar();
+    const grupos = e.plantillas().slice(0, 4);
+    expect(grupos).toHaveLength(4);
+    const firmas = grupos.map(({ json }) => {
+      e.cargarReporte(json);
+      const configuraciones = e.vistas().map(({ config }) => config);
+      expect(configuraciones.length).toBeGreaterThan(1);
+      return JSON.stringify(configuraciones);
+    });
+    expect(new Set(firmas).size).toBe(4);
+  });
+
+  it('descarga la tarjeta elegida aunque haya otra gráfica con el mismo título', () => {
+    const e = montar();
+    const primera = vi.fn();
+    const segunda = vi.fn();
+    e.graficas.set([
+      { claveDeVista: () => 'una', ariaLabel: () => 'Iguales', descargar: primera },
+      { claveDeVista: () => 'dos', ariaLabel: () => 'Iguales', descargar: segunda },
+    ] as unknown as readonly ChartComponent[]);
+    e.ejecutarAccion('descargar', { id: 'dos', title: 'Iguales', config: { tipo: 'line' }, wide: true });
+    expect(primera).not.toHaveBeenCalled();
+    expect(segunda).not.toHaveBeenCalled(); // Sin permiso no exporta.
+    vi.spyOn(e, 'puedeExportarDetalle').mockReturnValue(true);
+    e.ejecutarAccion('descargar', { id: 'dos', title: 'Iguales', config: { tipo: 'line' }, wide: true });
+    expect(primera).not.toHaveBeenCalled();
+    expect(segunda).toHaveBeenCalledWith('Iguales');
+  });
+});
+
+it('una vista guardada restaura el ancla histórica y la búsqueda', () => {
+  const e = montar();
+  e.preset.set('month');
+  e.ancla.set('2025-02-14');
+  e.busqueda.set('mercado');
+  const guardado = e.estado();
+  e.cargarReporte(null);
+  e.cargarReporte(guardado);
+  expect(e.ancla()).toBe('2025-02-14');
+  expect(e.busqueda()).toBe('mercado');
+  expect(e.rango()).toEqual({ start: '2025-02-01', end: '2025-02-28' });
 });

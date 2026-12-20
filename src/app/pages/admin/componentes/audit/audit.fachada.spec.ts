@@ -31,7 +31,9 @@ function montar(eventos: ApiAuditEvent[] = [evento()]) {
     page: signal(1),
     size: signal(25),
     cargando: signal(false),
-    erroresDeLaAccion: signal([]),
+    traza: signal(null),
+    abrirTraza: vi.fn(() => Promise.resolve()),
+    cerrarTraza: vi.fn(),
     cargar,
   };
   const admin = {
@@ -53,7 +55,7 @@ function montar(eventos: ApiAuditEvent[] = [evento()]) {
     ],
   });
   const componente = TestBed.runInInjectionContext(() => new AuditFachada());
-  return { componente, cargar };
+  return { componente, cargar, auditoria };
 }
 
 const ultimoFiltro = (cargar: { mock: { calls: unknown[][] } }) =>
@@ -172,5 +174,39 @@ describe('Auditoría: lo que se muestra de cada evento', () => {
 
     expect(componente.changes(evento({ changesJson: '{"monto":100}' }))).toBe('{\n  "monto": 100\n}');
     expect(componente.changes(evento({ changesJson: null }))).toBe('');
+  });
+});
+
+describe('Auditoría: lectura Ultrawide', () => {
+  it('seleccionar una traza no reemplaza el filtro de la tabla', () => {
+    const registro = evento({ organizationId: 'org1' });
+    const { componente, cargar, auditoria } = montar([registro]);
+    componente.abrirTraza(registro, true);
+
+    expect(componente.seleccionEnLinea()).toBe(registro);
+    expect(auditoria.abrirTraza).toHaveBeenCalledWith(registro.traceId, 'org1');
+    expect(cargar).not.toHaveBeenCalled();
+    auditoria.events.set([]);
+    expect(componente.seleccionEnLinea()).toBeNull();
+  });
+
+  it('un evento sin organización no solicita una cronología', () => {
+    const registro = evento({ organizationId: undefined });
+    const { componente, auditoria } = montar([registro]);
+    componente.abrirTraza(registro, true);
+
+    expect(auditoria.abrirTraza).not.toHaveBeenCalled();
+  });
+
+  it('una búsqueda por traza cuenta como filtro activo y se puede quitar sin afectar los demás', () => {
+    const { componente, cargar } = montar();
+    componente.filterByTrace('abc123');
+
+    expect(componente.activeFilters()).toBe(1);
+    expect(componente.hasFilters()).toBe(true);
+    componente.update('action', 'movement.created');
+    componente.filterByTrace('');
+
+    expect(ultimoFiltro(cargar)).toMatchObject({ traceId: undefined, action: 'movement.created' });
   });
 });

@@ -38,7 +38,7 @@
       {{ f.i18n.t('workspace.inspector.backTo', { name: cuenta.name }) }}
     </button>
     } @switch (f.tipo()) { @case ('person') {
-    <app-inspector-ficha-persona [ultra]="personaEnUltra()" />
+    <app-inspector-ficha-persona data-tour="personas-ficha-deudas" [ultra]="personaEnUltra()" />
     } @case ('account') {
     <app-inspector-panel-cuenta [ultra]="cuentaEnUltra()" />
     } @case ('card') {

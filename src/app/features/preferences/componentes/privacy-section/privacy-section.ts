@@ -24,7 +24,7 @@ export class PrivacySectionComponent {
   readonly plano = input(false);
   protected readonly tarjetaPlana = TARJETA_PLANA;
 
-  readonly exporting = signal(false);
+  readonly exporting = signal<'personal' | 'historico' | null>(null);
   readonly deleting = signal(false);
   readonly dialogOpen = signal(false);
   readonly typedEmail = signal('');
@@ -35,16 +35,18 @@ export class PrivacySectionComponent {
     () => this.accountEmail() !== '' && this.typedEmail().trim().toLowerCase() === this.accountEmail().toLowerCase(),
   );
 
-  async exportData(): Promise<void> {
-    this.exporting.set(true);
+  async exportData(tipo: 'personal' | 'historico' = 'personal'): Promise<void> {
+    if (this.exporting()) return;
+    this.exporting.set(tipo);
     try {
-      const blob = await this.fachada.exportarMisDatos();
-      this.download(blob, `finanzas-datos-${new Date().toISOString().slice(0, 10)}.json`);
+      const blob = await this.fachada.exportarMisDatos(tipo === 'historico' ? 'v1' : undefined);
+      const nombre = tipo === 'historico' ? 'finanzas-carga-historica-v1' : 'finanzas-datos';
+      this.download(blob, `${nombre}-${new Date().toISOString().slice(0, 10)}.json`);
       this.fachada.avisar(this.i18n.t('privacy.export.done'));
     } catch {
       this.fachada.avisar(this.i18n.t('privacy.export.error'));
     } finally {
-      this.exporting.set(false);
+      this.exporting.set(null);
     }
   }
 

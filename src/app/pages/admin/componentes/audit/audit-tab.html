@@ -1,18 +1,38 @@
 <section
+  [class.flex]="ultra()"
+  [class.flex-1]="ultra()"
+  [class.flex-col]="ultra()"
+  [class.min-h-0]="ultra()"
   class="rounded-card border border-border bg-card max-[599.98px]:rounded-none max-[599.98px]:border-0 max-[599.98px]:bg-transparent"
 >
-  <header class="flex flex-col gap-3 p-4 max-[599.98px]:px-1 max-[599.98px]:pt-1">
-    <div>
-      <h2 class="text-base font-semibold compacto:sr-only">{{ f.i18n.t('admin.audit.title') }}</h2>
-      <p class="text-sm text-muted-foreground max-[599.98px]:line-clamp-2">{{ f.i18n.t('admin.audit.subtitle') }}</p>
+  <header class="flex shrink-0 flex-col gap-3 p-4 max-[599.98px]:px-1 max-[599.98px]:pt-1">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-base font-semibold compacto:sr-only">{{ f.i18n.t('admin.audit.title') }}</h2>
+        <p class="text-sm text-muted-foreground max-[599.98px]:line-clamp-2">{{ f.i18n.t('admin.audit.subtitle') }}</p>
+      </div>
+      <app-admin-eliminar-auditoria (eliminado)="f.cerrarDetalle(); f.cargarPagina(1)" />
     </div>
     <app-admin-audit-filtros variante="rejilla" />
     <app-admin-barra-movil [activos]="f.activeFilters()" (abrirFiltros)="f.hojaDeFiltros.set(true)" />
     <fin-hoja [(abierta)]="f.hojaDeFiltros" [titulo]="f.i18n.t('admin.filters.sheetTitle')">
       <app-admin-audit-filtros variante="hoja" />
     </fin-hoja>
+    @if (ultra() && f.traceId(); as trazaFiltrada) {
+    <div
+      role="status"
+      class="flex min-w-0 flex-wrap items-center gap-2 rounded-md border border-primary/30 bg-accent px-3 py-1.5 text-xs"
+    >
+      <span class="min-w-0 [overflow-wrap:anywhere]"
+        >{{ f.i18n.t('admin.audit.trace.filtering', { trace: trazaFiltrada }) }}</span
+      >
+      <button hlmBtn variant="ghost" size="sm" type="button" class="ms-auto" (click)="f.filterByTrace('')">
+        <fin-icon name="close" /> {{ f.i18n.t('admin.audit.trace.remove') }}
+      </button>
+    </div>
+    } @if (!ultra()) {
     <app-admin-audit-traza />
-    @if (f.hasFilters()) {
+    } @if (f.hasFilters()) {
     <div>
       <button hlmBtn variant="ghost" size="sm" class="max-[599.98px]:min-h-11" (click)="f.clear()">
         <fin-icon name="close" /> {{ f.i18n.t('admin.audit.clearFilters') }}
@@ -37,7 +57,11 @@
     (pageChange)="f.cargarPagina($event)"
   />
   }
-  <app-admin-audit-tabla />
+  <div
+    [class]="ultra() ? 'grid flex-1 min-h-0 [@media(max-height:690px)]:min-h-72 min-w-0 grid-cols-[minmax(0,1fr)_clamp(24rem,27%,38rem)] gap-3 border-t border-border bg-muted/30 p-3' : 'contents'"
+    [attr.data-slot]="ultra() ? 'auditoria-ultrawide' : null"
+  >
+    <app-admin-audit-tabla [enLinea]="ultra()" />
+    <app-admin-audit-detalle [enLinea]="ultra()" />
+  </div>
 </section>
-
-<app-admin-audit-detalle />

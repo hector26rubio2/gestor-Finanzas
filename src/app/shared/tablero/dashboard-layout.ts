@@ -79,6 +79,6 @@ export function colsFromWidth(width: number, containerWidth: number, gap: number
   return (width + gap) / column;
 }
 
-export function rowSpan(height: number): number {
-  return Math.ceil(height / ROW_UNIT) + GRID_GAP / ROW_UNIT;
+export function rowSpan(height: number, gap = GRID_GAP): number {
+  return Math.ceil(height / ROW_UNIT) + Math.ceil(gap / ROW_UNIT);
 }

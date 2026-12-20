@@ -77,6 +77,19 @@
         >
           <fin-icon name="edit" />
         </button>
+        @if (e.puedeExportarDetalle() && e.movimientos().length) {
+        <button
+          hlmBtn
+          type="button"
+          variant="ghost"
+          size="icon"
+          class="size-11"
+          [attr.aria-label]="e.i18n.t('chart.menu.download') + ': ' + vista.title"
+          (click)="e.ejecutarAccion('descargar', vista)"
+        >
+          <fin-icon name="download" />
+        </button>
+        }
         <button
           data-tour="explorador-quitar"
           hlmBtn
@@ -98,7 +111,7 @@
             tabla && e.horizontal() && vista.wide ? 'grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'grid-cols-1'
           "
     >
-      <fin-chart [option]="opcion" [height]="320" [ariaLabel]="vista.title" />
+      <fin-chart [claveDeVista]="vista.id" [option]="opcion" [height]="320" [ariaLabel]="vista.title" />
       @if (tabla; as datos) {
       <div
         class="max-h-80 min-w-0 overflow-auto rounded-xl bg-muted/40"

@@ -1,35 +1,66 @@
 @if (f.traza(); as trace) {
 <section
-  class="grid gap-2 rounded-lg border border-primary/30 bg-accent px-3 py-2 text-sm"
+  class="grid min-w-0 gap-3 rounded-lg border border-border bg-card p-3 text-sm"
+  data-slot="traza-de-solicitud"
   aria-labelledby="titulo-de-traza"
+  [attr.aria-busy]="trace.estado === 'cargando'"
 >
-  <div class="flex flex-wrap items-center gap-2">
-    <h3 id="titulo-de-traza" class="min-w-0 font-semibold [overflow-wrap:anywhere]">
-      {{ f.i18n.t('admin.audit.timeline.title', { trace: trace.id }) }}
-    </h3>
-    <button hlmBtn variant="ghost" size="sm" class="ms-auto" (click)="f.cerrarTraza()">
-      <fin-icon name="close" /> {{ f.i18n.t('admin.audit.timeline.close') }}
+  <header class="flex min-w-0 items-start justify-between gap-2">
+    <div class="min-w-0">
+      <h3 id="titulo-de-traza" class="font-semibold [overflow-wrap:anywhere]">
+        {{ f.i18n.t('admin.audit.timeline.title', { trace: trace.id }) }}
+      </h3>
+      <p class="text-xs text-muted-foreground [overflow-wrap:anywhere]">
+        {{ f.i18n.t('admin.audit.timeline.organization', { organization: f.nombreOrganizacion(trace.org) }) }}
+      </p>
+    </div>
+    <button
+      hlmBtn
+      variant="ghost"
+      size="icon"
+      type="button"
+      class="shrink-0"
+      [attr.aria-label]="f.i18n.t('admin.audit.timeline.close')"
+      (click)="f.cerrarTraza()"
+    >
+      <fin-icon name="close" />
     </button>
-  </div>
-  <p role="status" class="text-xs text-muted-foreground">
-    {{ f.i18n.t('admin.audit.timeline.' + trace.estado, { events: trace.eventos.length }) }}
+  </header>
+  <p role="status" class="rounded-md bg-muted px-2.5 py-2 text-xs text-muted-foreground">
+    {{ f.i18n.t(claveDeEstado(trace.estado, trace.eventos.length), { events: trace.eventos.length }) }}
   </p>
-  @if (trace.estado === 'error' || trace.estado === 'parcial') {
-  <button hlmBtn variant="outline" size="sm" class="justify-self-start" (click)="f.reintentarTraza()">
-    {{ f.i18n.t('admin.audit.timeline.retry') }}
-  </button>
-  } @if (trace.eventos.length) {
-  <ol class="grid min-w-0 gap-1.5">
+  @if (trace.eventos.length) {
+  <ol data-slot="cronologia-de-solicitud" class="grid min-w-0 gap-3 border-s border-border ps-4">
     @for (event of trace.eventos; track event.id) {
-    <li class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border bg-background px-2.5 py-1.5">
-      <time [attr.datetime]="event.createdAt" class="text-xs text-muted-foreground"
-        >{{ f.labels.dateTimeLong(event.createdAt) }}</time
-      >
-      <strong class="[overflow-wrap:anywhere]">{{ f.labels.auditAction(event.action) }}</strong>
-      <span class="[overflow-wrap:anywhere]">{{ f.labels.auditEntity(event.entityType) }}</span>
+    <li class="relative grid min-w-0 gap-1">
+      <span
+        aria-hidden="true"
+        class="absolute -start-[1.37rem] top-1.5 size-2.5 rounded-full ring-2 ring-card"
+        [class]="event.action === 'request.error' ? 'bg-destructive' : 'bg-primary'"
+      ></span>
+      <time [attr.datetime]="event.createdAt" class="text-xs text-muted-foreground tabular-nums">
+        {{ momento(event.createdAt) }}
+      </time>
+      <div class="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+        <strong class="[overflow-wrap:anywhere]">{{ f.labels.auditAction(event.action) }}</strong>
+        <span
+          class="rounded-full px-2 py-0.5 text-xs font-medium [overflow-wrap:anywhere]"
+          [class]="event.action === 'request.error' ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground'"
+          >{{ f.labels.auditEntity(event.entityType) }}</span
+        >
+        @if (event.estadoHttp; as estado) {
+        <span class="rounded-full border border-border px-2 py-0.5 font-mono text-xs tabular-nums"
+          >HTTP {{ estado }}</span
+        >
+        }
+      </div>
     </li>
     }
   </ol>
+  } @if (trace.estado === 'error' || trace.estado === 'parcial') {
+  <button hlmBtn variant="outline" size="sm" type="button" class="justify-self-start" (click)="f.reintentarTraza()">
+    {{ f.i18n.t('admin.audit.timeline.retry') }}
+  </button>
   }
 </section>
 }

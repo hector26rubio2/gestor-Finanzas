@@ -301,8 +301,10 @@
 </div>
 @if (showFooter()) {
 <footer
-  class="flex shrink-0 flex-wrap items-center justify-between gap-4 border-t border-border px-4 py-3 text-xs text-muted-foreground compacto:grid compacto:grid-cols-[auto_1fr] compacto:items-center compacto:gap-2 compacto:px-3 compacto:py-2.5"
+  class="flex shrink-0 flex-wrap items-center justify-between border-t border-border text-xs text-muted-foreground compacto:grid compacto:grid-cols-[auto_1fr] compacto:items-center compacto:gap-2 compacto:px-3 compacto:py-2.5"
+  [class]="footerCompacto() ? 'gap-2 px-3 py-[2px] pointer-fine:[&_[data-slot=select-trigger]]:h-[32px]! pointer-fine:[&_[data-slot=select-trigger]]:min-h-[32px]! pointer-fine:[&_[data-slot=select-trigger]]:py-0!' : 'gap-4 px-4 py-3'"
 >
+  <ng-content select="[finTableFooterActions]" />
   <span [id]="rangeId" aria-live="polite"
     >{{ i18n.t('table.showingRange', { from: start(), to: end(), total: totalCount() }) }} @if (multiSelect() &&
     selectedCount()) { · {{ i18n.t('table.selection.count', { count: selectedCount() }) }} }</span
@@ -310,6 +312,7 @@
   <label class="flex items-center gap-2.5 compacto:hidden">
     <span class="compacto:sr-only">{{ i18n.t('table.rowsPerPage') }}</span>
     <fin-select
+      [compacto]="footerCompacto()"
       class="w-[84px] compacto:w-[72px]"
       [ariaLabel]="i18n.t('table.rowsPerPage.ariaLabel')"
       [options]="sizeOptions()"
@@ -317,12 +320,16 @@
       (ngModelChange)="setSizeValue($event)"
     />
   </label>
-  <div class="flex items-center gap-2.5 compacto:min-w-0 compacto:justify-end compacto:gap-1">
+  <div
+    class="flex items-center compacto:min-w-0 compacto:justify-end compacto:gap-1"
+    [class]="footerCompacto() ? 'gap-1' : 'gap-2.5'"
+  >
     <button
       hlmBtn
       variant="outline"
       size="icon-sm"
       type="button"
+      [class]="footerCompacto() ? 'size-[32px] pointer-coarse:size-11' : ''"
       class="compacto:hidden"
       [attr.aria-label]="i18n.t('table.page.first')"
       [disabled]="currentPage() === 0"
@@ -335,6 +342,7 @@
       variant="outline"
       size="icon-sm"
       type="button"
+      [class]="footerCompacto() ? 'size-[32px] pointer-coarse:size-11' : ''"
       [attr.aria-label]="i18n.t('table.page.previous')"
       [attr.aria-describedby]="rangeId"
       [disabled]="currentPage() === 0"
@@ -345,6 +353,7 @@
     <label class="flex items-center gap-2.5 compacto:gap-1 compacto:text-xs">
       {{ i18n.t('table.page.label') }}
       <fin-select
+        [compacto]="footerCompacto()"
         class="w-[84px] compacto:w-[64px]"
         [ariaLabel]="i18n.t('table.page.goTo')"
         [options]="pageSelectOptions()"
@@ -358,6 +367,7 @@
       variant="outline"
       size="icon-sm"
       type="button"
+      [class]="footerCompacto() ? 'size-[32px] pointer-coarse:size-11' : ''"
       [attr.aria-label]="i18n.t('table.page.next')"
       [attr.aria-describedby]="rangeId"
       [disabled]="currentPage() + 1 >= pageCount()"
@@ -370,6 +380,7 @@
       variant="outline"
       size="icon-sm"
       type="button"
+      [class]="footerCompacto() ? 'size-[32px] pointer-coarse:size-11' : ''"
       class="compacto:hidden"
       [attr.aria-label]="i18n.t('table.page.last')"
       [disabled]="currentPage() + 1 >= pageCount()"

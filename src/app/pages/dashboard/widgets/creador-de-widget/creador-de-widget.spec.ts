@@ -35,3 +35,18 @@ describe('vista previa del creador de widgets', () => {
     ).toBe(false);
   });
 });
+
+it('comparte los tipos de Explorador y conserva una variante temporal en un widget', () => {
+  const componente = crear({ series: [{ type: 'line', data: [1, 2, 3, 4] }] });
+  componente.elegirTipoDelMotor('impactMatrix');
+  expect(componente.nuevoVisual()).toMatchObject({ tipo: 'impactMatrix', dimension: 'category' });
+  componente.elegirTipoDelMotor('line');
+  componente.nuevoVisual.update((config) => ({ ...config, variant: 'trend', granularity: 'month' }));
+  componente.newWidgetTitle = 'Tendencia mensual';
+  let widget: unknown;
+  componente.creado.subscribe((creado) => {
+    widget = creado;
+  });
+  componente.crear(new Event('submit'));
+  expect(widget).toMatchObject({ type: 'line', dimension: 'date', variant: 'trend', granularity: 'month' });
+});

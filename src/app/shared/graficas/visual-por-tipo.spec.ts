@@ -5,6 +5,7 @@ import { TIPOS_DEL_MOTOR, VISUALES, definicionDe } from './catalogo';
 import type { ContextoDeDatos } from './datos';
 import type { Pedido } from './entorno';
 import type { ConfiguracionVisual } from './modelo';
+import { impactoDeGasto } from './constructores/matriz-de-impacto';
 import { construirVisual } from './visual';
 
 const palette: ChartPalette = {
@@ -101,4 +102,28 @@ describe('galería de gráficas: cada tipo se construye con datos', () => {
       expect(visual.sugerida.dimension).toBeTruthy();
     }
   });
+});
+
+it('las líneas comparan series sin apilarlas y respetan el límite de leyenda', () => {
+  const config = { ...configDe('multiLine'), dimension2: 'account' as const, limit: 3 };
+  const opcion = construirVisual(pedidoDe(config));
+  const series = opcion.series as readonly { type: string; stack?: string; name: string }[];
+  expect(series.map(({ name }) => name).sort()).toEqual(['Banco', 'Efectivo']);
+  expect(series.every(({ type, stack }) => type === 'line' && !stack)).toBe(true);
+});
+
+it('separa neto y dispersión, y omite grupos con menos de tres compras', () => {
+  const filas = [
+    movimiento('a1', '2026-07-01', { amount: -100 }),
+    movimiento('a2', '2026-07-02', { amount: -200 }),
+    movimiento('a3', '2026-07-03', { amount: -300 }),
+    movimiento('anulado', '2026-07-04', { amount: -1000, anulado: true }),
+    movimiento('reverso', '2026-07-05', { amount: 1000 }),
+    movimiento('sin-muestra', '2026-07-01', { amount: -999, category: 'Viajes' }),
+    movimiento('pendiente', '2026-07-01', { amount: -999, status: 'pending' }),
+  ];
+  const resultado = impactoDeGasto(pedidoDe(configDe('impactMatrix'), filas));
+  expect(resultado).toHaveLength(1);
+  expect(resultado[0]).toMatchObject({ nombre: 'Mercado', neto: 600, cantidad: 3 });
+  expect(resultado[0].desviacion).toBeCloseTo(81.65, 2);
 });

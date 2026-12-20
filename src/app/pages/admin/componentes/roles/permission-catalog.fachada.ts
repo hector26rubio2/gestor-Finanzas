@@ -6,6 +6,12 @@ import { CAPABILITIES } from '@core/state';
 import { AdminLabels } from '@pages/admin/admin-labels';
 import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.store';
 
+const normalizar = (texto: string) =>
+  texto
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLocaleLowerCase();
+
 @Injectable()
 export class PermissionCatalogFachada {
   private readonly permisos = inject(AdminPermissionsStore);
@@ -19,15 +25,15 @@ export class PermissionCatalogFachada {
   readonly borradores = signal<Readonly<Partial<Record<string, string>>>>({});
   readonly guardando = signal<string | null>(null);
   readonly visibles = computed(() => {
-    const texto = this.filtro().trim().toLowerCase();
+    const texto = normalizar(this.filtro().trim());
     return this.permisos
       .catalog()
       .filter(
         (permiso) =>
           !texto ||
-          `${permiso.code} ${permiso.description} ${this.labels.resource(permiso.resource)}`
-            .toLowerCase()
-            .includes(texto),
+          normalizar(
+            `${permiso.code} ${permiso.description} ${this.labels.resource(permiso.resource)} ${this.labels.action(permiso)}`,
+          ).includes(texto),
       );
   });
 

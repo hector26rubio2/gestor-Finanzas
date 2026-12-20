@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdministrationApi, ApiAdminOrganization, ApiAdminRole, ApiAdminUser } from '@core/api';
+import { P } from '@core/modelo';
 import { RemoteBootstrap } from '@core/session';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { AdminStore } from './admin.store';
@@ -74,7 +75,7 @@ describe('AdminStore', () => {
   const pollSession = vi.fn(() => Promise.resolve());
   const toast = { set: vi.fn() };
 
-  function create(): AdminStore {
+  function create(permite: (permiso: string) => boolean = () => true): AdminStore {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -82,7 +83,7 @@ describe('AdminStore', () => {
         { provide: AdministrationApi, useValue: api },
         { provide: RemoteBootstrap, useValue: { pollSession } },
         { provide: AppStore, useValue: { runtime: { mode: 'api' }, toast, organization: () => ({ id: 'o1' }) } },
-        { provide: CAPABILITIES, useValue: { allows: () => true } },
+        { provide: CAPABILITIES, useValue: { allows: permite } },
       ],
     });
     const store = TestBed.inject(AdminStore);
@@ -250,6 +251,83 @@ describe('AdminStore', () => {
     expect(api.assignAdminUserRoles).not.toHaveBeenCalled();
     expect(api.addAdminOrganizationMember).not.toHaveBeenCalled();
     expect(store.dirty()).toBe(false);
+  });
+
+  it('separa el rol actual del traslado y solo ofrece roles activos concedibles del destino', async () => {
+    const store = create((permiso) => permiso !== 'permiso.no.concedible');
+    const daniel = store.users()[0];
+    store.organizacionId.set('o2');
+    api.adminRoles.mockReturnValueOnce(
+      of({
+        items: [
+          role({ id: 'rd', name: 'Destino', organizationId: 'o2' }),
+          role({ id: 'inactivo', name: 'Inactivo', organizationId: 'o2', isActive: false }),
+          role({ id: 'otro-org', name: 'Otro ámbito', organizationId: 'o3' }),
+          role({
+            id: 'no-concedible',
+            name: 'No concedible',
+            organizationId: 'o2',
+            permissions: ['permiso.no.concedible'],
+          }),
+        ],
+      }),
+    );
+    await store.cargarRolesDe('o2');
+    expect(store.userOrganizationId(daniel)).toBe('o1');
+    store.setUserDestination(daniel, 'o2');
+    expect(store.userCurrentRoleIds(daniel)).toEqual(['r1']);
+    expect(store.currentEffectivePermissions(daniel)).toEqual(['movimientos.ver']);
+    expect(store.rolesDeTraslado(daniel).map((r) => r.id)).toEqual(['rd']);
+    store.setUserCurrentRole(daniel, 'rd');
+    store.setUserDestinationRole(daniel, 'inactivo');
+    store.setUserDestinationRole(daniel, 'otro-org');
+    store.setUserDestinationRole(daniel, 'no-concedible');
+    expect(store.userDestinationRoleId(daniel)).toBeNull();
+    store.setUserDestinationRole(daniel, 'rd');
+    expect(store.userDestinationRoleId(daniel)).toBe('rd');
+    expect(store.userCurrentRoleIds(daniel)).toEqual(['r1']);
+    expect(store.count()).toBe(1);
+    await TestBed.inject(AdminCommands).guardarBorrador();
+    expect(api.moveAdminUserOrganization).toHaveBeenCalledExactlyOnceWith(daniel.id, 'o2', 'rd');
+    expect(api.assignAdminUserRoles).not.toHaveBeenCalled();
+    expect(api.addAdminOrganizationMember).not.toHaveBeenCalled();
+  });
+
+  it('cancelar el destino conserva el rol actual y no envía ninguna escritura', async () => {
+    const store = create();
+    const daniel = store.users()[0];
+    api.adminRoles.mockReturnValueOnce(of({ items: [role(), role({ id: 'r2', name: 'Alternativo' })] }));
+    await store.cargarRolesDe('o1');
+    await store.cargarRolesDe('o2');
+    store.setUserCurrentRole(daniel, 'r2');
+    store.setUserDestination(daniel, 'o2');
+    expect(store.targetOrganizationId(daniel)).toBe('o1');
+    expect(store.userCurrentRoleIds(daniel)).toEqual(['r2']);
+    store.descartar();
+
+    store.setUserDestination(daniel, 'o2');
+    store.setUserDestinationRole(daniel, 'rd');
+    expect(store.userDestinationRoleId(daniel)).toBe('rd');
+    expect(store.userCurrentRoleIds(daniel)).toEqual(['r1']);
+    store.cancelarTrasladoUsuario(daniel);
+    expect(store.targetOrganizationId(daniel)).toBe('o1');
+    expect(store.userCurrentRoleIds(daniel)).toEqual(['r1']);
+    expect(store.dirty()).toBe(false);
+    await TestBed.inject(AdminCommands).guardarBorrador();
+    expect(api.moveAdminUserOrganization).not.toHaveBeenCalled();
+    expect(api.assignAdminUserRoles).not.toHaveBeenCalled();
+    expect(api.addAdminOrganizationMember).not.toHaveBeenCalled();
+  });
+
+  it('no prepara traslados con rol sin permiso de mover usuarios', async () => {
+    const store = create((permiso) => permiso !== P.administracion.usuarios.organizacion.editar);
+    const daniel = store.users()[0];
+    await store.cargarRolesDe('o2');
+    store.setUserDestination(daniel, 'o2');
+    store.setUserDestinationRole(daniel, 'rd');
+    expect(store.targetOrganizationId(daniel)).toBe('o1');
+    expect(store.count()).toBe(0);
+    expect(api.moveAdminUserOrganization).not.toHaveBeenCalled();
   });
 
   it('los permisos efectivos salen de los roles elegidos y no de excepciones', () => {

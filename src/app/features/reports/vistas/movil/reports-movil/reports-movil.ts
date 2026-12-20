@@ -9,6 +9,7 @@ import { type ClaveDeReporte, ReportsFachada } from '../../../reports.fachada';
 import { PestanasDeReportesComponent } from '../../../componentes/pestanas-de-reportes/pestanas-de-reportes';
 import { RangoDeReportesComponent } from '../../../componentes/rango-de-reportes/rango-de-reportes';
 import { ReporteComponent } from '../../../componentes/reporte/reporte';
+import { CreadorDeInformeComponent } from '../../../componentes/creador-de-informe/creador-de-informe';
 import { SeccionExploradorComponent } from '../../../componentes/seccion-explorador/seccion-explorador';
 
 const ICONO_DE_SECCION: Record<ClaveDeReporte, IconName> = {
@@ -38,6 +39,7 @@ const PASTILLA_DE_TONO: Record<TonoDeMuestra, string> = {
     RangoDeReportesComponent,
     ReporteComponent,
     SeccionExploradorComponent,
+    CreadorDeInformeComponent,
   ],
   template: `
     <fin-pestanas-de-reportes />
@@ -122,6 +124,8 @@ const PASTILLA_DE_TONO: Record<TonoDeMuestra, string> = {
           </section>
         }
       }
+    } @else if (f.seccion() === 'builder' && f.puedeCrearInforme()) {
+      <fin-creador-de-informe data-slot="seccion-crear-informe" class="block min-w-0" />
     } @else {
       <fin-seccion-explorador />
     }

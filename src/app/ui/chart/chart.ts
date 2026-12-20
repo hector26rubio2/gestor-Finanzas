@@ -82,6 +82,7 @@ export type { ChartOption };
 export class ChartComponent implements OnDestroy {
   readonly i18n = inject(I18nService);
   readonly option = input.required<ChartOption>();
+  readonly claveDeVista = input<string>();
   readonly height = input<number | 'fill'>(260);
   readonly llena = computed(() => this.height() === 'fill');
   readonly ariaLabel = input(this.i18n.t('chart.defaultAriaLabel'));
@@ -246,18 +247,27 @@ export class ChartComponent implements OnDestroy {
     return eje && zoom && Number.isFinite(eje.min) && Number.isFinite(eje.max) ? { ...eje, ...zoom } : undefined;
   }
 
-  descargar(nombre: string): void {
-    if (!this.grafica) return;
-    const enlace = document.createElement('a');
-    enlace.href = this.grafica.getDataURL({
+  capturarPng(): { png: string; ancho: number; alto: number } | null {
+    if (!this.grafica || this.grafica.isDisposed()) return null;
+    const ancho = this.grafica.getWidth();
+    const alto = this.grafica.getHeight();
+    if (!ancho || !alto) return null;
+    const png = this.grafica.getDataURL({
       type: 'png',
       pixelRatio: 2,
       backgroundColor: this.tema.palette().surface,
     });
+    return { png, ancho: ancho * 2, alto: alto * 2 };
+  }
+
+  descargar(nombre: string): void {
+    const captura = this.capturarPng();
+    if (!captura) return;
+    const enlace = document.createElement('a');
+    enlace.href = captura.png;
     enlace.download = `${nombre}.png`;
     enlace.click();
   }
-
   protected alternarTabla(): void {
     this.tablaPedida.update((pedida) => !pedida);
   }

@@ -9,6 +9,7 @@ import { AdminBarraMovilComponent } from '@pages/admin/componentes/panel/admin-b
 import { AdminPanelComponent } from '@pages/admin/componentes/panel/admin-panel';
 import { FlagsListaMovilComponent } from '@pages/admin/componentes/flags-lista-movil/flags-lista-movil';
 import { FlagsTablaComponent } from '@pages/admin/componentes/flags-tabla/flags-tabla';
+import { AlcanceDeBanderaComponent } from './alcance-de-bandera';
 import { FlagsFachada } from './flags.fachada';
 
 @Component({
@@ -18,6 +19,7 @@ import { FlagsFachada } from './flags.fachada';
     HlmButton,
     AdminBarraMovilComponent,
     AdminPanelComponent,
+    AlcanceDeBanderaComponent,
     FlagsListaMovilComponent,
     FlagsTablaComponent,
     HojaComponent,
@@ -26,7 +28,7 @@ import { FlagsFachada } from './flags.fachada';
     UiSelectComponent,
   ],
   providers: [FlagsFachada],
-  host: { class: 'flex min-w-0 flex-col gap-4' },
+  host: { class: 'flex min-w-0 flex-col gap-4 min-[1920px]:min-h-0 min-[1920px]:flex-1' },
   templateUrl: './flags-tab.html',
 })
 export class FlagsTabComponent {

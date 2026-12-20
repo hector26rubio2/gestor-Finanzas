@@ -36,7 +36,10 @@ function resolverEntidad(store: AppStore, entidad: EntidadDeGuia): { tipo: TipoD
         : entidad === 'cuenta'
           ? { tipo: 'account', id: datos.accounts.find((cuenta) => cuenta.type !== 'credit')?.id }
           : entidad === 'persona'
-            ? { tipo: 'person', id: datos.people[0]?.id }
+            ? {
+                tipo: 'person',
+                id: (datos.people.find((persona) => persona.owed > 0 || persona.owing > 0) ?? datos.people[0])?.id,
+              }
             : { tipo: 'investment', id: datos.investments[0]?.id };
   return candidato.id ? { tipo: candidato.tipo, id: candidato.id } : null;
 }
@@ -57,7 +60,17 @@ export function crearEntornoReal(router: Router, store: AppStore, seccionActual:
       store.form.set(formulario);
       return true;
     },
-    inspeccionar: (entidad) => {
+    inspeccionar: async (entidad) => {
+      if (entidad === 'persona' && store.inspector()?.type === 'person') return true;
+      if (entidad === 'persona' && document.querySelector('[data-slot="directorio-personas-ultra"]')) {
+        const selector = '[data-persona-con-prestamo]';
+        await esperarElemento(selector, 1500);
+        const id = document.querySelector(selector)?.getAttribute('data-persona-con-prestamo');
+        if (id) {
+          store.inspect('person', id);
+          return true;
+        }
+      }
       const objetivo = resolverEntidad(store, entidad);
       if (!objetivo) return false;
       store.inspect(objetivo.tipo, objetivo.id);
@@ -72,10 +85,14 @@ export function crearEntornoReal(router: Router, store: AppStore, seccionActual:
       store.inspector.set(null);
       store.cardPaymentMode.set(false);
     },
-    clic: (selector) => {
+    clic: async (selector) => {
+      if (selector === '[data-tour="persona-prestamo-detalle"]') await esperarElemento(selector, 1500);
       const elemento = document.querySelector<HTMLElement>(selector);
       if (!elemento) return false;
-      elemento.click();
+      // These markers live on the reusable component; its inner button owns the click.
+      const control = elemento.matches('fin-boton-de-alta') ? elemento.querySelector('button') : elemento;
+      if (!control || (control instanceof HTMLButtonElement && control.disabled)) return false;
+      control.click();
       return true;
     },
     escape: () => {

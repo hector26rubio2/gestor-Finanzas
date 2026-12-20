@@ -4,10 +4,13 @@ import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES, FEATURES } from '@core/state';
 import { TableColumn } from '@ui/data-table';
+import { AdminLabels } from '@pages/admin/admin-labels';
 import { AdminStore } from '@pages/admin/admin.store';
 import { FilaMovilAdmin } from '@pages/admin/componentes/panel/admin-lista-movil';
 import { AdminCommands } from '@pages/admin/stores/admin-commands';
 import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.store';
+
+const normalizar = (texto: string): string => texto.trim().toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 
 @Injectable()
 export class RolesFachada {
@@ -18,6 +21,34 @@ export class RolesFachada {
   private readonly features = inject(FEATURES);
   private readonly app = inject(AppStore);
   readonly i18n = inject(I18nService);
+  readonly labels = inject(AdminLabels);
+
+  readonly rolEnRevision = signal<string | null>(null);
+  readonly filtroDePermisos = signal('');
+  readonly rolSeleccionado = computed(() => this.store.roles().find((rol) => rol.id === this.rolEnRevision()) ?? null);
+  private readonly permisosPorCodigo = computed(() => new Map(this.permisos.catalog().map((p) => [p.code, p])));
+  readonly permisosDelRol = computed(() => {
+    const buscar = normalizar(this.filtroDePermisos());
+    const modulos = new Map<string, { code: string; description: string; action: string }[]>();
+    for (const codigo of new Set(this.rolSeleccionado()?.permissions ?? [])) {
+      const descriptor = this.permisosPorCodigo().get(codigo);
+      const modulo = codigo.split('.')[0];
+      const etiqueta = this.labels.resource(modulo);
+      const description = descriptor?.description ?? codigo;
+      const action = descriptor ? this.labels.action(descriptor) : (codigo.split('.').at(-1) ?? '');
+      if (buscar && !normalizar([codigo, etiqueta, description, action].join(' ')).includes(buscar)) continue;
+      const lista = modulos.get(modulo) ?? [];
+      lista.push({ code: codigo, description, action });
+      modulos.set(modulo, lista);
+    }
+    return [...modulos]
+      .map(([id, acciones]) => ({
+        id,
+        nombre: this.labels.resource(id),
+        acciones: acciones.sort((a, b) => a.action.localeCompare(b.action) || a.code.localeCompare(b.code)),
+      }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre));
+  });
 
   readonly editing = signal<ApiAdminRole | null>(null);
   readonly creating = signal(false);
@@ -91,6 +122,11 @@ export class RolesFachada {
 
   cargarPagina(page: number): void {
     void this.store.cargarRoles(page);
+  }
+
+  revisarRol(id: string): void {
+    this.rolEnRevision.set(id);
+    this.filtroDePermisos.set('');
   }
 
   editarPorId(id: string): void {

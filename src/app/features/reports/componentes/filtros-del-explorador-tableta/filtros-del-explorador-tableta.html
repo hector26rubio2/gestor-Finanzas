@@ -73,6 +73,7 @@
     <button hlmBtn variant="ghost" type="button" class="min-h-11 justify-start" (click)="e.restaurar()">
       <fin-icon name="undo" /> {{ e.i18n.t('reports.explorer.reset') }}
     </button>
+    @if (e.puedeAgregarGrafica()) {
     <button
       data-tour="explorador-agregar"
       hlmBtn
@@ -82,5 +83,6 @@
     >
       <fin-icon name="plus" /> {{ e.i18n.t('reports.explorer.addView') }}
     </button>
+    }
   </div>
 </section>

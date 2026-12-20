@@ -3,33 +3,33 @@
   class="flex min-w-0 flex-col gap-1"
   [attr.aria-label]="f.i18n.t('admin.users.drawer.rolesTitle')"
 >
-  @for (role of f.roles(); track role.id; let i = $index) {
+  @for (role of roles(); track role.id; let i = $index) {
   <button
     type="button"
     role="radio"
     data-slot="opcion-rol"
     class="flex min-h-11 w-full min-w-0 items-start gap-3 rounded-md border border-transparent px-3 py-2 text-start hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-    [class.bg-[var(--accent-soft)]]="f.selectedRoleId(u()) === role.id"
-    [class.border-primary]="f.selectedRoleId(u()) === role.id"
-    [attr.aria-checked]="f.selectedRoleId(u()) === role.id"
-    [attr.tabindex]="f.tabIndexOf(u(), role.id, i)"
-    [disabled]="!role.isActive || !f.permite(f.P.administracion.usuarios.editar)"
-    (click)="f.pickRole(u(), role.id)"
-    (keydown)="f.onRoleKey($event, u(), i)"
+    [class.bg-[var(--accent-soft)]]="seleccionado() === role.id"
+    [class.border-primary]="seleccionado() === role.id"
+    [attr.aria-checked]="seleccionado() === role.id"
+    [attr.tabindex]="tabIndex(role)"
+    [disabled]="!editable(role)"
+    (click)="elegir(role)"
+    (keydown)="navegar($event, i)"
   >
     <span
       aria-hidden="true"
       class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2"
-      [class.border-primary]="f.selectedRoleId(u()) === role.id"
-      [class.border-muted-foreground]="f.selectedRoleId(u()) !== role.id"
+      [class.border-primary]="seleccionado() === role.id"
+      [class.border-muted-foreground]="seleccionado() !== role.id"
     >
-      @if (f.selectedRoleId(u()) === role.id) {
+      @if (seleccionado() === role.id) {
       <span class="size-2.5 rounded-full bg-primary"></span>
       }
     </span>
     <span class="flex min-w-0 flex-1 flex-col gap-0.5">
       <span class="flex flex-wrap items-center gap-2 text-sm font-medium [overflow-wrap:anywhere]">
-        {{ role.name }} @if (f.rolesChanged(u()) && f.selectedRoleId(u()) === role.id) {
+        {{ role.name }} @if (cambiado() && seleccionado() === role.id) {
         <span hlmBadge variant="secondary">{{ f.i18n.t('admin.common.unsaved') }}</span>
         }
       </span>
@@ -40,6 +40,6 @@
   </button>
   }
 </div>
-@if (!f.roles().length) {
+@if (!roles().length) {
 <p class="text-xs text-muted-foreground">{{ f.i18n.t('admin.users.drawer.noRoles') }}</p>
 }

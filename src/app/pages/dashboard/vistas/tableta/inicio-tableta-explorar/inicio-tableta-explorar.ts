@@ -30,6 +30,9 @@ import { InicioTabletaRecientesComponent } from '../inicio-tableta-recientes/ini
       <fin-selector-de-tableros
         class="[&_fin-select]:w-56! [&_[role=group]]:flex-nowrap [&_[role=group]]:overflow-x-auto"
         data-tour="tableros-selector"
+        [puedePersonalizar]="f.puedePersonalizar()"
+        [personalizando]="f.customizing()"
+        (personalizar)="f.customizing.set(!f.customizing())"
         (elegido)="f.cambiarVista('tablero')"
       />
       <div

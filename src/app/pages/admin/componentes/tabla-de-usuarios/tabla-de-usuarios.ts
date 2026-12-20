@@ -1,5 +1,7 @@
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmTableImports } from '@spartan-ng/helm/table';
 import { I18nService } from '@core/i18n';
 import { AvatarInicialesComponent } from '@ui/avatar';
 import { ChipEstadoComponent } from '@ui/chips';
@@ -9,57 +11,81 @@ import { ApiAdminUser } from '@core/api';
 
 @Component({
   selector: 'app-tabla-de-usuarios',
-  imports: [ZonaDeCargaComponent, AvatarInicialesComponent, ChipEstadoComponent, PagerComponent],
+  imports: [
+    ZonaDeCargaComponent,
+    AvatarInicialesComponent,
+    ChipEstadoComponent,
+    PagerComponent,
+    HlmButton,
+    HlmTableImports,
+  ],
   host: {
     class: '@container flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card',
     'data-slot': 'tabla-de-usuarios',
   },
   template: `
     <fin-zona-de-carga
+      [class]="ultrawide() ? 'flex min-h-0 flex-1 flex-col' : ''"
       tipo="tabla"
       [cargando]="fachada.loading()"
-      [hayDatos]="fachada.miembros().length > 0"
+      [hayDatos]="filas().length > 0"
       [filas]="5"
       [columnas]="4"
       [vacioEnContenido]="true"
     >
-      <div class="min-w-0 overflow-x-auto">
+      <div
+        class="min-w-0"
+        [class]="
+          ultrawide()
+            ? 'min-h-0 flex-1 overflow-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+            : 'overflow-x-auto'
+        "
+        [attr.tabindex]="ultrawide() ? 0 : null"
+        [attr.role]="ultrawide() ? 'region' : null"
+        [attr.aria-label]="ultrawide() ? i18n.t('table.scrollRegion', { label: i18n.t('admin.users.title') }) : null"
+        data-slot="cuerpo-de-usuarios"
+      >
         <table
+          hlmTable
           data-tour="admin-usuarios"
           class="w-full border-collapse text-sm"
           [attr.aria-label]="i18n.t('admin.users.title')"
         >
-          <thead>
+          <thead hlmTHead [class]="ultrawide() ? 'sticky top-0 z-[1] bg-card' : ''">
             <tr
+              hlmTr
               class="border-b border-border bg-muted/40 text-start text-xs uppercase tracking-wide text-muted-foreground"
             >
-              <th scope="col" class="px-4 py-2.5 text-start font-semibold">{{ i18n.t('admin.users.column.user') }}</th>
-              <th scope="col" class="px-3 py-2.5 text-start font-semibold @max-[36rem]:hidden">
+              <th hlmTh scope="col" class="px-4 py-2.5 text-start font-semibold">
+                {{ i18n.t('admin.users.column.user') }}
+              </th>
+              <th hlmTh scope="col" class="px-3 py-2.5 text-start font-semibold @max-[36rem]:hidden">
                 {{ i18n.t('admin.users.column.roles') }}
               </th>
-              <th scope="col" class="px-3 py-2.5 text-start font-semibold">
+              <th hlmTh scope="col" class="px-3 py-2.5 text-start font-semibold">
                 {{ i18n.t('admin.users.column.status') }}
               </th>
               @if (conOrganizacion()) {
-                <th scope="col" class="px-3 py-2.5 text-start font-semibold">
+                <th hlmTh scope="col" class="px-3 py-2.5 text-start font-semibold">
                   {{ i18n.t('admin.roles.drawer.organizationLabel') }}
                 </th>
               }
               @if (conActividad()) {
-                <th scope="col" class="px-3 py-2.5 text-start font-semibold">
+                <th hlmTh scope="col" class="px-3 py-2.5 text-start font-semibold">
                   {{ i18n.t('admin.users.column.lastAccess') }}
                 </th>
               }
-              <th scope="col" class="px-3 py-2.5 text-end font-semibold">{{ i18n.t('admin.common.actions') }}</th>
+              <th hlmTh scope="col" class="px-3 py-2.5 text-end font-semibold">{{ i18n.t('admin.common.actions') }}</th>
             </tr>
           </thead>
-          <tbody>
-            @for (usuario of fachada.miembros(); track usuario.id) {
+          <tbody hlmTBody>
+            @for (usuario of filas(); track usuario.id) {
               <tr
+                hlmTr
                 class="border-b border-border last:border-b-0 hover:bg-accent/40 data-[seleccionado=true]:bg-accent"
                 [attr.data-seleccionado]="fachada.usuarioId() === usuario.id"
               >
-                <td class="min-w-[13rem] px-4 py-1.5">
+                <td hlmTd class="min-w-[13rem] px-4 py-1.5">
                   <span class="flex min-w-0 items-center gap-3">
                     <fin-avatar [nombre]="usuario.displayName" tamano="sm" />
                     <span class="grid min-w-0">
@@ -68,14 +94,14 @@ import { ApiAdminUser } from '@core/api';
                     </span>
                   </span>
                 </td>
-                <td class="max-w-[9rem] px-3 py-1.5 @max-[36rem]:hidden">
+                <td hlmTd class="max-w-[9rem] px-3 py-1.5 @max-[36rem]:hidden">
                   <span
                     class="inline-block max-w-full truncate rounded-md bg-muted px-2 py-0.5 align-middle text-xs font-medium"
                     [attr.title]="usuario.roles[0] || i18n.t('admin.users.directAccess')"
                     >{{ usuario.roles[0] || i18n.t('admin.users.directAccess') }}</span
                   >
                 </td>
-                <td class="px-3 py-1.5">
+                <td hlmTd class="px-3 py-1.5">
                   <fin-chip-estado [tono]="fachada.isUserActive(usuario) ? 'exito' : 'neutro'">
                     {{
                       i18n.t(fachada.isUserActive(usuario) ? 'admin.users.state.active' : 'admin.users.state.inactive')
@@ -86,20 +112,24 @@ import { ApiAdminUser } from '@core/api';
                   }
                 </td>
                 @if (conOrganizacion()) {
-                  <td class="max-w-[10rem] truncate px-3 py-1.5" [attr.title]="organizacion(usuario)">
+                  <td hlmTd class="max-w-[10rem] truncate px-3 py-1.5" [attr.title]="organizacion(usuario)">
                     {{ organizacion(usuario) }}
                   </td>
                 }
                 @if (conActividad()) {
-                  <td class="px-3 py-1.5 whitespace-nowrap text-muted-foreground">
+                  <td hlmTd class="px-3 py-1.5 whitespace-nowrap text-muted-foreground">
                     {{ usuario.lastSeenAt ? labels.dateTime(usuario.lastSeenAt) : i18n.t('admin.users.noAccess') }}
                   </td>
                 }
-                <td class="px-3 py-1.5 text-end">
+                <td hlmTd class="px-3 py-1.5 text-end">
                   @if (fachada.puedeAbrirUsuario()) {
                     <button
+                      hlmBtn
+                      size="sm"
+                      variant="outline"
                       type="button"
                       class="min-h-8 rounded-lg border border-border px-3 text-sm font-semibold pointer-coarse:min-h-11 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                      [class]="ultrawide() ? 'h-8! min-h-8! px-2.5' : ''"
                       [attr.aria-label]="i18n.t('admin.organizations.manage') + ': ' + usuario.displayName"
                       [attr.aria-pressed]="fachada.usuarioId() === usuario.id"
                       (click)="fachada.elegirUsuario(usuario.id)"
@@ -110,8 +140,9 @@ import { ApiAdminUser } from '@core/api';
                 </td>
               </tr>
             } @empty {
-              <tr>
+              <tr hlmTr>
                 <td
+                  hlmTd
                   [attr.colspan]="4 + (conOrganizacion() ? 1 : 0) + (conActividad() ? 1 : 0)"
                   class="p-6 text-center text-muted-foreground"
                 >
@@ -125,7 +156,8 @@ import { ApiAdminUser } from '@core/api';
       @if (fachada.usersTotal() > fachada.usersSize) {
         <fin-pager
           [compactoEnMovil]="true"
-          class="border-t border-border px-4 py-2.5"
+          class="shrink-0 border-t border-border px-4"
+          [class]="ultrawide() ? 'py-1 [&_button]:size-8!' : 'py-2.5'"
           [page]="fachada.usersPage()"
           [size]="fachada.usersSize"
           [total]="fachada.usersTotal()"
@@ -142,6 +174,10 @@ export class TablaDeUsuariosComponent {
   protected readonly labels = this.fachada.labels;
   readonly conOrganizacion = input(true);
   readonly conActividad = input(true);
+  readonly ultrawide = input(false);
+  protected readonly filas = computed(() =>
+    this.ultrawide() ? this.fachada.miembrosActuales() : this.fachada.miembros(),
+  );
 
   protected organizacion(usuario: ApiAdminUser): string {
     const id = this.fachada.targetOrganizationId(usuario);

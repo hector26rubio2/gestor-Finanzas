@@ -8,12 +8,18 @@ import { Component, input } from '@angular/core';
   },
   template: `
     <header
-      class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border px-5 py-4 max-[599.98px]:border-b-0 max-[599.98px]:px-1 max-[599.98px]:pt-1 max-[599.98px]:pb-3"
+      class="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border px-5 py-4 max-[599.98px]:border-b-0 max-[599.98px]:px-1 max-[599.98px]:pt-1 max-[599.98px]:pb-3"
+      [class]="denseHeader() ? 'gap-1! px-3! py-1.5!' : ''"
     >
-      <div class="min-w-0 max-[599.98px]:w-full">
-        <h2 class="text-base font-semibold compacto:sr-only">{{ title() }}</h2>
+      <div
+        class="min-w-0 max-[599.98px]:w-full"
+        [class]="denseHeader() ? 'flex flex-wrap items-baseline gap-x-2 gap-y-0.5' : ''"
+      >
+        <h2 class="font-semibold compacto:sr-only" [class]="denseHeader() ? 'text-sm' : 'text-base'">{{ title() }}</h2>
         @if (subtitle()) {
-          <p class="text-sm text-muted-foreground max-[599.98px]:line-clamp-2">{{ subtitle() }}</p>
+          <p class="text-muted-foreground max-[599.98px]:line-clamp-2" [class]="denseHeader() ? 'text-xs' : 'text-sm'">
+            {{ subtitle() }}
+          </p>
         }
       </div>
       <div
@@ -30,4 +36,5 @@ export class AdminPanelComponent {
   readonly title = input.required<string>();
   readonly subtitle = input('');
   readonly fullWidthActions = input(false);
+  readonly denseHeader = input(false);
 }

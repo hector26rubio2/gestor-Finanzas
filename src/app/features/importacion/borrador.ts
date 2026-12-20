@@ -141,7 +141,15 @@ export function leer(
 ): Fila {
   const t = texto.trim();
   if (new Blob([texto]).size > 10485760) throw Error('La carga supera 10 MB.');
-  if (t.startsWith('{')) return leerJsonSinDuplicados(t);
+  if (t.startsWith('{')) {
+    const documento = leerJsonSinDuplicados(t);
+    if (documento.format === 'finanzas-export') {
+      throw Error(
+        'Este archivo es una copia personal, no un lote importable. En Preferencias → Privacidad elige Exportar para Carga histórica.',
+      );
+    }
+    return documento;
+  }
   const primera = t.split(/\r\n|\n|\r/)[0];
   const sep = primera.includes('\t') ? '\t' : primera.includes(';') ? ';' : ',';
   const [cab, ...filas] = leerTablaSeparada(texto, sep);

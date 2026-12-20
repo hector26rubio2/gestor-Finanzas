@@ -55,6 +55,7 @@ export class AdminStore {
   private rolesRequest = 0;
   private readonly rolesByOrganization = signal<Readonly<Record<string, readonly ApiAdminRole[]>>>({});
   readonly organizations = signal<readonly ApiAdminOrganization[]>([]);
+  readonly organizationsTotal = signal(0);
   readonly organizacionId = signal('');
   readonly organizacionActual = computed<ApiAdminOrganization | null>(() => {
     const id = this.organizacionId() || this.app.organization()?.id;
@@ -146,7 +147,10 @@ export class AdminStore {
       puede(P.administracion.capacidades.listar) ? this.permisos.cargarCatalogo() : Promise.resolve([]),
     ]);
     const [u, r, o, a, e, f, p] = resultados;
-    if (o.status === 'fulfilled') this.organizations.set(o.value.items);
+    if (o.status === 'fulfilled') {
+      this.organizations.set(o.value.items);
+      this.organizationsTotal.set(o.value.total);
+    }
     if (u.status === 'fulfilled' && versionUsuarios === this.versionUsuarios) {
       if (organizacionUsuarios === this.organizacionParaUsuarios() || !puede(P.administracion.usuarios.listar))
         this.aplicarUsuarios(u.value);
@@ -246,9 +250,10 @@ export class AdminStore {
     }
   }
 
-  verAccion(traceId: string): void {
+  verAccion(traceId: string, organizationId: string): void {
+    if (!traceId.trim() || !organizationId.trim() || !this.caps.allows(P.administracion.auditoria.listar)) return;
     this.tab.set('audit');
-    void this.auditoria.cargar(1, { traceId });
+    void this.auditoria.abrirTraza(traceId, organizationId);
   }
 
   rolesOf(organizationId: string | undefined): readonly ApiAdminRole[] {
@@ -319,8 +324,16 @@ export class AdminStore {
   }
 
   userRoleIds(user: ApiAdminUser): readonly string[] {
-    const mudanza = this.drafts.draft('userOrganization', `userOrganization:${user.id}`);
-    if (mudanza) return mudanza.roleId ? [mudanza.roleId] : [];
+    if (!this.hasPendingMove(user)) return this.userCurrentRoleIds(user);
+    const destino = this.userDestinationRoleId(user);
+    return destino ? [destino] : [];
+  }
+
+  userDestinationRoleId(user: ApiAdminUser): string | null {
+    return this.drafts.draft('userOrganization', 'userOrganization:' + user.id)?.roleId ?? null;
+  }
+
+  userCurrentRoleIds(user: ApiAdminUser): readonly string[] {
     const organizationId = this.userOrganizationId(user);
     if (!organizationId) return [];
     return (
@@ -335,8 +348,10 @@ export class AdminStore {
   }
 
   effectivePermissions(user: ApiAdminUser): readonly string[] {
-    const mudanza = this.drafts.draft('userOrganization', `userOrganization:${user.id}`);
-    if (mudanza) return [];
+    return this.hasPendingMove(user) ? [] : this.currentEffectivePermissions(user);
+  }
+
+  currentEffectivePermissions(user: ApiAdminUser): readonly string[] {
     const organizationId = this.userOrganizationId(user);
     if (!organizationId) return [];
     const draft = this.drafts.draft('userRoles', `userRoles:${user.id}:${organizationId}`);
@@ -393,6 +408,63 @@ export class AdminStore {
     const roleIds = [roleId];
     const base = this.membership(user, organizationId)?.roles.map((role) => role.id) ?? [];
     this.drafts.put({ kind: 'userRoles', userId: user.id, organizationId, roleIds }, sameIds(roleIds, base));
+  }
+
+  setUserCurrentRole(user: ApiAdminUser, roleId: string): void {
+    if (!this.caps.allows(P.administracion.usuarios.editar) || this.hasPendingMove(user)) return;
+    const orgId = this.userOrganizationId(user);
+    if (orgId && this.rolesOf(orgId).some((role) => role.id === roleId && this.rolAsignable(role, orgId))) {
+      this.setUserRole(user, roleId);
+    }
+  }
+
+  rolesDeTraslado(user: ApiAdminUser): readonly ApiAdminRole[] {
+    const traslado = this.drafts.draft('userOrganization', 'userOrganization:' + user.id);
+    return traslado
+      ? this.rolesOf(traslado.organizationId).filter((role) => this.rolAsignable(role, traslado.organizationId))
+      : [];
+  }
+
+  setUserDestinationRole(user: ApiAdminUser, roleId: string): void {
+    if (
+      !this.caps.allows(P.administracion.usuarios.editar) ||
+      !this.caps.allows(P.administracion.usuarios.organizacion.editar)
+    )
+      return;
+    const traslado = this.drafts.draft('userOrganization', 'userOrganization:' + user.id);
+    if (traslado && this.rolesDeTraslado(user).some((role) => role.id === roleId)) {
+      this.drafts.put({ ...traslado, roleId }, false);
+    }
+  }
+
+  setUserDestination(user: ApiAdminUser, organizationId: string): void {
+    const actual = this.userOrganizationId(user);
+    if (organizationId !== actual && actual && this.drafts.has('userRoles:' + user.id + ':' + actual)) return;
+    if (
+      !this.caps.allows(P.administracion.usuarios.editar) ||
+      !this.caps.allows(P.administracion.usuarios.organizacion.editar) ||
+      !this.caps.allows(P.administracion.roles.listar)
+    )
+      return;
+    if (
+      organizationId === this.userOrganizationId(user) ||
+      this.organizations().some((org) => org.id === organizationId && this.isOrganizationActive(org))
+    ) {
+      this.setUserOrganization(user, organizationId, true);
+    }
+  }
+
+  cancelarTrasladoUsuario(user: ApiAdminUser): void {
+    const traslado = this.drafts.draft('userOrganization', 'userOrganization:' + user.id);
+    if (traslado) this.drafts.put(traslado, true);
+  }
+
+  rolAsignable(role: ApiAdminRole, organizationId: string): boolean {
+    return (
+      role.organizationId === organizationId &&
+      this.isRoleActive(role) &&
+      role.permissions.every((permission) => this.caps.allows(permission))
+    );
   }
 
   setUserOrganization(user: ApiAdminUser, organizationId: string, requiereRol = false): void {

@@ -1,7 +1,11 @@
 <section
+  [class.flex]="ultra()"
+  [class.flex-1]="ultra()"
+  [class.flex-col]="ultra()"
+  [class.min-h-0]="ultra()"
   class="rounded-card border border-border bg-card max-[599.98px]:rounded-none max-[599.98px]:border-0 max-[599.98px]:bg-transparent"
 >
-  <header class="flex flex-wrap items-end justify-between gap-3 p-4 max-[599.98px]:px-1 max-[599.98px]:pt-1">
+  <header class="flex shrink-0 flex-wrap items-end justify-between gap-3 p-4 max-[599.98px]:px-1 max-[599.98px]:pt-1">
     <div>
       <h2 class="text-base font-semibold">{{ f.i18n.t('admin.errors.title') }}</h2>
       <p class="text-sm text-muted-foreground max-[599.98px]:line-clamp-2">{{ f.i18n.t('admin.errors.subtitle') }}</p>
@@ -50,42 +54,62 @@
     (pageChange)="f.cargarPagina($event)"
   />
   }
-  <app-admin-grid
-    class="max-[599.98px]:hidden"
-    [cargando]="f.cargando()"
-    [hayDatos]="f.items().length > 0"
-    [columnas]="5"
+  <div
+    [class]="ultra() ? 'grid flex-1 min-h-0 [@media(max-height:690px)]:min-h-72 min-w-0 grid-cols-[minmax(0,1fr)_clamp(24rem,27%,38rem)] gap-3 border-t border-border bg-muted/30 p-3' : 'contents'"
+    [attr.data-slot]="ultra() ? 'errores-ultrawide' : null"
   >
-    <fin-table
-      data-tour="admin-errores"
-      [columns]="f.columns()"
-      [rows]="f.rows()"
-      [totalRows]="f.total()"
-      [remotePage]="f.page()"
-      [pageSize]="f.size()"
-      [tableLabel]="f.i18n.t('admin.errors.title')"
-      (rowSelected)="f.selected.set($event['raw'])"
-      (pageSizeChange)="f.fijarTamano($event)"
-      (pageChange)="f.cargarPagina($event)"
+    <app-admin-grid
+      [class]="ultra() ? 'h-full! overflow-hidden rounded-lg border border-border bg-card' : 'max-[599.98px]:hidden'"
+      [cargando]="f.cargando()"
+      [hayDatos]="f.items().length > 0"
+      [columnas]="5"
     >
-      <ng-template finCell="source" let-row>
-        <span hlmBadge variant="outline">{{ row.raw.source }}</span>
-      </ng-template>
-      <ng-template finCell="message" let-row>
-        <span class="flex min-w-0 flex-col gap-0.5">
-          <b class="line-clamp-2 text-sm [overflow-wrap:anywhere]" [attr.title]="row.raw.title || row.raw.message"
-            >{{ row.raw.title || row.raw.message }}</b
+      <fin-table
+        data-tour="admin-errores"
+        [columns]="f.columns()"
+        [densa]="ultra()"
+        [filaActivaId]="ultra() ? f.selectedError()?.id ?? null : null"
+        [rows]="f.rows()"
+        [totalRows]="f.total()"
+        [remotePage]="f.page()"
+        [pageSize]="f.size()"
+        [tableLabel]="f.i18n.t('admin.errors.title')"
+        (rowSelected)="f.selected.set($event['raw'])"
+        (pageSizeChange)="f.fijarTamano($event)"
+        (pageChange)="f.cargarPagina($event)"
+      >
+        <ng-template finCell="source" let-row>
+          @if (ultra()) {
+          <button
+            hlmBtn
+            variant="ghost"
+            type="button"
+            class="h-auto min-h-7 px-0 py-1"
+            [attr.aria-label]="f.i18n.t('table.rowDetail', { value: row.raw.title || row.raw.message })"
+            (click)="$event.stopPropagation(); f.abrirError(row.raw.id)"
           >
-          <small class="truncate text-xs text-muted-foreground">
-            {{ row.raw.version }} · {{ f.i18n.t('admin.errors.affectedUsersLabel', { count: row.raw.affectedUsers }) }}
-          </small>
-        </span>
-      </ng-template>
-      <ng-template finCell="status" let-row>
-        <span hlmBadge [variant]="row.raw.status === 'resolved' ? 'secondary' : 'destructive'">{{ row.status }}</span>
-      </ng-template>
-    </fin-table>
-  </app-admin-grid>
+            <span hlmBadge variant="outline">{{ row.raw.source }}</span>
+          </button>
+          } @else {
+          <span hlmBadge variant="outline">{{ row.raw.source }}</span>
+          }
+        </ng-template>
+        <ng-template finCell="message" let-row>
+          <span class="flex min-w-0 flex-col gap-0.5">
+            <b class="line-clamp-2 text-sm [overflow-wrap:anywhere]" [attr.title]="row.raw.title || row.raw.message"
+              >{{ row.raw.title || row.raw.message }}</b
+            >
+            <small class="truncate text-xs text-muted-foreground">
+              {{ row.raw.version }} · {{ f.i18n.t('admin.errors.affectedUsersLabel', { count: row.raw.affectedUsers })
+              }}
+            </small>
+          </span>
+        </ng-template>
+        <ng-template finCell="status" let-row>
+          <span hlmBadge [variant]="row.raw.status === 'resolved' ? 'secondary' : 'destructive'">{{ row.status }}</span>
+        </ng-template>
+      </fin-table>
+    </app-admin-grid>
+    <app-admin-errors-detalle [enLinea]="ultra()" />
+  </div>
 </section>
-
-<app-admin-errors-detalle />

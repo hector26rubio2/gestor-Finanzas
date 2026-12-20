@@ -12,14 +12,16 @@ import { PermissionCatalogFachada } from './permission-catalog.fachada';
   selector: 'app-admin-permission-catalog',
   imports: [FormsModule, HlmButton, HlmInput, HlmTextarea, IconComponent, SheetPanelComponent, AdminPanelComponent],
   providers: [PermissionCatalogFachada],
+  host: { class: 'min-w-0 min-[1920px]:flex min-[1920px]:min-h-0 min-[1920px]:shrink-0' },
   template: `
     <app-admin-panel
+      class="min-[1920px]:min-h-0 min-[1920px]:w-full min-[1920px]:[&>header]:shrink-0"
       [title]="f.i18n.t('admin.permissions.catalog.title')"
       [subtitle]="f.i18n.t('admin.permissions.catalog.subtitle')"
     >
       <div panelActions class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
         <span class="text-sm text-muted-foreground tabular-nums" aria-live="polite">{{
-          f.i18n.t('admin.permissions.catalog.count', { count: f.total() })
+          f.i18n.t('admin.permissions.catalog.count', { count: f.abierto() ? f.visibles().length : f.total() })
         }}</span>
         <button
           hlmBtn
@@ -35,19 +37,25 @@ import { PermissionCatalogFachada } from './permission-catalog.fachada';
         </button>
       </div>
       @if (f.abierto()) {
-        <div class="flex min-w-0 flex-col gap-4 px-4 py-4 sm:px-5">
+        <div class="flex min-w-0 flex-col gap-4 px-4 py-4 sm:px-5 min-[1920px]:min-h-0 min-[1920px]:flex-1">
           <input
             hlmInput
             type="search"
-            class="min-h-11 w-full"
+            class="min-h-11 w-full shrink-0"
             [placeholder]="f.i18n.t('admin.permissions.catalog.search')"
             [attr.aria-label]="f.i18n.t('admin.permissions.catalog.search')"
             [ngModel]="f.filtro()"
             (ngModelChange)="f.filtro.set($event)"
           />
-          <div class="flex min-w-0 flex-col gap-6">
+          <div
+            class="grid min-h-0 min-w-0 max-h-[min(48vh,26rem)] items-start gap-x-5 gap-y-4 overflow-y-auto overscroll-contain pr-2 min-[1920px]:grid-cols-2"
+            data-slot="catalogo-permisos-scroll"
+          >
             @for (grupo of f.grupos(); track grupo.recurso) {
-              <section data-slot="catalogo-seccion" class="flex min-w-0 flex-col gap-1">
+              <section
+                data-slot="catalogo-seccion"
+                class="flex min-w-0 flex-col gap-1 rounded-lg border border-border/75 p-3"
+              >
                 <h3 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   {{ f.labels.resource(grupo.recurso) }}
                   <span class="font-normal tabular-nums">· {{ grupo.permisos.length }}</span>
@@ -77,7 +85,7 @@ import { PermissionCatalogFachada } from './permission-catalog.fachada';
                 </ul>
               </section>
             } @empty {
-              <p class="py-6 text-center text-sm text-muted-foreground">
+              <p role="status" class="py-6 text-center text-sm text-muted-foreground">
                 {{ f.i18n.t('admin.permissions.picker.empty') }}
               </p>
             }
@@ -86,32 +94,44 @@ import { PermissionCatalogFachada } from './permission-catalog.fachada';
       }
     </app-admin-panel>
     <fin-sheet-panel
+      [wide]="true"
       [open]="!!f.editando()"
       [title]="f.i18n.t('admin.permissions.catalog.editTitle')"
-      [subtitle]="f.editando()?.code ?? ''"
+      [subtitle]="f.i18n.t('admin.permissions.catalog.subtitle')"
       [footer]="true"
       (closed)="f.cancelar()"
     >
       @if (f.editando(); as permiso) {
-        <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-          <dt class="text-xs text-muted-foreground">{{ f.i18n.t('admin.permissions.catalog.codeLabel') }}</dt>
-          <dd>
-            <code class="font-mono text-xs [overflow-wrap:anywhere]">{{ permiso.code }}</code>
-          </dd>
-          <dt class="text-xs text-muted-foreground">{{ f.i18n.t('admin.permissions.catalog.actionLabel') }}</dt>
-          <dd>{{ f.labels.action(permiso) }}</dd>
-        </dl>
-        <label class="flex flex-col gap-1.5 text-sm font-medium">
-          {{ f.i18n.t('admin.permissions.catalog.nameLabel') }}
-          <textarea
-            hlmTextarea
-            rows="3"
-            class="w-full"
-            [ngModel]="f.borradores()[permiso.code] ?? permiso.description"
-            (ngModelChange)="f.escribir(permiso.code, $event)"
-          ></textarea>
-        </label>
-        <p class="text-xs text-muted-foreground">{{ f.i18n.t('admin.permissions.catalog.resetHint') }}</p>
+        <div
+          data-slot="editor-texto-capacidad"
+          class="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)]"
+        >
+          <dl class="grid min-w-0 content-start gap-2 rounded-lg border border-border bg-muted/40 p-3 text-sm">
+            <dt class="text-xs text-muted-foreground">{{ f.i18n.t('admin.permissions.catalog.codeLabel') }}</dt>
+            <dd>
+              <code class="font-mono text-xs [overflow-wrap:anywhere]">{{ permiso.code }}</code>
+            </dd>
+            <dt class="text-xs text-muted-foreground">{{ f.i18n.t('admin.permissions.catalog.actionLabel') }}</dt>
+            <dd>{{ f.labels.action(permiso) }}</dd>
+            <dt class="text-xs text-muted-foreground">{{ f.i18n.t('admin.permissions.catalog.nameLabel') }}</dt>
+            <dd data-slot="texto-capacidad-actual" class="whitespace-pre-wrap [overflow-wrap:anywhere]">
+              {{ permiso.description }}
+            </dd>
+          </dl>
+          <div class="flex min-w-0 flex-col gap-3">
+            <label class="flex flex-col gap-1.5 text-sm font-medium">
+              {{ f.i18n.t('admin.permissions.catalog.nameLabel') }}
+              <textarea
+                hlmTextarea
+                rows="4"
+                class="w-full"
+                [ngModel]="f.borradores()[permiso.code] ?? permiso.description"
+                (ngModelChange)="f.escribir(permiso.code, $event)"
+              ></textarea>
+            </label>
+            <p class="text-xs text-muted-foreground">{{ f.i18n.t('admin.permissions.catalog.resetHint') }}</p>
+          </div>
+        </div>
       }
       <div sheetFooter class="flex w-full flex-wrap gap-2 sm:w-auto">
         @if (f.editando(); as permiso) {

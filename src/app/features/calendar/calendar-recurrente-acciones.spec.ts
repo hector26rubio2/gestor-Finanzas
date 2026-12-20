@@ -117,9 +117,28 @@ describe('calendario, materializar una ocurrencia', () => {
 
     const post = transport.peticiones.find((p) => p.method === 'POST' && p.path.endsWith('/materializations'));
     expect(post?.body).toMatchObject({ occurrence: '2026-12-05' });
+    expect(post?.body).not.toHaveProperty('occurredOn');
     expect((post?.body as { idempotencyKey: string }).idempotencyKey).toBeTruthy();
     expect(rutas(transport)).toContain('GET /api/v1/calendar/projected');
     expect(store.toast.texto()).not.toBe('');
+  });
+
+  it('envía la fecha explícita sin sustituir la fecha contable', async () => {
+    const { component, transport } = await cargado(
+      montar((t) => t.responder('POST /api/v1/recurrences/rec-1/materializations', { body: {} })),
+    );
+
+    await expect(component.fachada.materialize(OCURRENCIA, '2026-12-04')).resolves.toBe(true);
+
+    const post = transport.peticiones.find((p) => p.method === 'POST' && p.path.endsWith('/materializations'));
+    expect(post?.body).toMatchObject({ occurrence: '2026-12-05', occurredOn: '2026-12-04' });
+  });
+
+  it('rechaza una fecha inválida sin enviar una confirmación', async () => {
+    const { component, transport } = await cargado(montar((t) => t));
+
+    await expect(component.fachada.materialize(OCURRENCIA, '2026-02-30')).resolves.toBe(false);
+    expect(transport.peticiones).toHaveLength(0);
   });
 
   it('cada confirmación usa su propia clave de idempotencia', async () => {

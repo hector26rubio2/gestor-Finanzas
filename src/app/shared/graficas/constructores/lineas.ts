@@ -12,7 +12,11 @@ import {
   zoomDeTiempo,
 } from '@shared/graficas/estilo';
 
+import { lineaConTendencia } from './tendencia-lineal';
+
 export function linea(pedido: Pedido, area: boolean): ChartOption {
+  if (!area && pedido.config.variant === 'trend' && dimensionDe(pedido.config, 'date') === 'date')
+    return lineaConTendencia(pedido);
   const { config, movs, entorno } = pedido;
   const { palette } = entorno;
   const formato = formatoDe(pedido);
@@ -78,7 +82,7 @@ export function linea(pedido: Pedido, area: boolean): ChartOption {
   };
 }
 
-export function areasApiladas(pedido: Pedido, porcentaje: boolean): ChartOption {
+export function areasApiladas(pedido: Pedido, porcentaje: boolean, apilar = true): ChartOption {
   const { config, movs, entorno } = pedido;
   const { palette } = entorno;
   const formato = formatoDe(pedido);
@@ -88,7 +92,8 @@ export function areasApiladas(pedido: Pedido, porcentaje: boolean): ChartOption 
     dimension2De(config, 'category'),
     medidaDe(config),
     entorno.ctx,
-    limiteDe(config, 60),
+    limiteDe(config, apilar ? 60 : 8),
+    apilar ? undefined : limiteDe(config, 8),
   );
   const totales = categories.map((_, i) => series.reduce((s, serie) => s + serie.data[i], 0) || 1);
   const paleta = colores(palette);
@@ -103,15 +108,16 @@ export function areasApiladas(pedido: Pedido, porcentaje: boolean): ChartOption 
       valueFormatter: (v: unknown) => (porcentaje ? `${Number(v).toFixed(1)}%` : formato(Number(v))),
     },
     dataZoom: zoomDeTiempo(palette, categories.length),
-    toolbox: herramientas(palette, entorno.titulo, ['line', 'bar', 'stack']),
+    toolbox: herramientas(palette, entorno.titulo, apilar ? ['line', 'bar', 'stack'] : ['line', 'bar']),
     series: series.map((serie, i) => ({
       name: serie.name,
       type: 'line' as const,
-      stack: 'total',
-      smooth: (config.variant ?? 'smooth') === 'smooth' ? 0.3 : false,
-      showSymbol: false,
-      lineStyle: { width: 1.4 },
-      areaStyle: { color: degradado(paleta[i % paleta.length], 0.55, 0.12) },
+      stack: apilar ? 'total' : undefined,
+      smooth: (config.variant ?? (apilar ? 'smooth' : 'straight')) === 'smooth' ? 0.3 : false,
+      showSymbol: !apilar && config.variant === 'points',
+      step: !apilar && config.variant === 'step' ? 'middle' : undefined,
+      lineStyle: { width: apilar ? 1.4 : 2.4 },
+      areaStyle: apilar ? { color: degradado(paleta[i % paleta.length], 0.55, 0.12) } : undefined,
       emphasis: { focus: 'series' as const },
       data: porcentaje ? serie.data.map((v, idx) => Math.round((v / totales[idx]) * 1000) / 10) : [...serie.data],
     })),

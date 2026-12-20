@@ -1,0 +1,427 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.lectura-financiera {
+  --flujo-entrada: var(--success);
+  --flujo-salida: var(--danger);
+  display: grid;
+  gap: 0.65rem;
+}
+
+.periodo {
+  justify-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--surface);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  display: block;
+  min-inline-size: 0;
+  padding: 0;
+  background: var(--surface);
+}
+
+summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+summary::after {
+  content: '';
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  margin-inline: 0.15rem;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+
+details[open] > summary::after {
+  transform: rotate(45deg);
+}
+
+.titulo-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+}
+
+.titulo-card::after {
+  flex: 0 0 0.55rem;
+}
+
+.panel[open] > .titulo-card {
+  border-block-end: 1px solid var(--line);
+}
+
+.contenido-card {
+  container: lectura-flujos / inline-size;
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.55rem 0.75rem 0.65rem;
+}
+
+h3,
+h4,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+h3 {
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 690;
+}
+
+h4::before,
+.metrica:not(.neta) dt::before {
+  content: '';
+  display: inline-block;
+  flex: 0 0 auto;
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-radius: 999px;
+  background: var(--color-acento, var(--accent));
+}
+
+.guia,
+.estado,
+dt,
+li time {
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.guia {
+  text-wrap: pretty;
+}
+
+.estado {
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.5rem;
+  background: var(--panel);
+}
+
+.grupos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.grupo {
+  display: grid;
+  align-content: start;
+  min-inline-size: 0;
+  gap: 0.5rem;
+  padding: 0.55rem;
+  border: 1px solid var(--control-line);
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--color-acento, var(--accent)) 5%, var(--surface));
+}
+
+.grupo-resultado {
+  --color-acento: var(--accent);
+}
+
+.grupo-caja {
+  --color-acento: var(--flujo-entrada);
+}
+
+.grupo-deuda {
+  --color-acento: var(--warning);
+}
+
+.grupo-inversion {
+  --color-acento: var(--accent);
+}
+
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.metrica {
+  display: grid;
+  gap: 0.2rem;
+  align-content: start;
+  padding: 0.3rem 0.42rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--surface);
+}
+
+.metrica dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem;
+  overflow-wrap: anywhere;
+}
+
+.metrica.positiva {
+  --color-acento: var(--flujo-entrada);
+}
+
+.metrica.negativa {
+  --color-acento: var(--flujo-salida);
+}
+
+.metrica.neta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 0.55rem;
+  grid-column: 1 / -1;
+  border-color: var(--control-line);
+  background: color-mix(in srgb, var(--color-acento) 9%, var(--surface));
+}
+
+.metrica.neto-negativo {
+  --color-acento: var(--flujo-salida);
+}
+
+dd,
+b,
+li strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+dd {
+  font-size: clamp(0.85rem, 0.78rem + 0.13vw, 0.94rem);
+  line-height: 1.25;
+}
+
+.neta dd {
+  font-size: clamp(0.94rem, 0.85rem + 0.17vw, 1.02rem);
+}
+
+.balance-bar {
+  overflow: hidden;
+  block-size: 0.4rem;
+  border-radius: 999px;
+  background: var(--flujo-salida);
+}
+
+.balance-bar span {
+  display: block;
+  block-size: 100%;
+  background: var(--flujo-entrada);
+}
+
+.presupuesto {
+  min-inline-size: 0;
+  border: 1px solid var(--control-line);
+  border-radius: 0.65rem;
+  background: var(--panel);
+}
+
+.presupuesto-encabezado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+}
+
+.presupuesto-encabezado::after {
+  grid-area: 1 / 2;
+}
+
+.presupuesto-nombre {
+  grid-area: 1 / 1;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+progress {
+  grid-area: 2 / 1 / auto / -1;
+  inline-size: 100%;
+  block-size: 0.4rem;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--accent);
+}
+
+.excedido progress {
+  color: var(--flujo-salida);
+}
+
+progress::-webkit-progress-bar {
+  border-radius: inherit;
+  background: var(--line);
+}
+
+progress::-webkit-progress-value {
+  border-radius: inherit;
+  background: currentColor;
+}
+
+progress::-moz-progress-bar {
+  border-radius: inherit;
+  background: currentColor;
+}
+
+.presupuesto-cifras {
+  grid-area: 3 / 1 / auto / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+}
+
+.chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.3rem;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  color: var(--muted);
+  background: var(--surface);
+  font-size: 0.78rem;
+}
+
+.excedido .chip-restante {
+  border-color: color-mix(in srgb, var(--flujo-salida) 40%, var(--line));
+  background: color-mix(in srgb, var(--flujo-salida) 9%, var(--surface));
+}
+
+.presupuesto-detalle {
+  padding: 0.45rem 0.65rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.lista-detalle {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 0.65rem;
+  padding: 0.45rem 0;
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+li + li {
+  border-block-start: 1px solid var(--line);
+}
+
+li span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+button {
+  justify-self: start;
+}
+
+/* Los importes y rótulos son indivisibles: se reorganizan las métricas, no su contenido. */
+.metrica {
+  box-sizing: border-box;
+  flex: 1 0 max-content;
+  max-inline-size: 100%;
+}
+
+.metrica dt {
+  white-space: nowrap;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.metrica dt::before {
+  align-self: center;
+}
+
+dd,
+.chip b {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.metrica.neta {
+  flex: 1 0 100%;
+  flex-wrap: nowrap;
+}
+
+@container lectura-flujos (min-width: 34rem) {
+  .grupos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container lectura-flujos (min-width: 74rem) {
+  .grupos:has(.grupo:nth-child(4)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.titulo-card:has(.resumen-presupuestal) {
+  flex-wrap: wrap;
+}
+.resumen-presupuestal {
+  display: inline-flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: 0.3rem;
+  row-gap: 0.2rem;
+  margin-inline-start: auto;
+  margin-inline-end: 0.5rem;
+  font-size: 0.72rem;
+}
+.resumen-presupuestal .chip {
+  white-space: nowrap;
+}
+.resumen-presupuestal .chip-excedido {
+  outline: 1px solid var(--danger);
+}

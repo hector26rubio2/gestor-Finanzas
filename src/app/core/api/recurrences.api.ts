@@ -77,7 +77,7 @@ export class RecurrencesApi {
 
   materializeRecurrence(
     id: string,
-    request: { occurrence: string; amount?: ApiMoney | null; idempotencyKey?: string | null },
+    request: { occurrence: string; amount?: ApiMoney | null; idempotencyKey?: string | null; occurredOn?: string },
   ) {
     return this.transport.request<ApiMaterialization>({
       method: 'POST',

@@ -2,6 +2,9 @@ import type { Provider } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { P } from '@core/modelo';
+import { type ApiCategory, BudgetsApi } from '@core/api';
+import { of } from 'rxjs';
+import { BudgetsStore } from '@features/budgets/budgets.store';
 import { pruebaRender } from '@testing/prueba-render';
 import { datosDe } from '@testing/datos-de-prueba';
 import { sesionDe } from '@testing/sesion-de-prueba';
@@ -11,7 +14,11 @@ import { pantallaDe } from '@testing/pantalla-de-prueba';
 
 async function montar() {
   const resultado = pruebaRender(PreferencesTabComponent, {
-    providers: [provideRouter([]) as unknown as Provider, pantallaDe('expandido')],
+    providers: [
+      provideRouter([]) as unknown as Provider,
+      pantallaDe('expandido'),
+      { provide: BudgetsApi, useValue: { budgets: () => of([]) } },
+    ],
     session: sesionDe().conCapacidad(P.preferencias.editar, P.preferencias.tema.editar, P.cuentas.categorias.listar),
     data: datosDe(),
   });
@@ -83,13 +90,44 @@ describe('Preferencias: apariencia', () => {
 });
 
 describe('Preferencias: categorías', () => {
-  it('son una lista plana con separadores y acciones de 44 px en móvil', async () => {
-    const { fixture, component, cambios } = await montar();
+  it('pagina ingresos y gastos por separado y conserva la vista de solo lectura', async () => {
+    const { fixture, component, store, cambios, estable } = await montar();
+    const categorias: ApiCategory[] = ([1, 2] as const).flatMap((type) =>
+      Array.from({ length: 7 }, (_, index) => ({
+        id: `${type}-${index}`,
+        name: `${type === 1 ? 'Ingreso' : 'Gasto'} ${index + 1}`,
+        type,
+        color: '#345678',
+        icon: 'tag',
+        parent: null,
+        isActive: true,
+        createdAt: '2026-01-01T00:00:00Z',
+      })),
+    );
+    store.categories.set(categorias);
     component.seccion.set('categories');
     cambios();
-    const lista = raizDe(fixture).querySelector('[data-slot=lista-categorias]')!;
+    await estable();
+    fixture.debugElement.injector.get(BudgetsStore).estado.set('listo');
+    cambios();
+    const tablas = Array.from(raizDe(fixture).querySelectorAll('fin-tabla-paginada-de-categorias'));
+    const tabla = (titulo: string) =>
+      tablas.find((elemento) => elemento.querySelector('caption')?.textContent?.trim() === titulo)!;
+    const ingresos = tabla('Ingresos');
+    const gastos = tabla('Gastos');
+    expect(ingresos.querySelectorAll('tbody tr')).toHaveLength(6);
+    expect(gastos.querySelectorAll('tbody tr')).toHaveLength(6);
+    expect(raizDe(fixture).querySelector('[aria-label^="Editar la categoría"]')).toBeNull();
+    (gastos.querySelector('[aria-label="Página siguiente"]') as HTMLButtonElement).click();
+    cambios();
+    expect(gastos.querySelectorAll('tbody tr')).toHaveLength(1);
+    expect(gastos.querySelector('tbody')?.textContent).toContain('Gasto 7');
+    expect(ingresos.querySelectorAll('tbody tr')).toHaveLength(6);
+    expect(ingresos.querySelector('tbody')?.textContent).toContain('Ingreso 1');
 
-    expect(lista.className).toContain('divide-y');
-    expect(lista.querySelector('li')!.className).not.toContain('border');
+    store.categories.set(categorias.filter(({ name }) => name !== 'Gasto 7'));
+    cambios();
+    expect(gastos.querySelectorAll('tbody tr')).toHaveLength(6);
+    expect(gastos.querySelector('tbody')?.textContent).toContain('Gasto 1');
   });
 });

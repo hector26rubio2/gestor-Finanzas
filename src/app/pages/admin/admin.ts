@@ -5,7 +5,7 @@ import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { Pantalla } from '@ui/pantalla';
 import { AdminFachada } from './admin.fachada';
-import { ADMIN_TAB_IDS } from './admin-tabs';
+import { ADMIN_TABS } from './admin-tabs';
 import { AdminStore } from './admin.store';
 import { ADMIN_STORE_PROVIDERS } from './admin.providers';
 import { AdminEscritorioComponent } from './vistas/escritorio/admin-escritorio/admin-escritorio';
@@ -68,10 +68,16 @@ export class AdminComponent implements OnInit {
   protected readonly i18n = inject(I18nService);
 
   constructor() {
-    sincronizarConLaUrl('tab', this.store.tab, 'summary', (value) => ADMIN_TAB_IDS.includes(value));
+    sincronizarConLaUrl('tab', this.store.tab, 'summary', (value) =>
+      ADMIN_TABS.some((tab) => tab.id === value && this.fachada.permite(tab.capability)),
+    );
     effect(() => {
       const organizationId = this.fachada.organizacionActual()?.id;
       const tab = this.store.tab();
+      if (tab !== 'summary' && !this.fachada.secciones().some((seccion) => seccion.id === tab)) {
+        this.store.tab.set('summary');
+        return;
+      }
       if (organizationId)
         untracked(() => {
           if (tab === 'roles') void this.store.cargarRoles(this.store.rolesPage());

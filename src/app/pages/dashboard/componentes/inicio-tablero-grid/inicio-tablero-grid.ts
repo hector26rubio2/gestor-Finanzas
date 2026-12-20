@@ -1,5 +1,5 @@
 import { CdkDropList } from '@angular/cdk/drag-drop';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { P } from '@core/modelo';
 import { SkeletonComponent } from '@ui/skeleton';
 import { DashboardFachada } from '../../dashboard.fachada';
@@ -26,9 +26,9 @@ import { InicioWidgetCuerpoComponent } from '../inicio-widget-cuerpo/inicio-widg
       cdkDropList
       cdkDropListOrientation="mixed"
       class="grid min-w-0 grid-cols-12 auto-rows-[10px] gap-x-5 [grid-auto-flow:row_dense]"
-      (cdkDropListDropped)="f.layout.dropWidget($event.previousIndex, $event.currentIndex)"
+      (cdkDropListDropped)="f.layout.reordenarWidgetsVisibles(idsVisibles(), $event.previousIndex, $event.currentIndex)"
     >
-      @for (item of f.layout.widgetFlow(); track item.id) {
+      @for (item of itemsVisibles(); track item.id) {
         @if (f.widgetById(item.id); as widget) {
           <fin-flow-item
             [item]="item"
@@ -36,7 +36,7 @@ import { InicioWidgetCuerpoComponent } from '../inicio-widget-cuerpo/inicio-widg
             [minCols]="f.widgetMinCols"
             [columnasMinimasEnPantallaMedia]="12"
             (resized)="f.layout.resizeWidget(item.id, $event)"
-            (moved)="f.layout.moveWidget(item.id, $event)"
+            (moved)="mover(item.id, $event)"
           >
             <fin-widget-card [fill]="true" [kicker]="widget.kicker" [title]="widget.title">
               @if (widget.type === 'categories' && !f.customizing()) {
@@ -62,4 +62,13 @@ import { InicioWidgetCuerpoComponent } from '../inicio-widget-cuerpo/inicio-widg
 export class InicioTableroGridComponent {
   readonly f = inject(DashboardFachada);
   readonly P = P;
+  protected readonly itemsVisibles = computed(() =>
+    this.f.layout.widgetFlow().filter((item) => !!this.f.widgetById(item.id)),
+  );
+  protected readonly idsVisibles = computed(() => this.itemsVisibles().map((item) => item.id));
+  protected mover(id: string, delta: number): void {
+    const ids = this.idsVisibles();
+    const destino = ids[ids.indexOf(id) + delta];
+    if (destino) this.f.layout.intercambiarWidgets(id, destino);
+  }
 }

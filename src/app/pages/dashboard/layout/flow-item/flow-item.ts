@@ -33,10 +33,11 @@ const COLUMNAS_MINIMAS_EN_PANTALLA_MEDIA = 6;
   templateUrl: './flow-item.html',
   host: {
     class:
-      'relative block min-w-0 pb-5 [grid-row:span_var(--rows)] col-span-12 max-[599.98px]:h-[22rem] max-[599.98px]:pb-0 min-[600px]:[grid-column:span_var(--cols-medio)] min-[1200px]:[grid-column:span_var(--cols)]',
+      'relative block min-w-0 pb-[var(--espacio-vertical)] [grid-row:span_var(--rows)] col-span-12 max-[599.98px]:h-[22rem] max-[599.98px]:pb-0 min-[600px]:[grid-column:span_var(--cols-medio)] min-[1200px]:[grid-column:span_var(--cols)]',
     '[style.--cols]': 'item().cols',
     '[style.--cols-medio]': 'columnasEnPantallaMedia()',
     '[style.--rows]': 'rows()',
+    '[style.--espacio-vertical]': 'espacioVertical() + "px"',
     '[attr.data-flow-id]': 'item().id',
   },
 })
@@ -49,11 +50,12 @@ export class FlowItemComponent {
   readonly item = input.required<FlowItem>();
   readonly editable = input(false);
   readonly minCols = input(2);
+  readonly espacioVertical = input(GRID_GAP);
   readonly columnasMinimasEnPantallaMedia = input(COLUMNAS_MINIMAS_EN_PANTALLA_MEDIA);
   readonly resized = output<FlowResize>();
   readonly moved = output<number>();
 
-  protected readonly rows = computed(() => rowSpan(this.item().height));
+  protected readonly rows = computed(() => rowSpan(this.item().height, this.espacioVertical()));
   protected readonly columnasEnPantallaMedia = computed(() =>
     Math.max(this.item().cols, this.columnasMinimasEnPantallaMedia()),
   );

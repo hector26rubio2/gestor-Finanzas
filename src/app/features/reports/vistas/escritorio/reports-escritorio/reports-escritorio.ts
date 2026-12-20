@@ -9,6 +9,7 @@ import { ReportsFachada } from '../../../reports.fachada';
 import { IndicadoresDeReportesComponent } from '../../../componentes/indicadores-de-reportes/indicadores-de-reportes';
 import { PestanasDeReportesComponent } from '../../../componentes/pestanas-de-reportes/pestanas-de-reportes';
 import { ReporteComponent } from '../../../componentes/reporte/reporte';
+import { CreadorDeInformeComponent } from '../../../componentes/creador-de-informe/creador-de-informe';
 import { SeccionExploradorComponent } from '../../../componentes/seccion-explorador/seccion-explorador';
 
 @Component({
@@ -23,6 +24,7 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
     PestanasDeReportesComponent,
     ReporteComponent,
     SeccionExploradorComponent,
+    CreadorDeInformeComponent,
   ],
   template: `
     <div
@@ -56,7 +58,15 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
         </div>
       }
     </div>
-    <div class="relative grid min-h-0 flex-1 content-start gap-4 overflow-y-auto" data-slot="lienzo-de-reportes">
+    <div
+      class="relative min-h-0 flex-1 gap-4"
+      [class]="
+        f.seccion() === 'builder' && f.puedeCrearInforme()
+          ? 'flex flex-col overflow-hidden'
+          : 'grid content-start overflow-y-auto'
+      "
+      data-slot="lienzo-de-reportes"
+    >
       @if (f.seccion() === 'summary') {
         @if (f.errorDeCarga()) {
           <fin-error-de-reporte (reintentar)="f.reintentar()" />
@@ -81,6 +91,8 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
             }
           </div>
         }
+      } @else if (f.seccion() === 'builder' && f.puedeCrearInforme()) {
+        <fin-creador-de-informe data-slot="seccion-crear-informe" class="block min-h-0 min-w-0 flex-1 overflow-auto" />
       } @else {
         <fin-seccion-explorador />
       }

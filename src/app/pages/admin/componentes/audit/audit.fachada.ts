@@ -25,8 +25,14 @@ export class AuditFachada {
   readonly size = this.auditoria.size;
   readonly traza = this.auditoria.traza;
 
-  abrirTraza(event: ApiAuditEvent): void {
-    if (event.organizationId) void this.auditoria.abrirTraza(event.traceId, event.organizationId);
+  nombreOrganizacion(id: string): string {
+    return this.store.organizations().find((org) => org.id === id)?.name ?? id;
+  }
+
+  abrirTraza(event: ApiAuditEvent, enLinea = false): void {
+    if (!event.organizationId || !event.traceId?.trim()) return;
+    if (enLinea) this.selected.set(event);
+    void this.auditoria.abrirTraza(event.traceId, event.organizationId);
   }
 
   cerrarTraza(): void {
@@ -47,15 +53,27 @@ export class AuditFachada {
   readonly from = signal('');
   readonly to = signal('');
   readonly selected = signal<ApiAuditEvent | null>(null);
+  readonly seleccionEnLinea = computed(() => this.events().find((event) => event.id === this.selected()?.id) ?? null);
   readonly hojaDeFiltros = signal(false);
 
   readonly activeFilters = computed(
     () =>
-      [this.action(), this.entityType(), this.actor(), this.affected(), this.from(), this.to()].filter(Boolean).length,
+      [this.action(), this.entityType(), this.actor(), this.affected(), this.from(), this.to(), this.traceId()].filter(
+        Boolean,
+      ).length,
   );
 
   readonly hasFilters = computed(
-    () => !!(this.action() || this.entityType() || this.actor() || this.affected() || this.from() || this.to()),
+    () =>
+      !!(
+        this.action() ||
+        this.entityType() ||
+        this.actor() ||
+        this.affected() ||
+        this.from() ||
+        this.to() ||
+        this.traceId()
+      ),
   );
 
   readonly filasMovil = computed<readonly FilaMovilAdmin[]>(() =>
@@ -163,6 +181,17 @@ export class AuditFachada {
 
   changes(event: ApiAuditEvent): string {
     return prettyJson(event.changesJson);
+  }
+
+  seleccionarEnTabla(event: ApiAuditEvent, enLinea: boolean): void {
+    const traza = enLinea ? this.traza() : null;
+    if (traza && (traza.id !== event.traceId || traza.org !== event.organizationId)) this.cerrarTraza();
+    this.selected.set(event);
+  }
+
+  cerrarDetalle(): void {
+    this.selected.set(null);
+    this.cerrarTraza();
   }
 
   private filter(): ApiAuditFilter {

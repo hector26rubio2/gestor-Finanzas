@@ -5,6 +5,8 @@ import { PRESETS_DE_PERIODO, type PresetDePeriodo, rangoDePreset } from './perio
 
 export interface ReporteNormalizado {
   readonly preset: PresetDePeriodo;
+  readonly ancla: string;
+  readonly busqueda: string;
   readonly desde: string;
   readonly hasta: string;
   readonly cuenta: string;
@@ -56,6 +58,8 @@ export function normalizarReporte(json: string | null, hoy: string): ResultadoDe
     reconocido: true,
     reporte: {
       preset,
+      ancla: esFecha(guardado['ancla']) ? guardado['ancla'] : hoy,
+      busqueda: esTexto(guardado['busqueda'], '').slice(0, 200),
       desde: desde <= hasta ? desde : hasta,
       hasta: desde <= hasta ? hasta : desde,
       cuenta: esTexto(guardado['cuenta'], 'all'),

@@ -65,3 +65,12 @@
 .driver-popover.fin-tour {
   pointer-events: auto;
 }
+
+/* Let the highlighted control's open menu sit above the tour until it is closed. */
+.driver-active.fin-tour-desplegable .driver-popover.fin-tour {
+  visibility: hidden;
+}
+
+.driver-active.fin-tour-desplegable .driver-overlay path {
+  pointer-events: none !important;
+}

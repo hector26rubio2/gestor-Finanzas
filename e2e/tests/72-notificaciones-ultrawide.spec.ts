@@ -1,0 +1,68 @@
+import { apiUrl } from '../support/entorno';
+import { expect, test, type Page } from '../support/fixtures';
+import { generarNotificacionDeRoles } from '../support/notificaciones';
+
+type Aviso = { id: string; readAt: string | null };
+const api = '/api/v1/notifications';
+
+async function avisos(page: Page): Promise<Aviso[]> {
+  const respuesta = await page.request.get(apiUrl + api);
+  expect(respuesta.ok()).toBe(true);
+  return respuesta.json();
+}
+
+for (const ancho of [2560, 3440]) {
+  test(`Notificaciones Ultrawide ${ancho}: bandeja, foco y persistencia`, async ({ page, vigilancia }, testInfo) => {
+    await page.setViewportSize({ width: ancho, height: 1080 });
+    await generarNotificacionDeRoles(page);
+    const aviso = (await avisos(page)).find((n) => n.readAt === null);
+    expect(aviso).toBeDefined();
+
+    await page.goto('/dashboard');
+    await page.getByRole('link', { name: 'Notificaciones' }).first().click();
+    await expect(page).toHaveURL(/\/notifications/);
+    const panel = page.locator('[data-slot="notificaciones-ultra"]');
+    const detalle = panel.locator('[data-slot="lectura-persistente"]');
+    await expect(panel.locator('[data-slot="categorias-laterales"]')).toBeVisible();
+    await expect(panel.locator('[data-slot="bandeja-de-avisos"]')).toBeVisible();
+    await expect(detalle).toBeVisible();
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    const marcar = detalle.getByRole('button', { name: /^Marcar como leída:/ });
+    await expect(marcar).toBeVisible();
+    await panel.screenshot({ path: testInfo.outputPath(`bandeja-${ancho}.png`) });
+
+    if (ancho === 2560) {
+      const ruta = `${apiUrl}${api}/${aviso!.id}/read`;
+      await page.route(
+        ruta,
+        (intercepcion) =>
+          intercepcion.fulfill({ status: 422, json: { title: 'Aviso de prueba temporalmente no disponible' } }),
+        { times: 1 },
+      );
+      const errorEsperado = page.waitForResponse((r) => r.url() === ruta && r.status() === 422);
+      await marcar.focus();
+      await page.keyboard.press('Enter');
+      await errorEsperado;
+      await expect(marcar).toBeEnabled();
+      await expect(marcar).toBeFocused();
+      expect((await avisos(page)).find((n) => n.id === aviso!.id)?.readAt).toBeNull();
+      vigilancia.aceptarErroresEsperados();
+    }
+
+    const cambio = page.waitForResponse((r) => r.url().endsWith(`${api}/${aviso!.id}/read`) && r.ok());
+    await marcar.focus();
+    await page.keyboard.press('Enter');
+    await cambio;
+    await expect.poll(async () => (await avisos(page)).find((n) => n.id === aviso!.id)?.readAt).not.toBeNull();
+    await expect
+      .poll(() => page.evaluate(() => Boolean(document.activeElement?.closest('[data-slot="notificaciones-ultra"]'))))
+      .toBe(true);
+
+    await page.reload();
+    await expect(panel).toBeVisible();
+    const consulta = await avisos(page);
+    const cantidadSinLeer = consulta.filter((n) => n.readAt === null).length;
+    const filtro = panel.locator('[data-slot="opcion-de-estado"][aria-checked="true"]');
+    await expect(filtro).toContainText(String(cantidadSinLeer));
+  });
+}

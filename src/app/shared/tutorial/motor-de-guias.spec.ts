@@ -56,6 +56,15 @@ describe('motor de guías', () => {
     expect(registro).toEqual(['navegar:movements']);
   });
 
+  it('abre directamente la vista de la primera indicacion sin navegar dos veces', async () => {
+    const { entorno } = entornoDePrueba(new Set(['[data-tour="personalizar"]']), { seccionActual: () => 'settings' });
+    const pasoInicial = paso('personalizar', {
+      antes: { tipo: 'navegar', ruta: 'dashboard', params: { vista: 'tablero' } },
+    });
+    expect(await crearSesionDeGuia(guia([pasoInicial], 'dashboard'), entorno, TIEMPOS).primero()).toBe(0);
+    expect(entorno.navegar).toHaveBeenCalledExactlyOnceWith('dashboard', { vista: 'tablero' });
+  });
+
   it('espera a que el selector aparezca tras la acción', async () => {
     const presentes = new Set<string>();
     const esperar = vi.fn(async (selector: string) => {
@@ -102,6 +111,16 @@ describe('motor de guías', () => {
     const { entorno } = entornoDePrueba(new Set(['[data-tour="a"]']), { esperar });
     await crearSesionDeGuia(guia([paso('a', { esperar: false })]), entorno, TIEMPOS).primero();
     expect(esperar).not.toHaveBeenCalled();
+  });
+
+  it('explica un control visible aunque no necesite abrir un panel opcional', async () => {
+    const { entorno } = entornoDePrueba(new Set(['[data-tour="a"]']), { clic: vi.fn(async () => false) });
+    const sesion = crearSesionDeGuia(
+      guia([paso('a', { antes: { tipo: 'clic', selector: '#panel-plegado', opcional: true } })]),
+      entorno,
+      TIEMPOS,
+    );
+    expect(await sesion.primero()).toBe(0);
   });
 
   it('no repite un clic reversible que ya está activo', async () => {

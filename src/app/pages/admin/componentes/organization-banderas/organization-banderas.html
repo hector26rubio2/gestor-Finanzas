@@ -1,14 +1,23 @@
-<div class="flex flex-col gap-0.5">
+<div class="flex shrink-0 flex-col gap-0.5">
   <h3 class="text-sm font-semibold">{{ f.i18n.t('admin.organizations.flags.title') }}</h3>
   <p class="line-clamp-2 text-xs text-muted-foreground">{{ f.i18n.t('admin.organizations.flags.hint') }}</p>
 </div>
-@for (flag of f.flags(); track flag.key) {
-<app-admin-fila-interruptor
-  [label]="f.labels.feature(flag.key)"
-  [description]="flag.key + ' · ' + f.i18n.t('admin.organizations.flags.source.' + flag.source)"
-  [checked]="f.flagValue(flag.key, org().id, null)"
-  [changed]="f.flagChanged(flag.key, org().id, null)"
-  [disabled]="!f.puedeEditarBanderas()"
-  (toggled)="f.setFlag(flag.key, org().id, null, $event)"
-/>
-}
+<div
+  data-slot="funciones-de-organizacion"
+  class="flex min-w-0 flex-col gap-2"
+  [class]="acotado() ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring' : ''"
+  [attr.tabindex]="acotado() ? 0 : null"
+  [attr.role]="acotado() ? 'region' : null"
+  [attr.aria-label]="acotado() ? f.i18n.t('table.scrollRegion', { label: f.i18n.t('admin.organizations.flags.title') }) : null"
+>
+  @for (flag of f.flags(); track flag.key) {
+  <app-admin-fila-interruptor
+    [label]="f.labels.feature(flag.key)"
+    [description]="flag.key + ' · ' + f.i18n.t('admin.organizations.flags.source.' + flag.source)"
+    [checked]="f.flagValue(flag.key, org().id, null)"
+    [changed]="f.flagChanged(flag.key, org().id, null)"
+    [disabled]="!f.puedeEditarBanderas()"
+    (toggled)="f.setFlag(flag.key, org().id, null, $event)"
+  />
+  }
+</div>

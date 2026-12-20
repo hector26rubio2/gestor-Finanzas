@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { DataTableComponent, FinTableCellDirective } from '@ui/data-table';
 import { IconComponent } from '@ui/icon';
@@ -13,4 +13,5 @@ import { AuditFachada } from '@pages/admin/componentes/audit/audit.fachada';
 })
 export class AuditTablaComponent {
   readonly f = inject(AuditFachada);
+  readonly enLinea = input(false);
 }

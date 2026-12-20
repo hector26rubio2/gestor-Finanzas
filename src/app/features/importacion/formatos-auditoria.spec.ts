@@ -54,6 +54,19 @@ describe('Carga histórica: tabla de un único tipo', () => {
   });
 });
 
+describe('Portabilidad desde Preferencias', () => {
+  it('diferencia el respaldo de privacidad del lote de Carga histórica', () => {
+    expect(() =>
+      leer('{"format":"finanzas-export","version":1,"user":{},"organizations":[]}', 'movements', {}),
+    ).toThrow('Exportar para Carga histórica');
+    expect(leer('{"schemaVersion":1,"baseCurrency":"COP","movements":[]}', 'accounts', {})).toEqual({
+      schemaVersion: 1,
+      baseCurrency: 'COP',
+      movements: [],
+    });
+  });
+});
+
 describe('Carga JSON: no descarta propiedades repetidas', () => {
   it('rechaza dos montos en el mismo movimiento incluso si una llave está escapada', () => {
     expect(() =>

@@ -26,6 +26,8 @@ export class RoleSheetFachada {
   readonly organizationId = signal('');
   readonly permissions = signal<readonly string[]>([]);
   readonly saving = signal(false);
+  private contexto = '';
+  private readonly permisosGuardados = signal<ReadonlySet<string>>(new Set());
 
   readonly groups = this.permisos.groups;
   readonly organizationOptions = this.store.organizationOptions;
@@ -33,20 +35,24 @@ export class RoleSheetFachada {
   readonly puedeEliminar = computed(() => this.caps.allows(P.administracion.roles.eliminar));
 
   readonly isChecked = (code: string): boolean => this.permissions().includes(code);
-  readonly cambioPermiso = (code: string): boolean =>
-    this.isChecked(code) !== !!this.role()?.permissions.includes(code);
+  readonly cambioPermiso = (code: string): boolean => this.isChecked(code) !== this.permisosGuardados().has(code);
   readonly edicionPermitida = computed(() =>
     this.role() ? this.puedeEditar() : this.caps.allows(P.administracion.roles.crear),
   );
 
   abrir(role: ApiAdminRole | null, creating: boolean): void {
-    this.role.set(role);
-    this.creating.set(creating);
     untracked(() => {
+      const contexto = role ? role.organizationId + ':' + role.id : creating ? 'nuevo' : '';
+      if (this.contexto === contexto) return;
+      this.contexto = contexto;
+      this.role.set(role);
+      this.creating.set(creating);
       this.name.set(role?.name ?? '');
       this.description.set(role?.description ?? '');
       this.organizationId.set(role?.organizationId ?? this.store.organizacionActual()?.id ?? '');
-      this.permissions.set(role?.permissions ?? []);
+      const permisos = new Set(role?.permissions ?? []);
+      this.permisosGuardados.set(permisos);
+      this.permissions.set([...permisos]);
       if (!role && !creating) this.saving.set(false);
     });
   }
@@ -60,12 +66,14 @@ export class RoleSheetFachada {
   }
 
   toggle(code: string): void {
+    if (!this.edicionPermitida()) return;
     this.permissions.update((current) =>
       current.includes(code) ? current.filter((x) => x !== code) : [...current, code],
     );
   }
 
   markGroup(change: BulkChange): void {
+    if (!this.edicionPermitida()) return;
     const codes = change.items.map((permission) => permission.code);
     this.permissions.update((current) => {
       const rest = current.filter((code) => !codes.includes(code));

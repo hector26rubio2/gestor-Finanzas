@@ -8,6 +8,8 @@ import { HlmDropdownMenu, HlmDropdownMenuItem, HlmDropdownMenuTrigger } from '@s
 import { HlmInput } from '@spartan-ng/helm/input';
 import { TARJETA_PLANA } from '@ui/tarjeta-plana';
 import { BudgetsFachada } from './budgets-fachada';
+import { FilaDePresupuesto } from '@shared/presupuestos';
+import { TablaPaginadaDeCategoriasComponent } from '@features/preferences/componentes/seccion-de-categorias/tabla-paginada-de-categorias';
 import { BarraDeAvanceComponent } from '@ui/barra-de-avance';
 import { CategoryIconComponent } from '@ui/category-icon';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
@@ -38,12 +40,19 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
     IconComponent,
     MontoInputDirective,
     ZonaDeCargaComponent,
+    TablaPaginadaDeCategoriasComponent,
   ],
+  host: {
+    '[attr.data-ajuste-ultra]': "ajusteUltrawideDeTabla() && filas().length > 6 ? '' : null",
+  },
   templateUrl: './budgets-panel.html',
   styleUrl: './budgets-panel.css',
 })
 export class BudgetsPanelComponent extends BudgetsFachada {
   readonly acciones = input<TemplateRef<{ $implicit: unknown }> | null>(null);
   readonly plano = input(false);
+  readonly tituloDeTabla = input<string | null>(null);
+  readonly ajusteUltrawideDeTabla = input(false);
+  protected readonly idDeFila = (fila: FilaDePresupuesto) => fila.categoria.id;
   protected readonly tarjetaPlana = TARJETA_PLANA;
 }

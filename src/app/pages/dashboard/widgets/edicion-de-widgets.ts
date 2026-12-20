@@ -2,6 +2,7 @@ import { computed, effect, inject, signal, untracked } from '@angular/core';
 import { CAPABILITIES } from '@core/state';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
+import { permiteTipoDeWidget } from '@shared/graficas/permiso-de-grafica';
 import { DashboardLayoutService, WidgetGuardado } from '@shared/tablero/dashboard-layout.service';
 import { Dimension, GENERIC_TYPES, Measure, Widget, WidgetType } from '@shared/tablero/dashboard.model';
 import { buildWidgetCatalog } from '@pages/dashboard/dominio/dashboard-widget-catalog';
@@ -59,7 +60,11 @@ export class EdicionDeWidgets {
   readonly ocultos = computed(() => this.all().filter((w) => this.hiddenIds().includes(w.id) && this.canSee(w)));
 
   canSee(widget: Widget): boolean {
-    return this.caps.allows(widget.capability ?? P.dashboard.widget.propios);
+    return this.caps.allows(widget.capability ?? P.dashboard.widget.propios) && this.permiteTipo(widget.type);
+  }
+
+  permiteTipo(tipo: string): boolean {
+    return permiteTipoDeWidget(tipo, (permiso) => this.caps.allows(permiso));
   }
 
   hide(id: string): void {
@@ -86,6 +91,7 @@ export class EdicionDeWidgets {
   }
 
   changeType(id: string, type: string): void {
+    if (!this.permiteTipo(type)) return;
     this.editar(id, (item) => {
       const nextType = type as WidgetType;
       return esGenerico(nextType) && !item.dimension
@@ -117,7 +123,7 @@ export class EdicionDeWidgets {
   }
 
   agregar(widget: Widget): void {
-    if (!this.caps.allows(P.dashboard.widget.crear)) return;
+    if (!this.caps.allows(P.dashboard.widget.crear) || !this.permiteTipo(widget.type)) return;
     this.all.update((items) => [...items, widget]);
     this.guardar();
   }

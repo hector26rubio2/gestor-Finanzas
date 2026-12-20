@@ -94,6 +94,7 @@ export interface ApiMovement {
   origin: number;
   description: string | null;
   createdAt: string;
+  recurrenceEvidence?: { readonly scheduledOn: string; readonly occurredOn: string } | null;
   reversalOf: string | null;
   reversedBy: string | null;
   purchaseApr: number | null;

@@ -72,6 +72,7 @@
       />
     </fin-field>
   </div>
+  @if (!e.ultra()) {
   <div class="w-36 flex-none max-[599.98px]:w-full">
     <fin-field [label]="e.i18n.t('dashboard.dimension.flow')">
       <fin-select
@@ -83,6 +84,7 @@
       />
     </fin-field>
   </div>
+  }
   <div class="ms-auto flex flex-wrap items-center gap-2">
     <span class="text-xs text-muted-foreground" role="status">
       @if (e.cargando()) { {{ e.i18n.t('reports.explorer.loading') }} } @else if (!e.errorDeCarga()) { {{
@@ -92,8 +94,10 @@
     <button hlmBtn variant="ghost" size="sm" type="button" (click)="e.restaurar()">
       <fin-icon name="undo" /> {{ e.i18n.t('reports.explorer.reset') }}
     </button>
+    @if (!e.ultra()) { @if (e.puedeAgregarGrafica()) {
     <button data-tour="explorador-agregar" hlmBtn size="sm" type="button" (click)="e.editando.set(null)">
       <fin-icon name="plus" /> {{ e.i18n.t('reports.explorer.addView') }}
     </button>
+    } }
   </div>
 </section>

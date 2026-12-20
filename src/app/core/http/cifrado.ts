@@ -44,9 +44,12 @@ export async function sellar(llave: CryptoKey, texto: string, sutil: SubtleCrypt
   return { iv: aBase64(iv), datos: aBase64(cifrado) };
 }
 
+function abrirBytes(llave: CryptoKey, sobre: Sobre, sutil: SubtleCrypto): Promise<ArrayBuffer> {
+  return sutil.decrypt({ name: 'AES-GCM', iv: deBase64(sobre.iv) }, llave, deBase64(sobre.datos));
+}
+
 export async function abrir(llave: CryptoKey, sobre: Sobre, sutil: SubtleCrypto = crypto.subtle): Promise<unknown> {
-  const plano = await sutil.decrypt({ name: 'AES-GCM', iv: deBase64(sobre.iv) }, llave, deBase64(sobre.datos));
-  const texto = new TextDecoder().decode(plano);
+  const texto = new TextDecoder().decode(await abrirBytes(llave, sobre, sutil));
   return texto ? JSON.parse(texto) : null;
 }
 
@@ -93,5 +96,10 @@ export class CifradoService {
 
   abrir(sobre: Sobre, llave: CryptoKey): Promise<unknown> {
     return abrir(llave, sobre);
+  }
+
+  async abrirArchivoJson(sobre: Sobre, llave: CryptoKey): Promise<Blob> {
+    const bytes = await abrirBytes(llave, sobre, crypto.subtle);
+    return new Blob([bytes], { type: 'application/json' });
   }
 }

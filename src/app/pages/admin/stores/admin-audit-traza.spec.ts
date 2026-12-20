@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { AdministrationApi, ApiAuditEvent, ApiPage } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { AppStore, CAPABILITIES } from '@core/state';
-import { of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AdminAuditStore } from './admin-audit.store';
 
@@ -82,6 +82,59 @@ describe('Audit timeline', () => {
     await store.abrirTraza('request-1', 'org-1');
     expect(store.traza()?.estado).toBe('parcial');
     expect(store.traza()?.eventos.map((e) => e.id)).toEqual(['good']);
+  });
+
+  it('conserva registros validados cuando una página posterior no responde', async () => {
+    const { store, superAdminAudit } = setup();
+    const registros = Array.from({ length: 50 }, (_, i) => evento('n' + i, '2026-12-16T12:00:00Z'));
+    superAdminAudit
+      .mockReturnValueOnce(of(pagina(1, 51, ...registros)))
+      .mockReturnValueOnce(throwError(() => new Error('sin conexión')));
+    await store.abrirTraza('request-1', 'org-1');
+    expect(store.traza()?.estado).toBe('parcial');
+    expect(store.traza()?.eventos).toHaveLength(50);
+  });
+
+  it('informa una traza vacía sin crear eventos artificiales', async () => {
+    const { store, superAdminAudit } = setup();
+    superAdminAudit.mockReturnValueOnce(of(pagina(1, 0)));
+    await store.abrirTraza('request-1', 'org-1');
+    expect(store.traza()).toMatchObject({ estado: 'completa', eventos: [] });
+  });
+
+  it('ordena hitos por la precisión disponible y expone solo un código HTTP permitido', async () => {
+    const { store, superAdminAudit } = setup();
+    const entidad = { entityType: 'request.phase' };
+    superAdminAudit.mockReturnValueOnce(
+      of(
+        pagina(
+          1,
+          3,
+          evento('a', '2026-12-16T12:00:00.123031Z', {
+            ...entidad,
+            action: 'request.phase.completed',
+            changesJson: '{"status":204,"extra":"no mostrar"}',
+          }),
+          evento('z', '2026-12-16T12:00:00.123001Z', {
+            ...entidad,
+            action: 'request.phase.authenticated',
+            changesJson: '{"status":503}',
+          }),
+          evento('x', '2026-12-16T12:00:00.123040Z', {
+            ...entidad,
+            action: 'request.phase.completed',
+            changesJson: '{"status":999}',
+          }),
+        ),
+      ),
+    );
+    await store.abrirTraza('request-1', 'org-1');
+    expect(store.traza()?.eventos.map((e) => [e.id, e.estadoHttp])).toEqual([
+      ['z', undefined],
+      ['a', 204],
+      ['x', undefined],
+    ]);
+    expect(store.traza()?.eventos[1]).not.toHaveProperty('changesJson');
   });
 
   it('ignores an in-flight response after closing the timeline', async () => {

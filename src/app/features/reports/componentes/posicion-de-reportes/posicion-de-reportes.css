@@ -1,0 +1,183 @@
+:host {
+  container-type: inline-size;
+}
+
+.paneles-posicion {
+  display: grid;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+@container (min-width: 52rem) {
+  .paneles-posicion.doble {
+    grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+  }
+}
+
+.tarjeta-posicion {
+  min-width: 0;
+  color: var(--text);
+  background: var(--panel);
+  display: grid;
+  gap: 0.75rem;
+  padding: clamp(0.65rem, 1.35cqi, 1.2rem);
+}
+
+.cifra-posicion {
+  display: grid;
+  gap: 0.25rem;
+  padding: clamp(0.66rem, 1.6cqi, 1.15rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.cifra-posicion dt,
+.aviso-posicion {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.cifra-posicion dd {
+  min-width: 0;
+  color: var(--text);
+  background: var(--panel);
+  overflow-wrap: anywhere;
+  font-size: clamp(1.35rem, 2.7cqi, 1.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tarjetas {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tarjetas caption {
+  text-align: start;
+  padding-block: 0.35rem 0.65rem;
+  font-weight: 600;
+}
+
+.tarjetas :is(td, th) {
+  padding: 0.36rem 0.3rem;
+  border-block-end: 1px solid var(--line);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.tarjetas thead {
+  color: var(--muted);
+}
+
+.tarjetas thead th:first-child,
+.tarjetas tbody th,
+.tarjetas .tabla-vacia {
+  text-align: start;
+}
+
+.tarjetas small {
+  display: block;
+  color: var(--muted);
+}
+
+.pista-uso,
+.pista-magnitud {
+  display: flex;
+  inline-size: 100%;
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.pista-uso {
+  block-size: 0.25rem;
+  margin-block-start: 0.25rem;
+}
+
+.pista-magnitud {
+  block-size: 0.7rem;
+  border: 1px solid var(--line);
+}
+
+.pista-uso > span,
+.pista-magnitud > span {
+  display: block;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.pista-magnitud [data-tipo='inversion'] {
+  background: var(--success);
+}
+
+.pista-magnitud [data-tipo='deuda'] {
+  background: var(--danger);
+}
+
+.magnitudes {
+  display: grid;
+  gap: 0.65rem;
+  padding-block: 0.25rem 0.55rem;
+}
+
+.magnitudes li {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.subtotales-posicion {
+  display: grid;
+  gap: 0.55rem;
+  font-size: 0.875rem;
+}
+
+.subtotales-posicion > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding-block-end: 0.55rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.subtotales-posicion dd {
+  text-align: end;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.contenedor-tarjetas {
+  overflow: auto;
+  max-block-size: min(13.25rem, 32dvh);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.contenedor-tarjetas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tarjetas {
+  min-inline-size: 33rem;
+}
+
+.tarjetas caption {
+  padding-inline: 0.4rem;
+}
+
+.tarjetas thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+
+.tarjetas thead th[scope='colgroup'] {
+  font-size: 0.8rem;
+  text-align: center;
+}

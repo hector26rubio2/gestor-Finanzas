@@ -27,18 +27,14 @@ test.describe.configure({ mode: 'serial' });
 
 test.describe('Reportes: captura y descarga', () => {
   test('CAP-01 la gráfica del explorador se descarga como imagen', async ({ page }) => {
+    await page.setViewportSize({ width: 2560, height: 1080 });
     await ir(page, 'reports?meses=6');
     await page.getByRole('tab', { name: 'Explorador' }).click();
-    const grafica = page.locator('fin-explorador-de-reportes fin-chart').first();
-    await expect(grafica.locator('canvas').first()).toBeVisible();
-    await grafica.scrollIntoViewIfNeeded();
-    const caja = (await grafica.boundingBox())!;
-    const descarga = page.waitForEvent('download');
-    await expect(async () => {
-      await page.mouse.click(caja.x + caja.width - 23, caja.y + 23);
-      await descarga;
-    }).toPass({ timeout: 20_000 });
-    const archivo = await descarga;
+    const tarjeta = page.locator('[data-tipo-de-grafica]').first();
+    await expect(tarjeta.locator('fin-chart canvas').first()).toBeVisible();
+    const boton = tarjeta.locator('[data-slot="explorador-descargar-png"]');
+    await expect(boton).toBeVisible();
+    const [archivo] = await Promise.all([page.waitForEvent('download'), boton.click()]);
     expect(archivo.suggestedFilename()).toMatch(/\.png$/);
     expect(
       readFileSync(await archivo.path())

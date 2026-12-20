@@ -19,20 +19,25 @@ import { AdminFachada } from '../../admin.fachada';
     SummaryTabComponent,
     AdminOverviewComponent,
   ],
-  host: { class: 'flex min-w-0 flex-col gap-4', 'data-slot': 'seccion-de-admin' },
+  host: {
+    class: 'flex min-w-0 flex-col gap-4',
+    'data-slot': 'seccion-de-admin',
+    '[class.h-full]': 'ultrawide()',
+    '[class.min-h-0]': 'ultrawide()',
+  },
   template: `
     @switch (fachada.tab()) {
       @case ('summary') {
-        @if (!movil()) {
+        @if (!movil() && !ultrawide()) {
           <app-admin-overview />
         }
-        <app-admin-summary-tab />
+        <app-admin-summary-tab [ultrawide]="ultrawide()" />
       }
       @case ('roles') {
         <app-admin-roles-tab />
       }
       @case ('organizations') {
-        <app-admin-organizations-tab />
+        <app-admin-organizations-tab [ultrawide]="ultrawide()" />
       }
       @case ('flags') {
         <app-admin-flags-tab />
@@ -49,4 +54,5 @@ import { AdminFachada } from '../../admin.fachada';
 export class SeccionDeAdminComponent {
   protected readonly fachada = inject(AdminFachada);
   readonly movil = input(false);
+  readonly ultrawide = input(false);
 }

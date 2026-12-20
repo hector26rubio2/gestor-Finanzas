@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, linkedSignal, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { P } from '@core/modelo';
 import { claseDeFlujo } from '@core/state';
@@ -7,10 +7,18 @@ import { EmptyStateComponent } from '@ui/empty-state/empty-state';
 import { EncabezadoSeccionComponent } from '@ui/encabezado-seccion';
 import { IconComponent } from '@ui/icon/icon';
 import { CalendarFachada, type EntradaDeAgenda } from '../../calendar.fachada';
+import { ConfirmarRecurrenteComponent } from './confirmar-recurrente';
 
 @Component({
   selector: 'app-obligaciones-de-calendario',
-  imports: [HlmButton, ChipEstadoComponent, EmptyStateComponent, EncabezadoSeccionComponent, IconComponent],
+  imports: [
+    HlmButton,
+    ChipEstadoComponent,
+    EmptyStateComponent,
+    EncabezadoSeccionComponent,
+    IconComponent,
+    ConfirmarRecurrenteComponent,
+  ],
   host: { class: 'block min-w-0' },
   templateUrl: './obligaciones-de-calendario.html',
 })
@@ -27,6 +35,14 @@ export class ObligacionesDeCalendarioComponent {
   readonly tarjeta = input(false);
   readonly plegable = input(false);
   protected readonly abierto = signal(true);
+  protected readonly ocurrenciaAbierta = linkedSignal({
+    source: this.entradas,
+    computation: (): string | null => null,
+  });
+
+  protected alternarOcurrencia(clave: string): void {
+    this.ocurrenciaAbierta.update((actual) => (actual === clave ? null : clave));
+  }
 
   protected claseDeIcono(entrada: EntradaDeAgenda, clasicas: string): string {
     return this.tarjeta() ? this.fachada.presentacionDe(entrada).tono : clasicas;

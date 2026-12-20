@@ -239,6 +239,7 @@
 </fin-seccion-del-plan>
 
 <fin-seccion-del-plan
+  guia="planificacion-abrir-deudas"
   [titulo]="i18n.t('planning.sim.debts')"
   [resumen]="'' + f.deudasDelEscenario().length"
   [plegable]="f.movil() || ultra()"
@@ -248,6 +249,7 @@
 </fin-seccion-del-plan>
 
 <fin-seccion-del-plan
+  guia="planificacion-abrir-eventos"
   [titulo]="i18n.t('planning.sim.events')"
   [resumen]="f.eventos().length ? '' + f.eventos().length : ''"
   [plegable]="f.movil() || ultra()"

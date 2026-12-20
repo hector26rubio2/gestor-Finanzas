@@ -1,32 +1,44 @@
-<section class="flex flex-col gap-4" aria-label="Indicadores filtrados">
+<section #seccion class="@container flex flex-col gap-4" [attr.aria-label]="i18n.t('dashboard.indicators.label')">
+  @if (conCarrusel() && !resizable()) {
+  <fin-carrusel-paginas [ariaLabel]="i18n.t('dashboard.indicators.label')" [flechasLaterales]="true">
+    @for (pagina of paginasDeKpis(); track pagina[0][0].id) {
+    <div finPagina class="grid gap-2">
+      @for (fila of pagina; track $index) {
+      <div class="grid grid-cols-[repeat(24,minmax(0,1fr))] items-start gap-x-3" data-slot="fila-kpis">
+        @for (item of fila; track item.id) { @if (entry(item.id); as entry) {
+        <div
+          class="min-w-0"
+          [attr.data-flow-id]="item.id"
+          [style.grid-column]="'span ' + item.columnas"
+          [style.height.px]="item.height"
+        >
+          <ng-container [ngTemplateOutlet]="tarjeta" [ngTemplateOutletContext]="{ $implicit: entry }" />
+        </div>
+        } }
+      </div>
+      }
+    </div>
+    }
+  </fin-carrusel-paginas>
+  } @else {
   <div
     cdkDropList
     cdkDropListOrientation="mixed"
+    [attr.data-compactar-ultrawide]="compactarUltrawide() || null"
     class="grid grid-cols-12 auto-rows-[10px] gap-x-5 [grid-auto-flow:row_dense] max-[599.98px]:grid-cols-2 max-[599.98px]:auto-rows-auto max-[599.98px]:gap-2 [&>fin-flow-item]:max-[599.98px]:!col-span-1 [&>fin-flow-item]:max-[599.98px]:!h-auto [&>fin-flow-item]:max-[599.98px]:min-h-28 [&>fin-flow-item]:max-[599.98px]:w-auto [&>fin-flow-item]:max-[599.98px]:pb-0"
     (cdkDropListDropped)="dropped($event)"
   >
     @for (item of flow(); track item.id) { @if (entry(item.id); as entry) {
     <fin-flow-item
       [item]="item"
+      [attr.data-dimension-predeterminada]="!tieneAnchoPersonalizado(item) || null"
+      [espacioVertical]="10"
       [editable]="resizable()"
       [minCols]="minCols"
       (resized)="resize.emit({ id: item.id, change: $event })"
       (moved)="move.emit({ id: item.id, direction: $event })"
     >
-      <fin-kpi
-        class="h-full"
-        [label]="entry.card.label"
-        [icon]="entry.card.icon"
-        [tone]="entry.card.tone"
-        [value]="entry.card.value"
-        [hint]="entry.card.hint"
-        [series]="entry.card.series"
-        [delta]="entry.card.delta"
-        [subirEsBueno]="entry.card.subirEsBueno"
-        [progress]="entry.card.progress ?? null"
-        [status]="entry.card.status ?? null"
-        [caption]="entry.card.caption ?? ''"
-      />
+      <ng-container [ngTemplateOutlet]="tarjeta" [ngTemplateOutletContext]="{ $implicit: entry }" />
       @if (resizable()) {
       <div class="absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-md bg-card/90 max-[599.98px]:hidden">
         <fin-kpi-ranges-editor
@@ -62,7 +74,7 @@
     </fin-flow-item>
     } }
   </div>
-  @if (canCreate()) {
+  } @if (canCreate()) {
   <button
     hlmBtn
     variant="outline"
@@ -74,3 +86,23 @@
   </button>
   }
 </section>
+
+<ng-template #tarjeta let-entry>
+  <fin-kpi
+    class="h-full"
+    [label]="entry.card.label"
+    [alineadoInicio]="true"
+    [labelCompacta]="compactarUltrawide() ? etiquetaCompacta(entry.customId) : ''"
+    [comparacionCompacta]="compactarUltrawide() ? i18n.t('dashboard.kpi.compact.previous') : ''"
+    [icon]="entry.card.icon"
+    [tone]="entry.card.tone"
+    [value]="entry.card.value"
+    [hint]="entry.card.hint"
+    [series]="entry.card.series"
+    [delta]="entry.card.delta"
+    [subirEsBueno]="entry.card.subirEsBueno"
+    [progress]="entry.card.progress ?? null"
+    [status]="entry.card.status ?? null"
+    [caption]="entry.card.caption ?? ''"
+  />
+</ng-template>

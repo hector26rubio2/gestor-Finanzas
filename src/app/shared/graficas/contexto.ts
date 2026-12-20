@@ -29,6 +29,8 @@ export function crearContextoDeDatos(
     rango,
     t: (clave, params) => i18n.t(clave, params),
     nombreDeCuenta: (id) => store.account(id)?.name ?? i18n.t('dashboard.account.none'),
+    codigoTipoDeCuenta: (id) => store.account(id)?.type,
+    esTarjeta: (id) => store.account(id)?.type === 'credit',
     tipoDeCuenta: (id) => i18n.t(`form.account.type.${store.account(id)?.type ?? 'other'}`),
     tipoDeMovimiento: (m) => etiquetaDeTipoDeMovimiento(m, i18n),
   };

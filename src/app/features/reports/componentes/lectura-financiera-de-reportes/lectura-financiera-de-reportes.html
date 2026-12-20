@@ -1,0 +1,214 @@
+<div class="lectura-financiera">
+  <p class="periodo" data-slot="periodo-de-flujo">
+    <time [attr.datetime]="f.rangoDelReporte().start">{{ f.rangoDelReporte().start }}</time>
+    <span aria-hidden="true">–</span>
+    <time [attr.datetime]="f.rangoDelReporte().end">{{ f.rangoDelReporte().end }}</time>
+  </p>
+  @if (puedeVerResultadoYCaja() || puedeVerDeuda() || puedeVerInversion()) {
+  <details
+    hlmCard
+    class="panel panel-flujos"
+    [open]="!inicioPlegado()"
+    [attr.name]="inicioPlegado() ? 'reportes-lectura-compacta' : null"
+    [class.plegable]="colapsable()"
+    aria-labelledby="reports-flows-title"
+  >
+    <summary class="titulo-card">
+      <h3 id="reports-flows-title">{{ f.i18n.t('reports.finance.flows.title') }}</h3>
+    </summary>
+    <div class="contenido-card">
+      <p class="guia">{{ f.i18n.t('reports.finance.flows.hint') }}</p>
+      <div class="grupos">
+        @if (puedeVerResultadoYCaja()) {
+        <article class="grupo grupo-resultado">
+          <h4>{{ f.i18n.t('reports.finance.result.title') }}</h4>
+          @if (!f.parcial() && !f.cargando() && !f.errorDeCarga()) {
+          <dl>
+            <div class="metrica positiva">
+              <dt>{{ f.i18n.t('reports.legend.income') }}</dt>
+              <dd>{{ f.dinero(f.reportIncome()) }}</dd>
+            </div>
+            <div class="metrica negativa">
+              <dt>{{ f.i18n.t('reports.finance.consumption') }}</dt>
+              <dd>{{ f.dinero(f.reportExpenses()) }}</dd>
+            </div>
+            <div class="metrica neta" [class.neto-negativo]="f.reportNet() < 0">
+              <dt>{{ f.i18n.t('reports.finance.net') }}</dt>
+              <dd>{{ f.dinero(f.reportNet()) }}</dd>
+            </div>
+          </dl>
+          @let resultado = proporcionDeEntradas(f.reportIncome(), f.reportExpenses()); @if (resultado !== null) {
+          <div class="balance-bar" aria-hidden="true"><span [style.width.%]="resultado"></span></div>
+          } } @else {
+          <p class="estado">{{ f.i18n.t('reports.finance.flows.unavailable') }}</p>
+          }
+          <p class="guia">{{ f.i18n.t('reports.finance.result.hint') }}</p>
+        </article>
+        <article class="grupo grupo-caja">
+          <h4>{{ f.i18n.t('reports.finance.cash.title') }}</h4>
+          @if (flujos(); as datos) {
+          <dl>
+            <div class="metrica positiva">
+              <dt>{{ f.i18n.t('reports.finance.cash.in') }}</dt>
+              <dd>{{ f.dinero(datos.entradas) }}</dd>
+            </div>
+            <div class="metrica negativa">
+              <dt>{{ f.i18n.t('reports.finance.cash.out') }}</dt>
+              <dd>{{ f.dinero(datos.salidas) }}</dd>
+            </div>
+            <div class="metrica neta" [class.neto-negativo]="datos.neto < 0">
+              <dt>{{ f.i18n.t('reports.finance.net') }}</dt>
+              <dd>{{ f.dinero(datos.neto) }}</dd>
+            </div>
+          </dl>
+          @let caja = proporcionDeEntradas(datos.entradas, datos.salidas); @if (caja !== null) {
+          <div class="balance-bar" aria-hidden="true"><span [style.width.%]="caja"></span></div>
+          } } @else {
+          <p class="estado">{{ f.i18n.t('reports.finance.flows.unavailable') }}</p>
+          }
+          <p class="guia">{{ f.i18n.t('reports.finance.cash.hint') }}</p>
+        </article>
+        } @if (puedeVerDeuda()) {
+        <article class="grupo grupo-deuda">
+          <h4>{{ f.i18n.t('reports.finance.debt.title') }}</h4>
+          @if (flujos(); as datos) {
+          <dl>
+            <div class="metrica negativa">
+              <dt>{{ f.i18n.t('reports.finance.debt.payments') }}</dt>
+              <dd>{{ f.dinero(datos.pagos) }}</dd>
+            </div>
+            <div class="metrica positiva">
+              <dt>{{ f.i18n.t('reports.finance.debt.received') }}</dt>
+              <dd>{{ f.dinero(datos.desembolsos) }}</dd>
+            </div>
+          </dl>
+          } @else {
+          <p class="estado">{{ f.i18n.t('reports.finance.flows.unavailable') }}</p>
+          }
+        </article>
+        } @if (puedeVerInversion()) {
+        <article class="grupo grupo-inversion">
+          <h4>{{ f.i18n.t('reports.finance.investments.title') }}</h4>
+          @if (flujos(); as datos) {
+          <dl>
+            <div class="metrica capital">
+              <dt>{{ f.i18n.t('reports.finance.investments.contributions') }}</dt>
+              <dd>{{ f.dinero(datos.aportes) }}</dd>
+            </div>
+            <div class="metrica capital">
+              <dt>{{ f.i18n.t('reports.finance.investments.withdrawals') }}</dt>
+              <dd>{{ f.dinero(datos.retiros) }}</dd>
+            </div>
+          </dl>
+          } @else {
+          <p class="estado">{{ f.i18n.t('reports.finance.flows.unavailable') }}</p>
+          }
+          <p class="guia">{{ f.i18n.t('reports.finance.investments.hint') }}</p>
+        </article>
+        }
+      </div>
+    </div>
+  </details>
+  } @if (puedeVerPresupuesto()) {
+  <details
+    hlmCard
+    class="panel"
+    [open]="!inicioPlegado()"
+    [attr.name]="inicioPlegado() ? 'reportes-lectura-compacta' : null"
+    [class.plegable]="colapsable()"
+    aria-labelledby="reports-budgets-title"
+  >
+    <summary class="titulo-card">
+      <h3 id="reports-budgets-title">{{ f.i18n.t('reports.finance.budgets.title') }}</h3>
+      @if (resumenPresupuestal().length) {
+      <span class="resumen-presupuestal" data-slot="presupuesto-presentacion">
+        @for (total of resumenPresupuestal(); track total.moneda) {
+        <span class="chip" [class.chip-excedido]="total.gasto > total.limite">
+          <span>{{ f.i18n.t('reports.finance.budgets.actual') }}</span>
+          <b>{{ formatear(total.gasto, total.moneda) }}</b>
+          <span aria-hidden="true">/</span>
+          <span>{{ f.i18n.t('reports.finance.budgets.limit') }}</span>
+          <b>{{ formatear(total.limite, total.moneda) }}</b>
+        </span>
+        }
+      </span>
+      }
+    </summary>
+    <div class="contenido-card">
+      @if (!presupuestoAplica()) {
+      <p class="estado" role="status">{{ f.i18n.t('reports.overview.historicalBudget') }}</p>
+      @if (gastosHistoricos(); as gastos) {
+      <ul class="lista-detalle">
+        @for (categoria of gastos; track categoria.name) {
+        <li><span>{{ categoria.name }}</span><strong>{{ f.dinero(categoria.value) }}</strong></li>
+        } @empty {
+        <li>{{ f.i18n.t('reports.noMovements') }}</li>
+        }
+      </ul>
+      } } @else {
+      <p class="guia">{{ f.i18n.t('reports.finance.budgets.hint', { month: mes() }) }}</p>
+      @switch (lectura()?.estado) { @case ('cargando') {
+      <p class="estado" role="status">{{ f.i18n.t('reports.finance.budgets.loading') }}</p>
+      } @case ('error') {
+      <p class="estado" role="status">{{ f.i18n.t('reports.finance.budgets.error') }}</p>
+      <button hlmBtn variant="outline" size="sm" type="button" (click)="reintentar()">
+        {{ f.i18n.t('reports.finance.budgets.retry') }}
+      </button>
+      } @case ('listo') { @for (categoria of categorias(); track categoria.id) {
+      <details class="presupuesto" [class.excedido]="categoria.uso !== null && categoria.uso > 1">
+        <summary class="presupuesto-encabezado">
+          <strong class="presupuesto-nombre">{{ categoria.nombre }}</strong>
+          @if (categoria.uso !== null) {
+          <progress
+            [attr.aria-label]="categoria.nombre"
+            max="1"
+            [value]="categoria.uso > 1 ? 1 : (categoria.uso < 0 ? 0 : categoria.uso)"
+          ></progress>
+          }
+          <span class="presupuesto-cifras">
+            <span class="chip">
+              {{ f.i18n.t('reports.finance.budgets.actual') }}
+              <b>{{ categoria.gasto }}</b>
+            </span>
+            <span class="chip">
+              {{ f.i18n.t('reports.finance.budgets.limit') }}
+              <b>{{ categoria.limite }}</b>
+            </span>
+            @if (categoria.saldo; as saldo) {
+            <span class="chip chip-restante">
+              {{ f.i18n.t('reports.finance.budgets.remaining') }}
+              <b>{{ saldo }}</b>
+            </span>
+            }
+          </span>
+        </summary>
+        <div class="presupuesto-detalle">
+          @if (categoria.detalle; as detalle) { @if (detalle.length) {
+          <ul class="lista-detalle">
+            @for (fila of detalle; track fila.id) {
+            <li>
+              <time [attr.datetime]="fila.fecha">{{ fila.fecha }}</time>
+              <span>
+                {{ fila.descripcion || f.i18n.t('reports.finance.budgets.noDescription') }} @if (fila.esReverso) { ({{
+                f.i18n.t('reports.finance.budgets.reversal') }}) }
+              </span>
+              <strong>{{ formatear(fila.importe, categoria.moneda) }}</strong>
+            </li>
+            }
+          </ul>
+          } @else {
+          <p class="estado">{{ f.i18n.t('reports.finance.budgets.noExpenses') }}</p>
+          } } @else {
+          <p class="estado">{{ f.i18n.t('reports.finance.budgets.unreconciled') }}</p>
+          }
+        </div>
+      </details>
+      } @empty {
+      <p class="estado">{{ f.i18n.t('reports.finance.budgets.empty') }}</p>
+      } } @default {
+      <p class="estado">{{ f.i18n.t('reports.finance.flows.unavailable') }}</p>
+      } } }
+    </div>
+  </details>
+  }
+</div>

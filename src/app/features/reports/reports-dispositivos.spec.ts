@@ -1,4 +1,6 @@
 import { type Provider, signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
+import { UiSelectComponent } from '@ui/select';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { datosDe } from '@testing/datos-de-prueba';
@@ -15,7 +17,13 @@ const transporte = () =>
     body: { items: [], page: 1, size: 100, total: 0, totalPages: 0, hasNext: false },
   });
 
-async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisado = false) {
+async function montar(
+  tamano: TamanoDePantalla,
+  dispositivo: Dispositivo,
+  apaisado = false,
+  conMovimientos = false,
+  conInforme = false,
+) {
   const montado = pruebaRender(ReportsTabComponent, {
     session: sesionDe().conCapacidad(
       P.reportes.comparativo.ver,
@@ -25,6 +33,8 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisa
       P.reportes.patrimonio.ver,
       P.reportes.hallazgos.ver,
       P.reportes.exportar,
+      ...(conInforme ? [P.reportes.ver, P.reportes.informes.crear] : []),
+      ...(conMovimientos ? [P.movimientos.ver] : []),
     ),
     data: datosDe({ movements: [] }),
     transport: transporte(),
@@ -119,10 +129,66 @@ describe('Reportes por dispositivo', () => {
     expect(raiz.querySelector('fin-carrusel-paginas')).toBeNull();
   });
 
-  it('ultra: rejilla de tres columnas con todos los reportes', async () => {
-    const { raiz, hay } = await montar('ultra', 'ultra');
-
+  it('ultra: cabecera única y paneles internos sin desplazamiento general', async () => {
+    const { raiz, hay, cambios, fixture } = await montar('ultra', 'ultra', false, true);
     expect(hay('reportes-ultra')).toBe(true);
-    expect(raiz.querySelectorAll('[data-slot="rejilla-de-reportes"] fin-reporte').length).toBe(6);
+    expect(raiz.querySelector('[data-slot="lienzo-de-reportes"]')?.classList).toContain('overflow-hidden');
+    expect(raiz.querySelectorAll('[data-slot="reportes-kpis-compactos"] > div')).toHaveLength(4);
+    expect(raiz.querySelectorAll('[data-slot="reportes-principal"] fin-reporte')).toHaveLength(1);
+    expect(raiz.querySelectorAll('[data-slot="reportes-graficas"] fin-reporte')).toHaveLength(3);
+    const elegir = (etiqueta: string, valor: string) => {
+      const selector = fixture.debugElement
+        .queryAll(By.directive(UiSelectComponent))
+        .map((d) => d.componentInstance as UiSelectComponent)
+        .find((s) => s.ariaLabel() === etiqueta);
+      expect(selector).toBeDefined();
+      selector?.choose(valor);
+      cambios();
+    };
+    elegir('Gráfica principal', 'tendencia');
+    expect(raiz.querySelector('[data-slot="reportes-principal"] [data-reporte="tendencia"]')).not.toBeNull();
+    const grafica = raiz.querySelector('[data-slot="reportes-principal"] fin-reporte');
+    const elegirPanel = (nombre: string) => {
+      const boton = Array.from(
+        raiz.querySelectorAll<HTMLButtonElement>('[data-slot="reportes-control-panel"] button'),
+      ).find((elemento) => elemento.textContent?.trim() === nombre);
+      expect(boton).toBeDefined();
+      boton?.click();
+      cambios();
+      expect(boton?.getAttribute('aria-pressed')).toBe('true');
+      expect(raiz.querySelector('[data-slot="reportes-principal"] fin-reporte')).toBe(grafica);
+    };
+    elegirPanel('Flujo y presupuesto');
+    expect(hay('reportes-panel-finanzas')).toBe(true);
+    elegirPanel('Calendario y calidad');
+    expect(hay('reportes-analisis')).toBe(true);
+    elegirPanel('Estimación y suscripciones');
+    expect(hay('reportes-prevision')).toBe(true);
+    expect(raiz.querySelector('[data-report-panel="movimientos"]')).toBeNull();
+    elegirPanel('Deuda y patrimonio');
+    expect(raiz.querySelectorAll('[data-slot="posicion-deuda"], [data-slot="posicion-patrimonio"]')).toHaveLength(2);
+  });
+  it('ultra: no ofrece movimientos si la sesión carece del permiso', async () => {
+    const { raiz } = await montar('ultra', 'ultra');
+    const controles = raiz.querySelector('[data-slot="reportes-control-panel"]');
+    expect(controles?.textContent).not.toContain('Movimientos del periodo');
+  });
+});
+
+describe('permiso de Crear informe', () => {
+  it('exportar no da acceso al constructor', async () => {
+    const { fixture } = await montar('ultra', 'ultra', false, true);
+    const f = fixture.debugElement.injector.get(ReportsFachada);
+    expect(f.seccionesDeReportes().map((item) => item.value)).not.toContain('builder');
+    f.elegirSeccion('builder');
+    expect(f.seccion()).toBe('summary');
+  });
+
+  it('el permiso explícito permite entrar sin modificar exportación', async () => {
+    const { fixture } = await montar('ultra', 'ultra', false, true, true);
+    const f = fixture.debugElement.injector.get(ReportsFachada);
+    expect(f.seccionesDeReportes().map((item) => item.value)).toContain('builder');
+    f.elegirSeccion('builder');
+    expect(f.seccion()).toBe('builder');
   });
 });

@@ -85,6 +85,7 @@ interface FilaDeObjetivo {
             <dl
               class="mb-3 grid grid-cols-3 divide-x divide-border overflow-hidden rounded-xl border border-border bg-background/50"
               data-slot="indicadores-planificacion"
+              data-tour="planificacion-resultados"
             >
               <div class="flex min-w-0 flex-wrap content-center items-center justify-between gap-x-2 gap-y-1 px-3 py-2">
                 <dt class="text-xs font-medium text-muted-foreground">{{ t('cashNow') }}</dt>

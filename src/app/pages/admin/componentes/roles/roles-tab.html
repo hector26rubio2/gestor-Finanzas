@@ -1,50 +1,68 @@
-<app-admin-panel [title]="f.i18n.t('admin.roles.title')" [subtitle]="f.i18n.t('admin.roles.subtitle')">
-  <div panelActions class="flex flex-wrap items-center gap-2 max-[599.98px]:hidden">
-    @if (f.puedeCrear()) {
-    <button data-tour="admin-roles-crear" hlmBtn (click)="f.creating.set(true)">
-      <fin-icon name="plus" /> {{ f.i18n.t('admin.roles.actions.create') }}
-    </button>
+<div
+  class="grid min-w-0 gap-4 min-[1920px]:min-h-0 min-[1920px]:flex-1 min-[1920px]:grid-cols-[minmax(0,1.55fr)_minmax(24rem,1fr)] min-[1920px]:grid-rows-[minmax(0,1fr)]"
+  data-slot="roles-espacio"
+>
+  <app-admin-panel
+    class="min-[1920px]:min-h-0 min-[1920px]:[&>header]:shrink-0"
+    [title]="f.i18n.t('admin.roles.title')"
+    [subtitle]="f.i18n.t('admin.roles.subtitle')"
+  >
+    <div panelActions class="flex flex-wrap items-center gap-2 max-[599.98px]:hidden">
+      @if (f.puedeCrear()) {
+      <button data-tour="admin-roles-crear" hlmBtn [disabled]="!!f.editing()" (click)="f.creating.set(true)">
+        <fin-icon name="plus" /> {{ f.i18n.t('admin.roles.actions.create') }}
+      </button>
+      }
+    </div>
+    @if (f.falloRoles()) {
+    <p role="alert">{{ f.i18n.t('admin.toast.loadFailed') }}</p>
+    } @else {
+    <app-admin-lista-movil
+      [filas]="f.filasMovil()"
+      [cargando]="f.cargando()"
+      [interactiva]="f.puedeEditar()"
+      [etiqueta]="f.i18n.t('admin.roles.title')"
+      (elegida)="f.editarPorId($event)"
+    />
+    <app-admin-roles-tabla />
+    @if (f.total() > f.pageSize) {
+    <fin-pager
+      [compactoEnMovil]="true"
+      class="shrink-0 border-t border-border px-5 py-3 min-[1920px]:py-1.5 min-[1920px]:[&_button]:min-h-8 min-[1920px]:[&_button]:min-w-8 min-[1920px]:[&_button]:h-8"
+      [page]="f.page()"
+      [size]="f.pageSize"
+      [total]="f.total()"
+      [summary]="f.resumen()"
+      (pageChange)="f.cargarPagina($event)"
+    />
+    } }
+  </app-admin-panel>
+  <div class="flex min-h-0 min-w-0 flex-col gap-3">
+    @if (!editarEnLinea()) {
+    <app-admin-revision-de-rol class="hidden min-[1920px]:flex min-[1920px]:flex-1" />
+    @if (f.mostrarCatalogo()) {
+    <app-admin-permission-catalog
+      class="min-[1920px]:max-h-[48%]"
+      [class]="f.cargando() && !f.filasMovil().length ? 'max-[599.98px]:hidden' : ''"
+    />
+    } } @if (f.editing() || f.creating()) {
+    <app-role-sheet
+      [role]="f.editing()"
+      [creating]="f.creating()"
+      [inline]="editarEnLinea()"
+      (closed)="f.closeSheet()"
+      (deleteRequested)="f.closeSheet(); f.pedirBorrado($event)"
+    />
     }
   </div>
-  @if (f.falloRoles()) {
-  <p role="alert">{{ f.i18n.t('admin.toast.loadFailed') }}</p>
-  } @else {
-  <app-admin-lista-movil
-    [filas]="f.filasMovil()"
-    [cargando]="f.cargando()"
-    [interactiva]="f.puedeEditar()"
-    [etiqueta]="f.i18n.t('admin.roles.title')"
-    (elegida)="f.editarPorId($event)"
-  />
-  <app-admin-roles-tabla />
-  @if (f.total() > f.pageSize) {
-  <fin-pager
-    [compactoEnMovil]="true"
-    class="border-t border-border px-5 py-3"
-    [page]="f.page()"
-    [size]="f.pageSize"
-    [total]="f.total()"
-    [summary]="f.resumen()"
-    (pageChange)="f.cargarPagina($event)"
-  />
-  } }
-</app-admin-panel>
-@if (f.mostrarCatalogo()) {
-<app-admin-permission-catalog [class]="f.cargando() && !f.filasMovil().length ? 'max-[599.98px]:hidden' : ''" />
-} @if (f.puedeCrear()) {
+</div>
+@if (f.puedeCrear()) {
 <app-admin-pie-movil>
-  <button hlmBtn data-slot="crear-rol" (click)="f.creating.set(true)">
+  <button hlmBtn data-slot="crear-rol" [disabled]="!!f.editing()" (click)="f.creating.set(true)">
     <fin-icon name="plus" /> {{ f.i18n.t('admin.roles.actions.create') }}
   </button>
 </app-admin-pie-movil>
 }
-
-<app-role-sheet
-  [role]="f.editing()"
-  [creating]="f.creating()"
-  (closed)="f.closeSheet()"
-  (deleteRequested)="f.closeSheet(); f.pedirBorrado($event)"
-/>
 <fin-confirm-dialog
   [open]="!!f.deleting()"
   [title]="f.i18n.t('admin.roles.confirmDeleteTitle')"

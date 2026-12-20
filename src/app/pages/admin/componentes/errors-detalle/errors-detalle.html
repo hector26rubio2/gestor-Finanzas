@@ -1,10 +1,4 @@
-<fin-sheet-panel
-  [wide]="true"
-  [open]="!!f.selectedError()"
-  [title]="f.i18n.t('admin.errors.drawer.title')"
-  [subtitle]="f.selectedError()?.fingerprint ?? ''"
-  (closed)="f.selected.set(null)"
->
+<ng-template #campos>
   @if (f.selectedError(); as error) {
   <div class="flex min-w-0 flex-col gap-1">
     <b class="text-sm [overflow-wrap:anywhere]">{{ error.title || error.message }}</b>
@@ -69,10 +63,12 @@
       >
     </dd>
   </dl>
-  @if (error.traceId && f.permite(f.P.administracion.auditoria.listar)) {
-  <button hlmBtn variant="outline" type="button" class="min-h-11 self-start" (click)="f.verAccion(error.traceId)">
+  @if (f.puedeVerTraza(error)) {
+  <button hlmBtn variant="outline" type="button" class="min-h-11 self-start" (click)="f.verAccion(error)">
     <fin-icon name="filter" /> {{ f.i18n.t('admin.errors.drawer.viewAction') }}
   </button>
+  } @else if (error.traceId && !error.organizationId && f.permite(f.P.administracion.auditoria.listar)) {
+  <p class="text-xs text-muted-foreground">{{ f.i18n.t('admin.audit.timeline.scopeUnknown') }}</p>
   } @if (error.githubIssueUrl) {
   <a hlmBtn class="min-h-11 self-start" [href]="error.githubIssueUrl" target="_blank" rel="noopener">
     {{ f.i18n.t('admin.errors.drawer.githubLink') }} ↗
@@ -89,7 +85,7 @@
     <fin-icon name="flag" /> {{ f.i18n.t('admin.errors.createIssue') }}
   </button>
   }
-  <label class="flex flex-col gap-1.5 text-sm font-medium">
+  <label class="flex w-full flex-col gap-1.5 text-sm font-medium">
     {{ f.i18n.t('admin.errors.drawer.statusLabel') }}
     <fin-select
       [ngModel]="error.status"
@@ -99,6 +95,57 @@
       (ngModelChange)="f.setStatus(error, $event)"
     />
   </label>
+  <app-admin-eliminar-error [error]="error" (eliminado)="f.trasEliminarError($event)" />
   <p class="text-xs text-muted-foreground">{{ f.i18n.t('admin.errors.drawer.privacyNote') }}</p>
   }
+</ng-template>
+
+@if (enLinea()) {
+<section
+  class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card"
+  data-slot="errores-detalle-ultrawide"
+  aria-labelledby="errores-detalle-titulo"
+>
+  <header class="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2.5">
+    <div class="min-w-0">
+      <h3 id="errores-detalle-titulo" class="text-sm font-semibold">{{ f.i18n.t('admin.errors.drawer.title') }}</h3>
+      @if (f.selectedError(); as error) {
+      <p class="font-mono text-xs text-muted-foreground [overflow-wrap:anywhere]">{{ error.fingerprint }}</p>
+      }
+    </div>
+    @if (f.selectedError()) {
+    <button
+      hlmBtn
+      variant="ghost"
+      size="icon"
+      type="button"
+      class="shrink-0"
+      [attr.aria-label]="f.i18n.t('overlay.close')"
+      (click)="f.selected.set(null)"
+    >
+      <fin-icon name="close" />
+    </button>
+    }
+  </header>
+  <div
+    class="flex min-h-0 flex-1 flex-col items-start gap-3 overflow-y-auto overscroll-contain p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+    tabindex="0"
+  >
+    @if (f.selectedError()) {
+    <ng-container [ngTemplateOutlet]="campos" />
+    } @else {
+    <p class="text-sm text-muted-foreground">{{ f.i18n.t('command.preview.empty') }}</p>
+    }
+  </div>
+</section>
+} @else {
+<fin-sheet-panel
+  [wide]="true"
+  [open]="!!f.selectedError()"
+  [title]="f.i18n.t('admin.errors.drawer.title')"
+  [subtitle]="f.selectedError()?.fingerprint ?? ''"
+  (closed)="f.selected.set(null)"
+>
+  <ng-container [ngTemplateOutlet]="campos" />
 </fin-sheet-panel>
+}

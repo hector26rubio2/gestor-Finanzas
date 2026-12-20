@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { P } from '@core/modelo';
 import { DashboardFachada } from '../../dashboard.fachada';
 import { KpiStripComponent } from '../../kpis/kpi-strip/kpi-strip';
@@ -14,6 +14,9 @@ import { KpiStripComponent } from '../../kpis/kpi-strip/kpi-strip';
         [fixedKpis]="f.fixedKpiItems()"
         [customKpis]="f.kpisPropios()"
         [flow]="f.kpiFlowVisible()"
+        [compactarUltrawide]="f.pantalla.dispositivo() === 'ultra'"
+        [conCarrusel]="conCarrusel()"
+        [defaults]="f.layout.kpiDefaults()"
         [resizable]="f.customizing()"
         (resize)="f.layout.resizeKpi($event.id, $event.change)"
         (move)="f.moverKpi($event.id, $event.direction)"
@@ -29,6 +32,7 @@ import { KpiStripComponent } from '../../kpis/kpi-strip/kpi-strip';
   `,
 })
 export class InicioKpisComponent {
+  readonly conCarrusel = input(false);
   readonly f = inject(DashboardFachada);
   readonly P = P;
 }

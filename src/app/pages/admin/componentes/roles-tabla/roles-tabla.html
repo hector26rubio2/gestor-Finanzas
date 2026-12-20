@@ -1,11 +1,19 @@
-<app-admin-grid class="max-[599.98px]:hidden" [cargando]="f.cargando()" [hayDatos]="f.hayRoles()" [columnas]="5">
+<app-admin-grid
+  class="max-[599.98px]:hidden min-[1920px]:h-auto min-[1920px]:flex-1"
+  [cargando]="f.cargando()"
+  [hayDatos]="f.hayRoles()"
+  [columnas]="6"
+>
   <fin-table
+    class="min-[1920px]:h-auto"
     data-tour="admin-roles"
     [columns]="f.columns()"
     [rows]="f.rows()"
     [selectable]="false"
     [pageSize]="15"
     [showFooter]="false"
+    [toolbar]="pantalla.dispositivo() === 'ultra'"
+    [densa]="pantalla.dispositivo() === 'ultra'"
     [tableLabel]="f.i18n.t('admin.roles.title')"
   >
     <ng-template finCell="role" let-row>
@@ -14,7 +22,19 @@
           <fin-icon name="shield" />
         </span>
         <span class="flex min-w-0 flex-col">
-          <b class="text-sm">{{ row.raw.name }}</b>
+          <b class="text-sm min-[1920px]:hidden">{{ row.raw.name }}</b>
+          <button
+            hlmBtn
+            type="button"
+            variant="ghost"
+            size="sm"
+            class="hidden h-auto min-h-8 justify-start px-1.5 py-1 text-start whitespace-normal min-[1920px]:inline-flex"
+            [attr.aria-pressed]="f.rolEnRevision() === row.raw.id"
+            [class.bg-accent]="f.rolEnRevision() === row.raw.id"
+            (click)="f.revisarRol(row.raw.id)"
+          >
+            {{ row.raw.name }}
+          </button>
           <small class="max-w-xs truncate text-xs text-muted-foreground">
             {{ row.raw.description || f.i18n.t('admin.roles.noDescription') }}
           </small>
@@ -24,7 +44,7 @@
     <ng-template finCell="permissions" let-row>
       <div class="flex flex-wrap gap-1.5">
         @for (recurso of f.resourcesOf(row.raw).slice(0, 2); track recurso) {
-        <span hlmBadge variant="secondary">{{ recurso }}</span>
+        <span hlmBadge variant="secondary">{{ f.labels.resource(recurso) }}</span>
         } @if (f.resourcesOf(row.raw).length > 2) {
         <span hlmBadge variant="outline"
           >{{ f.i18n.t('admin.roles.moreChip', { count: f.resourcesOf(row.raw).length - 2 }) }}</span

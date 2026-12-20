@@ -48,6 +48,7 @@ describe('BudgetsPanelComponent', () => {
     });
     const store = TestBed.inject(AppStore);
     store.user.set({ ...USUARIO_DE_PRUEBA, capabilities: permisos });
+    store.organization.set({ id: 'o1', name: 'Finanzas de prueba' });
     store.categories.set([categoria('c1', 'Mercado'), categoria('c2', 'Ocio'), categoria('c3', 'Sueldo', { type: 1 })]);
     store.remoteState.set('ready');
     const fixture = TestBed.createComponent(BudgetsPanelComponent);

@@ -1,4 +1,7 @@
-import { Component, effect, inject, input, output } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, output } from '@angular/core';
+import { HlmTabsImports } from '@spartan-ng/helm/tabs';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { IconComponent } from '@ui/icon';
 import { ApiAdminOrganization } from '@core/api';
 import { SheetPanelComponent } from '@ui/sheet-panel';
 import { OrganizationBanderasComponent } from '@pages/admin/componentes/organization-banderas/organization-banderas';
@@ -13,6 +16,9 @@ import { OrganizationSheetFachada } from './organization-sheet.fachada';
   selector: 'app-organization-sheet',
   imports: [
     SheetPanelComponent,
+    HlmButton,
+    HlmTabsImports,
+    IconComponent,
     OrganizationBanderasComponent,
     OrganizationEstadoComponent,
     OrganizationMiembrosComponent,
@@ -20,12 +26,18 @@ import { OrganizationSheetFachada } from './organization-sheet.fachada';
     OrganizationRolesComponent,
     OrganizationTodosMiembrosComponent,
   ],
+  host: { class: 'contents' },
   providers: [OrganizationSheetFachada],
   templateUrl: './organization-sheet.html',
 })
 export class OrganizationSheetComponent {
   readonly f = inject(OrganizationSheetFachada);
   readonly organization = input.required<ApiAdminOrganization | null>();
+  readonly inline = input(false);
+  protected readonly pestana = linkedSignal<string | undefined, string>({
+    source: computed(() => this.organization()?.id),
+    computation: () => 'roles',
+  });
   readonly closed = output<void>();
   readonly deleteRequested = output<ApiAdminOrganization>();
 

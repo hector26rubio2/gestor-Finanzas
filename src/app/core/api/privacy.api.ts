@@ -6,8 +6,13 @@ import { API_ROUTES } from './api-routes';
 export class PrivacyApi {
   private readonly transport = inject(API_TRANSPORT);
 
-  exportMyData() {
-    return this.transport.request<Blob>({ method: 'GET', path: API_ROUTES.meExport, responseType: 'blob' });
+  exportMyData(formato?: 'v1') {
+    return this.transport.request<Blob>({
+      method: 'GET',
+      path: API_ROUTES.meExport,
+      params: formato ? { formato } : undefined,
+      responseType: 'blob',
+    });
   }
 
   deleteMyAccount(confirmation: string) {

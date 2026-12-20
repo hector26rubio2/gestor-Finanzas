@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSwitch } from '@spartan-ng/helm/switch';
@@ -18,9 +18,14 @@ import { OrganizationsFachada } from '@pages/admin/componentes/organizations/org
     FinTableCellDirective,
     IconComponent,
   ],
-  host: { class: 'contents' },
+  host: {
+    class: 'contents',
+    '[attr.data-ultrawide]': "ultrawide() ? '' : null",
+  },
+  styles: [':host([data-ultrawide]) app-admin-grid { height: auto; flex: 1 1 0; }'],
   templateUrl: './organizations-tabla.html',
 })
 export class OrganizationsTablaComponent {
   readonly f = inject(OrganizationsFachada);
+  readonly ultrawide = input(false);
 }

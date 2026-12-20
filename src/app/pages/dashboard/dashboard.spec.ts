@@ -257,7 +257,13 @@ describe('DashboardComponent y las cifras del servidor', () => {
         kpis: [],
         hidden: ['trend'],
       });
-      const { fixture } = montarListo({}, [...permisos, P.dashboard.widget.categorias, P.dashboard.widget.tendencia]);
+      const { fixture } = montarListo({}, [
+        ...permisos,
+        P.dashboard.widget.categorias,
+        P.dashboard.widget.tendencia,
+        P.graficas.familias.circulares,
+        P.graficas.familias.lineas,
+      ]);
       const diseno = TestBed.inject(DashboardLayoutService);
       TestBed.tick();
       diseno.usarDiseno({ tipo: 'compartido', id: 'abc' }, guardado);

@@ -270,7 +270,7 @@ describe('Administración por dispositivo', () => {
     expect(raiz.querySelectorAll('[data-slot="tabla-de-usuarios"] fin-chip-estado').length).toBe(2);
   });
 
-  it('ultrawide: tabla, ficha del usuario con permisos y actividad a la vez', async () => {
+  it('ultrawide: tabla y ficha del usuario con pestañas de permisos, rol y actividad', async () => {
     const { raiz, hay, fixture } = await montar('ultra', 'ultra');
 
     (raiz.querySelector('[data-slot="riel-de-admin"] [data-seccion="users"]') as HTMLButtonElement).click();
@@ -284,10 +284,9 @@ describe('Administración por dispositivo', () => {
     expect(hay('admin-ultra')).toBe(true);
     expect(hay('tabla-de-usuarios')).toBe(true);
     expect(hay('ficha-del-usuario')).toBe(true);
-    expect(hay('opcion-rol')).toBe(true);
-    expect(hay('ficha-permisos')).toBe(false);
-    expect(hay('permisos-y-auditoria')).toBe(false);
-    expect(hay('actividad-del-usuario')).toBe(true);
+    const ficha = raiz.querySelector('[data-slot="ficha-del-usuario"]')!;
+    expect(ficha.querySelectorAll('[role="tab"]')).toHaveLength(4);
+    expect(ficha.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toContain('Permisos efectivos');
     expect(hay('permisos-efectivos')).toBe(true);
     expect(api.superAdminAudit).toHaveBeenCalledWith(1, 8, { userId: 'u1' });
   });

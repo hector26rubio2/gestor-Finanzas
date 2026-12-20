@@ -2,6 +2,7 @@
   @for (vista of e.vistas(); track vista.id; let primero = $first, ultimo = $last) {
   <article
     hlmCard
+    [attr.data-tipo-de-grafica]="vista.config.tipo"
     class="min-w-0 gap-2 p-4"
     [class.col-span-full]="vista.wide"
     [class.border-0]="e.tableta()"
@@ -81,6 +82,7 @@
         >
           <fin-icon name="columns" />
         </button>
+        @if (e.puedeAgregarGrafica()) {
         <button
           data-tour="explorador-duplicar"
           hlmBtn
@@ -92,6 +94,7 @@
         >
           <fin-icon name="copy" />
         </button>
+        }
         <button
           data-tour="explorador-editar"
           hlmBtn
@@ -103,6 +106,34 @@
         >
           <fin-icon name="edit" />
         </button>
+        @if (e.puedeCrearInforme()) {
+        <button
+          hlmBtn
+          variant="ghost"
+          size="icon-sm"
+          type="button"
+          data-slot="explorador-pasar-al-informe"
+          [disabled]="borrador.graficas().length >= maximoDeInforme"
+          [attr.aria-label]="e.i18n.t('reports.builder.addTo') + ': ' + vista.title"
+          [attr.title]="e.i18n.t('reports.builder.addTo')"
+          (click)="pasarAlInforme(vista)"
+        >
+          <fin-icon name="plus" />
+        </button>
+        } @if (e.puedeExportarDetalle() && e.movimientos().length) {
+        <button
+          hlmBtn
+          variant="ghost"
+          size="icon-sm"
+          type="button"
+          data-slot="explorador-descargar-png"
+          [attr.aria-label]="e.i18n.t('chart.menu.download') + ': ' + vista.title"
+          [attr.title]="e.i18n.t('chart.menu.download')"
+          (click)="e.ejecutarAccion('descargar', vista)"
+        >
+          <fin-icon name="download" />
+        </button>
+        }
         <button
           data-tour="explorador-quitar"
           hlmBtn
@@ -117,15 +148,36 @@
       </div>
       }
     </header>
-    @if (e.movimientos().length) {
-    <fin-chart
-      [option]="e.opcionDeVista(vista)"
-      [height]="e.movil() ? e.altoMovil(vista) : e.tableta() ? e.altoEnTableta(vista) : vista.wide ? 320 : 280"
-      [tablaForzada]="e.forzarTabla(vista)"
-      [tablaCompacta]="e.movil()"
-      [ariaLabel]="vista.title"
+    @if (e.movimientos().length) { @if (e.ultra()) { @let opciones = e.opcionesDePuntos(vista.id); @if (opciones.length)
+    {
+    <fin-select
+      class="block w-full max-w-72"
+      [ariaLabel]="e.i18n.t('reports.explorer.detail.title') + ': ' + vista.title"
+      [options]="opciones"
+      [ngModel]="e.seleccion()?.vista === vista.id ? e.seleccion()?.id : null"
+      (ngModelChange)="e.seleccionarPunto(vista.id, $event)"
     />
     } @else {
+    <p class="text-xs text-muted-foreground">{{ e.i18n.t('reports.explorer.detail.unsupported') }}</p>
+    } }
+    <ng-template #contenidoDeGrafica>
+      <fin-chart
+        [claveDeVista]="vista.id"
+        [option]="e.opcionDeVista(vista)"
+        [height]="e.movil() ? e.altoMovil(vista) : e.tableta() ? e.altoEnTableta(vista) : vista.wide ? 320 : 280"
+        [tablaForzada]="e.forzarTabla(vista)"
+        [tablaCompacta]="e.movil()"
+        [ariaLabel]="vista.title"
+        (pick)="e.ultra() && e.seleccionarPunto(vista.id, $event)"
+      />
+    </ng-template>
+    @if (vista.id.startsWith('ejemplo-')) { @defer (on viewport) {
+    <ng-container [ngTemplateOutlet]="contenidoDeGrafica" />
+    } @placeholder {
+    <div [style.min-height.px]="vista.wide ? 320 : 280" class="rounded-card bg-muted/30"></div>
+    } } @else {
+    <ng-container [ngTemplateOutlet]="contenidoDeGrafica" />
+    } } @else {
     <fin-grafica-fantasma
       [tipo]="tipoFantasmaDe(e.opcionesDeVistas().get(vista.id)!)"
       [mensaje]="e.i18n.t('reports.empty')"

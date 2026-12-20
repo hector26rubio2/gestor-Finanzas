@@ -100,8 +100,22 @@ export const P = {
     vacaciones: { ver: 'planificacion.vacaciones.ver' },
     inversiones: { ver: 'planificacion.inversiones.ver' },
   },
+  graficas: {
+    familias: {
+      barras: 'graficas.familias.barras.ver',
+      lineas: 'graficas.familias.lineas.ver',
+      circulares: 'graficas.familias.circulares.ver',
+      jerarquia: 'graficas.familias.jerarquia.ver',
+      relaciones: 'graficas.familias.relaciones.ver',
+      distribuciones: 'graficas.familias.distribuciones.ver',
+      tiempo: 'graficas.familias.tiempo.ver',
+      indicadores: 'graficas.familias.indicadores.ver',
+    },
+  },
   reportes: {
     ver: 'reportes.ver',
+    informes: { crear: 'reportes.informes.crear' },
+    propios: { crear: 'reportes.propios.crear' },
     exportar: 'reportes.exportar',
     comparativo: { ver: 'reportes.comparativo.ver' },
     categorias: { ver: 'reportes.categorias.ver' },
@@ -153,7 +167,11 @@ export const P = {
     },
     capacidades: { listar: 'administracion.capacidades.listar', editar: 'administracion.capacidades.editar' },
     banderas: { listar: 'administracion.banderas.listar', editar: 'administracion.banderas.editar' },
-    auditoria: { listar: 'administracion.auditoria.listar' },
-    errores: { listar: 'administracion.errores.listar', editar: 'administracion.errores.editar' },
+    auditoria: { listar: 'administracion.auditoria.listar', eliminar: 'administracion.auditoria.eliminar' },
+    errores: {
+      listar: 'administracion.errores.listar',
+      editar: 'administracion.errores.editar',
+      eliminar: 'administracion.errores.eliminar',
+    },
   },
 } as const;

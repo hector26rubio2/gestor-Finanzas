@@ -10,6 +10,8 @@ export interface ContextoDeDatos {
   readonly rango?: RangoDeFechas;
   readonly t: (clave: string, params?: Record<string, string | number>) => string;
   readonly nombreDeCuenta: (id: string) => string;
+  readonly codigoTipoDeCuenta?: (id: string) => string | undefined;
+  readonly esTarjeta?: (id: string) => boolean;
   readonly tipoDeCuenta: (id: string) => string;
   readonly tipoDeMovimiento: (m: Movement) => string;
 }
@@ -117,6 +119,16 @@ const suma = (valores: readonly number[]) => valores.reduce((s, v) => s + v, 0);
 
 export function valorDeMedida(filas: readonly Movement[], medida: Measure): number {
   switch (medida) {
+    case 'min': {
+      if (!filas.length) return 0;
+      return filas.reduce((minimo, m) => Math.min(minimo, Math.abs(m.amount)), Infinity);
+    }
+    case 'stdDev': {
+      if (!filas.length) return 0;
+      const importes = filas.map((m) => Math.abs(m.amount));
+      const media = suma(importes) / importes.length;
+      return Math.sqrt(importes.reduce((total, importe) => total + (importe - media) ** 2, 0) / importes.length);
+    }
     case 'amount':
       return suma(filas.map((m) => Math.abs(m.amount)));
     case 'net':
@@ -155,7 +167,7 @@ function agrupar(movs: readonly Movement[], dim: Dimension, ctx: ContextoDeDatos
   return grupos;
 }
 
-function clavesDelRango(rango: RangoDeFechas, ctx: ContextoDeDatos): Etiquetado[] {
+export function clavesDelRango(rango: RangoDeFechas, ctx: ContextoDeDatos): Etiquetado[] {
   const fin = fechaUtc(rango.hasta).getTime();
   const inicio = fechaUtc(rango.desde);
   const mesesPorPaso = { year: 12, quarter: 3, month: 1 }[ctx.granularidad as string] ?? 0;
@@ -206,10 +218,14 @@ export function cruzar(
   medida: Measure,
   ctx: ContextoDeDatos,
   limite = 12,
+  limiteSeries?: number,
 ): Cruce {
   const ejes = agregar(movs, dim, medida, ctx);
   const categorias = seOrdenaPorClave(dim) ? ejes : ejes.slice(0, limite);
-  const seriesPorClave = agregarSinCompletar(movs, dim2, medida, ctx).slice(0, seOrdenaPorClave(dim2) ? 24 : 8);
+  const seriesPorClave = agregarSinCompletar(movs, dim2, medida, ctx).slice(
+    0,
+    limiteSeries ?? (seOrdenaPorClave(dim2) ? 24 : 8),
+  );
   const celdas = new Map<string, Movement[]>();
   for (const m of movs) {
     const clave = etiquetaDeDimension(m, dim, ctx).key + '\u0000' + etiquetaDeDimension(m, dim2, ctx).key;

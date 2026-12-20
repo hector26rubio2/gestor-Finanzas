@@ -1,4 +1,15 @@
-import { Injectable, OnDestroy, OnInit, computed, effect, inject, signal } from '@angular/core';
+import {
+  DOCUMENT,
+  Injectable,
+  Injector,
+  OnDestroy,
+  OnInit,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { FinanceApiClient } from '@core/api';
@@ -30,6 +41,8 @@ export const TAMANO_DE_PAGINA_DE_AVISOS = 20;
 export class NotificationsFachada implements OnInit, OnDestroy {
   private readonly store = inject(AppStore);
   private readonly pantalla = inject(Pantalla);
+  private readonly injector = inject(Injector);
+  private readonly document = inject(DOCUMENT);
   private readonly capabilities = inject(CAPABILITIES);
   private api = inject(FinanceApiClient);
   private readonly notifications = inject(NotificationsStore);
@@ -96,7 +109,8 @@ export class NotificationsFachada implements OnInit, OnDestroy {
     { value: 'all', label: this.i18n.t('notifications.category.all') },
     ...this.categorias().map((c) => ({ value: c.tipo, label: this.i18n.t('notifications.category.' + c.tipo) })),
   ]);
-  readonly restantes = computed(() => Math.max(0, this.filtradas().length - this.mostrados()));
+  readonly totalFiltradas = computed(() => this.filtradas().length);
+  readonly restantes = computed(() => Math.max(0, this.totalFiltradas() - this.mostrados()));
   readonly grupos = computed(() => {
     const visibles = this.filtradas().slice(0, this.mostrados());
     return agruparPorFecha(visibles, new Date()).map((grupo) => ({
@@ -174,23 +188,6 @@ export class NotificationsFachada implements OnInit, OnDestroy {
     this.avisoAbiertoId.set(null);
   }
 
-  async marcarNoLeida(id: string): Promise<void> {
-    if (!this.puedeMarcar || this.marcando().has(id)) return;
-    this.marcando.update((actual) => new Set(actual).add(id));
-    try {
-      await firstValueFrom(this.api.markNotificationRead(id, false));
-      this.notifications.marcarNoLeida(id);
-    } catch (error) {
-      this.store.toast.set(error instanceof Error ? error.message : this.i18n.t('notifications.updateError'));
-    } finally {
-      this.marcando.update((actual) => {
-        const siguiente = new Set(actual);
-        siguiente.delete(id);
-        return siguiente;
-      });
-    }
-  }
-
   cuando(notificacion: AppNotification): string {
     return haceCuanto(notificacion.createdAt, new Date(), this.store.preferences().locale);
   }
@@ -207,31 +204,73 @@ export class NotificationsFachada implements OnInit, OnDestroy {
 
   async readAll(): Promise<void> {
     if (!this.puedeMarcar) return;
-    const unread = this.notifications.items().filter((item) => !item.read);
-    const resultados = await Promise.allSettled(
-      unread.map((item) => firstValueFrom(this.api.markNotificationRead(item.id))),
-    );
-    const exitosas = unread.filter((_, indice) => resultados[indice].status === 'fulfilled');
-    if (exitosas.length > 0) this.notifications.marcarLeidas(new Set(exitosas.map((item) => item.id)));
-    if (exitosas.length < unread.length) this.store.toast.set(this.i18n.t('notifications.updateError'));
+    const ids = this.notifications
+      .items()
+      .filter((item) => !item.read && !this.marcando().has(item.id))
+      .map((item) => item.id);
+    if (ids.length === 0) return;
+    const contexto = this.notifications.contexto();
+    this.marcando.update((actual) => new Set([...actual, ...ids]));
+    try {
+      const resultados = await Promise.allSettled(ids.map((id) => firstValueFrom(this.api.markNotificationRead(id))));
+      if (contexto !== this.notifications.contexto()) return;
+      const exitosas = ids.filter((_, indice) => resultados[indice].status === 'fulfilled');
+      if (exitosas.length > 0) this.notifications.marcarLeidas(new Set(exitosas));
+      if (exitosas.length < ids.length) this.store.toast.set(this.i18n.t('notifications.updateError'));
+    } finally {
+      this.liberarMarcas(ids);
+    }
   }
 
-  async mark(id: string): Promise<void> {
+  mark(id: string, evento?: Event): Promise<void> {
+    return this.cambiarLectura(id, true, evento);
+  }
+
+  marcarNoLeida(id: string, evento?: Event): Promise<void> {
+    return this.cambiarLectura(id, false, evento);
+  }
+
+  private async cambiarLectura(id: string, leida: boolean, evento?: Event): Promise<void> {
     if (!this.puedeMarcar || this.marcando().has(id)) return;
+    const contexto = this.notifications.contexto();
+    const boton = evento?.currentTarget as HTMLElement | null;
+    const raiz = boton?.closest('app-notifications-tab');
     this.marcando.update((actual) => new Set(actual).add(id));
     try {
-      await firstValueFrom(this.api.markNotificationRead(id));
+      await firstValueFrom(leida ? this.api.markNotificationRead(id) : this.api.markNotificationRead(id, false));
+      if (contexto !== this.notifications.contexto()) return;
+      const teniaFoco = boton === this.document.activeElement;
+      if (leida) this.notifications.marcarLeidas(new Set([id]));
+      else this.notifications.marcarNoLeida(id);
+      if (teniaFoco && raiz) {
+        afterNextRender(
+          () => {
+            if (boton?.isConnected || this.document.activeElement !== this.document.body) return;
+            const destino =
+              raiz.querySelector<HTMLElement>('[data-slot="aviso-tableta"][aria-pressed="true"]') ??
+              raiz.querySelector<HTMLElement>('[data-slot="cambiar-lectura"]:not([aria-disabled="true"])') ??
+              raiz.querySelector<HTMLElement>(
+                '[data-tour="notificaciones-filtro"] [aria-checked="true"], [data-tour="notificaciones-filtro"] [aria-selected="true"]',
+              );
+            destino?.focus();
+          },
+          { injector: this.injector },
+        );
+      }
     } catch (error) {
-      this.store.toast.set(error instanceof Error ? error.message : this.i18n.t('notifications.updateError'));
-      return;
+      if (contexto === this.notifications.contexto()) {
+        this.store.toast.set(error instanceof Error ? error.message : this.i18n.t('notifications.updateError'));
+      }
     } finally {
-      this.marcando.update((actual) => {
-        const siguiente = new Set(actual);
-        siguiente.delete(id);
-        return siguiente;
-      });
+      this.liberarMarcas([id]);
     }
+  }
 
-    this.notifications.marcarLeidas(new Set([id]));
+  private liberarMarcas(ids: readonly string[]): void {
+    this.marcando.update((actual) => {
+      const siguiente = new Set(actual);
+      for (const id of ids) siguiente.delete(id);
+      return siguiente;
+    });
   }
 }

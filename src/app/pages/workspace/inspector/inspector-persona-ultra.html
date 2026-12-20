@@ -8,9 +8,9 @@
     <h3 class="text-lg font-semibold [overflow-wrap:anywhere]">{{ nombre(d) }}</h3>
   </header>
   <dl class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 text-sm">
-    <dt>{{ f.i18n.t('people.debts.column.pending') }}</dt>
+    <dt data-tour="deuda-columna-pendiente">{{ f.i18n.t('people.debts.column.pending') }}</dt>
     <dd class="text-end font-bold tabular-nums">{{ f.money(d.pendiente, d.moneda) }}</dd>
-    <dt>{{ f.i18n.t('people.debts.column.value') }}</dt>
+    <dt data-tour="deuda-columna-valor">{{ f.i18n.t('people.debts.column.value') }}</dt>
     <dd class="text-end tabular-nums">{{ f.money(d.valor, d.moneda) }}</dd>
   </dl>
   @if (avance(); as cuotas) {
@@ -27,7 +27,11 @@
     </div>
     <div class="min-w-0">
       <dt class="text-muted-foreground">{{ f.i18n.t('people.inspector.nextUnpaidInstallment') }}</dt>
-      <dd class="m-0 text-sm font-bold tabular-nums" data-slot="cuota-en-curso-del-prestamo">
+      <dd
+        data-tour="deuda-columna-numero"
+        class="m-0 text-sm font-bold tabular-nums"
+        data-slot="cuota-en-curso-del-prestamo"
+      >
         {{ cuotas.actual !== null ? cuotas.actual + ' / ' + cuotas.total : '-' }}
       </dd>
     </div>
@@ -39,7 +43,9 @@
   >
     @for (condicion of condiciones(); track condicion.id) {
     <div class="grid min-w-0 content-start gap-0.5">
-      <dt class="text-muted-foreground">{{ condicion.nombre }}</dt>
+      <dt [attr.data-tour]="condicion.id === 'cuota' ? 'deuda-columna-cuota' : null" class="text-muted-foreground">
+        {{ condicion.nombre }}
+      </dt>
       <dd class="m-0 text-sm font-semibold wrap-anywhere" [attr.data-condicion]="condicion.id">
         {{ condicion.valor }}
       </dd>
@@ -56,6 +62,7 @@
 @if (d.cronograma.length) {
 <details class="group min-w-0 rounded-card border border-border bg-card" data-slot="cronograma-prestamo">
   <summary
+    data-tour="deuda-columna-comportamiento"
     class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-3 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
   >
     <span>{{ f.i18n.t('people.debts.installmentSchedule') }}</span>
@@ -229,6 +236,7 @@
       variant="outline"
       type="button"
       class="min-h-12 h-auto min-w-0 justify-between gap-3 py-2 text-start whitespace-normal"
+      data-tour="persona-prestamo-detalle"
       (click)="ver(d)"
     >
       <span class="grid min-w-0 gap-1 [overflow-wrap:anywhere]">

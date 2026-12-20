@@ -55,15 +55,6 @@ function sembrarUsuarioConDatos(store: AppStore): void {
   }));
 }
 
-const VER_WIDGETS = [
-  P.dashboard.widget.flujo,
-  P.dashboard.widget.categorias,
-  P.dashboard.widget.cuentas,
-  P.dashboard.widget.tendencia,
-  P.dashboard.widget.compromisos,
-  P.dashboard.widget.salud,
-];
-
 function abrirFormulario(kind: string) {
   TestBed.inject(AppStore).form.set({ kind } as never);
 }
@@ -72,12 +63,21 @@ describe('dashboard: reorganizar no es cambiar de visualización', () => {
   beforeEach(() => TestBed.resetTestingModule());
 
   it('con solo el permiso de orden se puede mover pero no cambiar el tipo ni ocultar', () => {
-    preparar([P.dashboard.ver, P.dashboard.widget.orden.editar, ...VER_WIDGETS]);
+    preparar([
+      P.dashboard.ver,
+      P.dashboard.widget.orden.editar,
+      P.dashboard.widget.flujo,
+      P.dashboard.widget.categorias,
+      P.graficas.familias.lineas,
+      P.graficas.familias.circulares,
+      P.graficas.familias.distribuciones, // Se puede ver el tipo de destino; editarlo exige otro permiso.
+    ]);
     const componente = TestBed.createComponent(DashboardComponent).componentInstance.fachada;
 
     expect(componente.puedePersonalizar()).toBe(true);
 
     const antes = componente.widgets().map((w) => w.id);
+    expect(antes).toEqual(['flow', 'categories']);
     componente.edicion.move(antes[1], -1);
     expect(componente.widgets().map((w) => w.id)[0]).toBe(antes[1]);
 
@@ -91,12 +91,18 @@ describe('dashboard: reorganizar no es cambiar de visualización', () => {
   });
 
   it('el panel de diseño no se dibuja vacío para quien solo reorganiza', () => {
-    preparar([P.dashboard.ver, P.dashboard.widget.orden.editar, ...VER_WIDGETS]);
+    preparar([
+      P.dashboard.ver,
+      P.dashboard.widget.orden.editar,
+      P.dashboard.widget.compromisos,
+      P.graficas.familias.barras,
+    ]);
     const fixture = TestBed.createComponent(DashboardComponent);
     fixture.componentInstance.fachada.cambiarVista('tablero');
     fixture.componentInstance.fachada.customizing.set(true);
     fixture.detectChanges();
 
+    expect(fixture.componentInstance.fachada.widgets()).toHaveLength(1);
     expect(fixture.nativeElement.querySelector('aside[data-slot="customize"]')).toBeNull();
   });
 
@@ -121,16 +127,26 @@ describe('dashboard: reorganizar no es cambiar de visualización', () => {
   });
 
   it('crear un widget requiere su permiso, aunque se pueda reorganizar', () => {
-    preparar([P.dashboard.ver, P.dashboard.widget.orden.editar, ...VER_WIDGETS]);
+    preparar([
+      P.dashboard.ver,
+      P.dashboard.widget.orden.editar,
+      P.dashboard.widget.compromisos,
+      P.graficas.familias.barras,
+    ]);
     const componente = TestBed.createComponent(DashboardComponent).componentInstance.fachada;
-    const cuantos = componente.widgets().length;
+    const cuantos = componente.edicion.all().length;
 
     componente.agregarWidget({ id: 'propio', title: 'Mi análisis', kicker: '', type: 'bar', wide: true });
-    expect(componente.widgets()).toHaveLength(cuantos);
+    expect(componente.edicion.all()).toHaveLength(cuantos);
   });
 
   it('sin widget.tipo.editar no cambian ni la dimensión, ni la métrica, ni la meta', () => {
-    preparar([P.dashboard.ver, P.dashboard.widget.orden.editar, ...VER_WIDGETS]);
+    preparar([
+      P.dashboard.ver,
+      P.dashboard.widget.orden.editar,
+      P.dashboard.widget.compromisos,
+      P.graficas.familias.barras,
+    ]);
     const componente = TestBed.createComponent(DashboardComponent).componentInstance.fachada;
     const compromisos = componente.widgets().find((w) => w.id === 'commitments')!;
     const { dimension, measure } = compromisos;
@@ -146,10 +162,34 @@ describe('dashboard: reorganizar no es cambiar de visualización', () => {
   });
 
   it('con widget.tipo.editar sí cambian', () => {
-    preparar([P.dashboard.ver, P.dashboard.widget.tipo.editar, ...VER_WIDGETS]);
+    preparar([
+      P.dashboard.ver,
+      P.dashboard.widget.tipo.editar,
+      P.dashboard.widget.compromisos,
+      P.graficas.familias.barras,
+    ]);
     const componente = TestBed.createComponent(DashboardComponent).componentInstance.fachada;
     componente.edicion.changeDimension('commitments', 'category');
     expect(componente.widgets().find((w) => w.id === 'commitments')!.dimension).toBe('category');
+  });
+
+  it('editar o crear un widget no permite usar un tipo de una familia denegada', () => {
+    preparar([
+      P.dashboard.ver,
+      P.dashboard.widget.flujo,
+      P.dashboard.widget.tipo.editar,
+      P.dashboard.widget.crear,
+      P.dashboard.widget.propios,
+      P.graficas.familias.lineas,
+    ]);
+    const componente = TestBed.createComponent(DashboardComponent).componentInstance.fachada;
+    const antes = componente.widgets().find((w) => w.id === 'flow');
+    expect(antes?.type).toBe('flow');
+
+    componente.edicion.changeType('flow', 'donut');
+    componente.agregarWidget({ id: 'donut-negado', title: 'Circular', kicker: '', type: 'donut', wide: false });
+    expect(componente.edicion.all().find((w) => w.id === 'flow')?.type).toBe('flow');
+    expect(componente.edicion.all().some((w) => w.id === 'donut-negado')).toBe(false);
   });
 
   it('crear un indicador de la franja de arriba requiere su permiso', () => {
@@ -172,7 +212,7 @@ describe('dashboard: reorganizar no es cambiar de visualización', () => {
   });
 
   it('widget.propios enseña la galería y los indicadores creados a mano, no los que tienen su propio permiso', async () => {
-    preparar([P.dashboard.ver, P.dashboard.widget.propios]);
+    preparar([P.dashboard.ver, P.dashboard.widget.propios, P.graficas.familias.lineas]);
     const fixture = TestBed.createComponent(DashboardComponent);
     await esperarDiseno(fixture);
     const componente = fixture.componentInstance.fachada;

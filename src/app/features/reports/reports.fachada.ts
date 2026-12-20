@@ -3,10 +3,11 @@ import { fraccionMensualDesdeEA } from '@core/utils/tasas';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
 import type { Account } from '@core/state';
+import { esMesDeReporte, periodoDeReporte, rangoDeReferencia } from './dominio/periodo-de-reporte';
 import { fechaDeVencimiento } from './dominio/fecha-de-vencimiento';
-import { CAPABILITIES, AppStore, esEconomico, esGasto, montoDeGasto, montoDeIngreso, totalDeGastos } from '@core/state';
+import { CAPABILITIES, AppStore, esEconomico, esGasto, montoDeGasto, montoDeIngreso } from '@core/state';
 import { sincronizarConLaUrl } from '@core/utils/url-state';
-import { addMonthsToIso, downloadCsv, toCsv, sumBy } from '@core/utils';
+import { downloadCsv, toCsv, sumBy } from '@core/utils';
 import { ponerAccionDeCabecera, type AccionDeCabecera } from '@shared/header-actions.service';
 import { Pantalla } from '@ui/pantalla';
 import { Rango, crearMovimientosDelPeriodo } from '@shared/historia';
@@ -27,6 +28,21 @@ import { muestrasDeSecciones } from './dominio/muestras-de-secciones';
 import { gastoPromedioMensual, mayorSubida, mesesCerrados } from './dominio/meses-cerrados';
 import { HEALTHY_UTILIZATION_PERCENT, creditCards, nextCardDue } from '@features/accounts/dominio/card-insights';
 import type { SegmentedOption } from '@ui/segmented';
+
+import {
+  cambiosDeCategorias,
+  datosParaComparar,
+  rangoDeComparacion,
+  variacionDeReporte,
+  type ComparacionDeReporte,
+  type ModoDeComparacion,
+} from './dominio/comparacion-de-periodos';
+import { csvDeComparacion, textoParaCsv } from './dominio/csv-de-comparacion';
+import {
+  cambiosDeRecurrencias,
+  compararRecurrenciasMesAMes,
+  gastosSegunVinculo,
+} from './dominio/gasto-recurrente-del-reporte';
 
 export type ClaveDeReporte = 'ingresos' | 'categorias' | 'tendencia' | 'deuda' | 'patrimonio' | 'hallazgos';
 
@@ -84,18 +100,24 @@ export class ReportsFachada {
   readonly seccionesDeReportes = computed<readonly SegmentedOption[]>(() => [
     { value: 'summary', label: this.i18n.t('reports.sections.summary') },
     { value: 'explorer', label: this.i18n.t('reports.sections.explorer') },
+    ...(this.puedeCrearInforme() ? [{ value: 'builder', label: this.i18n.t('reports.sections.builder') }] : []),
   ]);
 
   readonly reportesVisibles = computed<readonly ClaveDeReporte[]>(() =>
     (Object.keys(PERMISO_DE_REPORTE) as ClaveDeReporte[]).filter((clave) => this.can(PERMISO_DE_REPORTE[clave])),
   );
 
-  readonly seccion = signal<'summary' | 'explorer'>('summary');
+  readonly puedeCrearInforme = computed(() => this.can(P.reportes.ver) && this.can(P.reportes.informes.crear));
+  readonly seccion = signal<'summary' | 'explorer' | 'builder'>('summary');
+  elegirSeccion(valor: unknown): void {
+    if (valor === 'summary' || valor === 'explorer' || (valor === 'builder' && this.puedeCrearInforme()))
+      this.seccion.set(valor);
+  }
   private readonly urlDeSeccion = sincronizarConLaUrl(
     'vista',
     this.seccion,
     'summary',
-    (v) => v === 'summary' || v === 'explorer',
+    (v) => v === 'summary' || v === 'explorer' || (v === 'builder' && this.puedeCrearInforme()),
   );
   readonly reportPeriod = signal('1');
   readonly reportPeriodOptions = computed<readonly UiOption[]>(() => [
@@ -108,20 +130,25 @@ export class ReportsFachada {
     this.reportPeriodOptions().map((opcion) => ({ value: opcion.value, label: opcion.label })),
   );
   private readonly urlDeReportes = sincronizarConLaUrl('meses', this.reportPeriod, '1', (v) =>
-    ['1', '3', '6', '12'].includes(v),
+    ['1', '3', '4', '6', '12'].includes(v),
   );
 
-  private readonly periodos = computed(() => {
-    const hoy = this.store.hoy();
-    const meses = Number(this.reportPeriod());
-    return Array.from({ length: meses }, (_, indice) =>
-      addMonthsToIso(`${hoy.slice(0, 7)}-01`, indice - meses + 1).slice(0, 7),
-    );
-  });
-  private readonly rangoDelReporte = computed<Rango>(() => ({
-    start: `${this.periodos()[0]}-01`,
-    end: this.store.hoy(),
-  }));
+  readonly mesPedido = signal('actual');
+  private readonly urlDelMes = sincronizarConLaUrl(
+    'mes',
+    this.mesPedido,
+    'actual',
+    (v) => v === 'actual' || esMesDeReporte(v),
+  );
+  private readonly periodo = computed(() =>
+    periodoDeReporte(this.store.hoy(), this.mesPedido(), Number(this.reportPeriod())),
+  );
+  readonly mesDeCorte = computed(() => this.periodo().mes);
+  readonly esHistorico = computed(() => this.periodo().historico);
+  readonly hoy = this.store.hoy;
+  readonly locale = computed(() => this.store.preferences().locale);
+  private readonly periodos = computed(() => this.periodo().periodos);
+  readonly rangoDelReporte = computed<Rango>(() => this.periodo().rango);
   private readonly delPeriodo = crearMovimientosDelPeriodo(this.rangoDelReporte);
   readonly cargando = this.delPeriodo.cargando;
   readonly errorDeCarga = this.delPeriodo.error;
@@ -132,6 +159,8 @@ export class ReportsFachada {
   );
   readonly exportacionBloqueada = computed(() => this.cargando() || this.errorDeCarga() || this.parcial());
   readonly reportMovements = this.delPeriodo.movimientos;
+  readonly reportApiMovements = this.delPeriodo.movimientosApi;
+  readonly coberturaCompleta = this.delPeriodo.completos;
   private readonly economicos = computed(() => this.reportMovements().filter(esEconomico));
   private readonly gastos = computed(() => this.economicos().filter(esGasto));
 
@@ -142,6 +171,151 @@ export class ReportsFachada {
       {},
     ),
   );
+  readonly comparacionModo = signal<ModoDeComparacion>('ninguna');
+  private readonly urlDeComparacion = sincronizarConLaUrl(
+    'comparar',
+    this.comparacionModo,
+    'ninguna',
+    (modo): modo is ModoDeComparacion =>
+      modo === 'ninguna' || modo === 'anterior' || modo === 'anioAnterior' || modo === 'personalizado',
+  );
+  readonly comparacionDisponible = computed(
+    () => this.can(P.reportes.comparativo.ver) || this.can(P.reportes.categorias.ver),
+  );
+  readonly mesReferencia = signal('');
+  readonly mesReferenciaAdicional = signal('');
+  private readonly urlDeReferencia = sincronizarConLaUrl(
+    'referencia',
+    this.mesReferencia,
+    '',
+    (mes) => !mes || esMesDeReporte(mes),
+  );
+  private readonly urlDeReferenciaAdicional = sincronizarConLaUrl(
+    'referencia2',
+    this.mesReferenciaAdicional,
+    '',
+    (mes) => !mes || esMesDeReporte(mes),
+  );
+  readonly rangoComparativo = computed(() => {
+    if (this.seccion() !== 'summary' || !this.comparacionDisponible()) return null;
+    const cantidad = Number(this.reportPeriod());
+    return this.comparacionModo() === 'personalizado'
+      ? rangoDeReferencia(this.hoy(), this.periodo(), this.mesReferencia(), cantidad)
+      : rangoDeComparacion(this.rangoDelReporte(), cantidad, this.comparacionModo(), this.esHistorico());
+  });
+  readonly rangoComparativoAdicional = computed(() => {
+    const primaria = this.rangoComparativo();
+    const mes = this.mesReferenciaAdicional();
+    if (!primaria || primaria.end.startsWith(mes + '-')) return null;
+    return rangoDeReferencia(this.hoy(), this.periodo(), mes, Number(this.reportPeriod()));
+  });
+  private readonly delPeriodoAnterior = crearMovimientosDelPeriodo(this.rangoComparativo);
+  private readonly delPeriodoAdicional = crearMovimientosDelPeriodo(this.rangoComparativoAdicional);
+
+  readonly reintentarComparacion = (adicional = false): void => {
+    if (this.errorDeCarga() || this.parcial()) this.reintentar();
+    (adicional ? this.delPeriodoAdicional : this.delPeriodoAnterior).reintentar();
+  };
+
+  readonly comparacion = computed(() => this.construirComparacion(this.rangoComparativo(), this.delPeriodoAnterior));
+  readonly comparacionAdicional = computed(() =>
+    this.construirComparacion(this.rangoComparativoAdicional(), this.delPeriodoAdicional),
+  );
+
+  private construirComparacion(
+    periodo: Rango | null,
+    referencia: ReturnType<typeof crearMovimientosDelPeriodo>,
+  ): ComparacionDeReporte | null {
+    if (!periodo) return null;
+    const sinCifras = {
+      periodo,
+      ingresos: null,
+      gastos: null,
+      neto: null,
+      categorias: [],
+      recurrente: null,
+      sinVinculo: null,
+      recurrencias: [],
+      mesesDeRecurrencias: [],
+    } as const;
+    if (this.errorDeCarga() || referencia.error() || this.store.remoteState() === 'error') {
+      return { ...sinCifras, estado: 'error' };
+    }
+    if (this.cargando() || referencia.cargando() || this.store.remoteState() === 'loading') {
+      return { ...sinCifras, estado: 'cargando' };
+    }
+    if (!this.delPeriodo.completos() || !referencia.completos()) {
+      return { ...sinCifras, estado: 'incompleta' };
+    }
+
+    const sinCategoria = this.i18n.t('movements.fallback.noCategory');
+    const puedeVerCategorias = this.can(P.reportes.categorias.ver);
+    const idsPorMovimiento = puedeVerCategorias
+      ? new Map(
+          [...(this.reportApiMovements() ?? []), ...(referencia.movimientosApi() ?? [])].map(
+            (movimiento) => [movimiento.id, movimiento.links['category'] ?? null] as const,
+          ),
+        )
+      : new Map<string, string | null>();
+    const idDeCategoria = (movimiento: { id: string }) => idsPorMovimiento.get(movimiento.id) ?? null;
+    const anterior = datosParaComparar(referencia.movimientos(), periodo, idDeCategoria, sinCategoria);
+    const actual = this.resumen();
+    const puedeVerCifras = this.can(P.reportes.comparativo.ver);
+    const recurrenteActual = puedeVerCifras ? gastosSegunVinculo(this.reportMovements(), this.rangoDelReporte()) : null;
+    const recurrenteAnterior = puedeVerCifras ? gastosSegunVinculo(referencia.movimientos(), periodo) : null;
+
+    return {
+      estado: 'lista',
+      periodo,
+      ingresos: puedeVerCifras ? variacionDeReporte(actual.ingreso, anterior.ingreso) : null,
+      gastos: puedeVerCifras ? variacionDeReporte(actual.gasto, anterior.gasto) : null,
+      neto: puedeVerCifras ? variacionDeReporte(actual.neto, anterior.neto) : null,
+      recurrente:
+        recurrenteActual && recurrenteAnterior
+          ? variacionDeReporte(recurrenteActual.recurrente, recurrenteAnterior.recurrente)
+          : null,
+      sinVinculo:
+        recurrenteActual && recurrenteAnterior
+          ? variacionDeReporte(recurrenteActual.sinVinculo, recurrenteAnterior.sinVinculo)
+          : null,
+      mesesDeRecurrencias:
+        recurrenteActual && recurrenteAnterior
+          ? compararRecurrenciasMesAMes(recurrenteActual, recurrenteAnterior, this.rangoDelReporte(), periodo)
+          : [],
+      recurrencias:
+        recurrenteActual && recurrenteAnterior && this.can(P.movimientos.ver)
+          ? cambiosDeRecurrencias(recurrenteActual.recurrencias, recurrenteAnterior.recurrencias)
+          : [],
+      categorias: puedeVerCategorias
+        ? cambiosDeCategorias(
+            datosParaComparar(this.reportMovements(), this.rangoDelReporte(), idDeCategoria, sinCategoria).categorias,
+            anterior.categorias,
+          )
+        : [],
+    };
+  }
+
+  readonly movimientosApiDeComparacion = computed(() =>
+    this.can(P.movimientos.ver) && this.comparacion()?.estado === 'lista'
+      ? this.delPeriodoAnterior.movimientosApi()
+      : null,
+  );
+
+  readonly movimientosDeComparacion = computed(() =>
+    this.can(P.movimientos.ver) && this.comparacion()?.estado === 'lista' ? this.delPeriodoAnterior.movimientos() : [],
+  );
+
+  readonly movimientosApiDeComparacionAdicional = computed(() =>
+    this.can(P.movimientos.ver) && this.comparacionAdicional()?.estado === 'lista'
+      ? this.delPeriodoAdicional.movimientosApi()
+      : null,
+  );
+  readonly movimientosDeComparacionAdicional = computed(() =>
+    this.can(P.movimientos.ver) && this.comparacionAdicional()?.estado === 'lista'
+      ? this.delPeriodoAdicional.movimientos()
+      : [],
+  );
+
   readonly reportIncome = computed(() => this.resumen().ingreso);
   readonly reportExpenses = computed(() => this.resumen().gasto);
   readonly reportNet = computed(() => this.resumen().neto);
@@ -340,18 +514,31 @@ export class ReportsFachada {
     const t = (clave: string, parametros?: Record<string, string | number>) => this.i18n.t(clave, parametros);
     const total = this.reportExpenses();
     const lista: string[] = [];
+    if (this.parcial()) return [t('reports.partialWarning')];
     if (total > 0) {
-      const fijos = totalDeGastos(this.gastos().filter((movement) => !!movement.recurring));
-      lista.push(t('reports.insights.variableShare', { percent: Math.round(((total - fijos) / total) * 100) }));
+      const sinVinculo = gastosSegunVinculo(this.reportMovements(), this.rangoDelReporte()).sinVinculo;
+      lista.push(t('reports.insights.unlinkedShare', { percent: Math.round((sinVinculo / total) * 100) }));
     } else {
       lista.push(t('reports.insights.noExpenses'));
     }
-    const subida = this.mayorSubida();
-    lista.push(
-      subida
-        ? t('reports.insights.categoryUp', { name: subida.nombre, percent: subida.porcentaje })
-        : t('reports.insights.noCategoryUp'),
-    );
+    const comparacion = this.comparacion();
+    if (comparacion?.estado === 'lista' && this.can(P.reportes.categorias.ver)) {
+      const mayor = comparacion.categorias.find((cat) => cat.diferencia > 0);
+      lista.push(
+        mayor
+          ? t('reports.insights.categoryIncrease', { name: mayor.nombre, amount: this.dinero(mayor.diferencia) })
+          : t('reports.insights.noIncreaseAgainstReference'),
+      );
+    } else if (comparacion || this.mesesCerrados().length < 2) {
+      lista.push(t('reports.insights.noComparison'));
+    } else {
+      const subida = this.mayorSubida();
+      lista.push(
+        subida
+          ? t('reports.insights.categoryUp', { name: subida.nombre, percent: subida.porcentaje })
+          : t('reports.insights.noCategoryUp'),
+      );
+    }
     const sinCategoria = this.gastos().filter(
       (movement) => !movement.category || movement.category === t('movements.fallback.noCategory'),
     ).length;
@@ -390,12 +577,22 @@ export class ReportsFachada {
       { header: this.i18n.t('reports.csv.net'), value: (fila) => fila.net },
     ]);
     const categorias = toCsv(this.reportCategories(), [
-      { header: this.i18n.t('reports.csv.category'), value: (fila) => fila.name },
+      { header: this.i18n.t('reports.csv.category'), value: (fila) => textoParaCsv(fila.name) },
       { header: this.i18n.t('reports.csv.expense'), value: (fila) => fila.value },
       { header: this.i18n.t('reports.csv.percentage'), value: (fila) => fila.percent },
     ]);
     const periodo = this.i18n.t('reports.csv.periodRow', { months: this.reportPeriod() });
-    downloadCsv(`finanzas-reporte-${this.reportPeriod()}m.csv`, [periodo, '', meses, '', categorias].join(SALTO));
+    const comparacion = this.comparacion();
+    const bloques = [periodo, '', meses, '', categorias];
+    for (const referencia of [comparacion, this.comparacionAdicional()]) {
+      if (!referencia) continue;
+      bloques.push(
+        '',
+        this.i18n.t('reports.comparison.title'),
+        ...csvDeComparacion(referencia, this.rangoDelReporte(), this.i18n.t.bind(this.i18n)),
+      );
+    }
+    downloadCsv(`finanzas-reporte-${this.mesDeCorte()}-${this.reportPeriod()}m.csv`, bloques.join(SALTO));
     this.store.toast.set(this.i18n.t('reports.exportToast'));
   }
 }

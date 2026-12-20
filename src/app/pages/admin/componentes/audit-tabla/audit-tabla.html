@@ -1,18 +1,20 @@
 <app-admin-grid
   [cargando]="f.cargando()"
   [hayDatos]="f.events().length > 0"
-  [columnas]="5"
-  class="[height:max(22rem,calc(100dvh-26rem))]! max-[599.98px]:hidden"
+  [columnas]="6"
+  [class]="enLinea() ? 'h-full! overflow-hidden rounded-lg border border-border bg-card' : '[height:max(22rem,calc(100dvh-26rem))]! max-[599.98px]:hidden'"
 >
   <fin-table
     data-tour="admin-auditoria"
     [columns]="f.columns()"
+    [densa]="enLinea()"
+    [filaActivaId]="enLinea() ? f.seleccionEnLinea()?.id ?? null : null"
     [rows]="f.rows()"
     [totalRows]="f.total()"
     [remotePage]="f.page()"
     [pageSize]="f.size()"
     [tableLabel]="f.i18n.t('admin.audit.title')"
-    (rowSelected)="f.selected.set($event['raw'])"
+    (rowSelected)="f.seleccionarEnTabla($event['raw'], enLinea())"
     (pageSizeChange)="f.fijarTamano($event)"
     (pageChange)="f.cargarPagina($event)"
   >
@@ -25,6 +27,7 @@
       <small class="block text-xs text-muted-foreground">{{ f.entityDetail(row.raw) }}</small>
     </ng-template>
     <ng-template finCell="trace" let-row>
+      @if (row.raw.traceId && row.raw.organizationId) {
       <button
         hlmBtn
         variant="outline"
@@ -32,11 +35,16 @@
         type="button"
         class="font-mono"
         [attr.title]="f.i18n.t('admin.audit.trace.filterBy')"
-        [attr.aria-label]="f.i18n.t('admin.audit.trace.filterBy') + ': ' + row.raw.traceId.slice(0, 12)"
-        (click)="$event.stopPropagation(); f.abrirTraza(row.raw)"
+        [attr.aria-label]="f.i18n.t('admin.audit.trace.filterBy') + ': ' + row.raw.traceId"
+        (click)="$event.stopPropagation(); f.abrirTraza(row.raw, enLinea())"
       >
         <fin-icon name="filter" /> {{ row.raw.traceId.slice(0, 12) }}
       </button>
+      } @else {
+      <span class="font-mono text-xs text-muted-foreground [overflow-wrap:anywhere]"
+        >{{ row.raw.traceId || f.i18n.t('admin.errors.drawer.traceIdMissing') }}</span
+      >
+      }
     </ng-template>
   </fin-table>
 </app-admin-grid>

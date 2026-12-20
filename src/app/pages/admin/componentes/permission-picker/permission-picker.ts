@@ -45,6 +45,7 @@ export interface BulkChange {
                 >
                   <hlm-checkbox
                     class="mt-0.5"
+                    [attr.data-permiso]="permission.code"
                     [checked]="isChecked(permission.code)"
                     [disabled]="disabled()"
                     [aria-label]="permission.description"

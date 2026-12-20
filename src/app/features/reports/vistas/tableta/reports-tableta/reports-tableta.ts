@@ -11,6 +11,7 @@ import { DetalleDeReportesComponent } from '../../../componentes/detalle-de-repo
 import { IndicadoresDeReportesComponent } from '../../../componentes/indicadores-de-reportes/indicadores-de-reportes';
 import { PestanasDeReportesComponent } from '../../../componentes/pestanas-de-reportes/pestanas-de-reportes';
 import { ReporteComponent } from '../../../componentes/reporte/reporte';
+import { CreadorDeInformeComponent } from '../../../componentes/creador-de-informe/creador-de-informe';
 import { SeccionExploradorComponent } from '../../../componentes/seccion-explorador/seccion-explorador';
 import { ReportesTabletaFiltrosComponent } from '../reportes-tableta-filtros/reportes-tableta-filtros';
 
@@ -29,6 +30,7 @@ import { ReportesTabletaFiltrosComponent } from '../reportes-tableta-filtros/rep
     ReporteComponent,
     ReportesTabletaFiltrosComponent,
     SeccionExploradorComponent,
+    CreadorDeInformeComponent,
   ],
   template: `
     <div class="flex flex-wrap items-center gap-3" data-slot="barra-de-reportes">
@@ -122,6 +124,14 @@ import { ReportesTabletaFiltrosComponent } from '../reportes-tableta-filtros/rep
           }
         </div>
       </div>
+    } @else if (f.seccion() === 'builder' && f.puedeCrearInforme()) {
+      <fin-creador-de-informe
+        data-slot="seccion-crear-informe"
+        class="block min-w-0"
+        [class.min-h-0]="horizontal()"
+        [class.flex-1]="horizontal()"
+        [class.overflow-auto]="horizontal()"
+      />
     } @else {
       <fin-seccion-explorador
         class="block"

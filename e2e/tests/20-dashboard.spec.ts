@@ -273,7 +273,7 @@ test.describe('Tablero: widgets propios, orden, tipo y KPI con fórmula', () => 
 
   async function personalizar(page: import('@playwright/test').Page) {
     await abrirTablero(page, ruta());
-    await page.getByRole('tab', { name: 'Personalizar' }).click();
+    await page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }).click();
     await expect(page.locator('[data-slot=customize]')).toBeVisible();
   }
 
@@ -304,7 +304,7 @@ test.describe('Tablero: widgets propios, orden, tipo y KPI con fórmula', () => 
     await personalizar(page);
     const titulo = `Gasto del periodo ${corrida}`;
     const marca = vigilancia.marca();
-    await page.getByRole('button', { name: 'Crear widget' }).click();
+    await page.getByRole('button', { name: 'Agregar gráfica' }).click();
     const formulario = dialogo(page);
     await formulario.getByRole('textbox', { name: 'Nombre' }).fill(titulo);
     await elegir(formulario, 'Otros widgets', 'Tabla');
@@ -340,7 +340,7 @@ test.describe('Tablero: widgets propios, orden, tipo y KPI con fórmula', () => 
     await personalizar(page);
     const antes = (await disenoDelTablero(page, tableroId)).configs.length;
     const marca = vigilancia.marca();
-    await page.getByRole('button', { name: 'Crear widget' }).click();
+    await page.getByRole('button', { name: 'Agregar gráfica' }).click();
     const formulario = dialogo(page);
     await formulario.getByRole('button', { name: 'Agregar widget' }).click();
     await expect(formulario).toBeVisible();
@@ -473,7 +473,7 @@ test.describe('Tablero: widgets propios, orden, tipo y KPI con fórmula', () => 
     vigilancia,
   }) => {
     await abrirTablero(page);
-    await page.getByRole('tab', { name: 'Personalizar' }).click();
+    await page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }).click();
     try {
       const marca = vigilancia.marca();
       await page
@@ -541,7 +541,7 @@ test.describe('Tablero: indicadores propios con fórmula', () => {
       Math.round((Date.parse(`${mes.end}T12:00:00Z`) - Date.parse(`${mes.start}T12:00:00Z`)) / 86_400_000) + 1;
 
     await abrirTablero(page, ruta());
-    await page.getByRole('tab', { name: 'Personalizar' }).click();
+    await page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }).click();
     const crearIndicador = async (nombre: string, metrica: string | RegExp) => {
       await page.locator('[data-slot=customize]').getByRole('button', { name: 'Crear indicador' }).click();
       const formulario = dialogo(page);
@@ -574,7 +574,7 @@ test.describe('Tablero: indicadores propios con fórmula', () => {
     await expect.poll(() => numeroDeKpi(page, etiquetaDos)).toBe(restaurantes);
     expect(await kpisRecortados(page)).toEqual([]);
 
-    await page.getByRole('tab', { name: 'Personalizar' }).click();
+    await page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }).click();
     const marcaBorrado = vigilancia.marca();
     await etiquetaDeKpi(page, etiquetaDos)
       .locator('xpath=ancestor::fin-flow-item[1]')
@@ -593,7 +593,7 @@ test.describe('Tablero: indicadores propios con fórmula', () => {
 
   test('DAS-15 no se puede crear un indicador sin nombre ni con un filtro sin valor', async ({ page, vigilancia }) => {
     await abrirTablero(page, ruta());
-    await page.getByRole('tab', { name: 'Personalizar' }).click();
+    await page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }).click();
     const antes = (await disenoDelTablero(page, tableroId)).definitions.length;
     const marca = vigilancia.marca();
     await page.locator('[data-slot=customize]').getByRole('button', { name: 'Crear indicador' }).click();
@@ -634,13 +634,13 @@ test.describe('Tablero: indicadores ocultos y campos de los creadores', () => {
 
   async function personalizar(page: Pagina) {
     await abrirTablero(page, ruta());
-    await page.getByRole('tab', { name: 'Personalizar' }).click();
+    await page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }).click();
     await expect(panel(page)).toBeVisible();
   }
 
   async function ocultarYMostrar(page: Pagina, vigilancia: Vigilante, etiqueta: string, idEnDiseno: string) {
     await personalizar(page);
-    await expect(panel(page)).toContainText('Todos visibles');
+    await expect(panel(page).getByRole('button', { name: `Mostrar ${etiqueta}` })).toHaveCount(0);
     const antes = await etiquetasDeKpi(page);
     expect(antes.indexOf(etiqueta)).toBeGreaterThanOrEqual(0);
 
@@ -648,7 +648,6 @@ test.describe('Tablero: indicadores ocultos y campos de los creadores', () => {
     await tarjetaDeKpi(page, etiqueta).getByRole('button', { name: 'Quitar indicador' }).click();
     await expect(etiquetaDeKpi(page, etiqueta)).toHaveCount(0);
     await expect(panel(page).getByRole('button', { name: `Mostrar ${etiqueta}` })).toBeVisible();
-    await expect(panel(page)).not.toContainText('Todos visibles');
     await expect.poll(() => vigilancia.exitosasDesde(marca, /PUT .*\/dashboards\//).length).toBeGreaterThan(0);
     const oculto = await disenoDelTablero(page, tableroId);
     expect(oculto.hidden).toContain(idEnDiseno);
@@ -668,7 +667,7 @@ test.describe('Tablero: indicadores ocultos y campos de los creadores', () => {
     expect(await etiquetasDeKpi(page)).toEqual(antes);
     await expect.poll(() => vigilancia.exitosasDesde(marcaDos, /PUT .*\/dashboards\//).length).toBeGreaterThan(0);
     expect((await disenoDelTablero(page, tableroId)).hidden ?? []).not.toContain(idEnDiseno);
-    await expect(panel(page)).toContainText('Todos visibles');
+    await expect(panel(page).getByRole('button', { name: `Mostrar ${etiqueta}` })).toHaveCount(0);
 
     await personalizar(page);
     expect(await etiquetasDeKpi(page)).toEqual(antes);
@@ -695,7 +694,8 @@ test.describe('Tablero: indicadores ocultos y campos de los creadores', () => {
     await expect(panel(page).getByRole('button', { name: /^Mostrar / })).toHaveCount(2);
     await panel(page).getByRole('button', { name: 'Mostrar Promedio por movimiento' }).click();
     await panel(page).getByRole('button', { name: 'Mostrar Flujo de caja' }).click();
-    await expect(panel(page)).toContainText('Todos visibles');
+    await expect(panel(page).getByRole('button', { name: 'Mostrar Promedio por movimiento' })).toHaveCount(0);
+    await expect(panel(page).getByRole('button', { name: 'Mostrar Flujo de caja' })).toHaveCount(0);
   });
 
   test('DAS-14b un indicador creado por la persona se puede ocultar o eliminar con confirmación', async ({ page }) => {
@@ -743,7 +743,7 @@ test.describe('Tablero: indicadores ocultos y campos de los creadores', () => {
     expect(await analizarAxe(page)).toEqual([]);
     await indicador.getByRole('button', { name: 'Cancelar' }).click();
 
-    await panel(page).getByRole('button', { name: 'Crear widget' }).click();
+    await panel(page).getByRole('button', { name: 'Agregar gráfica' }).click();
     const widget = dialogo(page);
     await expect(widget.getByLabel('Nombre')).toBeVisible();
     await expect(widget.getByRole('textbox', { name: 'Nombre' })).toBeVisible();
@@ -842,7 +842,7 @@ test.describe('Tablero: varios tableros', () => {
     vigilancia,
   }) => {
     await abrirTablero(page, `dashboard?tablero=${idA}`);
-    await page.getByRole('tab', { name: 'Personalizar' }).click();
+    await page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }).click();
     const marca = vigilancia.marca();
     await page
       .locator('fin-widget-card', { has: page.getByRole('heading', { name: 'Flujo de caja' }) })
@@ -996,9 +996,10 @@ test.describe('Tablero: un tablero nuevo es independiente', () => {
   }
 
   async function agregarWidget(page: Pagina, vigilancia: Vigilante, titulo: string) {
-    if (!(await panel(page).isVisible())) await page.getByRole('tab', { name: 'Personalizar' }).click();
+    if (!(await panel(page).isVisible()))
+      await page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }).click();
     const marca = vigilancia.marca();
-    await page.getByRole('button', { name: 'Crear widget' }).click();
+    await page.getByRole('button', { name: 'Agregar gráfica' }).click();
     const formulario = dialogo(page);
     await formulario.getByRole('textbox', { name: 'Nombre' }).fill(titulo);
     await elegir(formulario, 'Otros widgets', 'Tabla');
@@ -1037,7 +1038,7 @@ test.describe('Tablero: un tablero nuevo es independiente', () => {
 
     await page.reload();
     await esperarVacio(page);
-    await page.getByRole('tab', { name: 'Personalizar' }).click();
+    await page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }).click();
     await expect(panel(page)).toContainText('Todos visibles');
   });
 
@@ -1258,7 +1259,9 @@ test.describe('Tablero: piezas según el permiso del rol', () => {
     await expect.poll(async () => (await titulosDe(page)).length).toBeGreaterThan(5);
     const delDueno = (await titulosDe(page)).map((x) => x.trim());
     for (const titulo of soloAvanzados) expect(delDueno).toContain(titulo);
-    await expect(page.getByRole('tab', { name: 'Personalizar' })).toBeVisible();
+    await expect(
+      page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }),
+    ).toBeVisible();
 
     const sesion = await (await page.request.get(`${apiUrl}/api/v1/session`)).json();
     expect(sesion.permissions).toEqual(
@@ -1279,8 +1282,10 @@ test.describe('Tablero: piezas según el permiso del rol', () => {
       expect(delLector).toEqual(delDueno.filter((titulo) => !soloAvanzados.includes(titulo)));
       for (const titulo of soloAvanzados) expect(delLector).not.toContain(titulo);
 
-      await expect(paginaLector.getByRole('tab', { name: 'Personalizar' })).toHaveCount(0);
-      await expect(paginaLector.getByRole('button', { name: 'Crear widget' })).toHaveCount(0);
+      await expect(
+        paginaLector.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }),
+      ).toHaveCount(0);
+      await expect(paginaLector.getByRole('button', { name: 'Agregar gráfica' })).toHaveCount(0);
       await expect(paginaLector.locator('[data-slot=solo-lectura]')).toBeVisible();
       for (const kpi of ['Balance del periodo', 'Ingresos', 'Gastos', 'Movimientos'])
         await expect(etiquetaDeKpi(paginaLector, kpi)).toBeVisible();
@@ -1486,7 +1491,9 @@ test.describe('Tablero: Resumen y Explorar', () => {
     await expect(page).toHaveURL(/vista=resumen/);
     await expect(page).toHaveURL(/escala=year/);
     await expect(page).toHaveURL(/categoria=/);
-    await expect(page.getByRole('tab', { name: 'Personalizar' })).toHaveAttribute('aria-selected', 'false');
+    await expect(
+      page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }),
+    ).toHaveCount(0);
     await expect.poll(() => valorDeKpiDeResumen(page, 'Gastos')).toBe(esperado.gastos);
     await comprobarEscala(page, 'Año');
     await expect(page.getByRole('combobox', { name: /^Filtrar por categoría/ })).toContainText(nombres.restaurantes);
@@ -1506,14 +1513,18 @@ test.describe('Tablero: Resumen y Explorar', () => {
     await page.getByRole('tab', { name: 'Explorar', exact: true }).click();
     await expect(page).toHaveURL(/vista=tablero/);
     await expect(page).toHaveURL(/escala=year/);
-    await expect(page.getByRole('tab', { name: 'Personalizar' })).toBeVisible();
+    await expect(
+      page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }),
+    ).toBeVisible();
     await expect.poll(() => numeroDeKpi(page, 'Gastos')).toBe(delAnterior.gastos);
     await expect(page.getByRole('combobox', { name: /^Filtrar por categoría/ })).toContainText(nombres.restaurantes);
 
     await page.goto('/dashboard?vista=inventada');
     await expect(page.locator('[data-page=dashboard]')).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Resumen', exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('tab', { name: 'Personalizar' })).toHaveAttribute('aria-selected', 'false');
+    await expect(
+      page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }),
+    ).toHaveCount(0);
   });
 
   test('DAS-21 el tablero abre en Resumen con siete visuales y lo gestionado persiste tras recargar', async ({
@@ -1571,7 +1582,7 @@ test.describe('Tablero: Resumen y Explorar', () => {
     const creado = await api.exigir('POST', '/api/v1/dashboards', { name: `E2E resumen ${corrida}` });
     await abrirTablero(page, `dashboard?tablero=${creado.id}`);
     await expect(page.getByRole('tab', { name: 'Explorar', exact: true })).toHaveAttribute('aria-selected', 'true');
-    await page.getByRole('tab', { name: 'Personalizar' }).click();
+    await page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }).click();
     const marca = vigilancia.marca();
     const oculto = 'Mapa de árbol de gastos';
     await page

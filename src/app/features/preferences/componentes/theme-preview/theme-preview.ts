@@ -13,7 +13,8 @@ const BARRAS = [42, 68, 55, 80, 47, 90, 62];
   host: { class: '@container block min-w-0' },
   template: `
     <div
-      class="grid min-h-[340px] grid-cols-[148px_minmax(0,1fr)] overflow-hidden rounded-lg bg-background font-sans text-foreground @max-[33rem]:grid-cols-1"
+      class="grid grid-cols-[148px_minmax(0,1fr)] overflow-hidden rounded-lg bg-background font-sans text-foreground @max-[33rem]:grid-cols-1"
+      [class]="ampliada() ? 'h-full min-h-0' : 'min-h-[340px]'"
       [style]="estilo()"
       role="img"
       [attr.aria-label]="i18n.t('preferences.preview.ariaLabel')"
@@ -32,7 +33,10 @@ const BARRAS = [42, 68, 55, 80, 47, 90, 62];
           i18n.t('preferences.preview.accounts')
         }}</span>
       </aside>
-      <div class="flex min-w-0 flex-col gap-3 p-3.5">
+      <div
+        class="flex min-w-0 flex-col gap-3 p-3.5"
+        [class]="ampliada() ? '[@media(max-height:850px)]:gap-2 [@media(max-height:850px)]:p-2.5' : ''"
+      >
         <header class="flex flex-wrap items-center justify-between gap-2">
           <div class="min-w-0">
             <small class="text-xs text-muted-foreground">{{ i18n.t('preferences.preview.label') }}</small>
@@ -58,7 +62,13 @@ const BARRAS = [42, 68, 55, 80, 47, 90, 62];
             <b class="block text-sm text-success">32 %</b>
           </div>
         </div>
-        <div class="flex h-[92px] items-end gap-1.5 rounded-lg border border-border bg-card p-2.5">
+        <div
+          data-slot="grafica-vista-previa-de-tema"
+          class="flex h-[92px] items-end gap-1.5 rounded-lg border border-border bg-card p-2.5"
+          [class]="
+            ampliada() ? 'min-h-[92px] flex-1 [@media(max-height:850px)]:h-14 [@media(max-height:850px)]:min-h-14' : ''
+          "
+        >
           @for (alto of barras; track $index) {
             <i
               class="flex-1 rounded-t-sm"
@@ -90,6 +100,7 @@ const BARRAS = [42, 68, 55, 80, 47, 90, 62];
 export class ThemePreviewComponent {
   readonly i18n = inject(I18nService);
   readonly palette = input.required<StoredPalette>();
+  readonly ampliada = input(false);
   readonly nombre = computed(() => this.palette().name ?? '');
   readonly barras = BARRAS;
   readonly estilo = computed(() =>

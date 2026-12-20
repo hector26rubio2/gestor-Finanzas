@@ -132,5 +132,10 @@ describe('Preferencias por dispositivo', () => {
     expect(hay('detalle-de-seccion')).toBe(true);
     expect(hay('estudio-en-vivo')).toBe(true);
     expect(raiz.querySelector('fin-theme-studio')).not.toBeNull();
+    const ajustes = raiz.querySelector('[data-slot="apariencia-ajustes"]')!;
+    expect(ajustes.children[0].tagName.toLowerCase()).toBe('app-ajuste-de-temas');
+    expect(ajustes.children[1].tagName.toLowerCase()).toBe('app-ajuste-de-idioma-y-fuente');
+    expect(ajustes.nextElementSibling?.getAttribute('data-slot')).toBe('estudio-en-vivo');
+    expect(ajustes.textContent).not.toContain('Crear o editar mi tema');
   });
 });

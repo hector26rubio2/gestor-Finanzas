@@ -27,7 +27,9 @@
   >
     <fin-icon name="plus" /> {{ i18n.t('dashboard.boards.new') }}
   </button>
-  } @if (esPropio()) {
+  }
+  <ng-container [ngTemplateOutlet]="accionPersonalizar" />
+  @if (esPropio()) {
   <button
     hlmBtn
     variant="ghost"
@@ -134,3 +136,20 @@
   (dismissed)="confirmarBorrado.set(false)"
 />
 }
+
+<ng-template #accionPersonalizar>
+  @if (puedePersonalizar()) {
+  <button
+    hlmBtn
+    variant="outline"
+    size="sm"
+    type="button"
+    data-tour="dashboard-personalizar"
+    data-slot="personalizar"
+    [attr.aria-pressed]="personalizando()"
+    (click)="personalizar.emit()"
+  >
+    <fin-icon name="settings" /> {{ i18n.t('dashboard.actions.customize') }}
+  </button>
+  }
+</ng-template>

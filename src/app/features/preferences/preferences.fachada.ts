@@ -437,8 +437,8 @@ export class PreferencesFachada {
     this.store.toast.set(texto);
   }
   readonly correoDeLaCuenta = computed(() => this.store.user()?.email ?? '');
-  exportarMisDatos(): Promise<Blob> {
-    return firstValueFrom(this.api.exportMyData());
+  exportarMisDatos(formato?: 'v1'): Promise<Blob> {
+    return firstValueFrom(this.api.exportMyData(formato));
   }
   eliminarMiCuenta(correo: string): Promise<unknown> {
     if (!this.puedeEliminarCuenta()) return Promise.reject(new Error('Sin permiso para eliminar la cuenta'));

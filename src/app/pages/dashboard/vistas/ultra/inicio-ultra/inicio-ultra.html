@@ -23,7 +23,7 @@
       data-slot="barra-herramientas"
     >
       <fin-segmented
-        class="w-96 max-w-full"
+        class="w-[30rem] max-w-full"
         data-tour="dashboard-vista"
         [value]="f.pestana()"
         [options]="f.opcionesDePestana()"
@@ -47,7 +47,9 @@
       role="region"
       [attr.aria-label]="f.i18n.t('dashboard.view.ariaLabel')"
     >
-      @if (f.enResumen()) {
+      @if (f.enEstadistica()) {
+      <fin-inicio-estadistica />
+      } @else if (f.enResumen()) {
       <div class="flex min-w-0 flex-col gap-4" data-slot="resumen-ultra">
         @if (f.visuales().indicadores) { @if (f.cargandoSinDatos()) {
         <fin-skeleton tipo="kpi" data-visual="indicadores" />
@@ -166,7 +168,13 @@
       </div>
       } @else {
       <div class="flex min-w-0 flex-col gap-4" data-slot="explorar-ultra">
-        <fin-selector-de-tableros data-tour="tableros-selector" (elegido)="f.cambiarVista('tablero')" />
+        <fin-selector-de-tableros
+          data-tour="tableros-selector"
+          [puedePersonalizar]="f.puedePersonalizar()"
+          [personalizando]="f.customizing()"
+          (personalizar)="f.customizing.set(!f.customizing())"
+          (elegido)="f.cambiarVista('tablero')"
+        />
         @if (f.customizing() && (f.permite(f.P.dashboard.widget.crear) || f.permite(f.P.dashboard.widget.deshabilitar)))
         {
         <fin-inicio-personalizar
@@ -174,7 +182,7 @@
           class="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3"
         />
         }
-        <fin-inicio-kpis />
+        <fin-inicio-kpis [conCarrusel]="true" />
         <fin-inicio-tablero-grid />
         @if (f.hayComparativos()) {
         <fin-comparativos [datos]="f.datos" />

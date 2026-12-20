@@ -99,7 +99,7 @@ describe('«ver» es la funcionalidad entera', () => {
   });
 
   it('con «ver dashboard» y una sola gráfica se ve esa gráfica y ninguna más', () => {
-    preparar([P.dashboard.ver, P.dashboard.widget.categorias]);
+    preparar([P.dashboard.ver, P.dashboard.widget.categorias, P.graficas.familias.circulares]);
     const fixture = TestBed.createComponent(DashboardComponent);
     fixture.componentInstance.fachada.cambiarVista('tablero');
     fixture.detectChanges();
@@ -109,11 +109,40 @@ describe('«ver» es la funcionalidad entera', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-slot="sin-acceso"]')).toBeNull();
   });
 
+  it('la gráfica de categorías exige su familia incluso si el widget está concedido', async () => {
+    preparar([P.dashboard.ver, P.dashboard.widget.categorias, P.graficas.familias.lineas]);
+    const fixture = TestBed.createComponent(DashboardComponent);
+    fixture.componentInstance.fachada.cambiarVista('tablero');
+    await esperarDiseno(fixture);
+
+    expect(fixture.componentInstance.fachada.widgets()).toEqual([]);
+    const raiz = fixture.nativeElement as HTMLElement;
+    expect(raiz.querySelector('fin-flow-item')).toBeNull();
+    expect(raiz.textContent).not.toContain('Gastos por categoría');
+  });
+
   it('sin ninguna pieza del panel se explica, en vez de dejarlo en blanco', async () => {
     preparar([P.dashboard.ver]);
     const fixture = TestBed.createComponent(DashboardComponent);
     await esperarDiseno(fixture);
 
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-slot="sin-acceso"]')).not.toBeNull();
+  });
+  it('no abre el editor de Inicio sin familia ni confunde una gráfica denegada con una oculta', () => {
+    preparar([P.dashboard.ver, P.dashboard.widget.crear, P.dashboard.widget.categorias]);
+    const f = TestBed.createComponent(DashboardComponent).componentInstance.fachada;
+    expect(f.puedeCrearWidgetVisible()).toBe(false);
+    expect(f.hayGraficasRestringidas()).toBe(true);
+    expect(f.hidden()).toEqual([]);
+    f.abrirCreadorDeWidget();
+    expect(f.widgetCreatorOpen()).toBe(false);
+  });
+
+  it('permite abrir el editor de Inicio con una familia y permiso para crear', () => {
+    preparar([P.dashboard.ver, P.dashboard.widget.crear, P.graficas.familias.barras]);
+    const f = TestBed.createComponent(DashboardComponent).componentInstance.fachada;
+    expect(f.puedeCrearWidgetVisible()).toBe(true);
+    f.abrirCreadorDeWidget();
+    expect(f.widgetCreatorOpen()).toBe(true);
   });
 });

@@ -1,0 +1,63 @@
+<details class="min-w-0 rounded-card border border-border bg-card">
+  <summary
+    class="cursor-pointer rounded-card px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring"
+  >
+    {{ t('calendario') }}
+  </summary>
+  <div class="grid gap-3 border-t border-border p-3">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+      <dl class="flex flex-wrap gap-x-5 gap-y-1">
+        <div>
+          <dt class="text-muted-foreground">{{ t('pagos') }}</dt>
+          <dd class="font-semibold">{{ persona().pagos }}</dd>
+        </div>
+        <div>
+          <dt class="text-muted-foreground">{{ t('frecuencia') }}</dt>
+          <dd class="font-semibold">{{ detalleSinFrecuencia() }}</dd>
+        </div>
+      </dl>
+      <fin-select
+        class="min-w-40"
+        [options]="meses()"
+        [ngModel]="mes()"
+        (ngModelChange)="mes.set($event)"
+        [ariaLabel]="t('mesCalendario')"
+      />
+    </div>
+    <p class="text-xs text-muted-foreground">{{ t('alcanceCalendario') }}</p>
+    <div class="grid grid-cols-7 gap-1 text-center text-xs" data-slot="cartera-calendario-dias">
+      @for (semana of diasDeSemana(); track $index) {
+      <span class="p-1 font-medium text-muted-foreground">{{ semana }}</span>
+      } @for (vacio of espacios(); track $index) { <span aria-hidden="true"></span> } @for (dia of calendario().dias;
+      track dia.fecha) { @if (dia.actividad; as actividad) {
+      <button
+        hlmBtn
+        variant="outline"
+        size="sm"
+        type="button"
+        class="h-auto min-h-9 min-w-0 flex-col gap-0 px-1 py-1"
+        [attr.aria-pressed]="seleccion() === dia.fecha"
+        [attr.data-fecha-pago]="dia.fecha"
+        [attr.aria-label]="etiquetaDeFecha(dia.fecha) + ', ' + t('abonado') + ': ' + importe(actividad.abonado) + ', ' + t('reversado') + ': ' + importe(actividad.reversado)"
+        (click)="seleccion.set(dia.fecha)"
+      >
+        {{ dia.dia }}
+        <span class="flex gap-1" aria-hidden="true">
+          @if (actividad.abonado !== 0) { <span class="size-1.5 rounded-full bg-primary"></span> } @if
+          (actividad.reversado !== 0) { <span class="size-1.5 rounded-full bg-destructive"></span> }
+        </span>
+      </button>
+      } @else {
+      <span class="min-h-9 rounded-md p-2" [class.text-muted-foreground]="!dia.enRango">{{ dia.dia }}</span>
+      } }
+    </div>
+    @if (elegida(); as dia) { @if (dia.actividad; as actividad) {
+    <p role="status" class="rounded-card border border-border px-3 py-2 text-sm" data-slot="cartera-calendario-detalle">
+      <strong>{{ etiquetaDeFecha(dia.fecha) }}</strong>
+      · {{ t('abonado') }}: {{ importe(actividad.abonado) }} · {{ t('reversado') }}: {{ importe(actividad.reversado) }}
+    </p>
+    } } @else {
+    <p class="text-sm text-muted-foreground" role="status">{{ t('sinActividadCalendario') }}</p>
+    }
+  </div>
+</details>

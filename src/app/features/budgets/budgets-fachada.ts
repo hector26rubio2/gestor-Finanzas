@@ -19,7 +19,8 @@ export class BudgetsFachada {
 
   readonly puedeEditar = computed(() => this.capabilities.allows(P.cuentas.categorias.editar));
   private readonly mes = computed(() => rangoDelMes(this.store.hoy()));
-  private readonly gasto = crearGastoPorCategoria(this.mes);
+  private readonly gastoAlCorte = computed(() => ({ ...this.mes(), end: this.store.hoy() }));
+  private readonly gasto = crearGastoPorCategoria(this.gastoAlCorte);
   readonly etiquetaDelMes = computed(() =>
     new Intl.DateTimeFormat(this.store.preferences().locale, {
       month: 'long',
@@ -34,6 +35,7 @@ export class BudgetsFachada {
       presupuestos: this.presupuestos.items(),
       gastoPorCategoria: this.gasto.gastoPorCategoria(),
       monedaBase: this.store.baseCurrency(),
+      usoVigente: true,
     }),
   );
   readonly hayPresupuestos = computed(

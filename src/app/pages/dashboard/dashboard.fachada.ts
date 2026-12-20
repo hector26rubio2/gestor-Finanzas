@@ -1,3 +1,4 @@
+import { ESTADISTICA_BASE } from './dominio/estadistica-layout';
 import type { TableColumn } from '@ui/data-table';
 import { BudgetsStore, crearGastoPorCategoria, rangoDelMes } from '@features/budgets';
 import { ClaseDeMovimiento, claseDeMovimiento, subtituloDeMovimiento, tipoDeMovimiento } from '@shared/movements';
@@ -34,7 +35,7 @@ import { construirKpisFijos } from './dominio/kpis-fijos';
 import { EdicionDeWidgets, esGenerico } from './widgets/edicion-de-widgets';
 import { OpcionesDeGraficas, TIPOS_DEL_MOTOR, hayValoresNoNulos } from '@shared/graficas';
 
-const KPI_HEIGHT = 120;
+const KPI_HEIGHT = 110;
 const PRESUPUESTOS_VISIBLES = 5;
 const MAXIMO_DE_RECIENTES = 15;
 
@@ -54,7 +55,7 @@ export interface FilaReciente {
   confirmado: boolean;
 }
 
-const VISTAS_DEL_TABLERO = ['resumen', 'tablero'] as const;
+const VISTAS_DEL_TABLERO = ['resumen', 'tablero', 'estadistica'] as const;
 type VistaDelTablero = (typeof VISTAS_DEL_TABLERO)[number];
 
 @Injectable()
@@ -87,10 +88,21 @@ export class DashboardFachada extends DashboardKpis {
   private readonly hayVisualesDeResumen = computed(() =>
     Object.values(visualesDelResumen((permiso) => this.caps.allows(permiso))).some(Boolean),
   );
-  readonly vista = computed<VistaDelTablero>(
-    () => this.vistaElegida() || (this.llegoConTablero || !this.hayVisualesDeResumen() ? 'tablero' : 'resumen'),
+  readonly puedeVerEstadistica = computed(() =>
+    [P.movimientos.ver, P.dashboard.kpi.gastos, P.dashboard.widget.tendencia].every((permiso) =>
+      this.caps.allows(permiso),
+    ),
   );
+  readonly vista = computed<VistaDelTablero>(() => {
+    const elegida = this.vistaElegida();
+    return elegida && (elegida !== 'estadistica' || this.puedeVerEstadistica())
+      ? elegida
+      : this.llegoConTablero || !this.hayVisualesDeResumen()
+        ? 'tablero'
+        : 'resumen';
+  });
   readonly enResumen = computed(() => this.vista() === 'resumen');
+  readonly enEstadistica = computed(() => this.vista() === 'estadistica');
   readonly cifrasOcultas = signal(false);
   readonly puedeVerSaldo = computed(
     () => this.enResumen() && !this.nadaQueMostrar() && this.caps.allows(P.dashboard.kpi.balance),
@@ -98,9 +110,16 @@ export class DashboardFachada extends DashboardKpis {
   readonly opcionesDeVista = computed<readonly { value: VistaDelTablero; label: string }[]>(() => [
     { value: 'resumen', label: this.i18n.t('dashboard.view.summary') },
     { value: 'tablero', label: this.i18n.t('dashboard.view.explore') },
+    ...(this.puedeVerEstadistica()
+      ? [{ value: 'estadistica' as const, label: this.i18n.t('dashboard.stats.tab') }]
+      : []),
   ]);
   cambiarVista(valor: string): void {
-    if (VISTAS_DEL_TABLERO.includes(valor as VistaDelTablero)) this.vistaElegida.set(valor as VistaDelTablero);
+    if (
+      VISTAS_DEL_TABLERO.includes(valor as VistaDelTablero) &&
+      (valor !== 'estadistica' || this.puedeVerEstadistica())
+    )
+      this.vistaElegida.set(valor as VistaDelTablero);
   }
   readonly layout = inject(DashboardLayoutService);
   readonly widgetMinCols = WIDGET_MIN_COLS;
@@ -110,7 +129,10 @@ export class DashboardFachada extends DashboardKpis {
   private readonly widgetsById = computed(() => new Map(this.widgets().map((widget) => [widget.id, widget])));
 
   private readonly sincronizarDiseno = effect(() => {
-    this.layout.widgetDefaults.set(this.widgets().map((widget) => this.disenoPorDefecto(widget)));
+    this.layout.widgetDefaults.set([
+      ...this.widgets().map((widget) => this.disenoPorDefecto(widget)),
+      ...ESTADISTICA_BASE,
+    ]);
     this.layout.kpiDefaults.set([
       ...this.fixedKpiItems().map((kpi) => ({ id: FIXED_KPI_PREFIX + kpi.key, cols: 3, height: KPI_HEIGHT })),
       ...this.kpisPropios().map((kpi) => ({ id: CUSTOM_KPI_PREFIX + kpi.id, cols: 3, height: KPI_HEIGHT })),
@@ -264,7 +286,7 @@ export class DashboardFachada extends DashboardKpis {
     dimensionKey: (movement, dimension) => this.dimensionKey(movement, dimension),
     typeLabel: (type) => this.typeLabel(type),
     nadaQueMostrar: () => this.nadaQueMostrar(),
-    comparandoElAnio: () => !this.enResumen() && this.hayVariacion(),
+    comparandoElAnio: () => this.vista() === 'tablero' && this.hayVariacion(),
   });
   readonly accountId = this.datos.accountId;
   readonly accountType = this.datos.accountType;
@@ -283,8 +305,37 @@ export class DashboardFachada extends DashboardKpis {
   readonly hasFilters = this.datos.hasFilters;
   readonly edicion = new EdicionDeWidgets();
   readonly widgets = this.edicion.visibles;
+  readonly widgetsDeEstadistica = computed(() => {
+    if (!this.puedeVerEstadistica()) return [];
+    const visibles = this.widgets().filter((w) => w.seccion === 'estadistica');
+    const posiciones = new Map(this.layout.widgetFlow().map((w, i) => [w.id, i]));
+    return visibles.sort((a, b) => (posiciones.get(a.id) ?? Infinity) - (posiciones.get(b.id) ?? Infinity));
+  });
+  readonly puedeOrdenarEstadistica = computed(
+    () => this.puedeVerEstadistica() && !this.layout.soloLectura() && this.caps.allows(P.dashboard.widget.orden.editar),
+  );
   readonly hidden = this.edicion.ocultos;
   readonly widgetCreatorOpen = signal(false);
+  readonly puedeCrearWidgetVisible = computed(
+    () =>
+      this.caps.allows(P.dashboard.widget.crear) &&
+      !this.layout.soloLectura() &&
+      (this.enEstadistica()
+        ? this.tiposEstadisticos().length > 0
+        : this.widgetTypeOptions().some((tipo) => tipo.value !== 'table')),
+  );
+  readonly hayGraficasRestringidas = computed(() =>
+    this.edicion
+      .all()
+      .some(
+        (widget) =>
+          this.caps.allows(widget.capability ?? P.dashboard.widget.propios) && !this.edicion.permiteTipo(widget.type),
+      ),
+  );
+
+  abrirCreadorDeWidget(): void {
+    if (this.puedeCrearWidgetVisible()) this.widgetCreatorOpen.set(true);
+  }
   private readonly opcionesDeGraficas = inject(OpcionesDeGraficas);
   readonly opcionDeWidget = (widget: Widget) => this.widgetOption(widget);
   readonly accountTypeOptions = computed<readonly UiOption[]>(() => [
@@ -314,12 +365,35 @@ export class DashboardFachada extends DashboardKpis {
         'gauge',
         'histogram',
       ] as const
-    ).map((value) => ({ value, label: this.i18n.t(`dashboard.widgetType.${value}`) })),
+    )
+      .filter((value) => this.edicion.permiteTipo(value))
+      .map((value) => ({ value, label: this.i18n.t(`dashboard.widgetType.${value}`) })),
   );
   readonly widgetTypeOptions = computed<readonly UiOption[]>(() => [
     ...this.opcionesDeGraficas.tipos(),
     ...this.otherWidgetTypeOptions().map((opcion) => ({ ...opcion, description: this.i18n.t('charts.group.others') })),
   ]);
+
+  readonly tiposEstadisticos = computed(() => {
+    const tipos = new Set([
+      'historicalDistribution',
+      'historicalBand',
+      'spendingCorrelation',
+      'histogramBins',
+      'boxplot',
+      'scatterPoints',
+      'impactMatrix',
+      'matrix',
+      'line',
+      'multiLine',
+      'waterfall',
+      'pareto',
+    ]);
+    return this.opcionesDeGraficas
+      .tipos()
+      .map(({ value }) => value)
+      .filter((tipo) => tipos.has(tipo));
+  });
 
   readonly dimensionOptions = this.opcionesDeGraficas.dimensiones;
 
@@ -397,7 +471,14 @@ export class DashboardFachada extends DashboardKpis {
     if (movimiento) this.inspect({ id: movimiento.id });
   }
   agregarWidget(widget: Widget): void {
-    this.edicion.agregar(widget);
+    if (!this.puedeCrearWidgetVisible() || !this.edicion.permiteTipo(widget.type)) return;
+    const estadistica = this.enEstadistica();
+    if (
+      estadistica &&
+      (this.layout.soloLectura() || !this.puedeVerEstadistica() || !this.tiposEstadisticos().includes(widget.type))
+    )
+      return;
+    this.edicion.agregar(estadistica ? { ...widget, seccion: 'estadistica' } : widget);
     this.widgetCreatorOpen.set(false);
     this.store.toast.set(this.i18n.t('dashboard.log.widgetAdded', { title: widget.title }));
   }
@@ -446,9 +527,7 @@ export class DashboardFachada extends DashboardKpis {
     this.hoja.set('');
   }
 
-  readonly pestana = computed<'resumen' | 'tablero' | 'personalizar'>(() =>
-    this.enResumen() ? 'resumen' : this.customizing() ? 'personalizar' : 'tablero',
-  );
+  readonly pestana = this.vista;
   elegirPestana(valor: string): void {
     if (valor === 'personalizar') {
       if (!this.puedePersonalizar()) return;
@@ -459,21 +538,7 @@ export class DashboardFachada extends DashboardKpis {
     this.customizing.set(false);
     this.cambiarVista(valor);
   }
-  readonly opcionesDePestana = computed<readonly { value: string; label: string; tour?: string }[]>(() => [
-    ...this.opcionesDeVista().map((opcion) => ({
-      ...opcion,
-      tour: opcion.value === 'tablero' && this.customizing() ? 'dashboard-personalizar' : undefined,
-    })),
-    ...(this.puedePersonalizar()
-      ? [
-          {
-            value: 'personalizar',
-            tour: this.customizing() ? undefined : 'dashboard-personalizar',
-            label: this.i18n.t('dashboard.actions.customize'),
-          },
-        ]
-      : []),
-  ]);
+  readonly opcionesDePestana = this.opcionesDeVista;
 
   private readonly previo = computed(() => {
     const historial = this.historial();
@@ -551,6 +616,13 @@ export class DashboardFachada extends DashboardKpis {
     return (this.almacenDePresupuestos ??= this.inyector.get(BudgetsStore));
   }
   private readonly mesDelPresupuesto = computed(() => rangoDelMes(this.periodo.anchor()));
+  private readonly presupuestoEnMesActual = computed(
+    () => this.store.hoy().slice(0, 7) === this.mesDelPresupuesto().start.slice(0, 7),
+  );
+  private readonly mesDelPresupuestoAlCorte = computed(() => {
+    const mes = this.mesDelPresupuesto();
+    return this.presupuestoEnMesActual() ? { ...mes, end: this.store.hoy() } : mes;
+  });
   readonly puedeEditarPresupuestos = computed(() => this.caps.allows(P.cuentas.categorias.editar));
   readonly etiquetaDelMes = computed(() =>
     new Intl.DateTimeFormat(this.store.preferences().locale, {
@@ -565,6 +637,7 @@ export class DashboardFachada extends DashboardKpis {
       presupuestos: this.presupuestos.items(),
       gastoPorCategoria: this.gastoDelMes()?.gastoPorCategoria() ?? new Map(),
       monedaBase: this.store.baseCurrency(),
+      usoVigente: this.presupuestoEnMesActual(),
     }).filter((fila) => fila.estado !== null),
   );
   readonly presupuestosVisibles = computed(() => this.filasDePresupuestos().slice(0, PRESUPUESTOS_VISIBLES));
@@ -572,7 +645,9 @@ export class DashboardFachada extends DashboardKpis {
   asegurarPresupuestos(): void {
     if (!this.visuales().presupuestos) return;
     if (!this.gastoDelMes()) {
-      this.gastoDelMes.set(runInInjectionContext(this.inyector, () => crearGastoPorCategoria(this.mesDelPresupuesto)));
+      this.gastoDelMes.set(
+        runInInjectionContext(this.inyector, () => crearGastoPorCategoria(this.mesDelPresupuestoAlCorte)),
+      );
     }
     void this.presupuestos.asegurarCarga();
   }

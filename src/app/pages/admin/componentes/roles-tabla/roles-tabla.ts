@@ -4,6 +4,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSwitch } from '@spartan-ng/helm/switch';
 import { DataTableComponent, FinTableCellDirective } from '@ui/data-table';
 import { IconComponent } from '@ui/icon';
+import { Pantalla } from '@ui/pantalla';
 import { AdminGridComponent } from '@pages/admin/componentes/panel/admin-grid';
 import { RolesFachada } from '@pages/admin/componentes/roles/roles.fachada';
 
@@ -23,4 +24,5 @@ import { RolesFachada } from '@pages/admin/componentes/roles/roles.fachada';
 })
 export class RolesTablaComponent {
   readonly f = inject(RolesFachada);
+  protected readonly pantalla = inject(Pantalla);
 }

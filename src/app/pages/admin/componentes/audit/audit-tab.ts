@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Pantalla } from '@ui/pantalla';
+import { Component, computed, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon';
@@ -9,6 +10,7 @@ import { AuditDetalleComponent } from '@pages/admin/componentes/audit-detalle/au
 import { AuditFiltrosComponent } from '@pages/admin/componentes/audit-filtros/audit-filtros';
 import { AuditTablaComponent } from '@pages/admin/componentes/audit-tabla/audit-tabla';
 import { AuditTrazaComponent } from '@pages/admin/componentes/audit-traza/audit-traza';
+import { EliminarAuditoriaComponent } from '../limpiar-registros/eliminar-auditoria';
 import { AuditFachada } from './audit.fachada';
 
 @Component({
@@ -20,15 +22,18 @@ import { AuditFachada } from './audit.fachada';
     AuditFiltrosComponent,
     AuditTablaComponent,
     AuditTrazaComponent,
+    EliminarAuditoriaComponent,
     HlmButton,
     HojaComponent,
     IconComponent,
     PagerComponent,
   ],
   providers: [AuditFachada],
-  host: { class: 'flex min-w-0 flex-col gap-4' },
+  host: { class: 'flex min-h-0 min-w-0 flex-col gap-4', '[class.flex-1]': 'ultra()' },
   templateUrl: './audit-tab.html',
 })
 export class AuditTabComponent {
+  private readonly pantalla = inject(Pantalla);
+  readonly ultra = computed(() => this.pantalla.dispositivo() === 'ultra');
   readonly f = inject(AuditFachada);
 }

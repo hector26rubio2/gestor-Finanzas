@@ -4,13 +4,21 @@ import { BankCardComponent } from '@ui/bank-card';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { InspectorExtractoComponent } from './inspector-extracto';
+import { InspectorExtractosRegistradosComponent } from './inspector-extractos-registrados';
 import type { Account } from '@core/state';
 import { InspectorFachada } from './inspector.fachada';
 import { colorDeCuentaEnUltra } from '../../../features/accounts/dominio/apariencia-de-cuenta';
 
 @Component({
   selector: 'app-inspector-ficha-cuenta',
-  imports: [NgTemplateOutlet, BankCardComponent, InspectorExtractoComponent, HlmButton, HlmPopoverImports],
+  imports: [
+    NgTemplateOutlet,
+    BankCardComponent,
+    InspectorExtractoComponent,
+    InspectorExtractosRegistradosComponent,
+    HlmButton,
+    HlmPopoverImports,
+  ],
   host: { class: 'contents' },
   templateUrl: './inspector-ficha-cuenta.html',
 })

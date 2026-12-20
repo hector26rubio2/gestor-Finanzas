@@ -5,6 +5,36 @@ import { CAPABILITIES, AppStore } from '@core/state';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
 
+type EventoDeTraza = Pick<ApiAuditEvent, 'id' | 'createdAt' | 'action' | 'entityType'> & {
+  readonly estadoHttp?: number;
+};
+
+function estadoHttp(evento: ApiAuditEvent): number | undefined {
+  if (evento.entityType !== 'request.phase' || evento.action !== 'request.phase.completed' || !evento.changesJson)
+    return;
+  try {
+    const datos = JSON.parse(evento.changesJson) as { status?: unknown } | null;
+    const estado = datos?.status;
+    if (typeof estado === 'number' && Number.isInteger(estado) && estado >= 100 && estado <= 599) return estado;
+  } catch {
+    // Los detalles inválidos no impiden ver los demás eventos.
+  }
+  return undefined;
+}
+
+function fraccionDeSegundo(valor: string): string {
+  return (valor.match(/\.(\d+)/)?.[1] ?? '').padEnd(9, '0');
+}
+
+function ordenarEventos(eventos: Iterable<EventoDeTraza>): EventoDeTraza[] {
+  return [...eventos].sort(
+    (a, b) =>
+      Date.parse(a.createdAt) - Date.parse(b.createdAt) ||
+      fraccionDeSegundo(a.createdAt).localeCompare(fraccionDeSegundo(b.createdAt)) ||
+      a.id.localeCompare(b.id),
+  );
+}
+
 @Injectable()
 export class AdminAuditStore {
   private readonly api = inject(AdministrationApi);
@@ -23,7 +53,7 @@ export class AdminAuditStore {
     id: string;
     org: string;
     estado: 'cargando' | 'completa' | 'parcial' | 'error';
-    eventos: readonly Pick<ApiAuditEvent, 'id' | 'createdAt' | 'action' | 'entityType'>[];
+    eventos: readonly EventoDeTraza[];
   } | null>(null);
   private solicitudDeTraza = 0;
 
@@ -37,7 +67,7 @@ export class AdminAuditStore {
     const solicitud = ++this.solicitudDeTraza;
     const vigente = () => solicitud === this.solicitudDeTraza && this.caps.allows(P.administracion.auditoria.listar);
     this.traza.set({ id, org, estado: 'cargando', eventos: [] });
-    const encontrados = new Map<string, Pick<ApiAuditEvent, 'id' | 'createdAt' | 'action' | 'entityType'>>();
+    const encontrados = new Map<string, EventoDeTraza>();
     let total: number | undefined;
     let parcial = false;
     const size = 50;
@@ -57,17 +87,25 @@ export class AdminAuditStore {
             parcial = true;
             continue;
           }
-          encontrados.set(e.id, { id: e.id, createdAt: e.createdAt, action: e.action, entityType: e.entityType });
+          const estado = estadoHttp(e);
+          encontrados.set(e.id, {
+            id: e.id,
+            createdAt: e.createdAt,
+            action: e.action,
+            entityType: e.entityType,
+            ...(estado === undefined ? {} : { estadoHttp: estado }),
+          });
         }
         if (page * size >= total || !lote.items.length) break;
       }
-      const eventos = [...encontrados.values()].sort(
-        (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.id.localeCompare(b.id),
-      );
+      const eventos = ordenarEventos(encontrados.values());
       if (vigente())
         this.traza.set({ id, org, estado: parcial || eventos.length !== total ? 'parcial' : 'completa', eventos });
     } catch {
-      if (vigente()) this.traza.set({ id, org, estado: 'error', eventos: [] });
+      if (vigente()) {
+        const eventos = ordenarEventos(encontrados.values());
+        this.traza.set({ id, org, estado: eventos.length ? 'parcial' : 'error', eventos });
+      }
     }
   }
 

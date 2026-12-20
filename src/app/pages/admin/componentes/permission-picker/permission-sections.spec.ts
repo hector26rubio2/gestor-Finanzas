@@ -90,3 +90,42 @@ it('el interruptor refleja los permisos y la bandera de la organización', () =>
   fixture.detectChanges();
   expect(root.querySelector('button[role=switch]')).toBeNull();
 });
+
+it('plegar, desplegar y recibir una bandera desactivada conserva los permisos guardados', () => {
+  const flag = montar();
+  const fixture = TestBed.createComponent(PermissionSectionsComponent);
+  const permisos = signal(['importacion.ver']);
+  const items = [{ code: 'importacion.ver', resource: 'importacion', action: 1, level: 1, description: 'Leer carga' }];
+  fixture.componentRef.setInput('organizationId', 'org1');
+  fixture.componentRef.setInput('borrador', 'rol-existente');
+  fixture.componentRef.setInput('colapsables', true);
+  fixture.componentRef.setInput('groups', [{ name: 'importacion', items }]);
+  fixture.componentRef.setInput('checked', (code: string) => permisos().includes(code));
+  const cambios = vi.fn();
+  fixture.componentInstance.toggled.subscribe(cambios);
+  fixture.componentInstance.bulkChange.subscribe(cambios);
+  fixture.detectChanges();
+  const root = fixture.nativeElement as HTMLElement;
+  const plegar = root.querySelector<HTMLButtonElement>('button[data-slot=plegar-permisos]')!;
+  const estado = () => root.querySelector<HTMLElement>('[role=switch]')?.getAttribute('aria-checked');
+  expect(estado()).toBe('true');
+  expect(plegar.getAttribute('aria-expanded')).toBe('false');
+
+  plegar.click();
+  fixture.detectChanges();
+  expect(root.querySelector('[data-permiso="importacion.ver"]')).not.toBeNull();
+  flag.set(false);
+  fixture.detectChanges();
+  expect(estado()).toBe('true');
+  expect(root.querySelector<HTMLElement>('[role=switch]')?.hasAttribute('disabled')).toBe(true);
+  expect(root.querySelector('[data-permiso="importacion.ver"]')).not.toBeNull();
+  plegar.click();
+  fixture.detectChanges();
+  expect(root.querySelector('[data-permiso="importacion.ver"]')).toBeNull();
+  expect(estado()).toBe('true');
+  plegar.click();
+  fixture.detectChanges();
+  expect(root.querySelector('[data-permiso="importacion.ver"]')).not.toBeNull();
+  expect(permisos()).toEqual(['importacion.ver']);
+  expect(cambios).not.toHaveBeenCalled();
+});

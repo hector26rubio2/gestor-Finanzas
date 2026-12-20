@@ -8,6 +8,7 @@ import { AppStore } from '@core/state';
 import { ChartComponent, ChartThemeService } from '@ui/chart';
 import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';
+import { Pantalla } from '@ui/pantalla';
 import { OverlayComponent } from '@ui/overlay';
 import { UiSelectComponent } from '@ui/select';
 import { definicionDe } from '@shared/graficas/catalogo';
@@ -15,6 +16,7 @@ import { ConfiguradorVisualComponent } from '@shared/graficas/configurador/confi
 import { crearEntorno } from '@shared/graficas/contexto';
 import { GaleriaVisualComponent } from '@shared/graficas/galeria-visual/galeria-visual';
 import type { ConfiguracionVisual, Granularidad } from '@shared/graficas/modelo';
+import { OpcionesDeGraficas } from '@shared/graficas/opciones-de-graficas';
 import { construirVisual } from '@shared/graficas/visual';
 
 export interface VistaEditable {
@@ -39,7 +41,13 @@ export interface VistaEditable {
     GaleriaVisualComponent,
   ],
   template: `
-    <fin-overlay [title]="titulo()" mode="modal" [wide]="true" (closed)="cerrar.emit()">
+    <fin-overlay
+      [title]="titulo()"
+      mode="modal"
+      [wide]="true"
+      [variante]="editorAmplio() ? 'dialogo-ancho' : 'predeterminada'"
+      (closed)="cerrar.emit()"
+    >
       <form class="grid gap-4" (submit)="enviar($event)">
         <div class="grid grid-cols-2 gap-3 max-[640px]:grid-cols-1">
           <fin-field [label]="i18n.t('dashboard.widgetForm.name')">
@@ -62,12 +70,12 @@ export interface VistaEditable {
             />
           </fin-field>
         </div>
-        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-5 max-[900px]:grid-cols-1">
+        <div class="grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)] gap-5 max-[900px]:grid-cols-1">
           <div class="max-h-[60vh] min-w-0 overflow-y-auto pe-1">
-            <fin-galeria-visual [valor]="config().tipo" (valorChange)="elegir($event)" />
+            <fin-galeria-visual [valor]="config().tipo" [dosColumnas]="editorAmplio()" (valorChange)="elegir($event)" />
           </div>
           <div class="flex min-w-0 flex-col gap-3">
-            <fin-configurador-visual [conTipo]="false" [(config)]="config" />
+            <fin-configurador-visual [avanzado]="true" [conTipo]="false" [(config)]="config" />
             <div class="rounded-lg border border-border bg-card p-3">
               <fin-chart [option]="vistaPrevia()" [height]="300" [ariaLabel]="nombre()" />
             </div>
@@ -77,7 +85,7 @@ export interface VistaEditable {
           <button hlmBtn variant="outline" type="button" (click)="cerrar.emit()">
             <fin-icon name="close" /> {{ i18n.t('dashboard.widgetForm.cancel') }}
           </button>
-          <button hlmBtn type="submit" [disabled]="!nombre().trim()">
+          <button hlmBtn type="submit" [disabled]="!nombre().trim() || !tipoPermitido()">
             <fin-icon name="check" /> {{ i18n.t('form.actions.save') }}
           </button>
         </div>
@@ -89,6 +97,12 @@ export class EditorDeVistaComponent implements OnInit {
   readonly i18n = inject(I18nService);
   private readonly store = inject(AppStore);
   private readonly tema = inject(ChartThemeService);
+  private readonly pantalla = inject(Pantalla);
+  private readonly opciones = inject(OpcionesDeGraficas);
+  readonly editorAmplio = computed(() => {
+    const dispositivo = this.pantalla.dispositivo();
+    return dispositivo === 'escritorio' || dispositivo === 'ultra';
+  });
   readonly vista = input<VistaEditable | null>(null);
   readonly movimientos = input.required<readonly Movement[]>();
   readonly granularidad = input<Granularidad>('month');
@@ -111,18 +125,21 @@ export class EditorDeVistaComponent implements OnInit {
     { value: 'half', label: this.i18n.t('dashboard.widgetWidth.half') },
   ]);
 
+  readonly tipoPermitido = computed(() => this.opciones.permite(this.config().tipo));
   readonly vistaPrevia = computed(() =>
-    construirVisual({
-      config: this.config(),
-      movs: this.movimientos(),
-      entorno: crearEntorno(
-        this.store,
-        this.i18n,
-        this.tema.palette(),
-        this.config().granularity ?? this.granularidad(),
-        this.nombre(),
-      ),
-    }),
+    !this.tipoPermitido()
+      ? { series: [] }
+      : construirVisual({
+          config: this.config(),
+          movs: this.movimientos(),
+          entorno: crearEntorno(
+            this.store,
+            this.i18n,
+            this.tema.palette(),
+            this.config().granularity ?? this.granularidad(),
+            this.nombre(),
+          ),
+        }),
   );
 
   ngOnInit(): void {
@@ -135,7 +152,7 @@ export class EditorDeVistaComponent implements OnInit {
 
   elegir(tipo: string): void {
     const definicion = definicionDe(tipo);
-    if (!definicion) return;
+    if (!definicion || !this.opciones.permite(tipo)) return;
     this.ancha.set(definicion.ancha);
     if (!this.nombre().trim()) this.nombre.set(this.i18n.t(`charts.type.${tipo}`));
     this.config.update((actual) => ({
@@ -151,7 +168,7 @@ export class EditorDeVistaComponent implements OnInit {
   enviar(evento: Event): void {
     evento.preventDefault();
     const nombre = this.nombre().trim();
-    if (!nombre) return;
+    if (!nombre || !this.tipoPermitido()) return;
     this.guardar.emit({
       id: this.vista()?.id ?? `vista-${Date.now()}`,
       title: nombre,

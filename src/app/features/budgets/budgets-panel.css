@@ -36,3 +36,34 @@
     column-gap: 1.5rem;
   }
 }
+
+[data-slot='presupuestos'][data-paginado] {
+  gap: 0.5rem;
+  padding: 0;
+}
+
+[data-slot='presupuestos'][data-paginado] [data-slot='contexto-presupuestos'],
+[data-slot='presupuestos'][data-paginado] [data-slot='resumen'] {
+  padding-inline: 0.75rem;
+}
+
+[data-slot='presupuestos'][data-paginado] [data-slot='contexto-presupuestos'] {
+  padding-block: 0.375rem 0.125rem;
+}
+
+@media (min-height: 720px) {
+  :host([data-ajuste-ultra]),
+  :host([data-ajuste-ultra]) [data-slot='presupuestos'],
+  :host([data-ajuste-ultra]) fin-zona-de-carga {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 0;
+    flex-direction: column;
+  }
+
+  :host([data-ajuste-ultra]) [data-slot='contexto-presupuestos'],
+  :host([data-ajuste-ultra]) [data-slot='resumen'],
+  :host([data-ajuste-ultra]) [data-slot='error-de-guardado'] {
+    flex-shrink: 0;
+  }
+}

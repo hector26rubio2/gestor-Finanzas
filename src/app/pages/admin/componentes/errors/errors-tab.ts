@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Pantalla } from '@ui/pantalla';
+import { Component, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -29,9 +30,11 @@ import { ErrorsFachada } from './errors.fachada';
     UiSelectComponent,
   ],
   providers: [ErrorsFachada],
-  host: { class: 'flex min-w-0 flex-col gap-4' },
+  host: { class: 'flex min-h-0 min-w-0 flex-col gap-4', '[class.flex-1]': 'ultra()' },
   templateUrl: './errors-tab.html',
 })
 export class ErrorsTabComponent {
+  private readonly pantalla = inject(Pantalla);
+  readonly ultra = computed(() => this.pantalla.dispositivo() === 'ultra');
   readonly f = inject(ErrorsFachada);
 }

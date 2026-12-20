@@ -1,4 +1,15 @@
-import { Component, effect, inject, input, output } from '@angular/core';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -17,6 +28,7 @@ import { RoleSheetFachada } from './role-sheet.fachada';
   imports: [
     IconComponent,
     FormsModule,
+    NgTemplateOutlet,
     HlmButton,
     HlmInput,
     HlmLabel,
@@ -27,17 +39,59 @@ import { RoleSheetFachada } from './role-sheet.fachada';
     UiSelectComponent,
   ],
   providers: [RoleSheetFachada],
+  host: { '[class]': "inline() ? 'flex min-h-0 min-w-0 flex-1' : 'contents'" },
   template: `
-    <fin-sheet-panel
-      [wide]="true"
-      [open]="f.open()"
-      [title]="f.role() ? f.i18n.t('admin.roles.drawer.editTitle') : f.i18n.t('admin.roles.actions.create')"
-      [subtitle]="f.i18n.t('admin.roles.drawer.subtitle')"
-      [footer]="true"
-      (closed)="closed.emit()"
-    >
-      <div class="flex min-w-0 flex-col divide-y divide-border">
-        <section data-slot="seccion" class="flex min-w-0 flex-col gap-4 pb-5">
+    @if (inline()) {
+      <section
+        class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card"
+        data-slot="editor-rol-en-linea"
+        aria-labelledby="editor-rol-titulo"
+        (keydown.escape)="cerrarConEscape($event)"
+      >
+        <header class="flex shrink-0 items-start justify-between gap-2 border-b border-border px-4 py-3">
+          <div class="min-w-0">
+            <h3 #tituloInline id="editor-rol-titulo" tabindex="-1" class="text-sm font-semibold">
+              {{ f.i18n.t('admin.roles.drawer.editTitle') }} · {{ f.role()?.name }}
+            </h3>
+            <p class="text-xs text-muted-foreground">{{ f.i18n.t('admin.roles.drawer.subtitle') }}</p>
+          </div>
+          <button
+            hlmBtn
+            size="icon"
+            variant="ghost"
+            type="button"
+            data-slot="cerrar-editor-rol"
+            [attr.aria-label]="f.i18n.t('admin.common.close')"
+            (click)="cerrar()"
+          >
+            <fin-icon name="close" aria-hidden="true" />
+          </button>
+        </header>
+        <ng-container *ngTemplateOutlet="campos; context: { $implicit: true }" />
+        <footer class="flex shrink-0 justify-end border-t border-border px-4 py-3">
+          <ng-container *ngTemplateOutlet="acciones" />
+        </footer>
+      </section>
+    } @else {
+      <fin-sheet-panel
+        [wide]="true"
+        [open]="f.open()"
+        [title]="f.role() ? f.i18n.t('admin.roles.drawer.editTitle') : f.i18n.t('admin.roles.actions.create')"
+        [subtitle]="f.i18n.t('admin.roles.drawer.subtitle')"
+        [footer]="true"
+        (closed)="cerrar()"
+      >
+        <ng-container *ngTemplateOutlet="campos; context: { $implicit: false }" />
+        <div sheetFooter class="flex w-full min-[600px]:w-auto"><ng-container *ngTemplateOutlet="acciones" /></div>
+      </fin-sheet-panel>
+    }
+    <ng-template #campos let-enLinea>
+      <div class="flex min-w-0 flex-col divide-y divide-border" [class]="enLinea ? 'min-h-0 flex-1 px-4' : ''">
+        <section
+          data-slot="seccion"
+          class="min-w-0 shrink-0"
+          [class]="enLinea ? 'grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-3 py-2' : 'flex flex-col gap-4 pb-5'"
+        >
           <label hlmLabel class="flex flex-col items-start gap-1.5">
             {{ f.i18n.t('admin.roles.drawer.nameLabel') }}
             <input hlmInput class="min-h-11 w-full" [ngModel]="f.name()" (ngModelChange)="f.name.set($event)" />
@@ -65,7 +119,7 @@ import { RoleSheetFachada } from './role-sheet.fachada';
             </label>
           }
         </section>
-        @if (f.role(); as current) {
+        @if (!enLinea && f.role(); as current) {
           <section data-slot="estado-movil" class="flex flex-col gap-2 py-5 min-[600px]:hidden">
             @if (f.puedeEditar()) {
               <app-admin-fila-interruptor
@@ -87,26 +141,40 @@ import { RoleSheetFachada } from './role-sheet.fachada';
             }
           </section>
         }
-        <section data-slot="seccion" class="flex min-w-0 flex-col gap-3 pt-5">
+        <section
+          data-slot="seccion"
+          class="flex min-w-0 flex-col"
+          [class]="enLinea ? 'min-h-0 flex-1 gap-2 pt-3' : 'gap-3 pt-5'"
+        >
           <div class="flex items-start justify-between gap-3">
             <h3 class="text-sm font-semibold">{{ f.i18n.t('admin.roles.drawer.permissionsTitle') }}</h3>
             <span class="text-sm font-semibold text-muted-foreground tabular-nums">{{ f.permissions().length }}</span>
           </div>
-          <app-permission-sections
-            [groups]="f.groups()"
-            [checked]="f.isChecked"
-            [changed]="f.cambioPermiso"
-            [disabled]="!f.edicionPermitida()"
-            [borrador]="f.role()?.id ?? (f.creating() ? 'nuevo' : null)"
-            [organizationId]="f.organizationId()"
-            [showLevel]="true"
-            (toggled)="f.toggle($event)"
-            (bulkChange)="f.markGroup($event)"
-          />
+          <p class="text-xs text-muted-foreground">{{ f.i18n.t('admin.roles.ultra.impact') }}</p>
+          <div
+            data-slot="editor-rol-permisos"
+            [class]="enLinea ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2 pb-3' : ''"
+          >
+            <app-permission-sections
+              [groups]="f.groups()"
+              [checked]="f.isChecked"
+              [changed]="f.cambioPermiso"
+              [disabled]="!f.edicionPermitida()"
+              [borrador]="f.role()?.id ?? (f.creating() ? 'nuevo' : null)"
+              [organizationId]="f.organizationId()"
+              [showLevel]="true"
+              [colapsables]="true"
+              [superpuestos]="enLinea"
+              (toggled)="f.toggle($event)"
+              (bulkChange)="f.markGroup($event)"
+            />
+          </div>
         </section>
       </div>
-      <div sheetFooter class="flex w-full gap-2 min-[600px]:w-auto">
-        <button hlmBtn variant="outline" class="min-h-11 max-[599.98px]:flex-1" (click)="closed.emit()">
+    </ng-template>
+    <ng-template #acciones>
+      <div class="flex w-full gap-2 min-[600px]:w-auto">
+        <button hlmBtn variant="outline" class="min-h-11 max-[599.98px]:flex-1" (click)="cerrar()">
           <fin-icon name="close" /> {{ f.i18n.t('admin.common.cancel') }}
         </button>
         <button
@@ -118,21 +186,54 @@ import { RoleSheetFachada } from './role-sheet.fachada';
           <fin-icon name="check" /> {{ f.i18n.t('admin.roles.drawer.save') }}
         </button>
       </div>
-    </fin-sheet-panel>
+    </ng-template>
   `,
 })
 export class RoleSheetComponent {
   readonly f = inject(RoleSheetFachada);
   readonly role = input<ApiAdminRole | null>(null);
   readonly creating = input(false);
+  readonly inline = input(false);
   readonly closed = output<void>();
   readonly deleteRequested = output<ApiAdminRole>();
+  private readonly tituloInline = viewChild<ElementRef<HTMLElement>>('tituloInline');
 
   constructor() {
     effect(() => this.f.abrir(this.role(), this.creating()));
+    const documento = inject(DOCUMENT);
+    const destruir = inject(DestroyRef);
+    let origen: Element | null = null;
+    afterNextRender(() => {
+      const titulo = this.tituloInline()?.nativeElement;
+      if (!titulo) return;
+      origen = documento.activeElement;
+      titulo.focus({ preventScroll: true });
+    });
+    destruir.onDestroy(() => {
+      if (origen instanceof HTMLElement && origen.isConnected) origen.focus({ preventScroll: true });
+    });
+  }
+
+  cerrarConEscape(evento: Event): void {
+    if (evento.defaultPrevented) return;
+    evento.preventDefault();
+    evento.stopPropagation();
+    const disparador = (evento.currentTarget as HTMLElement | null)?.querySelector<HTMLButtonElement>(
+      '[data-slot="plegar-permisos"][aria-expanded="true"]',
+    );
+    if (disparador) {
+      disparador.click();
+      disparador.focus({ preventScroll: true });
+      return;
+    }
+    this.cerrar();
+  }
+
+  cerrar(): void {
+    this.closed.emit();
   }
 
   async guardar(): Promise<void> {
-    if (await this.f.guardar()) this.closed.emit();
+    if (await this.f.guardar()) this.cerrar();
   }
 }

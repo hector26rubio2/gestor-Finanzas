@@ -146,10 +146,11 @@
               size="icon"
               type="button"
               class="size-11 flex-none min-[600px]:size-10"
-              [disabled]="f.marcando().has(n.id)"
+              data-slot="cambiar-lectura"
+              [attr.aria-disabled]="f.marcando().has(n.id) || null"
               [title]="i18n.t('notifications.markReadButton')"
               [attr.aria-label]="i18n.t('notifications.markReadAria', { title: n.title })"
-              (click)="f.mark(n.id)"
+              (click)="f.mark(n.id, $event)"
             >
               <fin-icon name="check" />
             </button>

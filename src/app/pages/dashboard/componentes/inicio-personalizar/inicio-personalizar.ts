@@ -14,17 +14,19 @@ import { DashboardFachada } from '../../dashboard.fachada';
         <fin-icon name="undo" /> {{ f.i18n.t('dashboard.layout.reset') }}
       </button>
     }
-    @if (f.permite(P.dashboard.widget.crear)) {
+    @if (f.puedeCrearWidgetVisible()) {
       <button
         data-tour="dashboard-crear-widget"
         hlmBtn
         variant="outline"
         type="button"
         class="min-h-11"
-        (click)="f.widgetCreatorOpen.set(true)"
+        (click)="f.abrirCreadorDeWidget()"
       >
         <fin-icon name="plus" /> {{ f.i18n.t('dashboard.actions.createWidget') }}
       </button>
+    }
+    @if (f.permite(P.dashboard.widget.crear)) {
       @if (f.availableKpiFormulaOptions().length) {
         <button
           data-tour="dashboard-crear-kpi"
@@ -63,9 +65,14 @@ import { DashboardFachada } from '../../dashboard.fachada';
           <fin-icon name="plus" /> {{ kpi.label }}
         </button>
       }
-      @if (!f.hayOcultos()) {
+      @if (!f.hayOcultos() && !f.hayGraficasRestringidas()) {
         <span class="text-xs text-muted-foreground">{{ f.i18n.t('dashboard.customizePanel.allVisible') }}</span>
       }
+    }
+    @if (f.hayGraficasRestringidas()) {
+      <span class="text-xs text-muted-foreground" role="status">{{
+        f.i18n.t('dashboard.customizePanel.restrictedCharts')
+      }}</span>
     }
   `,
 })

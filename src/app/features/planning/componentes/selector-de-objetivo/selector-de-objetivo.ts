@@ -18,6 +18,16 @@ import { PlanMovilComponent } from '../plan-movil/plan-movil';
         grid-template-columns: minmax(0, 1fr) minmax(16rem, auto);
         align-items: center;
       }
+
+      :host(.ultra-barra-plan) [data-tour='planificacion-pestanas'] {
+        height: auto;
+        align-items: center;
+      }
+
+      :host(.ultra-barra-plan) [data-tour='planificacion-pestanas'] [data-slot='tabs-trigger'] {
+        height: auto;
+        align-items: center;
+      }
     `,
   ],
   template: `

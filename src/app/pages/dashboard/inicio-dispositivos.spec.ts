@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BudgetsApi, FinanceApiClient, ObligationsApi, PeopleApi } from '@core/api';
+import { BudgetsApi, DashboardsApi, FinanceApiClient, ObligationsApi, PeopleApi } from '@core/api';
 import { P } from '@core/modelo';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AppStore, clasificar } from '@core/state';
@@ -63,6 +63,7 @@ async function montar(
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
+      { provide: DashboardsApi, useValue: { lista: () => of([]) } },
       {
         provide: Pantalla,
         useValue: {
@@ -170,14 +171,15 @@ describe('Inicio por dispositivo', () => {
     expect(raiz.querySelector('table')).toBeNull();
   });
 
-  it('móvil: una sola fila con chip de periodo, vista Resumen/Explorar y filtros', async () => {
+  it('móvil: una sola fila con chip de periodo, vista Resumen/Explorar/Estadística y filtros', async () => {
     const { raiz } = await montar('compacto');
     const barra = ranura(raiz, 'barra-periodo')!;
     expect(barra.querySelector('fin-selector-periodo')).not.toBeNull();
     expect(barra.querySelector('[data-slot="selector-periodo-anterior"]')).toBeNull();
     expect(barra.querySelector('[data-slot="selector-periodo-siguiente"]')).toBeNull();
     const vista = barra.querySelector('[data-slot="barra-movil"]')!;
-    expect(vista.querySelectorAll('button[aria-pressed]')).toHaveLength(2);
+    expect(vista.querySelectorAll('button[aria-pressed]')).toHaveLength(3);
+    expect(vista.textContent).toContain('Estadística');
     expect(vista.className).toContain('bg-muted');
     expect(vista.className).not.toContain('border-');
     vista
@@ -224,12 +226,11 @@ describe('Inicio por dispositivo', () => {
     expect(ranura(raiz, 'tablero-vertical')).not.toBeNull();
   });
 
-  it('tableta: Personalizar comparte fila con el segmentado Resumen/Explorar', async () => {
+  it('tableta: Personalizar está junto al selector de tableros en Explorar', async () => {
     const { raiz } = await montar('medio', TODOS, 'tablero');
     const personalizar = raiz.querySelector('[data-slot=personalizar]');
-    const segmentado = raiz.querySelector('fin-segmented');
     expect(personalizar).not.toBeNull();
-    expect(personalizar?.parentElement).toBe(segmentado?.parentElement);
+    expect(personalizar?.closest('fin-selector-de-tableros')).not.toBeNull();
   });
 
   it.each<[TamanoDePantalla, boolean, string]>([
@@ -346,11 +347,42 @@ describe('Inicio por dispositivo', () => {
     ]);
   });
 
-  it('escritorio: las pestañas ofrecen Resumen, Explorar y Personalizar', async () => {
+  it('Ultrawide: Estadística es una pestaña propia con supuestos explícitos, no el tablero', async () => {
+    const { fixture, fachada } = await montar(
+      'ultra',
+      [...TODOS, P.dashboard.kpi.balance, P.dashboard.kpi.ingresos, P.graficas.familias.lineas],
+      'estadistica',
+    );
+    const raiz = fixture.nativeElement as HTMLElement;
+    expect(fachada.pestana()).toBe('estadistica');
+    expect(raiz.querySelector('[data-slot="inicio-estadistica"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="resumen-ultra"], [data-slot="explorar-ultra"]')).toBeNull();
+    const escenario = raiz.querySelector('[data-slot="escenario-estadistico"]')!;
+    expect(escenario.querySelectorAll('input[type="number"]')).toHaveLength(0);
+    expect(escenario.textContent).toContain('Caja por movimientos registrados');
+    const historial = escenario.querySelector('[data-slot="caja-estadistica-History"]')!;
+    expect(historial.querySelector('button[aria-pressed="true"]')?.textContent).toContain('3');
+    historial.querySelectorAll<HTMLButtonElement>('button')[1].click();
+    fixture.detectChanges();
+    expect(historial.querySelector('button[aria-pressed="true"]')?.textContent).toContain('6');
+  });
+
+  it('no presenta Estadística al faltar el permiso de gastos, incluso desde su URL', async () => {
+    const { fixture, fachada } = await montar(
+      'ultra',
+      TODOS.filter((permiso) => permiso !== P.dashboard.kpi.gastos),
+      'estadistica',
+    );
+    expect(fachada.opcionesDeVista().some((opcion) => opcion.value === 'estadistica')).toBe(false);
+    expect(fachada.pestana()).not.toBe('estadistica');
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-slot="inicio-estadistica"]')).toBeNull();
+  });
+
+  it('escritorio: las pestañas ofrecen Resumen, Explorar, Estadística, con Personalizar dentro de Explorar', async () => {
     const { fachada } = await montar('expandido');
-    expect(fachada.opcionesDePestana().map((opcion) => opcion.value)).toEqual(['resumen', 'tablero', 'personalizar']);
+    expect(fachada.opcionesDePestana().map((opcion) => opcion.value)).toEqual(['resumen', 'tablero', 'estadistica']);
     fachada.elegirPestana('personalizar');
-    expect(fachada.pestana()).toBe('personalizar');
+    expect(fachada.pestana()).toBe('tablero');
     expect(fachada.customizing()).toBe(true);
     fachada.elegirPestana('resumen');
     expect(fachada.customizing()).toBe(false);

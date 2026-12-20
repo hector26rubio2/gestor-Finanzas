@@ -35,7 +35,11 @@ import { ReportsFachada } from './reports.fachada';
       }
     }
   `,
-  host: { class: `${TAB_PAGE_HOST_CLASS} overflow-y-auto max-[599.98px]:overflow-x-hidden` },
+  host: {
+    class: `${TAB_PAGE_HOST_CLASS} max-[599.98px]:overflow-x-hidden`,
+    '[class.overflow-y-auto]': "pantalla.dispositivo() !== 'ultra'",
+    '[class.overflow-hidden]': "pantalla.dispositivo() === 'ultra'",
+  },
 })
 export class ReportsTabComponent {
   protected readonly pantalla = inject(Pantalla);

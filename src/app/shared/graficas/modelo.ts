@@ -13,7 +13,8 @@ export type Dimension =
   | 'currency'
   | 'amountRange';
 
-export type Measure = 'expense' | 'income' | 'amount' | 'net' | 'count' | 'average' | 'max' | 'median';
+export type Measure =
+  'expense' | 'income' | 'amount' | 'net' | 'count' | 'average' | 'max' | 'median' | 'min' | 'stdDev';
 
 export type Granularidad = 'day' | 'week' | 'month' | 'quarter' | 'year';
 
@@ -26,11 +27,13 @@ export type TipoVisual =
   | 'grouped'
   | 'stackedBars'
   | 'stacked100'
+  | 'pareto'
   | 'waterfall'
   | 'polarBar'
   | 'custom'
   | 'pictorial'
   | 'line'
+  | 'multiLine'
   | 'area'
   | 'stackedArea'
   | 'stackedArea100'
@@ -48,7 +51,11 @@ export type TipoVisual =
   | 'bubble'
   | 'boxplot'
   | 'histogramBins'
+  | 'historicalBand'
+  | 'historicalDistribution'
+  | 'spendingCorrelation'
   | 'matrix'
+  | 'impactMatrix'
   | 'map'
   | 'calendar'
   | 'candlestick'

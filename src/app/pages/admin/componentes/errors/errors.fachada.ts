@@ -131,8 +131,24 @@ export class ErrorsFachada {
     }
   }
 
-  verAccion(traceId: string): void {
+  puedeVerTraza(error: ApiClientError): boolean {
+    return (
+      Boolean(error.traceId?.trim() && error.organizationId?.trim()) && this.permite(P.administracion.auditoria.listar)
+    );
+  }
+
+  verAccion(error: ApiClientError): void {
+    if (!this.puedeVerTraza(error)) return;
     this.selected.set(null);
-    this.store.verAccion(traceId);
+    this.store.verAccion(error.traceId!.trim(), error.organizationId!.trim());
+  }
+
+  trasEliminarError(id: string): void {
+    if (this.selected()?.id === id) this.selected.set(null);
+    if (this.errores.items().some((error) => error.id === id)) {
+      this.errores.items.update((items) => items.filter((error) => error.id !== id));
+      this.errores.total.update((total) => Math.max(0, total - 1));
+    }
+    void this.errores.cargar(1);
   }
 }
