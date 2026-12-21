@@ -13,7 +13,7 @@
     <div class="min-w-0 flex-1">
       <h2 class="font-semibold [overflow-wrap:anywhere]">{{ org.name }}</h2>
       <p class="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-        <span class="min-w-0 truncate" [attr.title]="org.slug">{{ org.slug }}</span>
+        <span class="min-w-0 truncate" [hlmTooltip]="org.slug">{{ org.slug }}</span>
         <span class="shrink-0" aria-hidden="true">·</span>
         <span class="shrink-0">{{ org.baseCurrency }}</span>
       </p>
@@ -78,7 +78,9 @@
         class="min-h-0 flex-1 overflow-y-auto overscroll-contain divide-y divide-border px-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
         <app-organization-nombre [org]="org" />
+        @if (!f.ambitoOrganizacion()) {
         <app-organization-estado [org]="org" (deleteRequested)="deleteRequested.emit($event)" />
+        }
       </div>
       }
     </hlm-tabs>
@@ -103,8 +105,9 @@
   <div class="flex min-w-0 flex-col divide-y divide-border">
     @if (f.puedeEditar()) {
     <app-organization-nombre [org]="org" />
+    @if (!f.ambitoOrganizacion()) {
     <app-organization-estado [org]="org" (deleteRequested)="deleteRequested.emit($event)" />
-    }
+    } }
     <app-organization-miembros [org]="org" />
     <app-organization-roles [org]="org" (abrir)="abrirRoles(org)" />
     @if (f.puedeVerBanderas()) {

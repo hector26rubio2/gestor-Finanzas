@@ -22,7 +22,7 @@ import { TARJETA_PLANA } from '@ui/tarjeta-plana';
     ZonaDeCargaComponent,
     IconComponent,
   ],
-  host: { class: 'block min-w-0', 'data-slot': 'seccion-de-miembros' },
+  host: { class: '@container block min-w-0', 'data-slot': 'seccion-de-miembros' },
   template: `
     <article
       hlmCard
@@ -73,7 +73,7 @@ import { TARJETA_PLANA } from '@ui/tarjeta-plana';
       @if (fachada.can(fachada.P.organizacion.miembros.crear)) {
         <form
           id="formulario-de-invitacion"
-          class="grid grid-cols-[1.4fr_1.2fr_1fr_auto] items-end gap-2.5 max-[800px]:grid-cols-1"
+          class="grid grid-cols-1 items-end gap-2.5 @min-[480px]:grid-cols-2 @min-[720px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_minmax(0,1fr)_auto]"
           (submit)="fachada.invitar($event)"
         >
           <fin-field data-tour="preferencias-invitar-correo" [label]="fachada.i18n.t('preferences.invite.emailLabel')">

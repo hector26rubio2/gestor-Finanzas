@@ -15,7 +15,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
           <fin-icon name="trendUp" class="[--icon-size:24px]" />
         </span>
         <div class="grid min-w-0 flex-1">
-          <h2 class="whitespace-normal [overflow-wrap:anywhere] text-xl font-bold" [attr.title]="inversion.name">
+          <h2 class="whitespace-normal [overflow-wrap:anywhere] text-xl font-bold">
             {{ inversion.name }}
           </h2>
           <span class="whitespace-normal [overflow-wrap:anywhere] text-sm text-muted-foreground">{{
@@ -62,10 +62,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
         </div>
         <div class="grid min-w-0 gap-0.5 rounded-xl bg-muted/60 p-3">
           <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('portfolio.column.institution') }}</dt>
-          <dd
-            class="m-0 whitespace-normal [overflow-wrap:anywhere] text-lg font-bold"
-            [attr.title]="inversion.institution || sinDato"
-          >
+          <dd class="m-0 whitespace-normal [overflow-wrap:anywhere] text-lg font-bold">
             {{ inversion.institution || sinDato }}
           </dd>
         </div>

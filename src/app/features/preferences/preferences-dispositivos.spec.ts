@@ -1,4 +1,5 @@
 import { Provider, signal } from '@angular/core';
+import { DeferBlockState } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { P } from '@core/modelo';
@@ -24,6 +25,7 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo) {
     ],
   });
   montado.cambios();
+  for (const bloque of await montado.fixture.getDeferBlocks()) await bloque.render(DeferBlockState.Complete);
   await montado.estable();
   montado.cambios();
   await montado.estable();
@@ -111,18 +113,18 @@ describe('Preferencias por dispositivo', () => {
     expect(document.body.querySelector('[data-slot="hoja-contenido"]')).toBeNull();
   });
 
-  it('escritorio: navegación, formulario y vista previa del tema a la derecha', async () => {
+  it('escritorio comparte el estudio de temas y el catálogo de Ultrawide', async () => {
     const { hay, raiz, cambios } = await montar('expandido', 'escritorio');
 
     expect(hay('preferencias-escritorio')).toBe(true);
     expect(hay('lista-de-secciones')).toBe(true);
     expect(hay('ajuste-de-idioma-y-fuente')).toBe(true);
-    expect(hay('vista-previa-del-tema')).toBe(true);
+    expect(hay('estudio-en-vivo')).toBe(true);
     expect(raiz.querySelector('fin-theme-preview')).not.toBeNull();
     const secciones = raiz.querySelectorAll<HTMLButtonElement>('[data-slot="lista-de-secciones"] button');
     secciones[secciones.length - 1].click();
     cambios();
-    expect(hay('vista-previa-del-tema')).toBe(false);
+    expect(hay('estudio-en-vivo')).toBe(false);
   });
 
   it('ultrawide: secciones, ajustes y estudio de temas en vivo a la vez', async () => {

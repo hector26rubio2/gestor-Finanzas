@@ -205,24 +205,36 @@ describe('Cuentas por dispositivo', () => {
     expect(raiz.querySelector('[data-tour="cuentas-nueva"]')).toBeNull();
   });
 
-  it('escritorio: lista de cuentas, detalle persistente y gráficas con scroll propio', async () => {
-    const { hay } = await montar('expandido', 'escritorio');
-
+  it('escritorio: carrusel con buscador, detalle persistente y gráficas generales separadas', async () => {
+    const { raiz, hay, cambios } = await montar('expandido', 'escritorio');
     expect(hay('cuentas-escritorio')).toBe(true);
-    expect(hay('lista-de-cuentas')).toBe(true);
+    expect(hay('lista-de-cuentas')).toBe(false);
+    expect(hay('carrusel-pista')).toBe(true);
     expect(hay('zona-detalle')).toBe(true);
     expect(hay('grafica-de-saldos')).toBe(true);
+    const cambiar = raiz.querySelectorAll<HTMLButtonElement>('[data-slot=graficas] [role=tab]')[1];
+    cambiar.click();
+    cambios();
     expect(hay('grafica-de-flujo')).toBe(true);
-    expect(hay('carrusel-pista')).toBe(false);
+
+    const navegacion = raiz.querySelector('[data-slot=cuentas-navegacion]');
+    expect(navegacion?.querySelector('fin-select-or-create')).not.toBeNull();
+    expect(navegacion?.querySelector('[data-slot=graficas]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot=zona-detalle] [data-slot=graficas]')).toBeNull();
   });
 
-  it('escritorio: elegir una cuenta la deja seleccionada en el detalle persistente', async () => {
+  it('escritorio: elegir tarjeta actualiza el detalle y conserva la opción de abrir el inspector', async () => {
     const { raiz, cambios, store } = await montar('expandido', 'escritorio');
-
-    (raiz.querySelector('[data-slot="fila-de-cuenta"]') as HTMLButtonElement).click();
+    const tarjetas = raiz.querySelectorAll<HTMLButtonElement>('[data-slot=seleccionar-tarjeta]');
+    tarjetas[2].click();
     cambios();
-
-    expect(store.accountFilter()).toBe('a');
+    expect(store.accountFilter()).toBe('v');
+    expect(tarjetas[2].getAttribute('aria-pressed')).toBe('true');
+    expect(store.inspector()).toBeNull();
+    expect(raiz.querySelector('[data-slot=zona-detalle] [data-slot=grafica-de-saldo]')).not.toBeNull();
+    raiz.querySelectorAll<HTMLButtonElement>('[data-slot=ver-detalle-en-tarjeta]')[2].click();
+    cambios();
+    expect(store.inspector()).toMatchObject({ type: 'card', id: 'v' });
   });
 
   it('ultra: cuentas, detalle y gráficas a la vez con indicadores en el panel derecho', async () => {

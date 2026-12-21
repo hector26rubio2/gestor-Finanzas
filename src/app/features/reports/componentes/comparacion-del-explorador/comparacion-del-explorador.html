@@ -111,7 +111,12 @@
             <td class="px-3 py-1.5">{{ importe(fila.actual) }}</td>
             <td class="px-3 py-1.5">{{ importe(fila.anterior) }}</td>
             <td class="px-3 py-1.5">{{ importe(fila.diferencia, true) }}</td>
-            <td class="px-3 py-1.5" [attr.title]="fila.anterior === 0 ? e.i18n.t('reports.comparison.noBase') : null">
+            <td
+              class="px-3 py-1.5"
+              [hlmTooltip]="fila.anterior === 0 ? e.i18n.t('reports.comparison.noBase') : ''"
+              [tooltipDisabled]="fila.anterior !== 0"
+              [attr.tabindex]="fila.anterior === 0 ? 0 : null"
+            >
               {{ porcentaje(fila.porcentaje) }}
             </td>
           </tr>

@@ -63,7 +63,7 @@ import { InicioTabletaRecientesComponent } from '../inicio-tableta-recientes/ini
             [attr.aria-label]="widget.title"
           >
             <header class="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 class="min-w-0 text-base font-bold break-words" [attr.title]="widget.title">{{ widget.title }}</h2>
+              <h2 class="min-w-0 text-base font-bold break-words">{{ widget.title }}</h2>
               @if (f.customizing()) {
                 <div class="flex flex-wrap items-center gap-2">
                   <fin-inicio-widget-controles [widget]="widget" />

@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { BienvenidaBetaComponent } from '@features/bienvenida-beta';
@@ -28,6 +29,7 @@ import { InicioTabletaSaldoComponent } from '../inicio-tableta-saldo/inicio-tabl
 @Component({
   selector: 'fin-inicio-tableta',
   imports: [
+    HlmTooltip,
     InicioEstadisticaComponent,
     BienvenidaBetaComponent,
     CategoryListComponent,

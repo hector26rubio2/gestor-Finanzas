@@ -6,6 +6,7 @@
 >
   <fin-select
     class="w-64 max-[1199px]:w-full"
+    data-slot="tablero-selector"
     [options]="opciones()"
     [ngModel]="seleccion()"
     (ngModelChange)="elegir($event)"
@@ -79,7 +80,13 @@
 </div>
 
 @if (panel(); as abierto) {
-<form class="grid max-w-xl gap-2.5 rounded-lg border border-border bg-card p-3" (ngSubmit)="confirmar()">
+<form
+  class="grid max-w-xl gap-2.5 rounded-lg border border-border bg-card p-3"
+  data-slot="tablero-acciones-panel"
+  [class]="panelSuperpuesto() ? 'absolute inset-s-0 top-full mt-2 max-h-72 w-full overflow-y-auto overscroll-contain bg-popover shadow-md' : ''"
+  (keydown.escape)="$event.stopPropagation(); panel.set(null)"
+  (ngSubmit)="confirmar()"
+>
   @if (abierto === 'compartir') {
   <p class="text-xs text-muted-foreground">{{ i18n.t('dashboard.boards.shareHint') }}</p>
   @for (miembro of tableros.miembros(); track miembro.id) {

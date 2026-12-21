@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { P } from '../modelo/permissions';
 
 const SIN_PANTALLA_TODAVIA: Readonly<Record<string, string>> = {
+  'administracion.plataforma.acceder':
+    'Se conserva para leer roles heredados; no concede navegación ni acceso de plataforma.',
   'sesion.ver': 'La sesión misma. No hay control que ocultar.',
   'organizacion.auditoria.listar': 'La auditoría por organización no tiene pantalla propia.',
   'organizacion.banderas.listar':
@@ -36,10 +38,10 @@ describe('cada permiso sirve para algo', () => {
     .join('\n');
   const comprobados = new Set(comprobables.match(/P\.[A-Za-zÁÉÍÓÚáéíóúñÑ]+(?:\.[A-Za-z]+)*/g) ?? []);
 
-  it('el catálogo del cliente tiene los 134 códigos', () => {
-    expect(declarados).toHaveLength(134);
+  it('el catálogo del cliente tiene los 136 códigos', () => {
+    expect(declarados).toHaveLength(136);
     const codigos = new Set(declarados.map(([, codigo]) => codigo));
-    expect(codigos.size).toBe(134);
+    expect(codigos.size).toBe(136);
     expect(codigos.has(P.administracion.auditoria.eliminar)).toBe(true);
     expect(codigos.has(P.administracion.errores.eliminar)).toBe(true);
   });

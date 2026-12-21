@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { MovimientosCompromisosComponent } from '../../../componentes/movimientos-compromisos/movimientos-compromisos';
 import { AfterViewInit, Component, ElementRef, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -16,6 +17,7 @@ import { MovimientosFlujoDeCuentasComponent } from '../../../componentes/movimie
 @Component({
   selector: 'app-movimientos-movil',
   imports: [
+    HlmTooltip,
     MovimientosFlujoDeCuentasComponent,
     MovimientosCompromisosComponent,
     HlmButton,

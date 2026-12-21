@@ -28,6 +28,12 @@ import { SummaryFachada } from './summary.fachada';
         grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
         grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.4fr);
       }
+      :host([data-distribucion='paralela'][data-compacto]) [data-slot='admin-summary-indicadores'] {
+        grid-area: 1 / 1 / 2 / 3;
+      }
+      :host([data-distribucion='paralela'][data-compacto]) [data-slot='admin-summary-organizaciones'] {
+        grid-area: 2 / 2 / 3 / 3;
+      }
       :host([data-distribucion='paralela']) [data-slot='admin-summary-indicadores'] {
         grid-area: 1 / 1 / 2 / 2;
       }
@@ -51,11 +57,15 @@ import { SummaryFachada } from './summary.fachada';
         [data-slot='admin-summary-actividad'] {
         grid-area: 1 / 2 / 4 / 3;
       }
+      :host([data-distribucion='paralela'][data-compacto]) [data-slot='admin-summary-paneles']:has(> :only-child) > * {
+        grid-area: 2 / 2 / 4 / 3;
+      }
     `,
   ],
   host: {
     class: 'flex min-w-0 flex-col',
     '[attr.data-layout]': "ultrawide() ? 'ultrawide' : null",
+    '[attr.data-compacto]': "compacto() ? '' : null",
     '[attr.data-distribucion]': "columnasParalelas() ? 'paralela' : null",
     '[style.grid-template-rows]':
       "columnasParalelas() && f.organizationRows().length <= 2 ? 'auto minmax(0,1fr) minmax(0,2fr)' : null",
@@ -191,8 +201,15 @@ import { SummaryFachada } from './summary.fachada';
           [title]="f.i18n.t('admin.summary.users.title')"
           [subtitle]="f.i18n.t('admin.summary.users.subtitle')"
         >
-          @if (!ultrawide()) {
-            <button panelActions hlmBtn variant="outline" size="sm" (click)="f.irA('users')">
+          @if (!ultrawide() || compacto()) {
+            <button
+              panelActions
+              hlmBtn
+              variant="outline"
+              size="sm"
+              [class]="compacto() ? 'h-7! px-2 pointer-coarse:h-11!' : ''"
+              (click)="f.irA('users')"
+            >
               {{ f.i18n.t('admin.summary.accessControl.manage') }}
             </button>
           }
@@ -200,16 +217,21 @@ import { SummaryFachada } from './summary.fachada';
             [class]="ultrawide() ? 'h-auto! flex-1' : 'h-[24rem]! min-[1600px]:h-[max(24rem,calc(100dvh-29rem))]!'"
           >
             <fin-table
+              [class]="
+                compacto()
+                  ? '[--alto-cabecera-tabla:2rem] [--alto-fila-tabla:2.15rem] [--espacio-fila-tabla:0.22rem] [&_footer_fin-select]:min-w-0! [&_footer_fin-select]:w-[3.4rem]! [&_footer_label]:gap-1! [&_footer_button]:h-7! [&_footer_button]:px-1.5! [&_footer_button]:pointer-coarse:h-11! [&_footer]:gap-x-1.5! [&_footer]:gap-y-0.5! [&_footer]:px-2! [&_th]:px-1.5! [&_td]:px-1.5! [&_td]:whitespace-normal! [&_td]:[overflow-wrap:anywhere] [&_th]:whitespace-normal! [&_th_button]:whitespace-normal! [&_th_button]:ms-0! [&_th_button]:px-0! [&_footer>div:last-child>button:first-child]:hidden [&_footer>div:last-child>button:last-child]:hidden'
+                  : ''
+              "
               [columns]="f.userColumns()"
               [rows]="f.userRows()"
               [selectable]="false"
               [toolbar]="false"
-              [densa]="ultrawide()"
+              [densa]="ultrawide() && !compacto()"
               [footerCompacto]="ultrawide()"
               [pageSize]="10"
               [tableLabel]="f.i18n.t('admin.summary.users.title')"
             >
-              @if (ultrawide()) {
+              @if (ultrawide() && !compacto()) {
                 <button
                   finTableFooterActions
                   hlmBtn
@@ -246,8 +268,15 @@ import { SummaryFachada } from './summary.fachada';
           [title]="f.i18n.t('admin.summary.organizations.title')"
           [subtitle]="f.i18n.t('admin.summary.organizations.subtitle')"
         >
-          @if (!ultrawide()) {
-            <button panelActions hlmBtn variant="outline" size="sm" (click)="f.irA('organizations')">
+          @if (!ultrawide() || compacto()) {
+            <button
+              panelActions
+              hlmBtn
+              variant="outline"
+              size="sm"
+              [class]="compacto() ? 'h-7! px-2 pointer-coarse:h-11!' : ''"
+              (click)="f.irA('organizations')"
+            >
               {{ f.i18n.t('admin.summary.accessControl.manage') }}
             </button>
           }
@@ -255,16 +284,21 @@ import { SummaryFachada } from './summary.fachada';
             [class]="ultrawide() ? 'h-auto! flex-1' : 'h-[24rem]! min-[1600px]:h-[max(11rem,calc((100dvh-35rem)/2))]!'"
           >
             <fin-table
+              [class]="
+                compacto()
+                  ? '[--alto-cabecera-tabla:2rem] [--alto-fila-tabla:2.15rem] [--espacio-fila-tabla:0.22rem] [&_footer_fin-select]:min-w-0! [&_footer_fin-select]:w-[3.4rem]! [&_footer_label]:gap-1! [&_footer_button]:h-7! [&_footer_button]:px-1.5! [&_footer_button]:pointer-coarse:h-11! [&_footer]:gap-x-1.5! [&_footer]:gap-y-0.5! [&_footer]:px-2! [&_th]:px-1.5! [&_td]:px-1.5! [&_td]:whitespace-normal! [&_td]:[overflow-wrap:anywhere] [&_th]:whitespace-normal! [&_th_button]:whitespace-normal! [&_th_button]:ms-0! [&_th_button]:px-0! [&_footer>div:last-child>button:first-child]:hidden [&_footer>div:last-child>button:last-child]:hidden'
+                  : ''
+              "
               [columns]="f.organizationColumns()"
               [rows]="f.organizationRows()"
               [selectable]="false"
               [toolbar]="false"
-              [densa]="ultrawide()"
+              [densa]="ultrawide() && !compacto()"
               [footerCompacto]="ultrawide()"
               [pageSize]="5"
               [tableLabel]="f.i18n.t('admin.summary.organizations.title')"
             >
-              @if (ultrawide()) {
+              @if (ultrawide() && !compacto()) {
                 <button
                   finTableFooterActions
                   hlmBtn
@@ -300,8 +334,15 @@ import { SummaryFachada } from './summary.fachada';
           [title]="f.i18n.t('admin.summary.recentActivity.title')"
           [subtitle]="f.i18n.t('admin.summary.recentActivity.subtitle')"
         >
-          @if (!ultrawide()) {
-            <button panelActions hlmBtn variant="outline" size="sm" (click)="f.irA('audit')">
+          @if (!ultrawide() || compacto()) {
+            <button
+              panelActions
+              hlmBtn
+              variant="outline"
+              size="sm"
+              [class]="compacto() ? 'h-7! px-2 pointer-coarse:h-11!' : ''"
+              (click)="f.irA('audit')"
+            >
               {{ f.i18n.t('admin.summary.recentActivity.viewAudit') }}
             </button>
           }
@@ -309,16 +350,21 @@ import { SummaryFachada } from './summary.fachada';
             [class]="ultrawide() ? 'h-auto! flex-1' : 'h-[24rem]! min-[1600px]:h-[max(11rem,calc((100dvh-35rem)/2))]!'"
           >
             <fin-table
+              [class]="
+                compacto()
+                  ? '[--alto-cabecera-tabla:2rem] [--alto-fila-tabla:2.15rem] [--espacio-fila-tabla:0.22rem] [&_footer_fin-select]:min-w-0! [&_footer_fin-select]:w-[3.4rem]! [&_footer_label]:gap-1! [&_footer_button]:h-7! [&_footer_button]:px-1.5! [&_footer_button]:pointer-coarse:h-11! [&_footer]:gap-x-1.5! [&_footer]:gap-y-0.5! [&_footer]:px-2! [&_th]:px-1.5! [&_td]:px-1.5! [&_td]:whitespace-normal! [&_td]:[overflow-wrap:anywhere] [&_th]:whitespace-normal! [&_th_button]:whitespace-normal! [&_th_button]:ms-0! [&_th_button]:px-0! [&_footer>div:last-child>button:first-child]:hidden [&_footer>div:last-child>button:last-child]:hidden'
+                  : ''
+              "
               [columns]="f.activityColumns()"
               [rows]="f.activityRows()"
               [selectable]="false"
               [toolbar]="false"
-              [densa]="ultrawide()"
+              [densa]="ultrawide() && !compacto()"
               [footerCompacto]="ultrawide()"
               [pageSize]="5"
               [tableLabel]="f.i18n.t('admin.summary.recentActivity.title')"
             >
-              @if (ultrawide()) {
+              @if (ultrawide() && !compacto()) {
                 <button
                   finTableFooterActions
                   hlmBtn
@@ -343,6 +389,7 @@ import { SummaryFachada } from './summary.fachada';
 export class SummaryTabComponent {
   readonly f = inject(SummaryFachada);
   readonly ultrawide = input(false);
+  readonly compacto = input(false);
   readonly columnasParalelas = () =>
     this.ultrawide() && this.f.puedeVer('users') && (this.f.puedeVer('organizations') || this.f.puedeVer('audit'));
   readonly porcentaje = (proporcion: number) => Math.round(proporcion * 100);

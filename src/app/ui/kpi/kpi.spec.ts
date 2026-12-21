@@ -14,7 +14,7 @@ function montar() {
 describe('KpiComponent', () => {
   it('permite tres líneas en título y subtítulo en lugar de cortarlos con puntos suspensivos', () => {
     const raiz = montar();
-    const textos = [...raiz.querySelectorAll<HTMLElement>('span[title]')];
+    const textos = [...raiz.querySelectorAll<HTMLElement>('span[data-slot=kpi-label], [data-slot=kpi-footer] > span')];
     expect(textos.length).toBe(2);
     for (const texto of textos) {
       expect(texto.className).toContain('line-clamp-3');

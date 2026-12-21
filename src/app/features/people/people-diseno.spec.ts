@@ -12,9 +12,9 @@ describe('diseño de personas', () => {
     expect(plantilla).toContain('rounded-card border border-warning/40');
   });
 
-  it('la lista móvil y la tabla de escritorio tienen composiciones propias', () => {
+  it('móvil conserva la lista y escritorio reutiliza el directorio de Ultrawide', () => {
     expect(leer('vistas/movil/people-movil/people-movil.ts')).toContain('<fin-personas-lista');
-    expect(leer('vistas/escritorio/people-escritorio/people-escritorio.ts')).toContain('<fin-personas-en-zonas');
+    expect(leer('vistas/escritorio/people-escritorio/people-escritorio.ts')).toContain('<app-people-ultra');
   });
 
   it('el resumen y la tabla son regiones con nombres distintos', () => {

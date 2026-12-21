@@ -1,5 +1,6 @@
+import { of } from 'rxjs';
 import { Provider } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { AdministrationApi } from '@core/api';
 import { P } from '@core/modelo';
@@ -12,14 +13,18 @@ import { pantallaDe } from '@testing/pantalla-de-prueba';
 
 async function montar(
   permitidos: readonly string[] = [
+    P.administracion.organizacion.gestionar,
     P.administracion.ver,
     P.administracion.usuarios.listar,
     P.administracion.banderas.listar,
   ],
+  tamano: 'compacto' | 'expandido' = 'expandido',
+  tab?: string,
 ) {
   const providers: Provider[] = [
     provideRouter([]) as unknown as Provider,
-    pantallaDe('expandido'),
+    pantallaDe(tamano),
+    ...(tab ? [{ provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({ tab })) } }] : []),
     { provide: AdministrationApi, useValue: {} },
     { provide: RemoteBootstrap, useValue: { pollSession: () => Promise.resolve() } },
     { provide: CAPABILITIES, useValue: { allows: (permiso: string) => permitidos.includes(permiso) } },
@@ -37,15 +42,15 @@ describe('Administración: bloque de organizaciones y miembros', () => {
     const raiz = fixture.nativeElement as HTMLElement;
     const store = fixture.debugElement.injector.get(AdminStore);
 
-    expect(raiz.querySelector('app-admin-overview')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot=admin-summary-indicadores]')).not.toBeNull();
 
     store.tab.set('users');
     cambios();
-    expect(raiz.querySelector('app-admin-overview')).toBeNull();
+    expect(raiz.querySelector('[data-slot=admin-summary-indicadores]')).toBeNull();
 
     store.tab.set('flags');
     cambios();
-    expect(raiz.querySelector('app-admin-overview')).toBeNull();
+    expect(raiz.querySelector('[data-slot=admin-summary-indicadores]')).toBeNull();
   });
 
   it('vuelve al resumen si una sección no está autorizada', async () => {
@@ -57,33 +62,59 @@ describe('Administración: bloque de organizaciones y miembros', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('app-admin-audit-tab')).toBeNull();
   });
 
-  it('el título propio se oculta visualmente en móvil', async () => {
-    const { fixture } = await montar();
-    const titulo = (fixture.nativeElement as HTMLElement).querySelector('h1')!;
-    expect(titulo.className).toContain('max-[599.98px]:sr-only');
+  it('móvil conserva su navegación y no duplica la cabecera de Escritorio', async () => {
+    const { fixture } = await montar(undefined, 'compacto');
+    const raiz = fixture.nativeElement as HTMLElement;
+    expect(raiz.querySelector('[data-slot=admin-movil] [data-slot=secciones-de-admin]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot=cabecera-admin-ultra]')).toBeNull();
   });
 
-  it('la tira de pestañas es de una sola línea con scroll y sigue visible aunque el menú lateral se colapse', async () => {
+  it('el riel está en la cabecera y permite acomodar las secciones en Escritorio', async () => {
     const { fixture } = await montar();
-    const nav = (fixture.nativeElement as HTMLElement).querySelector('[data-page=admin] > nav')!;
-    expect(nav.className).toContain('overflow-x-auto');
+    const raiz = fixture.nativeElement as HTMLElement;
+    const nav = raiz.querySelector('[data-slot=cabecera-admin-ultra] > nav')!;
+    expect(nav.className).toContain('flex-wrap');
     expect(nav.className).not.toContain('hidden');
-    expect(nav.className).not.toContain('flex-wrap');
-    expect(nav.className).not.toContain('border');
+    expect(nav.querySelector('[data-seccion=summary]')?.getAttribute('aria-current')).toBe('page');
+    const contenido = raiz.querySelector('[data-slot=zona-de-seccion]')!;
+    expect(nav.compareDocumentPosition(contenido) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('la tira de pestañas va bajo el título y antes del bloque del resumen', async () => {
-    const { fixture } = await montar();
-    const pagina = (fixture.nativeElement as HTMLElement).querySelector('[data-page=admin]')!;
-    const hijos = [...pagina.children].map((hijo) => hijo.tagName.toLowerCase());
-    expect(hijos.indexOf('nav')).toBe(hijos.indexOf('header') + 1);
-    expect(hijos.indexOf('nav')).toBeLessThan(hijos.indexOf('div'));
+  it('reutiliza las seis secciones con solo la administración de organización', async () => {
+    const { fixture } = await montar([P.administracion.organizacion.gestionar]);
+    const nav = (fixture.nativeElement as HTMLElement).querySelector('[data-slot=riel-de-admin]')!;
+    expect([...nav.querySelectorAll('[data-seccion]')].map((base) => base.getAttribute('data-seccion'))).toEqual([
+      'summary',
+      'users',
+      'roles',
+      'flags',
+      'audit',
+      'errors',
+    ]);
+    expect(nav.textContent).not.toContain('Delegación');
   });
 
-  it('la tira de pestañas usa la directiva que revela la pestaña activa', async () => {
-    const { fixture } = await montar();
-    const nav = (fixture.nativeElement as HTMLElement).querySelector('[data-page=admin] > nav')!;
-    expect(nav.hasAttribute('fintiradepestanas')).toBe(true);
-    expect(nav.querySelector('[data-active=true]')).not.toBeNull();
+  it('rechaza el enlace directo a Organizaciones para un administrador de organización', async () => {
+    const { fixture } = await montar(
+      [P.administracion.organizacion.gestionar, P.administracion.organizaciones.listar],
+      'expandido',
+      'organizations',
+    );
+    expect(fixture.debugElement.injector.get(AdminStore).tab()).toBe('summary');
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-seccion=organizations]')).toBeNull();
+  });
+
+  it('conserva Organizaciones para superadministración', async () => {
+    const { fixture } = await montar(['superadmin', P.administracion.ver, P.administracion.organizaciones.listar]);
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-seccion=organizations]')).not.toBeNull();
+  });
+
+  it('solo una sección queda activa al cambiar de vista', async () => {
+    const { fixture, cambios } = await montar();
+    const nav = (fixture.nativeElement as HTMLElement).querySelector('[data-slot=riel-de-admin]')!;
+    nav.querySelector<HTMLButtonElement>('[data-seccion=users]')!.click();
+    cambios();
+    expect(nav.querySelectorAll('[aria-current=page]')).toHaveLength(1);
+    expect(nav.querySelector('[aria-current=page]')?.getAttribute('data-seccion')).toBe('users');
   });
 });

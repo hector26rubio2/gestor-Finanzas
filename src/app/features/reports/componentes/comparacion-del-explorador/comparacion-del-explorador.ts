@@ -1,6 +1,7 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES } from '@core/state';
@@ -45,7 +46,7 @@ const TAMANO = 10;
 
 @Component({
   selector: 'fin-comparacion-del-explorador',
-  imports: [FormsModule, HlmButton, HlmInput, UiSelectComponent, ChartComponent],
+  imports: [HlmTooltip, FormsModule, HlmButton, HlmInput, UiSelectComponent, ChartComponent],
   templateUrl: './comparacion-del-explorador.html',
   host: { class: 'block min-w-0', 'data-slot': 'explorador-comparacion' },
 })

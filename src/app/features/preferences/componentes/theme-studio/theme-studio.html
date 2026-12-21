@@ -5,12 +5,12 @@
 } @else {
 <div
   class="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-4"
-  [class]="acotado() ? 'h-full min-h-0 grid-rows-[minmax(0,1fr)_minmax(0,1fr)_auto] @2xl:grid-cols-[minmax(0,46fr)_minmax(0,54fr)] @2xl:grid-rows-[minmax(0,1fr)_auto]' : '@2xl:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]'"
+  [class]="fluido() ? 'gap-2! @min-[600px]:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] @min-[1000px]:[@media(min-height:850px)]:h-full @min-[1000px]:[@media(min-height:850px)]:grid-rows-[minmax(0,1fr)_auto]' : acotado() ? 'h-full min-h-0 grid-rows-[minmax(0,1fr)_minmax(0,1fr)_auto] @2xl:grid-cols-[minmax(0,46fr)_minmax(0,54fr)] @2xl:grid-rows-[minmax(0,1fr)_auto]' : '@2xl:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]'"
 >
   <div
     data-slot="estudio-controles"
     class="flex min-w-0 flex-col gap-3"
-    [class]="acotado() ? 'h-full min-h-0 gap-2 [@media(min-height:851px)]:justify-evenly [@media(max-height:850px)]:gap-1 [@media(max-height:620px)]:max-h-full [@media(max-height:620px)]:overflow-auto [@media(max-height:620px)]:overscroll-contain' : ''"
+    [class]="fluido() ? 'gap-2 @min-[1000px]:[@media(min-height:850px)]:min-h-0 @min-[1000px]:[@media(min-height:850px)]:self-stretch @min-[1000px]:[@media(min-height:850px)]:justify-evenly' : acotado() ? 'h-full min-h-0 gap-2 [@media(min-height:851px)]:justify-evenly [@media(max-height:850px)]:gap-1 [@media(max-height:620px)]:max-h-full [@media(max-height:620px)]:overflow-auto [@media(max-height:620px)]:overscroll-contain' : ''"
   >
     <fin-field [label]="i18n.t('preferences.themeName.label')">
       <input hlmInput name="themeName" [ngModel]="borrador().name" (ngModelChange)="cambiarNombre($event)" />
@@ -62,15 +62,17 @@
       }
     </div>
     <fin-field [label]="i18n.t('preferences.radius.label') + ' · ' + borrador().radius + ' px'">
-      <hlm-slider
-        class="my-2 w-full"
-        [class]="acotado() ? '[@media(max-height:850px)]:my-0.5' : ''"
-        [min]="0"
-        [max]="24"
-        [step]="1"
-        [value]="[borrador().radius]"
-        [aria-label]="i18n.t('preferences.radius.label')"
-        (valueChange)="cambiarRadio($event[0])"
+      <input
+        #redondeado
+        type="range"
+        class="my-2 h-6 w-full cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        [class]="acotado() ? '[@media(max-height:850px)]:my-0.5 [@media(max-height:850px)]:h-3' : ''"
+        min="0"
+        max="24"
+        step="1"
+        [value]="borrador().radius"
+        [attr.aria-label]="i18n.t('preferences.radius.label')"
+        (input)="cambiarRadio(redondeado.valueAsNumber)"
       />
     </fin-field>
     @if (contrasteBajo()) {
@@ -82,13 +84,14 @@
   <div
     data-slot="estudio-vista"
     class="flex min-w-0 flex-col gap-2"
-    [class]="acotado() ? 'h-full max-h-full min-h-0 overflow-auto overscroll-contain' : ''"
+    [class]="fluido() ? 'min-h-[16rem] self-stretch' : acotado() ? 'h-full max-h-full min-h-0 overflow-auto overscroll-contain' : ''"
   >
     <span class="text-xs text-muted-foreground">{{ i18n.t('preferences.studio.previewHint') }}</span>
     <fin-theme-preview class="min-h-0 flex-1" [palette]="paletaDeVista()" [ampliada]="acotado()" />
   </div>
   <div
     data-slot="estudio-acciones"
+    [class]="fluido() ? 'col-span-full pt-2! [&>button]:min-h-9' : ''"
     class="flex min-w-0 flex-wrap items-center justify-end gap-2 border-t border-border pt-3 [@media(max-height:850px)]:pt-2 @2xl:col-span-full max-[599.98px]:sticky max-[599.98px]:bottom-0 max-[599.98px]:-mx-5 max-[599.98px]:bg-card max-[599.98px]:px-5 max-[599.98px]:pb-3 [&>button]:min-h-11 [&>button]:max-w-full [&>button]:whitespace-normal max-[599.98px]:[&>button]:flex-1"
   >
     <button hlmBtn variant="outline" type="button" [disabled]="!hayCambios()" (click)="descartar()">

@@ -110,7 +110,7 @@ test('Hallazgos muestra el gasto principal y abre sus movimientos sin cambiar de
   ).toBeVisible();
 });
 
-test('Explorador Ultrawide permite buscar y abrir el movimiento por teclado', async ({ page }) => {
+test('Explorador Escritorio permite buscar y abrir el movimiento por teclado', async ({ page }) => {
   const fecha = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
   const id = 'e63805b3-8193-4db7-a242-5f0d0d177bb0';
   const descripcion = 'Gasto histórico sintético';
@@ -139,7 +139,7 @@ test('Explorador Ultrawide permite buscar y abrir el movimiento por teclado', as
     route.fulfill({ json: { items: [gasto], page: 1, size: 100, total: 1, totalPages: 1, hasNext: false } }),
   );
   await page.route('**/api/v1/movements/' + id, (route) => route.fulfill({ json: gasto }));
-  await page.setViewportSize({ width: 2560, height: 1080 });
+  await page.setViewportSize({ width: 1280, height: 720 });
   await ir(page, 'reports');
   await page.getByRole('tab', { name: 'Explorador' }).click();
   const detalle = page.locator('[data-slot="explorador-detalle"]');

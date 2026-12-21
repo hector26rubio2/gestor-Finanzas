@@ -1,4 +1,4 @@
-import { type Provider, signal } from '@angular/core';
+import { type Provider } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { P } from '@core/modelo';
@@ -6,8 +6,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
-import { Pantalla } from '@ui/pantalla';
-import { PeopleTabComponent } from './people-tab';
+import { InspectorComponent } from '../../pages/workspace/inspector/inspector';
 
 const dinero = (amount: string) => ({ amount, currency: 'COP' });
 
@@ -48,7 +47,7 @@ async function montar(capacidades: string[]) {
     .responder('GET /api/v1/obligations', {
       body: [obligacion('abierta', 1, '200000'), obligacion('saldada', 2, '0')],
     });
-  const montado = pruebaRender(PeopleTabComponent, {
+  const montado = pruebaRender(InspectorComponent, {
     session: sesionDe().conCapacidad(
       P.personas.ver,
       P.personas.deudas.listar,
@@ -56,35 +55,50 @@ async function montar(capacidades: string[]) {
       ...capacidades,
     ),
     data: datosDe({ people: [{ id: 'ana', name: 'Ana', owed: 0, owing: 0 }] }),
-    providers: [
-      provideRouter([]) as unknown as Provider,
-      { provide: Pantalla, useValue: { tamano: signal('expandido'), dispositivo: signal('escritorio') } },
-    ],
+    providers: [provideRouter([{ path: '**', children: [] }]) as unknown as Provider],
     transport,
   });
   montado.store.organization.set({ id: 'o1', name: 'Personal' });
   montado.store.remoteState.set('ready');
+  montado.fixture.componentRef.setInput('personaEnUltra', true);
+  montado.store.inspect('person', 'ana');
   for (let i = 0; i < 3; i++) {
     montado.cambios();
     await montado.estable();
   }
-  const raiz = montado.fixture.nativeElement as HTMLElement;
-  [...raiz.querySelectorAll('button')].find((b) => b.textContent?.includes('Ver deudas'))?.click();
-  montado.cambios();
+  const raiz = document.body.querySelector<HTMLElement>('[data-slot=inspector-persona-ultra]')!;
   return { ...montado, raiz };
 }
 
-const botones = (raiz: HTMLElement) => [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="abonar-deuda"]')];
+function abrirDeuda(raiz: HTMLElement, nombre: string) {
+  [...raiz.querySelectorAll<HTMLButtonElement>('[data-tour=persona-prestamo-detalle]')]
+    .find((boton) => boton.textContent?.includes(nombre))!
+    .click();
+}
+
+const botones = (raiz: HTMLElement) =>
+  [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot=prestamo-de-persona] button')].filter(
+    (boton) => boton.textContent?.trim() === 'Abonar',
+  );
 
 describe('Personas, abono a una deuda', () => {
   it('cada deuda abierta ofrece abonar; la saldada no', async () => {
-    const { raiz } = await montar([P.movimientos.pagos.crear]);
+    const { raiz, cambios } = await montar([P.movimientos.pagos.crear]);
+    abrirDeuda(raiz, 'Deuda abierta');
+    cambios();
 
     expect(botones(raiz)).toHaveLength(1);
+    raiz.querySelector<HTMLButtonElement>('button')!.click();
+    cambios();
+    abrirDeuda(raiz, 'Deuda saldada');
+    cambios();
+    expect(botones(raiz)).toHaveLength(0);
   });
 
   it('al pulsar abonar abre el formulario de abono de esa deuda', async () => {
-    const { raiz, store } = await montar([P.movimientos.pagos.crear]);
+    const { raiz, store, cambios } = await montar([P.movimientos.pagos.crear]);
+    abrirDeuda(raiz, 'Deuda abierta');
+    cambios();
 
     botones(raiz)[0].click();
 
@@ -92,16 +106,20 @@ describe('Personas, abono a una deuda', () => {
   });
 
   it('sin permiso de pagos ni de crear movimientos no hay botón', async () => {
-    const { raiz } = await montar([]);
+    const { raiz, cambios } = await montar([]);
+    abrirDeuda(raiz, 'Deuda abierta');
+    cambios();
 
     expect(botones(raiz)).toHaveLength(0);
   });
 
   it('muestra en el historial cada abono con su motivo', async () => {
-    const { raiz } = await montar([P.movimientos.pagos.crear]);
+    const { raiz, cambios } = await montar([P.movimientos.pagos.crear]);
+    abrirDeuda(raiz, 'Deuda abierta');
+    cambios();
 
-    const historial = raiz.querySelector('[data-slot="historial-abonos"]')?.textContent?.replace(/\s+/g, ' ') ?? '';
-    expect(historial).toContain('2026-09-15');
+    const historial = raiz.querySelector('[data-slot="abonos-prestamo"]')?.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(historial).toMatch(/15 de sept/i);
     expect(historial).toMatch(/50[.,]000/);
     expect(historial).toContain('Cuota de septiembre');
   });

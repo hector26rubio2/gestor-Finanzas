@@ -1,7 +1,8 @@
-import { Component, ElementRef, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UiSelectComponent } from '@ui/select';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { esMesDeReporte } from '../../../dominio/periodo-de-reporte';
@@ -32,6 +33,7 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
 @Component({
   selector: 'app-reports-ultra',
   imports: [
+    HlmTooltip,
     FormsModule,
     UiSelectComponent,
     HlmButton,
@@ -85,7 +87,11 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
           />
         }
 
-        <div class="ms-auto flex min-w-0 flex-wrap items-center gap-2" data-tour="reportes-periodo">
+        <div
+          class="ms-auto flex min-w-0 flex-wrap items-center gap-2"
+          [class]="compacto() ? 'max-[1599px]:basis-full' : ''"
+          data-tour="reportes-periodo"
+        >
           <span class="text-xs font-medium text-muted-foreground">{{ i18n.t('reports.overview.periodLabel') }}</span>
           <fin-select
             class="w-24"
@@ -142,7 +148,7 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
               data-slot="exportar"
               data-tour="reportes-exportar"
               [attr.aria-label]="i18n.t('reports.exportButton')"
-              [title]="i18n.t('reports.exportButton')"
+              [hlmTooltip]="i18n.t('reports.exportButton')"
               [disabled]="f.exportacionBloqueada()"
               (click)="f.exportReport()"
             >
@@ -224,8 +230,12 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
                 !hayColumnaGrafica()
                   ? 'grid-cols-1'
                   : panel() === 'posicion'
-                    ? 'grid-cols-[minmax(0,1fr)_minmax(0,3fr)]'
-                    : 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
+                    ? compacto()
+                      ? 'grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'
+                      : 'grid-cols-[minmax(0,1fr)_minmax(0,3fr)]'
+                    : compacto()
+                      ? 'grid-cols-[minmax(0,5fr)_minmax(0,6fr)]'
+                      : 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
               "
               data-slot="rejilla-de-reportes"
             >
@@ -301,7 +311,8 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
                 @if (panel() === 'comparacion' && f.comparacionDisponible()) {
                   <section
                     hlmCard
-                    class="mx-2 mt-2 min-h-fit flex-none shrink-0 gap-2 border-primary/20 bg-muted/35 p-3"
+                    class="mx-2 mt-2 flex-none shrink-0 gap-2 border-primary/20 bg-muted/35 p-3"
+                    [class]="compacto() ? 'min-h-0 max-h-[56%] overflow-y-auto overscroll-contain' : 'min-h-fit'"
                     data-slot="comparar-controles"
                   >
                     <header class="flex flex-wrap items-center justify-between gap-2">
@@ -332,7 +343,7 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
                             (f.comparacion()?.estado !== 'lista' ||
                               (!!f.comparacionAdicional() && f.comparacionAdicional()?.estado !== 'lista'))
                           "
-                          [title]="i18n.t('reports.compare.pinHelp')"
+                          [hlmTooltip]="i18n.t('reports.compare.pinHelp')"
                           (click)="alternarFijacion()"
                         >
                           {{ i18n.t(comparacionFija() ? 'reports.comparison.unpin' : 'reports.comparison.pin') }}
@@ -540,9 +551,13 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
       }
     </div>
   `,
-  host: { class: 'flex h-full min-h-0 min-w-0 flex-col gap-2', 'data-slot': 'reportes-ultra' },
+  host: {
+    class: 'flex h-full min-h-0 min-w-0 flex-col gap-2',
+    '[attr.data-slot]': "compacto() ? 'reportes-vista-compacta' : 'reportes-ultra'",
+  },
 })
 export class ReportsUltraComponent {
+  readonly compacto = input(false);
   protected readonly f = inject(ReportsFachada);
   protected readonly i18n = inject(I18nService);
   protected readonly detalle = linkedSignal<ReturnType<ReportsFachada['rangoDelReporte']>, SeleccionDeResumen | null>({

@@ -1,3 +1,5 @@
+import { getDebugNode } from '@angular/core';
+import { BrnTooltip } from '@spartan-ng/brain/tooltip';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { HeaderActionsService } from '@shared/header-actions.service';
@@ -47,7 +49,7 @@ describe('Movimientos según el dispositivo', () => {
     expect(resumen.querySelectorAll('dd.tabular-nums').length).toBe(3);
   });
 
-  it('móvil: las cifras del resumen no se parten y pasan a compacta desde un millón con el valor completo en title', async () => {
+  it('móvil: las cifras del resumen no se parten y pasan a compacta desde un millón con el valor completo en el tooltip y el nombre accesible', async () => {
     const mesActual = todayIso().slice(0, 7);
     const { raiz } = await montarMovimientos('compacto', [
       movimiento('grande', { date: `${mesActual}-02`, category: 'Sueldo', kind: 'income', amount: 2_270_000 }),
@@ -56,7 +58,8 @@ describe('Movimientos según el dispositivo', () => {
     expect(ingresos.className).toContain('whitespace-nowrap');
     expect(ingresos.textContent).not.toContain('270.000');
     expect(ingresos.textContent).toMatch(/M/);
-    expect(ingresos.getAttribute('title')).toContain('2.270.000');
+    expect(ingresos.getAttribute('title')).toBeNull();
+    expect(getDebugNode(ingresos)?.injector.get(BrnTooltip).brnTooltip()).toContain('2.270.000');
     expect(ingresos.getAttribute('aria-label')).toContain('2.270.000');
   });
 
@@ -272,8 +275,11 @@ describe('Movimientos según el dispositivo', () => {
 
   it('escritorio: el panel vuelve con la misma selección y no cambia el resumen', async () => {
     const { raiz, cambios } = await montarMovimientos('expandido');
-    const boton = raiz.querySelector<HTMLButtonElement>('[aria-controls="movimientos-filtros-panel"]')!;
+    const boton = raiz.querySelector<HTMLButtonElement>('[data-slot="alternar-filtros-escritorio"]')!;
     const panel = raiz.querySelector<HTMLElement>('#movimientos-filtros-panel')!;
+    const tipo = panel.querySelector<HTMLButtonElement>('[aria-controls="filtros-ultra-tipo"]')!;
+    tipo.click();
+    await cambios();
     const seleccionado = panel.querySelector('[aria-checked=true]');
     const resumen = raiz.querySelector('[data-slot=resumen-escritorio] dl')!.textContent;
     expect(seleccionado).not.toBeNull();
@@ -291,7 +297,8 @@ describe('Movimientos según el dispositivo', () => {
     const { raiz } = await montarMovimientos('expandido');
     expect(raiz.querySelector('[data-slot="movimientos-escritorio"]')).not.toBeNull();
     expect(raiz.querySelector('table')).not.toBeNull();
-    expect(raiz.querySelector('[data-slot="zona-filtros"] fin-selector-periodo')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="zona-filtros"] fin-selector-periodo')).toBeNull();
+    expect(raiz.querySelector('[data-slot="movimientos-periodo-resumen"] fin-selector-periodo')).not.toBeNull();
     expect(raiz.querySelector('[data-slot="barra-de-herramientas"] fin-selector-periodo')).toBeNull();
     expect(raiz.querySelectorAll('[data-slot="chip-estado"]').length).toBeGreaterThan(0);
     expect(raiz.querySelector('[data-slot="lista-por-dia"]')).toBeNull();
@@ -317,9 +324,13 @@ describe('Movimientos según el dispositivo', () => {
   it('escritorio: los indicadores completos se despliegan a pedido', async () => {
     const { raiz, cambios } = await montarMovimientos('expandido');
     expect(raiz.querySelector('[data-slot="indicadores-escritorio"]')).toBeNull();
-    raiz.querySelector<HTMLButtonElement>('[data-slot="resumen-escritorio"] button')?.click();
+    raiz
+      .querySelector<HTMLButtonElement>('[data-slot="resumen-escritorio"] button:not([aria-controls])[aria-expanded]')
+      ?.click();
     cambios();
-    expect(raiz.querySelectorAll('[data-slot="indicadores-escritorio"] fin-indicador').length).toBe(7);
+    expect(
+      raiz.querySelectorAll('[data-slot="indicadores-escritorio"] fin-carrusel-paginas fin-indicador').length,
+    ).toBe(7);
   });
 
   it('ultrawide: tabla y panel de resumen del periodo con categorías principales a la vez', async () => {

@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, DestroyRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -11,13 +12,14 @@ import { PrecargaBajoDemanda } from '@core/routing/precarga';
 import { P } from '@core/modelo/permissions';
 import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import { CAPABILITIES, AppStore, navigation } from '@core/state/store';
+import { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { BugReportButtonComponent } from '@features/bug-report/bug-report';
 import { SelectorDeOrganizacionComponent } from '@features/cambiar-organizacion/selector-de-organizacion';
 import { DebtPaymentComponent } from '@features/debt-payment/debt-payment';
 import { MovementFormComponent } from '@shared/movement-form/movement-form';
 import { DEUDAS_DEL_FORMULARIO } from '@shared/movement-form/deudas-del-formulario';
 import { PeopleStore } from '@features/people/people.store';
-import { ADMIN_TABS } from '@pages/admin/admin-tabs';
+import { pestanasDisponibles } from '@pages/admin/admin-tabs';
 import { TablerosService } from '@pages/dashboard/tableros/tableros.service';
 import { CommandPaletteService } from '@shared/command-palette/command-palette.service';
 import { MobileNavigationComponent } from '@shared/mobile-navigation';
@@ -87,6 +89,7 @@ import { HeaderActionsService } from '@shared/header-actions.service';
     '(document:keydown.escape)': 'closeMobileMenu()',
   },
   imports: [
+    HlmTooltip,
     HlmAvatar,
     HlmAvatarFallback,
     HlmAvatarImage,
@@ -126,6 +129,7 @@ import { HeaderActionsService } from '@shared/header-actions.service';
 export class ShellComponent {
   readonly store = inject(AppStore);
   readonly caps = inject(CAPABILITIES);
+  private readonly alcanceAdmin = inject(AlcanceAdministrativo);
   readonly paleta = inject(CommandPaletteService);
   readonly accionesDeCabecera = inject(HeaderActionsService);
   readonly tutorial = inject(TutorialService);
@@ -216,7 +220,10 @@ export class ShellComponent {
 
   readonly pestanaAdmin = signal('summary');
   readonly adminAbierto = signal(false);
-  readonly pestanasAdmin = computed(() => ADMIN_TABS.filter((tab) => this.caps.allows(tab.capability)));
+  readonly pestanasAdmin = computed(() => pestanasDisponibles(this.alcanceAdmin));
+  readonly administracionAcotada = computed(
+    () => ['/admin', '/organization-admin'].includes(this.rutaActual()) && !this.alcanceAdmin.superadministrador(),
+  );
   private readonly gruposCerrados = signal<ReadonlySet<string>>(leerGruposCerrados());
 
   grupoCerrado(group: string): boolean {
@@ -247,6 +254,7 @@ export class ShellComponent {
   });
   readonly tableros = inject(TablerosService);
   readonly allowed = seccionesPermitidas();
+  readonly puedeAbrirPreferencias = computed(() => this.allowed().some((entrada) => entrada.path === 'settings'));
   readonly groups = computed(() => [...new Set(this.allowed().map((n) => n.group))]);
   items(group: string) {
     return this.allowed().filter((i) => i.group === group);

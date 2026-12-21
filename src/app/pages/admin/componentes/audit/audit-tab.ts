@@ -34,6 +34,6 @@ import { AuditFachada } from './audit.fachada';
 })
 export class AuditTabComponent {
   private readonly pantalla = inject(Pantalla);
-  readonly ultra = computed(() => this.pantalla.dispositivo() === 'ultra');
+  readonly ultra = computed(() => ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()));
   readonly f = inject(AuditFachada);
 }

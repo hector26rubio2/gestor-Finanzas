@@ -10,7 +10,15 @@ import { AdminFachada } from '@pages/admin/admin.fachada';
   imports: [FormsModule, IconComponent, UiSelectComponent],
   host: { class: 'block min-w-0', 'data-slot': 'selector-organizacion' },
   template: `
-    @if (barra()) {
+    @if (!fachada.esSuperadmin()) {
+      <div class="flex min-w-0 items-center gap-2" data-slot="organizacion-administrada-fija">
+        <fin-icon name="organization" class="shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span class="shrink-0 text-xs font-medium text-muted-foreground">{{
+          i18n.t('admin.managedOrganization')
+        }}</span>
+        <strong class="min-w-0 truncate text-sm">{{ fachada.organizacionActual()?.name ?? '' }}</strong>
+      </div>
+    } @else if (barra()) {
       <div class="flex min-w-0 items-center gap-2">
         <fin-icon name="organization" class="shrink-0 text-muted-foreground" aria-hidden="true" />
         <span class="shrink-0 text-xs font-medium text-muted-foreground">{{

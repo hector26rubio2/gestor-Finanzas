@@ -6,6 +6,7 @@
 >
   <fin-table
     data-tour="admin-auditoria"
+    class="min-[1280px]:max-[2559px]:[&_th]:px-1.5! min-[1280px]:max-[2559px]:[&_td]:px-1.5! min-[1280px]:max-[2559px]:[&_th]:whitespace-normal! min-[1280px]:max-[2559px]:[&_th_button]:px-1.5! min-[1280px]:max-[2559px]:[&_th_button]:ms-0! min-[1280px]:max-[2559px]:[&_th_button]:whitespace-normal! min-[1280px]:max-[2559px]:[&_td]:[overflow-wrap:anywhere]"
     [columns]="f.columns()"
     [densa]="enLinea()"
     [filaActivaId]="enLinea() ? f.seleccionEnLinea()?.id ?? null : null"
@@ -33,12 +34,13 @@
         variant="outline"
         size="xs"
         type="button"
-        class="font-mono"
-        [attr.title]="f.i18n.t('admin.audit.trace.filterBy')"
-        [attr.aria-label]="f.i18n.t('admin.audit.trace.filterBy') + ': ' + row.raw.traceId"
+        class="h-auto min-h-6 max-w-full whitespace-normal text-start font-mono [overflow-wrap:anywhere]"
+        [hlmTooltip]="f.i18n.t('admin.audit.trace.filterBy')"
+        [attr.aria-label]="f.i18n.t('admin.audit.trace.filterBy') + ': ' + row.raw.traceId.slice(0, 12)"
+        [attr.aria-description]="row.raw.traceId"
         (click)="$event.stopPropagation(); f.abrirTraza(row.raw, enLinea())"
       >
-        <fin-icon name="filter" /> {{ row.raw.traceId.slice(0, 12) }}
+        <fin-icon name="filter" aria-hidden="true" /> {{ row.raw.traceId.slice(0, 12) }}
       </button>
       } @else {
       <span class="font-mono text-xs text-muted-foreground [overflow-wrap:anywhere]"

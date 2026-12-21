@@ -1,8 +1,8 @@
+import { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ApiPermissionDescriptor } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
-import { CAPABILITIES } from '@core/state';
 import { AdminLabels } from '@pages/admin/admin-labels';
 import { AdminPermissionsStore } from '@pages/admin/stores/admin-permissions.store';
 
@@ -17,7 +17,7 @@ export class PermissionCatalogFachada {
   private readonly permisos = inject(AdminPermissionsStore);
   readonly i18n = inject(I18nService);
   readonly labels = inject(AdminLabels);
-  readonly puedeEditar = inject(CAPABILITIES).allows(P.administracion.capacidades.editar);
+  readonly puedeEditar = inject(AlcanceAdministrativo).allows(P.administracion.capacidades.editar);
   readonly total = computed(() => this.permisos.catalog().length);
   readonly abierto = signal(false);
   readonly editando = signal<ApiPermissionDescriptor | null>(null);

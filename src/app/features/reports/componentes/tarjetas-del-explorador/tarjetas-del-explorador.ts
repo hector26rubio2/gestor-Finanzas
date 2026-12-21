@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UiSelectComponent } from '@ui/select';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { HlmDropdownMenu, HlmDropdownMenuItem, HlmDropdownMenuTrigger } from '@spartan-ng/helm/dropdown-menu';
 import { ChartComponent, GraficaFantasmaComponent, tipoFantasmaDe } from '@ui/chart';
@@ -15,6 +16,7 @@ import { ExploradorFachada } from '../../explorador.fachada';
 @Component({
   selector: 'app-tarjetas-del-explorador',
   imports: [
+    HlmTooltip,
     ChartComponent,
     NgTemplateOutlet,
     FormsModule,

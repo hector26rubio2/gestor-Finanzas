@@ -79,7 +79,7 @@
       <tbody>
         @for (fila of f.tarjeta.paymentAllocationRows(); track fila.id) {
         <tr class="border-b border-border [&>td]:py-2 [&>td]:tabular-nums">
-          <td class="truncate" [attr.title]="fila.description">{{ fila.order }}. {{ fila.description }}</td>
+          <td class="truncate" [hlmTooltip]="fila.description">{{ fila.order }}. {{ fila.description }}</td>
           <td class="text-end">{{ fila.installment }}</td>
           <td class="text-end">{{ fila.before }}</td>
           <td class="text-end font-semibold" [class.text-primary]="fila.applied !== f.money(0)">{{ fila.applied }}</td>

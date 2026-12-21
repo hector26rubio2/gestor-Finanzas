@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Pantalla } from '@ui/pantalla';
 import { Component, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -16,6 +17,7 @@ import { ErrorsFachada } from './errors.fachada';
 @Component({
   selector: 'app-admin-errors-tab',
   imports: [
+    HlmTooltip,
     FormsModule,
     HlmBadge,
     HlmButton,
@@ -35,6 +37,6 @@ import { ErrorsFachada } from './errors.fachada';
 })
 export class ErrorsTabComponent {
   private readonly pantalla = inject(Pantalla);
-  readonly ultra = computed(() => this.pantalla.dispositivo() === 'ultra');
+  readonly ultra = computed(() => ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()));
   readonly f = inject(ErrorsFachada);
 }

@@ -134,12 +134,14 @@ describe('ficha de inversión en móvil', () => {
     );
   });
 
-  it('en escritorio sigue la ficha de siempre, con Editar en la barra y sin la ficha móvil', async () => {
+  it('en escritorio comparte la ficha plegable de Ultrawide y conserva las acciones', async () => {
     await montar('expandido');
 
     expect(ficha()).toBeNull();
-    expect(una('app-inspector-ficha-inversion > app-inspector-ficha-generica')).not.toBeNull();
+    expect(una('[data-slot=inversion-informacion-general] app-inspector-ficha-generica')).not.toBeNull();
     expect(una('app-inspector-ficha-inversion > app-inspector-historial-inversion')).not.toBeNull();
+    expect(una('details[data-tour=detalle-operaciones] summary')).not.toBeNull();
+    expect(una('details[data-tour=detalle-valorizaciones] summary')).not.toBeNull();
     expect(una('[data-testid="reversar-operacion"]')).not.toBeNull();
     const textos = [...document.body.querySelectorAll('footer button')].map((b) => b.textContent?.trim());
     expect(textos).toContain('Editar');

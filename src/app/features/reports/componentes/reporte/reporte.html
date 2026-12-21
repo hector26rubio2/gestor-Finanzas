@@ -28,7 +28,7 @@
       [variant]="seriesVisibles()[serie] ? 'secondary' : 'outline'"
       [attr.aria-pressed]="seriesVisibles()[serie]"
       [disabled]="seriesVisibles()[serie] && (!seriesVisibles().income || !seriesVisibles().expense)"
-      [attr.title]="i18n.t('reports.overview.series')"
+      [hlmTooltip]="i18n.t('reports.overview.series')"
       (click)="alternarSerie(serie)"
     >
       {{ i18n.t('reports.legend.' + serie) }}
@@ -78,7 +78,7 @@
               hlmBtn
               variant="link"
               size="sm"
-              class="min-h-9 cursor-pointer px-0 text-start"
+              class="min-h-9 min-w-[24px] cursor-pointer px-0 text-start"
               (click)="seleccionar(fila.month)"
             >
               {{ fila.month }}
@@ -109,7 +109,7 @@
     @for (categoria of f.leyendaDeCategorias(); track categoria.name) {
     <li class="grid min-h-11 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 py-2 text-sm">
       <span class="size-2.5 rounded-full" [style.background]="categoria.color" aria-hidden="true"></span>
-      <span class="truncate" [attr.title]="categoria.name">{{ categoria.name }}</span>
+      <span class="truncate" [hlmTooltip]="categoria.name" tabindex="0">{{ categoria.name }}</span>
       <span class="text-xs text-muted-foreground tabular-nums">{{ categoria.percent }} %</span>
       <strong class="min-w-[6.5rem] text-end text-sm tabular-nums">{{ f.dinero(categoria.value) }}</strong>
     </li>
@@ -154,7 +154,7 @@
               hlmBtn
               variant="link"
               size="sm"
-              class="min-h-9 cursor-pointer px-0 text-start"
+              class="min-h-9 min-w-[24px] cursor-pointer px-0 text-start"
               (click)="seleccionar(fila.name)"
             >
               {{ fila.name }}
@@ -211,7 +211,7 @@
               hlmBtn
               variant="link"
               size="sm"
-              class="min-h-9 cursor-pointer px-0 text-start"
+              class="min-h-9 min-w-[24px] cursor-pointer px-0 text-start"
               (click)="seleccionar(fila.month)"
             >
               {{ fila.month }}
@@ -287,7 +287,9 @@
     @if (categoriaPrincipal(); as categoria) {
     <section class="min-w-0 rounded-lg border border-border bg-muted/40 p-2.5">
       <h3 class="text-xs font-medium text-muted-foreground">{{ i18n.t('reports.findings.top') }}</h3>
-      <p class="mt-1 truncate text-sm font-semibold text-foreground" [title]="categoria.name">{{ categoria.name }}</p>
+      <p class="mt-1 truncate text-sm font-semibold text-foreground" [hlmTooltip]="categoria.name" tabindex="0">
+        {{ categoria.name }}
+      </p>
       <p class="text-base font-semibold tabular-nums text-foreground">{{ f.dinero(categoria.value) }}</p>
       <p class="text-xs text-muted-foreground">
         {{ i18n.t('reports.findings.share', { percent: categoria.percent }) }}
@@ -309,7 +311,7 @@
     <section class="min-w-0 rounded-lg border border-border bg-muted/40 p-2.5">
       <h3 class="text-xs font-medium text-muted-foreground">{{ i18n.t('reports.findings.biggestIncrease') }}</h3>
       @if (categoriaQueMasSubio(); as alza) {
-      <p class="mt-1 truncate text-sm font-semibold text-foreground" [title]="alza.categoria.nombre">
+      <p class="mt-1 truncate text-sm font-semibold text-foreground" [hlmTooltip]="alza.categoria.nombre" tabindex="0">
         {{ alza.categoria.nombre }}
       </p>
       <p class="text-base font-semibold tabular-nums text-foreground">+{{ f.dinero(alza.categoria.diferencia) }}</p>

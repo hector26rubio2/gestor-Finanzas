@@ -68,6 +68,20 @@ describe('Fachada de Carga histórica', () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
+  it('marca el guardado pendiente y una confirmación perdida no reenvía la escritura', async () => {
+    const respuesta = new Subject<typeof recibo>();
+    const { fachada, request } = montar((solicitud) => (solicitud.path.endsWith('/preview') ? of(plan) : respuesta));
+    await fachada.enviar(true, false, reglas);
+    const pendiente = fachada.enviar(false, true, reglas);
+    expect(fachada.aplicando()).toBe(true);
+    expect(await fachada.enviar(false, true, reglas)).toEqual({ tipo: 'omitido' });
+    respuesta.error({ status: 0 });
+    expect(await pendiente).toEqual({ tipo: 'error', estado: 0 });
+    expect(fachada.aplicando()).toBe(false);
+    expect(fachada.lotes()).toHaveLength(1);
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
   it('no aplica el lote al revocar el permiso de la modalidad después de abrir la confirmación', async () => {
     const { fachada, request } = montar();
     await fachada.enviar(true, false, reglas);

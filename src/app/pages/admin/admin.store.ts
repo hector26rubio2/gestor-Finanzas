@@ -1,3 +1,4 @@
+import { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -8,7 +9,7 @@ import {
   ApiOrganizationMember,
   ApiPage,
 } from '@core/api';
-import { CAPABILITIES, AppStore } from '@core/state';
+import { AppStore } from '@core/state';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
 import { RemoteBootstrap } from '@core/session';
@@ -31,7 +32,7 @@ export class AdminStore {
   private readonly api = inject(AdministrationApi);
   private readonly arranque = inject(RemoteBootstrap);
   private readonly app = inject(AppStore);
-  private readonly caps = inject(CAPABILITIES);
+  private readonly caps = inject(AlcanceAdministrativo);
   private readonly i18n = inject(I18nService);
   readonly auditoria = inject(AdminAuditStore);
   private readonly errores = inject(AdminErrorsStore);
@@ -58,9 +59,11 @@ export class AdminStore {
   readonly organizationsTotal = signal(0);
   readonly organizacionId = signal('');
   readonly organizacionActual = computed<ApiAdminOrganization | null>(() => {
-    const id = this.organizacionId() || this.app.organization()?.id;
+    const id = this.caps.deOrganizacion()
+      ? this.app.organization()?.id
+      : this.organizacionId() || this.app.organization()?.id;
     const disponibles = this.organizations();
-    return disponibles.find((org) => org.id === id) ?? disponibles[0] ?? null;
+    return disponibles.find((org) => org.id === id) ?? (this.caps.deOrganizacion() ? null : (disponibles[0] ?? null));
   });
   private readonly membersByOrganization = signal<Readonly<Record<string, readonly ApiOrganizationMember[]>>>({});
 
@@ -131,46 +134,75 @@ export class AdminStore {
     this.cargandoRoles.set(false);
     this.cargandoUsuarios.set(false);
     const filtroAuditoria = this.auditoria.filter();
+    const ambitoLocal = this.caps.deOrganizacion();
+    const ambitoVigente = () =>
+      !ambitoLocal || (this.caps.deOrganizacion() && this.app.organization()?.id === organizationId);
+    const cargar = async <T>(consultar: () => Promise<T>, aplicar: (datos: T) => void | Promise<void>) => {
+      const datos = await consultar();
+      if (ambitoVigente()) await aplicar(datos);
+    };
+    const organizaciones = cargar(
+      () =>
+        puede(P.administracion.organizaciones.listar)
+          ? firstValueFrom(this.api.adminOrganizations(1, 100))
+          : vacio<ApiAdminOrganization>(),
+      (datos) => {
+        this.organizations.set(datos.items);
+        this.organizationsTotal.set(datos.total);
+      },
+    );
+    // En plataforma, el catálogo puede ajustar la organización seleccionada. En alcance local,
+    // la organización ya viene de la sesión: ninguna lista depende de que llegue ese catálogo.
+    const ambitoDefinido = ambitoLocal ? Promise.resolve() : organizaciones.catch(() => undefined);
     const resultados = await Promise.allSettled([
-      puede(P.administracion.usuarios.listar)
-        ? this.consultarUsuarios(1, this.userSearch(), organizacionUsuarios)
-        : vacio<ApiAdminUser>(),
-      puede(P.administracion.roles.listar)
-        ? firstValueFrom(this.api.adminRoles(1, this.rolesSize, organizationId))
-        : vacio<ApiAdminRole>(),
-      puede(P.administracion.organizaciones.listar)
-        ? firstValueFrom(this.api.adminOrganizations(1, 100))
-        : vacio<ApiAdminOrganization>(),
-      puede(P.administracion.auditoria.listar) ? this.auditoria.primeraPagina() : vacio<never>(),
-      puede(P.administracion.errores.listar) ? this.errores.primeraPagina() : vacio<never>(),
-      puede(P.administracion.banderas.listar) ? this.banderas.cargarGlobales() : Promise.resolve([]),
-      puede(P.administracion.capacidades.listar) ? this.permisos.cargarCatalogo() : Promise.resolve([]),
+      organizaciones,
+      cargar(
+        () =>
+          puede(P.administracion.usuarios.listar)
+            ? this.consultarUsuarios(1, this.userSearch(), organizacionUsuarios)
+            : vacio<ApiAdminUser>(),
+        async (datos) => {
+          await ambitoDefinido;
+          if (versionUsuarios !== this.versionUsuarios) return;
+          if (organizacionUsuarios === this.organizacionParaUsuarios() || !puede(P.administracion.usuarios.listar))
+            this.aplicarUsuarios(datos);
+          else await this.cargarUsuarios(1);
+        },
+      ),
+      cargar(
+        () =>
+          puede(P.administracion.roles.listar)
+            ? firstValueFrom(this.api.adminRoles(1, this.rolesSize, organizationId))
+            : vacio<ApiAdminRole>(),
+        async (datos) => {
+          await ambitoDefinido;
+          if (solicitudDeRoles !== this.rolesRequest) return;
+          const actualParaRoles = this.organizacionActual()?.id ?? this.app.organization()?.id;
+          if (actualParaRoles === organizationId) this.aplicarRoles(datos);
+          else await this.cargarRoles(1);
+        },
+      ),
+      cargar(
+        () => (puede(P.administracion.auditoria.listar) ? this.auditoria.primeraPagina() : vacio<never>()),
+        async (datos) => {
+          await ambitoDefinido;
+          if (filtroAuditoria === this.auditoria.filter() && organizationId === this.organizacionParaUsuarios())
+            this.auditoria.aplicar(datos);
+        },
+      ),
+      cargar(
+        () => (puede(P.administracion.errores.listar) ? this.errores.primeraPagina() : vacio<never>()),
+        (datos) => this.errores.aplicar(datos),
+      ),
+      cargar(
+        () => (puede(P.administracion.banderas.listar) ? this.banderas.cargarGlobales() : Promise.resolve([])),
+        (datos) => this.banderas.flags.set(datos),
+      ),
+      cargar(
+        () => (puede(P.administracion.capacidades.listar) ? this.permisos.cargarCatalogo() : Promise.resolve([])),
+        (datos) => this.permisos.catalog.set(datos),
+      ),
     ]);
-    const [u, r, o, a, e, f, p] = resultados;
-    if (o.status === 'fulfilled') {
-      this.organizations.set(o.value.items);
-      this.organizationsTotal.set(o.value.total);
-    }
-    if (u.status === 'fulfilled' && versionUsuarios === this.versionUsuarios) {
-      if (organizacionUsuarios === this.organizacionParaUsuarios() || !puede(P.administracion.usuarios.listar))
-        this.aplicarUsuarios(u.value);
-      else await this.cargarUsuarios(1);
-    }
-    const actualParaRoles = this.organizacionActual()?.id ?? this.app.organization()?.id;
-    if (r.status === 'fulfilled' && actualParaRoles === organizationId && this.rolesRequest === solicitudDeRoles) {
-      this.aplicarRoles(r.value);
-    } else if (actualParaRoles !== organizationId && this.rolesRequest === solicitudDeRoles) {
-      await this.cargarRoles(1);
-    }
-    if (
-      a.status === 'fulfilled' &&
-      filtroAuditoria === this.auditoria.filter() &&
-      organizationId === this.organizacionParaUsuarios()
-    )
-      this.auditoria.aplicar(a.value);
-    if (e.status === 'fulfilled') this.errores.aplicar(e.value);
-    if (f.status === 'fulfilled') this.banderas.flags.set(f.value);
-    if (p.status === 'fulfilled') this.permisos.catalog.set(p.value);
     this.loadFailed.set(resultados.some((x) => x.status === 'rejected'));
     if (this.loadFailed()) this.app.toast.set(this.i18n.t('admin.toast.loadFailed'));
   }
@@ -390,11 +422,19 @@ export class AdminStore {
   }
 
   setUserActive(user: ApiAdminUser, value: boolean): void {
+    if (this.caps.deOrganizacion()) return;
     this.drafts.put({ kind: 'userActive', userId: user.id, value }, value === user.isActive);
   }
 
+  puedeCambiarRolAsignado(user: ApiAdminUser): boolean {
+    return (
+      this.caps.allows(P.administracion.usuarios.editar) &&
+      (this.caps.superadministrador() || (!user.isSuperAdmin && this.app.user()?.id !== user.id))
+    );
+  }
+
   setUserRole(user: ApiAdminUser, roleId: string): void {
-    if (!this.caps.allows(P.administracion.usuarios.editar)) return;
+    if (!this.puedeCambiarRolAsignado(user)) return;
     const mudanza = this.drafts.draft('userOrganization', `userOrganization:${user.id}`);
     if (mudanza) {
       const disponible = this.rolesOf(mudanza.organizationId).some(
@@ -463,11 +503,14 @@ export class AdminStore {
     return (
       role.organizationId === organizationId &&
       this.isRoleActive(role) &&
-      role.permissions.every((permission) => this.caps.allows(permission))
+      (this.caps.deOrganizacion()
+        ? organizationId === this.app.organization()?.id && role.assignable !== false
+        : role.permissions.every((permission) => this.caps.allows(permission)))
     );
   }
 
   setUserOrganization(user: ApiAdminUser, organizationId: string, requiereRol = false): void {
+    if (this.caps.deOrganizacion()) return;
     const actual = this.userOrganizationId(user);
     if (organizationId === actual) {
       this.drafts.put({ kind: 'userOrganization', userId: user.id, organizationId }, true);

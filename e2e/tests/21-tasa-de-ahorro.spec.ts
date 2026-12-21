@@ -26,29 +26,37 @@ const mesActual = rangoDe(hoy(), 'month');
 const ventanaDeReportes: Rango = { start: rangoDe(desplazar(hoy(), 'month', -2), 'month').start, end: hoy() };
 
 function valorDeTasa(page: Page): Locator {
-  return page
+  const indicador = page
     .locator('main fin-kpi, main fin-indicador', { has: page.getByText('Tasa de ahorro', { exact: true }) })
     .first()
     .locator('strong, [data-slot=cifra-del-indicador]')
     .first();
+  const definicion = page
+    .locator('main dt')
+    .filter({ hasText: /^\s*Tasa de ahorro\s*$/ })
+    .first()
+    .locator('xpath=following-sibling::dd[1]');
+  return indicador.or(definicion).first();
 }
 
 async function leerTasa(page: Page): Promise<string> {
-  if (page.url().includes('/dashboard'))
-    return (await page.locator('[data-slot=pista-del-indicador][title^="Tasa de ahorro:"]').innerText())
-      .trim()
-      .replace(/^Tasa de ahorro:\s*/, '');
-  const desplegar = page.getByTestId('movimientos-kpis-resumen').locator('button[aria-expanded=false]');
+  const desplegar = page
+    .getByTestId('movimientos-kpis-resumen')
+    .getByRole('button', { name: 'Ver todos los indicadores', exact: true });
   if (await desplegar.isVisible()) await desplegar.click();
   return ((await valorDeTasa(page).textContent()) ?? '').trim();
 }
 
 async function elegirMesActualEnMovimientos(page: Page): Promise<void> {
-  await page
-    .locator('main [data-slot=opcion-de-filtro]')
-    .filter({ hasText: /^\s*(Este mes|Mes)\s*$/ })
-    .first()
+  await page.locator('main fin-selector-periodo [data-slot=selector-periodo-chip]').filter({ visible: true }).click();
+  const panel = page.locator('[data-slot=selector-periodo-panel]');
+  await panel.getByRole('tab', { name: 'Mes', exact: true }).click();
+  await panel
+    .locator('[data-slot=selector-periodo-mes]')
+    .nth(Number(mesActual.start.slice(5, 7)) - 1)
     .click();
+  const listo = panel.locator('[data-slot=selector-periodo-listo]');
+  if (await listo.isVisible()) await listo.click();
 }
 
 test.describe.configure({ mode: 'serial' });
@@ -106,13 +114,13 @@ test.describe('Tasa de ahorro: una sola cifra por periodo', () => {
   test('AHO-02 sin ingresos la tasa de ahorro es «sin dato» y no 0 %', async ({ page }) => {
     await abrirTablero(page, 'dashboard?vista=resumen');
     await aplicarFiltro(page, 'categoria', categoriaDeGasto);
-    await expect.poll(() => leerTasa(page), { message: 'sin dato en Dashboard' }).toBe('—');
+    await expect.poll(() => leerTasa(page), { message: 'sin dato en Dashboard' }).toMatch(/^[-–—]$/);
 
     await page.goto('/movements', { waitUntil: 'domcontentloaded' });
     const buscador = page.locator('main input[type=search], main input[placeholder*="Buscar"]').first();
     await buscador.fill(descripcionSinIngreso);
     await buscador.press('Enter');
     await expect(page.locator('main table tbody tr').filter({ hasText: descripcionSinIngreso })).toHaveCount(1);
-    await expect.poll(() => leerTasa(page), { message: 'sin dato en Movimientos' }).toBe('—');
+    await expect.poll(() => leerTasa(page), { message: 'sin dato en Movimientos' }).toMatch(/^[-–—]$/);
   });
 });

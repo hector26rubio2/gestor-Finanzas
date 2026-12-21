@@ -1,11 +1,12 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { I18nService } from '@core/i18n';
 import { KpiComponent } from '@ui/kpi';
 import { ReportsFachada } from '../../reports.fachada';
 
 @Component({
   selector: 'fin-indicadores-de-reportes',
-  imports: [KpiComponent],
+  imports: [HlmTooltip, KpiComponent],
   template: `
     @if (compacto()) {
       <dl
@@ -15,9 +16,13 @@ import { ReportsFachada } from '../../reports.fachada';
         data-slot="reportes-kpis-compactos"
       >
         @for (dato of indicadoresCompactos(); track dato.clave) {
-          <div class="flex min-h-12 min-w-0 items-center justify-between gap-2 px-3 py-2" [attr.title]="dato.ayuda">
+          <div
+            class="flex min-h-12 min-w-0 items-center justify-between gap-2 px-3 py-2"
+            [hlmTooltip]="dato.ayuda ? dato.valor + ' · ' + dato.ayuda : dato.valor"
+            tabindex="0"
+          >
             <dt class="min-w-0 truncate text-xs font-medium text-muted-foreground">{{ dato.etiqueta }}</dt>
-            <dd class="m-0 min-w-0 truncate text-end text-sm font-semibold tabular-nums" [attr.title]="dato.valor">
+            <dd class="m-0 min-w-0 truncate text-end text-sm font-semibold tabular-nums">
               {{ dato.valor }}
             </dd>
           </div>

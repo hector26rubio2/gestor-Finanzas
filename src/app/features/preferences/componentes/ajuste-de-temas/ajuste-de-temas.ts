@@ -20,7 +20,15 @@ import { PreferencesFachada } from '../../preferences.fachada';
       @if (conSelectorDeModo()) {
         <app-selector-de-tema />
       }
-      <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
+      <div
+        data-slot="paletas-de-apariencia"
+        class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3"
+        [class]="
+          compacto()
+            ? 'grid-cols-3! gap-1.5 [&_button]:min-w-0 [&_button]:gap-1 [&_button]:px-1.5 [&_button]:py-1 [&_[data-slot=miniatura-tema]]:h-5!'
+            : ''
+        "
+      >
         @for (theme of fachada.themes(); track theme.id) {
           <button
             type="button"
@@ -77,6 +85,7 @@ import { PreferencesFachada } from '../../preferences.fachada';
 })
 export class AjusteDeTemasComponent {
   protected readonly fachada = inject(PreferencesFachada);
+  readonly compacto = input(false);
   readonly conSelectorDeModo = input(true);
   readonly conAccesoAEstudio = input(true);
 }

@@ -99,15 +99,23 @@ describe('Planificación por dispositivo', () => {
     expect(hay('plan-tableta-metas')).toBe(true);
   });
 
-  it('escritorio: rejilla de presupuestos, metas y panel del simulador con gráficas', async () => {
-    const { hay } = await montar('expandido', 'escritorio');
+  it('escritorio reutiliza el centro completo con pestañas y seguimiento', async () => {
+    const { hay, raiz, cambios } = await montar('expandido', 'escritorio');
 
     expect(hay('planificacion-escritorio')).toBe(true);
     expect(hay('panel-presupuestos')).toBe(true);
     expect(hay('panel-metas')).toBe(true);
     expect(hay('panel-simulador')).toBe(true);
     expect(hay('parametros')).toBe(true);
-    expect(hay('graficas')).toBe(true);
+    expect(hay('centro-de-planificacion')).toBe(true);
+    expect(hay('proyeccion-compacta')).toBe(false);
+    expect(raiz.querySelectorAll('[data-slot=lienzo-proyeccion] [role=tab]')).toHaveLength(7);
+    raiz.querySelector<HTMLButtonElement>('#brn-tabs-label-caja')!.click();
+    cambios();
+    expect(hay('liquidez-grafica')).toBe(true);
+    raiz.querySelector<HTMLButtonElement>('#brn-tabs-label-seguimiento')!.click();
+    cambios();
+    expect(raiz.querySelector('fin-seguimiento-de-ejecucion')).not.toBeNull();
     expect(hay('abrir-simulador')).toBe(false);
   });
 

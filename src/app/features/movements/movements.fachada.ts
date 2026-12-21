@@ -24,8 +24,8 @@ import { MovementsBookService } from '@shared/movements';
 import { categoriasFrecuentes } from '@shared/movements/categorias-frecuentes';
 import { compactMoney } from '@shared/utils';
 import { formatoDeTasaDeAhorro, resumenDeTotales } from '@shared/resumen-del-periodo';
-import { TABLE_ALL_FIELDS, TableFilter } from '@ui/data-table';
-import { TipoDeImporte, agruparPorDia } from '@ui/fila-movimiento';
+import { TABLE_ALL_FIELDS, TableFilter, TableRow } from '@ui/data-table';
+import { TipoDeImporte, agruparPorDia, etiquetaDeDia } from '@ui/fila-movimiento';
 import { ListaYDetalleComponent } from '@ui/lista-y-detalle';
 import { Pantalla, esEscritorio, type TamanoDePantalla } from '@ui/pantalla';
 import { UiOption } from '@ui/select';
@@ -325,6 +325,38 @@ export class MovementsFachada {
   readonly movimientosVisibles = computed(() =>
     filtrarPorTexto(this.filasVisibles(), this.busqueda()).map((fila) => fila.raw),
   );
+  private readonly opcionDeAgruparPorDia = signal<boolean | null>(null);
+  readonly agruparPorDia = computed(() => this.opcionDeAgruparPorDia() ?? true);
+  private readonly _diasContraidos = signal<ReadonlySet<string>>(new Set());
+  readonly diasContraidos = this._diasContraidos.asReadonly();
+
+  alternarAgruparPorDia(): void {
+    this.opcionDeAgruparPorDia.set(!this.agruparPorDia());
+  }
+
+  alternarDia(fecha: string): void {
+    this._diasContraidos.update((actuales) => {
+      const siguientes = new Set(actuales);
+      if (siguientes.has(fecha)) siguientes.delete(fecha);
+      else siguientes.add(fecha);
+      return siguientes;
+    });
+  }
+
+  etiquetaDelDia(fecha: string): string {
+    return etiquetaDeDia(fecha, this.store.hoy(), this.store.preferences().locale, {
+      hoy: this.i18n.t('day.today'),
+      ayer: this.i18n.t('day.yesterday'),
+    });
+  }
+
+  readonly agruparFilaPorDia = (fila: TableRow) => {
+    const fecha = fila['dateIso'];
+    return typeof fecha === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(fecha)
+      ? { clave: fecha, etiqueta: this.etiquetaDelDia(fecha) }
+      : null;
+  };
+
   readonly gruposDeDias = computed(() =>
     agruparPorDia(this.movimientosVisibles(), this.store.hoy(), this.store.preferences().locale, {
       hoy: this.i18n.t('day.today'),

@@ -225,7 +225,7 @@ describe('reports-tab: render mínimo', () => {
     });
   }
 
-  it('estado vacío: KPIs presentes, tres tarjetas con el aviso de vacío y sin skeleton tras cargar', async () => {
+  it('estado vacío: indicadores compactos, categoría vacía y sin skeleton', async () => {
     const transport = new TransportFalso().responder(RUTA_BUSQUEDA, () => ({ body: { ...PAGINA_VACIA } }));
     const { component, fixture, cambios, estable } = montarResumen(transport);
     cambios();
@@ -233,11 +233,11 @@ describe('reports-tab: render mínimo', () => {
 
     expect(component.cargando()).toBe(false);
     const raiz = fixture.nativeElement as HTMLElement;
-    expect(raiz.querySelectorAll('fin-kpi').length).toBeGreaterThanOrEqual(4);
+    expect(raiz.querySelectorAll('[data-slot=reportes-kpis-compactos] dd')).toHaveLength(4);
     // Solo la tarjeta de categorías muestra el aviso de vacío: las series del
     // comparativo/tendencia siempre existen (con ceros), así que pintan gráfica.
     expect((raiz.textContent?.match(/No hay movimientos en el periodo/g) ?? []).length).toBe(1);
-    expect(raiz.querySelectorAll('fin-chart').length).toBeGreaterThanOrEqual(2);
+    expect(raiz.querySelector('[data-slot=reportes-principal] fin-chart')).not.toBeNull();
     expect(raiz.querySelector('fin-skeleton')).toBeNull();
   });
 

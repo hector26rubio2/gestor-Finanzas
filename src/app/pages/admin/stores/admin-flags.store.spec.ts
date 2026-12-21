@@ -35,7 +35,10 @@ const efectiva = (
   globalEnabled,
 });
 
-function montar(api: Record<string, unknown> = {}, permisos: string[] = [P.administracion.banderas.listar]) {
+function montar(
+  api: Record<string, unknown> = {},
+  permisos: string[] = ['superadmin', P.administracion.banderas.listar],
+) {
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'http://api.test' };
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({

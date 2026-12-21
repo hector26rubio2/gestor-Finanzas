@@ -7,6 +7,15 @@ import { apiUrl, webUrl } from '../support/entorno';
 import { parseCsv } from '../../src/app/core/utils/csv';
 // Ejecutar solo con E2E_DB_NAME=finanzas_e2e_concil_<número> en un carril local exclusivo.
 // Las referencias se adjuntan como lote JSON separado, sin modificar el CSV de conciliación.
+const claseVisible: Record<string, string> = {
+  OpeningBalance: 'Saldo inicial',
+  Income: 'Ingreso',
+  Expense: 'Gasto',
+  TransferOut: 'Traslado · salida',
+  TransferIn: 'Traslado · entrada',
+  CardPurchase: 'Compra con tarjeta',
+  CardPayment: 'Pago de tarjeta',
+};
 const doc = {
   schemaVersion: 1,
   baseCurrency: 'COP',
@@ -55,14 +64,28 @@ test('Carga histórica y CSV de Movimientos por fecha, cuenta y categoría', asy
 
   const { page, cerrar } = await paginaComo(browser, 'superadmin');
   page.setDefaultTimeout(7000);
-  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.setViewportSize(
+    process.env.E2E_CARGA_ULTRAWIDE === '1' ? { width: 2560, height: 1080 } : { width: 1440, height: 900 },
+  );
   // El servicio limita conjuntamente esquema, previsualización y confirmación. Respetar Retry-After.
   let reintentarDesde = 0;
   const boton = (name: string) => page.getByRole('button', { name, exact: true });
-  const archivo = page.locator('[data-tour=carga-datos] input[type=file]');
+  const elegirArchivo = async (datos: Parameters<import('@playwright/test').FileChooser['setFiles']>[0]) => {
+    const elegir = boton('Elegir archivo');
+    await expect(elegir).toBeEnabled();
+    const [selector] = await Promise.all([page.waitForEvent('filechooser'), elegir.click()]);
+    await selector.setFiles(datos);
+  };
   const confirmar = boton('Confirmar importación');
   const resumen = page.locator('[data-tour=carga-fin]');
-  const detalle = page.getByRole('region', { name: 'Detalle financiero' });
+  const borrador = page.locator('[data-tour=carga-datos] .linea-del-borrador');
+  const recibo = page
+    .locator('[data-tour=carga-datos] .pie-preparacion [role=status]')
+    .filter({ hasText: /^Carga completada/ });
+  const detalle = page.locator('[data-slot=carga-detalle-nodo]');
+  const listaDelNodo = detalle.getByRole('list', { name: 'Movimientos del nodo' });
+  const importeVisible = (monto: string, moneda: string) =>
+    moneda + ' ' + new Intl.NumberFormat('es-CO', { maximumFractionDigits: 4 }).format(Number(monto));
   const estado = () =>
     ['accounts', 'categories', 'cards', 'movements'].map((tabla) =>
       sql(
@@ -72,58 +95,94 @@ test('Carga histórica y CSV de Movimientos por fecha, cuenta y categoría', asy
   async function subir(datos: typeof doc, csv?: string) {
     if (!page.url().endsWith('/import')) await page.goto('/import');
     if (await boton('Vaciar').count()) await boton('Vaciar').click();
-    await boton('Subir archivo').click();
+    await page.locator('[data-tour=carga-modo]').getByRole('button', { name: 'Subir archivo', exact: true }).click();
     if (reintentarDesde > Date.now()) {
       await new Promise((resolve) => setTimeout(resolve, reintentarDesde - Date.now()));
       await boton('Consultar formato').click();
     }
-    await page.locator('[data-tour=carga-datos] select').first().selectOption('movements');
-    await archivo.setInputFiles({
+    await boton('Lote JSON').click();
+    const primeraPrevia = page.waitForResponse(
+      (r) => r.url().includes('/me/import/preview') && r.request().method() === 'POST',
+    );
+    await elegirArchivo({
       name: 'referencias.json',
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(datos)),
     });
-    await expect(resumen).toContainText('1 lotes');
-    await archivo.setInputFiles(
+    const primerasReferencias = await primeraPrevia;
+    await primerasReferencias.finished();
+    if (!primerasReferencias.ok() && primerasReferencias.status() !== 429) {
+      expect(primerasReferencias.ok()).toBeTruthy();
+    }
+    await expect(borrador).toContainText('1 lote agregado');
+    await boton('Tabla CSV / Excel').click();
+    await page.locator('[data-slot="select-trigger"][aria-label^="Tipo de tabla:"]').click();
+    await page.getByRole('option', { name: 'Movimientos', exact: true }).click();
+    const esperarPrevia = () =>
+      page.waitForResponse((r) => r.url().includes('/me/import/preview') && r.request().method() === 'POST');
+    const respuesta = esperarPrevia();
+    await elegirArchivo(
       csv
         ? { name: 'movimientos.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) }
         : join(__dirname, '../datos/conciliacion.csv'),
     );
-    await expect(resumen).toContainText('2 lotes');
-    for (let intento = 0; intento < 2; intento++) {
-      const respuesta = page.waitForResponse(
-        (r) => r.url().includes('/me/import/preview') && r.request().method() === 'POST',
-      );
-      await boton('Previsualizar').click();
-      const r = await respuesta;
-      if (r.status() !== 429) {
-        expect(r.ok()).toBeTruthy();
-        break;
-      }
-      const segundos = Number(r.headers()['retry-after'] ?? 60);
-      console.log('Esperando Retry-After (segundos)', segundos);
+    await expect(borrador).toContainText('2 lotes agregados');
+    let previa = await respuesta;
+    if (previa.status() === 429) {
+      const segundos = Number(previa.headers()['retry-after'] ?? 60);
       await new Promise((resolve) => setTimeout(resolve, 1000 * (segundos + 1)));
+      [previa] = await Promise.all([esperarPrevia(), boton('Reintentar vista previa').click()]);
     }
-    await expect(page.getByText(/Previsualización · Aún/)).toBeVisible();
+    expect(previa.ok()).toBeTruthy();
+    await previa.finished();
+    await expect(resumen).toBeVisible();
     await boton('Tabla').click();
-    console.log('Vista previa', await page.locator('section.full').innerText());
+    await expect(page.getByRole('region', { name: 'Registros y relaciones del lote' })).toBeVisible();
   }
   async function aplicar() {
     await confirmar.click();
-    const respuesta = page.waitForResponse((r) => r.url().includes('/me/import?') && r.request().method() === 'POST');
-    await boton('Importar').click();
-    expect((await respuesta).ok()).toBeTruthy();
+    const inicioConfirmacion = Date.now();
+    try {
+      const [respuesta] = await Promise.all([
+        page.waitForResponse(
+          (r) => {
+            const url = new URL(r.url());
+            return url.pathname.endsWith('/me/import') && r.request().method() === 'POST';
+          },
+          { timeout: 20_000 },
+        ),
+        (async () => {
+          await boton('Importar').click();
+          await expect(page.getByRole('status').filter({ hasText: 'Guardando el lote.' })).toBeVisible();
+        })(),
+      ]);
+      expect(respuesta.ok(), 'La API debe confirmar la importación').toBeTruthy();
+      console.log('Confirmacion HTTP', respuesta.status(), Date.now() - inicioConfirmacion, 'ms');
+    } catch (error) {
+      console.log('Movimientos persistidos al fallar la confirmacion', cantidad());
+      throw error;
+    }
+
     await expect(confirmar).toHaveCount(0);
-    await expect(resumen.locator('strong[role=status]')).toContainText('Carga completada');
+    await expect(recibo).toContainText('Carga completada');
     await page.waitForLoadState('networkidle');
-    console.log('Comprobante', await resumen.locator('strong[role=status]').innerText());
+    console.log('Comprobante', await recibo.innerText());
   }
   async function seleccionar(nombre: string) {
-    await page
-      .getByRole('region', { name: 'Registros del lote' })
-      .getByRole('button', { name: new RegExp(nombre) })
+    const registro = page
+      .getByRole('region', { name: 'Registros y relaciones del lote' })
+      .getByRole('button', { name: new RegExp(nombre) });
+    const siguiente = page.getByRole('button', { name: 'Página siguiente de la tabla', exact: true });
+    while (!(await registro.count()) && (await siguiente.count()) && (await siguiente.isEnabled())) {
+      await siguiente.click();
+    }
+    await registro.click();
+    await expect(detalle.getByRole('heading', { name: nombre, exact: true })).toBeVisible();
+    await detalle
+      .getByRole('group', { name: 'Detalle del nodo' })
+      .getByRole('button', { name: 'Movimientos', exact: true })
       .click();
-    await expect(detalle.locator('caption')).toContainText(nombre);
+    await expect(listaDelNodo).toBeVisible();
   }
   try {
     const errores: string[] = [];
@@ -144,13 +203,17 @@ test('Carga histórica y CSV de Movimientos por fecha, cuenta y categoría', asy
         ['sol', 'Visa Sol'],
       ]) {
         await seleccionar(nombre);
-        const esperado = base
-          .filter((f) => f[8] === ref || f[10] === ref)
-          .map((f) => [f[1], f[2], f[7], f[5] + ' ' + f[6]]);
-        const visibles = await detalle
-          .locator('tbody tr')
-          .evaluateAll((rr) => rr.map((r) => Array.from(r.querySelectorAll('td'), (c) => c.innerText)));
-        expect(visibles.map((f) => [f[0], f[1], f[3], f[4].split(' ').slice(-2).join(' ')])).toEqual(esperado);
+        const esperado = base.filter((f) => f[8] === ref || f[10] === ref);
+        await expect(listaDelNodo.getByRole('listitem')).toHaveCount(esperado.length);
+        for (const f of esperado) {
+          const fila = listaDelNodo.getByRole('listitem').filter({ has: page.getByText(f[7], { exact: true }) });
+          await expect(fila.locator('time')).toHaveAttribute('datetime', f[1]);
+          await expect(fila.locator('.importe-movimiento-previo span')).toHaveText(importeVisible(f[5], f[6]));
+          expect(claseVisible[f[2]], 'Tipo de movimiento en la muestra').toBeDefined();
+          await expect(
+            fila.locator('.metadatos-movimiento-previo').first().getByText(claseVisible[f[2]], { exact: true }),
+          ).toBeVisible();
+        }
       }
       await confirmar.click();
       await boton('Cancelar').click();
@@ -164,6 +227,24 @@ test('Carga histórica y CSV de Movimientos por fecha, cuenta y categoría', asy
       await expect(confirmar).toHaveCount(0);
       expect(estado()).toEqual(original);
     });
+    await test.step('IMP-01 busca una cuenta por nombre y conserva el vínculo al desplazarse', async () => {
+      // Reutiliza el formato ya consultado en esta pantalla; abrirla otra vez consume el cupo de la API.
+      await page
+        .locator('[data-tour=carga-modo]')
+        .getByRole('button', { name: 'Crear manualmente', exact: true })
+        .click();
+      await page.locator('[data-slot="select-trigger"][aria-label^="Tipo de registro"]').click();
+      await page.getByRole('option', { name: 'Movimientos', exact: true }).click();
+      const campo = page.locator('#ref-accountRef');
+      await campo.fill('Banco Rio');
+      const cuenta = page.getByRole('option', { name: 'Banco Rio · COP', exact: true });
+      await expect(cuenta).toBeVisible();
+      await cuenta.click();
+      await expect(campo).toHaveValue(/Banco Rio/);
+      await page.mouse.wheel(0, 400);
+      await expect(campo).not.toHaveValue(/vinculo:/);
+      await expect(campo).toHaveValue(/Banco Rio/);
+    });
     await test.step('Archivo con una fila válida y otra inválida: rechazo atómico', async () => {
       const original = estado();
       const invalido = [
@@ -173,7 +254,9 @@ test('Carga histórica y CSV de Movimientos por fecha, cuenta y categoría', asy
       ].join('\n');
       await subir(doc, invalido);
       await expect(confirmar).toBeDisabled();
-      await expect(page.locator('section.full [role=alert]').first()).toContainText('movements[1].amount');
+      await expect(page.getByRole('alert').filter({ hasText: 'movements[1].amount' }).first()).toContainText(
+        'movements[1].amount',
+      );
       expect(estado()).toEqual(original);
     });
     await test.step('Carga con COP y USD a una tasa de 4.000', async () => {
@@ -195,9 +278,13 @@ test('Carga histórica y CSV de Movimientos por fecha, cuenta y categoría', asy
       ].join('\n');
       await subir(lote, extra);
       await seleccionar('Cuenta USD');
-      await expect(detalle.locator('td.importe')).toHaveText('sale 12.5 USD');
+      await expect(
+        listaDelNodo.getByRole('listitem').filter({ hasText: 'Cambio USD' }).locator('.importe-movimiento-previo'),
+      ).toContainText('USD 12,5');
       await seleccionar('Banco Lago');
-      await expect(detalle.locator('td.importe')).toHaveText('sale 222 COP');
+      await expect(
+        listaDelNodo.getByRole('listitem').filter({ hasText: 'Otro banco' }).locator('.importe-movimiento-previo'),
+      ).toContainText('COP 222');
       await aplicar();
       expect(cantidad()).toBe(120);
       const valorUsd = sql(
@@ -206,19 +293,27 @@ test('Carga histórica y CSV de Movimientos por fecha, cuenta y categoría', asy
       expect(valorUsd).toBe('USD|12.5|4000|50000');
     });
     await page.clock.setFixedTime(new Date('2026-11-30T17:00:00Z'));
-    await page.goto('/movements');
+    await page.goto('/movements?periodo=2026-11');
     await page.waitForLoadState('networkidle');
-    for (const nombre of ['Este mes', 'Banco Rio', 'Serie CSV']) {
-      const opcion = page.getByRole('radio', { name: nombre, exact: true });
-      const cargado = page.waitForResponse(
-        (r) => r.url() === apiUrl + '/api/v1/movements/search' && r.request().method() === 'POST' && r.ok(),
-      );
-      await opcion.click();
-      await (await cargado).finished();
-      await expect(page.locator('fin-table-zone[aria-busy=true]')).toHaveCount(0);
+    const filtros = page.locator('#movimientos-filtros-panel');
+    if (!(await filtros.isVisible())) {
+      await page.locator('[data-slot=alternar-filtros-escritorio]').click();
+    }
+    for (const [seccion, nombre] of [
+      ['cuenta', 'Banco Rio'],
+      ['categoria', 'Serie CSV'],
+    ] as const) {
+      const control = filtros.locator('button[aria-controls=filtros-ultra-' + seccion + ']');
+      await expect(control).toBeVisible();
+      if ((await control.getAttribute('aria-expanded')) !== 'true') await control.click();
+      const opcion = filtros.locator('#filtros-ultra-' + seccion).getByRole('radio', { name: nombre, exact: true });
+      await expect(opcion).toBeVisible();
+      if ((await opcion.getAttribute('aria-checked')) !== 'true') await opcion.click();
       await expect(opcion).toHaveAttribute('aria-checked', 'true');
+      await expect(page.locator('fin-table-zone[aria-busy=true]')).toHaveCount(0);
       await page.waitForLoadState('networkidle');
     }
+
     const exportar = boton('Exportar CSV');
     const descargar = async () => {
       const promesa = page.waitForEvent('download');
@@ -335,20 +430,6 @@ test('Carga histórica y CSV de Movimientos por fecha, cuenta y categoría', asy
       expect(sql(`select "CategoryId" ${tabla} and "Id"='${id}'`)).toBe(categoria);
       expect(ficheros).toEqual([]);
       console.log('Resultado incompleto', n, 'peticiones, descargas', ficheros.length);
-    });
-    await test.step('IMP-01 busca una cuenta por nombre y conserva el vínculo al desplazarse', async () => {
-      await page.goto('/import');
-      await boton('Crear manualmente').click();
-      await page.getByLabel('Tipo de registro').selectOption('movements');
-      const campo = page.locator('#ref-accountRef');
-      await campo.fill('Banco Rio');
-      await expect(page.getByRole('option').filter({ hasText: 'Banco Rio' })).toBeVisible();
-      await campo.press('ArrowDown');
-      await campo.press('Enter');
-      await expect(campo).toHaveValue(/Banco Rio/);
-      await page.mouse.wheel(0, 400);
-      await expect(campo).not.toHaveValue(/vinculo:/);
-      await expect(campo).toHaveValue(/Banco Rio/);
     });
     expect(errores).toEqual([]);
   } finally {

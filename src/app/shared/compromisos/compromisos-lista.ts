@@ -1,6 +1,8 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   afterRenderEffect,
   inject,
@@ -18,16 +20,16 @@ let siguienteIdDeFila = 0;
 
 @Component({
   selector: 'fin-compromisos-lista',
-  imports: [ChipEstadoComponent, IconComponent],
+  imports: [HlmTooltip, ChipEstadoComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-w-0', 'data-slot': 'compromisos' },
   template: `
     @if (variante() === 'chips') {
       <div
         class="grid min-w-0 items-center gap-2"
-        [class]="conFlechas() ? 'grid-cols-[2.75rem_minmax(0,1fr)_2.75rem]' : 'grid-cols-[minmax(0,1fr)]'"
+        [class]="flechasVisibles() ? 'grid-cols-[2.75rem_minmax(0,1fr)_2.75rem]' : 'grid-cols-[minmax(0,1fr)]'"
       >
-        @if (conFlechas()) {
+        @if (flechasVisibles()) {
           <button
             type="button"
             data-slot="compromisos-anterior"
@@ -62,13 +64,13 @@ let siguienteIdDeFila = 0;
                   <span>{{ item.fecha }}</span>
                   <fin-chip-estado [tono]="item.tono">{{ item.estado }}</fin-chip-estado>
                 </span>
-                <span class="truncate text-sm font-semibold" [attr.title]="item.titulo">{{ item.titulo }}</span>
+                <span class="truncate text-sm font-semibold" [hlmTooltip]="item.titulo">{{ item.titulo }}</span>
                 <b class="text-sm tabular-nums">{{ item.monto ?? ' ' }}</b>
               </button>
             </li>
           }
         </ul>
-        @if (conFlechas()) {
+        @if (flechasVisibles()) {
           <button
             type="button"
             data-slot="compromisos-siguiente"
@@ -121,6 +123,11 @@ export class CompromisosListaComponent {
   protected readonly i18n = inject(I18nService);
   protected readonly filaId = 'compromisos-fila-' + siguienteIdDeFila++;
   readonly conFlechas = input(false);
+  readonly ocultarFlechasSiCaben = input(false);
+  private readonly desborda = signal(false);
+  protected readonly flechasVisibles = computed(
+    () => this.conFlechas() && (!this.ocultarFlechasSiCaben() || this.desborda()),
+  );
   private readonly fila = viewChild<ElementRef<HTMLElement>>('fila');
   protected readonly puedeRetroceder = signal(false);
   protected readonly puedeAvanzar = signal(false);
@@ -135,6 +142,7 @@ export class CompromisosListaComponent {
       if (typeof ResizeObserver === 'undefined') return;
       const observador = new ResizeObserver(() => this.medir());
       observador.observe(fila);
+      if (fila.parentElement) observador.observe(fila.parentElement);
       limpiar(() => observador.disconnect());
     });
   }
@@ -142,6 +150,8 @@ export class CompromisosListaComponent {
   protected medir(): void {
     const fila = this.fila()?.nativeElement;
     if (!fila || !this.conFlechas()) return;
+    const disponibleSinFlechas = fila.parentElement?.clientWidth ?? fila.clientWidth;
+    this.desborda.set(fila.scrollWidth > disponibleSinFlechas + 1);
     this.puedeRetroceder.set(fila.scrollLeft > 1);
     this.puedeAvanzar.set(fila.scrollLeft + fila.clientWidth < fila.scrollWidth - 1);
   }

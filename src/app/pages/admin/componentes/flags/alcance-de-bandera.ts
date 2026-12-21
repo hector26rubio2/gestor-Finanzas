@@ -29,21 +29,23 @@ import { FlagsFachada } from './flags.fachada';
         </div>
       </header>
       <dl class="grid min-w-0 gap-2">
-        <div class="grid gap-1 rounded-lg border border-border px-2.5 py-2">
-          <dt class="flex flex-wrap items-center justify-between gap-1.5 text-xs font-semibold">
-            {{ f.i18n.t('admin.flags.audience.global') }}
-            @if (f.banderaSeleccionada(); as key) {
-              <span hlmBadge [variant]="f.globalFlagValue(key) ? 'secondary' : 'outline'">
-                {{ f.i18n.t(f.globalFlagValue(key) ? 'admin.flags.ultra.enabled' : 'admin.flags.ultra.disabled') }}
-              </span>
+        @if (!f.ambitoOrganizacion()) {
+          <div class="grid gap-1 rounded-lg border border-border px-2.5 py-2">
+            <dt class="flex flex-wrap items-center justify-between gap-1.5 text-xs font-semibold">
+              {{ f.i18n.t('admin.flags.audience.global') }}
+              @if (f.banderaSeleccionada(); as key) {
+                <span hlmBadge [variant]="f.globalFlagValue(key) ? 'secondary' : 'outline'">
+                  {{ f.i18n.t(f.globalFlagValue(key) ? 'admin.flags.ultra.enabled' : 'admin.flags.ultra.disabled') }}
+                </span>
+              }
+            </dt>
+            @if (f.ultimaActualizacionGlobal(); as fecha) {
+              <dd class="text-xs text-muted-foreground">{{ f.i18n.t('admin.flags.column.updated') }}: {{ fecha }}</dd>
+            } @else if (!f.banderaSeleccionada()) {
+              <dd class="text-xs text-muted-foreground">{{ f.i18n.t('admin.flags.ultra.globalHint') }}</dd>
             }
-          </dt>
-          @if (f.ultimaActualizacionGlobal(); as fecha) {
-            <dd class="text-xs text-muted-foreground">{{ f.i18n.t('admin.flags.column.updated') }}: {{ fecha }}</dd>
-          } @else if (!f.banderaSeleccionada()) {
-            <dd class="text-xs text-muted-foreground">{{ f.i18n.t('admin.flags.ultra.globalHint') }}</dd>
-          }
-        </div>
+          </div>
+        }
         <div class="grid gap-1 rounded-lg border border-border px-2.5 py-2">
           <dt class="flex flex-wrap items-center justify-between gap-1.5 text-xs font-semibold">
             {{ f.i18n.t('admin.flags.audience.organization') }}
@@ -79,25 +81,27 @@ import { FlagsFachada } from './flags.fachada';
             <dd class="text-xs text-muted-foreground">{{ f.i18n.t('admin.flags.ultra.organizationHint') }}</dd>
           }
         </div>
-        <div class="grid gap-1 rounded-lg border border-border px-2.5 py-2">
-          <dt class="flex flex-wrap items-center justify-between gap-1.5 text-xs font-semibold">
-            {{ f.i18n.t('admin.flags.audience.user') }}
-            @if (f.banderaSeleccionada() && f.organizationId()) {
-              <span hlmBadge variant="outline" class="tabular-nums">{{ f.estadoPersonalizado() }}</span>
+        @if (!f.ambitoOrganizacion()) {
+          <div class="grid gap-1 rounded-lg border border-border px-2.5 py-2">
+            <dt class="flex flex-wrap items-center justify-between gap-1.5 text-xs font-semibold">
+              {{ f.i18n.t('admin.flags.audience.user') }}
+              @if (f.banderaSeleccionada() && f.organizationId()) {
+                <span hlmBadge variant="outline" class="tabular-nums">{{ f.estadoPersonalizado() }}</span>
+              }
+            </dt>
+            @if (f.estadoPersonalizado() > 0) {
+              <dd class="flex flex-wrap items-center gap-1.5 text-xs">
+                <span hlmBadge variant="secondary"
+                  >{{ f.i18n.t('admin.flags.ultra.rulesOn') }}: {{ f.reglasDeUsuario().activadas }}</span
+                >
+                <span hlmBadge variant="outline"
+                  >{{ f.i18n.t('admin.flags.ultra.rulesOff') }}: {{ f.reglasDeUsuario().desactivadas }}</span
+                >
+              </dd>
             }
-          </dt>
-          @if (f.estadoPersonalizado() > 0) {
-            <dd class="flex flex-wrap items-center gap-1.5 text-xs">
-              <span hlmBadge variant="secondary"
-                >{{ f.i18n.t('admin.flags.ultra.rulesOn') }}: {{ f.reglasDeUsuario().activadas }}</span
-              >
-              <span hlmBadge variant="outline"
-                >{{ f.i18n.t('admin.flags.ultra.rulesOff') }}: {{ f.reglasDeUsuario().desactivadas }}</span
-              >
-            </dd>
-          }
-          <dd class="text-xs text-muted-foreground">{{ f.i18n.t('admin.flags.ultra.userHint') }}</dd>
-        </div>
+            <dd class="text-xs text-muted-foreground">{{ f.i18n.t('admin.flags.ultra.userHint') }}</dd>
+          </div>
+        }
       </dl>
       <p class="border-t border-border pt-2 text-xs text-muted-foreground [@media(max-height:820px)]:sr-only">
         {{ f.i18n.t('admin.flags.ultra.draftHint') }}

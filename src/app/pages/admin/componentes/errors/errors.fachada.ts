@@ -1,8 +1,9 @@
+import { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ApiClientError, FinanceApiClient } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
-import { AppStore, CAPABILITIES } from '@core/state';
+import { AppStore } from '@core/state';
 import { TableColumn } from '@ui/data-table';
 import { UiOption } from '@ui/select';
 import { AdminLabels } from '@pages/admin/admin-labels';
@@ -15,7 +16,7 @@ export class ErrorsFachada {
   private readonly store = inject(AdminStore);
   private readonly errores = inject(AdminErrorsStore);
   private readonly api = inject(FinanceApiClient);
-  private readonly caps = inject(CAPABILITIES);
+  private readonly caps = inject(AlcanceAdministrativo);
   private readonly app = inject(AppStore);
   readonly i18n = inject(I18nService);
   readonly labels = inject(AdminLabels);
@@ -77,6 +78,8 @@ export class ErrorsFachada {
     { value: '', label: this.i18n.t('admin.errors.status.all') },
     ...this.stateOptions(),
   ]);
+
+  readonly ambitoOrganizacion = this.caps.deOrganizacion;
 
   permite(permiso: string): boolean {
     return this.caps.allows(permiso);

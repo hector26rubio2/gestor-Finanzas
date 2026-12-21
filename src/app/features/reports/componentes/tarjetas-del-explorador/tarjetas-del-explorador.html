@@ -12,7 +12,8 @@
       <h2
         class="min-w-0 flex-1 truncate"
         [class]="e.enCompacto() ? 'text-base font-bold' : 'text-sm font-semibold'"
-        [attr.title]="vista.title"
+        [hlmTooltip]="vista.title"
+        tabindex="0"
       >
         {{ vista.title }}
       </h2>
@@ -115,7 +116,7 @@
           data-slot="explorador-pasar-al-informe"
           [disabled]="borrador.graficas().length >= maximoDeInforme"
           [attr.aria-label]="e.i18n.t('reports.builder.addTo') + ': ' + vista.title"
-          [attr.title]="e.i18n.t('reports.builder.addTo')"
+          [hlmTooltip]="e.i18n.t('reports.builder.addTo')"
           (click)="pasarAlInforme(vista)"
         >
           <fin-icon name="plus" />
@@ -128,7 +129,7 @@
           type="button"
           data-slot="explorador-descargar-png"
           [attr.aria-label]="e.i18n.t('chart.menu.download') + ': ' + vista.title"
-          [attr.title]="e.i18n.t('chart.menu.download')"
+          [hlmTooltip]="e.i18n.t('chart.menu.download')"
           (click)="e.ejecutarAccion('descargar', vista)"
         >
           <fin-icon name="download" />

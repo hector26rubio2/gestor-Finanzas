@@ -56,7 +56,7 @@
           [aria-label]="linea.nombre"
           (checkedChange)="f.ajustarLinea(linea.id, { incluida: $event }, linea.monto)"
         />
-        <span class="truncate text-xs" [title]="linea.nombre">{{ linea.nombre }}</span>
+        <span class="truncate text-xs" [hlmTooltip]="linea.nombre">{{ linea.nombre }}</span>
       </label>
       <input
         hlmInput

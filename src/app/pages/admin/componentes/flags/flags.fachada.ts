@@ -1,7 +1,7 @@
+import { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
-import { CAPABILITIES } from '@core/state';
 import { Pantalla } from '@ui/pantalla';
 import { UiOption } from '@ui/select';
 import { AdminLabels } from '@pages/admin/admin-labels';
@@ -12,7 +12,7 @@ import { AdminFlagsStore } from '@pages/admin/stores/admin-flags.store';
 export class FlagsFachada {
   private readonly store = inject(AdminStore);
   private readonly banderas = inject(AdminFlagsStore);
-  private readonly caps = inject(CAPABILITIES);
+  private readonly caps = inject(AlcanceAdministrativo);
   private readonly pantalla = inject(Pantalla);
   readonly i18n = inject(I18nService);
   readonly labels = inject(AdminLabels);
@@ -22,9 +22,9 @@ export class FlagsFachada {
   readonly banderaEnRevision = signal<string | null>(null);
   readonly opcionesDeAlcance = computed<readonly UiOption[]>(() => [
     { value: '', label: this.i18n.t('admin.flags.ultra.all') },
-    { value: 'global-off', label: this.i18n.t('admin.flags.ultra.globalOff') },
+    ...(!this.ambitoOrganizacion() ? [{ value: 'global-off', label: this.i18n.t('admin.flags.ultra.globalOff') }] : []),
     { value: 'org-on', label: this.i18n.t('admin.flags.ultra.orgOn') },
-    { value: 'user', label: this.i18n.t('admin.flags.ultra.withUser') },
+    ...(!this.ambitoOrganizacion() ? [{ value: 'user', label: this.i18n.t('admin.flags.ultra.withUser') }] : []),
   ]);
   readonly banderaSeleccionada = computed(() => {
     const key = this.banderaEnRevision();
@@ -64,13 +64,14 @@ export class FlagsFachada {
   readonly pagina = signal(1);
   readonly hojaDeFiltros = signal(false);
   readonly esqueleto = [0, 1, 2, 3, 4];
-  readonly tamano = computed(() => (this.pantalla.dispositivo() === 'ultra' ? 10 : 25));
+  readonly tamano = computed(() => (['escritorio', 'ultra'].includes(this.pantalla.dispositivo()) ? 10 : 25));
   readonly selectedOrganizationId = this.store.organizacionId;
 
   readonly cargando = this.store.loading;
   readonly hayBanderas = computed(() => this.banderas.flags().length > 0);
   readonly organizationOptions = computed<readonly UiOption[]>(() => this.store.organizationOptions());
   readonly organizationId = computed(() => this.store.organizacionActual()?.id || '');
+  readonly ambitoOrganizacion = this.caps.deOrganizacion;
   readonly canEdit = computed(() => this.caps.allows(P.administracion.banderas.editar));
   readonly organizationName = computed(
     () => this.store.organizations().find((org) => org.id === this.organizationId())?.name ?? '',
@@ -80,8 +81,10 @@ export class FlagsFachada {
     const term = this.search().trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
     const filtro = this.alcanceFiltro();
     const id = this.organizationId();
-    return this.banderas
-      .platformFlags()
+    const fuente = this.ambitoOrganizacion()
+      ? this.banderas.flags().filter((flag) => flag.organizationId === id && !flag.userId)
+      : this.banderas.platformFlags();
+    return fuente
       .filter(
         (flag) =>
           !term ||

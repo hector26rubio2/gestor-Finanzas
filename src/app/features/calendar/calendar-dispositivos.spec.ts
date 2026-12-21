@@ -146,6 +146,25 @@ describe('Calendario por dispositivo', () => {
     expect(hay('calendario-mes-compacto')).toBe(false);
   });
 
+  it('escritorio: puede plegar Próximos sin desmontar el mes ni la columna lateral', async () => {
+    const { raiz, cambios } = await montar('expandido', 'escritorio');
+    const cuerpo = raiz.querySelector('[data-slot=cuerpo-del-calendario]');
+    const lateral = raiz.querySelector('[data-slot=recurrentes-y-dia]');
+    const boton = lateral?.querySelector<HTMLButtonElement>('[aria-controls=calendario-proximos-contenido]');
+    const contenido = lateral?.querySelector('#calendario-proximos-contenido');
+    expect(boton?.getAttribute('aria-expanded')).toBe('true');
+    boton?.click();
+    cambios();
+    expect(boton?.getAttribute('aria-expanded')).toBe('false');
+    expect(contenido?.classList.contains('hidden')).toBe(true);
+    expect(raiz.querySelector('[data-slot=cuerpo-del-calendario]')).toBe(cuerpo);
+    expect(raiz.querySelector('[data-slot=recurrentes-y-dia]')).toBe(lateral);
+    boton?.click();
+    cambios();
+    expect(boton?.getAttribute('aria-expanded')).toBe('true');
+    expect(contenido?.classList.contains('hidden')).toBe(false);
+  });
+
   it('ultra: mes, obligaciones, recurrentes y detalle del día a la vez', async () => {
     const { hay } = await montar('ultra', 'ultra');
 

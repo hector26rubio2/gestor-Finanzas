@@ -328,22 +328,27 @@ describe('Inicio por dispositivo', () => {
     expect(raiz.querySelectorAll('[data-slot="tabla-de-recientes"] [role="columnheader"]')).toHaveLength(2);
   });
 
-  it('escritorio: cuatro indicadores, flujo y categorías, tabla densa y pestañas', async () => {
+  it('escritorio: cinco indicadores, análisis y detalles de Ultrawide, con tabla densa', async () => {
     const { raiz } = await montar('expandido');
     expect(ranura(raiz, 'inicio-escritorio')).not.toBeNull();
-    expect(raiz.querySelectorAll('[data-visual=indicadores] fin-indicador')).toHaveLength(4);
+    expect(raiz.querySelectorAll('[data-visual=indicadores] fin-indicador')).toHaveLength(5);
     expect(raiz.querySelector('fin-indicador')?.getAttribute('data-disposicion')).toBe('horizontal');
+    expect(raiz.querySelectorAll('fin-indicador[data-compacto]')).toHaveLength(5);
     expect(ranura(raiz, 'recientes-tarjeta')).not.toBeNull();
     expect(ranura(raiz, 'barra-herramientas')).not.toBeNull();
-    expect(raiz.querySelector('fin-panel-derecho')).toBeNull();
+    expect(ranura(raiz, 'carrusel-resumen-escritorio')).not.toBeNull();
+    const lateral = raiz.querySelector<HTMLElement>('[data-slot=panel-derecho]')!;
+    expect(visuales(lateral)).toEqual(['cuentas', 'tarjetas', 'agenda', 'presupuestos', 'deudores']);
     expect(visuales(raiz)).toEqual([
       'indicadores',
       'flujo',
       'categorias',
+      'tendencia',
+      'cuentas',
       'tarjetas',
+      'agenda',
       'presupuestos',
       'deudores',
-      'agenda',
     ]);
   });
 

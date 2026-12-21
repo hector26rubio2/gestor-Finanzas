@@ -1,7 +1,8 @@
+import { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AdministrationApi, ApiAdminFeatureFlag, ApiAdminOrganizationFlag } from '@core/api';
-import { CAPABILITIES, AppStore } from '@core/state';
+import { AppStore } from '@core/state';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
 import { AdminChange } from '@pages/admin/admin-changes';
@@ -16,7 +17,7 @@ const flagKey = (key: string, organizationId: string | null, userId: string | nu
 export class AdminFlagsStore {
   private readonly api = inject(AdministrationApi);
   private readonly app = inject(AppStore);
-  private readonly caps = inject(CAPABILITIES);
+  private readonly caps = inject(AlcanceAdministrativo);
   private readonly i18n = inject(I18nService);
   private readonly drafts = inject(AdminDrafts);
 
@@ -26,6 +27,20 @@ export class AdminFlagsStore {
   readonly platformFlags = computed(() => {
     const rows = new Map<string, ApiAdminFeatureFlag>();
     for (const flag of this.flags()) if (!flag.organizationId && !flag.userId) rows.set(flag.key, flag);
+    if (this.caps.deOrganizacion()) {
+      const organizationId = this.app.organization()?.id;
+      for (const flag of this.flagsByOrganization()[organizationId ?? ''] ?? []) {
+        if (!rows.has(flag.key)) {
+          rows.set(flag.key, {
+            key: flag.key,
+            organizationId: null,
+            userId: null,
+            isEnabled: flag.globalEnabled ?? true,
+            updatedAt: '',
+          });
+        }
+      }
+    }
     return [...rows.values()].sort((a, b) => a.key.localeCompare(b.key));
   });
 
@@ -56,6 +71,11 @@ export class AdminFlagsStore {
   }
 
   globalFlagValue(key: string): boolean {
+    if (this.caps.deOrganizacion()) {
+      const organizationId = this.app.organization()?.id;
+      const flag = this.flagsByOrganization()[organizationId ?? '']?.find((item) => item.key === key);
+      if (flag?.globalEnabled !== undefined) return flag.globalEnabled;
+    }
     return this.drafts.draft('flag', flagKey(key, null, null))?.value ?? this.flagBase(key, null, null);
   }
 
@@ -64,6 +84,8 @@ export class AdminFlagsStore {
   }
 
   setFlag(key: string, organizationId: string | null, userId: string | null, value: boolean): void {
+    if (this.caps.deOrganizacion() && (!organizationId || organizationId !== this.app.organization()?.id || userId))
+      return;
     this.drafts.put(
       { kind: 'flag', key, organizationId, userId, value },
       value === this.flagBase(key, organizationId, userId),
@@ -92,7 +114,9 @@ export class AdminFlagsStore {
     if (organizationId && !userId) {
       const efectiva = this.flagsByOrganization()[organizationId]?.find((flag) => flag.key === key);
       if (efectiva)
-        return efectiva.organizationValue ?? (efectiva.globalEnabled ? efectiva.isEnabled : key !== 'import');
+        return this.caps.deOrganizacion()
+          ? efectiva.isEnabled
+          : (efectiva.organizationValue ?? (efectiva.globalEnabled ? efectiva.isEnabled : key !== 'import'));
     }
     const candidatas = this.flags().filter((flag) => flag.key === key);
     const propia = userId

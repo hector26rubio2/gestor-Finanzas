@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, inject, input } from '@angular/core';
 import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -10,6 +11,7 @@ import { OrganizationsFachada } from '@pages/admin/componentes/organizations/org
 @Component({
   selector: 'app-admin-organizations-tabla',
   imports: [
+    HlmTooltip,
     HlmBadge,
     HlmButton,
     HlmSwitch,

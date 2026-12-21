@@ -29,9 +29,11 @@
 <ng-template #permisos let-items>
   <ul class="divide-y divide-border">
     @for (permission of items; track permission.code) {
-    <li class="flex min-h-11 items-start gap-2 py-2 text-sm" [attr.title]="permission.code">
+    <li class="flex min-h-11 items-start gap-2 py-2 text-sm" [hlmTooltip]="permission.code">
       <fin-icon name="check" class="mt-0.5 shrink-0 text-success [--icon-size:14px]" />
-      <span class="min-w-0 [overflow-wrap:anywhere]">{{ permission.description }}</span>
+      <span class="min-w-0 [overflow-wrap:anywhere]"
+        >{{ permission.description }}<span class="sr-only"> · {{ permission.code }}</span></span
+      >
     </li>
     }
   </ul>

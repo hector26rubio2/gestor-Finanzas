@@ -1,11 +1,12 @@
 import { Component, inject, input } from '@angular/core';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { ChartComponent } from '@ui/chart';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { PortfolioFachada } from '../../../portfolio.fachada';
 
 @Component({
   selector: 'app-patrimonio-tableta-composicion',
-  imports: [ChartComponent, EmptyStateComponent],
+  imports: [HlmTooltip, ChartComponent, EmptyStateComponent],
   host: { class: 'block min-w-0', 'data-slot': 'distribucion' },
   template: `
     <section
@@ -26,7 +27,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
                 class="grid min-h-11 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 py-2 text-sm"
               >
                 <span class="size-3 rounded-full" [style.background]="parte.color" aria-hidden="true"></span>
-                <span class="truncate" [attr.title]="parte.tipo">{{ parte.tipo }}</span>
+                <span class="truncate" [hlmTooltip]="parte.tipo" tabindex="0">{{ parte.tipo }}</span>
                 <span class="text-sm text-muted-foreground tabular-nums">{{
                   fachada.porcentaje(parte.porcentaje)
                 }}</span>

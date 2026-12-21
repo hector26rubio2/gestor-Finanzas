@@ -1,9 +1,10 @@
+import { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
-import { AppStore, CAPABILITIES } from '@core/state';
+import { AppStore } from '@core/state';
 import { AdminStore } from '@pages/admin/admin.store';
 import { IconComponent } from '@ui/icon';
 import { SheetPanelComponent } from '@ui/sheet-panel';
@@ -86,7 +87,7 @@ import { RangoDeAuditoria, rangoDeAuditoria } from './rango-de-auditoria';
 export class EliminarAuditoriaComponent {
   private readonly api = inject(LimpiezaRegistrosApi);
   private readonly store = inject(AdminStore);
-  private readonly caps = inject(CAPABILITIES);
+  private readonly caps = inject(AlcanceAdministrativo);
   private readonly app = inject(AppStore);
   readonly i18n = inject(I18nService);
   readonly eliminado = output<void>();

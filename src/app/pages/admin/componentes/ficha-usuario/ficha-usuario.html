@@ -139,7 +139,7 @@
     <h3 class="text-sm font-semibold">{{ f.i18n.t('admin.users.drawer.organizationTitle') }}</h3>
     <p class="line-clamp-2 text-xs text-muted-foreground">{{ f.i18n.t('admin.users.drawer.organizationDetail') }}</p>
   </div>
-  <div class="min-w-0" [attr.title]="f.organizationName()">
+  <div class="min-w-0" [hlmTooltip]="f.organizationName()">
     <fin-select
       class="w-full min-w-0"
       [ngModel]="f.targetOrganizationId(u) ?? ''"
@@ -157,7 +157,7 @@
     <h3 class="text-sm font-semibold">{{ f.i18n.t('admin.users.drawer.rolesTitle') }}</h3>
     <p class="line-clamp-2 text-xs text-muted-foreground">{{ f.i18n.t('admin.users.drawer.rolesHint') }}</p>
   </div>
-  @if (ultrawide()) {
+  @if (ultrawide() || !f.puedeCambiarRolAsignado(u)) {
   <dl
     class="my-2 grid min-w-0 gap-1 rounded-lg border border-border bg-muted/25 px-3 py-2"
     data-slot="rol-de-organizacion-actual"
@@ -167,8 +167,9 @@
   </dl>
   @if (f.hasPendingMove(u)) {
   <p class="my-2 text-xs text-muted-foreground">{{ f.i18n.t('admin.users.finishMoveBeforeRole') }}</p>
-  } }
+  } } @if (f.puedeCambiarRolAsignado(u)) {
   <app-ficha-roles [u]="u" [organizacionActual]="ultrawide()" />
+  }
 </ng-template>
 <ng-template #permisos>
   <div class="flex items-start justify-between gap-3">

@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
@@ -7,7 +8,7 @@ import { SegmentedComponent } from '@ui/segmented';
 import { NotificationsFachada } from '../../notifications.fachada';
 @Component({
   selector: 'fin-notificaciones-lista',
-  imports: [HlmButton, ZonaDeCargaComponent, IconComponent, EmptyStateComponent, SegmentedComponent],
+  imports: [HlmTooltip, HlmButton, ZonaDeCargaComponent, IconComponent, EmptyStateComponent, SegmentedComponent],
   templateUrl: './notificaciones-lista.html',
   host: { class: 'block min-w-0' },
 })

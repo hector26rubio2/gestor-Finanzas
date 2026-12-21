@@ -1,9 +1,19 @@
 import { apiUrl, identificadorDeCorrida } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
+import type { Locator, Page } from '../support/fixtures';
 import { nombres } from '../support/semilla';
 import { atajo, dialogo, guardarDialogo, ir } from '../support/ui';
 
 const corrida = identificadorDeCorrida;
+
+async function filaDeCategoria(page: Page, nombre: string): Promise<Locator> {
+  await page
+    .getByRole('combobox', { name: /^Filas por página/ })
+    .first()
+    .click();
+  await page.getByRole('option', { name: '24', exact: true }).click();
+  return page.locator('tbody tr').filter({ has: page.getByText(nombre, { exact: true }) });
+}
 
 test.describe.configure({ mode: 'serial' });
 
@@ -50,7 +60,7 @@ test.describe('Separador de miles en los demás formularios', () => {
     semilla,
   }) => {
     await ir(page, 'settings?section=budgets');
-    const fila = page.locator(`li[data-categoria="${nombres.restaurantes}"]`);
+    const fila = await filaDeCategoria(page, nombres.restaurantes);
     await fila.locator('[data-slot=acciones-presupuesto]').getByRole('button').first().click();
     const limite = fila.locator('input[data-slot=limite]');
     await limite.click();
@@ -64,7 +74,7 @@ test.describe('Separador de miles en los demás formularios', () => {
       .toBeGreaterThan(0);
 
     await page.reload();
-    await expect(page.locator(`li[data-categoria="${nombres.restaurantes}"]`)).toContainText('3.500.000');
+    await expect(await filaDeCategoria(page, nombres.restaurantes)).toContainText('3.500.000');
     const lectura = await page.request.get(`${apiUrl}/api/v1/budgets`);
     const presupuestos = (await lectura.json()) as { category: { id: string }; monthlyLimit: { amount: string } }[];
     const guardado = presupuestos.find((p) => p.category.id === semilla.catalogos.restaurantes);

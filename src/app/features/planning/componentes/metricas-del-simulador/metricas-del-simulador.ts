@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, computed, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -11,7 +12,7 @@ import { PlanningFachada, type Metrica } from '../../planning.fachada';
 
 @Component({
   selector: 'fin-metricas-del-simulador',
-  imports: [FieldComponent, FormsModule, HlmButton, HlmInput, UiSelectComponent, ZonaDeCargaComponent],
+  imports: [HlmTooltip, FieldComponent, FormsModule, HlmButton, HlmInput, UiSelectComponent, ZonaDeCargaComponent],
   templateUrl: './metricas-del-simulador.html',
   host: { class: 'flex min-w-0 flex-col gap-3', 'data-slot': 'metricas' },
 })

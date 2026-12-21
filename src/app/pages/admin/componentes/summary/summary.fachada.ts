@@ -1,7 +1,7 @@
+import { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { Injectable, computed, inject } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
-import { CAPABILITIES } from '@core/state';
 import { ADMIN_TABS } from '@pages/admin/admin-tabs';
 import { TableColumn } from '@ui/data-table';
 import { IconName } from '@ui/icon';
@@ -25,7 +25,7 @@ export interface SummaryKpi {
 @Injectable()
 export class SummaryFachada {
   private readonly store = inject(AdminStore);
-  private readonly caps = inject(CAPABILITIES);
+  private readonly caps = inject(AlcanceAdministrativo);
   private readonly banderas = inject(AdminFlagsStore);
   private readonly permisos = inject(AdminPermissionsStore);
   private readonly errores = inject(AdminErrorsStore);

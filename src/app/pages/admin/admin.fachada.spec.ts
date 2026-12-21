@@ -56,7 +56,12 @@ describe('fachada de administración', () => {
     });
     TestBed.inject(AppStore).user.set(
       sesionDe()
-        .conCapacidad(P.administracion.ver, P.administracion.usuarios.listar, P.administracion.usuarios.editar)
+        .conCapacidad(
+          'superadmin',
+          P.administracion.ver,
+          P.administracion.usuarios.listar,
+          P.administracion.usuarios.editar,
+        )
         .construir(),
     );
     api.adminUsers.mockClear();

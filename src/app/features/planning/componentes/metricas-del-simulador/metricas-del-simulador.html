@@ -81,7 +81,8 @@
         [class.truncate]="!f.movil()"
         [class.text-success]="metrica.tono === 'bien'"
         [class.text-destructive]="metrica.tono === 'mal'"
-        [attr.title]="f.movil() ? metrica.value : null"
+        [hlmTooltip]="metrica.value"
+        [tooltipDisabled]="!f.movil()"
         >{{ f.valorDeMetrica(metrica) }}</strong
       >
       <small class="text-xs text-muted-foreground">{{ metrica.hint }}</small>

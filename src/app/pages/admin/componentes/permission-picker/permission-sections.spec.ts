@@ -35,7 +35,7 @@ it('encuentra la bandera de carga por nombre, clave o importador', () => {
     expect(f.rows().map((x) => x.key)).toEqual(['import']);
   }
 });
-it('el interruptor refleja los permisos y la bandera de la organización', () => {
+it('el grupo no concede permisos al abrirse y cada selección es independiente', () => {
   const activa = montar();
   const fixture = TestBed.createComponent(PermissionSectionsComponent);
   const c = fixture.componentInstance;
@@ -53,42 +53,49 @@ it('el interruptor refleja los permisos y la bandera de la organización', () =>
   c.toggled.subscribe((code) =>
     permisos.update((p) => (p.includes(code) ? p.filter((x) => x !== code) : [...p, code])),
   );
-  c.bulkChange.subscribe(({ items, value }) => {
-    const codes = items.map((item) => item.code);
-    if (value) permisos.update((p) => [...new Set([...p, ...codes])]);
-    else permisos.update((p) => p.filter((code) => !codes.includes(code)));
-  });
+  c.accesoRetirado.subscribe((codes) =>
+    permisos.update((actuales) => actuales.filter((code) => !codes.includes(code))),
+  );
+  fixture.componentRef.setInput('colapsables', true);
   fixture.detectChanges();
   const root = fixture.nativeElement as HTMLElement;
-  const btn = root.querySelector<HTMLButtonElement>('button[role=switch]')!;
-  expect(btn.getAttribute('aria-checked')).toBe('false');
-  btn.click();
-  fixture.detectChanges();
-  expect(permisos()).toEqual(['importacion.ver']);
-  expect(btn.getAttribute('aria-checked')).toBe('true');
-  expect(root.querySelectorAll('[data-slot=fila-permiso]')).toHaveLength(2);
-  permisos.set(['importacion.previsualizacion.ver']);
-  fixture.detectChanges();
-  btn.click();
+  const plegar = root.querySelector<HTMLButtonElement>('button[data-slot=plegar-permisos]')!;
+  expect(root.querySelector('[role=switch]')).toBeNull();
+  plegar.click();
   fixture.detectChanges();
   expect(permisos()).toEqual([]);
-  expect(btn.getAttribute('aria-checked')).toBe('false');
-  btn.click();
-  fixture.detectChanges();
-  expect(permisos()).toEqual(['importacion.previsualizacion.ver']);
-  btn.click();
-  fixture.detectChanges();
-  fixture.componentRef.setInput('borrador', 'otro-rol');
-  fixture.detectChanges();
-  btn.click();
+  expect(root.querySelectorAll('[data-slot=fila-permiso]')).toHaveLength(2);
+  const permiso = root.querySelector<HTMLButtonElement>('[data-permiso="importacion.ver"] [role=checkbox]')!;
+  permiso.click();
   fixture.detectChanges();
   expect(permisos()).toEqual(['importacion.ver']);
-  permisos.set([]);
+  permiso.click();
   fixture.detectChanges();
-  expect(btn.getAttribute('aria-checked')).toBe('false');
+  expect(permisos()).toEqual([]);
+  plegar.click();
+  fixture.detectChanges();
+  plegar.click();
+  fixture.detectChanges();
+  expect(permisos()).toEqual([]);
+  permisos.set(['importacion.ver', 'importacion.previsualizacion.ver', 'movimientos.ver']);
+  fixture.detectChanges();
+  const acceso = root.querySelector<HTMLButtonElement>('[data-slot=acceso-modulo]')!;
+  expect(acceso.getAttribute('aria-checked')).toBe('true');
+  acceso.click();
+  fixture.detectChanges();
+  expect(permisos()).toEqual(['movimientos.ver']);
+  expect(acceso.getAttribute('aria-checked')).toBe('false');
+  if (plegar.getAttribute('aria-expanded') === 'true') plegar.click();
+  fixture.detectChanges();
+  acceso.click();
+  fixture.detectChanges();
+  expect(plegar.getAttribute('aria-expanded')).toBe('true');
+  expect(permisos()).toEqual(['movimientos.ver']);
+  expect(acceso.getAttribute('aria-checked')).toBe('false');
+  permisos.set([]);
   activa.set(false);
   fixture.detectChanges();
-  expect(root.querySelector('button[role=switch]')).toBeNull();
+  expect(root.querySelector('[data-slot=seccion-permisos]')).toBeNull();
 });
 
 it('plegar, desplegar y recibir una bandera desactivada conserva los permisos guardados', () => {
@@ -103,12 +110,9 @@ it('plegar, desplegar y recibir una bandera desactivada conserva los permisos gu
   fixture.componentRef.setInput('checked', (code: string) => permisos().includes(code));
   const cambios = vi.fn();
   fixture.componentInstance.toggled.subscribe(cambios);
-  fixture.componentInstance.bulkChange.subscribe(cambios);
   fixture.detectChanges();
   const root = fixture.nativeElement as HTMLElement;
   const plegar = root.querySelector<HTMLButtonElement>('button[data-slot=plegar-permisos]')!;
-  const estado = () => root.querySelector<HTMLElement>('[role=switch]')?.getAttribute('aria-checked');
-  expect(estado()).toBe('true');
   expect(plegar.getAttribute('aria-expanded')).toBe('false');
 
   plegar.click();
@@ -116,13 +120,13 @@ it('plegar, desplegar y recibir una bandera desactivada conserva los permisos gu
   expect(root.querySelector('[data-permiso="importacion.ver"]')).not.toBeNull();
   flag.set(false);
   fixture.detectChanges();
-  expect(estado()).toBe('true');
-  expect(root.querySelector<HTMLElement>('[role=switch]')?.hasAttribute('disabled')).toBe(true);
+  expect(
+    root.querySelector<HTMLElement>('[data-permiso="importacion.ver"] [role=checkbox]')?.hasAttribute('disabled'),
+  ).toBe(true);
   expect(root.querySelector('[data-permiso="importacion.ver"]')).not.toBeNull();
   plegar.click();
   fixture.detectChanges();
   expect(root.querySelector('[data-permiso="importacion.ver"]')).toBeNull();
-  expect(estado()).toBe('true');
   plegar.click();
   fixture.detectChanges();
   expect(root.querySelector('[data-permiso="importacion.ver"]')).not.toBeNull();

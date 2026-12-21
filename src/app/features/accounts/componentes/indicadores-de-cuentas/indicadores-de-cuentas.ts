@@ -10,6 +10,7 @@ import { AccountsFachada } from '../../accounts.fachada';
     @if (visible(0)) {
       <fin-indicador
         [disposicion]="disposicion()"
+        [compacto]="compacto()"
         [etiqueta]="fachada.i18n.t('accounts.kpi.available.label')"
         icono="wallet"
         tono="exito"
@@ -23,6 +24,7 @@ import { AccountsFachada } from '../../accounts.fachada';
     @if (visible(1)) {
       <fin-indicador
         [disposicion]="disposicion()"
+        [compacto]="compacto()"
         [etiqueta]="fachada.i18n.t('accounts.kpi.debt.label')"
         icono="trendDown"
         [valor]="fachada.deudaTotal()"
@@ -36,6 +38,7 @@ import { AccountsFachada } from '../../accounts.fachada';
     @if (visible(2)) {
       <fin-indicador
         [disposicion]="disposicion()"
+        [compacto]="compacto()"
         [etiqueta]="fachada.i18n.t('accounts.kpi.count.label')"
         icono="accounts"
         [valor]="fachada.cantidadDeCuentas().toString()"
@@ -46,6 +49,7 @@ import { AccountsFachada } from '../../accounts.fachada';
       @let due = fachada.nextDue();
       <fin-indicador
         [disposicion]="disposicion()"
+        [compacto]="compacto()"
         [etiqueta]="fachada.i18n.t('accounts.kpi.nextDue.label')"
         icono="calendar"
         tono="aviso"
@@ -61,6 +65,7 @@ import { AccountsFachada } from '../../accounts.fachada';
       @let used = fachada.mostUsed();
       <fin-indicador
         [disposicion]="disposicion()"
+        [compacto]="compacto()"
         [etiqueta]="fachada.i18n.t('accounts.kpi.mostUsed.label')"
         icono="accounts"
         [valor]="used ? used.account.name : fachada.i18n.t('accounts.kpi.none')"
@@ -75,6 +80,7 @@ import { AccountsFachada } from '../../accounts.fachada';
       @let over = fachada.mostOverextended();
       <fin-indicador
         [disposicion]="disposicion()"
+        [compacto]="compacto()"
         [etiqueta]="fachada.i18n.t('accounts.kpi.overextended.label')"
         icono="warning"
         [tono]="over && over.percent > fachada.healthyPercent ? 'peligro' : 'exito'"
@@ -95,6 +101,7 @@ import { AccountsFachada } from '../../accounts.fachada';
   `,
 })
 export class IndicadoresDeCuentasComponent {
+  readonly compacto = input(false);
   protected readonly fachada = inject(AccountsFachada);
   readonly desde = input(0);
   readonly cantidad = input(6);

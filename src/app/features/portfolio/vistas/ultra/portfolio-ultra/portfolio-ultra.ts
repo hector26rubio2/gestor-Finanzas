@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { SegmentedComponent } from '@ui/segmented';
 import { CarteraEvolucionComponent } from '../../../componentes/grafica-evolucion/grafica-evolucion';
@@ -18,17 +18,23 @@ import { CarteraTablaComponent } from '../../../componentes/tabla-de-inversiones
     CarteraTablaComponent,
   ],
   template: `
-    <div class="flex h-full min-h-0 min-w-0 flex-col gap-4" data-slot="terminal">
+    <div class="flex h-full min-h-0 min-w-0 flex-col" [class]="compacto() ? 'gap-3' : 'gap-4'" data-slot="terminal">
       <fin-cartera-indicadores class="shrink-0" />
       <div
-        class="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)] items-stretch gap-4 [grid-template-columns:minmax(0,3fr)_minmax(0,8fr)]"
+        class="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)] items-stretch"
+        [class]="
+          compacto()
+            ? 'gap-3 grid-cols-[minmax(16rem,31%)_minmax(0,1fr)]'
+            : 'gap-4 grid-cols-[minmax(0,3fr)_minmax(0,8fr)]'
+        "
       >
         <div
           data-responsive-charts
-          class="relative grid min-h-0 min-w-0 grid-rows-[auto_minmax(16rem,1fr)] gap-4 overflow-y-auto"
+          class="relative grid min-h-0 min-w-0 overflow-y-auto"
+          [class]="compacto() ? 'grid-rows-[auto_minmax(13rem,1fr)] gap-3' : 'grid-rows-[auto_minmax(16rem,1fr)] gap-4'"
           data-slot="columna-de-graficas"
         >
-          <fin-cartera-distribucion />
+          <fin-cartera-distribucion [altoAnillo]="compacto() ? 144 : 190" />
           <div class="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-2">
             <fin-segmented
               data-slot="selector-grafica-de-cartera"
@@ -50,9 +56,13 @@ import { CarteraTablaComponent } from '../../../componentes/tabla-de-inversiones
       </div>
     </div>
   `,
-  host: { class: 'block h-full min-h-0 min-w-0 flex-1', 'data-slot': 'patrimonio-ultra' },
+  host: {
+    class: 'block h-full min-h-0 min-w-0 flex-1',
+    '[attr.data-slot]': "compacto() ? 'patrimonio-terminal-compacta' : 'patrimonio-ultra'",
+  },
 })
 export class PortfolioUltraComponent {
+  readonly compacto = input(false);
   protected readonly i18n = inject(I18nService);
   protected readonly grafica = signal<'costo' | 'evolucion'>('costo');
   protected readonly opciones = computed(() => [

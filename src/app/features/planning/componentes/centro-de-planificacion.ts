@@ -89,7 +89,10 @@ interface FilaDeObjetivo {
             >
               <div class="flex min-w-0 flex-wrap content-center items-center justify-between gap-x-2 gap-y-1 px-3 py-2">
                 <dt class="text-xs font-medium text-muted-foreground">{{ t('cashNow') }}</dt>
-                <dd class="min-w-0 break-words text-lg font-semibold leading-tight tabular-nums">
+                <dd
+                  class="min-w-0 break-words font-semibold leading-tight tabular-nums"
+                  [class]="compacto() ? 'text-sm' : 'text-lg'"
+                >
                   {{ f.money(fuente.disponible()) }}
                 </dd>
               </div>
@@ -99,7 +102,8 @@ interface FilaDeObjetivo {
                   <span class="block">{{ mesCorto(ajustado()?.id ?? '') }}</span>
                 </dt>
                 <dd
-                  class="min-w-0 break-words text-lg font-semibold leading-tight tabular-nums"
+                  class="min-w-0 break-words font-semibold leading-tight tabular-nums"
+                  [class]="compacto() ? 'text-sm' : 'text-lg'"
                   [class.text-destructive]="(ajustado()?.saldoPropuesto ?? 0) < 0"
                 >
                   {{ f.money(ajustado()?.saldoPropuesto ?? 0) }}
@@ -111,7 +115,8 @@ interface FilaDeObjetivo {
                   <span class="block">{{ estadoDelMes() }}</span>
                 </dt>
                 <dd
-                  class="min-w-0 break-words text-lg font-semibold leading-tight tabular-nums"
+                  class="min-w-0 break-words font-semibold leading-tight tabular-nums"
+                  [class]="compacto() ? 'text-sm' : 'text-lg'"
                   [class.text-destructive]="(seleccionado()?.flujoPropuesto ?? 0) < 0"
                 >
                   {{ numeroObjetivo(seleccionado()?.flujoPropuesto) }}
@@ -127,7 +132,11 @@ interface FilaDeObjetivo {
               [class.flex-1]="vistaAcotada()"
               [class.min-h-0]="vistaAcotada()"
             >
-              <hlm-tabs-list class="w-full justify-start" [attr.aria-label]="t('title')">
+              <hlm-tabs-list
+                class="w-full justify-start"
+                [class]="compacto() ? 'h-auto! flex-wrap gap-y-1' : ''"
+                [attr.aria-label]="t('title')"
+              >
                 <button hlmTabsTrigger="saldo">{{ t('projection') }}</button>
                 <button hlmTabsTrigger="caja">{{ o('cash') }}</button>
                 <button hlmTabsTrigger="detalle">{{ t('monthToMonth') }}</button>
@@ -679,6 +688,7 @@ export class CentroDePlanificacionComponent {
   private readonly tema = inject(ChartThemeService);
   protected readonly meses = this.fuente.mesesProyectados;
   readonly soloGrafica = input(false);
+  readonly compacto = input(false);
   readonly abrirEnSeguimiento = input(false);
   protected readonly graficaPrincipal = viewChild<ChartComponent>('graficaPrincipalRef');
   protected acercarAlMes(grafica?: ChartComponent): void {

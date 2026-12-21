@@ -23,9 +23,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
                 class="grid min-h-11 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 py-2 text-sm"
               >
                 <span class="size-2.5 rounded-full" [style.background]="parte.color" aria-hidden="true"></span>
-                <span class="whitespace-normal [overflow-wrap:anywhere]" [attr.title]="parte.tipo">{{
-                  parte.tipo
-                }}</span>
+                <span class="whitespace-normal [overflow-wrap:anywhere]">{{ parte.tipo }}</span>
                 <span class="text-xs text-muted-foreground tabular-nums">{{
                   fachada.porcentaje(parte.porcentaje)
                 }}</span>
@@ -42,7 +40,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
         <h2 class="text-sm font-bold">{{ fachada.i18n.t('portfolio.chart.distribution') }}</h2>
         @if (fachada.hasInvestments()) {
           <div class="grid min-w-0 items-center gap-4 [grid-template-columns:minmax(0,1fr)_minmax(0,1fr)]">
-            <fin-chart [option]="fachada.distributionCardOption()" [height]="190" />
+            <fin-chart [option]="fachada.distributionCardOption()" [height]="altoAnillo()" />
             <ul data-slot="porcentajes" class="grid min-w-0 gap-2 text-sm">
               @for (parte of fachada.distribucionPorTipo(); track parte.tipo) {
                 <li class="grid min-w-0 leading-tight">
@@ -68,6 +66,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
 })
 export class CarteraDistribucionComponent {
   protected readonly fachada = inject(PortfolioFachada);
+  readonly altoAnillo = input(190);
   readonly variante = input<'base' | 'movil'>('base');
   protected readonly movil = computed(() => this.variante() === 'movil');
 }

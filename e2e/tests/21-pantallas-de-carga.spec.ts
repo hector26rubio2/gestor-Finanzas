@@ -1,4 +1,5 @@
-import { apiUrl } from '../support/entorno';
+import { apiUrl, identificadorDeCorrida } from '../support/entorno';
+import { iniciarApi } from '../support/tablero';
 import { expect, test, type Locator, type Page } from '../support/fixtures';
 import { elegir } from '../support/ui';
 import { nombres } from '../support/semilla';
@@ -141,6 +142,7 @@ interface Pantalla {
   datos: (page: Page, zona: Locator) => Promise<void>;
   conDatosPrevios?: boolean;
   segunDatosPrevios?: boolean;
+  desplegar?: (page: Page) => Promise<void>;
   retardoMs?: number;
   omitida?: string;
 }
@@ -151,7 +153,9 @@ const vacioDeTabla = /No hay registros/;
 async function tablaConNombres(page: Page, zona: Locator, ruta: string, campo: string): Promise<void> {
   const items = listaDe(await leerApi(page, ruta));
   expect(items.length, `datos reales en ${ruta}`).toBeGreaterThan(0);
-  await expect(zona.getByText(String(items[0][campo]), { exact: false }).first()).toBeVisible();
+  await expect(
+    zona.getByText(String(items[0][campo]), { exact: false }).filter({ visible: true }).first(),
+  ).toBeVisible();
 }
 
 const pantallas: Pantalla[] = [
@@ -253,8 +257,38 @@ const pantallas: Pantalla[] = [
     ruta: 'planning',
     retrasa: /\/api\/v1\/movements\/search(\?|$)/,
     zona: (page) => page.locator('fin-metricas-del-simulador fin-zona-de-carga').first(),
-    datos: async (_page, zona) => {
-      await expect(zona.locator('article').first()).toBeVisible();
+    desplegar: async (page) => {
+      const seccion = page.getByRole('button', { name: /Métricas y escenarios guardados/ });
+      if ((await seccion.count()) > 0 && (await seccion.getAttribute('aria-expanded')) === 'false')
+        await seccion.click();
+    },
+    datos: async (page, zona) => {
+      const api = await iniciarApi();
+      const nombre = 'Compra para comprobar métricas ' + identificadorDeCorrida;
+      await api.exigir('POST', '/api/v1/planning/plans/purchases', {
+        name: nombre,
+        layoutJson: JSON.stringify({
+          version: 1,
+          cambiosDeFlujo: [
+            {
+              id: 'ingreso-prueba-carga',
+              nombre: 'Ingreso previsto',
+              tipo: 'ingreso',
+              monto: 1000000,
+              desde: 1,
+              hasta: 1,
+            },
+          ],
+          compra: { nombre, monto: 90000, cuotas: 1, tasa: 0, mes: 1 },
+        }),
+      });
+      await page.reload();
+      await page.getByRole('tab', { name: 'Compra', exact: true }).click();
+      await page.getByRole('combobox', { name: /Mis planes/ }).click();
+      await page.getByRole('option', { name: nombre, exact: true }).click();
+      const seccion = page.getByRole('button', { name: /Métricas y escenarios guardados/ });
+      if ((await seccion.getAttribute('aria-expanded')) === 'false') await seccion.click();
+      await expect(zona.locator('[data-tour=planificacion-resultados] article strong').first()).toHaveText(/\d/);
     },
   },
   {
@@ -266,7 +300,7 @@ const pantallas: Pantalla[] = [
     vacia: { cuerpo: [], texto: /Estás al día/ },
     datos: async (page, zona) => {
       const avisos = listaDe(await leerApi(page, '/api/v1/notifications'));
-      if (avisos.some((aviso) => !aviso.read)) await expect(zona.locator('li').first()).toBeVisible();
+      if (avisos.some((aviso) => !aviso.readAt)) await expect(zona.locator('li').first()).toBeVisible();
       else await expect(zona.getByText(/Estás al día/)).toBeVisible();
     },
   },
@@ -289,7 +323,7 @@ const pantallas: Pantalla[] = [
     zona: (page) => page.locator('[data-slot=presupuestos] fin-zona-de-carga'),
     vacia: { cuerpo: [] },
     datos: async (_page, zona) => {
-      await expect(zona.locator('li').first()).toBeVisible();
+      await expect(zona.locator('tbody tr').first()).toBeVisible();
     },
   },
   {
@@ -321,6 +355,7 @@ for (const pantalla of pantallas) {
         const zona = pantalla.zona(page);
         await expect(zona).toHaveAttribute('aria-busy', 'true', { timeout: 15_000 });
         await expect(zona.locator('[role=status]').first()).toBeAttached();
+        await pantalla.desplegar?.(page);
         const barra = zona.locator('[data-testid=barra-de-zona]');
         if (pantalla.segunDatosPrevios) await expect(esqueletoEn(zona).or(barra).first()).toBeVisible();
         const conBarra = pantalla.conDatosPrevios || (pantalla.segunDatosPrevios && (await barra.count()) > 0);

@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { Component, ElementRef, computed, effect, inject, input, output } from '@angular/core';
 import { I18nService } from '@core/i18n';
@@ -28,7 +29,7 @@ const COLUMNAS_MINIMAS_EN_PANTALLA_MEDIA = 6;
 
 @Component({
   selector: 'fin-flow-item',
-  imports: [CdkDragHandle, IconComponent],
+  imports: [HlmTooltip, CdkDragHandle, IconComponent],
   hostDirectives: [CdkDrag],
   templateUrl: './flow-item.html',
   host: {

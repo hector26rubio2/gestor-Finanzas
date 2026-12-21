@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
-import { API_TRANSPORT } from '@core/http/api-http-client';
+import { API_TRANSPORT, ApiRequest } from '@core/http/api-http-client';
+import { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { API_ROUTES } from './api-routes';
 import { ApiFeatureFlag } from './preferences.api';
@@ -28,9 +29,21 @@ export * from './administration.models';
 export class AdministrationApi {
   private readonly transport = inject(API_TRANSPORT);
   private readonly runtime = inject(RUNTIME_CONFIG);
+  private readonly alcance = inject(AlcanceAdministrativo);
+
+  private ruta(path: string): string {
+    const plataforma = '/api/v1/superadmin/';
+    return this.alcance.deOrganizacion() && path.startsWith(plataforma)
+      ? '/api/v1/organization/administration/' + path.slice(plataforma.length)
+      : path;
+  }
+
+  private request<TResponse, TBody = unknown>(request: ApiRequest<TBody>) {
+    return this.transport.request<TResponse, TBody>({ ...request, path: this.ruta(request.path) });
+  }
 
   audit(page = 1, size = 50) {
-    return this.transport.request<ApiPage<ApiAuditEvent>>({
+    return this.request<ApiPage<ApiAuditEvent>>({
       method: 'GET',
       path: API_ROUTES.audit,
       params: { page, size },
@@ -38,7 +51,7 @@ export class AdministrationApi {
   }
 
   updateFeatureFlag(key: string, request: { isEnabled: boolean; audienceJson?: string | null }) {
-    return this.transport.request<ApiFeatureFlag>({
+    return this.request<ApiFeatureFlag>({
       method: 'PUT',
       path: API_ROUTES.adminFeatureFlag(key),
       body: request,
@@ -52,7 +65,7 @@ export class AdministrationApi {
     organizationId?: string,
     filters?: { readonly role?: string; readonly isActive?: boolean },
   ) {
-    return this.transport.request<ApiPage<ApiAdminUser>>({
+    return this.request<ApiPage<ApiAdminUser>>({
       method: 'GET',
       path: API_ROUTES.adminUsers,
       params: { page, size, search, ...(organizationId ? { organizationId } : {}), ...filters },
@@ -60,18 +73,18 @@ export class AdministrationApi {
   }
 
   setAdminUserActive(id: string, isActive: boolean) {
-    return this.transport.request<void>({ method: 'PUT', path: API_ROUTES.adminUserActive(id), body: { isActive } });
+    return this.request<void>({ method: 'PUT', path: API_ROUTES.adminUserActive(id), body: { isActive } });
   }
 
   organizationMembers() {
-    return this.transport.request<readonly ApiOrganizationMember[]>({
+    return this.request<readonly ApiOrganizationMember[]>({
       method: 'GET',
       path: API_ROUTES.organizationMembers,
     });
   }
 
   inviteOrganizationMember(request: { email: string; displayName?: string; roleIds: readonly string[] }) {
-    return this.transport.request<ApiOrganizationMember>({
+    return this.request<ApiOrganizationMember>({
       method: 'POST',
       path: API_ROUTES.organizationMembers,
       body: request,
@@ -79,7 +92,7 @@ export class AdministrationApi {
   }
 
   adminRoles(page = 1, size = 25, organizationId?: string) {
-    return this.transport.request<ApiPage<ApiAdminRole>>({
+    return this.request<ApiPage<ApiAdminRole>>({
       method: 'GET',
       path: API_ROUTES.adminRoles,
       params: organizationId ? { page, size, organizationId } : { page, size },
@@ -87,7 +100,7 @@ export class AdministrationApi {
   }
 
   adminOrganizations(page = 1, size = 25) {
-    return this.transport.request<ApiPage<ApiAdminOrganization>>({
+    return this.request<ApiPage<ApiAdminOrganization>>({
       method: 'GET',
       path: API_ROUTES.adminOrganizations,
       params: { page, size },
@@ -95,7 +108,7 @@ export class AdministrationApi {
   }
 
   createAdminOrganization(request: { name: string; baseCurrency?: string | null }) {
-    return this.transport.request<ApiAdminOrganization>({
+    return this.request<ApiAdminOrganization>({
       method: 'POST',
       path: API_ROUTES.adminOrganizations,
       body: request,
@@ -103,7 +116,7 @@ export class AdministrationApi {
   }
 
   moveAdminUserOrganization(id: string, organizationId: string, roleId?: string) {
-    return this.transport.request<void>({
+    return this.request<void>({
       method: 'PUT',
       path: API_ROUTES.adminUserOrganization(id),
       body: roleId ? { organizationId, roleId } : { organizationId },
@@ -111,22 +124,22 @@ export class AdministrationApi {
   }
 
   deleteAdminRole(id: string) {
-    return this.transport.request<void>({ method: 'DELETE', path: API_ROUTES.adminRole(id) });
+    return this.request<void>({ method: 'DELETE', path: API_ROUTES.adminRole(id) });
   }
 
   setAdminRoleActive(id: string, isActive: boolean) {
-    return this.transport.request<void>({ method: 'PUT', path: API_ROUTES.adminRoleActive(id), body: { isActive } });
+    return this.request<void>({ method: 'PUT', path: API_ROUTES.adminRoleActive(id), body: { isActive } });
   }
 
   superAdminPermissions() {
-    return this.transport.request<readonly ApiPermissionDescriptor[]>({
+    return this.request<readonly ApiPermissionDescriptor[]>({
       method: 'GET',
       path: API_ROUTES.superAdminPermissions,
     });
   }
 
   setPermissionDescription(code: string, description: string | null) {
-    return this.transport.request<void>({
+    return this.request<void>({
       method: 'PUT',
       path: API_ROUTES.superAdminPermission(code),
       body: { description },
@@ -134,14 +147,14 @@ export class AdministrationApi {
   }
 
   superAdminCapabilities() {
-    return this.transport.request<readonly ApiCapabilityDescriptor[]>({
+    return this.request<readonly ApiCapabilityDescriptor[]>({
       method: 'GET',
       path: API_ROUTES.superAdminCapabilities,
     });
   }
 
   assignAdminUserRoles(id: string, organizationId: string, roleIds: readonly string[]) {
-    return this.transport.request<void>({
+    return this.request<void>({
       method: 'PUT',
       path: API_ROUTES.adminUserRoles(id),
       body: { organizationId, roleIds },
@@ -149,7 +162,7 @@ export class AdministrationApi {
   }
 
   adminFeatureFlags() {
-    return this.transport.request<readonly ApiAdminFeatureFlag[]>({
+    return this.request<readonly ApiAdminFeatureFlag[]>({
       method: 'GET',
       path: API_ROUTES.superAdminFeatureFlags,
     });
@@ -159,7 +172,7 @@ export class AdministrationApi {
     key: string,
     request: { organizationId?: string | null; userId?: string | null; isEnabled: boolean },
   ) {
-    return this.transport.request<ApiAdminFeatureFlag>({
+    return this.request<ApiAdminFeatureFlag>({
       method: 'PUT',
       path: API_ROUTES.superAdminFeatureFlag(key),
       body: request,
@@ -169,7 +182,7 @@ export class AdministrationApi {
   superAdminAudit(page = 1, size = 50, filter: ApiAuditFilter = {}) {
     const params: Record<string, string | number> = { page, size };
     for (const [key, value] of Object.entries(filter)) if (value) params[key] = value;
-    return this.transport.request<ApiPage<ApiAuditEvent>>({
+    return this.request<ApiPage<ApiAuditEvent>>({
       method: 'GET',
       path: API_ROUTES.superAdminAudit,
       params,
@@ -177,7 +190,7 @@ export class AdministrationApi {
   }
 
   updateAdminOrganization(id: string, request: { name?: string; isActive?: boolean }) {
-    return this.transport.request<ApiAdminOrganization>({
+    return this.request<ApiAdminOrganization>({
       method: 'PUT',
       path: API_ROUTES.adminOrganization(id),
       body: request,
@@ -185,11 +198,11 @@ export class AdministrationApi {
   }
 
   deleteAdminOrganization(id: string) {
-    return this.transport.request<void>({ method: 'DELETE', path: API_ROUTES.adminOrganizationDelete(id) });
+    return this.request<void>({ method: 'DELETE', path: API_ROUTES.adminOrganizationDelete(id) });
   }
 
   consolidateAdminOrganizations() {
-    return this.transport.request<ApiConsolidationResult>({
+    return this.request<ApiConsolidationResult>({
       method: 'POST',
       path: API_ROUTES.adminOrganizationsConsolidate,
       params: { deleteOthers: 'true' },
@@ -197,21 +210,21 @@ export class AdministrationApi {
   }
 
   setDefaultAdminOrganization(id: string) {
-    return this.transport.request<ApiAdminOrganization>({
+    return this.request<ApiAdminOrganization>({
       method: 'PUT',
       path: API_ROUTES.adminOrganizationDefault(id),
     });
   }
 
   adminOrganizationMembers(id: string) {
-    return this.transport.request<readonly ApiOrganizationMember[]>({
+    return this.request<readonly ApiOrganizationMember[]>({
       method: 'GET',
       path: API_ROUTES.adminOrganizationMembers(id),
     });
   }
 
   addAdminOrganizationMember(id: string, userId: string) {
-    return this.transport.request<void>({
+    return this.request<void>({
       method: 'POST',
       path: API_ROUTES.adminOrganizationMembers(id),
       body: { userId },
@@ -219,14 +232,14 @@ export class AdministrationApi {
   }
 
   adminOrganizationFlags(id: string) {
-    return this.transport.request<readonly ApiAdminOrganizationFlag[]>({
+    return this.request<readonly ApiAdminOrganizationFlag[]>({
       method: 'GET',
       path: API_ROUTES.adminOrganizationFlags(id),
     });
   }
 
   setAdminOrganizationFlag(id: string, key: string, isEnabled: boolean) {
-    return this.transport.request<ApiAdminOrganizationFlag>({
+    return this.request<ApiAdminOrganizationFlag>({
       method: 'PUT',
       path: API_ROUTES.adminOrganizationFlag(id, key),
       body: { isEnabled },
@@ -243,7 +256,7 @@ export class AdministrationApi {
       permissions?: readonly string[];
     },
   ) {
-    return this.transport.request<ApiAdminRole>({
+    return this.request<ApiAdminRole>({
       method: id ? 'PUT' : 'POST',
       path: id ? API_ROUTES.adminRole(id) : API_ROUTES.adminRoles,
       body: request,
@@ -251,7 +264,7 @@ export class AdministrationApi {
   }
 
   adminErrors(page = 1, size = 25, status = '', traceId?: string) {
-    return this.transport.request<ApiPage<ApiClientError>>({
+    return this.request<ApiPage<ApiClientError>>({
       method: 'GET',
       path: API_ROUTES.adminErrors,
       params: { page, size, status, traceId },
@@ -259,7 +272,7 @@ export class AdministrationApi {
   }
 
   updateAdminError(id: string, status: ApiClientError['status'], resolution?: string) {
-    return this.transport.request<ApiClientError>({
+    return this.request<ApiClientError>({
       method: 'PUT',
       path: API_ROUTES.adminError(id),
       body: { status, resolution },
@@ -267,7 +280,7 @@ export class AdministrationApi {
   }
 
   reportBug(payload: BugReportPayload) {
-    return this.transport.request<ApiBugReportResult>({
+    return this.request<ApiBugReportResult>({
       method: 'POST',
       path: API_ROUTES.bugReports,
       body: payload,
@@ -281,7 +294,7 @@ export class AdministrationApi {
     contextJson: string;
     traceId?: string | null;
   }) {
-    return this.transport.request<ApiClientError>({
+    return this.request<ApiClientError>({
       method: 'POST',
       path: API_ROUTES.clientErrors,
       body: payload,
@@ -289,11 +302,11 @@ export class AdministrationApi {
   }
 
   screenshotUrl(id: string): string {
-    return `${this.runtime.apiBaseUrl ?? ''}${API_ROUTES.adminErrorScreenshot(id)}`;
+    return `${this.runtime.apiBaseUrl ?? ''}${this.ruta(API_ROUTES.adminErrorScreenshot(id))}`;
   }
 
   createErrorGithubIssue(id: string) {
-    return this.transport.request<ApiBugReportResult>({
+    return this.request<ApiBugReportResult>({
       method: 'POST',
       path: API_ROUTES.adminErrorGithubIssue(id),
     });

@@ -96,7 +96,7 @@
         </ng-template>
         <ng-template finCell="message" let-row>
           <span class="flex min-w-0 flex-col gap-0.5">
-            <b class="line-clamp-2 text-sm [overflow-wrap:anywhere]" [attr.title]="row.raw.title || row.raw.message"
+            <b class="line-clamp-2 text-sm [overflow-wrap:anywhere]" [hlmTooltip]="row.raw.title || row.raw.message"
               >{{ row.raw.title || row.raw.message }}</b
             >
             <small class="truncate text-xs text-muted-foreground">

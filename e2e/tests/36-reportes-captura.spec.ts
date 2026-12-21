@@ -48,7 +48,7 @@ test.describe('Reportes: captura y descarga', () => {
     vigilancia,
   }) => {
     await ir(page, 'reports?meses=6');
-    await expect(page.locator('main fin-kpi').first()).toBeVisible();
+    await expect(page.locator('main [data-tour=reportes-kpis]').first()).toBeVisible();
     await dejarUnaImagenColgada(page);
     const boton = page.locator('[data-tour="reportar"]');
     await boton.click();

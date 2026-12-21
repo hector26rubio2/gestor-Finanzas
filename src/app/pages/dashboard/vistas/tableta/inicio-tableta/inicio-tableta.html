@@ -31,7 +31,7 @@
           data-slot="abrir-filtros"
           data-tour="dashboard-filtros"
           aria-haspopup="dialog"
-          [attr.title]="f.i18n.t('dashboard.filters.open')"
+          [hlmTooltip]="f.i18n.t('dashboard.filters.open')"
         >
           <fin-icon name="filter" /><span class="max-[899px]:sr-only">{{ f.i18n.t('dashboard.filters.open') }}</span>
           @if (f.filtrosActivos()) {

@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, inject } from '@angular/core';
 import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -11,6 +12,7 @@ import { RolesFachada } from '@pages/admin/componentes/roles/roles.fachada';
 @Component({
   selector: 'app-admin-roles-tabla',
   imports: [
+    HlmTooltip,
     HlmBadge,
     HlmButton,
     HlmSwitch,

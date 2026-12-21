@@ -58,7 +58,7 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
           *hlmDialogPortal="let ctx"
           [showCloseButton]="false"
           data-superficie="dialogo"
-          [style.width]="variante() === 'dialogo-ancho' ? 'min(62rem, calc(100vw - 3rem))' : null"
+          [style.width]="anchoDelDialogo()"
           class="finance-form-dialog flex bg-card max-h-[calc(100dvh-2rem)] w-[min(48rem,calc(100vw-2rem))] max-w-none flex-col gap-0 p-0 sm:max-w-none"
         >
           <header class="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-5">
@@ -172,6 +172,13 @@ export class OverlayComponent {
   readonly title = input(this.i18n.t('overlay.defaultTitle'));
   readonly mode = input<'modal' | 'formulario' | 'inspector'>('inspector');
   readonly wide = input(false);
+  readonly anchoDialogoRem = input<number>();
+  protected readonly anchoDelDialogo = computed(() => {
+    const ancho = this.anchoDialogoRem();
+    if (ancho) return `min(${ancho}rem, calc(100vw - 2rem))`;
+    return this.variante() === 'dialogo-ancho' ? 'min(62rem, calc(100vw - 3rem))' : null;
+  });
+
   readonly variante = input<'predeterminada' | 'dialogo-ancho' | 'panel-ancho'>('predeterminada');
   protected readonly anchoDeHoja = computed(() =>
     this.variante() === 'panel-ancho' ? this.ANCHO_DE_PANEL : this.ANCHO_DE_HOJA,

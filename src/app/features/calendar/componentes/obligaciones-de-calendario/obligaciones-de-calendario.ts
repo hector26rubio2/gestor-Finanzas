@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, inject, input, linkedSignal, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { P } from '@core/modelo';
@@ -12,6 +13,7 @@ import { ConfirmarRecurrenteComponent } from './confirmar-recurrente';
 @Component({
   selector: 'app-obligaciones-de-calendario',
   imports: [
+    HlmTooltip,
     HlmButton,
     ChipEstadoComponent,
     EmptyStateComponent,

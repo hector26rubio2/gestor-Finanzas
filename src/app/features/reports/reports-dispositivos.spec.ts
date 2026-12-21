@@ -120,10 +120,14 @@ describe('Reportes por dispositivo', () => {
     expect(hay('detalle')).toBe(true);
   });
 
-  it('escritorio: barra de filtros arriba y rejilla de reportes con tabla equivalente', async () => {
+  it('escritorio comparte los paneles de Ultrawide, con trazabilidad y comparación', async () => {
     const { raiz, hay } = await montar('expandido', 'escritorio');
 
     expect(hay('reportes-escritorio')).toBe(true);
+    expect(hay('reportes-vista-compacta')).toBe(true);
+    expect(hay('reportes-control-panel')).toBe(true);
+    expect(hay('reportes-contexto')).toBe(true);
+    expect(raiz.querySelector('[data-report-panel=comparacion]')).not.toBeNull();
     expect(hay('barra-de-filtros')).toBe(true);
     expect(hay('rejilla-de-reportes')).toBe(true);
     expect(raiz.querySelector('fin-carrusel-paginas')).toBeNull();

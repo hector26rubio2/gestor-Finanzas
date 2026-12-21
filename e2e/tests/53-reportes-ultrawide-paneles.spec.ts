@@ -1,14 +1,18 @@
 import { expect, test } from '../support/fixtures';
 import { ir } from '../support/ui';
 
-test('Reportes Ultrawide no desplaza la página; cada panel ocupa el espacio disponible', async ({ page }) => {
+test('Reportes Escritorio y Ultrawide no desplazan la página; cada panel ocupa el espacio disponible', async ({
+  page,
+}) => {
   for (const [width, height] of [
+    [1280, 720],
+    [1920, 1080],
     [2560, 1080],
     [3440, 1440],
   ] as const) {
     await page.setViewportSize({ width, height });
     await ir(page, 'reports?meses=3');
-    const ultra = page.locator('[data-slot="reportes-ultra"]');
+    const ultra = page.locator(width < 2560 ? '[data-slot=reportes-escritorio]' : '[data-slot=reportes-ultra]');
     const control = ultra.locator('[data-slot="reportes-control-panel"]');
     const paneles = [
       ['Resumen visual', 'reportes-panel-resumen'],
@@ -89,6 +93,8 @@ test('Reportes Ultrawide no desplaza la página; cada panel ocupa el espacio dis
     await expect(fijada).toHaveCount(0);
     await ultra.getByRole('tab', { name: 'Explorador' }).click();
     await expect(ultra.getByRole('heading', { name: 'Explorador de datos' })).toBeVisible();
+    await expect(ultra.locator('[data-slot=explorador-filtros-plegables]')).toBeVisible();
+    await expect(ultra.locator('[data-slot=explorador-busqueda]')).toBeVisible();
     await verificarLienzo();
   }
 });

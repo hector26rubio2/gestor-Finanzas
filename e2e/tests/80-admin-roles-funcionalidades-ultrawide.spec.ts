@@ -156,3 +156,44 @@ test('Funcionalidades Ultrawide diferencia los tres ámbitos y conserva el bloqu
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(alcance).not.toBeVisible();
 });
+
+test('Escritorio guarda dos veces el mismo rol sin cerrar el editor', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ir(page, 'admin?tab=roles');
+  const sesion = await (await page.request.get(apiUrl + '/api/v1/session')).json();
+  const nombre = 'E2E Editor persistente ' + identificadorDeCorrida;
+  const alta = await escribirComo(page, 'POST', roles, {
+    organizationId: sesion.organization.id,
+    name: nombre,
+    description: 'Inicial',
+    capabilities: [],
+    permissions: ['movimientos.ver'],
+  });
+  expect(alta.estado).toBe(201);
+  await page.reload();
+  await page
+    .getByRole('row')
+    .filter({ hasText: nombre })
+    .getByRole('button', { name: /Editar/ })
+    .click();
+  const editor = page.locator('[data-slot="editor-rol-en-linea"]');
+  const descripcion = editor.locator('textarea');
+  const guardar = editor.getByRole('button', { name: /Guardar/ });
+  await expect(guardar).toBeDisabled();
+  for (const texto of ['Primer cambio', 'Segundo cambio']) {
+    await descripcion.fill(texto);
+    await expect(guardar).toBeEnabled();
+    const respuesta = page.waitForResponse(
+      (r) => new URL(r.url()).pathname.startsWith(roles + '/') && ['PUT', 'PATCH'].includes(r.request().method()),
+    );
+    await guardar.click();
+    expect((await respuesta).ok()).toBe(true);
+    await expect(guardar).toBeDisabled();
+    await expect(editor).toBeVisible();
+    await expect(editor.getByRole('status').filter({ hasText: 'Rol guardado.' })).toBeVisible();
+    await expect(descripcion).toHaveValue(texto);
+  }
+  await editor.locator('[data-slot="cerrar-editor-rol"]').click();
+  await expect(editor).toBeHidden();
+  await expect(page.getByRole('row').filter({ hasText: nombre })).toContainText('Segundo cambio');
+});

@@ -65,7 +65,7 @@
     <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
     <dd
       class="text-sm font-bold whitespace-nowrap text-success tabular-nums"
-      [attr.title]="f.dinero(f.ingresosMostrados())"
+      [hlmTooltip]="f.dinero(f.ingresosMostrados())"
       [attr.aria-label]="f.dinero(f.ingresosMostrados())"
     >
       {{ f.cifraDelResumen(f.ingresosMostrados()) }}
@@ -75,7 +75,7 @@
     <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
     <dd
       class="text-sm font-bold whitespace-nowrap text-destructive tabular-nums"
-      [attr.title]="f.dinero(f.gastosMostrados())"
+      [hlmTooltip]="f.dinero(f.gastosMostrados())"
       [attr.aria-label]="f.dinero(f.gastosMostrados())"
     >
       {{ f.cifraDelResumen(f.gastosMostrados()) }}
@@ -85,7 +85,7 @@
     <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
     <dd
       class="text-sm font-bold whitespace-nowrap tabular-nums"
-      [attr.title]="f.dinero(f.netoMostrado())"
+      [hlmTooltip]="f.dinero(f.netoMostrado())"
       [attr.aria-label]="f.dinero(f.netoMostrado())"
     >
       {{ f.cifraDelResumen(f.netoMostrado()) }}

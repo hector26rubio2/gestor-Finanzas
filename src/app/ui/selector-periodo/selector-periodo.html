@@ -11,7 +11,12 @@
     <fin-segmented
       estilo="acento"
       [anchoCompleto]="etiquetasCompletas()"
-      [class]="etiquetasCompletas() ? '[&_[data-slot=tabs-trigger]]:px-2!' : ''"
+      [compacto]="detalleCompleto()"
+      [class]="
+        detalleCompleto()
+          ? '[&_[data-slot=tabs-list]]:[grid-auto-columns:minmax(max-content,1fr)]! [&_[data-slot=tabs-trigger]]:px-2!'
+          : etiquetasCompletas() ? '[&_[data-slot=tabs-trigger]]:px-2!' : ''
+      "
       [value]="seleccion().granularidad"
       [options]="opciones()"
       [ariaLabel]="i18n.t('periodSelector.granularity')"
@@ -19,8 +24,39 @@
     />
     @switch (seleccion().granularidad) { @case ('dia') {
     <ng-container [ngTemplateOutlet]="unaFecha" />
-    } @case ('semana') {
+    } @case ('semana') { @if (detalleCompleto()) {
+    <div class="grid min-w-0 grid-cols-2 gap-3">
+      <label class="grid gap-1.5 text-xs font-semibold text-muted-foreground">
+        {{ i18n.t('periodSelector.month') }}
+        <fin-select
+          class="min-w-0"
+          data-slot="selector-periodo-mes-semana"
+          [options]="opcionesDeMes()"
+          [ariaLabel]="i18n.t('periodSelector.month')"
+          [ngModel]="mesDeSemanas().slice(5)"
+          (ngModelChange)="explorarMesDeSemana($event)"
+        />
+      </label>
+      <ng-container [ngTemplateOutlet]="selectorAnio" />
+    </div>
+    <div class="grid grid-cols-2 gap-2" data-slot="selector-periodo-semanas">
+      @for (opcion of opcionesDeSemana(); track opcion.seleccion.desde) {
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        class="h-auto min-w-0 flex-col items-start gap-0.5 whitespace-normal rounded-lg px-2 py-1.5 text-left aria-pressed:border-primary aria-pressed:bg-accent"
+        [attr.aria-pressed]="seleccion().desde === opcion.seleccion.desde"
+        (click)="elegirSemana(opcion.seleccion)"
+      >
+        <span class="block text-sm font-semibold">{{ opcion.etiqueta }}</span>
+        <span class="block text-xs text-muted-foreground">{{ opcion.rango }}</span>
+      </button>
+      }
+    </div>
+    } @else {
     <ng-container [ngTemplateOutlet]="unaFecha" />
+    }
     <p class="text-center text-sm text-muted-foreground" data-slot="selector-periodo-resumen">
       {{ resumenDeSemana() }}
     </p>
@@ -42,7 +78,9 @@
       >
         <fin-icon name="previous" />
       </button>
+      @if (detalleCompleto()) { <ng-container [ngTemplateOutlet]="selectorAnio" /> } @else {
       <span class="text-base font-semibold" data-slot="selector-periodo-anio">{{ anioActual() }}</span>
+      }
       <button
         type="button"
         data-slot="selector-periodo-anio-siguiente"
@@ -67,18 +105,39 @@
       </button>
       }
     </div>
-    } } } @if (conBotonListo()) {
-    <button
-      hlmBtn
-      type="button"
-      data-slot="selector-periodo-listo"
-      class="h-11 w-full rounded-lg"
-      (click)="abierto.set(false)"
-    >
-      {{ i18n.t('periodSelector.apply') }}
-    </button>
-    }
+    } } }
+    <div class="flex flex-wrap gap-2">
+      @if (detalleCompleto()) {
+      <button hlmBtn type="button" variant="outline" class="h-11 flex-1" (click)="elegirHoy()">
+        {{ i18n.t('calendar.nav.today') }}
+      </button>
+      } @if (conBotonListo()) {
+      <button
+        hlmBtn
+        type="button"
+        data-slot="selector-periodo-listo"
+        class="h-11 flex-1 rounded-lg"
+        (click)="abierto.set(false)"
+      >
+        {{ i18n.t('periodSelector.apply') }}
+      </button>
+      }
+    </div>
   </div>
+</ng-template>
+
+<ng-template #selectorAnio>
+  <label class="grid min-w-0 flex-1 gap-1.5 text-xs font-semibold text-muted-foreground">
+    {{ i18n.t('periodSelector.year') }}
+    <fin-select
+      class="min-w-0"
+      data-slot="selector-periodo-elegir-anio"
+      [options]="opcionesDeAnio()"
+      [ariaLabel]="i18n.t('periodSelector.year')"
+      [ngModel]="anioExplorado()"
+      (ngModelChange)="elegirAnio($event)"
+    />
+  </label>
 </ng-template>
 
 <ng-template #unaFecha>
@@ -118,7 +177,11 @@
   <ng-container [ngTemplateOutlet]="panel" />
 </fin-hoja>
 } @else {
-<hlm-popover [state]="abierto() ? 'open' : 'closed'" (stateChanged)="abierto.set($event === 'open')">
+<hlm-popover
+  [align]="detalleCompleto() ? 'end' : 'center'"
+  [state]="abierto() ? 'open' : 'closed'"
+  (stateChanged)="abierto.set($event === 'open')"
+>
   <button
     hlmPopoverTrigger
     type="button"
@@ -134,7 +197,11 @@
     *hlmPopoverPortal="let ctx"
     hlmPopoverContent
     class="p-4"
-    [class]="etiquetasCompletas() ? 'w-[min(26rem,calc(100vw-1.5rem))]' : 'w-[min(22rem,calc(100vw-1.5rem))]'"
+    [class]="
+      detalleCompleto()
+        ? 'w-[min(29rem,calc(100vw-1.5rem))]'
+        : etiquetasCompletas() ? 'w-[min(26rem,calc(100vw-1.5rem))]' : 'w-[min(22rem,calc(100vw-1.5rem))]'
+    "
   >
     <ng-container [ngTemplateOutlet]="panel" />
   </div>

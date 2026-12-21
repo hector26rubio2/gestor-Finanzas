@@ -15,9 +15,10 @@
     <button
       hlmBtn
       variant="outline"
-      [size]="ultra()?'sm':'default'"
+      [size]="distribucionAmplia()?'sm':'default'"
       type="button"
-      [attr.aria-pressed]="vista()===opcion"
+      [attr.aria-pressed]="vistaActual()===opcion"
+      [disabled]="opcion === 'Mapa' && mapaDemasiadoGrande()"
       (click)="elegirVista(opcion)"
     >
       {{ opcion }}
@@ -26,7 +27,7 @@
   </div></ng-template
 >
 <ng-template #filtrosDeCarga>
-  @if (ultra()) {
+  @if (distribucionAmplia()) {
   <div class="filtros-compactos">
     <input
       hlmInput
@@ -66,7 +67,13 @@
   </div>
   } @else {
   <h2>Registros</h2>
-  <button hlmBtn variant="outline" [size]="ultra()?'sm':'default'" type="button" (click)="descargarValidacion()">
+  <button
+    hlmBtn
+    variant="outline"
+    [size]="distribucionAmplia()?'sm':'default'"
+    type="button"
+    (click)="descargarValidacion()"
+  >
     Descargar validación
   </button>
   <input
@@ -120,17 +127,17 @@
   <aside data-slot="carga-detalle-nodo">
     @if(nodo();as n){
     <h2>{{n.etiqueta}}</h2>
-    @if (ultra() && registroElegido(); as registro) {
+    @if (distribucionAmplia() && registroElegido(); as registro) {
     <p>
       {{registro.tipo || nombre(registro.coleccion)}} {{registro.datos.length ? '' : registro.monto}} ·
       {{estadoDeVista(registro.estado)}}
     </p>
-    } @if (ultra()) {
+    } @if (distribucionAmplia()) {
     <div class="bar" role="group" aria-label="Detalle del nodo">
       <button
         hlmBtn
         variant="outline"
-        [size]="ultra()?'sm':'default'"
+        [size]="distribucionAmplia()?'sm':'default'"
         type="button"
         [attr.aria-pressed]="detalleVista()==='resumen'"
         (click)="detalleVista.set('resumen')"
@@ -140,7 +147,7 @@
       <button
         hlmBtn
         variant="outline"
-        [size]="ultra()?'sm':'default'"
+        [size]="distribucionAmplia()?'sm':'default'"
         type="button"
         [attr.aria-pressed]="detalleVista()==='flujo'"
         (click)="detalleVista.set('flujo')"
@@ -150,7 +157,7 @@
       <button
         hlmBtn
         variant="outline"
-        [size]="ultra()?'sm':'default'"
+        [size]="distribucionAmplia()?'sm':'default'"
         type="button"
         [attr.aria-pressed]="detalleVista()==='movimientos'"
         (click)="detalleVista.set('movimientos')"
@@ -158,8 +165,8 @@
         Movimientos
       </button>
     </div>
-    } @if (!ultra() || detalleVista()==='resumen') { @let inversion = inversionElegida(); @let registro =
-    registroElegido(); @if (ultra() && registro && (registro.datos.length || registro.relaciones.length)) {
+    } @if (!distribucionAmplia() || detalleVista()==='resumen') { @let inversion = inversionElegida(); @let registro =
+    registroElegido(); @if (distribucionAmplia() && registro && (registro.datos.length || registro.relaciones.length)) {
     <dl class="metricas-del-nodo" aria-label="Información del registro">
       @for (dato of registro.datos; track dato.etiqueta) {
       <div>
@@ -174,7 +181,7 @@
       }
     </dl>
     <p class="aviso-del-nodo">Datos del archivo. Este registro no es un movimiento de dinero.</p>
-    } @else if (ultra() && prestamoElegido(); as prestamo) {
+    } @else if (distribucionAmplia() && prestamoElegido(); as prestamo) {
     <dl class="metricas-del-nodo" aria-label="Resumen del préstamo">
       <div>
         <dt>Capital declarado</dt>
@@ -217,7 +224,7 @@
       </div>
       }
     </dl>
-    } @else if (ultra() && inversion) {
+    } @else if (distribucionAmplia() && inversion) {
     <dl class="metricas-del-nodo" aria-label="Resumen de la inversi&oacute;n">
       @if (inversion.entidad) {
       <div>
@@ -241,11 +248,11 @@
       }
     </dl>
     <p class="aviso-del-nodo">Datos del archivo. El valor al corte no representa el saldo actual.</p>
-    } @else if (ultra() && n.saldoHoy===null && n.saldoDespues===null && !detalleCompleto().length) {
+    } @else if (distribucionAmplia() && n.saldoHoy===null && n.saldoDespues===null && !detalleCompleto().length) {
     <p class="aviso-del-nodo">
       Este nodo no tiene saldo ni movimientos propios en el lote. Consulta sus vínculos en Flujo del dinero.
     </p>
-    } @if(n.saldoHoy!==null||n.saldoDespues!==null){@if (ultra()) {
+    } @if(n.saldoHoy!==null||n.saldoDespues!==null){@if (distribucionAmplia()) {
     <dl class="metricas-del-nodo">
       <div>
         <dt>Saldo actual</dt>
@@ -270,7 +277,7 @@
     <strong>Saldo actual {{n.saldoHoy??'-'}} → {{n.saldoDespues??'-'}} {{n.moneda}}</strong>
     @if (n.moneda) {
     <p>Entradas {{n.entra}} {{n.moneda}} · Salidas {{n.sale}} {{n.moneda}}</p>
-    } } } @if (totalesDetalle().length) { @if (ultra()) {
+    } } } @if (totalesDetalle().length) { @if (distribucionAmplia()) {
     <details class="desglose-del-nodo">
       <summary>Importes de este registro <span>{{detalleCompleto().length}} movimientos</span></summary>
       <p>Importes del archivo, incluso si hay duplicados. No cambian por sí solos el saldo.</p>
@@ -302,9 +309,9 @@
       <p>{{t.clase}} · {{t.estado}} · {{t.cantidad}} · {{t.sentido}} <b class="importe">{{t.total}} {{t.moneda}}</b></p>
       }
     </details>
-    } } } @if (!ultra() || detalleVista()==='flujo') {
+    } } } @if (!distribucionAmplia() || detalleVista()==='flujo') {
     <h3>Relaciones</h3>
-    @if (ultra()) {
+    @if (distribucionAmplia()) {
     <ul class="flujo-previo">
       @for(e of enlaces();track $index){ @let relacionado=detalleRelacionado(e.desde,e.hacia);
       <li>
@@ -343,12 +350,12 @@
     } @else { @for(e of enlaces();track $index){<button
       hlmBtn
       variant="outline"
-      [size]="ultra()?'sm':'default'"
+      [size]="distribucionAmplia()?'sm':'default'"
       (click)="seleccionado.set(e.desde===n.ref?e.hacia:e.desde)"
     >
       {{etiquetas().get(e.desde) || e.desde}} → {{etiquetas().get(e.hacia) || e.hacia}} · {{e.tipo}} {{e.monto}}
       {{e.moneda}}</button
-    >} } } @if (ultra() && detalleVista()==='movimientos') {
+    >} } } @if (distribucionAmplia() && detalleVista()==='movimientos') {
     <ul class="movimientos-previos" aria-label="Movimientos del nodo">
       @for(m of movimientosDelPanel(); track $index) {
       <li>
@@ -389,13 +396,13 @@
     <button
       hlmBtn
       variant="outline"
-      [size]="ultra()?'sm':'default'"
+      [size]="distribucionAmplia()?'sm':'default'"
       type="button"
       (click)="limiteDetalle.set(limiteDetalle()+100)"
     >
       Ver más movimientos
     </button>
-    } } @if (!ultra()) {
+    } } @if (!distribucionAmplia()) {
     <h3>Movimientos</h3>
     @for(m of movimientos();track $index){
     <p>
@@ -407,7 +414,7 @@
     <button
       hlmBtn
       variant="outline"
-      [size]="ultra()?'sm':'default'"
+      [size]="distribucionAmplia()?'sm':'default'"
       type="button"
       (click)="limiteDetalle.set(limiteDetalle()+100)"
     >
@@ -427,8 +434,8 @@
         omite el campo cuando sea opcional.
       </p>
       <div class="preparacion-modos">
-        <div data-tour="carga-modo" class="bar" [class.modos-compactos]="ultra()">
-          @for(m of disponibles();track m.id){ @if (ultra()) {
+        <div data-tour="carga-modo" class="bar" [class.modos-compactos]="distribucionAmplia()">
+          @for(m of disponibles();track m.id){ @if (distribucionAmplia()) {
           <button
             hlmBtn
             size="sm"
@@ -446,7 +453,7 @@
           <button
             hlmBtn
             variant="outline"
-            [size]="ultra()?'sm':'default'"
+            [size]="distribucionAmplia()?'sm':'default'"
             [attr.aria-pressed]="modo===m.id"
             [disabled]="editando()!==null"
             (click)="modo=m.id"
@@ -457,7 +464,7 @@
           <p>Solicita acceso a una modalidad de carga.</p>
           }
         </div>
-        @if (ultra() && modo && tipos().length) {
+        @if (distribucionAmplia() && modo && tipos().length) {
         <div class="acciones-preparacion">
           @switch(modo){ @case('pegar'){
           <button hlmBtn size="sm" type="button" [disabled]="ocupado() || !texto.trim()" (click)="agregarEntrada()">
@@ -490,7 +497,7 @@
           </button>
           } } }
         </div>
-        } @if (ultra() && modo==='archivo' && tipos().length) {
+        } @if (distribucionAmplia() && modo==='archivo' && tipos().length) {
         <small class="formato-archivo"
           >{{formatoDeLote()==='json'?'JSON · hasta 10 MB':'CSV o TSV · hasta 10 MB'}}</small
         >
@@ -501,7 +508,7 @@
         }
       </div>
       <fieldset [disabled]="ocupado()">
-        @if(modo && tipos().length){ @if (ultra() && modo!=='manual') {
+        @if(modo && tipos().length){ @if (distribucionAmplia() && modo!=='manual') {
         <div class="formatos-del-lote" role="group" aria-label="Formato de los datos">
           @for(formato of formatosDeLote;track formato.id){
           <button
@@ -547,7 +554,7 @@
           Una tabla puede tener muchas filas, pero todas del mismo tipo. {{modo==='pegar'?'Copia de Excel o pega un CSV
           con encabezados.':'Sube un CSV o TSV con encabezados.'}}
         </p>
-        } } @if (ultra() && (modo==='manual' || formatoDeLote()==='tabla')) {
+        } } @if (distribucionAmplia() && (modo==='manual' || formatoDeLote()==='tabla')) {
         <div class="tipo-de-entrada">
           <label
             >{{modo==='manual'?'Tipo de registro':'Tipo de tabla'}}
@@ -560,7 +567,7 @@
             />
           </label>
         </div>
-        } @else if (!ultra()) {
+        } @else if (!distribucionAmplia()) {
         <label
           >{{modo==='manual'?'Tipo de registro':'Tipo de tabla · CSV o Excel'}}
           <select [disabled]="editando()!==null" [(ngModel)]="tipo" (ngModelChange)="fila={}">
@@ -583,7 +590,7 @@
               >{{nombre(k)}} {{requerido?'*':''}} @if(k==='purchaseRef'){<small
                 >Para intereses (CardInterest), seguros o comisiones (CardFee), indica la referencia de la compra
                 repartida del documento.</small
-              >} @if(c.enum||c.type==='boolean'){ @if (ultra()) {
+              >} @if(c.enum||c.type==='boolean'){ @if (distribucionAmplia()) {
               <fin-select
                 [name]="k"
                 [ariaLabel]="nombre(k)"
@@ -625,7 +632,7 @@
                   </div>
                 </hlm-autocomplete-content>
               </hlm-autocomplete>
-              } @else { @if (ultra()) {
+              } @else { @if (distribucionAmplia()) {
               <input
                 hlmInput
                 [type]="c.format==='date'?'date':'text'"
@@ -646,10 +653,10 @@
             </label>
             }
           </div>
-          @if (!ultra()) {
+          @if (!distribucionAmplia()) {
           <button
             hlmBtn
-            [size]="ultra()?'sm':'default'"
+            [size]="distribucionAmplia()?'sm':'default'"
             class="primary"
             [disabled]="!form.valid || !referenciasValidas()"
           >
@@ -658,14 +665,14 @@
           @if(editando()!==null){<button
             hlmBtn
             variant="outline"
-            [size]="ultra()?'sm':'default'"
+            [size]="distribucionAmplia()?'sm':'default'"
             type="button"
             (click)="cancelar()"
           >
             Cancelar edición</button
           >} }
         </form>
-        }@else{ @if (!ultra() || formatoDeLote()==='tabla') {
+        }@else{ @if (!distribucionAmplia() || formatoDeLote()==='tabla') {
         <p>
           El JSON v1 puede incluir todas las colecciones. Para tablas usa la primera fila como encabezado y la columna
           ref para relacionar registros.
@@ -682,29 +689,29 @@
           </div>
           <code>{{keys(campos()).join(';')}}</code>
         </details>
-        } @if(modo==='archivo'){ @if (!ultra()) {
+        } @if(modo==='archivo'){ @if (!distribucionAmplia()) {
         <label class="file"
           >Archivo JSON o CSV · máximo 10 MB<input #file type="file" accept=".json,.csv,.tsv" (change)="archivo(file)"
         /></label>
-        } }@else{ @if (ultra()) {
+        } }@else{ @if (distribucionAmplia()) {
         <textarea
           hlmTextarea
           rows="4"
           aria-label="Datos para pegar"
-          [placeholder]="ultra() ? (formatoDeLote()==='json'?'Pega el lote JSON completo':'Pega encabezados y filas de CSV o Excel') : 'Pega JSON, CSV o celdas de Excel'"
+          [placeholder]="distribucionAmplia() ? (formatoDeLote()==='json'?'Pega el lote JSON completo':'Pega encabezados y filas de CSV o Excel') : 'Pega JSON, CSV o celdas de Excel'"
           [(ngModel)]="texto"
         ></textarea>
         } @else {
         <textarea
           rows="6"
           aria-label="Datos para pegar"
-          [placeholder]="ultra() ? (formatoDeLote()==='json'?'Pega el lote JSON completo':'Pega encabezados y filas de CSV o Excel') : 'Pega JSON, CSV o celdas de Excel'"
+          [placeholder]="distribucionAmplia() ? (formatoDeLote()==='json'?'Pega el lote JSON completo':'Pega encabezados y filas de CSV o Excel') : 'Pega JSON, CSV o celdas de Excel'"
           [(ngModel)]="texto"
         ></textarea>
-        } @if (!ultra()) {
+        } @if (!distribucionAmplia()) {
         <button
           hlmBtn
-          [size]="ultra()?'sm':'default'"
+          [size]="distribucionAmplia()?'sm':'default'"
           class="primary"
           [disabled]="!texto.trim()"
           (click)="agregarEntrada()"
@@ -721,7 +728,7 @@
         } } }
       </fieldset>
     </div>
-    @if (ultra()) {
+    @if (distribucionAmplia()) {
     <footer class="pie-preparacion" aria-label="Acciones del borrador">
       @if (mensaje()) {
       <p class="aviso-preparacion" role="alert">{{mensaje()}}</p>
@@ -764,7 +771,7 @@
       </details>
       }
       <div class="revision-de-lote">
-        <p id="estado-importacion-ultra">{{estadoImportacion()}}</p>
+        <p id="estado-importacion-ultra" role="status">{{estadoImportacion()}}</p>
         @if (preview() && lotes().length && !plan() && mensaje() && editando()===null) {
         <button hlmBtn variant="outline" size="sm" type="button" [disabled]="ocupado()" (click)="enviar(true)">
           Reintentar vista previa
@@ -787,17 +794,22 @@
   <aside
     data-tour="carga-fin"
     class="resumen-carga"
-    [attr.tabindex]="ultra() ? 0 : null"
-    [attr.aria-label]="ultra() ? 'Resumen de previsualización' : null"
+    [attr.tabindex]="distribucionAmplia() ? 0 : null"
+    [attr.aria-label]="distribucionAmplia() ? 'Resumen de previsualización' : null"
   >
     <div class="cabecera-previa">
-      <h2>{{ ultra() ? 'Resumen de previsualización' : 'Resumen de carga' }}</h2>
-      @if (ultra() && preview() && plan()) {
+      <h2>{{ distribucionAmplia() ? 'Resumen de previsualización' : 'Resumen de carga' }}</h2>
+      @if (distribucionAmplia() && preview() && plan()) {
       <ng-container [ngTemplateOutlet]="vistasDeCarga" />
       }
     </div>
-    @if (ultra() && preview() && plan()) {
+    @if (distribucionAmplia() && preview() && plan()) {
     <p class="estado-borrador">Aún no se guardó</p>
+    @if (mapaDemasiadoGrande()) {
+    <p class="estado-borrador">
+      Este lote es demasiado grande para el mapa completo. Puedes revisar todos los registros en la tabla paginada.
+    </p>
+    }
     <div class="totales-previa">
       @for(t of entries(plan()!.totales);track t[0]){<strong>{{nombre(t[0])}} · {{t[1]}}</strong>}
     </div>
@@ -818,13 +830,13 @@
       <summary>Registros y filtros</summary>
       <ng-container [ngTemplateOutlet]="filtrosDeCarga" />
     </details>
-    @if (vista()==='Mapa') {
+    @if (vistaActual()==='Mapa') {
     <div class="bar leyenda-previa" role="group" aria-label="Tipos de nodo">
       @for (tipo of leyendaMapa(); track tipo.clave) {
       <button
         hlmBtn
         variant="outline"
-        [size]="ultra()?'sm':'default'"
+        [size]="distribucionAmplia()?'sm':'default'"
         type="button"
         [attr.aria-pressed]="focoTipoMapa()===tipo.clave"
         (click)="focoTipoMapa.set(focoTipoMapa()===tipo.clave?'':tipo.clave)"
@@ -837,13 +849,19 @@
       Línea punteada: relación de referencia, no un movimiento de dinero. La institución escrita como texto no crea un
       vínculo en la cuenta.
     </p>
-    } } @if (!ultra()) {
+    } } @if (!distribucionAmplia()) {
     <strong>{{lotes().length}} lotes agregados</strong>
     <p>Solo se guardarán los lotes agregados. El borrador se pierde al salir.</p>
     @if(puedeEditar()){
     <div class="list">
       @for(l of lotes();track l;let i=$index){ @if(l.modo==='manual'){
-      <button hlmBtn variant="outline" [size]="ultra()?'sm':'default'" [disabled]="ocupado()" (click)="editar(i)">
+      <button
+        hlmBtn
+        variant="outline"
+        [size]="distribucionAmplia()?'sm':'default'"
+        [disabled]="ocupado()"
+        (click)="editar(i)"
+      >
         Editar lote {{i+1}} · {{nombre(keys(l.datos)[1])}}
       </button>
       } }
@@ -853,25 +871,37 @@
       <button
         hlmBtn
         variant="outline"
-        [size]="ultra()?'sm':'default'"
+        [size]="distribucionAmplia()?'sm':'default'"
         [disabled]="ocupado()"
         (click)="actualizar(lotes().slice(0,-1))"
       >
         Quitar último</button
-      ><button hlmBtn variant="outline" [size]="ultra()?'sm':'default'" [disabled]="ocupado()" (click)="limpiar()">
+      ><button
+        hlmBtn
+        variant="outline"
+        [size]="distribucionAmplia()?'sm':'default'"
+        [disabled]="ocupado()"
+        (click)="limpiar()"
+      >
         Vaciar
       </button>
     </div>
-    @if(preview()){ @if (!ultra() || (!plan() && mensaje())) {
-    <button hlmBtn [size]="ultra()?'sm':'default'" class="primary" [disabled]="ocupado()" (click)="enviar(true)">
-      {{ultra() ? 'Reintentar previsualización' : 'Previsualizar'}}
+    @if(preview()){ @if (!distribucionAmplia() || (!plan() && mensaje())) {
+    <button
+      hlmBtn
+      [size]="distribucionAmplia()?'sm':'default'"
+      class="primary"
+      [disabled]="ocupado()"
+      (click)="enviar(true)"
+    >
+      {{distribucionAmplia() ? 'Reintentar previsualización' : 'Previsualizar'}}
     </button>
     } }@else{
     <p>La importación se validará al confirmar. Tu perfil no permite previsualizarla.</p>
     } @if (!loteYaGuardadoSinCambios()) {
     <button
       hlmBtn
-      [size]="ultra()?'sm':'default'"
+      [size]="distribucionAmplia()?'sm':'default'"
       class="primary"
       [disabled]="ocupado()||(preview()&&!planConfirmable())"
       (click)="enviar(false)"
@@ -879,17 +909,23 @@
       Confirmar importación
     </button>
     } } @if(ocupado()){
-    <p role="status">Procesando…</p>
+    <p role="status">{{aplicando() ? estadoImportacion() : "Procesando el lote."}}</p>
     } @if(mensaje()){
     <p role="alert">{{mensaje()}}</p>
     } @if(resultado()){
     <h3>Último comprobante de esta sesión</h3>
     <strong role="status">{{resultado()}}</strong>
-    <button hlmBtn variant="outline" [size]="ultra()?'sm':'default'" type="button" (click)="descargarRecibo()">
+    <button
+      hlmBtn
+      variant="outline"
+      [size]="distribucionAmplia()?'sm':'default'"
+      type="button"
+      (click)="descargarRecibo()"
+    >
       Descargar comprobante</button
     >} }
   </aside>
-  @if (ultra()) {
+  @if (distribucionAmplia()) {
   <section #panelDetalle class="detalle-previa-ultra" aria-label="Detalle de la previsualización">
     @if (preview() && plan() && nodo()) {
     <ng-container [ngTemplateOutlet]="detalleDeCarga" />
@@ -914,7 +950,7 @@
   </section>
   }
   <div class="previsualizacion-carga" data-slot="carga-previsualizacion">
-    @if (ultra() && (!preview() || !plan())) {
+    @if (distribucionAmplia() && (!preview() || !plan())) {
     <section class="estado-previsualizacion">
       <h2>Previsualización</h2>
       @if (!preview()) {
@@ -927,7 +963,7 @@
       <p>Agrega un lote para revisar sus registros antes de confirmar.</p>
       }
     </section>
-    } @if(preview() && plan();as p){ @if (!ultra()) {
+    } @if(preview() && plan();as p){ @if (!distribucionAmplia()) {
     <section class="full">
       <h2>Previsualización · Aún no se guardó</h2>
       <div class="bar">@for(t of entries(p.totales);track t[0]){<strong>{{nombre(t[0])}} · {{t[1]}}</strong>}</div>
@@ -947,11 +983,11 @@
     }
     <section
       class="vista-previa-activa"
-      [class.vista-listado]="ultra() && vista()==='Tabla'"
-      [class.vista-comparaciones]="ultra() && vista()==='Gráfica'"
+      [class.vista-listado]="distribucionAmplia() && vistaActual()==='Tabla'"
+      [class.vista-comparaciones]="distribucionAmplia() && vistaActual()==='Gráfica'"
     >
-      @if (!ultra()) { <ng-container [ngTemplateOutlet]="filtrosDeCarga" /> } @if (!ultra()) {
-      <ng-container [ngTemplateOutlet]="vistasDeCarga" /> } @if (vista()==='Tabla') { @if (ultra()) {
+      @if (!distribucionAmplia()) { <ng-container [ngTemplateOutlet]="filtrosDeCarga" /> } @if (!distribucionAmplia()) {
+      <ng-container [ngTemplateOutlet]="vistasDeCarga" /> } @if (vistaActual()==='Tabla') { @if (distribucionAmplia()) {
       <div class="barra-visual-previa">
         <h2>Registros y relaciones <small>{{registros().length}} registros</small></h2>
         @if (paginasTabla()>1) {
@@ -1014,7 +1050,7 @@
                 <button
                   hlmBtn
                   variant="outline"
-                  [size]="ultra()?'sm':'default'"
+                  [size]="distribucionAmplia()?'sm':'default'"
                   type="button"
                   class="registro-relacion"
                   [attr.aria-pressed]="seleccionado()===r.ref"
@@ -1072,7 +1108,7 @@
                 <button
                   hlmBtn
                   variant="outline"
-                  [size]="ultra()?'sm':'default'"
+                  [size]="distribucionAmplia()?'sm':'default'"
                   type="button"
                   [attr.aria-pressed]="seleccionado()===r.ref"
                   (click)="seleccionarDetalle(r.ref)"
@@ -1087,7 +1123,7 @@
           </tbody>
         </table>
       </div>
-      } @if(!ultra() && movimientos().length){
+      } @if(!distribucionAmplia() && movimientos().length){
       <div class="tabla-carga" tabindex="0" role="region" aria-label="Detalle financiero">
         <table>
           <caption>
@@ -1117,7 +1153,7 @@
           </tbody>
         </table>
       </div>
-      } } @else { @if(vista()==='Mapa') { @if (ultra()) {
+      } } @else { @if(vistaActual()==='Mapa') { @if (distribucionAmplia()) {
       <fin-mapa-de-carga
         [grafo]="grafoVisible()"
         [referencias]="referenciasVisibles()"
@@ -1138,7 +1174,7 @@
           <button
             hlmBtn
             variant="outline"
-            [size]="ultra()?'sm':'default'"
+            [size]="distribucionAmplia()?'sm':'default'"
             type="button"
             (click)="seleccionado.set(e.desde)"
           >
@@ -1150,7 +1186,7 @@
           <button
             hlmBtn
             variant="outline"
-            [size]="ultra()?'sm':'default'"
+            [size]="distribucionAmplia()?'sm':'default'"
             type="button"
             (click)="seleccionado.set(e.hacia)"
           >
@@ -1163,7 +1199,7 @@
       </div>
       } @else {
       <p>Selecciona una cuenta, tarjeta, categoría o persona para ver sus relaciones.</p>
-      } } @else { @if (ultra()) {
+      } } @else { @if (distribucionAmplia()) {
       <figure class="grafica-previa" aria-labelledby="titulo-comparacion-previa">
         <div class="barra-visual-previa">
           <figcaption id="titulo-comparacion-previa">Comparación por moneda</figcaption>
@@ -1221,7 +1257,7 @@
             <button
               hlmBtn
               variant="outline"
-              [size]="ultra()?'sm':'default'"
+              [size]="distribucionAmplia()?'sm':'default'"
               type="button"
               class="encabezado-serie"
               [attr.aria-pressed]="seleccionado()===serie.nodo.ref"
@@ -1276,7 +1312,7 @@
           <button
             hlmBtn
             variant="outline"
-            [size]="ultra()?'sm':'default'"
+            [size]="distribucionAmplia()?'sm':'default'"
             type="button"
             [attr.aria-pressed]="metrica()==='componentes'"
             (click)="metrica.set('componentes')"
@@ -1286,7 +1322,7 @@
           <button
             hlmBtn
             variant="outline"
-            [size]="ultra()?'sm':'default'"
+            [size]="distribucionAmplia()?'sm':'default'"
             type="button"
             [attr.aria-pressed]="metrica()==='deudas'"
             (click)="metrica.set('deudas')"
@@ -1296,7 +1332,7 @@
           <button
             hlmBtn
             variant="outline"
-            [size]="ultra()?'sm':'default'"
+            [size]="distribucionAmplia()?'sm':'default'"
             type="button"
             [attr.aria-pressed]="metrica()==='saldo'"
             (click)="metrica.set('saldo')"
@@ -1306,7 +1342,7 @@
           <button
             hlmBtn
             variant="outline"
-            [size]="ultra()?'sm':'default'"
+            [size]="distribucionAmplia()?'sm':'default'"
             type="button"
             [attr.aria-pressed]="metrica()==='flujo'"
             (click)="metrica.set('flujo')"
@@ -1334,7 +1370,7 @@
         <button
           hlmBtn
           variant="outline"
-          [size]="ultra()?'sm':'default'"
+          [size]="distribucionAmplia()?'sm':'default'"
           type="button"
           [attr.aria-pressed]="seleccionado()===serie.nodo.ref"
           (click)="seleccionarDetalle(serie.nodo.ref)"
@@ -1350,7 +1386,7 @@
         <p>No hay cuentas ni tarjetas en esta página.</p>
         } }
       </figure>
-      } } @if (!ultra()) {
+      } } @if (!distribucionAmplia()) {
       <div class="list">
         @for (grupo of familias(); track grupo.coleccion) {
         <h3>{{nombre(grupo.coleccion)}} · {{grupo.filas.length}}</h3>
@@ -1358,7 +1394,7 @@
         <button
           hlmBtn
           variant="outline"
-          [size]="ultra()?'sm':'default'"
+          [size]="distribucionAmplia()?'sm':'default'"
           [attr.aria-pressed]="seleccionado()===r.ref"
           (click)="seleccionarDetalle(r.ref)"
         >
@@ -1366,14 +1402,14 @@
         </button>
         } }
       </div>
-      } } @if(!registros().length && !ultra()){
+      } } @if(!registros().length && !distribucionAmplia()){
       <p role="status">No hay registros con estos filtros.</p>
-      } @if (!ultra()) {
+      } @if (!distribucionAmplia()) {
       <div class="bar">
         <button
           hlmBtn
           variant="outline"
-          [size]="ultra()?'sm':'default'"
+          [size]="distribucionAmplia()?'sm':'default'"
           [disabled]="!pagina()"
           (click)="pagina.set(pagina()-1)"
         >
@@ -1383,7 +1419,7 @@
         <button
           hlmBtn
           variant="outline"
-          [size]="ultra()?'sm':'default'"
+          [size]="distribucionAmplia()?'sm':'default'"
           [disabled]="(pagina()+1)*100>=registros().length"
           (click)="pagina.set(pagina()+1)"
         >
@@ -1392,7 +1428,7 @@
       </div>
       }
     </section>
-    @if (!ultra()) { <ng-container [ngTemplateOutlet]="detalleDeCarga" /> } }
+    @if (!distribucionAmplia()) { <ng-container [ngTemplateOutlet]="detalleDeCarga" /> } }
   </div>
 </div>
 } @else {

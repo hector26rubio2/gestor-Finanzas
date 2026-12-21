@@ -1,10 +1,12 @@
 <div
-  class="grid h-full min-h-0 grid-cols-[14.5rem_minmax(0,1fr)] gap-5"
+  class="grid h-full min-h-0 min-w-0 grid-cols-[14.5rem_minmax(0,1fr)] gap-5"
   [style.grid-template-columns]="mostrarFiltros() ? '14.5rem minmax(0,1fr)' : 'minmax(0,1fr)'"
   data-slot="zonas-de-movimientos"
 >
   <aside
-    class="relative max-h-full self-start overflow-y-auto rounded-card bg-card p-4 shadow-card ultra:[scrollbar-width:none] ultra:[&::-webkit-scrollbar]:hidden"
+    class="relative min-w-0 max-h-full self-start overflow-y-auto rounded-card bg-card p-4 shadow-card ultra:[scrollbar-width:none] ultra:[&::-webkit-scrollbar]:hidden"
+    [class.overflow-x-hidden]="adaptado()"
+    [class.no-scrollbar]="adaptado()"
     data-slot="zona-filtros"
     id="movimientos-filtros-panel"
     [hidden]="!mostrarFiltros()"
@@ -56,6 +58,7 @@
         <div class="flex min-w-0 flex-wrap items-center gap-2" data-slot="movimientos-periodo-resumen">
           <fin-selector-periodo
             [etiquetasCompletas]="true"
+            [detalleCompleto]="true"
             [conFlechas]="true"
             [sinPeriodo]="f.sinPeriodo()"
             [seleccion]="f.seleccion()"
@@ -94,6 +97,7 @@
         aria-controls="movimientos-filtros-panel"
         [attr.aria-expanded]="mostrarFiltros()"
         (click)="mostrarFiltros.set(!mostrarFiltros())"
+        data-slot="alternar-filtros-escritorio"
       >
         {{ f.i18n.t('movements.filters.title') }} ({{ f.filtrosActivos() }})
         <fin-icon [name]="mostrarFiltros() ? 'chevronUp' : 'chevronDown'" />
@@ -101,77 +105,97 @@
     </div>
     <app-movimientos-flujo-de-cuentas />
     @if (f.kpisDesplegados()) {
-    <div data-tour="movimientos-kpis" data-slot="indicadores-escritorio" class="grid grid-cols-4 gap-4">
-      <fin-indicador
-        [etiqueta]="f.i18n.t('movements.kpi.income.label')"
-        icono="trendUp"
-        tono="exito"
-        [valor]="f.dinero(f.ingresosMostrados())"
-        [pista]="f.i18n.t(f.hintDe('income'))"
-        [serie]="f.incomeSeries()"
-        [variacion]="f.variacion(f.incomeSeries())"
-        [comparacion]="f.incomeSeries().length > 1 ? f.historiaEtiqueta() : ''"
-      />
-      <fin-indicador
-        [etiqueta]="f.i18n.t('movements.kpi.expense.label')"
-        icono="trendDown"
-        tono="peligro"
-        [valor]="f.dinero(f.gastosMostrados())"
-        [pista]="f.i18n.t(f.hintDe('expense'))"
-        [serie]="f.expenseSeries()"
-        [variacion]="f.variacion(f.expenseSeries())"
-        [comparacion]="f.expenseSeries().length > 1 ? f.historiaEtiqueta() : ''"
-        [subirEsBueno]="false"
-      />
-      <fin-indicador
-        [etiqueta]="f.i18n.t('movements.kpi.savings.label')"
-        icono="savings"
-        [valor]="f.tasaDeAhorroMostrada()"
-        [pista]="f.i18n.t(f.hintDe('savings'))"
-      />
-      <fin-indicador
-        [etiqueta]="f.i18n.t('movements.kpi.records.label')"
-        icono="movements"
-        [valor]="f.numero(f.registrosMostrados())"
-        [pista]="f.i18n.t(f.hintDe('records'))"
-        [serie]="f.recordsSeries()"
-        [variacion]="f.variacion(f.recordsSeries())"
-        [comparacion]="f.recordsSeries().length > 1 ? f.historiaEtiqueta() : ''"
-      />
-      <fin-indicador
-        [etiqueta]="f.i18n.t('movements.kpi.recurring.label')"
-        icono="calendar"
-        tono="aviso"
-        [valor]="f.recurringExpenses().toString()"
-        [pista]="f.i18n.t(f.hintDe('recurring'))"
-        [serie]="f.recurringSeries()"
-        [variacion]="f.variacion(f.recurringSeries())"
-        [comparacion]="f.recurringSeries().length > 1 ? f.historiaEtiqueta() : ''"
-        [subirEsBueno]="false"
-      />
-      @let debt = f.longestDebt();
-      <fin-indicador
-        [etiqueta]="f.i18n.t('movements.kpi.installments.label')"
-        icono="clock"
-        tono="peligro"
-        [valor]="debt ? f.i18n.t('movements.kpi.installments.value', { count: debt.remaining }) : f.i18n.t('movements.kpi.none')"
-        [pista]="debt ? f.i18n.t(f.hintDe('installments'), { name: debt.description, total: debt.total }) : f.i18n.t('movements.kpi.installments.empty')"
-        [serie]="f.installmentsSeries()"
-        [variacion]="f.variacion(f.installmentsSeries())"
-        [comparacion]="f.installmentsSeries().length > 1 ? f.historiaEtiqueta() : ''"
-        [subirEsBueno]="false"
-      />
-      @let top = f.topCategory();
-      <fin-indicador
-        [etiqueta]="f.i18n.t('movements.kpi.topCategory.label')"
-        icono="trendDown"
-        tono="peligro"
-        [valor]="top ? top.category : f.i18n.t('movements.kpi.none')"
-        [pista]="top ? f.i18n.t(f.hintDe('topCategory'), { amount: f.dinero(top.amount) }) : f.i18n.t('movements.kpi.topCategory.empty')"
-      />
+    <div #rielIndicadores data-tour="movimientos-kpis" data-slot="indicadores-escritorio" class="min-w-0">
+      <fin-carrusel-paginas
+        [ariaLabel]="f.i18n.t('movements.panel.indicators')"
+        [porVista]="kpisPorVista()"
+        [flechasLaterales]="true"
+      >
+        <fin-indicador
+          finPagina
+          [compacto]="true"
+          [etiqueta]="f.i18n.t('movements.kpi.income.label')"
+          icono="trendUp"
+          tono="exito"
+          [valor]="f.dinero(f.ingresosMostrados())"
+          [pista]="f.i18n.t(f.hintDe('income'))"
+          [serie]="f.incomeSeries()"
+          [variacion]="f.variacion(f.incomeSeries())"
+          [comparacion]="f.incomeSeries().length > 1 ? f.historiaEtiqueta() : ''"
+        />
+        <fin-indicador
+          finPagina
+          [compacto]="true"
+          [etiqueta]="f.i18n.t('movements.kpi.expense.label')"
+          icono="trendDown"
+          tono="peligro"
+          [valor]="f.dinero(f.gastosMostrados())"
+          [pista]="f.i18n.t(f.hintDe('expense'))"
+          [serie]="f.expenseSeries()"
+          [variacion]="f.variacion(f.expenseSeries())"
+          [comparacion]="f.expenseSeries().length > 1 ? f.historiaEtiqueta() : ''"
+          [subirEsBueno]="false"
+        />
+        <fin-indicador
+          finPagina
+          [compacto]="true"
+          [etiqueta]="f.i18n.t('movements.kpi.savings.label')"
+          icono="savings"
+          [valor]="f.tasaDeAhorroMostrada()"
+          [pista]="f.i18n.t(f.hintDe('savings'))"
+        />
+        <fin-indicador
+          finPagina
+          [compacto]="true"
+          [etiqueta]="f.i18n.t('movements.kpi.records.label')"
+          icono="movements"
+          [valor]="f.numero(f.registrosMostrados())"
+          [pista]="f.i18n.t(f.hintDe('records'))"
+          [serie]="f.recordsSeries()"
+          [variacion]="f.variacion(f.recordsSeries())"
+          [comparacion]="f.recordsSeries().length > 1 ? f.historiaEtiqueta() : ''"
+        />
+        <fin-indicador
+          finPagina
+          [compacto]="true"
+          [etiqueta]="f.i18n.t('movements.kpi.recurring.label')"
+          icono="calendar"
+          tono="aviso"
+          [valor]="f.recurringExpenses().toString()"
+          [pista]="f.i18n.t(f.hintDe('recurring'))"
+          [serie]="f.recurringSeries()"
+          [variacion]="f.variacion(f.recurringSeries())"
+          [comparacion]="f.recurringSeries().length > 1 ? f.historiaEtiqueta() : ''"
+          [subirEsBueno]="false"
+        />
+        @let debt = f.longestDebt();
+        <fin-indicador
+          finPagina
+          [compacto]="true"
+          [etiqueta]="f.i18n.t('movements.kpi.installments.label')"
+          icono="clock"
+          tono="peligro"
+          [valor]="debt ? f.i18n.t('movements.kpi.installments.value', { count: debt.remaining }) : f.i18n.t('movements.kpi.none')"
+          [pista]="debt ? f.i18n.t(f.hintDe('installments'), { name: debt.description, total: debt.total }) : f.i18n.t('movements.kpi.installments.empty')"
+          [serie]="f.installmentsSeries()"
+          [variacion]="f.variacion(f.installmentsSeries())"
+          [comparacion]="f.installmentsSeries().length > 1 ? f.historiaEtiqueta() : ''"
+          [subirEsBueno]="false"
+        />
+        @let top = f.topCategory();
+        <fin-indicador
+          finPagina
+          [compacto]="true"
+          [etiqueta]="f.i18n.t('movements.kpi.topCategory.label')"
+          icono="trendDown"
+          tono="peligro"
+          [valor]="top ? top.category : f.i18n.t('movements.kpi.none')"
+          [pista]="top ? f.i18n.t(f.hintDe('topCategory'), { amount: f.dinero(top.amount) }) : f.i18n.t('movements.kpi.topCategory.empty')"
+        />
+      </fin-carrusel-paginas>
     </div>
     }
     <app-movimientos-compromisos />
-    <app-movimientos-tabla [conFiltros]="false" />
+    <app-movimientos-tabla [conFiltros]="false" [compactarEscritorio]="adaptado()" />
   </div>
 </div>

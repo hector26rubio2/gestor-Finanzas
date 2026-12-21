@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { IconComponent } from '@ui/icon';
 import { UiSelectOrCreateComponent } from '@ui/select-or-create';
 import { Component, computed, ElementRef, input, output, signal, viewChild, viewChildren } from '@angular/core';
@@ -30,7 +31,7 @@ const colores: Record<string, string> = {
 };
 @Component({
   selector: 'fin-mapa-de-carga',
-  imports: [HlmButton, IconComponent, UiSelectOrCreateComponent, FFlowModule, FZoomDirective],
+  imports: [HlmTooltip, HlmButton, IconComponent, UiSelectOrCreateComponent, FFlowModule, FZoomDirective],
   template: `
     @if (escena().nodos.length) {
       <div
@@ -86,6 +87,7 @@ const colores: Record<string, string> = {
           >
             <ng-container ngProjectAs="[fConnections]">
               @for (e of escena().enlaces; track $index) {
+                <!-- La arista SVG no expone su trazo como trigger: el título conserva el dato sin alterar el lienzo. -->
                 <f-connection
                   [fSourceId]="e.desde + '-sale'"
                   [fTargetId]="e.hacia + '-entra'"
@@ -151,6 +153,7 @@ const colores: Record<string, string> = {
                     hlmBtn
                     variant="outline"
                     type="button"
+                    hlmTooltip="Arrastra para mover el nodo"
                     [attr.data-ref-mapa]="n.ref"
                     [attr.aria-pressed]="seleccion() === n.ref"
                     (click)="elegir.emit(n.ref)"
@@ -159,7 +162,7 @@ const colores: Record<string, string> = {
                   >
                     <fin-icon [name]="iconoDe(n.tipo)" />{{ n.etiqueta }}
                   </button>
-                  <span class="agarre" aria-hidden="true" title="Arrastra para mover el nodo">⠿</span>
+                  <span class="agarre" aria-hidden="true" hlmTooltip="Arrastra para mover el nodo">⠿</span>
                 </div>
               }
             </ng-container>

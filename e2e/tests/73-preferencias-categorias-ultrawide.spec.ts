@@ -26,7 +26,9 @@ test('Categorías: paginación independiente, scroll interno y selector de color
 
   await expect(filas(gastos)).toHaveCount(6);
   await expect(filas(ingresos)).toHaveCount(6);
-  await expect(filas(gastos).first()).toContainText(longName);
+  const filaLarga = () => filas(gastos).filter({ hasText: longName });
+  await expect(filaLarga()).toHaveCount(1);
+  await expect(filaLarga()).toContainText(longName);
   const disposicion = await Promise.all([gastos.boundingBox(), ingresos.boundingBox()]);
   expect(disposicion[0]!.x + disposicion[0]!.width).toBeLessThan(disposicion[1]!.x);
   expect(disposicion[0]!.y).toBeCloseTo(disposicion[1]!.y, 1);
@@ -159,7 +161,7 @@ test('Categorías: paginación independiente, scroll interno y selector de color
   await color.fill('#345678');
   await formulario.locator('button[type=submit]').click();
   await expect(formulario).toBeHidden();
-  await expect(filas(gastos).first().locator('[style*=background]')).toHaveCSS('background-color', 'rgb(52, 86, 120)');
+  await expect(filaLarga().locator('[style*=background]')).toHaveCSS('background-color', 'rgb(52, 86, 120)');
 
   await page.getByRole('button', { name: 'Nueva categoría' }).click();
   await expect(formulario.getByLabel('Color', { exact: true })).toHaveCSS('cursor', 'pointer');

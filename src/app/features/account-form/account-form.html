@@ -140,7 +140,7 @@
           type="button"
           class="size-11 shrink-0 p-0"
           [attr.aria-label]="i18n.t('form.account.color.' + opcion.id)"
-          [attr.title]="i18n.t('form.account.color.' + opcion.id)"
+          [hlmTooltip]="i18n.t('form.account.color.' + opcion.id)"
           [attr.aria-pressed]="color() === opcion.valor"
           [class.ring-2]="color() === opcion.valor"
           [class.ring-ring]="color() === opcion.valor"

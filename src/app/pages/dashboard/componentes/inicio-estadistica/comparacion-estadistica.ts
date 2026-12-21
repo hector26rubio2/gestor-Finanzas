@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DashboardsApi, type TipoDeVista } from '@core/api';
 import { AppStore, clasificar } from '@core/state';
@@ -85,7 +85,7 @@ import { DashboardFachada } from '../../dashboard.fachada';
                     }
                   </p>
                   <p class="mt-2 text-xs text-muted-foreground">{{ t('movementsHint') }}</p>
-                  <ul class="mt-2 max-h-52 overflow-auto divide-y divide-border">
+                  <ul class="mt-2 divide-y divide-border" [class]="flujoNatural() ? '' : 'max-h-52 overflow-auto'">
                     @for (m of movimientos(); track m.id) {
                       <li class="flex items-center justify-between gap-2 py-1 text-sm">
                         @if (f.permite(f.P.dashboard.detalle.ver)) {
@@ -121,6 +121,7 @@ export class ComparacionEstadisticaComponent {
   private readonly tema = inject(ChartThemeService);
   protected readonly abs = Math.abs;
   protected readonly abierto = signal(false);
+  readonly flujoNatural = input(false);
   readonly expandido = output<boolean>();
   protected alternar(): void {
     this.abierto.update((v) => !v);

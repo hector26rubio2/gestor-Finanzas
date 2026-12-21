@@ -31,7 +31,7 @@ import { AdminFachada } from '../../admin.fachada';
         @if (!movil() && !ultrawide()) {
           <app-admin-overview />
         }
-        <app-admin-summary-tab [ultrawide]="ultrawide()" />
+        <app-admin-summary-tab [ultrawide]="ultrawide()" [compacto]="compacto()" />
       }
       @case ('roles') {
         <app-admin-roles-tab />
@@ -55,4 +55,5 @@ export class SeccionDeAdminComponent {
   protected readonly fachada = inject(AdminFachada);
   readonly movil = input(false);
   readonly ultrawide = input(false);
+  readonly compacto = input(false);
 }

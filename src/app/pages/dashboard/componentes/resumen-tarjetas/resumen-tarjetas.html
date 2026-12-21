@@ -1,4 +1,9 @@
-<section hlmCard class="min-w-0 content-start gap-3 p-4" data-slot="tarjetas-por-pagar">
+<section
+  hlmCard
+  class="min-w-0 content-start"
+  [class]="compacta() ? 'tarjetas-compactas' : 'gap-3 p-4'"
+  data-slot="tarjetas-por-pagar"
+>
   <header class="flex flex-wrap items-center justify-between gap-2">
     <h2 class="text-sm font-semibold">{{ f.i18n.t('summary.cards.title') }}</h2>
     @if (tarjetas.puedeVerCuentas()) {
@@ -9,18 +14,26 @@
   </header>
   <fin-saldo-no-confirmado />
   @if (visibles().length) {
-  <ul class="grid gap-3">
+  <ul
+    class="grid"
+    [class]="compacta() ? 'tarjetas-listado' : 'gap-3'"
+    [attr.tabindex]="compacta() ? 0 : null"
+    [attr.aria-label]="compacta() ? f.i18n.t('summary.cards.title') : null"
+  >
     @for (fila of visibles(); track fila.cuenta.id) {
-    <li class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
+    <li
+      class="min-w-0"
+      [class]="compacta() ? 'tarjetas-fila' : 'flex flex-wrap items-baseline justify-between gap-x-3'"
+    >
       <div class="min-w-0">
-        <p class="truncate text-sm font-medium">{{ fila.cuenta.name }}</p>
+        <p class="text-sm font-medium" [class.truncate]="!compacta()">{{ fila.cuenta.name }}</p>
         <p class="text-xs text-muted-foreground">{{ tarjetas.vencimiento(fila) }}</p>
       </div>
       <b class="text-sm tabular-nums">{{ f.dinero(fila.deuda, fila.cuenta.currency) }}</b>
     </li>
     }
   </ul>
-  @if (ocultas() > 0) {
+  @if (!compacta() && ocultas() > 0) {
   <p class="text-xs text-muted-foreground">{{ f.i18n.t('summary.cards.more', { count: ocultas() }) }}</p>
   } } @else {
   <p class="text-sm text-muted-foreground">{{ f.i18n.t('summary.cards.empty') }}</p>

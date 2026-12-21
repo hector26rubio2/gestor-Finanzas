@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -76,6 +77,7 @@ function datosIniciales(cuenta: Account | null, tipoNuevo: AccountViewType): Dat
 @Component({
   selector: 'fin-account-form',
   imports: [
+    HlmTooltip,
     HlmButton,
     HlmCheckbox,
     HlmInput,

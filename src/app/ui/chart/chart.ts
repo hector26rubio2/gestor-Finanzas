@@ -118,10 +118,14 @@ export class ChartComponent implements OnDestroy {
       color: [...p.categorical],
       textStyle: { color: p.muted, fontFamily: this.familiaDeFuente() },
       tooltip: {
-        backgroundColor: p.surface,
-        borderColor: p.line,
-        textStyle: { color: p.text },
-        extraCssText: 'box-shadow: 0 18px 45px rgba(0,0,0,.16); border-radius: 12px;',
+        // ECharts sigue resolviendo el punto/eje. El contraste y la densidad coinciden
+        // con el tooltip Spartan de los elementos HTML de la interfaz.
+        backgroundColor: p.text,
+        borderWidth: 0,
+        borderRadius: 6,
+        padding: [6, 12],
+        textStyle: { color: p.surface, fontSize: 12 },
+        shadowBlur: 0,
         confine: true,
       },
       animationDuration: 520,

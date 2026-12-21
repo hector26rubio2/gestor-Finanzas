@@ -56,11 +56,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
                     <fin-icon [name]="instrumento(inversion).icono" class="[--icon-size:20px]" />
                   </span>
                   <span class="grid min-w-0">
-                    <strong
-                      class="whitespace-normal [overflow-wrap:anywhere] text-base"
-                      [attr.title]="inversion.name"
-                      >{{ inversion.name }}</strong
-                    >
+                    <strong class="whitespace-normal [overflow-wrap:anywhere] text-base">{{ inversion.name }}</strong>
                     <small class="whitespace-normal [overflow-wrap:anywhere] text-sm text-muted-foreground">{{
                       inversion.type
                     }}</small>

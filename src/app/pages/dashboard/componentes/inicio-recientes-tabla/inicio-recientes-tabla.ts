@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -10,11 +11,18 @@ import { DashboardFachada } from '../../dashboard.fachada';
 
 @Component({
   selector: 'fin-inicio-recientes-tabla',
-  imports: [CategoryIconComponent, ChipEstadoComponent, HlmButton, HlmCard, IconComponent, RouterLink],
+  imports: [HlmTooltip, CategoryIconComponent, ChipEstadoComponent, HlmButton, HlmCard, IconComponent, RouterLink],
   host: { class: 'block min-w-0', 'data-slot': 'recientes' },
+  styleUrl: './inicio-recientes-tabla.css',
   template: `
     @if (f.puedeVerRecientes()) {
-      <section hlmCard class="min-w-0 gap-3 p-5" data-slot="recientes-tarjeta">
+      <section
+        hlmCard
+        class="min-w-0 gap-3"
+        [class.p-5]="!compacta()"
+        [class.p-4]="compacta()"
+        data-slot="recientes-tarjeta"
+      >
         <header class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="flex items-center gap-2 text-base font-bold">
             <fin-icon name="list" class="[--icon-size:20px]" />{{ titulo() }}
@@ -34,8 +42,12 @@ import { DashboardFachada } from '../../dashboard.fachada';
         @if (!filas().length) {
           <p class="py-4 text-center text-sm text-muted-foreground">{{ f.i18n.t('summary.flow.empty') }}</p>
         } @else {
-          <div class="overflow-x-auto">
-            <table class="w-full min-w-[36rem] border-collapse text-sm" data-slot="tabla-reciente">
+          <div class="min-w-0" [class.overflow-x-auto]="!compacta()" [class.tabla-compacta]="compacta()">
+            <table
+              class="w-full border-collapse text-sm"
+              [class]="compacta() ? '' : 'min-w-[36rem]'"
+              data-slot="tabla-reciente"
+            >
               <caption class="sr-only">
                 {{
                   titulo()
@@ -67,12 +79,13 @@ import { DashboardFachada } from '../../dashboard.fachada';
                     <td class="max-w-0 w-full px-2 py-1.5">
                       <button
                         type="button"
-                        class="flex max-w-full min-w-0 items-center gap-2.5 rounded-lg text-start font-medium"
+                        class="flex max-w-full min-w-0 items-center gap-2.5 rounded-lg text-start font-medium focus-visible:outline-2 focus-visible:outline-ring"
+                        [hlmTooltip]="fila.category ? fila.description + ' · ' + fila.category : fila.description"
                         [disabled]="!f.puedeAbrirDetalle()"
                         (click)="f.abrirMovimiento(fila.id)"
                       >
                         <span
-                          class="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-primary"
+                          class="icono-de-movimiento grid size-8 shrink-0 place-items-center rounded-full bg-accent text-primary"
                           [style.background]="
                             fila.color ? 'color-mix(in srgb, ' + fila.color + ' 16%, var(--surface))' : null
                           "
@@ -80,12 +93,12 @@ import { DashboardFachada } from '../../dashboard.fachada';
                           ><fin-category-icon [icon]="fila.icon"
                         /></span>
                         <span class="grid min-w-0">
-                          <span class="truncate" [attr.title]="fila.description">{{ fila.description }}</span>
+                          <span class="truncate">{{ fila.description }}</span>
                           <span class="truncate text-xs font-normal text-muted-foreground">{{ fila.category }}</span>
                         </span>
                       </button>
                     </td>
-                    <td class="max-w-48 truncate px-2 py-1.5" [attr.title]="fila.account">{{ fila.account }}</td>
+                    <td class="max-w-48 truncate px-2 py-1.5" [hlmTooltip]="fila.account">{{ fila.account }}</td>
                     <td
                       class="px-2 py-1.5 text-end font-semibold whitespace-nowrap tabular-nums"
                       [class.text-success]="fila.tipo === 'ingreso'"
@@ -98,11 +111,19 @@ import { DashboardFachada } from '../../dashboard.fachada';
                       {{ fila.importe }}
                     </td>
                     <td class="px-2 py-1.5">
-                      <fin-chip-estado [tono]="fila.confirmado ? 'exito' : 'aviso'">{{
-                        fila.confirmado
-                          ? f.i18n.t('dashboard.detailModal.confirmed')
-                          : f.i18n.t('dashboard.detailModal.pending')
-                      }}</fin-chip-estado>
+                      <fin-chip-estado
+                        [class]="
+                          compacta()
+                            ? '[&_[data-slot=chip-estado]]:max-w-full [&_[data-slot=chip-estado]]:px-1.5 [&_[data-slot=chip-estado]]:whitespace-normal'
+                            : ''
+                        "
+                        [tono]="fila.confirmado ? 'exito' : 'aviso'"
+                        >{{
+                          fila.confirmado
+                            ? f.i18n.t('dashboard.detailModal.confirmed')
+                            : f.i18n.t('dashboard.detailModal.pending')
+                        }}</fin-chip-estado
+                      >
                     </td>
                   </tr>
                 }
@@ -118,6 +139,7 @@ export class InicioRecientesTablaComponent {
   protected readonly signoDeTono = signoDeTono;
   readonly f = inject(DashboardFachada);
   readonly cantidad = input(6);
+  readonly compacta = input(false);
   readonly filas = computed(() => this.f.recientes().slice(0, this.cantidad()));
   readonly titulo = computed(() => this.f.i18n.t('home.latest.title'));
 }

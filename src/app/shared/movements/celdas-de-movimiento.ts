@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { CategoryIconComponent } from '@ui/category-icon';
 
@@ -5,7 +6,7 @@ export type TipoDeCelda = 'ingreso' | 'gasto' | 'neutro';
 
 @Component({
   selector: 'fin-celda-descripcion',
-  imports: [CategoryIconComponent],
+  imports: [HlmTooltip, CategoryIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex min-w-0 items-center gap-2.5', 'data-slot': 'celda-descripcion' },
   template: `
@@ -16,9 +17,11 @@ export type TipoDeCelda = 'ingreso' | 'gasto' | 'neutro';
       ><fin-category-icon [icon]="icono()"
     /></span>
     <span class="grid min-w-0">
-      <span class="truncate font-medium text-foreground" [attr.title]="descripcion()">{{ descripcion() }}</span>
+      <span class="truncate font-medium text-foreground" data-slot="texto-de-movimiento" [hlmTooltip]="descripcion()">{{
+        descripcion()
+      }}</span>
       @if (categoria()) {
-        <span class="truncate text-xs text-muted-foreground" [attr.title]="categoria()">{{ categoria() }}</span>
+        <span class="truncate text-xs text-muted-foreground" [hlmTooltip]="categoria()">{{ categoria() }}</span>
       }
     </span>
   `,

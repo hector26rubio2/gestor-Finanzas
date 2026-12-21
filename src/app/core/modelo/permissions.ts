@@ -147,6 +147,8 @@ export const P = {
     miembros: { listar: 'organizacion.miembros.listar', crear: 'organizacion.miembros.crear' },
   },
   administracion: {
+    plataforma: { acceder: 'administracion.plataforma.acceder' },
+    organizacion: { gestionar: 'administracion.organizacion.gestionar' },
     ver: 'administracion.ver',
     usuarios: {
       listar: 'administracion.usuarios.listar',

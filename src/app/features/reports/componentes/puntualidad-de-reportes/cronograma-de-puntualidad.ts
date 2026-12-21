@@ -1,9 +1,11 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { I18nService } from '@core/i18n';
 import type { EventoDePuntualidad } from '../../dominio/matriz-puntualidad';
 
 @Component({
   selector: 'fin-cronograma-de-puntualidad',
+  imports: [HlmTooltip],
   host: { class: 'block min-w-0' },
   template: `
     @if (filas().length) {
@@ -18,7 +20,7 @@ import type { EventoDePuntualidad } from '../../dominio/matriz-puntualidad';
             @for (fila of filas(); track fila.id) {
               <div class="grid grid-cols-[9rem_1fr] items-center gap-3 border-b border-border p-1">
                 <div class="min-w-0">
-                  <strong class="block truncate" [title]="fila.grupo">{{ fila.grupo }}</strong>
+                  <strong class="block truncate" [hlmTooltip]="fila.grupo" tabindex="0">{{ fila.grupo }}</strong>
                   <span class="text-muted-foreground"
                     >{{ fila.esperado }}{{ fila.efectivo ? ' → ' + fila.efectivo : '' }}</span
                   >

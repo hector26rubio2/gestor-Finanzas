@@ -104,3 +104,74 @@ test('Apariencia Ultrawide apila ajustes y reserva un espacio contiguo al creado
     contentType: 'image/png',
   });
 });
+
+test('Crear tema en Escritorio renderiza controles, gráfica y ajuste de redondeado', async ({ page }) => {
+  const errores: string[] = [];
+  page.on('pageerror', (e) => errores.push(e.message));
+  page.on('console', (evento) => {
+    if (evento.type() === 'error' && /HlmSlider|Cannot read properties of undefined/.test(evento.text()))
+      errores.push(evento.text());
+  });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ir(page, 'settings?section=studio');
+  const estudio = page.locator('[data-slot="estudio-en-vivo"]');
+  await expect(estudio.locator('input[name="themeName"]')).toBeVisible();
+  await expect(estudio.locator('input[type="color"]')).toHaveCount(6);
+  await expect(estudio.locator('[data-slot="grafica-vista-previa-de-tema"] i')).toHaveCount(7);
+  const ubicacion = await page.locator('[data-slot="preferencias-vista-compacta"]').evaluate((el) => {
+    const nav = el.querySelector('[data-slot="columna-de-secciones"]')!.getBoundingClientRect();
+    const detalle = el.querySelector('[data-slot="columna-de-detalle"]')!.getBoundingClientRect();
+    return {
+      menu: nav.bottom,
+      altoMenu: nav.height,
+      contenido: detalle.top,
+      ancho: detalle.width,
+      anchoTotal: el.clientWidth,
+    };
+  });
+  expect(ubicacion.contenido).toBeGreaterThanOrEqual(ubicacion.menu);
+  expect(ubicacion.altoMenu).toBeLessThan(100);
+  expect(ubicacion.ancho).toBeGreaterThanOrEqual(ubicacion.anchoTotal - 2);
+  const paletas = page.locator('[data-slot="paletas-de-apariencia"]');
+  const bases = ['Azul profundo', 'Marfil cálido', 'Ciruela'];
+  for (const nombre of bases) {
+    const control = paletas.getByRole('button', { name: nombre, exact: true });
+    await expect(control).toBeVisible();
+  }
+  const posiciones = await paletas
+    .locator('button')
+    .evaluateAll((botones) => botones.slice(0, 3).map((b) => b.getBoundingClientRect().top));
+  expect(Math.max(...posiciones) - Math.min(...posiciones)).toBeLessThan(1);
+  expect(await estudio.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  const radio = estudio.getByRole('slider');
+  await expect(radio).toBeVisible();
+  await radio.focus();
+  await radio.press('Home');
+  await radio.press('ArrowRight');
+  await expect(radio).toHaveValue('1');
+  await expect(estudio.getByRole('img', { name: 'Vista previa del tema' })).toHaveCSS('--radius', '1px');
+  await expect(estudio.getByRole('button', { name: 'Guardar y aplicar' })).toBeVisible();
+  expect(errores).toEqual([]);
+});
+
+test('Apariencia a 1718 ocupa el alto útil sin barras internas', async ({ page }) => {
+  await page.setViewportSize({ width: 1718, height: 900 });
+  await ir(page, 'settings?section=appearance');
+  const panel = page.locator('[data-slot="preferencias-vista-compacta"]');
+  await expect(panel.locator('[data-slot="estudio-en-vivo"]')).toBeVisible();
+  const geometria = await panel.evaluate(async (el) => {
+    await document.fonts.ready;
+    const cuadro = (selector: string) => el.querySelector<HTMLElement>(selector)!;
+    const detalle = cuadro('[data-slot="columna-de-detalle"]');
+    const estudio = cuadro('[data-slot="estudio-en-vivo"]');
+    const izquierda = cuadro('[data-slot="apariencia-ajustes"]');
+    return {
+      huecoInferior: detalle.getBoundingClientRect().bottom - estudio.getBoundingClientRect().bottom,
+      descuadre: Math.abs(izquierda.getBoundingClientRect().bottom - estudio.getBoundingClientRect().bottom),
+      scrollEditor: estudio.scrollHeight - estudio.clientHeight,
+    };
+  });
+  expect(geometria.huecoInferior).toBeLessThanOrEqual(10);
+  expect(geometria.descuadre).toBeLessThanOrEqual(2);
+  expect(geometria.scrollEditor).toBeLessThanOrEqual(1);
+});

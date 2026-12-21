@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, inject, input, output } from '@angular/core';
 import type { Person } from '@core/state';
 import { AvatarInicialesComponent } from '@ui/avatar';
@@ -8,7 +9,7 @@ import { PeopleFachada } from '../../../people.fachada';
 
 @Component({
   selector: 'app-personas-tableta-lista',
-  imports: [AvatarInicialesComponent, ChipEstadoComponent, EmptyStateComponent, SegmentedComponent],
+  imports: [HlmTooltip, AvatarInicialesComponent, ChipEstadoComponent, EmptyStateComponent, SegmentedComponent],
   host: { class: 'grid min-w-0 gap-3', 'data-slot': 'lista-de-personas' },
   template: `
     <fin-segmented
@@ -37,7 +38,7 @@ import { PeopleFachada } from '../../../people.fachada';
               <span class="grid min-w-0">
                 <span
                   class="whitespace-normal [overflow-wrap:anywhere] text-base font-semibold"
-                  [attr.title]="persona.name"
+                  [hlmTooltip]="persona.name"
                   >{{ persona.name }}</span
                 >
                 <span class="whitespace-normal [overflow-wrap:anywhere] text-sm text-muted-foreground">{{

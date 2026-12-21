@@ -62,6 +62,30 @@ describe('Carga histórica', () => {
     expect(() => combinar([...filas, { purchaseApr: 28 }])).toThrow(/cards.*4.*purchaseApr/);
     expect(() => combinar([{ cashAdvanceApr: '28' }])).toThrow(/cashAdvanceApr/);
   });
+  it('abre en tabla un lote grande y mantiene el mapa para lotes normales', async () => {
+    const { c } = await montar([p.ver, p.manual, p.previsualizar]);
+    const registros = Array.from({ length: 1001 }, (_, i) => ({
+      ref: 'accounts:' + i,
+      etiqueta: 'Cuenta ' + i,
+      coleccion: 'accounts',
+      estado: 'nuevo',
+    }));
+    c.vista.set('Mapa');
+    c.plan.set({
+      registros,
+      grafo: { nodos: [], enlaces: [] },
+      errores: [],
+      detalles: [],
+      aplicadoAntes: null,
+      truncado: false,
+      totales: {},
+      puedeConfirmar: true,
+    });
+    expect(c['vistaActual']()).toBe('Tabla');
+    expect(c.plan()?.registros).toHaveLength(1001);
+    c.plan.update((plan) => plan && { ...plan, registros: registros.slice(0, 1) });
+    expect(c['vistaActual']()).toBe('Mapa');
+  });
   it('sincroniza selección y moneda entre vistas sin aplicar el lote', async () => {
     const { c, request } = await montar([p.ver, p.manual, p.previsualizar]);
     const registros = ['a', 'b'].map((ref) => ({ ref, etiqueta: ref, coleccion: 'accounts', estado: 'nuevo' }));

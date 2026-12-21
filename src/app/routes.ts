@@ -126,6 +126,7 @@ export const routes: Routes = [
       children: [{ path: '', data: { [CLAVE_DE_PRECARGA]: n.path }, loadComponent: workspaceFeatureLoader[n.path] }],
     };
   }),
+  { path: 'organization-admin', pathMatch: 'full', redirectTo: 'admin' },
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
     path: '**',

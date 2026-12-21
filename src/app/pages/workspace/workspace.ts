@@ -102,13 +102,13 @@ export class WorkspaceComponent {
   );
   readonly page = computed(() => this.route.snapshot.url[0]?.path ?? 'movements');
   protected readonly detalleMovimientoEnPanel = computed(
-    () => this.page() === 'movements' && this.pantalla.dispositivo() === 'ultra',
+    () => this.page() === 'movements' && ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
   );
-  protected readonly detalleCuentaEnUltra = computed(
-    () => this.page() === 'accounts' && this.pantalla.dispositivo() === 'ultra',
+  protected readonly detalleCuentaCompleto = computed(
+    () => this.page() === 'accounts' && ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
   );
   protected readonly detallePersonaEnUltra = computed(
-    () => this.page() === 'people' && this.pantalla.dispositivo() === 'ultra',
+    () => this.page() === 'people' && ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
   );
   readonly accionesEnCabecera = computed(() => paginasConAccionesEnCabecera.includes(this.page()));
   readonly meta = computed(() => {

@@ -17,7 +17,7 @@
   (dismissed)="f.deleting.set(null)"
 />
 <div
-  [class]="ultrawide() ? 'grid min-h-0 flex-1 grid-cols-[minmax(0,1.4fr)_minmax(27rem,1fr)] grid-rows-[minmax(0,1fr)] gap-4' : 'contents'"
+  [class]="ultrawide() ? 'grid min-h-0 flex-1 grid-cols-[minmax(0,3.4fr)_minmax(14rem,1fr)] ultra:grid-cols-[minmax(0,1.4fr)_minmax(27rem,1fr)] grid-rows-[minmax(0,1fr)] gap-4' : 'contents'"
   [attr.data-slot]="ultrawide() ? 'consola-ultra-de-organizaciones' : null"
 >
   <app-admin-panel

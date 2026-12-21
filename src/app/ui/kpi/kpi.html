@@ -13,7 +13,7 @@
   <span
     data-slot="kpi-label"
     class="line-clamp-3 min-w-0 flex-1 text-xs leading-tight text-muted-foreground"
-    [attr.title]="label()"
+    [hlmTooltip]="label()"
     >@if (labelCompacta()) {
     <span class="sr-only">{{ label() }}</span>
     <span aria-hidden="true" class="@[15rem]:hidden">{{ labelCompacta() }}</span>
@@ -25,7 +25,7 @@
     class="flex-none rounded-full px-[7px] py-0.5 text-xs font-bold tabular-nums"
     data-slot="kpi-delta"
     [class]="deltaClass() + (alineadoInicio() ? ' absolute -end-1.5 top-0' : '')"
-    [attr.title]="deltaTitulo()"
+    [hlmTooltip]="deltaTitulo()"
   >
     {{ flecha() }} {{ deltaTexto() }}
   </span>
@@ -35,7 +35,7 @@
   class="relative z-10 shrink-0 truncate text-[clamp(1.1rem,7cqi,1.6rem)] leading-[1.1] font-semibold tracking-[-0.03em] tabular-nums max-[599.98px]:text-[clamp(1rem,6cqi,1.3rem)] max-[599.98px]:break-words max-[599.98px]:whitespace-normal"
   data-slot="kpi-value"
   [class.mt-1]="alineadoInicio()"
-  [attr.title]="value()"
+  [hlmTooltip]="value()"
   >{{ value() }}</strong
 >
 @if (hint() || caption() || delta() !== null || hasSeries()) {
@@ -47,7 +47,7 @@
   <span
     class="line-clamp-3 min-w-0 leading-3 text-muted-foreground max-[599.98px]:line-clamp-2"
     [class]="alineadoInicio() ? 'text-[11px]' : 'text-xs'"
-    [attr.title]="hint()"
+    [hlmTooltip]="hint()"
     >@if (delta() !== null && comparacionCompacta()) {
     <span class="sr-only">{{ comparacionVisible() }}</span>
     <span aria-hidden="true" class="@[15rem]:hidden">{{ comparacionCompacta() }}</span>
@@ -93,7 +93,7 @@
   <span
     class="ms-auto flex-none rounded-full px-[7px] py-0.5 text-xs font-bold tabular-nums"
     [class]="deltaClass()"
-    [attr.title]="deltaTitulo()"
+    [hlmTooltip]="deltaTitulo()"
   >
     {{ flecha() }} {{ deltaTexto() }}
   </span>

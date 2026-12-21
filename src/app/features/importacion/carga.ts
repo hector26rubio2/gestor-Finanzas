@@ -91,7 +91,11 @@ const nombres: Record<string, string> = {
 @Component({
   selector: 'fin-carga',
   providers: [CargaFachada],
-  host: { 'data-page': 'import', '[attr.data-dispositivo]': 'pantalla.dispositivo()' },
+  host: {
+    'data-page': 'import',
+    '[attr.data-dispositivo]': 'pantalla.dispositivo()',
+    '[attr.data-distribucion-amplia]': 'distribucionAmplia() ? "" : null',
+  },
   imports: [
     NgTemplateOutlet,
     FormsModule,
@@ -111,7 +115,10 @@ export class CargaComponent {
   protected readonly formularioManual = viewChild<NgForm>('form');
   private readonly panelDetalle = viewChild<ElementRef<HTMLElement>>('panelDetalle');
   protected readonly pantalla = inject(Pantalla);
-  protected readonly ultra = computed(() => this.pantalla.dispositivo() === 'ultra');
+  protected readonly distribucionAmplia = computed(() => {
+    const dispositivo = this.pantalla.dispositivo();
+    return dispositivo === 'ultra' || dispositivo === 'escritorio';
+  });
   protected readonly focoTipoMapa = signal('');
   protected readonly leyendaMapa = computed(() => {
     const cuenta = new Map<string, number>();
@@ -220,6 +227,16 @@ export class CargaComponent {
   vista = signal<'Mapa' | 'Tabla' | 'Gráfica'>(
     globalThis.matchMedia?.('(max-width: 599px)').matches ? 'Tabla' : 'Mapa',
   );
+  // Un mapa completo no es navegable para un lote de miles de registros.
+  protected readonly mapaDemasiadoGrande = computed(() => {
+    const plan = this.plan();
+    return (
+      !!plan && (plan.registros.length > 1000 || plan.grafo.nodos.length > 1000 || plan.grafo.enlaces.length > 2000)
+    );
+  });
+  protected readonly vistaActual = computed(() =>
+    this.vista() === 'Mapa' && this.mapaDemasiadoGrande() ? 'Tabla' : this.vista(),
+  );
   protected readonly formatoDeLote = signal<'json' | 'tabla'>('json');
   protected readonly formatosDeLote = [
     { id: 'json', nombre: 'Lote JSON' },
@@ -229,7 +246,7 @@ export class CargaComponent {
     this.tipos().map((tipo) => ({ tipo, etiqueta: this.nombre(tipo) })),
   );
   private leerEntrada(texto: string) {
-    if (this.ultra() && this.modo !== 'manual') {
+    if (this.distribucionAmplia() && this.modo !== 'manual') {
       const inicio = texto.trim().startsWith('{');
       if (this.formatoDeLote() === 'json' && !inicio)
         throw Error('Para pegar o subir una tabla CSV, selecciona Tabla CSV / Excel y el tipo de registro.');
@@ -237,7 +254,7 @@ export class CargaComponent {
         throw Error('Este contenido es un JSON. Selecciona Lote JSON para incluir todos los tipos.');
     }
     const estricto =
-      this.ultra() && this.formatoDeLote() === 'tabla'
+      this.distribucionAmplia() && this.formatoDeLote() === 'tabla'
         ? {
             etiqueta: this.nombre(this.tipo),
             requeridos: this.esquema()[this.tipo]?.items?.required ?? [],
@@ -247,12 +264,12 @@ export class CargaComponent {
   }
   protected readonly vistasPrevias = ['Mapa', 'Tabla', 'Gráfica'] as const;
   protected elegirVista(vista: (typeof this.vistasPrevias)[number]) {
-    if (vista === this.vista()) return;
-    if (this.ultra()) this.seleccionarDetalle('');
+    if (vista === this.vistaActual() || (vista === 'Mapa' && this.mapaDemasiadoGrande())) return;
+    if (this.distribucionAmplia()) this.seleccionarDetalle('');
     this.vista.set(vista);
   }
   protected seleccionarDetalle(ref: string) {
-    if (this.ultra() && this.seleccionado() !== ref) {
+    if (this.distribucionAmplia() && this.seleccionado() !== ref) {
       this.detalleVista.set('resumen');
       this.limiteDetalle.set(100);
       this.panelDetalle()?.nativeElement.scrollTo({ top: 0 });
@@ -268,7 +285,9 @@ export class CargaComponent {
   );
   protected readonly faltaPermisoParaGuardar = computed(() => (this.plan()?.totales['sinPermiso'] ?? 0) > 0);
   protected readonly loteYaGuardadoSinCambios = this.fachada.loteYaGuardadoSinCambios;
+  protected readonly aplicando = this.fachada.aplicando;
   protected readonly estadoImportacion = computed(() => {
+    if (this.aplicando()) return 'Guardando el lote. Espera el comprobante antes de volver a enviarlo.';
     if (this.editando() !== null) return 'Guarda o cancela la edición antes de confirmar.';
     if (!this.lotes().length) return 'Agrega datos para revisar el borrador.';
     if (this.ocupado()) return 'Procesando el lote…';
@@ -291,7 +310,7 @@ export class CargaComponent {
   );
   personasDelPlan = computed(() => this.registrosDelPlan().filter((r) => r.coleccion === 'people'));
   monedasDelPlan = computed(() =>
-    this.ultra()
+    this.distribucionAmplia()
       ? [...new Set([...this.relacionesDeVista().porRef.values()].map((r) => r.moneda).filter(Boolean))].sort()
       : [
           ...new Set(
@@ -304,7 +323,7 @@ export class CargaComponent {
   referenciasVisibles = computed(() => {
     const seleccion = this.registros();
     const refs = new Set(seleccion.map((r) => r.ref));
-    if (this.ultra())
+    if (this.distribucionAmplia())
       for (const r of seleccion) {
         const fila = this.relacionesDeVista().porRef.get(r.ref);
         if (fila?.origen?.ref) refs.add(fila.origen.ref);
@@ -468,10 +487,12 @@ export class CargaComponent {
   }
   seleccionado = signal('');
   nodo = computed(() =>
-    (this.ultra() ? this.grafoVisible().nodos : this.plan()?.grafo.nodos)?.find((n) => n.ref === this.seleccionado()),
+    (this.distribucionAmplia() ? this.grafoVisible().nodos : this.plan()?.grafo.nodos)?.find(
+      (n) => n.ref === this.seleccionado(),
+    ),
   );
   enlaces = computed(() =>
-    (this.ultra() ? this.grafoVisible().enlaces : this.plan()?.grafo.enlaces)
+    (this.distribucionAmplia() ? this.grafoVisible().enlaces : this.plan()?.grafo.enlaces)
       ?.filter(
         (e) =>
           [e.desde, e.hacia].includes(this.seleccionado()) &&
@@ -544,7 +565,7 @@ export class CargaComponent {
   }
   detalleCompleto = computed(
     () =>
-      (this.ultra() ? this.prestamoElegido()?.movimientos : undefined) ??
+      (this.distribucionAmplia() ? this.prestamoElegido()?.movimientos : undefined) ??
       this.inversionElegida()?.movimientos ??
       this.plan()?.detalles.find((d) => d.ref === this.seleccionado())?.movimientos ??
       [],
@@ -612,7 +633,7 @@ export class CargaComponent {
         if (e.hacia === persona) relacionados.add(e.desde);
       }
     return this.registrosDelPlan().filter((r) => {
-      const extra = this.ultra() ? this.relacionesDeVista().porRef.get(r.ref) : undefined;
+      const extra = this.distribucionAmplia() ? this.relacionesDeVista().porRef.get(r.ref) : undefined;
       return (
         (!this.filtro() || r.estado === this.filtro()) &&
         (!this.moneda() || (extra?.moneda || monedas.get(r.ref)) === this.moneda()) &&
@@ -640,7 +661,7 @@ export class CargaComponent {
     this.paginaDeGrafica.set(0);
     this.pagina.set(0);
     if (!this.registros().some((r) => r.ref === this.seleccionado()))
-      this.seleccionarDetalle(this.ultra() ? '' : (this.registros()[0]?.ref ?? ''));
+      this.seleccionarDetalle(this.distribucionAmplia() ? '' : (this.registros()[0]?.ref ?? ''));
   }
   filas = computed(() => this.registros().slice(100 * this.pagina(), 100 * (this.pagina() + 1)));
   readonly deudas = signal<readonly ApiObligation[]>([]);
@@ -820,7 +841,7 @@ export class CargaComponent {
       if (!this.acceso()) this.limpiar();
     });
     effect((alCambiar) => {
-      if (!this.ultra() || !this.preview() || !this.lotes().length || this.editando() !== null) return;
+      if (!this.distribucionAmplia() || !this.preview() || !this.lotes().length || this.editando() !== null) return;
       const doc = this.doc();
       const timer = setTimeout(() => {
         if (this.doc() === doc && !this.plan()) void this.enviar(true);
@@ -955,13 +976,23 @@ export class CargaComponent {
       case 'borrador-cambio':
         this.mensaje.set('La carga cambió. Vuelve a previsualizar antes de confirmar.');
         break;
-      case 'error':
+      case 'error': {
+        const estado = resultado.estado;
+        if (!ver && (estado == null || estado === 0 || estado === 408 || estado >= 500)) {
+          this.mensaje.set(
+            this.preview()
+              ? 'No llegó el comprobante. El lote puede haberse guardado. Reintenta la vista previa para comprobarlo antes de importar otra vez.'
+              : 'No llegó el comprobante. El lote puede haberse guardado. Comprueba los registros antes de importar otra vez.',
+          );
+          break;
+        }
         this.mensaje.set(
           resultado.estado === 403
             ? 'Faltan permisos para la operación o los registros.'
             : 'No se pudo verificar la carga. Revisa los datos y la conexión antes de reintentar.',
         );
         break;
+      }
       case 'vista-previa': {
         const plan = resultado.plan;
         this.moneda.set('');
@@ -970,7 +1001,7 @@ export class CargaComponent {
         this.buscar.set('');
         this.filtro.set('');
         this.pagina.set(0);
-        const prioritaria = this.ultra()
+        const prioritaria = this.distribucionAmplia()
           ? plan.grafo.nodos.find(
               (n) => n.tipo === 'account' && plan.grafo.enlaces.some((e) => e.desde === n.ref || e.hacia === n.ref),
             )

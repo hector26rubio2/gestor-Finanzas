@@ -277,10 +277,13 @@ describe('tabla de datos: columnas con ajuste de texto', () => {
   it('recorta el texto a una línea con el texto completo en el título para que la fila no crezca', () => {
     const fixture = TestBed.createComponent(WrapSecondHostComponent);
     fixture.detectChanges();
-    const recorte = (fixture.nativeElement as HTMLElement).querySelector('tbody td span[title]') as HTMLElement;
+    const recorte = (fixture.nativeElement as HTMLElement).querySelector(
+      'tbody td [data-slot=texto-truncado]',
+    ) as HTMLElement;
     expect(recorte.classList).toContain('truncate');
     expect(recorte.classList).toContain('block');
-    expect(recorte.getAttribute('title')).toBe(String(rows[0]['name']));
+    expect(recorte.textContent?.trim()).toBe(String(rows[0]['name']));
+    expect(recorte.hasAttribute('title')).toBe(false);
   });
 });
 

@@ -2,7 +2,7 @@
 <header class="flex items-center gap-3">
   <fin-avatar [nombre]="persona.name" tamano="lg" />
   <div class="grid min-w-0 flex-1 justify-items-start gap-1">
-    <h2 class="max-w-full whitespace-normal [overflow-wrap:anywhere] text-xl font-bold" [attr.title]="persona.name">
+    <h2 class="max-w-full whitespace-normal [overflow-wrap:anywhere] text-xl font-bold" [hlmTooltip]="persona.name">
       {{ persona.name }}
     </h2>
     <span class="flex max-w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
@@ -89,7 +89,7 @@
         <span role="cell" class="grid min-w-0 gap-1.5">
           <span
             class="whitespace-normal [overflow-wrap:anywhere] text-base font-semibold"
-            [attr.title]="fachada.detalleDeDeuda(deuda)"
+            [hlmTooltip]="fachada.detalleDeDeuda(deuda)"
             >{{ fachada.detalleDeDeuda(deuda) }}</span
           >
           <span class="text-sm text-muted-foreground"

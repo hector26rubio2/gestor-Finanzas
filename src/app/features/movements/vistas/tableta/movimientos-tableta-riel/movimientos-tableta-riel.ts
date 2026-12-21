@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, computed, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
@@ -15,7 +16,7 @@ interface BotonDeRiel {
 
 @Component({
   selector: 'app-movimientos-tableta-riel',
-  imports: [HlmButton, HlmPopoverImports, IconComponent, MovimientosFiltrosComponent],
+  imports: [HlmTooltip, HlmButton, HlmPopoverImports, IconComponent, MovimientosFiltrosComponent],
   host: { class: 'flex flex-col items-center gap-2', 'data-slot': 'tableta-filtros-riel' },
   template: `
     @for (boton of botones(); track boton.seccion) {
@@ -30,7 +31,7 @@ interface BotonDeRiel {
           aria-haspopup="dialog"
           [attr.data-seccion]="boton.seccion"
           [attr.aria-label]="boton.etiqueta"
-          [attr.title]="boton.etiqueta"
+          [hlmTooltip]="boton.etiqueta"
           [class.bg-accent]="boton.activo"
           [class.text-primary]="boton.activo"
         >
@@ -57,7 +58,7 @@ interface BotonDeRiel {
         class="size-11 rounded-xl p-0"
         data-slot="riel-limpiar"
         [attr.aria-label]="f.i18n.t('movements.filters.clear')"
-        [attr.title]="f.i18n.t('movements.filters.clear')"
+        [hlmTooltip]="f.i18n.t('movements.filters.clear')"
         (click)="f.limpiarFiltros()"
       >
         <fin-icon name="close" />

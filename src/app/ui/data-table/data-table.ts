@@ -1,3 +1,5 @@
+import { BrnCollapsible, BrnCollapsibleTrigger } from '@spartan-ng/brain/collapsible';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import {
   Component,
   computed,
@@ -50,9 +52,17 @@ import {
   valoresConocidos,
 } from './data-table.model';
 
+export interface GrupoDeFilaDeTabla {
+  readonly clave: string;
+  readonly etiqueta: string;
+}
+
 @Component({
   selector: 'fin-table',
   imports: [
+    BrnCollapsible,
+    BrnCollapsibleTrigger,
+    HlmTooltip,
     HlmAutocompleteImports,
     DateFieldComponent,
     FormsModule,
@@ -86,6 +96,9 @@ export class DataTableComponent {
   readonly tableLabel = input(this.i18n.t('table.defaultLabel'));
   readonly columns = input<TableColumn[]>([]);
   readonly rows = input<TableRow[]>([]);
+  readonly agruparPor = input<((fila: TableRow) => GrupoDeFilaDeTabla | null) | null>(null);
+  readonly gruposContraidos = input<ReadonlySet<string>>(new Set());
+  readonly alternarGrupo = output<string>();
   readonly pageSize = input(10);
   readonly totalRows = input<number | null>(null);
   readonly remotePage = input(1);
@@ -192,6 +205,20 @@ export class DataTableComponent {
   readonly start = computed(() => (this.totalCount() ? this.currentPage() * this.size() + 1 : 0));
   readonly end = computed(() => Math.min((this.currentPage() + 1) * this.size(), this.totalCount()));
   readonly visibleRows = computed(() => this.table.getRowModel().rows);
+  readonly gruposVisibles = computed(() => {
+    const filas = this.visibleRows().map((row, indice) => ({ row, indice }));
+    const agrupar = this.agruparPor();
+    if (!agrupar || !filas.length) return [{ grupo: null, filas }];
+    const grupos = new Map<string | null, { grupo: GrupoDeFilaDeTabla | null; filas: typeof filas }>();
+    for (const fila of filas) {
+      const grupo = agrupar(fila.row.original);
+      const clave = grupo?.clave ?? null;
+      const actual = grupos.get(clave);
+      if (actual) actual.filas.push(fila);
+      else grupos.set(clave, { grupo, filas: [fila] });
+    }
+    return [...grupos.values()];
+  });
   private readonly clavesOcultasPorPrioridad = computed(
     () =>
       new Set(

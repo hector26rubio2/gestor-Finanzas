@@ -94,3 +94,21 @@ test('Administración Ultrawide: las siete secciones comparten marco y respetan 
     expect(geometria.desborde).toBeLessThanOrEqual(2);
   }
 });
+
+test('Resumen Escritorio compacta la paginación de Organizaciones y Actividad', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ir(page, 'admin');
+  for (const slot of ['admin-summary-organizaciones', 'admin-summary-actividad']) {
+    const panel = page.locator('[data-slot="' + slot + '"]');
+    const pie = panel.locator('fin-table footer');
+    await expect(pie).toBeVisible();
+    const medidas = await pie.evaluate((el) => ({
+      alto: el.clientHeight,
+      desborde: el.scrollWidth - el.clientWidth,
+      accion: el.closest('app-admin-panel')!.querySelector('header button')!.getBoundingClientRect().height,
+    }));
+    expect(medidas.alto).toBeLessThanOrEqual(48);
+    expect(medidas.desborde).toBeLessThanOrEqual(1);
+    expect(medidas.accion).toBeLessThanOrEqual(30);
+  }
+});

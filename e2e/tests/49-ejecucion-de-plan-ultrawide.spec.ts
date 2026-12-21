@@ -151,52 +151,57 @@ test('publica y vuelve a abrir pendientes sin tocar el libro; el vínculo conser
     )
     .toBe(true);
 });
-test('Publicar plan en Ultrawide abre la vista previa y guarda solo las acciones elegidas', async ({
-  page,
-  apiComo,
-}) => {
-  const api = await apiComo('superadmin');
-  const nombre = 'Compra para publicar ' + identificadorDeCorrida;
-  const plan = await api.exigir<{ id: string }>('POST', '/api/v1/planning/plans/purchases', {
-    name: nombre,
-    layoutJson: JSON.stringify({
-      version: 1,
-      // La compra del mes siguiente se financia con una entrada ficticia prevista,
-      // sin depender del día de corte ni crear un ingreso real en el libro.
-      cambiosDeFlujo: [
-        {
-          id: 'ingreso-para-compra',
-          nombre: 'Ingreso de prueba',
-          tipo: 'ingreso',
-          monto: 10000000,
-          desde: 1,
-          hasta: 1,
-        },
-      ],
-      compra: { nombre, monto: 90000, cuotas: 1, tasa: 0, mes: 1 },
-    }),
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 3440, height: 1440 },
+]) {
+  test(`Publicar plan a ${viewport.width} abre la vista previa y guarda solo las acciones elegidas`, async ({
+    page,
+    apiComo,
+  }) => {
+    const api = await apiComo('superadmin');
+    const nombre = `Compra para publicar ${viewport.width} ${identificadorDeCorrida}`;
+    const plan = await api.exigir<{ id: string }>('POST', '/api/v1/planning/plans/purchases', {
+      name: nombre,
+      layoutJson: JSON.stringify({
+        version: 1,
+        // La compra del mes siguiente se financia con una entrada ficticia prevista,
+        // sin depender del día de corte ni crear un ingreso real en el libro.
+        cambiosDeFlujo: [
+          {
+            id: 'ingreso-para-compra',
+            nombre: 'Ingreso de prueba',
+            tipo: 'ingreso',
+            monto: 10000000,
+            desde: 1,
+            hasta: 1,
+          },
+        ],
+        compra: { nombre, monto: 90000, cuotas: 1, tasa: 0, mes: 1 },
+      }),
+    });
+    await page.setViewportSize(viewport);
+    await ir(page, 'planning');
+    await page.getByRole('tab', { name: 'Compra', exact: true }).click();
+    const planes = page.getByRole('combobox', { name: /Mis planes/ });
+    await planes.click({ timeout: 8000 });
+    await page.getByRole('option', { name: new RegExp(nombre) }).click({ timeout: 8000 });
+    await page.getByRole('button', { name: 'Publicar plan', exact: true }).click();
+    const previa = page.getByRole('region', { name: 'Publicar plan' });
+    await expect(previa).toBeVisible();
+    await expect(previa).toContainText('No cambia la caja');
+    const opciones = previa.getByRole('checkbox');
+    await expect(opciones.first()).toBeVisible();
+    await opciones.first().check();
+    for (const opcion of (await opciones.all()).slice(1)) await opcion.uncheck();
+    await previa.getByRole('button', { name: 'Crear pendientes', exact: true }).click();
+    await expect(previa).toBeHidden();
+    const acciones = await api.exigir<{ planId: string; movementId?: string }[]>('GET', ruta);
+    const propias = acciones.filter((a) => a.planId === plan.id);
+    expect(propias).toHaveLength(1);
+    expect(propias[0].movementId).toBeNull();
   });
-  await page.setViewportSize({ width: 3440, height: 1440 });
-  await ir(page, 'planning');
-  await page.getByRole('tab', { name: 'Compra', exact: true }).click();
-  const planes = page.getByRole('combobox', { name: /Mis planes/ });
-  await planes.click({ timeout: 8000 });
-  await page.getByRole('option', { name: new RegExp(nombre) }).click({ timeout: 8000 });
-  await page.getByRole('button', { name: 'Publicar plan', exact: true }).click();
-  const previa = page.getByRole('region', { name: 'Publicar plan' });
-  await expect(previa).toBeVisible();
-  await expect(previa).toContainText('No cambia la caja');
-  const opciones = previa.getByRole('checkbox');
-  await expect(opciones.first()).toBeVisible();
-  await opciones.first().check();
-  for (const opcion of (await opciones.all()).slice(1)) await opcion.uncheck();
-  await previa.getByRole('button', { name: 'Crear pendientes', exact: true }).click();
-  await expect(previa).toBeHidden();
-  const acciones = await api.exigir<{ planId: string; movementId?: string }[]>('GET', ruta);
-  const propias = acciones.filter((a) => a.planId === plan.id);
-  expect(propias).toHaveLength(1);
-  expect(propias[0].movementId).toBeNull();
-});
+}
 test('abono de tarjeta y aporte se vinculan como operaciones financieras, no como consumo', async ({
   apiComo,
   semilla,

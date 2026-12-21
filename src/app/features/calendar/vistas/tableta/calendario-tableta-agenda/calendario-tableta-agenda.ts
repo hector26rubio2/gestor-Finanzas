@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, inject, linkedSignal } from '@angular/core';
 import { CompromisosListaComponent } from '@shared/compromisos';
 import { SegmentedComponent } from '@ui/segmented';
@@ -9,6 +10,7 @@ import { RecurrentesDeCalendarioComponent } from '../../../componentes/recurrent
 @Component({
   selector: 'app-calendario-tableta-agenda',
   imports: [
+    HlmTooltip,
     CompromisosListaComponent,
     ObligacionesDeCalendarioComponent,
     RecurrentesDeCalendarioComponent,
@@ -82,7 +84,7 @@ import { RecurrentesDeCalendarioComponent } from '../../../componentes/recurrent
                   (click)="fachada.abrirMovimiento(fachada.fechaElegida(), m.id)"
                 >
                   <span class="grid min-w-0">
-                    <span class="[overflow-wrap:anywhere] text-base font-semibold" [attr.title]="m.description">{{
+                    <span class="[overflow-wrap:anywhere] text-base font-semibold" [hlmTooltip]="m.description">{{
                       m.description
                     }}</span>
                     <span class="[overflow-wrap:anywhere] text-sm text-muted-foreground">{{ m.category }}</span>

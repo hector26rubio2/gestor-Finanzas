@@ -9,12 +9,18 @@
   ></div>
   } }
   <fin-table
-    [class]="f.columnasOcultas().length ? '[&_table]:table-fixed [&_th]:truncate [&_td]:min-w-0! [&_td]:w-auto! [&_td]:truncate' : ''"
+    [class]="
+      (f.columnasOcultas().length ? '[&_table]:table-fixed [&_th]:truncate [&_td]:min-w-0! [&_td]:w-auto! [&_td]:truncate' : '')
+      + (compactarEscritorio() ? ' @container @max-[59rem]:[&_th]:px-2! @max-[59rem]:[&_td]:px-2! @max-[59rem]:[&_th_button]:-ms-2 @max-[59rem]:[&_th_button]:px-2 @max-[59rem]:[&_td[data-key=description]]:min-w-[9.5rem]!' : '')
+    "
     data-tour="movimientos-tabla"
     urlKey="pagina"
     recordarColumnas="movimientos"
     [columns]="f.columnasDeLaTabla()"
     [rows]="f.filasVisibles()"
+    [agruparPor]="f.agruparPorDia() ? f.agruparFilaPorDia : null"
+    [gruposContraidos]="f.diasContraidos()"
+    (alternarGrupo)="f.alternarDia($event)"
     [error]="f.hayFilasCargadas() ? null : f.errorDeCarga()"
     (reintentar)="f.reintentarCarga()"
     [pageSize]="f.tamanoDePagina()"
@@ -34,6 +40,7 @@
       class="flex flex-wrap items-center gap-2 [&_button]:min-h-10 [&_button]:rounded-lg [&_[data-slot=input-group]]:min-h-10 [&_[data-slot=input-group]]:rounded-lg"
       data-slot="barra-de-herramientas"
     >
+      <app-agrupar-movimientos />
       @if (conFiltros()) {
       <fin-selector-periodo
         [conFlechas]="true"
@@ -71,6 +78,17 @@
         [icono]="fila.categoryIcon"
         [color]="fila.categoryColor"
       />
+    </ng-template>
+    <ng-template finCell="account" let-fila>
+      <span
+        data-slot="nombre-de-cuenta"
+        class="block min-w-0 truncate"
+        [hlmTooltip]="fila.account"
+        [tooltipDisabled]="!fila.account"
+        [showDelay]="240"
+        [attr.tabindex]="fila.account ? 0 : null"
+        >{{ fila.account }}</span
+      >
     </ng-template>
     <ng-template finCell="category" let-fila>
       <fin-chip-estado tono="info">{{ fila.category }}</fin-chip-estado>

@@ -21,14 +21,13 @@ test.describe('Una sola recarga al liquidar', () => {
     });
 
     await ir(page, 'people');
-    const tabla = page.locator('fin-personas-lista');
-    const fila = tabla.locator('[data-slot=fila-de-persona]').filter({ hasText: nombres.persona }).first();
+    const tabla = page.getByRole('table').filter({ has: page.locator('[data-slot=fila-de-persona-ultra]') });
+    const fila = tabla.locator('[data-slot=fila-de-persona-ultra]').filter({ hasText: nombres.persona }).first();
     await page.waitForLoadState('networkidle');
     const saldoAntes = await fila.innerText();
-    await tabla.getByText(nombres.persona, { exact: true }).first().click();
-    await page.locator('[data-slot=editar-persona]').click();
+    await fila.click();
     const detalle = panelLateral(page);
-    const liquidar = detalle.getByRole('button', { name: 'Generar liquidación' });
+    const liquidar = detalle.getByRole('button', { name: 'Generar corte de saldo' });
     await expect(liquidar).toBeVisible();
     await page.waitForLoadState('networkidle');
 
@@ -45,9 +44,9 @@ test.describe('Una sola recarga al liquidar', () => {
     expect(lecturas.filter((ruta) => POSICIONES.test(ruta)).length).toBeLessThanOrEqual(1);
 
     await page.reload();
-    const tablaNueva = page.locator('fin-personas-lista');
+    const tablaNueva = page.getByRole('table').filter({ has: page.locator('[data-slot=fila-de-persona-ultra]') });
     await expect(
-      tablaNueva.locator('[data-slot=fila-de-persona]').filter({ hasText: nombres.persona }).first(),
+      tablaNueva.locator('[data-slot=fila-de-persona-ultra]').filter({ hasText: nombres.persona }).first(),
     ).toHaveText(saldoAntes, { useInnerText: true });
   });
 });

@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, computed, inject, input } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { IconComponent, IconName } from '@ui/icon/icon';
@@ -17,7 +18,7 @@ function suavizar(serie: readonly number[], puntos: number): number[] {
 
 @Component({
   selector: 'fin-kpi',
-  imports: [ChartComponent, IconComponent],
+  imports: [HlmTooltip, ChartComponent, IconComponent],
   templateUrl: './kpi.html',
   styles: `
     @container (width < 15rem) {

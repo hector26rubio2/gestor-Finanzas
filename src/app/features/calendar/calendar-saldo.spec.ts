@@ -1,5 +1,6 @@
 import { provideRouter } from '@angular/router';
-import { type Provider } from '@angular/core';
+import { getDebugNode, type Provider } from '@angular/core';
+import { BrnTooltip } from '@spartan-ng/brain/tooltip';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { P } from '@core/modelo';
 import { MovementKind } from '@core/utils/movement-kinds';
@@ -63,13 +64,17 @@ async function montar() {
   return { ...montado, transport };
 }
 
-const saldoDe = (raiz: HTMLElement, dia: string) =>
+const celdaDeSaldo = (raiz: HTMLElement, dia: string) =>
   [...raiz.querySelectorAll<HTMLElement>('[data-slot="calendar-day"]')]
     .find((boton) => boton.querySelector('b')?.textContent?.trim() === dia && !boton.className.includes('text-muted'))
-    ?.querySelector('[data-slot="calendar-balance"]')
-    ?.getAttribute('title')
-    ?.replace(/\s+/g, ' ')
-    .trim();
+    ?.querySelector('[data-slot="calendar-balance"]');
+
+function saldoDe(raiz: HTMLElement, dia: string): string | undefined {
+  const celda = celdaDeSaldo(raiz, dia);
+  if (!celda) return undefined;
+  const texto = getDebugNode(celda)?.injector.get(BrnTooltip, null)?.brnTooltip();
+  return typeof texto === 'string' ? texto.replace(/\s+/g, ' ').trim() : undefined;
+}
 
 describe('calendario, saldo proyectado día a día', () => {
   beforeEach(() => {
@@ -82,6 +87,7 @@ describe('calendario, saldo proyectado día a día', () => {
     const { fixture } = await montar();
 
     const raiz = fixture.nativeElement as HTMLElement;
+    expect(celdaDeSaldo(raiz, '9')?.hasAttribute('title')).toBe(false);
     expect(saldoDe(raiz, '9')).toContain('1.000.000');
     expect(saldoDe(raiz, '19')).toContain('1.000.000');
     expect(saldoDe(raiz, '20')).toContain('700.000');

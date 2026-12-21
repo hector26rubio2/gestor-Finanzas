@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { IconComponent } from '@ui/icon';
 import { PortfolioFachada } from '../../../portfolio.fachada';
 
 @Component({
   selector: 'fin-cartera-costo-valor-movil',
-  imports: [EmptyStateComponent, IconComponent],
+  imports: [HlmTooltip, EmptyStateComponent, IconComponent],
   host: { class: 'block min-w-0', 'data-slot': 'costo-valor' },
   template: `
     <section class="grid min-w-0 gap-3 rounded-card bg-card p-4 shadow-card">
@@ -15,7 +16,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
           @for (bloque of fachada.bloquesDeCostoValor(); track bloque.id) {
             <li data-slot="bloque-costo-valor" class="grid min-w-0 gap-1.5 rounded-xl bg-background p-3">
               <div class="flex min-w-0 items-center justify-between gap-2">
-                <strong class="truncate text-sm" [attr.title]="bloque.nombre">{{ bloque.nombre }}</strong>
+                <strong class="truncate text-sm" [hlmTooltip]="bloque.nombre" tabindex="0">{{ bloque.nombre }}</strong>
                 <span
                   class="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold tabular-nums"
                   [class]="bloque.clase"

@@ -131,17 +131,18 @@ describe('Personas por dispositivo', () => {
     expect(raiz.querySelectorAll('[aria-pressed="true"]')).toHaveLength(1);
   });
 
-  it('escritorio: lista, ficha con gráfica y deudas con abonos en zonas', async () => {
-    const { raiz, hay } = await montar('expandido', 'escritorio');
+  it('escritorio: reutiliza el directorio y abre la ficha sin sustituir la tabla', async () => {
+    const { raiz, hay, store, cambios } = await montar('expandido', 'escritorio');
 
     expect(hay('personas-escritorio')).toBe(true);
-    expect(hay('lista-de-personas')).toBe(true);
-    expect(hay('panel-de-ficha')).toBe(true);
-    expect(hay('panel-de-historial')).toBe(true);
-    expect(hay('abonos-de-persona')).toBe(true);
+    expect(hay('personas-directorio-compacto')).toBe(true);
+    expect(hay('panel-de-ficha')).toBe(false);
     expect(hay('grafica-de-saldos')).toBe(true);
-    expect(hay('ficha-de-persona')).toBe(true);
-    expect(raiz.querySelector('table')).toBeNull();
+    expect(raiz.querySelector('table')).not.toBeNull();
+    raiz.querySelector<HTMLButtonElement>('[data-slot="fila-de-persona"]')!.click();
+    cambios();
+    expect(store.inspector()).toMatchObject({ type: 'person', id: 'ana' });
+    expect(raiz.querySelector('table')).not.toBeNull();
   });
 
   it('ultrawide: directorio amplio y detalle bajo demanda sin columnas vacias', async () => {

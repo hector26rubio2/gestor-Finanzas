@@ -1,9 +1,9 @@
-/* En las demás vistas se conserva la cuadrícula y el orden existentes. */
+/* Distribución compartida de Escritorio y Ultrawide. */
 .previsualizacion-carga {
   display: contents;
 }
 
-:host([data-dispositivo='ultra']) .layout {
+:host([data-distribucion-amplia]) .layout {
   max-width: none;
   width: 100%;
   height: 100%;
@@ -16,12 +16,12 @@
   align-items: stretch;
 }
 
-:host([data-dispositivo='ultra']) .preparacion-carga {
+:host([data-distribucion-amplia]) .preparacion-carga {
   grid-area: preparar;
   overflow: auto;
 }
 
-:host([data-dispositivo='ultra']) .previsualizacion-carga {
+:host([data-distribucion-amplia]) .previsualizacion-carga {
   grid-area: previsualizar;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -37,13 +37,13 @@
   border-radius: calc(var(--radius) * 1.25);
 }
 
-:host([data-dispositivo='ultra']) .previsualizacion-carga > :is(section, aside) {
+:host([data-distribucion-amplia]) .previsualizacion-carga > :is(section, aside) {
   position: static;
   max-height: none;
   padding: 0.75rem;
 }
 
-:host([data-dispositivo='ultra']) .previsualizacion-carga > .estado-previsualizacion {
+:host([data-distribucion-amplia]) .previsualizacion-carga > .estado-previsualizacion {
   grid-column: 1 / -1;
   min-height: 9rem;
   place-content: center;
@@ -51,7 +51,7 @@
   border-style: dashed;
 }
 
-:host([data-dispositivo='ultra']) .resumen-carga {
+:host([data-distribucion-amplia]) .resumen-carga {
   grid-area: resumen;
   max-height: min(27vh, 15rem);
   overscroll-behavior: contain;
@@ -60,21 +60,21 @@
   padding: 1rem;
 }
 
-:host([data-dispositivo='ultra']) .resumen-carga .list {
+:host([data-distribucion-amplia]) .resumen-carga .list {
   max-height: 5.5rem;
 }
 
-:host([data-dispositivo='ultra']) .tabla-carga {
+:host([data-distribucion-amplia]) .tabla-carga {
   overscroll-behavior: contain;
 }
 
-:host([data-dispositivo='ultra']) .tabla-carga thead {
+:host([data-distribucion-amplia]) .tabla-carga thead {
   position: sticky;
   top: 0;
   background: var(--surface);
 }
 
-:host([data-dispositivo='ultra']) .previsualizacion-carga:has(fin-mapa-de-carga) {
+:host([data-distribucion-amplia]) .previsualizacion-carga:has(fin-mapa-de-carga) {
   grid-template-rows: minmax(0, 1fr);
   align-content: stretch;
   align-items: stretch;
@@ -82,7 +82,7 @@
   overflow: hidden;
 }
 
-:host([data-dispositivo='ultra']) .vista-previa-activa:has(fin-mapa-de-carga) {
+:host([data-distribucion-amplia]) .vista-previa-activa:has(fin-mapa-de-carga) {
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   min-height: 0;
@@ -92,7 +92,7 @@
   padding: 0;
 }
 
-:host([data-dispositivo='ultra']) .cabecera-previa {
+:host([data-distribucion-amplia]) .cabecera-previa {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -100,24 +100,24 @@
   gap: 0.35rem 1rem;
 }
 
-:host([data-dispositivo='ultra']) .totales-previa {
+:host([data-distribucion-amplia]) .totales-previa {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
   gap: 0.4rem;
 }
 
-:host([data-dispositivo='ultra']) .totales-previa strong {
+:host([data-distribucion-amplia]) .totales-previa strong {
   padding: 0.35rem 0.5rem;
   border-radius: calc(var(--radius) * 0.5625);
   border: 1px solid var(--line);
 }
 
-:host([data-dispositivo='ultra']) .estado-borrador {
+:host([data-distribucion-amplia]) .estado-borrador {
   color: var(--muted);
   font-size: 0.8rem;
 }
 
-:host([data-dispositivo='ultra']) .leyenda-previa i {
+:host([data-distribucion-amplia]) .leyenda-previa i {
   display: inline-block;
   width: 0.55em;
   height: 0.55em;
@@ -125,15 +125,15 @@
   border-radius: 50%;
 }
 
-:host([data-dispositivo='ultra']) .detalle-previa-ultra [data-slot='carga-detalle-nodo'] {
+:host([data-distribucion-amplia]) .detalle-previa-ultra [data-slot='carga-detalle-nodo'] {
   position: static;
   max-height: none;
 }
 
-:host([data-dispositivo='ultra']) .opciones-previa summary {
+:host([data-distribucion-amplia]) .opciones-previa summary {
   cursor: pointer;
 }
-:host([data-dispositivo='ultra']) .detalle-previa-ultra {
+:host([data-distribucion-amplia]) .detalle-previa-ultra {
   grid-area: detalle;
   min-height: 0;
   min-width: 0;
@@ -142,17 +142,17 @@
   padding: 0.9rem;
 }
 
-:host([data-dispositivo='ultra']) .detalle-previa-ultra [data-slot='carga-detalle-nodo'] {
+:host([data-distribucion-amplia]) .detalle-previa-ultra [data-slot='carga-detalle-nodo'] {
   border: 0;
   padding: 0;
 }
 
-:host([data-dispositivo='ultra']) .resumen-carga {
+:host([data-distribucion-amplia]) .resumen-carga {
   position: relative;
   padding-block: 0.6rem;
 }
 
-:host([data-dispositivo='ultra']) .cabecera-previa {
+:host([data-distribucion-amplia]) .cabecera-previa {
   position: sticky;
   top: -0.6rem;
   z-index: 1;
@@ -161,79 +161,79 @@
   border-bottom: 1px solid var(--line);
 }
 
-:host([data-dispositivo='ultra']) .resumen-carga button,
-:host([data-dispositivo='ultra']) .resumen-carga strong {
+:host([data-distribucion-amplia]) .resumen-carga button,
+:host([data-distribucion-amplia]) .resumen-carga strong {
   padding-block: 0.35rem;
 }
 
-:host([data-dispositivo='ultra']) .resumen-carga .primary {
+:host([data-distribucion-amplia]) .resumen-carga .primary {
   justify-self: start;
 }
-:host([data-dispositivo='ultra']) .preparacion-carga {
+:host([data-distribucion-amplia]) .preparacion-carga {
   padding: 0.85rem;
   gap: 0.6rem;
   container-type: inline-size;
 }
-:host([data-dispositivo='ultra']) .preparacion-carga :is(fieldset, form, .fields) {
+:host([data-distribucion-amplia]) .preparacion-carga :is(fieldset, form, .fields) {
   gap: 0.6rem;
 }
-:host([data-dispositivo='ultra']) .preparacion-carga .fields,
-:host([data-dispositivo='ultra']) .filtros-compactos {
+:host([data-distribucion-amplia]) .preparacion-carga .fields,
+:host([data-distribucion-amplia]) .filtros-compactos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.55rem 0.7rem;
 }
-:host([data-dispositivo='ultra']) .filtros-compactos {
+:host([data-distribucion-amplia]) .filtros-compactos {
   padding-block: 0.35rem;
   grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
 }
-:host([data-dispositivo='ultra']) .preparacion-carga .fields label {
+:host([data-distribucion-amplia]) .preparacion-carga .fields label {
   gap: 0.25rem;
   font-size: 0.78rem;
   line-height: 1.25;
   align-content: start;
 }
-:host([data-dispositivo='ultra']) .preparacion-carga .fields label:has(small),
-:host([data-dispositivo='ultra']) .preparacion-carga .fields label:has(textarea) {
+:host([data-distribucion-amplia]) .preparacion-carga .fields label:has(small),
+:host([data-distribucion-amplia]) .preparacion-carga .fields label:has(textarea) {
   grid-column: 1 / -1;
 }
-:host([data-dispositivo='ultra']) .preparacion-carga .modos-compactos {
+:host([data-distribucion-amplia]) .preparacion-carga .modos-compactos {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.35rem;
 }
-:host([data-dispositivo='ultra']) .modos-compactos button {
+:host([data-distribucion-amplia]) .modos-compactos button {
   padding-inline: 0.32rem;
   font-size: 0.76rem;
 }
 /* El SVG no debe reservar espacio de línea dentro del icono recortado. */
-:host([data-dispositivo='ultra']) :is(.modos-compactos, .acciones-preparacion) button fin-icon ::ng-deep ng-icon {
+:host([data-distribucion-amplia]) :is(.modos-compactos, .acciones-preparacion) button fin-icon ::ng-deep ng-icon {
   display: flex;
   align-items: center;
   line-height: 1;
 }
-:host([data-dispositivo='ultra']) .archivo-compacto {
+:host([data-distribucion-amplia]) .archivo-compacto {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
 }
-:host([data-dispositivo='ultra']) .preparacion-carga ::ng-deep [data-slot='select-trigger'],
-:host([data-dispositivo='ultra']) .filtros-compactos ::ng-deep [data-slot='select-trigger'],
-:host([data-dispositivo='ultra']) .preparacion-carga input[hlmInput],
-:host([data-dispositivo='ultra']) .filtros-compactos input[hlmInput] {
+:host([data-distribucion-amplia]) .preparacion-carga ::ng-deep [data-slot='select-trigger'],
+:host([data-distribucion-amplia]) .filtros-compactos ::ng-deep [data-slot='select-trigger'],
+:host([data-distribucion-amplia]) .preparacion-carga input[hlmInput],
+:host([data-distribucion-amplia]) .filtros-compactos input[hlmInput] {
   height: 2rem;
   min-height: 2rem;
   padding-block: 0.2rem;
   min-width: 0;
 }
-:host([data-dispositivo='ultra']) .preparacion-carga ::ng-deep [data-slot='select-value'] {
+:host([data-distribucion-amplia]) .preparacion-carga ::ng-deep [data-slot='select-value'] {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 @container (max-width: 17rem) {
-  :host([data-dispositivo='ultra']) .preparacion-carga .fields {
+  :host([data-distribucion-amplia]) .preparacion-carga .fields {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -246,7 +246,7 @@
   font-size: 0.8rem;
 }
 
-:host([data-dispositivo='ultra']) .preparacion-modos {
+:host([data-distribucion-amplia]) .preparacion-modos {
   position: sticky;
   inset-block-start: -0.85rem;
   z-index: 2;
@@ -255,14 +255,14 @@
   border-bottom: 1px solid var(--line);
 }
 
-:host([data-dispositivo='ultra']) .acciones-preparacion {
+:host([data-distribucion-amplia]) .acciones-preparacion {
   display: flex;
   gap: 0.45rem;
   align-items: center;
   flex-wrap: wrap;
 }
 
-:host([data-dispositivo='ultra']) textarea[aria-label='Datos para pegar'] {
+:host([data-distribucion-amplia]) textarea[aria-label='Datos para pegar'] {
   field-sizing: fixed;
   box-sizing: border-box;
   height: 9rem;
@@ -271,4 +271,17 @@
   resize: none;
   overflow: auto;
   overscroll-behavior: contain;
+}
+
+/* En Escritorio se reserva el ancho restante para Mapa, Tabla y Gráfica. */
+:host([data-dispositivo='escritorio']) .layout {
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 0.78fr) minmax(0, 1.62fr);
+  gap: 0.55rem;
+}
+:host([data-dispositivo='escritorio']) .detalle-previa-ultra,
+:host([data-dispositivo='escritorio']) .resumen-carga {
+  padding-inline: 0.65rem;
+}
+:host([data-dispositivo='escritorio']) .previsualizacion-carga {
+  padding-inline: 0.55rem;
 }

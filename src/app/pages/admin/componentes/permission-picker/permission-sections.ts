@@ -2,11 +2,10 @@ import { Component, computed, effect, inject, input, output, signal, untracked }
 import { NgTemplateOutlet } from '@angular/common';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
-import { HlmSwitch } from '@spartan-ng/helm/switch';
 import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon';
 import { AdminLabels } from '@pages/admin/admin-labels';
-import { BulkChange, PermissionGroup, PermissionPickerComponent } from './permission-picker';
+import { PermissionGroup, PermissionPickerComponent } from './permission-picker';
 import { PermissionSectionsFachada } from './permission-sections.fachada';
 
 export const RESOURCE_FEATURE: Readonly<Record<string, string>> = {
@@ -25,14 +24,18 @@ export const RESOURCE_FEATURE: Readonly<Record<string, string>> = {
 
 @Component({
   selector: 'app-permission-sections',
-  imports: [HlmButton, HlmSwitch, HlmPopoverImports, IconComponent, NgTemplateOutlet, PermissionPickerComponent],
+  imports: [HlmButton, HlmPopoverImports, IconComponent, NgTemplateOutlet, PermissionPickerComponent],
   providers: [PermissionSectionsFachada],
   host: { class: 'flex min-w-0 flex-col gap-3' },
   template: `
     <div
       class="@container min-w-0"
       [class]="
-        colapsables() ? 'grid items-start gap-2 @min-[42rem]:grid-cols-2' : 'flex flex-col divide-y divide-border'
+        superpuestos()
+          ? 'grid grid-cols-2 items-start gap-1'
+          : colapsables()
+            ? 'grid items-start gap-2 @min-[42rem]:grid-cols-2'
+            : 'flex flex-col divide-y divide-border'
       "
     >
       @for (group of visibleGroups(); track group.name) {
@@ -42,13 +45,35 @@ export const RESOURCE_FEATURE: Readonly<Record<string, string>> = {
           class="flex min-w-0 flex-col"
           [class]="colapsables() ? 'rounded-lg border border-border px-2.5' : ''"
         >
-          <header class="flex min-h-11 min-w-0 items-center gap-2 py-1.5">
-            <hlm-switch
-              [checked]="enabled(group)"
+          <header
+            #cabeceraModulo
+            class="flex min-w-0 items-center"
+            [class]="superpuestos() ? 'min-h-9 gap-1 py-0.5' : 'min-h-11 gap-2 py-1'"
+          >
+            <button
+              hlmBtn
+              type="button"
+              size="icon-sm"
+              variant="outline"
+              role="checkbox"
+              data-slot="acceso-modulo"
+              class="size-7 shrink-0"
+              [class.bg-primary]="enabled(group)"
+              [class.text-primary-foreground]="enabled(group)"
+              [attr.aria-checked]="enabled(group)"
+              [attr.aria-label]="
+                i18n.t(
+                  enabled(group) ? 'admin.permissions.section.removeAccess' : 'admin.permissions.section.chooseAccess',
+                  { name: labels.resource(group.name) }
+                )
+              "
               [disabled]="disabled() || funcionDeshabilitada(group)"
-              [aria-label]="i18n.t('admin.permissions.section.toggle', { name: labels.resource(group.name) })"
-              (checkedChange)="setEnabled(group, $event)"
-            />
+              (click)="alternarAcceso(group, cabeceraModulo)"
+            >
+              @if (enabled(group)) {
+                <fin-icon name="check" aria-hidden="true" />
+              }
+            </button>
             @if (superpuestos()) {
               <hlm-popover class="min-w-0 flex-1" align="start">
                 <button
@@ -57,10 +82,10 @@ export const RESOURCE_FEATURE: Readonly<Record<string, string>> = {
                   variant="ghost"
                   type="button"
                   data-slot="plegar-permisos"
-                  class="min-h-10 w-full min-w-0 justify-between gap-2 whitespace-normal px-2 text-start"
+                  class="min-h-8 w-full min-w-0 justify-between gap-1 whitespace-normal px-1.5 py-0.5 text-start"
                 >
-                  <span class="grid min-w-0 gap-0.5">
-                    <b class="text-sm [overflow-wrap:anywhere]">{{ labels.resource(group.name) }}</b>
+                  <span class="grid min-w-0">
+                    <b class="text-sm leading-4 [overflow-wrap:anywhere]">{{ labels.resource(group.name) }}</b>
                     <ng-container [ngTemplateOutlet]="estado" />
                   </span>
                   <fin-icon name="chevronDown" aria-hidden="true" />
@@ -106,7 +131,7 @@ export const RESOURCE_FEATURE: Readonly<Record<string, string>> = {
               </span>
             }
             <ng-template #estado>
-              <small class="text-xs text-muted-foreground">{{
+              <small class="text-xs leading-3 text-muted-foreground">{{
                 i18n.t('admin.permissions.section.count', { selected: countIn(group), total: group.items.length })
               }}</small>
               @if (funcionDeshabilitada(group)) {
@@ -155,7 +180,6 @@ export class PermissionSectionsComponent {
   readonly changed = input<(code: string) => boolean>(() => false);
   readonly organizationId = input<string | null>(null);
   readonly borrador = input<string | null>(null);
-  private borradorSuspendido = new Map<string, readonly PermissionGroup['items'][number][]>();
   private contextoSuspendido = '';
   readonly colapsables = input(false);
   readonly superpuestos = input(false);
@@ -165,14 +189,13 @@ export class PermissionSectionsComponent {
     const contexto = JSON.stringify([this.borrador(), this.organizationId()]);
     if (contexto !== this.contextoSuspendido) {
       this.contextoSuspendido = contexto;
-      this.borradorSuspendido.clear();
       this.abiertos.set(new Set());
     }
   }
   readonly disabled = input(false);
   readonly showLevel = input(false);
   readonly toggled = output<string>();
-  readonly bulkChange = output<BulkChange>();
+  readonly accesoRetirado = output<readonly string[]>();
 
   private readonly disabledFeatures = computed(() => {
     return this.fachada.funcionesDeshabilitadas(this.organizationId());
@@ -214,43 +237,33 @@ export class PermissionSectionsComponent {
   }
 
   expandida(group: PermissionGroup): boolean {
-    return this.colapsables() ? this.abiertos().has(group.name) : this.enabled(group);
+    return this.colapsables() || this.superpuestos() ? this.abiertos().has(group.name) : this.enabled(group);
+  }
+
+  alternarAcceso(group: PermissionGroup, cabecera: HTMLElement): void {
+    if (this.disabled() || this.funcionDeshabilitada(group)) return;
+    const actuales = group.items.map(({ code }) => code).filter(this.checked());
+    if (actuales.length) {
+      this.accesoRetirado.emit(actuales);
+    } else if (this.superpuestos()) {
+      const disparador = cabecera.querySelector<HTMLButtonElement>('[data-slot="plegar-permisos"]');
+      if (disparador && disparador.getAttribute('aria-expanded') !== 'true') disparador.click();
+    } else {
+      this.visibilidadDeGrupo(group, true);
+    }
   }
 
   alternarVisibilidad(group: PermissionGroup): void {
-    this.abiertos.update((actual) => {
-      const siguientes = new Set(actual);
-      if (siguientes.has(group.name)) siguientes.delete(group.name);
-      else siguientes.add(group.name);
-      return siguientes;
-    });
+    this.visibilidadDeGrupo(group, !this.expandida(group));
   }
 
-  setEnabled(group: PermissionGroup, on: boolean): void {
-    if (this.disabled() || this.funcionDeshabilitada(group)) return;
-    this.sincronizarContexto();
-    if (on) {
-      const previos = this.borradorSuspendido.get(group.name);
-      if (previos?.length) {
-        this.borradorSuspendido.delete(group.name);
-        const vigentes = new Set(group.items.map((p) => p.code));
-        const items = previos.filter((p) => vigentes.has(p.code));
-        if (items.length) {
-          this.bulkChange.emit({ items, value: true });
-          return;
-        }
-      }
-      const base =
-        group.items.find((p) => p.code === group.name + '.ver') ??
-        group.items.find((permission) => permission.action === 1) ??
-        group.items[0];
-      if (base && this.countIn(group) === 0) this.toggled.emit(base.code);
-      return;
-    }
-    const elegidos = group.items.filter((p) => this.checked()(p.code));
-    if (elegidos.length) {
-      this.borradorSuspendido.set(group.name, elegidos);
-      this.bulkChange.emit({ items: group.items, value: false });
-    }
+  visibilidadDeGrupo(group: PermissionGroup, abierta: boolean): void {
+    this.abiertos.update((actual) => {
+      if (actual.has(group.name) === abierta) return actual;
+      const siguientes = new Set(actual);
+      if (abierta) siguientes.add(group.name);
+      else siguientes.delete(group.name);
+      return siguientes;
+    });
   }
 }

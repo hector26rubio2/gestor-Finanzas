@@ -9,6 +9,7 @@ import { CompromisosService } from '@core/compromisos';
 import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES, crearRecursoRemoto } from '@core/state';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { ExploradorFachada } from '../../explorador.fachada';
 import type { EventoDePuntualidad } from '../../dominio/matriz-puntualidad';
 import { puntualidadDeObligaciones } from '../../dominio/puntualidad-de-obligaciones';
@@ -23,6 +24,7 @@ type Modo = 'receivable' | 'payable' | 'cardStatements' | 'recording';
 @Component({
   selector: 'fin-puntualidad-de-reportes',
   imports: [
+    HlmTooltip,
     HlmButton,
     UiSelectComponent,
     FormsModule,
@@ -135,7 +137,14 @@ type Modo = 'receivable' | 'payable' | 'cardStatements' | 'recording';
                               <th scope="col" class="p-2 text-start">{{ t('cohortMonth') }}</th>
                               <th scope="col" class="p-2 text-end">{{ t('cohortCapital') }}</th>
                               @for (i of mesesDeCohortes(); track i) {
-                                <th scope="col" class="min-w-14 p-2 text-end" [attr.title]="t('sinceOpen')">{{ i }}</th>
+                                <th
+                                  scope="col"
+                                  class="min-w-14 p-2 text-end"
+                                  [hlmTooltip]="t('sinceOpen')"
+                                  tabindex="0"
+                                >
+                                  {{ i }}
+                                </th>
                               }
                             </tr>
                           </thead>
@@ -151,7 +160,9 @@ type Modo = 'receivable' | 'payable' | 'cardStatements' | 'recording';
                                   <td
                                     class="p-2 text-end"
                                     [class.bg-accent/15]="celda && celda.porcentaje > 0"
-                                    [attr.title]="celda ? moneda(celda.recuperado, fila.moneda) : null"
+                                    [hlmTooltip]="celda ? moneda(celda.recuperado, fila.moneda) : ''"
+                                    [tooltipDisabled]="!celda"
+                                    [attr.tabindex]="celda ? 0 : null"
                                   >
                                     {{ celda ? porcentaje(celda.porcentaje) : '—' }}
                                   </td>

@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, inject } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { AppStore } from '@core/state';
@@ -5,7 +6,7 @@ import { IconComponent } from '@ui/icon';
 
 @Component({
   selector: 'fin-saldo-no-confirmado',
-  imports: [IconComponent],
+  imports: [HlmTooltip, IconComponent],
   host: { class: 'contents' },
   template: `
     @if (!store.saldos().confirmado) {
@@ -13,7 +14,7 @@ import { IconComponent } from '@ui/icon';
         role="status"
         data-slot="saldo-no-confirmado"
         class="inline-flex w-fit items-center gap-1.5 text-xs text-muted-foreground"
-        [title]="i18n.t('balances.unconfirmed.hint')"
+        [hlmTooltip]="i18n.t('balances.unconfirmed.hint')"
       >
         <fin-icon name="warning" class="[--icon-size:14px]" />
         {{ i18n.t('balances.unconfirmed.label') }}

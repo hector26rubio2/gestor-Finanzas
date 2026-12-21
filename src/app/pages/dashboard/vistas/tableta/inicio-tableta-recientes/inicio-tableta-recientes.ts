@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, computed, inject, input } from '@angular/core';
 import { signoDeTono } from '@core/state/economia';
 import { RouterLink } from '@angular/router';
@@ -8,7 +9,7 @@ import { DashboardFachada, FilaReciente } from '../../../dashboard.fachada';
 
 @Component({
   selector: 'fin-inicio-tableta-recientes',
-  imports: [HlmButton, IconComponent, IconoDeMovimientoComponent, RouterLink],
+  imports: [HlmTooltip, HlmButton, IconComponent, IconoDeMovimientoComponent, RouterLink],
   host: { class: 'block min-w-0', 'data-slot': 'recientes-tableta' },
   template: `
     @if (f.puedeVerRecientes()) {
@@ -74,12 +75,11 @@ import { DashboardFachada, FilaReciente } from '../../../dashboard.fachada';
                     <button
                       type="button"
                       class="grid min-w-0 gap-0.5 rounded text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default"
+                      [hlmTooltip]="fila.description"
                       [disabled]="!f.puedeAbrirDetalle()"
                       (click)="$event.stopPropagation(); f.abrirMovimiento(fila.id)"
                     >
-                      <span class="truncate text-base font-semibold" [attr.title]="fila.description">{{
-                        fila.description
-                      }}</span>
+                      <span class="truncate text-base font-semibold">{{ fila.description }}</span>
                       <span class="truncate text-sm text-muted-foreground">{{
                         completa() ? fila.category : fechaCorta(fila.date) + ' · ' + fila.account
                       }}</span>

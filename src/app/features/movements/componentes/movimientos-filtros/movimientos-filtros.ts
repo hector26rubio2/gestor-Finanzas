@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { IconComponent } from '@ui/icon/icon';
 import { UiSelectOrCreateComponent } from '@ui/select-or-create';
 import { SelectorPeriodoComponent } from '@ui/selector-periodo';
@@ -9,7 +10,14 @@ import { OpcionMarcable, SeccionDeFiltros, marcarOpciones, seccionVisible } from
 
 @Component({
   selector: 'app-movimientos-filtros',
-  imports: [HlmButton, IconComponent, NgTemplateOutlet, SelectorPeriodoComponent, UiSelectOrCreateComponent],
+  imports: [
+    HlmButton,
+    HlmTooltip,
+    IconComponent,
+    NgTemplateOutlet,
+    SelectorPeriodoComponent,
+    UiSelectOrCreateComponent,
+  ],
   host: {
     class: 'grid w-full min-w-0 max-w-full grid-cols-[minmax(0,1fr)] gap-6',
     'data-slot': 'tableta-filtros-laterales',
@@ -64,12 +72,16 @@ import { OpcionMarcable, SeccionDeFiltros, marcarOpciones, seccionVisible } from
           [ngTemplateOutlet]="cabecera"
           [ngTemplateOutletContext]="{ clave: 'cuenta', titulo: f.i18n.t('movements.filters.account') }"
         />
-        <div [attr.id]="plegable() ? 'filtros-ultra-cuenta' : null" [hidden]="!abierta('cuenta')">
-          <div role="radiogroup" class="grid gap-0.5" [attr.aria-label]="f.i18n.t('movements.filters.account')">
+        <div class="min-w-0" [attr.id]="plegable() ? 'filtros-ultra-cuenta' : null" [hidden]="!abierta('cuenta')">
+          <div
+            role="radiogroup"
+            class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5"
+            [attr.aria-label]="f.i18n.t('movements.filters.account')"
+          >
             @for (opcion of cuentas(); track opcion.value) {
               <ng-container
                 [ngTemplateOutlet]="fila"
-                [ngTemplateOutletContext]="{ $implicit: opcion, elegir: elegirCuenta }"
+                [ngTemplateOutletContext]="{ $implicit: opcion, elegir: elegirCuenta, conTooltip: true }"
               />
             }
           </div>
@@ -170,29 +182,39 @@ import { OpcionMarcable, SeccionDeFiltros, marcarOpciones, seccionVisible } from
             [attr.aria-controls]="'filtros-ultra-' + clave"
             (click)="alternar(clave)"
           >
-            <span>{{ titulo }}</span>
-            <fin-icon [name]="abierta(clave) ? 'chevronUp' : 'chevronDown'" aria-hidden="true" />
+            <span class="min-w-0 flex-1 truncate">{{ titulo }}</span>
+            <fin-icon
+              [name]="abierta(clave) ? 'chevronUp' : 'chevronDown'"
+              class="shrink-0 [--icon-size:16px]"
+              aria-hidden="true"
+            />
           </button>
         } @else {
           <span class="block cursor-default select-none px-3 pb-1">{{ titulo }}</span>
         }
       </h3>
     </ng-template>
-    <ng-template #fila let-opcion let-elegir="elegir">
+    <ng-template #fila let-opcion let-elegir="elegir" let-conTooltip="conTooltip">
       <button
         type="button"
         role="radio"
         data-slot="opcion-de-filtro"
-        class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-base transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
+        class="grid min-h-11 w-full min-w-0 grid-cols-[minmax(0,1fr)_1.25rem] items-center gap-2 rounded-lg px-3 text-start text-base transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
         [class.bg-accent]="opcion.marcada"
         [class.font-semibold]="opcion.marcada"
         [attr.aria-checked]="opcion.marcada"
+        [hlmTooltip]="conTooltip ? opcion.label : ''"
+        [tooltipDisabled]="!conTooltip"
+        position="right"
+        [showDelay]="240"
         (click)="elegir(opcion.value)"
       >
-        <span class="min-w-0 flex-1 truncate">{{ opcion.label }}</span>
-        @if (opcion.marcada) {
-          <fin-icon name="check" class="shrink-0 text-primary" />
-        }
+        <span class="block min-w-0 truncate">{{ opcion.label }}</span>
+        <span class="grid size-5 shrink-0 place-items-center text-primary" aria-hidden="true">
+          @if (opcion.marcada) {
+            <fin-icon name="check" class="[--icon-size:16px]" />
+          }
+        </span>
       </button>
     </ng-template>
   `,

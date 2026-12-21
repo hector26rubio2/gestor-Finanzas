@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
@@ -8,7 +9,7 @@ import { NotificationsFachada } from '../../notifications.fachada';
 
 @Component({
   selector: 'app-notificaciones-lista-agrupada',
-  imports: [EmptyStateComponent, HlmButton, IconComponent, ZonaDeCargaComponent],
+  imports: [HlmTooltip, EmptyStateComponent, HlmButton, IconComponent, ZonaDeCargaComponent],
   host: { class: 'block min-w-0', 'data-slot': 'notificaciones-lista-agrupada' },
   template: `
     @if (f.fallo()) {
@@ -79,7 +80,7 @@ import { NotificationsFachada } from '../../notifications.fachada';
                         <time
                           class="flex-none text-sm text-muted-foreground tabular-nums"
                           [attr.datetime]="n.createdAt"
-                          [title]="f.fechaCompleta(n) + ' · ' + f.cuando(n)"
+                          [hlmTooltip]="f.fechaCompleta(n) + ' · ' + f.cuando(n)"
                           >{{ f.hora(n) }}</time
                         >
                       </span>

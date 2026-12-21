@@ -53,6 +53,9 @@ export interface ApiAdminUser {
 }
 
 export interface ApiAdminRole {
+  readonly assignable?: boolean | null;
+  readonly localPermissionsOnly?: boolean;
+  readonly editable?: boolean;
   id: string;
   name: string;
   description: string | null;

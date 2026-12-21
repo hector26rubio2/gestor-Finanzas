@@ -43,14 +43,11 @@ test.describe('Tutorial guiado', () => {
     await expect(catalogo.locator('[data-guia="gasto"]')).toBeVisible();
     await page.getByTestId('buscar-guia').fill('gasto');
     await expect(catalogo.locator('[data-guia="crear-widget"]')).toHaveCount(0);
-    await page.getByTestId('abrir-centro-de-tutoriales').click();
-    const centro = page.getByTestId('centro-de-tutoriales');
-    await expect(centro).toBeVisible();
-    await page.getByTestId('buscar-tutorial').fill('gasto');
-    const tarjeta = centro.locator('[data-guia="gasto"]');
-    await expect(tarjeta).toBeVisible();
-    await expect(centro.locator('[data-guia="crear-widget"]')).toHaveCount(0);
-    await tarjeta.getByRole('button', { name: 'Empezar' }).click();
+    await expect(page.getByTestId('abrir-centro-de-tutoriales')).toHaveCount(0);
+    await expect(page.getByTestId('centro-de-tutoriales')).toHaveCount(0);
+    const detalle = catalogo.getByTestId('detalle-amplio-de-tutorial');
+    await expect(detalle.getByRole('heading', { name: 'Registrar un gasto' })).toBeVisible();
+    await detalle.getByRole('button', { name: 'Empezar' }).click();
 
     const popover = page.locator('.driver-popover');
     await expect(popover).toBeVisible();
@@ -104,8 +101,8 @@ test.describe('Tutorial guiado', () => {
     expect(anchoCatalogo!.width / cuerpo!.width).toBeGreaterThan(0.9);
     expect(anchoDetalle!.x).toBeGreaterThan(anchoLista!.x + anchoLista!.width);
 
-    await area.getByTestId('abrir-centro-de-tutoriales').press('Enter');
-    await expect(buscar).toBeFocused();
+    await expect(area.getByTestId('abrir-centro-de-tutoriales')).toHaveCount(0);
+    await expect(buscar).toBeVisible();
     await expect(page.getByTestId('centro-de-tutoriales')).toHaveCount(0);
     await expect(page.getByRole('dialog')).toHaveCount(0);
 

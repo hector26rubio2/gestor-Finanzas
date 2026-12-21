@@ -51,6 +51,8 @@ export class CargaFachada {
   readonly plan = signal<Plan | null>(null);
   private readonly estadoOcupado = signal(false);
   readonly ocupado = this.estadoOcupado.asReadonly();
+  private readonly estadoAplicando = signal(false);
+  readonly aplicando = this.estadoAplicando.asReadonly();
   readonly descuadres = computed(() => this.plan()?.grafo.nodos.filter((n) => !conciliaSaldo(n)) ?? []);
   readonly planConfirmable = computed(() => !!this.plan()?.puedeConfirmar && !this.descuadres().length);
   readonly loteYaGuardadoSinCambios = computed(() => {
@@ -126,6 +128,7 @@ export class CargaFachada {
     if (!ver && !confirmado) return { tipo: 'confirmar' };
 
     this.estadoOcupado.set(true);
+    this.estadoAplicando.set(!ver);
     try {
       reglas.alComenzar();
       this.plan.set(null);
@@ -145,6 +148,7 @@ export class CargaFachada {
     } catch (e) {
       return { tipo: 'error', estado: (e as { status?: number } | null)?.status };
     } finally {
+      this.estadoAplicando.set(false);
       this.estadoOcupado.set(false);
     }
   }

@@ -1,7 +1,7 @@
 import { CdkDropList, type CdkDragDrop } from '@angular/cdk/drag-drop';
 import { ESTADISTICA_BASE } from '../../dominio/estadistica-layout';
 import { FlowItemComponent } from '../../layout/flow-item/flow-item';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { AppStore, esGasto, montoDeGasto } from '@core/state';
 import { construirVisual, crearEntorno } from '@shared/graficas';
 import { cuartilesHistoricos } from '@shared/graficas/constructores/banda-historica';
@@ -23,6 +23,14 @@ import { CajaEstadisticaComponent } from './caja-estadistica';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-w-0', 'data-slot': 'inicio-estadistica' },
+  styles: `
+    .estadistica-fluida {
+      grid-auto-rows: auto;
+    }
+    .estadistica-fluida > fin-flow-item {
+      grid-row: auto;
+    }
+  `,
   template: `
     @if (f.puedeVerEstadistica()) {
       <div
@@ -67,6 +75,7 @@ import { CajaEstadisticaComponent } from './caja-estadistica';
       </section>
       <div
         data-slot="estadistica-coleccion"
+        [class.estadistica-fluida]="lecturaFluida()"
         cdkDropList
         cdkDropListOrientation="mixed"
         [cdkDropListDisabled]="!editando()"
@@ -82,7 +91,7 @@ import { CajaEstadisticaComponent } from './caja-estadistica';
             (resized)="editando() && f.layout.resizeWidget(item.id, $event)"
             (moved)="mover(i, $event)"
           >
-            <div class="h-full min-h-0 min-w-0 overflow-auto rounded-lg">
+            <div class="min-h-0 min-w-0 rounded-lg" [class]="lecturaFluida() ? '' : 'h-full overflow-auto'">
               @switch (item.id) {
                 @case ('estadistica:banda') {
                   <fin-chart-card
@@ -119,7 +128,7 @@ import { CajaEstadisticaComponent } from './caja-estadistica';
                   <fin-caja-estadistica />
                 }
                 @case ('estadistica:comparacion') {
-                  <fin-comparacion-estadistica (expandido)="comparando.set($event)" />
+                  <fin-comparacion-estadistica [flujoNatural]="lecturaFluida()" (expandido)="comparando.set($event)" />
                 }
                 @default {
                   @if (widget(item.id); as widget) {
@@ -144,6 +153,8 @@ export class InicioEstadisticaComponent {
   protected readonly f = inject(DashboardFachada);
   protected readonly ordenando = signal(false);
   protected readonly comparando = signal(false);
+  readonly flujoNatural = input(false);
+  protected readonly lecturaFluida = computed(() => this.flujoNatural() && !this.editando());
   protected readonly editando = computed(() => this.ordenando() && this.f.puedeOrdenarEstadistica());
   protected readonly periodoListo = computed(() => !this.f.datos.cargandoPeriodo() && !this.f.periodoParcial());
   private readonly widgetsPorId = computed(() => new Map(this.f.widgetsDeEstadistica().map((w) => [w.id, w])));

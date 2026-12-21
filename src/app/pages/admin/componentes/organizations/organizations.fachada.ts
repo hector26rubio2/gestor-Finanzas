@@ -1,8 +1,9 @@
+import { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ApiAdminOrganization } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
-import { AppStore, CAPABILITIES } from '@core/state';
+import { AppStore } from '@core/state';
 import { TableColumn } from '@ui/data-table';
 import { UiOption } from '@ui/select';
 import { AdminStore } from '@pages/admin/admin.store';
@@ -15,7 +16,7 @@ const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
 export class OrganizationsFachada {
   private readonly store = inject(AdminStore);
   private readonly comandos = inject(AdminCommands);
-  private readonly caps = inject(CAPABILITIES);
+  private readonly caps = inject(AlcanceAdministrativo);
   private readonly app = inject(AppStore);
   readonly i18n = inject(I18nService);
 
@@ -31,6 +32,7 @@ export class OrganizationsFachada {
 
   readonly cargando = this.store.loading;
   readonly hayOrganizaciones = computed(() => this.store.organizations().length > 0);
+  readonly puedeCambiarEstado = computed(() => !this.caps.deOrganizacion() && this.puedeEditar());
   readonly puedeEditar = computed(() => this.caps.allows(P.administracion.organizaciones.editar));
   readonly puedeCrear = computed(() => this.caps.allows(P.administracion.organizaciones.crear));
   readonly currencyOptions = computed<readonly UiOption[]>(() =>
@@ -89,7 +91,7 @@ export class OrganizationsFachada {
 
   readonly canConsolidate = computed(
     () =>
-      this.puedeEditar() &&
+      this.puedeCambiarEstado() &&
       this.store.organizations().length > 1 &&
       this.store.organizations().some((org) => org.isDefault),
   );
@@ -111,11 +113,11 @@ export class OrganizationsFachada {
   }
 
   canDelete(org: ApiAdminOrganization): boolean {
-    return this.puedeEditar() && !org.isActive && !org.isDefault;
+    return this.puedeCambiarEstado() && !org.isActive && !org.isDefault;
   }
 
   canMakeDefault(org: ApiAdminOrganization): boolean {
-    return this.puedeEditar() && this.store.isOrganizationActive(org);
+    return this.puedeCambiarEstado() && this.store.isOrganizationActive(org);
   }
 
   async confirmDelete(): Promise<void> {

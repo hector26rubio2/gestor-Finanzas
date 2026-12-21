@@ -1,4 +1,4 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, effect, inject, input } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { AvatarInicialesComponent } from '@ui/avatar';
 import { IconComponent } from '@ui/icon';
@@ -17,13 +17,20 @@ import { TablaDeUsuariosComponent } from '../tabla-de-usuarios/tabla-de-usuarios
     TablaDeUsuariosComponent,
   ],
   host: {
-    class: 'grid h-full min-h-0 min-w-0 grid-cols-[minmax(0,1.35fr)_minmax(26rem,1fr)] grid-rows-[minmax(0,1fr)] gap-4',
+    class: 'grid h-full min-h-0 min-w-0 grid-rows-[minmax(0,1fr)]',
+    '[class]':
+      "compacto() ? 'grid-cols-[minmax(0,1.35fr)_minmax(20rem,1fr)] gap-3' : 'grid-cols-[minmax(0,1.35fr)_minmax(26rem,1fr)] gap-4'",
     'data-slot': 'consola-ultra-de-usuarios',
   },
   template: `
     <div class="flex min-h-0 min-w-0 flex-col gap-3">
       <app-barra-de-usuarios class="shrink-0" [ultrawide]="true" />
-      <app-tabla-de-usuarios class="min-h-0 flex-1" [conOrganizacion]="false" [ultrawide]="true" />
+      <app-tabla-de-usuarios
+        class="min-h-0 flex-1"
+        [conOrganizacion]="false"
+        [ultrawide]="true"
+        [compacta]="compacto()"
+      />
     </div>
     <aside class="flex min-h-0 min-w-0 flex-col rounded-xl border border-border bg-card" data-slot="detalle-de-usuario">
       @if (fachada.usuario(); as usuario) {
@@ -78,6 +85,7 @@ import { TablaDeUsuariosComponent } from '../tabla-de-usuarios/tabla-de-usuarios
   `,
 })
 export class UsuariosUltraComponent {
+  readonly compacto = input(false);
   protected readonly fachada = inject(AdminFachada);
   protected readonly i18n = inject(I18nService);
   constructor() {

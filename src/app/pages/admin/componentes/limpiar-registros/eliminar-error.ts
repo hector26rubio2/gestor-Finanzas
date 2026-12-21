@@ -1,9 +1,10 @@
+import { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ApiClientError } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
-import { AppStore, CAPABILITIES } from '@core/state';
+import { AppStore } from '@core/state';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { IconComponent } from '@ui/icon';
 import { LimpiezaRegistrosApi } from './limpieza-registros.api';
@@ -30,7 +31,7 @@ import { LimpiezaRegistrosApi } from './limpieza-registros.api';
 })
 export class EliminarErrorComponent {
   private readonly api = inject(LimpiezaRegistrosApi);
-  private readonly caps = inject(CAPABILITIES);
+  private readonly caps = inject(AlcanceAdministrativo);
   private readonly app = inject(AppStore);
   readonly i18n = inject(I18nService);
   readonly error = input.required<ApiClientError>();

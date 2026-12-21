@@ -31,6 +31,13 @@ const escenarios = [
   { nombre: 'móvil', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
   { nombre: 'tableta', viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
   {
+    nombre: 'ultrawide',
+    viewport: { width: 2560, height: 1080 },
+    isMobile: false,
+    hasTouch: false,
+    deviceScaleFactor: 1,
+  },
+  {
     nombre: 'escritorio',
     viewport: { width: 1440, height: 900 },
     isMobile: false,

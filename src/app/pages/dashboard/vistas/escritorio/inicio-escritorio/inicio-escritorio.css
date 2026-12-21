@@ -1,0 +1,45 @@
+/* El panel lateral se adapta al ancho útil, incluso con el inspector abierto. */
+.zona-escritorio {
+  container: zona-escritorio / inline-size;
+}
+
+@container zona-escritorio (min-width: 55rem) {
+  .resumen-escritorio.con-lateral {
+    grid-template-columns: minmax(0, 1fr) clamp(16rem, 28%, 20rem);
+    grid-template-rows: minmax(0, 1fr);
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    overflow: hidden;
+    align-items: stretch;
+  }
+
+  .resumen-escritorio.con-lateral > :is(.resumen-principal, fin-panel-derecho) {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding-block-end: 0.25rem;
+  }
+}
+
+.categoria-tarjeta {
+  container-type: inline-size;
+}
+
+@container (min-width: 22rem) {
+  .categorias-con-grafica {
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+  }
+}
+
+@container (min-width: 39rem) {
+  .paneles-escritorio.paneles-en-par {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  }
+}
+
+@container (min-width: 58rem) {
+  .actividad-escritorio.paneles-en-par {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  }
+}

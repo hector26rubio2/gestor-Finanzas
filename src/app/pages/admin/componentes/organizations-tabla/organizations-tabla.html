@@ -1,6 +1,6 @@
 <app-admin-grid
-  class="max-[599.98px]:hidden"
-  [class]="ultrawide() ? '[&_footer]:gap-2 [&_footer]:py-1 [&_footer_button]:h-8! [&_footer_[data-slot=select-trigger]]:h-8!' : ''"
+  class="max-[599.98px]:hidden min-[1280px]:max-[2559px]:[&_th]:whitespace-normal! min-[1280px]:max-[2559px]:[&_th]:px-1.5! min-[1280px]:max-[2559px]:[&_td]:px-1.5! min-[1280px]:max-[2559px]:[&_td]:[overflow-wrap:anywhere] min-[1280px]:max-[2559px]:[&_th_button]:whitespace-normal! min-[1280px]:max-[2559px]:[&_th_button]:px-1.5!"
+  [class]="ultrawide() ? '[&_th]:px-1.5! [&_td]:px-1.5! [&_th_button]:gap-0.5! [&_th_button]:ms-0! [&_th_button]:px-0! [&_footer]:gap-2 [&_footer]:py-1 [&_footer_button]:h-8! [&_footer_[data-slot=select-trigger]]:h-8!' : ''"
   [cargando]="f.cargando()"
   [hayDatos]="f.hayOrganizaciones()"
   [columnas]="4"
@@ -14,16 +14,16 @@
     [tableLabel]="f.i18n.t('admin.organizations.title')"
   >
     <ng-template finCell="organization" let-row>
-      <div class="flex min-w-0 items-center gap-3">
-        <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-primary">
+      <div class="flex min-w-0 items-center gap-2">
+        <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-primary">
           <fin-icon name="organization" />
         </span>
-        <span class="flex min-w-0 max-w-[18rem] flex-col">
+        <span class="flex min-w-0 max-w-[clamp(6.25rem,12vw,18rem)] flex-col">
           <b class="text-sm whitespace-normal [overflow-wrap:anywhere]">{{ row.raw.name }}</b>
           <small
             class="block min-w-0 truncate text-xs text-muted-foreground"
             data-slot="identificador-de-organizacion"
-            [attr.title]="row.raw.slug"
+            [hlmTooltip]="row.raw.slug"
             >{{ row.raw.slug }}</small
           >
         </span>
@@ -39,8 +39,8 @@
       }
     </ng-template>
     <ng-template finCell="active" let-row>
-      <span class="flex items-center gap-2">
-        @if (f.puedeEditar()) {
+      <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+        @if (f.puedeCambiarEstado()) {
         <hlm-switch
           [checked]="f.isActive(row.raw)"
           [disabled]="f.isDefault(row.raw)"
@@ -52,7 +52,7 @@
       </span>
     </ng-template>
     <ng-template finCell="actions" let-row>
-      <span class="inline-flex items-center gap-2">
+      <span class="inline-flex flex-wrap items-center gap-1">
         @if (f.canDelete(row.raw)) {
         <button
           hlmBtn
@@ -61,7 +61,7 @@
           type="button"
           class="text-destructive max-[599.98px]:size-11"
           [attr.aria-label]="f.i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
-          [attr.title]="f.i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
+          [hlmTooltip]="f.i18n.t('admin.organizations.delete.action', { name: row.raw.name })"
           (click)="f.deleting.set(row.raw)"
         >
           <fin-icon name="trash" />
@@ -72,7 +72,7 @@
           variant="outline"
           size="sm"
           class="flex-none whitespace-nowrap max-[599.98px]:min-h-11"
-          [class]="ultrawide() ? 'h-8! px-2.5' : ''"
+          [class]="ultrawide() ? 'h-[30px]! min-h-[30px]! gap-1 px-1.5 py-0' : ''"
           [attr.aria-label]="ultrawide() ? f.i18n.t('admin.organizations.manage') + ': ' + row.raw.name : null"
           [attr.aria-pressed]="ultrawide() ? f.managingId() === row.raw.id : null"
           [attr.aria-controls]="ultrawide() ? 'detalle-organizacion-ultra' : null"

@@ -41,6 +41,16 @@ export function seleccionDeAncla(ancla: string, granularidad: GranularidadSimple
   return { granularidad, desde: rango.start, hasta: rango.end };
 }
 
+/** Semanas completas de lunes a domingo que tocan el mes, también en sus bordes. */
+export function semanasDelMes(mes: string): SeleccionDePeriodo[] {
+  const { start, end } = monthRange(mes);
+  const semanas: SeleccionDePeriodo[] = [];
+  for (let semana = seleccionDeAncla(start, 'semana'); semana.desde <= end; semana = desplazarSeleccion(semana, 1)) {
+    semanas.push(semana);
+  }
+  return semanas;
+}
+
 function mayusculaInicial(texto: string): string {
   return texto.charAt(0).toLocaleUpperCase() + texto.slice(1);
 }

@@ -50,11 +50,10 @@ test.describe('Inspector: acciones por comandos del dominio', () => {
     vigilancia,
   }) => {
     await ir(page, 'people');
-    const tabla = page.locator('fin-personas-lista');
-    await tabla.getByText(nombres.persona, { exact: true }).first().click();
-    await page.locator('[data-slot=editar-persona]').click();
+    const fila = page.locator('[data-slot=fila-de-persona]').filter({ hasText: nombres.persona }).first();
+    await fila.click();
     const detalle = panelLateral(page);
-    const liquidar = detalle.getByRole('button', { name: 'Generar liquidación' });
+    const liquidar = detalle.getByRole('button', { name: 'Generar corte de saldo' });
     await expect(liquidar).toBeVisible();
     await page.waitForLoadState('networkidle');
 

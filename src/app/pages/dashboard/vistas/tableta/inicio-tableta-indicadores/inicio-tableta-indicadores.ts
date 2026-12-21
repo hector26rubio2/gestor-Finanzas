@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, computed, inject, input } from '@angular/core';
 import { BarraDeAvanceComponent, NivelDeAvance } from '@ui/barra-de-avance';
 import { IconComponent, IconName } from '@ui/icon';
@@ -18,7 +19,7 @@ interface FilaDeIndicador {
 
 @Component({
   selector: 'fin-inicio-tableta-indicadores',
-  imports: [BarraDeAvanceComponent, IconComponent],
+  imports: [HlmTooltip, BarraDeAvanceComponent, IconComponent],
   host: { class: 'block min-w-0', 'data-slot': 'indicadores-tableta', 'data-visual': 'indicadores' },
   template: `
     @if (modo() === 'lista') {
@@ -32,7 +33,7 @@ interface FilaDeIndicador {
                 </span>
                 <div class="min-w-0 flex-1">
                   <p class="truncate text-sm text-muted-foreground">{{ fila.etiqueta }}</p>
-                  <p class="truncate text-lg leading-tight font-bold tabular-nums" [attr.title]="fila.valor">
+                  <p class="truncate text-lg leading-tight font-bold tabular-nums" [hlmTooltip]="fila.valor">
                     {{ fila.valor }}
                   </p>
                 </div>
@@ -66,7 +67,7 @@ interface FilaDeIndicador {
             <span class="grid size-9 place-items-center rounded-full" [class]="fila.tono">
               <fin-icon [name]="fila.icono" />
             </span>
-            <p class="self-end truncate text-lg leading-tight font-bold tabular-nums" [attr.title]="fila.valor">
+            <p class="self-end truncate text-lg leading-tight font-bold tabular-nums" [hlmTooltip]="fila.valor">
               {{ fila.valor }}
             </p>
             <div class="min-w-0">

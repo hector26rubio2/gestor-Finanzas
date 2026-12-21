@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import type { Person } from '@core/state';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { GraficaDeSaldosComponent } from '@shared/graficas/grafica-de-saldos/grafica-de-saldos';
@@ -35,9 +35,15 @@ const normalizar = (valor: string) =>
     UiSelectComponent,
   ],
   templateUrl: './people-ultra.html',
-  host: { class: 'flex h-full min-h-0 min-w-0 flex-1 flex-col gap-4', 'data-slot': 'personas-ultra' },
+  host: {
+    class: 'flex h-full min-h-0 min-w-0 flex-1 flex-col',
+    '[class.gap-3]': 'compacto()',
+    '[class.gap-4]': '!compacto()',
+    '[attr.data-slot]': "compacto() ? 'personas-directorio-compacto' : 'personas-ultra'",
+  },
 })
 export class PeopleUltraComponent {
+  readonly compacto = input(false);
   protected readonly f = inject(PeopleFachada);
   protected readonly consulta = signal('');
   protected readonly personas = computed(() => {

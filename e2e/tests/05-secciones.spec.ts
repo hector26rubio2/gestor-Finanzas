@@ -120,16 +120,20 @@ test.describe('Secciones', () => {
     });
     await ir(page, 'people');
     const fila = page
-      .locator('[data-slot=fila-de-persona]')
+      .locator('tr[data-slot=fila-de-persona-ultra], [data-slot=fila-de-persona]:not(tr [data-slot=fila-de-persona])')
       .filter({ hasText: nombres.persona })
       .filter({ hasText: /COP\s*[1-9]/ })
       .first();
-    await expect(fila.locator('strong').last()).toContainText('COP');
+    await expect(fila).toContainText('COP');
     await fila.click();
-    const deuda = page.locator('[data-slot=historial-de-persona] article').filter({ hasText: `E2E cuotas ${corrida}` });
-    await expect(deuda.getByText('N.º de cuota', { exact: true })).toBeVisible();
-    await expect(deuda.locator('[data-tour=deuda-columna-numero] + dd')).toHaveText(/\d/);
-    await expect(deuda.locator('strong').last()).toHaveText(/\d/);
+    const inspector = page.locator('[data-slot=inspector-persona-ultra]');
+    await inspector
+      .locator('[data-tour=persona-prestamo-detalle]')
+      .filter({ hasText: `E2E cuotas ${corrida}` })
+      .click();
+    const avance = inspector.locator('[data-slot=avance-del-prestamo]');
+    await expect(avance.locator('[data-slot=cuotas-por-pagar-del-prestamo]')).toHaveText('6');
+    await expect(inspector.locator('[data-slot=condiciones-del-prestamo]')).toBeVisible();
   });
 
   test('DAS-05 crear un tablero nuevo', async ({ page, vigilancia }) => {

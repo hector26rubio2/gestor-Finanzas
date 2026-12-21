@@ -190,8 +190,50 @@
         }
       </tr>
     </thead>
+    @for (bloque of gruposVisibles(); track bloque.grupo?.clave ?? null) { @if (bloque.grupo; as grupo) { @let abierto =
+    !gruposContraidos().has(grupo.clave);
+    <tbody
+      brnCollapsible
+      data-slot="encabezado-de-grupo"
+      #plegado="brnCollapsible"
+      [expanded]="abierto"
+      (expandedChange)="alternarGrupo.emit(grupo.clave)"
+    >
+      <tr hlmTr class="hover:bg-transparent">
+        <td hlmTd [attr.colspan]="visibleHeaders().length || 1" class="border-b border-border bg-muted/60 p-0!">
+          <button
+            hlmBtn
+            brnCollapsibleTrigger
+            variant="ghost"
+            size="sm"
+            type="button"
+            class="h-auto min-h-9 w-full justify-start gap-2 rounded-none px-3 py-1.5 text-start text-sm font-semibold pointer-coarse:min-h-11"
+            [id]="plegado.contentId() + '-titulo'"
+          >
+            <fin-icon [name]="abierto ? 'chevronDown' : 'next'" aria-hidden="true" />
+            {{ grupo.etiqueta }}
+          </button>
+        </td>
+      </tr>
+    </tbody>
+    <tbody
+      hlmTBody
+      class="compacto:grid compacto:w-full compacto:gap-2"
+      [id]="plegado.contentId()"
+      [attr.aria-labelledby]="plegado.contentId() + '-titulo'"
+      [attr.data-grupo-tabla]="grupo.clave"
+      [hidden]="!abierto"
+    >
+      <ng-container *ngTemplateOutlet="filasDelCuerpo; context: { $implicit: bloque, abierto: abierto }" />
+    </tbody>
+    } @else {
     <tbody hlmTBody class="compacto:grid compacto:w-full compacto:gap-2">
-      @for (row of visibleRows(); track row.id; let rowIndex = $index) {
+      <ng-container *ngTemplateOutlet="filasDelCuerpo; context: { $implicit: bloque, abierto: true }" />
+    </tbody>
+    } }
+    <ng-template #filasDelCuerpo let-bloque let-abierto="abierto">
+      @if (abierto) { @for (entrada of bloque.filas; track entrada.row.id) { @let row = entrada.row; @let rowIndex =
+      entrada.indice;
       <tr
         hlmTr
         class="compacto:grid compacto:w-full compacto:grid-cols-2 compacto:gap-x-4 compacto:gap-y-1 compacto:rounded-xl compacto:border compacto:border-border compacto:px-3 compacto:py-2.5"
@@ -233,7 +275,8 @@
           } @else if (textoRecortado(columnOf(key))) {
           <span
             class="block truncate compacto:line-clamp-2 compacto:whitespace-normal"
-            [attr.title]="display(row.original[key])"
+            data-slot="texto-truncado"
+            [hlmTooltip]="display(row.original[key])"
             >{{ display(row.original[key]) }}</span
           >
           } @else { {{ display(row.original[key]) }} } @if (key === firstColumnKey() && hasRowDetail(row.original)) {
@@ -295,8 +338,8 @@
           } @else { {{ hasFilters() ? i18n.t('table.emptyFiltered') : i18n.t('table.empty') }} }
         </td>
       </tr>
-      }
-    </tbody>
+      } }
+    </ng-template>
   </table>
 </div>
 @if (showFooter()) {

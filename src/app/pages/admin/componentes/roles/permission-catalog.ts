@@ -12,23 +12,40 @@ import { PermissionCatalogFachada } from './permission-catalog.fachada';
   selector: 'app-admin-permission-catalog',
   imports: [FormsModule, HlmButton, HlmInput, HlmTextarea, IconComponent, SheetPanelComponent, AdminPanelComponent],
   providers: [PermissionCatalogFachada],
-  host: { class: 'min-w-0 min-[1920px]:flex min-[1920px]:min-h-0 min-[1920px]:shrink-0' },
+  host: {
+    class: 'min-w-0 min-[1280px]:flex min-[1280px]:min-h-0',
+    '[class]': "expandido() ? 'min-[1280px]:flex-1' : 'shrink-0'",
+  },
   template: `
     <app-admin-panel
-      class="min-[1920px]:min-h-0 min-[1920px]:w-full min-[1920px]:[&>header]:shrink-0"
+      class="min-w-0 min-[1280px]:min-h-0 min-[1280px]:w-full"
+      [fullWidthActions]="expandido()"
+      [denseHeader]="true"
       [title]="f.i18n.t('admin.permissions.catalog.title')"
       [subtitle]="f.i18n.t('admin.permissions.catalog.subtitle')"
     >
-      <div panelActions class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-        <span class="text-sm text-muted-foreground tabular-nums" aria-live="polite">{{
-          f.i18n.t('admin.permissions.catalog.count', { count: f.abierto() ? f.visibles().length : f.total() })
-        }}</span>
+      <div panelActions class="flex min-w-0 items-center gap-2" [class]="expandido() ? 'w-full' : 'flex-wrap'">
+        @if (expandido()) {
+          <input
+            hlmInput
+            type="search"
+            class="h-9 min-w-0 flex-1"
+            [placeholder]="f.i18n.t('admin.permissions.catalog.search')"
+            [attr.aria-label]="f.i18n.t('admin.permissions.catalog.search')"
+            [ngModel]="f.filtro()"
+            (ngModelChange)="f.filtro.set($event)"
+          />
+        } @else {
+          <span class="text-sm text-muted-foreground tabular-nums" aria-live="polite">{{
+            f.i18n.t('admin.permissions.catalog.count', { count: f.abierto() ? f.visibles().length : f.total() })
+          }}</span>
+        }
         <button
           hlmBtn
           variant="outline"
           type="button"
           data-slot="abrir-catalogo"
-          class="min-h-11 max-[599.98px]:flex-1"
+          class="h-9 shrink-0 max-[599.98px]:min-h-11"
           [attr.aria-expanded]="f.abierto()"
           (click)="f.abierto.set(!f.abierto())"
         >
@@ -37,24 +54,18 @@ import { PermissionCatalogFachada } from './permission-catalog.fachada';
         </button>
       </div>
       @if (f.abierto()) {
-        <div class="flex min-w-0 flex-col gap-4 px-4 py-4 sm:px-5 min-[1920px]:min-h-0 min-[1920px]:flex-1">
-          <input
-            hlmInput
-            type="search"
-            class="min-h-11 w-full shrink-0"
-            [placeholder]="f.i18n.t('admin.permissions.catalog.search')"
-            [attr.aria-label]="f.i18n.t('admin.permissions.catalog.search')"
-            [ngModel]="f.filtro()"
-            (ngModelChange)="f.filtro.set($event)"
-          />
+        <div class="flex min-h-0 min-w-0 flex-1 flex-col p-3">
           <div
-            class="grid min-h-0 min-w-0 max-h-[min(48vh,26rem)] items-start gap-x-5 gap-y-4 overflow-y-auto overscroll-contain pr-2 min-[1920px]:grid-cols-2"
+            class="flex min-h-0 min-w-0 max-h-[min(48vh,26rem)] flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pe-1 min-[1280px]:max-h-none"
             data-slot="catalogo-permisos-scroll"
+            tabindex="0"
+            role="region"
+            [attr.aria-label]="f.i18n.t('admin.permissions.catalog.title')"
           >
             @for (grupo of f.grupos(); track grupo.recurso) {
               <section
                 data-slot="catalogo-seccion"
-                class="flex min-w-0 flex-col gap-1 rounded-lg border border-border/75 p-3"
+                class="flex min-w-0 shrink-0 flex-col gap-1 rounded-lg border border-border/75 p-2.5"
               >
                 <h3 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   {{ f.labels.resource(grupo.recurso) }}
@@ -164,4 +175,5 @@ import { PermissionCatalogFachada } from './permission-catalog.fachada';
 })
 export class PermissionCatalogComponent {
   readonly f = inject(PermissionCatalogFachada);
+  readonly expandido = this.f.abierto.asReadonly();
 }

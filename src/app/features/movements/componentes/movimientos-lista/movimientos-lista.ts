@@ -1,6 +1,10 @@
 import { Component, computed, effect, inject, input, output } from '@angular/core';
 import { signoDeTono } from '@core/state/economia';
 import { Movement } from '@core/state';
+import { BrnCollapsible, BrnCollapsibleTrigger } from '@spartan-ng/brain/collapsible';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { IconComponent } from '@ui/icon';
+import { AgruparMovimientosComponent } from '../agrupar-movimientos';
 import { IconoDeMovimientoComponent, claseDeMovimiento, colorDeImporte, tipoDeMovimiento } from '@shared/movements';
 import { ChipEstadoComponent } from '@ui/chips';
 import { PagerComponent } from '@ui/pager';
@@ -12,10 +16,21 @@ const TECLAS_DE_LISTA: readonly string[] = ['ArrowUp', 'ArrowDown', 'Home', 'End
 
 @Component({
   selector: 'app-movimientos-lista',
-  imports: [ChipEstadoComponent, IconoDeMovimientoComponent, PagerComponent, SkeletonComponent],
+  imports: [
+    AgruparMovimientosComponent,
+    BrnCollapsible,
+    BrnCollapsibleTrigger,
+    HlmButton,
+    IconComponent,
+    ChipEstadoComponent,
+    IconoDeMovimientoComponent,
+    PagerComponent,
+    SkeletonComponent,
+  ],
   host: { class: '@container relative block min-w-0', 'data-slot': 'tableta-lista' },
   template: `
     <section class="relative" [attr.aria-busy]="f.cargando()">
+      <app-agrupar-movimientos class="mb-2" />
       @if (f.cargando() && !f.hayFilasCargadas()) {
         <fin-skeleton class="block min-h-64 overflow-hidden rounded-card" />
       } @else if (!f.movimientosVisibles().length) {
@@ -23,66 +38,93 @@ const TECLAS_DE_LISTA: readonly string[] = ['ArrowUp', 'ArrowDown', 'Home', 'End
           {{ f.errorDeCarga() ?? (f.hayFiltrosLocales() ? f.i18n.t('table.emptyFiltered') : f.i18n.t('table.empty')) }}
         </p>
       } @else {
-        <div
-          role="listbox"
-          tabindex="0"
-          data-slot="lista-de-movimientos"
-          class="group/lista overflow-hidden rounded-card bg-card shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          [attr.aria-label]="f.i18n.t('movements.list.label')"
-          [attr.aria-activedescendant]="seleccionado() ? 'mov-' + seleccionado() : null"
-          (keydown)="alTeclear($event)"
-        >
-          @for (grupo of f.gruposDeDias(); track grupo.fecha) {
-            <div role="group" data-slot="grupo-de-dia" [attr.aria-label]="grupo.etiqueta">
-              <div class="flex items-baseline justify-between gap-3 bg-muted/60 px-5 py-2" aria-hidden="true">
-                <span class="text-sm font-semibold">{{ grupo.etiqueta }}</span>
-                <span class="text-xs text-muted-foreground tabular-nums">{{
-                  f.i18n.t('movements.day.count', { count: grupo.items.length })
-                }}</span>
-              </div>
-              @for (movimiento of grupo.items; track movimiento.id) {
-                @let activo = seleccionado() === movimiento.id;
-                @let tipo = tipoDe(movimiento);
-                <div
-                  role="option"
-                  data-slot="fila-de-movimiento"
-                  class="grid min-h-16 cursor-pointer grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2.5 transition-colors hover:bg-accent/60"
-                  [id]="'mov-' + movimiento.id"
-                  [class.bg-accent]="activo"
-                  [class.group-focus-visible/lista:outline-2]="activo"
-                  [class.group-focus-visible/lista:-outline-offset-2]="activo"
-                  [class.group-focus-visible/lista:outline-ring]="activo"
-                  tabindex="-1"
-                  [attr.aria-current]="activo ? 'true' : null"
-                  [attr.aria-selected]="activo"
-                  (keydown.enter)="seleccionar.emit(movimiento.id); $event.stopPropagation()"
-                  (click)="seleccionar.emit(movimiento.id)"
+        <div data-slot="lista-de-movimientos" class="overflow-hidden rounded-card bg-card shadow-card">
+          @for (grupo of grupos(); track grupo.fecha) {
+            @let abierto = !grupo.fecha || !f.diasContraidos().has(grupo.fecha);
+            <div
+              brnCollapsible
+              #plegado="brnCollapsible"
+              [expanded]="abierto"
+              (expandedChange)="f.alternarDia(grupo.fecha)"
+              [attr.data-slot]="grupo.fecha ? 'grupo-de-dia' : null"
+            >
+              @if (grupo.fecha) {
+                <button
+                  hlmBtn
+                  brnCollapsibleTrigger
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  class="flex h-auto min-h-10 w-full justify-start gap-2 rounded-none bg-muted/60 px-4 py-2 text-start font-semibold pointer-coarse:min-h-11"
                 >
-                  <fin-icono-de-movimiento
-                    [clase]="claseDe(movimiento)"
-                    [icono]="f.categoriaConocida(movimiento.category) ? f.iconoDe(movimiento.category) : null"
-                    [color]="f.colorDe(movimiento.category)"
-                  />
-                  <span class="grid min-w-0 gap-0.5">
-                    <span class="truncate text-base font-semibold">{{ movimiento.description }}</span>
-                    <span class="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-                      <span class="min-w-0 truncate">{{ f.cuentaDe(movimiento) }}</span>
-                      @if (movimiento.category) {
-                        <span class="hidden @[28rem]:inline" aria-hidden="true">·</span>
-                        <span class="hidden min-w-0 truncate @[28rem]:inline">{{ movimiento.category }}</span>
-                      }
-                      @if (movimiento.status === 'pending') {
-                        <fin-chip-estado tono="aviso">{{
-                          f.i18n.t('movements.column.status.pending')
-                        }}</fin-chip-estado>
-                      }
-                    </span>
-                  </span>
-                  <span class="text-end text-base font-bold whitespace-nowrap tabular-nums" [class]="color(tipo)"
-                    >{{ signo(tipo) }}{{ f.importeDe(movimiento) }}</span
-                  >
-                </div>
+                  <fin-icon [name]="abierto ? 'chevronDown' : 'next'" aria-hidden="true" />
+                  <span>{{ grupo.etiqueta }}</span>
+                  <span class="ms-auto text-xs text-muted-foreground tabular-nums">{{
+                    f.i18n.t('movements.day.count', { count: grupo.items.length })
+                  }}</span>
+                </button>
               }
+              <div
+                role="listbox"
+                class="group/lista focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                [id]="plegado.contentId()"
+                [hidden]="!abierto"
+                [attr.tabindex]="abierto ? 0 : null"
+                [attr.aria-label]="grupo.etiqueta || f.i18n.t('movements.list.label')"
+                [attr.aria-activedescendant]="activoEnGrupo(grupo.items)"
+                (keydown)="alTeclear($event)"
+              >
+                @if (abierto) {
+                  @for (movimiento of grupo.items; track movimiento.id) {
+                    @let activo = seleccionado() === movimiento.id;
+                    @let tipo = tipoDe(movimiento);
+                    <div
+                      role="option"
+                      data-slot="fila-de-movimiento"
+                      class="grid min-h-16 cursor-pointer grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2.5 transition-colors hover:bg-accent/60"
+                      [id]="'mov-' + movimiento.id"
+                      [class.bg-accent]="activo"
+                      [class.group-focus-visible/lista:outline-2]="activo"
+                      [class.group-focus-visible/lista:-outline-offset-2]="activo"
+                      [class.group-focus-visible/lista:outline-ring]="activo"
+                      tabindex="-1"
+                      [attr.aria-current]="activo ? 'true' : null"
+                      [attr.aria-selected]="activo"
+                      (keydown.enter)="seleccionar.emit(movimiento.id); $event.stopPropagation()"
+                      (click)="seleccionar.emit(movimiento.id)"
+                    >
+                      <fin-icono-de-movimiento
+                        [clase]="claseDe(movimiento)"
+                        [icono]="f.categoriaConocida(movimiento.category) ? f.iconoDe(movimiento.category) : null"
+                        [color]="f.colorDe(movimiento.category)"
+                      />
+                      <span class="grid min-w-0 gap-0.5">
+                        <span class="truncate text-base font-semibold">{{ movimiento.description }}</span>
+                        @if (!grupo.fecha) {
+                          <time class="text-xs text-muted-foreground" [attr.datetime]="movimiento.date">{{
+                            f.etiquetaDelDia(movimiento.date)
+                          }}</time>
+                        }
+                        <span class="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+                          <span class="min-w-0 truncate">{{ f.cuentaDe(movimiento) }}</span>
+                          @if (movimiento.category) {
+                            <span class="hidden @[28rem]:inline" aria-hidden="true">·</span>
+                            <span class="hidden min-w-0 truncate @[28rem]:inline">{{ movimiento.category }}</span>
+                          }
+                          @if (movimiento.status === 'pending') {
+                            <fin-chip-estado tono="aviso">{{
+                              f.i18n.t('movements.column.status.pending')
+                            }}</fin-chip-estado>
+                          }
+                        </span>
+                      </span>
+                      <span class="text-end text-base font-bold whitespace-nowrap tabular-nums" [class]="color(tipo)"
+                        >{{ signo(tipo) }}{{ f.importeDe(movimiento) }}</span
+                      >
+                    </div>
+                  }
+                }
+              </div>
             </div>
           }
         </div>
@@ -108,7 +150,19 @@ export class MovimientosListaComponent {
   protected readonly f = inject(MovementsFachada);
   readonly seleccionado = input<string | null>(null);
   readonly seleccionar = output<string | null>();
-  private readonly ids = computed(() => this.f.movimientosVisibles().map((movimiento) => movimiento.id));
+  protected readonly grupos = computed(() =>
+    this.f.agruparPorDia() ? this.f.gruposDeDias() : [{ fecha: '', etiqueta: '', items: this.f.movimientosVisibles() }],
+  );
+  private readonly ids = computed(() =>
+    this.grupos()
+      .filter((grupo) => !grupo.fecha || !this.f.diasContraidos().has(grupo.fecha))
+      .flatMap((grupo) => grupo.items.map((movimiento) => movimiento.id)),
+  );
+
+  protected activoEnGrupo(filas: readonly Movement[]): string | null {
+    const id = this.seleccionado();
+    return id && filas.some((fila) => fila.id === id) ? 'mov-' + id : null;
+  }
 
   constructor() {
     effect(() => {
@@ -124,7 +178,10 @@ export class MovimientosListaComponent {
     }
     if (!TECLAS_DE_LISTA.includes(evento.key)) return;
     evento.preventDefault();
-    this.seleccionar.emit(idDespuesDeTecla(this.ids(), this.seleccionado(), evento.key as TeclaDeLista));
+    const id = idDespuesDeTecla(this.ids(), this.seleccionado(), evento.key as TeclaDeLista);
+    this.seleccionar.emit(id);
+    const lista = document.getElementById('mov-' + id)?.closest<HTMLElement>('[role="listbox"]');
+    if (lista && lista !== evento.currentTarget) lista.focus({ preventScroll: true });
   }
 
   protected claseDe(movimiento: Movement) {

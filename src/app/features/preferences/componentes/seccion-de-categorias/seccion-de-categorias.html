@@ -31,6 +31,7 @@
   </div>
   <div
     class="grupos-de-categorias grid min-w-0 items-start gap-5 @min-[1000px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+    [class]="ajusteUltrawide() ? '@min-[700px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : ''"
   >
     @for (grupo of fachada.pestanasDeCategoria(); track grupo.value) {
     <section class="grupo-de-categorias grid min-w-0 gap-2" [attr.aria-label]="grupo.label">

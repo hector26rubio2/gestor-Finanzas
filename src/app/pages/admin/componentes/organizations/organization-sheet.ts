@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, computed, effect, inject, input, linkedSignal, output } from '@angular/core';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -15,6 +16,7 @@ import { OrganizationSheetFachada } from './organization-sheet.fachada';
 @Component({
   selector: 'app-organization-sheet',
   imports: [
+    HlmTooltip,
     SheetPanelComponent,
     HlmButton,
     HlmTabsImports,

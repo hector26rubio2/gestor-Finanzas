@@ -33,7 +33,11 @@
 } @else if (f.tableta()) {
 <fin-movement-form-tableta />
 } @else {
-<fin-overlay [title]="f.title()" mode="formulario" (closed)="f.cerrar()"
+<fin-overlay
+  [title]="f.title()"
+  mode="formulario"
+  [anchoDialogoRem]="dispositivo() === 'escritorio' && !f.model.id ? 54 : undefined"
+  (closed)="f.cerrar()"
   ><form
     class="flex flex-col gap-5 max-[599.98px]:gap-4"
     [class.gap-4]="f.model.operationType === 'credit'"

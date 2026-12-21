@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
@@ -6,7 +7,7 @@ import { CalendarFachada } from '../../calendar.fachada';
 
 @Component({
   selector: 'app-calendario-mes-grande',
-  imports: [HlmButton, ZonaDeCargaComponent],
+  imports: [HlmTooltip, HlmButton, ZonaDeCargaComponent],
   host: { class: 'flex min-h-0 min-w-0 flex-1 flex-col', 'data-slot': 'calendario-mes-grande' },
   template: `
     <div class="grid grid-cols-[repeat(7,minmax(0,1fr))] border-y border-border py-2">
@@ -48,7 +49,7 @@ import { CalendarFachada } from '../../calendar.fachada';
                 data-slot="calendar-balance"
                 class="block w-full shrink-0 text-xs break-words text-muted-foreground tabular-nums"
                 [class.text-destructive]="saldo < 0"
-                [attr.title]="fachada.i18n.t('calendar.balance.projected', { amount: fachada.dinero(saldo) })"
+                [hlmTooltip]="fachada.i18n.t('calendar.balance.projected', { amount: fachada.dinero(saldo) })"
                 >{{ fachada.saldoCompacto(saldo) }}</small
               >
             }
@@ -58,7 +59,7 @@ import { CalendarFachada } from '../../calendar.fachada';
                 class="mt-0.5 block w-full shrink-0 text-xs font-medium break-words @max-[4rem]:size-2 @max-[4rem]:rounded-sm @max-[4rem]:bg-current"
                 [class.text-warning]="day.iso !== fachada.fechaElegida()"
                 [class.text-foreground]="day.iso === fachada.fechaElegida()"
-                [attr.title]="fachada.etiquetaDeTarjeta(fecha)"
+                [hlmTooltip]="fachada.etiquetaDeTarjeta(fecha)"
                 ><span class="block whitespace-normal [overflow-wrap:anywhere] @max-[4rem]:sr-only">{{
                   fachada.etiquetaDeTarjeta(fecha)
                 }}</span></span
@@ -71,7 +72,7 @@ import { CalendarFachada } from '../../calendar.fachada';
                   class="mt-0.5 block w-full shrink-0 text-xs font-medium break-words @max-[4rem]:size-2 @max-[4rem]:rounded-sm @max-[4rem]:bg-current"
                   [class.text-destructive]="item.tono === 'peligro'"
                   [class.text-primary]="item.tono !== 'peligro'"
-                  [attr.title]="item.titulo + ' · ' + item.estado"
+                  [hlmTooltip]="item.titulo + ' · ' + item.estado"
                   ><span class="block whitespace-normal [overflow-wrap:anywhere] @max-[4rem]:sr-only">{{
                     item.titulo
                   }}</span></span
@@ -83,7 +84,7 @@ import { CalendarFachada } from '../../calendar.fachada';
                 data-slot="calendar-movement"
                 class="mt-0.5 block w-full shrink-0 text-xs break-words @max-[4rem]:size-2 @max-[4rem]:rounded-full @max-[4rem]:bg-current"
                 [class]="claseDeFlujo(m)"
-                [attr.title]="m.description"
+                [hlmTooltip]="m.description"
                 ><span class="block whitespace-normal [overflow-wrap:anywhere] @max-[4rem]:sr-only">{{
                   m.description
                 }}</span></span

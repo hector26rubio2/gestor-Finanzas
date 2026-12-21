@@ -1,5 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { buttonVariants } from '@spartan-ng/helm/button';
 import { HlmBadge } from '@spartan-ng/helm/badge';
 import { I18nService } from '@core/i18n';
 import { StoredPalette, variablesDePaleta } from '@core/state';
@@ -9,7 +9,7 @@ const BARRAS = [42, 68, 55, 80, 47, 90, 62];
 
 @Component({
   selector: 'fin-theme-preview',
-  imports: [HlmButton, HlmBadge, IconComponent],
+  imports: [HlmBadge, IconComponent],
   host: { class: '@container block min-w-0' },
   template: `
     <div
@@ -42,9 +42,9 @@ const BARRAS = [42, 68, 55, 80, 47, 90, 62];
             <small class="text-xs text-muted-foreground">{{ i18n.t('preferences.preview.label') }}</small>
             <h3 class="[overflow-wrap:anywhere] font-display text-sm font-semibold">{{ nombre() }}</h3>
           </div>
-          <button hlmBtn size="sm" type="button" tabindex="-1">
+          <span [class]="botonPrincipal">
             <fin-icon name="plus" /> {{ i18n.t('preferences.preview.actionButton') }}
-          </button>
+          </span>
         </header>
         <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))] gap-2">
           <div class="rounded-lg border border-border bg-card p-2.5">
@@ -89,9 +89,9 @@ const BARRAS = [42, 68, 55, 80, 47, 90, 62];
           <span class="flex-1 rounded-md border border-input bg-background px-2.5 py-1.5 text-xs text-muted-foreground">
             {{ i18n.t('preferences.preview.search') }}
           </span>
-          <button hlmBtn variant="outline" size="sm" type="button" tabindex="-1">
+          <span [class]="botonSecundario">
             {{ i18n.t('preferences.preview.secondaryButton') }}
-          </button>
+          </span>
         </div>
       </div>
     </div>
@@ -103,6 +103,8 @@ export class ThemePreviewComponent {
   readonly ampliada = input(false);
   readonly nombre = computed(() => this.palette().name ?? '');
   readonly barras = BARRAS;
+  protected readonly botonPrincipal = buttonVariants({ size: 'sm' });
+  protected readonly botonSecundario = buttonVariants({ variant: 'outline', size: 'sm' });
   readonly estilo = computed(() =>
     this.palette().custom === false ? {} : variablesDePaleta({ ...this.palette(), custom: true }),
   );

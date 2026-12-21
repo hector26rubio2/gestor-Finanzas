@@ -7,6 +7,7 @@ import {
   deMovimientos,
   desplazarSeleccion,
   seleccionDeAncla,
+  semanasDelMes,
   textoDelPeriodo,
 } from './periodo';
 
@@ -145,5 +146,17 @@ describe('equivalencias con movimientos', () => {
     expect(deMovimientos('2026-12', '2026-12-05')).toEqual(sel('mes', '2026-12-01', '2026-12-31'));
     expect(deMovimientos('2026', '2026-12-05')).toEqual(sel('anio', '2026-01-01', '2026-12-31'));
     expect(deMovimientos('all', '2026-12-05')).toEqual(sel('rango', '2025-12-05', '2026-12-05'));
+  });
+});
+
+describe('semanasDelMes', () => {
+  it('incluye las seis semanas consecutivas que tocan un mes sin recortar sus extremos', () => {
+    const semanas = semanasDelMes('2023-07');
+    expect(semanas).toHaveLength(6);
+    expect(semanas[0]).toEqual(sel('semana', '2023-06-26', '2023-07-02'));
+    expect(semanas.at(-1)).toEqual(sel('semana', '2023-07-31', '2023-08-06'));
+  });
+  it('mantiene completa la semana que cruza de diciembre a enero', () => {
+    expect(semanasDelMes('2026-01')[0]).toEqual(sel('semana', '2025-12-29', '2026-01-04'));
   });
 });

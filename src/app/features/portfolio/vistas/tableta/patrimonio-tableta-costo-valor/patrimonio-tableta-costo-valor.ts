@@ -18,9 +18,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
           @for (bloque of fachada.bloquesDeCostoValor(); track bloque.id) {
             <li data-slot="bloque-costo-valor" class="grid min-w-0 gap-1.5">
               <div class="flex min-w-0 items-center justify-between gap-2">
-                <strong class="whitespace-normal [overflow-wrap:anywhere] text-base" [attr.title]="bloque.nombre">{{
-                  bloque.nombre
-                }}</strong>
+                <strong class="whitespace-normal [overflow-wrap:anywhere] text-base">{{ bloque.nombre }}</strong>
                 <span
                   class="inline-flex shrink-0 items-center gap-0.5 text-sm font-semibold tabular-nums"
                   [class]="bloque.clase"

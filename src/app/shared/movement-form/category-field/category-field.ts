@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, Input, computed, inject, signal } from '@angular/core';
 import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
 import { I18nService } from '@core/i18n';
@@ -20,6 +21,7 @@ import { categoriasDeAtajo } from '../categorias-de-atajo';
 @Component({
   selector: 'fin-movement-category-field',
   imports: [
+    HlmTooltip,
     FormsModule,
     UiSelectComponent,
     FieldComponent,

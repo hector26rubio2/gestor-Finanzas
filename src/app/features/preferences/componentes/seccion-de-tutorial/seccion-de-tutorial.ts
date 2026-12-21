@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { CentroDeTutorialesComponent } from '@shared/tutorial/centro-de-tutoriales';
-import { Component, inject, input, viewChild } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
@@ -42,9 +42,11 @@ import { TARJETA_PLANA } from '@ui/tarjeta-plana';
             <button hlmBtn variant="outline" type="button" data-testid="ver-tutorial" (click)="fachada.verTutorial()">
               <fin-icon name="play" /> {{ fachada.i18n.t('tutorial.settings.start') }}
             </button>
-            <button hlmBtn type="button" data-testid="abrir-centro-de-tutoriales" (click)="abrirCentro()">
-              <fin-icon name="list" /> {{ fachada.i18n.t('tutorial.settings.center') }}
-            </button>
+            @if (!amplio()) {
+              <button hlmBtn type="button" data-testid="abrir-centro-de-tutoriales" (click)="abrirCentro()">
+                <fin-icon name="list" /> {{ fachada.i18n.t('tutorial.settings.center') }}
+              </button>
+            }
           </div>
         </ng-template>
       } @else {
@@ -99,7 +101,6 @@ import { TARJETA_PLANA } from '@ui/tarjeta-plana';
         />
       </div>
       <fin-centro-de-tutoriales
-        #catalogo
         [class]="amplio() ? 'block min-h-0 min-w-0' : ''"
         [integrado]="true"
         [amplio]="amplio()"
@@ -111,13 +112,8 @@ export class SeccionDeTutorialComponent {
   protected readonly fachada = inject(PreferencesFachada);
   readonly plano = input(false);
   readonly amplio = input(false);
-  private readonly catalogo = viewChild.required<CentroDeTutorialesComponent>('catalogo');
 
   protected abrirCentro(): void {
-    if (this.amplio()) {
-      this.catalogo().enfocarBusqueda();
-      return;
-    }
     this.fachada.tutorial.abrirCentro();
   }
   protected readonly tarjetaPlana = TARJETA_PLANA;

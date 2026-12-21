@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, computed, inject, input } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { IconComponent } from '@ui/icon';
@@ -5,7 +6,7 @@ import { FichaUsuarioFachada } from '@pages/admin/componentes/ficha-usuario/fich
 
 @Component({
   selector: 'app-ficha-permisos',
-  imports: [IconComponent, NgTemplateOutlet],
+  imports: [HlmTooltip, IconComponent, NgTemplateOutlet],
   host: { class: 'contents' },
   templateUrl: './ficha-permisos.html',
 })

@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { I18nService } from '@core/i18n';
 import { esGasto } from '@core/state';
@@ -12,7 +13,7 @@ import { type ClaveDeReporte, ReportsFachada } from '../../reports.fachada';
 
 @Component({
   selector: 'fin-reporte',
-  imports: [ChartComponent, EmptyStateComponent, HlmCard, HlmButton, SaldoNoConfirmadoComponent],
+  imports: [HlmTooltip, ChartComponent, EmptyStateComponent, HlmCard, HlmButton, SaldoNoConfirmadoComponent],
   templateUrl: './reporte.html',
   host: { class: 'block min-w-0', '[class.h-full]': "altura() === 'fill'", '[attr.data-reporte]': 'clave()' },
 })

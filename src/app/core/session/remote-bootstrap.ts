@@ -18,6 +18,7 @@ import {
   mismaLista,
 } from './remote-slices';
 import { toViewData } from '../modelo/mappers/view-data.mapper';
+import { toViewInvestment } from '../modelo/mappers/investments.mapper';
 import { toViewUser } from '../modelo/mappers/session.mapper';
 import { AppStore } from '@core/state/store';
 import { recuperarColor } from '@core/state/colores-de-cuenta';
@@ -170,7 +171,7 @@ export class RemoteBootstrap {
       const datos = await this.traer(clave);
       if (generacion !== this.generacion) return;
       this.raw = { ...this.raw, ...datos, categories: this.store.categories() };
-      this.aplicarDatos(this.store.data().movements);
+      this.aplicarInversiones();
     } catch {}
   }
 
@@ -187,7 +188,7 @@ export class RemoteBootstrap {
         this.raw = { ...this.raw, ...datos, categories: this.store.categories() };
         this.cargadas.add(clave);
         this.fallidas.delete(clave);
-        this.aplicarDatos(this.store.data().movements);
+        this.aplicarInversiones();
       })
       .catch(() => {
         if (generacion !== this.generacion) return;
@@ -219,6 +220,11 @@ export class RemoteBootstrap {
     this.store.remoteMovementTotals.set(null);
   }
 
+  // Una consulta de inversiones no tiene un nuevo catálogo de cuentas, tarjetas ni personas.
+  private aplicarInversiones(): void {
+    const investments = this.raw.investments.map(toViewInvestment);
+    this.store.data.update((datos) => ({ ...datos, investments }));
+  }
   private aplicarDatos(movimientos: Movement[]): void {
     const raw = this.raw;
     this.store.kindCatalog.set(new MovementKindCatalog(raw.movementKinds));

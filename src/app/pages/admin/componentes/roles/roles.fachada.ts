@@ -1,8 +1,9 @@
+import { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ApiAdminRole } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
-import { AppStore, CAPABILITIES, FEATURES } from '@core/state';
+import { AppStore, FEATURES } from '@core/state';
 import { TableColumn } from '@ui/data-table';
 import { AdminLabels } from '@pages/admin/admin-labels';
 import { AdminStore } from '@pages/admin/admin.store';
@@ -17,7 +18,7 @@ export class RolesFachada {
   private readonly store = inject(AdminStore);
   private readonly comandos = inject(AdminCommands);
   private readonly permisos = inject(AdminPermissionsStore);
-  private readonly caps = inject(CAPABILITIES);
+  private readonly caps = inject(AlcanceAdministrativo);
   private readonly features = inject(FEATURES);
   private readonly app = inject(AppStore);
   readonly i18n = inject(I18nService);
@@ -131,7 +132,8 @@ export class RolesFachada {
 
   editarPorId(id: string): void {
     const role = this.store.roles().find((candidate) => candidate.id === id);
-    if (role) this.editing.set(role);
+    if (role?.editable === false) this.revisarRol(id);
+    else if (role) this.editing.set(role);
   }
 
   resourcesOf(role: ApiAdminRole): readonly string[] {

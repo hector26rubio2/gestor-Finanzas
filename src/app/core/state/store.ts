@@ -1,4 +1,5 @@
 import { todayIso } from '@core/utils/dates';
+import { P } from '@core/modelo/permissions';
 import { computed, inject, Injectable, InjectionToken, Injector, signal } from '@angular/core';
 import { notifier } from '@core/notifications/notifier';
 import {
@@ -38,7 +39,16 @@ export const CAPABILITIES = new InjectionToken<CapabilitiesProvider>('Capabiliti
   providedIn: 'root',
   factory: () => {
     const store = inject(AppStore);
-    return { allows: (capability) => !!store.user()?.capabilities.includes(capability) };
+    return {
+      allows: (capability) => {
+        const permisos = store.user()?.capabilities ?? [];
+        return (
+          permisos.includes(capability) ||
+          (capability === P.administracion.ver &&
+            (permisos.includes('superadmin') || permisos.includes(P.administracion.organizacion.gestionar)))
+        );
+      },
+    };
   },
 });
 export const FEATURES = new InjectionToken<{ enabled(key: string): boolean }>('FeatureFlags', {
@@ -48,7 +58,14 @@ export const FEATURES = new InjectionToken<{ enabled(key: string): boolean }>('F
     return {
       enabled: (key) => {
         if (!store.featureFlagsLoaded()) return false;
-        if (key === 'admin') return true;
+        if (key === 'admin')
+          return (
+            store
+              .user()
+              ?.capabilities.some(
+                (code) => code === 'superadmin' || code === P.administracion.organizacion.gestionar,
+              ) ?? false
+          );
         return store.featureFlags()[key] === true;
       },
     };

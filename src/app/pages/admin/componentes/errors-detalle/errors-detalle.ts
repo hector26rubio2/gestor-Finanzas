@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { EliminarErrorComponent } from '@pages/admin/componentes/limpiar-registros/eliminar-error';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, input } from '@angular/core';
@@ -12,6 +13,7 @@ import { ErrorsFachada } from '@pages/admin/componentes/errors/errors.fachada';
 @Component({
   selector: 'app-admin-errors-detalle',
   imports: [
+    HlmTooltip,
     EliminarErrorComponent,
     FormsModule,
     HlmButton,

@@ -1,48 +1,56 @@
 <app-admin-grid
-  class="max-[599.98px]:hidden min-[1920px]:h-auto min-[1920px]:flex-1"
+  class="max-[599.98px]:hidden min-[1280px]:h-auto min-[1280px]:flex-1"
   [cargando]="f.cargando()"
   [hayDatos]="f.hayRoles()"
   [columnas]="6"
 >
   <fin-table
-    class="min-[1920px]:h-auto"
+    class="min-[1280px]:h-auto min-[1280px]:max-[2559px]:[&_th]:px-1.5! min-[1280px]:max-[2559px]:[&_td]:px-1.5! min-[1280px]:max-[2559px]:[&_th]:whitespace-normal! min-[1280px]:max-[2559px]:[&_th_button]:px-1.5! min-[1280px]:max-[2559px]:[&_th_button]:ms-0! min-[1280px]:max-[2559px]:[&_th_button]:whitespace-normal! min-[1280px]:max-[2559px]:[&_td]:[overflow-wrap:anywhere]"
     data-tour="admin-roles"
     [columns]="f.columns()"
     [rows]="f.rows()"
     [selectable]="false"
     [pageSize]="15"
     [showFooter]="false"
-    [toolbar]="pantalla.dispositivo() === 'ultra'"
-    [densa]="pantalla.dispositivo() === 'ultra'"
+    [toolbar]="pantalla.dispositivo() === 'escritorio' || pantalla.dispositivo() === 'ultra'"
+    [densa]="pantalla.dispositivo() === 'escritorio' || pantalla.dispositivo() === 'ultra'"
     [tableLabel]="f.i18n.t('admin.roles.title')"
   >
     <ng-template finCell="role" let-row>
-      <div class="flex items-center gap-3">
+      <div class="flex min-w-0 max-w-[clamp(10rem,18vw,18rem)] items-center gap-2 min-[1280px]:max-[2559px]:max-w-48">
         <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-primary">
           <fin-icon name="shield" />
         </span>
-        <span class="flex min-w-0 flex-col">
-          <b class="text-sm min-[1920px]:hidden">{{ row.raw.name }}</b>
+        <span class="flex min-w-0 flex-1 flex-col">
+          <b class="text-sm min-[1280px]:hidden">{{ row.raw.name }}</b>
           <button
             hlmBtn
             type="button"
             variant="ghost"
             size="sm"
-            class="hidden h-auto min-h-8 justify-start px-1.5 py-1 text-start whitespace-normal min-[1920px]:inline-flex"
+            class="hidden h-auto min-h-8 w-full min-w-0 justify-start px-0 py-1 text-start min-[1280px]:inline-flex"
+            [hlmTooltip]="row.raw.name"
             [attr.aria-pressed]="f.rolEnRevision() === row.raw.id"
             [class.bg-accent]="f.rolEnRevision() === row.raw.id"
             (click)="f.revisarRol(row.raw.id)"
           >
-            {{ row.raw.name }}
+            <span class="min-w-0 truncate">{{ row.raw.name }}</span>
           </button>
-          <small class="max-w-xs truncate text-xs text-muted-foreground">
+          <small
+            class="block min-w-0 truncate text-xs leading-tight text-muted-foreground"
+            data-slot="descripcion-de-rol"
+            [hlmTooltip]="row.raw.description || ''"
+            [attr.tabindex]="row.raw.description ? 0 : null"
+          >
             {{ row.raw.description || f.i18n.t('admin.roles.noDescription') }}
           </small>
         </span>
       </div>
     </ng-template>
     <ng-template finCell="permissions" let-row>
-      <div class="flex flex-wrap gap-1.5">
+      <div
+        class="flex min-w-0 flex-wrap gap-1.5 min-[1280px]:max-[2559px]:[&>[hlmBadge]]:max-w-full min-[1280px]:max-[2559px]:[&>[hlmBadge]]:whitespace-normal"
+      >
         @for (recurso of f.resourcesOf(row.raw).slice(0, 2); track recurso) {
         <span hlmBadge variant="secondary">{{ f.labels.resource(recurso) }}</span>
         } @if (f.resourcesOf(row.raw).length > 2) {
@@ -57,7 +65,7 @@
     </ng-template>
     <ng-template finCell="active" let-row>
       <span class="flex items-center gap-2">
-        @if (f.puedeEditar()) {
+        @if (f.puedeEditar() && row.raw.editable !== false && !row.raw.localPermissionsOnly) {
         <hlm-switch
           [checked]="f.isRoleActive(row.raw)"
           [aria-label]="
@@ -72,23 +80,38 @@
       </span>
     </ng-template>
     <ng-template finCell="actions" let-row>
-      <span class="inline-flex items-center gap-2">
-        @if (f.puedeEditar()) {
-        <button hlmBtn variant="outline" size="sm" (click)="f.editing.set(row.raw)">
-          <fin-icon name="edit" /> {{ f.i18n.t('admin.roles.actions.edit') }}
-        </button>
-        } @if (f.puedeEliminar() && !row.raw.isSystem) {
+      <span class="inline-flex flex-wrap items-center gap-1.5">
+        @if (f.puedeEditar() && row.raw.editable !== false) {
         <button
           hlmBtn
-          variant="destructive"
-          size="icon-sm"
-          [attr.aria-label]="f.i18n.t('admin.roles.deleteAriaLabel') + ': ' + row.raw.name"
-          [disabled]="row.members > 0"
-          [attr.title]="row.members > 0 ? f.i18n.t('admin.roles.inUse', { count: row.members }) : null"
-          (click)="f.pedirBorrado(row.raw)"
+          variant="outline"
+          size="sm"
+          class="min-[1280px]:max-[2559px]:w-9 min-[1280px]:max-[2559px]:px-0"
+          [hlmTooltip]="f.i18n.t('admin.roles.actions.edit')"
+          (click)="f.editing.set(row.raw)"
         >
-          <fin-icon name="trash" />
+          <fin-icon name="edit" /><span class="min-[1280px]:max-[2559px]:sr-only"
+            >{{ f.i18n.t('admin.roles.actions.edit') }}</span
+          >
         </button>
+        } @if (f.puedeEliminar() && row.raw.editable !== false && !row.raw.isSystem && !row.raw.localPermissionsOnly) {
+        <span
+          class="inline-flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          [attr.tabindex]="row.members > 0 ? 0 : null"
+          [hlmTooltip]="row.members > 0 ? f.i18n.t('admin.roles.inUse', { count: row.members }) : ''"
+        >
+          <button
+            hlmBtn
+            variant="destructive"
+            size="icon-sm"
+            class="disabled:pointer-events-none"
+            [attr.aria-label]="f.i18n.t('admin.roles.deleteAriaLabel') + ': ' + row.raw.name"
+            [disabled]="row.members > 0"
+            (click)="f.pedirBorrado(row.raw)"
+          >
+            <fin-icon name="trash" />
+          </button>
+        </span>
         }
       </span>
     </ng-template>

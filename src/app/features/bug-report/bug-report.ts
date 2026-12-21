@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { AccionDeUsuario } from '@core/http/accion';
 import { CODIGO_CANCELADA, RegistroDePeticiones } from '@core/http/registro-de-peticiones';
 import { HistorialDeNavegacion } from '@core/routing/historial-de-navegacion';
@@ -91,6 +92,7 @@ function writeFab(position: FabPosition | null): void {
 @Component({
   selector: 'app-bug-report',
   imports: [
+    HlmTooltip,
     HlmButton,
     BrnQuestionnaireImports,
     HlmTextarea,

@@ -2,12 +2,14 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AdministrationApi, ApiPermissionDescriptor } from '@core/api';
 import { AppStore } from '@core/state';
+import { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { I18nService } from '@core/i18n';
 
 @Injectable()
 export class AdminPermissionsStore {
   private readonly api = inject(AdministrationApi);
   private readonly app = inject(AppStore);
+  private readonly alcance = inject(AlcanceAdministrativo);
   private readonly i18n = inject(I18nService);
 
   readonly catalog = signal<readonly ApiPermissionDescriptor[]>([]);
@@ -22,8 +24,12 @@ export class AdminPermissionsStore {
     return [...groups.entries()].map(([name, items]) => ({ name, items }));
   });
 
-  cargarCatalogo(): Promise<readonly ApiPermissionDescriptor[]> {
-    return firstValueFrom(this.api.superAdminPermissions());
+  async cargarCatalogo(): Promise<readonly ApiPermissionDescriptor[]> {
+    const catalogo = await firstValueFrom(this.api.superAdminPermissions());
+    if (!this.alcance.deOrganizacion()) return catalogo;
+    return catalogo.filter(
+      ({ resource, code }) => resource !== 'administracion' && !code.startsWith('administracion.'),
+    );
   }
 
   async guardarDescripcion(code: string, descripcion: string): Promise<void> {

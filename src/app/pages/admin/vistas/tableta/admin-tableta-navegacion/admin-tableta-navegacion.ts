@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, inject } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon';
@@ -5,7 +6,7 @@ import { AdminFachada } from '../../../admin.fachada';
 
 @Component({
   selector: 'app-admin-tableta-navegacion',
-  imports: [IconComponent],
+  imports: [HlmTooltip, IconComponent],
   host: { class: 'block min-w-0', 'data-slot': 'admin-tableta-navegacion' },
   template: `
     <nav [attr.aria-label]="i18n.t('admin.title')" data-slot="riel-de-secciones">
@@ -18,7 +19,7 @@ import { AdminFachada } from '../../../admin.fachada';
               [attr.data-activa]="fachada.tab() === seccion.id"
               [attr.aria-current]="fachada.tab() === seccion.id ? 'page' : null"
               [attr.data-seccion]="seccion.id"
-              [attr.title]="i18n.t(seccion.labelKey)"
+              [hlmTooltip]="i18n.t(seccion.labelKey)"
               (click)="fachada.tab.set(seccion.id)"
             >
               <fin-icon [name]="seccion.icon" class="flex-none" />

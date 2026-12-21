@@ -1,9 +1,9 @@
+import { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AdministrationApi, ApiAdminRole, ApiAdminUser, ApiAuditEvent } from '@core/api';
 import { P } from '@core/modelo';
-import { CAPABILITIES } from '@core/state';
-import { ADMIN_TABS } from './admin-tabs';
+import { ADMIN_TABS, pestanasDisponibles } from './admin-tabs';
 import { AdminChange } from './admin-changes';
 import { AdminLabels } from './admin-labels';
 import { AdminStore } from './admin.store';
@@ -20,7 +20,7 @@ const ACTIVIDAD_RECIENTE = 8;
 export class AdminFachada {
   private readonly store = inject(AdminStore);
   private readonly api = inject(AdministrationApi);
-  private readonly caps = inject(CAPABILITIES);
+  private readonly caps = inject(AlcanceAdministrativo);
   readonly banderas = inject(AdminFlagsStore);
   readonly permisos = inject(AdminPermissionsStore);
   readonly comandos = inject(AdminCommands);
@@ -116,7 +116,9 @@ export class AdminFachada {
   );
 
   readonly puedeAbrirUsuario = computed(() => this.caps.allows(P.administracion.usuarios.editar));
-  readonly secciones = computed(() => ADMIN_TABS.filter((tab) => this.caps.allows(tab.capability)));
+  readonly esSuperadmin = this.caps.superadministrador;
+  readonly ambitoOrganizacion = this.caps.deOrganizacion;
+  readonly secciones = computed(() => pestanasDisponibles(this.caps));
   readonly etiquetaActual = computed(
     () => ADMIN_TABS.find((tab) => tab.id === this.store.tab())?.labelKey ?? 'admin.tabs.summary',
   );
@@ -185,6 +187,10 @@ export class AdminFachada {
     return this.store.rolAsignable(role, organizationId);
   }
 
+  puedeCambiarRolAsignado(user: ApiAdminUser): boolean {
+    return this.store.puedeCambiarRolAsignado(user);
+  }
+
   setUserCurrentRole(user: ApiAdminUser, roleId: string): void {
     this.store.setUserCurrentRole(user, roleId);
   }
@@ -233,7 +239,7 @@ export class AdminFachada {
   }
 
   async elegirOrganizacion(id: string): Promise<void> {
-    if (!id || id === this.organizacionActual()?.id) return;
+    if (!this.esSuperadmin() || !id || id === this.organizacionActual()?.id) return;
     if (this.temporizador) clearTimeout(this.temporizador);
     this.organizacionId.set(id);
     this.usuarioId.set(null);

@@ -1,6 +1,6 @@
-import type { Route } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 import { expect, test } from '../support/fixtures';
-import { dialogo, ir } from '../support/ui';
+import { ir } from '../support/ui';
 
 async function responderEnPrueba(route: Route, datos: unknown): Promise<void> {
   const origin = await route.request().headerValue('origin');
@@ -142,6 +142,49 @@ test('Usuarios Ultrawide: búsqueda y filtros Spartan, ficha lateral y actividad
   await test.info().attach('Usuarios Ultrawide', { body: await page.screenshot(), contentType: 'image/png' });
 });
 
+async function prepararOrganizacionConIdentificadorLargo(
+  page: Page,
+  base: { items: { slug: string }[] },
+): Promise<string> {
+  const idLargo = 'identificador-organizacion-' + 'sindivisores'.repeat(28);
+  await page.route(/\/api\/v1\/superadmin\/organizations(?:[?].*)?$/, async (route) => {
+    if (route.request().method() !== 'GET') return route.continue();
+    await responderEnPrueba(route, {
+      ...base,
+      items: base.items.map((org, i) => (i === 0 ? { ...org, slug: idLargo } : org)),
+    });
+  });
+  return idLargo;
+}
+
+test('Organizaciones Ultrawide: el identificador largo se lee completo en un tooltip Spartan', async ({
+  page,
+  apiComo,
+}) => {
+  await page.setViewportSize({ width: 2560, height: 960 });
+  const api = await apiComo('superadmin');
+  const base = await api.exigir<{ items: { slug: string }[] }>(
+    'GET',
+    '/api/v1/superadmin/organizations?page=1&size=25',
+  );
+  const idLargo = await prepararOrganizacionConIdentificadorLargo(page, base);
+  await ir(page, 'admin?tab=organizations');
+  const idMostrado = page
+    .locator('[data-slot="consola-ultra-de-organizaciones"] [data-slot="identificador-de-organizacion"]')
+    .first();
+  await expect(idMostrado).not.toHaveAttribute('title');
+  await idMostrado.hover();
+  const tooltip = page.getByRole('tooltip', { name: idLargo, exact: true });
+  await expect(tooltip).toBeVisible();
+  const cajaTooltip = (await tooltip.boundingBox())!;
+  expect(cajaTooltip.x).toBeGreaterThanOrEqual(0);
+  expect(cajaTooltip.x + cajaTooltip.width).toBeLessThanOrEqual(2560);
+  await page.mouse.move(5, 5);
+  await expect(tooltip).toBeHidden();
+  await expect(idMostrado).toHaveCSS('text-overflow', 'ellipsis');
+  await expect.poll(() => idMostrado.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+});
+
 test('Organizaciones Ultrawide: tabla y gestión de miembros en la misma pantalla; escritorio conserva su ficha', async ({
   page,
   apiComo,
@@ -152,14 +195,7 @@ test('Organizaciones Ultrawide: tabla y gestión de miembros en la misma pantall
     'GET',
     '/api/v1/superadmin/organizations?page=1&size=25',
   );
-  const idLargo = 'identificador-organizacion-' + 'sindivisores'.repeat(28);
-  await page.route(/\/api\/v1\/superadmin\/organizations(?:[?].*)?$/, async (route) => {
-    if (route.request().method() !== 'GET') return route.continue();
-    await responderEnPrueba(route, {
-      ...base,
-      items: base.items.map((org, i) => (i === 0 ? { ...org, slug: idLargo } : org)),
-    });
-  });
+  await prepararOrganizacionConIdentificadorLargo(page, base);
 
   await ir(page, 'admin?tab=organizations');
   const consola = page.locator('[data-slot="consola-ultra-de-organizaciones"]');
@@ -167,9 +203,6 @@ test('Organizaciones Ultrawide: tabla y gestión de miembros en la misma pantall
   await expect(consola.locator('fin-table')).toBeVisible();
   expect((await consola.locator('fin-table footer').boundingBox())!.height).toBeLessThanOrEqual(50);
   const idMostrado = consola.locator('[data-slot="identificador-de-organizacion"]').first();
-  await expect(idMostrado).toHaveAttribute('title', idLargo);
-  await expect(idMostrado).toHaveCSS('text-overflow', 'ellipsis');
-  await expect.poll(() => idMostrado.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
   for (const width of [2560, 3440]) {
     await page.setViewportSize({ width, height: 960 });
     const rect = await consola.locator('[data-testid="table-scroll"]').evaluate((el) => ({
@@ -215,9 +248,16 @@ test('Organizaciones Ultrawide: tabla y gestión de miembros en la misma pantall
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await ir(page, 'admin?tab=organizations');
-  await expect(page.locator('[data-slot="consola-ultra-de-organizaciones"]')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Gestionar', exact: true }).first().click();
-  await expect(dialogo(page).getByRole('heading', { name: nombre })).toBeVisible();
+  const consolaEscritorio = page.locator('[data-slot="consola-ultra-de-organizaciones"]');
+  await expect(consolaEscritorio).toHaveCount(1);
+  await consolaEscritorio
+    .getByRole('button', { name: /^Gestionar:/ })
+    .first()
+    .click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(
+    consolaEscritorio.locator('[data-slot="detalle-de-organizacion"]').getByRole('heading', { name: nombre }),
+  ).toBeVisible();
 });
 
 test('Gestionar Organizaciones: funciones y sumar persona sin perder miembros ni desplazar la ficha', async ({
@@ -346,4 +386,44 @@ test('Gestionar Organizaciones: funciones y sumar persona sin perder miembros ni
     await roles.click();
   }
   expect(vigilancia.escrituras).toEqual([]);
+});
+
+test('Organizaciones Escritorio: tabla sin desplazamiento lateral y sidebar desplazable sin barra', async ({
+  page,
+  apiComo,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const api = await apiComo('superadmin');
+  const base = await api.exigir<{ items: { slug: string }[] }>(
+    'GET',
+    '/api/v1/superadmin/organizations?page=1&size=25',
+  );
+  const idLargo = await prepararOrganizacionConIdentificadorLargo(page, base);
+  await ir(page, 'admin?tab=organizations');
+  const tabla = page.locator('app-admin-organizations-tabla fin-table table');
+  const idMostrado = tabla.locator('[data-slot="identificador-de-organizacion"]').first();
+  await expect(idMostrado).toBeVisible();
+  await expect(idMostrado).toHaveCSS('text-overflow', 'ellipsis');
+  await expect
+    .poll(() =>
+      tabla.evaluate((el) => {
+        const region = el.closest('fin-table')?.querySelector('[role="region"]') ?? el.parentElement!;
+        return Math.max(
+          region.scrollWidth - region.clientWidth,
+          el.getBoundingClientRect().right - region.getBoundingClientRect().right,
+        );
+      }),
+    )
+    .toBeLessThanOrEqual(1);
+  await idMostrado.hover();
+  await expect(page.getByRole('tooltip', { name: idLargo, exact: true })).toBeVisible();
+
+  const lateral = page.locator('.nav-scroll:visible');
+  await expect(lateral).toHaveCSS('scrollbar-width', 'none');
+  await expect(lateral).toHaveCSS('overflow-y', 'auto');
+  await page.setViewportSize({ width: 1280, height: 430 });
+  await expect.poll(() => lateral.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(0);
+  await lateral.hover();
+  await page.mouse.wheel(0, 180);
+  await expect.poll(() => lateral.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
 });

@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { PlanningFachada } from '../../../planning.fachada';
 import { Component, ElementRef, effect, inject, viewChild } from '@angular/core';
 import { IconComponent } from '@ui/icon';
@@ -11,6 +12,7 @@ import { PlanTabletaSimuladorComponent } from '../plan-tableta-simulador/plan-ta
 @Component({
   selector: 'app-planning-tableta',
   imports: [
+    HlmTooltip,
     IconComponent,
     PlanTabletaEscenariosComponent,
     PlanTabletaMetasComponent,
@@ -43,7 +45,7 @@ import { PlanTabletaSimuladorComponent } from '../plan-tableta-simulador/plan-ta
               [class.bg-accent]="item.valor === f.seccion()"
               [class.text-primary]="item.valor === f.seccion()"
               [attr.aria-current]="item.valor === f.seccion() ? 'page' : null"
-              [attr.title]="item.etiqueta"
+              [hlmTooltip]="item.etiqueta"
               (click)="f.seccion.set(item.valor)"
             >
               <fin-icon [name]="item.icono" /><span class="max-[1179.98px]:sr-only">{{ item.etiqueta }}</span>

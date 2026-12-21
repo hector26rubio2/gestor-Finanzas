@@ -9,6 +9,7 @@ import {
 } from '../support/entorno';
 import { analizarAxe, contenedoresDeGraficaConScroll, desbordeHorizontal } from '../support/auditoria';
 import { expect, test } from '../support/fixtures';
+import type { Locator, Page } from '../support/fixtures';
 import {
   abrirPaleta,
   dialogo,
@@ -30,7 +31,6 @@ import {
   contenedorDeTabla,
   desplazar,
   disenoDelTablero,
-  etiquetaDeKpi,
   leerTablero,
   descripcionesDeLaTabla,
   elegirEscala,
@@ -42,7 +42,6 @@ import {
   kpisRecortados,
   movimientosDelRango,
   numeroDe,
-  numeroDeKpi,
   quitarFiltro,
   rangoDe,
   tablerosDelUsuario,
@@ -55,6 +54,19 @@ import {
 
 const corrida = identificadorDeCorrida;
 const semilla = () => JSON.parse(readFileSync(archivoSemilla, 'utf8'));
+
+function etiquetaDeKpi(page: Page, etiqueta: string): Locator {
+  return page
+    .locator('fin-kpi')
+    .filter({ has: page.getByText(etiqueta, { exact: true }) })
+    .first();
+}
+
+async function numeroDeKpi(page: Page, etiqueta: string): Promise<number> {
+  const kpi = etiquetaDeKpi(page, etiqueta);
+  await expect(kpi).toBeVisible();
+  return numeroDe(((await kpi.locator('strong').first().textContent()) ?? '').trim());
+}
 
 const categoriaPeriodo = `E2E Periodo ${corrida}`;
 const fechas = { hoy: hoy(), hace8: sumarDias(hoy(), -8), hace40: sumarDias(hoy(), -40) };
@@ -627,7 +639,7 @@ test.describe('Tablero: indicadores ocultos y campos de los creadores', () => {
   const etiquetasDeKpi = (page: Pagina) =>
     page
       .locator('fin-kpi')
-      .evaluateAll((kpis) => kpis.map((kpi) => kpi.querySelector('span[title]')?.textContent?.trim() ?? ''));
+      .evaluateAll((kpis) => kpis.map((kpi) => kpi.querySelector('[data-slot=kpi-label]')?.textContent?.trim() ?? ''));
   const panel = (page: Pagina) => page.locator('[data-slot=customize]');
   const tarjetaDeKpi = (page: Pagina, etiqueta: string) =>
     etiquetaDeKpi(page, etiqueta).locator('xpath=ancestor::fin-flow-item[1]');
@@ -976,7 +988,9 @@ test.describe('Tablero: un tablero nuevo es independiente', () => {
   const etiquetasDeKpi = (page: Pagina) =>
     page
       .locator('fin-kpi')
-      .evaluateAll((kpis) => kpis.map((kpi) => kpi.querySelector('span[title]')?.textContent?.trim() ?? '').sort());
+      .evaluateAll((kpis) =>
+        kpis.map((kpi) => kpi.querySelector('[data-slot=kpi-label]')?.textContent?.trim() ?? '').sort(),
+      );
   const tarjetas = (page: Pagina) => page.locator('fin-widget-card');
   const panel = (page: Pagina) => page.locator('[data-slot=customize]');
 
@@ -1327,7 +1341,7 @@ test.describe('Tablero: tabla «Movimientos del periodo»', () => {
   const celdasDe = (tabla: import('@playwright/test').Locator, columna: 'fecha' | 'descripcion' | 'importe') => {
     const selector = {
       fecha: 'td:first-child',
-      descripcion: 'fin-celda-descripcion span[title]',
+      descripcion: 'fin-celda-descripcion [data-slot=texto-de-movimiento]',
       importe: 'fin-celda-importe',
     }[columna];
     return tabla
@@ -1527,7 +1541,7 @@ test.describe('Tablero: Resumen y Explorar', () => {
     ).toHaveCount(0);
   });
 
-  test('DAS-21 el tablero abre en Resumen con siete visuales y lo gestionado persiste tras recargar', async ({
+  test('DAS-21 el tablero abre en Resumen con nueve visuales en Escritorio y lo gestionado persiste tras recargar', async ({
     page,
     vigilancia,
   }) => {
@@ -1553,9 +1567,9 @@ test.describe('Tablero: Resumen y Explorar', () => {
 
     await ir(page, 'dashboard');
     await expect(page.getByRole('tab', { name: 'Resumen', exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('[data-visual]')).toHaveCount(7);
+    await expect(page.locator('[data-visual]')).toHaveCount(9);
     expect(await page.locator('[data-visual]').evaluateAll((n) => n.map((x) => x.getAttribute('data-visual')))).toEqual(
-      ['indicadores', 'flujo', 'categorias', 'tarjetas', 'presupuestos', 'deudores', 'agenda'],
+      ['indicadores', 'flujo', 'categorias', 'tendencia', 'cuentas', 'tarjetas', 'agenda', 'presupuestos', 'deudores'],
     );
     await expect(page.locator('fin-kpi-strip')).toHaveCount(0);
     await expect(page.locator('[data-visual=deudores]')).toContainText(nombres.persona);
@@ -1575,7 +1589,7 @@ test.describe('Tablero: Resumen y Explorar', () => {
     await comprobarAgenda();
 
     await page.reload();
-    await expect(page.locator('[data-visual]')).toHaveCount(7);
+    await expect(page.locator('[data-visual]')).toHaveCount(9);
     await comprobarAgenda();
     await expect(page.locator('[data-visual=deudores]')).toContainText(nombres.persona);
 
@@ -1594,9 +1608,9 @@ test.describe('Tablero: Resumen y Explorar', () => {
     const guardado = await disenoDelTablero(page, creado.id);
 
     await page.getByRole('tab', { name: 'Resumen', exact: true }).click();
-    await expect(page.locator('[data-visual]')).toHaveCount(7);
+    await expect(page.locator('[data-visual]')).toHaveCount(9);
     await page.reload();
-    await expect(page.locator('[data-visual]')).toHaveCount(7);
+    await expect(page.locator('[data-visual]')).toHaveCount(9);
     expect(await disenoDelTablero(page, creado.id)).toEqual(guardado);
     await page.getByRole('tab', { name: 'Explorar', exact: true }).click();
     await expect(page.locator('fin-widget-card').first()).toBeVisible();

@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon/icon';
@@ -6,7 +7,7 @@ export const CIFRA_OCULTA = '••••••';
 
 @Component({
   selector: 'fin-tarjeta-destacada',
-  imports: [IconComponent],
+  imports: [HlmTooltip, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     'data-slot': 'tarjeta-destacada',
@@ -37,7 +38,7 @@ export const CIFRA_OCULTA = '••••••';
       data-slot="cifra-destacada"
       class="relative mt-1 text-[clamp(1.1rem,calc((100cqw-2.5rem)/(var(--cifras)*0.62)),2.1rem)] leading-tight font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere]"
       [style.--cifras]="cifraVisible().length"
-      [attr.title]="oculto() ? null : cifra()"
+      [hlmTooltip]="oculto() ? null : cifra()"
     >
       {{ cifraVisible() }}
       @if (oculto()) {

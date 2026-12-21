@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { DataTableComponent, FinTableCellDirective } from '@ui/data-table';
 import { IconComponent } from '@ui/icon';
 import { TableZoneComponent } from '@ui/table-zone';
@@ -10,6 +11,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
 @Component({
   selector: 'fin-cartera-tabla',
   imports: [
+    HlmTooltip,
     DataTableComponent,
     NgTemplateOutlet,
     FinTableCellDirective,
@@ -48,7 +50,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
               <button
                 type="button"
                 class="block w-full min-w-0 text-start rounded-md focus-visible:outline-2 focus-visible:outline-primary"
-                [attr.aria-label]="fachada.i18n.t('table.rowDetail', { value: row.name })"
+                [attr.aria-description]="fachada.i18n.t('table.rowDetail.show')"
                 (click)="$event.stopPropagation(); abrirFila(row.id)"
               >
                 <ng-container *ngTemplateOutlet="nombre; context: { $implicit: row }" />
@@ -60,34 +62,26 @@ import { PortfolioFachada } from '../../portfolio.fachada';
           <ng-template #nombre let-row>
             <span class="flex min-w-0 items-center gap-2.5">
               <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-primary">
-                <fin-icon name="trendUp" class="[--icon-size:16px]" />
+                <fin-icon name="trendUp" class="[--icon-size:16px]" aria-hidden="true" />
               </span>
               <span class="grid min-w-0 leading-tight">
-                <strong class="whitespace-normal [overflow-wrap:anywhere] text-sm" [attr.title]="row.name">{{
-                  row.name
-                }}</strong>
-                <small
-                  class="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground"
-                  [attr.title]="row.type"
-                  >{{ row.type }}</small
-                >
+                <strong class="whitespace-normal [overflow-wrap:anywhere] text-sm">{{ row.name }}</strong>
+                <small class="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{{
+                  row.type
+                }}</small>
               </span>
             </span>
           </ng-template>
           <ng-template finCell="cost" let-row>
-            <span
-              class="block whitespace-normal [overflow-wrap:anywhere] text-end tabular-nums"
-              [attr.title]="row.cost"
-              >{{ row.cost }}</span
-            >
+            <span class="block whitespace-normal [overflow-wrap:anywhere] text-end tabular-nums">{{ row.cost }}</span>
           </ng-template>
           <ng-template finCell="value" let-row>
-            <span
-              class="block whitespace-normal [overflow-wrap:anywhere] text-end font-semibold tabular-nums"
-              [attr.title]="row.value"
-            >
+            <span class="block whitespace-normal [overflow-wrap:anywhere] text-end font-semibold tabular-nums">
               @if (row.sinValoracion) {
-                <span class="underline decoration-dotted" [attr.title]="fachada.i18n.t('portfolio.value.noValuation')"
+                <span
+                  class="underline decoration-dotted"
+                  [hlmTooltip]="fachada.i18n.t('portfolio.value.noValuation')"
+                  tabindex="0"
                   >{{ row.value }} *</span
                 >
               } @else {

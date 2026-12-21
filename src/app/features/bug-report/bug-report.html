@@ -11,7 +11,7 @@
   [style.bottom]="'max(' + fab().bottom + 'px, var(--mobile-navigation-clearance, 8px))'"
   [attr.aria-label]="preparando() ? i18n.t('bugReport.fab.preparing') : i18n.t('bugReport.fab.label')"
   [attr.aria-busy]="preparando()"
-  [attr.title]="i18n.t('bugReport.fab.move')"
+  [hlmTooltip]="i18n.t('bugReport.fab.move')"
   (pointerdown)="startFabDrag($event)"
   (pointermove)="moveFab($event)"
   (pointerup)="endFabDrag($event)"

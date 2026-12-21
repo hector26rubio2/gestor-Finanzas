@@ -31,7 +31,7 @@ import { VistaDeCalendarioComponent } from '../../../componentes/vista-de-calend
           <app-vista-de-calendario [columnasDelAnio]="4" />
         </div>
       </div>
-      <app-columna-lateral-de-calendario />
+      <app-columna-lateral-de-calendario [agendaPlegable]="true" />
     </section>
   `,
 })

@@ -2,7 +2,7 @@ import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SeguimientoDeEjecucionComponent } from '../../../componentes/seguimiento-de-ejecucion';
 import type { ObjetivoDeEjecucion } from '../../../componentes/ejecucion-del-plan.api';
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
 import { CentroDePlanificacionComponent } from '../../../componentes/centro-de-planificacion';
@@ -100,6 +100,7 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
             <fin-centro-de-planificacion
               #centro
               [retorno]="retorno()"
+              [compacto]="compacto()"
               [abrirEnSeguimiento]="desdeCalendario()"
               (salidaAlCalendario)="guardarBorrador($event)"
             >
@@ -137,9 +138,13 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
       </div>
     </div>
   `,
-  host: { class: 'block h-full min-h-0 min-w-0', 'data-slot': 'planificacion-ultra' },
+  host: {
+    class: 'block h-full min-h-0 min-w-0',
+    '[attr.data-slot]': "compacto() ? 'planificacion-compartida-compacta' : 'planificacion-ultra'",
+  },
 })
 export class PlanningUltraComponent {
+  readonly compacto = input(false);
   protected readonly f = inject(PlanningFachada);
   private readonly borradorEntreVistas = this.f.borradorEntreVistas;
   private readonly selector = viewChild(SelectorDeObjetivoComponent);

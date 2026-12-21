@@ -119,12 +119,16 @@ export class FichaUsuarioFachada {
     );
   }
 
+  puedeCambiarRolAsignado(user: ApiAdminUser): boolean {
+    return this.admin.puedeCambiarRolAsignado(user);
+  }
+
   canPickCurrentRole(user: ApiAdminUser, role: ApiAdminRole): boolean {
     const org = this.admin.userOrganizationId(user);
     return (
       !!org &&
       !this.admin.hasPendingMove(user) &&
-      this.permite(P.administracion.usuarios.editar) &&
+      this.puedeCambiarRolAsignado(user) &&
       this.admin.rolAsignable(role, org)
     );
   }

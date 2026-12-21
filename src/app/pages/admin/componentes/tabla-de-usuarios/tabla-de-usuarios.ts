@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 import { Component, computed, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -12,6 +13,7 @@ import { ApiAdminUser } from '@core/api';
 @Component({
   selector: 'app-tabla-de-usuarios',
   imports: [
+    HlmTooltip,
     ZonaDeCargaComponent,
     AvatarInicialesComponent,
     ChipEstadoComponent,
@@ -85,7 +87,7 @@ import { ApiAdminUser } from '@core/api';
                 class="border-b border-border last:border-b-0 hover:bg-accent/40 data-[seleccionado=true]:bg-accent"
                 [attr.data-seleccionado]="fachada.usuarioId() === usuario.id"
               >
-                <td hlmTd class="min-w-[13rem] px-4 py-1.5">
+                <td hlmTd class="min-w-[13rem] px-4 py-1.5" [class]="compacta() ? 'min-w-44!' : ''">
                   <span class="flex min-w-0 items-center gap-3">
                     <fin-avatar [nombre]="usuario.displayName" tamano="sm" />
                     <span class="grid min-w-0">
@@ -94,10 +96,10 @@ import { ApiAdminUser } from '@core/api';
                     </span>
                   </span>
                 </td>
-                <td hlmTd class="max-w-[9rem] px-3 py-1.5 @max-[36rem]:hidden">
+                <td hlmTd class="max-w-[9rem] px-3 py-1.5 @max-[36rem]:hidden" [class]="compacta() ? 'max-w-28!' : ''">
                   <span
                     class="inline-block max-w-full truncate rounded-md bg-muted px-2 py-0.5 align-middle text-xs font-medium"
-                    [attr.title]="usuario.roles[0] || i18n.t('admin.users.directAccess')"
+                    [hlmTooltip]="usuario.roles[0] || i18n.t('admin.users.directAccess')"
                     >{{ usuario.roles[0] || i18n.t('admin.users.directAccess') }}</span
                   >
                 </td>
@@ -112,12 +114,16 @@ import { ApiAdminUser } from '@core/api';
                   }
                 </td>
                 @if (conOrganizacion()) {
-                  <td hlmTd class="max-w-[10rem] truncate px-3 py-1.5" [attr.title]="organizacion(usuario)">
+                  <td hlmTd class="max-w-[10rem] truncate px-3 py-1.5" [hlmTooltip]="organizacion(usuario)">
                     {{ organizacion(usuario) }}
                   </td>
                 }
                 @if (conActividad()) {
-                  <td hlmTd class="px-3 py-1.5 whitespace-nowrap text-muted-foreground">
+                  <td
+                    hlmTd
+                    class="px-3 py-1.5 whitespace-nowrap text-muted-foreground"
+                    [class]="compacta() ? 'whitespace-normal!' : ''"
+                  >
                     {{ usuario.lastSeenAt ? labels.dateTime(usuario.lastSeenAt) : i18n.t('admin.users.noAccess') }}
                   </td>
                 }
@@ -175,6 +181,7 @@ export class TablaDeUsuariosComponent {
   readonly conOrganizacion = input(true);
   readonly conActividad = input(true);
   readonly ultrawide = input(false);
+  readonly compacta = input(false);
   protected readonly filas = computed(() =>
     this.ultrawide() ? this.fachada.miembrosActuales() : this.fachada.miembros(),
   );

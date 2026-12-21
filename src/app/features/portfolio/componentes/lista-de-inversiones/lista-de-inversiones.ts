@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, output } from '@angular/core';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import type { Investment } from '@core/state';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { IconComponent } from '@ui/icon';
@@ -7,7 +8,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
 
 @Component({
   selector: 'fin-cartera-lista',
-  imports: [EmptyStateComponent, IconComponent],
+  imports: [HlmTooltip, EmptyStateComponent, IconComponent],
   host: { class: 'grid min-w-0 gap-2', 'data-slot': 'lista-de-inversiones' },
   template: `
     <h2 class="text-base font-bold">{{ fachada.i18n.t('portfolio.section.investments') }}</h2>
@@ -17,6 +18,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
           @for (inversion of fachada.inversiones(); track inversion.id) {
             <li>
               <button
+                [hlmTooltip]="inversion.name"
                 type="button"
                 data-slot="fila-de-inversion"
                 class="flex min-h-16 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
@@ -32,7 +34,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
                   <fin-icon [name]="instrumento(inversion).icono" class="[--icon-size:20px]" />
                 </span>
                 <span class="grid min-w-0 flex-1">
-                  <strong class="truncate text-sm" [attr.title]="inversion.name">{{ inversion.name }}</strong>
+                  <strong class="truncate text-sm">{{ inversion.name }}</strong>
                   <small class="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{{
                     inversion.type
                   }}</small>

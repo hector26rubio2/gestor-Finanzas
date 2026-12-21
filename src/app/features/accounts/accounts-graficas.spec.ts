@@ -134,6 +134,14 @@ describe('Cuentas, flujo de gasto', () => {
       gasto('g2', 'a', 'Transporte', 20000, hoy),
     ]);
     const raiz = fixture.nativeElement as HTMLElement;
+    const tabFlujo = () => raiz.querySelectorAll<HTMLButtonElement>('[data-slot=graficas] [role=tab]')[1];
+    await vi.waitFor(async () => {
+      await estable();
+      cambios();
+      expect(tabFlujo()).toBeDefined();
+    });
+    tabFlujo().click();
+    cambios();
     const botonDeTabla = () =>
       [...raiz.querySelectorAll('button')].find((b) => b.textContent!.trim() === 'Ver como tabla');
     await vi.waitFor(async () => {

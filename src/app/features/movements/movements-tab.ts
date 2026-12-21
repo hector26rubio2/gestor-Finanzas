@@ -32,7 +32,7 @@ import { MovementsFachada } from './movements.fachada';
       }
       @case ('escritorio') {
         @defer (on immediate) {
-          <app-movimientos-escritorio />
+          <app-movimientos-escritorio [filtrosPlegables]="true" [periodoEnResumen]="true" [adaptado]="true" />
         }
       }
       @case ('ultra') {

@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, output } from '@angular/core';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { FormsModule } from '@angular/forms';
 import { Account } from '@core/state';
 import { IconComponent } from '@ui/icon';
@@ -9,7 +10,7 @@ import { agruparCuentasPorTipo } from '../../dominio/cuentas-tableta-logica';
 
 @Component({
   selector: 'app-cuentas-lista',
-  imports: [FormsModule, IconComponent, SearchFieldComponent, UiSelectComponent],
+  imports: [HlmTooltip, FormsModule, IconComponent, SearchFieldComponent, UiSelectComponent],
   host: { class: 'grid min-w-0 gap-4', 'data-slot': 'cuentas-lista' },
   template: `
     <div
@@ -51,6 +52,7 @@ import { agruparCuentasPorTipo } from '../../dominio/cuentas-tableta-logica';
         </header>
         @for (cuenta of grupo.cuentas; track cuenta.id) {
           <button
+            [hlmTooltip]="cuenta.name"
             type="button"
             data-slot="fila-de-cuenta"
             class="grid min-h-16 w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2 text-start transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
@@ -62,7 +64,7 @@ import { agruparCuentasPorTipo } from '../../dominio/cuentas-tableta-logica';
               <fin-icon [name]="fachada.iconoDeCuenta(cuenta.type)" class="[--icon-size:20px]" />
             </span>
             <span class="grid min-w-0">
-              <span class="truncate text-base font-semibold" [attr.title]="cuenta.name">{{ cuenta.name }}</span>
+              <span class="truncate text-base font-semibold">{{ cuenta.name }}</span>
               <span class="truncate text-sm text-muted-foreground">{{ subtitulo(cuenta) }}</span>
             </span>
             <span class="text-end text-base font-bold whitespace-nowrap tabular-nums">{{ saldoTexto(cuenta) }}</span>

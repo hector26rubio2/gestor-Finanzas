@@ -1,3 +1,4 @@
+import type { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { P } from '@core/modelo/permissions';
 import type { AdminTab } from './admin.store';
 
@@ -24,3 +25,9 @@ export const ADMIN_TABS: readonly AdminTabItem[] = [
 ];
 
 export const ADMIN_TAB_IDS: readonly string[] = ADMIN_TABS.map((tab) => tab.id);
+
+export function pestanasDisponibles(alcance: AlcanceAdministrativo): readonly AdminTabItem[] {
+  return ADMIN_TABS.filter(
+    (tab) => (tab.id !== 'organizations' || alcance.superadministrador()) && alcance.allows(tab.capability),
+  );
+}

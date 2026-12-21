@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmScrollAreaImports } from '@spartan-ng/helm/scroll-area';
 import { NgScrollbar } from 'ngx-scrollbar';
@@ -14,7 +15,7 @@ export interface AccountListItem {
 }
 
 @Component({
-  imports: [NgScrollbar, HlmScrollAreaImports, HlmButton],
+  imports: [HlmTooltip, NgScrollbar, HlmScrollAreaImports, HlmButton],
   selector: 'fin-account-list',
   host: { class: 'flex min-h-0 flex-1' },
   templateUrl: './account-list.html',

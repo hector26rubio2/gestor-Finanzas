@@ -1,0 +1,49 @@
+<div
+  class="grid min-w-0 grid-cols-2 items-center gap-2"
+  role="search"
+  [attr.aria-label]="i18n.t('accounts.filters.ariaLabel')"
+>
+  <fin-select-or-create
+    class="min-w-0 [&_[data-slot=input-group]]:min-h-11"
+    [options]="opcionesDeCuenta()"
+    [value]="resultadoBuscado()"
+    (valueChange)="elegirResultado($event)"
+    [placeholder]="i18n.t('accounts.filters.search.placeholder')"
+    [ariaLabel]="i18n.t('accounts.filters.search.label')"
+    [ajustarAncho]="true"
+  />
+  <fin-select
+    class="min-w-0 [&_[data-slot=select-trigger]]:min-h-11"
+    [ngModel]="fachada.accountType()"
+    (ngModelChange)="cambiarTipo($event)"
+    [options]="fachada.book.accountTypeOptions()"
+    [ariaLabel]="i18n.t('accounts.filters.type.label')"
+  />
+</div>
+@if (fachada.elementosDelCarrusel().length) {
+<fin-carrusel-paginas
+  [ariaLabel]="i18n.t('accounts.section.all')"
+  [porVista]="porVista()"
+  [flechasLaterales]="true"
+  [(pagina)]="pagina"
+  [etiquetas]="nombres()"
+>
+  @for (cuenta of fachada.elementosDelCarrusel(); track cuenta.id; let posicion = $index) {
+  <div finPagina class="p-1">
+    <fin-cuenta-tarjeta
+      [cuenta]="cuenta"
+      [posicion]="posicion"
+      [seleccionada]="fachada.elegida() === cuenta.id"
+      [conDetalle]="true"
+      [accionEnFlujo]="adaptable()"
+      (elegir)="elegirTarjeta($event)"
+      (verDetalle)="fachada.verDetalle($event)"
+    />
+  </div>
+  }
+</fin-carrusel-paginas>
+} @else {
+<p class="rounded-card bg-card p-6 text-center text-sm text-muted-foreground" role="status">
+  {{ i18n.t('accounts.section.accountsEmpty') }}
+</p>
+}

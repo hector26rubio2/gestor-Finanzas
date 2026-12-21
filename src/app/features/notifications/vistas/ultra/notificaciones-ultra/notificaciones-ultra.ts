@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { NotificationsFachada } from '../../../notifications.fachada';
 import { NotificacionesBandejaComponent } from '../../../componentes/notificaciones-bandeja/notificaciones-bandeja';
@@ -10,7 +10,12 @@ import { NotificacionesLecturaComponent } from '../../../componentes/notificacio
   imports: [NotificacionesBandejaComponent, NotificacionesCategoriasComponent, NotificacionesLecturaComponent],
   template: `
     <div
-      class="grid h-full min-h-0 min-w-0 grid-cols-[clamp(13rem,12vw,17rem)_minmax(25rem,0.9fr)_minmax(28rem,1.15fr)] grid-rows-[minmax(0,1fr)] items-stretch gap-5"
+      class="grid h-full min-h-0 min-w-0 grid-rows-[minmax(0,1fr)] items-stretch"
+      [class]="
+        compacto()
+          ? 'grid-cols-[minmax(10rem,17%)_minmax(0,1fr)_minmax(0,1.12fr)] gap-3'
+          : 'grid-cols-[clamp(13rem,12vw,17rem)_minmax(25rem,0.9fr)_minmax(28rem,1.15fr)] gap-5'
+      "
     >
       <aside
         class="relative min-h-0 max-h-full min-w-0 self-start overflow-y-auto rounded-card border border-border bg-card p-3 shadow-card"
@@ -43,9 +48,13 @@ import { NotificacionesLecturaComponent } from '../../../componentes/notificacio
       </section>
     </div>
   `,
-  host: { class: 'block h-full min-h-0 min-w-0 flex-1', 'data-slot': 'notificaciones-ultra' },
+  host: {
+    class: 'block h-full min-h-0 min-w-0 flex-1',
+    '[attr.data-slot]': "compacto() ? 'notificaciones-vista-compacta' : 'notificaciones-ultra'",
+  },
 })
 export class NotificacionesUltraComponent {
+  readonly compacto = input(false);
   protected readonly i18n = inject(I18nService);
   protected readonly f = inject(NotificationsFachada);
 }

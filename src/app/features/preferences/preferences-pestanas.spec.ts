@@ -1,4 +1,5 @@
 import type { Provider } from '@angular/core';
+import { DeferBlockState } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { P } from '@core/modelo';
@@ -23,6 +24,7 @@ async function montar() {
     data: datosDe(),
   });
   resultado.cambios();
+  for (const bloque of await resultado.fixture.getDeferBlocks()) await bloque.render(DeferBlockState.Complete);
   await resultado.estable();
   resultado.cambios();
   return { ...resultado, component: resultado.fixture.debugElement.injector.get(PreferencesFachada) };

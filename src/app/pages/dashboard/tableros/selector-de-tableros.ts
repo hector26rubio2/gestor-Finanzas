@@ -27,7 +27,7 @@ type Panel = 'nuevo' | 'renombrar' | 'compartir' | null;
     IconComponent,
     UiSelectComponent,
   ],
-  host: { class: 'grid gap-2' },
+  host: { class: 'relative grid gap-2', '[class.z-20]': 'panelSuperpuesto() && panel() !== null' },
   templateUrl: './selector-de-tableros.html',
 })
 export class SelectorDeTablerosComponent {
@@ -36,6 +36,7 @@ export class SelectorDeTablerosComponent {
   readonly layout = inject(DashboardLayoutService);
 
   readonly elegido = output<void>();
+  readonly panelSuperpuesto = input(false);
   readonly puedePersonalizar = input(false);
   readonly personalizando = input(false);
   readonly personalizar = output<void>();

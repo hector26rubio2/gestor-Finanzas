@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AdministrationApi, ApiAdminOrganization, ApiAdminRole, ApiAdminUser } from '@core/api';
+import { AdministrationApi, ApiAdminOrganization, ApiAdminRole, ApiAdminUser, ApiPage } from '@core/api';
 import { P } from '@core/modelo';
 import { RemoteBootstrap } from '@core/session';
 import { CAPABILITIES, AppStore } from '@core/state';
@@ -60,6 +60,16 @@ const organization = (over: Partial<ApiAdminOrganization> = {}): ApiAdminOrganiz
 describe('AdminStore', () => {
   const calls: string[] = [];
   const api = {
+    adminOrganizations: vi.fn(() =>
+      of<ApiPage<ApiAdminOrganization>>({
+        items: [organization()],
+        page: 1,
+        size: 100,
+        total: 1,
+        totalPages: 1,
+        hasNext: false,
+      }),
+    ),
     setAdminUserActive: vi.fn(() => of(undefined)),
     assignAdminUserRoles: vi.fn(() => of(undefined)),
     setAdminRoleActive: vi.fn(() => of(undefined)),
@@ -97,6 +107,21 @@ describe('AdminStore', () => {
     calls.length = 0;
     vi.clearAllMocks();
     api.adminUsers.mockReturnValue(of({ items: [user()], page: 1, size: 25, total: 1, totalPages: 1, hasNext: false }));
+  });
+
+  it('puebla los usuarios de la sesión mientras otra lectura inicial aún no responde', async () => {
+    const store = create((permiso) => permiso === P.administracion.organizacion.gestionar);
+    store.users.set([]);
+    const respuesta = new Subject<ApiPage<ApiAdminOrganization>>();
+    api.adminOrganizations.mockReturnValueOnce(respuesta);
+    const cargando = store.cargar();
+    await vi.waitFor(() => expect(store.users().map((persona) => persona.id)).toEqual(['u1']));
+    expect(store.loading()).toBe(true);
+    respuesta.error(new Error('sin respuesta del catálogo'));
+    await cargando;
+    expect(store.loadFailed()).toBe(true);
+    expect(store.users().map((persona) => persona.id)).toEqual(['u1']);
+    expect(store.organizacionActual()?.id).toBe('o1');
   });
 
   it('un interruptor pulsado dos veces no deja nada pendiente', () => {

@@ -85,14 +85,15 @@ describe('Administración: organizaciones en móvil', () => {
     expect(bloque.querySelector('hlm-switch')).not.toBeNull();
   });
 
-  it('el slug va en una sola línea monoespaciada con title completo', () => {
+  it('el slug va en una sola línea monoespaciada sin depender de un title nativo', () => {
     const el = raiz(montar());
     const slug = [...el.querySelectorAll<HTMLElement>('[data-slot=lista-movil] small')].find((s) =>
       s.textContent?.includes('org-a-con-un-slug-bastante-largo-para-no-caber'),
     )!;
     expect(slug.className).toContain('truncate');
     expect(slug.className).toContain('font-mono');
-    expect(slug.getAttribute('title')).toContain('org-a-con-un-slug-bastante-largo-para-no-caber');
+    expect(slug.textContent).toContain('org-a-con-un-slug-bastante-largo-para-no-caber');
+    expect(slug.hasAttribute('title')).toBe(false);
   });
 
   it('la organización predeterminada lleva su marca en la fila', () => {

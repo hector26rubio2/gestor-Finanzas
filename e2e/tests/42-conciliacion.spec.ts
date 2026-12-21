@@ -103,18 +103,17 @@ test('conciliación de octubre y noviembre', async ({ browser }) => {
   };
   const cuentas = async (i: number) => {
     await cargarPagina('accounts');
-    const saldo = async (nombre: string) =>
-      numeroDe(
-        await page
-          .locator('[data-slot=fila-de-cuenta]')
-          .filter({ hasText: nombre })
-          .locator('span.tabular-nums')
-          .innerText(),
-      );
+    const saldo = async (nombre: string, esDeuda = false) => {
+      await page.getByPlaceholder('Nombre o terminación').fill(nombre);
+      await page.getByRole('option', { name: new RegExp(nombre) }).click();
+      const cifra = page.getByRole('region', { name: nombre, exact: true }).locator('[data-slot=saldo-grande] strong');
+      const valor = numeroDe(await cifra.innerText());
+      return esDeuda ? -valor : valor;
+    };
     const e = esperado[i];
     comprobar(
       'Cuentas ' + i,
-      [await saldo('Banco Rio'), await saldo('Banco Lago'), await saldo('Visa Sol')],
+      [await saldo('Banco Rio'), await saldo('Banco Lago'), await saldo('Visa Sol', true)],
       [e.rio, e.lago, -e.deuda],
     );
   };
@@ -123,11 +122,18 @@ test('conciliación de octubre y noviembre', async ({ browser }) => {
     console.log('Planificación al', fecha);
     const antes = cantidad();
     await cargarPagina('planning');
-    const filas = page.locator('article:has(> label [title^="Visa Sol"])');
-    const datos = await filas.evaluateAll((els) =>
-      els.map((e) => [
-        e.querySelector('[title]')?.getAttribute('title'),
-        ...Array.from(e.querySelectorAll('input'), (x) => x.value),
+    const deudas = page.locator('button[data-tour="planificacion-abrir-deudas"]');
+    await expect(deudas).toBeVisible();
+    if ((await deudas.getAttribute('aria-expanded')) !== 'true') await deudas.click();
+    const tarjetas = page.locator('fin-deudas-del-plan article').filter({
+      has: page.getByRole('checkbox', { name: /^Visa Sol/ }),
+    });
+    await expect(tarjetas.first()).toBeVisible();
+    const datos = await Promise.all(
+      (await tarjetas.all()).map(async (fila) => [
+        await fila.getByRole('checkbox').getAttribute('aria-label'),
+        await fila.getByLabel('Saldo', { exact: true }).inputValue(),
+        await fila.getByLabel('Cuotas', { exact: true }).inputValue(),
       ]),
     );
     console.log('Planificación', datos);
@@ -140,7 +146,7 @@ test('conciliación de octubre y noviembre', async ({ browser }) => {
     );
     comprobar(
       'Cuotas de compra ' + fecha,
-      datos.filter((d) => d[0]?.includes('Compras')).map((d) => [numeroDe(d[1]!), Number(d[3])]),
+      datos.filter((d) => d[0]?.includes('Compras')).map((d) => [numeroDe(d[1]!), Number(d[2])]),
       [[n * 100000, n]],
     );
     comprobar('Sin movimientos nuevos', cantidad(), antes);

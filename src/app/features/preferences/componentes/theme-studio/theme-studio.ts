@@ -2,7 +2,6 @@ import { Component, computed, inject, signal, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
-import { HlmSliderImports } from '@spartan-ng/helm/slider';
 import { PreferencesActions, StoredPalette, contraste } from '@core/state';
 import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';
@@ -14,12 +13,13 @@ type ColorKey = 'primary' | 'background' | 'surface' | 'text' | 'border' | 'seco
 
 @Component({
   selector: 'fin-theme-studio',
-  imports: [FormsModule, HlmButton, HlmInput, HlmSliderImports, FieldComponent, IconComponent, ThemePreviewComponent],
+  imports: [FormsModule, HlmButton, HlmInput, FieldComponent, IconComponent, ThemePreviewComponent],
   templateUrl: './theme-studio.html',
   host: { class: 'block h-full @container' },
 })
 export class ThemeStudioComponent {
   readonly acotado = input(false);
+  readonly fluido = input(false);
   private readonly acciones = inject(PreferencesActions);
   private guardando = false;
   protected readonly fachada = inject(PreferencesFachada);

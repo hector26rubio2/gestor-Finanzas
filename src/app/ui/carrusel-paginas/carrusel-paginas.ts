@@ -62,7 +62,7 @@ export class PaginaDirective {
 @Component({
   selector: 'fin-carrusel-paginas',
   imports: [IconComponent],
-  host: { class: 'block min-w-0', '[class.flechas-laterales]': 'flechasLaterales()' },
+  host: { class: 'block min-w-0', '[class.flechas-laterales]': 'flechasLaterales() && ultimaPagina() > 0' },
   styles: [
     `
       :host(.flechas-laterales) {
@@ -251,6 +251,13 @@ export class CarruselPaginasComponent {
     if (!(evento.key in destinos)) return;
     evento.preventDefault();
     this.ir(destinos[evento.key]);
+    if (evento.key === 'Home' || evento.key === 'End') {
+      // Interrumpe un desplazamiento animado anterior, incluso si la página lógica ya coincide.
+      const pista = this.pista().nativeElement;
+      const extremo = evento.key === 'Home' ? 0 : Math.max(0, pista.scrollWidth - pista.clientWidth);
+      this.destino = extremo;
+      pista.scrollTo({ left: extremo, behavior: 'instant' });
+    }
   }
 
   protected alDeslizar(): void {

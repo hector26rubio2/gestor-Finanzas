@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, computed, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
@@ -6,7 +7,7 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../../dominio/
 
 @Component({
   selector: 'app-calendario-tableta-mes',
-  imports: [HlmButton, ZonaDeCargaComponent],
+  imports: [HlmTooltip, HlmButton, ZonaDeCargaComponent],
   host: { class: 'flex min-h-0 min-w-0 flex-1 flex-col', 'data-slot': 'calendario-tableta-mes' },
   template: `
     <div class="grid grid-cols-[repeat(7,minmax(0,1fr))] py-2" aria-hidden="true">
@@ -46,7 +47,7 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../../dominio/
               <span
                 data-slot="importe-ingresos"
                 class="truncate text-[13px] leading-4 font-semibold text-[color:color-mix(in_oklab,var(--success)_40%,var(--text))] tabular-nums"
-                [attr.title]="fachada.dinero(resumen.ingresos)"
+                [hlmTooltip]="fachada.dinero(resumen.ingresos)"
                 >+{{ cifra(resumen.ingresos) }}</span
               >
             }
@@ -54,7 +55,7 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../../dominio/
               <span
                 data-slot="importe-gastos"
                 class="truncate text-[13px] leading-4 font-semibold text-[color:color-mix(in_oklab,var(--danger)_40%,var(--text))] tabular-nums"
-                [attr.title]="fachada.dinero(resumen.gastos)"
+                [hlmTooltip]="fachada.dinero(resumen.gastos)"
                 >−{{ cifra(resumen.gastos) }}</span
               >
             }
@@ -64,7 +65,7 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../../dominio/
                   <span
                     class="size-2.5 rounded-full"
                     [class]="marca.tipo === 'corte' ? 'bg-warning' : 'bg-primary'"
-                    [attr.title]="fachada.etiquetaDeTarjeta(marca)"
+                    [hlmTooltip]="fachada.etiquetaDeTarjeta(marca)"
                   ></span>
                 }
               </span>

@@ -8,7 +8,7 @@ import { atajo, buscarMovimientos, esperarMovimiento, guardarMovimientoCompacto,
 const corrida = identificadorDeCorrida;
 
 const filas = (page: Page): Locator => page.locator('main [data-slot=fila-de-movimiento]');
-const filasDeTabla = (page: Page): Locator => page.locator('main table tbody tr');
+const filasDeTabla = (page: Page): Locator => page.locator('main table tbody:not([data-slot=encabezado-de-grupo]) tr');
 const detalle = (page: Page): Locator => page.locator('main').getByRole('complementary');
 const telon = (page: Page): Locator => page.locator('[data-slot=sheet-overlay], .cdk-overlay-backdrop');
 const botonDeFila = (page: Page, indice: number): Locator => filas(page).nth(indice);
@@ -163,20 +163,28 @@ test.describe('Detalle superpuesto en tablet vertical 768x1024 (control)', () =>
   });
 });
 
-test.describe('Detalle acoplado en escritorio 1280x800', () => {
-  test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true });
+test.describe('Detalle lateral en escritorio 1280x800', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true, reducedMotion: 'reduce' });
 
-  test('LYD-07 el detalle queda fijo junto a la lista, sin telón ni solaparse', async ({ page }) => {
+  test('LYD-07 el panel lateral no reemplaza ni reduce la tabla', async ({ page }) => {
     await abrirMovimientosEnTabla(page);
+    const lista = page.locator('main table');
+    const antes = (await lista.boundingBox())!;
     await botonDeFilaDeTabla(page, 0).tap();
-    const acoplado = page.getByRole('complementary', { name: 'Detalle del movimiento' });
-    await expect(acoplado).toBeVisible();
-    await expect(page.locator('[data-slot=sheet-content]')).toHaveCount(0);
-    await expect(telon(page)).toHaveCount(0);
+    const detalle = page.locator('[data-superficie=inspector]');
+    await expect(detalle.getByRole('heading', { name: 'Detalle del movimiento' })).toBeVisible();
+    await expect(lista).toBeVisible();
     await sinScrollHorizontal(page);
-    const tabla = (await page.locator('main table').boundingBox())!;
-    const panel = (await acoplado.boundingBox())!;
-    expect(tabla.x + tabla.width).toBeLessThanOrEqual(panel.x + 1);
-    expect(panel.x + panel.width).toBeLessThanOrEqual(1280);
+    expect(Math.abs((await lista.boundingBox())!.width - antes.width)).toBeLessThanOrEqual(1);
+    await expect(detalle).toHaveAttribute('data-side', 'right');
+    await expect
+      .poll(async () => {
+        const rect = (await detalle.boundingBox())!;
+        return Math.abs(1280 - rect.x - rect.width);
+      })
+      .toBeLessThanOrEqual(1);
+    await detalle.getByRole('button', { name: 'Cerrar panel', exact: true }).click();
+    await expect(detalle).toHaveCount(0);
+    await expect(lista).toBeVisible();
   });
 });

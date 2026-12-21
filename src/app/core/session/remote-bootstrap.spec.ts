@@ -355,13 +355,23 @@ describe('RemoteBootstrap', () => {
     const investments = vi.fn(() => of([]));
     const api = apiCon(() => arranqueDe(conPatrimonio), { investments });
     const bootstrap = montar(api);
+    const store = TestBed.inject(AppStore);
     await bootstrap.initialize();
     await bootstrap.asegurar('investments');
     TestBed.tick();
 
+    store.data.update((datos) => ({
+      ...datos,
+      accounts: [
+        ...datos.accounts,
+        { id: 'alta-confirmada', name: 'Cuenta nueva', type: 'savings', currency: 'COP', openingBalance: 0 },
+      ],
+    }));
     TestBed.inject(ApiWritesBus).notify();
     TestBed.tick();
     await vi.waitFor(() => expect(investments).toHaveBeenCalledTimes(2));
+    await Promise.resolve();
+    expect(store.account('alta-confirmada')?.name).toBe('Cuenta nueva');
   });
 
   it('cargar inversiones después de cambiar la densidad no devuelve la preferencia del arranque', async () => {

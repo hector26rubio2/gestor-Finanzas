@@ -2,12 +2,13 @@ import { Component, computed, inject, input, linkedSignal, output } from '@angul
 import { I18nService } from '@core/i18n';
 import { AppStore } from '@core/state';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { calendarioDeGasto, calidadYGasto, mesesDelCalendario } from '../../dominio/calidad-y-picos-de-reportes';
 import { ReportsFachada } from '../../reports.fachada';
 
 @Component({
   selector: 'fin-calidad-y-picos-de-reportes',
-  imports: [HlmButton],
+  imports: [HlmTooltip, HlmButton],
   host: { class: 'block min-w-0', 'data-slot': 'calidad-y-picos-de-reportes' },
   template: `
     @if (permitido()) {
@@ -52,7 +53,8 @@ import { ReportsFachada } from '../../reports.fachada';
                   @for (dia of nombresDias(); track $index) {
                     <span
                       class="min-w-0 truncate px-1 text-center text-xs font-medium text-muted-foreground"
-                      [attr.title]="dia"
+                      [hlmTooltip]="dia"
+                      tabindex="0"
                       >{{ dia }}</span
                     >
                   }
@@ -74,7 +76,7 @@ import { ReportsFachada } from '../../reports.fachada';
                         [attr.aria-label]="
                           dia.numero + ' ' + etiquetaDelDia(dia.fecha, dia.datos?.gasto ?? 0, dia.datos?.pico ?? false)
                         "
-                        [attr.title]="etiquetaDelDia(dia.fecha, dia.datos?.gasto ?? 0, dia.datos?.pico ?? false)"
+                        [hlmTooltip]="etiquetaDelDia(dia.fecha, dia.datos?.gasto ?? 0, dia.datos?.pico ?? false)"
                         (click)="diaElegido.emit(dia.fecha)"
                       >
                         <span class="text-xs tabular-nums"

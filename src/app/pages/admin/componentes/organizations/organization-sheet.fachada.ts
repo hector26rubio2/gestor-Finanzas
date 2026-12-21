@@ -1,8 +1,9 @@
+import { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ApiAdminOrganization, ApiAdminUser } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
-import { AppStore, CAPABILITIES } from '@core/state';
+import { AppStore } from '@core/state';
 import { AdminLabels } from '@pages/admin/admin-labels';
 import { AdminStore } from '@pages/admin/admin.store';
 import { AdminCommands } from '@pages/admin/stores/admin-commands';
@@ -13,7 +14,7 @@ export class OrganizationSheetFachada {
   private readonly store = inject(AdminStore);
   private readonly comandos = inject(AdminCommands);
   private readonly banderas = inject(AdminFlagsStore);
-  private readonly caps = inject(CAPABILITIES);
+  private readonly caps = inject(AlcanceAdministrativo);
   private readonly app = inject(AppStore);
   readonly i18n = inject(I18nService);
   readonly labels = inject(AdminLabels);
@@ -34,6 +35,7 @@ export class OrganizationSheetFachada {
   readonly results = signal<readonly ApiAdminUser[]>([]);
   private queryTimer: ReturnType<typeof setTimeout> | undefined;
 
+  readonly ambitoOrganizacion = this.caps.deOrganizacion;
   readonly puedeEditar = computed(() => this.caps.allows(P.administracion.organizaciones.editar));
   readonly puedeAgregarMiembros = computed(() => this.caps.allows(P.administracion.usuarios.organizacion.editar));
   readonly puedeVerBanderas = computed(() => this.caps.allows(P.administracion.banderas.listar));
@@ -116,6 +118,7 @@ export class OrganizationSheetFachada {
   }
 
   setFlag(key: string, organizationId: string | null, userId: string | null, value: boolean): void {
+    if (this.ambitoOrganizacion() && (!organizationId || userId)) return;
     this.banderas.setFlag(key, organizationId, userId, value);
   }
 

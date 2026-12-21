@@ -4,6 +4,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { FormsModule } from '@angular/forms';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
+import { Pantalla } from '@ui/pantalla';
 import { MovementCategoryFieldComponent } from './category-field/category-field';
 import { MovementCoreFieldsComponent } from './core-fields/core-fields';
 import { MovementCurrencyFieldsComponent } from './currency-fields/currency-fields';
@@ -57,6 +58,7 @@ export type {
 })
 export class MovementFormComponent {
   private readonly injector = inject(Injector);
+  protected readonly dispositivo = inject(Pantalla).dispositivo;
   get f(): MovementFormFachada {
     return this.injector.get(MovementFormFachada);
   }

@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { filasOcultas, filasVisibles } from './filas-visibles';
 import { HlmTableImports } from '@spartan-ng/helm/table';
@@ -6,7 +7,7 @@ import type { TablaAlternativa } from './tabla-alternativa';
 
 @Component({
   selector: 'fin-chart-tabla',
-  imports: [HlmTableImports],
+  imports: [HlmTooltip, HlmTableImports],
   host: {
     class: 'block min-h-0 min-w-0 rounded-md focus-visible:outline-2 focus-visible:-outline-offset-2',
     '[class.overflow-auto]': '!compacta()',
@@ -50,7 +51,7 @@ import type { TablaAlternativa } from './tabla-alternativa';
                   [class]="compacta() ? 'hyphens-auto break-words [&>span]:line-clamp-2' : ''"
                 >
                   @if (compacta()) {
-                    <span class="block" [attr.title]="nombre">{{ nombre }}</span>
+                    <span class="block" [hlmTooltip]="nombre">{{ nombre }}</span>
                   } @else {
                     {{ nombre }}
                   }

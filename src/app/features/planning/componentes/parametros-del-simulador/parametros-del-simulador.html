@@ -213,28 +213,28 @@
         [ariaLabel]="i18n.t('planning.sim.order.label')"
       />
     </fin-field>
-    <dl
+    <div
       class="col-span-full rounded-lg border border-border bg-muted/35 px-3 py-2"
       data-slot="resultado-objetivo-deudas"
       aria-live="polite"
     >
       @if (!f.hayDeudas()) {
-      <dt>{{ i18n.t('planning.debtMode.none') }}</dt>
+      <p>{{ i18n.t('planning.debtMode.none') }}</p>
       } @else if (f.modoDeDeudas() === 'fecha') {
-      <dt class="text-xs text-muted-foreground">{{ i18n.t('planning.debtMode.required') }}</dt>
-      <dd class="font-semibold tabular-nums">
+      <p class="text-xs text-muted-foreground">{{ i18n.t('planning.debtMode.required') }}</p>
+      <p class="font-semibold tabular-nums">
         {{ abonoObjetivo() == null ? i18n.t('planning.debtMode.unreachable') : f.money(abonoObjetivo()!) }}
-      </dd>
-      <dd class="text-xs text-muted-foreground">{{ i18n.t('planning.debtMode.monthEnd') }}</dd>
+      </p>
+      <p class="text-xs text-muted-foreground">{{ i18n.t('planning.debtMode.monthEnd') }}</p>
       } @else {
-      <dt class="text-xs text-muted-foreground">{{ i18n.t('planning.debtMode.estimated') }}</dt>
-      <dd class="font-semibold">{{ finEstimado() }}</dd>
+      <p class="text-xs text-muted-foreground">{{ i18n.t('planning.debtMode.estimated') }}</p>
+      <p class="font-semibold">{{ finEstimado() }}</p>
       } @if (faltaCaja() > 0) {
-      <dd class="text-xs font-semibold text-destructive">
+      <p class="text-xs font-semibold text-destructive">
         {{ i18n.t('planning.debtMode.shortfall', { amount: f.money(faltaCaja()) }) }}
-      </dd>
+      </p>
       }
-    </dl>
+    </div>
   </div>
 </fin-seccion-del-plan>
 

@@ -1,4 +1,5 @@
-import { type Provider } from '@angular/core';
+import { getDebugNode, type Provider } from '@angular/core';
+import { BrnTooltip } from '@spartan-ng/brain/tooltip';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { P } from '@core/modelo';
@@ -116,7 +117,10 @@ describe('Patrimonio por dispositivo', () => {
     expect(filas.every((fila) => fila.querySelector('[data-slot="icono-de-instrumento"]') !== null)).toBe(true);
     expect(filas[0].querySelector('small.text-success fin-icon')).not.toBeNull();
     expect(filas[1].querySelector('small.text-destructive fin-icon')).not.toBeNull();
-    expect(filas[0].querySelector('strong.truncate')?.getAttribute('title')).toBe('CDT');
+    const nombre = filas[0].querySelector('strong.truncate');
+    expect(nombre?.textContent?.trim()).toBe('CDT');
+    expect(nombre?.hasAttribute('title')).toBe(false);
+    expect(getDebugNode(filas[0])?.injector.get(BrnTooltip, null)?.brnTooltip()).toBe('CDT');
   });
 
   it('tableta vertical: resumen, composición, tabla de activos y detalle en panel lateral al elegir', async () => {
@@ -156,9 +160,15 @@ describe('Patrimonio por dispositivo', () => {
   });
 
   it('escritorio: indicadores, dona, costo contra valor y tabla densa', async () => {
-    const { raiz, hay } = await montar('expandido');
+    const { raiz, hay, store, cambios } = await montar('expandido');
 
     expect(hay('patrimonio-escritorio')).toBe(true);
+    expect(hay('patrimonio-terminal-compacta')).toBe(true);
+    expect(hay('selector-grafica-de-cartera')).toBe(true);
+    raiz.querySelector<HTMLButtonElement>('tbody td[data-key=name] > button')!.click();
+    cambios();
+    expect(store.inspector()).toEqual({ type: 'investment', id: 'i1' });
+    expect(hay('detalle-de-inversion')).toBe(false);
     expect(hay('indicadores')).toBe(true);
     expect(hay('distribucion')).toBe(true);
     expect(hay('costo-valor')).toBe(true);

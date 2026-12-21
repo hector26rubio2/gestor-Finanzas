@@ -76,7 +76,7 @@
                   <time
                     class="flex-none text-xs text-muted-foreground tabular-nums"
                     [attr.datetime]="n.createdAt"
-                    [title]="f.fechaCompleta(n) + ' · ' + f.cuando(n)"
+                    [hlmTooltip]="f.fechaCompleta(n) + ' · ' + f.cuando(n)"
                   >
                     {{ f.hora(n) }}
                   </time>
@@ -130,7 +130,7 @@
                 <time
                   class="flex-none text-xs text-muted-foreground tabular-nums"
                   [attr.datetime]="n.createdAt"
-                  [title]="f.fechaCompleta(n) + ' · ' + f.cuando(n)"
+                  [hlmTooltip]="f.fechaCompleta(n) + ' · ' + f.cuando(n)"
                 >
                   {{ f.hora(n) }}<span class="sr-only"> · {{ f.cuando(n) }}</span>
                 </time>
@@ -148,7 +148,7 @@
               class="size-11 flex-none min-[600px]:size-10"
               data-slot="cambiar-lectura"
               [attr.aria-disabled]="f.marcando().has(n.id) || null"
-              [title]="i18n.t('notifications.markReadButton')"
+              [hlmTooltip]="i18n.t('notifications.markReadButton')"
               [attr.aria-label]="i18n.t('notifications.markReadAria', { title: n.title })"
               (click)="f.mark(n.id, $event)"
             >

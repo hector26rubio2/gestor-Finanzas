@@ -9,13 +9,14 @@ import { IconComponent, IconName } from '@ui/icon/icon';
     role: 'complementary',
     'data-slot': 'panel-derecho',
     '[attr.aria-label]': 'etiqueta()',
-    class:
-      'hidden min-h-0 min-w-0 flex-col gap-4 self-stretch overflow-y-auto ultra:flex ultra:w-[22rem] ultra:shrink-0',
+    '[class]': "mostrarEnEscritorio() ? 'flex gap-3' : 'hidden gap-4'",
+    class: 'min-h-0 min-w-0 flex-col self-stretch overflow-y-auto ultra:flex ultra:w-[22rem] ultra:shrink-0',
   },
   template: `<ng-content />`,
 })
 export class PanelDerechoComponent {
   readonly etiqueta = input.required<string>();
+  readonly mostrarEnEscritorio = input(false);
 }
 
 @Component({

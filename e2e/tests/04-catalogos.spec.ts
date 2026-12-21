@@ -79,6 +79,7 @@ test.describe('Catálogos y registros', () => {
     await expect(ocurrencia).toBeVisible();
     const marca = vigilancia.marca();
     await ocurrencia.click();
+    await page.getByRole('button', { name: 'Confirmar ocurrencia', exact: true }).click();
     await expect.poll(() => vigilancia.exitosasDesde(marca).length).toBeGreaterThan(0);
   });
 

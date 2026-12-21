@@ -195,7 +195,9 @@ async function abrirDetalleDe(page: Page, descripcion: string): Promise<void> {
   const buscador = page.locator('main input[type=search], main input[placeholder*="Buscar"]').first();
   await buscador.fill(descripcion);
   await buscador.press('Enter');
-  const fila = page.locator('main table tbody tr').filter({ hasText: descripcion });
+  const fila = page
+    .locator('main table tbody:not([data-slot=encabezado-de-grupo]) tr')
+    .filter({ hasText: descripcion });
   await expect(fila).toHaveCount(1);
   await fila.getByRole('button', { name: /Ver detalle/ }).click();
 }
@@ -209,12 +211,12 @@ test.describe('Movimientos: libro', () => {
     const buscador = page.locator('main input[type=search], main input[placeholder*="Buscar"]').first();
     await buscador.fill(`E2E gasto mercado ${corrida}`);
     await buscador.press('Enter');
-    const filas = page.locator('main table tbody tr');
+    const filas = page.locator('main table tbody:not([data-slot=encabezado-de-grupo]) tr');
     await expect(filas.filter({ hasText: `E2E gasto mercado ${corrida}` })).toHaveCount(1);
   });
 
   test('MOV-17 la paginación avanza a otra página', async ({ page }) => {
-    const filas = page.locator('main table tbody tr');
+    const filas = page.locator('main table tbody:not([data-slot=encabezado-de-grupo]) tr');
     await expect(filas.first()).toBeVisible();
     const antes = await filas.first().innerText();
     await page

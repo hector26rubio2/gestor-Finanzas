@@ -20,8 +20,9 @@
   } @if (error.hasScreenshot) {
   <button
     type="button"
-    class="group relative w-fit overflow-hidden rounded-lg border border-border bg-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    class="relative w-fit overflow-hidden rounded-lg border border-border bg-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     [attr.aria-label]="f.i18n.t('admin.errors.drawer.screenshotExpand')"
+    [hlmTooltip]="f.i18n.t('admin.errors.drawer.screenshotExpand')"
     (click)="f.zoomed.set(true)"
   >
     <img
@@ -29,11 +30,11 @@
       [src]="f.urlDeCaptura(error.id)"
       [alt]="f.i18n.t('admin.errors.drawer.screenshotAlt')"
     />
-    <span
-      class="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-background/80 py-1 text-xs opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-    >
-      <fin-icon name="search" class="[--icon-size:13px]" /> {{ f.i18n.t('admin.errors.drawer.screenshotExpand') }}
-    </span>
+    <fin-icon
+      name="search"
+      aria-hidden="true"
+      class="absolute right-1.5 bottom-1.5 rounded bg-background/90 p-1 [--icon-size:14px]"
+    />
   </button>
   <hlm-dialog [state]="f.zoomed() ? 'open' : 'closed'" (stateChanged)="f.onZoomState($event)">
     <hlm-dialog-content *hlmDialogPortal="let ctx" class="w-[min(96vw,1200px)] max-w-none gap-2 p-3 sm:max-w-none">
@@ -73,7 +74,7 @@
   <a hlmBtn class="min-h-11 self-start" [href]="error.githubIssueUrl" target="_blank" rel="noopener">
     {{ f.i18n.t('admin.errors.drawer.githubLink') }} ↗
   </a>
-  } @else if (error.title && f.permite(f.P.administracion.errores.editar)) {
+  } @else if (error.title && !f.ambitoOrganizacion() && f.permite(f.P.administracion.errores.editar)) {
   <button
     hlmBtn
     variant="outline"

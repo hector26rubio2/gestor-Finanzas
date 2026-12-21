@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -9,7 +10,15 @@ import { InspectorFachada } from './inspector.fachada';
 
 @Component({
   selector: 'app-inspector-abono',
-  imports: [FormsModule, HlmButton, HlmInput, IconComponent, MontoInputDirective, UiSelectOrCreateComponent],
+  imports: [
+    HlmTooltip,
+    FormsModule,
+    HlmButton,
+    HlmInput,
+    IconComponent,
+    MontoInputDirective,
+    UiSelectOrCreateComponent,
+  ],
   host: { class: 'contents' },
   templateUrl: './inspector-abono.html',
 })

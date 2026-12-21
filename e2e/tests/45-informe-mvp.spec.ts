@@ -1,6 +1,16 @@
 import { identificadorDeCorrida } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
+import type { Locator, Page } from '../support/fixtures';
 import { atajo, dialogo, guardarDialogo, ir } from '../support/ui';
+
+async function filaDeCategoria(page: Page, nombre: string): Promise<Locator> {
+  await page
+    .getByRole('combobox', { name: /^Filas por página/ })
+    .first()
+    .click();
+  await page.getByRole('option', { name: '24', exact: true }).click();
+  return page.locator('tbody tr').filter({ has: page.getByText(nombre, { exact: true }) });
+}
 
 test('CAT-01/02 categoría con límite disponible sin recargar', async ({ page, vigilancia }) => {
   await ir(page, 'settings?section=categories');
@@ -14,7 +24,7 @@ test('CAT-01/02 categoría con límite disponible sin recargar', async ({ page, 
     .fill('125000');
   await guardarDialogo(page, vigilancia, /POST .*categories/);
   await expect(formulario).toBeHidden();
-  await expect(page.locator(`[data-categoria="${categoria}"]`)).toContainText(/125[., ]?000/);
+  await expect(await filaDeCategoria(page, categoria)).toContainText(/125[., ]?000/);
   const origen = await page.evaluate(() => performance.timeOrigin);
   await page.locator('a[href="/movements"]:visible').first().click();
   await expect(page).toHaveURL(/\/movements/);

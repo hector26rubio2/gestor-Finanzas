@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, effect, inject, input, signal, TemplateRef } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -20,6 +21,7 @@ import { FichaUsuarioFachada } from './ficha-usuario.fachada';
     'data-slot': 'ficha-usuario',
   },
   imports: [
+    HlmTooltip,
     FormsModule,
     HlmTabsImports,
     HlmButton,

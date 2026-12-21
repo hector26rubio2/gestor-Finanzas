@@ -240,11 +240,12 @@ export class InspectorFachada {
     this.store.inspector()?.type === 'investment' ? this.store.inspector()?.id : undefined,
   );
   readonly inversionEnMovil = computed(() => this.esMovil() && this.store.inspector()?.type === 'investment');
-  readonly inversionEnUltra = computed(
-    () => this.pantalla.dispositivo() === 'ultra' && this.inspector()?.type === 'investment',
+  private readonly inversionEnVistaAmplia = computed(() =>
+    ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
   );
+  readonly inversionEnUltra = computed(() => this.inversionEnVistaAmplia() && this.inspector()?.type === 'investment');
   readonly abrirMovimientoDeInversionDisponible = computed(
-    () => this.pantalla.dispositivo() === 'ultra' && this.can(P.movimientos.ver),
+    () => this.inversionEnVistaAmplia() && this.can(P.movimientos.ver),
   );
   readonly cargandoMovimientoDeInversion = signal<string | null>(null);
   readonly inversionDeOrigen = computed(() => {

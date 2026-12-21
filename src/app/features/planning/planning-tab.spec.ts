@@ -235,20 +235,18 @@ describe('los montos de la planificación (separador de miles)', () => {
     expect(component.metaAhorroInicial()).toBe(1_250_000);
   });
 
-  it('el aporte inicial y el mensual de la inversión usan el separador', async () => {
+  it('el capital inicial del CDT usa el separador sin un aporte mensual que el CDT no cuenta', async () => {
     const { fixture, component, cambios } = await montar();
     component.planningTab.set('Inversión');
     cambios();
 
-    const [inicial, aporte] = camposDeMonto(fixture.nativeElement);
+    const [inicial] = camposDeMonto(fixture.nativeElement);
     escribir(inicial, '30000000');
-    escribir(aporte, '450000');
     cambios();
 
     expect(inicial.value).toBe('30.000.000');
-    expect(aporte.value).toBe('450.000');
     expect(component.inversionInicial()).toBe(30_000_000);
-    expect(component.inversionAporte()).toBe(450_000);
+    expect(component.inversionAporte()).toBe(0);
   });
 
   it('el abono mensual y el saldo de cada deuda usan el separador', async () => {

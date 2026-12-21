@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, inject, input, output } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { AvatarInicialesComponent } from '@ui/avatar';
@@ -10,6 +11,7 @@ import { PeopleFachada } from '../../../people.fachada';
 @Component({
   selector: 'app-personas-tableta-ficha',
   imports: [
+    HlmTooltip,
     AvatarInicialesComponent,
     BarraDeAvanceComponent,
     ChipEstadoComponent,

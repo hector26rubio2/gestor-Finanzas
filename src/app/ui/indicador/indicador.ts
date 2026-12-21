@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { IconComponent, IconName } from '@ui/icon/icon';
 import { rutasDeMinigrafica } from './minigrafica';
@@ -31,14 +32,48 @@ const ALTO_DE_MINIGRAFICA = 44;
 
 @Component({
   selector: 'fin-indicador',
-  imports: [IconComponent],
+  imports: [HlmTooltip, IconComponent],
   styles: `
+    :host([data-compacto]) {
+      position: relative;
+      overflow: hidden;
+    }
+
+    :host([data-compacto]) > div {
+      gap: 0.25rem;
+    }
+
+    :host([data-compacto]) :is([data-slot='etiqueta-del-indicador'], [data-slot='variacion-del-indicador']) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    :host([data-compacto]) [data-slot='cifra-del-indicador'] {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-overflow: clip;
+      font-size: 0.9375rem;
+    }
+
+    :host([data-compacto]):has([data-slot='minigrafica']) {
+      padding-bottom: 1.275rem;
+    }
+
+    :host([data-compacto]) [data-slot='minigrafica'] {
+      display: block;
+      position: absolute;
+      inset: auto 0 0;
+      width: 100%;
+      height: 1rem;
+      pointer-events: none;
+    }
+
     @container (width < 17rem) {
-      :host([data-disposicion='horizontal']) > div:has([data-slot='minigrafica']) {
+      :host([data-disposicion='horizontal']:not([data-compacto])) > div:has([data-slot='minigrafica']) {
         flex-wrap: wrap;
       }
 
-      :host([data-disposicion='horizontal']) [data-slot='minigrafica'] {
+      :host([data-disposicion='horizontal']:not([data-compacto])) [data-slot='minigrafica'] {
         display: block;
         width: 100%;
         height: 2rem;
@@ -49,15 +84,23 @@ const ALTO_DE_MINIGRAFICA = 44;
   host: {
     'data-slot': 'indicador',
     '[attr.data-disposicion]': 'disposicion()',
+    '[attr.data-compacto]': 'compacto() ? "" : null',
     '[class]': 'aspecto()',
   },
   template: `
     <div
       class="flex min-w-0 gap-3"
-      [class.flex-col]="disposicion() === 'apilada'"
-      [class.items-center]="disposicion() === 'horizontal'"
+      [class.flex-col]="compacto() || disposicion() === 'apilada'"
+      [class.items-center]="!compacto() && disposicion() === 'horizontal'"
     >
-      @if (disposicion() === 'apilada') {
+      @if (compacto()) {
+        <div class="flex min-w-0 items-center gap-1.5">
+          <span class="grid size-6 shrink-0 place-items-center rounded-lg" [class]="pastilla()">
+            <fin-icon [name]="icono()" class="[--icon-size:14px]" />
+          </span>
+          <span data-slot="etiqueta-del-indicador" class="min-w-0 text-xs text-muted-foreground">{{ etiqueta() }}</span>
+        </div>
+      } @else if (disposicion() === 'apilada') {
         <div class="flex min-w-0 items-center gap-2">
           <span class="grid size-8 shrink-0 place-items-center rounded-full bg-card/70" [class]="trazo()">
             <fin-icon [name]="icono()" class="[--icon-size:16px]" />
@@ -70,13 +113,13 @@ const ALTO_DE_MINIGRAFICA = 44;
         </span>
       }
       <div class="min-w-0 flex-1">
-        @if (disposicion() === 'horizontal') {
-          <p class="truncate text-xs text-muted-foreground">{{ etiqueta() }}</p>
+        @if (!compacto() && disposicion() === 'horizontal') {
+          <p data-slot="etiqueta-del-indicador" class="truncate text-xs text-muted-foreground">{{ etiqueta() }}</p>
         }
         <p
           data-slot="cifra-del-indicador"
           class="truncate text-base leading-tight font-bold whitespace-nowrap tabular-nums @[14rem]:text-lg"
-          [attr.title]="valor()"
+          [hlmTooltip]="valor()"
         >
           {{ valor() }}
         </p>
@@ -96,7 +139,7 @@ const ALTO_DE_MINIGRAFICA = 44;
           <p
             data-slot="pista-del-indicador"
             class="mt-0.5 line-clamp-2 text-xs text-muted-foreground"
-            [attr.title]="pista()"
+            [hlmTooltip]="pista()"
           >
             {{ pista() }}
           </p>
@@ -129,6 +172,7 @@ const ALTO_DE_MINIGRAFICA = 44;
 })
 export class IndicadorComponent {
   readonly i18n = inject(I18nService);
+  readonly compacto = input(false, { transform: booleanAttribute });
   readonly etiqueta = input.required<string>();
   readonly valor = input.required<string>();
   readonly icono = input.required<IconName>();
@@ -144,7 +188,7 @@ export class IndicadorComponent {
 
   readonly pastilla = computed(() => PASTILLA[this.tono()]);
   readonly aspecto = computed(() => {
-    const base = 'block min-w-0 rounded-card p-3.5 text-foreground @container';
+    const base = 'block min-w-0 rounded-card text-foreground @container ' + (this.compacto() ? 'px-2.5 py-2' : 'p-3.5');
     return this.disposicion() === 'apilada'
       ? `${base} ${FONDO[this.tono()]}`
       : `${base} border border-border bg-card shadow-card`;

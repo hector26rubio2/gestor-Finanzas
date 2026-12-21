@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { DataTableComponent, FinTableCellDirective } from '@ui/data-table';
@@ -7,7 +8,7 @@ import { AuditFachada } from '@pages/admin/componentes/audit/audit.fachada';
 
 @Component({
   selector: 'app-admin-audit-tabla',
-  imports: [AdminGridComponent, DataTableComponent, FinTableCellDirective, HlmButton, IconComponent],
+  imports: [HlmTooltip, AdminGridComponent, DataTableComponent, FinTableCellDirective, HlmButton, IconComponent],
   host: { class: 'contents' },
   templateUrl: './audit-tabla.html',
 })

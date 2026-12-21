@@ -26,32 +26,34 @@
           <fin-icon name="flag" />
         </span>
         <span class="grid min-w-0 flex-1 gap-0.5">
-          <strong class="truncate text-sm font-semibold" [attr.title]="f.labels.feature(row.key)"
+          <strong class="truncate text-sm font-semibold" [hlmTooltip]="f.labels.feature(row.key)"
             >{{ f.labels.feature(row.key) }}</strong
           >
-          <small class="truncate font-mono text-xs text-muted-foreground" [attr.title]="row.key">{{ row.key }}</small>
+          <small class="truncate font-mono text-xs text-muted-foreground" [hlmTooltip]="row.key">{{ row.key }}</small>
         </span>
       </div>
       <div class="flex items-stretch gap-2" data-slot="interruptores-de-bandera">
+        @if (!f.ambitoOrganizacion()) {
         <label
           class="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl bg-muted/50 px-3 text-xs font-semibold"
         >
           <span class="truncate">{{ f.i18n.t('admin.flags.audience.global') }}</span>
           <hlm-switch
             [checked]="f.flagValue(row.key, null, null)"
-            [disabled]="!f.canEdit()"
+            [disabled]="!f.canEdit() || f.ambitoOrganizacion()"
             [aria-label]="row.key + ' · ' + f.i18n.t('admin.flags.audience.global')"
             (checkedChange)="f.setFlag(row.key, null, null, $event)"
           />
         </label>
-        @if (f.organizationId()) {
+        } @if (f.organizationId()) {
         <label
           class="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl bg-muted/50 px-3 text-xs font-semibold"
         >
-          <span class="truncate" [attr.title]="f.organizationName()"
+          <span class="truncate"
             >{{ f.i18n.t('admin.flags.audience.inOrganization', { name: f.organizationName() }) }}</span
           >
           <hlm-switch
+            [hlmTooltip]="f.organizationName()"
             [checked]="f.flagValue(row.key, f.organizationId(), null)"
             [disabled]="!f.canEdit() || !f.globalFlagValue(row.key)"
             [aria-label]="

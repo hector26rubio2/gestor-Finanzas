@@ -71,9 +71,10 @@ const api = {
   ),
 };
 
-async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, ruta = '') {
+async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, superadministrador = false) {
   const montado = pruebaRender(AdminComponent, {
     session: sesionDe().conCapacidad(
+      ...(superadministrador ? ['superadmin'] : [P.administracion.organizacion.gestionar]),
       P.administracion.ver,
       P.administracion.usuarios.listar,
       P.administracion.usuarios.editar,
@@ -103,7 +104,7 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, ruta =
   await montado.estable();
   montado.cambios();
   const raiz = montado.fixture.nativeElement as HTMLElement;
-  void ruta;
+
   return { ...montado, raiz, hay: (slot: string) => raiz.querySelector(`[data-slot="${slot}"]`) !== null };
 }
 
@@ -153,7 +154,8 @@ describe('Administración por dispositivo', () => {
     expect(filas.length).toBe(2);
     const primera = filas[0] as HTMLElement;
     expect(primera.querySelector('fin-avatar')).not.toBeNull();
-    expect(primera.querySelector('[data-slot="correo-de-miembro"]')?.getAttribute('title')).toBe('u1@ejemplo.test');
+    expect(primera.querySelector('[data-slot="correo-de-miembro"]')?.textContent?.trim()).toBe('u1@ejemplo.test');
+    expect(primera.querySelector('[data-slot="correo-de-miembro"]')?.hasAttribute('title')).toBe(false);
     expect(primera.querySelector('[data-slot="rol-de-miembro"]')?.textContent?.trim()).toBe('Editor');
     expect(primera.querySelector('[data-slot="chip-estado"]')).not.toBeNull();
     expect(raiz.querySelector('[data-slot="lista-de-miembros"] [class*="overflow-y-auto"]')).toBeNull();
@@ -175,7 +177,7 @@ describe('Administración por dispositivo', () => {
 
     const cuerpo = document.body;
     expect(cuerpo.querySelector('[data-slot="hoja-subtitulo"]')?.textContent).toContain('u1@ejemplo.test');
-    expect(cuerpo.querySelector('app-admin-fila-interruptor')).not.toBeNull();
+    expect(cuerpo.querySelector('app-admin-fila-interruptor')).toBeNull();
     expect(cuerpo.querySelector('fin-select')).toBeNull();
     expect(cuerpo.querySelector('[data-slot="hoja-pie"] button')).not.toBeNull();
     const filas = cuerpo.querySelectorAll<HTMLButtonElement>('[data-slot="fila-con-valor"]');
@@ -191,10 +193,20 @@ describe('Administración por dispositivo', () => {
     expect(hay('admin-movil')).toBe(true);
   });
 
+  it('móvil: superadministración conserva el control de acceso en la ficha', async () => {
+    const { fixture } = await montar('compacto', 'movil', true);
+    fixture.debugElement.injector.get(AdminFachada).elegirUsuario('u2');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(document.body.querySelector('[data-slot="hoja-subtitulo"]')?.textContent).toContain('u2@ejemplo.test');
+    expect(document.body.querySelector('app-admin-fila-interruptor')).not.toBeNull();
+  });
+
   it.each(['roles', 'organizations', 'audit'])(
     'móvil: %s conserva la lista táctil y la hoja de detalle',
     async (id) => {
-      const { raiz, fixture } = await montar('compacto', 'movil');
+      const { raiz, fixture } = await montar('compacto', 'movil', id === 'organizations');
 
       (raiz.querySelector(`[data-seccion="${id}"]`) as HTMLButtonElement).click();
       fixture.detectChanges();
@@ -247,27 +259,21 @@ describe('Administración por dispositivo', () => {
     expect(raiz.querySelector('[data-slot="panel-lateral"]')?.textContent).toContain('u1@ejemplo.test');
   });
 
-  it('escritorio: pestañas, barra de herramientas, tabla densa y ficha en panel lateral', async () => {
+  it('escritorio comparte navegación, tabla y pestañas de la ficha de Ultrawide', async () => {
     const { raiz, hay, fixture } = await montar('expandido', 'escritorio');
 
     expect(hay('admin-escritorio')).toBe(true);
-    expect(hay('pestanas-de-admin')).toBe(true);
-    (raiz.querySelector('[data-slot="pestanas-de-admin"] [data-seccion="users"]') as HTMLButtonElement).click();
+    expect(hay('admin-vista-compacta')).toBe(true);
+    expect(hay('riel-de-admin')).toBe(true);
+    (raiz.querySelector('[data-slot="riel-de-admin"] [data-seccion="users"]') as HTMLButtonElement).click();
     fixture.detectChanges();
-
-    expect(hay('barra-de-usuarios')).toBe(true);
-    expect(hay('tabla-de-usuarios')).toBe(true);
-    expect(raiz.querySelectorAll('[data-slot="tabla-de-usuarios"] tbody tr').length).toBe(2);
-    expect(hay('panel-de-ficha')).toBe(true);
     fixture.debugElement.injector.get(AdminFachada).elegirUsuario('u1');
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(raiz.querySelector('app-admin-fila-interruptor')).not.toBeNull();
-    expect(hay('opcion-rol')).toBe(true);
-    expect(hay('ficha-permisos')).toBe(false);
-    expect(raiz.querySelector('[data-slot="panel-de-ficha"] [data-slot="permisos-efectivos"]')).not.toBeNull();
-    expect(raiz.querySelectorAll('[data-slot="tabla-de-usuarios"] fin-chip-estado').length).toBe(2);
+    expect(hay('tabla-de-usuarios')).toBe(true);
+    expect(hay('permisos-efectivos')).toBe(true);
+    expect(raiz.querySelectorAll('[data-slot="ficha-del-usuario"] [role="tab"]')).toHaveLength(4);
   });
 
   it('ultrawide: tabla y ficha del usuario con pestañas de permisos, rol y actividad', async () => {

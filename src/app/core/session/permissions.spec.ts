@@ -38,11 +38,11 @@ describe('permisos granulares', () => {
     );
     store.featureFlagsLoaded.set(true);
     store.featureFlags.set(activas);
-    permisos([permiso]);
+    permisos([ruta === 'admin' ? P.administracion.organizacion.gestionar : permiso]);
     expect(menu().map((n) => n.path)).toEqual([ruta]);
     permisos(Object.values(secciones).filter((p) => p !== permiso));
     expect(menu().some((n) => n.path === ruta)).toBe(false);
-    permisos([permiso]);
+    permisos([ruta === 'admin' ? P.administracion.organizacion.gestionar : permiso]);
     store.featureFlags.set({ ...activas, [ruta]: false });
     expect(menu().some((n) => n.path === ruta)).toBe(ruta === 'admin');
     store.featureFlags.set({});
@@ -50,7 +50,17 @@ describe('permisos granulares', () => {
   });
 
   it('los códigos respetan la convención recurso.subrecurso.accion', () => {
-    const acciones = ['ver', 'listar', 'crear', 'editar', 'eliminar', 'deshabilitar', 'exportar'];
+    const acciones = [
+      'ver',
+      'listar',
+      'crear',
+      'editar',
+      'eliminar',
+      'deshabilitar',
+      'exportar',
+      'acceder',
+      'gestionar',
+    ];
     const recorrer = (nodo: unknown): string[] =>
       typeof nodo === 'string' ? [nodo] : Object.values(nodo as Record<string, unknown>).flatMap(recorrer);
 
@@ -63,6 +73,17 @@ describe('permisos granulares', () => {
       expect(partes.length).toBeGreaterThanOrEqual(2);
       expect(acciones).toContain(partes[partes.length - 1]);
     }
+  });
+
+  it('un rol con permisos heredados no ve Administración sin delegación vigente', () => {
+    const store = TestBed.inject(AppStore);
+    const menu = TestBed.runInInjectionContext(() => seccionesPermitidas());
+    store.featureFlagsLoaded.set(true);
+    store.user.set({
+      ...USUARIO_DE_PRUEBA,
+      capabilities: [P.administracion.ver, P.administracion.plataforma.acceder],
+    });
+    expect(menu().some((entrada) => entrada.path === 'admin')).toBe(false);
   });
 
   it('no hay dos códigos repetidos', () => {
@@ -96,6 +117,8 @@ describe('banderas de funcionalidad', () => {
 
     store.featureFlagsLoaded.set(true);
     expect(features.enabled('movements')).toBe(false);
+    expect(features.enabled('admin')).toBe(false);
+    store.user.set({ ...USUARIO_DE_PRUEBA, capabilities: ['superadmin'] });
     expect(features.enabled('admin')).toBe(true);
     store.featureFlags.set({ movements: false });
     expect(features.enabled('movements')).toBe(false);

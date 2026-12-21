@@ -1,14 +1,16 @@
 import { Component, computed, inject, input, output } from '@angular/core';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Account } from '@core/state';
 import { IconComponent } from '@ui/icon';
 import { AccountsFachada } from '../../../accounts.fachada';
 
 @Component({
   selector: 'app-cuentas-tableta-tarjeta',
-  imports: [IconComponent],
+  imports: [HlmTooltip, IconComponent],
   host: { class: 'block min-w-0', 'data-slot': 'tarjeta-de-cuenta-tableta' },
   template: `
     <button
+      [hlmTooltip]="cuenta().name"
       type="button"
       data-slot="fila-de-cuenta"
       class="grid h-full min-h-36 w-full min-w-0 content-between gap-3 rounded-card bg-card p-4 text-start shadow-card transition-colors hover:bg-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -22,7 +24,7 @@ import { AccountsFachada } from '../../../accounts.fachada';
           <fin-icon [name]="fachada.iconoDeCuenta(cuenta().type)" class="[--icon-size:20px]" />
         </span>
         <span class="grid min-w-0">
-          <span class="truncate text-base font-semibold" [attr.title]="cuenta().name">{{ cuenta().name }}</span>
+          <span class="truncate text-base font-semibold">{{ cuenta().name }}</span>
           <span class="truncate text-sm text-muted-foreground">{{ subtitulo() }}</span>
         </span>
       </span>

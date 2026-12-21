@@ -1,29 +1,31 @@
 <fin-zona-de-carga
-  class="max-[599.98px]:hidden min-[1920px]:flex min-[1920px]:min-h-0 min-[1920px]:flex-1 min-[1920px]:flex-col"
+  class="max-[599.98px]:hidden min-[1280px]:flex min-[1280px]:min-h-0 min-[1280px]:flex-1 min-[1280px]:flex-col"
   tipo="tabla"
   [cargando]="f.cargando()"
   [hayDatos]="f.hayBanderas()"
-  [columnas]="4"
+  [columnas]="f.ambitoOrganizacion() ? 3 : 4"
   [vacioEnContenido]="true"
 >
   <div
     #tablaScroll
     data-tour="admin-banderas"
     data-slot="banderas-tabla-scroll"
-    class="min-[1920px]:min-h-0 min-[1920px]:flex-1 min-[1920px]:overflow-y-auto min-[1920px]:overscroll-contain"
+    class="min-[1280px]:min-h-0 min-[1280px]:flex-1 min-[1280px]:overflow-y-auto min-[1280px]:overscroll-contain"
     hlmTableContainer
   >
     <table hlmTable [attr.aria-label]="f.i18n.t('admin.flags.title')">
-      <thead hlmTHead class="bg-muted/40 min-[1920px]:sticky min-[1920px]:top-0 min-[1920px]:z-10 min-[1920px]:bg-card">
+      <thead hlmTHead class="bg-muted/40 min-[1280px]:sticky min-[1280px]:top-0 min-[1280px]:z-10 min-[1280px]:bg-card">
         <tr hlmTr>
           <th hlmTh class="h-11 px-5">{{ f.i18n.t('admin.flags.column.feature') }}</th>
-          <th hlmTh class="w-56 px-4">{{ f.i18n.t('admin.flags.audience.global') }}</th>
-          <th hlmTh class="w-72 px-4">
+          @if (!f.ambitoOrganizacion()) {
+          <th hlmTh class="w-56 px-4 min-[1280px]:max-[1599px]:w-28">{{ f.i18n.t('admin.flags.audience.global') }}</th>
+          }
+          <th hlmTh class="w-72 px-4 min-[1280px]:max-[1599px]:w-32">
             {{ f.i18n.t('admin.flags.audience.organization') }} @if (f.organizationName()) {
             <span class="font-normal text-muted-foreground">· {{ f.organizationName() }}</span>
             }
           </th>
-          <th hlmTh class="w-44 px-5">{{ f.i18n.t('admin.flags.column.updated') }}</th>
+          <th hlmTh class="w-44 px-5 min-[1280px]:max-[1599px]:w-24">{{ f.i18n.t('admin.flags.column.updated') }}</th>
         </tr>
       </thead>
       <tbody hlmTBody>
@@ -35,13 +37,13 @@
                 <fin-icon name="flag" />
               </span>
               <span class="flex min-w-0 flex-col">
-                <b class="text-sm min-[1920px]:hidden">{{ f.labels.feature(row.key) }}</b>
+                <b class="text-sm min-[1280px]:hidden">{{ f.labels.feature(row.key) }}</b>
                 <button
                   hlmBtn
                   type="button"
                   variant="ghost"
                   size="sm"
-                  class="hidden h-auto min-h-8 justify-start px-1.5 py-1 text-start whitespace-normal min-[1920px]:inline-flex"
+                  class="hidden h-auto min-h-8 justify-start px-1.5 py-1 text-start whitespace-normal min-[1280px]:inline-flex"
                   [attr.aria-pressed]="f.banderaSeleccionada() === row.key"
                   [class.bg-accent]="f.banderaSeleccionada() === row.key"
                   (click)="f.banderaEnRevision.set(row.key)"
@@ -52,11 +54,12 @@
               </span>
             </div>
           </td>
+          @if (!f.ambitoOrganizacion()) {
           <td hlmTd class="px-4">
             <span class="flex items-center gap-2">
               <hlm-switch
                 [checked]="f.flagValue(row.key, null, null)"
-                [disabled]="!f.canEdit()"
+                [disabled]="!f.canEdit() || f.ambitoOrganizacion()"
                 [aria-label]="row.key + ' · ' + f.i18n.t('admin.flags.audience.global')"
                 (checkedChange)="f.setFlag(row.key, null, null, $event)"
               />
@@ -65,6 +68,7 @@
               }
             </span>
           </td>
+          }
           <td hlmTd class="px-4">
             @if (f.organizationId()) {
             <span class="flex items-center gap-2">
@@ -89,7 +93,9 @@
         </tr>
         } @empty {
         <tr hlmTr>
-          <td hlmTd colspan="4" class="py-10 text-center text-muted-foreground">{{ f.i18n.t('table.empty') }}</td>
+          <td hlmTd [attr.colspan]="f.ambitoOrganizacion() ? 3 : 4" class="py-10 text-center text-muted-foreground">
+            {{ f.i18n.t('table.empty') }}
+          </td>
         </tr>
         }
       </tbody>

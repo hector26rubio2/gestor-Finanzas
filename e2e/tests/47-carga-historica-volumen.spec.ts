@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { apiUrl, webUrl } from '../support/entorno';
-import { paginaComo } from '../support/roles';
+import { iniciarApiComo, paginaComo } from '../support/roles';
 
 test('Carga historica: archivo cifrado de 50.000 filas se pagina en Ultrawide sin confirmar', async ({ browser }) => {
   test.skip(
@@ -9,6 +9,13 @@ test('Carga historica: archivo cifrado de 50.000 filas se pagina en Ultrawide si
   );
   for (const url of [apiUrl, webUrl]) expect(new URL(url).hostname).toBe('localhost');
   test.setTimeout(120_000);
+  const api = await iniciarApiComo('superadmin');
+  const sesion = await api.exigir<{ organization: { id: string } }>('GET', '/api/v1/session');
+  await api.exigir('PUT', '/api/v1/superadmin/feature-flags/import', {
+    organizationId: sesion.organization.id,
+    userId: null,
+    isEnabled: true,
+  });
   const { page, cerrar } = await paginaComo(browser, 'superadmin');
   const lote = {
     schemaVersion: 1,
@@ -39,12 +46,16 @@ test('Carga historica: archivo cifrado de 50.000 filas se pagina en Ultrawide si
   try {
     await page.setViewportSize({ width: 2560, height: 1080 });
     await page.goto('/import');
-    await page.getByRole('button', { name: 'Subir archivo', exact: true }).click();
+    await page.locator('[data-tour=carga-modo]').getByRole('button', { name: 'Subir archivo', exact: true }).click();
+    await page.getByRole('button', { name: 'Lote JSON', exact: true }).click();
+    const elegir = page.getByRole('button', { name: 'Elegir archivo', exact: true });
+    await expect(elegir).toBeEnabled();
     const previa = page.waitForResponse(
       (r) => new URL(r.url()).pathname === '/api/v1/me/import/preview' && r.request().method() === 'POST',
       { timeout: 60_000 },
     );
-    await page.locator('[data-tour="carga-datos"] input[type=file]').setInputFiles({
+    const [selector] = await Promise.all([page.waitForEvent('filechooser'), elegir.click()]);
+    await selector.setFiles({
       name: 'volumen-ficticio.json',
       mimeType: 'application/json',
       buffer: datos,

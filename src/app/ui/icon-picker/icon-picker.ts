@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, computed, inject, input, model, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -9,7 +10,7 @@ import { ICONOS_DE_CATEGORIA, NOMBRES_DE_ICONO, iconoDeCategoria } from '@ui/cat
 
 @Component({
   selector: 'fin-icon-picker',
-  imports: [NgIcon, HlmButton, HlmInput, HlmPopoverImports, CategoryIconComponent],
+  imports: [HlmTooltip, NgIcon, HlmButton, HlmInput, HlmPopoverImports, CategoryIconComponent],
   providers: [provideIcons(ICONOS_DE_CATEGORIA)],
   template: `
     <hlm-popover [state]="abierto() ? 'open' : 'closed'" (stateChanged)="abierto.set($event === 'open')">
@@ -47,7 +48,7 @@ import { ICONOS_DE_CATEGORIA, NOMBRES_DE_ICONO, iconoDeCategoria } from '@ui/cat
               [attr.data-activo]="nombre === seleccionado()"
               [attr.aria-selected]="nombre === seleccionado()"
               [attr.aria-label]="nombre"
-              [attr.title]="nombre"
+              [hlmTooltip]="nombre"
               (click)="elegir(nombre)"
             >
               <ng-icon [name]="nombre" size="18" aria-hidden="true" />

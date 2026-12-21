@@ -1,6 +1,7 @@
 import { apiUrl } from '../support/entorno';
 import { expect, test, type Page } from '../support/fixtures';
 import { generarNotificacionDeRoles } from '../support/notificaciones';
+import { ir } from '../support/ui';
 
 type Aviso = { id: string; readAt: string | null };
 const api = '/api/v1/notifications';
@@ -11,9 +12,9 @@ async function avisos(page: Page): Promise<Aviso[]> {
   return respuesta.json();
 }
 
-for (const ancho of [2560, 3440]) {
-  test(`Notificaciones Ultrawide ${ancho}: bandeja, foco y persistencia`, async ({ page, vigilancia }, testInfo) => {
-    await page.setViewportSize({ width: ancho, height: 1080 });
+for (const ancho of [1280, 1920, 2560, 3440]) {
+  test(`Notificaciones ${ancho}: bandeja, foco y persistencia`, async ({ page, vigilancia }, testInfo) => {
+    await page.setViewportSize({ width: ancho, height: ancho === 1280 ? 720 : 1080 });
     await generarNotificacionDeRoles(page);
     const aviso = (await avisos(page)).find((n) => n.readAt === null);
     expect(aviso).toBeDefined();
@@ -21,7 +22,9 @@ for (const ancho of [2560, 3440]) {
     await page.goto('/dashboard');
     await page.getByRole('link', { name: 'Notificaciones' }).first().click();
     await expect(page).toHaveURL(/\/notifications/);
-    const panel = page.locator('[data-slot="notificaciones-ultra"]');
+    const panel = page.locator(
+      ancho < 2560 ? '[data-slot=notificaciones-escritorio]' : '[data-slot=notificaciones-ultra]',
+    );
     const detalle = panel.locator('[data-slot="lectura-persistente"]');
     await expect(panel.locator('[data-slot="categorias-laterales"]')).toBeVisible();
     await expect(panel.locator('[data-slot="bandeja-de-avisos"]')).toBeVisible();
@@ -31,7 +34,7 @@ for (const ancho of [2560, 3440]) {
     await expect(marcar).toBeVisible();
     await panel.screenshot({ path: testInfo.outputPath(`bandeja-${ancho}.png`) });
 
-    if (ancho === 2560) {
+    if (ancho === 1280 || ancho === 2560) {
       const ruta = `${apiUrl}${api}/${aviso!.id}/read`;
       await page.route(
         ruta,
@@ -54,9 +57,7 @@ for (const ancho of [2560, 3440]) {
     await page.keyboard.press('Enter');
     await cambio;
     await expect.poll(async () => (await avisos(page)).find((n) => n.id === aviso!.id)?.readAt).not.toBeNull();
-    await expect
-      .poll(() => page.evaluate(() => Boolean(document.activeElement?.closest('[data-slot="notificaciones-ultra"]'))))
-      .toBe(true);
+    await expect.poll(() => panel.evaluate((el) => el.contains(document.activeElement))).toBe(true);
 
     await page.reload();
     await expect(panel).toBeVisible();
@@ -64,5 +65,13 @@ for (const ancho of [2560, 3440]) {
     const cantidadSinLeer = consulta.filter((n) => n.readAt === null).length;
     const filtro = panel.locator('[data-slot="opcion-de-estado"][aria-checked="true"]');
     await expect(filtro).toContainText(String(cantidadSinLeer));
+    if (ancho === 1280) {
+      for (const ruta of ['settings', 'admin']) {
+        await ir(page, ruta);
+        await expect(page.locator('[data-tour=notificaciones]')).toHaveAccessibleName(
+          cantidadSinLeer ? `Notificaciones, ${cantidadSinLeer} sin leer` : 'Notificaciones',
+        );
+      }
+    }
   });
 }

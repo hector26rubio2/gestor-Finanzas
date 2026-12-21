@@ -1,3 +1,4 @@
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { afterNextRender, Component, computed, ElementRef, Injector, signal, inject, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -13,6 +14,7 @@ import { NumericInputDirective } from '@ui/numeric-input';
 @Component({
   selector: 'fin-deudas-del-plan',
   imports: [
+    HlmTooltip,
     HlmSwitch,
     IconComponent,
     NumericInputDirective,

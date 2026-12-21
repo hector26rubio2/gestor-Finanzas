@@ -71,3 +71,14 @@ describe('Notificaciones en tableta', () => {
     expect(hay('panel-lateral')).toBe(false);
   });
 });
+
+describe('Notificaciones en Escritorio', () => {
+  it('comparte las categorías, la bandeja y la lectura persistente de Ultrawide', async () => {
+    const { hay } = await montar('expandido', 'escritorio');
+    expect(hay('notificaciones-escritorio')).toBe(true);
+    expect(hay('notificaciones-vista-compacta')).toBe(true);
+    expect(hay('categorias-laterales')).toBe(true);
+    expect(hay('bandeja-de-avisos')).toBe(true);
+    expect(hay('lectura-persistente')).toBe(true);
+  });
+});

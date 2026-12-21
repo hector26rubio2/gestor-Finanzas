@@ -1,7 +1,8 @@
+import { AlcanceAdministrativo } from '@core/state/alcance-administrativo';
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AdministrationApi, ApiBugReportResult, ApiClientError, ApiPage } from '@core/api';
-import { CAPABILITIES, AppStore } from '@core/state';
+import { AppStore } from '@core/state';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
 
@@ -11,7 +12,7 @@ const serverStatus = (status: string): string => (status === 'new' ? 'open' : st
 export class AdminErrorsStore {
   private readonly api = inject(AdministrationApi);
   private readonly app = inject(AppStore);
-  private readonly caps = inject(CAPABILITIES);
+  private readonly caps = inject(AlcanceAdministrativo);
   private readonly i18n = inject(I18nService);
 
   readonly items = signal<readonly ApiClientError[]>([]);

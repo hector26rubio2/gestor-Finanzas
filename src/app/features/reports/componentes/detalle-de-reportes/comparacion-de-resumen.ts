@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { ReportsFachada } from '../../reports.fachada';
 import type { Rango } from '@shared/historia';
 import type { ComparacionDeReporte } from '../../dominio/comparacion-de-periodos';
@@ -8,7 +9,7 @@ import type { SeleccionDeResumen } from './trazabilidad-de-resumen';
 
 @Component({
   selector: 'fin-comparacion-de-resumen',
-  imports: [HlmButton],
+  imports: [HlmTooltip, HlmButton],
   host: { class: 'block min-w-0', 'data-slot': 'comparacion-resumen' },
   styles: [
     `
@@ -136,7 +137,8 @@ import type { SeleccionDeResumen } from './trazabilidad-de-resumen';
                       } @else {
                         <span
                           class="block text-muted-foreground"
-                          [title]="i18n.t('reports.comparison.noBase')"
+                          [hlmTooltip]="i18n.t('reports.comparison.noBase')"
+                          tabindex="0"
                           [attr.aria-label]="i18n.t('reports.comparison.noBase')"
                           >—</span
                         >

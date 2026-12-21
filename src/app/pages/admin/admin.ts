@@ -5,7 +5,7 @@ import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { Pantalla } from '@ui/pantalla';
 import { AdminFachada } from './admin.fachada';
-import { ADMIN_TABS } from './admin-tabs';
+
 import { AdminStore } from './admin.store';
 import { ADMIN_STORE_PROVIDERS } from './admin.providers';
 import { AdminEscritorioComponent } from './vistas/escritorio/admin-escritorio/admin-escritorio';
@@ -69,7 +69,7 @@ export class AdminComponent implements OnInit {
 
   constructor() {
     sincronizarConLaUrl('tab', this.store.tab, 'summary', (value) =>
-      ADMIN_TABS.some((tab) => tab.id === value && this.fachada.permite(tab.capability)),
+      this.fachada.secciones().some((tab) => tab.id === value),
     );
     effect(() => {
       const organizationId = this.fachada.organizacionActual()?.id;

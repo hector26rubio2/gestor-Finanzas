@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, viewChild } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { IconComponent } from '@ui/icon';
@@ -29,13 +29,15 @@ import { RolesFachada } from './roles.fachada';
     RolesTablaComponent,
   ],
   providers: [RolesFachada],
-  host: { class: 'flex min-w-0 flex-col gap-4 min-[1920px]:min-h-0 min-[1920px]:flex-1' },
+  host: { class: 'flex min-w-0 flex-col gap-4 min-[1280px]:min-h-0 min-[1280px]:flex-1' },
   templateUrl: './roles-tab.html',
 })
 export class RolesTabComponent {
   readonly f = inject(RolesFachada);
+  private readonly catalogo = viewChild(PermissionCatalogComponent);
+  readonly catalogoAbierto = computed(() => this.catalogo()?.expandido() ?? false);
   private readonly pantalla = inject(Pantalla);
   readonly editarEnLinea = computed(
-    () => this.pantalla.dispositivo() === 'ultra' && !!this.f.editing() && !this.f.creating(),
+    () => ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()) && !!this.f.editing() && !this.f.creating(),
   );
 }
