@@ -3,7 +3,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright-core';
-import { CON_IMPORTACION, simularApi } from './api-simulada.mjs';
+import { CON_IMPORTACION, PERMISOS_VISUALES_ADMIN, simularApi } from './api-simulada.mjs';
 
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -119,7 +119,7 @@ async function revisarEscenario(browser, escenario) {
     viewport: escenario.viewport,
     colorScheme: escenario.colorScheme,
   });
-  await simularApi(context, { funcionalidades: CON_IMPORTACION });
+  await simularApi(context, { funcionalidades: CON_IMPORTACION, permisos: PERMISOS_VISUALES_ADMIN, superadmin: true });
   const page = await context.newPage();
   const fallos = [];
   try {
@@ -127,7 +127,14 @@ async function revisarEscenario(browser, escenario) {
     await page.waitForURL(/\/dashboard/);
 
     for (const ruta of rutas) {
-      await page.goto(`${baseUrl}/${ruta}`, { waitUntil: 'domcontentloaded' });
+      const destino = new URL(ruta, baseUrl + '/');
+      await page.goto(destino.href, { waitUntil: 'domcontentloaded' });
+      await page.waitForURL(
+        (url) =>
+          url.pathname === destino.pathname &&
+          [...destino.searchParams].every(([key, value]) => url.searchParams.get(key) === value),
+      );
+      if (ruta === 'admin') await page.locator('[data-page=admin]').waitFor({ state: 'visible' });
       await page
         .locator('.workspace-page, .dashboard, .admin-page, fin-sin-seccion, main#contenido-principal')
         .first()
@@ -138,7 +145,7 @@ async function revisarEscenario(browser, escenario) {
   } finally {
     await context.close();
   }
-  if (!fallos.length) console.log(`PASS ${escenario.nombre}: login y ${rutas.length} rutas`);
+  if (!fallos.length) console.log(`PASS ${escenario.nombre}: ${rutas.length} rutas autenticadas`);
   return fallos;
 }
 
@@ -158,9 +165,7 @@ async function main() {
     await browser.close();
   }
   assert.equal(fallos.length, 0, `\nFallos graves de accesibilidad:\n${fallos.map((f) => `- ${f}`).join('\n')}`);
-  console.log(
-    `Accesibilidad: ${escenarios.length} escenarios, ${rutas.length + 1} pantallas cada uno, sin fallos graves`,
-  );
+  console.log(`Accesibilidad: ${escenarios.length} escenarios, ${rutas.length} pantallas cada uno, sin fallos graves`);
 }
 
 main()

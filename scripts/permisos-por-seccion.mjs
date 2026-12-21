@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright-core';
-import { construirArranque } from './api-simulada.mjs';
+import { construirArranque, sesionConPermisos } from './api-simulada.mjs';
 
 const baseUrl = process.env.UI_TEST_URL ?? 'http://127.0.0.1:4300';
 const apiBaseUrl = 'http://api.invalido.local';
@@ -27,27 +27,9 @@ const vacios = {
   'movements/search': '{"items":[],"page":1,"size":25,"total":0,"totalPages":0,"hasNext":false}',
 };
 
-const sesion = (permisos) => ({
-  user: {
-    id: '20000000-0000-0000-0000-000000000001',
-    displayName: 'Prueba',
-    email: 'prueba@example.test',
-    isActive: true,
-  },
-  organization: {
-    id: '10000000-0000-0000-0000-000000000001',
-    name: 'Espacio de prueba',
-    slug: 'prueba',
-    baseCurrency: 'COP',
-    isActive: true,
-    createdAt: '2026-01-01T00:00:00Z',
-  },
-  capabilities: [],
-  organizations: [],
-  expiresAt: new Date(Date.now() + 3600000).toISOString(),
-  permissions: ['sesion.ver', ...permisos],
-});
-
+const permisoOrg = 'administracion.organizacion.gestionar';
+const pestanasOrg = ['summary', 'users', 'roles', 'flags', 'audit', 'errors'];
+const paginaAdminVacia = { items: [], page: 1, size: 25, total: 0, totalPages: 0, hasNext: false };
 let server;
 
 async function isReady() {
@@ -107,16 +89,19 @@ function browserExecutable() {
 }
 
 async function revisar(browser, ruta, permiso, caso = 'permitido', extras = []) {
-  const denegado = caso === 'sin permiso' || caso === 'bandera apagada';
+  const denegado = ['sin permiso', 'bandera apagada', 'permisos heredados'].includes(caso);
+  const alcanceLocal = ruta === 'admin' && caso === 'permitido';
+  const superadmin = ruta === 'admin' && caso === 'actualizar usuarios';
   const alternativa = ruta === 'dashboard' ? 'movements' : 'dashboard';
   const destinoEsperado = denegado ? alternativa : ruta;
   const permisos = [
-    ...(caso === 'sin permiso' ? [] : [permiso]),
+    ...(caso === 'sin permiso' ? [] : [alcanceLocal ? permisoOrg : permiso]),
     ...(denegado ? [matriz[alternativa]] : []),
     ...extras,
   ];
   const efectivas = banderas.map((b) => ({ ...b, isEnabled: caso !== 'bandera apagada' || b.key !== ruta }));
   const detalle = ruta + ' · ' + caso;
+  const sesion = sesionConPermisos(['sesion.ver', ...permisos], [], { superadmin });
   const context = await browser.newContext({ locale: 'es-CO', viewport: { width: 1280, height: 900 } });
   try {
     await context.route('https://fonts.googleapis.com/**', (route) =>
@@ -125,11 +110,18 @@ async function revisar(browser, ruta, permiso, caso = 'permitido', extras = []) 
     await context.route('**/api/v1/**', (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
     );
-    let consultas = 0;
-    await context.route('**/api/v1/superadmin/users*', (route) => {
-      consultas++;
-      return route.fulfill({ json: { items: [], page: 1, size: 25, total: 0, totalPages: 0, hasNext: false } });
+    let consultasUsuarios = 0;
+    const consultasAdmin = { plataforma: [], organizacion: [] };
+    await context.route(/\/api\/v1\/(superadmin|organization\/administration)\//, (route) => {
+      const path = new URL(route.request().url()).pathname;
+      const plataforma = path.startsWith('/api/v1/superadmin/');
+      const recurso = path.split('/').at(-1);
+      consultasAdmin[plataforma ? 'plataforma' : 'organizacion'].push(recurso);
+      if (plataforma && recurso === 'users') consultasUsuarios++;
+      const paginado = ['users', 'organizations', 'roles', 'audit', 'errors', 'members'].includes(recurso);
+      return route.fulfill({ json: paginado ? paginaAdminVacia : [] });
     });
+    await context.route('**/api/v1/session', (route) => route.fulfill({ json: sesion }));
     await context.route('**/config.js', (route) =>
       route.fulfill({
         status: 200,
@@ -141,7 +133,7 @@ async function revisar(browser, ruta, permiso, caso = 'permitido', extras = []) 
       route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify(construirArranque(sesion(permisos), efectivas)),
+        body: JSON.stringify(construirArranque(sesion, efectivas)),
       }),
     );
     await context.route('**/api/v1/feature-flags*', (route) =>
@@ -156,9 +148,30 @@ async function revisar(browser, ruta, permiso, caso = 'permitido', extras = []) 
     );
 
     let esquemas = 0;
+    let vistasPrevias = 0;
+    let importaciones = 0;
     await context.route('**/api/v1/me/import/schema*', (route) => {
       esquemas++;
       return route.fulfill({ json: { properties: { people: { items: { properties: { ref: {}, name: {} } } } } } });
+    });
+    await context.route('**/api/v1/me/import/preview*', (route) => {
+      vistasPrevias++;
+      return route.fulfill({
+        json: {
+          puedeConfirmar: true,
+          aplicadoAntes: null,
+          truncado: false,
+          totales: { nuevos: 1, errores: 0, sinPermiso: 0 },
+          registros: [{ ref: 'a', etiqueta: 'Ana', estado: 'nuevo', coleccion: 'people' }],
+          errores: [],
+          grafo: { nodos: [], enlaces: [] },
+          detalles: [],
+        },
+      });
+    });
+    await context.route(/\/api\/v1\/me\/import(?:\?|$)/, (route) => {
+      importaciones++;
+      return route.fulfill({ json: { creados: 1, enlazados: 0, omitidos: 0 } });
     });
     await context.addInitScript(() => localStorage.setItem('finanzas.tutorial.al-entrar', 'false'));
     const page = await context.newPage();
@@ -190,19 +203,26 @@ async function revisar(browser, ruta, permiso, caso = 'permitido', extras = []) 
         .locator('nav a')
         .evaluateAll(
           (links, permitidos) => links.filter((link) => !permitidos.includes(link.getAttribute('href'))).length,
-          caso === 'actualizar usuarios'
-            ? ['/admin', '/admin?tab=summary', '/admin?tab=users']
-            : ['/' + destinoEsperado],
+          alcanceLocal
+            ? ['/admin', ...pestanasOrg.map((tab) => '/admin?tab=' + tab)]
+            : superadmin
+              ? ['/admin', '/admin?tab=summary', '/admin?tab=users']
+              : ['/' + destinoEsperado],
         ),
       0,
       detalle + ' · enlace ajeno',
     );
-    if (caso === 'actualizar usuarios') {
+    if (alcanceLocal) {
+      await page.locator('[data-page=admin]').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('nav a[href="/admin?tab=organizations"]').count(), 0, detalle);
+      assert.deepEqual(consultasAdmin.plataforma, [], detalle + ' · consultó administración de plataforma');
+    }
+    if (superadmin) {
       const boton = page.getByRole('button', { name: 'Actualizar', exact: true });
       await page.waitForFunction(() => document.querySelector('button[aria-label="Actualizar"]:enabled'));
-      assert.equal(consultas, 1);
+      assert.equal(consultasUsuarios, 1);
       await Promise.all([page.waitForResponse((r) => r.url().includes('/superadmin/users')), boton.click()]);
-      assert.equal(consultas, 2);
+      assert.equal(consultasUsuarios, 2);
       for (const width of [1440, 1024, 768, 390]) {
         await page.setViewportSize({ width, height: 900 });
         const dispositivo = width >= 1280 ? 'escritorio' : width >= 600 ? 'tableta' : 'movil';
@@ -217,6 +237,11 @@ async function revisar(browser, ruta, permiso, caso = 'permitido', extras = []) 
     if (denegado) {
       assert.equal(await page.locator('nav a[href="/' + ruta + '"]').count(), 0, detalle);
       assert.equal(esquemas, 0, detalle + ' · se solicitó el esquema sin acceso');
+      assert.deepEqual(
+        consultasAdmin,
+        { plataforma: [], organizacion: [] },
+        detalle + ' · consultó administración sin acceso',
+      );
     } else if (ruta === 'import') {
       await page.locator('fin-carga [data-tour="carga-modo"]').waitFor();
       const botones = page.locator('fin-carga [data-tour="carga-modo"] button');
@@ -226,18 +251,40 @@ async function revisar(browser, ruta, permiso, caso = 'permitido', extras = []) 
         ['importacion.pegar.crear', 'Pegar datos'],
       ];
       assert.deepEqual(
-        (await botones.allTextContents()).map((t) => t.trim()),
+        await botones.evaluateAll((nodos) =>
+          nodos.map((nodo) => nodo.getAttribute('aria-label') || nodo.textContent.trim()),
+        ),
         modos.filter(([p]) => permisos.includes(p)).map(([, t]) => t),
         detalle,
       );
       if (permisos.includes('importacion.pegar.crear')) {
-        await page.getByLabel('Datos para pegar').fill('ref;name\na;Ana');
-        await page.locator('fin-carga button.primary').filter({ hasText: 'Agregar datos' }).click();
+        await page.getByRole('button', { name: 'Pegar datos', exact: true }).click();
+        await page
+          .getByLabel('Datos para pegar')
+          .fill(JSON.stringify({ schemaVersion: 1, baseCurrency: 'COP', people: [{ ref: 'a', name: 'Ana' }] }));
         const puedeVer = permisos.includes('importacion.previsualizacion.ver');
-        const confirmar = page.getByRole('button', { name: 'Confirmar importación' });
+        const alPrevisualizar = puedeVer
+          ? page.waitForResponse(
+              (r) => new URL(r.url()).pathname === '/api/v1/me/import/preview' && r.request().method() === 'POST',
+            )
+          : null;
+        await page.getByRole('button', { name: 'Agregar datos', exact: true }).click();
+        const confirmar = page.getByRole('button', { name: 'Confirmar importación', exact: true });
         await confirmar.waitFor();
-        assert.equal(await confirmar.isEnabled(), !puedeVer, detalle);
-        assert.equal(await page.getByRole('button', { name: 'Previsualizar' }).count(), Number(puedeVer), detalle);
+        if (alPrevisualizar) {
+          assert.equal((await alPrevisualizar).ok(), true, detalle);
+          await page.waitForFunction(() =>
+            Array.from(document.querySelectorAll('fin-carga button')).some(
+              (b) => b.textContent.trim() === 'Confirmar importación' && !b.disabled,
+            ),
+          );
+          assert.equal(vistasPrevias, 1, detalle);
+        } else {
+          await page.getByText('Tu perfil no permite previsualizar la carga.', { exact: false }).first().waitFor();
+          assert.equal(await confirmar.isEnabled(), true, detalle);
+          assert.equal(vistasPrevias, 0, detalle + ' · se solicitó vista previa sin permiso');
+        }
+        assert.equal(importaciones, 0, detalle + ' · preparar un lote no debe importarlo');
       }
     }
     assert.deepEqual(errores, [], detalle + ' · consola');
@@ -264,7 +311,11 @@ async function main() {
         ['sin permiso', ruta === 'import' ? ['importacion.manual.crear', 'importacion.previsualizacion.ver'] : []],
       ];
       if (ruta !== 'admin') casos.push(['bandera apagada', []]);
-      if (ruta === 'admin') casos.push(['actualizar usuarios', ['administracion.usuarios.listar']]);
+      if (ruta === 'admin')
+        casos.push(
+          ['permisos heredados', ['administracion.usuarios.listar']],
+          ['actualizar usuarios', ['administracion.usuarios.listar']],
+        );
       if (ruta === 'import')
         casos.push(
           ['archivo', ['importacion.archivos.crear']],

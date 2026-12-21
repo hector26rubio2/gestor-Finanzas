@@ -8,6 +8,7 @@ const clases = fixture('movement-kinds');
 const banderas = fixture('feature-flags');
 export const CON_IMPORTACION = banderas.map((f) => (f.key === 'import' ? { ...f, isEnabled: true } : f));
 export const TODOS_LOS_PERMISOS = fixture('permisos');
+export const PERMISOS_VISUALES_ADMIN = [...TODOS_LOS_PERMISOS, 'administracion.ver', 'administracion.usuarios.listar'];
 
 const ahora = '2026-01-01T00:00:00Z';
 const organizacion = {
@@ -303,7 +304,7 @@ function paginaDeMovimientos(cuerpo) {
   return { items, page: pagina, size: tamano, total: seleccion.length };
 }
 
-export function sesionConPermisos(permisos, organizaciones = []) {
+export function sesionConPermisos(permisos, organizaciones = [], { superadmin = false } = {}) {
   return {
     user: {
       id: '20000000-0000-0000-0000-000000000001',
@@ -315,7 +316,8 @@ export function sesionConPermisos(permisos, organizaciones = []) {
     capabilities: [],
     organizations: organizaciones,
     expiresAt: '2027-01-01T00:00:00Z',
-    permissions: permisos,
+    isSuperAdmin: superadmin,
+    permissions: superadmin ? [...new Set([...permisos, 'superadmin'])] : permisos,
   };
 }
 
@@ -372,8 +374,10 @@ export async function simularApi(
     funcionalidades = banderas,
     organizaciones = [],
     invitaciones = [],
+    superadmin = false,
   } = {},
 ) {
+  const sesion = sesionConPermisos(permisos, organizaciones, { superadmin });
   await context.addInitScript(() => {
     try {
       if (localStorage.getItem('finanzas.tutorial.al-entrar') === null)
@@ -413,7 +417,7 @@ export async function simularApi(
   await context.route('**/api/v1/bootstrap*', (route) =>
     route.fulfill(
       json(
-        construirArranque(sesionConPermisos(permisos, organizaciones), funcionalidades, {
+        construirArranque(sesion, funcionalidades, {
           movementKinds: clases,
           accounts: conDatos ? cuentas : [],
           cards: conDatos ? tarjetas : [],
@@ -424,7 +428,7 @@ export async function simularApi(
       ),
     ),
   );
-  await context.route('**/api/v1/session', (route) => route.fulfill(json(sesionConPermisos(permisos, organizaciones))));
+  await context.route('**/api/v1/session', (route) => route.fulfill(json(sesion)));
   await context.route('**/api/v1/session/invitations*', (route) => route.fulfill(json(invitaciones)));
   await context.route('**/api/v1/feature-flags*', (route) => route.fulfill(json(funcionalidades)));
   await context.route('**/api/v1/movement-kinds*', (route) => route.fulfill(json(clases)));
@@ -489,14 +493,26 @@ export async function simularApi(
     const consulta = new URL(route.request().url()).searchParams;
     const hasta = consulta.get('to') ?? '2026-01-31';
     const desde = consulta.get('from') ?? '2026-01-01';
-    const cero = dinero(0);
+    const fechas = conDatos ? [...new Set([desde, hasta])] : [];
+    const serie = fechas.map((date, indice) => {
+      const ingreso = 125000 + indice * 25000;
+      const gasto = 55000 + indice * 10000;
+      return { date, income: dinero(ingreso), expense: dinero(gasto), net: dinero(ingreso - gasto) };
+    });
+    const ingresos = 125000 * fechas.length + (fechas.length > 1 ? 25000 : 0);
+    const gastos = 55000 * fechas.length + (fechas.length > 1 ? 10000 : 0);
     return route.fulfill(
       json({
-        period: { income: cero, expense: cero, net: cero, period: { start: desde, end: hasta } },
+        period: {
+          income: dinero(ingresos),
+          expense: dinero(gastos),
+          net: dinero(ingresos - gastos),
+          period: { start: desde, end: hasta },
+        },
         accounts: [],
         cards: [],
         topCategories: [],
-        series: [],
+        series: serie,
         asOf: hasta,
       }),
     );
@@ -528,6 +544,7 @@ export async function simularApi(
                     id: 'b0000000-0000-0000-0000-000000000001',
                     category: { id: categorias[0].id, name: categorias[0].name },
                     monthlyLimit: dinero(500000),
+                    usage: { usage: dinero(320000), usagePercent: '64', status: 'ok' },
                     updatedAt: ahora,
                   },
                 ]

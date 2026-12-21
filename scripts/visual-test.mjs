@@ -3,7 +3,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-import { CON_IMPORTACION, simularApi, TODOS_LOS_PERMISOS } from './api-simulada.mjs';
+import { CON_IMPORTACION, PERMISOS_VISUALES_ADMIN, simularApi } from './api-simulada.mjs';
 
 const webRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const artifacts = join(webRoot, 'artifacts');
@@ -177,8 +177,9 @@ async function graficasConScroll(page, label) {
   await page.locator('[data-slot=selector-periodo-chip]').first().click();
   await page.getByRole('tab', { name: 'Año', exact: true }).first().click();
   await page.locator('[data-slot=selector-periodo-listo]').first().click();
-  const tarjetas = page.locator('fin-widget-card');
-  await page.locator('fin-widget-card, fin-chart').first().waitFor({ state: 'attached' });
+  const widget = 'fin-widget-card, [data-slot=explorar-widget], [data-slot=carrusel-tablero] section[finPagina]';
+  const tarjetas = page.locator(widget);
+  await tarjetas.or(page.locator('fin-chart')).first().waitFor({ state: 'attached' });
   const total = await tarjetas.count();
   for (let i = 0; i < total; i++) {
     await tarjetas.nth(i).scrollIntoViewIfNeeded();
@@ -191,7 +192,11 @@ async function graficasConScroll(page, label) {
       const padre = grafica.parentElement;
       if (!padre) return [];
       const sobra = padre.scrollWidth > padre.clientWidth + 1 || padre.scrollHeight > padre.clientHeight + 1;
-      const titulo = padre.closest('fin-widget-card')?.querySelector('h2')?.textContent?.trim() ?? padre.tagName;
+      const titulo =
+        padre
+          .closest('fin-widget-card, [data-slot=explorar-widget], [data-slot=carrusel-tablero] section[finPagina]')
+          ?.querySelector('h2')
+          ?.textContent?.trim() ?? padre.tagName;
       return sobra
         ? [`${titulo} ${padre.scrollWidth}x${padre.scrollHeight} > ${padre.clientWidth}x${padre.clientHeight}`]
         : [];
@@ -231,13 +236,20 @@ async function devuelveElFoco(locator, mensaje) {
 
 async function exerciseInteractions(page) {
   await waitForRoute(page, 'movements');
+  const table = page.locator('app-movimientos-escritorio fin-table');
+  const dataRows = 'app-movimientos-escritorio fin-table tbody[data-grupo-tabla] > tr';
+  await table.locator('[data-slot=encabezado-de-grupo] button').first().waitFor({ state: 'visible' });
   for (const size of ['5', '10', '25']) {
     await chooseOption(page, 'Filas por página', size);
-    const renderedRows = await page.locator('fin-table tbody tr').count();
-    assert(renderedRows === Number(size), `The table did not render ${size} rows (rendered ${renderedRows})`);
+    await page.waitForFunction(({ selector, total }) => document.querySelectorAll(selector).length === total, {
+      selector: dataRows,
+      total: Number(size),
+    });
+    const renderedRows = await page.locator(dataRows).count();
+    assert(renderedRows === Number(size), `The table did not render ${size} data rows (rendered ${renderedRows})`);
   }
 
-  const cardTrigger = page.locator('fin-table tbody tr td button:not([role="checkbox"])').first();
+  const cardTrigger = page.locator(dataRows + ' td button:not([role="checkbox"])').first();
   await cardTrigger.focus();
   await cardTrigger.press('Enter');
   const inspector = page.locator('[data-slot="sheet-content"], aside[role="complementary"][tabindex="-1"]');
@@ -246,7 +258,7 @@ async function exerciseInteractions(page) {
     await inspector.evaluate((node) => node.contains(document.activeElement)),
     'Focus did not move into inspector',
   );
-  await page.getByLabel('Cerrar panel').click();
+  await inspector.getByRole('button', { name: 'Cerrar panel', exact: true }).click();
   await inspector.waitFor({ state: 'detached' });
   await devuelveElFoco(cardTrigger, 'Inspector did not restore trigger focus');
 
@@ -275,7 +287,8 @@ async function testViewport(browser, viewport) {
   const page = await context.newPage();
   await simularApi(context, {
     funcionalidades: CON_IMPORTACION,
-    permisos: [...new Set([...TODOS_LOS_PERMISOS, 'administracion.ver', 'administracion.usuarios.listar'])],
+    permisos: PERMISOS_VISUALES_ADMIN,
+    superadmin: true,
   });
   const consoleErrors = [];
   const failures = [];
@@ -296,7 +309,7 @@ async function testViewport(browser, viewport) {
       if (route === 'movements' && viewport.width >= 1440) {
         const ultra = viewport.label === 'ultra-1080' || viewport.label === 'ultrawide';
         const vista = ultra ? 'app-movimientos-ultra' : 'app-movimientos-escritorio';
-        assert(await page.locator(vista).isVisible(), viewportLabel + ' debe mostrar ' + vista);
+        await page.locator(vista).waitFor({ state: 'visible' });
       }
       if (viewport.width >= 1280 && (route === 'people' || route === 'movements')) {
         const filas = page.locator(route === 'people' ? '[data-slot=fila-de-persona]' : 'fin-table tbody tr');
