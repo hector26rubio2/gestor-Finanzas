@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { type Observable, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { P } from '@core/modelo/permissions';
 import { API_TRANSPORT } from '@core/http/api-http-client';
@@ -9,7 +9,7 @@ import { AdministrationApi } from './administration.api';
 
 function montar(permisos: readonly string[]) {
   TestBed.resetTestingModule();
-  const request = vi.fn((_peticion: { path: string }) => of(null));
+  const request = vi.fn<(peticion: { path: string }) => Observable<null>>(() => of(null));
   TestBed.configureTestingModule({
     providers: [
       { provide: API_TRANSPORT, useValue: { request } },
