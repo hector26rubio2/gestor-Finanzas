@@ -273,17 +273,12 @@ async function revisar(browser, ruta, permiso, caso = 'permitido', extras = []) 
         await confirmar.waitFor();
         if (alPrevisualizar) {
           assert.equal((await alPrevisualizar).ok(), true, detalle);
-          await page.waitForFunction(() =>
-            Array.from(document.querySelectorAll('fin-carga button')).some(
-              (b) => b.textContent.trim() === 'Confirmar importación' && !b.disabled,
-            ),
-          );
           assert.equal(vistasPrevias, 1, detalle);
         } else {
           await page.getByText('Tu perfil no permite previsualizar la carga.', { exact: false }).first().waitFor();
-          assert.equal(await confirmar.isEnabled(), true, detalle);
           assert.equal(vistasPrevias, 0, detalle + ' · se solicitó vista previa sin permiso');
         }
+        await confirmar.and(page.locator('button:enabled')).waitFor();
         assert.equal(importaciones, 0, detalle + ' · preparar un lote no debe importarlo');
       }
     }
