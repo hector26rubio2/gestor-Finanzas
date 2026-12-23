@@ -32,7 +32,8 @@
   }
 }
 
-@media (min-width: 600px) and (max-width: 1279.98px) and (orientation: landscape) {
+@media (min-width: 600px) and (max-width: 1279.98px) and (orientation: landscape),
+  (min-width: 1280px) and (pointer: coarse) and (orientation: landscape) {
   .nav-scroll {
     scrollbar-width: none;
   }

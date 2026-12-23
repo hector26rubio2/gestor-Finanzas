@@ -139,13 +139,15 @@ fin-flow-item {
 }
 
 /* En paisaje bajo, la bandeja y la lectura tienen su propio desplazamiento. */
-@media (600px <= width < 1280px) and (360px <= height < 640px) and (orientation: landscape) {
+@media (600px <= width < 1280px) and (360px <= height < 640px) and (orientation: landscape),
+  (width >= 1280px) and (pointer: coarse) and (360px <= height < 640px) and (orientation: landscape) {
   [data-page='workspace'][data-section='notifications'][data-columnas-fijas] {
     min-height: 0;
   }
 }
 
-@media (360px <= height <= 420px) and (600px <= width < 1280px) and (orientation: landscape) {
+@media (360px <= height <= 420px) and (600px <= width < 1280px) and (orientation: landscape),
+  (360px <= height <= 420px) and (width >= 1280px) and (pointer: coarse) and (orientation: landscape) {
   [data-slot='notificaciones-tableta'] [encabezado-bandeja] {
     min-height: 2rem;
   }

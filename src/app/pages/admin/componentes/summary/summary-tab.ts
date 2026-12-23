@@ -129,7 +129,7 @@ import { SummaryFachada } from './summary.fachada';
         data-slot="admin-summary-indicadores"
         role="region"
         [attr.aria-label]="f.i18n.t('kpi.grid.label')"
-        class="grid shrink-0 grid-cols-2 gap-4 max-[599.98px]:gap-3 min-[600px]:max-[1279.98px]:grid-cols-6"
+        class="grid shrink-0 grid-cols-2 gap-4 max-[599.98px]:gap-3 tableta:grid-cols-6"
         [class]="ultrawide() ? 'gap-2! xl:grid-cols-[repeat(auto-fit,minmax(0,1fr))]' : 'xl:grid-cols-5'"
         [style.grid-template-columns]="columnasParalelas() ? 'repeat(' + maxIndicadores() + ', minmax(0,1fr))' : null"
       >
@@ -175,7 +175,7 @@ import { SummaryFachada } from './summary.fachada';
             </article>
           } @else {
             <article
-              class="flex items-center gap-4 rounded-card border border-border bg-card px-5 py-4 min-[600px]:max-[1279.98px]:border-0 min-[600px]:max-[1279.98px]:shadow-card min-[600px]:max-[1279.98px]:col-span-2 min-[600px]:max-[1279.98px]:nth-[n+4]:col-span-3 max-[599.98px]:flex-col max-[599.98px]:items-start max-[599.98px]:gap-2 max-[599.98px]:px-3 max-[599.98px]:py-3 max-[599.98px]:last:odd:col-span-2"
+              class="flex items-center gap-4 rounded-card border border-border bg-card px-5 py-4 tableta:border-0 tableta:shadow-card tableta:col-span-2 tableta:nth-[n+4]:col-span-3 max-[599.98px]:flex-col max-[599.98px]:items-start max-[599.98px]:gap-2 max-[599.98px]:px-3 max-[599.98px]:py-3 max-[599.98px]:last:odd:col-span-2"
             >
               <span
                 class="grid size-11 shrink-0 place-items-center rounded-lg"

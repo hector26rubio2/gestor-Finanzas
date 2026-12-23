@@ -1,9 +1,9 @@
 <div
-  class="grid min-w-0 gap-4 min-[1280px]:min-h-0 min-[1280px]:flex-1 min-[1280px]:grid-cols-[minmax(0,1fr)_clamp(16rem,24vw,25rem)] min-[1280px]:grid-rows-[minmax(0,1fr)]"
+  class="grid min-w-0 gap-4 expandido:min-h-0 expandido:flex-1 expandido:grid-cols-[minmax(0,1fr)_clamp(16rem,24vw,25rem)] expandido:grid-rows-[minmax(0,1fr)]"
   data-slot="funcionalidades-espacio"
 >
   <app-admin-panel
-    class="min-[1280px]:min-h-0 min-[1280px]:[&>header]:shrink-0"
+    class="expandido:min-h-0 expandido:[&>header]:shrink-0"
     [title]="f.i18n.t('admin.flags.title')"
     [subtitle]="f.i18n.t(f.ambitoOrganizacion() ? 'admin.flags.ultra.organizationHint' : 'admin.flags.hierarchyNote')"
   >
@@ -18,7 +18,7 @@
       />
       @if (!f.ambitoOrganizacion()) {
       <fin-select
-        class="w-64 min-[1280px]:hidden"
+        class="w-64 expandido:hidden"
         [ngModel]="f.organizationId()"
         (ngModelChange)="f.selectedOrganizationId.set($event)"
         [options]="f.organizationOptions()"
@@ -26,7 +26,7 @@
       />
       }
       <fin-select
-        class="hidden w-60 min-[1280px]:block"
+        class="hidden w-60 expandido:block"
         [ngModel]="f.alcanceFiltro()"
         (ngModelChange)="f.filtrarPorAlcance($event)"
         [options]="f.opcionesDeAlcance()"
@@ -64,7 +64,7 @@
     <fin-pager
       [class]="f.cargando() ? 'max-[599.98px]:hidden' : ''"
       [compactoEnMovil]="true"
-      class="shrink-0 border-t border-border px-5 py-3 min-[1280px]:py-1.5 min-[1280px]:[&_button]:min-h-8 min-[1280px]:[&_button]:min-w-8 min-[1280px]:[&_button]:h-8"
+      class="shrink-0 border-t border-border px-5 py-3 expandido:py-1.5 expandido:[&_button]:min-h-8 expandido:[&_button]:min-w-8 expandido:[&_button]:h-8"
       data-slot="paginador-funcionalidades"
       [page]="f.paginaVisible()"
       [size]="f.tamano()"
@@ -73,5 +73,5 @@
       (pageChange)="f.pagina.set($event)"
     />
   </app-admin-panel>
-  <app-admin-alcance-de-bandera class="hidden min-[1280px]:block min-[1280px]:self-start" />
+  <app-admin-alcance-de-bandera class="hidden expandido:block expandido:self-start" />
 </div>

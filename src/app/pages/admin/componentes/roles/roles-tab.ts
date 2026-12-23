@@ -29,7 +29,7 @@ import { RolesFachada } from './roles.fachada';
     RolesTablaComponent,
   ],
   providers: [RolesFachada],
-  host: { class: 'flex min-w-0 flex-col gap-4 min-[1280px]:min-h-0 min-[1280px]:flex-1' },
+  host: { class: 'flex min-w-0 flex-col gap-4 expandido:min-h-0 expandido:flex-1' },
   templateUrl: './roles-tab.html',
 })
 export class RolesTabComponent {

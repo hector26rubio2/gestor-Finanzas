@@ -10,12 +10,12 @@ import { ConfirmarRecurrenteComponent } from '@features/calendar/componentes/obl
   selector: 'app-movimientos-compromisos',
   imports: [CompromisosListaComponent, IconComponent, OverlayComponent, HlmButton, ConfirmarRecurrenteComponent],
   host: {
-    class: 'block min-w-0 min-[1280px]:[&:not([aria-busy])]:min-h-[9.5rem]',
+    class: 'block min-w-0 expandido:[&:not([aria-busy])]:min-h-[9.5rem]',
     '[attr.aria-busy]': 'f.consultandoCompromisos()',
   },
   template: `
     @if (!f.compromisosPendientes().length && f.consultandoCompromisos()) {
-      <div class="h-11 rounded-card bg-muted min-[1280px]:h-[9.5rem]" aria-busy="true"></div>
+      <div class="h-11 rounded-card bg-muted expandido:h-[9.5rem]" aria-busy="true"></div>
     } @else if (f.compromisosPendientes().length) {
       <section class="grid min-w-0" [class]="esTableta() ? 'gap-1' : 'gap-2'" data-slot="movimientos-compromisos">
         @if (f.dispositivo() === 'movil' || esTableta()) {

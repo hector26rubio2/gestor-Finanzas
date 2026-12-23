@@ -1,9 +1,9 @@
 <div
-  class="grid min-w-0 gap-4 min-[1280px]:min-h-0 min-[1280px]:flex-1 min-[1280px]:grid-cols-[minmax(0,1.55fr)_minmax(24rem,1fr)] min-[1280px]:grid-rows-[minmax(0,1fr)]"
+  class="grid min-w-0 gap-4 expandido:min-h-0 expandido:flex-1 expandido:grid-cols-[minmax(0,1.55fr)_minmax(24rem,1fr)] expandido:grid-rows-[minmax(0,1fr)]"
   data-slot="roles-espacio"
 >
   <app-admin-panel
-    class="min-[1280px]:min-h-0 min-[1280px]:[&>header]:shrink-0"
+    class="expandido:min-h-0 expandido:[&>header]:shrink-0"
     [title]="f.i18n.t('admin.roles.title')"
     [subtitle]="f.i18n.t('admin.roles.subtitle')"
   >
@@ -28,7 +28,7 @@
     @if (f.total() > f.pageSize) {
     <fin-pager
       [compactoEnMovil]="true"
-      class="shrink-0 border-t border-border px-5 py-3 min-[1280px]:py-1.5 min-[1280px]:[&_button]:min-h-8 min-[1280px]:[&_button]:min-w-8 min-[1280px]:[&_button]:h-8"
+      class="shrink-0 border-t border-border px-5 py-3 expandido:py-1.5 expandido:[&_button]:min-h-8 expandido:[&_button]:min-w-8 expandido:[&_button]:h-8"
       [page]="f.page()"
       [size]="f.pageSize"
       [total]="f.total()"
@@ -39,7 +39,7 @@
   </app-admin-panel>
   <div class="flex min-h-0 min-w-0 flex-col gap-3">
     @if (!editarEnLinea()) { @if (!catalogoAbierto()) {
-    <app-admin-revision-de-rol class="hidden min-[1280px]:flex min-[1280px]:flex-1" />
+    <app-admin-revision-de-rol class="hidden expandido:flex expandido:flex-1" />
     } @if (f.mostrarCatalogo()) {
     <app-admin-permission-catalog [class]="f.cargando() && !f.filasMovil().length ? 'max-[599.98px]:hidden' : ''" />
     } } @if (f.editing() || f.creating()) {

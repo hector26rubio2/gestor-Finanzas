@@ -105,7 +105,7 @@
       <p class="px-0.5 text-xs text-muted-foreground">{{ f.operationHint() }}</p>
     </div>
     <div
-      class="grid grid-cols-2 gap-4 max-[1279.98px]:grid-cols-1 min-[600px]:max-[1279.98px]:gap-3"
+      class="grid grid-cols-2 gap-4 hoja:grid-cols-1 tableta:gap-3"
       [class]="f.compacto() ? 'rounded-card bg-muted/50 p-3' : ''"
       [class.gap-y-3]="f.model.operationType === 'credit'"
       data-slot="campos-del-movimiento"
@@ -228,7 +228,7 @@
     }
     <footer
       finAcciones
-      class="flex justify-end gap-2.5 border-t border-border pt-[18px] max-[599.98px]:sticky max-[599.98px]:bottom-0 max-[599.98px]:z-10 max-[599.98px]:grid max-[599.98px]:grid-cols-2 max-[599.98px]:bg-card max-[599.98px]:py-3 max-[599.98px]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] min-[600px]:max-[1279.98px]:sticky min-[600px]:max-[1279.98px]:bottom-0 min-[600px]:max-[1279.98px]:z-10 min-[600px]:max-[1279.98px]:bg-card min-[600px]:max-[1279.98px]:pb-3"
+      class="flex justify-end gap-2.5 border-t border-border pt-[18px] max-[599.98px]:sticky max-[599.98px]:bottom-0 max-[599.98px]:z-10 max-[599.98px]:grid max-[599.98px]:grid-cols-2 max-[599.98px]:bg-card max-[599.98px]:py-3 max-[599.98px]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] tableta:sticky tableta:bottom-0 tableta:z-10 tableta:bg-card tableta:pb-3"
     >
       <button
         hlmBtn

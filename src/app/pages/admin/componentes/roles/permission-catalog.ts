@@ -24,12 +24,12 @@ import { PermissionCatalogFachada } from './permission-catalog.fachada';
   ],
   providers: [PermissionCatalogFachada],
   host: {
-    class: 'min-w-0 min-[1280px]:flex min-[1280px]:min-h-0',
-    '[class]': "expandido() ? 'min-[1280px]:flex-1' : 'shrink-0'",
+    class: 'min-w-0 expandido:flex expandido:min-h-0',
+    '[class]': "expandido() ? 'expandido:flex-1' : 'shrink-0'",
   },
   template: `
     <app-admin-panel
-      class="min-w-0 min-[1280px]:min-h-0 min-[1280px]:w-full"
+      class="min-w-0 expandido:min-h-0 expandido:w-full"
       [fullWidthActions]="expandido()"
       [denseHeader]="true"
       [title]="f.i18n.t('admin.permissions.catalog.title')"
@@ -69,7 +69,7 @@ import { PermissionCatalogFachada } from './permission-catalog.fachada';
           <div
             class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 pe-1"
             [class]="
-              tableta() ? null : 'max-h-[min(48vh,26rem)] overflow-y-auto overscroll-contain min-[1280px]:max-h-none'
+              tableta() ? null : 'max-h-[min(48vh,26rem)] overflow-y-auto overscroll-contain expandido:max-h-none'
             "
             data-slot="catalogo-permisos-scroll"
             tabindex="0"

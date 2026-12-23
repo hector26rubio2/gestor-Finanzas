@@ -4,7 +4,7 @@ import { Component, input } from '@angular/core';
   selector: 'app-admin-panel',
   host: {
     class:
-      'flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card min-[600px]:max-[1279.98px]:border-0 min-[600px]:max-[1279.98px]:shadow-card max-[599.98px]:rounded-none max-[599.98px]:border-0 max-[599.98px]:bg-transparent',
+      'flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card tableta:border-0 tableta:shadow-card max-[599.98px]:rounded-none max-[599.98px]:border-0 max-[599.98px]:bg-transparent',
   },
   template: `
     <header

@@ -57,7 +57,7 @@ import { AdminSaveBarComponent } from './componentes/save-bar/admin-save-bar';
       }
     }
     <app-admin-save-bar
-      class="mt-4 min-[1280px]:mt-0"
+      class="mt-4 expandido:mt-0"
       [class]="pantalla.dispositivo() === 'tableta' ? 'mt-0! shrink-0' : ''"
     />
     <fin-confirm-dialog

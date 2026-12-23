@@ -25,7 +25,7 @@ export interface BulkChange {
   host: { class: 'flex min-w-0 flex-col gap-3' },
   template: `
     <div
-      class="@container grid min-w-0 gap-3 min-[600px]:max-[1279.98px]:@min-[34rem]:grid-cols-2 min-[600px]:max-[1279.98px]:@min-[34rem]:gap-x-8"
+      class="@container grid min-w-0 gap-3 tableta:@min-[34rem]:grid-cols-2 tableta:@min-[34rem]:gap-x-8"
       data-slot="grupos-de-permisos"
     >
       @for (group of groups(); track group.name) {

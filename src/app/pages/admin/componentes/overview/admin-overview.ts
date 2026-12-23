@@ -11,7 +11,7 @@ import { AdminFachada } from '../../admin.fachada';
   selector: 'app-admin-overview',
   imports: [AvatarInicialesComponent, ChipEstadoComponent, HlmButton, IconComponent],
   host: {
-    class: 'grid min-w-0 gap-4 min-[1280px]:grid-cols-[minmax(18rem,0.65fr)_minmax(0,1.35fr)] min-[1280px]:items-start',
+    class: 'grid min-w-0 gap-4 expandido:grid-cols-[minmax(18rem,0.65fr)_minmax(0,1.35fr)] expandido:items-start',
   },
   template: `
     @if (!tableta()) {
@@ -69,7 +69,7 @@ import { AdminFachada } from '../../admin.fachada';
       </section>
     } @else {
       <article
-        class="overflow-hidden rounded-card border border-border bg-card min-[600px]:max-[1279.98px]:border-0 min-[600px]:max-[1279.98px]:shadow-card"
+        class="overflow-hidden rounded-card border border-border bg-card tableta:border-0 tableta:shadow-card"
         data-slot="admin-miembros"
       >
         <header class="flex items-center justify-between px-4 pt-3 pb-1">

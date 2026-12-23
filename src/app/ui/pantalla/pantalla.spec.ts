@@ -16,6 +16,7 @@ class PantallaFalsa {
   alto = 1080;
   ancho = 1400;
   apaisado = false;
+  tactil = false;
   oyentes = new Map<string, Set<() => void>>();
   matchMedia = (consulta: string) => {
     const minimo = Number(/min-width:\s*(\d+)px/.exec(consulta)?.[1] ?? 0);
@@ -24,8 +25,10 @@ class PantallaFalsa {
     const altoActual = () => this.alto;
     const anchoActual = () => this.ancho;
     const apaisadoActual = () => this.apaisado;
+    const tactilActual = () => this.tactil;
     return {
       get matches() {
+        if (consulta === '(pointer: coarse)') return tactilActual();
         if (consulta === '(min-aspect-ratio: 2/1)') return anchoActual() >= 2 * altoActual();
         return pideApaisado ? apaisadoActual() : anchoActual() >= minimo;
       },
@@ -72,6 +75,33 @@ describe('Pantalla', () => {
     const falsa = new PantallaFalsa();
     falsa.ancho = ancho;
     expect(crear(falsa).tamano()).toBe(esperado);
+  });
+
+  it.each<[number, TamanoDePantalla, Dispositivo]>([
+    [390, 'compacto', 'movil'],
+    [820, 'medio', 'tableta'],
+    [1279, 'amplio', 'tableta'],
+    [1333, 'amplio', 'tableta'],
+    [1502, 'amplio', 'tableta'],
+    [2560, 'amplio', 'tableta'],
+  ])('a %ipx con puntero táctil el tamaño es %s y el dispositivo %s', (ancho, tamano, dispositivo) => {
+    const falsa = new PantallaFalsa();
+    falsa.ancho = ancho;
+    falsa.tactil = true;
+    const pantalla = crear(falsa);
+    expect(pantalla.tamano()).toBe(tamano);
+    expect(pantalla.dispositivo()).toBe(dispositivo);
+  });
+
+  it('cambia en caliente cuando cambia el puntero principal', () => {
+    const falsa = new PantallaFalsa();
+    const pantalla = crear(falsa);
+    falsa.tactil = true;
+    falsa.mover(1400);
+    expect(pantalla.dispositivo()).toBe('tableta');
+    falsa.tactil = false;
+    falsa.mover(1400);
+    expect(pantalla.dispositivo()).toBe('escritorio');
   });
 
   it('cambia en caliente cuando cambia el ancho', () => {
