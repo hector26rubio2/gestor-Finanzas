@@ -134,7 +134,20 @@ async function revisarEscenario(browser, escenario) {
           url.pathname === destino.pathname &&
           [...destino.searchParams].every(([key, value]) => url.searchParams.get(key) === value),
       );
-      if (ruta === 'admin') await page.locator('[data-page=admin]').waitFor({ state: 'visible' });
+      if (ruta === 'admin') {
+        // La raíz exterior de tableta también marca data-page para el layout.
+        // Esperamos la vista diferida activa, no su contenedor.
+        const vista = page.locator('app-admin > [data-page=admin]');
+        await vista.waitFor({ state: 'visible' });
+        assert.equal(await vista.count(), 1, 'Administración debe tener una sola vista activa');
+        if (escenario.nombre === 'tableta claro') {
+          assert.equal(
+            await page.locator('app-admin[data-page=admin] > app-admin-tableta[data-page=admin]').count(),
+            1,
+          );
+          console.log('PASS tableta: raíz de Administración y vista interna montadas');
+        }
+      }
       await page
         .locator('.workspace-page, .dashboard, .admin-page, fin-sin-seccion, main#contenido-principal')
         .first()
