@@ -82,6 +82,7 @@ export function toMovement(
     ...(source.reversalOf || source.reversedBy ? { anulado: true } : {}),
     ...(source.reversalOf ? { esReverso: true } : {}),
     amount,
+    ...(source.othersShare ? { parteAjena: parseMoney(source.othersShare) } : {}),
     status: 'confirmed',
     person: source.linkNames['counterparty']?.name ?? opciones.persona,
     ownership: source.links['counterparty'] ? 'loaned' : (opciones.propiedad ?? 'own'),

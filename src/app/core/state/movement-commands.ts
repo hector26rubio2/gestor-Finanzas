@@ -228,6 +228,12 @@ export class MovementCommands {
         purchaseApr: cuerpo.purchaseApr ?? null,
         installments: cuerpo.installments ?? null,
         cardBucket: cuerpo.cardBucket ?? null,
+        othersShare: {
+          amount: String(
+            (Number(compartida.total.amount) - Number(compartida.allocation.holderPortion.amount)) * Number(tasa),
+          ),
+          currency: this.store.baseCurrency(),
+        },
       },
       opciones,
     );

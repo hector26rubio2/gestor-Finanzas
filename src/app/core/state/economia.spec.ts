@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clasificar, montoConSigno } from './economia';
+import { clasificar, montoConSigno, montoDeGasto, totalDeGastos } from './economia';
 import type { Movement } from '../modelo/view-model';
 
 function movimiento(parcial: Partial<Movement>): Movement {
@@ -127,5 +127,16 @@ describe('montoConSigno', () => {
     });
     expect(montoConSigno(movimiento({ kind: 'payment', amount: -5 }), formatear).clase).toBe('text-foreground');
     expect(montoConSigno(movimiento({ kind: 'expense', amount: -5 }), formatear).clase).toBe('text-destructive');
+  });
+});
+
+describe('gasto propio de una compra compartida', () => {
+  it('descuenta la parte ajena y el reverso la devuelve', () => {
+    const compra = movimiento({ amount: -2000, effect: 'expense', parteAjena: 1200 });
+    const reverso = movimiento({ amount: 2000, effect: 'expense', parteAjena: 1200, esReverso: true });
+    expect(montoDeGasto(compra)).toBe(800);
+    expect(montoDeGasto(reverso)).toBe(-800);
+    expect(totalDeGastos([compra, reverso])).toBe(0);
+    expect(montoDeGasto(movimiento({ amount: -2000, effect: 'neutral', parteAjena: 1200 }))).toBe(0);
   });
 });
