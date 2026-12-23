@@ -13,6 +13,11 @@ describe('MovementVisibilityBuilder', () => {
     expect(ver('expense', tarjeta).showInstallments).toBe(true);
   });
 
+  it('al editar no se ofrece la recurrencia: se gestiona en Calendario', () => {
+    const edicion = new MovementVisibilityBuilder('expense', ahorros, true, 'normal').withAll().build();
+    expect(edicion.showRecurrence).toBe(false);
+  });
+
   it('préstamo y crédito piden tasa y plazo, con categoría y sin recurrencia', () => {
     for (const [tipo, operacion] of [
       ['expense', 'loan'],

@@ -60,6 +60,18 @@ describe('detalle de cuenta rediseñado', () => {
     document.body.querySelectorAll('.cdk-overlay-container *').forEach((nodo) => nodo.remove());
   });
 
+  it('avisa del saldo que conserva la cuenta antes de desactivarla', async () => {
+    const montado = await abrir('expandido');
+    const fachada = montado.fixture.componentInstance.f;
+    fachada.askDeactivateAccount();
+    expect(fachada.confirmDescription()).toContain('500.000');
+
+    fachada.dismissPending();
+    const vacia = await abrir('expandido', { ...AHORROS, openingBalance: 0 });
+    vacia.fixture.componentInstance.f.askDeactivateAccount();
+    expect(vacia.fixture.componentInstance.f.confirmDescription()).not.toContain('saldo de');
+  });
+
   it('en ultrawide preselecciona cuenta y operación sin registrar el movimiento', async () => {
     const boton = (nombre: string) =>
       [...hoja()!.querySelectorAll<HTMLButtonElement>('footer button')].find((el) => el.textContent?.trim() === nombre);

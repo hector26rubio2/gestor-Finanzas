@@ -9,6 +9,7 @@ export function toViewInvestment(investment: ApiInvestment): ViewData['investmen
   return {
     id: investment.id,
     name: investment.name,
+    ...(investment.isActive === false ? { isActive: false } : {}),
     type: investment.instrumentType,
     cost: parseMoney(investment.costBasis),
     value: parseMoney(investment.marketValue ?? investment.costBasis),

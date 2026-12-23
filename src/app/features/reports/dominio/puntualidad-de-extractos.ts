@@ -92,6 +92,7 @@ export function puntualidadDeExtractos(entrada: EntradaDePuntualidadDeExtractos)
     if (
       !extracto.id ||
       !extracto.cardId ||
+      extracto.cancelledAt ||
       ids.has(extracto.id) ||
       vence === null ||
       extracto.dueDate < start ||

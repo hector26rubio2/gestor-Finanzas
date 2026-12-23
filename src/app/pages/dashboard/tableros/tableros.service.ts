@@ -2,10 +2,14 @@ import { Injectable, computed, effect, inject, signal, untracked, Injector } fro
 import { firstValueFrom } from 'rxjs';
 import { type ApiSavedDashboard, type ApiDashboardMember, DashboardsApi } from '@core/api/dashboards.api';
 import { P } from '@core/modelo/permissions';
+import { I18nService } from '@core/i18n';
+import { buildWidgetCatalog } from '../dominio/dashboard-widget-catalog';
 import { AppStore, CAPABILITIES } from '@core/state/store';
 import { DISENO_VACIO_JSON, DashboardLayoutService } from '@shared/tablero/dashboard-layout.service';
 
 export const TABLERO_PRINCIPAL = 'principal';
+export type ModoDeTablero = 'copiar' | 'vacio' | 'esencial';
+const WIDGETS_ESENCIALES = new Set(['flow', 'categories', 'accounts', 'trend']);
 
 @Injectable({ providedIn: 'root' })
 export class TablerosService {
@@ -17,6 +21,7 @@ export class TablerosService {
   private readonly store = inject(AppStore);
   private readonly capabilities = inject(CAPABILITIES);
   private readonly layout = inject(DashboardLayoutService);
+  private readonly i18n = inject(I18nService);
 
   readonly tableros = signal<readonly ApiSavedDashboard[]>([]);
   readonly listaCargada = signal(false);
@@ -29,6 +34,7 @@ export class TablerosService {
   readonly fijados = computed(() => this.propios().filter((t) => t.isPinned));
   readonly tableroActivo = computed(() => this.tableros().find((t) => t.id === this.activo()) ?? null);
   readonly puedeCrear = computed(() => this.disponible() && this.capabilities.allows(P.dashboard.tableros.crear));
+  readonly puedePreset = computed(() => this.capabilities.allows(P.dashboard.widget.deshabilitar));
   readonly puedeCompartir = computed(
     () => this.disponible() && this.capabilities.allows(P.dashboard.tableros.accesos.editar),
   );
@@ -65,12 +71,25 @@ export class TablerosService {
     );
   }
 
-  async crear(nombre: string, copiarActual: boolean): Promise<void> {
+  async crear(nombre: string, modo: ModoDeTablero): Promise<void> {
+    if (modo === 'esencial' && !this.puedePreset()) return;
+    const copiarActual = modo === 'copiar';
+    const disenoNuevo =
+      modo === 'esencial'
+        ? JSON.stringify({
+            version: 2,
+            widgets: [],
+            kpis: [],
+            hidden: buildWidgetCatalog(this.i18n)
+              .map((w) => w.id)
+              .filter((id) => !WIDGETS_ESENCIALES.has(id)),
+          })
+        : DISENO_VACIO_JSON;
     const origen = this.activo() === TABLERO_PRINCIPAL ? null : this.activo();
     const creado = await firstValueFrom(
       this.api.create({
         name: nombre,
-        layoutJson: copiarActual ? (origen ? null : this.layout.disenoActualJson()) : DISENO_VACIO_JSON,
+        layoutJson: copiarActual ? (origen ? null : this.layout.disenoActualJson()) : disenoNuevo,
         copyFrom: copiarActual ? origen : null,
       }),
     );

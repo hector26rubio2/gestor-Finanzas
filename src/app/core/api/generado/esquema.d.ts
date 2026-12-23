@@ -660,6 +660,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cards/{id}/statements/{statementId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelCardStatementTrace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cards/{id}/statements/{statementId}/payments": {
         parameters: {
             query?: never;
@@ -2915,6 +2931,9 @@ export interface components {
             githubStatus: string;
             githubDetail?: null | string;
         };
+        CancelCardStatementRequest: {
+            reason: string;
+        };
         CancelSettlementRequest: {
             reason: string;
         };
@@ -3016,6 +3035,11 @@ export interface components {
             /** Format: date-time */
             recordedAt: string;
             payments: components["schemas"]["CardStatementPaymentTraceDto"][];
+            /** Format: date-time */
+            cancelledAt?: null | string;
+            /** Format: uuid */
+            cancelledBy?: null | string;
+            cancellationReason?: null | string;
         };
         CardStatusDto: {
             card: components["schemas"]["LinkRefDto"];
@@ -3026,6 +3050,7 @@ export interface components {
             minimumPayment: components["schemas"]["MoneyDto"];
             /** Format: date */
             asOf: string;
+            creditBalance?: null | components["schemas"]["MoneyDto"];
         };
         CardTermsDto: {
             purchaseApr: components["schemas"]["PercentageDto"];
@@ -5881,6 +5906,33 @@ export interface operations {
             };
         };
     };
+    CancelCardStatementTrace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                statementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelCardStatementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardStatementTraceDto"];
+                };
+            };
+        };
+    };
     ApplyPaymentToCardStatement: {
         parameters: {
             query?: never;
@@ -7568,7 +7620,9 @@ export interface operations {
     };
     DeleteDashboard: {
         parameters: {
-            query?: never;
+            query?: {
+                pendingActions?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -7577,6 +7631,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -7782,7 +7845,9 @@ export interface operations {
     };
     DeleteDebtPlan: {
         parameters: {
-            query?: never;
+            query?: {
+                pendingActions?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -7791,6 +7856,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -7996,7 +8070,9 @@ export interface operations {
     };
     DeletePurchasePlan: {
         parameters: {
-            query?: never;
+            query?: {
+                pendingActions?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -8005,6 +8081,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -8210,7 +8295,9 @@ export interface operations {
     };
     DeleteVacationPlan: {
         parameters: {
-            query?: never;
+            query?: {
+                pendingActions?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -8219,6 +8306,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -8424,7 +8520,9 @@ export interface operations {
     };
     DeleteInvestmentPlan: {
         parameters: {
-            query?: never;
+            query?: {
+                pendingActions?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -8433,6 +8531,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -8638,7 +8745,9 @@ export interface operations {
     };
     DeleteSavedReport: {
         parameters: {
-            query?: never;
+            query?: {
+                pendingActions?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -8647,6 +8756,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Not Found */
             404: {
                 headers: {

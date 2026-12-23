@@ -82,8 +82,13 @@ export class InvestmentOperationComponent {
       label: this.i18n.t(`form.investment.operation.type.${clave}`),
     })),
   );
+  readonly requiereCuenta = computed(() =>
+    [INVESTMENT_OPERATION.contribution, INVESTMENT_OPERATION.withdrawal].some((t) => t === Number(this.modelo().type)),
+  );
   readonly accountOptions = computed<readonly UiOption[]>(() => [
-    { value: '', label: this.i18n.t('form.investment.operation.account.none') },
+    ...(this.requiereCuenta()
+      ? [{ value: '', label: this.i18n.t('form.actions.select'), disabled: true }]
+      : [{ value: '', label: this.i18n.t('form.investment.operation.account.none') }]),
     ...this.store
       .data()
       .accounts.filter((account) => account.type !== 'credit' && account.currency === this.currency())
@@ -109,6 +114,8 @@ export class InvestmentOperationComponent {
       this.error.set('');
       if (!this.capabilities.allows(P.patrimonio.inversiones.editar))
         throw new Error(this.i18n.t('form.investment.operation.error.forbidden'));
+      if (this.requiereCuenta() && !datos.account)
+        throw new Error(this.i18n.t('form.investment.operation.error.accountRequired'));
       const plan = this.store.form()?.ejecucionPlan;
       if (
         plan &&

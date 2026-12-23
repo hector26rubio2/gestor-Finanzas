@@ -26,6 +26,7 @@
   [puedeEditar]="f.can(f.P.patrimonio.inversiones.editar)"
   [puedeReversar]="f.puedeReversarInversion()"
   (editar)="f.editSelectedInvestment()"
+  (archivar)="f.pedirEstadoInversion()"
   (reversarOperacion)="f.askReverseInvestmentOperation($event)"
   (anularValorizacion)="f.askVoidInvestmentValuation($event)"
 />

@@ -379,7 +379,7 @@ export class FinanceApiClient {
   deleteRecurrence(id: string) {
     return this.recurrencesApi.deleteRecurrence(id);
   }
-  createRecurrence(request: unknown) {
+  createRecurrence(request: Parameters<RecurrencesApi['createRecurrence']>[0]) {
     return this.recurrencesApi.createRecurrence(request);
   }
   projectedCalendar(from: string, to: string) {

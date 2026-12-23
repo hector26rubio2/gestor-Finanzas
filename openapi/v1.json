@@ -1533,6 +1533,54 @@
         }
       }
     },
+    "/api/v1/cards/{id}/statements/{statementId}/cancel": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "CancelCardStatementTrace",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "statementId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelCardStatementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardStatementTraceDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/cards/{id}/statements/{statementId}/payments": {
       "post": {
         "tags": ["Finanzas v1"],
@@ -3682,9 +3730,26 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "pendingActions",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -3942,9 +4007,26 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "pendingActions",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -4202,9 +4284,26 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "pendingActions",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -4462,9 +4561,26 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "pendingActions",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -4722,9 +4838,26 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "pendingActions",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -4982,9 +5115,26 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "pendingActions",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -8995,6 +9145,15 @@
           }
         }
       },
+      "CancelCardStatementRequest": {
+        "required": ["reason"],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "CancelSettlementRequest": {
         "required": ["reason"],
         "type": "object",
@@ -9299,6 +9458,17 @@
             "items": {
               "$ref": "#/components/schemas/CardStatementPaymentTraceDto"
             }
+          },
+          "cancelledAt": {
+            "type": ["null", "string"],
+            "format": "date-time"
+          },
+          "cancelledBy": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "cancellationReason": {
+            "type": ["null", "string"]
           }
         }
       },
@@ -9327,6 +9497,16 @@
           "asOf": {
             "type": "string",
             "format": "date"
+          },
+          "creditBalance": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
           }
         }
       },

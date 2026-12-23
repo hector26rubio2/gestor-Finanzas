@@ -68,7 +68,7 @@
     }
     <fin-field
       data-tour="form-operacion-cuenta"
-      [label]="i18n.t('form.investment.operation.field.account')"
+      [label]="i18n.t('form.investment.operation.field.account') + (requiereCuenta() ? ' *' : '')"
       [error]="mensaje(formulario.account)"
     >
       <fin-select

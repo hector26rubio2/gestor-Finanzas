@@ -130,6 +130,56 @@ describe('MovementCommands.asentar — alta de movimientos', () => {
     expect(store.data().movements).toHaveLength(2);
   });
 
+  const gastoRecurrente = {
+    tipo: 'gasto',
+    fecha: '2026-10-01',
+    descripcion: 'Arriendo',
+    cuentaId: 'cuenta-2',
+    monto: 45900,
+    categoria: 'Mercado',
+    recurrente: true,
+    frecuencia: 'monthly',
+  } as const;
+
+  it('gasto recurrente: crea la recurrencia y enlaza el movimiento con ella', async () => {
+    const transport = new TransportFalso()
+      .responder('POST /api/v1/recurrences', { body: { id: 'rec-1' } })
+      .responder('POST /api/v1/movements', {
+        body: apiMovement({ id: 'mov-rec', links: { account: 'cuenta-2', recurrence: 'rec-1' } }),
+      });
+    const { store, component, cambios } = pruebaRender(ComponenteVacio, {
+      session: sesionDe().conTodosLosPermisos(),
+      data: datosDe(),
+      transport,
+    });
+    cambios();
+
+    await component.comandos.asentar(gastoRecurrente);
+
+    expect(transport.peticiones.map((p) => `${p.method} ${p.path}`)).toEqual([
+      'POST /api/v1/recurrences',
+      'POST /api/v1/movements',
+    ]);
+    expect(transport.peticiones[1].body).toMatchObject({ links: { account: 'cuenta-2', recurrence: 'rec-1' } });
+    expect(store.data().movements[0]).toMatchObject({ id: 'mov-rec', recurring: true });
+  });
+
+  it('gasto recurrente: si el movimiento falla, retira la recurrencia recién creada', async () => {
+    const transport = new TransportFalso()
+      .responder('POST /api/v1/recurrences', { body: { id: 'rec-1' } })
+      .responder('DELETE /api/v1/recurrences/rec-1', {});
+    const { component, cambios } = pruebaRender(ComponenteVacio, {
+      session: sesionDe().conTodosLosPermisos(),
+      data: datosDe(),
+      transport,
+    });
+    cambios();
+
+    await expect(component.comandos.asentar(gastoRecurrente)).rejects.toBeDefined();
+
+    expect(transport.peticiones.map((p) => p.method)).toEqual(['POST', 'POST', 'DELETE']);
+  });
+
   it('compra con tarjeta: kind 20 con enlace card, cuotas y APR que devuelve el servidor', async () => {
     const transport = new TransportFalso().responder('POST /api/v1/movements', {
       body: apiMovement({

@@ -181,7 +181,11 @@
           {{ t('dueDate') }}: <time [attr.datetime]="corte.dueDate">{{ corte.dueDate }}</time>
         </p>
       </header>
-      @if (!editando()) {
+      @if (corte.cancelledAt && !editando()) {
+      <p class="text-xs font-medium text-destructive" data-slot="extracto-anulado">
+        {{ t('cancelled') }}: {{ corte.cancellationReason }}
+      </p>
+      } @if (!editando()) {
       <dl class="grid min-w-0 grid-cols-2 gap-2 rounded-md bg-muted/45 p-2 text-xs @min-[27rem]:grid-cols-3">
         <div>
           <dt class="text-muted-foreground">{{ t('closingBalance') }}</dt>
@@ -236,8 +240,9 @@
         </li>
         }
       </ul>
-      } } @if (puedeAplicar() && !editando() && extractoPorCubrir(corte)) {
-      <div>
+      } } @if (!editando() && ((puedeAplicar() && extractoPorCubrir(corte)) || puedeAnular(corte))) {
+      <div class="flex flex-wrap gap-2">
+        @if (puedeAplicar() && extractoPorCubrir(corte)) {
         <button
           hlmBtn
           variant="outline"
@@ -248,6 +253,20 @@
         >
           {{ t('link') }}
         </button>
+        } @if (puedeAnular(corte)) {
+        <button
+          hlmBtn
+          variant="ghost"
+          size="sm"
+          type="button"
+          class="text-destructive"
+          data-slot="anular-extracto"
+          [disabled]="guardando()"
+          (click)="anulando.set(corte)"
+        >
+          {{ t('cancelStatement') }}
+        </button>
+        }
       </div>
       } @if (puedeAplicar() && objetivoId() === corte.id) {
       <form
@@ -353,4 +372,26 @@
   </div>
   }
 </details>
+<fin-confirm-dialog
+  [open]="anulando() !== null"
+  [title]="t('cancelTitle')"
+  [description]="t('cancelDetail')"
+  [confirmLabel]="t('cancelStatement')"
+  [cancelLabel]="t('cancel')"
+  (confirmed)="confirmarAnulacion()"
+  (dismissed)="anulando.set(null)"
+>
+  <label class="grid gap-1 text-sm text-foreground">
+    {{ t('cancelReason') }}
+    <input
+      hlmInput
+      type="text"
+      name="motivo-de-anulacion"
+      maxlength="500"
+      required
+      [ngModel]="motivoDeAnulacion()"
+      (ngModelChange)="motivoDeAnulacion.set($event)"
+    />
+  </label>
+</fin-confirm-dialog>
 }

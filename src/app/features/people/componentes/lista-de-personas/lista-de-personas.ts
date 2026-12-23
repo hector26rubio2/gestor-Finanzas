@@ -63,7 +63,13 @@ import { PeopleFachada } from '../../people.fachada';
                       ' · ' +
                       fachada.subtituloVisual(persona)
                   }}</small>
-                  @if (fachada.conEstado(persona.id) && fachada.estadoVisual(persona.id).tono !== 'aviso') {
+                  @if (fachada.ultimoMovimientoDe(persona.id) !== '—') {
+                    <small class="text-xs text-muted-foreground tabular-nums"
+                      >{{ fachada.i18n.t('people.column.lastMovement') }}:
+                      {{ fachada.ultimoMovimientoDe(persona.id) }}</small
+                    >
+                  }
+                  @if (fachada.conEstado(persona.id)) {
                     <fin-chip-estado class="max-w-full" [tono]="fachada.estadoVisual(persona.id).tono">{{
                       fachada.estadoVisual(persona.id).texto
                     }}</fin-chip-estado>
@@ -75,6 +81,14 @@ import { PeopleFachada } from '../../people.fachada';
                   <strong [class.text-muted-foreground]="fachada.sinSaldo(persona)">{{
                     fachada.importeVisual(persona)
                   }}</strong>
+                  @if (persona.owed > 0 && persona.owing > 0) {
+                    <small class="text-xs text-muted-foreground"
+                      >{{ fachada.i18n.t('people.column.owed') }} {{ fachada.dinero(persona.owed) }}</small
+                    >
+                    <small class="text-xs text-muted-foreground"
+                      >{{ fachada.i18n.t('people.column.owing') }} {{ fachada.dinero(persona.owing) }}</small
+                    >
+                  }
                   @for (otro of fachada.otrosSaldosVisuales(persona); track otro) {
                     <small class="text-xs text-muted-foreground [overflow-wrap:anywhere]">{{ otro }}</small>
                   }

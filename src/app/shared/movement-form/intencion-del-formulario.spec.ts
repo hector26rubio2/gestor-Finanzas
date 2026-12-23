@@ -91,6 +91,14 @@ describe('intencionDelFormulario', () => {
     });
   });
 
+  it('la frecuencia elegida viaja en la intención solo si el gasto es recurrente', () => {
+    expect(intencionDelFormulario(modelo({ recurring: 'true', recurrence: 'weekly' }), contexto())).toMatchObject({
+      recurrente: true,
+      frecuencia: 'weekly',
+    });
+    expect(intencionDelFormulario(modelo({ recurrence: 'weekly' }), contexto())).not.toHaveProperty('frecuencia');
+  });
+
   it('la hora del formulario viaja en la intención y vacía no se manda', () => {
     expect(intencionDelFormulario(modelo({ time: '14:30' }), contexto())).toMatchObject({ hora: '14:30' });
     expect(intencionDelFormulario(modelo({ time: '' }), contexto())).not.toHaveProperty('hora', '');

@@ -29,6 +29,7 @@ const FAMILIAS_DE_WIDGETS_HEREDADOS = new Map<string, GrupoVisual>([
   ['gauge', 'indicadores'],
   ['histogram', 'distribucion'],
   ['indicator', 'indicadores'],
+  ['card', 'indicadores'],
   ['colorScale', 'indicadores'],
   ['statusBars', 'barras'],
 ]);

@@ -14,7 +14,7 @@ test('abono de obligación USD conserva moneda nativa y convierte a base con tas
   const api = await apiComo('superadmin');
   const persona = 'Entidad extranjera ' + identificadorDeCorrida;
   const concepto = 'Préstamo USD ' + identificadorDeCorrida;
-  const motivo = 'Abono USD ' + identificadorDeCorrida;
+  const motivo = 'Pago de obligación en dólares ' + identificadorDeCorrida;
   const fecha = hoy();
   const creada = await api.exigir<{ id: string }>('POST', '/api/v1/people', { displayName: persona });
   const prestamo = await api.exigir<{ obligation: { id: string } }>('POST', '/api/v1/loans', {

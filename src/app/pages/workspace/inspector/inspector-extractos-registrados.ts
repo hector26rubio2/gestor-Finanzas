@@ -30,6 +30,7 @@ import { AppStore, CAPABILITIES, type Account } from '@core/state';
 import { decimalsFor, parseMoney } from '@core/utils/money';
 import { CashFlow, MovementKind } from '@core/utils/movement-kinds';
 import { recorrerMovimientos } from '@shared/movements/recorrer-movimientos';
+import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { UiSelectComponent, type UiOption } from '@ui/select';
 import { Subject, firstValueFrom } from 'rxjs';
 
@@ -57,7 +58,7 @@ type Carga<T> = {
 
 @Component({
   selector: 'app-inspector-extractos-registrados',
-  imports: [FormsModule, HlmButton, HlmInput, UiSelectComponent],
+  imports: [ConfirmDialogComponent, FormsModule, HlmButton, HlmInput, UiSelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inspector-extractos-registrados.html',
   styles: `
@@ -464,6 +465,42 @@ export class InspectorExtractosRegistradosComponent {
     }
   }
 
+  protected readonly anulando = linkedSignal({
+    source: this.clave,
+    computation: (): ApiCardStatementTrace | null => null,
+  });
+  protected readonly motivoDeAnulacion = linkedSignal({ source: this.anulando, computation: () => '' });
+
+  protected puedeAnular(corte: ApiCardStatementTrace): boolean {
+    return this.puedeRegistrar() && !corte.cancelledAt && corte.payments.every((pago) => !!pago.reversalMovementId);
+  }
+
+  protected async confirmarAnulacion(): Promise<void> {
+    const clave = this.clave();
+    const corte = this.anulando();
+    const motivo = this.motivoDeAnulacion().trim();
+    this.anulando.set(null);
+    if (!clave || !corte || this.guardando() || !this.puedeAnular(corte)) return;
+    if (!motivo) {
+      this.mensaje.set('cancelReasonRequired');
+      return;
+    }
+    this.guardando.set(true);
+    this.mensaje.set(null);
+    try {
+      await firstValueFrom(this.traza.cancelCardStatement(this.tarjeta().id, corte.id, motivo));
+      if (this.vigente(clave)) {
+        this.mensaje.set('statementCancelled');
+        this.enfocarAlMostrar(() => this.estadoMensaje()?.nativeElement);
+        this.reintentar();
+      }
+    } catch {
+      if (this.vigente(clave)) this.mensaje.set('saveError');
+    } finally {
+      if (!this.destruccion.destroyed) this.guardando.set(false);
+    }
+  }
+
   protected async abrirEvidencia(id: string): Promise<void> {
     const clave = this.clave();
     if (
@@ -488,7 +525,7 @@ export class InspectorExtractosRegistradosComponent {
   }
 
   protected extractoPorCubrir(corte: ApiCardStatementTrace): boolean {
-    return parseMoney(corte.uncovered) > 0;
+    return !corte.cancelledAt && parseMoney(corte.uncovered) > 0;
   }
 
   protected dinero(m: ApiMoney): string {

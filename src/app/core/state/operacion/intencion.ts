@@ -18,6 +18,7 @@ interface DatosDeCompra extends DatosBase {
   readonly monto: number;
   readonly categoria: string;
   readonly recurrente: boolean;
+  readonly frecuencia?: string;
   readonly cuotas?: number;
   readonly tasaDeCuota?: number;
   readonly balde?: number;

@@ -104,6 +104,51 @@ describe('Extractos registrados del Inspector', () => {
     expect(transport.peticiones.map((x) => x.method + ' ' + x.path)).toEqual(['GET ' + RUTA]);
   });
 
+  it('anula un extracto con motivo y lo muestra como anulado sin más acciones', async () => {
+    let anulado = false;
+    const transporte = new TransportFalso()
+      .responder('GET ' + RUTA, () => ({
+        body: [anulado ? { ...CORTE, cancelledAt: '2026-02-04T10:00:00Z', cancellationReason: 'Fecha errada' } : CORTE],
+      }))
+      .responder('POST ' + RUTA + '/' + CORTE.id + '/cancel', () => {
+        anulado = true;
+        return { body: CORTE };
+      });
+    const vista = montar(transporte, [P.cuentas.extracto.ver, P.cuentas.tarjetas.editar]);
+    await vista.activar();
+
+    vista.boton('Anular extracto').click();
+    await vista.actualiza();
+    const motivo = document.querySelector<HTMLInputElement>('input[name="motivo-de-anulacion"]')!;
+    motivo.value = 'Fecha errada';
+    motivo.dispatchEvent(new Event('input', { bubbles: true }));
+    await vista.actualiza();
+    [...document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')]
+      .find((x) => x.textContent?.trim() === 'Anular extracto')!
+      .click();
+    await vista.actualiza();
+    await vista.actualiza();
+
+    expect(transporte.peticiones.find((x) => x.method === 'POST')?.body).toEqual({ reason: 'Fecha errada' });
+    expect(vista.el.querySelector('[data-slot="extracto-anulado"]')?.textContent).toContain('Fecha errada');
+    expect(vista.boton('Anular extracto')).toBeUndefined();
+  });
+
+  it('no ofrece anular un extracto con abonos vigentes', async () => {
+    const pago = {
+      id: 'v1',
+      paymentMovementId: 'm1',
+      amountApplied: M('1000'),
+      paymentDate: '2026-02-03',
+      effectiveDate: '2026-02-03',
+      linkedAt: '2026-02-03T10:00:00Z',
+    };
+    const transporte = new TransportFalso().responder('GET ' + RUTA, { body: [{ ...CORTE, payments: [pago] }] });
+    const vista = montar(transporte, [P.cuentas.extracto.ver, P.cuentas.tarjetas.editar]);
+    await vista.activar();
+    expect(vista.boton('Anular extracto')).toBeUndefined();
+  });
+
   it('limita la edición al formulario activo y vuelve a la lectura al cancelar', async () => {
     const otro = { ...CORTE, id: 'otro-corte' };
     const transporte = new TransportFalso().responder('GET ' + RUTA, { body: [CORTE, otro] });

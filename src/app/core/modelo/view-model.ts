@@ -93,6 +93,7 @@ export interface Person {
 }
 export interface Investment {
   id: string;
+  isActive?: boolean;
   name: string;
   type: string;
   value: number;

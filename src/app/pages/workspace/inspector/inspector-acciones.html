@@ -91,7 +91,8 @@
   >
     {{ f.i18n.t('workspace.actions.receiveLoan') }}
   </button>
-  } @if (f.tipo() === 'investment' && f.can(f.P.patrimonio.inversiones.editar)) {
+  } @if (f.tipo() === 'investment' && f.can(f.P.patrimonio.inversiones.editar)) { @if (f.selectedInvestment()?.isActive
+  !== false) {
   <button
     data-tour="detalle-operacion"
     hlmBtn
@@ -113,7 +114,20 @@
     {{ f.i18n.t(f.inversionEnMovil() ? 'workspace.actions.registerValuationShort' :
     'workspace.actions.registerValuation') }}
   </button>
-  @if (!f.inversionEnMovil()) {
+  } @if (!f.inversionEnMovil() || f.selectedInvestment()?.isActive === false) {
+  <button
+    hlmBtn
+    type="button"
+    variant="outline"
+    class="min-h-11 flex-1 basis-[9rem]"
+    data-slot="cambiar-estado-inversion"
+    [disabled]="f.cambiandoEstadoInversion()"
+    (click)="f.pedirEstadoInversion()"
+  >
+    {{ f.i18n.t(f.selectedInvestment()?.isActive === false ? 'portfolio.archive.reactivate' :
+    'portfolio.archive.action') }}
+  </button>
+  } @if (!f.inversionEnMovil()) {
   <button hlmBtn variant="outline" class="min-h-11 flex-1 basis-[9rem]" (click)="f.editSelectedInvestment()">
     <fin-icon name="edit" /> {{ f.i18n.t('workspace.actions.edit') }}
   </button>

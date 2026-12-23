@@ -22,6 +22,7 @@ import { puedeReversar, solicitudDeReverso } from './operacion/reverso';
 import { LOAN_PRODUCT, ObligationsApi, type LoanProductKey } from '@core/api/obligations.api';
 import type { ApiMovement, CreateMovementBody } from '@core/api/ledger.api';
 import type { ApiSharedPurchase } from '@core/api/purchases.api';
+import type { CreateRecurrenceBody } from '@core/api/recurrences.api';
 import { MovementKind } from '@core/utils/movement-kinds';
 
 const CATEGORIA_DE_OPERACION = 'Transferencias';
@@ -246,11 +247,27 @@ export class MovementCommands {
     }));
   }
 
+  private async crearConRecurrencia(
+    cuerpo: CreateMovementBody,
+    recurrencia: CreateRecurrenceBody,
+  ): Promise<ApiMovement> {
+    const client = this.client();
+    const { id } = await firstValueFrom(client.createRecurrence(recurrencia));
+    try {
+      return await firstValueFrom(client.createMovement({ ...cuerpo, links: { ...cuerpo.links, recurrence: id } }));
+    } catch (error) {
+      await firstValueFrom(client.deleteRecurrence(id)).catch(() => undefined);
+      throw error;
+    }
+  }
+
   private async ejecutar(solicitud: SolicitudDeOperacion): Promise<string | void> {
     const client = this.client();
     switch (solicitud.via) {
       case 'movimiento': {
-        const creado = await firstValueFrom(client.createMovement(solicitud.cuerpo));
+        const creado = solicitud.recurrencia
+          ? await this.crearConRecurrencia(solicitud.cuerpo, solicitud.recurrencia)
+          : await firstValueFrom(client.createMovement(solicitud.cuerpo));
         this.agregar([this.aMovimiento(creado, solicitud.presentacion)]);
         return creado.id;
       }

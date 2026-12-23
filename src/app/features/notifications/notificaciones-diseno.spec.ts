@@ -6,7 +6,7 @@ const leer = (ruta: string) =>
   readFileSync(join(process.cwd(), 'src', 'app', 'features', 'notifications', ruta), 'utf8');
 
 describe('diseño de notificaciones', () => {
-  const lista = leer('componentes/notificaciones-lista/notificaciones-lista.html');
+  const lista = leer('componentes/notificaciones-lista-agrupada/notificaciones-lista-agrupada.ts');
 
   it('las filas sin leer no llevan fondo teñido y marcan con un punto dentro de la fila', () => {
     expect(lista).not.toContain('bg-primary/5');
@@ -19,8 +19,8 @@ describe('diseño de notificaciones', () => {
     expect(lista).not.toContain('rounded-2xl');
   });
 
-  it('el botón de marcar leído mide 44 px en móvil', () => {
-    expect(lista).toContain('size-11');
+  it('la fila que abre y marca el aviso mide al menos 44 px', () => {
+    expect(lista).toContain('min-h-14');
   });
 
   it('el detalle no usa rounded-2xl', () => {

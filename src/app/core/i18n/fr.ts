@@ -312,6 +312,8 @@ export default {
   'form.movement.error.creditPurchaseForbidden': "Votre accès ne permet pas d'enregistrer des achats à crédit.",
   'form.movement.error.transferCreditForbidden':
     "Les virements ne sont possibles qu'entre comptes espèces ou épargne. Utilisez une avance ou un achat pour une carte.",
+  'form.movement.error.recurrenceUnavailable':
+    'Une dépense récurrente nécessite une fréquence, doit être uniquement la vôtre et être dans la devise de base.',
   'form.movement.error.incomeCreditForbidden':
     'Un revenu ne peut pas être enregistré directement sur une carte de crédit.',
   'form.movement.error.advanceAccountInvalid':
@@ -563,6 +565,8 @@ export default {
   'workspace.confirm.deactivateAccount.title': 'Désactiver ce compte ?',
   'workspace.confirm.deactivateAccount.description':
     'Le compte ne sera plus affiché et ne pourra plus servir à de nouvelles opérations.',
+  'workspace.confirm.deactivateAccount.withBalance':
+    'Ce compte conserve un solde de {saldo}. Une fois désactivé, il ne sera plus affiché ni utilisable pour de nouveaux mouvements.',
   'workspace.confirm.deactivateAccount.action': 'Désactiver le compte',
   'workspace.confirm.deactivateCard.title': 'Désactiver cette carte ?',
   'workspace.confirm.deactivateCard.description':
@@ -2047,6 +2051,14 @@ export default {
   'portfolio.instrumentGroup.stock': 'Actions',
   'portfolio.instrumentGroup.crypto': 'Cryptoactifs',
   'portfolio.chart.total': 'valeur totale',
+  'portfolio.archive.action': 'Archiver le placement',
+  'portfolio.archive.reactivate': 'Réactiver le placement',
+  'portfolio.archive.confirm':
+    'Archiver ce placement ? Son historique est conservé et il ne doit rester aucune unité, aucun coût ni valeur.',
+  'portfolio.archive.confirmReactivate': 'Réactiver ce placement ?',
+  'portfolio.archive.error': 'Impossible de modifier le statut du placement.',
+  'portfolio.archive.archived': 'Archivé',
+  'portfolio.costZero': 'Coût nul ; rendement en pourcentage indisponible.',
   'portfolio.chart.empty': 'Aucun investissement valorisé pour l’instant.',
   'people.overview.title': 'Aperçu des personnes',
   'people.chart.balances': 'Qui vous doit et à qui vous devez',
@@ -2555,6 +2567,7 @@ export default {
   'planning.sim.remove': 'Retirer',
   'planning.sim.reset': 'Réinitialiser le scénario',
   'planning.sim.cashflow': 'Votre flux mensuel',
+  'planning.sim.cashflowHintOne': 'Moyenne de 1 mois clos ; modifiez pour simuler.',
   'planning.sim.cashflowHint': 'Moyenne de {n} mois clos ; modifiez pour simuler.',
   'planning.sim.income': 'Revenu',
   'planning.sim.expense': 'Dépense',
@@ -2720,6 +2733,7 @@ export default {
   'workspace.statement.cutoffOn': 'Relevé le {date}',
   'workspace.statement.estimateDiffers':
     'Le résumé utilise le minimum calculé par le serveur. Le détail est une estimation qui peut différer.',
+  'workspace.statement.creditBalance': 'Solde créditeur',
   'workspace.statement.minimumPayment': 'Paiement minimum',
   'workspace.cardPayment.sourceAccount': 'Payer depuis',
   'workspace.cardPayment.priorityNote':
@@ -2744,6 +2758,9 @@ export default {
     'Les destinataires le voient en lecture seule, avec les données que leurs droits permettent.',
   'dashboard.boards.noMembers': 'Aucune autre personne active dans votre organisation.',
   'dashboard.boards.name': 'Nom du tableau',
+  'dashboard.boards.startLayout': 'Disposition initiale',
+  'dashboard.boards.essentialLayout': 'Quatre graphiques essentiels (selon les autorisations)',
+  'dashboard.boards.emptyLayout': 'Tableau vide',
   'dashboard.boards.copyCurrent': 'Partir de la disposition actuelle',
   'dashboard.boards.cancel': 'Annuler',
   'dashboard.boards.save': 'Enregistrer',
@@ -2758,6 +2775,7 @@ export default {
   'savedViews.rename': 'Renommer',
   'savedViews.share': 'Partager',
   'savedViews.delete': 'Supprimer',
+  'savedViews.deletePending': 'Supprimer aussi les actions en attente de ce plan',
   'savedViews.deleteTitle': 'Supprimer cette vue ?',
   'savedViews.deleteDetail': '« {name} » est supprimé pour tous. Vos données ne changent pas.',
   'savedViews.shareHint': 'Les destinataires la voient en lecture seule, avec les données autorisées.',
@@ -3292,6 +3310,7 @@ export default {
   'people.payment.sinPlazo': 'Sans échéances convenues',
   'people.payment.sinDeudas': 'Aucune dette ouverte',
   'people.payment.paid': 'Payée',
+  'people.payment.reversed': 'Annulée',
   'people.table.title': 'Personnes et dettes',
   'people.table.hint':
     'Une ligne par personne. Ouvrez-la pour voir chaque dette avec son échéance, laquelle est en cours et ce qui reste.',
@@ -4793,6 +4812,14 @@ export default {
   'accounts.statementTrace.minimum': 'Paiement minimum',
   'accounts.statementTrace.amountHint': 'Saisissez les montants sans séparateur de milliers.',
   'accounts.statementTrace.save': 'Enregistrer le relevé',
+  'accounts.statementTrace.cancelStatement': 'Annuler le relevé',
+  'accounts.statementTrace.cancelTitle': 'Annuler ce relevé ?',
+  'accounts.statementTrace.cancelDetail':
+    'Il restera dans l’historique comme annulé. Vous pourrez l’enregistrer à nouveau avec les bonnes données.',
+  'accounts.statementTrace.cancelReason': 'Motif',
+  'accounts.statementTrace.cancelReasonRequired': 'Indiquez le motif de l’annulation.',
+  'accounts.statementTrace.cancelled': 'Annulé',
+  'accounts.statementTrace.statementCancelled': 'Relevé annulé.',
   'accounts.statementTrace.cancel': 'Annuler',
   'accounts.statementTrace.applied': 'Paiements imputés',
   'accounts.statementTrace.uncovered': 'Reste à couvrir',

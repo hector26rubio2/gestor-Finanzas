@@ -115,18 +115,59 @@
     />
   </label>
   @if (abierto === 'nuevo') {
-  <label class="flex items-center gap-2 text-xs">
-    <hlm-checkbox [checked]="copiarActual()" (checkedChange)="copiarActual.set($event)" />
-    {{ i18n.t('dashboard.boards.copyCurrent') }}
-  </label>
+  <fieldset class="grid gap-1">
+    <legend class="text-xs text-muted-foreground">{{ i18n.t('dashboard.boards.startLayout') }}</legend>
+    <label class="flex min-h-11 items-center gap-2 text-sm">
+      <input
+        type="radio"
+        name="modo"
+        class="size-5 accent-primary"
+        [checked]="modo() === 'copiar'"
+        (change)="modo.set('copiar')"
+      />
+      {{ i18n.t('dashboard.boards.copyCurrent') }}
+    </label>
+    @if (tableros.puedePreset()) {
+    <label class="flex min-h-11 items-center gap-2 text-sm">
+      <input
+        type="radio"
+        name="modo"
+        class="size-5 accent-primary"
+        [checked]="modo() === 'esencial'"
+        (change)="modo.set('esencial')"
+      />
+      {{ i18n.t('dashboard.boards.essentialLayout') }}
+    </label>
+    }
+    <label class="flex min-h-11 items-center gap-2 text-sm">
+      <input
+        type="radio"
+        name="modo"
+        class="size-5 accent-primary"
+        [checked]="modo() === 'vacio'"
+        (change)="modo.set('vacio')"
+      />
+      {{ i18n.t('dashboard.boards.emptyLayout') }}
+    </label>
+  </fieldset>
   } } @if (error()) {
   <p class="text-xs text-destructive" role="alert">{{ error() }}</p>
   }
-  <div class="flex justify-end gap-2">
-    <button data-tour="tablero-cancelar" hlmBtn variant="ghost" size="sm" type="button" (click)="panel.set(null)">
+  <div class="flex flex-wrap justify-end gap-2">
+    <button
+      data-tour="tablero-cancelar"
+      hlmBtn
+      variant="ghost"
+      size="sm"
+      class="min-h-11"
+      type="button"
+      (click)="panel.set(null)"
+    >
       {{ i18n.t('dashboard.boards.cancel') }}
     </button>
-    <button data-tour="tablero-guardar" hlmBtn size="sm" type="submit">{{ i18n.t('dashboard.boards.save') }}</button>
+    <button data-tour="tablero-guardar" hlmBtn size="sm" class="min-h-11" type="submit">
+      {{ i18n.t('dashboard.boards.save') }}
+    </button>
   </div>
 </form>
 } @else if (error()) {

@@ -2,7 +2,7 @@ import type { ApiObligation } from '@core/api/obligations.api';
 import { addMonthsToIso } from '@core/utils/dates';
 import { parseMoney } from '@core/utils/money';
 import { cuotaFija, enFraccion } from '@core/utils/tasas';
-import { OBLIGACION_SALDADA, abonosDeObligacion, capitalDeObligacion, cuotaDeObligacion } from './cuota-de-obligacion';
+import { abonosDeObligacion, capitalDeObligacion, cuotaDeObligacion, obligacionSaldada } from './cuota-de-obligacion';
 
 export interface CuotaEnMora {
   readonly numero: number;
@@ -24,7 +24,7 @@ export function moraDePrestamo(deuda: ApiObligation, hasta: string): readonly Cu
   const meses = condiciones?.termMonths;
   const moratoria = condiciones?.lateMonthlyRate ?? condiciones?.lateMonthlyRateOverride ?? ordinaria;
   if (
-    deuda.status === OBLIGACION_SALDADA ||
+    obligacionSaldada(deuda) ||
     !meses ||
     condiciones?.capitalSchedule ||
     condiciones?.cardMode != null ||

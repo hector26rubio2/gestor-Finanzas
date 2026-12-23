@@ -460,6 +460,17 @@ export class InspectorFachada {
     'reverse' | 'deactivateAccount' | 'deactivateCard' | 'reverseInvestmentOperation' | 'voidInvestmentValuation'
   >('reverse');
   readonly confirmPrefix = computed(() => `workspace.confirm.${this.confirmKind()}`);
+  readonly confirmDescription = computed(() => {
+    const pending = this.pendingConfirm();
+    if (pending?.kind === 'deactivateAccount') {
+      const saldo = this.store.balance(pending.account);
+      if (saldo)
+        return this.i18n.t('workspace.confirm.deactivateAccount.withBalance', {
+          saldo: this.money(saldo, pending.account.currency),
+        });
+    }
+    return this.i18n.t(`${this.confirmPrefix()}.description`);
+  });
   async reverseMovement(movement: Movement) {
     try {
       const pagina = this.store.remoteMovementPage();
@@ -866,6 +877,68 @@ export class InspectorFachada {
         this.store.toast.set(error instanceof ApiRequestError ? error.message : this.i18n.t('people.archive.error'));
     } finally {
       this.cambiandoEstadoPersona.set(false);
+    }
+  }
+
+  private readonly cambioEstadoInversion = signal<{ id: string; user: string; org: string; activar: boolean } | null>(
+    null,
+  );
+  readonly cambiandoEstadoInversion = signal(false);
+  readonly confirmacionEstadoInversion = computed(() => {
+    const s = this.cambioEstadoInversion();
+    return s && this.inversionVigente(s) ? s : null;
+  });
+  private readonly limpiarEstadoInversion = effect(() => {
+    if (this.cambioEstadoInversion() && !this.confirmacionEstadoInversion()) this.cambioEstadoInversion.set(null);
+  });
+  private inversionVigente(s: { id: string; user: string; org: string }): boolean {
+    return (
+      this.tipo() === 'investment' &&
+      this.selectedInvestment()?.id === s.id &&
+      this.store.user()?.id === s.user &&
+      this.store.organization()?.id === s.org &&
+      this.can(P.patrimonio.inversiones.editar)
+    );
+  }
+  pedirEstadoInversion(): void {
+    const inversion = this.selectedInvestment(),
+      user = this.store.user()?.id,
+      org = this.store.organization()?.id;
+    if (inversion && user && org && this.can(P.patrimonio.inversiones.editar))
+      this.cambioEstadoInversion.set({ id: inversion.id, user, org, activar: inversion.isActive === false });
+  }
+  cancelarEstadoInversion(): void {
+    this.cambioEstadoInversion.set(null);
+  }
+  async confirmarEstadoInversion(): Promise<void> {
+    const s = this.confirmacionEstadoInversion();
+    if (!s || this.cambiandoEstadoInversion()) return;
+    this.cancelarEstadoInversion();
+    this.cambiandoEstadoInversion.set(true);
+    try {
+      const remota = (await firstValueFrom(this.api.investments())).find((i) => i.id === s.id);
+      if (!remota || !this.inversionVigente(s)) return;
+      const actual = await firstValueFrom(
+        this.api.updateInvestment(s.id, {
+          name: remota.name,
+          instrumentType: remota.instrumentType,
+          risk: remota.risk ?? 2,
+          symbol: remota.symbol ?? null,
+          isActive: s.activar,
+        }),
+      );
+      if (!this.inversionVigente(s)) return;
+      if (actual.id !== s.id || actual.isActive !== s.activar) throw new Error(this.i18n.t('portfolio.archive.error'));
+      this.store.data.update((data) => ({
+        ...data,
+        investments: data.investments.map((i) => (i.id === s.id ? { ...i, isActive: s.activar } : i)),
+      }));
+      this.store.toast.set(this.i18n.t('toast.investment.updated', { name: remota.name }));
+    } catch (error) {
+      if (this.inversionVigente(s))
+        this.store.toast.set(error instanceof ApiRequestError ? error.message : this.i18n.t('portfolio.archive.error'));
+    } finally {
+      this.cambiandoEstadoInversion.set(false);
     }
   }
 

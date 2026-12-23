@@ -1,4 +1,9 @@
-<app-inspector-inversion-cabecera [inversion]="inversion()" [puedeEditar]="puedeEditar()" (editar)="editar.emit()" />
+<app-inspector-inversion-cabecera
+  [inversion]="inversion()"
+  [puedeEditar]="puedeEditar()"
+  (editar)="editar.emit()"
+  (archivar)="archivar.emit()"
+/>
 @if (datos().length) {
 <dl
   data-tour="detalle-datos"

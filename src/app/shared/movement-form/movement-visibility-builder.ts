@@ -84,7 +84,7 @@ export class MovementVisibilityBuilder {
   }
 
   withRecurrence(): this {
-    return this.set({ showRecurrence: this.isNormal && this.kind === 'expense' });
+    return this.set({ showRecurrence: this.isNormal && this.kind === 'expense' && !this.isEditing });
   }
 
   withInstallments(): this {

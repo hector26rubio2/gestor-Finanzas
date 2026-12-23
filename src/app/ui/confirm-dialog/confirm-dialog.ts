@@ -11,6 +11,7 @@ import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
           <h2 hlmAlertDialogTitle>{{ title() }}</h2>
           <p hlmAlertDialogDescription>{{ description() }}</p>
         </hlm-alert-dialog-header>
+        <ng-content />
         <hlm-alert-dialog-footer>
           <button hlmAlertDialogCancel>{{ cancelLabel() }}</button>
           <button hlmAlertDialogAction [variant]="tone()" (click)="confirm(ctx)">{{ confirmLabel() }}</button>

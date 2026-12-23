@@ -66,10 +66,11 @@ export class DashboardsApi {
     });
   }
 
-  borrar(tipo: TipoDeVista, id: string) {
+  borrar(tipo: TipoDeVista, id: string, pendingActions?: 'keep' | 'delete') {
     return this.transport.request<void>({
       method: 'DELETE',
       path: `${PREFIJO_DE_VISTA[tipo]}/${encodeURIComponent(id)}`,
+      ...(pendingActions ? { params: { pendingActions } } : {}),
     });
   }
 

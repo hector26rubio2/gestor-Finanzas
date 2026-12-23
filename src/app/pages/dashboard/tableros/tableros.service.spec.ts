@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
 import { type ApiSavedDashboard, DashboardsApi } from '@core/api/dashboards.api';
 import { P } from '@core/modelo';
+import { I18nService } from '@core/i18n';
+import { buildWidgetCatalog } from '../dominio/dashboard-widget-catalog';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AppStore } from '@core/state';
 import { DashboardLayoutService, DISENO_VACIO_JSON } from '@shared/tablero/dashboard-layout.service';
@@ -104,7 +106,7 @@ describe('Dashboard: tableros propios, compartidos y duplicados', () => {
     const { servicio, api, layout } = montar([]);
     layout.moveWidget('a', 1);
 
-    await servicio.crear('Copia', true);
+    await servicio.crear('Copia', 'copiar');
 
     const cuerpo = api.create.mock.calls[0][0] as { name: string; layoutJson: string | null; copyFrom: string | null };
     expect(cuerpo).toMatchObject({ name: 'Copia', copyFrom: null });
@@ -116,7 +118,7 @@ describe('Dashboard: tableros propios, compartidos y duplicados', () => {
     await servicio.recargar();
     await servicio.abrir('a');
 
-    await servicio.crear('Copia de A', true);
+    await servicio.crear('Copia de A', 'copiar');
 
     expect(api.create).toHaveBeenCalledWith({ name: 'Copia de A', layoutJson: null, copyFrom: 'a' });
   });
@@ -126,9 +128,36 @@ describe('Dashboard: tableros propios, compartidos y duplicados', () => {
     await servicio.recargar();
     await servicio.abrir('a');
 
-    await servicio.crear('Vacío', false);
+    await servicio.crear('Vacío', 'vacio');
 
     expect(api.create).toHaveBeenCalledWith({ name: 'Vacío', layoutJson: DISENO_VACIO_JSON, copyFrom: null });
+  });
+
+  it('el preset opcional conserva los otros widgets ocultos sin modificar un tablero existente', async () => {
+    const existente = tablero('a');
+    const { servicio, api } = montar([existente], [...PERMISOS, P.dashboard.widget.deshabilitar]);
+    await servicio.recargar();
+    await servicio.abrir('a');
+    const catalogo = buildWidgetCatalog(TestBed.inject(I18nService)).map((widget) => widget.id);
+    expect(servicio.puedePreset()).toBe(true);
+
+    await servicio.crear('Esencial', 'esencial');
+
+    const cuerpo = api.create.mock.calls[0][0] as { name: string; layoutJson: string; copyFrom: string | null };
+    const diseno = JSON.parse(cuerpo.layoutJson);
+    expect(cuerpo.copyFrom).toBe(null);
+    expect(diseno.sinBase).toBeUndefined();
+    expect(catalogo.filter((id) => !diseno.hidden.includes(id))).toEqual(['flow', 'categories', 'accounts', 'trend']);
+    expect(diseno.hidden).toHaveLength(catalogo.length - 4);
+    expect(api.update).not.toHaveBeenCalled();
+    expect(existente.layoutJson).toBe('{"version":2}');
+  });
+
+  it('no permite el preset si no se pueden recuperar las gráficas ocultas', async () => {
+    const { servicio, api } = montar([], PERMISOS);
+    expect(servicio.puedePreset()).toBe(false);
+    await servicio.crear('Esencial', 'esencial');
+    expect(api.create).not.toHaveBeenCalled();
   });
 
   it('compartir envía los usuarios elegidos del tablero propio y recarga la lista', async () => {

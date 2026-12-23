@@ -146,6 +146,36 @@ describe('operar gasto', () => {
     });
   });
 
+  it.each([
+    ['weekly', 2, null],
+    ['monthly', 3, 31],
+    ['yearly', 4, null],
+  ])('un gasto recurrente %s lleva su calendario desde la fecha del gasto', (frecuencia, frequency, dayOfMonth) => {
+    const solicitud = solicitudDe(gasto({ fecha: '2026-10-31', recurrente: true, frecuencia }));
+    if (solicitud.via !== 'movimiento') throw new Error('via');
+    expect(solicitud.recurrencia).toEqual({
+      name: 'Almuerzo',
+      movementTemplate: 2,
+      amount: { amount: '45900', currency: 'COP' },
+      target: { account: 'efectivo', category: 'cat-1' },
+      schedule: { frequency, interval: 1, start: '2026-10-31', end: null, dayOfMonth, dayOfWeek: null },
+    });
+  });
+
+  it('un gasto sin marca de recurrente no lleva calendario', () => {
+    expect(solicitudDe(gasto())).not.toHaveProperty('recurrencia');
+  });
+
+  it('no permitido: recurrente sin permiso, sin frecuencia, en otra moneda o de un tercero', () => {
+    const recurrente = { recurrente: true, frecuencia: 'monthly' };
+    expect(errorDe(gasto(recurrente), entorno({ permisos: [P.movimientos.crear] }))).toBe('sin_permiso');
+    expect(errorDe(gasto({ recurrente: true }))).toBe('recurrencia_no_disponible');
+    expect(errorDe(gasto({ ...recurrente, enDolares: { monto: 10, tasa: 4000 } }))).toBe('recurrencia_no_disponible');
+    expect(errorDe(gasto({ ...recurrente, tipo: 'compraParaTercero', terceroId: 'camilo' }))).toBe(
+      'recurrencia_no_disponible',
+    );
+  });
+
   it('no permitido: sin permiso de crear', () => {
     expect(errorDe(gasto(), entorno({ permisos: [] }))).toBe('sin_permiso');
   });

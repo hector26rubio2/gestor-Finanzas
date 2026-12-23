@@ -7,6 +7,8 @@ import { mapaDesdeTablero } from '@core/saldos';
 import { todayIso } from '@core/utils/dates';
 
 const ESPERA_MS = 300;
+const ESPERA_DE_REINTENTO_MS = 5000;
+const REINTENTOS = 3;
 
 @Injectable({ providedIn: 'root' })
 export class SaldosService {
@@ -35,15 +37,15 @@ export class SaldosService {
     });
   }
 
-  private programar(): void {
+  private programar(espera = ESPERA_MS, reintentos = REINTENTOS): void {
     if (this.temporizador) clearTimeout(this.temporizador);
     this.temporizador = setTimeout(() => {
       this.temporizador = null;
-      void this.refrescar();
-    }, ESPERA_MS);
+      void this.refrescar(reintentos);
+    }, espera);
   }
 
-  async refrescar(): Promise<void> {
+  async refrescar(reintentos = REINTENTOS): Promise<void> {
     const hoy = todayIso();
     const numero = ++this.solicitud;
     const organizacion = this.store.organization()?.id;
@@ -59,6 +61,7 @@ export class SaldosService {
     } catch {
       if (!vigente()) return;
       this.store.saldosNoConfirmados.set(true);
+      if (reintentos > 0) this.programar(ESPERA_DE_REINTENTO_MS, reintentos - 1);
     }
   }
 }

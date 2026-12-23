@@ -105,6 +105,7 @@ describe('ficha de inversión en móvil', () => {
     await new Promise((listo) => setTimeout(listo));
     const menu = document.body.querySelector('[data-slot="menu-de-ficha"]');
     expect(menu?.textContent).toContain('Editar');
+    expect(menu?.textContent).toContain('Archivar inversión');
   });
 
   it('cada operación lleva «Reversar» dentro de un menú «⋯» y pide confirmación', async () => {

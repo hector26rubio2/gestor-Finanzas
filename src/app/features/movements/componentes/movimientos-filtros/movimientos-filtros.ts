@@ -181,7 +181,7 @@ import { OpcionMarcable, SeccionDeFiltros, marcarOpciones, seccionVisible } from
       </button>
     }
     <ng-template #cabecera let-clave="clave" let-titulo="titulo">
-      <h3 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+      <h2 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         @if (plegable()) {
           <button
             type="button"
@@ -200,7 +200,7 @@ import { OpcionMarcable, SeccionDeFiltros, marcarOpciones, seccionVisible } from
         } @else {
           <span class="block cursor-default select-none px-3 pb-1">{{ titulo }}</span>
         }
-      </h3>
+      </h2>
     </ng-template>
     <ng-template #fila let-opcion let-elegir="elegir" let-conTooltip="conTooltip">
       <button

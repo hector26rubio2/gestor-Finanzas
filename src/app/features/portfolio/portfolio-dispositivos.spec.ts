@@ -104,7 +104,9 @@ describe('Patrimonio por dispositivo', () => {
   });
 
   it('móvil: en vez de la gráfica de barras muestra un bloque compacto por inversión', async () => {
-    const { raiz } = await montar('compacto');
+    const { raiz, cambios } = await montar('compacto');
+    raiz.querySelectorAll<HTMLButtonElement>('[data-slot="selector-grafica-movil-cartera"] [role="tab"]')[1].click();
+    cambios();
 
     expect(raiz.querySelectorAll('[data-slot="bloque-costo-valor"]').length).toBe(2);
     expect(raiz.querySelector('[data-slot="costo-valor"] canvas, [data-slot="costo-valor"] fin-chart')).toBeNull();

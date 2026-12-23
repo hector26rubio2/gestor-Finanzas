@@ -3,7 +3,7 @@ import type { ApiProjectedOccurrence, ApiRecurrence } from '@core/api/recurrence
 import { cuotaEnCurso } from '@core/modelo/mappers/movements.mapper';
 import { addDaysToIso, addMonthsToIso } from '@core/utils/dates';
 import { parseMoney } from '@core/utils/money';
-import { OBLIGACION_SALDADA, pagosQueCubrenCuotas, cuotaDeObligacion } from './cuota-de-obligacion';
+import { cuotaDeObligacion, obligacionReversada, obligacionSaldada, pagosQueCubrenCuotas } from './cuota-de-obligacion';
 import { fechasDeTarjeta, type RangoDeFechas } from './fechas-de-tarjeta';
 
 export type TipoDeCompromiso = 'pago-tarjeta' | 'corte-tarjeta' | 'cuota-obligacion' | 'recurrente';
@@ -144,7 +144,8 @@ function deRecurrentes(entrada: EntradaDeCompromisos): Compromiso[] {
 }
 
 function deObligacion(obligacion: ApiObligation, entrada: EntradaDeCompromisos): Compromiso[] {
-  const saldada = obligacion.status === OBLIGACION_SALDADA;
+  if (obligacionReversada(obligacion)) return [];
+  const saldada = obligacionSaldada(obligacion);
   const base = {
     tipo: 'cuota-obligacion' as const,
     titulo: obligacion.description?.trim() || obligacion.counterparty.name,

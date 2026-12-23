@@ -8,6 +8,7 @@ import type {
 import { CARD_BUCKET } from '@core/api/card-buckets';
 import { LOAN_CARD_MODE, LOAN_PRODUCT, OBLIGATION_DIRECTION, type CreateLoanBody } from '@core/api/obligations.api';
 import { SHARE_BASIS } from '@core/api/purchases.api';
+import { FRECUENCIA_DE_RECURRENCIA, type CreateRecurrenceBody } from '@core/api/recurrences.api';
 import { P } from '@core/modelo/permissions';
 import type { OpcionesDeMapeo } from '@core/modelo/opciones-de-mapeo';
 import { CashFlow, EconomicEffect, MovementKind } from '@core/utils/movement-kinds';
@@ -57,6 +58,7 @@ export type CodigoDeError =
   | 'operacion_destino_monto'
   | 'operacion_destino_tasa'
   | 'operacion_conversion_no_cuadra'
+  | 'recurrencia_no_disponible'
   | 'ingreso_en_tarjeta';
 
 export const CLAVE_DE_ERROR: Readonly<Record<CodigoDeError, string>> = {
@@ -77,6 +79,7 @@ export const CLAVE_DE_ERROR: Readonly<Record<CodigoDeError, string>> = {
   compra_con_tarjeta_prohibida: 'form.movement.error.creditPurchaseForbidden',
   transferencia_con_tarjeta: 'form.movement.error.transferCreditForbidden',
   avance_con_cuentas_invalidas: 'form.movement.error.advanceAccountInvalid',
+  recurrencia_no_disponible: 'form.movement.error.recurrenceUnavailable',
   ingreso_en_tarjeta: 'form.movement.error.incomeCreditForbidden',
   pago_moneda_incompatible: 'workspace.cardPayment.currencyMismatch',
   operacion_moneda_incompatible: 'form.movement.error.operationCurrencyMismatch',
@@ -101,6 +104,7 @@ export type SolicitudDeOperacion =
   | {
       readonly via: 'movimiento';
       readonly cuerpo: CreateMovementBody;
+      readonly recurrencia?: CreateRecurrenceBody;
       readonly presentacion: OpcionesDeMapeo;
     }
   | {
@@ -248,6 +252,30 @@ function validarCompra(
 
 const esError = (valor: object): valor is ErrorDeOperacion => 'codigo' in valor;
 
+function recurrenciaDelGasto(
+  intencion: IntencionDeGasto | IntencionDeIngreso,
+  cuerpo: CreateMovementBody,
+  env: EntornoDeOperacion,
+): CreateRecurrenceBody | ErrorDeOperacion {
+  if (!env.permite(P.calendario.recurrencias.crear)) return { codigo: 'sin_permiso' };
+  const frequency = FRECUENCIA_DE_RECURRENCIA[intencion.frecuencia ?? ''];
+  if (!frequency || cuerpo.amount.currency !== env.monedaBase) return { codigo: 'recurrencia_no_disponible' };
+  return {
+    name: intencion.descripcion,
+    movementTemplate: cuerpo.kind,
+    amount: cuerpo.amount,
+    target: { ...cuerpo.links },
+    schedule: {
+      frequency,
+      interval: 1,
+      start: intencion.fecha,
+      end: null,
+      dayOfMonth: frequency === FRECUENCIA_DE_RECURRENCIA['monthly'] ? Number(intencion.fecha.slice(-2)) : null,
+      dayOfWeek: null,
+    },
+  };
+}
+
 function operarCompra(
   intencion: IntencionDeGasto | IntencionDeIngreso,
   env: EntornoDeOperacion,
@@ -255,9 +283,13 @@ function operarCompra(
 ): ResultadoDeOperacion {
   const validada = validarCompra(intencion, env, permisoBase);
   if (esError(validada)) return fallo(validada.codigo);
+  const cuerpo = cuerpoDeCompra(intencion, validada.cuenta, env);
+  const recurrencia = intencion.recurrente ? recurrenciaDelGasto(intencion, cuerpo, env) : undefined;
+  if (recurrencia && esError(recurrencia)) return fallo(recurrencia.codigo);
   return exito({
     via: 'movimiento',
-    cuerpo: cuerpoDeCompra(intencion, validada.cuenta, env),
+    cuerpo,
+    ...(recurrencia ? { recurrencia } : {}),
     presentacion: {
       descripcion: intencion.descripcion,
       categoria: intencion.categoria,
@@ -359,6 +391,7 @@ function operarCompraParaTercero(
 ): ResultadoDeOperacion {
   const validada = validarCompra(intencion, env, P.movimientos.crear);
   if (esError(validada)) return fallo(validada.codigo);
+  if (intencion.recurrente) return fallo('recurrencia_no_disponible');
   const partes = intencion.partes;
   if (partes) {
     if (!esTarjeta(validada.cuenta)) return fallo('cuenta_invalida');
