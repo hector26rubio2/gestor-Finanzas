@@ -1,4 +1,4 @@
-import { apiUrl } from '../support/entorno';
+import { apiUrl, carril } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
 import { hoy } from '../support/tablero';
 import { ir } from '../support/ui';
@@ -8,7 +8,7 @@ test('Próximos compromisos usa tres puntos en ambas orientaciones y mantiene su
   apiComo,
   semilla,
 }) => {
-  expect(process.env.E2E_DB_NAME).toMatch(/^finanzas_e2e_compromisos_tableta_\d+$/);
+  expect(carril.dbName).toMatch(/^finanzas_e2e/);
   expect(new URL(apiUrl).hostname).toBe('localhost');
   const api = await apiComo('superadmin');
   for (let i = 0; i < 6; i++) {

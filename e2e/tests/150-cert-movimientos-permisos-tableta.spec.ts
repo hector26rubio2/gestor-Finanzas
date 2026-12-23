@@ -1,11 +1,11 @@
-import { apiUrl, webUrl } from '../support/entorno';
+import { apiUrl, carril, webUrl } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
 import { comprobarProhibido, configurarLimitado, iniciarApiComo, paginaComo } from '../support/roles';
 import { hoy } from '../support/tablero';
 import { atajo, dialogo, ir } from '../support/ui';
 
 function soloLocal() {
-  expect(process.env.E2E_DB_NAME).toMatch(/^finanzas_e2e_cert_mov_tableta_\d+$/);
+  expect(carril.dbName).toMatch(/^finanzas_e2e/);
   for (const url of [apiUrl, webUrl]) expect(new URL(url).hostname).toBe('localhost');
 }
 

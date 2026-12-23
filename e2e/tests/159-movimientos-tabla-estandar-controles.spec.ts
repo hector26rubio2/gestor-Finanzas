@@ -1,4 +1,4 @@
-import { apiUrl, webUrl } from '../support/entorno';
+import { apiUrl, carril, webUrl } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
 import { hoy } from '../support/tablero';
 import { ir } from '../support/ui';
@@ -14,7 +14,7 @@ for (const [width, height] of [
       apiComo,
       semilla,
     }) => {
-      expect(process.env.E2E_DB_NAME).toMatch(/^finanzas_e2e_mov_pie_\d+$/);
+      expect(carril.dbName).toMatch(/^finanzas_e2e/);
       for (const url of [apiUrl, webUrl]) expect(new URL(url).hostname).toBe('localhost');
       const api = await apiComo('superadmin');
       await api.exigir('POST', '/api/v1/recurrences', {

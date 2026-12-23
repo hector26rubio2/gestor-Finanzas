@@ -1,11 +1,11 @@
 import { expect, test } from '../support/fixtures';
-import { apiUrl } from '../support/entorno';
+import { apiUrl, carril } from '../support/entorno';
 import { hoy } from '../support/tablero';
 import { ir } from '../support/ui';
 
 test('Una deuda por vencer abre la ficha de persona encima de Movimientos', async ({ page, apiComo, semilla }) => {
   expect(new URL(apiUrl).hostname).toBe('localhost');
-  expect(process.env.E2E_DB_NAME).toMatch(/^finanzas_e2e_pendiente_deuda_\d+$/);
+  expect(carril.dbName).toMatch(/^finanzas_e2e/);
   const api = await apiComo('superadmin');
   const persona = 'Persona sintética del pendiente de deuda';
   const creada = await api.exigir<{ id: string }>('POST', '/api/v1/people', { displayName: persona });

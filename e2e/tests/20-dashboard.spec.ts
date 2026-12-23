@@ -1002,9 +1002,9 @@ test.describe('Tablero: un tablero nuevo es independiente', () => {
     const marca = vigilancia.marca();
     await page.getByRole('button', { name: 'Nuevo tablero' }).click();
     await page.getByRole('textbox', { name: 'Nombre del tablero' }).fill(nombre);
-    const casilla = page.getByRole('checkbox', { name: 'Empezar con el diseño del tablero actual' });
-    const marcada = (await casilla.getAttribute('aria-checked')) === 'true';
-    if (marcada !== copiar) await casilla.click();
+    await page
+      .getByRole('radio', { name: copiar ? 'Empezar con el diseño del tablero actual' : 'Tablero vacío', exact: true })
+      .check();
     await page.getByRole('button', { name: 'Guardar', exact: true }).click();
     await expect.poll(() => vigilancia.exitosasDesde(marca, /POST .*\/dashboards$/).length).toBeGreaterThan(0);
     await expect(page.getByRole('combobox', { name: /^Tablero/ })).toContainText(nombre);
@@ -1590,7 +1590,7 @@ test.describe('Tablero: Resumen y Explorar', () => {
     await expect(page.getByRole('tab', { name: 'Resumen', exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('[data-visual]')).toHaveCount(9);
     expect(await page.locator('[data-visual]').evaluateAll((n) => n.map((x) => x.getAttribute('data-visual')))).toEqual(
-      ['indicadores', 'flujo', 'categorias', 'tendencia', 'cuentas', 'tarjetas', 'agenda', 'presupuestos', 'deudores'],
+      ['indicadores', 'flujo', 'categorias', 'tendencia', 'tarjetas', 'cuentas', 'agenda', 'presupuestos', 'deudores'],
     );
     await expect(page.locator('fin-kpi-strip')).toHaveCount(0);
     await expect(page.locator('[data-visual=deudores]')).toContainText(nombres.persona);

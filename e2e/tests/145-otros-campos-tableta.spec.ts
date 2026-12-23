@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '../support/fixtures';
+import { prepararContexto } from '../support/contexto';
 import { webUrl } from '../support/entorno';
 import { abrirPaleta, dialogo, ir } from '../support/ui';
 
@@ -165,6 +166,7 @@ for (const [width, height] of [
         storageState: { cookies: [], origins: [] },
       });
       try {
+        await prepararContexto(contexto);
         // El API local del carril ofrece contraseña; no simular métodos ni enviar credenciales.
         const login = await contexto.newPage();
         await login.goto(webUrl + '/login');
