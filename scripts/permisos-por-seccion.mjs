@@ -28,7 +28,16 @@ const vacios = {
 };
 
 const permisoOrg = 'administracion.organizacion.gestionar';
-const pestanasOrg = ['summary', 'users', 'roles', 'flags', 'audit', 'errors'];
+const pestanasOrg = ['summary', 'users', 'invitations', 'roles', 'flags', 'audit', 'errors'];
+const delegacionesOrg = {
+  'solo invitaciones': {
+    permiso: 'administracion.roles.delegar.invitaciones',
+    tab: 'invitations',
+    consulta: 'invitations/roles',
+  },
+  'solo banderas': { permiso: 'administracion.roles.delegar.banderas', tab: 'flags', consulta: 'feature-flags' },
+  'solo auditoría': { permiso: 'administracion.roles.delegar.auditoria', tab: 'audit', consulta: 'audit' },
+};
 const paginaAdminVacia = { items: [], page: 1, size: 25, total: 0, totalPages: 0, hasNext: false };
 let server;
 
@@ -90,19 +99,24 @@ function browserExecutable() {
 
 async function revisar(browser, ruta, permiso, caso = 'permitido', extras = []) {
   const denegado = ['sin permiso', 'bandera apagada', 'permisos heredados'].includes(caso);
-  const alcanceLocal = ruta === 'admin' && caso === 'permitido';
+  const delegacion = ruta === 'admin' ? delegacionesOrg[caso] : undefined;
+  const alcanceLocal = ruta === 'admin' && (caso === 'permitido' || !!delegacion);
   const superadmin = ruta === 'admin' && caso === 'actualizar usuarios';
   const alternativa = ruta === 'dashboard' ? 'movements' : 'dashboard';
   const destinoEsperado = denegado ? alternativa : ruta;
   const permisos = [
-    ...(caso === 'sin permiso' ? [] : [alcanceLocal ? permisoOrg : permiso]),
+    ...(caso === 'sin permiso' ? [] : [alcanceLocal ? (delegacion?.permiso ?? permisoOrg) : permiso]),
     ...(denegado ? [matriz[alternativa]] : []),
     ...extras,
   ];
   const efectivas = banderas.map((b) => ({ ...b, isEnabled: caso !== 'bandera apagada' || b.key !== ruta }));
   const detalle = ruta + ' · ' + caso;
   const sesion = sesionConPermisos(['sesion.ver', ...permisos], [], { superadmin });
-  const context = await browser.newContext({ locale: 'es-CO', viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({
+    locale: 'es-CO',
+    viewport: { width: 1280, height: 900 },
+    serviceWorkers: 'block',
+  });
   try {
     await context.route('https://fonts.googleapis.com/**', (route) =>
       route.fulfill({ contentType: 'text/css', body: '' }),
@@ -116,8 +130,20 @@ async function revisar(browser, ruta, permiso, caso = 'permitido', extras = []) 
       const path = new URL(route.request().url()).pathname;
       const plataforma = path.startsWith('/api/v1/superadmin/');
       const recurso = path.split('/').at(-1);
-      consultasAdmin[plataforma ? 'plataforma' : 'organizacion'].push(recurso);
+      const prefijo = plataforma ? '/api/v1/superadmin/' : '/api/v1/organization/administration/';
+      const relativa = path.slice(prefijo.length);
+      consultasAdmin[plataforma ? 'plataforma' : 'organizacion'].push(relativa);
       if (plataforma && recurso === 'users') consultasUsuarios++;
+      if (!plataforma && relativa === 'invitations/roles') return route.fulfill({ json: [] });
+      if (delegacion && relativa === 'organizations')
+        return route.fulfill({
+          json: {
+            ...paginaAdminVacia,
+            items: [{ ...sesion.organization, memberCount: 1, isDefault: true }],
+            total: 1,
+            totalPages: 1,
+          },
+        });
       const paginado = ['users', 'organizations', 'roles', 'audit', 'errors', 'members'].includes(recurso);
       return route.fulfill({ json: paginado ? paginaAdminVacia : [] });
     });
@@ -185,6 +211,11 @@ async function revisar(browser, ruta, permiso, caso = 'permitido', extras = []) 
     page.on('requestfailed', (r) => {
       if (r.failure()?.errorText !== 'net::ERR_ABORTED') errores.push(r.url() + ' ' + r.failure()?.errorText);
     });
+    const respuestaDelegada = delegacion
+      ? page.waitForResponse(
+          (r) => new URL(r.url()).pathname === '/api/v1/organization/administration/' + delegacion.consulta,
+        )
+      : null;
     await page.goto(`${baseUrl}/${ruta}`, { waitUntil: 'domcontentloaded' });
     const enlace = page.locator('nav a[href="/' + destinoEsperado + '"]:visible');
     await enlace.first().waitFor({ timeout: 10000 });
@@ -198,24 +229,37 @@ async function revisar(browser, ruta, permiso, caso = 'permitido', extras = []) 
       { timeout: 10000 },
     );
     assert.equal(await enlace.count(), 1, detalle + ' · entrada visible duplicada');
-    assert.equal(
-      await page
-        .locator('nav a')
-        .evaluateAll(
-          (links, permitidos) => links.filter((link) => !permitidos.includes(link.getAttribute('href'))).length,
-          alcanceLocal
-            ? ['/admin', ...pestanasOrg.map((tab) => '/admin?tab=' + tab)]
-            : superadmin
-              ? ['/admin', '/admin?tab=summary', '/admin?tab=users']
-              : ['/' + destinoEsperado],
-        ),
-      0,
+    const pestanasPermitidas = delegacion ? [delegacion.tab] : pestanasOrg;
+    const enlacesPermitidos = alcanceLocal
+      ? ['/admin', ...(pestanasPermitidas.length > 1 ? pestanasPermitidas.map((tab) => '/admin?tab=' + tab) : [])]
+      : superadmin
+        ? ['/admin', '/admin?tab=summary', '/admin?tab=users']
+        : ['/' + destinoEsperado];
+    const enlaces = await page.locator('nav a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    assert.deepEqual(
+      enlaces.filter((href) => !enlacesPermitidos.includes(href)),
+      [],
       detalle + ' · enlace ajeno',
     );
     if (alcanceLocal) {
       await page.locator('[data-page=admin]').waitFor({ state: 'visible' });
+      assert.deepEqual([...enlaces].sort(), [...enlacesPermitidos].sort(), detalle + ' · enlaces del alcance exacto');
+      const pestanas = await page
+        .locator('[data-slot=riel-de-admin] [data-seccion]')
+        .evaluateAll((botones) => botones.map((b) => b.getAttribute('data-seccion')));
+      assert.deepEqual(pestanas, pestanasPermitidas, detalle + ' · pestañas del alcance exacto');
       assert.equal(await page.locator('nav a[href="/admin?tab=organizations"]').count(), 0, detalle);
       assert.deepEqual(consultasAdmin.plataforma, [], detalle + ' · consultó administración de plataforma');
+      if (delegacion) {
+        assert.equal((await respuestaDelegada).ok(), true, detalle + ' · consulta autorizada');
+        const permitidas = ['organizations', delegacion.consulta];
+        if (delegacion.tab === 'flags') permitidas.push(`organizations/${sesion.organization.id}/feature-flags`);
+        assert.deepEqual(
+          consultasAdmin.organizacion.filter((consulta) => !permitidas.includes(consulta)),
+          [],
+          detalle + ' · consultó otra acción de organización',
+        );
+      }
     }
     if (superadmin) {
       const boton = page.getByRole('button', { name: 'Actualizar', exact: true });
@@ -310,6 +354,7 @@ async function main() {
         casos.push(
           ['permisos heredados', ['administracion.usuarios.listar']],
           ['actualizar usuarios', ['administracion.usuarios.listar']],
+          ...Object.keys(delegacionesOrg).map((caso) => [caso, []]),
         );
       if (ruta === 'import')
         casos.push(

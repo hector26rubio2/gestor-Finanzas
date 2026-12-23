@@ -3,10 +3,10 @@ import { createServer, request } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { chromium, expect } from '@playwright/test';
+import { opcionesApiOffline, reenviarRespuestaOffline } from './proxy-offline-real.mjs';
 
 const raiz = resolve(process.argv[2] ?? '');
 assert.ok(process.argv[2], 'Indica el directorio browser de una compilación aislada.');
-const api = new URL('http://127.0.0.1:5212');
 let origen = '',
   intentos = 0;
 const usuario = 'offlineqa';
@@ -35,15 +35,13 @@ const server = createServer(async (req, res) => {
     return;
   }
   if (path.startsWith('/api/v1/')) {
+    const opciones = opcionesApiOffline(req.method, req.url, req.headers);
+    if (!opciones) {
+      json(res, { error: 'Ruta de prueba no autorizada' }, 403);
+      return;
+    }
     if (path === '/api/v1/movements/sync' && req.method === 'POST') intentos++;
-    const upstream = request(
-      new URL(req.url, api),
-      { method: req.method, headers: { ...req.headers, host: api.host, origin: api.origin } },
-      (remote) => {
-        res.writeHead(remote.statusCode, remote.headers);
-        remote.pipe(res);
-      },
-    );
+    const upstream = request(opciones, (remote) => reenviarRespuestaOffline(remote, res));
     res.on('close', () => upstream.destroy());
     upstream.on('error', () => {
       res.writeHead(502);

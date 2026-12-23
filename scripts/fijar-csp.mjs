@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { JSDOM } from 'jsdom';
 
 const salida = process.argv[2] ?? 'dist/browser';
 const configuracion = process.argv[3] ?? 'public/config.js';
@@ -25,10 +26,17 @@ function endurecerScripts(html) {
   const scriptSrc = directivas.find((part) => part.startsWith('script-src '));
   const hashes = [...new Set(scriptSrc.match(/'sha256-[A-Za-z0-9+/=]+'/g) ?? [])];
   if (!hashes.length) throw new Error('La política script-src no contiene hashes de Angular');
-  for (const [, attrs, texto] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-    if (/\bsrc\s*=/.test(attrs)) continue;
-    const hash = "'sha256-" + createHash('sha256').update(texto.replaceAll('\r\n', '\n')).digest('base64') + "'";
-    if (!hashes.includes(hash)) throw new Error('Un script inline no coincide con los hashes declarados por Angular');
+  // Parsear igual que el navegador, sin ejecutar scripts ni cargar recursos.
+  // No serializar el DOM: solo se modifica la metapolitica original.
+  const dom = new JSDOM(html);
+  try {
+    for (const script of dom.window.document.querySelectorAll('script')) {
+      if (script.hasAttribute('src')) continue;
+      const hash = "'sha256-" + createHash('sha256').update(script.textContent).digest('base64') + "'";
+      if (!hashes.includes(hash)) throw new Error('Un script inline no coincide con los hashes declarados por Angular');
+    }
+  } finally {
+    dom.window.close();
   }
   // Validar primero contra los hashes generados y retirar el fallback permisivo, sin autorizar scripts nuevos.
   const nueva = [

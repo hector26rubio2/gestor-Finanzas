@@ -72,3 +72,30 @@ test('rechaza un artefacto sin CSP de scripts generada por Angular', () => {
   writeFileSync(indice, readFileSync(indice, 'utf8').replace(/<meta[^>]+script-src[^>]+>/, ''));
   assert.notEqual(fijar(carpeta).status, 0);
 });
+
+for (const scriptNoAutorizado of [
+  '<script>window.qaMarker = 1;</script >',
+  '<ScRiPt>window.qaMarker = 1;</sCrIpT atributo="">',
+  '<script data-src="main.js">window.qaMarker = 1;</script>',
+  '<script title="src=algo">window.qaMarker = 1;</script>',
+  '<script>window.qaMarker = 1;',
+]) {
+  test(`rechaza script inline no autorizado: ${scriptNoAutorizado}`, () => {
+    const carpeta = prepararSalida();
+    const indice = join(carpeta, 'index.html');
+    writeFileSync(indice, readFileSync(indice, 'utf8') + scriptNoAutorizado);
+    const resultado = fijar(carpeta);
+    assert.notEqual(resultado.status, 0);
+    assert.match(resultado.stderr, /no coincide con los hashes/);
+  });
+}
+
+test('acepta cierre con espacio y normaliza fin de linea como HTML sin reserializar', () => {
+  const carpeta = prepararSalida();
+  const indice = join(carpeta, 'index.html');
+  const html = readFileSync(indice, 'utf8').replace('</script>', '</script >') + '<SCRIPT SRC="main.js"></SCRIPT>';
+  writeFileSync(indice, html);
+  assert.equal(fijar(carpeta).status, 0);
+  const resultado = readFileSync(indice, 'utf8');
+  assert.ok(resultado.includes('</script ><SCRIPT SRC="main.js"></SCRIPT>'));
+});
