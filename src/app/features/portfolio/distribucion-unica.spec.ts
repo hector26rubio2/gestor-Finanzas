@@ -51,6 +51,15 @@ describe('Patrimonio, distribución por instrumento sin repetir', () => {
         cambios();
         expect(raiz.querySelector('[data-slot="distribucion"]')).toBeNull();
       }
+      if (tamano === 'compacto') {
+        const tabs = raiz.querySelectorAll<HTMLButtonElement>(
+          '[data-slot="selector-grafica-movil-cartera"] [role="tab"]',
+        );
+        expect(tabs).toHaveLength(3);
+        tabs[1].click();
+        cambios();
+        expect(raiz.querySelector('[data-slot="distribucion"]')).toBeNull();
+      }
       const costoValor = [...raiz.querySelectorAll('[data-slot="costo-valor"]')].map(
         (tarjeta) => tarjeta.textContent ?? '',
       );

@@ -307,6 +307,8 @@ export default {
   'form.movement.error.creditPurchaseForbidden': "Your access doesn't allow recording credit purchases.",
   'form.movement.error.transferCreditForbidden':
     'Transfers are only available between cash or savings accounts. Use a cash advance or purchase for a card.',
+  'form.movement.error.recurrenceUnavailable':
+    'A recurring expense needs a frequency, must be yours alone and be in the base currency.',
   'form.movement.error.incomeCreditForbidden': "An income can't be recorded directly on a credit card.",
   'form.movement.error.advanceAccountInvalid':
     'A cash advance must move money from a credit card to a cash or savings account.',
@@ -553,6 +555,8 @@ export default {
   'workspace.confirm.deactivateAccount.title': 'Deactivate this account?',
   'workspace.confirm.deactivateAccount.description':
     "The account will stop being shown and can't be used in new transactions.",
+  'workspace.confirm.deactivateAccount.withBalance':
+    'This account still has a balance of {saldo}. Once deactivated, it will be hidden and cannot be used in new transactions.',
   'workspace.confirm.deactivateAccount.action': 'Deactivate account',
   'workspace.confirm.deactivateCard.title': 'Deactivate this card?',
   'workspace.confirm.deactivateCard.description':
@@ -2013,6 +2017,13 @@ export default {
   'portfolio.instrumentGroup.stock': 'Stocks',
   'portfolio.instrumentGroup.crypto': 'Cryptoassets',
   'portfolio.chart.total': 'total value',
+  'portfolio.archive.action': 'Archive investment',
+  'portfolio.archive.reactivate': 'Reactivate investment',
+  'portfolio.archive.confirm': 'Archive this investment? History is preserved and no units, cost or value may remain.',
+  'portfolio.archive.confirmReactivate': 'Reactivate this investment?',
+  'portfolio.archive.error': 'Could not change investment status.',
+  'portfolio.archive.archived': 'Archived',
+  'portfolio.costZero': 'Zero cost; percentage return is unavailable.',
   'portfolio.chart.empty': 'There are no valued investments yet.',
   'people.overview.title': 'People overview',
   'people.chart.balances': 'Who owes you and whom you owe',
@@ -2518,6 +2529,7 @@ export default {
   'planning.sim.remove': 'Remove',
   'planning.sim.reset': 'Reset scenario',
   'planning.sim.cashflow': 'Your monthly cash flow',
+  'planning.sim.cashflowHintOne': 'Average of 1 closed month; change it to simulate.',
   'planning.sim.cashflowHint': 'Average of {n} closed months; change it to simulate.',
   'planning.sim.income': 'Income',
   'planning.sim.expense': 'Expense',
@@ -2682,6 +2694,7 @@ export default {
   'workspace.statement.cutoffOn': 'Statement on {date}',
   'workspace.statement.estimateDiffers':
     'The summary uses the minimum calculated by the server. The breakdown is an estimate and may differ.',
+  'workspace.statement.creditBalance': 'Credit balance',
   'workspace.statement.minimumPayment': 'Minimum payment',
   'workspace.cardPayment.sourceAccount': 'Pay from',
   'workspace.cardPayment.priorityNote':
@@ -2705,6 +2718,9 @@ export default {
   'dashboard.boards.shareHint': 'Recipients see it read-only, with the data their permissions allow.',
   'dashboard.boards.noMembers': 'There are no other active people in your organization.',
   'dashboard.boards.name': 'Dashboard name',
+  'dashboard.boards.startLayout': 'Starting layout',
+  'dashboard.boards.essentialLayout': 'Four essential charts (subject to permissions)',
+  'dashboard.boards.emptyLayout': 'Empty dashboard',
   'dashboard.boards.copyCurrent': "Start from the current dashboard's layout",
   'dashboard.boards.cancel': 'Cancel',
   'dashboard.boards.save': 'Save',
@@ -2719,6 +2735,7 @@ export default {
   'savedViews.rename': 'Rename',
   'savedViews.share': 'Share',
   'savedViews.delete': 'Delete',
+  'savedViews.deletePending': 'Also delete this plan’s pending actions',
   'savedViews.deleteTitle': 'Delete this saved view?',
   'savedViews.deleteDetail': '“{name}” is deleted for everyone it was shared with. Your data does not change.',
   'savedViews.shareHint': 'Recipients see it read-only, with the data their permissions allow.',
@@ -3238,6 +3255,7 @@ export default {
   'people.payment.sinPlazo': 'No installments agreed',
   'people.payment.sinDeudas': 'No open debts',
   'people.payment.paid': 'Paid',
+  'people.payment.reversed': 'Reversed',
   'people.table.title': 'People and debts',
   'people.table.hint':
     'One row per person. Open it to see each debt with its installment, which one is due and what is left.',
@@ -4720,6 +4738,14 @@ export default {
   'accounts.statementTrace.minimum': 'Minimum payment',
   'accounts.statementTrace.amountHint': 'Enter amounts without thousands separators.',
   'accounts.statementTrace.save': 'Save statement',
+  'accounts.statementTrace.cancelStatement': 'Void statement',
+  'accounts.statementTrace.cancelTitle': 'Void this statement?',
+  'accounts.statementTrace.cancelDetail':
+    'It stays in the history as voided. You can record it again with the correct data.',
+  'accounts.statementTrace.cancelReason': 'Reason',
+  'accounts.statementTrace.cancelReasonRequired': 'Enter the reason to void the statement.',
+  'accounts.statementTrace.cancelled': 'Voided',
+  'accounts.statementTrace.statementCancelled': 'Statement voided.',
   'accounts.statementTrace.cancel': 'Cancel',
   'accounts.statementTrace.applied': 'Payments applied',
   'accounts.statementTrace.uncovered': 'Remaining to cover',

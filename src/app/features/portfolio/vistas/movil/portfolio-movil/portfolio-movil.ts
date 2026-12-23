@@ -1,5 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import type { Investment } from '@core/state';
+import { SegmentedComponent } from '@ui/segmented';
+import { CarteraEvolucionComponent } from '../../../componentes/grafica-evolucion/grafica-evolucion';
 import { IconComponent } from '@ui/icon';
 import { CIFRA_OCULTA, TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
 import { CarteraDistribucionComponent } from '../../../componentes/distribucion/distribucion';
@@ -11,6 +13,8 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
   selector: 'app-portfolio-movil',
   imports: [
     IconComponent,
+    SegmentedComponent,
+    CarteraEvolucionComponent,
     TarjetaDestacadaComponent,
     CarteraCostoValorMovilComponent,
     CarteraDistribucionComponent,
@@ -66,8 +70,26 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
         [seleccionadaId]="fachada.inversionElegidaId()"
         (elegir)="abrir($event)"
       />
-      <fin-cartera-distribucion variante="movil" />
-      <fin-cartera-costo-valor-movil />
+      <fin-segmented
+        data-slot="selector-grafica-movil-cartera"
+        [anchoCompleto]="true"
+        class="min-w-0 [&_[role=tablist]]:auto-cols-max! [&_[role=tab]]:px-3"
+        [options]="opciones()"
+        [value]="grafica()"
+        [ariaLabel]="fachada.i18n.t('portfolio.chart.options')"
+        (valueChange)="elegirGrafica($event)"
+      />
+      @switch (grafica()) {
+        @case ('distribucion') {
+          <fin-cartera-distribucion variante="movil" />
+        }
+        @case ('costo') {
+          <fin-cartera-costo-valor-movil />
+        }
+        @case ('evolucion') {
+          <fin-cartera-evolucion [alto]="230" />
+        }
+      }
     </div>
   `,
   host: { class: 'block min-w-0', 'data-slot': 'patrimonio-movil' },
@@ -75,6 +97,15 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
 export class PortfolioMovilComponent {
   protected readonly fachada = inject(PortfolioFachada);
   protected readonly cifrasOcultas = signal(false);
+  protected readonly grafica = signal<'distribucion' | 'costo' | 'evolucion'>('distribucion');
+  protected readonly opciones = computed(() => [
+    { value: 'distribucion', label: this.fachada.i18n.t('portfolio.chart.distributionTab') },
+    { value: 'costo', label: this.fachada.i18n.t('portfolio.chart.costTab') },
+    { value: 'evolucion', label: this.fachada.i18n.t('portfolio.chart.evolutionTab') },
+  ]);
+  protected elegirGrafica(valor: string): void {
+    if (valor === 'distribucion' || valor === 'costo' || valor === 'evolucion') this.grafica.set(valor);
+  }
 
   protected visible(cifra: string): string {
     return this.cifrasOcultas() ? CIFRA_OCULTA : cifra.replace(/\u00a0|\u202f/g, ' ');

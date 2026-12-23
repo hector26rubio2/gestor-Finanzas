@@ -1,6 +1,7 @@
 import { P } from '@core/modelo';
 import { describe, expect, it } from 'vitest';
-import { permiteTipoDeGrafica } from './permiso-de-grafica';
+import { GENERIC_TYPES } from '@shared/tablero/dashboard.model';
+import { permiteTipoDeGrafica, permiteTipoDeWidget } from './permiso-de-grafica';
 
 describe('permisos del catálogo de gráficas', () => {
   const casos = [
@@ -21,5 +22,9 @@ describe('permisos del catálogo de gráficas', () => {
 
   it('falla cerrado cuando el visual es desconocido', () => {
     expect(permiteTipoDeGrafica('no-registrado', () => true)).toBe(false);
+  });
+
+  it.each(GENERIC_TYPES)('un rol con todas las familias puede usar el widget %s', (tipo) => {
+    expect(permiteTipoDeWidget(tipo, () => true)).toBe(true);
   });
 });

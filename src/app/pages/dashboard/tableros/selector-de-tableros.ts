@@ -11,7 +11,7 @@ import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { IconComponent } from '@ui/icon';
 import { UiSelectComponent, type UiOption } from '@ui/select';
 import { DashboardLayoutService } from '@shared/tablero/dashboard-layout.service';
-import { TABLERO_PRINCIPAL, TablerosService } from './tableros.service';
+import { TABLERO_PRINCIPAL, TablerosService, type ModoDeTablero } from './tableros.service';
 
 type Panel = 'nuevo' | 'renombrar' | 'compartir' | null;
 
@@ -67,7 +67,7 @@ export class SelectorDeTablerosComponent {
 
   readonly panel = signal<Panel>(null);
   readonly nombre = signal('');
-  readonly copiarActual = signal(true);
+  readonly modo = signal<ModoDeTablero>('copiar');
   readonly elegidos = signal<ReadonlySet<string>>(new Set());
   readonly confirmarBorrado = signal(false);
   readonly error = signal('');
@@ -98,7 +98,10 @@ export class SelectorDeTablerosComponent {
     }
     this.panel.set(panel);
     if (panel === 'renombrar') this.nombre.set(this.activo()?.name ?? '');
-    if (panel === 'nuevo') this.nombre.set('');
+    if (panel === 'nuevo') {
+      this.nombre.set('');
+      this.modo.set('copiar');
+    }
     if (panel === 'compartir') {
       this.elegidos.set(new Set(this.activo()?.sharedWith.map((p) => p.id) ?? []));
       void this.tableros.cargarMiembros();
@@ -124,7 +127,7 @@ export class SelectorDeTablerosComponent {
     try {
       const panel = this.panel();
       if (panel === 'nuevo') {
-        await this.tableros.crear(this.nombre(), this.copiarActual());
+        await this.tableros.crear(this.nombre(), this.modo());
         this.elegido.emit();
       }
       if (panel === 'renombrar') await this.tableros.renombrar(this.nombre());

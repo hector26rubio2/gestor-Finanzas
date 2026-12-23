@@ -13,7 +13,8 @@
         >{{ i18n.t('planning.sim.cashflow') }}</span
       >
       <small class="block text-xs text-muted-foreground"
-        >{{ i18n.t('planning.sim.cashflowHint', { n: f.flujoMedido().mesesMedidos }) }}</small
+        >{{ i18n.t(f.flujoMedido().mesesMedidos === 1 ? 'planning.sim.cashflowHintOne' : 'planning.sim.cashflowHint', {
+        n: f.flujoMedido().mesesMedidos }) }}</small
       >
     </span>
     @if (f.movil()) {

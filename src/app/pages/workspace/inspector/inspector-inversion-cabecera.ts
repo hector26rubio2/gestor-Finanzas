@@ -18,6 +18,7 @@ export class InspectorInversionCabeceraComponent {
   readonly inversion = input.required<Investment>();
   readonly puedeEditar = input(false);
   readonly editar = output<void>();
+  readonly archivar = output<void>();
 
   protected readonly instrumento = computed(() => presentacionDeInstrumento(this.inversion().type));
   protected readonly valor = computed(() => this.formato.moneda(this.inversion().value, this.inversion().currency));

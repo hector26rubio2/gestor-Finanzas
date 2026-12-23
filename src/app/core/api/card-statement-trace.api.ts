@@ -30,6 +30,8 @@ export interface ApiCardStatementTrace extends RecordCardStatementTrace {
   readonly uncovered: ApiMoney;
   readonly recordedAt: string;
   readonly payments: readonly ApiCardStatementPaymentTrace[];
+  readonly cancelledAt?: string | null;
+  readonly cancellationReason?: string | null;
 }
 
 export interface ApplyCardStatementPaymentTrace {
@@ -54,6 +56,14 @@ export class CardStatementTraceApi {
       method: 'POST',
       path: this.ruta(cardId),
       body,
+    });
+  }
+
+  cancelCardStatement(cardId: string, statementId: string, reason: string) {
+    return this.transport.request<ApiCardStatementTrace, { reason: string }>({
+      method: 'POST',
+      path: this.ruta(cardId) + '/' + encodeURIComponent(statementId) + '/cancel',
+      body: { reason },
     });
   }
 

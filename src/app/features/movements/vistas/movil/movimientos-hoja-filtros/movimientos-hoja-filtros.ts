@@ -23,7 +23,7 @@ import { MovementsFachada } from '../../../movements.fachada';
     <fin-hoja [titulo]="f.i18n.t('movements.filters.title')" [(abierta)]="f.filtrosAbiertos">
       <div class="grid gap-5" data-slot="hoja-filtros">
         <section class="grid gap-2" [attr.aria-label]="f.i18n.t('movements.filters.type')">
-          <h3 class="text-xs font-semibold text-muted-foreground">{{ f.i18n.t('movements.filters.type') }}</h3>
+          <h2 class="text-xs font-semibold text-muted-foreground">{{ f.i18n.t('movements.filters.type') }}</h2>
           <fin-segmented
             [value]="f.tipoElegido()"
             [options]="f.opcionesDeTipo()"
@@ -32,7 +32,7 @@ import { MovementsFachada } from '../../../movements.fachada';
           />
         </section>
         <section class="grid gap-2" role="group" [attr.aria-label]="f.i18n.t('movements.filters.account')">
-          <h3 class="text-xs font-semibold text-muted-foreground">{{ f.i18n.t('movements.filters.account') }}</h3>
+          <h2 class="text-xs font-semibold text-muted-foreground">{{ f.i18n.t('movements.filters.account') }}</h2>
           <fin-select
             data-slot="select-de-cuenta"
             [ngModel]="f.cuentaFiltrada()"
@@ -42,7 +42,7 @@ import { MovementsFachada } from '../../../movements.fachada';
           />
         </section>
         <section class="grid gap-2" role="group" [attr.aria-label]="f.i18n.t('movements.filters.category')">
-          <h3 class="text-xs font-semibold text-muted-foreground">{{ f.i18n.t('movements.filters.category') }}</h3>
+          <h2 class="text-xs font-semibold text-muted-foreground">{{ f.i18n.t('movements.filters.category') }}</h2>
           @if (f.categoriasDeLaHojaEnLista()) {
             <fin-select
               data-slot="select-de-categoria"
@@ -68,7 +68,7 @@ import { MovementsFachada } from '../../../movements.fachada';
         </section>
         @if (f.opcionesDeInversion().length > 1) {
           <section class="grid min-w-0 gap-2" data-slot="filtro-de-inversion">
-            <h3 class="text-xs font-semibold text-muted-foreground">{{ f.i18n.t('movements.filters.investment') }}</h3>
+            <h2 class="text-xs font-semibold text-muted-foreground">{{ f.i18n.t('movements.filters.investment') }}</h2>
             <fin-select-or-create
               [ajustarAncho]="true"
               [options]="f.opcionesDeInversion()"

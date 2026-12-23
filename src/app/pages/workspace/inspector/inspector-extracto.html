@@ -1,4 +1,12 @@
-@if (compacto()) {
+@if (f.tarjeta.saldoAFavorVigente() > 0) {
+<p
+  class="mb-2 flex justify-between gap-2 rounded-card bg-success/10 px-3 py-2 text-sm"
+  data-slot="saldo-a-favor-de-tarjeta"
+>
+  <span>{{ f.i18n.t('workspace.statement.creditBalance') }}</span>
+  <b class="tabular-nums">{{ f.money(f.tarjeta.saldoAFavorVigente(), f.selectedAccount()?.currency) }}</b>
+</p>
+} @if (compacto()) {
 <section
   data-tour="detalle-extracto"
   class="grid min-w-0 content-center gap-2 rounded-xl border border-primary/30 bg-accent px-2.5 py-1.5"

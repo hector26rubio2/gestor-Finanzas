@@ -18,6 +18,11 @@
       <button hlmDropdownMenuItem type="button" class="min-h-11" (triggered)="editar.emit()">
         <fin-icon name="edit" /> {{ formato.i18n.t('workspace.actions.edit') }}
       </button>
+      @if (inversion().isActive !== false) {
+      <button hlmDropdownMenuItem type="button" class="min-h-11" (triggered)="archivar.emit()">
+        <fin-icon name="trash" /> {{ formato.i18n.t('portfolio.archive.action') }}
+      </button>
+      }
     </div>
   </ng-template>
   <button

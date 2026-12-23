@@ -307,6 +307,8 @@ export default {
   'form.movement.error.creditPurchaseForbidden': 'Seu acesso não permite registrar compras a crédito.',
   'form.movement.error.transferCreditForbidden':
     'As transferências só estão disponíveis entre contas de dinheiro ou poupança. Use adiantamento ou compra para um cartão.',
+  'form.movement.error.recurrenceUnavailable':
+    'Uma despesa recorrente precisa de uma frequência, deve ser só sua e estar na moeda base.',
   'form.movement.error.incomeCreditForbidden':
     'Uma receita não pode ser registrada diretamente em um cartão de crédito.',
   'form.movement.error.advanceAccountInvalid':
@@ -556,6 +558,8 @@ export default {
   'workspace.confirm.deactivateAccount.title': 'Desativar esta conta?',
   'workspace.confirm.deactivateAccount.description':
     'A conta deixará de ser exibida e não poderá ser usada em novas transações.',
+  'workspace.confirm.deactivateAccount.withBalance':
+    'Esta conta ainda tem um saldo de {saldo}. Ao desativá-la, ela deixará de aparecer e não poderá ser usada em novos movimentos.',
   'workspace.confirm.deactivateAccount.action': 'Desativar conta',
   'workspace.confirm.deactivateCard.title': 'Desativar este cartão?',
   'workspace.confirm.deactivateCard.description':
@@ -2018,6 +2022,14 @@ export default {
   'portfolio.instrumentGroup.stock': 'Ações',
   'portfolio.instrumentGroup.crypto': 'Criptoativos',
   'portfolio.chart.total': 'valor total',
+  'portfolio.archive.action': 'Arquivar investimento',
+  'portfolio.archive.reactivate': 'Reativar investimento',
+  'portfolio.archive.confirm':
+    'Arquivar este investimento? O histórico é preservado e não pode haver unidades, custo ou valor pendente.',
+  'portfolio.archive.confirmReactivate': 'Reativar este investimento?',
+  'portfolio.archive.error': 'Não foi possível alterar o estado do investimento.',
+  'portfolio.archive.archived': 'Arquivado',
+  'portfolio.costZero': 'Custo zero; retorno percentual indisponível.',
   'portfolio.chart.empty': 'Ainda não há investimentos com valor.',
   'people.overview.title': 'Resumo de pessoas',
   'people.chart.balances': 'Quem te deve e a quem você deve',
@@ -2524,6 +2536,7 @@ export default {
   'planning.sim.remove': 'Remover',
   'planning.sim.reset': 'Redefinir cenário',
   'planning.sim.cashflow': 'Seu fluxo mensal',
+  'planning.sim.cashflowHintOne': 'Média de 1 mês fechado; altere para simular.',
   'planning.sim.cashflowHint': 'Média de {n} meses fechados; altere para simular.',
   'planning.sim.income': 'Receita',
   'planning.sim.expense': 'Gasto',
@@ -2690,6 +2703,7 @@ export default {
   'workspace.statement.cutoffOn': 'Corte em {date}',
   'workspace.statement.estimateDiffers':
     'O resumo usa o mínimo calculado pelo servidor. O detalhamento é uma estimativa e pode diferir.',
+  'workspace.statement.creditBalance': 'Saldo a favor',
   'workspace.statement.minimumPayment': 'Pagamento mínimo',
   'workspace.cardPayment.sourceAccount': 'Pagar de',
   'workspace.cardPayment.priorityNote':
@@ -2712,6 +2726,9 @@ export default {
   'dashboard.boards.shareHint': 'Quem receber verá em modo leitura, com os dados que suas permissões permitem.',
   'dashboard.boards.noMembers': 'Não há outras pessoas ativas na sua organização.',
   'dashboard.boards.name': 'Nome do painel',
+  'dashboard.boards.startLayout': 'Layout inicial',
+  'dashboard.boards.essentialLayout': 'Quatro gráficos essenciais (conforme permissões)',
+  'dashboard.boards.emptyLayout': 'Painel vazio',
   'dashboard.boards.copyCurrent': 'Começar com o layout do painel atual',
   'dashboard.boards.cancel': 'Cancelar',
   'dashboard.boards.save': 'Salvar',
@@ -2726,6 +2743,7 @@ export default {
   'savedViews.rename': 'Renomear',
   'savedViews.share': 'Compartilhar',
   'savedViews.delete': 'Excluir',
+  'savedViews.deletePending': 'Excluir também as pendências deste plano',
   'savedViews.deleteTitle': 'Excluir esta visão salva?',
   'savedViews.deleteDetail': '“{name}” será excluída para todos. Seus dados não mudam.',
   'savedViews.shareHint': 'Quem receber verá em modo leitura, com os dados permitidos.',
@@ -3247,6 +3265,7 @@ export default {
   'people.payment.sinPlazo': 'Sem parcelas combinadas',
   'people.payment.sinDeudas': 'Sem dívidas abertas',
   'people.payment.paid': 'Paga',
+  'people.payment.reversed': 'Estornada',
   'people.table.title': 'Pessoas e dívidas',
   'people.table.hint':
     'Uma linha por pessoa. Abra para ver cada dívida com sua parcela, em qual parcela está e quanto falta.',
@@ -4724,6 +4743,14 @@ export default {
   'accounts.statementTrace.minimum': 'Pagamento mínimo',
   'accounts.statementTrace.amountHint': 'Informe valores sem separadores de milhar.',
   'accounts.statementTrace.save': 'Salvar fatura',
+  'accounts.statementTrace.cancelStatement': 'Anular extrato',
+  'accounts.statementTrace.cancelTitle': 'Anular este extrato?',
+  'accounts.statementTrace.cancelDetail':
+    'Ficará no histórico como anulado. Você poderá registrá-lo novamente com os dados corretos.',
+  'accounts.statementTrace.cancelReason': 'Motivo',
+  'accounts.statementTrace.cancelReasonRequired': 'Informe o motivo para anular o extrato.',
+  'accounts.statementTrace.cancelled': 'Anulado',
+  'accounts.statementTrace.statementCancelled': 'Extrato anulado.',
   'accounts.statementTrace.cancel': 'Cancelar',
   'accounts.statementTrace.applied': 'Pagamentos aplicados',
   'accounts.statementTrace.uncovered': 'Valor a cobrir',

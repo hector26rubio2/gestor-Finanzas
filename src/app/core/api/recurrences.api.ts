@@ -26,6 +26,20 @@ export interface ApiRecurrence {
   createdAt: string;
 }
 
+export const FRECUENCIA_DE_RECURRENCIA: Readonly<Record<string, number | undefined>> = {
+  weekly: 2,
+  monthly: 3,
+  yearly: 4,
+};
+
+export interface CreateRecurrenceBody {
+  readonly name: string;
+  readonly movementTemplate: number;
+  readonly amount: ApiMoney;
+  readonly target: Readonly<Record<string, string | null | undefined>>;
+  readonly schedule: ApiRecurrence['schedule'];
+}
+
 export interface ApiProjectedOccurrence {
   recurrence: ApiLinkRef;
   occurrence: string;
@@ -59,7 +73,7 @@ export class RecurrencesApi {
     });
   }
 
-  createRecurrence(request: unknown) {
+  createRecurrence(request: CreateRecurrenceBody) {
     return this.transport.request<ApiRecurrence>({ method: 'POST', path: API_ROUTES.recurrences, body: request });
   }
 

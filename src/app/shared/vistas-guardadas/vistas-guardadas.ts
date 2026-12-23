@@ -299,12 +299,21 @@ export class VistasGuardadasComponent {
     }
   }
 
-  async borrar(): Promise<void> {
+  protected readonly esPlan = computed(() => this.tipo().startsWith('plan.'));
+  protected readonly borrarPendientes = signal(false);
+
+  protected cancelarBorrado(): void {
     this.confirmarBorrado.set(false);
+    this.borrarPendientes.set(false);
+  }
+
+  async borrar(): Promise<void> {
+    const pendientes = this.esPlan() ? (this.borrarPendientes() ? 'delete' : 'keep') : undefined;
+    this.cancelarBorrado();
     const vista = this.activa();
     if (!vista?.isMine) return;
     try {
-      await firstValueFrom(this.api.borrar(this.tipo(), vista.id));
+      await firstValueFrom(this.api.borrar(this.tipo(), vista.id, pendientes));
       await this.recargar(this.tipo());
       await this.elegir(SIN_VISTA);
     } catch (error) {

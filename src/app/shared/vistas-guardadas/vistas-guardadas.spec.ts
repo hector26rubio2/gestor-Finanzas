@@ -306,10 +306,27 @@ describe('vistas guardadas: compartir y borrar', () => {
 
     await componente.borrar();
 
-    expect(api.borrar).toHaveBeenCalledWith('reporte', 'v1');
+    expect(api.borrar).toHaveBeenCalledWith('reporte', 'v1', undefined);
     expect(componente.opciones().map((o) => o.value)).not.toContain('v1');
     expect(componente.seleccion()).toBe('');
     expect(emitidas.at(-1)).toEqual({ json: null, soloLectura: false });
+  });
+
+  it.each([
+    [false, 'keep'],
+    [true, 'delete'],
+  ])('al borrar un plan con la casilla en %s pide %s para sus pendientes', async (marcada, esperado) => {
+    const { componente, fixture, api } = montar({ tipo: 'plan.compras', vistas: [vista('v1')] });
+    await componente.elegir('v1');
+    componente.confirmarBorrado.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const casilla = document.querySelector<HTMLInputElement>('[data-slot="borrar-pendientes-del-plan"] input')!;
+    if (marcada) casilla.click();
+
+    await componente.borrar();
+
+    expect(api.borrar).toHaveBeenCalledWith('plan.compras', 'v1', esperado);
   });
 
   it('no se puede borrar una vista ajena', async () => {

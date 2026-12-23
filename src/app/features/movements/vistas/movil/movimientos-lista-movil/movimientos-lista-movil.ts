@@ -63,7 +63,7 @@ import { MovementsFachada } from '../../../movements.fachada';
           class="relative overflow-hidden rounded-card bg-card shadow-card"
           [class]="
             f.can(P.movimientos.crear)
-              ? 'max-[359.98px]:[&_ul]:pr-16 max-[359.98px]:[&_h3>button]:pr-16 max-[359.98px]:[&_fin-fila-clasificada]:gap-2'
+              ? 'max-[359.98px]:[&_ul]:pr-16 max-[359.98px]:[&_h2>button]:pr-16 max-[359.98px]:[&_fin-fila-clasificada]:gap-2'
               : ''
           "
         >
@@ -77,7 +77,7 @@ import { MovementsFachada } from '../../../movements.fachada';
           @for (grupo of f.gruposDeDias(); track grupo.fecha) {
             @let neto = netoDe(grupo.items);
             <section data-slot="grupo-de-dia">
-              <h3 data-slot="cabecera-de-dia">
+              <h2 data-slot="cabecera-de-dia">
                 <button
                   type="button"
                   class="flex min-h-11 w-full items-center gap-3 bg-muted/60 px-4 py-1.5 text-start text-xs font-semibold text-foreground"
@@ -91,7 +91,7 @@ import { MovementsFachada } from '../../../movements.fachada';
                     >{{ signoDeNeto(neto) }}{{ f.dinero(abs(neto)) }}</span
                   >
                 </button>
-              </h3>
+              </h2>
               <ul
                 [id]="'mov-dia-' + grupo.fecha"
                 [hidden]="plegados().has(grupo.fecha)"

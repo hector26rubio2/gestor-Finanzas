@@ -66,6 +66,35 @@ function entrada(cambios: Partial<EntradaDeCompromisos> = {}): EntradaDeCompromi
 }
 
 describe('derivarCompromisos', () => {
+  it('una obligación cuyo desembolso se reversó no proyecta cuotas', () => {
+    const reversada = obligacion({
+      openedOn: '2026-11-15',
+      totalOutstanding: { amount: '0', currency: 'DOP' },
+      entries: [
+        {
+          id: 'e1',
+          type: 1,
+          date: '2026-11-15',
+          principalDelta: { amount: '3000', currency: 'DOP' },
+          reversedBy: 'e2',
+        },
+        {
+          id: 'e2',
+          type: 6,
+          date: '2026-11-16',
+          principalDelta: { amount: '-3000', currency: 'DOP' },
+          reversalOf: 'e1',
+        },
+      ],
+    });
+    expect(derivarCompromisos(entrada({ obligaciones: [reversada] }))).toEqual([]);
+  });
+
+  it('una obligación abierta con saldo cero queda pagada', () => {
+    const sinSaldo = obligacion({ openedOn: '2026-11-15', totalOutstanding: { amount: '0', currency: 'DOP' } });
+    expect(derivarCompromisos(entrada({ obligaciones: [sinSaldo] })).map((c) => c.estado)).toEqual(['pagado']);
+  });
+
   it('da corte sin monto y pago con la deuda de la tarjeta', () => {
     const lista = derivarCompromisos(entrada({ tarjetas: [visa], deudaDeTarjeta: () => 1200, hoy: '2026-12-01' }));
 

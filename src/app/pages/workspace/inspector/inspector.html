@@ -56,7 +56,7 @@
 <fin-confirm-dialog
   [open]="f.pendingConfirm() !== null"
   [title]="f.i18n.t(f.confirmPrefix() + '.title')"
-  [description]="f.i18n.t(f.confirmPrefix() + '.description')"
+  [description]="f.confirmDescription()"
   [confirmLabel]="f.i18n.t(f.confirmPrefix() + '.action')"
   [cancelLabel]="f.i18n.t('workspace.confirm.cancel')"
   (confirmed)="f.confirmPending()"
@@ -84,5 +84,16 @@
   [tone]="solicitud.activar ? 'default' : 'destructive'"
   (confirmed)="f.confirmarEstadoPersona()"
   (dismissed)="f.cancelarEstadoPersona()"
+/>
+} @if (f.confirmacionEstadoInversion(); as solicitud) {
+<fin-confirm-dialog
+  [open]="true"
+  [title]="f.i18n.t(solicitud.activar ? 'portfolio.archive.reactivate' : 'portfolio.archive.action')"
+  [description]="f.i18n.t(solicitud.activar ? 'portfolio.archive.confirmReactivate' : 'portfolio.archive.confirm')"
+  [confirmLabel]="f.i18n.t(solicitud.activar ? 'portfolio.archive.reactivate' : 'portfolio.archive.action')"
+  [cancelLabel]="f.i18n.t('workspace.confirm.cancel')"
+  [tone]="solicitud.activar ? 'default' : 'destructive'"
+  (confirmed)="f.confirmarEstadoInversion()"
+  (dismissed)="f.cancelarEstadoInversion()"
 />
 }

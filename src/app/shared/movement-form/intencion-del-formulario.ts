@@ -37,6 +37,7 @@ function datosDeCompra(modelo: MovementFormModel, contexto: ContextoDelFormulari
     monto: contexto.moneda === 'USD' ? Number(modelo.originalAmount) * Number(modelo.exchangeRate) : modelo.amount,
     categoria: modelo.category,
     recurrente: modelo.recurring === 'true',
+    ...(modelo.recurring === 'true' ? { frecuencia: modelo.recurrence } : {}),
     cuotas: modelo.installmentTotal,
     tasaDeCuota: modelo.installmentRate ?? undefined,
     balde: modelo.cardBucket,

@@ -78,4 +78,24 @@ describe('SaldosService', () => {
     expect(store.saldos().confirmado).toBe(true);
     expect(store.saldos().saldoDe({ id: 'a1' } as never)).toBe(900);
   });
+
+  it('tras un fallo reintenta solo, sin esperar otra escritura, y deja de insistir a los tres intentos', async () => {
+    const dashboard = vi.fn(() => throwError(() => new Error('caído')));
+    const { store, escrituras } = montar(dashboard as never);
+    store.remoteState.set('ready');
+    TestBed.tick();
+    escrituras.notify();
+    TestBed.tick();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(store.saldos().confirmado).toBe(false);
+
+    dashboard.mockReturnValueOnce(of(tablero) as never);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(store.saldos().confirmado).toBe(true);
+
+    escrituras.notify();
+    TestBed.tick();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(dashboard).toHaveBeenCalledTimes(6);
+  });
 });

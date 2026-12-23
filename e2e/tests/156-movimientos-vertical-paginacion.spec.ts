@@ -1,4 +1,4 @@
-import { apiUrl, webUrl } from '../support/entorno';
+import { apiUrl, carril, webUrl } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
 import { hoy } from '../support/tablero';
 import { ir } from '../support/ui';
@@ -10,7 +10,7 @@ test('Movimientos vertical: periodo, agrupacion y pagina fuera del scroll intern
   apiComo,
   semilla,
 }) => {
-  expect(process.env.E2E_DB_NAME).toMatch(/^finanzas_e2e_mov_diseno_\d+$/);
+  expect(carril.dbName).toMatch(/^finanzas_e2e/);
   for (const url of [apiUrl, webUrl]) expect(new URL(url).hostname).toBe('localhost');
   const api = await apiComo('superadmin');
   const marca = 'Diseno tableta filas';

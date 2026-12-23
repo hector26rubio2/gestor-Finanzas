@@ -1,6 +1,7 @@
 import type { ApiObligation } from '@core/api/obligations.api';
 import {
-  OBLIGACION_SALDADA,
+  obligacionReversada,
+  obligacionSaldada,
   abonosDeObligacion,
   capitalDeObligacion,
   cuotaDeObligacion,
@@ -47,6 +48,7 @@ export interface DeudaConPersona {
   abonos: AbonoDeDeuda[];
   cronograma: readonly Compromiso[];
   saldada: boolean;
+  reversada?: boolean;
   abiertaEl: string;
 }
 
@@ -141,7 +143,8 @@ export function deudasDe(obligaciones: readonly ApiObligation[], hoy: string): D
         recurrentes: [],
         obligaciones: [o],
       }),
-      saldada: o.status === OBLIGACION_SALDADA,
+      reversada: obligacionReversada(o),
+      saldada: obligacionSaldada(o),
       abiertaEl: o.openedOn,
     };
   });

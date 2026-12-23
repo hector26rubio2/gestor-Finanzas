@@ -113,6 +113,7 @@ const CAMPO_DE_ERROR_LOCAL: Readonly<Partial<Record<CodigoDeError, string>>> = {
   monto_invalido: 'amount',
   monto_en_dolares_invalido: 'originalAmount',
   fecha_futura: 'date',
+  recurrencia_no_disponible: 'recurrence',
   cuenta_invalida: 'accountId',
   destino_invalido: 'targetId',
   contraparte_requerida: 'counterpartyId',

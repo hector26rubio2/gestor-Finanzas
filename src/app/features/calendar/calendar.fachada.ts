@@ -2,7 +2,7 @@ import { Injectable, inject, computed, signal } from '@angular/core';
 import { ordenarAgenda, presentacionDeEntrada } from './dominio/agenda';
 
 import { OBLIGATION_DIRECTION } from '@core/api/obligations.api';
-import { OBLIGACION_SALDADA } from '@core/compromisos/cuota-de-obligacion';
+import { obligacionSaldada } from '@core/compromisos/cuota-de-obligacion';
 import { fechaDeHoy } from './dominio/fecha-de-hoy';
 import { esFechaOcurridaValida } from './dominio/fecha-de-ocurrencia';
 import { firstValueFrom } from 'rxjs';
@@ -488,7 +488,7 @@ export class CalendarFachada {
     return (
       !!deuda &&
       deuda.direction === OBLIGATION_DIRECTION.payable &&
-      deuda.status !== OBLIGACION_SALDADA &&
+      !obligacionSaldada(deuda) &&
       this.cuotaElegida()?.compromiso.estado !== 'pagado' &&
       !this.cuotaElegida()?.compromiso.pagoQueCompleto &&
       (this.can(P.movimientos.pagos.crear) || this.can(P.movimientos.crear))

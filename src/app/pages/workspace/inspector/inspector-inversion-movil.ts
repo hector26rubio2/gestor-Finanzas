@@ -26,6 +26,7 @@ export class InspectorInversionMovilComponent {
   readonly puedeEditar = input(false);
   readonly puedeReversar = input(false);
   readonly editar = output<void>();
+  readonly archivar = output<void>();
   readonly reversarOperacion = output<ApiInvestmentOperation>();
   readonly anularValorizacion = output<ApiValuation>();
 }

@@ -42,6 +42,7 @@ interface ApiCardStatus {
   debt: { amount: string; currency: string };
   availableCredit: { amount: string; currency: string };
   minimumPayment: { amount: string; currency: string };
+  creditBalance?: { amount: string; currency: string } | null;
   currentPeriod: { range: { start: string; end: string }; statementDate: string; dueDate: string };
 }
 
@@ -222,6 +223,10 @@ export class InspectorCard {
   private readonly ordenDeAbono = computed(() => ordenDeAbono(this.prioridadDeTarjeta(), !this.porAntiguedad()));
   readonly comprasPendientes = computed(() => comprasPendientes(this.movimientosDeTarjeta(), this.ordenDeAbono()));
   readonly saldosPorConcepto = computed(() => saldosPorConcepto(this.comprasPendientes(), this.ordenDeAbono()));
+  readonly saldoAFavorVigente = computed(() => {
+    const saldo = this.estadoDeTarjeta()?.creditBalance;
+    return saldo ? Math.abs(parseMoney(saldo)) : 0;
+  });
   readonly cardDebt = computed(() => {
     const estado = this.estadoDeTarjeta();
     if (estado) return parseMoney(estado.debt);

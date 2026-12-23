@@ -48,7 +48,8 @@ import { PortfolioFachada } from '../../portfolio.fachada';
                     {{ inversion.name }}
                   </strong>
                   <small class="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{{
-                    fachada.instrumento(inversion.type)
+                    fachada.instrumento(inversion.type) +
+                      (inversion.isActive === false ? ' · ' + fachada.i18n.t('portfolio.archive.archived') : '')
                   }}</small>
                 </span>
                 <span

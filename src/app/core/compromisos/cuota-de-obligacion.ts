@@ -5,6 +5,19 @@ import { cuotaFija, enFraccion } from '@core/utils/tasas';
 export const ASIENTO_DE_OBLIGACION = { desembolso: 1, cargo: 2, pago: 4 } as const;
 export const OBLIGACION_SALDADA = 2;
 
+export function obligacionSaldada(obligacion: ApiObligation): boolean {
+  return obligacion.status === OBLIGACION_SALDADA || parseMoney(obligacion.totalOutstanding) <= 0;
+}
+
+export function obligacionReversada(obligacion: ApiObligation): boolean {
+  const entradas = obligacion.entries ?? [];
+  const revertidos = new Set(entradas.map((a) => a.reversalOf).filter(Boolean));
+  const origen = entradas.filter(
+    (a) => !a.reversalOf && (a.type === ASIENTO_DE_OBLIGACION.desembolso || a.type === ASIENTO_DE_OBLIGACION.cargo),
+  );
+  return origen.length > 0 && origen.every((a) => !!a.reversedBy || revertidos.has(a.id));
+}
+
 export function capitalDeObligacion(obligacion: ApiObligation): number {
   return (obligacion.entries ?? [])
     .filter((a) => a.type === ASIENTO_DE_OBLIGACION.desembolso || a.type === ASIENTO_DE_OBLIGACION.cargo)
@@ -61,7 +74,7 @@ export function describirNumeroDeCuota(
 }
 
 export function cuotasCubiertas(obligacion: ApiObligation): number {
-  if (obligacion.status === OBLIGACION_SALDADA)
+  if (obligacionSaldada(obligacion))
     return obligacion.terms?.capitalSchedule?.plan.remainingPayments ?? obligacion.terms?.termMonths ?? 0;
   return pagosQueCubrenCuotas(obligacion).size;
 }

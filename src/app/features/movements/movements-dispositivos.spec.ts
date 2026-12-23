@@ -145,7 +145,7 @@ describe('Movimientos según el dispositivo', () => {
     const cabeceras = [...raiz.querySelectorAll<HTMLElement>('[data-slot="cabecera-de-dia"]')];
     expect(cabeceras.length).toBe(5);
     for (const cabecera of cabeceras) {
-      expect(cabecera.tagName).toBe('H3');
+      expect(cabecera.tagName).toBe('H2');
       expect(cabecera.querySelector('fin-icon')).toBeNull();
     }
     const boton = cabeceras[0].querySelector('button')!;

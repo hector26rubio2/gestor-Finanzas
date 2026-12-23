@@ -308,6 +308,7 @@ export class PeopleFachada {
     return cuota.monto === null ? fecha : `${fecha} · ${this.importe(cuota.monto, cuota.moneda)}`;
   }
   estadoDeDeuda(deuda: DeudaConPersona): string {
+    if (deuda.reversada) return this.i18n.t('people.payment.reversed');
     return deuda.saldada
       ? this.i18n.t('people.payment.paid')
       : this.textoDeComportamiento(comportamientoDePago([deuda]));

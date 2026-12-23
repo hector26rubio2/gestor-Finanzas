@@ -243,6 +243,18 @@
   [confirmLabel]="i18n.t('savedViews.delete')"
   [cancelLabel]="i18n.t('savedViews.cancel')"
   (confirmed)="borrar()"
-  (dismissed)="confirmarBorrado.set(false)"
-/>
+  (dismissed)="cancelarBorrado()"
+>
+  @if (esPlan()) {
+  <label class="flex min-h-11 items-center gap-2 text-sm text-foreground" data-slot="borrar-pendientes-del-plan">
+    <input
+      type="checkbox"
+      class="size-4 accent-primary"
+      [checked]="borrarPendientes()"
+      (change)="borrarPendientes.set(!borrarPendientes())"
+    />
+    {{ i18n.t('savedViews.deletePending') }}
+  </label>
+  }
+</fin-confirm-dialog>
 }
