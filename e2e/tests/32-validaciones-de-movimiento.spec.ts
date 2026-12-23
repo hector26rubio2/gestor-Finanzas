@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { apiUrl, identificadorDeCorrida } from '../support/entorno';
 import { expect, test, type Vigilancia } from '../support/fixtures';
 import { nombres } from '../support/semilla';
+import { hoy, sumarDias } from '../support/tablero';
 import {
   atajo,
   buscarMovimientos,
@@ -72,14 +73,16 @@ test.describe('Validaciones del formulario de movimiento', () => {
     const formulario = await abrirGasto(page);
     await formulario.getByRole('button', { name: 'Fecha' }).click();
 
-    const hoy = new Date();
-    const manana = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1);
-    if (manana.getMonth() !== hoy.getMonth()) await page.getByRole('button', { name: /next month/i }).click();
+    const fechaDeHoy = hoy();
+    const manana = sumarDias(fechaDeHoy, 1);
+    const mismoMes = manana.slice(0, 7) === fechaDeHoy.slice(0, 7);
+    const dia = (fecha: string) => String(Number(fecha.slice(8)));
+    if (!mismoMes) await page.getByRole('button', { name: /next month/i }).click();
 
-    const celdaDeHoy = page.getByRole('gridcell', { name: String(hoy.getDate()), exact: true }).first();
-    const celdaDeManana = page.getByRole('gridcell', { name: String(manana.getDate()), exact: true }).first();
+    const celdaDeHoy = page.getByRole('gridcell', { name: dia(fechaDeHoy), exact: true }).first();
+    const celdaDeManana = page.getByRole('gridcell', { name: dia(manana), exact: true }).first();
     await expect(celdaDeManana).toBeDisabled();
-    if (manana.getMonth() === hoy.getMonth()) await expect(celdaDeHoy).toBeEnabled();
+    if (mismoMes) await expect(celdaDeHoy).toBeEnabled();
   });
 
   test('VAL-04 dólares con monto original 0 avisa del importe original', async ({ page, vigilancia }) => {

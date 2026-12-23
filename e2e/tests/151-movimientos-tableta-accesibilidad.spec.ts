@@ -41,9 +41,9 @@ for (const [width, height] of [
       await page.getByRole('option', { name: /^julio$/i }).tap();
       const seleccion = periodo.locator('[data-slot=selector-periodo-semanas]').getByRole('button').first();
       await seleccion.tap();
+      await expect(chip).toContainText(/Semana 26/);
       const rangoSemana = (await periodo.locator('[data-slot=selector-periodo-resumen]').innerText()).trim();
       expect(rangoSemana).not.toEqual('');
-      await expect(chip).toContainText(/Semana 26/);
       await expect(chip).toContainText(rangoSemana);
       await anchoUtil(page, chip);
       const listo = periodo.getByRole('button', { name: 'Listo', exact: true });

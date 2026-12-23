@@ -67,6 +67,19 @@ async function numeroDeKpi(page: Page, etiqueta: string): Promise<number> {
   return numeroDe(((await kpi.locator('strong').first().textContent()) ?? '').trim());
 }
 
+test.beforeAll(async () => {
+  const { cuentas, catalogos } = semilla();
+  await sembrarGasto(
+    await iniciarApi(),
+    'restaurante-hoy',
+    hoy(),
+    12_000,
+    catalogos.restaurantes,
+    `E2E restaurante hoy ${corrida}`,
+    cuentas.efectivo,
+  );
+});
+
 const categoriaPeriodo = `E2E Periodo ${corrida}`;
 const fechas = { hoy: hoy(), hace8: sumarDias(hoy(), -8), hace40: sumarDias(hoy(), -40) };
 const montos = { hoy: 11_000, hace8: 22_000, hace40: 33_000 };
@@ -1324,7 +1337,11 @@ test.describe('Tablero: tabla «Movimientos del periodo»', () => {
   const total = 18;
   const descripcionDe = (n: number) => `E2E tabla ${String(n).padStart(2, '0')} ${corrida}`;
   const importeDe = (n: number) => n * 1000;
-  const fechaDe = (n: number) => sumarDias(hoy(), -(n % 9));
+  const inicioDelAnio = rangoDe(hoy(), 'year').start;
+  const diasAtras = Array.from({ length: 9 }, (_, dias) => dias).filter(
+    (dias) => sumarDias(hoy(), -dias) >= inicioDelAnio,
+  ).length;
+  const fechaDe = (n: number) => sumarDias(hoy(), -(n % diasAtras));
 
   test.beforeAll(async () => {
     const api = await iniciarApi();
@@ -1424,7 +1441,7 @@ test.describe('Tablero: tabla «Movimientos del periodo»', () => {
     await ordenarPor(tabla, 'Fecha');
     const fechas = await celdasDe(tabla, 'fecha');
     expect(fechas).toEqual([...fechas].sort());
-    expect(fechas[0]).toBe(sumarDias(hoy(), -8));
+    expect(fechas[0]).toBe(sumarDias(hoy(), -(diasAtras - 1)));
     await ordenarPor(tabla, 'Fecha');
     const alReves = await celdasDe(tabla, 'fecha');
     expect(alReves).toEqual([...alReves].sort().reverse());

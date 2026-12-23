@@ -20,7 +20,15 @@ for (const [width, height] of [
     await expect(pendiente).toBeVisible();
     const busqueda = page.locator('main input[type=search], main input[placeholder*="Buscar"]').first();
     await expect(busqueda).toBeVisible();
+    const filtrados =
+      width >= 1200
+        ? null
+        : page.waitForResponse(
+            (r) => r.url().endsWith('/api/v1/movements/search') && r.request().method() === 'POST' && r.ok(),
+          );
     await busqueda.fill('a');
+    await filtrados;
+    await expect(page.locator('main fin-table-zone[aria-busy=true]')).toHaveCount(0);
     const buscado = await busqueda.inputValue();
     await pendiente.scrollIntoViewIfNeeded();
     const ruta = page.url();

@@ -160,12 +160,10 @@ test.describe('Secciones', () => {
     await expect.poll(() => vigilancia.exitosasDesde(marca, /POST .*planning/).length).toBeGreaterThan(0);
   });
 
-  test('reporte de error: el botón flotante abre el formulario sin enviarlo', async ({ page }) => {
+  test('reporte de error: el menú de perfil abre el formulario sin enviarlo', async ({ page }) => {
     await ir(page, 'dashboard');
-    await page
-      .getByRole('button', { name: /Reportar|error|problema/i })
-      .last()
-      .click();
+    await page.locator('[data-slot=profile-trigger]').click();
+    await page.locator('[data-tour="reportar"]:visible').click();
     await expect(dialogo(page)).toBeVisible();
     await page.keyboard.press('Escape');
   });

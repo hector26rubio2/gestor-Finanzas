@@ -14,6 +14,9 @@ test('los puntos de Escritorio rotan cada seis segundos y pausan al interactuar'
   const inicial = await activo();
   await page.clock.fastForward(6300);
   await expect.poll(activo).not.toBe(inicial);
+  await expect
+    .poll(() => pista.evaluate((el) => el.scrollWidth - el.clientWidth - el.scrollLeft))
+    .toBeLessThanOrEqual(2);
   await pista.dispatchEvent('pointerdown', { pointerType: 'touch' });
   const presionado = await activo();
   await page.clock.fastForward(6400);

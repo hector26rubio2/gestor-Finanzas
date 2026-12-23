@@ -12,7 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  e2e:
+  pruebas:
+    name: e2e (parte ${{ matrix.parte }} de 4)
     if: >-
       github.event_name != 'pull_request' ||
       (github.event.pull_request.head.repo.full_name == github.repository &&
@@ -20,6 +21,11 @@ jobs:
 
     runs-on: ubuntu-latest
     timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4]
 
     permissions:
       contents: read
@@ -149,16 +155,29 @@ jobs:
           exit 1
 
       - name: Ejecutar pruebas E2E
-        run: pnpm e2e
+        run: pnpm e2e --shard=${{ matrix.parte }}/4
 
       - name: Guardar informe y trazas si falla
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v7
         with:
-          name: informe-e2e
+          name: informe-e2e-${{ matrix.parte }}
           path: |
             e2e/informe/
             e2e/resultados/
             api.log
           if-no-files-found: ignore
           retention-days: 7
+
+  e2e:
+    if: always() && needs.pruebas.result != 'skipped'
+    needs: pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+
+    steps:
+      - name: Exigir que pasen todas las partes
+        env:
+          RESULTADO: ${{ needs.pruebas.result }}
+        run: test "$RESULTADO" = success

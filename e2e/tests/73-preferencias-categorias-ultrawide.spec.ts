@@ -1,3 +1,4 @@
+import { identificadorDeCorrida } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
 import { dialogo, ir } from '../support/ui';
 
@@ -6,13 +7,19 @@ test('Categorías: paginación independiente, scroll interno y selector de color
   apiComo,
 }) => {
   const api = await apiComo('superadmin');
-  const longName = '000 Gasto de prueba con nombre largo para comprobar que no se recorta la categoría';
+  const longName =
+    '000 Gasto de prueba con nombre largo para comprobar que no se recorta la categoría ' + identificadorDeCorrida;
   for (const type of [1, 2]) {
     for (let index = 0; index < 26; index++) {
       const name =
         type === 2 && index === 0
           ? longName
-          : '001 ' + (type === 1 ? 'Ingreso' : 'Gasto') + ' para paginar ' + String(index).padStart(2, '0');
+          : '001 ' +
+            (type === 1 ? 'Ingreso' : 'Gasto') +
+            ' para paginar ' +
+            String(index).padStart(2, '0') +
+            ' ' +
+            identificadorDeCorrida;
       await api.exigir('POST', '/api/v1/categories', { name, type, color: '#123456', icon: 'tag' });
     }
   }

@@ -1,6 +1,12 @@
 import { expect, test } from '../support/fixtures';
 import { ir } from '../support/ui';
 
+const mesAnterior = () => {
+  const hoy = new Date();
+  const mes = new Date(Date.UTC(hoy.getFullYear(), hoy.getMonth() - 1, 1));
+  return mes.toISOString().slice(0, 7);
+};
+
 for (const [width, height, zona] of [
   [768, 1024, 'vertical'],
   [1024, 768, 'horizontal'],
@@ -8,7 +14,7 @@ for (const [width, height, zona] of [
   test.describe('Agrupacion de la tabla en Tableta ' + zona, () => {
     test.use({ viewport: { width, height }, hasTouch: true });
     test('pliega un día y todos los días sin cambiar los registros', async ({ page }) => {
-      await ir(page, 'movements');
+      await ir(page, 'movements?periodo=' + mesAnterior());
       const vista = page.locator('[data-slot=movimientos-' + zona + ']');
       const agrupar = vista.getByRole('button', { name: 'Agrupar por día', exact: true });
       const grupos = vista.locator('table [data-slot=encabezado-de-grupo]');

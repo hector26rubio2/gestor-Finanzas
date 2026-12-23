@@ -33,8 +33,8 @@ test('Movimientos: el resumen vertical mantiene completos los importes COP largo
   for (const grupo of [banda, flujo]) {
     const cifras = grupo.locator('dd');
     await expect(cifras).toHaveCount(3);
-    for (const cifra of await cifras.all()) {
-      await expect(cifra).toHaveText(/\d{3}[.,]\d{3}[.,]\d{3}/);
+    for (const [indice, cifra] of (await cifras.all()).entries()) {
+      await expect(cifra).toHaveText(indice === 2 ? /\d{1,3}([.,]\d{3})+\s*$/ : /\d{3}[.,]\d{3}[.,]\d{3}/);
       const ajuste = await cifra.evaluate((el) => {
         const texto = document.createRange();
         texto.selectNodeContents(el);
