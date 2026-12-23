@@ -70,73 +70,70 @@
     </button>
   </div>
   } @else {
-  <h2>{{tx('registros')}}</h2>
+  <details class="filtros-movil">
+    <summary>
+      <fin-icon name="filter" aria-hidden="true" />
+      {{tx('registrosYFiltros')}}
+      <span class="conteo-filtros">{{registros().length}}</span>
+    </summary>
+    <div class="filtros-movil-campos">
+      <input
+        #busquedaMovil
+        hlmInput
+        type="search"
+        [attr.aria-label]="tx('buscarRegistros')"
+        [placeholder]="tx('buscarPorNombre')"
+        [ngModel]="buscar()"
+        (ngModelChange)="filtrar(filtro(), $event)"
+      />
+      <fin-select
+        class="min-w-0 [&_[data-slot=select-trigger]]:min-h-11"
+        [ariaLabel]="tx('filtrarPorEstado')"
+        [options]="estadosDeFiltro()"
+        [ngModel]="filtro()"
+        (ngModelChange)="filtrar($event, buscar())"
+      />
+      <fin-select
+        class="min-w-0 [&_[data-slot=select-trigger]]:min-h-11"
+        [ariaLabel]="tx('filtrarPorTipo')"
+        [options]="opcionesDeFiltroTipo()"
+        [ngModel]="coleccion()"
+        (ngModelChange)="coleccion.set($event); filtrar(filtro(),buscar())"
+      />
+      <fin-select
+        class="min-w-0 [&_[data-slot=select-trigger]]:min-h-11"
+        [ariaLabel]="tx('filtrarPorMoneda')"
+        [options]="opcionesDeFiltroMoneda()"
+        [ngModel]="moneda()"
+        (ngModelChange)="moneda.set($event); filtrar(filtro(),buscar())"
+      />
+      <fin-select
+        class="min-w-0 [&_[data-slot=select-trigger]]:min-h-11"
+        [ariaLabel]="tx('filtrarPorPersona')"
+        [options]="opcionesDeFiltroPersona()"
+        [ngModel]="persona()"
+        (ngModelChange)="persona.set($event); filtrar(filtro(),buscar())"
+      />
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="min-h-11"
+        (click)="limpiarFiltrosDeVista(busquedaMovil)"
+        [disabled]="!(filtro() || buscar() || coleccion() || moneda() || persona())"
+      >
+        {{i18n.t('movements.filters.clear')}}
+      </button>
+    </div>
+  </details>
   <button
     hlmBtn
     variant="outline"
-    [size]="distribucionAmplia()?'sm':'default'"
     type="button"
+    class="descarga-validacion-movil min-h-11"
     (click)="descargarValidacion()"
   >
-    {{tx('descargarValidacion')}}
-  </button>
-  <input
-    #busquedaMovil
-    hlmInput
-    type="search"
-    [attr.aria-label]="tx('buscarRegistros')"
-    [placeholder]="tx('buscarCorto')"
-    [ngModel]="buscar()"
-    (ngModelChange)="filtrar(filtro(), $event)"
-  />
-  <select [attr.aria-label]="tx('filtrarPorEstado')" [ngModel]="filtro()" (ngModelChange)="filtrar($event, buscar())">
-    <option value="">{{i18n.t('carga.filtro.estado.todos')}}</option>
-    @for(opcion of estadosDeFiltro().slice(1); track opcion.value){
-    <option [value]="opcion.value">{{opcion.label}}</option>
-    }
-  </select>
-  <div class="bar">
-    <select
-      [attr.aria-label]="tx('filtrarPorTipo')"
-      [ngModel]="coleccion()"
-      (ngModelChange)="coleccion.set($event); filtrar(filtro(),buscar())"
-    >
-      <option value="">{{i18n.t('carga.filtro.todosLosTipos')}}</option>
-      @for(t of tiposDelPlan();track t){
-      <option [value]="t">{{nombre(t)}}</option>
-      }
-    </select>
-    <select
-      [attr.aria-label]="tx('filtrarPorMoneda')"
-      [ngModel]="moneda()"
-      (ngModelChange)="moneda.set($event); filtrar(filtro(),buscar())"
-    >
-      <option value="">{{i18n.t('carga.filtro.todasLasMonedas')}}</option>
-      @for(m of monedasDelPlan();track m){
-      <option [value]="m">{{m}}</option>
-      }
-    </select>
-    <select
-      [attr.aria-label]="tx('filtrarPorPersona')"
-      [ngModel]="persona()"
-      (ngModelChange)="persona.set($event); filtrar(filtro(),buscar())"
-    >
-      <option value="">{{i18n.t('carga.filtro.todasLasPersonas')}}</option>
-      @for(r of personasDelPlan();track $index){
-      <option [value]="r.ref">{{r.etiqueta}}</option>
-      }
-    </select>
-  </div>
-  <button
-    hlmBtn
-    variant="ghost"
-    size="sm"
-    type="button"
-    class="min-h-11"
-    [disabled]="!(filtro() || buscar() || coleccion() || moneda() || persona())"
-    (click)="limpiarFiltrosDeVista(busquedaMovil)"
-  >
-    {{i18n.t('movements.filters.clear')}}
+    <fin-icon name="download" aria-hidden="true" /> {{tx('descargarValidacion')}}
   </button>
   }
 </ng-template>
@@ -784,13 +781,55 @@
   [class.carga-editando-en-panel]="modoEnPanel()"
   [class.previa-plegada-tableta]="tabletaVertical() && previaVerticalPlegada()"
 >
-  <section data-tour="carga-datos" class="preparacion-carga">
+  @if (!distribucionAmplia()) {
+  <nav class="pasos-carga-movil" data-slot="pasos-carga-movil" [attr.aria-label]="tx('panelCarga')">
+    <button
+      type="button"
+      hlmBtn
+      variant="outline"
+      [attr.aria-current]="pasoVisible()==='preparar'?'step':null"
+      (click)="irPasoMovil('preparar')"
+    >
+      <span class="paso-numero">1</span>{{tx('prepararDatos')}}
+    </button>
+    <button
+      type="button"
+      hlmBtn
+      variant="outline"
+      [attr.aria-current]="pasoVisible()==='resumen'?'step':null"
+      [disabled]="!lotes().length && !resultado()"
+      (click)="irPasoMovil('resumen')"
+    >
+      <span class="paso-numero">2</span>{{tx('resumenCarga')}}
+    </button>
+    <button
+      type="button"
+      hlmBtn
+      variant="outline"
+      [attr.aria-current]="pasoVisible()==='previa'?'step':null"
+      [disabled]="!plan()"
+      (click)="irPasoMovil('previa')"
+    >
+      <span class="paso-numero">3</span>{{tx('vistaPrevia')}}
+    </button>
+  </nav>
+  }
+  <section
+    data-tour="carga-datos"
+    class="preparacion-carga"
+    [hidden]="!distribucionAmplia() && pasoVisible()!=='preparar'"
+  >
     <div class="contenido-preparacion">
       <h2 #encabezadoPreparar [attr.tabindex]="distribucionAmplia() ? null : -1" class="scroll-mt-4">
         {{tx('prepararDatos')}}
       </h2>
-      @if (!tabletaHorizontal()) {
+      @if (distribucionAmplia() && !tabletaHorizontal()) {
       <p>{{tx('ayudaTasas')}}</p>
+      } @else if (!distribucionAmplia()) {
+      <details class="ayuda-preparacion-movil">
+        <summary>{{tx('ayuda')}}</summary>
+        <p>{{tx('ayudaTasas')}}</p>
+      </details>
       }
       <div class="preparacion-modos">
         <div data-tour="carga-modo" class="bar" [class.modos-compactos]="distribucionAmplia()">
@@ -814,11 +853,14 @@
             hlmBtn
             variant="outline"
             [size]="distribucionAmplia()?'sm':'default'"
+            type="button"
+            [attr.aria-label]="tx('modalidad.'+m.id)"
             [attr.aria-pressed]="modo===m.id"
             [disabled]="editando()!==null"
             (click)="cambiarModo(m.id)"
           >
-            {{tx('modalidad.'+m.id)}}
+            <fin-icon [name]="m.id==='archivo'?'upload':m.id==='manual'?'edit':'copy'" aria-hidden="true" />
+            {{tx('modo.'+m.id)}}
           </button>
           } }@empty{
           <p>{{tx('solicitaAcceso')}}</p>
@@ -841,6 +883,8 @@
       </div>
       @if (!tabletaHorizontal()) {
       <ng-container [ngTemplateOutlet]="camposDePreparacion" />
+      } @if (!distribucionAmplia() && mensaje()) {
+      <p class="error-preparacion-movil" role="alert" data-slot="error-preparacion-movil">{{mensaje()}}</p>
       }
     </div>
     @if (distribucionAmplia()) { @if (!tabletaHorizontal()) {
@@ -850,6 +894,7 @@
   <aside
     data-tour="carga-fin"
     class="resumen-carga"
+    [hidden]="!distribucionAmplia() && pasoVisible()!=='resumen'"
     [attr.tabindex]="distribucionAmplia() ? 0 : null"
     [attr.aria-label]="distribucionAmplia() ? tx('resumenPrevisualizacion') : null"
   >
@@ -1101,7 +1146,12 @@
     }
   </section>
   }
-  <div id="previsualizacion-del-lote" class="previsualizacion-carga" data-slot="carga-previsualizacion">
+  <div
+    id="previsualizacion-del-lote"
+    class="previsualizacion-carga"
+    data-slot="carga-previsualizacion"
+    [hidden]="!distribucionAmplia() && pasoVisible()!=='previa'"
+  >
     @if (distribucionAmplia() && (!preview() || !plan())) {
     <section class="estado-previsualizacion">
       <h2>{{tx('previsualizacion')}}</h2>
@@ -1119,18 +1169,14 @@
     <section class="full">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 #encabezadoPrevia tabindex="-1" class="scroll-mt-4">{{tx('previsualizacionNoGuardada')}}</h2>
-        <button
-          hlmBtn
-          variant="outline"
-          size="sm"
-          type="button"
-          class="min-h-11"
-          (click)="enfocarSeccionMovil(encabezadoPreparar)"
-        >
+        <button hlmBtn variant="outline" size="sm" type="button" class="min-h-11" (click)="irPasoMovil('preparar')">
           {{tx('prepararDatos')}}
         </button>
       </div>
       <div class="bar">@for(t of entries(p.totales);track t[0]){<strong>{{nombre(t[0])}} · {{t[1]}}</strong>}</div>
+      <button hlmBtn variant="outline" type="button" class="min-h-11" (click)="irPasoMovil('resumen')">
+        {{tx('resumenCarga')}}
+      </button>
       @if(p.aplicadoAntes){
       <p>{{tx('yaAplicada', {fecha: fechaLegible(p.aplicadoAntes)})}}</p>
       } @if(p.truncado){
@@ -1329,7 +1375,17 @@
         [focoTipo]="focoTipoMapa()"
         (elegir)="seleccionarDetalle($event)"
       />
-      } @else if(nodo(); as actual) {
+      } @else {
+      <div class="mapa-interactivo-movil">
+        <fin-mapa-de-carga
+          [grafo]="grafoVisible()"
+          [referencias]="referenciasVisibles()"
+          [seleccion]="seleccionado()"
+          [focoTipo]="focoTipoMapa()"
+          (elegir)="seleccionarDetalle($event)"
+        />
+      </div>
+      @if(nodo(); as actual) {
       <div
         class="mapa"
         [attr.aria-label]="tx('relacionesDelRegistro')"
@@ -1367,7 +1423,7 @@
       </div>
       } @else {
       <p>{{tx('seleccionaParaRelaciones')}}</p>
-      } } @else { @if (distribucionAmplia()) {
+      } } } @else { @if (distribucionAmplia()) {
       <figure class="grafica-previa" aria-labelledby="titulo-comparacion-previa">
         <div class="barra-visual-previa">
           <figcaption id="titulo-comparacion-previa">{{tx('comparacionPorMoneda')}}</figcaption>

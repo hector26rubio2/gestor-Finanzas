@@ -79,13 +79,13 @@
       <span class="line-clamp-2 text-xs text-muted-foreground">{{ metrica.label }}</span>
       <strong
         class="tabular-nums"
-        [class]="filasCompactas() ? 'whitespace-nowrap text-end text-sm' : 'text-[1.2rem]'"
+        [class]="filasCompactas() ? (f.movil() ? 'min-w-0 break-words text-end text-sm' : 'whitespace-nowrap text-end text-sm') : 'text-[1.2rem]'"
         [class.truncate]="!f.movil() && !filasCompactas()"
         [class.text-success]="metrica.tono === 'bien'"
         [class.text-destructive]="metrica.tono === 'mal'"
         [hlmTooltip]="metrica.value"
         [tooltipDisabled]="!f.movil()"
-        >{{ f.valorDeMetrica(metrica) }}</strong
+        >{{ f.movil() && filasCompactas() ? metrica.value : f.valorDeMetrica(metrica) }}</strong
       >
       <small class="text-xs text-muted-foreground" [class.sr-only]="filasCompactas()">{{ metrica.hint }}</small>
     </article>

@@ -265,7 +265,9 @@ export class MovementAttributionFieldComponent {
   readonly caps = inject(CAPABILITIES);
   readonly P = P;
   @Input() divisible = false;
-  readonly responsables = computed(() => this.datos.people().filter((p) => p.kind !== 'institution'));
+  readonly responsables = computed(() =>
+    this.datos.people().filter((p) => p.kind !== 'institution' && p.isActive !== false),
+  );
   readonly responsablesDisponibles = computed<readonly UiOption[]>(() =>
     this.responsables().map(({ id, name }) => ({ value: id, label: name })),
   );
@@ -394,7 +396,7 @@ export class MovementAttributionFieldComponent {
     { value: '', label: this.i18n.t('form.movement.person.own') },
     ...this.datos
       .people()
-      .filter((persona) => persona.kind !== 'institution')
+      .filter((persona) => persona.kind !== 'institution' && persona.isActive !== false)
       .map((persona) => ({
         value: this.prefijoDePersona + persona.name,
         label: this.i18n.t('form.movement.person.borrowed', { name: persona.name }),

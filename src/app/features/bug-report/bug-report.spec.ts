@@ -8,102 +8,6 @@ import { BugReportButtonComponent } from './bug-report';
 
 vi.mock('modern-screenshot', () => ({ domToWebp: vi.fn(async () => 'data:image/webp;base64,UklGRiQAAABXRUJQ') }));
 
-describe('botón flotante de reportes', () => {
-  beforeEach(() => {
-    localStorage.clear();
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
-        { provide: FinanceApiClient, useValue: { session: vi.fn(() => of(null)) } },
-      ],
-    });
-  });
-
-  function montar() {
-    const fixture = TestBed.createComponent(BugReportButtonComponent);
-    fixture.detectChanges();
-    return { fixture, component: fixture.componentInstance };
-  }
-
-  const puntero = (x: number, y: number) =>
-    ({
-      clientX: x,
-      clientY: y,
-      currentTarget: document.createElement('div'),
-      preventDefault: vi.fn(),
-    }) as unknown as PointerEvent;
-
-  it('el botón flotante es secundario y no compite con el botón principal', () => {
-    const boton = (montar().fixture.nativeElement as HTMLElement).querySelector('[data-tour=reportar]') as HTMLElement;
-    expect(boton.className).toContain('bg-background');
-    expect(boton.className).not.toContain('bg-primary');
-  });
-
-  it('arranca en la esquina inferior derecha', () => {
-    expect(montar().component.fab()).toEqual({ right: 8, bottom: 8 });
-  });
-
-  it('arrastrarlo con el dedo no selecciona texto ni desplaza la página', () => {
-    const { component } = montar();
-    const inicio = puntero(500, 500);
-    const movimiento = puntero(400, 450);
-    component.startFabDrag(inicio);
-    component.moveFab(movimiento);
-    expect(inicio.preventDefault).toHaveBeenCalled();
-    expect(movimiento.preventDefault).toHaveBeenCalled();
-  });
-
-  it('arrastrarlo cambia la posición, la guarda y no abre el formulario', async () => {
-    const { component } = montar();
-    component.startFabDrag(puntero(500, 500));
-    component.moveFab(puntero(400, 450));
-    component.endFabDrag();
-
-    expect(component.fab()).toEqual({ right: 108, bottom: 58 });
-    component.press();
-    expect(component.preparando()).toBe(false);
-    expect(component.open()).toBe(false);
-    expect(JSON.parse(localStorage.getItem('finanzas.bug-report.fab.v1') ?? 'null')).toEqual(component.fab());
-    component.press();
-    await vi.waitFor(() => expect(component.open()).toBe(true));
-  });
-
-  it('un toque sin arrastre abre el formulario', async () => {
-    const { component } = montar();
-    component.startFabDrag(puntero(10, 10));
-    component.moveFab(puntero(11, 11));
-    component.endFabDrag();
-    component.press();
-    await vi.waitFor(() => expect(component.open()).toBe(true));
-  });
-
-  it('toma la captura en WebP antes de abrir el formulario', async () => {
-    const { component } = montar();
-    await component.launch();
-    expect(component.open()).toBe(true);
-    expect(component.screenshotDataUrl()?.startsWith('data:image/webp')).toBe(true);
-  });
-
-  it('con teclado se mueve con Alt y flechas y Alt+Inicio lo restablece', () => {
-    const { component } = montar();
-    component.moveFabByKey(new KeyboardEvent('keydown', { key: 'ArrowLeft', altKey: true }));
-    expect(component.fab().right).toBe(24);
-    component.moveFabByKey(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
-    expect(component.fab().right).toBe(24);
-    component.moveFabByKey(new KeyboardEvent('keydown', { key: 'Home', altKey: true }));
-    expect(component.fab()).toEqual({ right: 8, bottom: 8 });
-    expect(localStorage.getItem('finanzas.bug-report.fab.v1')).toBeNull();
-  });
-
-  it('una posición guardada fuera de la ventana se acota al cargar', () => {
-    localStorage.setItem('finanzas.bug-report.fab.v1', JSON.stringify({ right: 99999, bottom: -50 }));
-    const { component } = montar();
-    expect(component.fab().bottom).toBe(8);
-    expect(component.fab().right).toBeLessThan(window.innerWidth);
-  });
-});
-
 describe('reporte con cuestionario', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -122,6 +26,15 @@ describe('reporte con cuestionario', () => {
         },
       ],
     });
+  });
+
+  it('no agrega control flotante y captura antes de mostrar el formulario', async () => {
+    const fixture = TestBed.createComponent(BugReportButtonComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-tour=reportar]')).toBeNull();
+    await fixture.componentInstance.launch();
+    expect(fixture.componentInstance.open()).toBe(true);
+    expect(fixture.componentInstance.screenshotDataUrl()?.startsWith('data:image/webp')).toBe(true);
   });
 
   it('pide título y descripción antes de avanzar y termina en el resultado', async () => {

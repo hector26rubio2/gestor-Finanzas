@@ -49,6 +49,8 @@ describe('fin-hoja', () => {
     expect(dialogo.getAttribute('aria-modal')).toBe('true');
     expect(hoja.getAttribute('data-side')).toBe('bottom');
     expect(hoja.querySelector('h2')?.textContent).toContain('Filtros');
+    expect(hoja.querySelector('header')?.getAttribute('role')).toBe('presentation');
+    expect(dialogo.getAttribute('aria-labelledby')).toBeTruthy();
     expect(hoja.querySelector('#dentro')).not.toBeNull();
   });
 

@@ -1,6 +1,7 @@
 <nav
   data-slot="barra-inferior"
-  class="fixed inset-x-0 bottom-0 z-40 grid h-[calc(4rem+env(safe-area-inset-bottom))] grid-cols-4 items-stretch border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-12px_#1e1b4b40]"
+  class="fixed inset-x-0 bottom-0 z-40 grid h-[calc(4rem+env(safe-area-inset-bottom))] items-stretch border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-12px_#1e1b4b40]"
+  [style.grid-template-columns]="'repeat(' + (accesos().length + 1) + ', minmax(0, 1fr))'"
   [attr.aria-label]="i18n.t('shell.primaryNav')"
 >
   @for (item of accesos(); track item.path) {
@@ -23,6 +24,7 @@
     type="button"
     class="group relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium text-muted-foreground transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current [&.activo]:font-semibold [&.activo]:text-card-foreground"
     [class.activo]="masAbierto() || masActivo()"
+    [attr.aria-current]="masActivo() ? 'page' : null"
     aria-haspopup="dialog"
     [attr.aria-expanded]="masAbierto()"
     [attr.aria-label]="i18n.t('shell.more')"
@@ -99,7 +101,12 @@
           }
           <span class="grid min-w-0"
             ><strong class="truncate text-sm leading-tight">{{ persona.name }}</strong
-            ><small class="truncate text-xs leading-tight text-muted-foreground">{{ persona.email }}</small></span
+            ><small class="truncate text-xs leading-tight text-muted-foreground">{{ persona.email }}</small>@if
+            (espacioActivo()) {
+            <small class="text-xs leading-tight font-medium break-words text-popover-foreground"
+              >{{ espacioActivo() }}</small
+            >
+            }</span
           >
         </div>
         }
@@ -125,6 +132,7 @@
         <button
           type="button"
           class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-start text-sm font-medium"
+          data-tour="reportar"
           (click)="accion(reportarProblema)"
         >
           <fin-icon name="flag" class="text-primary [--icon-size:20px]" />

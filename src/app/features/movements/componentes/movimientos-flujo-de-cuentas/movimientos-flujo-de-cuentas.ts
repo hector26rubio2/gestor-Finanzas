@@ -18,7 +18,7 @@ import { MovementsFachada } from '../../movements.fachada';
         [attr.aria-label]="f.i18n.t('movements.cashFlow.label')"
         [attr.aria-busy]="f.flujoDeCuentasCargando()"
       >
-        <h3 class="text-xs font-semibold text-muted-foreground">{{ f.i18n.t('movements.cashFlow.label') }}</h3>
+        <h2 class="text-xs font-semibold text-muted-foreground">{{ f.i18n.t('movements.cashFlow.label') }}</h2>
         <dl
           class="min-w-0"
           [class]="

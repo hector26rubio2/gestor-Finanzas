@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
 import { I18nService } from '@core/i18n';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { IconComponent } from '@ui/icon';
@@ -18,6 +20,7 @@ export class MobileNavigationComponent {
   readonly items = input.required<readonly { path: string; icon: string }[]>();
   readonly usuario = input<{ name: string; email: string; initials: string; photoUrl?: string } | null>(null);
   readonly puedeInstalar = input(false);
+  readonly espacioActivo = input('');
   readonly verTutorial = output<void>();
   readonly instalar = output<void>();
   readonly reportarProblema = output<void>();
@@ -26,8 +29,15 @@ export class MobileNavigationComponent {
   readonly accesos = computed(() => this.composicion().accesos);
   readonly resto = computed(() => this.composicion().resto);
   readonly masAbierto = signal(false);
+  private readonly rutaActual = toSignal(
+    this.router.events.pipe(
+      filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd),
+      map((evento) => evento.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
   readonly masActivo = computed(() => {
-    const ruta = this.router.url.split(/[?#]/)[0];
+    const ruta = this.rutaActual().split(/[?#]/)[0];
     return this.resto().some((seccion) => ruta === `/${seccion.path}`);
   });
 

@@ -42,12 +42,12 @@
     </button>
   </div>
   <div class="flex flex-wrap items-center gap-x-2">
-    <span class="min-w-0 flex-1 text-xs whitespace-nowrap text-muted-foreground" role="status">
+    <span class="min-w-0 flex-1 text-xs break-words text-muted-foreground" role="status">
       @if (e.cargando()) { {{ e.i18n.t('reports.explorer.loading') }} } @else if (!e.errorDeCarga()) { {{
       e.i18n.t('reports.explorer.count', { count: e.movimientos().length }) }} @if (e.parcial()) { · {{
       e.i18n.t('reports.explorer.partial') }} } }
     </span>
-    <button hlmBtn variant="ghost" size="sm" type="button" class="min-h-11" (click)="e.restaurar()">
+    <button hlmBtn variant="ghost" size="sm" type="button" class="min-h-11 shrink-0" (click)="e.restaurar()">
       <fin-icon name="undo" /> {{ e.i18n.t('reports.explorer.reset') }}
     </button>
     @if (e.puedeAgregarGrafica()) {
@@ -57,7 +57,7 @@
       variant="outline"
       size="icon"
       type="button"
-      class="size-11"
+      class="size-11 min-h-11 min-w-11 shrink-0"
       [attr.aria-label]="e.i18n.t('reports.explorer.addView')"
       (click)="e.editando.set(null)"
     >

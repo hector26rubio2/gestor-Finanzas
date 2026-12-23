@@ -1,4 +1,4 @@
-<section class="grid gap-4">
+<section class="grid min-w-0 gap-3">
   <fin-segmented
     estilo="acento"
     [anchoCompleto]="movil()"
@@ -9,7 +9,21 @@
     (valueChange)="f.cambiarFiltro($event)"
   />
 
-  @if (f.fallo()) {
+  @if (movil()) {
+  <div
+    class="grid min-w-0 grid-cols-1 items-center gap-2 min-[400px]:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]"
+    data-slot="filtro-categoria-movil"
+  >
+    <span class="text-sm font-medium">{{ i18n.t('notifications.tablet.categories') }}</span>
+    <fin-select
+      class="min-w-0 [&_[data-slot=select-trigger]]:min-h-11"
+      [options]="f.opcionesDeCategoria()"
+      [ariaLabel]="i18n.t('notifications.tablet.categories')"
+      [ngModel]="f.categoria()"
+      (ngModelChange)="elegirCategoria($event)"
+    />
+  </div>
+  } @if (f.fallo()) {
   <div
     role="alert"
     data-testid="error-de-avisos"
@@ -53,7 +67,7 @@
           <li data-slot="aviso-movil">
             <button
               type="button"
-              class="flex min-h-14 w-full items-start gap-3 px-4 py-3 text-start transition-colors hover:bg-accent/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+              class="flex min-h-14 w-full min-w-0 items-start gap-2.5 px-3 py-3 text-start motion-safe:transition-colors hover:bg-accent/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
               [attr.aria-pressed]="enLinea() ? f.seleccionada()?.id === n.id : null"
               [class.bg-accent]="enLinea() && f.seleccionada()?.id === n.id"
               (click)="enLinea() ? f.seleccionar(n.id) : f.abrirAviso(n.id)"
@@ -66,10 +80,10 @@
                 <fin-icon [name]="f.icono(n)" />
               </span>
               <span class="grid min-w-0 flex-1 gap-0.5">
-                <span class="flex items-baseline justify-between gap-x-3">
+                <span class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                   <span
                     data-slot="titulo-de-aviso"
-                    class="truncate text-sm"
+                    class="min-w-0 flex-1 line-clamp-2 text-sm [overflow-wrap:anywhere]"
                     [class]="n.read ? 'font-medium text-muted-foreground' : 'font-semibold text-foreground'"
                     >{{ n.title }}</span
                   >

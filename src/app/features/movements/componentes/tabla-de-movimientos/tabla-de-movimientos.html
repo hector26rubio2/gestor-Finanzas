@@ -13,6 +13,7 @@
   ></div>
   } }
   <fin-table
+    class="[&_th:last-child]:sticky [&_th:last-child]:right-0 [&_th:last-child]:z-10 [&_td[data-key=amount]]:sticky [&_td[data-key=amount]]:right-0 [&_td[data-key=amount]]:z-[2] [&_td[data-key=amount]]:bg-card [&_td[data-key=amount]]:whitespace-nowrap"
     [class]="
       (f.columnasOcultas().length ? '[&_table]:table-fixed [&_th]:truncate [&_td]:min-w-0! [&_td]:w-auto! [&_td]:truncate' : '')
       + (enTableta() ? ' min-h-0! [&>[role=region]]:relative [--espacio-fila-tabla:0.25rem] [--alto-fila-tabla:2.75rem] [&_td[data-key=description]]:py-0! [&_td[data-key=description]]:max-w-[clamp(10rem,34vw,27rem)] [&_td[data-key=account]]:max-w-[clamp(8rem,24vw,19rem)]' : '')
@@ -100,7 +101,7 @@
         <fin-celda-descripcion
           class="block min-w-0"
           [descripcion]="fila.description"
-          [categoria]="fila.category"
+          [categoria]="f.categoriaConocida(fila.category) ? fila.category : ''"
           [icono]="fila.categoryIcon"
           [color]="fila.categoryColor"
         />
@@ -108,7 +109,7 @@
       } @else {
       <fin-celda-descripcion
         [descripcion]="fila.description"
-        [categoria]="fila.category"
+        [categoria]="f.categoriaConocida(fila.category) ? fila.category : ''"
         [icono]="fila.categoryIcon"
         [color]="fila.categoryColor"
       />

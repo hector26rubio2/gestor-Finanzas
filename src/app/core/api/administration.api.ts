@@ -83,6 +83,13 @@ export class AdministrationApi {
     });
   }
 
+  rolesParaInvitarMiembro() {
+    return this.request<readonly { id: string; name: string }[]>({
+      method: 'GET',
+      path: '/api/v1/organization/members/roles',
+    });
+  }
+
   inviteOrganizationMember(request: { email: string; displayName?: string; roleIds: readonly string[] }) {
     return this.request<ApiOrganizationMember>({
       method: 'POST',

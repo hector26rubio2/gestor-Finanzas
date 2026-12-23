@@ -57,12 +57,21 @@
       </button>
       }
     </div>
+    @if (!tableta() && !ultrawide()) {
     <app-admin-barra-movil
       data-slot="acciones-movil"
       class="pb-2"
-      [activos]="f.showArchived() ? 1 : 0"
+      [activos]="f.filtrosMovil()"
       (abrirFiltros)="f.hojaDeFiltros.set(true)"
-    />
+    >
+      <fin-search-field
+        class="min-w-0 flex-1"
+        [placeholder]="f.i18n.t('admin.organizations.searchPlaceholder')"
+        [ariaLabel]="f.i18n.t('admin.organizations.searchPlaceholder')"
+        [value]="f.busquedaMovil()"
+        (valueChange)="f.busquedaMovil.set($event)"
+      />
+    </app-admin-barra-movil>
     <fin-hoja [(abierta)]="f.hojaDeFiltros" [titulo]="f.i18n.t('admin.filters.sheetTitle')">
       <div class="grid gap-3">
         <label data-slot="fila-archivadas" class="flex min-h-11 items-center justify-between gap-3 text-sm">
@@ -73,6 +82,12 @@
             (checkedChange)="f.showArchived.set($event)"
           />
         </label>
+        <fin-select
+          [ngModel]="f.monedaMovil()"
+          (ngModelChange)="f.monedaMovil.set($event)"
+          [options]="f.monedasMovil()"
+          [ariaLabel]="f.i18n.t('admin.organizations.column.currency')"
+        />
         @if (f.canConsolidate()) {
         <button
           hlmBtn
@@ -90,6 +105,7 @@
         </button>
       </div>
     </fin-hoja>
+    }
     <app-admin-lista-movil
       [filas]="f.filasMovil()"
       [cargando]="f.cargando()"

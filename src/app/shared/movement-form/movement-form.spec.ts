@@ -104,6 +104,13 @@ describe('formulario de movimiento: el modelo se escribe con un contrato', () =>
     expect(componente.errorResumen()).toBe(componente.i18n.t('form.movement.error.reviewFields'));
     expect(componente.anunciarErrorResumen()).toBe(false);
     expect(ejecutar).not.toHaveBeenCalled();
+    expect(componente.errores.de('description')).toBe('');
+    const monto = document.createElement('input');
+    monto.name = 'amount';
+    componente.model.amount = 12345;
+    componente.alEditar({ target: monto } as unknown as Event);
+    expect(componente.errores.de('amount')).toBe('');
+    expect(componente.error()).toBe('');
   });
 
   it('una billetera USD fija moneda original y reporta el monto original inválido una sola vez', async () => {
@@ -345,7 +352,7 @@ describe('formulario de movimiento: errores por campo de la API', () => {
 });
 
 describe('formulario de movimiento sin tipo elegido', () => {
-  it('el mensaje de ayuda queda pegado al segmentado y sin hueco propio', async () => {
+  it('el formulario genérico nuevo abre con gasto y monto visible', async () => {
     prepararFormulario();
     const store = TestBed.inject(AppStore);
     store.form.set({ kind: '' } as never);
@@ -354,10 +361,9 @@ describe('formulario de movimiento sin tipo elegido', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const ayuda = document.body.querySelector<HTMLElement>('[data-slot="ayuda-de-tipo"]');
-    expect(ayuda).not.toBeNull();
-    expect(ayuda!.className).not.toContain('py-[22px]');
-    expect(ayuda!.className).toContain('-mt-2');
+    expect(fixture.componentInstance.f.model.kind).toBe('expense');
+    expect(document.body.querySelector('input[name=amount]')).not.toBeNull();
+    expect(document.body.querySelector('[data-slot=ayuda-de-tipo]')).toBeNull();
     fixture.destroy();
   });
 });

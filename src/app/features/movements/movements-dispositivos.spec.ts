@@ -78,11 +78,12 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelector('table')).toBeNull();
   });
 
-  it('móvil: el chip de periodo abre la fila de chips y va antes que las categorías', async () => {
+  it('móvil: el periodo precede a las categorías plegadas', async () => {
     const { raiz } = await montarMovimientos('compacto');
     const fila = raiz.querySelector('[data-slot="fila-de-chips"]')!;
-    expect(fila.className).toContain('overflow-x-auto');
-    expect(fila.className).toContain('no-scrollbar');
+    const plegables = fila.querySelector<HTMLDetailsElement>('details')!;
+    expect(plegables.open).toBe(false);
+    expect(fila.className).toContain('flex-wrap');
     const periodo = fila.querySelector('[data-slot="periodo-movil"]')!;
     const categorias = fila.querySelector('[data-slot="chips-de-categoria"]')!;
     expect(periodo.querySelector('[data-slot="selector-periodo-anterior"]')).toBeNull();
@@ -158,7 +159,7 @@ describe('Movimientos según el dispositivo', () => {
     await cambios();
     expect(boton.getAttribute('aria-expanded')).toBe('true');
     expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(5);
-    expect(raiz.querySelector('[data-slot="lista-por-dia"]')!.className).toContain('pb-24');
+    expect(raiz.querySelector('[data-slot="lista-por-dia"]')!.className).toContain('pb-4');
   });
 
   it('móvil: filas con ícono por clase, subtítulo con cuenta y montos con signo sin truncar', async () => {
@@ -197,6 +198,9 @@ describe('Movimientos según el dispositivo', () => {
 
   it('móvil: el chip de categoría deja solo esa categoría', async () => {
     const { raiz, cambios } = await montarMovimientos('compacto');
+    const categorias = raiz.querySelector<HTMLDetailsElement>('[data-slot=categorias-plegables]')!;
+    expect(categorias.open).toBe(false);
+    categorias.open = true;
     const chips = [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="chips-de-categoria"] button')];
     chips.find((chip) => chip.textContent?.trim() === 'Sueldo')?.click();
     cambios();

@@ -158,7 +158,7 @@ export class AccountsFachada implements OnDestroy {
       grid: { ...(opcion.grid as object), right: 4 },
       xAxis: {
         ...eje,
-        axisLabel: { ...eje.axisLabel, fontSize: TAMANO_DE_MARCA_EN_MOVIL },
+        axisLabel: { ...eje.axisLabel, fontSize: TAMANO_DE_MARCA_EN_MOVIL, hideOverlap: true },
         splitNumber: MARCAS_EN_MOVIL,
         ...marcas,
       },

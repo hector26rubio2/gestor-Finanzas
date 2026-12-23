@@ -60,6 +60,17 @@
   <button hlmBtn variant="outline" class="min-h-11 flex-1 basis-[9rem]" (click)="f.editSelectedPerson()">
     <fin-icon name="edit" /> {{ f.i18n.t('workspace.actions.edit') }}
   </button>
+  <button
+    hlmBtn
+    type="button"
+    variant="outline"
+    class="min-h-11 flex-1 basis-[9rem]"
+    data-slot="cambiar-estado-persona"
+    [disabled]="f.cambiandoEstadoPersona()"
+    (click)="f.pedirCambioEstadoPersona()"
+  >
+    {{ f.i18n.t(f.selectedPerson()?.isActive === false ? 'people.archive.reactivate' : 'people.archive.action') }}
+  </button>
   } @if (prestamosDePersona() && f.puedeIniciarPrestamo('expense')) {
   <button
     hlmBtn

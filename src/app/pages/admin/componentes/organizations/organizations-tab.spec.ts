@@ -136,6 +136,7 @@ describe('organizaciones: la moneda base se elige de un catálogo', () => {
       nombres[9],
     );
     expect(filas()[1].textContent).toContain('USD');
+    expect(raiz.querySelectorAll('fin-search-field input')).toHaveLength(1);
     const control = raiz.querySelector<HTMLInputElement>('fin-search-field input')!;
     control.value = 'rio usd';
     control.dispatchEvent(new Event('input', { bubbles: true }));

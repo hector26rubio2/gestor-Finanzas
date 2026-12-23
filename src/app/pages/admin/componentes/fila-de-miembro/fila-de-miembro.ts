@@ -17,13 +17,12 @@ import { AdminFachada } from '../../admin.fachada';
         type="button"
         data-slot="fila-movil"
         class="flex min-h-[4.5rem] w-full min-w-0 items-center gap-3 rounded-xl px-2 py-2 text-start transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        [hlmTooltip]="usuario().displayName + ' · ' + usuario().email"
         [disabled]="!abrible()"
         (click)="elegido.emit(usuario().id)"
       >
         <fin-avatar [nombre]="usuario().displayName" tamano="md" />
         <span class="grid min-w-0 flex-1 gap-0.5">
-          <strong class="truncate text-sm">{{ usuario().displayName }}</strong>
+          <strong class="text-sm [overflow-wrap:anywhere]">{{ usuario().displayName }}</strong>
           <span class="flex min-w-0 items-center gap-2">
             <small class="min-w-0 flex-1 truncate text-xs text-muted-foreground" data-slot="rol-de-miembro">{{
               usuario().roles[0] || i18n.t('admin.users.directAccess')

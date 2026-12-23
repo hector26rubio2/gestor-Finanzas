@@ -454,6 +454,7 @@ export class MovementsBookService {
         this.store.remoteMovementTotals.set({
           income: parseMoney(result.totals.income),
           expense: parseMoney(result.totals.expense),
+          ...(result.totals.activeCount !== undefined ? { activeCount: result.totals.activeCount } : {}),
           ...(result.totals.cashIn && result.totals.cashOut && result.totals.cashNet
             ? {
                 flujoDeCuentas: {

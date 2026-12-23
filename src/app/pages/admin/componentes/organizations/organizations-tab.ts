@@ -1,3 +1,6 @@
+import { FormsModule } from '@angular/forms';
+import { SearchFieldComponent } from '@ui/search-field';
+import { UiSelectComponent } from '@ui/select';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSwitch } from '@spartan-ng/helm/switch';
@@ -18,6 +21,9 @@ import { OrganizationsDirectorioTabletaComponent } from './organizations-directo
 @Component({
   selector: 'app-admin-organizations-tab',
   imports: [
+    FormsModule,
+    SearchFieldComponent,
+    UiSelectComponent,
     HlmButton,
     HlmSwitch,
     AdminBarraMovilComponent,

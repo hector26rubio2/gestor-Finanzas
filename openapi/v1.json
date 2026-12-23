@@ -5442,6 +5442,27 @@
         }
       }
     },
+    "/api/v1/organization/members/roles": {
+      "get": {
+        "tags": ["Finanzas v1"],
+        "operationId": "GetOrganizationInvitableRoles",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvitableOrganizationRoleDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/currencies": {
       "get": {
         "tags": ["Finanzas v1"],
@@ -11656,6 +11677,11 @@
           },
           "net": {
             "$ref": "#/components/schemas/MoneyDto"
+          },
+          "activeCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
           },
           "cashIn": {
             "oneOf": [

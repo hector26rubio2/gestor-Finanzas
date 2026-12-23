@@ -76,10 +76,10 @@
     @if (!graficas().length && puedeAgregarGrafica()) {
     <button hlmBtn variant="ghost" type="button" (click)="cargarEjemplo()">{{ t('example') }}</button>
     }
-    <label class="flex items-center gap-2 text-sm">
+    <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
       <input
         type="checkbox"
-        class="size-4 accent-current"
+        class="size-5 accent-current pointer-coarse:size-11"
         [checked]="borrador.incluirTabla()"
         (change)="borrador.incluirTabla.set($any($event.target).checked)"
       />

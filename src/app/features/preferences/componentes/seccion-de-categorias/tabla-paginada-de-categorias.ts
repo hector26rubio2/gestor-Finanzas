@@ -93,11 +93,11 @@ import { UiSelectComponent } from '@ui/select/select';
       class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-2 text-xs text-muted-foreground"
     >
       <span aria-live="polite">{{ i18n.t('table.showingRange', rango()) }}</span>
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex min-w-0 flex-wrap items-center gap-2 max-[599.98px]:w-full max-[599.98px]:justify-between">
         <label class="flex items-center gap-2">
           <span>{{ i18n.t('table.rowsPerPage') }}</span>
           <fin-select
-            class="w-20"
+            class="w-20 max-[599.98px]:[&_[data-slot=select-trigger]]:min-h-11"
             [ariaLabel]="i18n.t('table.rowsPerPage.ariaLabel')"
             [options]="opciones"
             [ngModel]="'' + tamano()"

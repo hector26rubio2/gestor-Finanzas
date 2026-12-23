@@ -2,12 +2,15 @@ import type { Person } from '@core/state';
 import type { TonoDeEstado } from '@ui/chips';
 import type { Comportamiento } from './deudas';
 
-export type VistaDePersonas = 'personas' | 'entidades' | 'me-deben' | 'debo';
+export type VistaDePersonas = 'personas' | 'entidades' | 'me-deben' | 'debo' | 'archivadas';
 
 export function personasDeVista(personas: readonly Person[], vista: VistaDePersonas): readonly Person[] {
-  if (vista === 'me-deben') return personas.filter((persona) => persona.owed > 0);
-  if (vista === 'debo') return personas.filter((persona) => persona.owing > 0);
-  return personas.filter((p) => (p.kind === 'institution') === (vista === 'entidades'));
+  if (vista === 'archivadas') return personas.filter((p) => p.isActive === false);
+  if (vista === 'me-deben')
+    return personas.filter((persona) => persona.owed > 0 || persona.otherCurrencies?.some((saldo) => saldo.owed > 0));
+  if (vista === 'debo')
+    return personas.filter((persona) => persona.owing > 0 || persona.otherCurrencies?.some((saldo) => saldo.owing > 0));
+  return personas.filter((p) => p.isActive !== false && (p.kind === 'institution') === (vista === 'entidades'));
 }
 
 export function saldoPrincipal(persona: Person, vista: VistaDePersonas): { tipo: 'owed' | 'owing'; valor: number } {

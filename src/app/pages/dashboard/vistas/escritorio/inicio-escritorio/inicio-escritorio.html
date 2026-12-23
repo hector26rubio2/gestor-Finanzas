@@ -213,10 +213,10 @@
       </div>
       @if (hayPanelDerecho()) {
       <fin-panel-derecho [mostrarEnEscritorio]="true" [etiqueta]="f.i18n.t('home.panel.label')">
-        @if (f.cuentasYTarjetas.visible()) {
-        <fin-resumen-cuentas [compacto]="true" data-visual="cuentas" />
-        } @if (f.visuales().tarjetas) {
+        @if (f.visuales().tarjetas) {
         <fin-resumen-tarjetas [compacta]="true" data-visual="tarjetas" />
+        } @if (f.cuentasYTarjetas.visible()) {
+        <fin-resumen-cuentas [compacto]="true" data-visual="cuentas" />
         } @if (f.visuales().agenda) {
         <fin-resumen-agenda data-visual="agenda" />
         } @if (f.visuales().presupuestos) {

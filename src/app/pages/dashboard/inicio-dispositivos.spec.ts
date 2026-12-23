@@ -169,7 +169,9 @@ describe('Inicio por dispositivo', () => {
     const saldo = raiz.querySelector('fin-tarjeta-destacada')!;
     const indicadores = raiz.querySelector('[data-slot=resumen-movil] > [data-visual=indicadores]')!;
     expect(saldo.compareDocumentPosition(grafica) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(grafica.compareDocumentPosition(indicadores) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(indicadores.compareDocumentPosition(grafica) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const tarjetas = raiz.querySelector('[data-visual=tarjetas]')!;
+    expect(tarjetas.compareDocumentPosition(grafica) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(ranura(raiz, 'recientes-lista')).not.toBeNull();
     expect(raiz.querySelector('fin-filter-panel')).toBeNull();
     expect(raiz.querySelector('table')).toBeNull();
@@ -360,14 +362,14 @@ describe('Inicio por dispositivo', () => {
     expect(ranura(raiz, 'barra-herramientas')).not.toBeNull();
     expect(ranura(raiz, 'carrusel-resumen-escritorio')).not.toBeNull();
     const lateral = raiz.querySelector<HTMLElement>('[data-slot=panel-derecho]')!;
-    expect(visuales(lateral)).toEqual(['cuentas', 'tarjetas', 'agenda', 'presupuestos', 'deudores']);
+    expect(visuales(lateral)).toEqual(['tarjetas', 'cuentas', 'agenda', 'presupuestos', 'deudores']);
     expect(visuales(raiz)).toEqual([
       'indicadores',
       'flujo',
       'categorias',
       'tendencia',
-      'cuentas',
       'tarjetas',
+      'cuentas',
       'agenda',
       'presupuestos',
       'deudores',

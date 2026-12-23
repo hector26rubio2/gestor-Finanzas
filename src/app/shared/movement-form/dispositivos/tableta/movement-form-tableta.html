@@ -1,5 +1,6 @@
 <fin-overlay
   mode="formulario"
+  [focoInicial]="f.enfocarMontoInicial ? 'input[name=amount]' : 'first-tabbable'"
   [title]="f.title()"
   variante="panel-ancho"
   [accionesFijasHoja]="true"

@@ -1,12 +1,12 @@
 <div
   class="relative grid h-full w-full place-items-center"
   [class]="cargando() ? 'animate-pulse motion-reduce:animate-none' : ''"
-  [attr.role]="cargando() ? 'status' : 'img'"
+  role="status"
   [attr.aria-busy]="cargando() ? 'true' : null"
-  [attr.aria-label]="mensaje() || null"
+  [attr.aria-label]="etiqueta()"
   [style.min-height.px]="alto()"
 >
-  @switch (tipo()) { @case ('anillo') {
+  @if (cargando()) { @switch (tipo()) { @case ('anillo') {
   <svg
     viewBox="0 0 100 100"
     preserveAspectRatio="xMidYMid meet"
@@ -118,9 +118,7 @@
     />
     }
   </svg>
-  } } @if (mensaje()) {
-  <span class="relative rounded-md bg-card/80 px-3 py-1.5 text-center text-sm text-muted-foreground">
-    {{ mensaje() }}
-  </span>
+  } } } @if (!cargando() || mensaje()) {
+  <span class="relative px-3 py-2 text-center text-sm text-muted-foreground"> {{ etiqueta() }} </span>
   }
 </div>

@@ -62,7 +62,12 @@ import { bandaEmpiricaDeCaja, cajaPorMes, estimarCaja, rangoDeCaja } from '../..
           <p role="status" class="text-sm">{{ t('NoData') }}</p>
         } @else {
           <div class="grid min-w-0 items-start gap-3 xl:grid-cols-2">
-            <div class="overflow-x-auto rounded-lg border border-[var(--line)]">
+            <div
+              tabindex="0"
+              role="region"
+              [attr.aria-label]="t('Observed')"
+              class="overflow-x-auto rounded-lg border border-[var(--line)] focus-visible:outline-2 focus-visible:outline-ring"
+            >
               <table class="w-full border-collapse text-sm" data-slot="caja-estadistica-observada">
                 <caption class="p-2 text-start font-semibold">
                   {{

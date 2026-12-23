@@ -97,6 +97,31 @@
   <fin-detalle-del-explorador [class]="apilado() ? 'max-h-none! overflow-visible!' : ''" />
   }
 </div>
+} @else if (e.movil()) {
+<fin-comparacion-del-explorador />
+<fin-historial-de-cartera />
+<fin-puntualidad-de-reportes />
+@if (e.errorDeCarga()) { <fin-error-de-reporte (reintentar)="e.reintentar()" /> } @else if (e.cargando()) {
+<fin-skeleton tipo="grafica" /> } @else {
+<button
+  hlmBtn
+  variant="outline"
+  type="button"
+  class="min-h-11 w-full"
+  data-slot="abrir-detalle-movil"
+  (click)="detalleMovil.set(true)"
+>
+  {{ e.i18n.t('reports.explorer.detail.title') }}
+</button>
+<app-tarjetas-del-explorador />
+}
+<fin-hoja
+  [abierta]="detalleMovil()"
+  (abiertaChange)="cerrarDetalleMovil($event)"
+  [titulo]="e.i18n.t('reports.explorer.detail.title')"
+>
+  @if (detalleMovil()) { <fin-detalle-del-explorador class="block min-w-0" /> }
+</fin-hoja>
 } @else if (e.errorDeCarga()) {
 <fin-error-de-reporte (reintentar)="e.reintentar()" />
 } @else if (e.cargando()) {

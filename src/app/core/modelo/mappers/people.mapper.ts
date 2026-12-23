@@ -6,6 +6,7 @@ import { COUNTERPARTY_KIND } from '@core/api/people.api';
 export interface ApiPersonSummary {
   id: string;
   displayName: string;
+  isActive?: boolean;
   kind?: number;
   relationship?: string | null;
 }
@@ -14,6 +15,7 @@ export function toViewPeople(people: readonly ApiPersonSummary[]): ViewData['peo
   return people.map((person) => ({
     id: person.id,
     name: person.displayName,
+    ...(person.isActive === false ? { isActive: false } : {}),
     kind: person.kind === COUNTERPARTY_KIND.institution ? ('institution' as const) : ('person' as const),
     ...(person.relationship ? { relationship: person.relationship as PersonRelationship } : {}),
     owed: 0,

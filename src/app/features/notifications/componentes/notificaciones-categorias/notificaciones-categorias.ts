@@ -13,9 +13,9 @@ import { presentacionDeAviso } from '../../dominio/notification-presentation';
   },
   template: `
     <section class="grid gap-1" data-tour="notificaciones-filtro">
-      <h3 class="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+      <h2 class="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         {{ i18n.t('notifications.filter.label') }}
-      </h3>
+      </h2>
       <div
         role="radiogroup"
         class="grid grid-cols-[minmax(0,1fr)] gap-0.5"
@@ -39,9 +39,9 @@ import { presentacionDeAviso } from '../../dominio/notification-presentation';
       </div>
     </section>
     <section class="grid gap-1">
-      <h3 class="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+      <h2 class="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         {{ i18n.t('notifications.tablet.categories') }}
-      </h3>
+      </h2>
       <div
         role="radiogroup"
         class="grid grid-cols-[minmax(0,1fr)] gap-0.5"

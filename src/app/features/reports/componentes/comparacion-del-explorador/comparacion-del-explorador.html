@@ -6,7 +6,7 @@
   class="mb-3 min-w-0 rounded-card border border-border bg-card"
 >
   <summary
-    class="cursor-pointer rounded-card px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring"
+    class="min-h-11 cursor-pointer rounded-card px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring"
   >
     {{ e.i18n.t('reports.comparison.title') }}
   </summary>
@@ -15,13 +15,13 @@
     <p class="text-muted-foreground">{{ e.i18n.t('reports.explorer.compare.explain') }}</p>
     <div
       class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2"
-      [class]="e.tableta() ? 'min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]! items-end' : ''"
+      [class]="e.movil() ? 'grid-cols-1! min-w-0' : e.tableta() ? 'min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]! items-end' : ''"
       data-slot="comparacion-periodica-filtros"
     >
-      <label class="grid gap-1" [class.min-w-0]="e.tableta()">
+      <label class="grid gap-1" [class.min-w-0]="e.enCompacto()">
         <span>{{ e.i18n.t('reports.explorer.compare.context') }}</span>
         <fin-select
-          [class]="e.tableta() ? 'block min-w-0 max-w-full [&_[data-slot=select-trigger]]:min-w-0 [&_[data-slot=select-value]]:truncate' : ''"
+          [class]="e.enCompacto() ? 'block min-w-0 max-w-full [&_[data-slot=select-trigger]]:min-w-0 [&_[data-slot=select-value]]:truncate' : ''"
           [compacto]="e.tableta()"
           [ngModel]="vistaElegida()"
           (ngModelChange)="vistaElegida.set($event)"
@@ -29,10 +29,10 @@
           [ariaLabel]="e.i18n.t('reports.explorer.compare.context')"
         />
       </label>
-      <label class="grid gap-1" [class.min-w-0]="e.tableta()">
+      <label class="grid gap-1" [class.min-w-0]="e.enCompacto()">
         <span>{{ e.i18n.t('reports.comparison.column.indicator') }}</span>
         <fin-select
-          [class]="e.tableta() ? 'block min-w-0 max-w-full [&_[data-slot=select-trigger]]:min-w-0 [&_[data-slot=select-value]]:truncate' : ''"
+          [class]="e.enCompacto() ? 'block min-w-0 max-w-full [&_[data-slot=select-trigger]]:min-w-0 [&_[data-slot=select-value]]:truncate' : ''"
           [compacto]="e.tableta()"
           [ngModel]="medida()"
           (ngModelChange)="medida.set($event)"
@@ -40,10 +40,10 @@
           [ariaLabel]="e.i18n.t('reports.comparison.column.indicator')"
         />
       </label>
-      <label class="grid gap-1" [class.min-w-0]="e.tableta()">
+      <label class="grid gap-1" [class.min-w-0]="e.enCompacto()">
         <span>{{ e.i18n.t('reports.explorer.compare.group') }}</span>
         <fin-select
-          [class]="e.tableta() ? 'block min-w-0 max-w-full [&_[data-slot=select-trigger]]:min-w-0 [&_[data-slot=select-value]]:truncate' : ''"
+          [class]="e.enCompacto() ? 'block min-w-0 max-w-full [&_[data-slot=select-trigger]]:min-w-0 [&_[data-slot=select-value]]:truncate' : ''"
           [compacto]="e.tableta()"
           [ngModel]="dimension()"
           (ngModelChange)="dimension.set($event)"
@@ -52,10 +52,10 @@
         />
       </label>
       @if (dimension()) {
-      <label class="grid gap-1" [class.min-w-0]="e.tableta()">
+      <label class="grid gap-1" [class.min-w-0]="e.enCompacto()">
         <span>{{ e.i18n.t('reports.explorer.compare.group2') }}</span>
         <fin-select
-          [class]="e.tableta() ? 'block min-w-0 max-w-full [&_[data-slot=select-trigger]]:min-w-0 [&_[data-slot=select-value]]:truncate' : ''"
+          [class]="e.enCompacto() ? 'block min-w-0 max-w-full [&_[data-slot=select-trigger]]:min-w-0 [&_[data-slot=select-value]]:truncate' : ''"
           [compacto]="e.tableta()"
           [ngModel]="secundaria()"
           (ngModelChange)="secundaria.set($event)"
@@ -64,10 +64,10 @@
         />
       </label>
       }
-      <label class="grid gap-1" [class.min-w-0]="e.tableta()">
+      <label class="grid gap-1" [class.min-w-0]="e.enCompacto()">
         <span>{{ e.i18n.t('reports.comparison.column.previous') }}</span>
         <fin-select
-          [class]="e.tableta() ? 'block min-w-0 max-w-full [&_[data-slot=select-trigger]]:min-w-0 [&_[data-slot=select-value]]:truncate' : ''"
+          [class]="e.enCompacto() ? 'block min-w-0 max-w-full [&_[data-slot=select-trigger]]:min-w-0 [&_[data-slot=select-value]]:truncate' : ''"
           [compacto]="e.tableta()"
           [ngModel]="modo()"
           (ngModelChange)="modo.set($event)"
@@ -76,11 +76,11 @@
         />
       </label>
       @if (modo() === 'custom') {
-      <label class="grid gap-1" [class.min-w-0]="e.tableta()">
+      <label class="grid gap-1" [class.min-w-0]="e.enCompacto()">
         <span>{{ e.i18n.t('reports.explorer.compare.start') }}</span>
         <input
           hlmInput
-          [class]="e.tableta() ? 'min-h-11 min-w-0 w-full' : ''"
+          [class]="e.enCompacto() ? 'min-h-11 min-w-0 w-full' : ''"
           type="date"
           min="0001-01-01"
           [ngModel]="inicioManual()"
@@ -108,7 +108,12 @@
       [ariaLabel]="e.i18n.t('reports.comparison.title') + ': ' + e.i18n.t('dashboard.measure.' + medida())"
     />
     }
-    <div class="min-w-0 overflow-x-auto rounded-card border border-border">
+    <div
+      class="min-w-0 overflow-x-auto rounded-card border border-border"
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="e.i18n.t('reports.comparison.title')"
+    >
       <table class="w-full min-w-max border-collapse text-sm tabular-nums" data-slot="explorador-comparacion-tabla">
         <thead class="bg-muted text-muted-foreground">
           <tr class="text-end">

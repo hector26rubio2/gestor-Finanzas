@@ -23,19 +23,18 @@
   }
 </button>
 <fin-hoja [(abierta)]="hojaAbierta" [titulo]="i18n.t('shell.organization.switch')" [subtitulo]="espacioActivo()">
-  <div role="radiogroup" [attr.aria-label]="i18n.t('shell.organization.switch')" class="grid">
+  <div role="group" [attr.aria-label]="i18n.t('shell.organization.switch')" class="grid">
     @for (organizacion of store.organizations(); track organizacion.id) {
     <button
       type="button"
-      role="radio"
       data-slot="fila-organizacion"
       class="flex min-h-12 w-full items-center justify-between gap-3 rounded-lg px-2 text-start text-base hover:bg-accent"
-      [attr.aria-checked]="organizacion.id === store.organization()?.id"
+      [attr.aria-pressed]="organizacion.id === store.organization()?.id"
       (click)="elegir(organizacion.id)"
     >
-      <span class="min-w-0 truncate">{{ organizacion.name }}</span>
+      <span class="min-w-0 flex-1 py-2 break-words [overflow-wrap:anywhere]">{{ organizacion.name }}</span>
       @if (organizacion.id === store.organization()?.id) {
-      <fin-icon name="check" class="text-primary [--icon-size:20px]" />
+      <fin-icon name="check" class="shrink-0 text-primary [--icon-size:20px]" />
       }
     </button>
     }

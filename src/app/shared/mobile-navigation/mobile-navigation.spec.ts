@@ -89,6 +89,28 @@ describe('Navegación móvil', () => {
     expect(fixture.nativeElement.querySelector('a').getAttribute('aria-current')).toBe('page');
   });
 
+  it('distribuye el ancho entre dos accesos y actualiza Más al navegar sin recargar', async () => {
+    const fixture = montar(
+      [
+        { path: 'accounts', icon: 'accounts' },
+        { path: 'settings', icon: 'settings' },
+      ],
+      [
+        { path: 'accounts', children: [] },
+        { path: 'settings', children: [] },
+      ],
+    );
+    const barra = fixture.nativeElement.querySelector('[data-slot=barra-inferior]');
+    expect(barra.style.gridTemplateColumns).toContain('repeat(2,');
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/settings');
+    fixture.detectChanges();
+    expect(barra.querySelector('button').getAttribute('aria-current')).toBe('page');
+    await router.navigateByUrl('/accounts');
+    fixture.detectChanges();
+    expect(barra.querySelector('button').getAttribute('aria-current')).toBeNull();
+  });
+
   it('la hoja muestra la foto de la cuenta cuando la hay', async () => {
     const fixture = montar(SECCIONES);
     fixture.componentRef.setInput('usuario', {

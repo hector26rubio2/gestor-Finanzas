@@ -20,7 +20,7 @@
   [abierta]="fachada.ajusteAbierto() === 'fuente'"
   (abiertaChange)="fachada.cambiarAjuste('fuente', $event)"
   [titulo]="fachada.i18n.t('preferences.font.label')"
-  [opciones]="fachada.fontOptions"
+  [opciones]="fachada.fontOptions()"
   [valor]="fachada.valorDeFuente()"
   [deshabilitado]="!fachada.puedeEditar()"
   (elegida)="fachada.elegirFuenteYCerrar($event)"

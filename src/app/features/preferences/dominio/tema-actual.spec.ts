@@ -17,6 +17,10 @@ describe('describirTema', () => {
     expect(describirTema({ ...base, theme: 'berry' }, nombres)).toEqual({ nombre: 'n:berry', modo: 'dark' });
   });
 
+  it('un preset heredado no muestra la clave sin traducir y respeta el fondo claro de reserva', () => {
+    expect(describirTema({ ...base, theme: 'emerald' }, nombres)).toEqual({ nombre: 'n:light', modo: 'light' });
+  });
+
   it('un tema propio usa su nombre y deduce el modo del fondo', () => {
     expect(describirTema({ ...base, custom: true, background: '#10101a' }, nombres)).toEqual({
       nombre: 'Mi tema',

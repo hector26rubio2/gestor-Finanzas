@@ -11,6 +11,7 @@ export interface ApiPage<T> {
 }
 
 export interface ApiMovementTotals {
+  activeCount?: number;
   income: ApiMoney;
   expense: ApiMoney;
   net: ApiMoney;

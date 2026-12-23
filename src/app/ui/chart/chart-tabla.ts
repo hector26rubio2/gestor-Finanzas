@@ -48,10 +48,12 @@ import type { TablaAlternativa } from './tabla-alternativa';
                 <td
                   hlmTd
                   class="px-1 whitespace-normal"
-                  [class]="compacta() ? 'hyphens-auto break-words [&>span]:line-clamp-2' : ''"
+                  [class]="compacta() ? 'hyphens-auto break-words [overflow-wrap:anywhere]' : ''"
                 >
                   @if (compacta()) {
-                    <span class="block" [hlmTooltip]="nombre">{{ nombre }}</span>
+                    <span class="block whitespace-normal [overflow-wrap:anywhere]" tabindex="0" [hlmTooltip]="nombre">{{
+                      nombre
+                    }}</span>
                   } @else {
                     {{ nombre }}
                   }

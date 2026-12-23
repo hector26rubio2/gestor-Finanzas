@@ -74,4 +74,15 @@
   (confirmed)="f.issueSelectedSettlement()"
   (dismissed)="f.cancelarLiquidacion()"
 />
+} @if (f.confirmacionEstadoPersona(); as solicitud) {
+<fin-confirm-dialog
+  [open]="true"
+  [title]="f.i18n.t(solicitud.activar ? 'people.archive.reactivate' : 'people.archive.action')"
+  [description]="f.i18n.t(solicitud.activar ? 'people.archive.confirmReactivate' : 'people.archive.confirm')"
+  [confirmLabel]="f.i18n.t(solicitud.activar ? 'people.archive.reactivate' : 'people.archive.action')"
+  [cancelLabel]="f.i18n.t('workspace.confirm.cancel')"
+  [tone]="solicitud.activar ? 'default' : 'destructive'"
+  (confirmed)="f.confirmarEstadoPersona()"
+  (dismissed)="f.cancelarEstadoPersona()"
+/>
 }

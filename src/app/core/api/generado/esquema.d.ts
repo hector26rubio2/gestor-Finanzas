@@ -1780,6 +1780,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organization/members/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetOrganizationInvitableRoles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/currencies": {
         parameters: {
             query?: never;
@@ -3740,6 +3756,8 @@ export interface components {
             income: components["schemas"]["MoneyDto"];
             expense: components["schemas"]["MoneyDto"];
             net: components["schemas"]["MoneyDto"];
+            /** Format: int32 */
+            activeCount?: number | string;
             cashIn?: null | components["schemas"]["MoneyDto"];
             cashOut?: null | components["schemas"]["MoneyDto"];
             cashNet?: null | components["schemas"]["MoneyDto"];
@@ -9005,6 +9023,26 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetOrganizationInvitableRoles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitableOrganizationRoleDto"][];
                 };
             };
         };

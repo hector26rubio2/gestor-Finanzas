@@ -164,9 +164,14 @@ fin-flow-item {
   }
 }
 
-/* The toast offset must only affect the vertical axis, not the available width. */
-body:has(fin-shell) [data-sonner-toaster][data-y-position='top'] {
-  top: var(--aviso-offset, 5rem);
+@media (max-width: 599.98px) {
+  body:has(fin-shell) [data-sonner-toaster][data-y-position='bottom'] {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has([data-slot='nuevo-movimiento-flotante']) [data-sonner-toaster][data-y-position='bottom'] {
+    bottom: calc(9rem + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 @media (max-width: 767px) {

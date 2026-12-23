@@ -10,8 +10,8 @@
   >
     <header class="flex items-center gap-2" [class.flex-wrap]="!e.enCompacto()">
       <h2
-        class="min-w-0 flex-1 truncate"
-        [class]="e.enCompacto() ? 'text-base font-bold' : 'text-sm font-semibold'"
+        class="min-w-0 flex-1"
+        [class]="e.enCompacto() ? 'truncate text-base font-bold' : 'truncate text-sm font-semibold'"
         [hlmTooltip]="vista.title"
         tabindex="0"
       >
@@ -160,8 +160,8 @@
       </div>
       }
     </header>
-    @if (e.movimientos().length) { @if (e.ultra()) { @let opciones = e.opcionesDePuntos(vista.id); @if (opciones.length)
-    {
+    @if (e.movimientos().length) { @if (e.ultra() || e.movil()) { @let opciones = e.opcionesDePuntos(vista.id); @if
+    (opciones.length) {
     <fin-select
       class="block w-full max-w-72"
       [ariaLabel]="e.i18n.t('reports.explorer.detail.title') + ': ' + vista.title"
@@ -180,7 +180,7 @@
         [tablaForzada]="e.forzarTabla(vista)"
         [tablaCompacta]="e.movil()"
         [ariaLabel]="vista.title"
-        (pick)="e.ultra() && e.seleccionarPunto(vista.id, $event)"
+        (pick)="(e.ultra() || e.movil()) && e.seleccionarPunto(vista.id, $event)"
       />
     </ng-template>
     @if (vista.id.startsWith('ejemplo-')) { @defer (on viewport) {

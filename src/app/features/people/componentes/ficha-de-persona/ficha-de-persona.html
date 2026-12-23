@@ -39,18 +39,29 @@
     <dd class="text-sm font-bold text-primary tabular-nums">{{ fachada.dinero(persona.owed - persona.owing) }}</dd>
   </div>
 </dl>
+@if (persona.otherCurrencies?.length) {
+<ul class="grid gap-1 text-sm text-muted-foreground" data-slot="saldos-nativos-de-persona">
+  @for (saldo of persona.otherCurrencies ?? []; track saldo.currency) {
+  <li class="whitespace-normal [overflow-wrap:anywhere]">
+    {{ fachada.i18n.t('people.otherCurrencies.line', { currency: saldo.currency, owed:
+    fachada.importeConMoneda(saldo.owed, saldo.currency), owing: fachada.importeConMoneda(saldo.owing, saldo.currency)
+    }) }}
+  </li>
+  }
+</ul>
+}
 <section class="grid gap-3" data-slot="historial-de-persona">
   <h4 class="text-base font-bold">{{ fachada.i18n.t('people.ficha.debts') }}</h4>
   @for (deuda of fachada.deudasDeLaElegida(); track deuda.id) {
   <article class="grid min-w-0 gap-3 rounded-card bg-background p-3.5" data-slot="deuda-de-persona">
-    <header class="flex items-start justify-between gap-3">
+    <header class="flex min-w-0 flex-wrap items-start justify-between gap-2 max-[360px]:grid max-[360px]:grid-cols-1">
       <div class="grid min-w-0">
         <strong class="whitespace-normal [overflow-wrap:anywhere] text-sm">{{ fachada.detalleDeDeuda(deuda) }}</strong>
         <small class="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground"
           >{{ fachada.tipoDeDeuda(deuda) }} · {{ fachada.estadoDeDeuda(deuda) }}</small
         >
       </div>
-      <strong class="shrink-0 text-sm tabular-nums"
+      <strong class="min-w-0 text-sm tabular-nums [overflow-wrap:anywhere]"
         >{{ fachada.importeConMoneda(deuda.pendiente, deuda.moneda) }}</strong
       >
     </header>

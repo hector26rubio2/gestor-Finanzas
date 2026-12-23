@@ -13,23 +13,23 @@ function montar(entradas: Record<string, unknown> = {}) {
 }
 
 describe('fin-grafica-fantasma', () => {
-  it.each(TIPOS)('dibuja un svg para %s', (tipo) => {
-    const raiz = montar({ tipo });
+  it.each(TIPOS)('dibuja un svg solo al cargar %s', (tipo) => {
+    const raiz = montar({ tipo, cargando: true });
     expect(raiz.querySelectorAll('svg')).toHaveLength(1);
   });
 
   it('usa barras por defecto', () => {
-    expect(montar().querySelector('svg')).not.toBeNull();
+    expect(montar({ cargando: true }).querySelector('svg')).not.toBeNull();
   });
 
   it('muestra el mensaje y lo usa como etiqueta', () => {
     const raiz = montar({ mensaje: 'Sin datos' });
     expect(raiz.textContent).toContain('Sin datos');
-    expect(raiz.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Sin datos');
+    expect(raiz.querySelector('[role="status"]')?.getAttribute('aria-label')).toBe('Sin datos');
   });
 
   it('oculta el svg a lectores de pantalla', () => {
-    expect(montar().querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(montar({ cargando: true }).querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('al cargar pulsa y anuncia estado ocupado', () => {
@@ -39,12 +39,19 @@ describe('fin-grafica-fantasma', () => {
     expect(estado?.getAttribute('aria-busy')).toBe('true');
   });
 
+  it.each(TIPOS)('vacío %s muestra solo el mensaje, nunca una figura de datos ficticia', (tipo) => {
+    const raiz = montar({ tipo, mensaje: 'Sin datos' });
+    expect(raiz.querySelector('svg')).toBeNull();
+    expect(raiz.querySelector('[role="status"]')?.getAttribute('aria-busy')).toBeNull();
+    expect(raiz.textContent).toContain('Sin datos');
+  });
+
   it('sin cargar no pulsa', () => {
     expect(montar().querySelector('.animate-pulse')).toBeNull();
   });
 
   it('no usa colores fijos', () => {
-    const raiz = montar({ tipo: 'anillo', mensaje: 'x' });
+    const raiz = montar({ tipo: 'anillo', mensaje: 'x', cargando: true });
     expect(raiz.innerHTML).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 });

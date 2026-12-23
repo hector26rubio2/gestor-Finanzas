@@ -15,6 +15,11 @@ export interface TemaActual {
 }
 
 const PRESETS_OSCUROS: readonly string[] = ['ocean', 'berry'];
+const PRESETS_VALIDOS: readonly string[] = ['system', 'light', 'dark', 'ocean', 'sand', 'berry'];
+
+export function presetVisible(theme: string): string {
+  return PRESETS_VALIDOS.includes(theme) ? theme : 'light';
+}
 
 function modoDe(entrada: EntradaDeTema): ModoDeTema {
   if (entrada.custom) return esColorOscuro(entrada.background) ? 'dark' : 'light';
@@ -23,6 +28,6 @@ function modoDe(entrada: EntradaDeTema): ModoDeTema {
 }
 
 export function describirTema(entrada: EntradaDeTema, nombreDePreset: (clave: string) => string): TemaActual {
-  const nombre = entrada.custom ? entrada.name : nombreDePreset(entrada.theme);
+  const nombre = entrada.custom ? entrada.name : nombreDePreset(presetVisible(entrada.theme));
   return { nombre, modo: modoDe(entrada) };
 }

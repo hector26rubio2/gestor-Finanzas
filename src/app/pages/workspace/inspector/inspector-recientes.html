@@ -32,7 +32,8 @@
           ><b class="line-clamp-2 break-words">{{ m.description }}</b
           ><small class="text-muted-foreground">{{ f.fechaCorta(m.date) }}</small></span
         >
-        <b class="flex-none tabular-nums" [class]="f.claseDeFlujo(m)">{{ f.money(m.amount) }}</b>
+        @let importe = f.montoReciente(m);
+        <b class="flex-none tabular-nums" [class]="importe.clase">{{ importe.texto }}</b>
       </button>
     </li>
     } @empty {

@@ -57,6 +57,23 @@ describe('fila de movimiento', () => {
     expect(tipoDeMovimiento(reverso)).toBe('ingreso');
     expect(netoDelDia([original, reverso])).toBe(0);
   });
+  it('presenta una corrección entrante de gasto por su flujo y no por su efecto original', () => {
+    const correccion = movimiento('c', { amount: 32345, effect: 'expense' });
+    const reversoIngreso = movimiento('r', { amount: -32345, effect: 'income', esReverso: true });
+    for (const importeSegun of ['listado', 'economia'] as const) {
+      expect(presentarFilaDeMovimiento(correccion, { formatearImporte: String, importeSegun })).toMatchObject({
+        tipo: 'ingreso',
+        efecto: 'credit',
+        importe: '32345',
+      });
+      expect(presentarFilaDeMovimiento(reversoIngreso, { formatearImporte: String, importeSegun })).toMatchObject({
+        tipo: 'gasto',
+        efecto: 'debit',
+        importe: '32345',
+      });
+    }
+  });
+
   it('un cargo de tarjeta prestada no se expresa como ingreso ni salida de efectivo', () => {
     const cargo = movimiento('c', { loanRole: 'charge', effect: 'neutral', sinFlujo: true, amount: 100 });
     expect(presentarFilaDeMovimiento(cargo, { formatearImporte: String })).toMatchObject({

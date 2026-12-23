@@ -35,7 +35,7 @@
     </div>
     <app-admin-barra-movil
       class="pb-2"
-      [activos]="f.selectedOrganizationId() ? 1 : 0"
+      [activos]="f.alcanceFiltro() ? 1 : 0"
       (abrirFiltros)="f.hojaDeFiltros.set(true)"
     >
       <fin-search-field
@@ -48,14 +48,12 @@
     </app-admin-barra-movil>
     <fin-hoja [(abierta)]="f.hojaDeFiltros" [titulo]="f.i18n.t('admin.filters.sheetTitle')">
       <div class="grid gap-3">
-        @if (!f.ambitoOrganizacion()) {
         <fin-select
-          [ngModel]="f.organizationId()"
-          (ngModelChange)="f.selectedOrganizationId.set($event)"
-          [options]="f.organizationOptions()"
-          [ariaLabel]="f.i18n.t('admin.flags.organizationAriaLabel')"
+          [ngModel]="f.alcanceFiltro()"
+          (ngModelChange)="f.filtrarPorAlcance($event)"
+          [options]="f.opcionesDeAlcance()"
+          [ariaLabel]="f.i18n.t('admin.flags.ultra.filter')"
         />
-        }
         <button hlmBtn type="button" class="min-h-11" (click)="f.hojaDeFiltros.set(false)">
           {{ f.i18n.t('admin.filters.done') }}
         </button>

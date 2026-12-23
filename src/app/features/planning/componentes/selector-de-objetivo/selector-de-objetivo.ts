@@ -130,6 +130,7 @@ export class SelectorDeObjetivoComponent {
   protected readonly i18n = inject(I18nService);
   protected readonly movil = this.f.movil;
   protected confirmarCierreGuardado(estado: string): void {
-    if (this.ultra()) this.f.fotosDelPlan.set(leerFotos(leerEstado(estado)?.fotosDelPlan));
+    if (this.ultra() || this.estadoUltrawide() !== null)
+      this.f.fotosDelPlan.set(leerFotos(leerEstado(estado)?.fotosDelPlan));
   }
 }

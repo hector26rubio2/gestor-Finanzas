@@ -1,6 +1,19 @@
 import { I18nService } from '@core/i18n';
 import { PlanningFachada } from '../planning.fachada';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  output,
+  afterNextRender,
+  viewChild,
+  ElementRef,
+  Injector,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -16,7 +29,12 @@ const MAXIMO_DE_RECIENTES = 60;
   host: { class: 'grid min-w-0 gap-2' },
   template: `
     @if (previsualizando()) {
-      <section class="grid gap-3 rounded-xl border border-border bg-card p-4" aria-label="Publicar plan">
+      <section
+        #publicacion
+        tabindex="-1"
+        class="grid gap-3 rounded-xl border border-border bg-card p-4 focus-visible:outline-2 focus-visible:outline-ring"
+        aria-label="Publicar plan"
+      >
         <h3 class="text-sm font-semibold">Publicar plan</h3>
         @if (!planId()) {
           <p class="text-sm">Guarda primero una copia propia del plan con los cambios actuales.</p>
@@ -157,6 +175,10 @@ export class SeguimientoDeEjecucionComponent {
   readonly planId = input('');
   readonly candidatas = input<readonly AccionPrevistaDelPlan[]>([]);
   readonly activo = input(false);
+  readonly enfocarAlPublicar = input(false);
+  readonly publicacionCerrada = output<void>();
+  private readonly publicacion = viewChild<ElementRef<HTMLElement>>('publicacion');
+  private readonly injector = inject(Injector);
   private readonly f = inject(PlanningFachada);
   protected readonly api = this.f.ejecucion;
   private readonly i18n = inject(I18nService);
@@ -233,6 +255,8 @@ export class SeguimientoDeEjecucionComponent {
     this.mensaje.set('');
     this.elegidas.set(new Set(this.disponibles().map((a) => a.clave)));
     this.previsualizando.set(true);
+    if (this.enfocarAlPublicar())
+      afterNextRender(() => this.publicacion()?.nativeElement.focus(), { injector: this.injector });
   }
 
   protected async cargar() {
@@ -278,11 +302,13 @@ export class SeguimientoDeEjecucionComponent {
     this.real.set(null);
   }
   protected cerrarDetalle() {
+    const cerrandoPublicacion = this.previsualizando();
     this.previsualizando.set(false);
     this.detalle.set(null);
     this.inversionDeDestino.set('');
     this.cambiarMovimiento('');
     this.mensaje.set('');
+    if (cerrandoPublicacion) this.publicacionCerrada.emit();
   }
 
   protected async revisarMovimiento() {

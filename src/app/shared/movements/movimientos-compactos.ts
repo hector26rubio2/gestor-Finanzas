@@ -21,7 +21,11 @@ export const MOVIMIENTOS_COMPACTOS = 5;
     @for (grupo of grupos(); track grupo.fecha) {
       <div data-slot="grupo-de-dia">
         @if (!sinEncabezados()) {
-          <h4 class="mt-2 mb-1 text-xs font-semibold text-muted-foreground">{{ grupo.etiqueta }}</h4>
+          @if (nivelDia() === 3) {
+            <h3 class="mt-2 mb-1 text-xs font-semibold text-muted-foreground">{{ grupo.etiqueta }}</h3>
+          } @else {
+            <h4 class="mt-2 mb-1 text-xs font-semibold text-muted-foreground">{{ grupo.etiqueta }}</h4>
+          }
         }
         <ul class="divide-y divide-border">
           @for (fila of grupo.items; track fila.id) {
@@ -58,6 +62,8 @@ export class MovimientosCompactosComponent {
   readonly maximo = input(MOVIMIENTOS_COMPACTOS);
   readonly cargando = input(false);
   readonly sinEncabezados = input(false);
+  readonly nivelDia = input<3 | 4>(4);
+  readonly mostrarHora = input(false);
   readonly abrir = output<string>();
 
   private readonly filas = computed(() => {
@@ -69,7 +75,12 @@ export class MovimientosCompactosComponent {
       .map((movimiento) =>
         presentarFilaDeMovimiento(movimiento, {
           categoria: categorias.get(movimiento.category),
-          cuenta: movimiento.accountName ?? this.store.account(movimiento.accountId)?.name,
+          cuenta: [
+            movimiento.accountName ?? this.store.account(movimiento.accountId)?.name,
+            this.mostrarHora() ? movimiento.hora : null,
+          ]
+            .filter(Boolean)
+            .join(' · '),
           formatearImporte: (valor) => this.store.money(valor),
         }),
       );

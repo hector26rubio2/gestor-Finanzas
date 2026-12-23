@@ -6,8 +6,10 @@
     [class]="f.claseDeLaTarjeta()"
     class="[@media(min-height:760px)]:flex [@media(min-height:760px)]:flex-1 [@media(min-height:760px)]:flex-col [@media(min-height:760px)]:justify-center [@media(min-height:760px)]:gap-8"
   >
-    <header class="flex flex-col gap-1 pt-4">
-      <b class="mb-5 flex items-center gap-2 text-xl text-primary"><fin-logo class="text-2xl" /> Finanzas</b>
+    <header class="flex flex-col gap-1 pt-4 [@media(max-height:759px)]:pt-2">
+      <b class="mb-5 flex items-center gap-2 text-xl text-primary [@media(max-height:759px)]:mb-3"
+        ><fin-logo class="text-2xl" /> Finanzas</b
+      >
       <h1 class="text-2xl font-bold">{{ f.i18n.t('login.welcome') }}</h1>
       @if (f.avisoDeCierre(); as aviso) {
       <p class="text-sm text-muted-foreground" role="status" data-slot="aviso-cierre-sesion">{{ aviso }}</p>
@@ -22,7 +24,7 @@
       }
     </header>
     <div
-      class="flex flex-1 flex-col justify-center gap-4 py-8 [@media(min-height:760px)]:flex-none [@media(min-height:760px)]:py-0"
+      class="flex flex-1 flex-col justify-center gap-4 py-4 [@media(min-height:760px)]:flex-none [@media(min-height:760px)]:py-0"
     >
       @if (f.estadoRemoto() !== 'loading') {
       <app-login-recordar-dispositivo />
@@ -31,7 +33,7 @@
         <label hlmLabel class="grid gap-1.5 text-sm font-medium"
           >{{ f.i18n.t('login.password.user') }}<input
             hlmInput
-            class="h-12"
+            class="h-12 text-base"
             name="userName"
             autocomplete="username"
             autocapitalize="none"
@@ -45,7 +47,7 @@
           >{{ f.i18n.t('login.password.password') }}<span class="relative block"
             ><input
               hlmInput
-              class="h-12 w-full pe-12"
+              class="h-12 w-full pe-12 text-base"
               name="password"
               autocomplete="current-password"
               [type]="f.verPassword() ? 'text' : 'password'"
@@ -108,7 +110,7 @@
       }
     </div>
     <footer class="flex flex-col items-center gap-3">
-      <div class="flex flex-wrap justify-center gap-2">
+      <div class="grid w-full max-w-[22rem] grid-cols-2 gap-2">
         <button type="button" [class]="f.claseChip" (click)="f.hojaIdioma.set(true)">
           <fin-icon name="globe" /> <span class="sr-only">{{ f.i18n.t('login.language') }}: </span>{{ f.idiomaCorto() }}
         </button>

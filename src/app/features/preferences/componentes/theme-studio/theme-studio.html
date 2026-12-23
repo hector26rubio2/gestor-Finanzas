@@ -24,7 +24,7 @@
           variant="outline"
           size="sm"
           type="button"
-          class="min-w-0 gap-1.5 px-1.5"
+          class="min-w-0 gap-1.5 px-1.5 max-[599.98px]:min-h-11"
           (click)="partirDe(punto.id)"
         >
           <span class="flex size-4 flex-none overflow-hidden rounded-sm border border-border" aria-hidden="true">
@@ -47,7 +47,7 @@
         [class]="acotado() ? 'gap-1.5 p-1.5' : ''"
       >
         <input
-          class="size-9 flex-none cursor-pointer rounded-md border border-border bg-transparent p-0.5"
+          class="size-9 flex-none cursor-pointer rounded-md border border-border bg-transparent p-0.5 max-[599.98px]:size-11 focus-visible:outline-2 focus-visible:outline-ring"
           [class]="acotado() ? 'size-7' : ''"
           type="color"
           [name]="'color-' + color.key"
@@ -65,7 +65,7 @@
       <input
         #redondeado
         type="range"
-        class="my-2 h-6 w-full cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        class="my-2 h-6 max-[599.98px]:min-h-11 w-full cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         [class]="acotado() ? '[@media(max-height:850px)]:my-0.5 [@media(max-height:850px)]:h-3' : ''"
         min="0"
         max="24"

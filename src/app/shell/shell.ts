@@ -1,5 +1,5 @@
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
-import { Component, DestroyRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, afterNextRender, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { visibleTrasDesplazar } from '@app/shell/fab-al-desplazar';
@@ -177,6 +177,14 @@ export class ShellComponent {
     return navigation.some((item) => item.path === seccion) ? this.i18n.t('nav.' + seccion) : 'Finanzas';
   });
   private readonly reporte = viewChild<BugReportButtonComponent>('reporte');
+  readonly reporteSolicitado = signal(false);
+  readonly preparandoReporte = computed(() => this.reporteSolicitado() || !!this.reporte()?.preparando());
+  private readonly abrirReporte = effect(() => {
+    const dialogo = this.reporte();
+    if (!this.reporteSolicitado() || !dialogo) return;
+    this.reporteSolicitado.set(false);
+    void dialogo.launch();
+  });
 
   constructor() {
     this.seguirRuta(this.router.url);
@@ -279,7 +287,7 @@ export class ShellComponent {
     setTimeout(() => this.tutorial.abrirCentro());
   }
   reportarProblema(): void {
-    void this.reporte()?.launch();
+    if (!this.preparandoReporte()) this.reporteSolicitado.set(true);
   }
   closeMobileMenu(): void {
     this.sidebar.setOpenMobile(false);

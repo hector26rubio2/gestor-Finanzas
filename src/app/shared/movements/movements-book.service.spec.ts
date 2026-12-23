@@ -77,6 +77,7 @@ describe('Flujo de cuentas en Movimientos', () => {
           income: money('0'),
           expense: money('0'),
           net: money('0'),
+          activeCount: 1,
           cashIn: money('0'),
           cashOut: money('90000'),
           cashNet: money('-90000'),
@@ -87,7 +88,12 @@ describe('Flujo de cuentas en Movimientos', () => {
     store.organization.set({ id: 'org-1', name: 'Prueba' });
     component.book.filtroDeVista.set({ tipo: 'todos', categoria: null, posiciones: ['cdt'] });
     await component.book.loadMovementPage(1);
-    const esperado = { income: 0, expense: 0, flujoDeCuentas: { entradas: 0, salidas: 90000, neto: -90000 } };
+    const esperado = {
+      income: 0,
+      expense: 0,
+      activeCount: 1,
+      flujoDeCuentas: { entradas: 0, salidas: 90000, neto: -90000 },
+    };
     expect(store.remoteMovementTotals()).toEqual(esperado);
     transport.responder('POST /api/v1/movements/search', paginaCon(['otra']));
     await component.book.loadMovementPage(2);

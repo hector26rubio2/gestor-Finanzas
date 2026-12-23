@@ -11,6 +11,13 @@ import { RangoDeReportesComponent } from '../../../componentes/rango-de-reportes
 import { ReporteComponent } from '../../../componentes/reporte/reporte';
 import { CreadorDeInformeComponent } from '../../../componentes/creador-de-informe/creador-de-informe';
 import { SeccionExploradorComponent } from '../../../componentes/seccion-explorador/seccion-explorador';
+import { HojaComponent } from '@ui/hoja';
+import { ComparacionDeResumenComponent } from '../../../componentes/detalle-de-reportes/comparacion-de-resumen';
+import {
+  TrazabilidadDeResumenComponent,
+  type SeleccionDeResumen,
+} from '../../../componentes/detalle-de-reportes/trazabilidad-de-resumen';
+import { LecturaFinancieraDeReportesComponent } from '../../../componentes/lectura-financiera-de-reportes/lectura-financiera-de-reportes';
 
 const ICONO_DE_SECCION: Record<ClaveDeReporte, IconName> = {
   ingresos: 'reports',
@@ -40,6 +47,10 @@ const PASTILLA_DE_TONO: Record<TonoDeMuestra, string> = {
     ReporteComponent,
     SeccionExploradorComponent,
     CreadorDeInformeComponent,
+    HojaComponent,
+    ComparacionDeResumenComponent,
+    TrazabilidadDeResumenComponent,
+    LecturaFinancieraDeReportesComponent,
   ],
   template: `
     <fin-pestanas-de-reportes />
@@ -67,25 +78,39 @@ const PASTILLA_DE_TONO: Record<TonoDeMuestra, string> = {
           <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs [&>div]:min-w-0" data-slot="cifras-del-periodo">
             <div>
               <dt class="text-white/75">{{ i18n.t('reports.kpi.savingsRate.label') }}</dt>
-              <dd class="truncate text-sm font-bold tabular-nums">{{ visible(f.reportSavingsRate()) }}</dd>
+              <dd class="break-words text-sm font-bold tabular-nums">{{ visible(f.reportSavingsRate()) }}</dd>
             </div>
             <div>
               <dt class="text-white/75">{{ i18n.t('reports.kpi.averageExpense.label') }}</dt>
-              <dd class="truncate text-sm font-bold tabular-nums">
+              <dd class="break-words text-sm font-bold tabular-nums">
                 {{ visible(f.gastoPromedioVisible()) }}
               </dd>
             </div>
             <div class="col-span-2">
               <dt class="text-white/75">{{ i18n.t('reports.kpi.topCategory.label') }}</dt>
-              <dd class="truncate text-sm font-bold tabular-nums">
+              <dd class="break-words text-sm font-bold tabular-nums">
                 {{ visible(f.topCategory().name + ' · ' + f.dinero(f.topCategory().value)) }}
               </dd>
             </div>
           </dl>
         </fin-tarjeta-destacada>
-        @for (clave of principales(); track clave) {
-          <fin-reporte [clave]="clave" [altura]="200" [plano]="true" [movil]="true" />
+        @if (f.rangoComparativo()) {
+          <fin-comparacion-de-resumen (detalleElegido)="abrirDetalle($event)" />
         }
+        @if (f.rangoComparativoAdicional()) {
+          <fin-comparacion-de-resumen [adicional]="true" (detalleElegido)="abrirDetalle($event)" />
+        }
+        @for (clave of principales(); track clave) {
+          <fin-reporte
+            [clave]="clave"
+            [altura]="200"
+            [plano]="true"
+            [movil]="true"
+            [trazable]="f.can(f.P.movimientos.ver)"
+            (detalleElegido)="abrirDetalle($event)"
+          />
+        }
+        <fin-lectura-financiera-de-reportes [colapsable]="true" [inicioPlegado]="true" />
         @if (otros().length) {
           <section class="grid gap-2" data-slot="mas-reportes">
             <h2 class="text-base font-bold">{{ i18n.t('reports.sections.summary') }}</h2>
@@ -128,6 +153,8 @@ const PASTILLA_DE_TONO: Record<TonoDeMuestra, string> = {
                       [plano]="true"
                       [movil]="true"
                       [tituloEnControl]="tendenciaAbierta"
+                      [trazable]="f.can(f.P.movimientos.ver)"
+                      (detalleElegido)="abrirDetalle($event)"
                     />
                   }
                 </li>
@@ -141,6 +168,15 @@ const PASTILLA_DE_TONO: Record<TonoDeMuestra, string> = {
     } @else {
       <fin-seccion-explorador />
     }
+    <fin-hoja
+      [abierta]="detalle() !== null"
+      (abiertaChange)="!$event && detalle.set(null)"
+      [titulo]="i18n.t('reports.detail.title')"
+    >
+      @if (detalle(); as seleccion) {
+        <fin-trazabilidad-de-resumen [seleccion]="seleccion" (cerrar)="detalle.set(null)" />
+      }
+    </fin-hoja>
   `,
   host: { class: 'grid min-w-0 gap-4', 'data-slot': 'reportes-movil' },
 })
@@ -148,6 +184,10 @@ export class ReportsMovilComponent {
   protected readonly f = inject(ReportsFachada);
   protected readonly i18n = inject(I18nService);
   private readonly abiertos = signal<readonly ClaveDeReporte[]>([]);
+  protected readonly detalle = signal<SeleccionDeResumen | null>(null);
+  protected abrirDetalle(s: SeleccionDeResumen): void {
+    if (this.f.can(this.f.P.movimientos.ver)) this.detalle.set(s);
+  }
   protected readonly cifrasOcultas = this.f.cifrasOcultas;
 
   protected visible(cifra: string): string {

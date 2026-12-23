@@ -119,6 +119,7 @@ export class AppStore {
   readonly remoteMovementTotal = signal(0);
   readonly remoteMovementCursor = signal<string | null>(null);
   readonly remoteMovementTotals = signal<{
+    readonly activeCount?: number;
     readonly income: number;
     readonly expense: number;
     readonly flujoDeCuentas?: { readonly entradas: number; readonly salidas: number; readonly neto: number };

@@ -79,6 +79,7 @@ export interface DeudaEnOtraMoneda {
 }
 export interface Person {
   id: string;
+  isActive?: boolean;
   name: string;
   kind?: PersonKind;
   owed: number;

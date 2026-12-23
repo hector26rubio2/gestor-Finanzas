@@ -336,6 +336,11 @@ export class CalendarFachada {
   saldoCompacto(saldo: number): string {
     return new Intl.NumberFormat(this.locale(), { notation: 'compact', maximumFractionDigits: 1 }).format(saldo);
   }
+  saldoCambia(iso: string): boolean {
+    const dias = this.visibleCalendarDays();
+    const indice = dias.findIndex((dia) => dia.iso === iso);
+    return indice <= 0 || this.saldoProyectado(iso) !== this.saldoProyectado(dias[indice - 1].iso);
+  }
   saldoProyectado(iso: string): number | null {
     return this.saldosPorDia().get(iso) ?? null;
   }

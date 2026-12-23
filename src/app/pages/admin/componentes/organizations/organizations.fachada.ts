@@ -11,6 +11,12 @@ import { FilaMovilAdmin } from '@pages/admin/componentes/panel/admin-lista-movil
 import { AdminCommands } from '@pages/admin/stores/admin-commands';
 
 const CODIGO_DE_MONEDA = /^[A-Z]{3}$/;
+const normalizar = (texto: string) =>
+  texto
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
 
 @Injectable()
 export class OrganizationsFachada {
@@ -23,6 +29,15 @@ export class OrganizationsFachada {
   readonly creating = signal(false);
   readonly showArchived = signal(false);
   readonly hojaDeFiltros = signal(false);
+  readonly busquedaMovil = signal('');
+  readonly monedaMovil = signal('');
+  readonly filtrosMovil = computed(() => Number(this.showArchived()) + Number(!!this.monedaMovil()));
+  readonly monedasMovil = computed(() => [
+    { value: '', label: this.i18n.t('accounts.cards.allChip') },
+    ...[...new Set(this.store.organizations().map((org) => org.baseCurrency))]
+      .sort()
+      .map((value) => ({ value, label: value })),
+  ]);
   readonly deleting = signal<ApiAdminOrganization | null>(null);
   readonly confirmingConsolidation = signal(false);
   readonly name = signal('');
@@ -74,19 +89,25 @@ export class OrganizationsFachada {
   );
 
   readonly filasMovil = computed<readonly FilaMovilAdmin[]>(() =>
-    this.visibleOrganizations().map((org) => ({
-      id: org.id,
-      titulo: org.name,
-      subtitulo: `${org.baseCurrency} · ${this.i18n.t('admin.organizations.memberCount', { count: org.memberCount })}`,
-      identificador: org.slug,
-      icono: 'organization',
-      chip: this.store.isDefaultOrganization(org)
-        ? this.i18n.t('admin.organizations.defaultBadge')
-        : this.store.isOrganizationActive(org)
-          ? this.i18n.t('admin.users.state.active')
-          : this.i18n.t('admin.organizations.inactiveBadge'),
-      tono: this.store.isOrganizationActive(org) ? 'exito' : 'neutro',
-    })),
+    this.visibleOrganizations()
+      .filter(
+        (org) =>
+          (!this.monedaMovil() || org.baseCurrency === this.monedaMovil()) &&
+          normalizar(`${org.name} ${org.slug}`).includes(normalizar(this.busquedaMovil())),
+      )
+      .map((org) => ({
+        id: org.id,
+        titulo: org.name,
+        subtitulo: `${org.baseCurrency} · ${this.i18n.t('admin.organizations.memberCount', { count: org.memberCount })}`,
+        identificador: org.slug,
+        icono: 'organization',
+        chip: this.store.isDefaultOrganization(org)
+          ? this.i18n.t('admin.organizations.defaultBadge')
+          : this.store.isOrganizationActive(org)
+            ? this.i18n.t('admin.users.state.active')
+            : this.i18n.t('admin.organizations.inactiveBadge'),
+        tono: this.store.isOrganizationActive(org) ? 'exito' : 'neutro',
+      })),
   );
 
   readonly canConsolidate = computed(

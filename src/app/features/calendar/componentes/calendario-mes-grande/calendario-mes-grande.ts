@@ -29,6 +29,13 @@ import { CalendarFachada } from '../../calendar.fachada';
             [class.bg-accent]="day.iso === fachada.fechaElegida()"
             [class.text-muted-foreground]="!day.current"
             [attr.aria-pressed]="day.iso === fachada.fechaElegida()"
+            [hlmTooltip]="
+              fachada.saldoProyectado(day.iso) === null
+                ? null
+                : fachada.i18n.t('calendar.balance.projected', {
+                    amount: fachada.dinero(fachada.saldoProyectado(day.iso) ?? 0),
+                  })
+            "
             (click)="fachada.selectCalendarDay(day.iso)"
           >
             <b
@@ -43,7 +50,10 @@ import { CalendarFachada } from '../../calendar.fachada';
                 count: fachada.movimientosDe(day.iso).length,
               })
             }}</span>
-            @if (fachada.saldoProyectado(day.iso) !== null) {
+            @if (
+              fachada.saldoProyectado(day.iso) !== null &&
+              (fachada.saldoCambia(day.iso) || day.iso === fachada.fechaElegida())
+            ) {
               @let saldo = fachada.saldoProyectado(day.iso) ?? 0;
               <small
                 data-slot="calendar-balance"

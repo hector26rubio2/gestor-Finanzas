@@ -109,6 +109,33 @@ export class PeopleCommands {
     this.store.toast.set(this.i18n.t('toast.person.updated', { name }));
   }
 
+  async cambiarEstado(id: string, isActive: boolean, vigente: () => boolean): Promise<boolean> {
+    if (!this.capabilities.allows(P.personas.editar) || !vigente()) return false;
+    const remota = (await firstValueFrom(this.client.people())).find((persona) => persona.id === id);
+    if (!remota) throw new Error(this.i18n.t('form.error.notFound'));
+    if (!vigente() || !this.capabilities.allows(P.personas.editar)) return false;
+    const actualizada = await firstValueFrom(
+      this.client.updatePerson(id, {
+        displayName: remota.displayName,
+        alias: remota.alias,
+        email: remota.email,
+        phone: remota.phone,
+        notes: remota.notes,
+        kind: remota.kind,
+        relationship: remota.relationship,
+        isActive,
+      }),
+    );
+    if (!vigente() || !this.capabilities.allows(P.personas.editar)) return false;
+    if (actualizada.id !== id || actualizada.isActive !== isActive)
+      throw new Error(this.i18n.t('people.archive.error'));
+    this.store.data.update((data) => ({
+      ...data,
+      people: data.people.map((p) => (p.id === id ? { ...p, isActive } : p)),
+    }));
+    return true;
+  }
+
   async liquidar(personaId: string, hoy: string): Promise<ApiSettlement> {
     if (!this.capabilities.allows(P.personas.liquidaciones.crear)) throw new Error(this.i18n.t('form.error.forbidden'));
     return firstValueFrom(

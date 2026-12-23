@@ -94,7 +94,7 @@ export class KpiComponent {
   readonly deltaClass = computed(() => {
     if (this.mejora()) return 'bg-accent text-primary';
     if (this.empeora()) return 'bg-destructive/12 text-destructive';
-    return 'bg-accent text-muted-foreground';
+    return 'bg-muted text-foreground';
   });
 
   readonly mejora = computed(() => {

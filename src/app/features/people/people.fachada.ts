@@ -62,6 +62,7 @@ export class PeopleFachada {
     { value: 'entidades', label: this.i18n.t('people.entities') },
     { value: 'me-deben', label: this.i18n.t('people.kpi.owed.label') },
     { value: 'debo', label: this.i18n.t('people.column.owing') },
+    { value: 'archivadas', label: this.i18n.t('people.archive.tab') },
   ]);
   readonly personasVisibles = computed(() => personasDeVista(this.people.personas(), this.vista()));
 
@@ -86,7 +87,7 @@ export class PeopleFachada {
   readonly orientacion = this.pantalla.orientacion;
   readonly horizontal = computed(() => this.orientacion() === 'horizontal');
   readonly panelAbierto = signal(false);
-  readonly cantidadDePersonas = computed(() => this.store.data().people.length);
+  readonly cantidadDePersonas = computed(() => this.store.data().people.filter((p) => p.isActive !== false).length);
   readonly puedeCrear = computed(() => this.can(P.personas.crear));
   readonly puedeVerDeudas = computed(() => this.can(P.personas.deudas.listar));
   readonly puedeVerObligaciones = computed(() => this.can(P.personas.obligaciones.listar));
@@ -172,7 +173,14 @@ export class PeopleFachada {
     { key: 'actions', label: this.i18n.t('people.column.actions'), sortable: false },
   ]);
   detalleDeFila(persona: Person): string {
-    return [this.tipoVisual(persona), persona.relationship, this.monedasVisual(persona)].filter(Boolean).join(' · ');
+    return [
+      this.tipoVisual(persona),
+      persona.isActive === false ? this.i18n.t('people.archive.tab') : '',
+      persona.relationship,
+      this.monedasVisual(persona),
+    ]
+      .filter(Boolean)
+      .join(' · ');
   }
 
   monedasVisual(persona: Person): string {
@@ -356,6 +364,14 @@ export class PeopleFachada {
   }
   subtituloVisual(persona: Person): string {
     const subtitulo = subtituloDeSaldo(persona, this.vista());
+    if (subtitulo === 'alDia') {
+      const debe = this.vista() !== 'debo' && persona.otherCurrencies?.some((s) => s.owed > 0);
+      const adeudo = this.vista() !== 'me-deben' && persona.otherCurrencies?.some((s) => s.owing > 0);
+      if (debe || adeudo)
+        return [debe ? this.i18n.t('people.column.owed') : '', adeudo ? this.i18n.t('people.column.owing') : '']
+          .filter(Boolean)
+          .join(' · ');
+    }
     return this.i18n.t(
       subtitulo === 'alDia'
         ? 'people.payment.alDia'
@@ -365,7 +381,25 @@ export class PeopleFachada {
     );
   }
   sinSaldo(persona: Person): boolean {
-    return subtituloDeSaldo(persona, this.vista()) === 'alDia';
+    return (
+      subtituloDeSaldo(persona, this.vista()) === 'alDia' &&
+      !persona.otherCurrencies?.some(
+        (s) => (this.vista() !== 'debo' && s.owed > 0) || (this.vista() !== 'me-deben' && s.owing > 0),
+      )
+    );
+  }
+  otrosSaldosVisuales(persona: Person): readonly string[] {
+    return (persona.otherCurrencies ?? []).flatMap((s) => [
+      ...(s.owed > 0 && this.vista() !== 'debo'
+        ? [this.i18n.t('people.column.owed') + ' ' + this.dineroEn(s.owed, s.currency)]
+        : []),
+      ...(s.owing > 0 && this.vista() !== 'me-deben'
+        ? [this.i18n.t('people.column.owing') + ' ' + this.dineroEn(s.owing, s.currency)]
+        : []),
+    ]);
+  }
+  private dineroEn(valor: number, moneda: string): string {
+    return this.store.money(valor, moneda);
   }
   importeVisual(persona: Person): string {
     return this.store.money(saldoPrincipal(persona, this.vista()).valor);

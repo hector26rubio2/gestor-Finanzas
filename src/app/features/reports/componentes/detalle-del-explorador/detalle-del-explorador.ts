@@ -77,6 +77,7 @@ const TAMANO = 12;
               hlmBtn
               variant="outline"
               size="sm"
+              class="pointer-coarse:min-h-11"
               type="button"
               [disabled]="!puedeGuardarArchivo()"
               (click)="e.exportarDetalle(filas())"
@@ -87,6 +88,7 @@ const TAMANO = 12;
               hlmBtn
               variant="outline"
               size="sm"
+              class="pointer-coarse:min-h-11"
               type="button"
               data-slot="explorador-exportar-pdf"
               [disabled]="!puedeGuardarArchivo() || creandoPdf()"
@@ -138,7 +140,8 @@ const TAMANO = 12;
         <div
           class="min-h-0 overflow-auto overscroll-contain rounded-md border border-border"
           data-slot="explorador-detalle-scroll"
-          [class.detalle-tableta-horizontal]="tabletaHorizontal()"
+          [class.detalle-tableta-horizontal]="tabletaHorizontal() || e.movil()"
+          [class.max-h-80]="e.movil()"
           tabindex="0"
           role="region"
           [attr.aria-label]="t('title')"
@@ -167,7 +170,7 @@ const TAMANO = 12;
                         type="button"
                         variant="link"
                         size="sm"
-                        class="h-auto max-w-full whitespace-normal p-0 text-start"
+                        class="h-auto max-w-full whitespace-normal p-0 text-start pointer-coarse:min-h-11"
                         data-slot="explorador-abrir-movimiento"
                         [attr.aria-label]="e.i18n.t('people.inspector.movement') + ': ' + m.description"
                         [disabled]="abriendo() !== null"
@@ -199,7 +202,15 @@ const TAMANO = 12;
         </div>
         @if (paginas() > 1) {
           <nav class="flex items-center justify-between gap-2" [attr.aria-label]="t('title')">
-            <button hlmBtn variant="outline" type="button" size="sm" [disabled]="pagina() === 1" (click)="paginar(-1)">
+            <button
+              hlmBtn
+              variant="outline"
+              type="button"
+              size="sm"
+              class="pointer-coarse:min-h-11"
+              [disabled]="pagina() === 1"
+              (click)="paginar(-1)"
+            >
               {{ e.i18n.t('carousel.previous') }}
             </button>
             <span aria-live="polite" class="text-xs tabular-nums">{{

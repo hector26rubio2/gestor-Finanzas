@@ -11,7 +11,7 @@ function montar(entradas: Record<string, unknown>) {
 }
 
 describe('fin-chart-card sin datos', () => {
-  it('muestra el fantasma con el mensaje y el tipo inferido de la opción', () => {
+  it('muestra el mensaje accesible sin figura de datos ficticia', () => {
     const raiz = montar({
       title: 'Reparto',
       option: { series: [{ type: 'pie' }] } as ChartOption,
@@ -21,17 +21,20 @@ describe('fin-chart-card sin datos', () => {
     expect(raiz.querySelector('fin-grafica-fantasma')).not.toBeNull();
     expect(raiz.querySelector('fin-chart')).toBeNull();
     expect(raiz.textContent).toContain('Nada por aquí');
-    expect(raiz.querySelector('circle')).not.toBeNull();
+    expect(raiz.querySelector('fin-grafica-fantasma svg')).toBeNull();
+    expect(raiz.querySelector('[role=status]')?.getAttribute('aria-label')).toBe('Nada por aquí');
   });
 
-  it('respeta el tipo explícito', () => {
+  it('mantiene el estado vacío incluso con un tipo explícito', () => {
     const raiz = montar({
       title: 'x',
       option: { series: [{ type: 'pie' }] } as ChartOption,
       hasData: false,
       tipoFantasma: 'linea',
+      empty: 'Sin serie',
     });
     expect(raiz.querySelector('circle')).toBeNull();
-    expect(raiz.querySelector('polyline, path')).not.toBeNull();
+    expect(raiz.querySelector('fin-grafica-fantasma svg')).toBeNull();
+    expect(raiz.querySelector('[role=status]')?.getAttribute('aria-label')).toBe('Sin serie');
   });
 });

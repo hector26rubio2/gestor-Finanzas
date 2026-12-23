@@ -225,10 +225,13 @@ export class MovementFormFachada {
     this.cerrar();
   }
 
+  readonly enfocarMontoInicial: boolean;
+
   constructor() {
     const context = this.store.form()!;
     const m = context.movement;
-    const kindInicial = tipoInicial(context.kind, !!m, this.compacto());
+    this.enfocarMontoInicial = !m && !context.kind && !context.operationType;
+    const kindInicial = tipoInicial(context.kind, !!m);
     this.model = {
       kind: isMovementKind(kindInicial) ? kindInicial : '',
       date: m?.date ?? this.store.hoy(),

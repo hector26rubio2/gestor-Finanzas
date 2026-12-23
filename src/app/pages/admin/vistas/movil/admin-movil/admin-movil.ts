@@ -34,8 +34,21 @@ const MIEMBROS_EN_INICIO = 5;
   ],
   host: { class: 'flex min-w-0 flex-col gap-4', 'data-slot': 'admin-movil', 'data-page': 'admin' },
   template: `
+    @if (fachada.seccionAbierta()) {
+      <header class="-ms-2 flex items-center gap-1" data-slot="cabecera-de-seccion">
+        <button
+          type="button"
+          class="grid size-11 place-items-center rounded-full hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+          [attr.aria-label]="i18n.t('admin.back')"
+          (click)="fachada.volverAlInicio()"
+        >
+          <fin-icon name="previous" />
+        </button>
+        <h1 class="min-w-0 truncate text-lg font-bold">{{ i18n.t(fachada.etiquetaActual()) }}</h1>
+      </header>
+    }
+    <app-selector-de-organizacion [compacto]="true" />
     @if (!fachada.seccionAbierta()) {
-      <app-selector-de-organizacion [compacto]="true" />
       <nav [attr.aria-label]="i18n.t('admin.title')" data-slot="secciones-de-admin">
         <ul class="overflow-hidden rounded-2xl bg-card shadow-card">
           @for (seccion of fachada.secciones(); track seccion.id) {
@@ -91,17 +104,6 @@ const MIEMBROS_EN_INICIO = 5;
         </section>
       }
     } @else {
-      <header class="-ms-2 flex items-center gap-1" data-slot="cabecera-de-seccion">
-        <button
-          type="button"
-          class="grid size-11 place-items-center rounded-full hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-          [attr.aria-label]="i18n.t('admin.back')"
-          (click)="fachada.volverAlInicio()"
-        >
-          <fin-icon name="previous" />
-        </button>
-        <h1 class="min-w-0 truncate text-lg font-bold">{{ i18n.t(fachada.etiquetaActual()) }}</h1>
-      </header>
       @if (fachada.tab() === 'users') {
         <app-admin-barra-movil [activos]="filtrosActivos()" (abrirFiltros)="hojaDeFiltros.set(true)">
           <fin-search-field

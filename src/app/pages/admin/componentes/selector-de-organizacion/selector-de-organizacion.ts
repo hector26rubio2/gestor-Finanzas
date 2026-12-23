@@ -35,12 +35,14 @@ import { AppStore } from '@core/state';
         }
       </div>
     } @else if (!fachada.esSuperadmin()) {
-      <div class="flex min-w-0 items-center gap-2" data-slot="organizacion-administrada-fija">
+      <div class="flex min-w-0 items-center gap-2 max-[599.98px]:flex-wrap" data-slot="organizacion-administrada-fija">
         <fin-icon name="organization" class="shrink-0 text-muted-foreground" aria-hidden="true" />
         <span class="shrink-0 text-xs font-medium text-muted-foreground">{{
           i18n.t('admin.managedOrganization')
         }}</span>
-        <strong class="min-w-0 truncate text-sm">{{ fachada.organizacionActual()?.name ?? '' }}</strong>
+        <strong class="min-w-0 text-sm [overflow-wrap:anywhere] min-[600px]:truncate">{{
+          nombreOrganizacionDeTableta()
+        }}</strong>
       </div>
     } @else if (barra()) {
       <div class="flex min-w-0 items-center gap-2">
@@ -57,27 +59,23 @@ import { AppStore } from '@core/state';
         />
       </div>
     } @else if (compacto()) {
-      <label data-slot="cabecera-organizacion" class="flex min-h-11 min-w-0 items-center gap-2 px-1">
-        <span class="sr-only">{{ i18n.t('admin.managedOrganization') }}</span>
-        <span class="relative inline-flex min-w-0 items-center gap-1 text-lg font-bold">
-          <span class="truncate">{{ fachada.organizacionActual()?.name ?? '' }}</span>
-          <fin-icon name="chevronDown" class="shrink-0 text-muted-foreground" />
-          <select
-            class="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
-            [value]="fachada.organizacionActual()?.id ?? ''"
-            (change)="fachada.elegirOrganizacion($any($event.target).value)"
-          >
-            @for (organizacion of fachada.organizations(); track organizacion.id) {
-              <option [value]="organizacion.id" [selected]="organizacion.id === fachada.organizacionActual()?.id">
-                {{ organizacion.name }}
-              </option>
-            }
-          </select>
-        </span>
-        <span class="shrink-0 text-sm text-muted-foreground">
-          · {{ i18n.t('admin.organizations.memberCount', { count: cantidadDeMiembros() }) }}
-        </span>
-      </label>
+      <div
+        data-slot="cabecera-organizacion"
+        class="grid min-w-0 gap-1 rounded-xl border border-border bg-card px-3 py-2.5"
+      >
+        <div class="flex min-w-0 flex-wrap items-center justify-between gap-x-2 text-xs text-muted-foreground">
+          <span>{{ i18n.t('admin.managedOrganization') }}</span>
+          <span>{{ i18n.t('admin.overview.members') }}: {{ cantidadDeMiembros() }}</span>
+        </div>
+        <fin-select
+          class="min-w-0 [&_[data-slot=select-trigger]]:h-auto! [&_[data-slot=select-trigger]]:min-h-11 [&_[data-slot=select-value]]:line-clamp-none! [&_[data-slot=select-value]]:block! [&_[data-slot=select-value]]:min-w-0 [&_[data-slot=select-value]]:text-start [&_[data-slot=select-value]]:whitespace-normal! [&_[data-slot=select-value]]:[overflow-wrap:anywhere]"
+          [ariaLabel]="i18n.t('admin.managedOrganization')"
+          [options]="fachada.organizationOptions()"
+          [disabled]="!fachada.organizationOptions().length"
+          [ngModel]="fachada.organizacionActual()?.id ?? ''"
+          (ngModelChange)="fachada.elegirOrganizacion($event)"
+        />
+      </div>
     } @else {
       <label class="grid gap-1.5 text-sm font-semibold">
         <span class="text-muted-foreground">{{ i18n.t('admin.managedOrganization') }}</span>

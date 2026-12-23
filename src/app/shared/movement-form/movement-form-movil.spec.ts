@@ -148,9 +148,11 @@ describe('formulario de movimiento en móvil', () => {
     expect((await abrir({ kind: 'income', movement: editado })).componente.model.kind).toBe('income');
   });
 
-  it('en escritorio sigue pidiendo elegir el tipo', async () => {
-    const { componente } = await abrir({ kind: '' }, 'expandido');
-    expect(componente.model.kind).toBe('');
+  it('en escritorio abre Gasto por defecto y solicita foco en importe sin alterar tipos pedidos', async () => {
+    const { componente, raiz } = await abrir({ kind: '' }, 'expandido');
+    expect(componente.model.kind).toBe('expense');
+    expect(componente.enfocarMontoInicial).toBe(true);
+    expect(raiz.querySelector('input[name=amount]')).not.toBeNull();
   });
 
   it('en tableta usa su propia composición, sin chips móviles, y preselecciona gasto', async () => {

@@ -29,7 +29,7 @@ import { PersonasListaComponent } from '../../../componentes/lista-de-personas/l
           [etiqueta]="fachada.i18n.t('people.summary.net')"
           [cifra]="fachada.dinero(fachada.neto())"
         >
-          <dl class="mt-3 grid grid-cols-2 gap-3 text-xs">
+          <dl class="mt-3 grid min-w-0 grid-cols-2 gap-3 text-xs [&>div]:min-w-0 [&_dd]:[overflow-wrap:anywhere]">
             <div>
               <dt class="text-white/75">{{ fachada.i18n.t('people.kpi.owed.label') }}</dt>
               <dd class="text-sm font-bold tabular-nums">{{ fachada.dinero(fachada.peopleOwed()) }}</dd>

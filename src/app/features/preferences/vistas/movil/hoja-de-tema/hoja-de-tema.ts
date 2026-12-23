@@ -3,6 +3,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon';
 import { SegmentedComponent } from '@ui/segmented';
+import { presetVisible } from '../../../dominio/tema-actual';
 import { PreferencesFachada } from '../../../preferences.fachada';
 
 @Component({
@@ -31,15 +32,23 @@ import { PreferencesFachada } from '../../../preferences.fachada';
           <h3 id="titulo-de-temas" class="text-sm font-semibold">
             {{ fachada.i18n.t('preferences.theme.presetsLabel') }}
           </h3>
-          <div role="radiogroup" aria-labelledby="titulo-de-temas" class="grid grid-cols-2 gap-2">
-            @for (tema of fachada.temasDeRejilla(); track tema.id) {
+          <div
+            role="radiogroup"
+            aria-labelledby="titulo-de-temas"
+            class="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2"
+            (keydown)="navegarTemas($event)"
+          >
+            @for (tema of fachada.temasDeRejilla(); track tema.id; let primero = $first) {
               <button
                 type="button"
                 role="radio"
                 data-slot="muestra-de-tema"
                 class="flex min-h-14 items-center gap-2.5 rounded-xl border border-border bg-card px-3 text-start text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 aria-checked:border-primary aria-checked:bg-accent aria-checked:text-primary"
-                [attr.aria-checked]="!fachada.preferencias().custom && fachada.preferencias().theme === tema.id"
+                [attr.aria-checked]="
+                  !fachada.preferencias().custom && presetVisible(fachada.preferencias().theme) === tema.id
+                "
                 [disabled]="!fachada.puedeEditar()"
+                [attr.tabindex]="tabDeTema(tema.id, primero)"
                 (click)="fachada.setTheme(tema.id)"
               >
                 <span class="relative size-8 shrink-0" aria-hidden="true">
@@ -53,7 +62,7 @@ import { PreferencesFachada } from '../../../preferences.fachada';
                   ></span>
                 </span>
                 <span class="min-w-0 flex-1 leading-tight">{{ tema.label }}</span>
-                @if (!fachada.preferencias().custom && fachada.preferencias().theme === tema.id) {
+                @if (!fachada.preferencias().custom && presetVisible(fachada.preferencias().theme) === tema.id) {
                   <fin-icon name="check" />
                 }
               </button>
@@ -66,6 +75,7 @@ import { PreferencesFachada } from '../../../preferences.fachada';
                 class="flex min-h-14 items-center gap-2.5 rounded-xl border border-border bg-card px-3 text-start text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 aria-checked:border-primary aria-checked:bg-accent aria-checked:text-primary"
                 [attr.aria-checked]="fachada.preferencias().custom"
                 [disabled]="!fachada.canCustomize()"
+                [attr.tabindex]="fachada.preferencias().custom ? 0 : -1"
                 (click)="fachada.usarMiTema()"
               >
                 <span class="relative size-8 shrink-0" aria-hidden="true">
@@ -110,6 +120,34 @@ import { PreferencesFachada } from '../../../preferences.fachada';
 })
 export class HojaDeTemaComponent {
   protected readonly fachada = inject(PreferencesFachada);
+  protected readonly presetVisible = presetVisible;
   readonly abierta = model(false);
   readonly crearMiTema = output<void>();
+  protected tabDeTema(id: string, primero: boolean): number {
+    const p = this.fachada.preferencias();
+    if (p.custom) return primero && !this.fachada.canCustomize() ? 0 : -1;
+    return presetVisible(p.theme) === id ||
+      (primero && !this.fachada.temasDeRejilla().some((tema) => tema.id === presetVisible(p.theme)))
+      ? 0
+      : -1;
+  }
+  protected navegarTemas(evento: KeyboardEvent): void {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(evento.key)) return;
+    const grupo = evento.currentTarget as HTMLElement;
+    const opciones = [...grupo.querySelectorAll<HTMLButtonElement>('button[role=radio]:not(:disabled)')];
+    const indice = opciones.indexOf(evento.target as HTMLButtonElement);
+    if (indice < 0 || !opciones.length) return;
+    evento.preventDefault();
+    const paso = evento.key === 'ArrowLeft' || evento.key === 'ArrowUp' ? -1 : 1;
+    const siguiente =
+      opciones[
+        evento.key === 'Home'
+          ? 0
+          : evento.key === 'End'
+            ? opciones.length - 1
+            : (indice + paso + opciones.length) % opciones.length
+      ];
+    siguiente.focus();
+    siguiente.click();
+  }
 }

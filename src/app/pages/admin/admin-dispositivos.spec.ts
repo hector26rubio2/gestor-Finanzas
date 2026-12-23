@@ -141,6 +141,23 @@ describe('Administración por dispositivo', () => {
     expect(hay('admin-escritorio')).toBe(false);
   });
 
+  it('móvil: superadmin conserva un único selector gestionado al entrar y salir de cada sección', async () => {
+    const { raiz, fixture } = await montar('compacto', 'movil', true);
+    const fachada = fixture.debugElement.injector.get(AdminFachada);
+    const selector = () => raiz.querySelectorAll('app-admin-movil app-selector-de-organizacion fin-select');
+    expect(selector().length).toBe(1);
+    for (const id of ['summary', 'users', 'roles', 'organizations', 'audit'] as const) {
+      fachada.abrirSeccion(id);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(selector().length, id).toBe(1);
+      fachada.volverAlInicio();
+      fixture.detectChanges();
+      expect(selector().length, id).toBe(1);
+    }
+  });
+
   it('móvil: el acceso a Usuarios abre la lista de miembros con buscador y chips', async () => {
     const { raiz, hay, fixture } = await montar('compacto', 'movil');
 

@@ -31,6 +31,7 @@ function montar(opciones: { capacidades?: string[]; invitar?: ReturnType<typeof 
   const api = {
     organizationMembers: vi.fn(() => of([miembro()])),
     adminRoles: vi.fn(() => of(ROLES)),
+    rolesParaInvitarMiembro: vi.fn(() => of(ROLES.items)),
     inviteOrganizationMember:
       opciones.invitar ??
       vi.fn(() =>
@@ -56,7 +57,7 @@ function montar(opciones: { capacidades?: string[]; invitar?: ReturnType<typeof 
   const store = TestBed.inject(AppStore);
   store.user.set({
     ...USUARIO_DE_PRUEBA,
-    capabilities: opciones.capacidades ?? [P.organizacion.miembros.listar, P.administracion.roles.listar],
+    capabilities: opciones.capacidades ?? [P.organizacion.miembros.listar, P.organizacion.miembros.crear],
   });
   const componente = TestBed.runInInjectionContext(() => new PreferencesFachada());
   return { componente, api, store };
@@ -84,7 +85,8 @@ describe('Preferencias: miembros e invitar', () => {
     componente.ngOnInit();
     await vi.waitFor(() => expect(componente.miembros()).toHaveLength(1));
 
-    expect(api.adminRoles).toHaveBeenCalledWith(1, 100, 'o1');
+    expect(api.rolesParaInvitarMiembro).toHaveBeenCalledOnce();
+    expect(api.adminRoles).not.toHaveBeenCalled();
   });
 
   it('sin permiso de listar miembros no pide nada', async () => {
@@ -94,7 +96,19 @@ describe('Preferencias: miembros e invitar', () => {
     await Promise.resolve();
 
     expect(api.organizationMembers).not.toHaveBeenCalled();
+    expect(api.rolesParaInvitarMiembro).not.toHaveBeenCalled();
+    expect(api.adminRoles).not.toHaveBeenCalled();
     expect(componente.miembros()).toEqual([]);
+  });
+
+  it('listar miembros sin invitar ni permiso de plataforma no consulta catálogo de roles', async () => {
+    const { componente, api } = montar({
+      capacidades: [P.organizacion.miembros.listar, P.administracion.roles.listar],
+    });
+    componente.ngOnInit();
+    await vi.waitFor(() => expect(componente.miembros()).toHaveLength(1));
+    expect(api.rolesParaInvitarMiembro).not.toHaveBeenCalled();
+    expect(api.adminRoles).not.toHaveBeenCalled();
   });
 
   it('invitar envía el correo recortado y el rol, y lo lista como pendiente', async () => {

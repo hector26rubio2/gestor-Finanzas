@@ -103,7 +103,7 @@ describe('indicador de espacio', () => {
       expect(montado.disparador()!.textContent).toContain('Cambiar de organización');
       expect(filas().map((fila) => fila.textContent?.trim())).toEqual(['Casa', 'Negocio']);
       expect(filas().every((fila) => fila.className.includes('min-h-12'))).toBe(true);
-      expect(filas().map((fila) => fila.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+      expect(filas().map((fila) => fila.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
     });
 
     it('elegir otra cierra la hoja, pide el cambio y recarga', async () => {

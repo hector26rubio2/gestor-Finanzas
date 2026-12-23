@@ -3,7 +3,7 @@ import { firstValueFrom } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TutorialService } from '@shared/tutorial';
-import { ApiAdminRole, ApiCategory, ApiOrganizationMember, FinanceApiClient } from '@core/api';
+import { ApiCategory, ApiOrganizationMember, FinanceApiClient } from '@core/api';
 import { UiOption } from '@ui/select';
 import type { SegmentedOption } from '@ui/segmented';
 import { P } from '@core/modelo';
@@ -135,7 +135,7 @@ export class PreferencesFachada {
 
   readonly miembros = signal<readonly ApiOrganizationMember[]>([]);
   readonly cargandoMiembros = signal(false);
-  readonly rolesDisponibles = signal<readonly ApiAdminRole[]>([]);
+  readonly rolesDisponibles = signal<readonly { id: string; name: string }[]>([]);
   readonly roleOptions = computed<readonly UiOption[]>(() =>
     this.rolesDisponibles().map((role) => ({ value: role.id, label: role.name })),
   );
@@ -184,7 +184,15 @@ export class PreferencesFachada {
     { label: 'Courier', value: "'Courier New', monospace" },
     { label: 'System UI', value: 'system-ui, sans-serif' },
   ];
-  readonly fontOptions: readonly UiOption[] = this.fonts.map((font) => ({ value: font.value, label: font.label }));
+  readonly fontOptions = computed<readonly UiOption[]>(() => {
+    const actual = this.store.preferences().font;
+    if (this.fonts.some((fuente) => fuente.value === actual)) return this.fonts;
+    const etiqueta = actual
+      .split(',')[0]
+      .trim()
+      .replace(/^['"]|['"]$/g, '');
+    return [{ value: actual, label: etiqueta || actual }, ...this.fonts];
+  });
   readonly languageOptions: readonly UiOption[] = [
     { value: 'es-CO', label: 'Español (Colombia)' },
     { value: 'en-US', label: 'English (United States)' },
@@ -201,7 +209,9 @@ export class PreferencesFachada {
     return describirTema({ theme, custom, name, background }, (clave) => this.i18n.t(`preferences.theme.${clave}`));
   });
   readonly nombreDeFuente = computed(
-    () => (this.fonts.find((fuente) => fuente.value === this.store.preferences().font) ?? this.fonts[0]).label,
+    () =>
+      this.fontOptions().find((fuente) => fuente.value === this.store.preferences().font)?.label ??
+      this.store.preferences().font,
   );
   readonly nombreDeDensidad = computed(
     () => this.densityOptions().find((opcion) => opcion.value === this.store.preferences().density)?.label ?? '',
@@ -259,8 +269,8 @@ export class PreferencesFachada {
     try {
       const [gente, roles] = await Promise.all([
         firstValueFrom(this.api.organizationMembers()),
-        this.can(P.administracion.roles.listar)
-          ? firstValueFrom(this.api.adminRoles(1, 100, this.store.organization()?.id)).then((pagina) => pagina.items)
+        this.can(P.organizacion.miembros.crear)
+          ? firstValueFrom(this.api.rolesParaInvitarMiembro()).catch(() => [])
           : Promise.resolve([]),
       ]);
       this.miembros.set(gente);
@@ -369,9 +379,7 @@ export class PreferencesFachada {
     () => this.hojaDeTema() || (this.detalleAbierto() && this.seccion() === 'appearance'),
   );
   readonly detalleVisible = computed(() => this.detalleAbierto() && this.seccion() !== 'appearance');
-  readonly valorDeFuente = computed(
-    () => this.fonts.find((fuente) => fuente.label === this.nombreDeFuente())?.value ?? '',
-  );
+  readonly valorDeFuente = computed(() => this.store.preferences().font);
   readonly temaGuardado = computed<Borrador>(() => {
     const p = this.store.preferences();
     if (p.customSaved) return { ...p.customSaved };

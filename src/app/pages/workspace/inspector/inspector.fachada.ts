@@ -15,7 +15,7 @@ import { P } from '@core/modelo';
 import { toMovement } from '@core/modelo/mappers/movements.mapper';
 import { permisoParaEditarCuenta } from '@features/account-form';
 import { PeopleStore } from '@features/people';
-import { claseDeFlujo } from '@core/state';
+import { montoConSigno } from '@core/state';
 import type { Account, Movement } from '@core/state';
 import {
   CAPABILITIES,
@@ -57,7 +57,7 @@ const FUENTES_DE_VALORIZACION: Readonly<Record<number, string>> = { 1: 'marketPr
 
 @Injectable()
 export class InspectorFachada {
-  readonly claseDeFlujo = claseDeFlujo;
+  readonly montoReciente = (m: Movement) => montoConSigno(m, (valor) => this.money(valor), 'flujo');
   readonly i18n = inject(I18nService);
   private readonly store = inject(AppStore);
   readonly P = P;
@@ -799,7 +799,7 @@ export class InspectorFachada {
   }
   puedeIniciarPrestamo(kind: 'income' | 'expense'): boolean {
     const person = this.tipo() === 'person' ? this.selectedPerson() : undefined;
-    if (!person || !this.can(P.movimientos.crear)) return false;
+    if (!person || person.isActive === false || !this.can(P.movimientos.crear)) return false;
     if (person.kind === 'institution') return kind === 'income' && this.can(P.movimientos.creditos.crear);
     return (
       this.can(P.movimientos.prestamos.crear) &&
@@ -815,6 +815,58 @@ export class InspectorFachada {
       operationType: person.kind === 'institution' ? 'credit' : 'loan',
       counterpartyId: person.id,
     });
+  }
+
+  private readonly cambioDeEstadoPersona = signal<{
+    personId: string;
+    userId: string;
+    orgId: string;
+    activar: boolean;
+  } | null>(null);
+  readonly cambiandoEstadoPersona = signal(false);
+  readonly confirmacionEstadoPersona = computed(() => {
+    const solicitud = this.cambioDeEstadoPersona();
+    return solicitud && this.cambioVigente(solicitud) ? solicitud : null;
+  });
+  private readonly limpiarEstadoPersona = effect(() => {
+    if (this.cambioDeEstadoPersona() && !this.confirmacionEstadoPersona()) this.cambioDeEstadoPersona.set(null);
+  });
+  private cambioVigente(solicitud: { personId: string; userId: string; orgId: string }): boolean {
+    return (
+      this.tipo() === 'person' &&
+      this.selectedPerson()?.id === solicitud.personId &&
+      this.store.user()?.id === solicitud.userId &&
+      this.store.organization()?.id === solicitud.orgId &&
+      this.can(P.personas.editar)
+    );
+  }
+  pedirCambioEstadoPersona(): void {
+    const persona = this.selectedPerson(),
+      userId = this.store.user()?.id,
+      orgId = this.store.organization()?.id;
+    if (!persona || !userId || !orgId || !this.can(P.personas.editar) || this.cambiandoEstadoPersona()) return;
+    this.cambioDeEstadoPersona.set({ personId: persona.id, userId, orgId, activar: persona.isActive === false });
+  }
+  cancelarEstadoPersona(): void {
+    this.cambioDeEstadoPersona.set(null);
+  }
+  async confirmarEstadoPersona(): Promise<void> {
+    const solicitud = this.confirmacionEstadoPersona();
+    if (!solicitud || this.cambiandoEstadoPersona()) return;
+    this.cancelarEstadoPersona();
+    this.cambiandoEstadoPersona.set(true);
+    const vigente = () => this.cambioVigente(solicitud);
+    try {
+      if ((await this.peopleCommands.cambiarEstado(solicitud.personId, solicitud.activar, vigente)) && vigente()) {
+        this.people.recargar();
+        this.store.toast.set(this.i18n.t('people.archive.updated'));
+      }
+    } catch (error) {
+      if (vigente())
+        this.store.toast.set(error instanceof ApiRequestError ? error.message : this.i18n.t('people.archive.error'));
+    } finally {
+      this.cambiandoEstadoPersona.set(false);
+    }
   }
 
   editSelectedPerson(): void {

@@ -27,6 +27,7 @@ import { Pantalla } from '@ui/pantalla';
         class="gap-0 border-border bg-card p-0 text-card-foreground"
       >
         <header
+          role="presentation"
           class="flex shrink-0 justify-between gap-4 px-5 pb-3"
           [class]="lateral() ? 'items-start pt-5' : 'items-center pt-2'"
         >

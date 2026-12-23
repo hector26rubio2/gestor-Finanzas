@@ -90,7 +90,7 @@ import { serieDeSaldoDeCuenta } from '../../dominio/cuentas-tableta-logica';
             [height]="compacto() ? altoActividad() : soloActividad() ? 172 : 200"
             [ariaLabel]="i18n.t('accounts.tablet.chart.title')"
           />
-        } @else if (soloActividad()) {
+        } @else if (soloActividad() && fachada.lecturaDeLaCuenta.estado() === 'cargando') {
           <div
             class="relative flex h-[172px] items-end gap-2 rounded-lg bg-muted/35 px-5 pb-4"
             data-slot="silueta-grafica"
@@ -106,7 +106,10 @@ import { serieDeSaldoDeCuenta } from '../../dominio/cuentas-tableta-logica';
             </div>
           </div>
         } @else {
-          <div class="grid justify-items-center gap-1" [class]="compacto() ? 'py-2' : 'py-6'">
+          <div
+            class="grid justify-items-center gap-1"
+            [class]="soloActividad() ? 'min-h-[172px] content-center' : compacto() ? 'py-2' : 'py-6'"
+          >
             <p class="text-center text-sm text-muted-foreground" role="status">{{ avisoDeGrafica() }}</p>
             @if (sePuedeReintentar()) {
               <ng-container [ngTemplateOutlet]="reintento" />

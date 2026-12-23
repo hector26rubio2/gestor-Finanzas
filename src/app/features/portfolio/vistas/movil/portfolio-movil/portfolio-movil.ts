@@ -32,19 +32,21 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
         >
           <div data-slot="kpi-patrimonio-liquido">
             <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.available.label') }}</dt>
-            <dd class="whitespace-normal text-sm font-bold tabular-nums">
+            <dd class="whitespace-normal [overflow-wrap:anywhere] text-sm font-bold tabular-nums">
               {{ visible(fachada.dinero(fachada.patrimonioLiquido())) }}
             </dd>
           </div>
           <div>
             <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.investments.label') }}</dt>
-            <dd class="whitespace-normal text-sm font-bold tabular-nums">
+            <dd class="whitespace-normal [overflow-wrap:anywhere] text-sm font-bold tabular-nums">
               {{ visible(fachada.dinero(fachada.investmentValue())) }}
             </dd>
           </div>
           <div class="col-span-full">
             <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.gain.label') }}</dt>
-            <dd class="inline-flex max-w-full items-center gap-0.5 whitespace-normal text-sm font-bold tabular-nums">
+            <dd
+              class="inline-flex max-w-full items-center gap-0.5 whitespace-normal [overflow-wrap:anywhere] text-sm font-bold tabular-nums"
+            >
               <fin-icon [name]="fachada.gainIcon()" class="shrink-0 [--icon-size:14px]" />
               {{ visible(fachada.dinero(fachada.investmentGain())) }}
             </dd>
@@ -58,13 +60,13 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
           }
         }
       </fin-tarjeta-destacada>
-      <fin-cartera-distribucion class="min-h-[12.5rem]" variante="movil" />
       <fin-cartera-lista
         class="min-h-24"
         variante="movil"
         [seleccionadaId]="fachada.inversionElegidaId()"
         (elegir)="abrir($event)"
       />
+      <fin-cartera-distribucion variante="movil" />
       <fin-cartera-costo-valor-movil />
     </div>
   `,

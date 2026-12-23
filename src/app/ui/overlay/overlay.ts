@@ -54,7 +54,7 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
     <ng-template #body><ng-content /></ng-template>
     <ng-template #pestanasDelFormulario><ng-content select="[finPestanas]" /></ng-template>
     @if (superficie() === 'dialogo') {
-      <hlm-dialog state="open" (stateChanged)="onStateChanged($event)">
+      <hlm-dialog [autoFocus]="focoInicial()" state="open" (stateChanged)="onStateChanged($event)">
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
           [showCloseButton]="false"
@@ -75,7 +75,7 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
         </hlm-dialog-content>
       </hlm-dialog>
     } @else if (superficie() === 'hoja') {
-      <hlm-sheet [side]="ladoDeHoja()" state="open" (stateChanged)="onStateChanged($event)">
+      <hlm-sheet [autoFocus]="focoInicial()" [side]="ladoDeHoja()" state="open" (stateChanged)="onStateChanged($event)">
         <hlm-sheet-content
           *hlmSheetPortal="let ctx"
           [showCloseButton]="false"
@@ -115,7 +115,7 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
         </hlm-sheet-content>
       </hlm-sheet>
     } @else {
-      <hlm-sheet [side]="ladoDeHoja()" state="open" (stateChanged)="onStateChanged($event)">
+      <hlm-sheet [autoFocus]="focoInicial()" [side]="ladoDeHoja()" state="open" (stateChanged)="onStateChanged($event)">
         <hlm-sheet-content
           *hlmSheetPortal="let ctx"
           [showCloseButton]="false"
@@ -189,6 +189,7 @@ export class OverlayComponent {
   protected readonly ANCHO_DE_HOJA = 'min(480px, 92vw)';
   protected readonly ANCHO_DE_PANEL = 'min(520px, 92vw)';
   protected readonly ALTO_DE_HOJA_INFERIOR = '90dvh';
+  readonly focoInicial = input<string>('first-tabbable');
   readonly title = input(this.i18n.t('overlay.defaultTitle'));
   readonly mode = input<'modal' | 'formulario' | 'inspector'>('inspector');
   readonly wide = input(false);

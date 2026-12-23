@@ -20,14 +20,16 @@ import { PortfolioFachada } from '../../portfolio.fachada';
           <ul data-slot="porcentajes" class="grid min-w-0 divide-y divide-border">
             @for (parte of fachada.leyendaDelAnillo(); track parte.tipo) {
               <li
-                class="grid min-h-11 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 py-2 text-sm"
+                class="grid min-h-11 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 max-[360px]:grid-cols-[auto_minmax(0,1fr)_auto] py-2 text-sm"
               >
                 <span class="size-2.5 rounded-full" [style.background]="parte.color" aria-hidden="true"></span>
                 <span class="whitespace-normal [overflow-wrap:anywhere]">{{ parte.tipo }}</span>
                 <span class="text-xs text-muted-foreground tabular-nums">{{
                   fachada.porcentaje(parte.porcentaje)
                 }}</span>
-                <strong class="min-w-[6.5rem] text-end text-sm tabular-nums">{{ fachada.dinero(parte.valor) }}</strong>
+                <strong class="col-start-2 col-span-2 min-w-0 text-end text-sm tabular-nums [overflow-wrap:anywhere]">{{
+                  fachada.dinero(parte.valor)
+                }}</strong>
               </li>
             }
           </ul>

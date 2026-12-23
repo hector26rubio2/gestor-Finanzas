@@ -21,7 +21,7 @@ import { MovementsFachada } from '../../../movements.fachada';
 @Component({
   selector: 'app-movimientos-lista-movil',
   imports: [HlmButton, ChipEstadoComponent, EmptyStateComponent, FilaClasificadaComponent, SkeletonComponent],
-  host: { class: 'relative block min-w-0 pb-24', 'data-slot': 'lista-por-dia' },
+  host: { class: 'relative block min-w-0 pb-4', 'data-slot': 'lista-por-dia' },
   template: `
     <section [attr.aria-busy]="f.cargando()" [attr.aria-label]="f.i18n.t('movements.list.label')">
       @if (f.cargando() && !f.hayFilasCargadas()) {
@@ -108,7 +108,7 @@ import { MovementsFachada } from '../../../movements.fachada';
                       (click)="f.abrirMovimiento(movimiento.id)"
                     >
                       <fin-fila-clasificada
-                        class="w-full"
+                        class="w-full [&_[data-slot=descripcion]]:line-clamp-none! [&_[data-slot=descripcion]]:whitespace-normal! [&_[data-slot=descripcion]]:wrap-anywhere [&_.line-clamp-1]:line-clamp-none"
                         [compacta]="true"
                         [clase]="clase"
                         [descripcion]="movimiento.description"

@@ -12,7 +12,7 @@
     >
       <fin-icon name="previous" />
     </button>
-    <strong class="min-w-0 flex-1 truncate text-center font-display text-lg first-letter:uppercase"
+    <strong class="min-w-0 flex-1 break-words text-center font-display text-lg first-letter:uppercase"
       >{{ fachada.calendarTitle() }}</strong
     >
     <button
@@ -30,8 +30,8 @@
   </header>
 
   <section
-    class="flex min-h-[19rem] min-w-0 flex-col rounded-card bg-card p-2 shadow-card"
-    [class]="fachada.calendarView() === 'day' || fachada.calendarView() === 'week' ? 'h-[min(58dvh,480px)]' : ''"
+    class="flex min-w-0 flex-col rounded-card bg-card p-2 shadow-card"
+    [class]="fachada.calendarView() === 'day' ? 'h-[min(58dvh,480px)]' : fachada.calendarView() === 'month' ? 'max-[359.98px]:-mx-4 max-[359.98px]:px-1' : ''"
     data-slot="calendario"
   >
     <app-vista-de-calendario [compacto]="true" [movil]="true" [columnasDelAnio]="3" />

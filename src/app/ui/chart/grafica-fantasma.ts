@@ -1,4 +1,5 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { I18nService } from '@core/i18n';
 import type { ChartOption } from './chart';
 
 export type TipoFantasma = 'barras' | 'linea' | 'area' | 'anillo' | 'barras-horizontales';
@@ -46,6 +47,10 @@ export class GraficaFantasmaComponent {
   readonly mensaje = input('');
   readonly alto = input(200);
   readonly cargando = input(false);
+  private readonly i18n = inject(I18nService);
+  protected readonly etiqueta = computed(
+    () => this.mensaje() || this.i18n.t(this.cargando() ? 'skeleton.loading' : 'chart.table.empty'),
+  );
 
   protected readonly guias = [24, 48, 72, 92] as const;
   protected readonly alturasBarras = ALTURAS_BARRAS;

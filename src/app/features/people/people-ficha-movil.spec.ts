@@ -36,7 +36,7 @@ function obligacion(id: string, descripcion: string, cuotas: number | null, abon
   };
 }
 
-async function montar() {
+async function montar(nombre = 'Ana') {
   const transport = new TransportFalso()
     .responder('GET /api/v1/people/debt-positions', {
       body: [
@@ -45,6 +45,19 @@ async function montar() {
           receivable: dinero('0'),
           ownDebt: dinero('150000'),
           asOf: '2026-11-01',
+        },
+        {
+          counterparty: { id: 'usd', name: 'María USD' },
+          receivable: dinero('0'),
+          ownDebt: dinero('0'),
+          asOf: '2026-11-01',
+          otherCurrencies: [
+            {
+              currency: 'USD',
+              ownDebt: { amount: '123.45', currency: 'USD' },
+              receivable: { amount: '0', currency: 'USD' },
+            },
+          ],
         },
       ],
     })
@@ -62,6 +75,7 @@ async function montar() {
       people: [
         { id: 'ana', name: 'Ana', owed: 0, owing: 0 },
         { id: 'eva', name: 'Eva', owed: 0, owing: 0 },
+        { id: 'usd', name: 'María USD', owed: 0, owing: 0 },
       ],
     }),
     providers: [
@@ -77,7 +91,9 @@ async function montar() {
     await montado.estable();
   }
   const raiz = montado.fixture.nativeElement as HTMLElement;
-  raiz.querySelector<HTMLButtonElement>('[data-slot="fila-de-persona"]')?.click();
+  [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="fila-de-persona"]')]
+    .find((fila) => fila.textContent?.includes(nombre))
+    ?.click();
   montado.cambios();
   await montado.estable();
   montado.cambios();
@@ -133,8 +149,33 @@ describe('ficha de persona móvil', () => {
     const filas = [...raiz.querySelectorAll<HTMLElement>('[data-slot="fila-de-persona"]')];
     const eva = filas.find((fila) => fila.textContent?.includes('Eva'))!;
     expect(eva.textContent).toContain('Al día');
-    expect(eva.querySelector('strong.tabular-nums')?.className).toContain('text-muted-foreground');
+    expect(eva.querySelector('span.tabular-nums strong')?.className).toContain('text-muted-foreground');
     const ana = filas.find((fila) => fila.textContent?.includes('Ana'))!;
     expect(ana.textContent).toContain('Le debo');
   });
+});
+
+it('la búsqueda móvil filtra sólo el directorio y mantiene los saldos', async () => {
+  const { raiz, cambios, estable } = await montar();
+  const filtro = raiz.querySelector<HTMLInputElement>('[data-slot="buscar-persona-movil"] input')!;
+  filtro.value = 'EVA';
+  filtro.dispatchEvent(new Event('input'));
+  cambios();
+  await estable();
+  cambios();
+  expect(raiz.querySelectorAll('[data-slot="fila-de-persona"]')).toHaveLength(1);
+  expect(raiz.querySelector('[data-slot="fila-de-persona"]')?.textContent).toContain('Eva');
+});
+
+it('USD nativo pendiente no se etiqueta Al día y se muestra separado del COP', async () => {
+  const { raiz } = await montar('María USD');
+  const fila = [...raiz.querySelectorAll<HTMLElement>('[data-slot="fila-de-persona"]')].find((n) =>
+    n.textContent?.includes('María USD'),
+  )!;
+  expect(fila.textContent).not.toContain('Al día');
+  expect(fila.textContent).toContain('Le debo');
+  expect(fila.textContent?.replaceAll(' ', ' ')).toContain('USD 123,45');
+  expect(ficha().querySelector('[data-slot="saldos-nativos-de-persona"]')?.textContent?.replaceAll(' ', ' ')).toContain(
+    'USD 123,45',
+  );
 });

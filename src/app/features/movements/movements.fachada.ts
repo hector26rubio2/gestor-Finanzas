@@ -331,7 +331,9 @@ export class MovementsFachada {
   readonly tasaDeAhorroMostrada = computed(() =>
     formatoDeTasaDeAhorro(resumenDeTotales(this.ingresosMostrados(), this.gastosMostrados()).tasaDeAhorro),
   );
-  readonly registrosMostrados = computed(() => this.store.remoteMovementTotal());
+  readonly registrosMostrados = computed(
+    () => this.store.remoteMovementTotals()?.activeCount ?? this.store.remoteMovementTotal(),
+  );
   readonly historiaEtiqueta = computed(() => this.i18n.t('kpi.history.month', { count: PERIODOS_DE_HISTORIA }));
 
   private serieLocal(valor: (movs: readonly Movement[]) => number): number[] {
@@ -340,7 +342,9 @@ export class MovementsFachada {
   }
   readonly incomeSeries = computed(() => this.historia().map((punto) => punto.income));
   readonly expenseSeries = computed(() => this.historia().map((punto) => punto.expense));
-  readonly recordsSeries = computed(() => this.serieLocal((movs) => movs.length));
+  readonly recordsSeries = computed(() =>
+    this.serieLocal((movs) => movs.filter((m) => !m.anulado && !m.esReverso).length),
+  );
   readonly recurringSeries = computed(() => this.serieLocal(recurringExpenseCount));
   readonly installmentsSeries = computed(() =>
     this.serieLocal((movs) =>

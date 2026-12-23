@@ -1,12 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { IconComponent } from '@ui/icon';
 import { PortfolioFachada } from '../../../portfolio.fachada';
 
 @Component({
   selector: 'fin-cartera-costo-valor-movil',
-  imports: [HlmTooltip, EmptyStateComponent, IconComponent],
+  imports: [EmptyStateComponent, IconComponent],
   host: { class: 'block min-w-0', 'data-slot': 'costo-valor' },
   template: `
     <section class="grid min-w-0 gap-3 rounded-card bg-card p-4 shadow-card">
@@ -15,8 +14,8 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
         <ul class="grid min-w-0 gap-3">
           @for (bloque of fachada.bloquesDeCostoValor(); track bloque.id) {
             <li data-slot="bloque-costo-valor" class="grid min-w-0 gap-1.5 rounded-xl bg-background p-3">
-              <div class="flex min-w-0 items-center justify-between gap-2">
-                <strong class="truncate text-sm" [hlmTooltip]="bloque.nombre" tabindex="0">{{ bloque.nombre }}</strong>
+              <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
+                <strong class="min-w-0 whitespace-normal [overflow-wrap:anywhere] text-sm">{{ bloque.nombre }}</strong>
                 <span
                   class="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold tabular-nums"
                   [class]="bloque.clase"
@@ -28,9 +27,9 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
                 </span>
               </div>
               <p class="flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-xs text-muted-foreground tabular-nums">
-                <span class="truncate">{{ bloque.costo }}</span>
+                <span class="whitespace-normal [overflow-wrap:anywhere]">{{ bloque.costo }}</span>
                 <span aria-hidden="true">→</span>
-                <strong class="truncate text-foreground">{{ bloque.valor }}</strong>
+                <strong class="whitespace-normal [overflow-wrap:anywhere] text-foreground">{{ bloque.valor }}</strong>
               </p>
               <div class="grid gap-1" aria-hidden="true">
                 <span class="h-1.5 rounded-full bg-muted-foreground/40" [style.width.%]="bloque.anchoCosto"></span>

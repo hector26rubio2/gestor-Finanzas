@@ -201,7 +201,10 @@ export class ExploradorFachada {
           if (caja && !Array.isArray(caja) && caja.feature?.saveAsImage) {
             opcion.toolbox = { ...caja, feature: { ...caja.feature, saveAsImage: { show: false } } };
           }
-          return [id, this.ultra() ? vincularPuntosDeLaGrafica(pedido, opcion) : { opcion, puntos: null }] as const;
+          return [
+            id,
+            this.ultra() || this.movil() ? vincularPuntosDeLaGrafica(pedido, opcion) : { opcion, puntos: null },
+          ] as const;
         }),
       ),
   );

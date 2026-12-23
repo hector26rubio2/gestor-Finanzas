@@ -59,7 +59,10 @@ export class MovementCounterpartyFieldComponent {
       .people()
       .filter((persona) => {
         const scope = this.scope();
-        return scope === 'any' || (persona.kind ?? 'person') === scope;
+        return (
+          (persona.isActive !== false || persona.id === this.model['counterpartyId']) &&
+          (scope === 'any' || (persona.kind ?? 'person') === scope)
+        );
       })
       .map((persona) => ({
         value: persona.id,

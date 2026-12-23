@@ -65,6 +65,7 @@ import { DashboardFachada } from '../../dashboard.fachada';
                         (click)="f.abrirMovimiento(fila.id)"
                       >
                         <fin-fila-clasificada
+                          class="[&_[data-slot=descripcion]]:whitespace-normal! [&_[data-slot=descripcion]]:line-clamp-none! [&_[data-slot=descripcion]]:wrap-anywhere [&_.line-clamp-1]:line-clamp-none"
                           [compacta]="true"
                           [clase]="fila.clase"
                           [descripcion]="fila.description"

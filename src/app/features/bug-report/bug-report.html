@@ -1,28 +1,6 @@
-<button
-  hlmBtn
-  variant="outline"
-  size="icon-lg"
-  type="button"
-  class="fixed z-[9] size-11 max-[599.98px]:hidden cursor-grab touch-none select-none rounded-full p-0 text-muted-foreground shadow-card dark:bg-card active:cursor-grabbing"
-  data-sin-captura
-  data-tour="reportar"
-  [class.animate-pulse]="preparando()"
-  [style.right.px]="fab().right"
-  [style.bottom]="'max(' + fab().bottom + 'px, var(--mobile-navigation-clearance, 8px))'"
-  [attr.aria-label]="preparando() ? i18n.t('bugReport.fab.preparing') : i18n.t('bugReport.fab.label')"
-  [attr.aria-busy]="preparando()"
-  [hlmTooltip]="i18n.t('bugReport.fab.move')"
-  (pointerdown)="startFabDrag($event)"
-  (pointermove)="moveFab($event)"
-  (pointerup)="endFabDrag($event)"
-  (pointercancel)="endFabDrag($event)"
-  (keydown)="moveFabByKey($event)"
-  (click)="press()"
->
-  <fin-icon name="flag" />
-</button>
-
-@if (open()) {
+@if (preparando()) {
+<span role="status" class="sr-only">{{ i18n.t('bugReport.fab.preparing') }}</span>
+} @if (open()) {
 <fin-overlay [title]="i18n.t('bugReport.title')" mode="modal" (closed)="close()">
   @if (done()) {
   <section class="grid gap-4 py-4 text-center">

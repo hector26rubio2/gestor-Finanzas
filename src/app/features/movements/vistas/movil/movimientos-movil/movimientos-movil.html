@@ -26,11 +26,7 @@
     }
   </button>
 </div>
-<div
-  finTiraDePestanas
-  class="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5"
-  data-slot="fila-de-chips"
->
+<div finTiraDePestanas class="flex flex-wrap items-start gap-2 py-0.5" data-slot="fila-de-chips">
   <fin-selector-periodo
     class="shrink-0"
     data-slot="periodo-movil"
@@ -39,21 +35,29 @@
     [seleccion]="f.seleccion()"
     (seleccionChange)="f.elegirSeleccion($event)"
   />
-  <div
-    class="flex gap-2"
-    role="group"
-    data-slot="chips-de-categoria"
-    [attr.aria-label]="f.i18n.t('movements.chips.categoryLabel')"
-  >
-    <fin-chip-filtro [activo]="f.categoriaElegida() === null" (pulsado)="f.elegirCategoria(null)"
-      >{{ f.i18n.t('dashboard.filters.allCategories') }}</fin-chip-filtro
+  <details class="min-w-0" data-slot="categorias-plegables">
+    <summary
+      class="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-3 text-sm text-primary focus-visible:outline-2 focus-visible:outline-ring"
     >
-    @for (categoria of f.categoriasDeChips(); track categoria) {
-    <fin-chip-filtro [activo]="f.categoriaElegida() === categoria" (pulsado)="f.elegirCategoria(categoria)"
-      >{{ categoria }}</fin-chip-filtro
+      {{ f.categoriaElegida() ?? f.i18n.t('dashboard.filters.allCategories') }}
+      <fin-icon name="chevronDown" class="shrink-0" />
+    </summary>
+    <div
+      class="flex flex-wrap gap-2 py-2"
+      role="group"
+      data-slot="chips-de-categoria"
+      [attr.aria-label]="f.i18n.t('movements.chips.categoryLabel')"
     >
-    }
-  </div>
+      <fin-chip-filtro [activo]="f.categoriaElegida() === null" (pulsado)="f.elegirCategoria(null)"
+        >{{ f.i18n.t('dashboard.filters.allCategories') }}</fin-chip-filtro
+      >
+      @for (categoria of f.categoriasDeChips(); track categoria) {
+      <fin-chip-filtro [activo]="f.categoriaElegida() === categoria" (pulsado)="f.elegirCategoria(categoria)"
+        >{{ categoria }}</fin-chip-filtro
+      >
+      }
+    </div>
+  </details>
 </div>
 <dl
   class="grid grid-cols-3 divide-x divide-border rounded-card bg-card py-3 shadow-card"

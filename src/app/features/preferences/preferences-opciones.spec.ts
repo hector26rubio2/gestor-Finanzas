@@ -51,6 +51,9 @@ describe('Preferencias: cada opción cambia la app y se guarda', () => {
 
     expect(document.documentElement.style.getPropertyValue('--font')).toBe('Georgia, serif');
     expect(store.preferences().font).toBe('Georgia, serif');
+    expect(componente.valorDeFuente()).toBe('Georgia, serif');
+    expect(componente.nombreDeFuente()).toBe('Georgia');
+    expect(componente.fontOptions()).toContainEqual({ value: 'Georgia, serif', label: 'Georgia' });
     expect(ultimo(actualizar).font).toBe('Georgia, serif');
   });
 

@@ -110,17 +110,38 @@ describe('Patrimonio por dispositivo', () => {
     expect(raiz.querySelector('[data-slot="costo-valor"] canvas, [data-slot="costo-valor"] fin-chart')).toBeNull();
   });
 
-  it('móvil: cada fila trae icono por instrumento, flecha de variación y nombre en una línea', async () => {
+  it('móvil: cada fila trae icono por instrumento, flecha de variación y nombre completo sin recorte', async () => {
     const { raiz } = await montar('compacto');
 
     const filas = [...raiz.querySelectorAll('[data-slot="fila-de-inversion"]')];
     expect(filas.every((fila) => fila.querySelector('[data-slot="icono-de-instrumento"]') !== null)).toBe(true);
     expect(filas[0].querySelector('small.text-success fin-icon')).not.toBeNull();
     expect(filas[1].querySelector('small.text-destructive fin-icon')).not.toBeNull();
-    const nombre = filas[0].querySelector('strong.truncate');
+    const nombre = filas[0].querySelector('strong.whitespace-normal');
     expect(nombre?.textContent?.trim()).toBe('CDT');
     expect(nombre?.hasAttribute('title')).toBe(false);
     expect(getDebugNode(filas[0])?.injector.get(BrnTooltip, null)?.brnTooltip()).toBe('CDT');
+  });
+
+  it('móvil: filtra inversiones sin cambiar el patrimonio total y permite limpiar la consulta', async () => {
+    const { raiz, fachada, cambios, estable } = await montar('compacto');
+    const filtro = raiz.querySelector<HTMLInputElement>('[data-slot="buscar-inversion-movil"] input')!;
+    const total = fachada.patrimonioNeto();
+    filtro.value = 'acciones';
+    filtro.dispatchEvent(new Event('input'));
+    cambios();
+    await estable();
+    cambios();
+    expect(raiz.querySelectorAll('[data-slot="fila-de-inversion"]')).toHaveLength(1);
+    expect(raiz.querySelector('[data-slot="fila-de-inversion"]')?.textContent).toContain('Acciones');
+    expect(fachada.patrimonioNeto()).toBe(total);
+    filtro.value = 'sin resultados';
+    filtro.dispatchEvent(new Event('input'));
+    cambios();
+    await estable();
+    cambios();
+    expect(raiz.querySelectorAll('[data-slot="fila-de-inversion"]')).toHaveLength(0);
+    expect(raiz.textContent).toContain('Ningún resultado');
   });
 
   it.each([

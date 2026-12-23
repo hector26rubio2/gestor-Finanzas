@@ -217,3 +217,170 @@ figcaption {
     flex: auto;
   }
 }
+
+/* En el teléfono solo hay una etapa de trabajo visible. El contenido amplio
+   conserva sus paneles y la misma lógica de lote/validación. */
+:host([data-dispositivo='movil']) .layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0 0 1rem;
+}
+:host([data-dispositivo='movil']) [hidden] {
+  display: none !important;
+}
+:host([data-dispositivo='movil']) .layout > section,
+:host([data-dispositivo='movil']) .layout > aside,
+:host([data-dispositivo='movil']) .previsualizacion-carga > section,
+:host([data-dispositivo='movil']) .previsualizacion-carga > aside {
+  padding: 0.9rem;
+  border-radius: var(--radius);
+  gap: 0.75rem;
+  min-width: 0;
+}
+:host([data-dispositivo='movil']) .previsualizacion-carga {
+  min-width: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.pasos-carga-movil {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  padding-block: 0.25rem;
+}
+.pasos-carga-movil > button {
+  min-height: 3.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  white-space: normal;
+  padding: 0.4rem 0.2rem;
+  line-height: 1.2;
+  text-align: center;
+  font-size: 0.75rem;
+}
+.pasos-carga-movil > button[aria-current='step'] {
+  background: var(--surface);
+  border: 2px solid var(--primary);
+  color: var(--text);
+  font-weight: 700;
+}
+.paso-numero {
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  min-width: 1.4rem;
+  min-height: 1.4rem;
+  display: grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.pasos-carga-movil > button[aria-current='step'] .paso-numero {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+:host([data-dispositivo='movil']) [data-tour='carga-modo'] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr));
+  gap: 0.35rem;
+}
+:host([data-dispositivo='movil']) [data-tour='carga-modo'] button {
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  white-space: normal;
+  line-height: 1.2;
+  padding: 0.4rem;
+}
+:host([data-dispositivo='movil']) .preparacion-carga .file {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+:host([data-dispositivo='movil']) .preparacion-carga .contenido-preparacion {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+:host([data-dispositivo='movil']) .preparacion-carga fieldset,
+:host([data-dispositivo='movil']) .filtros-movil-campos {
+  gap: 0.65rem;
+  min-width: 0;
+}
+:host([data-dispositivo='movil']) .preparacion-carga :is(input, select, textarea, button),
+:host([data-dispositivo='movil']) .resumen-carga button,
+:host([data-dispositivo='movil']) .vista-previa-activa button,
+:host([data-dispositivo='movil']) .filtros-movil-campos > input {
+  min-height: 44px;
+}
+:host([data-dispositivo='movil']) .vista-previa-activa .vistas-previas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+:host([data-dispositivo='movil']) .vistas-previas button {
+  padding: 0.5rem 0.25rem;
+}
+.filtros-movil,
+.ayuda-preparacion-movil {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding-inline: 0.75rem;
+}
+.filtros-movil summary,
+.ayuda-preparacion-movil summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  line-height: 1.25;
+}
+.filtros-movil summary {
+  font-weight: 650;
+}
+.conteo-filtros {
+  float: inline-end;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.filtros-movil-campos {
+  display: grid;
+  padding-block: 0.5rem 0.75rem;
+}
+.descarga-validacion-movil {
+  justify-self: stretch;
+  white-space: normal;
+}
+.error-preparacion-movil {
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+.mapa-interactivo-movil {
+  min-width: 0;
+  height: min(50dvh, 24rem);
+}
+.mapa-interactivo-movil fin-mapa-de-carga {
+  height: 100%;
+  min-width: 0;
+}
+:host([data-dispositivo='movil']) .tabla-carga {
+  max-height: min(50dvh, 24rem);
+  overscroll-behavior-x: contain;
+}
+:host([data-dispositivo='movil']) code {
+  overflow-wrap: anywhere;
+}
+:host([data-dispositivo='movil']) summary:focus-visible,
+:host([data-dispositivo='movil']) button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

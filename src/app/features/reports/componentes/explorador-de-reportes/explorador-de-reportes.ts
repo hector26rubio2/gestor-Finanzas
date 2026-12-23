@@ -1,8 +1,9 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { UiSelectComponent } from '@ui/select';
+import { HojaComponent } from '@ui/hoja';
 import { SkeletonComponent } from '@ui/skeleton';
 import { ErrorDeReporteComponent } from '../error-de-reporte';
 import { EditorDeVistaComponent } from '@shared/graficas';
@@ -24,6 +25,7 @@ import { TarjetasDelExploradorComponent } from '../tarjetas-del-explorador/tarje
     HlmInput,
     HlmButton,
     UiSelectComponent,
+    HojaComponent,
     SkeletonComponent,
     ErrorDeReporteComponent,
     EditorDeVistaComponent,
@@ -60,9 +62,17 @@ export class ExploradorDeReportesComponent {
   protected readonly e = inject(ExploradorFachada);
   protected readonly usarPaneles = computed(() => this.e.ultra() || this.estructuraDeEscritorio());
   protected readonly compacto = computed(() => this.e.escritorio() || this.estructuraDeEscritorio());
+  protected readonly detalleMovil = signal(false);
+  protected cerrarDetalleMovil(abierta: boolean): void {
+    this.detalleMovil.set(abierta);
+    if (!abierta) this.e.seleccion.set(null);
+  }
   protected readonly apilado = computed(() => this.estructuraDeEscritorio() && !this.e.horizontal());
 
   constructor() {
     effect(() => this.e.estructuraDeEscritorio.set(this.estructuraDeEscritorio()));
+    effect(() => {
+      if (this.e.movil() && this.e.seleccion()) this.detalleMovil.set(true);
+    });
   }
 }

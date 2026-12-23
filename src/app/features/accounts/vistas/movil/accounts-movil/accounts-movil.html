@@ -45,6 +45,7 @@
 
   <fin-cuentas-carrusel
     data-tour="cuentas-tarjetas"
+    [lista]="true"
     [puedeCrear]="fachada.puedeCrear()"
     (nuevaCuenta)="crear()"
     (nuevaTarjeta)="crear('credit')"
@@ -69,7 +70,7 @@
 
   <section data-tour="cuentas-kpis" data-slot="indicadores" class="min-w-0">
     <div
-      class="grid grid-cols-2 items-stretch gap-3 [&_.truncate]:line-clamp-2 [&_.truncate]:break-words [&_.truncate]:whitespace-normal"
+      class="grid grid-cols-2 items-stretch gap-2 rounded-card bg-card px-1 shadow-card [&_fin-indicador]:bg-transparent! [&_.truncate]:line-clamp-none! [&_.truncate]:break-words [&_.truncate]:whitespace-normal! [&_.truncate]:overflow-visible!"
     >
       <fin-cuentas-indicadores [desde]="2" [cantidad]="4" disposicion="apilada" />
     </div>

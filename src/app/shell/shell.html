@@ -143,6 +143,15 @@
           @if (puedeAbrirPreferencias()) {
           <a hlmDropdownMenuItem routerLink="/settings">{{ i18n.t('shell.profile') }}</a>
           }
+          <button
+            hlmDropdownMenuItem
+            type="button"
+            data-tour="reportar"
+            [disabled]="preparandoReporte()"
+            (triggered)="reportarProblema()"
+          >
+            {{ i18n.t('bugReport.fab.label') }}
+          </button>
           <button hlmDropdownMenuItem type="button" (triggered)="verTutorial()">{{ i18n.t('tutorial.menu') }}</button>
           @if (instalacion.puedeInstalar() || instalacion.instruccionIos()) {
           <button hlmDropdownMenuItem type="button" data-testid="instalar-app" (triggered)="instalarApp()">
@@ -155,6 +164,7 @@
       <div class="mx-0.5 mt-3 border-t border-border pt-3">
         <button
           data-slot="profile-trigger"
+          [attr.aria-busy]="preparandoReporte()"
           data-tour="perfil"
           type="button"
           class="flex min-h-12 w-full items-center gap-[10px] rounded-2xl border border-border bg-card p-2 text-start text-foreground shadow-card hover:bg-accent group-data-[collapsed=true]/app:justify-center group-data-[collapsed=true]/app:px-0 group-data-[collapsed=true]/app:py-1.5"
@@ -202,7 +212,7 @@
   <div class="flex min-h-dvh min-w-0 flex-1 flex-col">
     <header
       data-slot="topbar"
-      class="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background/90 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] backdrop-blur-[14px] max-[479.98px]:h-auto! max-[479.98px]:flex-wrap max-[479.98px]:gap-y-0 min-[1280px]:gap-4 min-[1280px]:ps-[max(20px,env(safe-area-inset-left))] min-[1280px]:pe-[max(20px,env(safe-area-inset-right))] ultra:ps-[max(24px,env(safe-area-inset-left))] ultra:pe-[max(24px,env(safe-area-inset-right))]"
+      class="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background/90 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] backdrop-blur-[14px] max-[479.98px]:h-auto! max-[479.98px]:flex-wrap max-[479.98px]:gap-y-0 max-[359.98px]:gap-x-1 min-[1280px]:gap-4 min-[1280px]:ps-[max(20px,env(safe-area-inset-left))] min-[1280px]:pe-[max(20px,env(safe-area-inset-right))] ultra:ps-[max(24px,env(safe-area-inset-left))] ultra:pe-[max(24px,env(safe-area-inset-right))]"
     >
       <a
         routerLink="/dashboard"
@@ -275,7 +285,7 @@
           <kbd hlmKbdGroup class="max-[1279.98px]:hidden"><kbd hlmKbd>Ctrl</kbd><kbd hlmKbd>K</kbd></kbd>
         </button>
       </div>
-      <div class="ms-auto flex items-center gap-2 min-[600px]:ms-0">
+      <div class="ms-auto flex items-center gap-2 max-[359.98px]:gap-1 min-[600px]:ms-0">
         <button
           hlmBtn
           variant="ghost"
@@ -362,6 +372,7 @@
     <fin-mobile-navigation
       [items]="allowed()"
       [usuario]="usuario()"
+      [espacioActivo]="espacioActivo()"
       [puedeInstalar]="instalacion.puedeInstalar() || instalacion.instruccionIos()"
       (verTutorial)="verTutorial()"
       (instalar)="instalarApp()"
@@ -371,6 +382,7 @@
     @if (caps.allows(P.movimientos.crear) && mostrarAccionMovimientoMovil()) {
     <button
       type="button"
+      data-slot="nuevo-movimiento-flotante"
       class="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 hidden size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-hero transition-[transform,opacity] duration-200 focus-visible:translate-y-0 focus-visible:opacity-100 max-[599.98px]:flex motion-reduce:transition-none"
       [class]="fabVisible() ? '' : 'pointer-events-none translate-y-[calc(100%+6rem)] opacity-0'"
       [attr.aria-label]="i18n.t('shell.newMovement')"
@@ -386,6 +398,6 @@
 <fin-debt-payment />
 } @else {
 <fin-movement-form />
-} } } @defer (on idle) {
+} } } @defer (when reporteSolicitado()) {
 <app-bug-report #reporte />
 }

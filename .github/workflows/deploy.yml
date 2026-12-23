@@ -115,6 +115,10 @@ jobs:
             echo "::notice::SHA no autorizado mediante FINANZAS_RELEASE_SHA; validaciones completas, sin publicar Pages."
           fi
 
+      - name: Retener recursos PWA de la revisión pública anterior
+        if: github.ref == 'refs/heads/main' && vars.FINANZAS_RELEASE_SHA != '' && vars.FINANZAS_RELEASE_SHA == github.sha
+        run: node scripts/retener-assets-pwa.mjs dist/browser
+
       - name: Subir artefacto de GitHub Pages
         uses: actions/upload-pages-artifact@v5
         with:
@@ -134,6 +138,30 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
+      - name: Verificar API pública de la revisión autorizada
+        env:
+          SHA_API: ${{ vars.FINANZAS_API_RELEASE_SHA }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          if [[ ! "$SHA_API" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Falta FINANZAS_API_RELEASE_SHA con el SHA completo de la API validada."
+            exit 1
+          fi
+          if [ "${API_BASE_URL%/}" != 'https://api-finanzas.hectorrubio.dev' ]; then
+            echo "::error::La API configurada no coincide con la API pública autorizada."
+            exit 1
+          fi
+          headers=$(mktemp)
+          trap 'rm -f "$headers"' EXIT
+          code=$(curl --silent --connect-timeout 5 --max-time 30 --header 'Cache-Control: no-cache' \
+            --dump-header "$headers" --output /dev/null --write-out '%{http_code}' \
+            'https://api-finanzas.hectorrubio.dev/health/ready' || true)
+          served=$(awk 'tolower($1)=="x-finanzas-release:" {gsub(/\r/, "", $2); print $2}' "$headers")
+          if [ "$code" != "200" ] || [ "$served" != "$SHA_API" ]; then
+            echo "::error::La API pública no confirma readiness HTTP 200 y el SHA autorizado. Pages no se publica."
+            exit 1
+          fi
+          echo "::notice::API pública lista y revisión autorizada verificada."
       - name: Publicar en GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

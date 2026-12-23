@@ -59,14 +59,15 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisa
 }
 
 describe('Cuentas por dispositivo', () => {
-  it('móvil: tarjeta de saldo total y carruseles, sin tabla', async () => {
+  it('móvil: tarjeta de saldo total, lista de cuentas y carrusel de gráficas, sin tabla', async () => {
     const { raiz, hay } = await montar('compacto', 'movil');
 
     expect(hay('cuentas-movil')).toBe(true);
     expect(hay('saldo-total')).toBe(true);
     expect(hay('carrusel-de-cuentas')).toBe(true);
-    expect(hay('tarjeta-de-cuenta')).toBe(true);
-    expect(raiz.querySelectorAll('fin-carrusel-paginas').length).toBeGreaterThanOrEqual(2);
+    expect(hay('lista-de-cuentas')).toBe(true);
+    expect(hay('tarjeta-de-cuenta')).toBe(false);
+    expect(raiz.querySelectorAll('fin-carrusel-paginas')).toHaveLength(1);
     expect(raiz.querySelector('table')).toBeNull();
     expect(hay('cuentas-escritorio')).toBe(false);
   });
@@ -104,15 +105,15 @@ describe('Cuentas por dispositivo', () => {
       .forEach((indicador) => expect(indicador.getAttribute('data-disposicion')).toBe('apilada'));
   });
 
-  it('móvil: un solo carrusel con las cuentas y luego las tarjetas de crédito, sin lista vertical', async () => {
+  it('móvil: una lista compacta con cuentas y luego tarjetas de crédito', async () => {
     const { raiz, hay } = await montar('compacto', 'movil');
 
-    expect(hay('lista-de-cuentas')).toBe(false);
+    expect(hay('lista-de-cuentas')).toBe(true);
     expect(hay('fila-de-cuenta')).toBe(false);
     expect(hay('carrusel-de-tarjetas')).toBe(false);
     expect(raiz.querySelector('[data-slot="cuentas-movil"] fin-cuentas-detalle')).toBeNull();
-    const tarjetas = [...raiz.querySelectorAll('[data-slot="carrusel-de-cuentas"] [data-slot="tarjeta-de-cuenta"]')];
-    expect(tarjetas.map((tarjeta) => tarjeta.querySelector('b')?.textContent)).toEqual([
+    const tarjetas = [...raiz.querySelectorAll('[data-slot="lista-de-cuentas"] [data-slot="seleccionar-tarjeta"]')];
+    expect(tarjetas.map((tarjeta) => tarjeta.querySelector('span > span')?.textContent)).toEqual([
       'Ahorros Uno',
       'Efectivo',
       'Visa Oro',
@@ -126,14 +127,15 @@ describe('Cuentas por dispositivo', () => {
   it('móvil: cada tarjeta es un botón con nombre accesible igual a su texto visible', async () => {
     const { raiz } = await montar('compacto', 'movil');
 
-    const botones = [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="tarjeta-de-cuenta"] button')];
+    const botones = [
+      ...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="lista-de-cuentas"] [data-slot="seleccionar-tarjeta"]'),
+    ];
     expect(botones[0].hasAttribute('aria-label')).toBe(false);
     expect(botones[2].textContent).toMatch(/Visa Oro[\s\S]*disponible/i);
-    const pista = raiz.querySelector('[data-slot="carrusel-pista"]')!;
-    expect(pista.getAttribute('aria-roledescription')).toBe('carrusel');
+    expect(raiz.querySelector('[data-slot=lista-de-cuentas] [aria-roledescription=carrusel]')).toBeNull();
   });
 
-  it('móvil: debajo del carrusel van los últimos movimientos de la tarjeta seleccionada con Ver todos', async () => {
+  it('móvil: debajo de la lista van los últimos movimientos de la tarjeta seleccionada con Ver todos', async () => {
     const { raiz, cambios, estable } = await montar('compacto', 'movil');
     await estable();
     cambios();
@@ -143,10 +145,12 @@ describe('Cuentas por dispositivo', () => {
     expect(seccion!.querySelector('[data-slot="accion-de-seccion"]')?.getAttribute('href')).toContain('cuenta=a');
   });
 
-  it('móvil: los indicadores muestran título y valor hasta en dos líneas', async () => {
+  it('móvil: los indicadores muestran título y valor completos', async () => {
     const { raiz } = await montar('compacto', 'movil');
 
-    expect(raiz.querySelector('[data-slot="indicadores"] > div')?.className).toContain('[&_.truncate]:line-clamp-2');
+    expect(raiz.querySelector('[data-slot="indicadores"] > div')?.className).toContain(
+      '[&_.truncate]:line-clamp-none!',
+    );
   });
 
   it('móvil: el buscador solo aparece con muchas cuentas', async () => {
@@ -158,7 +162,9 @@ describe('Cuentas por dispositivo', () => {
   it('móvil: tocar una tarjeta abre directo el extracto y detalle de esa tarjeta', async () => {
     const { raiz, cambios, estable, store } = await montar('compacto', 'movil');
 
-    const tarjetas = raiz.querySelectorAll<HTMLButtonElement>('[data-slot="tarjeta-de-cuenta"] button');
+    const tarjetas = raiz.querySelectorAll<HTMLButtonElement>(
+      '[data-slot="lista-de-cuentas"] [data-slot="seleccionar-tarjeta"]',
+    );
     tarjetas[2].click();
     cambios();
     await estable();
@@ -273,7 +279,7 @@ describe('Cuentas por dispositivo', () => {
   });
 
   it('ultra: cuentas, detalle y gráficas a la vez con indicadores en el panel derecho', async () => {
-    const { raiz, hay, cambios, store } = await montar('ultra', 'ultra');
+    const { raiz, hay, cambios, store, estable } = await montar('ultra', 'ultra');
 
     expect(hay('cuentas-ultra')).toBe(true);
     expect(hay('lista-de-cuentas')).toBe(false);
@@ -296,6 +302,14 @@ describe('Cuentas por dispositivo', () => {
     expect(centro.querySelector('[data-slot="acciones-de-cuenta"]')).toBeNull();
     expect(tarjetas[2].textContent).toMatch(/Visa[\s\S]*disponible/i);
     expect(centro.querySelector('[data-slot="silueta-grafica"]')).not.toBeNull();
+    expect(centro.querySelector('[data-slot=silueta-grafica]')?.textContent).toContain('Cargando movimientos');
+    await estable();
+    cambios();
+    expect(centro.querySelector('[data-slot="silueta-grafica"]')).toBeNull();
+    expect(centro.querySelector('[data-slot=grafica-de-saldo] [role=status]')?.textContent).toContain(
+      'No se pudo revisar todo el historial de la cuenta.',
+    );
+    expect(centro.querySelector('[data-slot=grafica-de-saldo] button')?.textContent).toContain('Reintentar');
     expect(centro.querySelector('fin-carrusel-paginas')).not.toBeNull();
     expect(centro.querySelector('[data-slot="carrusel-anterior"], [data-slot="carrusel-siguiente"]')).toBeNull();
     const botones = centro.querySelectorAll<HTMLButtonElement>('[data-slot="ver-detalle-en-tarjeta"]');

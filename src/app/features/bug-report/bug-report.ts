@@ -1,4 +1,3 @@
-import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { AccionDeUsuario } from '@core/http/accion';
 import { CODIGO_CANCELADA, RegistroDePeticiones } from '@core/http/registro-de-peticiones';
 import { HistorialDeNavegacion } from '@core/routing/historial-de-navegacion';
@@ -49,50 +48,9 @@ function conexion(): string | null {
   return red?.effectiveType ?? null;
 }
 
-const FAB_POSITION_KEY = 'finanzas.bug-report.fab.v1';
-const FAB_SIZE = 44;
-const FAB_MARGIN = 8;
-const FAB_DEFAULT = { right: 8, bottom: 8 };
-const FAB_DRAG_THRESHOLD = 4;
-
-interface FabPosition {
-  right: number;
-  bottom: number;
-}
-
-function clampFab(position: FabPosition): FabPosition {
-  const mobileSafeBottom = window.innerWidth < 600 ? 90 : FAB_MARGIN;
-  const maxRight = Math.max(FAB_MARGIN, window.innerWidth - FAB_SIZE - FAB_MARGIN);
-  const maxBottom = Math.max(FAB_MARGIN, window.innerHeight - FAB_SIZE - FAB_MARGIN);
-  return {
-    right: Math.min(maxRight, Math.max(FAB_MARGIN, Math.round(position.right))),
-    bottom: Math.min(maxBottom, Math.max(mobileSafeBottom, Math.round(position.bottom))),
-  };
-}
-
-function readFab(): FabPosition {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(FAB_POSITION_KEY) ?? 'null') as FabPosition | null;
-    if (parsed && Number.isFinite(parsed.right) && Number.isFinite(parsed.bottom)) return clampFab(parsed);
-  } catch {
-    return FAB_DEFAULT;
-  }
-  return FAB_DEFAULT;
-}
-
-function writeFab(position: FabPosition | null): void {
-  try {
-    if (position) localStorage.setItem(FAB_POSITION_KEY, JSON.stringify(position));
-    else localStorage.removeItem(FAB_POSITION_KEY);
-  } catch {
-    return;
-  }
-}
-
 @Component({
   selector: 'app-bug-report',
   imports: [
-    HlmTooltip,
     HlmButton,
     BrnQuestionnaireImports,
     HlmTextarea,
@@ -102,11 +60,9 @@ function writeFab(position: FabPosition | null): void {
     IconComponent,
     OverlayComponent,
   ],
-  host: { '(window:resize)': 'fab.set(clampFab(fab()))' },
   templateUrl: './bug-report.html',
 })
 export class BugReportButtonComponent {
-  protected readonly clampFab = clampFab;
   private readonly store = inject(AppStore);
   private readonly api = inject(FinanceApiClient);
   private readonly consoleBuffer = inject(ConsoleBufferService);
@@ -118,16 +74,6 @@ export class BugReportButtonComponent {
   private readonly inicioDeSesion = Date.now();
   private accionReportada: string | null = null;
   readonly i18n = inject(I18nService);
-
-  readonly fab = signal<FabPosition>(readFab());
-  private fabDrag: {
-    pointerId: number;
-    pointerX: number;
-    pointerY: number;
-    origin: FabPosition;
-    moved: boolean;
-  } | null = null;
-  private suppressClick = false;
 
   readonly open = signal(false);
   readonly preparando = signal(false);
@@ -157,86 +103,6 @@ export class BugReportButtonComponent {
   ]);
 
   readonly consoleTail = () => this.consoleBuffer.snapshot().slice(-10);
-
-  startFabDrag(event: PointerEvent): void {
-    if (this.fabDrag || (event.pointerType === 'mouse' && event.button !== 0)) return;
-    this.suppressClick = false;
-    event.preventDefault();
-    this.capturePointer(event, true);
-    this.fabDrag = {
-      pointerId: event.pointerId,
-      pointerX: event.clientX,
-      pointerY: event.clientY,
-      origin: this.fab(),
-      moved: false,
-    };
-  }
-
-  private capturePointer(event: PointerEvent, capture: boolean): void {
-    const target = event.currentTarget as HTMLElement | null;
-    try {
-      if (capture) target?.setPointerCapture?.(event.pointerId);
-      else target?.releasePointerCapture?.(event.pointerId);
-    } catch {
-      // El navegador puede haber cancelado el puntero antes de liberar la captura.
-    }
-  }
-
-  moveFab(event: PointerEvent): void {
-    const drag = this.fabDrag;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    event.preventDefault();
-    const dx = event.clientX - drag.pointerX;
-    const dy = event.clientY - drag.pointerY;
-    if (!drag.moved && Math.hypot(dx, dy) < FAB_DRAG_THRESHOLD) return;
-    drag.moved = true;
-    this.fab.set(clampFab({ right: drag.origin.right - dx, bottom: drag.origin.bottom - dy }));
-  }
-
-  endFabDrag(event?: PointerEvent): void {
-    const drag = this.fabDrag;
-    if (!drag || (event && drag.pointerId !== event.pointerId)) return;
-    this.fabDrag = null;
-    if (event) this.capturePointer(event, false);
-    if (!drag?.moved) return;
-    this.suppressClick = true;
-    writeFab(this.fab());
-  }
-
-  moveFabByKey(event: KeyboardEvent): void {
-    if (!event.altKey) return;
-    if (event.key === 'Home') {
-      event.preventDefault();
-      this.resetFab();
-      return;
-    }
-    const step = event.shiftKey ? 64 : 16;
-    const { right, bottom } = this.fab();
-    const delta: Record<string, FabPosition> = {
-      ArrowLeft: { right: right + step, bottom },
-      ArrowRight: { right: right - step, bottom },
-      ArrowUp: { right, bottom: bottom + step },
-      ArrowDown: { right, bottom: bottom - step },
-    };
-    const next = delta[event.key];
-    if (!next) return;
-    event.preventDefault();
-    this.fab.set(clampFab(next));
-    writeFab(this.fab());
-  }
-
-  resetFab(): void {
-    this.fab.set(FAB_DEFAULT);
-    writeFab(null);
-  }
-
-  press(): void {
-    if (this.suppressClick) {
-      this.suppressClick = false;
-      return;
-    }
-    void this.launch();
-  }
 
   async launch(): Promise<void> {
     if (this.preparando() || this.open()) return;

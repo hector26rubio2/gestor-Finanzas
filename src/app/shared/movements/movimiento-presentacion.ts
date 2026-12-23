@@ -27,8 +27,7 @@ export function claseDeMovimiento(movimiento: Movement, clasificacion = clasific
 
 export function tipoDeMovimiento(movimiento: Movement, { tono, flujo } = clasificar(movimiento)): TipoDeImporte {
   if (movimiento.sinFlujo || movimiento.movementSubtype === 'transfer') return 'neutro';
-  if (movimiento.esReverso && tono !== 'neutro') return flujo === 'entra' ? 'ingreso' : 'gasto';
-  if (tono !== 'neutro') return tono;
+  if (tono !== 'neutro') return flujo === 'entra' ? 'ingreso' : flujo === 'sale' ? 'gasto' : 'neutro';
   return flujo === 'entra' ? 'ingreso' : 'neutro';
 }
 
@@ -66,7 +65,10 @@ export function presentarFilaDeMovimiento(movimiento: Movement, opciones: Opcion
     color: categoria?.color ?? null,
     categoriaConocida,
     clase: claseDeMovimiento(movimiento, clasificacion),
-    tipo: importeSegun === 'economia' ? clasificacion.tono : tipoDeMovimiento(movimiento, clasificacion),
+    tipo:
+      importeSegun === 'economia' && clasificacion.tono === 'neutro'
+        ? 'neutro'
+        : tipoDeMovimiento(movimiento, clasificacion),
     importe: formatearImporte(Math.abs(movimiento.amount)),
     efecto:
       movimiento.status === 'pending'

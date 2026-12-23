@@ -116,6 +116,9 @@ export class NotificationsFachada implements OnInit, OnDestroy {
   readonly opcionesDeCategoria = computed(() => [
     { value: 'all', label: this.i18n.t('notifications.category.all') },
     ...this.categorias().map((c) => ({ value: c.tipo, label: this.i18n.t('notifications.category.' + c.tipo) })),
+    ...(this.categoria() !== 'all' && !this.categorias().some((c) => c.tipo === this.categoria())
+      ? [{ value: this.categoria(), label: this.i18n.t('notifications.category.' + this.categoria()) }]
+      : []),
   ]);
   readonly totalFiltradas = computed(() => this.filtradas().length);
   readonly restantes = computed(() => Math.max(0, this.totalFiltradas() - this.mostrados()));

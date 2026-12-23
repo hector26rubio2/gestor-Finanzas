@@ -205,6 +205,18 @@ const colores: Record<string, string> = {
         background: var(--surface);
         gap: 0.4rem;
       }
+      @media (max-width: 599px) {
+        .barra > button {
+          min-width: 44px;
+          min-height: 44px;
+        }
+        .barra {
+          max-width: calc(100% - 1.3rem);
+        }
+        .buscador {
+          padding: 0.35rem;
+        }
+      }
       button[aria-pressed='true'] {
         outline: 2px solid var(--tono, var(--accent));
         outline-offset: 1px;

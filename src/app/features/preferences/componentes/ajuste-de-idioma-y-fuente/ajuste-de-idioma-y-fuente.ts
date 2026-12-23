@@ -20,7 +20,7 @@ import { PreferencesFachada } from '../../preferences.fachada';
       <fin-field [label]="fachada.i18n.t('preferences.font.label')">
         <fin-select
           class="w-full"
-          [options]="fachada.fontOptions"
+          [options]="fachada.fontOptions()"
           [ngModel]="fachada.preferencias().font"
           [disabled]="!fachada.can(fachada.P.preferencias.editar)"
           (ngModelChange)="fachada.setFont($event)"

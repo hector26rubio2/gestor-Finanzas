@@ -1,4 +1,3 @@
-import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, computed, inject, input, output } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { AvatarInicialesComponent } from '@ui/avatar';
@@ -24,7 +23,7 @@ interface BloqueDeFilas {
 
 @Component({
   selector: 'app-admin-lista-movil',
-  imports: [HlmTooltip, AvatarInicialesComponent, ChipEstadoComponent, IconComponent],
+  imports: [AvatarInicialesComponent, ChipEstadoComponent, IconComponent],
   host: { class: 'block min-w-0 min-[600px]:hidden' },
   template: `
     @if (cargando() && !filas().length) {
@@ -62,7 +61,6 @@ interface BloqueDeFilas {
                   <button
                     type="button"
                     class="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-start enabled:active:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-default"
-                    [hlmTooltip]="fila.identificador ? fila.titulo + ' · ' + fila.identificador : fila.titulo"
                     [disabled]="!interactiva()"
                     (click)="elegida.emit(fila.id)"
                   >
@@ -74,10 +72,10 @@ interface BloqueDeFilas {
                       </span>
                     }
                     <span class="grid min-w-0 flex-1 gap-0.5">
-                      <strong class="truncate text-sm font-semibold">{{ fila.titulo }}</strong>
+                      <strong class="text-sm font-semibold [overflow-wrap:anywhere]">{{ fila.titulo }}</strong>
                       @if (fila.subtitulo || fila.chip) {
-                        <span class="flex min-w-0 items-center gap-2">
-                          <small class="min-w-0 flex-1 truncate text-xs text-muted-foreground">{{
+                        <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                          <small class="min-w-0 flex-1 text-xs text-muted-foreground [overflow-wrap:anywhere]">{{
                             fila.subtitulo
                           }}</small>
                           @if (fila.chip) {
@@ -88,7 +86,9 @@ interface BloqueDeFilas {
                         </span>
                       }
                       @if (fila.identificador) {
-                        <small class="truncate font-mono text-xs text-muted-foreground">{{ fila.identificador }}</small>
+                        <small class="font-mono text-xs text-muted-foreground [overflow-wrap:anywhere]">{{
+                          fila.identificador
+                        }}</small>
                       }
                     </span>
                   </button>

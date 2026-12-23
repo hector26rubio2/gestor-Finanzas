@@ -50,9 +50,11 @@ test.describe('Reportes: captura y descarga', () => {
     await ir(page, 'reports?meses=6');
     await expect(page.locator('main [data-tour=reportes-kpis]').first()).toBeVisible();
     await dejarUnaImagenColgada(page);
-    const boton = page.locator('[data-tour="reportar"]');
+    const perfil = page.locator('[data-slot=profile-trigger]');
+    await perfil.click();
+    const boton = page.locator('[data-tour="reportar"]:visible');
     await boton.click();
-    await expect(boton).toHaveAttribute('aria-busy', 'false', { timeout: 20_000 });
+    await expect(perfil).toHaveAttribute('aria-busy', 'false', { timeout: 20_000 });
     const formulario = dialogo(page);
     await expect(formulario).toBeVisible();
 

@@ -75,6 +75,14 @@ export class CargaComponent {
     const dispositivo = this.pantalla.dispositivo();
     return dispositivo === 'ultra' || dispositivo === 'escritorio' || dispositivo === 'tableta';
   });
+  protected readonly pasoMovil = signal<'preparar' | 'resumen' | 'previa'>('preparar');
+  protected readonly pasoVisible = computed(() =>
+    this.pasoMovil() === 'previa' && !this.plan() ? 'resumen' : this.pasoMovil(),
+  );
+  protected irPasoMovil(paso: 'preparar' | 'resumen' | 'previa'): void {
+    if (paso === 'previa' && !this.plan()) return;
+    this.pasoMovil.set(paso);
+  }
   protected readonly esTableta = computed(() => this.pantalla.dispositivo() === 'tableta');
   protected readonly tablaConRelaciones = this.distribucionAmplia;
   protected readonly resumenTabletaAbierto = signal(false);
@@ -96,6 +104,7 @@ export class CargaComponent {
     this.resumenTabletaAbierto.set(false);
     this.modo = modo;
     this.pestanaTableta.set('edicion');
+    if (!this.distribucionAmplia()) this.pasoMovil.set('preparar');
   }
   protected readonly focoTipoMapa = signal('');
   protected readonly leyendaMapa = computed(() => {
@@ -819,6 +828,7 @@ export class CargaComponent {
     this.actualizar([]);
     this.texto = '';
     this.fila = {};
+    if (!this.distribucionAmplia()) this.pasoMovil.set('preparar');
   }
   actualizar(lotes: Lote[]) {
     this.fachada.actualizar(lotes, {
@@ -839,6 +849,7 @@ export class CargaComponent {
   agregar(modo: Modo, datos: Fila) {
     if (!this.permisos.permiteModo(modo)) return;
     this.actualizar([...this.lotes(), { modo, datos }]);
+    if (!this.distribucionAmplia() && this.lotes().length) this.pasoMovil.set('resumen');
   }
   async archivo(input: HTMLInputElement) {
     const file = input.files?.[0];
@@ -878,6 +889,7 @@ export class CargaComponent {
         else if (this.puedeEditar())
           this.actualizar(this.lotes().map((l, j) => (i === j ? { modo: 'manual', datos } : l)));
         this.cancelar();
+        if (!this.distribucionAmplia() && this.lotes().length) this.pasoMovil.set('resumen');
       } else if (this.modo === 'pegar') {
         this.agregar('pegar', this.leerEntrada(this.texto));
         this.texto = '';
@@ -918,6 +930,7 @@ export class CargaComponent {
         this.pagina.set(0);
         this.previaVerticalPlegada.set(false);
         if (this.tabletaHorizontal() && !plan.errores.length) this.pestanaTableta.set('previa');
+        if (!this.distribucionAmplia()) this.pasoMovil.set('previa');
         const prioritaria = this.distribucionAmplia()
           ? plan.grafo.nodos.find(
               (n) => n.tipo === 'account' && plan.grafo.enlaces.some((e) => e.desde === n.ref || e.hacia === n.ref),
@@ -957,6 +970,7 @@ export class CargaComponent {
     });
     const huella = r.hashDelArchivo ? ' · ' + this.i18n.t('carga.recibo.huella', { huella: r.hashDelArchivo }) : '';
     this.resultado.set(resumen + huella);
+    if (!this.distribucionAmplia()) this.pasoMovil.set('resumen');
     const texto =
       this.preview() && r.destinos?.length
         ? '\n\n' + this.i18n.t('carga.recibo.destinos') + '\n' + JSON.stringify(r.destinos, null, 2)

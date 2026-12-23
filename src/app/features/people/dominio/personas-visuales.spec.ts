@@ -45,3 +45,23 @@ describe('vista visual de personas', () => {
     expect(subtituloDeSaldo({ id: '4', name: 'Eva', owed: 0, owing: 0 }, 'personas')).toBe('alDia');
   });
 });
+
+it('archivadas conservan su historial visible y vuelven a deudas si una reversión reabre saldo', () => {
+  const archivada = { id: 'archivada', name: 'Archivada', owed: 0, owing: 0, isActive: false };
+  const reabierta = { ...archivada, id: 'reabierta', owing: 100 };
+  expect(personasDeVista([archivada, reabierta], 'personas')).toEqual([]);
+  expect(personasDeVista([archivada, reabierta], 'archivadas')).toEqual([archivada, reabierta]);
+  expect(personasDeVista([archivada, reabierta], 'debo')).toEqual([reabierta]);
+});
+
+it('filtra pendientes nativos aunque COP sea cero', () => {
+  const usd = {
+    id: 'usd',
+    name: 'USD',
+    owed: 0,
+    owing: 0,
+    otherCurrencies: [{ currency: 'USD', owed: 123.45, owing: 0 }],
+  };
+  expect(personasDeVista([usd], 'me-deben')).toEqual([usd]);
+  expect(personasDeVista([usd], 'debo')).toEqual([]);
+});

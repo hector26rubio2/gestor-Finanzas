@@ -250,6 +250,7 @@ const ESCENAS = {
     await pagina.locator('[data-testid="cambiar-organizacion"]').first().click();
   },
   'reporte-problema': async (pagina) => {
+    await pagina.locator('[data-slot=profile-trigger]').click();
     await pagina
       .getByRole('button', { name: /reportar|report/i })
       .first()

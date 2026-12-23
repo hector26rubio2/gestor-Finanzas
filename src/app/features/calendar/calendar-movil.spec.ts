@@ -69,6 +69,18 @@ describe('calendario móvil', () => {
   });
   afterEach(() => vi.useRealTimers());
 
+  it('semana móvil lista siete días y los movimientos sin celdas horarias vacías', async () => {
+    const { raiz, cambios, component } = await montar();
+    component.fachada.setCalendarView('week');
+    cambios();
+    const semana = raiz.querySelector('[data-slot=calendario-semana-lista]')!;
+    expect(semana).not.toBeNull();
+    expect(semana.querySelectorAll('[data-slot=calendar-day]')).toHaveLength(7);
+    expect(semana.querySelector('[data-slot=calendar-hour]')).toBeNull();
+    expect(semana.textContent).toContain('Mercado del jueves');
+    expect(semana.textContent).not.toContain('Arriendo');
+  });
+
   it('la rejilla muestra solo las semanas con días del mes: cinco en diciembre de 2026', async () => {
     const { raiz } = await montar();
 

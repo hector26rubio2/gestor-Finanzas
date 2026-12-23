@@ -304,6 +304,9 @@ export class FinanceApiClient {
   organizationMembers() {
     return this.administrationApi.organizationMembers();
   }
+  rolesParaInvitarMiembro() {
+    return this.administrationApi.rolesParaInvitarMiembro();
+  }
   inviteOrganizationMember(...args: Parameters<AdministrationApi['inviteOrganizationMember']>) {
     return this.administrationApi.inviteOrganizationMember(...args);
   }

@@ -1644,6 +1644,9 @@ test.describe('Tablero: Resumen y Explorar', () => {
         await expect(page.locator(`[data-visual="${visual}"]`)).toBeAttached();
       }
       if (ancho === 390) {
+        const tarjetas = page.locator('[data-visual=tarjetas]');
+        await expect(tarjetas).toBeVisible();
+        await expect(tarjetas).toContainText(nombres.tarjeta);
         await page.getByRole('button', { name: 'Más del periodo' }).click();
         await expect(page.locator('[data-slot=hoja-mas]')).toBeVisible();
       }

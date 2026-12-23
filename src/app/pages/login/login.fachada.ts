@@ -44,7 +44,7 @@ export class LoginFachada {
   readonly hojaIdioma = signal(false);
   readonly hojaTema = signal(false);
   readonly claseChip =
-    'inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-medium whitespace-nowrap text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+    'inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-2.5 py-1.5 text-center text-sm leading-tight font-medium whitespace-normal text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
   readonly methods = signal<ApiAuthMethods | null>(null);
   readonly showGoogle = computed(() => this.methods()?.google ?? true);
   readonly showPassword = computed(() => this.methods()?.password ?? false);

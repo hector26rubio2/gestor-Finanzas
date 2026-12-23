@@ -84,6 +84,21 @@ describe('fin-chart, tabla alternativa', () => {
     ]);
   });
 
+  it('tabla compacta mantiene nombres extensos completos, foco y cifras exactas sin line-clamp', () => {
+    const nombre = 'Cuenta de ahorros para una meta de vivienda muy extensa';
+    const montado = pruebaRender(ChartComponent);
+    montado.fixture.componentRef.setInput('option', conTabla([{ origen: nombre, destino: 'Mercado', valor: 1200000 }]));
+    montado.fixture.componentRef.setInput('tablaCompacta', true);
+    montado.fixture.componentRef.setInput('tablaForzada', true);
+    montado.cambios();
+    const raiz = montado.fixture.nativeElement as HTMLElement;
+    const celdas = raiz.querySelectorAll('tbody td');
+    expect(celdas[0]?.textContent?.trim()).toBe(nombre);
+    expect(celdas[0]?.querySelector('span')?.getAttribute('tabindex')).toBe('0');
+    expect(celdas[0]?.className).not.toContain('line-clamp');
+    expect(celdas[2]?.textContent?.trim()).toBe('COP 1200000.00');
+  });
+
   it('la región con desplazamiento se alcanza con el teclado y tiene nombre', () => {
     const { raiz, pulsar } = montar(conTabla(FILAS));
 

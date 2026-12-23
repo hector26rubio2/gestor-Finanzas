@@ -49,6 +49,7 @@
 <fin-overlay
   [title]="f.title()"
   mode="formulario"
+  [focoInicial]="f.enfocarMontoInicial ? 'input[name=amount]' : 'first-tabbable'"
   [anchoDialogoRem]="dispositivo() === 'escritorio' && !f.model.id ? 54 : undefined"
   (closed)="f.cerrar()"
 >

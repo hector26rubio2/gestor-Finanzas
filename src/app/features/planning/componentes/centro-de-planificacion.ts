@@ -69,7 +69,7 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
     SeccionDelPlanComponent,
     CategoriasDelPlanComponent,
   ],
-  host: { class: 'block min-w-0 min-h-0 h-full', 'data-slot': 'centro-de-planificacion' },
+  host: { class: 'block min-w-0 min-h-0', '[class.h-full]': '!f.movil()', 'data-slot': 'centro-de-planificacion' },
   template: `
     @if (soloGrafica()) {
       <section
@@ -87,17 +87,20 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
         }
       </section>
     } @else {
-      <div class="grid h-full min-h-0 min-w-0 grid-cols-[minmax(0,1.75fr)_minmax(17rem,1fr)] gap-3">
+      <div
+        class="grid min-h-0 min-w-0 gap-3"
+        [class]="f.movil() ? 'grid-cols-1' : 'h-full grid-cols-[minmax(0,1.75fr)_minmax(17rem,1fr)]'"
+      >
         <div
           class="min-h-0 min-w-0 rounded-xl border border-border bg-card px-4 py-3"
           data-slot="lienzo-proyeccion"
           [attr.aria-busy]="fuente.cargando()"
-          [class.overflow-y-auto]="!vistaAcotada()"
+          [class.overflow-y-auto]="!vistaAcotada() && !f.movil()"
           [class.overflow-hidden]="vistaAcotada()"
           [class.flex]="vistaAcotada()"
           [class.flex-col]="vistaAcotada()"
         >
-          <header class="mb-3 flex flex-wrap items-start justify-between gap-2">
+          <header role="presentation" class="mb-3 flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 class="text-base font-bold">{{ t('title') }}</h2>
               <p class="text-xs text-muted-foreground">{{ t('subtitle') }}</p>
@@ -113,7 +116,8 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
             </div>
           } @else {
             <dl
-              class="mb-3 grid grid-cols-3 divide-x divide-border overflow-hidden rounded-xl border border-border bg-background/50"
+              class="mb-3 grid divide-border overflow-hidden rounded-xl border border-border bg-background/50"
+              [class]="f.movil() ? 'grid-cols-1 divide-y' : 'grid-cols-3 divide-x'"
               data-slot="indicadores-planificacion"
               data-tour="planificacion-resultados"
             >
@@ -166,14 +170,16 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
                 class="w-full justify-start"
                 data-slot="navegacion-principal-plan"
                 finTiraDePestanas
-                [tiraActiva]="barraTableta()"
-                [soloScrollInterno]="barraTableta()"
+                [tiraActiva]="barraTableta() || f.movil()"
+                [soloScrollInterno]="barraTableta() || f.movil()"
                 [class]="
-                  barraTableta()
-                    ? 'h-11! min-h-11 min-w-0 max-w-full shrink-0 flex-nowrap items-center justify-start! gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar [&_button]:min-h-9 [&_button]:min-w-max [&_button]:pointer-coarse:min-w-11 [&_button]:flex-none! [&_button]:px-2! [&_button]:text-xs'
-                    : compacto()
-                      ? 'h-auto! flex-wrap gap-y-1'
-                      : ''
+                  f.movil()
+                    ? 'h-12! min-w-0 max-w-full shrink-0 flex-nowrap items-center justify-start! gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar p-0.5 [&_button]:min-h-11 [&_button]:min-w-max [&_button]:flex-none! [&_button]:px-3 [&_button]:text-sm'
+                    : barraTableta()
+                      ? 'h-11! min-h-11 min-w-0 max-w-full shrink-0 flex-nowrap items-center justify-start! gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar [&_button]:min-h-9 [&_button]:min-w-max [&_button]:pointer-coarse:min-w-11 [&_button]:flex-none! [&_button]:px-2! [&_button]:text-xs'
+                      : compacto()
+                        ? 'h-auto! flex-wrap gap-y-1'
+                        : ''
                 "
                 [attr.aria-label]="t('title')"
               >
@@ -332,6 +338,7 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
                   <div
                     #scrollDeTabla
                     class="min-h-0 flex-1 overflow-auto overscroll-contain rounded-lg border border-border"
+                    [class.max-h-80]="f.movil()"
                     data-slot="scroll-mes-a-mes"
                     tabindex="0"
                     role="region"
@@ -395,7 +402,7 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
                     [attr.tabindex]="horizontalTableta() ? 0 : null"
                     [attr.role]="horizontalTableta() ? 'region' : null"
                     [attr.aria-label]="horizontalTableta() ? t('variances') : null"
-                    [class]="barraTableta() ? 'grid-rows-[auto_auto]! content-start' : ''"
+                    [class]="barraTableta() || f.movil() ? 'grid-rows-[auto_auto]! content-start h-auto!' : ''"
                     data-slot="desviaciones-ajustadas"
                   >
                     <p class="text-xs text-muted-foreground">{{ t('variancesHint') }}</p>
@@ -412,14 +419,14 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
                       @if (filasObjetivo().length) {
                         <section
                           class="flex min-h-0 min-w-0 flex-col rounded-lg border border-border p-2"
-                          [class]="barraTableta() ? 'min-h-fit!' : ''"
+                          [class]="barraTableta() || f.movil() ? 'min-h-fit!' : ''"
                         >
                           <h3 class="text-sm font-semibold">{{ o('goalGap') }}</h3>
                           <fin-chart
-                            [class]="barraTableta() ? 'min-h-fit! flex-none!' : 'min-h-0!'"
+                            [class]="barraTableta() || f.movil() ? 'min-h-fit! flex-none!' : 'min-h-0!'"
                             data-slot="desviacion-del-objetivo"
                             [option]="graficaBrecha()"
-                            [height]="barraTableta() ? altoDeLienzoDeDesviacionTableta : 'fill'"
+                            [height]="barraTableta() || f.movil() ? altoDeLienzoDeDesviacionTableta : 'fill'"
                             [ariaLabel]="o('goalGap')"
                             [zoomTemporal]="true"
                             [fechaDestacada]="finDelMesElegido()"
@@ -431,14 +438,14 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
                       @if (filasDePresupuesto().length) {
                         <section
                           class="flex min-h-0 min-w-0 flex-col rounded-lg border border-border p-2"
-                          [class]="barraTableta() ? 'min-h-fit!' : ''"
+                          [class]="barraTableta() || f.movil() ? 'min-h-fit!' : ''"
                         >
                           <h3 class="text-sm font-semibold">{{ t('budget') }}</h3>
                           <fin-chart
-                            [class]="barraTableta() ? 'min-h-fit! flex-none!' : 'min-h-0!'"
+                            [class]="barraTableta() || f.movil() ? 'min-h-fit! flex-none!' : 'min-h-0!'"
                             data-slot="desviaciones-presupuesto"
                             [option]="graficaDeDesviaciones()"
-                            [height]="barraTableta() ? altoDeLienzoDeDesviacionTableta : 'fill'"
+                            [height]="barraTableta() || f.movil() ? altoDeLienzoDeDesviacionTableta : 'fill'"
                             [ariaLabel]="t('variances')"
                           />
                         </section>
@@ -504,7 +511,8 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
           }
         </div>
         <aside
-          class="min-h-0 min-w-0 overflow-y-auto rounded-xl border border-border bg-card px-3 py-3"
+          class="min-h-0 min-w-0 rounded-xl border border-border bg-card px-3 py-3"
+          [class.overflow-y-auto]="!f.movil()"
           data-slot="decision-del-mes"
           [class.invisible]="fuente.cargando()"
           [class.px-2]="barraTableta() && f.orientacion() === 'horizontal' && perfil() === 'inversion'"
@@ -512,7 +520,11 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
           <div class="mb-2 flex flex-wrap items-center gap-x-4 gap-y-2">
             <h2 class="text-sm font-bold">{{ t('breakdown', { month: mesCorto(mesElegidoParaObjetivo()) }) }}</h2>
             @if (opcionesDeAnio().length) {
-              <div class="ms-auto inline-flex shrink-0 items-center gap-2" data-slot="filtro-fechas-plan">
+              <div
+                class="inline-flex min-w-0 items-center gap-2"
+                [class]="f.movil() ? 'w-full flex-wrap' : 'ms-auto shrink-0'"
+                data-slot="filtro-fechas-plan"
+              >
                 <fin-select
                   class="w-24"
                   [compacto]="true"
@@ -820,7 +832,9 @@ export class CentroDePlanificacionComponent {
     this.f.planningTab();
     return this.retorno() || this.abrirEnSeguimiento() ? 'seguimiento' : 'saldo';
   });
-  protected readonly vistaAcotada = computed(() => this.vista() === 'detalle' || this.vista() === 'desviaciones');
+  protected readonly vistaAcotada = computed(
+    () => !this.f.movil() && (this.vista() === 'detalle' || this.vista() === 'desviaciones'),
+  );
   protected readonly ajustado = computed(() => mesMasAjustado(this.meses()));
   private readonly mes = linkedSignal({
     source: () => ({ retorno: this.retorno()?.mes, actual: this.meses()[0]?.id ?? '' }),

@@ -27,7 +27,7 @@ type Metrica = (typeof METRICAS)[number];
           variant="ghost"
           size="sm"
           type="button"
-          class="w-full justify-between"
+          class="w-full justify-between pointer-coarse:min-h-11"
           [attr.aria-expanded]="abierto()"
           (click)="abierto.set(!abierto())"
         >
