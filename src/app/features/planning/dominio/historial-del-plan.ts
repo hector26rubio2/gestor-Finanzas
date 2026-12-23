@@ -110,3 +110,26 @@ export function estadoConCierreAutomatico(
     return estado;
   }
 }
+
+/** Las fotos automáticas de cierre son evidencia histórica, no instrucciones de ejecución.
+ * Mantiene todas las demás diferencias (incluidas fotos manuales) como cambios pendientes.
+ */
+export function mismoPlanPublicable(base: string | null, actual: string): boolean {
+  const comparable = (json: string | null): string | null => {
+    if (json === null) return null;
+    try {
+      const { fotosDelPlan, ...estado } = JSON.parse(json) as { version: number; fotosDelPlan?: unknown };
+      if (estado.version !== 1 || (fotosDelPlan !== undefined && !Array.isArray(fotosDelPlan))) return null;
+      const fotos = (fotosDelPlan ?? []) as unknown[];
+      const manuales = fotos.filter((foto) => {
+        const id = (foto as { id?: unknown } | null)?.id;
+        return typeof id !== 'string' || !id.startsWith('cierre-auto:');
+      });
+      return JSON.stringify({ ...estado, fotosDelPlan: manuales });
+    } catch {
+      return null;
+    }
+  };
+  const guardado = comparable(base);
+  return guardado !== null && guardado === comparable(actual);
+}

@@ -9,6 +9,8 @@ export function familiaDeMovimiento(
 ): FamiliaDeMovimiento | null {
   if (movimiento.movementSubtype === 'transfer') return 'transferencias';
   if (movimiento.movementSubtype === 'advance') return 'avances';
+  if (movimiento.movementSubtype === 'balanceTransfer') return 'creditos';
+  if (movimiento.loanRole === 'repayment') return 'prestamos';
   if (movimiento.kind === 'payment') return 'pagos';
   if (movimiento.loanRole) return 'prestamos';
   if (tipoDeCuenta === 'credit') return 'creditos';

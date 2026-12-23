@@ -41,7 +41,9 @@ import { RolesFachada } from './roles.fachada';
           </p>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span hlmBadge variant="outline">{{
-              f.i18n.t('admin.roles.actionsCount', { count: rol.permissions.length })
+              f.i18n.t(rol.permissions.length === 1 ? 'admin.roles.actionCount' : 'admin.roles.actionsCount', {
+                count: rol.permissions.length,
+              })
             }}</span>
             @if (f.puedeEditar() && rol.editable !== false) {
               <button hlmBtn size="sm" variant="outline" type="button" (click)="f.editing.set(rol)">

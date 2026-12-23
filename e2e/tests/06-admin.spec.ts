@@ -1,6 +1,6 @@
 import { identificadorDeCorrida } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
-import { dialogo, elegirPendientes, ir } from '../support/ui';
+import { dialogo, elegir, elegirPendientes, ir } from '../support/ui';
 
 const corrida = identificadorDeCorrida;
 
@@ -52,20 +52,35 @@ test.describe('Administración', () => {
     await expect.poll(() => vigilancia.exitosasDesde(marca, /POST .*organizations/).length).toBeGreaterThan(0);
   });
 
-  test('roles: crear un rol', async ({ page, vigilancia }) => {
-    await ir(page, 'admin?tab=roles');
-    await page
-      .getByRole('button', { name: /Crear rol/i })
-      .first()
-      .click();
-    const formulario = dialogo(page);
-    await formulario.getByLabel('Nombre').first().fill(`E2E Rol lector ${corrida}`);
-    const marca = vigilancia.marca();
-    await formulario
-      .locator('button[type=submit], button:has-text("Crear"), button:has-text("Guardar")')
-      .last()
-      .click();
-    await expect(formulario).toBeHidden();
-    await expect.poll(() => vigilancia.exitosasDesde(marca, /POST .*roles/).length).toBeGreaterThan(0);
-  });
+  for (const conPermiso of [true, false]) {
+    test(`roles: crear un rol ${conPermiso ? 'lector' : 'sin permisos deliberadamente'}`, async ({
+      page,
+      vigilancia,
+    }) => {
+      await ir(page, 'admin?tab=roles');
+      const crear = page.getByRole('button', { name: /Crear rol/i }).first();
+      await expect(crear).toBeEnabled();
+      await crear.click();
+      const formulario = dialogo(page);
+      await formulario
+        .getByLabel('Nombre')
+        .first()
+        .fill(`E2E Rol ${conPermiso ? 'lector' : 'vacío'} ${corrida}`);
+      await elegir(formulario, 'Organización del rol', `E2E Familia ${corrida}`);
+      const aviso = formulario.getByText('Este rol no concede permisos.', { exact: false });
+      await expect(aviso).toBeVisible();
+      if (conPermiso) {
+        const modulo = formulario.locator('[data-modulo-permisos="dashboard"]');
+        await modulo.locator('[data-slot=plegar-permisos]').click();
+        await modulo.locator('[data-permiso="dashboard.ver"]').click();
+        await expect(aviso).toBeHidden();
+      }
+      const guardar = formulario.getByRole('button', { name: 'Guardar rol' });
+      await expect(guardar).toBeEnabled();
+      const marca = vigilancia.marca();
+      await guardar.click();
+      await expect(formulario).toBeHidden();
+      await expect.poll(() => vigilancia.exitosasDesde(marca, /POST .*roles/).length).toBeGreaterThan(0);
+    });
+  }
 });

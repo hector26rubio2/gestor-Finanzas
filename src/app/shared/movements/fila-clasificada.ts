@@ -32,12 +32,13 @@ export class FilaClasificadaComponent {
   readonly subtitulo = input('');
   readonly importe = input.required<string>();
   readonly tipo = input<TipoDeImporte>('neutro');
+  readonly signoExplicito = input<string | undefined>(undefined);
   readonly icono = input<string | null>(null);
   readonly color = input<string | null>(null);
   readonly compacta = input(false);
 
   protected readonly claseDescripcion = computed(() => (this.compacta() ? 'truncate' : 'line-clamp-2 break-words'));
-  protected readonly signo = computed(() => signoDeTono(this.tipo()));
-  protected readonly signoAccesible = computed(() => SIGNO_ACCESIBLE[this.tipo()]);
+  protected readonly signo = computed(() => this.signoExplicito() ?? signoDeTono(this.tipo()));
+  protected readonly signoAccesible = computed(() => this.signoExplicito() ?? SIGNO_ACCESIBLE[this.tipo()]);
   protected readonly colorDelImporte = computed(() => colorDeImporte(this.tipo()));
 }

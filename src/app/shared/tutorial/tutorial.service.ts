@@ -1,7 +1,9 @@
-import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { Injectable, InjectionToken, Injector, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { I18nService } from '@core/i18n';
 import { AppStore, CAPABILITIES, FEATURES } from '@core/state/store';
+import { MovementCommands } from '@core/state/movement-commands';
+import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import type { Guia } from './catalogo-de-guias';
 import type { SesionDeGuia } from './motor-de-guias';
 
@@ -75,7 +77,9 @@ function leerCompletadas(usuario: string | undefined): ReadonlySet<string> {
 @Injectable({ providedIn: 'root' })
 export class TutorialService {
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
   private readonly store = inject(AppStore);
+  private readonly movimientos = inject(MovementCommands);
   private readonly caps = inject(CAPABILITIES);
   private readonly features = inject(FEATURES);
   private readonly i18n = inject(I18nService);
@@ -173,7 +177,16 @@ export class TutorialService {
       ]);
       const sesion = crearSesionDeGuia(
         guia,
-        crearEntornoReal(this.router, this.store, () => this.seccionActual()),
+        crearEntornoReal(
+          this.router,
+          this.store,
+          () => this.seccionActual(),
+          (m) => this.movimientos.puedeCompartir(m),
+          async (): Promise<boolean> => {
+            await this.injector.get(RemoteBootstrap).asegurar('investments');
+            return this.sesion === sesion && this.seccionActual() === 'portfolio';
+          },
+        ),
       );
       this.sesion = sesion;
       const recorrido = await this.crear(

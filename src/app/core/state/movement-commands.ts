@@ -10,6 +10,7 @@ import { AppStore, CAPABILITIES, type RegistroDesdePlan } from './store';
 import type { IntencionDeMovimiento } from './operacion/intencion';
 import {
   CLAVE_DE_ERROR,
+  type CodigoDeError,
   type EntornoDeOperacion,
   type OpcionesDeMapeo,
   type SolicitudDeOperacion,
@@ -21,6 +22,7 @@ import { puedeReversar, solicitudDeReverso } from './operacion/reverso';
 import { LOAN_PRODUCT, ObligationsApi, type LoanProductKey } from '@core/api/obligations.api';
 import type { ApiMovement, CreateMovementBody } from '@core/api/ledger.api';
 import type { ApiSharedPurchase } from '@core/api/purchases.api';
+import { MovementKind } from '@core/utils/movement-kinds';
 
 const CATEGORIA_DE_OPERACION = 'Transferencias';
 const CODIGO_FECHA_FUTURA = 'movement.date_in_future';
@@ -40,9 +42,11 @@ export class MovementCommands {
   private readonly capabilities = inject(CAPABILITIES);
   private claveRecordada: { readonly huella: string; readonly clave: string } | null = null;
 
-  validar(intencion: IntencionDeMovimiento): string | null {
+  validar(intencion: IntencionDeMovimiento, identificarError?: (codigo: CodigoDeError) => void): string | null {
     const resultado = operar(intencion, this.entorno());
-    return resultado.ok ? null : this.i18n.t(CLAVE_DE_ERROR[resultado.error.codigo]);
+    if (resultado.ok) return null;
+    identificarError?.(resultado.error.codigo);
+    return this.i18n.t(CLAVE_DE_ERROR[resultado.error.codigo]);
   }
 
   async asentar(intencion: IntencionDeMovimiento, plan?: RegistroDesdePlan): Promise<void> {
@@ -97,22 +101,72 @@ export class MovementCommands {
   }
 
   async reversar(movimiento: Movement): Promise<void> {
-    const tipoDeCuenta = this.store.account(movimiento.accountId)?.type;
-    if (!puedeReversar(movimiento, tipoDeCuenta, (permiso) => this.capabilities.allows(permiso)))
+    const actual = this.store.movimiento(movimiento.id) ?? movimiento;
+    const tipoDeCuenta = this.store.account(actual.accountId)?.type;
+    if (!puedeReversar(actual, tipoDeCuenta, (permiso) => this.capabilities.allows(permiso)))
       throw new Error(this.i18n.t(CLAVE_DE_ERROR.sin_permiso));
     await firstValueFrom(this.client().reverseMovement(movimiento.id, solicitudDeReverso(movimiento)));
+    const esOperacion =
+      actual.tipoApi !== undefined
+        ? [
+            MovementKind.transferIn,
+            MovementKind.transferOut,
+            MovementKind.cardPayment,
+            MovementKind.cardCashAdvance,
+            MovementKind.cardBalanceTransfer,
+          ].some((tipo) => actual.tipoApi === tipo) ||
+          (actual.tipoApi === MovementKind.loanRepayment && actual.sinFlujo === true && !!actual.operacionId)
+        : actual.movementSubtype === 'transfer' ||
+          actual.movementSubtype === 'advance' ||
+          actual.movementSubtype === 'balanceTransfer' ||
+          actual.kind === 'payment';
+    const esReversado = (m: Movement) =>
+      m.id === actual.id || (!!actual.operacionId && esOperacion && m.operacionId === actual.operacionId);
+    const marcar = (m: Movement) => (esReversado(m) ? { ...m, anulado: true } : m);
+    this.store.recordarMovimientos(this.store.movimientosConocidos().filter(esReversado).map(marcar));
+    this.store.data.update((data) => ({ ...data, movements: data.movements.map(marcar) }));
     this.store.invalidarListadoDeMovimientos();
   }
 
-  async compartir(movimiento: Movement): Promise<void> {
+  private terceroDeCompra(movimiento: Movement): string | undefined {
+    if (movimiento.personaId) return movimiento.personaId;
+    const coincidencias = this.store.data().people.filter((persona) => persona.name === movimiento.person);
+    return coincidencias.length === 1 ? coincidencias[0].id : undefined;
+  }
+
+  puedeCompartir(movimiento: Movement): boolean {
+    const esCompra =
+      movimiento.tipoApi === MovementKind.cardPurchase ||
+      (movimiento.tipoApi === undefined &&
+        movimiento.kind === 'expense' &&
+        !movimiento.movementSubtype &&
+        !movimiento.obligationId &&
+        this.store.account(movimiento.accountId)?.type === 'credit');
+    return (
+      this.capabilities.allows(P.personas.compras.crear) &&
+      esCompra &&
+      movimiento.status === 'confirmed' &&
+      !movimiento.anulado &&
+      movimiento.amount < 0 &&
+      !!this.terceroDeCompra(movimiento)
+    );
+  }
+
+  async compartir(movimiento: Movement): Promise<'registrada' | 'yaRegistrada'> {
     if (!this.capabilities.allows(P.personas.compras.crear)) throw new Error(this.i18n.t(CLAVE_DE_ERROR.sin_permiso));
-    const tercero = this.store.data().people.find((persona) => persona.name === movimiento.person);
-    if (!tercero) throw new Error(this.i18n.t(CLAVE_DE_ERROR.contraparte_requerida));
+    const terceroId = this.terceroDeCompra(movimiento);
+    if (!this.puedeCompartir(movimiento) || !terceroId)
+      throw new Error(this.i18n.t('workspace.messages.sharedPurchaseInvalid'));
+    if (this.capabilities.allows(P.personas.compras.listar)) {
+      const compras = await firstValueFrom(this.client().sharedPurchases());
+      if (compras.some((compra) => compra.purchaseMovement === movimiento.id)) return 'yaRegistrada';
+    }
     await firstValueFrom(
       this.client().createSharedPurchase(
-        repartoCompleto(movimiento.id, { terceroId: tercero.id, descripcion: movimiento.description }),
+        repartoCompleto(movimiento.id, { terceroId, descripcion: movimiento.description }),
       ),
     );
+    return 'registrada';
   }
 
   private client(): FinanceApiClient {
@@ -261,9 +315,11 @@ export class MovementCommands {
         this.agregar(prestamo.movements.map((pata) => this.aMovimiento(pata, solicitud.presentacion)));
         return;
       }
-      case 'tarjetaPrestada':
-        await firstValueFrom(client.createLoan(solicitud.cuerpo));
+      case 'tarjetaPrestada': {
+        const prestamo = await firstValueFrom(client.createLoan(solicitud.cuerpo));
+        this.agregar(prestamo.movements.map((pata) => this.aMovimiento(pata, {})));
         return;
+      }
     }
   }
 }

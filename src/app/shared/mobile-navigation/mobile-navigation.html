@@ -6,23 +6,23 @@
   @for (item of accesos(); track item.path) {
   <a
     [routerLink]="'/' + item.path"
-    routerLinkActive="text-primary font-bold activo"
+    routerLinkActive="activo"
     ariaCurrentWhenActive="page"
-    class="group relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium text-muted-foreground no-underline transition-colors"
+    class="group relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium text-muted-foreground no-underline transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current [&.activo]:font-semibold [&.activo]:text-card-foreground"
     [attr.aria-label]="i18n.t('nav.' + item.path)"
   >
     <span class="grid h-7 w-14 place-items-center rounded-full transition-colors group-[.activo]:bg-accent">
       <fin-icon [name]="item.icon" class="[--icon-size:22px]" />
     </span>
-    <span class="w-full truncate text-center leading-tight">{{ etiqueta(item.path) }}</span>
+    <span class="w-full truncate text-center leading-tight group-[.activo]:underline group-[.activo]:underline-offset-2"
+      >{{ etiqueta(item.path) }}</span
+    >
   </a>
   }
   <button
     type="button"
-    class="group relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium text-muted-foreground transition-colors"
+    class="group relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium text-muted-foreground transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current [&.activo]:font-semibold [&.activo]:text-card-foreground"
     [class.activo]="masAbierto() || masActivo()"
-    [class.text-primary]="masAbierto() || masActivo()"
-    [class.font-bold]="masAbierto() || masActivo()"
     aria-haspopup="dialog"
     [attr.aria-expanded]="masAbierto()"
     [attr.aria-label]="i18n.t('shell.more')"
@@ -31,7 +31,9 @@
     <span class="grid h-7 w-14 place-items-center rounded-full transition-colors group-[.activo]:bg-accent">
       <fin-icon name="more" class="[--icon-size:22px]" />
     </span>
-    <span class="w-full truncate text-center leading-tight">{{ i18n.t('shell.more') }}</span>
+    <span class="w-full truncate text-center leading-tight group-[.activo]:underline group-[.activo]:underline-offset-2"
+      >{{ i18n.t('shell.more') }}</span
+    >
   </button>
 </nav>
 <hlm-sheet side="bottom" [state]="masAbierto() ? 'open' : 'closed'" (stateChanged)="alCambiarEstado($event)">
@@ -58,15 +60,19 @@
         <li>
           <a
             [routerLink]="'/' + item.path"
-            routerLinkActive="bg-accent text-primary font-bold"
+            routerLinkActive="activo"
             ariaCurrentWhenActive="page"
-            class="flex min-h-[5.5rem] flex-col items-center justify-center gap-1.5 rounded-lg px-1 py-2 text-center text-xs font-medium text-foreground no-underline"
+            class="group flex min-h-[5.5rem] flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-transparent px-1 py-2 text-center text-xs font-medium text-popover-foreground no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current aria-[current=page]:border-current! aria-[current=page]:bg-popover aria-[current=page]:font-semibold"
             (click)="cerrarMas()"
           >
-            <span class="grid size-12 place-items-center rounded-xl bg-accent text-primary"
+            <span
+              class="grid size-12 place-items-center rounded-xl bg-accent text-primary group-[.activo]:text-popover-foreground"
               ><fin-icon [name]="item.icon" class="[--icon-size:22px]"
             /></span>
-            <span class="line-clamp-2 w-full leading-tight">{{ i18n.t('nav.' + item.path) }}</span>
+            <span
+              class="line-clamp-2 w-full leading-tight group-aria-[current=page]:underline group-aria-[current=page]:underline-offset-2"
+              >{{ i18n.t('nav.' + item.path) }}</span
+            >
           </a>
         </li>
         }

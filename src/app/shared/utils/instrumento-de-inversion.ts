@@ -20,3 +20,15 @@ export function presentacionDeInstrumento(instrumento: string): PresentacionDeIn
   const normalizado = sinTildes(instrumento);
   return FAMILIAS.find((familia) => familia.patron.test(normalizado))?.presentacion ?? OTRO;
 }
+
+export function etiquetaDeInstrumento(instrumento: string, t: (clave: string) => string, agrupado = false): string {
+  const normalizado = sinTildes(instrumento.trim());
+  if (normalizado === 'cdt') return t('form.management.instrument.cdt');
+  if (['fondo', 'fund'].includes(normalizado))
+    return t(agrupado ? 'portfolio.instrumentGroup.fund' : 'form.management.instrument.fund');
+  if (['accion', 'acciones', 'stock', 'stocks'].includes(normalizado))
+    return t(agrupado ? 'portfolio.instrumentGroup.stock' : 'form.management.instrument.stock');
+  if (['criptoactivo', 'crypto', 'cryptocurrency'].includes(normalizado))
+    return t(agrupado ? 'portfolio.instrumentGroup.crypto' : 'form.management.instrument.crypto');
+  return instrumento;
+}

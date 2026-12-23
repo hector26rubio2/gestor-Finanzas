@@ -79,6 +79,9 @@ test('Cuentas Ultrawide registra extracto y vincula parte del abono existente si
   const puntualidad = page.locator('[data-slot="explorador-puntualidad"]');
   await puntualidad.getByRole('button', { name: 'Matriz de puntualidad y registro', exact: true }).click();
   await puntualidad.getByRole('button', { name: 'Extractos de tarjeta', exact: true }).click();
+  const selectorTarjeta = puntualidad.getByRole('combobox', { name: /Seleccionar opción/ });
+  await selectorTarjeta.click();
+  await page.getByRole('option', { name: nombre!, exact: true }).click();
   const matriz = puntualidad.locator('[data-slot="puntualidad-matriz"]');
   const tarjeta = matriz.getByRole('row', { name: new RegExp(nombre!) });
   await expect(tarjeta.getByRole('button', { name: /A tiempo.*1/ })).toBeVisible();

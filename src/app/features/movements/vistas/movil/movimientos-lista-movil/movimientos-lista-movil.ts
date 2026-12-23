@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { Movement } from '@core/state';
+import { P } from '@core/modelo';
 import { ChipEstadoComponent } from '@ui/chips';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { SkeletonComponent } from '@ui/skeleton';
@@ -11,6 +12,8 @@ import {
   netoDelDia,
   subtituloDeMovimiento,
   signoDeNeto,
+  estadoDeMovimiento,
+  signoVisibleDeMovimiento,
   tipoDeMovimiento,
 } from '@shared/movements';
 import { MovementsFachada } from '../../../movements.fachada';
@@ -56,7 +59,14 @@ import { MovementsFachada } from '../../../movements.fachada';
           }
         </div>
       } @else {
-        <div class="relative overflow-hidden rounded-card bg-card shadow-card">
+        <div
+          class="relative overflow-hidden rounded-card bg-card shadow-card"
+          [class]="
+            f.can(P.movimientos.crear)
+              ? 'max-[359.98px]:[&_ul]:pr-16 max-[359.98px]:[&_h3>button]:pr-16 max-[359.98px]:[&_fin-fila-clasificada]:gap-2'
+              : ''
+          "
+        >
           @if (f.cargando()) {
             <div
               class="pointer-events-none absolute inset-x-0 top-0 z-[2] h-0.5 animate-pulse bg-primary"
@@ -104,14 +114,15 @@ import { MovementsFachada } from '../../../movements.fachada';
                         [descripcion]="movimiento.description"
                         [subtitulo]="subtituloDe(movimiento)"
                         [importe]="f.importeDe(movimiento)"
+                        [signoExplicito]="signoDe(movimiento)"
                         [tipo]="tipo"
                         [icono]="f.categoriaConocida(movimiento.category) ? f.iconoDe(movimiento.category) : null"
                         [color]="f.colorDe(movimiento.category)"
                       >
-                        @if (movimiento.status === 'pending') {
+                        @if (movimiento.status === 'pending' || movimiento.anulado) {
                           <span class="mt-1">
-                            <fin-chip-estado tono="aviso">{{
-                              f.i18n.t('movements.column.status.pending')
+                            <fin-chip-estado [tono]="movimiento.anulado ? 'neutro' : 'aviso'">{{
+                              f.i18n.t('movements.column.status.' + estadoDe(movimiento))
                             }}</fin-chip-estado>
                           </span>
                         }
@@ -159,6 +170,7 @@ export class MovimientosListaMovilComponent {
   }
 
   protected readonly f = inject(MovementsFachada);
+  protected readonly P = P;
 
   protected readonly hayFiltrosActivos = computed(
     () => this.f.hayFiltrosLocales() || this.f.cuentaFiltrada() !== 'all',
@@ -173,6 +185,8 @@ export class MovimientosListaMovilComponent {
     return netoDelDia(movimientos);
   }
   protected readonly signoDeNeto = signoDeNeto;
+  protected readonly estadoDe = estadoDeMovimiento;
+  protected readonly signoDe = signoVisibleDeMovimiento;
   protected abs(valor: number): number {
     return Math.abs(valor);
   }

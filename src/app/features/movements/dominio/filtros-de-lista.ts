@@ -1,4 +1,4 @@
-import { Movement, esGasto, esIngreso } from '@core/state';
+import { Movement, esGasto, esIngreso, montoDeGasto } from '@core/state';
 
 export type TipoFiltrado = 'todos' | 'ingreso' | 'gasto';
 
@@ -42,10 +42,11 @@ export function principalesCategoriasDeGasto(movimientos: readonly Movement[], l
   const totales = new Map<string, number>();
   for (const movimiento of movimientos) {
     if (!esGasto(movimiento)) continue;
-    totales.set(movimiento.category, (totales.get(movimiento.category) ?? 0) + Math.abs(movimiento.amount));
+    totales.set(movimiento.category, (totales.get(movimiento.category) ?? 0) + montoDeGasto(movimiento));
   }
-  const suma = [...totales.values()].reduce((acumulado, valor) => acumulado + valor, 0);
-  return [...totales.entries()]
+  const categoriasConGasto = [...totales.entries()].filter(([, valor]) => valor > 0);
+  const suma = categoriasConGasto.reduce((acumulado, [, valor]) => acumulado + valor, 0);
+  return categoriasConGasto
     .sort((a, b) => b[1] - a[1])
     .slice(0, limite)
     .map(([category, amount]) => ({ category, amount, percent: suma ? Math.round((amount / suma) * 100) : 0 }));

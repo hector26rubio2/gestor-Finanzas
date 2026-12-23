@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs';
-import { nombresDeMedidas } from '../support/datos-de-medidas';
 import {
   apiUrl,
   archivoSemilla,
@@ -254,14 +253,19 @@ test.describe('Tablero: periodo, filtros y cifras', () => {
     await expect.poll(() => numeroDeKpi(page, 'Gastos')).toBe(total.gastos);
     await expect.poll(() => numeroDeKpi(page, 'Movimientos')).toBe(todos.length);
 
-    // El recorrido de medidas crea otra cuenta de tipo 3 en la misma base.
-    const principal = todos.filter((m) => m.linkNames.account?.name === nombres.ahorros);
-    const vivienda = todos.filter((m) => m.linkNames.account?.name === nombresDeMedidas.cuentaLarga);
-    expect(principal.length).toBeGreaterThan(0);
-    const cuentasDeAhorro = [...principal, ...vivienda];
+    // La suite completa puede haber creado más cuentas de ahorro. Se contrasta el
+    // tipo contra el catálogo real, no solo dos nombres de fixtures anteriores.
+    const api = await iniciarApi();
+    const cuentas = await api.exigir<{ id: string; name: string; kind: number; isActive: boolean }[]>(
+      'GET',
+      '/api/v1/accounts',
+    );
+    const ahorros = new Set(cuentas.filter((c) => c.kind === 3 && c.isActive).map((c) => c.id));
+    expect(ahorros.size).toBeGreaterThan(0);
+    const cuentasDeAhorro = todos.filter((m) => m.links.account !== null && ahorros.has(m.links.account));
+    expect(cuentasDeAhorro.length).toBeGreaterThan(0);
     await aplicarFiltro(page, 'tipo', /Cuentas? de ahorro|Ahorro/i);
     const porTipo = totalesDe(cuentasDeAhorro);
-    expect(porTipo.gastos).toBe(totalesDe(principal).gastos + totalesDe(vivienda).gastos);
     await expect.poll(() => numeroDeKpi(page, 'Gastos')).toBe(porTipo.gastos);
     await expect.poll(() => numeroDeKpi(page, 'Ingresos')).toBe(porTipo.ingresos);
     await expect(page).toHaveURL(/tipo=savings/);
@@ -1556,6 +1560,23 @@ test.describe('Tablero: Resumen y Explorar', () => {
       description: `E2E resumen préstamo ${corrida}`,
       idempotencyKey: `e2e-das21-${corrida}`,
     });
+    // El panel de tarjetas por pagar necesita deuda real; el seed básico queda a favor.
+    await api.exigir('POST', '/api/v1/movements', {
+      date: hoy(),
+      kind: 20,
+      effect: 2,
+      flow: 2,
+      amount: { amount: '1000000', currency: 'COP' },
+      links: { card: semilla().tarjeta, category: semilla().catalogos.mercado },
+      description: `E2E resumen compra tarjeta ${corrida}`,
+      installments: 1,
+      idempotencyKey: `e2e-das21-tarjeta-${corrida}`,
+    });
+    const estadoTarjeta = await api.exigir<{ debt: { amount: string } }>(
+      'GET',
+      `/api/v1/cards/${semilla().tarjeta}/status`,
+    );
+    expect(Number(estadoTarjeta.debt.amount)).toBeGreaterThan(0);
     const recurrente = `E2E resumen recurrente ${corrida}`;
     const comprobarAgenda = async () => {
       const agenda = page.locator('[data-visual=agenda]');
@@ -1626,8 +1647,26 @@ test.describe('Tablero: Resumen y Explorar', () => {
         await page.getByRole('button', { name: 'Más del periodo' }).click();
         await expect(page.locator('[data-slot=hoja-mas]')).toBeVisible();
       }
+      const dotPorVisual: Partial<Record<string, string>> = {
+        tarjetas: 'Ir a Tarjetas por pagar',
+        deudores: 'Ir a Quién me debe',
+        agenda: 'Ir a Hoy y próximos días',
+      };
       for (const visual of ['tarjetas', 'presupuestos', 'deudores', 'agenda']) {
-        await expect(page.locator(`[data-visual="${visual}"]`)).toBeVisible();
+        // Tableta muestra una sola diapositiva lateral; usa sus controles accesibles.
+        if (ancho === 820 && dotPorVisual[visual]) {
+          const punto = page.locator('[data-slot=carrusel-lateral-tableta]').getByRole('button', {
+            name: dotPorVisual[visual],
+            exact: true,
+          });
+          await expect(punto).toBeVisible();
+          await punto.click();
+          await expect(punto).toHaveAttribute('aria-current', 'true');
+        }
+        const panel = page.locator(`[data-visual="${visual}"]`);
+        await expect(panel).toBeVisible();
+        if (visual === 'tarjetas') await expect(panel).toContainText(nombres.tarjeta);
+        if (visual === 'deudores') await expect(panel).toContainText(nombres.persona);
       }
       const medida = await desbordeHorizontal(page);
       expect(medida.scroll, `desborde a ${ancho}`).toBeLessThanOrEqual(medida.vista);

@@ -21,7 +21,7 @@ export interface Plan {
   truncado: boolean;
   totales: Record<string, number>;
   registros: { ref: string; etiqueta: string; estado: string; coleccion: string; permisoFaltante?: string }[];
-  errores: { ruta: string; mensaje: string }[];
+  errores: { ruta: string; code?: string; mensaje: string }[];
   grafo: {
     nodos: {
       ref: string;

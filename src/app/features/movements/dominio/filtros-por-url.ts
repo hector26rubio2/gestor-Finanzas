@@ -22,6 +22,8 @@ export function esCuentaValida(valor: string): boolean {
   return IDENTIFICADOR.test(valor);
 }
 
-export function periodoDeLaEscala(escala: EscalaDelTablero, inicio: string): string {
-  return escala === 'year' ? inicio.slice(0, 4) : inicio.slice(0, 7);
+export function periodoDeLaEscala(escala: EscalaDelTablero, { start, end }: { start: string; end: string }): string {
+  if (escala === 'year') return start.slice(0, 4);
+  if (escala === 'month') return start.slice(0, 7);
+  return `${start}..${end}`;
 }

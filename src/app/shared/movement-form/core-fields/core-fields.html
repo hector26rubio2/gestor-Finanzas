@@ -1,9 +1,9 @@
-@if (compacto()) {
+@if (compacto()) { @if (showAmount()) {
 <div
   class="order-first rounded-card bg-accent p-4 [&_label]:items-center [&_[role=alert]]:text-center"
   data-slot="monto-destacado"
 >
-  <fin-field data-tour="form-monto" campo="amount" [label]="i18n.t('form.field.amount')">
+  <fin-field data-tour="form-monto" campo="amount" [label]="etiquetaDelMonto()">
     <span class="flex min-w-0 items-baseline justify-center gap-2">
       <span class="text-sm font-medium text-muted-foreground" data-slot="moneda-del-monto">{{ monedaDelMonto() }}</span>
       <input
@@ -18,6 +18,7 @@
     </span>
   </fin-field>
 </div>
+}
 <div class="flex min-w-0 flex-col gap-2" data-tour="form-fecha" data-slot="fecha-y-hora">
   <span class="text-xs font-medium text-muted-foreground" id="fecha-movil-etiqueta"
     >{{ i18n.t('form.movement.field.date') }}</span
@@ -99,12 +100,13 @@
   </div>
   }
 </div>
+@if (showAmount()) {
 <div class="contents">
-  <fin-field data-tour="form-monto" campo="amount" [label]="i18n.t('form.field.amount')">
+  <fin-field data-tour="form-monto" campo="amount" [label]="etiquetaDelMonto()">
     <input hlmInput finMonto name="amount" [(ngModel)]="model['amount']" required />
   </fin-field>
 </div>
-@if (showAccount()) {
+} @if (showAccount()) {
 <fin-field data-tour="form-cuenta" campo="accountId" [label]="sourceAccountLabel()">
   <div class="flex items-center gap-2">
     <fin-select

@@ -6,6 +6,7 @@ import { cuotasCubiertasPorMovimiento } from '@features/people/dominio/deudas';
 import { anualDesdeMensual } from '@core/utils/tasas';
 import { SIN_DATO, hechosConDato } from '@shared/utils';
 import { trayectoDeInversion } from '@core/modelo/trayecto-de-inversion';
+import { estadoDeMovimiento } from '@shared/movements/movimiento-presentacion';
 
 export { hechosConDato };
 
@@ -68,11 +69,17 @@ export function hechosDeMovimiento(
     [t('workspace.inspector.facts.category'), m.category || t('movements.column.financing.none')],
     [
       t('workspace.inspector.facts.nature'),
-      m.amount < 0 ? t('movements.column.effect.debit') : t('movements.column.effect.credit'),
+      m.sinFlujo
+        ? t('movements.column.effect.neutral')
+        : m.amount < 0
+          ? t('movements.column.effect.debit')
+          : t('movements.column.effect.credit'),
     ],
     [
       t('workspace.inspector.facts.status'),
-      t(m.status === 'pending' ? 'movements.column.effect.pending' : 'workspace.inspector.facts.confirmed'),
+      t(
+        m.status === 'pending' ? 'movements.column.effect.pending' : `movements.column.status.${estadoDeMovimiento(m)}`,
+      ),
     ],
     [
       t('workspace.inspector.facts.responsibility'),
@@ -141,6 +148,7 @@ function claveDePrestamo(rol: Movement['loanRole']): string {
   if (rol === 'lent') return 'workspace.inspector.facts.loanGiven';
   if (rol === 'borrowed') return 'workspace.inspector.facts.loanReceived';
   if (rol === 'repayment') return 'workspace.inspector.facts.loanRepayment';
+  if (rol === 'charge') return 'workspace.inspector.facts.loanCharge';
   return 'workspace.inspector.facts.notApplicable';
 }
 

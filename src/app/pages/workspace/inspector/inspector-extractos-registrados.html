@@ -1,48 +1,61 @@
 @if (puedeVer()) {
 <details
-  class="mt-3 min-w-0 rounded-card border border-border bg-card"
+  class="min-w-0 bg-card"
+  [class]="editando() ? '' : 'mt-3 rounded-card border border-border'"
   data-slot="extractos-registrados"
   (toggle)="alternar($event)"
 >
   <summary
+    data-extractos-leyendo
+    [hidden]="editando()"
     class="cursor-pointer rounded-card px-3 py-2.5 text-sm font-semibold text-foreground focus-visible:outline-ring"
   >
     {{ t('title') }}
   </summary>
   @if (abierto()) {
-  <div class="grid gap-3 border-t border-border p-3">
-    <p class="text-xs text-muted-foreground">{{ t('scope') }}</p>
-    @if (mensaje(); as aviso) {
-    <p class="rounded-md bg-muted p-2 text-xs text-foreground" role="status">{{ t(aviso) }}</p>
+  <div class="@container grid min-w-0 gap-3 p-3" [class.border-t]="!editando()">
+    <p data-extractos-leyendo [hidden]="editando()" class="text-xs text-muted-foreground">{{ t('scope') }}</p>
+    @if (editando()) {
+    <p class="text-xs text-muted-foreground">
+      @if (tarjeta().lastFour) { •••• {{ tarjeta().lastFour }} · } {{ tarjeta().currency }}
+    </p>
+    } @if (mensaje(); as aviso) {
+    <p #estadoMensaje tabindex="-1" class="rounded-md bg-muted p-2 text-xs text-foreground" role="status">
+      {{ t(aviso) }}
+    </p>
     } @switch (lectura()?.estado) { @case ('cargando') {
     <p role="status" class="text-sm text-muted-foreground">{{ t('loading') }}</p>
     } @case ('error') {
     <p role="status" class="text-sm text-muted-foreground">{{ t('loadError') }}</p>
     <div><button hlmBtn variant="outline" size="sm" type="button" (click)="reintentar()">{{ t('retry') }}</button></div>
-    } @case ('listo') { @if (puedeRegistrar() && !capturando()) {
+    } @case ('listo') { @if (puedeRegistrar() && !editando()) {
     <div>
-      <button hlmBtn variant="outline" size="sm" type="button" (click)="iniciarCorte()">{{ t('record') }}</button>
+      <button hlmBtn variant="outline" size="sm" type="button" #abrirCorte (click)="iniciarCorte($event.currentTarget)">
+        {{ t('record') }}
+      </button>
     </div>
     } @if (capturando() && puedeRegistrar()) {
-    <form
-      class="grid gap-3 rounded-md border border-border bg-muted/30 p-3"
-      data-slot="formulario-corte-registrado"
-      (ngSubmit)="guardarCorte()"
-    >
+    <form class="grid min-w-0 gap-3" data-slot="formulario-corte-registrado" (ngSubmit)="guardarCorte()">
       <fieldset class="grid min-w-0 gap-3" [disabled]="guardando()">
         <legend class="mb-2 text-sm font-semibold">{{ t('record') }}</legend>
-        <div class="grid gap-2 min-[600px]:grid-cols-2">
+        <div class="grid min-w-0 gap-2 @min-[27rem]:grid-cols-2">
           <label class="grid gap-1 text-xs text-foreground">
             {{ t('periodStart') }}
             <input
               hlmInput
               type="date"
               name="inicio"
+              [attr.aria-invalid]="errorCorte('inicio') ? 'true' : null"
+              [attr.aria-describedby]="errorCorte('inicio') ? 'error-extracto-inicio' : null"
+              #inicioCorte
               required
               [ngModel]="borrador().inicio"
               (ngModelChange)="campoCorte('inicio', $event)"
               [attr.max]="borrador().corte || hoy()"
             />
+            @if (errorCorte('inicio'); as error) {
+            <span id="error-extracto-inicio" class="text-xs text-destructive">{{ t('fieldError.' + error) }}</span>
+            }
           </label>
           <label class="grid gap-1 text-xs text-foreground">
             {{ t('cutoff') }}
@@ -50,11 +63,16 @@
               hlmInput
               type="date"
               name="corte"
+              [attr.aria-invalid]="errorCorte('corte') ? 'true' : null"
+              [attr.aria-describedby]="errorCorte('corte') ? 'error-extracto-corte' : null"
               required
               [ngModel]="borrador().corte"
               (ngModelChange)="campoCorte('corte', $event)"
               [attr.max]="hoy()"
             />
+            @if (errorCorte('corte'); as error) {
+            <span id="error-extracto-corte" class="text-xs text-destructive">{{ t('fieldError.' + error) }}</span>
+            }
           </label>
           <label class="grid gap-1 text-xs text-foreground">
             {{ t('dueDate') }}
@@ -62,11 +80,16 @@
               hlmInput
               type="date"
               name="vencimiento"
+              [attr.aria-invalid]="errorCorte('vencimiento') ? 'true' : null"
+              [attr.aria-describedby]="errorCorte('vencimiento') ? 'error-extracto-vencimiento' : null"
               required
               [ngModel]="borrador().vencimiento"
               (ngModelChange)="campoCorte('vencimiento', $event)"
               [attr.min]="borrador().corte"
             />
+            @if (errorCorte('vencimiento'); as error) {
+            <span id="error-extracto-vencimiento" class="text-xs text-destructive">{{ t('fieldError.' + error) }}</span>
+            }
           </label>
           <div class="grid gap-1 text-xs text-foreground">
             <span>{{ t('currency') }}</span>
@@ -85,10 +108,15 @@
               type="text"
               inputmode="decimal"
               name="saldo"
+              [attr.aria-invalid]="errorCorte('saldo') ? 'true' : null"
+              [attr.aria-describedby]="errorCorte('saldo') ? 'error-extracto-saldo' : null"
               required
               [ngModel]="borrador().saldo"
               (ngModelChange)="campoCorte('saldo', $event)"
             />
+            @if (errorCorte('saldo'); as error) {
+            <span id="error-extracto-saldo" class="text-xs text-destructive">{{ t('fieldError.' + error) }}</span>
+            }
           </label>
           <label class="grid gap-1 text-xs text-foreground">
             {{ t('billed') }}
@@ -97,10 +125,15 @@
               type="text"
               inputmode="decimal"
               name="facturado"
+              [attr.aria-invalid]="errorCorte('facturado') ? 'true' : null"
+              [attr.aria-describedby]="errorCorte('facturado') ? 'error-extracto-facturado' : null"
               required
               [ngModel]="borrador().facturado"
               (ngModelChange)="campoCorte('facturado', $event)"
             />
+            @if (errorCorte('facturado'); as error) {
+            <span id="error-extracto-facturado" class="text-xs text-destructive">{{ t('fieldError.' + error) }}</span>
+            }
           </label>
           <label class="grid gap-1 text-xs text-foreground">
             {{ t('minimum') }}
@@ -109,23 +142,37 @@
               type="text"
               inputmode="decimal"
               name="minimo"
+              [attr.aria-invalid]="errorCorte('minimo') ? 'true' : null"
+              [attr.aria-describedby]="errorCorte('minimo') ? 'error-extracto-minimo' : null"
               required
               [ngModel]="borrador().minimo"
               (ngModelChange)="campoCorte('minimo', $event)"
             />
+            @if (errorCorte('minimo'); as error) {
+            <span id="error-extracto-minimo" class="text-xs text-destructive">{{ t('fieldError.' + error) }}</span>
+            }
           </label>
         </div>
         <p class="text-xs text-muted-foreground">{{ t('amountHint') }}</p>
-        <div class="flex flex-wrap gap-2">
-          <button hlmBtn size="sm" type="submit">{{ t('save') }}</button>
-          <button hlmBtn variant="ghost" size="sm" type="button" (click)="capturando.set(false)">
+        <div
+          class="sticky bottom-0 z-10 flex flex-wrap justify-end gap-2 border-t border-border bg-card py-3"
+          data-slot="acciones-edicion-extracto"
+        >
+          <button hlmBtn variant="outline" size="sm" type="button" class="min-h-11" (click)="cancelarCorte()">
             {{ t('cancel') }}
           </button>
+          <button hlmBtn size="sm" type="submit" class="min-h-11">{{ t('save') }}</button>
         </div>
       </fieldset>
     </form>
     } @for (corte of filas(); track corte.id) {
-    <article class="grid gap-2 rounded-md border border-border p-2.5" data-slot="corte-registrado">
+    <article
+      #filaCorte
+      class="grid min-w-0 gap-2"
+      data-slot="corte-registrado"
+      [class]="editando() ? '' : 'rounded-md border border-border p-2.5'"
+      [hidden]="editando() && objetivoId() !== corte.id"
+    >
       <header class="flex flex-wrap items-start justify-between gap-1.5 text-sm">
         <h3 class="font-semibold">
           {{ t('cutoff') }}: <time [attr.datetime]="corte.statementDate">{{ corte.statementDate }}</time>
@@ -134,7 +181,8 @@
           {{ t('dueDate') }}: <time [attr.datetime]="corte.dueDate">{{ corte.dueDate }}</time>
         </p>
       </header>
-      <dl class="grid grid-cols-2 gap-2 rounded-md bg-muted/45 p-2 text-xs min-[780px]:grid-cols-3">
+      @if (!editando()) {
+      <dl class="grid min-w-0 grid-cols-2 gap-2 rounded-md bg-muted/45 p-2 text-xs @min-[27rem]:grid-cols-3">
         <div>
           <dt class="text-muted-foreground">{{ t('closingBalance') }}</dt>
           <dd class="font-semibold tabular-nums">{{ dinero(corte.closingBalance) }}</dd>
@@ -188,20 +236,27 @@
         </li>
         }
       </ul>
-      } @if (puedeAplicar() && extractoPorCubrir(corte) && objetivoId() !== corte.id) {
+      } } @if (puedeAplicar() && !editando() && extractoPorCubrir(corte)) {
       <div>
-        <button hlmBtn variant="outline" size="sm" type="button" (click)="iniciarVinculo(corte)">
+        <button
+          hlmBtn
+          variant="outline"
+          size="sm"
+          type="button"
+          data-slot="abrir-vinculo-de-extracto"
+          (click)="iniciarVinculo(corte, $event.currentTarget)"
+        >
           {{ t('link') }}
         </button>
       </div>
       } @if (puedeAplicar() && objetivoId() === corte.id) {
       <form
-        class="grid gap-2 border-t border-border pt-2"
+        class="grid min-w-0 gap-2 border-t border-border pt-2"
         data-slot="formulario-vincular-abono"
         (ngSubmit)="guardarVinculo()"
       >
         <fieldset class="grid min-w-0 gap-2" [disabled]="guardando()">
-          <legend class="mb-2 text-sm font-semibold">{{ t('link') }}</legend>
+          <legend #tituloVinculo tabindex="-1" class="mb-2 text-sm font-semibold">{{ t('link') }}</legend>
           @switch (lecturaAbonos()?.estado) { @case ('cargando') {
           <p role="status" class="text-xs text-muted-foreground">{{ t('loadingPayments') }}</p>
           } @case ('error') {
@@ -226,7 +281,7 @@
           <p class="text-xs text-muted-foreground">
             {{ t('ledgerDate') }}: {{ seleccionado.date }} · {{ dinero(seleccionado.amount.original) }}
           </p>
-          <div class="grid gap-2 min-[600px]:grid-cols-2">
+          <div class="grid min-w-0 gap-2 @min-[27rem]:grid-cols-2">
             <label class="grid gap-1 text-xs text-foreground">
               {{ t('applyAmount') }} ({{ corte.billedAmount.currency }})
               <input
@@ -235,9 +290,14 @@
                 inputmode="decimal"
                 required
                 name="importe"
+                [attr.aria-invalid]="errorVinculo('importe') ? 'true' : null"
+                [attr.aria-describedby]="errorVinculo('importe') ? 'error-extracto-importe' : null"
                 [ngModel]="borradorAplicacion().importe"
                 (ngModelChange)="campoAbono('importe', $event)"
               />
+              @if (errorVinculo('importe'); as error) {
+              <span id="error-extracto-importe" class="text-xs text-destructive">{{ t('fieldError.' + error) }}</span>
+              }
             </label>
             <label class="grid gap-1 text-xs text-foreground">
               {{ t('effectiveDate') }}
@@ -246,30 +306,48 @@
                 type="date"
                 required
                 name="fecha"
+                [attr.aria-invalid]="errorVinculo('fecha') ? 'true' : null"
+                [attr.aria-describedby]="errorVinculo('fecha') ? 'error-extracto-fecha' : null"
                 [attr.min]="corte.statementDate"
                 [attr.max]="hoy()"
                 [ngModel]="borradorAplicacion().fecha"
                 (ngModelChange)="campoAbono('fecha', $event)"
               />
+              @if (errorVinculo('fecha'); as error) {
+              <span id="error-extracto-fecha" class="text-xs text-destructive">{{ t('fieldError.' + error) }}</span>
+              }
             </label>
           </div>
           <p class="text-xs text-muted-foreground">{{ t('linkHint') }}</p>
-          <div><button hlmBtn size="sm" type="submit">{{ t('confirmLink') }}</button></div>
+
           } } @else {
           <p class="text-xs text-muted-foreground">{{ t('noPayments') }}</p>
           } } }
-          <div>
-            <button hlmBtn variant="ghost" size="sm" type="button" (click)="objetivoId.set(null)">
+          <div
+            class="sticky bottom-0 z-10 flex flex-wrap justify-end gap-2 border-t border-border bg-card py-3"
+            data-slot="acciones-edicion-extracto"
+          >
+            <button
+              hlmBtn
+              variant="outline"
+              size="sm"
+              type="button"
+              class="min-h-11"
+              (click)="cancelarVinculo(filaCorte)"
+            >
               {{ t('cancel') }}
             </button>
+            @if (lecturaAbonos()?.estado === 'listo' && candidato()) {
+            <button hlmBtn size="sm" type="submit" class="min-h-11">{{ t('confirmLink') }}</button>
+            }
           </div>
         </fieldset>
       </form>
       }
     </article>
-    } @empty {
+    } @empty { @if (!editando()) {
     <p class="rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground">{{ t('empty') }}</p>
-    } } @default {
+    } } } @default {
     <p class="text-sm text-muted-foreground">{{ t('unavailable') }}</p>
     } }
   </div>

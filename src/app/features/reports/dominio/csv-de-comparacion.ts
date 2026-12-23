@@ -1,13 +1,10 @@
-import { toCsv } from '@core/utils/csv';
+import { toCsv, textoSeguroParaCsv } from '@core/utils/csv';
 import type { Rango } from '@shared/historia';
 import type { ComparacionDeReporte, VariacionDeReporte } from './comparacion-de-periodos';
 
 type Traduccion = (clave: string) => string;
 
-export function textoParaCsv(texto: string): string {
-  // No interpretar etiquetas registradas por la persona como fórmulas al abrir la hoja.
-  return /^\s*[=+\-@]|^[\t\r\n]/.test(texto) ? "'" + texto : texto;
-}
+export const textoParaCsv = textoSeguroParaCsv;
 
 export function csvDeComparacion(comparacion: ComparacionDeReporte, actual: Rango, t: Traduccion): readonly string[] {
   const encabezado = toCsv(

@@ -20,10 +20,11 @@ export class AdminErrorsStore {
   readonly total = signal(0);
   readonly size = signal(25);
   readonly status = signal('');
+  readonly grouped = signal(true);
   readonly cargando = signal(false);
 
   primeraPagina(): Promise<ApiPage<ApiClientError>> {
-    return firstValueFrom(this.api.adminErrors(1, this.size(), serverStatus(this.status())));
+    return firstValueFrom(this.pedir(1, this.status()));
   }
 
   aplicar(page: ApiPage<ApiClientError>): void {
@@ -47,12 +48,24 @@ export class AdminErrorsStore {
     this.cargando.set(true);
     try {
       this.status.set(status);
-      this.aplicar(await firstValueFrom(this.api.adminErrors(page, this.size(), serverStatus(status))));
+      this.aplicar(await firstValueFrom(this.pedir(page, status)));
     } catch {
       this.app.toast.set(this.i18n.t('admin.toast.loadFailed'));
     } finally {
       this.cargando.set(false);
     }
+  }
+
+  private pedir(page: number, status: string) {
+    return this.grouped()
+      ? this.api.adminErrors(page, this.size(), serverStatus(status))
+      : this.api.adminErrors(page, this.size(), serverStatus(status), undefined, false);
+  }
+
+  async fijarAgrupacion(grouped: boolean): Promise<void> {
+    if (this.grouped() === grouped || this.cargando()) return;
+    this.grouped.set(grouped);
+    await this.cargar(1);
   }
 
   async crearIssueDeGithub(error: ApiClientError): Promise<ApiBugReportResult> {
@@ -67,6 +80,10 @@ export class AdminErrorsStore {
 
   async actualizar(error: ApiClientError, status: ApiClientError['status']): Promise<void> {
     await firstValueFrom(this.api.updateAdminError(error.id, status));
-    this.items.update((xs) => xs.map((x) => (x.id === error.id ? { ...x, status } : x)));
+    if (this.grouped() && error.occurrences > 1) {
+      await this.cargar(1);
+    } else {
+      this.items.update((xs) => xs.map((x) => (x.id === error.id ? { ...x, status } : x)));
+    }
   }
 }

@@ -1,6 +1,10 @@
 import { expect, test } from '../support/fixtures';
 import { ir } from '../support/ui';
 
+// La página HTML sintética de comparación se suministra con page.route.
+// El service worker de la PWA puede navegarla al shell de la app antes del interceptor.
+test.use({ serviceWorkers: 'block' });
+
 const editables =
   'input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([disabled]):not([readonly]):visible,textarea:not([disabled]):not([readonly]):visible';
 test('audita todos los campos visibles de Nuevo movimiento en Tableta al 68%', async ({ page }, info) => {
@@ -25,11 +29,12 @@ test('audita todos los campos visibles de Nuevo movimiento en Tableta al 68%', a
     const formulario = app.locator('[data-slot=formulario-tableta]');
     for (const tipo of [/^Gasto$/i, /^Ingreso$/i]) {
       await app.locator('[data-tour=nuevo-movimiento]').click();
-      const pestaña = formulario.getByRole('tab', { name: tipo });
+      const pestaña = app.locator('[data-slot=pestanas-tipo-movimiento]').getByRole('tab', { name: tipo });
       await pestaña.click();
-      const auditar = async (variante: string) => {
+      await expect(pestaña).toHaveAttribute('aria-selected', 'true');
+      const auditar = async (variante: string, zona = formulario) => {
         await expect(formulario.locator('input[name=description]')).toBeVisible();
-        const campos = formulario.locator(editables);
+        const campos = zona.locator(editables);
         for (const campo of await campos.all()) {
           await campo.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
           const dato = await campo.evaluate((el) => {
@@ -45,6 +50,7 @@ test('audita todos los campos visibles de Nuevo movimiento en Tableta al 68%', a
               nombre: input.name,
               tipo: input.type,
               slot: contorno.getAttribute('data-slot'),
+              contornoPropio: contorno !== input,
               superior: hit(caja.left + caja.width / 2, caja.top + 2),
               izquierdo: hit(caja.left + 2, caja.top + caja.height / 2),
               interior: hit(interior.left + interior.width / 2, interior.top + interior.height / 2),
@@ -53,9 +59,11 @@ test('audita todos los campos visibles de Nuevo movimiento en Tableta al 68%', a
           const nativo = /^(date|time|datetime-local|month|week|range|color)$/.test(dato.tipo);
           if (!nativo) {
             const dentro = dato.interior.editor && /^(text|auto)$/.test(dato.interior.cursor);
-            const fuera = [dato.superior, dato.izquierdo].every(
-              (p) => !p.editor && /^(default|auto|pointer)$/.test(p.cursor),
-            );
+            // Un input nativo sin envolvente (como el buscador de iconos) no tiene
+            // un contorno exterior dentro de su rectángulo; se verifica editor/foco.
+            const fuera =
+              !dato.contornoPropio ||
+              [dato.superior, dato.izquierdo].every((p) => !p.editor && /^(default|auto|pointer)$/.test(p.cursor));
             if (!dentro || !fuera) errores.push({ orientacion, variante, ...dato });
             await campo.click();
             await expect(campo).toBeFocused();
@@ -72,9 +80,12 @@ test('audita todos los campos visibles de Nuevo movimiento en Tableta al 68%', a
         const nueva = formulario.locator('[data-tour=form-categoria-nueva]');
         if (await nueva.isVisible()) {
           await nueva.click();
-          await expect(formulario.locator('input[name=nuevaCategoria]')).toBeVisible();
-          await auditar('Alta de categoria');
-          await formulario.locator('input[name=nuevaCategoria]').press('Escape');
+          const alta = app.locator('[data-slot=alta-categoria-movimiento]');
+          const nombre = alta.locator('input[name=nuevaCategoria]');
+          await expect(nombre).toBeVisible();
+          await auditar('Alta de categoria', alta);
+          await nombre.press('Escape');
+          await expect(alta).toBeHidden();
         }
         const operacion = formulario.locator('[data-tour=form-operacion] [data-slot=select-trigger]');
         await operacion.click();

@@ -109,10 +109,7 @@ export function vincularPuntosDeLaGrafica(pedido: Pedido, opcion: ChartOption) {
   return { opcion: puntos.size ? ({ ...opcion, series } as ChartOption) : opcion, puntos };
 }
 
-/** CSV text originated in descriptions or names must never be a spreadsheet formula. */
-export function textoSeguroParaCsv(valor: string): string {
-  return /^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(valor) ? "'" + valor : valor;
-}
+export { textoSeguroParaCsv } from '@core/utils/csv';
 
 export function filtrarTextoDelExplorador(
   movimientos: readonly Movement[],

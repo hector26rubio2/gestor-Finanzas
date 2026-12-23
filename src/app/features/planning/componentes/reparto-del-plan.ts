@@ -4,6 +4,7 @@ import { claveDeConcepto, type CardBucket } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { ChartComponent, ChartThemeService, type ChartOption } from '@ui/chart';
 import {
   cierreDelMes,
@@ -31,6 +32,7 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
     FormsModule,
     HlmButton,
     HlmInput,
+    HlmTooltip,
     SeccionDelPlanComponent,
     UiSelectComponent,
   ],
@@ -71,7 +73,7 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
               [ngModel]="borrador().peso"
               (ngModelChange)="poner('peso', $event)"
               [attr.aria-label]="t('weight')"
-              [attr.title]="horizontalTableta() ? t('weight') : null"
+              [hlmTooltip]="horizontalTableta() ? t('weight') : ''"
           /></fin-field>
         }
         <button
@@ -150,11 +152,17 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
               min="0"
               [ngModel]="borrador().extra"
               (ngModelChange)="poner('extra', $event)"
+              [attr.aria-describedby]="faltanteEnOrigen() > 0 ? 'aviso-saldo-del-abono' : null"
           /></fin-field>
           <p class="self-end text-xs text-muted-foreground">
             {{ t('currentBalance') }}: {{ f.money(saldoEnOrigen()) }}
           </p>
         </div>
+        @if (faltanteEnOrigen() > 0) {
+          <p id="aviso-saldo-del-abono" class="mt-2 text-sm font-medium text-destructive" role="status">
+            {{ i18n.t('planning.hub.pool.oneOffOriginShortage', { amount: f.money(faltanteEnOrigen()) }) }}
+          </p>
+        }
         <p class="mt-1 text-xs text-muted-foreground">{{ t('oneOffHint') }}</p>
       </fin-seccion-del-plan>
       @if (bimoneda().length) {
@@ -418,6 +426,11 @@ export class RepartoDelPlanComponent {
   protected readonly saldoEnOrigen = computed(() => {
     const cuenta = this.cuentasDisponibles().find((c) => c.id === this.borrador().cuenta);
     return cuenta ? Math.max(0, this.f.saldoDeCuenta(cuenta)) : 0;
+  });
+  protected readonly faltanteEnOrigen = computed(() => {
+    const { cuenta, extra } = this.borrador();
+    if (!this.cuentasDisponibles().some((origen) => origen.id === cuenta) || !Number.isFinite(extra)) return 0;
+    return Math.max(0, extra - this.saldoEnOrigen());
   });
   protected readonly bolsa = computed(() => {
     const b = this.borrador();

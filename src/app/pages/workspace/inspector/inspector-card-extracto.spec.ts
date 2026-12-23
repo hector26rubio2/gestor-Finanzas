@@ -123,6 +123,41 @@ describe('extracto estimado de una tarjeta', () => {
     expect(inspector.saldoAFavor()).toBe(favor);
     expect(inspector.sinDistribuir()).toBe(22500);
   });
+  it('el abono concilia la deuda exacta después de un saldo a favor previo y aplica solo el neto', async () => {
+    const inspector = await montar([
+      compra('saldo-a-favor', 1_582_800, { kind: 21, effect: 0, flow: 1, date: '2026-11-01' }),
+      compra('compra', 4_746_600, { date: '2026-12-01' }),
+    ]);
+    const deuda = { amount: '3163800', currency: 'COP' };
+    inspector.estadoDeTarjeta.set({
+      debt: deuda,
+      availableCredit: deuda,
+      minimumPayment: deuda,
+      currentPeriod: { range: { start: todayIso(), end: todayIso() }, statementDate: todayIso(), dueDate: todayIso() },
+    });
+    inspector.cardPaymentAmount.set(3_163_800);
+    expect(inspector.deudaDesglosada()).toBe(3_163_800);
+    expect(inspector.descuadreDeAbono()).toBe(false);
+    expect(inspector.paymentAllocation().map((fila) => [fila.antes, fila.aplicado, fila.despues])).toEqual([
+      [3_163_800, 3_163_800, 0],
+    ]);
+  });
+
+  it('detecta una diferencia residual del libro y no permite confirmar una aplicación incorrecta', async () => {
+    const inspector = await montar([compra('compra', 4_746_600)]);
+    const deuda = { amount: '3163800', currency: 'COP' };
+    inspector.estadoDeTarjeta.set({
+      debt: deuda,
+      availableCredit: deuda,
+      minimumPayment: deuda,
+      currentPeriod: { range: { start: todayIso(), end: todayIso() }, statementDate: todayIso(), dueDate: todayIso() },
+    });
+    inspector.cardPaymentAmount.set(3_163_800);
+    expect(inspector.deudaDesglosada()).toBe(4_746_600);
+    expect(inspector.descuadreDeAbono()).toBe(true);
+    await inspector.confirmarAbono();
+  });
+
   it('el corte del día 15 excluye la compra del 16 y su interés', async () => {
     const inspector = await montar([
       compra('antes', 100000, { date: '2026-12-15' }),

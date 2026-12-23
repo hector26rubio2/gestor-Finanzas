@@ -62,20 +62,25 @@ export async function esperarEstado<T>(
   return resultado as T;
 }
 
-export async function contextoComo(browser: Browser, rol: Rol) {
+export async function contextoComo(browser: Browser, rol: Rol, serviceWorkers: 'allow' | 'block' = 'allow') {
   await renovarSesionCompartida(estadoDeRol(rol));
   const contexto = await browser.newContext({
     storageState: estadoDeRol(rol),
     baseURL: webUrl,
     locale: 'es-CO',
     timezoneId: 'America/Bogota',
+    serviceWorkers,
   });
   await prepararContexto(contexto);
   return contexto;
 }
 
-export async function paginaComo(browser: Browser, rol: Rol): Promise<{ page: Page; cerrar: () => Promise<void> }> {
-  const contexto = await contextoComo(browser, rol);
+export async function paginaComo(
+  browser: Browser,
+  rol: Rol,
+  serviceWorkers: 'allow' | 'block' = 'allow',
+): Promise<{ page: Page; cerrar: () => Promise<void> }> {
+  const contexto = await contextoComo(browser, rol, serviceWorkers);
   const page = await contexto.newPage();
   return { page, cerrar: () => contexto.close() };
 }

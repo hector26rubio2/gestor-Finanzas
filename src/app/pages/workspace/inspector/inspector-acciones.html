@@ -12,7 +12,7 @@
         : 'mt-[22px] flex flex-wrap gap-2'
   "
 >
-  @if (f.tipo() === 'movement') { @if (f.can(f.P.movimientos.editar)) {
+  @if (f.tipo() === 'movement') { @if (!f.selectedMovement()?.anulado && f.can(f.P.movimientos.editar)) {
   <button
     data-tour="detalle-editar"
     hlmBtn
@@ -22,16 +22,19 @@
   >
     <fin-icon name="edit" /> {{ f.i18n.t('workspace.actions.edit') }}
   </button>
-  } @if (f.selectedMovement()?.person && f.can(f.P.personas.compras.crear)) {
+  } @if (f.canShareSelected()) {
   <button
     data-tour="detalle-compartir"
     hlmBtn
     variant="outline"
     class="min-h-11 flex-1 basis-[9rem]"
+    [disabled]="f.repartoEnCurso() !== null"
     (click)="f.shareSelected()"
   >
     {{ f.i18n.t('workspace.actions.registerSharedPurchase') }}
   </button>
+  } @if (f.avisoDeReparto(); as aviso) {
+  <p class="w-full text-sm" [attr.role]="aviso.error ? 'alert' : 'status'">{{ aviso.mensaje }}</p>
   } @if (f.canReverseSelected()) {
   <button
     data-tour="detalle-reversar"
@@ -43,7 +46,14 @@
     {{ f.i18n.t('workspace.actions.reverse') }}
   </button>
   } } @if (f.tipo() === 'person' && f.can(f.P.personas.liquidaciones.crear)) {
-  <button hlmBtn class="min-h-11 flex-1 basis-[9rem]" (click)="f.issueSelectedSettlement()">
+  <button
+    hlmBtn
+    type="button"
+    class="min-h-11 flex-1 basis-[9rem]"
+    data-slot="pedir-liquidacion"
+    [disabled]="f.liquidando()"
+    (click)="f.pedirLiquidacion()"
+  >
     {{ f.i18n.t('workspace.actions.issueSettlement') }}
   </button>
   } @if (f.tipo() === 'person' && f.can(f.P.personas.editar)) {

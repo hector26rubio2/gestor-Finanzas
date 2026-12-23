@@ -106,7 +106,7 @@ import { TARJETA_PLANA } from '@ui/tarjeta-plana';
             />
           </fin-field>
           @if (!plano()) {
-            <button hlmBtn type="submit" [disabled]="!fachada.rolesDisponibles().length">
+            <button hlmBtn type="submit" [disabled]="!fachada.rolInvitado">
               <fin-icon name="check" /> {{ fachada.i18n.t('preferences.invite.submitButton') }}
             </button>
           }

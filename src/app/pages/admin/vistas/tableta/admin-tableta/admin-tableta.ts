@@ -52,7 +52,9 @@ import { AdminTabletaNavegacionComponent } from '../admin-tableta-navegacion/adm
           <section
             tabindex="0"
             class="min-h-0 min-w-0 flex-1 p-px focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-            [class]="fachada.tab() === 'summary' ? 'overflow-y-auto overscroll-contain' : ''"
+            [class]="
+              fachada.tab() === 'summary' || fachada.tab() === 'invitations' ? 'overflow-y-auto overscroll-contain' : ''
+            "
             data-slot="cuerpo-de-seccion-admin-tableta"
             [attr.data-tablas-fijas]="fachada.tab() !== 'summary' ? '' : null"
             [attr.aria-label]="i18n.t(fachada.etiquetaActual())"

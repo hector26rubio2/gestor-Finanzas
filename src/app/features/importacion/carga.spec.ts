@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { BrnAutocomplete } from '@spartan-ng/brain/autocomplete';
 import { signal } from '@angular/core';
+import { NgForm } from '@angular/forms';
 import { of } from 'rxjs';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { API_TRANSPORT, ApiRequest } from '@core/http/api-http-client';
@@ -64,6 +65,25 @@ describe('Carga histórica', () => {
     expect(combinar(filas).cards).toEqual(filas);
     expect(() => combinar([...filas, { purchaseApr: 28 }])).toThrow(/cards.*4.*purchaseApr/);
     expect(() => combinar([{ cashAdvanceApr: '28' }])).toThrow(/cashAdvanceApr/);
+  });
+  it('localiza el codigo conocido y conserva el mensaje original para detalle o fallback', async () => {
+    const { c } = await montar([p.ver, p.manual]);
+    const original = 'Required field: name';
+    expect(c['mensajeDeError']({ code: 'import.field.required', mensaje: original })).toBe(
+      'Falta un campo obligatorio.',
+    );
+    expect(c['mensajeDeError']({ code: 'import.nuevo', mensaje: original })).toBe(original);
+    expect(c['mensajeDeError']({ mensaje: original })).toBe(original);
+  });
+
+  it('muestra fecha y ruta de errores de forma legible sin modificar los valores del lote', async () => {
+    const { c } = await montar([p.ver, p.manual]);
+    expect(c['rutaLegible']('$.cards[0].name')).toBe('Tarjetas / #1 / Nombre');
+    expect(c['fechaLegible']('2026-01-02')).toBe(
+      new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeZone: 'UTC' }).format(
+        new Date('2026-01-02T00:00:00Z'),
+      ),
+    );
   });
   it('abre en tabla un lote grande y mantiene el mapa para lotes normales', async () => {
     const { c } = await montar([p.ver, p.manual, p.previsualizar]);
@@ -275,6 +295,31 @@ describe('Carga histórica', () => {
     expect(c.referenciasValidas()).toBe(true);
   });
 
+  it('tras agregar un registro manual deja el formulario vacio, intacto y sin envio previo', async () => {
+    const { c, f } = await montar([p.ver, p.manual], true, 'escritorio');
+    c.esquema.set({ people: { items: { properties: { ref: {}, name: {} }, required: ['ref', 'name'] } } });
+    c['cambiarModo']('manual');
+    c.tipo = 'people';
+    c.fila = { ref: 'a', name: 'Ana' };
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    const form = f.debugElement.query(By.directive(NgForm)).injector.get(NgForm);
+    expect(form.valid).toBe(true);
+    form.controls['name'].markAsTouched();
+    form.controls['name'].markAsDirty();
+    f.nativeElement
+      .querySelector('form#carga-registro-manual')
+      .dispatchEvent(new Event('submit', { cancelable: true }));
+    f.detectChanges();
+    await f.whenStable();
+    expect(c.lotes()).toHaveLength(1);
+    expect(form.submitted).toBe(false);
+    expect(form.pristine).toBe(true);
+    expect(form.untouched).toBe(true);
+    expect(form.valid).toBe(false);
+  });
+
   it('incluye los responsables vinculados de un reparto una sola vez', async () => {
     const { c } = await montar([p.ver, p.manual, P.personas.ver]);
     c.esquema.set({
@@ -466,6 +511,107 @@ describe('Carga histórica', () => {
     });
     expect(c.tipo).toBe('people');
     expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it('muestra solo los campos de cartera en el cargo y mantiene enums reales para el lote', async () => {
+    const { c, f } = await montar([p.ver, p.manual], true, 'escritorio');
+    c.esquema.set({
+      movements: {
+        items: {
+          properties: {
+            ref: {},
+            kind: { enum: ['Expense', 'CardBalanceTransfer', 'CardPayment'] },
+            effect: { enum: ['Expense', 'Neutral'] },
+            flow: { enum: ['Inflow', 'Outflow'] },
+            currency: {},
+            date: { format: 'date' },
+            amount: {},
+            cardRef: {},
+            operationRef: {},
+            purchaseApr: {},
+            installments: { type: 'integer' },
+            cardBucket: { enum: ['BalanceTransfer'] },
+            balanceTransferCutoff: { format: 'date' },
+            sourceOutstanding: {},
+            sourcePrincipal: {},
+            sourceInterest: {},
+          },
+          required: ['ref', 'kind', 'effect', 'flow', 'currency', 'date', 'amount'],
+        },
+      },
+    });
+    c['cambiarModo']('manual');
+    c.tipo = 'movements';
+    c.fila = { kind: 'Expense' };
+    expect(c.campos()).not.toHaveProperty('balanceTransferCutoff');
+    expect(c['opcionesDelCampo'](c.campos()['kind'])).toContainEqual({
+      value: 'CardBalanceTransfer',
+      label: 'Compra de cartera',
+    });
+    c.fila = { kind: 'CardBalanceTransfer' };
+    f.detectChanges();
+    expect(c.campos()).toHaveProperty('balanceTransferCutoff');
+    expect(c['campoRequerido']('balanceTransferCutoff')).toBe(true);
+    expect(c['campoRequerido']('sourceOutstanding')).toBe(true);
+    expect(c['campoRequerido']('sourceInterest')).toBe(false);
+    expect(f.nativeElement.querySelector('[data-slot=cartera-manual-aviso]')).not.toBeNull();
+    expect(f.nativeElement.querySelector('[data-slot=ayuda-cartera-historica]')).not.toBeNull();
+    c.agregarEntrada();
+    expect(c.mensaje()).toContain('campos obligatorios');
+    expect(c.lotes()).toHaveLength(0);
+    c.fila = {
+      kind: 'CardBalanceTransfer',
+      ref: 'cargo',
+      date: '2026-01-02',
+      effect: 'Expense',
+      flow: 'Outflow',
+      currency: 'COP',
+      amount: '600000',
+      cardRef: 'destino',
+      operationRef: 'op',
+      purchaseApr: '0',
+      installments: '12',
+      cardBucket: 'BalanceTransfer',
+      balanceTransferCutoff: '2026-01-02',
+      sourceOutstanding: '1000000',
+    };
+    c.agregarEntrada();
+    expect(c.mensaje()).toContain('Neutral');
+    expect(c.lotes()).toHaveLength(0);
+    c.fila['effect'] = 'Neutral';
+    c.agregarEntrada();
+    c.fila = {
+      kind: 'CardPayment',
+      ref: 'pago',
+      date: '2026-01-02',
+      effect: 'Neutral',
+      flow: 'Inflow',
+      currency: 'COP',
+      amount: '600000',
+      cardRef: 'origen',
+      operationRef: 'op',
+    };
+    c.agregarEntrada();
+    expect(c.doc()['movements']).toEqual([
+      expect.objectContaining({
+        ref: 'cargo',
+        kind: 'CardBalanceTransfer',
+        effect: 'Neutral',
+        purchaseApr: '0',
+        installments: 12,
+        operationRef: 'op',
+      }),
+      expect.objectContaining({
+        ref: 'pago',
+        kind: 'CardPayment',
+        effect: 'Neutral',
+        flow: 'Inflow',
+        operationRef: 'op',
+      }),
+    ]);
+    expect(c['mensajeDeError']({ code: 'import.balance_transfer.cutoff_mismatch', mensaje: 'detalle real' })).toContain(
+      'no coinciden',
+    );
   });
 
   it('rechaza columnas desconocidas, filas incompletas y documentos incompatibles', () => {

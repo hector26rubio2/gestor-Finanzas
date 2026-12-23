@@ -118,6 +118,24 @@ describe('Administración: el resumen refleja los números', () => {
     expect(tarjeta(resumen, 3).detail).toContain('2');
   });
 
+  it('cuenta funcionalidades efectivas de la organización antes de abrir su sección', () => {
+    const { store, resumen } = montar([
+      {
+        provide: CAPABILITIES,
+        useValue: { allows: (code: string) => code === 'administracion.organizacion.gestionar' },
+      },
+      { provide: AppStore, useValue: { organization: () => ({ id: 'o1' }), runtime: { mode: 'api' } } },
+    ]);
+    store.organizations.set([organizacion('o1')]);
+    TestBed.inject(AdminFlagsStore).flags.set([
+      { key: 'a', organizationId: 'o1', userId: null, isEnabled: true, updatedAt: '' },
+      { key: 'b', organizationId: 'o1', userId: null, isEnabled: false, updatedAt: '' },
+    ]);
+    const flags = resumen.kpis().find((kpi) => kpi.section === 'flags')!;
+    expect(flags.value).toBe(1);
+    expect(flags.detail).toContain('2');
+  });
+
   it('errores abiertos: los resueltos no cuentan y las ocurrencias suman', () => {
     const { resumen } = montar();
     TestBed.inject(AdminErrorsStore).items.set([
@@ -203,6 +221,27 @@ describe('Administración: el resumen refleja los números', () => {
 
     expect(resumen.organizationOf('a')).toBe('Finanzas');
     expect(resumen.organizationOf('b')).toBe('—');
+  });
+
+  it('distingue una membresía invitada de una cuenta activa', () => {
+    const { store, resumen } = montar();
+    store.organizations.set([organizacion('o1')]);
+    store.users.set([
+      usuario('a', {
+        memberships: [
+          {
+            id: 'm1',
+            organizationId: 'o1',
+            organizationName: 'Org',
+            status: 'Invited',
+            effectiveCapabilities: [],
+            roles: [],
+          },
+        ],
+      }),
+    ]);
+
+    expect(resumen.userRows()[0].status).toBe(resumen.i18n.t('preferences.members.status.invited'));
   });
 
   it('las filas de organizaciones traen miembros y estado', () => {

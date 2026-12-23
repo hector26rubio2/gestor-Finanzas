@@ -1,4 +1,4 @@
-<fin-notificaciones-lista [movil]="true" />
+<fin-notificaciones-lista [movil]="true" (click)="recordarAviso($event)" />
 <fin-hoja
   [abierta]="f.avisoAbierto() !== null"
   [titulo]="i18n.t('notifications.sheet.title')"

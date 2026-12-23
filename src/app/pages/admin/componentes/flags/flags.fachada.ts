@@ -56,7 +56,8 @@ export class FlagsFachada {
     const id = this.organizationId();
     const key = this.banderaSeleccionada();
     const regla = this.banderas.flags().find((flag) => flag.key === key && flag.organizationId === id && !flag.userId);
-    return this.fechaGuardada(regla?.updatedAt);
+    const efectiva = this.banderas.organizationFlagsOf(id)?.find((flag) => flag.key === key);
+    return this.fechaGuardada(regla?.updatedAt ?? (efectiva?.source === 'organization' ? efectiva.updatedAt : null));
   });
   readonly organizacionCargada = computed(
     () => !!this.organizationId() && this.banderas.organizationFlagsOf(this.organizationId()) !== undefined,
@@ -144,6 +145,11 @@ export class FlagsFachada {
 
   setFlag(key: string, organizationId: string | null, userId: string | null, value: boolean): void {
     this.banderas.setFlag(key, organizationId, userId, value);
+  }
+
+  fechaDeFila(key: string, globalDate: string): string {
+    const efectiva = this.banderas.organizationFlagsOf(this.organizationId())?.find((flag) => flag.key === key);
+    return this.fechaGuardada(efectiva?.updatedAt ?? globalDate) ?? '—';
   }
 
   private fechaGuardada(fecha: string | null | undefined): string | null {

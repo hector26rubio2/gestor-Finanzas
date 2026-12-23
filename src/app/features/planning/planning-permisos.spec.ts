@@ -2,6 +2,7 @@ import { type Provider } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { P } from '@core/modelo';
+import { addMonthsToIso } from '@core/utils/dates';
 import { datosDe } from '@testing/datos-de-prueba';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
@@ -64,13 +65,15 @@ describe('Planificación: cada pestaña respeta su permiso', () => {
     expect(component.visiblePlanningTabs()).not.toContain('Deudas');
   });
 
-  it('el simulador sigue a la pestaña elegida', () => {
-    const { component, cambios } = montar(Object.values(VER));
+  it('el horizonte del simulador sigue al objetivo de inmediato', () => {
+    const { component } = montar(Object.values(VER));
+    component.metaFecha.set(addMonthsToIso(component.hoy(), 600));
+    expect(component.meses()).toBeLessThan(600);
 
     component.planningTab.set('Vacaciones');
-    cambios();
 
-    expect(component.pestana()).toBe('Vacaciones');
+    expect(component.meses()).toBe(600);
+    expect(component.tipoDePlan()).toBe('plan.vacaciones');
   });
 
   it('cada pestaña guarda su propio tipo de plan', () => {

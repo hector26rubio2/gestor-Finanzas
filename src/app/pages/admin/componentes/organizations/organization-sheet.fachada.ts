@@ -139,6 +139,7 @@ export class OrganizationSheetFachada {
   statusLabel(status: string): string {
     const key = status.toLowerCase();
     if (key === 'active') return this.i18n.t('admin.users.state.active');
+    if (key === 'invited') return this.i18n.t('preferences.members.status.invited');
     if (['inactive', 'suspended', 'disabled'].includes(key)) return this.i18n.t('admin.users.state.inactive');
     return status;
   }

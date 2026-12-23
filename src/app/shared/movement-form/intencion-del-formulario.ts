@@ -10,6 +10,8 @@ import type { MovementFormModel } from './movement-form.fachada';
 
 export interface ContextoDelFormulario {
   readonly moneda: string;
+  readonly monedaBase?: string;
+  readonly monedaDestino?: string;
   personaPorNombre(nombre: string): Person | undefined;
   movimiento(id: string): Movement | undefined;
 }
@@ -32,7 +34,7 @@ function datosDeCompra(modelo: MovementFormModel, contexto: ContextoDelFormulari
     ...(modelo.time ? { hora: modelo.time } : {}),
     descripcion: modelo.description,
     cuentaId: modelo.accountId,
-    monto: modelo.amount,
+    monto: contexto.moneda === 'USD' ? Number(modelo.originalAmount) * Number(modelo.exchangeRate) : modelo.amount,
     categoria: modelo.category,
     recurrente: modelo.recurring === 'true',
     cuotas: modelo.installmentTotal,
@@ -68,7 +70,7 @@ function cambiaElRegistro(original: Movement, modelo: MovementFormModel, context
     original.date !== modelo.date ||
     original.accountId !== modelo.accountId ||
     claseOriginal(original) !== claseEfectiva(modelo) ||
-    Math.abs(original.amount) !== modelo.amount ||
+    (contexto.moneda !== 'USD' && Math.abs(original.amount) !== modelo.amount) ||
     (original.installmentTotal ?? 1) !== (Number(modelo.installmentTotal) || 1) ||
     (original.originalCurrency ?? baseCurrency()) !== contexto.moneda ||
     (contexto.moneda === 'USD' && cambianLosDolares(original, modelo))
@@ -93,13 +95,36 @@ export function intencionDelFormulario(
     descripcion: modelo.description,
     monto: modelo.amount,
   };
+  const requiereConversion = contexto.moneda !== (contexto.monedaBase ?? baseCurrency());
+  const importeDeOperacion = requiereConversion
+    ? { monto: modelo.originalAmount, tasa: modelo.exchangeRate ?? undefined, tasaExacta: modelo.exchangeRateExact }
+    : { monto: modelo.amount };
+  const conversion =
+    contexto.monedaDestino && contexto.monedaDestino !== contexto.moneda
+      ? {
+          monedaDestino: contexto.monedaDestino,
+          montoDestino: Number(modelo.conversionDestino?.['originalAmount']),
+          tasaDestino: Number(modelo.conversionDestino?.['exchangeRate']) || undefined,
+          tasaDestinoExacta: modelo.conversionDestino?.['exchangeRateExact'] as string | undefined,
+        }
+      : {};
   switch (modelo.operationType) {
     case 'transfer':
-      return { tipo: 'transferencia', ...base, origenId: modelo.accountId, destinoId: modelo.targetId };
+      return {
+        tipo: 'transferencia',
+        ...base,
+        ...importeDeOperacion,
+        ...conversion,
+        origenId: modelo.accountId,
+        destinoId: modelo.targetId,
+      };
     case 'advance':
       return {
         tipo: 'avance',
         ...base,
+        ...importeDeOperacion,
+        ...conversion,
+        moneda: contexto.moneda,
         tarjetaId: modelo.accountId,
         destinoId: modelo.targetId,
         cuotas: modelo.installmentTotal,
@@ -110,6 +135,8 @@ export function intencionDelFormulario(
       return {
         tipo: 'prestamo',
         ...base,
+        ...importeDeOperacion,
+        moneda: contexto.moneda,
         sentido: modelo.kind === 'income' ? 'recibido' : 'otorgado',
         cuentaId: modelo.accountId,
         contraparteId: modelo.counterpartyId,
@@ -123,6 +150,8 @@ export function intencionDelFormulario(
       return {
         tipo: 'tarjetaPrestada',
         ...base,
+        ...importeDeOperacion,
+        moneda: contexto.moneda,
         prestamistaId: modelo.counterpartyId,
         nombreDeTarjeta: modelo.borrowedCardName,
         plazoMeses: modelo.termMonths,

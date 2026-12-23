@@ -2,6 +2,7 @@ import { Component, Directive, computed, forwardRef, signal } from '@angular/cor
 import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { COLOR_PREDETERMINADO_CATEGORIA } from '@core/state/categories-commands';
 import { IconComponent } from '@ui/icon';
@@ -40,6 +41,7 @@ class PopoverSuperior extends BrnPopover {
     FormsModule,
     HlmButton,
     HlmInput,
+    HlmTooltip,
     HlmPopoverImports,
     IconComponent,
     IconoDeMovimientoComponent,
@@ -151,7 +153,7 @@ class PopoverSuperior extends BrnPopover {
               data-slot="abrir-alta-categoria-movimiento"
               aria-haspopup="dialog"
               [attr.aria-label]="i18n.t('form.movement.category.add')"
-              [title]="i18n.t('form.movement.category.add')"
+              [hlmTooltip]="i18n.t('form.movement.category.add')"
             >
               <fin-icon name="plus" />
             </button>
@@ -228,7 +230,7 @@ class PopoverSuperior extends BrnPopover {
                       class="size-11 aria-pressed:bg-accent aria-pressed:text-primary aria-pressed:ring-1 aria-pressed:ring-primary"
                       [attr.aria-label]="icono"
                       [attr.aria-pressed]="iconoNuevo() === icono"
-                      [title]="icono"
+                      [hlmTooltip]="icono"
                       (click)="iconoNuevo.set(icono)"
                     >
                       <fin-category-icon [icon]="icono" [style.color]="iconoNuevo() === icono ? colorNuevo() : null" />

@@ -55,7 +55,7 @@ export function lineaConTendencia(pedido: Pedido): ChartOption {
       padding: 0,
       itemGap: 3,
       textStyle: { color: palette.text, fontSize: 12, width: 260, overflow: 'break' },
-      subtextStyle: { color: palette.muted, fontSize: 10, width: 260, overflow: 'break' },
+      subtextStyle: { color: palette.muted, fontSize: 12, width: 260, overflow: 'break' },
     },
     grid: { top: resumen ? 70 : 56, right: 18, bottom: 34, left: 12, containLabel: true },
     xAxis: ejeCategoria(

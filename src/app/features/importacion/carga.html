@@ -81,6 +81,8 @@
     {{tx('descargarValidacion')}}
   </button>
   <input
+    #busquedaMovil
+    hlmInput
     type="search"
     [attr.aria-label]="tx('buscarRegistros')"
     [placeholder]="tx('buscarCorto')"
@@ -89,8 +91,8 @@
   />
   <select [attr.aria-label]="tx('filtrarPorEstado')" [ngModel]="filtro()" (ngModelChange)="filtrar($event, buscar())">
     <option value="">{{i18n.t('carga.filtro.estado.todos')}}</option>
-    @for(v of ['nuevo','enlaza','duplicado','error','sinPermiso'];track v){
-    <option [value]="v">{{v}}</option>
+    @for(opcion of estadosDeFiltro().slice(1); track opcion.value){
+    <option [value]="opcion.value">{{opcion.label}}</option>
     }
   </select>
   <div class="bar">
@@ -125,6 +127,17 @@
       }
     </select>
   </div>
+  <button
+    hlmBtn
+    variant="ghost"
+    size="sm"
+    type="button"
+    class="min-h-11"
+    [disabled]="!(filtro() || buscar() || coleccion() || moneda() || persona())"
+    (click)="limpiarFiltrosDeVista(busquedaMovil)"
+  >
+    {{i18n.t('movements.filters.clear')}}
+  </button>
   }
 </ng-template>
 <ng-template #detalleDeCarga>
@@ -219,7 +232,7 @@
       } @if (prestamo.fecha) {
       <div>
         <dt>{{tx('fechaApertura')}}</dt>
-        <dd>{{prestamo.fecha}}</dd>
+        <dd>{{fechaLegible(prestamo.fecha)}}</dd>
       </div>
       } @if (prestamo.vence) {
       <div>
@@ -355,7 +368,8 @@
     } @else { @for(e of enlaces();track $index){<button
       hlmBtn
       variant="outline"
-      [size]="distribucionAmplia()?'sm':'default'"
+      type="button"
+      class="h-auto min-h-11 w-full min-w-0 max-w-full justify-start whitespace-normal wrap-anywhere py-2 text-start"
       (click)="seleccionado.set(e.desde===n.ref?e.hacia:e.desde)"
     >
       {{etiquetas().get(e.desde) || e.desde}} → {{etiquetas().get(e.hacia) || e.hacia}} · {{e.tipo}} {{e.monto}}
@@ -368,7 +382,7 @@
         <div class="contenido-movimiento-previo">
           <span class="concepto-movimiento-previo">{{m.concepto}}</span>
           <div class="metadatos-movimiento-previo">
-            @if (m.fecha) { <time [attr.datetime]="m.fecha">{{m.fecha}}</time> }
+            @if (m.fecha) { <time [attr.datetime]="m.fecha">{{fechaLegible(m.fecha)}}</time> }
             <span>{{m.tipo}}</span>
             @if (m.estado) { <span>{{estadoDeVista(m.estado)}}</span> }
           </div>
@@ -411,9 +425,9 @@
     <h3>{{tx('movimientos')}}</h3>
     @for(m of movimientos();track $index){
     <p>
-      {{m.fecha}} · {{m.descripcion||m.clase}} · {{m.contraparte}} {{m.sentido}} {{m.monto}} {{m.moneda}} @if(m.cuotas){
-      {{tx('cuotasDetalle', {pagadas: m.cuotasPagadas ?? tx('sinDatoMin'), cuotas: m.cuotas, interes: m.interes ??
-      tx('sinDatoMin'), pendiente: m.saldoPendiente ?? tx('sinDatoMin'), moneda: m.moneda})}} }
+      {{fechaLegible(m.fecha)}} · {{m.descripcion||m.clase}} · {{m.contraparte}} {{m.sentido}} {{m.monto}} {{m.moneda}}
+      @if(m.cuotas){ {{tx('cuotasDetalle', {pagadas: m.cuotasPagadas ?? tx('sinDatoMin'), cuotas: m.cuotas, interes:
+      m.interes ?? tx('sinDatoMin'), pendiente: m.saldoPendiente ?? tx('sinDatoMin'), moneda: m.moneda})}} }
     </p>
     } @if (movimientos().length < detalleCompleto().length) {
     <button
@@ -553,6 +567,25 @@
         }
       </select></label
     >
+    } @if (carteraAdmitida() && (tipo==='movements' || (modo!=='manual' && formatoDeLote()==='json'))) {
+    <details data-slot="ayuda-cartera-historica">
+      <summary>{{tx('carteraTitulo')}}</summary>
+      <p>{{tx('carteraDosPatas')}}</p>
+      <p>{{tx('carteraOrigenDeuda')}}</p>
+      <p>{{tx('carteraMonedas')}}</p>
+      <p>{{tx('carteraPlantillaAyuda')}}</p>
+      <div class="bar">
+        <button hlmBtn variant="outline" size="sm" type="button" (click)="plantillaCartera('json')">
+          {{tx('carteraJsonTarjetas')}}
+        </button>
+        <button hlmBtn variant="outline" size="sm" type="button" (click)="plantillaCartera('csv')">
+          {{tx('carteraCsvTarjetas')}}
+        </button>
+        <button hlmBtn variant="outline" size="sm" type="button" (click)="plantillaCartera('json','deuda')">
+          {{tx('carteraJsonDeuda')}}
+        </button>
+      </div>
+    </details>
     } @if (tabletaHorizontal() && modo==='pegar') {
     <label class="campo-pegar-tableta" for="datos-pegados-tableta">
       <span>{{tx('datosParaPegar')}}</span>
@@ -571,11 +604,12 @@
     </details>
     } } @if(modo==='manual'){ @if(tipo==='movements'){
     <p>{{tx('ayudaCuotas')}}</p>
-    }
+    @if(esCargoCartera()){
+    <p data-slot="cartera-manual-aviso">{{tx('carteraCargoAyuda')}}</p>
+    } }
     <form id="carga-registro-manual" #form="ngForm" (ngSubmit)="form.valid && !ocupado() && agregarEntrada()">
       <div class="fields">
-        @for(k of keys(campos());track tipo+k){ @let c=campos()[k]; @let
-        requerido=esquema()[tipo].items?.required?.includes(k)??false;
+        @for(k of keys(campos());track tipo+k){ @let c=campos()[k]; @let requerido=campoRequerido(k);
         <label [class.full]="c.type==='array'"
           >{{nombre(k)}} {{requerido?'*':''}} @if(k==='purchaseRef'){<small>{{tx('ayudaReferenciaCompra')}}</small>}
           @if(c.enum||c.type==='boolean'){ @if (distribucionAmplia() || esTableta()) {
@@ -591,7 +625,7 @@
           <select [name]="k" [(ngModel)]="fila[k]" [required]="requerido">
             <option value="">{{i18n.t('carga.filtro.elegir')}}</option>
             @for(v of c.enum??['true','false'];track v){
-            <option [value]="v">{{v}}</option>
+            <option [value]="v">{{etiquetaEnum(v)}}</option>
             }
           </select>
           } }@else if(c.type==='array'){ @if(k==='shares'){
@@ -635,7 +669,7 @@
             [name]="k"
             [required]="requerido"
             [(ngModel)]="fila[k]"
-            [placeholder]="k"
+            [placeholder]="nombre(k)"
           />
           } }
         </label>
@@ -675,9 +709,21 @@
       <code>{{keys(campos()).join(';')}}</code>
     </details>
     } @if(modo==='archivo'){ @if (!distribucionAmplia()) {
-    <label class="file"
-      >{{tx('archivoMaximo')}}<input #file type="file" accept=".json,.csv,.tsv" (change)="archivo(file)"
-    /></label>
+    <div class="file">
+      <span id="ayuda-archivo-carga">{{tx('archivoMaximo')}}</span>
+      <input #file type="file" hidden accept=".json,.csv,.tsv" (change)="archivo(file)" />
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="min-h-11"
+        aria-describedby="ayuda-archivo-carga"
+        [disabled]="ocupado()"
+        (click)="file.click()"
+      >
+        <fin-icon name="upload" aria-hidden="true" /> {{tx('elegirArchivo')}}
+      </button>
+    </div>
     } }@else if (!tabletaHorizontal()) { @if (distribucionAmplia()) {
     <textarea
       hlmTextarea
@@ -740,7 +786,9 @@
 >
   <section data-tour="carga-datos" class="preparacion-carga">
     <div class="contenido-preparacion">
-      <h2>{{tx('prepararDatos')}}</h2>
+      <h2 #encabezadoPreparar [attr.tabindex]="distribucionAmplia() ? null : -1" class="scroll-mt-4">
+        {{tx('prepararDatos')}}
+      </h2>
       @if (!tabletaHorizontal()) {
       <p>{{tx('ayudaTasas')}}</p>
       }
@@ -877,13 +925,18 @@
         @for(t of entries(plan()!.totales);track t[0]){<strong>{{nombre(t[0])}} · {{t[1]}}</strong>}
       </div>
       @if(plan()!.aplicadoAntes){
-      <p>{{tx('yaAplicada', {fecha: plan()!.aplicadoAntes!})}}</p>
+      <p>{{tx('yaAplicada', {fecha: fechaLegible(plan()!.aplicadoAntes!)})}}</p>
       } @if(plan()!.truncado){
       <p>{{tx('truncado')}}</p>
       } @for (n of descuadres(); track n.ref) {
       <p role="alert">{{tx('descuadre', {nombre: n.etiqueta, moneda: n.moneda})}}</p>
       } @for(e of plan()!.errores;track $index){
-      <p role="alert">{{e.ruta}} · {{e.mensaje}}</p>
+      <div role="alert" class="grid gap-1">
+        <p><span tabindex="0" [hlmTooltip]="e.ruta">{{rutaLegible(e.ruta)}}</span> · {{mensajeDeError(e)}}</p>
+        @if (mensajeDeError(e) !== e.mensaje) {
+        <p class="text-xs">{{e.mensaje}}</p>
+        }
+      </div>
       }
 
       <details class="opciones-previa">
@@ -907,7 +960,10 @@
       </div>
       <p class="clave-de-vinculos">{{tx('lineaPunteada')}}</p>
       } } @if (!distribucionAmplia()) {
-      <strong>{{tx('lotesAgregados', {count: lotes().length})}}</strong>
+      <strong
+        >{{lotes().length===1 ? i18n.t('carga.borrador.unLote', {total: 1}) : tx('lotesAgregados', {count:
+        lotes().length})}}</strong
+      >
       <p>{{tx('borradorSePierde')}}</p>
       @if(puedeEditar()){
       <div class="list">
@@ -949,7 +1005,7 @@
         [size]="distribucionAmplia()?'sm':'default'"
         class="primary"
         [disabled]="ocupado()"
-        (click)="enviar(true)"
+        (click)="enviar(true, false, $event.currentTarget)"
       >
         {{tx(distribucionAmplia() ? 'reintentarPrevia' : 'previsualizar')}}
       </button>
@@ -1032,7 +1088,7 @@
     <h2>{{r.concepto}}</h2>
     <p>{{nombre(r.coleccion)}} · {{estadoDeVista(r.estado)}}</p>
     @if (r.fecha || r.monto) {
-    <p>{{r.fecha}} {{r.monto}}</p>
+    <p>{{fechaLegible(r.fecha)}} {{r.monto}}</p>
     } @if (r.origen) {
     <p><fin-icon [name]="r.origen.icono" /> {{r.origen.etiqueta}}</p>
     } @if (r.destino) {
@@ -1061,16 +1117,33 @@
     </section>
     } @if(preview() && plan();as p){ @if (!distribucionAmplia()) {
     <section class="full">
-      <h2>{{tx('previsualizacionNoGuardada')}}</h2>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 #encabezadoPrevia tabindex="-1" class="scroll-mt-4">{{tx('previsualizacionNoGuardada')}}</h2>
+        <button
+          hlmBtn
+          variant="outline"
+          size="sm"
+          type="button"
+          class="min-h-11"
+          (click)="enfocarSeccionMovil(encabezadoPreparar)"
+        >
+          {{tx('prepararDatos')}}
+        </button>
+      </div>
       <div class="bar">@for(t of entries(p.totales);track t[0]){<strong>{{nombre(t[0])}} · {{t[1]}}</strong>}</div>
       @if(p.aplicadoAntes){
-      <p>{{tx('yaAplicada', {fecha: p.aplicadoAntes})}}</p>
+      <p>{{tx('yaAplicada', {fecha: fechaLegible(p.aplicadoAntes)})}}</p>
       } @if(p.truncado){
       <p>{{tx('truncado')}}</p>
       } @for (n of descuadres(); track n.ref) {
       <p role="alert">{{tx('descuadre', {nombre: n.etiqueta, moneda: n.moneda})}}</p>
       } @for(e of p.errores;track $index){
-      <p role="alert">{{e.ruta}} · {{e.mensaje}}</p>
+      <div role="alert" class="grid gap-1">
+        <p><span tabindex="0" [hlmTooltip]="e.ruta">{{rutaLegible(e.ruta)}}</span> · {{mensajeDeError(e)}}</p>
+        @if (mensajeDeError(e) !== e.mensaje) {
+        <p class="text-xs">{{e.mensaje}}</p>
+        }
+      </div>
       }
     </section>
     }
@@ -1138,7 +1211,9 @@
           <tbody>
             @for (r of tablaDelLote(); track $index) {
             <tr>
-              <td class="importe">@if(r.fecha){<time [attr.datetime]="r.fecha">{{r.fecha}}</time>} @else { — }</td>
+              <td class="importe">
+                @if(r.fecha){<time [attr.datetime]="r.fecha">{{fechaLegible(r.fecha)}}</time>} @else { — }
+              </td>
               <td>
                 <button
                   hlmBtn
@@ -1210,7 +1285,7 @@
                 </button>
               </td>
               <td>{{nombre(r.coleccion)}}</td>
-              <td>{{r.estado}} {{r.permisoFaltante}}</td>
+              <td>{{estadoDeVista(r.estado)}} {{r.permisoFaltante}}</td>
             </tr>
             }
           </tbody>
@@ -1235,12 +1310,12 @@
           <tbody>
             @for(m of movimientos(); track $index){
             <tr>
-              <td>{{m.fecha}}</td>
+              <td>{{fechaLegible(m.fecha)}}</td>
               <td>{{m.clase}}</td>
               <td>{{m.contraparte || '—'}}</td>
               <td>{{m.descripcion || m.ref}}</td>
               <td class="importe">{{m.sentido}} {{m.monto}} {{m.moneda}}</td>
-              <td>{{m.estado || '—'}}</td>
+              <td>{{m.estado ? estadoDeVista(m.estado) : '—'}}</td>
             </tr>
             }
           </tbody>
@@ -1489,7 +1564,7 @@
           [attr.aria-pressed]="seleccionado()===r.ref"
           (click)="seleccionarDetalle(r.ref)"
         >
-          {{r.etiqueta}} <small>{{r.estado}} {{r.permisoFaltante}}</small>
+          {{r.etiqueta}} <small>{{estadoDeVista(r.estado)}} {{r.permisoFaltante}}</small>
         </button>
         } }
       </div>

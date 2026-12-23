@@ -10,6 +10,8 @@ import { isForeignCurrency } from '@core/utils/money';
 import { CARD_BUCKET, TIPOS_DE_COMPRA, claveDeConcepto } from '@core/api/card-buckets';
 import { UiSelectComponent, type UiOption } from '@ui/select/select';
 import { NumericInputDirective } from '@ui/numeric-input';
+import { AppStore, CAPABILITIES } from '@core/state';
+import { P } from '@core/modelo';
 import { MovementRecurrenceFieldsComponent } from '../recurrence-fields/recurrence-fields';
 
 @Component({
@@ -33,6 +35,18 @@ export class MovementInstallmentFieldsComponent {
   readonly showRecurrence = input(false);
   readonly i18n = inject(I18nService);
   private readonly datos = inject(DatosDelFormularioFachada);
+  private readonly store = inject(AppStore);
+  private readonly caps = inject(CAPABILITIES);
+  puedeAbrirCartera(): boolean {
+    return (
+      this.card()?.type === 'credit' &&
+      this.caps.allows(P.movimientos.creditos.crear) &&
+      (this.caps.allows(P.movimientos.pagos.crear) || this.caps.allows(P.movimientos.prestamos.crear))
+    );
+  }
+  abrirCartera(): void {
+    if (this.puedeAbrirCartera()) this.store.form.set({ kind: 'balance-transfer', accountId: this.model['accountId'] });
+  }
 
   private card() {
     return this.datos.account(this.model['accountId']);
@@ -51,9 +65,10 @@ export class MovementInstallmentFieldsComponent {
 
   muestraTasa(): boolean {
     return (
-      Number(this.model['installmentTotal']) > 1 &&
-      (this.model['operationType'] === 'advance' ||
-        (!this.esCompraAUnaCuota() && this.model['cardBucket'] !== CARD_BUCKET.zeroRatePurchases))
+      this.model['operationType'] === 'advance' ||
+      (Number(this.model['installmentTotal']) > 1 &&
+        !this.esCompraAUnaCuota() &&
+        this.model['cardBucket'] !== CARD_BUCKET.zeroRatePurchases)
     );
   }
 
@@ -87,6 +102,10 @@ export class MovementInstallmentFieldsComponent {
         label: this.i18n.t(`card.bucket.${claveDeConcepto(tipo)}`),
       })),
     ];
+  }
+
+  carteraNoDisponible(): boolean {
+    return this.model['cardBucket'] === CARD_BUCKET.balanceTransfer && !this.model['id'];
   }
 
   tipoDeCompra(): string {

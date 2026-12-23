@@ -67,9 +67,9 @@ test.describe('Tasa de cambio del día', () => {
     await expect(tasa()).toHaveValue('3.987,25');
     await expect(estado()).toContainText('corregida a mano');
 
+    await expect(formulario.locator('input[name=amount]')).toHaveCount(0);
     await formulario.locator('input[name=originalAmount]').fill('10');
     await guardarMovimiento(page, vigilancia, {
-      monto: 39_873,
       descripcion,
       selecciones: { 'Categoría:': nombres.mercado },
     });

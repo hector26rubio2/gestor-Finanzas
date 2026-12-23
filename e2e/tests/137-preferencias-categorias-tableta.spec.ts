@@ -33,7 +33,9 @@ test('Categorías y límites en Tableta ocupa el panel con un solo scroll en amb
     await expect(panel.locator('.tarjeta-de-categorias')).toHaveCount(0);
     await expect(panel.getByRole('button', { name: 'Nueva categoría' })).toBeVisible();
     await expect(filas).toHaveCount(6);
-    await expect(filas.first().getByRole('button', { name: /Fijar límite/ })).toBeVisible();
+    await expect(
+      filas.filter({ hasText: '000 Gasto de tableta 02' }).getByRole('button', { name: /Fijar límite/ }),
+    ).toBeVisible();
 
     await cantidad.click();
     await page.getByRole('option', { name: '24', exact: true }).click();

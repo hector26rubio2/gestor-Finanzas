@@ -9,9 +9,18 @@ import { UiSelectComponent } from '@ui/select';
 
 const prerrogativas = [
   { code: 'administracion.organizacion.gestionar', description: 'Gestionar roles y permisos de esta organización' },
-  { code: 'administracion.roles.delegar.invitaciones', description: 'Delegar la invitación de miembros' },
-  { code: 'administracion.roles.delegar.banderas', description: 'Delegar la edición de banderas' },
-  { code: 'administracion.roles.delegar.auditoria', description: 'Delegar la consulta de auditoría' },
+  {
+    code: 'administracion.roles.delegar.invitaciones',
+    description: 'Invitar miembros con roles concedibles de esta organización',
+  },
+  {
+    code: 'administracion.roles.delegar.banderas',
+    description: 'Editar únicamente las funcionalidades delegadas de esta organización',
+  },
+  {
+    code: 'administracion.roles.delegar.auditoria',
+    description: 'Consultar la auditoría de esta organización sin eliminar eventos',
+  },
 ];
 type Target = { id: string; kind?: 'role' | 'member'; name: string; permissions: readonly string[] };
 type PermissionsList = ReadonlyArray<{ code: string; description: string }>;

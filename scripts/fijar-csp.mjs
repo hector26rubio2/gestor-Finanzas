@@ -12,6 +12,33 @@ function origenDeLaApi() {
   return new URL(coincidencia[1]).origin;
 }
 
+function endurecerScripts(html) {
+  const politicas = [...html.matchAll(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"\s*\/?\s*>/gi)];
+  const generada = politicas.find(([, content]) =>
+    content.split(';').some((part) => part.trim().startsWith('script-src ')),
+  );
+  if (!generada) throw new Error('Angular no generó política script-src; no se puede cerrar la CSP');
+  const directivas = generada[1]
+    .split(';')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const scriptSrc = directivas.find((part) => part.startsWith('script-src '));
+  const hashes = [...new Set(scriptSrc.match(/'sha256-[A-Za-z0-9+/=]+'/g) ?? [])];
+  if (!hashes.length) throw new Error('La política script-src no contiene hashes de Angular');
+  for (const [, attrs, texto] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if (/\bsrc\s*=/.test(attrs)) continue;
+    const hash = "'sha256-" + createHash('sha256').update(texto.replaceAll('\r\n', '\n')).digest('base64') + "'";
+    if (!hashes.includes(hash)) throw new Error('Un script inline no coincide con los hashes declarados por Angular');
+  }
+  // Validar primero contra los hashes generados y retirar el fallback permisivo, sin autorizar scripts nuevos.
+  const nueva = [
+    "script-src 'self' " + hashes.join(' '),
+    ...directivas.filter((part) => !part.startsWith('script-src ') && !part.startsWith('base-uri ')),
+    "base-uri 'self'",
+  ].join('; ');
+  return html.replace(generada[0], generada[0].replace(generada[1], nueva));
+}
+
 function actualizarHashDelServiceWorker(contenido) {
   const manifiesto = join(salida, 'ngsw.json');
   if (!existsSync(manifiesto)) return;
@@ -26,7 +53,7 @@ const html = readFileSync(indice, 'utf8');
 if (!html.includes(origenesDeDesarrollo)) throw new Error('index.html no tiene los origenes de desarrollo de la CSP');
 
 const origen = origenDeLaApi();
-const fijado = html.replaceAll(origenesDeDesarrollo, origen);
+const fijado = endurecerScripts(html.replaceAll(origenesDeDesarrollo, origen));
 writeFileSync(indice, fijado);
 actualizarHashDelServiceWorker(Buffer.from(fijado, 'utf8'));
 console.log(`CSP fijada al origen de la API ${origen} y hash del service worker actualizado`);

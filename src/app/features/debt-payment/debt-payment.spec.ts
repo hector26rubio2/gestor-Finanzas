@@ -2,6 +2,8 @@ import type { Account } from '@core/modelo/view-model';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { ExchangeRatesApi, type ApiExchangeRate, type ParDeTasa } from '@core/api/exchange-rates.api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_TRANSPORT } from '@core/http/api-http-client';
 import { P } from '@core/modelo';
@@ -66,7 +68,9 @@ const PAGO = {
   },
 };
 
-function abrir(opciones: { cuentas?: Account[]; deuda?: DeudaConPersona } = {}) {
+function abrir(
+  opciones: { cuentas?: Account[]; deuda?: DeudaConPersona; tasa?: (par: ParDeTasa) => ApiExchangeRate } = {},
+) {
   const transport = new TransportFalso().responder('POST /api/v1/obligations/deuda-1/payments', { body: PAGO });
   const recargar = vi.fn();
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'https://api.prueba.test' };
@@ -76,10 +80,15 @@ function abrir(opciones: { cuentas?: Account[]; deuda?: DeudaConPersona } = {}) 
       provideRouter([]),
       { provide: API_TRANSPORT, useValue: transport },
       { provide: PeopleStore, useValue: { deudas: signal([opciones.deuda ?? DEUDA]), recargar } },
+      ...(opciones.tasa
+        ? [{ provide: ExchangeRatesApi, useValue: { exchangeRate: (par: ParDeTasa) => of(opciones.tasa!(par)) } }]
+        : []),
     ],
   });
   const store = TestBed.inject(AppStore);
-  sesionDe().conCapacidad(P.movimientos.pagos.crear).aplicarEn(store);
+  sesionDe()
+    .conCapacidad(P.movimientos.pagos.crear, ...(opciones.tasa ? [P.sesion.monedas.listar] : []))
+    .aplicarEn(store);
   datosDe({ accounts: opciones.cuentas ?? CUENTAS }).aplicarEn(store);
   store.form.set({ kind: 'debt-payment', targetId: 'deuda-1' });
   const fixture = TestBed.createComponent(DebtPaymentComponent);
@@ -102,6 +111,64 @@ describe('formulario de abono a una deuda', () => {
     expect(componente.modelo().account).toBe('cop-1');
     expect(componente.accountOptions().map((o) => o.value)).toEqual(['cop-1']);
     expect(cuerpo().querySelector('[data-testid="abono-pendiente"]')?.textContent).toMatch(/200[.,]000/);
+  });
+
+  it('el abono extranjero exige tasa de la fecha y registra monto, saldo y cuenta en moneda nativa', async () => {
+    const { fixture, transport } = abrir({
+      deuda: { ...DEUDA, moneda: 'USD', cuota: 50, pendiente: 200, valor: 300 },
+      cuentas: [CUENTAS[0], { ...CUENTAS[1], openingBalance: 100 }],
+    });
+    const c = fixture.componentInstance;
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(c.accountOptions().map((o) => o.value)).toEqual(['usd-1']);
+    expect(c.saldoDisponibleDeCuenta()).toBe(100);
+    expect(c.modelo().amount).toBe(50);
+    expect(c.modelo().exchangeRate).toBeNull();
+    expect(cuerpo().querySelector('[data-slot="tasa-abono-deuda"]')).not.toBeNull();
+    expect(cuerpo().querySelector<HTMLButtonElement>('[data-tour="form-abono-guardar"]')?.disabled).toBe(true);
+    await c.save();
+    expect(transport.peticiones.filter((p) => p.path.endsWith('/payments'))).toHaveLength(0);
+
+    c.actualizarTasa('4001.123456789123');
+    fixture.detectChanges();
+    expect(c.tasaValida()).toBe(true);
+    expect(c.equivalenteEnBase()).toMatch(/200[.,]056/);
+    expect(c.sinFondos()).toBe(false);
+    c.modelo.update((m) => ({ ...m, date: '2026-11-18' }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(c.tasaValida()).toBe(false);
+    await c.save();
+    expect(transport.peticiones.filter((p) => p.path.endsWith('/payments'))).toHaveLength(0);
+    c.actualizarTasa('4000');
+    await c.save();
+    expect(transport.peticiones.find((p) => p.path.endsWith('/payments'))?.body).toMatchObject({
+      amount: { amount: '50', currency: 'USD' },
+      account: 'usd-1',
+      rate: '4000',
+      rateAsOf: '2026-11-18',
+      idempotencyKey: expect.any(String),
+    });
+  });
+
+  it('precarga la cotización real del par, conserva su precisión y permite editarla sin confundir la moneda base', async () => {
+    const { fixture, transport } = abrir({
+      deuda: { ...DEUDA, moneda: 'USD', cuota: 20, pendiente: 200 },
+      cuentas: [{ ...CUENTAS[1], openingBalance: 100 }],
+      tasa: (par) => ({ from: par.from, to: par.to, rate: '4012.234567890123', asOf: par.date, source: 'provider' }),
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const c = fixture.componentInstance;
+    expect(c.modelo().exchangeRateExact).toBe('4012.234567890123');
+    expect(cuerpo().querySelector('[data-testid="estado-de-tasa"]')?.textContent).toContain('USD');
+    await c.save();
+    expect(transport.peticiones.find((p) => p.path.endsWith('/payments'))?.body).toMatchObject({
+      amount: { amount: '20', currency: 'USD' },
+      rate: '4012.234567890123',
+      rateAsOf: c.modelo().date,
+    });
   });
 
   it('muestra el saldo de la cuenta seleccionada y actualiza el aviso de fondos', async () => {

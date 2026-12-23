@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 import { apiUrl, webUrl } from '../support/entorno';
 import { iniciarApiComo, paginaComo } from '../support/roles';
@@ -15,24 +14,12 @@ for (const [modo, width, height] of [
     const session = await api.exigir('GET', '/api/v1/session');
     const org: string = session.organization.id;
     expect(org).toMatch(/^[0-9a-f-]{36}$/i);
-    execFileSync('docker', [
-      'exec',
-      'finanzas-postgres',
-      'psql',
-      '-U',
-      'finanzas',
-      '-d',
-      db,
-      '-At',
-      '-v',
-      'ON_ERROR_STOP=1',
-      '-c',
-      'insert into finanzas.feature_flag_overrides ("Id","Key","IsEnabled","OrganizationId","UpdatedAt") ' +
-        "values(gen_random_uuid(),'import',true,'" +
-        org +
-        "',now()) on conflict do nothing",
-    ]);
-    const { page, cerrar } = await paginaComo(browser, 'superadmin');
+    await api.exigir('PUT', '/api/v1/superadmin/feature-flags/import', {
+      organizationId: org,
+      userId: null,
+      isEnabled: true,
+    });
+    const { page, cerrar } = await paginaComo(browser, 'superadmin', 'block');
     const boton = (nombre: string) => page.getByRole('button', { name: nombre, exact: true });
     const sufijo = Date.now().toString(36);
     const nombreUSD = 'Ahorros USD auditoría ' + sufijo;
@@ -61,7 +48,7 @@ for (const [modo, width, height] of [
       await expect(carga.locator('.detalle-previa-ultra')).toBeVisible();
       await expect.poll(() => carga.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
       await expect(boton('Descargar plantilla de lote JSON')).toBeVisible();
-      expect(consultasDeFormato).toBeGreaterThanOrEqual(2);
+      await expect.poll(() => consultasDeFormato).toBeGreaterThanOrEqual(2);
       await boton('Crear manualmente').click();
       await expect(page.locator('#carga-registro-manual')).toBeVisible();
       await boton('Pegar datos').click();

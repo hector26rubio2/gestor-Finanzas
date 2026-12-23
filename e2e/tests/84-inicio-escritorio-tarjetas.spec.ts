@@ -104,7 +104,13 @@ test('Tarjetas por pagar en Inicio Escritorio mantiene el encabezado y solo desp
   }
   await page.setViewportSize({ width: 820, height: 1180 });
   await ir(page, 'dashboard?vista=resumen');
-  const tableta = page.locator('fin-inicio-tableta [data-slot=tarjetas-por-pagar]');
+  const inicioTableta = page.locator('fin-inicio-tableta');
+  await inicioTableta.getByRole('button', { name: 'Ir a Tarjetas por pagar', exact: true }).click();
+  const desplegable = inicioTableta.getByRole('button', { name: 'Tarjetas por pagar', exact: true });
+  if ((await desplegable.count()) && (await desplegable.getAttribute('aria-expanded')) === 'false') {
+    await desplegable.click();
+  }
+  const tableta = inicioTableta.locator('[data-slot=tarjetas-por-pagar]');
   await expect(tableta.getByRole('listitem')).toHaveCount(5);
   await expect(tableta.getByRole('list')).not.toHaveAttribute('tabindex');
 });

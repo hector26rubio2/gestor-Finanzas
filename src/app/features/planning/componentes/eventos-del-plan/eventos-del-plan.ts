@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { computed } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, computed, inject, viewChildren } from '@angular/core';
+
 import type { UiOption } from '@ui/select';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -29,6 +29,22 @@ import { NumericInputDirective } from '@ui/numeric-input';
 export class EventosDelPlanComponent {
   protected readonly f = inject(PlanningFachada);
   protected readonly i18n = this.f.i18n;
+  private readonly injector = inject(Injector);
+  private readonly filas = viewChildren<ElementRef<HTMLElement>>('filaEvento');
+
+  protected agregar(tipo: 'abono' | 'tasa'): void {
+    const previos = new Set(this.f.eventos().map((evento) => evento.id));
+    this.f.agregarEvento(tipo, true);
+    const nuevo = this.f.eventos().find((evento) => !previos.has(evento.id));
+    if (!nuevo) return;
+    afterNextRender(
+      () => {
+        const fila = this.filas().find((ref) => ref.nativeElement.dataset['evento'] === nuevo.id);
+        fila?.nativeElement.querySelector<HTMLButtonElement>('[data-slot="select-trigger"]')?.focus();
+      },
+      { injector: this.injector },
+    );
+  }
   private readonly meses = computed(() => {
     const desde = this.f.hoy().slice(0, 7) + '-01';
     return Array.from({ length: 360 }, (_, i) => addMonthsToIso(desde, i).slice(0, 7)).filter(

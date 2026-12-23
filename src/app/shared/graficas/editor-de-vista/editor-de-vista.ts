@@ -106,9 +106,7 @@ export class EditorDeVistaComponent implements OnInit {
   private readonly documento = inject(DOCUMENT);
   private disparador: HTMLElement | null = null;
   protected readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
-  protected readonly ladoEnTableta = computed(() =>
-    this.tableta() ? (this.pantalla.orientacion() === 'vertical' ? 'bottom' : 'right') : undefined,
-  );
+  protected readonly ladoEnTableta = computed(() => (this.tableta() ? 'right' : undefined));
   private readonly opciones = inject(OpcionesDeGraficas);
   readonly editorAmplio = computed(() => {
     const dispositivo = this.pantalla.dispositivo();

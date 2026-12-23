@@ -26,9 +26,20 @@ export function claseDeMovimiento(movimiento: Movement, clasificacion = clasific
 }
 
 export function tipoDeMovimiento(movimiento: Movement, { tono, flujo } = clasificar(movimiento)): TipoDeImporte {
-  if (movimiento.movementSubtype === 'transfer') return 'neutro';
+  if (movimiento.sinFlujo || movimiento.movementSubtype === 'transfer') return 'neutro';
+  if (movimiento.esReverso && tono !== 'neutro') return flujo === 'entra' ? 'ingreso' : 'gasto';
   if (tono !== 'neutro') return tono;
   return flujo === 'entra' ? 'ingreso' : 'neutro';
+}
+
+export function estadoDeMovimiento(movimiento: Movement): 'confirmed' | 'pending' | 'reversed' | 'reversal' {
+  if (movimiento.esReverso) return 'reversal';
+  return movimiento.anulado ? 'reversed' : movimiento.status;
+}
+
+export function signoVisibleDeMovimiento(movimiento: Movement): '+' | '-' | '' {
+  if (movimiento.sinFlujo || movimiento.amount === 0) return '';
+  return movimiento.amount > 0 ? '+' : '-';
 }
 
 export const presentacionDeClase = (clase: ClaseDeMovimiento): PresentacionDeClase => PRESENTACION[clase];
@@ -57,7 +68,14 @@ export function presentarFilaDeMovimiento(movimiento: Movement, opciones: Opcion
     clase: claseDeMovimiento(movimiento, clasificacion),
     tipo: importeSegun === 'economia' ? clasificacion.tono : tipoDeMovimiento(movimiento, clasificacion),
     importe: formatearImporte(Math.abs(movimiento.amount)),
-    efecto: movimiento.status === 'pending' ? 'pending' : clasificacion.flujo === 'sale' ? 'debit' : 'credit',
+    efecto:
+      movimiento.status === 'pending'
+        ? 'pending'
+        : movimiento.sinFlujo
+          ? 'neutral'
+          : clasificacion.flujo === 'sale'
+            ? 'debit'
+            : 'credit',
     flujo: clasificacion.flujo,
   } as const;
 }

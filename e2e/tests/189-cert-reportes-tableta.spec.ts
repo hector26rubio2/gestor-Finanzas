@@ -12,8 +12,8 @@ const segura = () =>
   [apiUrl, webUrl].every((url) => new URL(url).hostname === 'localhost');
 const axeJs = createRequire(resolve('package.json')).resolve('axe-core/axe.min.js');
 const tamaños = [
-  [768, 1024, 'vertical', 'bottom'],
-  [1024, 768, 'horizontal', 'right'],
+  [768, 1024, 'vertical'],
+  [1024, 768, 'horizontal'],
 ] as const;
 const movimiento = (date: string, amount: number, account: string, category: string, description: string) => ({
   date,
@@ -39,7 +39,7 @@ async function entrar(page: Page, ruta = 'reports') {
   return tableta;
 }
 
-for (const [width, height, orientacion, lado] of tamaños) {
+for (const [width, height, orientacion] of tamaños) {
   test.describe('Certificación Reportes Tableta ' + orientacion, () => {
     test.use({ viewport: { width, height }, hasTouch: true, reducedMotion: 'reduce' });
     test.beforeEach(() => test.skip(!segura(), 'Solo API local con PostgreSQL descartable'));
@@ -63,7 +63,12 @@ for (const [width, height, orientacion, lado] of tamaños) {
         api.exigir('POST', '/api/v1/movements', movimiento(date, amount, semilla.cuentas.ahorros, categoria.id, name));
       const fuerte = orientacion === 'vertical' ? 92301 : 192301;
       const a = await registrar(actual + '-10', fuerte, apellido + ' actual A');
-      const b = await registrar(actual + '-11', 1200000, apellido + ' actual B');
+      const b = await api.exigir('POST', '/api/v1/movements', {
+        ...movimiento(actual + '-11', 300, semilla.cuentas.ahorros, categoria.id, apellido + ' actual B'),
+        amount: { amount: '300', currency: 'USD' },
+        rate: '4000',
+        rateAsOf: actual + '-11',
+      });
       const c = await registrar(anterior + '-10', 10777, apellido + ' anterior C');
       const app = await entrar(page, 'reports?meses=1&mes=' + actual);
       const hallazgo = app.locator('[data-slot=hallazgos-accionables]');
@@ -91,11 +96,22 @@ for (const [width, height, orientacion, lado] of tamaños) {
       await expect(lista.locator('[data-slot=explorador-abrir-movimiento]')).toHaveCount(3);
       await buscar.fill(apellido + ' actual');
       await expect(lista.locator('[data-slot=explorador-abrir-movimiento]')).toHaveCount(2);
+      await expect(lista.getByRole('columnheader', { name: /\(COP\)/ })).toBeVisible();
+      await expect(lista.locator('[data-slot=explorador-importe-original]')).toHaveCount(1);
+      const filaUSD = lista.getByRole('row').filter({ hasText: apellido + ' actual B' });
+      await expect(filaUSD).toContainText(/COP\s*1\D200\D000/);
+      await expect(filaUSD.locator('[data-slot=explorador-importe-original]')).toHaveText(/USD\s*300[,.]00/);
       const downloadCsv = page.waitForEvent('download');
       await lista.getByRole('button', { name: 'Exportar CSV', exact: true }).click();
       const csv = await downloadCsv;
       const bytes = await readFile((await csv.path())!, 'utf8');
-      expect(bytes.trim().split(/\r?\n/)).toHaveLength(3);
+      const lineas = bytes.trim().split(/\r?\n/);
+      expect(lineas).toHaveLength(3);
+      expect(lineas[0]).toMatch(/;Moneda$/);
+      expect(lineas.slice(1).every((linea) => linea.endsWith(';COP'))).toBe(true);
+      expect(lineas.slice(1).reduce((suma, linea) => suma + Number(linea.split(';').at(-2)), 0)).toBe(
+        -(fuerte + 1200000),
+      );
       expect(bytes).toContain(apellido + ' actual A');
       expect(bytes).toContain(apellido + ' actual B');
       expect(bytes).not.toContain(apellido + ' anterior C');
@@ -168,7 +184,18 @@ for (const [width, height, orientacion, lado] of tamaños) {
         await abrir.focus();
         await abrir.press('Enter');
         const hoja = page.locator('[data-superficie=hoja]');
-        await expect(hoja).toHaveAttribute('data-side', lado);
+        await expect(hoja).toHaveAttribute('data-side', 'right');
+        await expect
+          .poll(async () => {
+            const caja = await hoja.boundingBox();
+            return caja !== null && caja.x > 0 && Math.abs(caja.x + caja.width - width) < 1 && caja.width <= 520;
+          })
+          .toBe(true);
+        await expect.poll(() => hoja.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+        await page.keyboard.press('Escape');
+        await expect(hoja).toBeHidden();
+        await expect(abrir).toBeFocused();
+        await abrir.press('Enter');
         await hoja.getByRole('button', { name: 'Cancelar', exact: true }).click();
         await expect(abrir).toBeFocused();
         expect(vigilancia.escriturasDesde(marca)).toEqual([]);
@@ -184,7 +211,7 @@ for (const [width, height, orientacion, lado] of tamaños) {
         if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
         await expect(app.getByRole('heading', { name: titulo, exact: true })).toBeVisible();
 
-        await page.addScriptTag({ path: axeJs });
+        await page.evaluate(await readFile(axeJs, 'utf8'));
         for (const nombre of ['Explorador', 'Resumen']) {
           const pestaña = app.getByRole('tab', { name: nombre, exact: true });
           if ((await pestaña.getAttribute('aria-selected')) !== 'true') await pestaña.click();

@@ -27,6 +27,7 @@ export class ErrorsFachada {
   readonly page = this.errores.page;
   readonly size = this.errores.size;
   readonly estado = this.errores.status;
+  readonly grouped = this.errores.grouped;
   readonly cargando = computed(() => this.store.loading() || this.errores.cargando());
 
   readonly selected = signal<ApiClientError | null>(null);
@@ -97,6 +98,11 @@ export class ErrorsFachada {
     void this.errores.cargar(1, status);
   }
 
+  alternarAgrupacion(): void {
+    this.selected.set(null);
+    void this.errores.fijarAgrupacion(!this.grouped());
+  }
+
   cargarPagina(page: number): void {
     void this.errores.cargar(page);
   }
@@ -129,6 +135,7 @@ export class ErrorsFachada {
     if (status === error.status) return;
     try {
       await this.errores.actualizar(error, status);
+      if (this.grouped() && error.occurrences > 1) this.selected.set(null);
     } catch {
       this.app.toast.set(this.i18n.t('admin.toast.errorStatusFailed'));
     }

@@ -17,7 +17,7 @@ const error = (id: string, parcial: Partial<ApiClientError> = {}): ApiClientErro
   message: `Falla ${id}`,
   source: 'web',
   status: 'new',
-  occurrences: 2,
+  occurrences: 1,
   affectedUsers: 1,
   version: '1.0',
   lastSeenAt: '2026-08-01T10:00:00Z',
@@ -84,6 +84,15 @@ describe('Administración: bandeja de errores', () => {
       expect(api.adminErrors).toHaveBeenCalledWith(1, 25, 'open');
       expect(errores.items()[0].status).toBe('new');
       expect(errores.status()).toBe('new');
+    });
+
+    it('permite ver las ocurrencias separadas sin perder los registros de origen', async () => {
+      const { errores } = montar();
+      await errores.fijarAgrupacion(false);
+      expect(api.adminErrors).toHaveBeenCalledWith(1, 25, '', undefined, false);
+      expect(errores.grouped()).toBe(false);
+      await errores.fijarAgrupacion(true);
+      expect(api.adminErrors).toHaveBeenCalledWith(1, 25, '');
     });
 
     it('los otros estados se piden tal cual', async () => {

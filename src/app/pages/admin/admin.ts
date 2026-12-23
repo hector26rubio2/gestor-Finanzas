@@ -85,8 +85,12 @@ export class AdminComponent implements OnInit {
     effect(() => {
       const organizationId = this.fachada.organizacionActual()?.id;
       const tab = this.store.tab();
-      if (tab !== 'summary' && !this.fachada.secciones().some((seccion) => seccion.id === tab)) {
-        this.store.tab.set('summary');
+      const secciones = this.fachada.secciones();
+      const inicioMovil =
+        this.pantalla.dispositivo() === 'movil' && tab === 'summary' && !this.fachada.seccionAbierta();
+      if (!inicioMovil && !secciones.some((seccion) => seccion.id === tab)) {
+        const destino = secciones[0]?.id ?? 'summary';
+        if (destino !== tab) this.store.tab.set(destino);
         return;
       }
       if (organizationId)

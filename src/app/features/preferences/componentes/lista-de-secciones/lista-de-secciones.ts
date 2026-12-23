@@ -46,7 +46,7 @@ const ICONO_MOVIL: Readonly<Record<string, IconName>> = {
           >
             <button
               type="button"
-              class="flex min-h-14 w-full flex-1 items-center gap-3 px-4 text-start font-semibold hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-[activa=true]:bg-accent data-[activa=true]:text-primary"
+              class="flex min-h-14 w-full flex-1 items-center gap-3 px-4 text-start font-semibold hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current data-[activa=true]:bg-accent data-[activa=true]:text-foreground data-[activa=true]:underline data-[activa=true]:underline-offset-4"
               [class]="horizontal() ? 'min-h-10! gap-1.5! rounded-lg px-2.5! text-sm' : ''"
               [attr.data-activa]="marcarActiva() && fachada.seccion() === item.id"
               [attr.aria-current]="marcarActiva() && fachada.seccion() === item.id ? 'page' : null"

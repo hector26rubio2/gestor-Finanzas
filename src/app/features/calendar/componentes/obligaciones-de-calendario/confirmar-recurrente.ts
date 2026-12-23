@@ -3,6 +3,7 @@ import type { ApiProjectedOccurrence } from '@core/api';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { CalendarFachada } from '../../calendar.fachada';
+import { I18nService } from '@core/i18n';
 import { hoyContableEnColombia } from '../../dominio/fecha-de-ocurrencia';
 
 @Component({
@@ -18,7 +19,7 @@ import { hoyContableEnColombia } from '../../dominio/fecha-de-ocurrencia';
       data-slot="confirmar-recurrente"
     >
       <p class="m-0 text-xs">
-        {{ t('materializeAccounting', { date: fachada.fechaCorta(item().occurrence) }) }}
+        {{ t('materializeAccounting', { date: fechaContable(item().occurrence) }) }}
       </p>
       <label class="grid gap-1 text-xs font-semibold">
         {{ t('occurredDate') }}
@@ -52,7 +53,11 @@ import { hoyContableEnColombia } from '../../dominio/fecha-de-ocurrencia';
 export class ConfirmarRecurrenteComponent {
   readonly item = input.required<ApiProjectedOccurrence>();
   readonly cerrar = output<void>();
-  protected readonly fachada = inject(CalendarFachada);
+  readonly materializar = input<((item: ApiProjectedOccurrence, fecha?: string) => Promise<boolean>) | undefined>(
+    undefined,
+  );
+  protected readonly fachada = inject(CalendarFachada, { optional: true });
+  private readonly i18n = inject(I18nService);
   protected readonly maximo = hoyContableEnColombia();
   protected readonly invalida = signal(false);
   protected readonly guardando = signal(false);
@@ -60,7 +65,11 @@ export class ConfirmarRecurrenteComponent {
   protected readonly ayudaId = 'ocurrencia-confirmacion-ayuda-' + ConfirmarRecurrenteComponent.siguienteId++;
 
   protected t(clave: string, datos?: Record<string, string | number>): string {
-    return this.fachada.i18n.t('calendar.agenda.' + clave, datos);
+    return (this.fachada?.i18n ?? this.i18n).t('calendar.agenda.' + clave, datos);
+  }
+
+  protected fechaContable(fecha: string): string {
+    return this.fachada?.fechaCorta(fecha) ?? fecha;
   }
 
   protected async confirmar(evento: SubmitEvent, campo: HTMLInputElement): Promise<void> {
@@ -73,7 +82,8 @@ export class ConfirmarRecurrenteComponent {
     }
     this.guardando.set(true);
     try {
-      if (await this.fachada.materialize(this.item(), campo.value || undefined)) this.cerrar.emit();
+      const materializar = this.materializar() ?? this.fachada?.materialize.bind(this.fachada);
+      if (materializar && (await materializar(this.item(), campo.value || undefined))) this.cerrar.emit();
     } finally {
       this.guardando.set(false);
     }

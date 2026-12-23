@@ -10,6 +10,7 @@ import { EncabezadoSeccionComponent } from '@ui/encabezado-seccion';
 import { IconComponent } from '@ui/icon/icon';
 import { AccountsFachada } from '../../accounts.fachada';
 import { cuentaEnIndice, indiceAjustado } from '../../dominio/seleccion-del-carrusel';
+import { CuentasInactivasComponent } from '../cuentas-inactivas/cuentas-inactivas';
 import { TarjetaDeCuentaComponent } from '../tarjeta-de-cuenta/tarjeta-de-cuenta';
 
 const TARJETAS_POR_VISTA = 1.18;
@@ -25,9 +26,11 @@ const TARJETAS_POR_VISTA = 1.18;
     IconComponent,
     MovimientosCompactosComponent,
     TarjetaDeCuentaComponent,
+    CuentasInactivasComponent,
   ],
   host: { 'data-slot': 'carrusel-de-cuentas', class: 'grid min-w-0 gap-4' },
   template: `
+    <fin-cuentas-inactivas />
     @if (!fachada.elementosDelCarrusel().length) {
       <fin-empty
         class="rounded-card bg-card shadow-card"
@@ -45,7 +48,12 @@ const TARJETAS_POR_VISTA = 1.18;
       >
         @for (cuenta of fachada.elementosDelCarrusel(); track cuenta.id; let posicion = $index) {
           <div finPagina class="p-1">
-            <fin-cuenta-tarjeta [cuenta]="cuenta" [posicion]="posicion" (elegir)="fachada.verDetalle($event)" />
+            <fin-cuenta-tarjeta
+              class="max-[360px]:[&_[data-slot=cifras-de-credito]]:grid-cols-1 max-[360px]:[&_[data-slot=cifras-de-credito]]:gap-0.5 max-[360px]:[&_[data-slot=cifras-de-credito]>span]:flex max-[360px]:[&_[data-slot=cifras-de-credito]>span]:flex-wrap max-[360px]:[&_[data-slot=cifras-de-credito]>span]:items-baseline max-[360px]:[&_[data-slot=cifras-de-credito]>span]:justify-between max-[360px]:[&_[data-slot=cifras-de-credito]>span]:gap-x-1 max-[360px]:[&_[data-slot=cifras-de-credito]_b]:whitespace-nowrap max-[360px]:[&_[data-slot=cifras-de-credito]_b]:overflow-visible"
+              [cuenta]="cuenta"
+              [posicion]="posicion"
+              (elegir)="fachada.verDetalle($event)"
+            />
           </div>
         }
         @if (puedeCrear()) {
@@ -93,11 +101,21 @@ const TARJETAS_POR_VISTA = 1.18;
             [consulta]="{ cuenta: cuenta.id }"
           />
           <div class="rounded-card bg-card px-4 pt-1 pb-2 shadow-card">
-            <fin-movimientos-compactos
-              [movimientos]="recientes.movimientos()"
-              [cargando]="recientes.cargando()"
-              (abrir)="fachada.abrirMovimiento($event)"
-            />
+            @if (recientes.error()) {
+              <div class="grid justify-items-start gap-2 py-3" data-slot="recientes-no-disponibles">
+                <p class="text-sm text-muted-foreground" role="status">{{ i18n.t('workspace.recent.error') }}</p>
+                <button hlmBtn variant="outline" type="button" class="min-h-11" (click)="recientes.reintentar()">
+                  {{ i18n.t('table.error.retry') }}
+                </button>
+              </div>
+            } @else {
+              <fin-movimientos-compactos
+                class="[&_fin-fila-clasificada]:flex-wrap [&_fin-fila-clasificada]:gap-y-1 [&_fin-fila-clasificada>span:first-of-type]:min-w-[5.5rem]! [&_fin-fila-clasificada>span:last-child]:ms-auto [&_[data-slot=descripcion]]:line-clamp-2! [&_[data-slot=descripcion]]:whitespace-normal! [&_[data-slot=descripcion]]:wrap-anywhere"
+                [movimientos]="recientes.movimientos()"
+                [cargando]="recientes.cargando()"
+                (abrir)="fachada.abrirMovimiento($event)"
+              />
+            }
           </div>
         </section>
       }

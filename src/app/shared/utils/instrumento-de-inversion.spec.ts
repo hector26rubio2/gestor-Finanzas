@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { presentacionDeInstrumento } from './instrumento-de-inversion';
+import { etiquetaDeInstrumento, presentacionDeInstrumento } from './instrumento-de-inversion';
 
 describe('presentacionDeInstrumento', () => {
   it.each([
@@ -25,5 +25,23 @@ describe('presentacionDeInstrumento', () => {
 
   it('ignora mayúsculas y tildes', () => {
     expect(presentacionDeInstrumento('ACCIÓN')).toEqual(presentacionDeInstrumento('accion'));
+  });
+});
+
+describe('etiquetaDeInstrumento', () => {
+  const t = (clave: string) => clave;
+  it.each([
+    ['CDT', 'cdt'],
+    ['cdt', 'cdt'],
+    ['stock', 'stock'],
+    ['ACCIONES', 'stock'],
+    ['fund', 'fund'],
+    ['Fondo', 'fund'],
+  ])('traduce la variante %s sin cambiar el instrumento guardado', (tipo, clave) =>
+    expect(etiquetaDeInstrumento(tipo, t)).toBe('form.management.instrument.' + clave),
+  );
+  it('conserva ETF y tipos personalizados sin confundirlos con una familia genérica', () => {
+    expect(etiquetaDeInstrumento('ETF', t)).toBe('ETF');
+    expect(etiquetaDeInstrumento('CDT a 360 días', t)).toBe('CDT a 360 días');
   });
 });

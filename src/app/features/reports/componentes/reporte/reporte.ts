@@ -29,6 +29,7 @@ export class ReporteComponent {
   });
   readonly conTabla = input(false);
   readonly plano = input(false);
+  readonly tituloEnControl = input(false);
   readonly movil = input(false);
   readonly trazable = input(false);
   readonly detalleElegido = output<SeleccionDeResumen>();
@@ -61,6 +62,19 @@ export class ReporteComponent {
       idCategoria: categoria.id,
       comparar: true,
     });
+  }
+
+  private readonly formatosDeTendencia = computed(() => ({
+    mes: new Intl.DateTimeFormat(this.f.locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }),
+    fecha: new Intl.DateTimeFormat(this.f.locale(), { dateStyle: 'medium', timeZone: 'UTC' }),
+  }));
+
+  protected mesDeTendencia(mes: string): string {
+    return this.formatosDeTendencia().mes.format(new Date(mes + '-01T00:00:00Z'));
+  }
+
+  protected fechaDeTendencia(fecha: string): string {
+    return this.formatosDeTendencia().fecha.format(new Date(fecha + 'T00:00:00Z'));
   }
 
   protected formatoDeVariacion(valor: number): string {

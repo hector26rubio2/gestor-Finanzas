@@ -10,7 +10,7 @@
         type="button"
         class="max-[599.98px]:min-h-11 max-[599.98px]:rounded-full max-[599.98px]:px-4 max-[599.98px]:text-primary"
         [disabled]="!f.hayDeudas()"
-        (click)="f.agregarEvento('abono', true)"
+        (click)="agregar('abono')"
       >
         {{ i18n.t('planning.sim.event.addPayment') }}
       </button>
@@ -22,14 +22,18 @@
         type="button"
         class="max-[599.98px]:min-h-11 max-[599.98px]:rounded-full max-[599.98px]:px-4 max-[599.98px]:text-primary"
         [disabled]="!f.hayDeudas()"
-        (click)="f.agregarEvento('tasa', true)"
+        (click)="agregar('tasa')"
       >
         {{ i18n.t('planning.sim.event.addRate') }}
       </button>
     </div>
   </div>
   @for (evento of f.eventos(); track evento.id) {
-  <article class="grid grid-cols-2 gap-2 rounded-md border border-border p-2.5">
+  <article
+    #filaEvento
+    [attr.data-evento]="evento.id"
+    class="grid grid-cols-2 gap-2 rounded-md border border-border p-2.5"
+  >
     <fin-field
       [label]="i18n.t(evento.tipo === 'abono' ? 'planning.sim.event.payment' : 'planning.sim.event.rate')"
       [full]="true"

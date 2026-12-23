@@ -5,7 +5,7 @@ import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AppStore } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { type VistaCargada, VistasGuardadasComponent } from './vistas-guardadas';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 
 const vista = (id: string, cambios: Partial<ApiSavedDashboard> = {}): ApiSavedDashboard =>
   ({
@@ -162,6 +162,26 @@ describe('vistas guardadas: abrir', () => {
     expect(componente.esPropia()).toBe(true);
   });
 
+  it('al cambiar vista invalida de inmediato la base anterior y descarta una respuesta vieja', async () => {
+    const { componente, fixture, api, emitidas } = montar({ vistas: [vista('v1'), vista('v2'), vista('v3')] });
+    await componente.elegir('v1');
+    fixture.detectChanges();
+    expect(componente.guardado()).not.toBeNull();
+    expect(componente.cargandoSeleccion()).toBe(false);
+    const demorada = new Subject<ApiSavedDashboard>();
+    api.una.mockReturnValueOnce(demorada);
+    const pendiente = componente.elegir('v2');
+    expect(componente.guardado()).toBeNull();
+    expect(componente.cargandoSeleccion()).toBe(true);
+    await componente.elegir('v3');
+    fixture.detectChanges();
+    demorada.next(vista('v2'));
+    demorada.complete();
+    await pendiente;
+    expect(componente.seleccion()).toBe('v3');
+    expect(emitidas.at(-1)?.json).toBe('{"id":"v3"}');
+    expect(componente.cargandoSeleccion()).toBe(false);
+  });
   it('abrir una vista compartida por otra persona la deja de solo lectura', async () => {
     const { componente, emitidas } = montar({ vistas: [vista('v2', { isMine: false })] });
 

@@ -1,5 +1,5 @@
 import { numeroDe } from '../support/tablero';
-import { execFileSync } from 'node:child_process';
+import { consultarPostgresSintetico } from '../support/postgres-sintetico';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect } from '@playwright/test';
@@ -34,17 +34,14 @@ test('conciliación de octubre y noviembre', async ({ browser }) => {
   const sesion = await api.exigir('GET', '/api/v1/session');
   const org = sesion.organization.id;
   expect(org).toMatch(/^[0-9a-f-]{36}$/i);
-  const sql = (consulta: string) =>
-    execFileSync(
-      'docker',
-      ['exec', 'finanzas-postgres', 'psql', '-U', 'finanzas', '-d', db, '-At', '-v', 'ON_ERROR_STOP=1', '-c', consulta],
-      { encoding: 'utf8' },
-    ).trim();
+  const sql = (consulta: string) => consultarPostgresSintetico(db, consulta);
   const cantidad = () => Number(sql(`select count(*) from finanzas.movements where organization_id='${org}'`));
   expect(cantidad()).toBe(0);
-  sql(
-    `insert into finanzas.feature_flag_overrides ("Id","Key","IsEnabled","OrganizationId","UpdatedAt") values(gen_random_uuid(),'import',true,'${org}',now())`,
-  );
+  await api.exigir('PUT', '/api/v1/superadmin/feature-flags/import', {
+    organizationId: org,
+    userId: null,
+    isEnabled: true,
+  });
   const [cab, ...filas] = parseCsv(readFileSync(join(__dirname, '../datos/conciliacion.csv'), 'utf8'));
   expect(filas).toHaveLength(12);
   for (const fila of filas) expect(fila).toHaveLength(cab.length);

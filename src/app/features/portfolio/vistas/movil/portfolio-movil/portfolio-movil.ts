@@ -26,24 +26,25 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
         [cifra]="fachada.dinero(fachada.patrimonioNeto())"
         [(oculto)]="cifrasOcultas"
       >
-        <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs [&>div]:min-w-0" data-slot="cifras-del-patrimonio">
+        <dl
+          class="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.75rem),1fr))] gap-x-3 gap-y-2 text-xs [&>div]:min-w-0"
+          data-slot="cifras-del-patrimonio"
+        >
           <div data-slot="kpi-patrimonio-liquido">
             <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.available.label') }}</dt>
-            <dd class="whitespace-normal [overflow-wrap:anywhere] text-sm font-bold tabular-nums">
+            <dd class="whitespace-normal text-sm font-bold tabular-nums">
               {{ visible(fachada.dinero(fachada.patrimonioLiquido())) }}
             </dd>
           </div>
           <div>
             <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.investments.label') }}</dt>
-            <dd class="whitespace-normal [overflow-wrap:anywhere] text-sm font-bold tabular-nums">
+            <dd class="whitespace-normal text-sm font-bold tabular-nums">
               {{ visible(fachada.dinero(fachada.investmentValue())) }}
             </dd>
           </div>
-          <div class="col-span-2">
+          <div class="col-span-full">
             <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.gain.label') }}</dt>
-            <dd
-              class="inline-flex max-w-full items-center gap-0.5 whitespace-normal [overflow-wrap:anywhere] text-sm font-bold tabular-nums"
-            >
+            <dd class="inline-flex max-w-full items-center gap-0.5 whitespace-normal text-sm font-bold tabular-nums">
               <fin-icon [name]="fachada.gainIcon()" class="shrink-0 [--icon-size:14px]" />
               {{ visible(fachada.dinero(fachada.investmentGain())) }}
             </dd>
@@ -74,7 +75,7 @@ export class PortfolioMovilComponent {
   protected readonly cifrasOcultas = signal(false);
 
   protected visible(cifra: string): string {
-    return this.cifrasOcultas() ? CIFRA_OCULTA : cifra;
+    return this.cifrasOcultas() ? CIFRA_OCULTA : cifra.replace(/\u00a0|\u202f/g, ' ');
   }
 
   protected abrir(inversion: Investment): void {

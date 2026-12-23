@@ -69,15 +69,30 @@ test.describe('Movimientos: alta por atajo', () => {
     await esperarMovimiento(page, descripcion, 30_000);
   });
 
-  test('MOV-07 la transferencia solo ofrece cuentas de la misma moneda', async ({ page }) => {
+  test('MOV-07 la transferencia bimoneda exige importes y conversión explícitos', async ({ page, vigilancia }) => {
     await atajo(page, 'n', 't');
     const formulario = dialogo(page);
-    await formulario.locator('[data-slot=select-trigger][aria-label^="Cuenta destino"]').click();
-    await expect(page.locator('[role=option]').first()).toBeVisible();
-    await expect(page.locator('[role=option]').filter({ hasText: nombres.dolares })).toHaveCount(0);
+    await elegir(formulario, 'Cuenta de origen:', nombres.ahorros);
+    await elegir(formulario, 'Cuenta destino:', nombres.dolares);
+    await expect(formulario.locator('input[name=destinationAmount]')).toBeVisible();
+    await expect(formulario.locator('input[name=destinationRate]')).toBeVisible();
+    await formulario.locator('input[name=amount]').fill('400000');
+    await formulario.locator('input[name=destinationAmount]').fill('0');
+    await formulario.locator('input[name=description]').fill('Conversión inválida de prueba');
+    const marca = vigilancia.marca();
+    const guardar = formulario.locator('button[type=submit]');
+    if (await guardar.isEnabled()) await guardar.click();
+    await expect(formulario).toBeVisible();
+    expect(vigilancia.escriturasDesde(marca)).toEqual([]);
+    // El proveedor puede no ofrecer tasa en este entorno local; no se ignora
+    // ninguna escritura ni fallo ajeno a la consulta explícita de cotización.
+    if (vigilancia.fallosDeRed.length) {
+      expect(vigilancia.fallosDeRed.filter((f) => !/^(422|503) GET \/api\/v1\/exchange-rates/.test(f))).toEqual([]);
+      expect(vigilancia.erroresDeConsola.filter((e) => !/Failed to load resource.*(422|503)/.test(e))).toEqual([]);
+      vigilancia.aceptarErroresEsperados();
+    }
     await page.keyboard.press('Escape');
   });
-
   test('MOV-08 transferencia recibida de un tercero (n r)', async ({ page, vigilancia }) => {
     await atajo(page, 'n', 'r');
     const descripcion = `E2E recibida ${corrida}`;
@@ -121,6 +136,9 @@ test.describe('Movimientos: alta por atajo', () => {
 
   test('MOV-11 crédito de una entidad (n k)', async ({ page, vigilancia }) => {
     await atajo(page, 'n', 'k');
+    const formulario = dialogo(page);
+    await formulario.locator('input[name=monthlyRate]').fill('0');
+    await formulario.locator('input[name=termMonths]').fill('12');
     const resumen = await guardarMovimiento(page, vigilancia, {
       monto: 1_000_000,
       descripcion: `E2E crédito ${corrida}`,
@@ -171,7 +189,9 @@ test.describe('Movimientos: terceros, tarjeta prestada y categorías al vuelo', 
     await formulario.getByRole('button', { name: 'Nueva categoría' }).click();
     await formulario.locator('input[name=nuevaCategoria]').fill(categoria);
     await formulario.getByRole('button', { name: 'Agregar' }).click();
-    await expect(formulario.locator('[data-slot=select-trigger][aria-label^="Categoría"]')).toContainText(categoria);
+    await expect(formulario.getByRole('button', { name: `Categoría ${categoria}`, exact: true })).toContainText(
+      categoria,
+    );
     const descripcion = `E2E gasto mascota ${corrida}`;
     await guardarMovimiento(page, vigilancia, { monto: 30_000, descripcion });
     await esperarMovimiento(page, descripcion, 30_000);

@@ -28,6 +28,7 @@ export interface ApiInvitation {
 export interface ApiAuthMethods {
   google: boolean;
   password: boolean;
+  rememberDevice?: boolean;
 }
 
 export interface ApiSession {
@@ -38,6 +39,8 @@ export interface ApiSession {
   expiresAt: string;
   isSuperAdmin?: boolean;
   permissions?: readonly string[];
+  sessionInstance?: string | null;
+  loginAttempt?: string | null;
 }
 
 export interface ApiCurrency {
@@ -88,19 +91,28 @@ export class SessionApi {
     return this.transport.request<{ token: string }>({ method: 'GET', path: API_ROUTES.csrf });
   }
 
-  logout() {
-    return this.transport.request<void>({ method: 'POST', path: API_ROUTES.logout });
+  logout(sessionInstance?: string) {
+    return this.transport.request<void>({
+      method: 'POST',
+      path: API_ROUTES.logout,
+      ...(sessionInstance ? { headers: { 'X-Finanzas-Session-Instance': sessionInstance } } : {}),
+    });
   }
 
   authMethods() {
     return this.transport.request<ApiAuthMethods>({ method: 'GET', path: API_ROUTES.authMethods });
   }
 
-  loginWithPassword(userName: string, password: string) {
+  loginWithPassword(userName: string, password: string, loginAttempt?: string, rememberDevice = false) {
     return this.transport.request<void>({
       method: 'POST',
       path: API_ROUTES.passwordLogin,
-      body: { userName, password },
+      body: {
+        userName,
+        password,
+        ...(loginAttempt ? { loginAttempt } : {}),
+        ...(rememberDevice ? { rememberDevice } : {}),
+      },
     });
   }
 }

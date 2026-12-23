@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Movement } from '@core/state';
-import { conciliarFoto, estadoConCierreAutomatico, fotoDelPlan, leerFotos } from './historial-del-plan';
+import {
+  conciliarFoto,
+  estadoConCierreAutomatico,
+  fotoDelPlan,
+  leerFotos,
+  mismoPlanPublicable,
+} from './historial-del-plan';
 import { proyectarLiquidez } from './liquidez-del-plan';
 
 describe('historial sin reescribir lo planeado', () => {
@@ -61,5 +67,21 @@ describe('historial sin reescribir lo planeado', () => {
       { mes: '2027-01', previsto: 500 },
       { mes: '2027-02', previsto: 500 },
     ]);
+  });
+  it('permite publicar el plan guardado cuando solo llega el cierre automático, no cuando cambian importes o fotos manuales', () => {
+    const base = JSON.stringify({ version: 1, compra: { monto: 90000, cuotas: 1 }, fotosDelPlan: [] });
+    const conFoto = estadoConCierreAutomatico(base, '2026-12-20', 'COP', proyeccion, 'Cierre');
+    expect(conFoto).not.toBe(base);
+    expect(mismoPlanPublicable(base, conFoto)).toBe(true);
+    expect(mismoPlanPublicable(conFoto, base)).toBe(true);
+    const cambio = JSON.stringify({ ...JSON.parse(conFoto), compra: { monto: 90001, cuotas: 1 } });
+    expect(mismoPlanPublicable(base, cambio)).toBe(false);
+    const manual = JSON.stringify({
+      ...JSON.parse(conFoto),
+      fotosDelPlan: [foto, ...JSON.parse(conFoto).fotosDelPlan],
+    });
+    expect(mismoPlanPublicable(base, manual)).toBe(false);
+    expect(mismoPlanPublicable(null, conFoto)).toBe(false);
+    expect(mismoPlanPublicable('{"version":2}', '{"version":2}')).toBe(false);
   });
 });

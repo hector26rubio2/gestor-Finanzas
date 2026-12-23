@@ -46,6 +46,29 @@ const pagina = {
 };
 
 describe('RecientesDeCuenta', () => {
+  it('distingue un fallo de una lista vacía y permite recuperar la lectura', async () => {
+    const ruta = 'POST /api/v1/movements/search';
+    const transport = new TransportFalso().responder(ruta, { error: { status: 503 } });
+    cuenta.set({ id: 'ahorros', name: 'Ahorros', type: 'savings', currency: 'COP' } as Account);
+    const { component, cambios } = pruebaRender(ComponenteRecientes, { data: datosDe(), transport });
+    cambios();
+    await new Promise((listo) => setTimeout(listo));
+    const recientes = component.recientes;
+    expect(recientes.error()).toBe(true);
+    expect(recientes.movimientos()).toEqual([]);
+
+    transport.responder(ruta, { body: { ...pagina.body, items: [], total: 0 } });
+    recientes.reintentar();
+    await new Promise((listo) => setTimeout(listo));
+    expect(recientes.error()).toBe(false);
+    expect(recientes.movimientos()).toEqual([]);
+
+    transport.responder(ruta, pagina);
+    recientes.reintentar();
+    await new Promise((listo) => setTimeout(listo));
+    expect(recientes.error()).toBe(false);
+    expect(recientes.movimientos().map((m) => m.description)).toEqual(['Saldo inicial']);
+  });
   it('trae los últimos movimientos de una cuenta de ahorros filtrando por cuenta', async () => {
     const transport = new TransportFalso().responder('POST /api/v1/movements/search', pagina);
     cuenta.set({ id: 'ahorros', name: 'Ahorros', type: 'savings', currency: 'COP' } as Account);

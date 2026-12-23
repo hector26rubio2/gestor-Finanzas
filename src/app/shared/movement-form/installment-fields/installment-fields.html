@@ -12,7 +12,15 @@
       [ariaLabel]="i18n.t('form.movement.field.cardBucket')"
     />
   </fin-field>
-  @if (showRecurrence()) {
+  @if (carteraNoDisponible()) {
+  <p class="col-span-full text-sm text-destructive" role="status">
+    {{ i18n.t('form.movement.error.balanceTransferUnavailable') }}
+  </p>
+  @if (puedeAbrirCartera()) {
+  <button hlmBtn variant="outline" type="button" class="col-span-full" (click)="abrirCartera()">
+    {{ i18n.t('balanceTransfer.open') }}
+  </button>
+  } } @if (showRecurrence()) {
   <fin-movement-recurrence-fields [model]="model" />
   }
 </div>

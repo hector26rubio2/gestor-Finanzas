@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
+import { ExchangeRatesApi } from '@core/api/exchange-rates.api';
 import { P } from '@core/modelo';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AppStore, type Movement } from '@core/state';
@@ -38,7 +39,7 @@ const movimiento = (id: string, extra: Partial<Movement>): Movement => ({
 const nombres = ['Comida', 'Hogar', 'Ocio', 'Salud', 'Viajes', 'Ropa', 'Mascotas', 'Regalos', 'Otros'];
 
 async function abrir(
-  contexto: { kind: string; movement?: Movement } = { kind: '' },
+  contexto: { kind: string; movement?: Movement; operationType?: string } = { kind: '' },
   tamano: 'compacto' | 'medio' | 'expandido' = 'compacto',
 ) {
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'http://api.test' };
@@ -49,10 +50,25 @@ async function abrir(
       pantallaDe(tamano),
       { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
       { provide: FinanceApiClient, useValue: { dashboard: vi.fn(() => of(null)) } },
+      {
+        provide: ExchangeRatesApi,
+        useValue: {
+          exchangeRate: (par: { from: string; to: string; date: string }) =>
+            of({ from: par.from, to: par.to, asOf: par.date, rate: '4100', source: 'provider' }),
+        },
+      },
     ],
   });
   const store = TestBed.inject(AppStore);
-  store.user.set({ ...USUARIO_DE_PRUEBA, capabilities: [P.movimientos.ver, P.movimientos.crear] });
+  store.user.set({
+    ...USUARIO_DE_PRUEBA,
+    capabilities: [
+      P.movimientos.ver,
+      P.movimientos.crear,
+      P.movimientos.transferencias.crear,
+      P.movimientos.avances.crear,
+    ],
+  });
   datosDe({
     accounts: [
       { id: 'a1', name: 'Ahorros', type: 'savings', currency: 'COP', openingBalance: 0 },
@@ -83,6 +99,47 @@ describe('formulario de movimiento en móvil', () => {
     expect(componente.model.kind).toBe('expense');
     expect(raiz.querySelector('[data-slot="ayuda-de-tipo"]')).toBeNull();
     expect(raiz.querySelector('[data-slot="monto-destacado"]')).not.toBeNull();
+  });
+
+  it.each(['compacto', 'medio', 'expandido'] as const)(
+    '%s: avance ofrece tasa propia aun con una cuota',
+    async (tamano) => {
+      const { componente, raiz } = await abrir({ kind: 'expense', operationType: 'advance' }, tamano);
+      expect(componente.model.operationType).toBe('advance');
+      expect(componente.model.installmentTotal).toBe(1);
+      const tasa = raiz.querySelector<HTMLInputElement>('input[name="installmentRate"]');
+      expect(tasa).not.toBeNull();
+      expect(tasa?.closest('details:not([open])')).toBeNull();
+    },
+  );
+
+  it.each([
+    ['compacto', 'transfer'],
+    ['medio', 'transfer'],
+    ['expandido', 'transfer'],
+    ['compacto', 'advance'],
+    ['medio', 'advance'],
+    ['expandido', 'advance'],
+  ] as const)('%s %s USD muestra un solo importe original y tipo de cambio', async (tamano, operationType) => {
+    const { componente, store, raiz, cambios } = await abrir({ kind: 'expense', operationType }, tamano);
+    store.data.update((data) => ({
+      ...data,
+      accounts: [
+        ...data.accounts,
+        { id: 'usd1', name: 'USD uno', type: 'savings', currency: 'USD', openingBalance: 0 },
+        { id: 'usd2', name: 'USD dos', type: 'savings', currency: 'USD', openingBalance: 0 },
+        { id: 'visa-usd', name: 'Visa USD', type: 'credit', currency: 'USD', openingBalance: 0, limit: 10000 },
+      ],
+    }));
+    componente.model.accountId = operationType === 'advance' ? 'visa-usd' : 'usd1';
+    componente.model.targetId = 'usd2';
+    await cambios();
+    expect(componente.model.operationType).toBe(operationType);
+    expect(componente.visibility().showCurrency).toBe(true);
+    expect(raiz.querySelector('input[name="amount"]')).toBeNull();
+    expect(raiz.querySelectorAll('input[name="originalAmount"]')).toHaveLength(1);
+    expect(raiz.querySelectorAll('input[name="exchangeRate"]')).toHaveLength(1);
+    expect(raiz.querySelectorAll('input[name="installmentRate"]')).toHaveLength(operationType === 'advance' ? 1 : 0);
   });
 
   it('respeta el tipo precargado y el del movimiento que se edita', async () => {
@@ -208,4 +265,65 @@ describe('formulario de movimiento en móvil', () => {
     await cambios();
     expect(raiz.querySelector<HTMLDetailsElement>('[data-slot="mas-opciones"]')!.open).toBe(true);
   });
+
+  it.each(['compacto', 'medio', 'expandido'] as const)(
+    '%s: transferencia cruzada muestra ambas cantidades y tasa solo extranjera',
+    async (tamano) => {
+      const { componente, store, raiz, cambios } = await abrir({ kind: 'expense', operationType: 'transfer' }, tamano);
+      store.data.update((data) => ({
+        ...data,
+        accounts: [
+          ...data.accounts,
+          { id: 'usd', name: 'USD', type: 'savings', currency: 'USD', openingBalance: 0 },
+          { id: 'eur', name: 'EUR', type: 'savings', currency: 'EUR', openingBalance: 0 },
+        ],
+      }));
+      componente.model.accountId = 'a1';
+      componente.model.targetId = 'usd';
+      store.data.update((data) => ({ ...data }));
+      await cambios();
+      expect(raiz.querySelector('input[name="amount"]')).not.toBeNull();
+      expect(raiz.querySelector('input[name="destinationAmount"]')).not.toBeNull();
+      expect(raiz.querySelector('input[name="destinationRate"]')).not.toBeNull();
+      expect(raiz.querySelector('input[name="exchangeRate"]')).toBeNull();
+      componente.model.accountId = 'eur';
+      store.data.update((data) => ({ ...data }));
+      await cambios();
+      expect(raiz.querySelector('input[name="originalAmount"]')).not.toBeNull();
+      expect(raiz.querySelector('input[name="exchangeRate"]')).not.toBeNull();
+      expect(raiz.querySelector('input[name="destinationAmount"]')).not.toBeNull();
+      expect(raiz.querySelector('input[name="destinationRate"]')).not.toBeNull();
+      componente.model.targetId = 'a1';
+      store.data.update((data) => ({ ...data }));
+      await cambios();
+      expect(raiz.querySelector('input[name="destinationAmount"]')).not.toBeNull();
+      expect(raiz.querySelector('input[name="destinationRate"]')).toBeNull();
+    },
+  );
+  it.each(['compacto', 'medio', 'expandido'] as const)(
+    '%s: gasto en billetera USD consulta USD/COP y conserva tasa exacta de la fecha',
+    async (tamano) => {
+      const { componente, store, raiz, cambios } = await abrir({ kind: 'expense' }, tamano);
+      const tasas = TestBed.inject(ExchangeRatesApi);
+      const consulta = vi
+        .spyOn(tasas, 'exchangeRate')
+        .mockImplementation((par) =>
+          of({ from: par.from, to: par.to, asOf: par.date, rate: '4123.456789', source: 'manual' }),
+        );
+      store.data.update((datos) => ({
+        ...datos,
+        accounts: [
+          ...datos.accounts,
+          { id: 'wallet-usd', name: 'Billetera USD', type: 'wallet', currency: 'USD', openingBalance: 1000 },
+        ],
+      }));
+      componente.model.accountId = 'wallet-usd';
+      await cambios();
+      expect(consulta).toHaveBeenCalledWith({ from: 'USD', to: 'COP', date: componente.model.date });
+      expect(componente.model.originalCurrency).toBe('USD');
+      expect(componente.model.exchangeRateExact).toBe('4123.456789');
+      expect(raiz.querySelector<HTMLInputElement>('input[name=exchangeRate]')?.value).toBe('4.123,456789');
+      expect(raiz.querySelector('input[name=amount]')).toBeNull();
+    },
+  );
 });

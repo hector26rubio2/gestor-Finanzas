@@ -34,6 +34,10 @@ test.describe('Una sola recarga al liquidar', () => {
     const marcaDeEscrituras = vigilancia.marca();
     const marcaDeLecturas = vigilancia.marcaDeLecturas();
     await liquidar.click();
+    const confirmacion = page.getByRole('alertdialog');
+    await expect(confirmacion).toBeVisible();
+    expect(vigilancia.exitosasDesde(marcaDeEscrituras, /POST .*settlements/)).toHaveLength(0);
+    await confirmacion.getByRole('button', { name: 'Generar corte de saldo' }).click();
     await expect.poll(() => vigilancia.exitosasDesde(marcaDeEscrituras, /POST .*settlements/).length).toBe(1);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(1500);

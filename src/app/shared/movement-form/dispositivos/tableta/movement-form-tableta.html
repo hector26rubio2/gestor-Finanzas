@@ -25,7 +25,8 @@
     class="@container/formulario flex min-w-0 flex-col gap-4 tactil:[&_[data-slot=select-trigger]]:min-h-11 tactil:[&_button]:min-h-11 tactil:[&_input:not([type=checkbox]):not([type=radio])]:min-h-11"
     data-slot="formulario-tableta"
     [attr.data-orientacion]="orientacion()"
-    (ngSubmit)="f.submit()"
+    (ngSubmit)="f.submit($event)"
+    (keydown.escape)="f.cerrarConEscape($event)"
     (input)="f.alEditar($event)"
     (change)="f.alEditar($event)"
   >
@@ -83,6 +84,7 @@
           [operation]="f.model['operationType']"
           [showTargetAccount]="vis.showTargetAccount"
           [showAccount]="vis.showAccount"
+          [showAmount]="!vis.showCurrency"
         >
           <ng-container ngProjectAs="[finCampoDeRelacion]">
             @if (contraparteEnCamposPrincipales) { @if (vis.counterparty; as alcance) {
@@ -98,7 +100,7 @@
       </section>
       @if (!operacionCompacta || (vis.counterparty && !contraparteEnCamposPrincipales) || vis.showAttribution ||
       vis.showBorrowedCardName || vis.showPurchaseCurrency || vis.showCurrency || vis.showLoanTerms ||
-      vis.showRecurrence || vis.showInstallments) {
+      vis.showRecurrence || vis.showInstallments || f.conversionCruzada()) {
       <section
         class="grid min-w-0 content-start gap-3"
         [class]="operacionCompacta ? '@min-[23rem]/formulario:grid-cols-2' : ''"
@@ -132,13 +134,24 @@
           <fin-select
             name="purchaseCurrency"
             [options]="f.monedasDeCompra()"
-            [ngModel]="f.monedaDeCompra()"
+            [ngModel]="f.monedaDeOperacion()"
             (ngModelChange)="f.elegirMonedaDeCompra($event)"
             [ariaLabel]="f.i18n.t('form.movement.field.purchaseCurrency')"
           />
         </fin-field>
         } @if (vis.showCurrency) {
-        <fin-movement-currency-fields [model]="f.model" [fecha]="f.model['date']" />
+        <fin-movement-currency-fields
+          [model]="f.model"
+          [fecha]="f.model['date']"
+          [monedaOriginal]="f.monedaDeOperacion()"
+        />
+        } @if (f.conversionCruzada()) {
+        <fin-movement-currency-fields
+          [model]="f.model.conversionDestino!"
+          [fecha]="f.model.date"
+          [monedaOriginal]="f.monedaDestino()!"
+          [destino]="true"
+        />
         } @if (vis.showLoanTerms) {
         <div
           [class]="
@@ -180,7 +193,14 @@
       </fin-field>
     </ng-template>
     @if (f.error()) {
-    <p class="text-destructive" role="alert">{{ f.error() }}</p>
+    <p
+      class="text-destructive"
+      [attr.role]="f.anunciarErrorResumen() ? 'alert' : null"
+      tabindex="-1"
+      data-slot="error-del-movimiento"
+    >
+      {{ f.errorResumen() }}
+    </p>
     }
   </form>
   <fin-movement-form-tableta-acciones finHojaAcciones />

@@ -31,7 +31,10 @@
       <span>{{ i18n.t('planning.sim.expense') }}</span><b>{{ f.money(f.flujoMensual().gasto.at(0) ?? 0) }}</b>
     </div>
   </div>
-  <fin-field [label]="i18n.t('planning.sim.cut')">
+  <fin-field
+    class="pointer-coarse:[&_[data-slot=contorno-editable]]:[--fin-altura-campo:3.375rem]!"
+    [label]="i18n.t('planning.sim.cut')"
+  >
     <input
       hlmInput
       type="number"

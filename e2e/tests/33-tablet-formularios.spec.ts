@@ -3,15 +3,7 @@ import { analizarAxe } from '../support/auditoria';
 import { identificadorDeCorrida } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
 import { nombres } from '../support/semilla';
-import {
-  atajo,
-  dialogo,
-  elegir,
-  elegirCuentaCompacta,
-  esperarMovimiento,
-  guardarMovimientoCompacto,
-  ir,
-} from '../support/ui';
+import { dialogo, elegir, elegirCuentaCompacta, esperarMovimiento, guardarMovimientoCompacto, ir } from '../support/ui';
 
 const corrida = identificadorDeCorrida;
 const ANCHO_DE_HOJA = 480;
@@ -46,6 +38,15 @@ async function medidas(locator: Locator) {
   return (await locator.boundingBox())!;
 }
 
+async function atajo(page: Page, ...teclas: string[]): Promise<void> {
+  // El main tiene foco real; la cabecera sticky puede interceptar el clic en su esquina.
+  const contenido = page.locator('main').first();
+  await expect(contenido).toHaveAttribute('tabindex', '-1');
+  await contenido.focus();
+  await expect(contenido).toBeFocused();
+  for (const tecla of teclas) await page.keyboard.press(tecla);
+}
+
 async function cuentaAbierta(page: Page, tipo?: string): Promise<Locator> {
   await atajo(page, 'n', 'c');
   const formulario = dialogo(page);
@@ -75,12 +76,14 @@ for (const tableta of TABLETAS) {
       await expect(hoja).toBeVisible();
       const horizontal = tableta.ancho > tableta.alto;
       await expect(hoja).toHaveAttribute('data-superficie', 'hoja');
+      await expect(hoja).toHaveAttribute('data-side', horizontal ? 'right' : 'bottom');
       const caja = await medidas(hoja);
       if (horizontal) {
         const anchoEsperado = Math.min(ANCHO_MAXIMO_DEL_PANEL_HORIZONTAL, tableta.ancho * 0.72);
         expect(Math.abs(caja.width - anchoEsperado)).toBeLessThanOrEqual(2);
         expect(Math.abs(caja.x + caja.width - tableta.ancho)).toBeLessThanOrEqual(2);
-        expect(Math.abs(caja.height - tableta.alto)).toBeLessThanOrEqual(2);
+        expect(caja.height).toBeLessThan(tableta.alto);
+        expect(Math.abs(caja.y + caja.height / 2 - tableta.alto / 2)).toBeLessThanOrEqual(2);
         expect(lista.x).toBeLessThan(caja.x);
         await expect(hoja.locator('[data-slot=formulario-tableta]')).toHaveAttribute('data-orientacion', 'horizontal');
         await expect(hoja.locator('[data-slot=campos-del-movimiento]')).toBeVisible();
@@ -88,9 +91,25 @@ for (const tableta of TABLETAS) {
         expect(caja.x).toBeCloseTo(0, 0);
         expect(caja.width).toBeCloseTo(tableta.ancho, 0);
         expect(Math.abs(caja.y + caja.height - tableta.alto)).toBeLessThanOrEqual(2);
-        expect(Math.abs(caja.height - tableta.alto * 0.86)).toBeLessThanOrEqual(2);
+        expect(caja.height).toBeLessThan(tableta.alto * 0.86);
         expect(caja.y).toBeGreaterThan(0);
       }
+      // Elección explícita de Héctor: «El adaptable», limitado por el viewport.
+      expect(caja.height).toBeGreaterThan(0);
+      expect(await hoja.evaluate((el) => (el as HTMLElement).style.height)).toBe('fit-content');
+      expect(await hoja.evaluate((el) => (el as HTMLElement).style.maxHeight)).toBe(horizontal ? '100dvh' : '86dvh');
+      const cuerpo = hoja.locator('[data-slot=cuerpo-de-hoja]');
+      await expect(cuerpo).toHaveCSS('overflow-y', 'auto');
+      const guardar = hoja.locator('button[type=submit]');
+      const cancelar = hoja.getByRole('button', { name: 'Cancelar', exact: true });
+      await expect(guardar).toBeInViewport({ ratio: 1 });
+      await expect(cancelar).toBeInViewport({ ratio: 1 });
+      await cuerpo.evaluate((el) => {
+        el.scrollTop = el.scrollHeight;
+      });
+      await expect(guardar).toBeInViewport({ ratio: 1 });
+      await expect(cancelar).toBeInViewport({ ratio: 1 });
+      console.info('[PANEL-ADAPTABLE] HOJ-01 %sx%s %j', tableta.ancho, tableta.alto, caja);
       await expect(filas(page).first()).toBeVisible();
       await sinScrollHorizontal(page);
     });

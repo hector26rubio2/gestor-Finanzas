@@ -9,6 +9,7 @@ import { LogoComponent } from '@ui/logo';
 import { Pantalla } from '@ui/pantalla';
 import { UiSelectComponent } from '@ui/select';
 import { LoginBotonGoogleComponent } from './login-boton-google';
+import { LoginRecordarDispositivoComponent } from './login-recordar-dispositivo';
 import { ACCESO_DE_LOGIN } from './login.token';
 
 const BARRAS_DE_MARCA = [30, 52, 40, 80, 67, 100];
@@ -23,6 +24,7 @@ const BARRAS_DE_MARCA = [30, 52, 40, 80, 67, 100];
     IconComponent,
     LogoComponent,
     LoginBotonGoogleComponent,
+    LoginRecordarDispositivoComponent,
     NgTemplateOutlet,
     UiSelectComponent,
   ],

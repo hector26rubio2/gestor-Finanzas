@@ -9,6 +9,7 @@ export const MovementKind = {
   cardInterest: 22,
   cardFee: 23,
   cardCashAdvance: 24,
+  cardBalanceTransfer: 25,
   investmentContribution: 30,
   investmentWithdrawal: 31,
   investmentBuy: 32,

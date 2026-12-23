@@ -10,6 +10,7 @@ import { UiSelectComponent } from '@ui/select';
 import type { MetaDeReparto } from '../../dominio/bolsa-mensual';
 import { BarraDeAvanceComponent } from '@ui/barra-de-avance';
 import { IconComponent } from '@ui/icon';
+import { CAPABILITIES } from '@core/state';
 import { PlanningFachada } from '../../planning.fachada';
 
 @Component({
@@ -37,6 +38,13 @@ export class MetasDelPlanComponent {
   readonly ultra = input(false);
   readonly carruselTableta = input(false);
   readonly tableta = input(false);
+  private readonly capacidades = inject(CAPABILITIES);
+  protected readonly editaEnMovil = computed(
+    () =>
+      this.variante() === 'movil' &&
+      this.capacidades.allows('planificacion.planes.crear') &&
+      this.f.visiblePlanningTabs().length > 0,
+  );
   protected readonly hoja = signal(false);
   protected readonly form = signal<MetaDeReparto>({ id: '', nombre: '', destino: 'compra', objetivo: 0, aporte: 0 });
   protected readonly metasBase = computed(() =>
@@ -77,6 +85,7 @@ export class MetasDelPlanComponent {
     return this.i18n.t('planning.ultra.' + clave);
   }
   protected abrirMeta(meta?: MetaDeReparto): void {
+    if (!this.ultra() && !this.editaEnMovil()) return;
     this.form.set(meta ? { ...meta } : { id: '', nombre: '', destino: 'compra', objetivo: 0, aporte: 0 });
     this.hoja.set(true);
   }
@@ -84,7 +93,7 @@ export class MetasDelPlanComponent {
     this.form.update((m) => ({ ...m, [campo]: valor }));
   }
   protected guardarMeta(): void {
-    if (!this.valida()) return;
+    if ((!this.ultra() && !this.editaEnMovil()) || !this.valida()) return;
     const dato = this.form();
     const meta = { ...dato, nombre: dato.nombre?.trim().slice(0, 100), id: dato.id || crypto.randomUUID() };
     this.f.metasReparto.update((lista) =>
@@ -93,6 +102,7 @@ export class MetasDelPlanComponent {
     this.hoja.set(false);
   }
   protected quitarMeta(id: string): void {
+    if (!this.ultra() && !this.editaEnMovil()) return;
     this.f.metasReparto.update((lista) => lista.filter((m) => m.id !== id));
   }
 }

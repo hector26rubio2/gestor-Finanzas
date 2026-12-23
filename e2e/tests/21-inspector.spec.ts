@@ -60,6 +60,10 @@ test.describe('Inspector: acciones por comandos del dominio', () => {
     const marcaDeEscrituras = vigilancia.marca();
     const marcaDeLecturas = vigilancia.marcaDeLecturas();
     await liquidar.click();
+    const confirmacion = page.getByRole('alertdialog');
+    await expect(confirmacion).toBeVisible();
+    expect(vigilancia.exitosasDesde(marcaDeEscrituras, /POST .*settlements/)).toHaveLength(0);
+    await confirmacion.getByRole('button', { name: 'Generar corte de saldo' }).click();
 
     await expect.poll(() => vigilancia.exitosasDesde(marcaDeEscrituras, /POST .*settlements/).length).toBe(1);
     const respuesta = await page.request.get(`${apiUrl}/api/v1/settlements`);

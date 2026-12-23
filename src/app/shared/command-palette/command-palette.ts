@@ -13,6 +13,10 @@ import { NgTemplateOutlet } from '@angular/common';
 import { BrnCommand } from '@spartan-ng/brain/command';
 import { CommandPaletteService } from './command-palette.service';
 import { Router } from '@angular/router';
+import { forkJoin } from 'rxjs';
+import { LedgerApi } from '@core/api';
+import { toMovement } from '@core/modelo';
+import type { Movement } from '@core/state';
 import { HlmCommandImports } from '@spartan-ng/helm/command';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmKbdImports } from '@spartan-ng/helm/kbd';
@@ -62,6 +66,7 @@ const TONOS_DE_GRUPO: Readonly<Record<string, string>> = {
   pagos: 'bg-danger-soft text-danger',
   personas: 'bg-info-soft text-primary',
   movimientos: 'bg-accent text-primary',
+  categorias: 'bg-info-soft text-primary',
 };
 
 const PREFIJOS = new Set(['g', 'n']);
@@ -85,6 +90,7 @@ function escribiendo(destino: EventTarget | null): boolean {
 export class CommandPaletteComponent {
   readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
+  private readonly ledger = inject(LedgerApi);
   private readonly store = inject(AppStore);
   private readonly preferencesActions = inject(PreferencesActions);
   private readonly tutorial = inject(TutorialService);
@@ -105,11 +111,87 @@ export class CommandPaletteComponent {
   readonly activoId = signal<string | null>(null);
   readonly abierto = this.servicio.abierto;
   readonly buscado = signal('');
+  private readonly permiteBuscarMovimientos = computed(
+    () => this.caps.allows(P.movimientos.ver) && this.features.enabled('movements'),
+  );
+  private readonly alcance = computed(() => {
+    const usuario = this.store.user();
+    const organizacion = this.store.organization();
+    return this.store.remoteState() === 'ready' && usuario && organizacion && this.permiteBuscarMovimientos()
+      ? JSON.stringify([usuario.id, organizacion.id])
+      : null;
+  });
+  private readonly consultaRemota = computed(() => {
+    const texto = this.buscado().trim().slice(0, 200);
+    const alcance = this.alcance();
+    return this.abierto() && alcance && texto.length >= 2 ? { texto, alcance } : null;
+  });
+  private readonly remoto = signal<{
+    consulta: { texto: string; alcance: string };
+    estado: 'cargando' | 'listo' | 'error';
+    movimientos: readonly Movement[];
+  } | null>(null);
+  private readonly resultadoVigente = computed(() => {
+    const consulta = this.consultaRemota();
+    const resultado = this.remoto();
+    return consulta && resultado?.consulta === consulta ? resultado : null;
+  });
+  readonly buscandoMovimientos = computed(
+    () =>
+      !!this.consultaRemota() &&
+      this.resultadoVigente()?.estado !== 'listo' &&
+      this.resultadoVigente()?.estado !== 'error',
+  );
+  readonly errorDeBusqueda = computed(() => this.resultadoVigente()?.estado === 'error');
+  private readonly categoriasCoincidentes = computed(() => {
+    const texto = normalizar(this.buscado().trim());
+    if (texto.length < 2 || !this.permiteBuscarMovimientos() || !this.caps.allows(P.cuentas.categorias.listar))
+      return [];
+    if (!this.alcance()) return [];
+    return this.store.categories().filter((categoria) => normalizar(categoria.name).includes(texto));
+  });
 
   private readonly comando = viewChild(BrnCommand);
   private readonly inyector = inject(Injector);
 
   constructor() {
+    effect((limpiar) => {
+      const consulta = this.consultaRemota();
+      const categorias = this.categoriasCoincidentes()
+        .slice(0, 30)
+        .map((c) => c.id);
+      if (!consulta) {
+        this.remoto.set(null);
+        return;
+      }
+      this.remoto.set({ consulta, estado: 'cargando', movimientos: [] });
+      let cancelar: (() => void) | undefined;
+      const reloj = setTimeout(() => {
+        const base = { page: 1, pageSize: MAX_MOVIMIENTOS };
+        const llamadas = [this.ledger.movements({ ...base, search: consulta.texto })];
+        if (categorias.length) llamadas.push(this.ledger.movements({ ...base, filter: { categories: categorias } }));
+        const subscripcion = forkJoin(llamadas).subscribe({
+          next: (paginas) => {
+            if (this.consultaRemota() !== consulta) return;
+            const catalogo = this.store.kindCatalog();
+            const unicos = new Map(paginas.flatMap((p) => p.items).map((m) => [m.id, m]));
+            const movimientos = [...unicos.values()]
+              .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
+              .slice(0, MAX_MOVIMIENTOS)
+              .map((m) => toMovement(this.i18n, catalogo, m));
+            this.remoto.set({ consulta, estado: 'listo', movimientos });
+          },
+          error: () => {
+            if (this.consultaRemota() === consulta) this.remoto.set({ consulta, estado: 'error', movimientos: [] });
+          },
+        });
+        cancelar = () => subscripcion.unsubscribe();
+      }, 180);
+      limpiar(() => {
+        clearTimeout(reloj);
+        cancelar?.();
+      });
+    });
     effect(() => {
       const comando = this.comando();
       if (!comando) return;
@@ -291,20 +373,40 @@ export class CommandPaletteComponent {
     }));
   });
 
+  private readonly categorias = computed<Comando[]>(() =>
+    this.categoriasCoincidentes()
+      .slice(0, 8)
+      .map((categoria) => ({
+        id: `categoria-${categoria.id}`,
+        label: categoria.name,
+        icon: 'movements',
+        run: () => this.ir('movements', undefined, { categoria: categoria.name }),
+      })),
+  );
+
   private readonly movimientos = computed<Comando[]>(() => {
     const texto = normalizar(this.buscado().trim());
-    if (texto.length < 2 || !this.caps.allows(P.movimientos.ver)) return [];
-    return this.store
-      .data()
-      .movements.filter((m) => normalizar(m.description).includes(texto))
-      .slice(0, MAX_MOVIMIENTOS)
-      .map((m) => ({
-        id: `mov-${m.id}`,
-        label: m.description,
-        hint: `${m.date} · ${this.store.money(m.amount)}`,
-        icon: 'movements',
-        run: () => this.ir('movements', () => this.store.inspect('movement', m.id)),
-      }));
+    if (texto.length < 2 || !this.permiteBuscarMovimientos()) return [];
+    const alcance = this.alcance();
+    const movimientos = this.store.runtime.apiBaseUrl
+      ? (this.resultadoVigente()?.movimientos ?? [])
+      : this.store
+          .data()
+          .movements.filter((m) => normalizar(`${m.description} ${m.category}`).includes(texto))
+          .slice(0, MAX_MOVIMIENTOS);
+    return movimientos.map((m) => ({
+      id: `mov-${m.id}`,
+      label: m.description,
+      hint: `${m.date} · ${this.store.money(m.amount)}`,
+      icon: 'movements',
+      run: () => {
+        if (this.alcance() !== alcance || !this.permiteBuscarMovimientos()) return;
+        this.store.recordarMovimientos([m]);
+        this.ir('movements', () => {
+          if (this.alcance() === alcance && this.permiteBuscarMovimientos()) this.store.inspect('movement', m.id);
+        });
+      },
+    }));
   });
 
   readonly aceptarTodo = () => true;
@@ -363,6 +465,7 @@ export class CommandPaletteComponent {
         label: this.i18n.t('command.group.people'),
         items: hayTexto ? this.filtrar(this.personas(), 8) : [],
       },
+      { id: 'categorias', label: this.i18n.t('command.group.categories'), items: this.categorias() },
       { id: 'movimientos', label: this.i18n.t('command.group.movements'), items: this.movimientos() },
     ];
     return grupos.map((grupo) => ({ ...grupo, tono: TONOS_DE_GRUPO[grupo.id] }));

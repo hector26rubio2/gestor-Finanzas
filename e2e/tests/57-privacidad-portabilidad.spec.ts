@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { apiUrl, webUrl } from '../support/entorno';
@@ -12,20 +11,11 @@ test('Privacidad descarga un historial reutilizable y distingue el archivo perso
   const api = await iniciarApiComo('superadmin');
   const { organization } = await api.exigir('GET', '/api/v1/session');
   expect(organization.id).toMatch(/^[0-9a-f-]{36}$/i);
-  execFileSync('docker', [
-    'exec',
-    'finanzas-postgres',
-    'psql',
-    '-U',
-    'finanzas',
-    '-d',
-    db,
-    '-At',
-    '-v',
-    'ON_ERROR_STOP=1',
-    '-c',
-    `insert into finanzas.feature_flag_overrides ("Id","Key","IsEnabled","OrganizationId","UpdatedAt") values(gen_random_uuid(),'import',true,'${organization.id}',now())`,
-  ]);
+  await api.exigir('PUT', '/api/v1/superadmin/feature-flags/import', {
+    organizationId: organization.id,
+    userId: null,
+    isEnabled: true,
+  });
 
   const original = {
     schemaVersion: 1,

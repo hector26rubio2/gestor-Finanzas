@@ -55,7 +55,17 @@ export function torta(pedido: Pedido): ChartOption {
         itemStyle: { borderColor: palette.surface, borderWidth: 2, borderRadius: variante === 'pie' ? 0 : 8 },
         label:
           variante === 'donut' || variante === 'half'
-            ? etiquetaDeCentro(palette, formato(total), entorno.ctx.t('dashboard.widget.donut.totalLabel'))
+            ? etiquetaDeCentro(
+                palette,
+                formato(total),
+                entorno.ctx.t(
+                  medidaDe(config) === 'expense'
+                    ? 'dashboard.widget.donut.totalLabel'
+                    : medidaDe(config) === 'count'
+                      ? 'dashboard.measure.count'
+                      : 'charts.total',
+                ),
+              )
             : { color: palette.text, fontSize: 12 },
         labelLine: { lineStyle: { color: palette.line } },
         emphasis: { scaleSize: 8, itemStyle: { shadowBlur: 16, shadowColor: conAlfa(palette.text, 0.25) } },

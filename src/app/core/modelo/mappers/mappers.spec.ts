@@ -227,6 +227,24 @@ describe('concepto de los cargos de tarjeta', () => {
     expect(toMovement(i18n, EMPTY_KIND_CATALOG, cargo(MovementKind.cardInterest)).cardBucket).toBe(CARD_BUCKET.fees);
   });
 
+  it('una compra de cartera conserva concepto, clase y neutralidad económica', () => {
+    const mov = toMovement(i18n, EMPTY_KIND_CATALOG, {
+      ...cargo(MovementKind.cardBalanceTransfer, CARD_BUCKET.balanceTransfer),
+      effect: 0,
+      installments: 6,
+      purchaseApr: 0,
+    });
+    expect(mov).toMatchObject({
+      tipoApi: 25,
+      effect: 'neutral',
+      movementSubtype: 'balanceTransfer',
+      kind: 'expense',
+      cardBucket: CARD_BUCKET.balanceTransfer,
+      installmentTotal: 6,
+      purchaseApr: 0,
+    });
+  });
+
   it('una compra conserva el tipo que eligió la persona', () => {
     const compra = toMovement(
       i18n,

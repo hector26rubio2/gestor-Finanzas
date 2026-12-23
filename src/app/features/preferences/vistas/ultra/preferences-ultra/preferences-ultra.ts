@@ -44,7 +44,6 @@ import { ThemeStudioComponent } from '../../../componentes/theme-studio/theme-st
         [horizontal]="compacto()"
         [marcarActiva]="true"
         [conChevron]="false"
-        [llena]="!compacto()"
         [ocultas]="ocultas"
         (elegida)="fachada.seccion.set($event)"
       />
@@ -74,11 +73,11 @@ import { ThemeStudioComponent } from '../../../componentes/theme-studio/theme-st
           data-slot="detalle-de-seccion"
         >
           <div
-            class="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-4 [@media(max-height:900px)]:gap-2 [@media(max-height:900px)]:[&_article]:gap-2 [@media(max-height:900px)]:[&_article]:p-3 [@media(max-height:900px)]:[&_[data-slot=ajuste-de-idioma-y-fuente]_article]:grid [@media(max-height:900px)]:[&_[data-slot=ajuste-de-idioma-y-fuente]_article]:auto-rows-min [@media(max-height:900px)]:[&_[data-slot=ajuste-de-idioma-y-fuente]_article]:grid-cols-2 [@media(max-height:900px)]:[&_[data-slot=ajuste-de-idioma-y-fuente]_header]:col-span-2 [@media(max-height:900px)]:[&_[data-slot=miniatura-tema]]:h-9"
+            class="grid min-h-0 min-w-0 gap-4 [@media(max-height:900px)]:gap-2 [@media(max-height:900px)]:[&_article]:gap-2 [@media(max-height:900px)]:[&_article]:p-3 [@media(max-height:900px)]:[&_[data-slot=ajuste-de-idioma-y-fuente]_article]:grid [@media(max-height:900px)]:[&_[data-slot=ajuste-de-idioma-y-fuente]_article]:auto-rows-min [@media(max-height:900px)]:[&_[data-slot=ajuste-de-idioma-y-fuente]_article]:grid-cols-2 [@media(max-height:900px)]:[&_[data-slot=ajuste-de-idioma-y-fuente]_header]:col-span-2 [@media(max-height:900px)]:[&_[data-slot=miniatura-tema]]:h-9"
             [class]="
               compacto()
                 ? 'content-start grid-cols-2 grid-rows-[auto]! gap-2! @min-[1200px]:grid-cols-1 @min-[1200px]:grid-rows-[auto_auto]! @min-[1200px]:[@media(min-height:850px)]:grid-rows-[auto_minmax(0,1fr)]! @min-[1200px]:[@media(min-height:850px)]:[&_[data-slot=ajuste-de-idioma-y-fuente]_article]:content-evenly [&_article]:gap-2 [&_article]:p-3'
-                : 'overflow-y-auto overscroll-contain'
+                : 'grid-rows-[auto_minmax(min-content,1fr)] overflow-y-auto overscroll-contain'
             "
             data-slot="apariencia-ajustes"
           >

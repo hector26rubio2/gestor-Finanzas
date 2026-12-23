@@ -42,7 +42,9 @@
   <div class="grid gap-5">
     <header class="grid gap-1">
       <h1 class="text-3xl font-bold">{{ l.i18n.t('login.welcome') }}</h1>
-      @if (l.estadoRemoto() === 'loading') {
+      @if (l.avisoDeCierre(); as aviso) {
+      <p class="text-sm text-muted-foreground" role="status" data-slot="aviso-cierre-sesion">{{ aviso }}</p>
+      } @if (l.estadoRemoto() === 'loading') {
       <p class="text-base text-muted-foreground" role="status">{{ l.i18n.t('login.connecting') }}</p>
       } @else if (l.estadoRemoto() === 'anonymous') {
       <p class="text-base text-muted-foreground">
@@ -52,7 +54,9 @@
       <p class="text-base text-destructive" role="alert">{{ l.errorRemoto() }}</p>
       }
     </header>
-    @if (l.estadoRemoto() !== 'loading') { @if (l.showPassword()) {
+    @if (l.estadoRemoto() !== 'loading') {
+    <app-login-recordar-dispositivo />
+    @if (l.showPassword()) {
     <form class="grid gap-4" (ngSubmit)="l.loginWithPassword()">
       <label hlmLabel class="grid gap-1.5 text-sm font-medium"
         >{{ l.i18n.t('login.password.user') }}<input

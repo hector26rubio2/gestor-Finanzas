@@ -1,4 +1,4 @@
-@if (distribucionUltra()) {
+@if (!editandoExtracto()) { @if (distribucionUltra()) {
 <section
   class="grid min-w-0 grid-cols-1 items-start gap-3 @min-[30rem]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] @min-[30rem]:gap-5"
   data-slot="resumen-del-panel-cuenta"
@@ -25,7 +25,7 @@
       class="grid min-w-0 grid-rows-[auto_1fr_auto] gap-1.5 rounded-card border border-border bg-card p-2"
       data-slot="condiciones-de-tarjeta"
     >
-      <dl class="grid min-w-0 grid-cols-3 gap-2 text-xs [&_dt]:leading-tight [&_dd]:m-0 [&_dd]:leading-tight">
+      <dl class="grid min-w-0 grid-cols-2 gap-2 text-xs [&_dt]:leading-tight [&_dd]:m-0 [&_dd]:leading-tight">
         <div class="grid min-w-0 content-start gap-1 rounded-md bg-muted/35 px-2 py-1.5">
           <dt class="text-muted-foreground">{{ f.i18n.t('form.account.field.issuer') }}</dt>
           <dd class="text-sm font-semibold wrap-anywhere" data-slot="entidad-emisora-en-detalle">
@@ -38,9 +38,11 @@
             {{ f.tasaMensualDeCuenta(a()) }}
           </dd>
         </div>
-        <div class="grid min-w-0 content-start gap-1 rounded-md bg-muted/35 px-2 py-1.5">
+        <div
+          class="col-span-2 flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-1 rounded-md bg-muted/35 px-2 py-1.5"
+        >
           <dt class="text-muted-foreground">{{ f.i18n.t('workspace.inspector.facts.limit') }}</dt>
-          <dd class="text-sm font-semibold tabular-nums wrap-anywhere" data-slot="limite-de-tarjeta">
+          <dd class="text-sm font-semibold tabular-nums whitespace-nowrap" data-slot="limite-de-tarjeta">
             {{ a().limit !== undefined ? f.money(a().limit!, a().currency) : '-' }}
           </dd>
         </div>
@@ -103,7 +105,7 @@
   </div>
   <ng-container [ngTemplateOutlet]="datos" />
 </div>
-} @if (a().type === 'credit') {
+} } @if (a().type === 'credit') {
 <app-inspector-extractos-registrados [tarjeta]="a()" />
 }
 

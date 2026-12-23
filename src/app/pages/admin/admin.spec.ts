@@ -80,18 +80,37 @@ describe('Administración: bloque de organizaciones y miembros', () => {
     expect(nav.compareDocumentPosition(contenido) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('reutiliza las seis secciones con solo la administración de organización', async () => {
+  it('reutiliza las secciones con solo la administración de organización', async () => {
     const { fixture } = await montar([P.administracion.organizacion.gestionar]);
     const nav = (fixture.nativeElement as HTMLElement).querySelector('[data-slot=riel-de-admin]')!;
     expect([...nav.querySelectorAll('[data-seccion]')].map((base) => base.getAttribute('data-seccion'))).toEqual([
       'summary',
       'users',
+      'invitations',
       'roles',
       'flags',
       'audit',
       'errors',
     ]);
     expect(nav.textContent).not.toContain('Delegación');
+  });
+
+  it.each([
+    [P.administracion.roles.delegar.invitaciones, 'invitations'],
+    [P.administracion.roles.delegar.banderas, 'flags'],
+    [P.administracion.roles.delegar.auditoria, 'audit'],
+  ])('muestra solo la sección delegada %s, rechazando enlaces ajenos', async (permiso, seccion) => {
+    const { fixture, cambios } = await montar([permiso], 'expandido', 'roles');
+    const store = fixture.debugElement.injector.get(AdminStore);
+    const nav = (fixture.nativeElement as HTMLElement).querySelector('[data-slot=riel-de-admin]')!;
+    expect([...nav.querySelectorAll('[data-seccion]')].map((base) => base.getAttribute('data-seccion'))).toEqual([
+      seccion,
+    ]);
+    expect(store.tab()).toBe(seccion);
+    store.tab.set('users');
+    cambios();
+    expect(store.tab()).toBe(seccion);
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-admin-usuarios-ultra')).toBeNull();
   });
 
   it('rechaza el enlace directo a Organizaciones para un administrador de organización', async () => {

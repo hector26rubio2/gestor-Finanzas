@@ -268,6 +268,7 @@ export class ExploradorFachada {
         { header: t('dashboard.dimension.account'), value: (m) => textoSeguroParaCsv(this.nombreDeCuenta(m)) },
         { header: t('dashboard.dimension.category'), value: (m) => textoSeguroParaCsv(m.category) },
         { header: t('movements.column.amount'), value: (m) => m.amount },
+        { header: t('form.field.currency'), value: () => this.store.baseCurrency() },
       ]),
     );
   }

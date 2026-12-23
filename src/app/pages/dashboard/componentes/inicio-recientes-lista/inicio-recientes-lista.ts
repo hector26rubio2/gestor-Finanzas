@@ -12,7 +12,7 @@ import { DashboardFachada } from '../../dashboard.fachada';
   host: { class: 'block min-w-0', 'data-slot': 'recientes' },
   template: `
     @if (f.puedeVerRecientes()) {
-      <section class="grid min-w-0 gap-2" data-slot="recientes-lista">
+      <section class="grid min-w-0 gap-2" data-slot="recientes-lista" data-retorno-recientes>
         @if (plana()) {
           <fin-encabezado-seccion
             [titulo]="f.i18n.t('home.recent.title')"

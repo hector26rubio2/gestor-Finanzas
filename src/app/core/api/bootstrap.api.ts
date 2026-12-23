@@ -53,7 +53,12 @@ export interface ApiBootstrap {
 export class BootstrapApi {
   private readonly transport = inject(API_TRANSPORT);
 
-  bootstrap(asOf: string) {
-    return this.transport.request<ApiBootstrap>({ method: 'GET', path: API_ROUTES.bootstrap, params: { asOf } });
+  bootstrap(asOf: string, pasivo = false) {
+    return this.transport.request<ApiBootstrap>({
+      method: 'GET',
+      path: API_ROUTES.bootstrap,
+      params: { asOf },
+      ...(pasivo ? { headers: { 'X-Finanzas-Passive-Session': '1' } } : {}),
+    });
   }
 }

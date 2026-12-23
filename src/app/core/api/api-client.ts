@@ -109,8 +109,8 @@ export class FinanceApiClient {
   private readonly purchasesApi = inject(PurchasesApi);
   private readonly settlementsApi = inject(SettlementsApi);
 
-  bootstrap(asOf: string) {
-    return this.bootstrapApi.bootstrap(asOf);
+  bootstrap(asOf: string, pasivo = false) {
+    return this.bootstrapApi.bootstrap(asOf, pasivo);
   }
   session() {
     return this.sessionApi.session();
@@ -136,14 +136,14 @@ export class FinanceApiClient {
   csrf() {
     return this.sessionApi.csrf();
   }
-  logout() {
-    return this.sessionApi.logout();
+  logout(sessionInstance?: string) {
+    return this.sessionApi.logout(sessionInstance);
   }
   authMethods() {
     return this.sessionApi.authMethods();
   }
-  loginWithPassword(userName: string, password: string) {
-    return this.sessionApi.loginWithPassword(userName, password);
+  loginWithPassword(userName: string, password: string, loginAttempt?: string, rememberDevice = false) {
+    return this.sessionApi.loginWithPassword(userName, password, loginAttempt, rememberDevice);
   }
   createAccount(...args: Parameters<AccountsApi['createAccount']>) {
     return this.accountsApi.createAccount(...args);
@@ -234,6 +234,9 @@ export class FinanceApiClient {
   }
   createMovement(request: CreateMovementBody) {
     return this.ledgerApi.createMovement(request);
+  }
+  syncMovement(...args: Parameters<LedgerApi['syncMovement']>) {
+    return this.ledgerApi.syncMovement(...args);
   }
   reclassifyMovement(...args: Parameters<LedgerApi['reclassifyMovement']>) {
     return this.ledgerApi.reclassifyMovement(...args);
@@ -391,8 +394,11 @@ export class FinanceApiClient {
   asentarCompraCompartida(request: AsentarCompraCompartidaBody) {
     return this.purchasesApi.asentarCompraCompartida(request);
   }
-  settlements() {
-    return this.settlementsApi.settlements();
+  settlements(counterparty?: string, vigente?: () => boolean) {
+    return this.settlementsApi.settlements(counterparty, vigente);
+  }
+  cancelSettlement(id: string, reason: string) {
+    return this.settlementsApi.cancelSettlement(id, reason);
   }
   issueSettlement(request: Parameters<SettlementsApi['issueSettlement']>[0]) {
     return this.settlementsApi.issueSettlement(request);

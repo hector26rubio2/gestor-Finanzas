@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { P } from '@core/modelo';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
-import { AppStore } from '@core/state';
+import { AppStore, type Movement } from '@core/state';
+import { MovementKind } from '@core/utils/movement-kinds';
+import { crearEntornoReal } from './entorno-real';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import {
   CREAR_RECORRIDO,
@@ -102,6 +104,116 @@ describe('TutorialService: guías', () => {
     await capturas[0].navegacion!.primero();
     expect(store.form()).toMatchObject({ kind: 'expense', accountId: 't1' });
     capturas[0].alCerrar();
+  });
+
+  it.each([
+    { conPermiso: true, elegible: true },
+    { conPermiso: false, elegible: true },
+    { conPermiso: true, elegible: false },
+  ])('elige una compra compartible solo si está disponible y autorizada (%j)', async ({ conPermiso, elegible }) => {
+    const capacidades: string[] = [P.movimientos.ver, P.movimientos.editar, P.movimientos.deshabilitar];
+    if (conPermiso) capacidades.push(P.personas.compras.crear);
+    const { servicio, store, capturas } = montar(capacidades);
+    const gasto: Movement = {
+      id: 'gasto',
+      date: '2026-12-23',
+      description: 'Gasto',
+      accountId: 'a1',
+      category: 'Mercado',
+      kind: 'expense',
+      amount: -1000,
+      status: 'confirmed',
+    };
+    const compra: Movement = {
+      ...gasto,
+      id: 'compra',
+      accountId: 't1',
+      tipoApi: MovementKind.cardPurchase,
+      personaId: 'p1',
+    };
+    store.data.update((datos) => ({
+      ...datos,
+      movements: [gasto, { ...compra, id: 'anulada', anulado: true }, ...(elegible ? [compra] : [])],
+    }));
+    ponerVisible('movimientos-tabla');
+    ponerVisible('detalle-datos');
+    await servicio.iniciarGuia('editar-reversar');
+    const { navegacion, pasos, alCerrar } = capturas[0];
+    expect(await navegacion!.primero()).toBe(0);
+    expect(await navegacion!.siguiente(0)).toBe(1);
+    expect(store.inspector()).toMatchObject({ type: 'movement', id: conPermiso && elegible ? 'compra' : 'gasto' });
+    expect(pasos.some((paso) => paso.element === '[data-tour="detalle-compartir"]')).toBe(conPermiso);
+    alCerrar();
+  });
+
+  it('espera la carga real del patrimonio antes de elegir una inversión o abrir su formulario', async () => {
+    const { store } = montar([P.patrimonio.ver, P.patrimonio.inversiones.editar]);
+    store.data.update((datos) => ({ ...datos, investments: [] }));
+    let resolver!: () => void;
+    const carga = new Promise<void>((listo) => {
+      resolver = listo;
+    });
+    const cargar = vi.fn(async () => {
+      await carga;
+      return true;
+    });
+    const entorno = crearEntornoReal(
+      TestBed.inject(Router),
+      store,
+      () => 'portfolio',
+      () => false,
+      cargar,
+    );
+    const inspeccion = entorno.inspeccionar('inversion');
+    expect(store.inspector()).toBeNull();
+    expect(cargar).toHaveBeenCalledTimes(1);
+    store.data.update((datos) => ({
+      ...datos,
+      investments: [
+        {
+          id: 'i1',
+          name: 'CDT',
+          type: 'cdt',
+          value: 10000,
+          cost: 10000,
+          currency: 'COP',
+          netContributions: 10000,
+          sinValoracion: false,
+        },
+      ],
+    }));
+    resolver();
+    expect(await inspeccion).toBe(true);
+    expect(store.inspector()).toMatchObject({ type: 'investment', id: 'i1' });
+    expect(
+      await entorno.abrirFormulario({
+        tipo: 'abrirFormulario',
+        form: { kind: 'investment-operation' },
+        con: 'inversion',
+      }),
+    ).toBe(true);
+    expect(store.form()).toMatchObject({ kind: 'investment-operation', targetId: 'i1' });
+    expect(cargar).toHaveBeenCalledTimes(2);
+
+    store.inspector.set(null);
+    store.form.set(null);
+    const cancelado = crearEntornoReal(
+      TestBed.inject(Router),
+      store,
+      () => 'settings',
+      () => false,
+      async () => false,
+    );
+    expect(await cancelado.inspeccionar('inversion')).toBe(false);
+    expect(
+      await cancelado.abrirFormulario({
+        tipo: 'abrirFormulario',
+        form: { kind: 'investment-operation' },
+        con: 'inversion',
+      }),
+    ).toBe(false);
+    expect(store.inspector()).toBeNull();
+    expect(store.form()).toBeNull();
   });
 
   it('marca la guía como completada solo si se llegó al final', async () => {

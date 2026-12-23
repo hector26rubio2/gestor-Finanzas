@@ -8,7 +8,17 @@ import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { UiSelectComponent } from '@ui/select';
 import { IconComponent } from '@ui/icon';
 import { HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete';
-import { Component, inject, signal, computed, effect, viewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal,
+  computed,
+  effect,
+  viewChild,
+  ElementRef,
+  afterNextRender,
+  Injector,
+} from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Pantalla } from '@ui/pantalla';
 import { MapaDeCargaComponent, estilosDelMapa } from './mapa-de-carga';
@@ -21,7 +31,7 @@ import { CargaFachada, ReciboDeCarga } from './carga.fachada';
 import { opcionesDeReferencias, referenciasDeDestino, registrosExistentes } from './dominio/registros-existentes';
 import { I18nService } from '@core/i18n';
 import { PieDelBorrador } from './vistas/amplia/pie-del-borrador/pie-del-borrador';
-import { contenidoDeLoteVacio, contenidoDePlantilla } from './dominio/plantillas-de-carga';
+import { contenidoDeLoteVacio, contenidoDePlantilla, contenidoDePlantillaCartera } from './dominio/plantillas-de-carga';
 import { descargarArchivo } from './descargar-archivo';
 import { EntregaDeExtracto } from './entrega-de-extracto';
 
@@ -53,6 +63,13 @@ import { EntregaDeExtracto } from './entrega-de-extracto';
 export class CargaComponent {
   protected readonly formularioManual = viewChild<NgForm>('form');
   private readonly panelDetalle = viewChild<ElementRef<HTMLElement>>('panelDetalle');
+  private readonly encabezadoPrevia = viewChild<ElementRef<HTMLElement>>('encabezadoPrevia');
+  private readonly inyector = inject(Injector);
+
+  protected enfocarSeccionMovil(seccion?: HTMLElement): void {
+    seccion?.focus({ preventScroll: true });
+    seccion?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+  }
   protected readonly pantalla = inject(Pantalla);
   protected readonly distribucionAmplia = computed(() => {
     const dispositivo = this.pantalla.dispositivo();
@@ -135,7 +152,7 @@ export class CargaComponent {
             ? this.i18n.t('carga.filtro.si')
             : value === 'false'
               ? this.i18n.t('carga.filtro.no')
-              : String(value),
+              : this.etiquetaEnum(String(value)),
       })),
     ];
   }
@@ -147,7 +164,15 @@ export class CargaComponent {
   readonly tipos = this.fachada.tipos;
   tipo = 'people';
   campos = (): Record<string, Campo> => {
-    const campos = this.esquema()[this.tipo]?.items?.properties ?? {};
+    const esquema = this.esquema()[this.tipo]?.items?.properties ?? {};
+    const campos =
+      this.tipo === 'movements' && this.modo === 'manual' && this.fila['kind'] !== 'CardBalanceTransfer'
+        ? Object.fromEntries(
+            Object.entries(esquema).filter(
+              ([k]) => !['balanceTransferCutoff', 'sourceOutstanding', 'sourcePrincipal', 'sourceInterest'].includes(k),
+            ),
+          )
+        : esquema;
     return this.tipo === 'movements' &&
       this.modo === 'manual' &&
       this.fila['kind'] === 'LoanRepayment' &&
@@ -155,9 +180,74 @@ export class CargaComponent {
       ? { ...campos, capitalPagado: { type: 'string' }, interesesPagados: { type: 'string' } }
       : campos;
   };
+  protected carteraAdmitida(): boolean {
+    return this.esquema()['movements']?.items?.properties?.['kind']?.enum?.includes('CardBalanceTransfer') ?? false;
+  }
+
+  protected esCargoCartera(): boolean {
+    return this.tipo === 'movements' && this.fila['kind'] === 'CardBalanceTransfer';
+  }
+
+  protected campoRequerido(k: string): boolean {
+    return (
+      (this.esquema()[this.tipo]?.items?.required?.includes(k) ?? false) ||
+      (this.esCargoCartera() &&
+        [
+          'operationRef',
+          'cardRef',
+          'purchaseApr',
+          'installments',
+          'cardBucket',
+          'balanceTransferCutoff',
+          'sourceOutstanding',
+        ].includes(k))
+    );
+  }
+
+  protected etiquetaEnum(value: string): string {
+    return value === 'CardBalanceTransfer' ? this.etiqueta('carga.clase.', value) : String(value);
+  }
+
+  protected plantillaCartera(formato: 'csv' | 'json', origen: 'tarjeta' | 'deuda' = 'tarjeta'): void {
+    if (!this.carteraAdmitida()) return;
+    descargarArchivo(
+      'compra-cartera-' + origen + '.' + formato,
+      [contenidoDePlantillaCartera(formato, origen)],
+      formato === 'json' ? 'application/json;charset=utf-8' : 'text/csv;charset=utf-8',
+    );
+  }
+
   keys = Object.keys;
   entries = Object.entries;
   nombre = (k: string) => this.etiqueta('carga.campo.', k);
+  protected mensajeDeError(error: { code?: string; mensaje: string }): string {
+    if (!error.code) return error.mensaje;
+    const clave = 'carga.problema.' + error.code;
+    const mensaje = this.i18n.t(clave);
+    return mensaje === clave ? error.mensaje : mensaje;
+  }
+
+  protected rutaLegible(ruta: string): string {
+    if (ruta === '$') return this.i18n.t('carga.ui.modo.archivo');
+    const partes = ruta.match(/[A-Za-z_][\w-]*|\[\d+\]/g);
+    return (
+      partes
+        ?.map((parte) => (parte.startsWith('[') ? '#' + (Number(parte.slice(1, -1)) + 1) : this.nombre(parte)))
+        .join(' / ') ?? ruta
+    );
+  }
+  protected fechaLegible(iso: string | null | undefined): string {
+    if (!iso) return '';
+    const fechaSinHora = /^\d{4}-\d{2}-\d{2}$/.test(iso);
+    const fecha = new Date(fechaSinHora ? iso + 'T00:00:00Z' : iso);
+    return Number.isNaN(fecha.getTime())
+      ? iso
+      : new Intl.DateTimeFormat(this.store.preferences?.()?.locale ?? 'es-CO', {
+          dateStyle: 'medium',
+          ...(fechaSinHora ? { timeZone: 'UTC' } : {}),
+        }).format(fecha);
+  }
+
   private etiqueta(prefijo: string, valor: string): string {
     const clave = prefijo + valor;
     const texto = this.i18n.t(clave);
@@ -586,6 +676,14 @@ export class CargaComponent {
       );
     });
   });
+  protected limpiarFiltrosDeVista(busqueda: HTMLInputElement): void {
+    this.coleccion.set('');
+    this.moneda.set('');
+    this.persona.set('');
+    this.filtrar('', '');
+    busqueda.focus({ preventScroll: true });
+  }
+
   filtrar(estado: string, texto: string) {
     this.filtro.set(estado);
     this.buscar.set(texto);
@@ -638,11 +736,10 @@ export class CargaComponent {
   }
 
   referenciasValidas() {
-    const requeridos = this.esquema()[this.tipo]?.items?.required ?? [];
     return Object.entries(this.campos()).every(([k, campo]) => {
       const destino = campo['x-ref'];
       if (!destino) return true;
-      if (!this.fila[k]) return !requeridos.includes(k) && !this.busquedas.get(this.fila)?.[k];
+      if (!this.fila[k]) return !this.campoRequerido(k) && !this.busquedas.get(this.fila)?.[k];
       return this.opcionesDeReferencia(destino).some((o) => o.ref === this.fila[k]);
     });
   }
@@ -652,6 +749,7 @@ export class CargaComponent {
   cancelar() {
     this.editando.set(null);
     this.fila = {};
+    this.formularioManual()?.resetForm({});
   }
   editar(i: number, confirmado = false) {
     const lote = this.lotes()[i];
@@ -766,6 +864,12 @@ export class CargaComponent {
             .filter(([k, v]) => v?.trim() && Object.hasOwn(this.campos(), k))
             .map(([k, v]) => [k, valor(v.trim(), this.campos()[k])]),
         );
+        if (this.esCargoCartera()) {
+          if (Object.keys(this.campos()).some((k) => this.campoRequerido(k) && fila[k] == null))
+            throw Error(this.i18n.t('carga.error.carteraCampos'));
+          if (fila['effect'] !== 'Neutral' || fila['flow'] !== 'Outflow' || fila['cardBucket'] !== 'BalanceTransfer')
+            throw Error(this.i18n.t('carga.error.carteraNeutral'));
+        }
         if ('capitalPagado' in this.campos() && (!fila['capitalPagado'] || !fila['interesesPagados']))
           throw Error(this.i18n.t('carga.error.capitalEIntereses'));
         const datos = { schemaVersion: 1, [this.tipo]: [fila] };
@@ -782,7 +886,7 @@ export class CargaComponent {
       this.error(e);
     }
   }
-  async enviar(ver: boolean, confirmado = false) {
+  async enviar(ver: boolean, confirmado = false, boton?: EventTarget | null) {
     const resultado = await this.fachada.enviar(ver, confirmado);
     switch (resultado.tipo) {
       case 'confirmar':
@@ -820,6 +924,22 @@ export class CargaComponent {
             )
           : undefined;
         this.seleccionado.set(this.tabletaHorizontal() ? '' : (prioritaria?.ref ?? plan.grafo.nodos[0]?.ref ?? ''));
+        if (boton instanceof HTMLElement && !this.distribucionAmplia() && !plan.errores.length) {
+          afterNextRender(
+            () => {
+              const { activeElement, body } = boton.ownerDocument;
+              // El botón puede perder el foco mientras espera deshabilitado; no interrumpir si ya se eligió otro control.
+              if (
+                this.plan() === plan &&
+                !this.distribucionAmplia() &&
+                (activeElement === boton || activeElement === body)
+              ) {
+                this.enfocarSeccionMovil(this.encabezadoPrevia()?.nativeElement);
+              }
+            },
+            { injector: this.inyector },
+          );
+        }
         break;
       }
       case 'aplicado':

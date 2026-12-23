@@ -1,4 +1,5 @@
-import { Component, effect, inject, input } from '@angular/core';
+import { Component, ElementRef, effect, inject, input } from '@angular/core';
+import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
 import { AvatarInicialesComponent } from '@ui/avatar';
 import { IconComponent } from '@ui/icon';
@@ -13,13 +14,14 @@ import { TablaDeUsuariosComponent } from '../tabla-de-usuarios/tabla-de-usuarios
     AvatarInicialesComponent,
     BarraDeUsuariosComponent,
     FichaUsuarioComponent,
+    HlmButton,
     IconComponent,
     TablaDeUsuariosComponent,
   ],
   host: {
     class: 'grid h-full min-h-0 min-w-0 grid-rows-[minmax(0,1fr)]',
     '[class]':
-      "compacto() ? 'grid-cols-[minmax(0,1.35fr)_minmax(20rem,1fr)] gap-3' : 'grid-cols-[minmax(0,1.35fr)_minmax(26rem,1fr)] gap-4'",
+      "!compacto() ? 'grid-cols-[minmax(0,1.35fr)_minmax(26rem,1fr)] gap-4' : fachada.usuario() ? 'grid-cols-[minmax(0,1.35fr)_minmax(20rem,1fr)] gap-3' : 'grid-cols-1'",
     'data-slot': 'consola-ultra-de-usuarios',
   },
   template: `
@@ -32,34 +34,52 @@ import { TablaDeUsuariosComponent } from '../tabla-de-usuarios/tabla-de-usuarios
         [compacta]="compacto()"
       />
     </div>
-    <aside class="flex min-h-0 min-w-0 flex-col rounded-xl border border-border bg-card" data-slot="detalle-de-usuario">
-      @if (fachada.usuario(); as usuario) {
-        <header class="flex shrink-0 items-center gap-3 border-b border-border px-5 py-4">
-          <fin-avatar [nombre]="usuario.displayName" tamano="sm" />
-          <div class="min-w-0">
-            <p class="text-xs text-muted-foreground">{{ i18n.t('admin.ficha.title') }}</p>
-            <h2 class="font-semibold [overflow-wrap:anywhere]">{{ usuario.displayName }}</h2>
-          </div>
-        </header>
-        <section class="flex min-h-0 min-w-0 flex-1 flex-col" data-slot="ficha-del-usuario">
-          <app-ficha-usuario
-            class="min-h-0 flex-1"
-            [usuario]="usuario"
-            [ultrawide]="true"
-            [actividad]="listaDeActividad"
-          />
-        </section>
-      } @else {
-        <section
-          class="grid h-full content-center justify-items-center gap-2 p-6 text-center"
-          data-slot="ficha-del-usuario"
-        >
-          <fin-icon name="users" class="text-muted-foreground [--icon-size:24px]" />
-          <h2 class="text-base font-semibold">{{ i18n.t('admin.ficha.title') }}</h2>
-          <p class="text-sm text-muted-foreground">{{ i18n.t('admin.ficha.selectHint') }}</p>
-        </section>
-      }
-    </aside>
+    @if (!compacto() || fachada.usuario()) {
+      <aside
+        class="flex min-h-0 min-w-0 flex-col rounded-xl border border-border bg-card"
+        data-slot="detalle-de-usuario"
+      >
+        @if (fachada.usuario(); as usuario) {
+          <header class="flex shrink-0 items-center gap-3 border-b border-border px-5 py-4">
+            <fin-avatar [nombre]="usuario.displayName" tamano="sm" />
+            <div class="min-w-0 flex-1">
+              <p class="text-xs text-muted-foreground">{{ i18n.t('admin.ficha.title') }}</p>
+              <h2 class="font-semibold [overflow-wrap:anywhere]">{{ usuario.displayName }}</h2>
+            </div>
+            @if (compacto()) {
+              <button
+                hlmBtn
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                class="shrink-0"
+                [attr.aria-label]="i18n.t('overlay.close')"
+                (click)="cerrarFicha()"
+              >
+                <fin-icon name="close" />
+              </button>
+            }
+          </header>
+          <section class="flex min-h-0 min-w-0 flex-1 flex-col" data-slot="ficha-del-usuario">
+            <app-ficha-usuario
+              class="min-h-0 flex-1"
+              [usuario]="usuario"
+              [ultrawide]="true"
+              [actividad]="listaDeActividad"
+            />
+          </section>
+        } @else {
+          <section
+            class="grid h-full content-center justify-items-center gap-2 p-6 text-center"
+            data-slot="ficha-del-usuario"
+          >
+            <fin-icon name="users" class="text-muted-foreground [--icon-size:24px]" />
+            <h2 class="text-base font-semibold">{{ i18n.t('admin.ficha.title') }}</h2>
+            <p class="text-sm text-muted-foreground">{{ i18n.t('admin.ficha.selectHint') }}</p>
+          </section>
+        }
+      </aside>
+    }
     <ng-template #listaDeActividad>
       <section class="flex min-h-0 flex-1 flex-col" data-slot="actividad-del-usuario">
         <h3 class="shrink-0 text-sm font-semibold">{{ i18n.t('admin.ficha.activity') }}</h3>
@@ -88,7 +108,17 @@ export class UsuariosUltraComponent {
   readonly compacto = input(false);
   protected readonly fachada = inject(AdminFachada);
   protected readonly i18n = inject(I18nService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   constructor() {
     effect(() => void this.fachada.cargarActividad(this.fachada.usuarioId()));
+  }
+
+  protected cerrarFicha(): void {
+    const host = this.host.nativeElement;
+    const origen =
+      host.querySelector<HTMLButtonElement>('[data-slot=tabla-de-usuarios] button[aria-pressed=true]') ??
+      host.querySelector<HTMLInputElement>('[data-slot=barra-de-usuarios] input');
+    origen?.focus({ preventScroll: true });
+    this.fachada.elegirUsuario(null);
   }
 }

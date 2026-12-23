@@ -7,6 +7,23 @@ import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import type { Carga } from '@core/session/remote-slices';
 import { CAPABILITIES, AppStore, FEATURES, navigation } from '@core/state/store';
 import { CLAVE_DE_PRECARGA } from '@core/routing/precarga';
+import { ConsultaOfflineVista } from '@shared/pwa/consulta-offline-vista';
+
+const destinoSinConexion = (router: Router, solicitada?: string | null) =>
+  router.createUrlTree(['/consulta-offline'], {
+    queryParams: { returnUrl: safeReturnPath(solicitada) ?? '/dashboard' },
+  });
+const requiereConexion: CanMatchFn = () => {
+  const router = inject(Router);
+  return navigator.onLine !== false || destinoSinConexion(router, router.currentNavigation()?.extractedUrl.toString());
+};
+const soloSinConexion: CanMatchFn = () => {
+  const router = inject(Router);
+  if (navigator.onLine === false) return true;
+  return router.parseUrl(
+    safeReturnPath(router.currentNavigation()?.extractedUrl.queryParams['returnUrl']) ?? '/dashboard',
+  );
+};
 
 const guard: CanMatchFn = (route) => {
   const store = inject(AppStore);
@@ -15,6 +32,7 @@ const guard: CanMatchFn = (route) => {
   const capacidades = inject(CAPABILITIES);
   const funcionalidades = inject(FEATURES);
   const solicitada = router.currentNavigation()?.extractedUrl.toString() ?? null;
+  if (navigator.onLine === false) return destinoSinConexion(router, solicitada);
 
   const decidir = (): boolean | UrlTree => {
     if (!store.user()) {
@@ -93,9 +111,15 @@ const sinCambiosPendientes: CanDeactivateFn<{ puedeSalir(): boolean | Promise<bo
   component.puedeSalir();
 
 export const routes: Routes = [
-  { path: 'login', loadComponent: () => import('@pages/login/login').then((m) => m.LoginComponent) },
+  { path: 'consulta-offline', canMatch: [soloSinConexion], component: ConsultaOfflineVista },
+  {
+    path: 'login',
+    canMatch: [requiereConexion],
+    loadComponent: () => import('@pages/login/login').then((m) => m.LoginComponent),
+  },
   {
     path: 'sin-acceso',
+    canMatch: [requiereConexion],
     loadComponent: () => import('@pages/sin-seccion/sin-seccion').then((m) => m.SinSeccionComponent),
   },
   ...navigation.map((n) => {
@@ -130,6 +154,7 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
     path: '**',
+    canMatch: [requiereConexion],
     title: 'notFound.title',
     loadComponent: () => import('@pages/no-encontrada/no-encontrada').then((m) => m.NoEncontradaComponent),
   },

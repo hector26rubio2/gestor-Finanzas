@@ -44,7 +44,11 @@
       </button>
       }
     </div>
-    @if (!hayResultados()) {
+    @if (buscandoMovimientos()) {
+    <p role="status" class="px-3 py-1 text-sm text-muted-foreground">{{ i18n.t('command.searchingMovements') }}</p>
+    } @else if (errorDeBusqueda()) {
+    <p role="status" class="px-3 py-1 text-sm text-muted-foreground">{{ i18n.t('command.searchFailed') }}</p>
+    } @else if (!hayResultados()) {
     <p role="status" data-testid="paleta-sin-resultados" class="py-6 text-center text-sm text-muted-foreground">
       {{ i18n.t('command.empty') }}
     </p>

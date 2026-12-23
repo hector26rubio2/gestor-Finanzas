@@ -31,6 +31,7 @@ export interface ApiSharedPurchase {
     holderPortion: ApiMoney;
   };
   createdAt: string;
+  reversedBy?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })

@@ -91,6 +91,21 @@ export class AdministrationApi {
     });
   }
 
+  invitableOrganizationRoles() {
+    return this.request<readonly { id: string; name: string }[]>({
+      method: 'GET',
+      path: '/api/v1/organization/administration/invitations/roles',
+    });
+  }
+
+  inviteFromOrganizationConsole(request: { email: string; displayName?: string; roleIds: readonly string[] }) {
+    return this.request<ApiOrganizationMember>({
+      method: 'POST',
+      path: '/api/v1/organization/administration/invitations',
+      body: request,
+    });
+  }
+
   adminRoles(page = 1, size = 25, organizationId?: string) {
     return this.request<ApiPage<ApiAdminRole>>({
       method: 'GET',
@@ -246,6 +261,14 @@ export class AdministrationApi {
     });
   }
 
+  resetAdminOrganizationFlag(id: string, key: string, expectedEnabled: boolean) {
+    return this.request<ApiAdminOrganizationFlag>({
+      method: 'DELETE',
+      path: API_ROUTES.adminOrganizationFlag(id, key),
+      params: { expectedEnabled },
+    });
+  }
+
   saveAdminRole(
     id: string | null,
     request: {
@@ -263,11 +286,11 @@ export class AdministrationApi {
     });
   }
 
-  adminErrors(page = 1, size = 25, status = '', traceId?: string) {
+  adminErrors(page = 1, size = 25, status = '', traceId?: string, grouped?: boolean) {
     return this.request<ApiPage<ApiClientError>>({
       method: 'GET',
       path: API_ROUTES.adminErrors,
-      params: { page, size, status, traceId },
+      params: { page, size, status, traceId, grouped },
     });
   }
 

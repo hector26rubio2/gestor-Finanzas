@@ -1,11 +1,17 @@
 import { Component, computed, effect, inject, input, output } from '@angular/core';
-import { signoDeTono } from '@core/state/economia';
 import { Movement } from '@core/state';
 import { BrnCollapsible, BrnCollapsibleTrigger } from '@spartan-ng/brain/collapsible';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { IconComponent } from '@ui/icon';
 import { AgruparMovimientosComponent } from '../agrupar-movimientos';
-import { IconoDeMovimientoComponent, claseDeMovimiento, colorDeImporte, tipoDeMovimiento } from '@shared/movements';
+import {
+  IconoDeMovimientoComponent,
+  claseDeMovimiento,
+  colorDeImporte,
+  tipoDeMovimiento,
+  estadoDeMovimiento,
+  signoVisibleDeMovimiento,
+} from '@shared/movements';
 import { ChipEstadoComponent } from '@ui/chips';
 import { PagerComponent } from '@ui/pager';
 import { SkeletonComponent } from '@ui/skeleton';
@@ -111,15 +117,15 @@ const TECLAS_DE_LISTA: readonly string[] = ['ArrowUp', 'ArrowDown', 'Home', 'End
                             <span class="hidden @[28rem]:inline" aria-hidden="true">·</span>
                             <span class="hidden min-w-0 truncate @[28rem]:inline">{{ movimiento.category }}</span>
                           }
-                          @if (movimiento.status === 'pending') {
-                            <fin-chip-estado tono="aviso">{{
-                              f.i18n.t('movements.column.status.pending')
+                          @if (movimiento.status === 'pending' || movimiento.anulado) {
+                            <fin-chip-estado [tono]="movimiento.anulado ? 'neutro' : 'aviso'">{{
+                              f.i18n.t('movements.column.status.' + estadoDe(movimiento))
                             }}</fin-chip-estado>
                           }
                         </span>
                       </span>
                       <span class="text-end text-base font-bold whitespace-nowrap tabular-nums" [class]="color(tipo)"
-                        >{{ signo(tipo) }}{{ f.importeDe(movimiento) }}</span
+                        >{{ signo(movimiento) }}{{ f.importeDe(movimiento) }}</span
                       >
                     </div>
                   }
@@ -193,7 +199,6 @@ export class MovimientosListaComponent {
   protected color(tipo: ReturnType<typeof tipoDeMovimiento>): string {
     return colorDeImporte(tipo);
   }
-  protected signo(tipo: ReturnType<typeof tipoDeMovimiento>): string {
-    return signoDeTono(tipo);
-  }
+  protected readonly estadoDe = estadoDeMovimiento;
+  protected readonly signo = signoVisibleDeMovimiento;
 }

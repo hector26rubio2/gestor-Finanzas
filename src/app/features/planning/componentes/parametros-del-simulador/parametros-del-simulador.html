@@ -131,13 +131,13 @@
 } @case ('Inversión') {
 <fin-seccion-del-plan
   [titulo]="i18n.t('planning.sim.section.params')"
-  [plegable]="f.movil() || ultra()"
+  [plegable]="(f.movil() || ultra()) && !horizontalTableta()"
   [spartan]="ultra()"
   [abierta]="true"
 >
   <div
     class="grid grid-cols-2 gap-3"
-    [class]="horizontalTableta() ? 'grid-cols-3! items-end [--fin-altura-campo:2.75rem] [&_input[type=month]]:min-h-11 [&_[data-slot=select-trigger]]:min-h-11 [&_fin-date-field_button]:min-h-11' : ''"
+    [class]="horizontalTableta() ? 'grid-cols-[minmax(0,1fr)_minmax(2.75rem,0.65fr)_minmax(7rem,1.6fr)]! gap-1! [&_input]:px-0! [&_input]:text-xs! [&_[data-slot=contorno-editable]]:px-1! items-end [&_fin-date-field_button]:gap-1! [&_fin-date-field_button]:px-2! [--fin-altura-campo:2.75rem] [&_input[type=month]]:min-h-11 [&_[data-slot=select-trigger]]:min-h-11 [&_fin-date-field_button]:min-h-11' : ''"
     data-slot="parametros-inversion"
   >
     <fin-field [label]="i18n.t('planning.sim.investment.initial')" [full]="!horizontalTableta()">
@@ -179,6 +179,7 @@
       <fin-date-field
         [min]="f.manana()"
         [max]="f.limiteDeFechas()"
+        [ariaLabel]="horizontalTableta() ? i18n.t('planning.goal.cdtTerm') : ''"
         [ngModel]="f.inversionFecha()"
         (ngModelChange)="f.inversionFecha.set($event)"
       />
@@ -209,7 +210,10 @@
       />
     </fin-field>
     @if (f.modoDeDeudas() === 'monto') {
-    <fin-field [label]="i18n.t(horizontalTableta() ? 'planning.sim.extraMonthlyCompact' : 'planning.sim.extraMonthly')">
+    <fin-field
+      class="pointer-coarse:[&_[data-slot=contorno-editable]]:[--fin-altura-campo:3.375rem]!"
+      [label]="i18n.t(horizontalTableta() ? 'planning.sim.extraMonthlyCompact' : 'planning.sim.extraMonthly')"
+    >
       <input
         hlmInput
         finMonto
@@ -267,8 +271,8 @@
 
 <fin-seccion-del-plan
   guia="planificacion-abrir-deudas"
-  [titulo]="i18n.t('planning.sim.debts')"
-  [resumen]="'' + f.deudasDelEscenario().length"
+  [titulo]="i18n.t('planning.sim.debts') + ' (' + f.monedaBase() + ')'"
+  [resumen]="f.deudasDelEscenario().length + ' · ' + f.money(f.deudaTotal())"
   [plegable]="f.movil() || ultra()"
   [spartan]="ultra()"
 >

@@ -82,17 +82,19 @@ test.describe('Validaciones del formulario de movimiento', () => {
     if (manana.getMonth() === hoy.getMonth()) await expect(celdaDeHoy).toBeEnabled();
   });
 
-  test('VAL-04 dólares con monto original 0 avisa del monto en dólares', async ({ page, vigilancia }) => {
+  test('VAL-04 dólares con monto original 0 avisa del importe original', async ({ page, vigilancia }) => {
     const descripcion = `E2E dolares cero ${corrida}`;
     const formulario = await abrirGasto(page);
     await formulario.locator('input[name=description]').fill(descripcion);
     await elegir(formulario, 'Categoría:', nombres.mercado);
     await elegir(formulario, 'Cuenta o tarjeta:', nombres.dolares);
+    await expect(formulario.locator('[data-tour=form-moneda-original]')).toContainText('Importe original (USD)');
+    await expect(formulario.locator('[data-tour=form-tasa-cambio]')).toContainText('COP por USD');
     await formulario.locator('input[name=originalAmount]').fill('0');
     await formulario.locator('input[name=exchangeRate]').fill('4100');
     await elegirPendientes(formulario);
 
-    await guardarYVerAviso(page, vigilancia, formulario, 'El monto en dólares debe ser mayor a 0.', descripcion);
+    await guardarYVerAviso(page, vigilancia, formulario, 'El importe original debe ser mayor a 0.', descripcion);
   });
 
   test('VAL-05 con datos válidos de hoy el movimiento se guarda', async ({ page, vigilancia }) => {

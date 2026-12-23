@@ -165,7 +165,11 @@ describe('Inicio por dispositivo', () => {
     expect(raiz.querySelector('fin-tarjeta-destacada')).not.toBeNull();
     expect(raiz.querySelectorAll('[data-visual=indicadores] fin-indicador')).toHaveLength(2);
     expect(raiz.querySelector('fin-selector-periodo')).not.toBeNull();
-    expect(ranura(raiz, 'carrusel-graficas')).not.toBeNull();
+    const grafica = ranura(raiz, 'carrusel-graficas')!;
+    const saldo = raiz.querySelector('fin-tarjeta-destacada')!;
+    const indicadores = raiz.querySelector('[data-slot=resumen-movil] > [data-visual=indicadores]')!;
+    expect(saldo.compareDocumentPosition(grafica) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(grafica.compareDocumentPosition(indicadores) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(ranura(raiz, 'recientes-lista')).not.toBeNull();
     expect(raiz.querySelector('fin-filter-panel')).toBeNull();
     expect(raiz.querySelector('table')).toBeNull();

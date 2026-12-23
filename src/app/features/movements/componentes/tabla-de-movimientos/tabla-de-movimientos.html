@@ -15,7 +15,7 @@
   <fin-table
     [class]="
       (f.columnasOcultas().length ? '[&_table]:table-fixed [&_th]:truncate [&_td]:min-w-0! [&_td]:w-auto! [&_td]:truncate' : '')
-      + (enTableta() ? ' min-h-0! [--espacio-fila-tabla:0.25rem] [--alto-fila-tabla:2.75rem] [&_td[data-key=description]]:py-0! [&_td[data-key=description]]:max-w-[clamp(10rem,34vw,27rem)] [&_td[data-key=account]]:max-w-[clamp(8rem,24vw,19rem)]' : '')
+      + (enTableta() ? ' min-h-0! [&>[role=region]]:relative [--espacio-fila-tabla:0.25rem] [--alto-fila-tabla:2.75rem] [&_td[data-key=description]]:py-0! [&_td[data-key=description]]:max-w-[clamp(10rem,34vw,27rem)] [&_td[data-key=account]]:max-w-[clamp(8rem,24vw,19rem)]' : '')
       + (compactarEscritorio() ? ' @container @max-[59rem]:[&_th]:px-2! @max-[59rem]:[&_td]:px-2! @max-[59rem]:[&_th_button]:-ms-2 @max-[59rem]:[&_th_button]:px-2 @max-[59rem]:[&_td[data-key=description]]:min-w-[9.5rem]!' : '')
     "
     data-tour="movimientos-tabla"
@@ -132,7 +132,9 @@
       <fin-celda-importe [texto]="fila.tipo === 'neutro' ? fila.amount : fila.amountAbs" [tipo]="fila.tipo" />
     </ng-template>
     <ng-template finCell="status" let-fila>
-      <fin-chip-estado [tono]="fila.raw.status === 'pending' ? 'aviso' : 'exito'">{{ fila.status }}</fin-chip-estado>
+      <fin-chip-estado [tono]="fila.raw.anulado ? 'neutro' : fila.raw.status === 'pending' ? 'aviso' : 'exito'"
+        >{{ fila.status }}</fin-chip-estado
+      >
     </ng-template>
   </fin-table>
 </fin-table-zone>

@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 import { apiUrl, webUrl } from '../support/entorno';
 import { iniciarApiComo, paginaComo } from '../support/roles';
@@ -538,22 +537,11 @@ test('El lote demo de cuatro meses renderiza el mapa y los créditos sin importa
   const api = await iniciarApiComo('superadmin');
   const org: string = (await api.exigir('GET', '/api/v1/session')).organization.id;
   expect(org).toMatch(/^[0-9a-f-]{36}$/i);
-  execFileSync('docker', [
-    'exec',
-    'finanzas-postgres',
-    'psql',
-    '-U',
-    'finanzas',
-    '-d',
-    db,
-    '-v',
-    'ON_ERROR_STOP=1',
-    '-c',
-    'insert into finanzas.feature_flag_overrides ("Id","Key","IsEnabled","OrganizationId","UpdatedAt") ' +
-      "values(gen_random_uuid(),'import',true,'" +
-      org +
-      "',now()) on conflict do nothing",
-  ]);
+  await api.exigir('PUT', '/api/v1/superadmin/feature-flags/import', {
+    organizationId: org,
+    userId: null,
+    isEnabled: true,
+  });
   const { page, cerrar } = await paginaComo(browser, 'superadmin');
   try {
     const errores: string[] = [];

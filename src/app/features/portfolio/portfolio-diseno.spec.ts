@@ -1,7 +1,8 @@
-import { Provider } from '@angular/core';
+import { signal, type Provider } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { P } from '@core/modelo';
+import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { pantallaDe } from '@testing/pantalla-de-prueba';
@@ -58,5 +59,43 @@ describe('diseño de patrimonio', () => {
     const hero = (await montar()).querySelector('fin-tarjeta-destacada');
     expect(hero?.classList).toContain('flex');
     expect(hero?.classList).toContain('justify-center');
+  });
+
+  it.each([true, false])('guía de primera inversión: permiso de creación %s', (puedeCrear) => {
+    const confirmada = signal(false);
+    const fallida = signal(false);
+    const montado = pruebaRender(PortfolioTabComponent, {
+      session: sesionDe().conCapacidad(P.patrimonio.ver, ...(puedeCrear ? [P.patrimonio.inversiones.crear] : [])),
+      data: datosDe(),
+      providers: [
+        pantallaDe('compacto'),
+        {
+          provide: RemoteBootstrap,
+          useValue: { cargaConfirmada: confirmada, falloDeCarga: fallida, cargando: () => false },
+        },
+      ],
+    });
+    const accion = () =>
+      montado.fixture.nativeElement.querySelector(
+        '[data-slot="patrimonio-primera-inversion"] button',
+      ) as HTMLButtonElement | null;
+
+    montado.cambios();
+    expect(accion()).toBeNull();
+
+    fallida.set(true);
+    montado.cambios();
+    expect(accion()).toBeNull();
+
+    fallida.set(false);
+    confirmada.set(true);
+    montado.cambios();
+    if (puedeCrear) {
+      expect(accion()).not.toBeNull();
+      accion()?.click();
+      expect(montado.store.form()).toEqual({ kind: 'investment' });
+    } else {
+      expect(accion()).toBeNull();
+    }
   });
 });

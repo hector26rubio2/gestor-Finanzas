@@ -256,13 +256,8 @@ const pantallas: Pantalla[] = [
     retardoMs: 4000,
     ruta: 'planning',
     retrasa: /\/api\/v1\/movements\/search(\?|$)/,
-    zona: (page) => page.locator('fin-metricas-del-simulador fin-zona-de-carga').first(),
-    desplegar: async (page) => {
-      const seccion = page.getByRole('button', { name: /Métricas y escenarios guardados/ });
-      if ((await seccion.count()) > 0 && (await seccion.getAttribute('aria-expanded')) === 'false')
-        await seccion.click();
-    },
-    datos: async (page, zona) => {
+    zona: (page) => page.locator('[data-slot=lienzo-proyeccion]'),
+    datos: async (page) => {
       const api = await iniciarApi();
       const nombre = 'Compra para comprobar métricas ' + identificadorDeCorrida;
       await api.exigir('POST', '/api/v1/planning/plans/purchases', {
@@ -287,7 +282,12 @@ const pantallas: Pantalla[] = [
       await page.getByRole('combobox', { name: /Mis planes/ }).click();
       await page.getByRole('option', { name: nombre, exact: true }).click();
       const seccion = page.getByRole('button', { name: /Métricas y escenarios guardados/ });
+      await expect(seccion).toBeVisible();
       if ((await seccion.getAttribute('aria-expanded')) === 'false') await seccion.click();
+      await expect(seccion).toHaveAttribute('aria-expanded', 'true');
+      const zona = page.locator('fin-metricas-del-simulador fin-zona-de-carga').first();
+      await expect(zona).toHaveAttribute('aria-busy', 'false', { timeout: 30_000 });
+      await expect(esqueletoEn(zona)).toHaveCount(0);
       await expect(zona.locator('[data-tour=planificacion-resultados] article strong').first()).toHaveText(/\d/);
     },
   },
@@ -350,20 +350,35 @@ for (const pantalla of pantallas) {
     prueba(
       `CAR-10 ${pantalla.nombre}: esqueleto con aria-busy mientras se retrasa y luego datos reales`,
       async ({ page }) => {
-        await retrasar(page, pantalla.retrasa, pantalla.retardoMs);
-        await irSinEsperar(page, pantalla.ruta);
+        const esPlan = pantalla.nombre === 'Planificación';
+        let liberar = () => {};
+        const retenida = new Promise<void>((resolver) => (liberar = resolver));
+        if (esPlan) {
+          // Mantener la respuesta real pendiente hasta comprobar el esqueleto visible;
+          // el tiempo que tarda en abrirse el acordeón no consume la ventana de prueba.
+          await page.route(pantalla.retrasa, async (ruta) => {
+            await retenida;
+            await ruta.continue().catch(() => undefined);
+          });
+        } else await retrasar(page, pantalla.retrasa, pantalla.retardoMs);
         const zona = pantalla.zona(page);
-        await expect(zona).toHaveAttribute('aria-busy', 'true', { timeout: 15_000 });
-        await expect(zona.locator('[role=status]').first()).toBeAttached();
-        await pantalla.desplegar?.(page);
-        const barra = zona.locator('[data-testid=barra-de-zona]');
-        if (pantalla.segunDatosPrevios) await expect(esqueletoEn(zona).or(barra).first()).toBeVisible();
-        const conBarra = pantalla.conDatosPrevios || (pantalla.segunDatosPrevios && (await barra.count()) > 0);
-        if (conBarra) {
-          await expect(barra).toBeVisible();
-        } else {
-          await expect(esqueletoEn(zona).first()).toBeVisible();
-          await expect(esqueletoEn(zona).first()).toHaveAttribute('aria-busy', 'true');
+        try {
+          await irSinEsperar(page, pantalla.ruta);
+          await expect(zona).toHaveAttribute('aria-busy', 'true', { timeout: 15_000 });
+          await expect(zona.locator('[role=status]').first()).toBeAttached();
+          await pantalla.desplegar?.(page);
+          const barra = zona.locator('[data-testid=barra-de-zona]');
+          if (pantalla.segunDatosPrevios) await expect(esqueletoEn(zona).or(barra).first()).toBeVisible();
+          const conBarra = pantalla.conDatosPrevios || (pantalla.segunDatosPrevios && (await barra.count()) > 0);
+          if (conBarra) {
+            await expect(barra).toBeVisible();
+          } else {
+            await expect(esqueletoEn(zona).first()).toBeVisible();
+            await expect(esqueletoEn(zona).first()).toHaveAttribute('aria-busy', 'true');
+          }
+        } finally {
+          liberar();
+          if (esPlan) await page.unroute(pantalla.retrasa);
         }
         await expect(zona).toHaveAttribute('aria-busy', 'false', { timeout: 30_000 });
         await expect(esqueletoEn(zona)).toHaveCount(0);

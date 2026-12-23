@@ -1,6 +1,10 @@
 import { expect, test } from '../support/fixtures';
 import { ir } from '../support/ui';
 
+// La página HTML sintética de comparación se suministra con page.route.
+// El service worker de la PWA puede navegarla al shell de la app antes del interceptor.
+test.use({ serviceWorkers: 'block' });
+
 test('Nuevo movimiento: Descripción mantiene el puntero correcto en la comparación de Tableta al 68%', async ({
   page,
 }, info) => {
@@ -26,7 +30,11 @@ test('Nuevo movimiento: Descripción mantiene el puntero correcto en la comparac
     const tableta = vista.contentFrame();
     await tableta.locator('[data-tour=nuevo-movimiento]').click();
     const formulario = tableta.locator('[data-slot=formulario-tableta]');
-    await formulario.getByRole('tab', { name: 'Gasto', exact: true }).click();
+    const gasto = tableta
+      .locator('[data-slot=pestanas-tipo-movimiento]')
+      .getByRole('tab', { name: 'Gasto', exact: true });
+    await gasto.click();
+    await expect(gasto).toHaveAttribute('aria-selected', 'true');
     const campo = formulario.locator('fin-field[data-tour=form-descripcion]');
     const editor = campo.locator('input[name=description]');
     await expect(editor).toBeVisible();

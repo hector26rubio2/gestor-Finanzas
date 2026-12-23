@@ -128,6 +128,29 @@ describe('formulario de cuenta nueva', () => {
     expect(document.body.textContent).toContain('El límite de crédito debe ser mayor a 0.');
   });
 
+  it('la tarjeta nueva no inventa cupo, corte, pago ni tasa y admite tasa cero introducida', async () => {
+    const { fixture } = await abrirFormulario('credit');
+    const crear = vi.spyOn(TestBed.inject(CatalogCommands), 'createAccount').mockResolvedValue(undefined as never);
+    expect(fixture.componentInstance.modelo()).toMatchObject({
+      limit: null,
+      cutDay: null,
+      dueDay: null,
+      monthlyRate: null,
+      monthlyFee: 0,
+    });
+    await escribir(fixture, 'name', 'Tarjeta sin digitos');
+    await enviar(fixture);
+    expect(crear).not.toHaveBeenCalled();
+    await escribir(fixture, 'limit', '5000000');
+    await escribir(fixture, 'cutDay', '20');
+    await escribir(fixture, 'dueDay', '5');
+    await escribir(fixture, 'monthlyRate', '0');
+    await enviar(fixture);
+    expect(crear).toHaveBeenCalledOnce();
+    expect(crear.mock.calls[0][5]).toMatchObject({ limit: 5000000, cutDay: 20, dueDay: 5, monthlyRate: 0 });
+    expect(crear.mock.calls[0][6]).toBe('');
+  });
+
   it('con los datos completos envía el nombre escrito', async () => {
     const { fixture } = await abrirFormulario('savings');
     const crear = vi.spyOn(TestBed.inject(CatalogCommands), 'createAccount').mockResolvedValue(undefined as never);
@@ -150,6 +173,12 @@ describe('formulario de cuenta nueva', () => {
     fixture.detectChanges();
     expect(color.getAttribute('aria-pressed')).toBe('true');
     await escribir(fixture, 'name', 'Color de prueba');
+    if (type === 'credit') {
+      await escribir(fixture, 'limit', '5000000');
+      await escribir(fixture, 'cutDay', '20');
+      await escribir(fixture, 'dueDay', '5');
+      await escribir(fixture, 'monthlyRate', '0');
+    }
     await enviar(fixture);
     expect(crear.mock.calls[0][8]).toBe('#1d4ed8');
   });
@@ -186,7 +215,7 @@ describe('formulario de cuenta nueva', () => {
     const { fixture } = await abrirFormulario('credit');
 
     const cupo = document.body.querySelector<HTMLInputElement>('input[name="cuenta.limit"]')!;
-    expect(cupo.value).toBe('5.000.000');
+    expect(cupo.value).toBe('');
     await escribir(fixture, 'limit', '12500000');
     await escribir(fixture, 'monthlyFee', '29900');
 

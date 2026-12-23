@@ -144,6 +144,33 @@ describe('Dashboard: KPI propio con fórmula', () => {
     expect(componente.customKpis()).toHaveLength(antes);
   });
 
+  it('utilización compara deuda y cupo exclusivamente en moneda base', () => {
+    const { componente, store } = montar();
+    store.data.update((data) => ({
+      ...data,
+      accounts: [
+        ...data.accounts,
+        { id: 'visa-cop', name: 'Visa', type: 'credit', currency: 'COP', openingBalance: -250_000, limit: 1_000_000 },
+        { id: 'visa-usd', name: 'Visa USD', type: 'credit', currency: 'USD', openingBalance: -500, limit: 2000 },
+      ],
+    }));
+    expect(store.debt()).toBe(250_000);
+    expect(componente.kpiValue('creditUtilization')).toBe(25);
+  });
+
+  it('sin cupo de moneda base devuelve cero finito aunque exista cupo USD', () => {
+    const { componente, store } = montar();
+    store.data.update((data) => ({
+      ...data,
+      accounts: [
+        ...data.accounts,
+        { id: 'visa-cop', name: 'Visa', type: 'credit', currency: 'COP', openingBalance: -250_000, limit: 0 },
+        { id: 'visa-usd', name: 'Visa USD', type: 'credit', currency: 'USD', openingBalance: -500, limit: 2000 },
+      ],
+    }));
+    expect(store.debt()).toBe(250_000);
+    expect(componente.kpiValue('creditUtilization')).toBe(0);
+  });
   it('quitar el KPI creado lo saca de la franja', () => {
     const { componente } = montar();
     crear(componente, 'Mercado', 'expense', 'category', 'Mercado');

@@ -193,4 +193,53 @@ describe('banderas de la organización', () => {
       isEnabled: false,
     });
   });
+
+  it('restaurar herencia solo retira la regla de la organización confirmada y conserva la excepción individual', async () => {
+    const actual = { ...efectiva('movements', false, true), canInherit: true, inheritedEnabled: true };
+    const heredada = { ...efectiva('movements', null, true, 'default'), canInherit: false, inheritedEnabled: true };
+    const api = {
+      adminOrganizationFlags: vi.fn(() => of([actual])),
+      resetAdminOrganizationFlag: vi.fn(() => of(heredada)),
+    };
+    const { banderas } = montar(api, [
+      'superadmin',
+      P.administracion.banderas.listar,
+      P.administracion.banderas.editar,
+    ]);
+    banderas.flags.set([
+      global('movements', true),
+      deOrganizacion('movements', 'org1', false),
+      { ...deOrganizacion('movements', 'org1', false), userId: 'u1' },
+      deOrganizacion('movements', 'org2', false),
+    ]);
+    await banderas.cargarBanderasDe('org1');
+    expect(banderas.herenciaDisponible('movements', 'org1')?.inheritedEnabled).toBe(true);
+    expect(await banderas.restaurarHerencia('movements', 'org1', false)).toBe(false);
+    expect(api.resetAdminOrganizationFlag).not.toHaveBeenCalled();
+    expect(await banderas.restaurarHerencia('movements', 'org1', true)).toBe(true);
+    expect(api.resetAdminOrganizationFlag).toHaveBeenCalledExactlyOnceWith('org1', 'movements', true);
+    expect(banderas.flagValue('movements', 'org1', null)).toBe(true);
+    expect(banderas.herenciaDisponible('movements', 'org1')).toBeUndefined();
+    expect(banderas.flags().some((flag) => flag.userId === 'u1')).toBe(true);
+    expect(banderas.flags().some((flag) => flag.organizationId === 'org2')).toBe(true);
+  });
+
+  it('no restaura una herencia si falta permiso o hay cambios en borrador', async () => {
+    const actual = { ...efectiva('movements', false, true), canInherit: true, inheritedEnabled: true };
+    const api = { adminOrganizationFlags: vi.fn(() => of([actual])), resetAdminOrganizationFlag: vi.fn() };
+    const { banderas } = montar(api);
+    await banderas.cargarBanderasDe('org1');
+    expect(banderas.herenciaDisponible('movements', 'org1')).toBeUndefined();
+    expect(await banderas.restaurarHerencia('movements', 'org1', true)).toBe(false);
+    const editor = montar(api, [
+      'superadmin',
+      P.administracion.banderas.listar,
+      P.administracion.banderas.editar,
+    ]).banderas;
+    await editor.cargarBanderasDe('org1');
+    editor.flags.set([global('movements', true)]);
+    editor.setFlag('movements', null, null, false);
+    expect(editor.herenciaDisponible('movements', 'org1')).toBeUndefined();
+    expect(api.resetAdminOrganizationFlag).not.toHaveBeenCalled();
+  });
 });

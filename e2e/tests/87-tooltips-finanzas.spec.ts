@@ -3,18 +3,26 @@ import { expect, test, type Locator, type Page } from '../support/fixtures';
 import { nombres } from '../support/semilla';
 import { ir } from '../support/ui';
 
-async function mostrarTooltip(page: Page, disparador: Locator, activar: 'hover' | 'focus', texto?: string) {
+async function mostrarTooltip(
+  page: Page,
+  disparador: Locator,
+  activar: 'hover' | 'focus',
+  texto?: string | RegExp,
+  zona?: Locator,
+) {
   await expect(disparador).toBeVisible();
   await expect(disparador).not.toHaveAttribute('title');
-  if (activar === 'hover') await disparador.hover();
+  if (activar === 'hover') await (zona ?? disparador).hover();
   else await expect(disparador).toBeFocused();
   const tooltips = page.getByRole('tooltip');
   const tooltip = tooltips.and(page.locator('[data-state]:not([data-state=closed])'));
+  await expect(tooltip).toHaveCount(1);
   await expect(tooltip).toBeVisible();
   if (texto) await expect(tooltip).toHaveText(texto);
   await expect(disparador).toHaveAttribute('aria-describedby', (await tooltip.getAttribute('id'))!);
   await page.keyboard.press('Escape');
   await expect(tooltips).toHaveCount(0);
+  if (activar === 'hover') await page.mouse.move(0, 0);
 }
 
 test('Cuentas, Patrimonio y Reportes usan tooltip Spartan sin perder su acción o nombre', async ({ page }) => {
@@ -26,9 +34,32 @@ test('Cuentas, Patrimonio y Reportes usan tooltip Spartan sin perder su acción 
 
   await page.setViewportSize({ width: 820, height: 1080 });
   await ir(page, 'accounts');
-  const cuenta = page.locator('[data-slot=fila-de-cuenta]').filter({ hasText: nombres.ahorros }).first();
+  const cuenta = page.locator('[data-slot=seleccionar-tarjeta]').filter({ hasText: nombres.ahorros }).first();
   await mostrarTooltip(page, cuenta, 'hover', nombres.ahorros);
   await expect(cuenta).toHaveAccessibleName(new RegExp(nombres.ahorros));
+
+  await cuenta.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await mostrarTooltip(page, cuenta, 'focus', nombres.ahorros);
+  await expect(cuenta).toBeFocused();
+  await cuenta.press('Enter');
+  await expect(cuenta).toHaveAttribute('aria-pressed', 'true');
+
+  const credito = page.locator('[data-slot=seleccionar-tarjeta]').filter({ hasText: nombres.tarjeta }).first();
+  await credito.scrollIntoViewIfNeeded();
+  await credito.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await mostrarTooltip(page, credito, 'focus', nombres.tarjeta);
+  // El mismo tooltip del botón conserva los importes completos sin overlay doble.
+  for (const slot of ['deuda-en-tarjeta', 'disponible-en-tarjeta']) {
+    const cifra = credito.locator('[data-slot=' + slot + ']');
+    const importe = (await cifra.innerText()).trim();
+    const escapa = importe.replace(/[.*+?^$\{\}()|[\]\\]/g, '\\$&');
+    await mostrarTooltip(page, credito, 'hover', new RegExp('COP\\s+' + escapa), cifra);
+    await expect(credito).toHaveAccessibleName(new RegExp(nombres.tarjeta));
+  }
 
   await page.setViewportSize({ width: 390, height: 844 });
   await ir(page, 'portfolio');

@@ -5,7 +5,9 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { RemoteBootstrap } from '@core/session';
 import { AppStore } from '@core/state';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { arranqueDe } from '@testing/arranque-de-prueba';
+import { limpiarBloqueoDePrueba } from '@testing/bloqueo-de-prueba';
 import { pruebaRender } from '@app/testing/prueba-render';
 import { TransportFalso } from '@app/testing/transport-falso';
 import { pantallaDe } from '@app/testing/pantalla-de-prueba';
@@ -23,6 +25,7 @@ import { LoginFachada } from './login.fachada';
  * sin paso previo de CSRF: no se puede (ni hace falta) asertarlo aquí.
  */
 describe('pantalla de acceso', () => {
+  afterEach(limpiarBloqueoDePrueba);
   const METODOS = 'GET /api/v1/auth/methods';
   const LOGIN = 'POST /api/v1/auth/login';
 
@@ -39,12 +42,19 @@ describe('pantalla de acceso', () => {
 
   const montar = async (
     transport: TransportFalso,
-    opciones: { returnUrl?: string; movil?: boolean; tableta?: boolean; tabletaHorizontal?: boolean } = {},
+    opciones: {
+      returnUrl?: string;
+      movil?: boolean;
+      tableta?: boolean;
+      tabletaHorizontal?: boolean;
+      escritorio?: boolean;
+    } = {},
   ): Promise<Montado> => {
     const resultado = pruebaRender(LoginComponent, {
       transport,
       providers: [
         ...(opciones.movil ? [pantallaDe('compacto')] : []),
+        ...(opciones.escritorio ? [pantallaDe('expandido')] : []),
         ...(opciones.tableta ? [pantallaDe('medio')] : []),
         ...(opciones.tabletaHorizontal ? [pantallaDe('amplio')] : []),
         provideRouter([]) as unknown as Provider, // EnvironmentProviders no entra en el Provider[] del harness
@@ -116,6 +126,25 @@ describe('pantalla de acceso', () => {
     expect(montado.component.showGoogle()).toBe(true);
     expect(montado.pantalla().querySelector('form')).not.toBeNull();
     expect(montado.pantalla().querySelector('a.api-login')).not.toBeNull();
+  });
+
+  it('permite mostrar y ocultar la contraseña también en pantallas amplias sin enviar el formulario', async () => {
+    const transport = new TransportFalso().responder(METODOS, { body: { google: true, password: true } });
+    const montado = await montar(transport, { escritorio: true });
+    const campo = montado.pantalla().querySelector<HTMLInputElement>('#login-clave-escritorio')!;
+    const boton = montado.pantalla().querySelector<HTMLButtonElement>('form button[aria-pressed]')!;
+    montado.escribir('#login-clave-escritorio', 'dato-sintetico');
+    expect(campo.type).toBe('password');
+    expect(boton.type).toBe('button');
+    boton.click();
+    await montado.espera();
+    expect(campo.type).toBe('text');
+    expect(campo.value).toBe('dato-sintetico');
+    expect(boton.getAttribute('aria-pressed')).toBe('true');
+    boton.click();
+    await montado.espera();
+    expect(campo.type).toBe('password');
+    expect(campo.value).toBe('dato-sintetico');
   });
 
   it('sin acceso con contraseña en el servidor, no se muestra el formulario', async () => {
@@ -199,6 +228,88 @@ describe('pantalla de acceso', () => {
     });
     expect(montado.component.password).toBe('');
     expect(montado.component.passwordError()).toBe('');
+  });
+
+  it('un inicio de contraseña explícito pide una correlación y levanta la barrera al confirmarla', async () => {
+    const instancia = 'c19342db57fd4dfcb8a3042ffc515cc3';
+    const datos = {
+      user: { id: 'u1', displayName: 'Valentina', email: 'v@example.test', isActive: true },
+      organization: { id: 'o1', name: 'Personal', slug: 'p', baseCurrency: 'COP', isActive: true, createdAt: '' },
+      capabilities: [],
+      organizations: [],
+      expiresAt: '',
+      permissions: ['dashboard.ver'],
+    };
+    const transport = new TransportFalso()
+      .responder(METODOS, { body: { google: false, password: true } })
+      .responder(LOGIN, { body: null });
+    const montado = await montar(transport);
+    const bloqueo = TestBed.inject(RemoteBootstrap).bloqueo;
+    bloqueo.cerrar();
+    const intento = bloqueo.inicioExplicito();
+    vi.spyOn(bloqueo, 'inicioExplicito').mockReturnValue(intento);
+    transport.responder('GET /api/v1/bootstrap', {
+      body: arranqueDe({ ...datos, loginAttempt: intento.id, sessionInstance: instancia }),
+    });
+    escribe(montado, 'lectora', 'prueba-ficticia');
+    await montado.component.loginWithPassword();
+    expect(transport.peticiones.find((p) => p.path === '/api/v1/auth/login')?.body).toMatchObject({
+      loginAttempt: intento.id,
+    });
+    expect(montado.store.user()?.id).toBe(datos.user.id);
+    expect(bloqueo.estado()).toBeNull();
+  });
+
+  it.each([{ movil: true }, { tableta: true }, { escritorio: true }])(
+    'distingue cierre local de cierre remoto en $movil $tableta $escritorio',
+    async (dispositivo) => {
+      const transport = new TransportFalso().responder(METODOS, { body: { google: true, password: true } });
+      const montado = await montar(transport, dispositivo);
+      const bloqueo = TestBed.inject(RemoteBootstrap).bloqueo;
+      const id = bloqueo.cerrar();
+      await montado.espera();
+      const aviso = () =>
+        montado.pantalla().querySelector('[data-slot=aviso-cierre-sesion][role=status]')?.textContent?.trim();
+      expect(aviso()).toBe(montado.component.i18n.t('login.closedLocal'));
+      bloqueo.confirmarCierre(id);
+      await montado.espera();
+      expect(aviso()).toBe(montado.component.i18n.t('login.closedRemote'));
+    },
+  );
+
+  it.each([{ movil: true }, { tableta: true }, { escritorio: true }])(
+    'Recordar dispositivo está desmarcado y envía opt-in para ambos métodos en $movil $tableta $escritorio',
+    async (dispositivo) => {
+      silenciarNavegacionDePagina();
+      const transport = new TransportFalso()
+        .responder(METODOS, { body: { google: true, password: true, rememberDevice: true } })
+        .responder(LOGIN, { body: null });
+      const montado = await montar(transport, dispositivo);
+      const control = montado
+        .pantalla()
+        .querySelector<HTMLElement>('[role=checkbox][id="login-recordar-dispositivo"]')!;
+      expect(control).not.toBeNull();
+      expect(control.getAttribute('aria-checked')).toBe('false');
+      expect(new URL(montado.component.googleLoginUrl()).searchParams.has('rememberDevice')).toBe(false);
+      control.click();
+      await montado.espera();
+      expect(montado.component.recordarDispositivo()).toBe(true);
+      expect(new URL(montado.component.googleLoginUrl()).searchParams.get('rememberDevice')).toBe('true');
+      escribe(montado, 'lectora', 'clave-ficticia');
+      await montado.component.loginWithPassword();
+      expect(transport.peticiones.find((p) => p.path === '/api/v1/auth/login')?.body).toMatchObject({
+        rememberDevice: true,
+      });
+      expect(Object.keys(localStorage).some((key) => /remember|recordar/i.test(key))).toBe(false);
+      expect(Object.keys(sessionStorage).some((key) => /remember|recordar/i.test(key))).toBe(false);
+    },
+  );
+
+  it('no ofrece Recordar dispositivo si el servidor no lo anuncia', async () => {
+    const transport = new TransportFalso().responder(METODOS, { body: { google: true, password: false } });
+    const montado = await montar(transport);
+    expect(montado.pantalla().querySelector('#login-recordar-dispositivo')).toBeNull();
+    expect(new URL(montado.component.googleLoginUrl()).searchParams.has('rememberDevice')).toBe(false);
   });
 
   it('las credenciales inválidas (401) muestran el mensaje específico y dejan reintentar', async () => {

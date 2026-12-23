@@ -181,6 +181,9 @@ import { RoleSheetFachada } from './role-sheet.fachada';
               f.i18n.t(f.role()?.localPermissionsOnly ? 'admin.roles.localPermissionsOnly' : 'admin.roles.ultra.impact')
             }}
           </p>
+          @if (!f.permissions().length) {
+            <p class="text-xs text-warning">{{ f.i18n.t('admin.roles.noPermissionsNote') }}</p>
+          }
           <div
             data-slot="editor-rol-permisos"
             [class]="

@@ -49,6 +49,11 @@ export class PeopleFachada {
   readonly abriendoMovimiento = signal<string | null>(null);
   readonly personas = this.people.personas;
   readonly cargando = this.people.cargando;
+  readonly errorDeSaldos = this.people.errorDeSaldos;
+
+  reintentarSaldos(): void {
+    this.people.recargar();
+  }
   readonly cargandoOActualizando = computed(() => this.people.cargando() || this.people.refrescando());
   readonly posicionesListas = computed(() => !this.people.cargando());
   readonly vista = signal<VistaDePersonas>('personas');
@@ -395,17 +400,17 @@ export class PeopleFachada {
         left: 'center',
         padding: 0,
         itemGap: 12,
-        textStyle: { ...leyenda.textStyle, fontSize: 11 },
+        textStyle: { ...leyenda.textStyle, fontSize: 12 },
       },
       xAxis: {
         ...categorias,
         inverse: false,
-        axisLabel: { ...categorias.axisLabel, width: 86, margin: 6, fontSize: 11, overflow: 'truncate' },
+        axisLabel: { ...categorias.axisLabel, width: 86, margin: 6, fontSize: 12, overflow: 'truncate' },
       },
       yAxis: {
         ...eje,
         splitNumber: 2,
-        axisLabel: { ...eje.axisLabel, hideOverlap: true, margin: 5, fontSize: 11 },
+        axisLabel: { ...eje.axisLabel, hideOverlap: true, margin: 5, fontSize: 12 },
       },
       series: series.map((serie) => ({
         ...serie,

@@ -18,12 +18,22 @@ export class RecientesDeCuenta {
 
   readonly movimientos = signal<readonly Movement[]>([]);
   readonly cargando = signal(false);
+  readonly error = signal(false);
+  private solicitud = 0;
+
+  reintentar(): void {
+    const cuenta = this.cuenta();
+    if (cuenta) void this.cargar(cuenta);
+  }
 
   private readonly traer = effect(() => {
     const cuenta = this.cuenta();
     this.escrituras.version();
     if (!cuenta) {
+      this.solicitud++;
       this.movimientos.set([]);
+      this.error.set(false);
+      this.cargando.set(false);
       return;
     }
     untracked(() => {
@@ -32,6 +42,9 @@ export class RecientesDeCuenta {
   });
 
   private async cargar(cuenta: Account): Promise<void> {
+    const solicitud = ++this.solicitud;
+    const vigente = () => solicitud === this.solicitud && this.cuenta()?.id === cuenta.id;
+    this.error.set(false);
     this.cargando.set(true);
     try {
       const pagina = await firstValueFrom(
@@ -41,13 +54,16 @@ export class RecientesDeCuenta {
           filter: cuenta.type === 'credit' ? { cards: [cuenta.id] } : { accounts: [cuenta.id] },
         }),
       );
-      if (this.cuenta()?.id !== cuenta.id) return;
+      if (!vigente()) return;
       const catalogo = this.store.kindCatalog();
       this.movimientos.set(pagina.items.map((item) => toMovement(this.i18n, catalogo, item)));
     } catch {
-      if (this.cuenta()?.id === cuenta.id) this.movimientos.set([]);
+      if (vigente()) {
+        this.movimientos.set([]);
+        this.error.set(true);
+      }
     } finally {
-      this.cargando.set(false);
+      if (vigente()) this.cargando.set(false);
     }
   }
 }

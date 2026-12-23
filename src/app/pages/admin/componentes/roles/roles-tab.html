@@ -9,7 +9,7 @@
   >
     <div panelActions class="flex flex-wrap items-center gap-2 max-[599.98px]:hidden">
       @if (f.puedeCrear()) {
-      <button data-tour="admin-roles-crear" hlmBtn [disabled]="!!f.editing()" (click)="f.creating.set(true)">
+      <button data-tour="admin-roles-crear" hlmBtn [disabled]="!f.puedeAbrirCreacion()" (click)="f.creating.set(true)">
         <fin-icon name="plus" /> {{ f.i18n.t('admin.roles.actions.create') }}
       </button>
       }
@@ -55,7 +55,7 @@
 </div>
 @if (f.puedeCrear()) {
 <app-admin-pie-movil>
-  <button hlmBtn data-slot="crear-rol" [disabled]="!!f.editing()" (click)="f.creating.set(true)">
+  <button hlmBtn data-slot="crear-rol" [disabled]="!f.puedeAbrirCreacion()" (click)="f.creating.set(true)">
     <fin-icon name="plus" /> {{ f.i18n.t('admin.roles.actions.create') }}
   </button>
 </app-admin-pie-movil>

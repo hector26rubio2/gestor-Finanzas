@@ -5,14 +5,19 @@ import { P } from '@core/modelo';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
-import { TransportFalso } from '@testing/transport-falso';
+import { TransportFalso, type RespuestaFalsa } from '@testing/transport-falso';
 import { Dispositivo, Pantalla, TamanoDePantalla, orientacionDe } from '@ui/pantalla';
 import { PeopleFachada } from './people.fachada';
 import { PeopleTabComponent } from './people-tab';
 
 const dinero = (amount: string) => ({ amount, currency: 'COP' });
 
-async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisado = false) {
+async function montar(
+  tamano: TamanoDePantalla,
+  dispositivo: Dispositivo,
+  apaisado = false,
+  opciones: { posiciones?: RespuestaFalsa; soloPersonas?: boolean } = {},
+) {
   const transport = new TransportFalso()
     .responder('GET /api/v1/people/debt-positions', {
       body: [
@@ -31,8 +36,11 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisa
       ],
     })
     .responder('GET /api/v1/obligations', { body: [] });
+  if (opciones.posiciones) transport.responder('GET /api/v1/people/debt-positions', opciones.posiciones);
   const montado = pruebaRender(PeopleTabComponent, {
-    session: sesionDe().conCapacidad(P.personas.ver, P.personas.deudas.listar, P.personas.obligaciones.listar),
+    session: opciones.soloPersonas
+      ? sesionDe().conCapacidad(P.personas.ver)
+      : sesionDe().conCapacidad(P.personas.ver, P.personas.deudas.listar, P.personas.obligaciones.listar),
     data: datosDe({
       people: [
         { id: 'ana', name: 'Ana', owed: 0, owing: 0 },
@@ -60,10 +68,51 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisa
   }
   const raiz = montado.fixture.nativeElement as HTMLElement;
   const fachada = montado.fixture.debugElement.injector.get(PeopleFachada);
-  return { ...montado, raiz, fachada, hay: (slot: string) => raiz.querySelector(`[data-slot="${slot}"]`) !== null };
+  return {
+    ...montado,
+    raiz,
+    fachada,
+    transport,
+    hay: (slot: string) => raiz.querySelector(`[data-slot="${slot}"]`) !== null,
+  };
 }
 
 describe('Personas por dispositivo', () => {
+  it('no confunde un 503 con saldo cero y permite volver a consultar', async () => {
+    const { raiz, hay, transport, estable, cambios } = await montar('compacto', 'movil', false, {
+      posiciones: { error: { status: 503 } },
+    });
+
+    expect(hay('personas-saldos-no-disponibles')).toBe(true);
+    expect(hay('resumen-de-personas')).toBe(false);
+    expect(raiz.textContent).not.toContain('Al día');
+
+    transport.responder('GET /api/v1/people/debt-positions', {
+      body: [{ counterparty: { id: 'ana', name: 'Ana' }, receivable: dinero('500000'), ownDebt: dinero('0') }],
+    });
+    raiz.querySelector<HTMLButtonElement>('[data-slot="personas-saldos-no-disponibles"] button')!.click();
+    for (let i = 0; i < 3; i++) {
+      cambios();
+      await estable();
+    }
+
+    expect(hay('personas-saldos-no-disponibles')).toBe(false);
+    expect(hay('resumen-de-personas')).toBe(true);
+    expect(raiz.textContent).toContain('500.000');
+  });
+
+  it('un saldo vacío y la ausencia de permisos no se anuncian como error de servicio', async () => {
+    const vacio = await montar('compacto', 'movil', false, { posiciones: { body: [] } });
+    expect(vacio.hay('personas-saldos-no-disponibles')).toBe(false);
+    expect(vacio.hay('lista-de-personas')).toBe(true);
+  });
+
+  it('sin permisos para saldos, el directorio no intenta consultar saldos', async () => {
+    const { hay, transport } = await montar('compacto', 'movil', false, { soloPersonas: true });
+    expect(hay('personas-saldos-no-disponibles')).toBe(false);
+    expect(hay('lista-de-personas')).toBe(true);
+    expect(transport.peticiones.some(({ path }) => /debt-positions|obligations/.test(path))).toBe(false);
+  });
   it('móvil: resumen, lista y gráfica, sin tabla', async () => {
     const { raiz, hay } = await montar('compacto', 'movil');
 

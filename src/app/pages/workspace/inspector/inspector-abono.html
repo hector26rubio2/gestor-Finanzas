@@ -17,22 +17,82 @@
         data-tour="abono-origen"
         [options]="f.tarjeta.opcionesDeOrigen()"
         [value]="f.tarjeta.cuentaDeOrigen()"
-        (valueChange)="f.tarjeta.cuentaDeOrigen.set($event)"
+        (valueChange)="f.tarjeta.cambiarOrigenDeAbono($event)"
         [ariaLabel]="f.i18n.t('workspace.cardPayment.sourceAccount')"
         [placeholder]="f.i18n.t('select.placeholder')"
         [ajustarAncho]="true"
       />
     </div>
     <label class="grid min-w-0 gap-1.5 text-muted-foreground"
-      >{{ f.i18n.t('workspace.cardPayment.amountLabel') }}<input
+      >{{ f.i18n.t(f.tarjeta.abonoCruzado() ? 'workspace.cardPayment.destinationAmountLabel' :
+      'workspace.cardPayment.amountLabel') }} ({{ f.tarjeta.monedaDelAbono() }})<input
         data-tour="abono-monto"
         hlmInput
         finMonto
-        min="1"
+        [min]="f.tarjeta.minimoEnMoneda(f.tarjeta.monedaDelAbono())"
         [ngModel]="f.tarjeta.cardPaymentAmount()"
         (ngModelChange)="f.tarjeta.cardPaymentAmount.set(+$event)"
     /></label>
+    @if (f.tarjeta.abonoCruzado()) {
+    <label class="grid min-w-0 gap-1.5 text-muted-foreground">
+      {{ f.i18n.t('workspace.cardPayment.sourceAmountLabel') }} ({{ f.tarjeta.monedaDeOrigen() }})
+      <input
+        data-tour="abono-monto-origen"
+        hlmInput
+        finMonto
+        [min]="f.tarjeta.minimoEnMoneda(f.tarjeta.monedaDeOrigen())"
+        [ngModel]="f.tarjeta.montoDeOrigen()"
+        (ngModelChange)="f.tarjeta.montoDeOrigen.set(+$event)"
+      />
+    </label>
+    }
   </div>
+  @if (!f.tarjeta.cuentasDeOrigen().length) {
+  <p role="alert">{{ f.i18n.t('workspace.cardPayment.noSourceAccounts') }}</p>
+  } @if (f.tarjeta.requiereTasaDeOrigen()) {
+  <app-inspector-abono-tasa-origen />
+  } @if (f.tarjeta.requiereTasaDeAbono()) {
+  <label class="grid gap-1.5 text-muted-foreground">
+    {{ f.i18n.t('workspace.cardPayment.rateLabel', { from: f.tarjeta.monedaDelAbono(), base:
+    f.tarjeta.monedaBaseDelAbono() }) }}
+    <input
+      hlmInput
+      finMonto
+      min="0"
+      data-tour="abono-tasa"
+      [ngModel]="f.tarjeta.campoTasaDeAbono().exchangeRate"
+      (ngModelChange)="actualizarTasa($event)"
+    />
+  </label>
+  <fin-estado-de-tasa
+    [valor]="f.tarjeta.campoTasaDeAbono().exchangeRate"
+    [exacta]="f.tarjeta.campoTasaDeAbono().exchangeRateExact"
+    (corregida)="usarCorreccion($event)"
+  />
+  @if (!f.tarjeta.tasaDeAbonoValida()) {
+  <p role="status">{{ f.i18n.t('form.movement.error.exchangeRatePositive') }}</p>
+  } } @if (f.tarjeta.abonoCruzado() || f.tarjeta.requiereTasaDeAbono()) {
+  <div class="grid gap-1 text-xs text-muted-foreground" data-slot="abono-conversion">
+    <p>{{ f.i18n.t('form.movement.fx.date', { date: f.tarjeta.fechaDelAbono() }) }}</p>
+    @if (f.tarjeta.abonoCruzado()) {
+    <p>
+      {{ f.i18n.t('workspace.cardPayment.sourceAmountLabel') }}:
+      <strong>{{ f.tarjeta.equivalenteDeOrigen() ?? '—' }}</strong>
+    </p>
+    <p>
+      {{ f.i18n.t('workspace.cardPayment.destinationAmountLabel') }}:
+      <strong>{{ f.tarjeta.equivalenteDeAbono() ?? '—' }}</strong>
+    </p>
+    @if (f.tarjeta.montoOrigenValido() && f.tarjeta.montoDestinoValido() && f.tarjeta.tasaDeOrigenValida() &&
+    f.tarjeta.tasaDeAbonoValida() && !f.tarjeta.conversionCoincide()) {
+    <p role="alert" class="text-destructive">{{ f.i18n.t('form.movement.error.operationConversionMismatch') }}</p>
+    } } @else if (f.tarjeta.equivalenteDeAbono(); as equivalente) {
+    <strong class="text-foreground"
+      >{{ f.i18n.t('form.movement.fx.estimate', { value: equivalente, base: f.tarjeta.monedaBaseDelAbono() }) }}</strong
+    >
+    }
+  </div>
+  }
   <label class="grid gap-1.5 text-muted-foreground"
     >{{ f.i18n.t('workspace.cardPayment.reasonLabel') }}<input
       hlmInput
@@ -45,16 +105,19 @@
   <div
     class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-3 text-xs [&_b]:text-sm [&_b]:text-foreground [&_b]:tabular-nums [&_b]:wrap-anywhere [&>span]:grid [&>span]:min-w-0 [&>span]:gap-[5px] [&>span]:rounded-[10px] [&>span]:border [&>span]:border-border [&>span]:p-3 [&>span]:text-muted-foreground"
   >
-    <span>{{ f.i18n.t('workspace.cardPayment.debtBefore') }} <b>{{ f.money(f.tarjeta.cardDebt()) }}</b></span
-    ><span>{{ f.i18n.t('workspace.cardPayment.appliedAmount') }} <b>{{ f.money(f.tarjeta.appliedPayment()) }}</b></span
+    <span
+      >{{ f.i18n.t('workspace.cardPayment.debtBefore') }} <b>{{ f.tarjeta.moneyAbono(f.tarjeta.cardDebt()) }}</b></span
+    ><span
+      >{{ f.i18n.t('workspace.cardPayment.appliedAmount') }}
+      <b>{{ f.tarjeta.moneyAbono(f.tarjeta.appliedPayment()) }}</b></span
     ><span
       >{{ f.i18n.t('workspace.cardPayment.estimatedBalance') }}
-      <b>{{ f.money(Math.max(0, f.tarjeta.cardDebt() - f.tarjeta.appliedPayment())) }}</b></span
+      <b>{{ f.tarjeta.moneyAbono(Math.max(0, f.tarjeta.cardDebt() - f.tarjeta.appliedPayment())) }}</b></span
     >
   </div>
   @if (f.tarjeta.saldoAFavor() > 0) {
   <p class="rounded-[10px] border border-border bg-accent p-3 text-sm" role="status">
-    {{ f.i18n.t('workspace.cardPayment.creditBalance', { amount: f.money(f.tarjeta.saldoAFavor()) }) }}
+    {{ f.i18n.t('workspace.cardPayment.creditBalance', { amount: f.tarjeta.moneyAbono(f.tarjeta.saldoAFavor()) }) }}
   </p>
   }
   <div
@@ -82,23 +145,30 @@
           <td class="truncate" [hlmTooltip]="fila.description">{{ fila.order }}. {{ fila.description }}</td>
           <td class="text-end">{{ fila.installment }}</td>
           <td class="text-end">{{ fila.before }}</td>
-          <td class="text-end font-semibold" [class.text-primary]="fila.applied !== f.money(0)">{{ fila.applied }}</td>
+          <td class="text-end font-semibold" [class.text-primary]="fila.applied !== f.tarjeta.moneyAbono(0)">
+            {{ fila.applied }}
+          </td>
           <td class="text-end">{{ fila.after }}</td>
         </tr>
         }
       </tbody>
     </table>
   </div>
-  @if (f.tarjeta.sinDistribuir() > 0) {
+  @if (f.tarjeta.descuadreDeAbono()) {
   <p role="alert">
-    {{ f.i18n.t('workspace.cardPayment.unallocated', { amount: f.money(f.tarjeta.sinDistribuir()) }) }}
+    {{ f.i18n.t('workspace.cardPayment.unreconciled', { detail: f.tarjeta.moneyAbono(f.tarjeta.deudaDesglosada()), debt:
+    f.tarjeta.moneyAbono(f.tarjeta.cardDebt()) }) }}
+  </p>
+  } @if (f.tarjeta.sinDistribuir() > 0) {
+  <p role="alert">
+    {{ f.i18n.t('workspace.cardPayment.unallocated', { amount: f.tarjeta.moneyAbono(f.tarjeta.sinDistribuir()) }) }}
   </p>
   }
   <button
     data-tour="abono-confirmar"
     hlmBtn
     class="h-10"
-    [disabled]="!f.tarjeta.cuentaDeOrigen() || f.tarjeta.sinDistribuir() > 0 || !(f.tarjeta.cardPaymentAmount() > 0)"
+    [disabled]="!f.tarjeta.abonoConfirmable()"
     (click)="f.tarjeta.confirmarAbono()"
   >
     <fin-icon name="check" /> {{ f.i18n.t('workspace.cardPayment.confirm') }}

@@ -12,14 +12,27 @@ test.describe('Entidad emisora', () => {
     const nombre = formulario.locator('input[name="cuenta.name"]');
     await expect(nombre).toHaveValue('');
 
-    const entidad = formulario.getByRole('combobox', { name: /Entidad emisora/ });
-    await entidad.fill(banco);
+    const cuentaEnEdicion = page.locator('form:has(input[name="cuenta.name"]):visible');
+    const nombreCuenta = cuentaEnEdicion.locator('input[name="cuenta.name"]');
+    await nombreCuenta.fill(cuenta);
+    const saldo = cuentaEnEdicion.locator('input[name="cuenta.opening"]');
+    await saldo.fill('5000');
+    const saldoAntes = await saldo.inputValue();
+    const entidad = cuentaEnEdicion.getByRole('combobox', { name: /Entidad emisora/ });
+    const alta = page.locator('[data-slot=alta-entidad-flotante]');
+    const plus = cuentaEnEdicion.getByRole('button', { name: 'Nueva entidad' });
+    await plus.click();
+    await expect(alta).toBeVisible();
     const marca = vigilancia.marca();
-    await page.getByRole('option', { name: `Crear «${banco}»` }).click();
-    await expect.poll(() => vigilancia.exitosasDesde(marca, /POST .*people/).length).toBeGreaterThan(0);
+    await alta.getByRole('textbox', { name: 'Entidad emisora' }).fill(banco);
+    await alta.getByRole('button', { name: 'Guardar' }).click();
+    await expect.poll(() => vigilancia.exitosasDesde(marca, /POST .*people/).length).toBe(1);
+    await expect(alta).toBeHidden();
     await expect(entidad).toHaveValue(banco);
+    await expect(nombreCuenta).toHaveValue(cuenta);
+    await expect(saldo).toHaveValue(saldoAntes);
+    expect(vigilancia.exitosasDesde(marca, /POST .*accounts/)).toHaveLength(0);
 
-    await nombre.fill(cuenta);
     await guardarDialogo(page, vigilancia, /POST .*accounts/);
 
     const personas = (await (await page.request.get(`${apiUrl}/api/v1/people`)).json()) as {

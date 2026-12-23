@@ -58,34 +58,7 @@
       [cifra]="f.dinero(f.disponible())"
       [(oculto)]="cifrasOcultas"
     />
-    } @if (f.visuales().indicadores) { @if (f.cargandoSinDatos()) {
-    <fin-skeleton tipo="kpi" data-visual="indicadores" />
-    } @else {
-    <div class="grid grid-cols-2 gap-3" data-visual="indicadores">
-      @if (f.verKpis().ingresos) {
-      <fin-indicador
-        icono="arrowDown"
-        tono="exito"
-        disposicion="apilada"
-        [etiqueta]="f.i18n.t('summary.kpi.income')"
-        [valor]="f.dinero(f.income())"
-        [pista]="pistaDelPeriodo()"
-        [variacion]="f.cambioDeIngresos()"
-      />
-      } @if (f.verKpis().gastos) {
-      <fin-indicador
-        icono="arrowUp"
-        tono="peligro"
-        disposicion="apilada"
-        [etiqueta]="f.i18n.t('summary.kpi.expense')"
-        [valor]="f.dinero(f.expense())"
-        [pista]="pistaDelPeriodo()"
-        [variacion]="f.cambioDeGastos()"
-        [subirEsBueno]="false"
-      />
-      }
-    </div>
-    } } @if (paginasDeResumen().length) {
+    } @if (paginasDeResumen().length) {
     <fin-carrusel-paginas
       data-slot="carrusel-graficas"
       [ariaLabel]="f.i18n.t('dashboard.view.charts')"
@@ -159,7 +132,42 @@
       </section>
       }
     </fin-carrusel-paginas>
-    }
+    } @if (f.visuales().indicadores) { @if (f.cargandoSinDatos()) {
+    <fin-skeleton tipo="kpi" data-visual="indicadores" />
+    } @else {
+    <div
+      class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-x-2 rounded-card bg-card px-1 shadow-card [&>fin-indicador]:bg-transparent [&>fin-indicador]:p-3 [&_[data-slot=cifra-del-indicador]]:overflow-visible [&_[data-slot=cifra-del-indicador]]:whitespace-normal [&_[data-slot=cifra-del-indicador]]:wrap-anywhere [&_[data-slot=cifra-del-indicador]]:[text-overflow:clip]"
+      data-visual="indicadores"
+      [class]="
+        f.permite(f.P.movimientos.crear)
+          ? 'max-[439.98px]:grid-cols-[repeat(auto-fit,minmax(min(100%,8.625rem),1fr))] max-[439.98px]:pr-16 max-[439.98px]:[&>fin-indicador]:px-1.5'
+          : ''
+      "
+    >
+      @if (f.verKpis().ingresos) {
+      <fin-indicador
+        icono="arrowDown"
+        tono="exito"
+        disposicion="apilada"
+        [etiqueta]="f.i18n.t('summary.kpi.income')"
+        [valor]="f.dinero(f.income())"
+        [pista]="pistaDelPeriodo()"
+        [variacion]="f.cambioDeIngresos()"
+      />
+      } @if (f.verKpis().gastos) {
+      <fin-indicador
+        icono="arrowUp"
+        tono="peligro"
+        disposicion="apilada"
+        [etiqueta]="f.i18n.t('summary.kpi.expense')"
+        [valor]="f.dinero(f.expense())"
+        [pista]="pistaDelPeriodo()"
+        [variacion]="f.cambioDeGastos()"
+        [subirEsBueno]="false"
+      />
+      }
+    </div>
+    } }
     <fin-inicio-recientes-lista [cantidad]="5" [plana]="true" />
     <button
       hlmBtn

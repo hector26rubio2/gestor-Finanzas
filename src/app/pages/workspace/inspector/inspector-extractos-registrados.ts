@@ -2,12 +2,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
   input,
   linkedSignal,
   signal,
+  viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -56,6 +60,12 @@ type Carga<T> = {
   imports: [FormsModule, HlmButton, HlmInput, UiSelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inspector-extractos-registrados.html',
+  styles: `
+    [data-extractos-leyendo][hidden],
+    [data-slot='corte-registrado'][hidden] {
+      display: none;
+    }
+  `,
 })
 export class InspectorExtractosRegistradosComponent {
   readonly tarjeta = input.required<Account>();
@@ -66,6 +76,16 @@ export class InspectorExtractosRegistradosComponent {
   private readonly idioma = inject(I18nService);
   private readonly escritura = inject(ApiWritesBus);
   private readonly destruccion = inject(DestroyRef);
+  private readonly inyector = inject(Injector);
+  private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly abrirCorte = viewChild<ElementRef<HTMLElement>>('abrirCorte');
+  private readonly inicioCorte = viewChild<ElementRef<HTMLElement>>('inicioCorte');
+  private readonly tituloVinculo = viewChild<ElementRef<HTMLElement>>('tituloVinculo');
+  private readonly estadoMensaje = viewChild<ElementRef<HTMLElement>>('estadoMensaje');
+
+  private enfocarAlMostrar(destino: () => HTMLElement | null | undefined): void {
+    afterNextRender(() => destino()?.focus(), { injector: this.inyector });
+  }
 
   protected readonly hoy = this.store.hoy;
   protected readonly t = (clave: string) => this.idioma.t('accounts.statementTrace.' + clave);
@@ -103,6 +123,9 @@ export class InspectorExtractosRegistradosComponent {
   protected readonly capturando = linkedSignal({ source: this.clave, computation: () => false });
   protected readonly objetivoId = linkedSignal({ source: this.clave, computation: (): string | null => null });
   protected readonly objetivo = computed(() => this.filas().find((x) => x.id === this.objetivoId()) ?? null);
+  readonly editando = computed(
+    () => (this.puedeRegistrar() && this.capturando()) || (this.puedeAplicar() && !!this.objetivoId()),
+  );
   protected readonly guardando = signal(false);
   protected readonly abriendoEvidencia = signal(false);
   protected readonly mensaje = linkedSignal({ source: this.clave, computation: (): string | null => null });
@@ -225,17 +248,58 @@ export class InspectorExtractosRegistradosComponent {
     (abonos ? this.intentoAbonos : this.intento).update((x) => x + 1);
   }
 
-  protected iniciarCorte(): void {
+  protected iniciarCorte(origen?: EventTarget | null): void {
+    this.guardarPosicionDeLectura(origen);
+    this.intentoCampos.set(null);
     this.mensaje.set(null);
     this.objetivoId.set(null);
     this.borrador.set(this.nuevoCorte());
     this.capturando.set(true);
+    this.enfocarAlMostrar(() => this.inicioCorte()?.nativeElement);
   }
 
-  protected iniciarVinculo(corte: ApiCardStatementTrace): void {
+  protected cancelarCorte(): void {
+    this.capturando.set(false);
+    this.restaurarLectura(() => this.abrirCorte()?.nativeElement);
+  }
+
+  protected iniciarVinculo(corte: ApiCardStatementTrace, origen?: EventTarget | null): void {
+    this.guardarPosicionDeLectura(origen);
+    this.intentoCampos.set(null);
     this.mensaje.set(null);
     this.capturando.set(false);
     this.objetivoId.set(corte.id);
+    this.enfocarAlMostrar(() => this.tituloVinculo()?.nativeElement);
+  }
+
+  protected cancelarVinculo(fila: HTMLElement): void {
+    this.objetivoId.set(null);
+    this.restaurarLectura(() => fila.querySelector<HTMLElement>('[data-slot="abrir-vinculo-de-extracto"]'));
+  }
+
+  private posicionDeLectura?: { panel: HTMLElement; top: number };
+
+  private guardarPosicionDeLectura(origen?: EventTarget | null): void {
+    for (let panel = origen instanceof HTMLElement ? origen.parentElement : null; panel; panel = panel.parentElement) {
+      if (['auto', 'scroll'].includes(getComputedStyle(panel).overflowY)) {
+        this.posicionDeLectura = { panel, top: panel.scrollTop };
+        return;
+      }
+    }
+    this.posicionDeLectura = undefined;
+  }
+
+  private restaurarLectura(destino: () => HTMLElement | null | undefined): void {
+    const posicion = this.posicionDeLectura;
+    this.posicionDeLectura = undefined;
+    afterNextRender(
+      () => {
+        if (posicion?.panel.isConnected) posicion.panel.scrollTop = posicion.top;
+        const control = destino();
+        control?.focus({ preventScroll: !!posicion });
+      },
+      { injector: this.inyector },
+    );
   }
 
   protected campoCorte(campo: keyof BorradorDeCorte, valor: string): void {
@@ -257,31 +321,87 @@ export class InspectorExtractosRegistradosComponent {
     });
   }
 
+  private readonly intentoCampos = signal<'corte' | 'vinculo' | null>(null);
+
+  private readonly validacionCorte = computed(() => {
+    const b = this.borrador();
+    const saldo = importeDelExtracto(b.saldo, b.moneda);
+    const facturado = importeDelExtracto(b.facturado, b.moneda);
+    const minimo = importeDelExtracto(b.minimo, b.moneda);
+    const errores: Partial<Record<keyof BorradorDeCorte, string>> = {
+      inicio: !b.inicio ? 'dateRequired' : b.corte && b.inicio > b.corte ? 'periodAfterCutoff' : undefined,
+      corte: !b.corte ? 'dateRequired' : b.corte > this.hoy() ? 'futureCutoff' : undefined,
+      vencimiento: !b.vencimiento ? 'dateRequired' : b.corte && b.vencimiento < b.corte ? 'dueBeforeCutoff' : undefined,
+      saldo: !saldo ? 'amount' : undefined,
+      facturado: !facturado ? 'amount' : Number(facturado.amount) < 0 ? 'nonNegative' : undefined,
+      minimo: !minimo
+        ? 'amount'
+        : Number(minimo.amount) < 0
+          ? 'nonNegative'
+          : facturado && Number(minimo.amount) > Number(facturado.amount)
+            ? 'minimumAboveBilled'
+            : undefined,
+    };
+    return { saldo, facturado, minimo, errores };
+  });
+
+  private readonly validacionVinculo = computed(() => {
+    const corte = this.objetivo();
+    const pago = this.candidato();
+    const b = this.borradorAplicacion();
+    const importe = corte ? importeDelExtracto(b.importe, corte.billedAmount.currency) : null;
+    const errores: Partial<Record<keyof BorradorDeAplicacion, string>> = {
+      importe: !importe
+        ? 'amount'
+        : Number(importe.amount) <= 0
+          ? 'paymentPositive'
+          : (pago && Number(importe.amount) > parseMoney(pago.amount.original)) ||
+              (corte && Number(importe.amount) > parseMoney(corte.uncovered))
+            ? 'paymentAboveAvailable'
+            : undefined,
+      fecha: !b.fecha
+        ? 'dateRequired'
+        : (corte && b.fecha < corte.statementDate) || b.fecha > this.hoy()
+          ? 'effectiveDateRange'
+          : undefined,
+    };
+    return { importe, errores };
+  });
+
+  protected errorCorte(campo: keyof BorradorDeCorte): string | undefined {
+    return this.intentoCampos() === 'corte' ? this.validacionCorte().errores[campo] : undefined;
+  }
+
+  protected errorVinculo(campo: keyof BorradorDeAplicacion): string | undefined {
+    return this.intentoCampos() === 'vinculo' ? this.validacionVinculo().errores[campo] : undefined;
+  }
+
+  private mostrarErrorDeCampos(formulario: 'corte' | 'vinculo'): void {
+    this.intentoCampos.set(formulario);
+    this.mensaje.set(formulario === 'corte' ? 'invalidStatement' : 'invalidPayment');
+    this.enfocarAlMostrar(
+      () =>
+        this.anfitrion.nativeElement.querySelector<HTMLElement>('input[aria-invalid="true"]') ??
+        this.estadoMensaje()?.nativeElement,
+    );
+  }
+
   protected async guardarCorte(): Promise<void> {
     const b = this.borrador();
     const clave = this.clave();
     if (!clave || !this.puedeRegistrar() || this.guardando() || this.lectura()?.estado !== 'listo') return;
-    const saldo = importeDelExtracto(b.saldo, b.moneda);
-    const facturado = importeDelExtracto(b.facturado, b.moneda);
-    const minimo = importeDelExtracto(b.minimo, b.moneda);
+    const { saldo, facturado, minimo, errores } = this.validacionCorte();
     if (
       !this.monedas().some((m) => m.value === b.moneda) ||
-      !b.inicio ||
-      !b.corte ||
-      !b.vencimiento ||
-      b.inicio > b.corte ||
-      b.corte > this.hoy() ||
-      b.vencimiento < b.corte ||
       !saldo ||
       !facturado ||
       !minimo ||
-      Number(facturado.amount) < 0 ||
-      Number(minimo.amount) < 0 ||
-      Number(minimo.amount) > Number(facturado.amount)
+      Object.values(errores).some(Boolean)
     ) {
-      this.mensaje.set('invalidStatement');
+      this.mostrarErrorDeCampos('corte');
       return;
     }
+    this.intentoCampos.set(null);
     this.guardando.set(true);
     this.mensaje.set(null);
     try {
@@ -298,6 +418,7 @@ export class InspectorExtractosRegistradosComponent {
       if (this.vigente(clave) && fila.cardId === this.tarjeta().id) {
         this.capturando.set(false);
         this.mensaje.set('statementSaved');
+        this.enfocarAlMostrar(() => this.estadoMensaje()?.nativeElement);
         this.reintentar();
       }
     } catch {
@@ -314,20 +435,12 @@ export class InspectorExtractosRegistradosComponent {
     const b = this.borradorAplicacion();
     if (!clave || !corte || !this.puedeAplicar() || this.guardando() || this.lecturaAbonos()?.estado !== 'listo')
       return;
-    const importe = importeDelExtracto(b.importe, corte.billedAmount.currency);
-    if (
-      !pago ||
-      !importe ||
-      Number(importe.amount) <= 0 ||
-      Number(importe.amount) > parseMoney(pago.amount.original) ||
-      Number(importe.amount) > parseMoney(corte.uncovered) ||
-      !b.fecha ||
-      b.fecha < corte.statementDate ||
-      b.fecha > this.hoy()
-    ) {
-      this.mensaje.set('invalidPayment');
+    const { importe, errores } = this.validacionVinculo();
+    if (!pago || !importe || Object.values(errores).some(Boolean)) {
+      this.mostrarErrorDeCampos('vinculo');
       return;
     }
+    this.intentoCampos.set(null);
     this.guardando.set(true);
     this.mensaje.set(null);
     try {
@@ -341,6 +454,7 @@ export class InspectorExtractosRegistradosComponent {
       if (this.vigente(clave) && fila.id === corte.id) {
         this.objetivoId.set(null);
         this.mensaje.set('paymentLinked');
+        this.enfocarAlMostrar(() => this.estadoMensaje()?.nativeElement);
         this.reintentar();
       }
     } catch {

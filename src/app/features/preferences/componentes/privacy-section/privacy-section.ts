@@ -4,6 +4,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { ApiRequestError } from '@core/api';
+import { todayIso } from '@core/utils/dates';
 import { TARJETA_PLANA } from '@ui/tarjeta-plana';
 import { PreferencesFachada } from '../../preferences.fachada';
 
@@ -41,7 +42,7 @@ export class PrivacySectionComponent {
     try {
       const blob = await this.fachada.exportarMisDatos(tipo === 'historico' ? 'v1' : undefined);
       const nombre = tipo === 'historico' ? 'finanzas-carga-historica-v1' : 'finanzas-datos';
-      this.download(blob, `${nombre}-${new Date().toISOString().slice(0, 10)}.json`);
+      this.download(blob, `${nombre}-${todayIso()}.json`);
       this.fachada.avisar(this.i18n.t('privacy.export.done'));
     } catch {
       this.fachada.avisar(this.i18n.t('privacy.export.error'));

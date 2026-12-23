@@ -11,7 +11,8 @@
     <div class="min-w-0">
       <dt>{{ f.i18n.t('workspace.statement.estimatedMinimum') }}</dt>
       <dd class="text-sm font-bold" data-slot="pago-minimo-extracto">
-        {{ f.tarjeta.minimoVisibleDelCorte() !== null ? importeDeFila(f.tarjeta.minimoVisibleDelCorte()!) : '-' }}
+        {{ f.tarjeta.minimoVisibleDelCorte() !== null ? f.money(f.tarjeta.minimoVisibleDelCorte()!,
+        f.selectedAccount()?.currency) : '-' }}
       </dd>
     </div>
     <div class="min-w-0">
@@ -155,7 +156,10 @@
   >
     <div class="min-w-0">
       <dt>{{ f.i18n.t('workspace.statement.estimatedMinimum') }}</dt>
-      <dd>{{ f.tarjeta.minimoVisibleDelCorte() !== null ? f.money(f.tarjeta.minimoVisibleDelCorte()!) : '—' }}</dd>
+      <dd>
+        {{ f.tarjeta.minimoVisibleDelCorte() !== null ? f.money(f.tarjeta.minimoVisibleDelCorte()!,
+        f.selectedAccount()?.currency) : '—' }}
+      </dd>
     </div>
     <div class="min-w-0">
       <dt>{{ f.i18n.t('workspace.statement.dueDate') }}</dt>

@@ -60,6 +60,19 @@ export class AdminCommands {
     );
   }
 
+  async restaurarHerencia(key: string, organizationId: string, expectedEnabled: boolean): Promise<void> {
+    try {
+      if (!(await this.banderas.restaurarHerencia(key, organizationId, expectedEnabled))) {
+        this.app.toast.set(this.i18n.t('admin.toast.loadFailed'));
+        return;
+      }
+      await this.arranque.pollSession();
+      this.app.toast.set(this.i18n.t('admin.save.done', { count: 1 }));
+    } catch (error) {
+      this.app.toast.set(error instanceof Error ? error.message : this.i18n.t('admin.toast.loadFailed'));
+    }
+  }
+
   async eliminarOrganizacion(organization: ApiAdminOrganization): Promise<void> {
     try {
       await firstValueFrom(this.api.deleteAdminOrganization(organization.id));

@@ -28,6 +28,8 @@ export interface CreateLoanBody {
   idempotencyKey: string;
   borrowedCard?: boolean;
   borrowedCardName?: string;
+  rate?: string;
+  rateAsOf?: string;
 }
 
 export interface RegisterPaymentBody {
@@ -39,6 +41,8 @@ export interface RegisterPaymentBody {
   capitalPrepayment?: CapitalPrepaymentSelectionBody;
   lateInterestQuote?: string;
   category?: string;
+  rate?: string;
+  rateAsOf?: string;
 }
 
 export interface ApiDebtPaymentPreview {

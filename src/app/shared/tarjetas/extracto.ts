@@ -100,6 +100,7 @@ export function comprasPendientes(
     .sort((a, b) => posicion(a.compra.concepto) - posicion(b.compra.concepto));
   for (const pago of pagos) {
     let disponible = Math.abs(pago.amount);
+    let sinAplicar = 0;
     const partes = pago.desglose?.length ? pago.desglose : [{ concepto: null, monto: disponible }];
     for (const parte of partes) {
       let restante = Math.min(disponible, Math.max(0, parte.monto));
@@ -124,6 +125,24 @@ export function comprasPendientes(
         const aplicado = Math.min(compra.pendiente, restante);
         compra.pendiente = redondear(compra.pendiente - aplicado);
         restante = redondear(restante - aplicado);
+      }
+      sinAplicar = redondear(sinAplicar + restante);
+    }
+    // El excedente verdadero queda a favor y amortiza cargos posteriores por fecha.
+    // No inventamos una asignación para un pago cuyo concepto no coincide con deudas vigentes.
+    const deudaAnterior = ordenadas.some(
+      ({ compra, cargo }) =>
+        cargo.accountId === pago.accountId && compra.fecha <= pago.date && compra.pendiente > 0.005,
+    );
+    if (!deudaAnterior) {
+      let credito = redondear(disponible + sinAplicar);
+      for (const { compra } of ordenadas
+        .filter(({ compra, cargo }) => cargo.accountId === pago.accountId && compra.fecha > pago.date)
+        .sort((a, b) => a.compra.fecha.localeCompare(b.compra.fecha) || a.compra.id.localeCompare(b.compra.id))) {
+        if (credito <= 0) break;
+        const aplicado = Math.min(compra.pendiente, credito);
+        compra.pendiente = redondear(compra.pendiente - aplicado);
+        credito = redondear(credito - aplicado);
       }
     }
   }

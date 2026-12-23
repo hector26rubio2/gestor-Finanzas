@@ -150,7 +150,7 @@ export function graficaDeDistribucionHistorica(pedido: Pedido): ChartOption {
       padding: 0,
       itemGap: 4,
       textStyle: { color: palette.text, fontSize: 12, width: 270, overflow: 'break' },
-      subtextStyle: { color: palette.muted, fontSize: 10, width: 285, overflow: 'break' },
+      subtextStyle: { color: palette.muted, fontSize: 12, width: 285, overflow: 'break' },
     };
     return {
       title: [
@@ -169,7 +169,7 @@ export function graficaDeDistribucionHistorica(pedido: Pedido): ChartOption {
             left: apilada ? '9%' : i * extension + 100 / 24 + '%',
             top: (apilada ? 21 + i * alto : 21) + '%',
             text: muestra + metrica + motivo,
-            textStyle: { ...alineacion.textStyle, width: apilada ? 270 : 210, fontSize: 10 },
+            textStyle: { ...alineacion.textStyle, width: apilada ? 270 : 210, fontSize: 12 },
           };
         }),
       ],

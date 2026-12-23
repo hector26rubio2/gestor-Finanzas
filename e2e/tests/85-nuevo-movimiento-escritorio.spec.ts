@@ -16,9 +16,11 @@ test('Nuevo movimiento comparte distribución en Escritorio y Ultrawide', async 
     const panel = page.locator('[data-superficie=dialogo]');
     const campos = panel.locator('[data-slot=campos-del-movimiento]');
     await expect(campos).toHaveCSS('grid-template-columns', /^\d+(?:\.\d+)?px \d+(?:\.\d+)?px$/);
+    const montoVisible = campos.locator('[data-tour=form-monto] [data-slot=contorno-editable]');
+    await expect(montoVisible.locator('input[name=amount]')).toBeVisible();
     const [fecha, monto, rect] = await Promise.all([
       campos.locator('[data-slot=fecha-y-hora]').getByRole('button').first().boundingBox(),
-      campos.locator('input[name=amount]').boundingBox(),
+      montoVisible.boundingBox(),
       panel.boundingBox(),
     ]);
     expect(monto!.x).toBeGreaterThan(fecha!.x);

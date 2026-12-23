@@ -39,6 +39,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
       >
         <fin-table
           [columns]="columnas()"
+          class="[&_table]:table-auto!"
           [class]="detalleEnInspector() ? '[&_td[data-key=actions]]:w-12' : ''"
           [rows]="fachada.investmentRows()"
           [densa]="true"
@@ -74,10 +75,10 @@ import { PortfolioFachada } from '../../portfolio.fachada';
             </span>
           </ng-template>
           <ng-template finCell="cost" let-row>
-            <span class="block whitespace-normal [overflow-wrap:anywhere] text-end tabular-nums">{{ row.cost }}</span>
+            <span class="block whitespace-nowrap text-end tabular-nums">{{ row.cost }}</span>
           </ng-template>
           <ng-template finCell="value" let-row>
-            <span class="block whitespace-normal [overflow-wrap:anywhere] text-end font-semibold tabular-nums">
+            <span class="block whitespace-nowrap text-end font-semibold tabular-nums">
               @if (row.sinValoracion) {
                 <span
                   class="underline decoration-dotted"
@@ -92,7 +93,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
           </ng-template>
           <ng-template finCell="return" let-row>
             <strong
-              class="block whitespace-normal [overflow-wrap:anywhere] text-end tabular-nums"
+              class="block whitespace-nowrap text-end tabular-nums"
               [class.text-success]="row.ganancia > 0"
               [class.text-destructive]="row.ganancia < 0"
               >{{ row.return }}</strong

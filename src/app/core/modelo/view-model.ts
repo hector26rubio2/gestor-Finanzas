@@ -15,6 +15,12 @@ export interface Movement {
   kind: 'income' | 'expense' | 'payment';
   effect?: 'income' | 'expense' | 'neutral';
   anulado?: boolean;
+  esReverso?: boolean;
+  operacionId?: string;
+  compraCompartidaId?: string;
+  tipoApi?: number;
+  personaId?: string;
+  sinFlujo?: boolean;
   amount: number;
   status: 'confirmed' | 'pending';
   person?: string;
@@ -29,9 +35,9 @@ export interface Movement {
   desglose?: readonly { readonly concepto: number; readonly monto: number }[];
   obligationId?: string;
   recurrenceId?: string;
-  loanRole?: 'lent' | 'borrowed' | 'repayment';
+  loanRole?: 'lent' | 'borrowed' | 'repayment' | 'charge';
   loanProduct?: 'personal' | 'mortgage' | 'vehicle' | 'education' | 'other';
-  movementSubtype?: 'transfer' | 'advance';
+  movementSubtype?: 'transfer' | 'advance' | 'balanceTransfer';
   originalCurrency?: string;
   originalAmount?: number;
   exchangeRate?: number;

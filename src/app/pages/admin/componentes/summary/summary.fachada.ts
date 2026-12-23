@@ -36,7 +36,11 @@ export class SummaryFachada {
   readonly kpis = computed<readonly SummaryKpi[]>(() => {
     const users = this.store.users();
     const organizations = this.store.organizations();
-    const flags = this.banderas.platformFlags();
+    const flags = this.caps.deOrganizacion()
+      ? this.banderas
+          .flags()
+          .filter((flag) => flag.organizationId === this.store.organizacionActual()?.id && !flag.userId)
+      : this.banderas.platformFlags();
     const usuariosActivos = users.filter((user) => user.isActive).length;
     const organizacionesActivas = organizations.filter((org) => org.isActive).length;
     const banderasActivas = flags.filter((flag) => flag.isEnabled).length;
@@ -127,7 +131,7 @@ export class SummaryFachada {
       user: `${user.displayName} ${user.email}`,
       organization: this.organizationOf(user.id),
       roles: user.roles.join(', ') || this.i18n.t('admin.users.directAccess'),
-      status: user.isActive ? this.i18n.t('admin.users.state.active') : this.i18n.t('admin.users.state.inactive'),
+      status: this.i18n.t(this.labels.userStateKey(user, this.store.targetOrganizationId(user))),
       lastAccess: user.lastSeenAt ? this.labels.dateTime(user.lastSeenAt) : this.i18n.t('admin.users.noAccess'),
       raw: user,
     })),

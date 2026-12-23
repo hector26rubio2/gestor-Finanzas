@@ -28,6 +28,7 @@
     max="100"
     step="0.01"
     [(ngModel)]="model['monthlyRate']"
+    [required]="showProduct() && !model['id']"
     [disabled]="soloLectura()"
   />
 </fin-field>
@@ -62,6 +63,7 @@
     max="480"
     step="1"
     [(ngModel)]="model['termMonths']"
+    [required]="showProduct() && !model['id']"
     [disabled]="soloLectura()"
   />
 </fin-field>

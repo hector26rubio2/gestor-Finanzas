@@ -21,22 +21,26 @@ import { PortfolioFachada } from '../../portfolio.fachada';
                 [hlmTooltip]="inversion.name"
                 type="button"
                 data-slot="fila-de-inversion"
-                class="flex min-h-16 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                class="flex min-h-16 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start hover:bg-accent max-[360px]:gap-2 max-[360px]:px-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                 [class.bg-accent]="inversion.id === seleccionadaId()"
                 [attr.aria-current]="inversion.id === seleccionadaId() ? 'true' : null"
                 (click)="elegir.emit(inversion)"
               >
                 <span
-                  class="grid size-10 shrink-0 place-items-center rounded-xl"
+                  class="grid size-10 shrink-0 place-items-center rounded-xl max-[360px]:size-8"
                   [class]="instrumento(inversion).tinte"
                   data-slot="icono-de-instrumento"
                 >
                   <fin-icon [name]="instrumento(inversion).icono" class="[--icon-size:20px]" />
                 </span>
                 <span class="grid min-w-0 flex-1">
-                  <strong class="truncate text-sm">{{ inversion.name }}</strong>
+                  <strong
+                    class="truncate text-sm max-[360px]:line-clamp-2! max-[360px]:whitespace-normal! max-[360px]:wrap-break-word"
+                  >
+                    {{ inversion.name }}
+                  </strong>
                   <small class="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{{
-                    inversion.type
+                    fachada.instrumento(inversion.type)
                   }}</small>
                 </span>
                 <span class="grid min-w-0 max-w-[45%] justify-items-end text-end [overflow-wrap:anywhere]">
@@ -81,7 +85,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
               <span class="grid min-w-0 flex-1">
                 <strong class="line-clamp-2 text-sm [overflow-wrap:anywhere]">{{ inversion.name }}</strong>
                 <small class="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{{
-                  inversion.type
+                  fachada.instrumento(inversion.type)
                 }}</small>
               </span>
               <span class="grid min-w-0 max-w-[45%] justify-items-end text-end [overflow-wrap:anywhere]">

@@ -3,6 +3,7 @@ import { HlmCard } from '@spartan-ng/helm/card';
 import { PreferencesFachada, Seccion } from '../../preferences.fachada';
 import { TARJETA_PLANA } from '@ui/tarjeta-plana';
 import { PrivacySectionComponent } from '../privacy-section/privacy-section';
+import { ConfigurarConsultaOffline } from '../configurar-consulta-offline/configurar-consulta-offline';
 import { ThemeStudioComponent } from '../theme-studio/theme-studio';
 import { AjusteDeIdiomaYFuenteComponent } from '../ajuste-de-idioma-y-fuente/ajuste-de-idioma-y-fuente';
 import { AjusteDeTemasComponent } from '../ajuste-de-temas/ajuste-de-temas';
@@ -18,6 +19,7 @@ import { SeccionDeTutorialComponent } from '../seccion-de-tutorial/seccion-de-tu
     AjusteDeIdiomaYFuenteComponent,
     AjusteDeTemasComponent,
     PrivacySectionComponent,
+    ConfigurarConsultaOffline,
     SeccionDeCategoriasComponent,
     SeccionDeDatosComponent,
     SeccionDeMiembrosComponent,
@@ -56,6 +58,7 @@ import { SeccionDeTutorialComponent } from '../seccion-de-tutorial/seccion-de-tu
       }
       @case ('privacy') {
         <app-privacy-section [plano]="plano()" />
+        <fin-configurar-consulta-offline />
       }
       @case ('tutorial') {
         <app-seccion-de-tutorial [plano]="plano()" />

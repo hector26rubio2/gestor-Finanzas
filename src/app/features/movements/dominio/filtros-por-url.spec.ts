@@ -50,10 +50,10 @@ describe('cuenta en la URL de Movimientos', () => {
 
 describe('periodo de Movimientos a partir de la escala del tablero', () => {
   it('mes y año se conservan; semana y día caen en el mes de su inicio', () => {
-    expect(periodoDeLaEscala('month', '2026-11-01')).toBe('2026-11');
-    expect(periodoDeLaEscala('year', '2026-01-01')).toBe('2026');
-    expect(periodoDeLaEscala('week', '2026-11-09')).toBe('2026-11');
-    expect(periodoDeLaEscala('day', '2026-11-12')).toBe('2026-11');
+    expect(periodoDeLaEscala('month', { start: '2026-11-01', end: '2026-11-30' })).toBe('2026-11');
+    expect(periodoDeLaEscala('year', { start: '2026-01-01', end: '2026-12-31' })).toBe('2026');
+    expect(periodoDeLaEscala('week', { start: '2026-12-28', end: '2027-01-03' })).toBe('2026-12-28..2027-01-03');
+    expect(periodoDeLaEscala('day', { start: '2026-11-12', end: '2026-11-12' })).toBe('2026-11-12..2026-11-12');
   });
 });
 

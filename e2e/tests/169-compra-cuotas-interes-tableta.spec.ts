@@ -71,6 +71,8 @@ for (const [width, height] of [
       await alta.locator('input[name="cuenta.name"]').fill(nombre);
       await alta.locator('input[name="cuenta.lastFour"]').fill('5550');
       await alta.locator('input[name="cuenta.limit"]').fill('2000000');
+      await alta.locator('input[name="cuenta.cutDay"]').fill('20');
+      await alta.locator('input[name="cuenta.dueDay"]').fill('5');
       await alta.locator('input[name="cuenta.monthlyRate"]').fill('2');
       const interes = alta.getByRole('checkbox', { name: 'Genera interés a una cuota' });
       await expect(interes).not.toBeChecked();

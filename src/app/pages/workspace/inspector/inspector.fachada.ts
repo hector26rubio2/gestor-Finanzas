@@ -2,12 +2,13 @@ import { mensualDesdeAnual } from '@core/utils/tasas';
 import { usoDeCredito } from '../../../features/accounts/dominio/uso-de-credito';
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subject, takeUntil } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FinanceApiClient, claveDeConcepto } from '@core/api';
-import { CARD_BUCKET } from '@core/api/card-buckets';
 import type { ApiInvestmentOperation, ApiSharedPurchase, ApiSettlement, ApiValuation } from '@core/api';
 import { parseMoney } from '@core/utils';
-import { fechaDeReverso } from '@core/utils/dates';
+import { ApiRequestError, erroresPorCampo } from '@core/http/api-http-client';
+import { fechaDeReverso, formatDateTimeLong } from '@core/utils/dates';
 import { I18nService } from '@core/i18n';
 import { CompromisosService, type Compromiso } from '@core/compromisos';
 import { P } from '@core/modelo';
@@ -472,59 +473,304 @@ export class InspectorFachada {
       );
     }
   }
+  readonly repartoEnCurso = signal<string | null>(null);
+  private readonly resultadoDeReparto = signal<{ id: string; mensaje: string; error: boolean } | null>(null);
+  readonly avisoDeReparto = computed(() => {
+    const resultado = this.resultadoDeReparto();
+    return resultado?.id === this.selectedMovement()?.id ? resultado : null;
+  });
+  readonly canShareSelected = computed(() => {
+    const movimiento = this.selectedMovement();
+    return (
+      !!movimiento &&
+      this.movementCommands.puedeCompartir(movimiento) &&
+      !(this.avisoDeReparto() && !this.avisoDeReparto()?.error)
+    );
+  });
+
   async shareSelected() {
     const movement = this.selectedMovement();
-    if (!movement) return;
+    if (!movement || !this.canShareSelected() || this.repartoEnCurso()) return;
+    this.resultadoDeReparto.set(null);
+    this.repartoEnCurso.set(movement.id);
     try {
-      await this.movementCommands.compartir(movement);
-      this.store.toast.set(this.i18n.t('workspace.messages.sharedPurchase'));
-    } catch (error) {
-      this.store.toast.set(
-        error instanceof Error ? error.message : this.i18n.t('workspace.messages.sharedPurchaseFailed'),
+      const resultado = await this.movementCommands.compartir(movement);
+      const mensaje = this.i18n.t(
+        resultado === 'yaRegistrada'
+          ? 'workspace.messages.sharedPurchaseAlreadyRegistered'
+          : 'workspace.messages.sharedPurchase',
       );
-    }
-  }
-  async issueSelectedSettlement() {
-    const person = this.selectedPerson();
-    if (!person) return;
-    try {
-      const emitida = await this.peopleCommands.liquidar(person.id, this.store.hoy());
-      this.store.toast.set(this.i18n.t('workspace.messages.settlementIssued', { name: person.name }));
-      this.personSettlements.update((liquidaciones) => (liquidaciones ? [emitida, ...liquidaciones] : liquidaciones));
+      this.resultadoDeReparto.set({ id: movement.id, mensaje, error: false });
+      this.store.toast.set(mensaje);
     } catch (error) {
-      this.store.toast.set(error instanceof Error ? error.message : this.i18n.t('workspace.messages.settlementFailed'));
+      const detalle = Object.values(erroresPorCampo(error)).join(' ');
+      const mensaje =
+        detalle ||
+        (error instanceof ApiRequestError && error.status < 500
+          ? error.message
+          : this.i18n.t('workspace.messages.sharedPurchaseFailed'));
+      this.resultadoDeReparto.set({ id: movement.id, mensaje, error: true });
+      this.store.toast.set(mensaje);
+    } finally {
+      this.repartoEnCurso.set(null);
     }
   }
+  private readonly solicitudLiquidacion = signal<{
+    personId: string;
+    name: string;
+    hoy: string;
+    currency: string;
+    userId: string | undefined;
+    orgId: string | undefined;
+  } | null>(null);
+  readonly liquidando = signal(false);
+  readonly confirmacionLiquidacion = computed(() => {
+    const solicitud = this.solicitudLiquidacion();
+    return solicitud &&
+      this.tipo() === 'person' &&
+      this.selectedPerson()?.id === solicitud.personId &&
+      solicitud.userId === this.store.user()?.id &&
+      solicitud.orgId === this.store.organization()?.id &&
+      solicitud.currency === this.store.baseCurrency() &&
+      this.can(P.personas.liquidaciones.crear)
+      ? solicitud
+      : null;
+  });
+
+  private readonly limpiarConfirmacionLiquidacion = effect(() => {
+    if (this.solicitudLiquidacion() && !this.confirmacionLiquidacion()) this.solicitudLiquidacion.set(null);
+  });
+
+  pedirLiquidacion(): void {
+    const person = this.selectedPerson();
+    if (
+      this.tipo() !== 'person' ||
+      !person ||
+      !this.store.user()?.id ||
+      !this.store.organization()?.id ||
+      this.liquidando() ||
+      !this.can(P.personas.liquidaciones.crear)
+    )
+      return;
+    this.solicitudLiquidacion.set({
+      personId: person.id,
+      name: person.name,
+      hoy: this.store.hoy(),
+      currency: this.store.baseCurrency(),
+      userId: this.store.user()?.id,
+      orgId: this.store.organization()?.id,
+    });
+  }
+
+  cancelarLiquidacion(): void {
+    this.solicitudLiquidacion.set(null);
+  }
+
+  async issueSelectedSettlement() {
+    const solicitud = this.confirmacionLiquidacion();
+    if (!solicitud || this.liquidando()) return;
+    this.cancelarLiquidacion();
+    this.liquidando.set(true);
+    const vigente = () =>
+      this.tipo() === 'person' &&
+      this.selectedPerson()?.id === solicitud.personId &&
+      this.store.user()?.id === solicitud.userId &&
+      this.store.organization()?.id === solicitud.orgId;
+    try {
+      const emitida = await this.peopleCommands.liquidar(solicitud.personId, solicitud.hoy);
+      if (!vigente()) return;
+      this.store.toast.set(this.i18n.t('workspace.messages.settlementIssued', { name: solicitud.name }));
+      if (this.can(P.personas.liquidaciones.listar) && this.features.enabled('people.history'))
+        this.personSettlements.update((liquidaciones) => [
+          emitida,
+          ...(liquidaciones ?? []).filter((l) => l.id !== emitida.id),
+        ]);
+    } catch (error) {
+      if (vigente())
+        this.store.toast.set(
+          error instanceof Error ? error.message : this.i18n.t('workspace.messages.settlementFailed'),
+        );
+    } finally {
+      this.liquidando.set(false);
+    }
+  }
+  private readonly solicitudAnulacion = signal<{
+    id: string;
+    personId: string;
+    userId: string;
+    orgId: string;
+  } | null>(null);
+  readonly motivoAnulacion = signal('');
+  readonly anulandoLiquidacion = signal(false);
+  readonly errorAnulacion = signal('');
+  readonly puedeAnularLiquidacion = computed(
+    () =>
+      this.can(P.personas.liquidaciones.listar) &&
+      this.can(P.personas.liquidaciones.deshabilitar) &&
+      this.features.enabled('people.history'),
+  );
+  readonly confirmacionAnulacion = computed(() => {
+    const s = this.solicitudAnulacion();
+    if (
+      !s ||
+      !this.puedeAnularLiquidacion() ||
+      this.tipo() !== 'person' ||
+      this.selectedPerson()?.id !== s.personId ||
+      this.store.user()?.id !== s.userId ||
+      this.store.organization()?.id !== s.orgId
+    )
+      return null;
+    return this.personSettlements()?.some((l) => l.id === s.id && !l.cancelledAt) ? s : null;
+  });
+  private readonly limpiarConfirmacionAnulacion = effect(() => {
+    if (this.solicitudAnulacion() && !this.confirmacionAnulacion()) this.descartarAnulacion();
+  });
+
+  fechaDeLiquidacion(iso: string): string {
+    return formatDateTimeLong(iso, this.store.preferences().locale);
+  }
+
+  pedirAnulacion(liquidacion: ApiSettlement): void {
+    const userId = this.store.user()?.id;
+    const orgId = this.store.organization()?.id;
+    const personId = this.selectedPerson()?.id;
+    if (
+      !userId ||
+      !orgId ||
+      !personId ||
+      this.tipo() !== 'person' ||
+      this.anulandoLiquidacion() ||
+      !this.puedeAnularLiquidacion() ||
+      liquidacion.cancelledAt ||
+      liquidacion.counterparty.id !== personId ||
+      !this.personSettlements()?.some((l) => l.id === liquidacion.id && !l.cancelledAt)
+    )
+      return;
+    this.motivoAnulacion.set('');
+    this.errorAnulacion.set('');
+    this.solicitudAnulacion.set({ id: liquidacion.id, personId, userId, orgId });
+  }
+  descartarAnulacion(): void {
+    this.solicitudAnulacion.set(null);
+    this.motivoAnulacion.set('');
+    this.errorAnulacion.set('');
+  }
+  async anularLiquidacion(): Promise<void> {
+    const solicitud = this.confirmacionAnulacion();
+    const motivo = this.motivoAnulacion().trim();
+    if (!solicitud || this.anulandoLiquidacion() || !motivo || motivo.length > 500) return;
+    this.anulandoLiquidacion.set(true);
+    this.errorAnulacion.set('');
+    const vigente = () =>
+      this.tipo() === 'person' &&
+      this.selectedPerson()?.id === solicitud.personId &&
+      this.store.user()?.id === solicitud.userId &&
+      this.store.organization()?.id === solicitud.orgId &&
+      this.puedeAnularLiquidacion();
+    try {
+      const liquidacion = await firstValueFrom(this.api.cancelSettlement(solicitud.id, motivo));
+      if (!vigente()) return;
+      if (
+        liquidacion.id !== solicitud.id ||
+        liquidacion.counterparty.id !== solicitud.personId ||
+        !liquidacion.cancelledAt
+      )
+        throw new Error(this.i18n.t('workspace.person.settlements.cancelFailed'));
+      this.personSettlements.update((actuales) =>
+        (actuales ?? []).map((l) => (l.id === liquidacion.id ? liquidacion : l)),
+      );
+      this.descartarAnulacion();
+      this.people.recargar();
+      this.store.toast.set(this.i18n.t('workspace.messages.settlementCancelled'));
+    } catch (error) {
+      if (vigente())
+        this.errorAnulacion.set(
+          error instanceof ApiRequestError ? error.message : this.i18n.t('workspace.person.settlements.cancelFailed'),
+        );
+    } finally {
+      this.anulandoLiquidacion.set(false);
+    }
+  }
+
   readonly personPurchases = signal<
-    readonly { id: string; date: string; description: string; share: number; total: number }[] | null
+    readonly { id: string; date: string; description: string; share: number; total: number; reversed: boolean }[] | null
   >(null);
   readonly personSettlements = signal<readonly ApiSettlement[] | null>(null);
   private readonly idDePersonaInspeccionada = computed(() =>
     this.store.inspector()?.type === 'person' ? this.selectedPerson()?.id : undefined,
   );
+  private readonly cancelarHistorial = new Subject<void>();
   private readonly cargaDePersona = effect(() => {
     const id = this.idDePersonaInspeccionada();
+    this.store.user();
+    this.store.organization();
+    this.features.enabled('people.history');
+    this.can(P.personas.liquidaciones.listar);
+    this.can(P.personas.compras.listar);
     untracked(() => void this.cargarHistorialDePersona(id ?? null));
   });
 
+  private numeroHistorialPersona = 0;
+
   private async cargarHistorialDePersona(personId: string | null): Promise<void> {
+    const numero = ++this.numeroHistorialPersona;
+    this.cancelarHistorial.next();
+    const usuario = this.store.user()?.id;
+    const organizacion = this.store.organization()?.id;
     this.personPurchases.set(null);
     this.personSettlements.set(null);
     if (!personId || !this.features.enabled('people.history')) return;
+    const vigente = () =>
+      numero === this.numeroHistorialPersona &&
+      this.selectedPerson()?.id === personId &&
+      usuario === this.store.user()?.id &&
+      organizacion === this.store.organization()?.id &&
+      this.features.enabled('people.history') &&
+      this.can(P.personas.liquidaciones.listar);
     const [compras, liquidaciones] = await Promise.allSettled([
-      this.can(P.personas.compras.listar) ? firstValueFrom(this.api.sharedPurchases()) : Promise.resolve(null),
-      this.can(P.personas.liquidaciones.listar) ? firstValueFrom(this.api.settlements()) : Promise.resolve(null),
+      this.can(P.personas.compras.listar)
+        ? firstValueFrom(
+            this.api.sharedPurchases().pipe(takeUntil(this.cancelarHistorial), takeUntilDestroyed(this.destruccion)),
+          )
+        : Promise.resolve(null),
+      vigente()
+        ? firstValueFrom(
+            this.api
+              .settlements(personId, vigente)
+              .pipe(takeUntil(this.cancelarHistorial), takeUntilDestroyed(this.destruccion)),
+          )
+        : Promise.resolve(null),
     ]);
-    if (this.selectedPerson()?.id !== personId) return;
-    if (compras.status === 'fulfilled' && compras.value)
+    if (
+      numero !== this.numeroHistorialPersona ||
+      this.selectedPerson()?.id !== personId ||
+      usuario !== this.store.user()?.id ||
+      organizacion !== this.store.organization()?.id
+    )
+      return;
+    if (
+      compras.status === 'fulfilled' &&
+      compras.value &&
+      this.can(P.personas.compras.listar) &&
+      this.features.enabled('people.history')
+    )
       this.personPurchases.set(this.comprasDe(personId, compras.value));
-    if (liquidaciones.status === 'fulfilled' && liquidaciones.value)
-      this.personSettlements.set(
-        liquidaciones.value
-          .filter((settlement) => settlement.counterparty.id === personId)
-          .slice()
-          .sort((a, b) => b.issuedAt.localeCompare(a.issuedAt)),
-      );
+    if (
+      liquidaciones.status === 'fulfilled' &&
+      liquidaciones.value &&
+      this.can(P.personas.liquidaciones.listar) &&
+      this.features.enabled('people.history')
+    )
+      this.personSettlements.update((actuales) => {
+        const porId = new Map((actuales ?? []).map((l) => [l.id, l]));
+        for (const liquidacion of liquidaciones.value!)
+          if (
+            liquidacion.counterparty.id === personId &&
+            (!porId.get(liquidacion.id)?.cancelledAt || liquidacion.cancelledAt)
+          )
+            porId.set(liquidacion.id, liquidacion);
+        return [...porId.values()].sort((a, b) => b.issuedAt.localeCompare(a.issuedAt));
+      });
   }
 
   private comprasDe(personId: string, compras: readonly ApiSharedPurchase[]) {
@@ -539,6 +785,7 @@ export class InspectorFachada {
                 description: compra.description ?? compra.card.name,
                 share: parseMoney(parte.amount),
                 total: parseMoney(compra.total),
+                reversed: !!compra.reversedBy,
               },
             ]
           : [];
@@ -592,18 +839,24 @@ export class InspectorFachada {
     if (accion === 'compra') return true;
     if (cuenta.type !== 'credit') return false;
     return (
-      accion === 'cartera' || (this.can(P.movimientos.avances.crear) && this.features.enabled('movements.cashAdvance'))
+      (accion === 'cartera' &&
+        this.can(P.movimientos.creditos.crear) &&
+        (this.can(P.movimientos.pagos.crear) || this.can(P.movimientos.prestamos.crear))) ||
+      (accion === 'avance' && this.can(P.movimientos.avances.crear) && this.features.enabled('movements.cashAdvance'))
     );
   }
 
   iniciarMovimientoDeCuenta(accion: 'compra' | 'avance' | 'cartera'): void {
     const cuenta = this.selectedAccount();
     if (!cuenta || !this.puedeIniciarMovimientoDeCuenta(accion)) return;
+    if (accion === 'cartera') {
+      this.store.form.set({ kind: 'balance-transfer', accountId: cuenta.id });
+      return;
+    }
     this.store.form.set({
       kind: 'expense',
       accountId: cuenta.id,
       operationType: accion === 'avance' ? 'advance' : 'normal',
-      ...(accion === 'cartera' ? { cardBucket: CARD_BUCKET.balanceTransfer } : {}),
     });
   }
 

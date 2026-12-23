@@ -112,7 +112,7 @@ export class PaginaDirective {
             type="button"
             variant="ghost"
             data-slot="carrusel-punto"
-            class="h-6 min-h-6 w-8 min-w-8 rounded-full border-0! bg-transparent! p-0 [box-shadow:none]! focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+            class="h-6 min-h-6 w-8 min-w-8 pointer-coarse:size-11 pointer-coarse:min-h-11 pointer-coarse:min-w-11 rounded-full border-0! bg-transparent! p-0 [box-shadow:none]! focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
             [attr.aria-label]="punto.etiqueta"
             [attr.aria-current]="punto.indice === pagina() ? 'true' : null"
             (click)="elegir(punto.indice)"

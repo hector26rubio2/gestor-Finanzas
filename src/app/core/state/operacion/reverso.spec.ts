@@ -49,6 +49,17 @@ describe('puedeReversar', () => {
 });
 
 describe('puedeReversar por tipo de movimiento', () => {
+  it('un original ya reversado y su reverso nunca ofrecen un segundo reverso', () => {
+    const permisos = permitir(P.movimientos.deshabilitar);
+    expect(puedeReversar({ ...gasto, anulado: true }, 'cash', permisos)).toBe(false);
+    expect(puedeReversar({ ...gasto, anulado: true, esReverso: true }, 'cash', permisos)).toBe(false);
+  });
+  it('un cargo de compra compartida no se puede cancelar aisladamente', () => {
+    const cargo: Movement = { ...gasto, loanRole: 'charge', compraCompartidaId: 'cc' };
+    expect(
+      puedeReversar(cargo, undefined, permitir(P.movimientos.deshabilitar, P.movimientos.prestamos.deshabilitar)),
+    ).toBe(false);
+  });
   const casos: { tipo: string; movimiento: Movement; cuenta: 'cash' | 'credit'; permiso: string }[] = [
     {
       tipo: 'transferencia',

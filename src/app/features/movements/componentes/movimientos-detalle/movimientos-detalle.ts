@@ -1,9 +1,15 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { signoDeTono } from '@core/state/economia';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { P } from '@core/modelo';
 import type { Movement } from '@core/state';
-import { IconoDeMovimientoComponent, claseDeMovimiento, colorDeImporte, tipoDeMovimiento } from '@shared/movements';
+import {
+  IconoDeMovimientoComponent,
+  claseDeMovimiento,
+  colorDeImporte,
+  tipoDeMovimiento,
+  estadoDeMovimiento,
+  signoVisibleDeMovimiento,
+} from '@shared/movements';
 import { ChipEstadoComponent } from '@ui/chips';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { IconComponent } from '@ui/icon/icon';
@@ -32,8 +38,10 @@ import { MovementsFachada } from '../../movements.fachada';
         >
           {{ signo() }}{{ f.importeDe(m) }}
         </p>
-        @if (m.status === 'pending') {
-          <fin-chip-estado class="mt-2" tono="aviso">{{ f.i18n.t('movements.column.status.pending') }}</fin-chip-estado>
+        @if (m.status === 'pending' || m.anulado) {
+          <fin-chip-estado class="mt-2" [tono]="m.anulado ? 'neutro' : 'aviso'">{{
+            f.i18n.t('movements.column.status.' + estadoDe(m))
+          }}</fin-chip-estado>
         }
       </div>
       @if (conCierre()) {
@@ -61,7 +69,7 @@ import { MovementsFachada } from '../../movements.fachada';
       }
     </dl>
     <footer class="mt-8 grid grid-cols-3 gap-2" data-slot="acciones-del-detalle">
-      @if (f.can(P.movimientos.editar)) {
+      @if (!m.anulado && f.can(P.movimientos.editar)) {
         <button
           hlmBtn
           variant="outline"
@@ -122,8 +130,9 @@ export class MovimientosDetalleComponent {
   protected readonly clase = computed(() => claseDeMovimiento(this.movimiento()));
   protected readonly colorDelMonto = computed(() => colorDeImporte(tipoDeMovimiento(this.movimiento())));
   protected readonly signo = computed(() => {
-    return signoDeTono(tipoDeMovimiento(this.movimiento()));
+    return signoVisibleDeMovimiento(this.movimiento());
   });
+  protected readonly estadoDe = estadoDeMovimiento;
   protected readonly puedeReversar = computed(() => {
     return this.f.puedeReversar(this.movimiento());
   });
@@ -137,13 +146,23 @@ export class MovimientosDetalleComponent {
       [t('workspace.inspector.facts.product'), this.f.productoDe(m)],
       [
         t('workspace.inspector.facts.nature'),
-        t(m.amount < 0 ? 'movements.column.effect.debit' : 'movements.column.effect.credit'),
+        t(
+          m.sinFlujo
+            ? 'movements.column.effect.neutral'
+            : m.amount < 0
+              ? 'movements.column.effect.debit'
+              : 'movements.column.effect.credit',
+        ),
       ],
       [t('workspace.inspector.facts.originalCurrency'), this.f.monedaOriginalDe(m)],
       [t('workspace.inspector.facts.category'), m.category || '—'],
       [
         t('workspace.inspector.facts.status'),
-        t(m.status === 'pending' ? 'movements.column.effect.pending' : 'workspace.inspector.facts.confirmed'),
+        t(
+          m.status === 'pending'
+            ? 'movements.column.effect.pending'
+            : 'movements.column.status.' + estadoDeMovimiento(m),
+        ),
       ],
       [
         t('workspace.inspector.facts.responsibility'),

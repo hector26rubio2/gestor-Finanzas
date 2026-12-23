@@ -41,6 +41,18 @@ describe('AdministrationApi: ámbito de administración', () => {
     );
   });
 
+  it('mantiene consultas por acción dentro del ámbito local y no usa catálogo global para invitar', () => {
+    const { api, request } = montar([P.administracion.roles.delegar.invitaciones]);
+    api.adminOrganizations();
+    api.invitableOrganizationRoles();
+    api.inviteFromOrganizationConsole({ email: 'a@example.test', roleIds: ['lector'] });
+    expect(request.mock.calls.map(([peticion]) => peticion.path)).toEqual([
+      '/api/v1/organization/administration/organizations',
+      '/api/v1/organization/administration/invitations/roles',
+      '/api/v1/organization/administration/invitations',
+    ]);
+  });
+
   it('reserva la API global a la sesión de superadministración', () => {
     const { api, request } = montar(['superadmin']);
     api.adminRoles();

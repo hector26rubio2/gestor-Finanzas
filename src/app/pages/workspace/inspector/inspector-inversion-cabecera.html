@@ -10,7 +10,7 @@
     <p class="line-clamp-2 text-lg font-semibold [overflow-wrap:anywhere]" data-slot="nombre-de-inversion">
       {{ inversion().name }}
     </p>
-    <small class="truncate text-xs text-muted-foreground">{{ inversion().type }}</small>
+    <small class="truncate text-xs text-muted-foreground">{{ formato.instrumento(inversion().type) }}</small>
   </div>
   @if (puedeEditar()) {
   <ng-template #menuDeFicha>

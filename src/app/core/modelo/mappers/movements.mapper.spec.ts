@@ -131,6 +131,35 @@ describe('toMovement: obligación vinculada', () => {
     expect(movimiento.obligationId).toBe('o1');
   });
 
+  it('mapea un cargo de tarjeta prestada sin fingir una entrada de caja ni una transferencia', () => {
+    const movimiento = toMovement(
+      i18n,
+      EMPTY_KIND_CATALOG,
+      api({
+        kind: MovementKind.loanCharge,
+        flow: CashFlow.none,
+        effect: EconomicEffect.neutral,
+        links: { obligation: 'o1', counterparty: 'p1' },
+      }),
+    );
+    expect(movimiento).toMatchObject({
+      loanRole: 'charge',
+      sinFlujo: true,
+      effect: 'neutral',
+      obligationId: 'o1',
+      personaId: 'p1',
+    });
+    expect(movimiento.movementSubtype).toBeUndefined();
+  });
+
+  it('distingue original reversado de su asiento de reverso', () => {
+    const original = toMovement(i18n, EMPTY_KIND_CATALOG, api({ reversedBy: 'r' }));
+    const reverso = toMovement(i18n, EMPTY_KIND_CATALOG, api({ id: 'r', reversalOf: 'm1' }));
+    expect(original.anulado).toBe(true);
+    expect(original.esReverso).toBeUndefined();
+    expect(reverso).toMatchObject({ anulado: true, esReverso: true, amount: 1000 });
+  });
+
   it('sin obligación no trae id', () => {
     expect(toMovement(i18n, EMPTY_KIND_CATALOG, api()).obligationId).toBeUndefined();
   });

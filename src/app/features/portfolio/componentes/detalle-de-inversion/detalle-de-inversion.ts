@@ -16,7 +16,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
         </span>
         <div class="grid min-w-0 flex-1">
           <h3 class="text-base font-bold [overflow-wrap:anywhere]">{{ inversion.name }}</h3>
-          <small class="truncate text-xs text-muted-foreground">{{ inversion.type }}</small>
+          <small class="truncate text-xs text-muted-foreground">{{ fachada.instrumento(inversion.type) }}</small>
         </div>
         <button
           hlmBtn

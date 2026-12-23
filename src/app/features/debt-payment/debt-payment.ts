@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormField, FormRoot, form, type FieldTree } from '@angular/forms/signals';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -9,7 +9,10 @@ import {
   type ApiDebtPaymentPreview,
 } from '@core/api/obligations.api';
 import { addMonthsToIso } from '@core/utils/dates';
-import { decimalsFor } from '@core/utils/money';
+import { decimalsFor, importeEnBaseMenor, textoDeTasa } from '@core/utils/money';
+import type { ApiExchangeRate, ParDeTasa } from '@core/api/exchange-rates.api';
+import { precargaDeTasa, TasaDeCambio } from '@core/state/tasa-de-cambio';
+import { EstadoDeTasaComponent } from '@shared/tasas';
 import { I18nService } from '@core/i18n';
 import { AppStore, CAPABILITIES, PeopleCommands } from '@core/state';
 import { P } from '@core/modelo';
@@ -28,6 +31,7 @@ import { type DatosDeAbono, esquemaDeAbono } from './debt-payment.schema';
   selector: 'fin-debt-payment',
   imports: [
     DateFieldComponent,
+    EstadoDeTasaComponent,
     FieldComponent,
     FormField,
     FormRoot,
@@ -39,6 +43,7 @@ import { type DatosDeAbono, esquemaDeAbono } from './debt-payment.schema';
     FinAcciones,
     UiSelectComponent,
   ],
+  providers: [TasaDeCambio],
   templateUrl: './debt-payment.html',
 })
 export class DebtPaymentComponent {
@@ -53,6 +58,8 @@ export class DebtPaymentComponent {
   readonly store = inject(AppStore);
   readonly i18n = inject(I18nService);
   readonly error = signal('');
+  private readonly tasaDeCambio = inject(TasaDeCambio);
+  private ultimoPar: string | null = null;
   readonly debtId = this.store.form()?.targetId ?? '';
   private readonly vencimientoSugerido = this.store.form()?.vencimientoSugerido;
   private readonly pantalla = inject(Pantalla);
@@ -202,6 +209,95 @@ export class DebtPaymentComponent {
     account: this.cuentaInicial(),
     note: this.store.form()?.importeSugerido && this.debt()?.persona ? this.titulo() : '',
     category: '',
+    exchangeRate: null,
+    exchangeRatePrefilled: false,
+    exchangeRateDate: '',
+  });
+  readonly monedaBase = computed(() => this.store.baseCurrency());
+  readonly necesitaTasa = computed(() => this.currency() !== this.monedaBase());
+  private readonly parDeTasa = computed<ParDeTasa | null>(() => {
+    const fecha = this.modelo().date;
+    return this.necesitaTasa() && fecha ? { from: this.currency(), to: this.monedaBase(), date: fecha } : null;
+  });
+  private readonly consultarTasa = effect(() => {
+    const par = this.parDeTasa();
+    untracked(() => {
+      const clave = par ? `${par.from}/${par.to}/${par.date}` : null;
+      if (this.ultimoPar !== clave) {
+        this.ultimoPar = clave;
+        this.modelo.update((m) => ({
+          ...m,
+          exchangeRate: null,
+          exchangeRateExact: undefined,
+          exchangeRatePrefilled: false,
+          exchangeRateDate: par?.date ?? '',
+        }));
+      }
+      this.tasaDeCambio.consultar(par);
+    });
+  });
+  private readonly precargarTasa = effect(() => {
+    const consulta = this.tasaDeCambio.consulta();
+    untracked(() => {
+      const par = this.parDeTasa();
+      if (
+        !par ||
+        consulta.fase === 'inactiva' ||
+        consulta.par.date !== par.date ||
+        consulta.par.from !== par.from ||
+        consulta.par.to !== par.to
+      )
+        return;
+      const precarga = precargaDeTasa(this.modelo(), consulta);
+      if (!precarga) return;
+      this.modelo.update((m) => ({
+        ...m,
+        ...precarga,
+        exchangeRatePrefilled: !!precarga.exchangeRatePrefilled,
+        exchangeRateDate: par.date,
+      }));
+    });
+  });
+  actualizarTasa(valor: string): void {
+    const numero = valor === '' ? null : Number(valor);
+    this.modelo.update((m) => ({
+      ...m,
+      exchangeRate: numero,
+      exchangeRateExact: valor || undefined,
+      exchangeRatePrefilled: false,
+      exchangeRateDate: m.date,
+    }));
+  }
+  usarCorreccion(corregida: ApiExchangeRate): void {
+    const par = this.parDeTasa();
+    if (!par || corregida.from !== par.from || corregida.to !== par.to) return;
+    this.modelo.update((m) => ({
+      ...m,
+      exchangeRate: Number(corregida.rate),
+      exchangeRateExact: corregida.rate,
+      exchangeRatePrefilled: false,
+      exchangeRateDate: par.date,
+    }));
+  }
+  readonly tasaValida = computed(() => {
+    if (!this.necesitaTasa()) return true;
+    const { exchangeRate, exchangeRateExact, exchangeRateDate, date } = this.modelo();
+    if (!exchangeRate || !Number.isFinite(exchangeRate) || exchangeRate <= 0 || exchangeRateDate !== date) return false;
+    const texto = textoDeTasa(exchangeRate, exchangeRateExact);
+    return /^\d+(?:\.\d{1,12})?$/.test(texto);
+  });
+  readonly equivalenteEnBase = computed(() => {
+    if (!this.necesitaTasa() || !this.tasaValida()) return null;
+    const m = this.modelo();
+    const menor = importeEnBaseMenor(
+      Number(m.amount),
+      this.currency(),
+      this.monedaBase(),
+      m.exchangeRate,
+      m.exchangeRateExact,
+    );
+    if (menor === null || menor <= 0n || menor > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+    return this.store.money(Number(menor) / 10 ** decimalsFor(this.monedaBase()), this.monedaBase());
   });
   readonly montoSuperaLaCuota = computed(() => {
     const cuota = this.store.form()?.importeSugerido ?? this.debt()?.cuota;
@@ -235,6 +331,8 @@ export class DebtPaymentComponent {
       () => this.limiteDePago(),
       (clave) => this.i18n.t(clave),
       () => this.sinFondos(),
+      () => this.necesitaTasa(),
+      () => this.tasaValida(),
     ),
     { name: 'abono-de-deuda', submission: { action: async () => this.save() } },
   );
@@ -283,6 +381,13 @@ export class DebtPaymentComponent {
       this.error.set('');
       if (!deuda) throw new Error(this.i18n.t('form.error.notFound'));
       if (this.consultandoPago() || this.comparandoCapital()) return;
+      if (this.necesitaTasa() && (!this.tasaValida() || !this.equivalenteEnBase())) {
+        this.formulario.exchangeRate().markAsTouched();
+        throw new Error(this.i18n.t('form.exchangeRate.error.invalidRate'));
+      }
+      const tasa = this.necesitaTasa()
+        ? { rate: textoDeTasa(datos.exchangeRate!, datos.exchangeRateExact), rateAsOf: datos.date }
+        : undefined;
       const requierePrevia = this.necesitaDesgloseDeMora();
       const previa = requierePrevia ? this.previaDePagoVigente() : undefined;
       if (requierePrevia && !previa) {
@@ -322,12 +427,13 @@ export class DebtPaymentComponent {
           datos.account,
           datos.note,
           datos.category,
+          tasa,
           capitalPrepayment,
         ]);
         if (this.intentoDeCapital?.clave !== clave) this.intentoDeCapital = { clave, id: crypto.randomUUID() };
       }
-      if (previa?.acceptedQuote) {
-        const clave = JSON.stringify([deuda.id, datos, previa.acceptedQuote, capitalPrepayment]);
+      if (previa?.acceptedQuote || tasa) {
+        const clave = JSON.stringify([deuda.id, datos, previa?.acceptedQuote, capitalPrepayment, tasa]);
         if (this.intentoDePago?.clave !== clave) this.intentoDePago = { clave, id: crypto.randomUUID() };
       }
       const plan = this.store.form()?.ejecucionPlan;
@@ -341,6 +447,7 @@ export class DebtPaymentComponent {
         accountId: datos.account,
         note: datos.note,
         ...(datos.category ? { categoryId: datos.category } : {}),
+        ...(tasa ? { ...tasa, idempotencyKey: this.intentoDePago?.id } : {}),
         ...(capitalPrepayment ? { capitalPrepayment, idempotencyKey: this.intentoDeCapital?.id } : {}),
         ...(previa?.acceptedQuote
           ? { lateInterestQuote: previa.acceptedQuote, idempotencyKey: this.intentoDePago?.id }

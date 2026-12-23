@@ -1,2 +1,2 @@
-pnpm exec lint-staged
+pnpm exec lint-staged --max-arg-length 3500 --concurrent false
 pnpm run typecheck

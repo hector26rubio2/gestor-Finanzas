@@ -14,9 +14,17 @@ import { IconComponent, type IconName } from '@ui/icon';
       <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-primary">
         <fin-icon [name]="icono()" class="[--icon-size:20px]" />
       </span>
-      <span class="min-w-0 flex-1 truncate font-semibold">{{ etiqueta() }}</span>
-      <span class="max-w-[10rem] truncate text-sm font-semibold text-muted-foreground">{{ valor() }}</span>
-      <fin-icon name="next" class="text-muted-foreground" />
+      <span class="grid min-w-0 flex-1 gap-0.5 py-1">
+        <span data-slot="etiqueta-ajuste" class="font-semibold leading-tight [overflow-wrap:anywhere]">{{
+          etiqueta()
+        }}</span>
+        <span
+          data-slot="valor-ajuste"
+          class="text-sm leading-tight font-medium text-muted-foreground [overflow-wrap:anywhere]"
+          >{{ valor() }}</span
+        >
+      </span>
+      <fin-icon name="next" class="shrink-0 text-muted-foreground" />
     </button>
   `,
 })

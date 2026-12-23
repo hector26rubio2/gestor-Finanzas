@@ -100,6 +100,53 @@ export function textoDeTasa(numero: number, exacta?: string): string {
   return texto.includes('e') ? numero.toFixed(DECIMALES_MAXIMOS_DE_TASA) : texto;
 }
 
+/** Equivalencia exacta (redondeo al minor unit, AwayFromZero para importes positivos). */
+export function importeEnBaseMenor(
+  monto: number,
+  moneda: string,
+  base: string,
+  tasa?: number | null,
+  tasaExacta?: string,
+): bigint | null {
+  if (!Number.isFinite(monto) || monto <= 0) return null;
+  const identidad = moneda === base;
+  if (!identidad && (!(tasa! > 0) || !Number.isFinite(tasa))) return null;
+  const decimal = (texto: string): { valor: bigint; escala: number } | null => {
+    const match = /^(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(texto);
+    if (!match) return null;
+    const fraccion = match[2] ?? '';
+    const exponente = Number(match[3] ?? 0);
+    if (!Number.isInteger(exponente) || Math.abs(exponente) > 40) return null;
+    let escala = fraccion.length - exponente;
+    let valor = BigInt(match[1] + fraccion);
+    if (escala < 0) {
+      valor *= 10n ** BigInt(-escala);
+      escala = 0;
+    }
+    while (escala > 0 && valor % 10n === 0n) {
+      valor /= 10n;
+      escala--;
+    }
+    return { valor, escala };
+  };
+  const importe = decimal(String(monto));
+  const cambio = decimal(identidad ? '1' : textoDeTasa(tasa!, tasaExacta));
+  if (
+    !importe ||
+    !cambio ||
+    importe.escala > decimalsFor(moneda) ||
+    cambio.escala > 12 ||
+    importe.valor <= 0n ||
+    cambio.valor <= 0n
+  )
+    return null;
+  const producto = importe.valor * cambio.valor;
+  const diferencia = importe.escala + cambio.escala - decimalsFor(base);
+  if (diferencia <= 0) return producto * 10n ** BigInt(-diferencia);
+  const divisor = 10n ** BigInt(diferencia);
+  return producto / divisor + ((producto % divisor) * 2n >= divisor ? 1n : 0n);
+}
+
 export function sumAmounts(values: Iterable<number>, currency: string = baseCurrency()): number {
   let total = 0;
   for (const value of values) total += minorOf(value, currency);

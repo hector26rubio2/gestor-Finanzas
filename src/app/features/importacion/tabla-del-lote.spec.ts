@@ -260,3 +260,94 @@ describe('Contexto de los registros que no mueven dinero', () => {
     expect(vista.inversiones.get('investments:cdt')?.ultimoCorte).toEqual({ fecha: '2026-09-30', valor: '450' });
   });
 });
+
+describe('compra de cartera histórica en la vista previa', () => {
+  const cargo = {
+    ref: 'cargo',
+    kind: 'CardBalanceTransfer',
+    effect: 'Neutral',
+    flow: 'Outflow',
+    cardRef: 'destino',
+    operationRef: 'op',
+    date: '2026-01-02',
+    currency: 'USD',
+    amount: '150',
+    sourceOutstanding: '1000000',
+  };
+  const pago = {
+    ref: 'pago',
+    kind: 'CardPayment',
+    effect: 'Neutral',
+    flow: 'Inflow',
+    cardRef: 'origen',
+    operationRef: 'op',
+    date: '2026-01-02',
+    currency: 'COP',
+    amount: '600000',
+  };
+  it('presenta la misma relación financiera en ambas patas con monedas nativas distintas', () => {
+    const p = plan(
+      registro('cards', 'destino', 'Visa USD'),
+      registro('cards', 'origen', 'MC COP'),
+      registro('movements', 'cargo', 'Cargo'),
+      registro('movements', 'pago', 'Pago'),
+    );
+    const vista = relacionarVistaPrevia({ movements: [cargo, pago] }, p);
+    const filaCargo = vista.porRef.get('movements:cargo')!;
+    expect(filaCargo).toMatchObject({
+      tipo: 'Compra de cartera',
+      moneda: 'USD',
+      origen: { ref: 'cards:destino' },
+      destino: { ref: 'cards:origen' },
+      vinculo: 'Compra de cartera vinculada',
+    });
+    expect(filaCargo.datos).toContainEqual({ etiqueta: 'Saldo de origen al corte', valor: 'COP 1000000' });
+    expect(vista.porRef.get('movements:pago')).toMatchObject({
+      moneda: 'COP',
+      origen: { ref: 'cards:destino' },
+      destino: { ref: 'cards:origen' },
+    });
+    expect(vista.grafo?.enlaces).toHaveLength(0); // El flujo monetario lo calcula el backend.
+  });
+  it('identifica deuda de origen y muestra su saldo nativo sin contabilizar un gasto', () => {
+    const p = plan(
+      registro('cards', 'destino', 'Visa USD'),
+      registro('obligations', 'deuda', 'Préstamo'),
+      registro('movements', 'cargo', 'Cargo'),
+      registro('movements', 'pago', 'Pago'),
+    );
+    const pagoBase = { ...pago, cardRef: undefined };
+    const vista = relacionarVistaPrevia(
+      {
+        movements: [
+          { ...cargo, sourcePrincipal: '900000', sourceInterest: '100000' },
+          { ...pagoBase, kind: 'LoanRepayment', flow: 'None', obligationRef: 'deuda' },
+        ],
+      },
+      p,
+    );
+    expect(vista.porRef.get('movements:cargo')).toMatchObject({
+      destino: { ref: 'obligations:deuda' },
+      datos: expect.arrayContaining([
+        { etiqueta: 'Capital de origen al corte', valor: 'COP 900000' },
+        { etiqueta: 'Interés de origen al corte', valor: 'COP 100000' },
+      ]),
+    });
+    expect(vista.porRef.get('movements:pago')?.origen?.ref).toBe('cards:destino');
+  });
+  it('no inventa contrapartida ni gasto si el backend rechaza una pata o no da acceso', () => {
+    const p = plan(
+      registro('cards', 'destino', 'Visa USD'),
+      registro('cards', 'origen', 'MC COP'),
+      registro('movements', 'cargo', 'Cargo'),
+      registro('movements', 'pago', 'Pago', 'sinPermiso'),
+    );
+    const vista = relacionarVistaPrevia({ movements: [cargo, pago] }, p);
+    expect(vista.porRef.get('movements:cargo')).toMatchObject({
+      tipo: 'Compra de cartera',
+      destino: undefined,
+      vinculo: 'Compra de cartera sin pareja validada',
+    });
+    expect(vista.porRef.get('movements:pago')?.origen).toBeUndefined();
+  });
+});

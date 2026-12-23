@@ -164,7 +164,7 @@ export class DashboardKpis {
   }
   private cupoTotalTarjetas(): number {
     return sumBy(
-      this.store.data().accounts.filter((a) => a.type === 'credit'),
+      this.store.data().accounts.filter((a) => a.type === 'credit' && a.currency === this.store.baseCurrency()),
       (a) => a.limit ?? 0,
     );
   }

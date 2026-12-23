@@ -57,7 +57,9 @@ async function movimientosDelDia(page: Page, fecha: string): Promise<number> {
     data: { page: { page: 1, size: 100 }, filter: { range: { start: fecha, end: fecha } } },
   });
   expect(respuesta.ok()).toBeTruthy();
-  return (await respuesta.json()).items.length;
+  const resultado = await respuesta.json();
+  expect(Number.isInteger(resultado.total)).toBe(true);
+  return resultado.total;
 }
 
 async function irAFecha(page: Page, anioElegido: number, diaElegido: number): Promise<void> {

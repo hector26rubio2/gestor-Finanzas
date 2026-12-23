@@ -2,7 +2,6 @@ import { DateFieldComponent } from '@ui/date-field/date-field';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { ChipFiltroComponent } from '@ui/chips';
-import { baseCurrency } from '@core/utils/money';
 import {
   Component,
   ElementRef,
@@ -53,6 +52,7 @@ export class MovementCoreFieldsComponent {
   readonly operation = input('normal');
   readonly showTargetAccount = input(false);
   readonly showAccount = input(true);
+  readonly showAmount = input(true);
 
   private readonly datos = inject(DatosDelFormularioFachada);
   readonly hoy = this.datos.hoy();
@@ -66,8 +66,21 @@ export class MovementCoreFieldsComponent {
   private readonly otraFechaPedida = signal(false);
   private readonly horaPedida = signal(false);
 
+  etiquetaDelMonto(): string {
+    return this.i18n.t(
+      ['transfer', 'advance'].includes(this.operation()) ? 'form.movement.fx.source' : 'form.field.amount',
+    );
+  }
   monedaDelMonto(): string {
-    return this.datos.account(String(this.model['accountId'] ?? ''))?.currency ?? baseCurrency();
+    const origen = this.datos.account(String(this.model['accountId'] ?? ''));
+    if (
+      (this.operation() === 'advance' && origen?.dualCurrency) ||
+      (['loan', 'credit'].includes(this.operation()) &&
+        (origen?.dualCurrency || origen?.currency === this.datos.baseCurrency())) ||
+      this.operation() === 'borrowedCard'
+    )
+      return String(this.model['originalCurrency'] ?? this.datos.baseCurrency());
+    return origen?.currency ?? this.datos.baseCurrency();
   }
 
   chipActivo(): ChipDeFecha {
@@ -108,7 +121,10 @@ export class MovementCoreFieldsComponent {
   }
 
   private opcion(cuenta: Account): UiOption {
-    return { value: cuenta.id, label: `${cuenta.name} · ${this.i18n.t(`form.account.type.${cuenta.type}`)}` };
+    return {
+      value: cuenta.id,
+      label: `${cuenta.name} · ${this.i18n.t(`form.account.type.${cuenta.type}`)}${['transfer', 'advance'].includes(this.operation()) ? ' · ' + cuenta.currency : ''}`,
+    };
   }
 
   private admiteTarjeta(): boolean {
@@ -130,13 +146,11 @@ export class MovementCoreFieldsComponent {
 
   targetAccountOptions(): readonly UiOption[] {
     const origen = this.datos.account(String(this.model['accountId'] ?? ''));
-    const mismaMoneda = (cuenta: Account) =>
-      this.operation() !== 'transfer' || !origen || cuenta.currency === origen.currency;
     return [
       { value: '', label: this.i18n.t('form.actions.select') },
       ...this.datos
         .accounts()
-        .filter((cuenta) => cuenta.type !== 'credit' && cuenta.id !== origen?.id && mismaMoneda(cuenta))
+        .filter((cuenta) => cuenta.type !== 'credit' && cuenta.id !== origen?.id)
         .map((cuenta) => this.opcion(cuenta)),
     ];
   }
@@ -158,9 +172,7 @@ export class MovementCoreFieldsComponent {
       operation: this.operation(),
       permite: (permiso) => this.caps.allows(permiso),
       monedaDelMovimiento:
-        this.operation() === 'transfer'
-          ? this.datos.account(String(this.model['accountId'] ?? ''))?.currency
-          : undefined,
+        this.operation() === 'transfer' || this.operation() === 'advance' ? this.monedaDelMonto() : undefined,
     });
   }
 

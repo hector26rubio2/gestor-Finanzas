@@ -26,8 +26,13 @@
   <div class="flex items-baseline justify-between gap-3 border-b border-border py-2 text-sm">
     <span class="min-w-0"
       ><b class="block truncate">{{ compra.description }}</b
-      ><small class="text-muted-foreground">{{ f.fechaCorta(compra.date) }}</small></span
-    >
+      ><small class="text-muted-foreground">{{ f.fechaCorta(compra.date) }}</small>
+      @if (compra.reversed) {
+      <small class="ms-2 font-semibold text-foreground" data-slot="compra-reversada"
+        >{{ f.i18n.t('movements.column.status.reversed') }}</small
+      >
+      }
+    </span>
     <span class="text-end"
       ><b class="block">{{ f.money(compra.share) }}</b
       ><small class="text-muted-foreground"
@@ -39,7 +44,7 @@
   <p class="text-xs text-muted-foreground">{{ f.i18n.t('workspace.person.purchases.empty') }}</p>
   }
 </ng-template>
-} @if (f.personSettlements(); as liquidaciones) { @if (colapsable()) {
+} @if (f.can(f.P.personas.liquidaciones.listar) && f.personSettlements(); as liquidaciones) { @if (colapsable()) {
 <details class="group min-w-0 rounded-card border border-border bg-card" data-slot="liquidaciones-ultra">
   <summary
     class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-3 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
@@ -64,18 +69,123 @@
 }
 <ng-template #detalleLiquidaciones>
   @for (liquidacion of liquidaciones; track liquidacion.id) {
-  <div class="flex items-baseline justify-between gap-3 border-b border-border py-2 text-sm">
-    <span class="min-w-0"
-      ><b class="block">{{ liquidacion.period.start }} → {{ liquidacion.period.end }}</b
-      ><small class="text-muted-foreground"
-        >{{ f.i18n.t('workspace.person.settlements.issued', { date: liquidacion.issuedAt.slice(0, 10) }) }}</small
-      ></span
+  <details class="rounded-lg border border-border" data-slot="liquidacion-detalle">
+    <summary
+      class="cursor-pointer flex min-h-11 items-center justify-between gap-2 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-ring"
     >
-    <span class="text-end"
-      ><b class="block">{{ f.money(f.parseMoney(liquidacion.closingBalance)) }}</b
-      ><small class="text-muted-foreground">{{ f.i18n.t('workspace.person.settlements.closing') }}</small></span
+      <span class="min-w-0">
+        <b class="block">{{ liquidacion.period.start }} → {{ liquidacion.period.end }}</b>
+        <small class="text-muted-foreground"
+          >{{ f.i18n.t('workspace.person.settlements.issued', { date: f.fechaDeLiquidacion(liquidacion.issuedAt) })
+          }}</small
+        >
+        <small
+          class="block font-medium"
+          [class.text-destructive]="!!liquidacion.cancelledAt"
+          data-slot="estado-liquidacion"
+        >
+          {{ f.i18n.t(liquidacion.cancelledAt ? 'workspace.person.settlements.cancelled' :
+          'workspace.person.settlements.active') }}
+        </small>
+      </span>
+      <span class="text-end">
+        <b class="block"
+          >{{ f.money(f.parseMoney(liquidacion.closingBalance), liquidacion.closingBalance.currency) }}</b
+        >
+        <small class="text-muted-foreground">{{ f.i18n.t('workspace.person.settlements.closing') }}</small>
+      </span>
+    </summary>
+    <dl
+      class="grid gap-y-2 grid-cols-[minmax(0,1fr)_auto] gap-x-3 border-t border-border p-3 text-sm [&_dd]:text-end [&_dd]:m-0 [&_dd]:tabular-nums"
     >
-  </div>
+      <dt>{{ f.i18n.t('workspace.person.settlements.cutoff') }}</dt>
+      <dd>{{ liquidacion.cutOff }}</dd>
+      <dt>{{ f.i18n.t('workspace.person.settlements.opening') }}</dt>
+      <dd>{{ f.money(f.parseMoney(liquidacion.openingBalance), liquidacion.openingBalance.currency) }}</dd>
+      <dt>{{ f.i18n.t('workspace.person.settlements.charges') }}</dt>
+      <dd>{{ f.money(f.parseMoney(liquidacion.charges), liquidacion.charges.currency) }}</dd>
+      <dt>{{ f.i18n.t('workspace.person.settlements.interest') }}</dt>
+      <dd>{{ f.money(f.parseMoney(liquidacion.interest), liquidacion.interest.currency) }}</dd>
+      <dt>{{ f.i18n.t('workspace.person.settlements.payments') }}</dt>
+      <dd>{{ f.money(f.parseMoney(liquidacion.payments), liquidacion.payments.currency) }}</dd>
+      <dt class="font-semibold">{{ f.i18n.t('workspace.person.settlements.closing') }}</dt>
+      <dd class="font-semibold">
+        {{ f.money(f.parseMoney(liquidacion.closingBalance), liquidacion.closingBalance.currency) }}
+      </dd>
+    </dl>
+    @if (liquidacion.cancelledAt) {
+    <div class="grid gap-1 border-t border-border p-3 text-sm" data-slot="liquidacion-anulada">
+      <p class="font-medium text-destructive">
+        {{ f.i18n.t('workspace.person.settlements.cancelledOn', { date: f.fechaDeLiquidacion(liquidacion.cancelledAt) })
+        }}
+      </p>
+      <p class="break-words">
+        {{ f.i18n.t('workspace.person.settlements.cancelReason') }}: {{ liquidacion.cancellationReason }}
+      </p>
+    </div>
+    } @else if (f.puedeAnularLiquidacion()) {
+    <div class="grid gap-2 border-t border-border p-3">
+      @if (f.confirmacionAnulacion()?.id === liquidacion.id) {
+      <form
+        class="grid gap-2"
+        (submit)="$event.preventDefault(); f.anularLiquidacion()"
+        data-slot="confirmar-anulacion-liquidacion"
+      >
+        <p class="text-sm">{{ f.i18n.t('workspace.person.settlements.cancelDescription') }}</p>
+        <label [attr.for]="'motivo-anular-' + liquidacion.id" class="text-sm font-medium">
+          {{ f.i18n.t('workspace.person.settlements.cancelReason') }}
+        </label>
+        <textarea
+          hlmTextarea
+          class="min-h-20 w-full resize-y"
+          rows="3"
+          maxlength="500"
+          required
+          [id]="'motivo-anular-' + liquidacion.id"
+          [value]="f.motivoAnulacion()"
+          (input)="f.motivoAnulacion.set($any($event.target).value)"
+          [disabled]="f.anulandoLiquidacion()"
+        ></textarea>
+        @if (f.errorAnulacion()) {
+        <p role="alert" class="text-sm text-destructive">{{ f.errorAnulacion() }}</p>
+        }
+        <div class="flex flex-wrap justify-end gap-2">
+          <button
+            hlmBtn
+            variant="outline"
+            type="button"
+            [disabled]="f.anulandoLiquidacion()"
+            (click)="f.descartarAnulacion()"
+          >
+            {{ f.i18n.t('workspace.confirm.cancel') }}
+          </button>
+          <button
+            hlmBtn
+            variant="destructive"
+            type="submit"
+            data-slot="confirmar-anular-liquidacion"
+            [disabled]="f.anulandoLiquidacion() || !f.motivoAnulacion().trim()"
+          >
+            {{ f.i18n.t('workspace.person.settlements.cancelConfirm') }}
+          </button>
+        </div>
+      </form>
+      } @else {
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        class="min-h-11 text-destructive"
+        data-slot="anular-liquidacion"
+        [disabled]="f.anulandoLiquidacion()"
+        (click)="f.pedirAnulacion(liquidacion)"
+      >
+        {{ f.i18n.t('workspace.person.settlements.cancelAction') }}
+      </button>
+      }
+    </div>
+    }
+  </details>
   } @empty {
   <p class="text-xs text-muted-foreground">{{ f.i18n.t('workspace.person.settlements.empty') }}</p>
   }

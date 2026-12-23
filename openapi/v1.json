@@ -133,6 +133,20 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "loginAttempt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rememberDevice",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -147,8 +161,8 @@
         "tags": ["Autenticación"],
         "operationId": "Logout",
         "responses": {
-          "204": {
-            "description": "No Content"
+          "200": {
+            "description": "OK"
           }
         }
       }
@@ -163,7 +177,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AnonymousTypeOfbooleanAndboolean"
+                  "$ref": "#/components/schemas/AnonymousTypeOfbooleanAndbooleanAndboolean"
                 }
               }
             }
@@ -361,9 +375,105 @@
       "get": {
         "tags": ["Finanzas v1"],
         "operationId": "ExportMyData",
+        "parameters": [
+          {
+            "name": "formato",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/me/import/schema": {
+      "get": {
+        "tags": ["Finanzas v1"],
+        "operationId": "GetImportSchema",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/me/import/preview": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "PreviewImport",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanDeImportacionDto"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/import": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "ConfirmImport",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDeImportacionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -699,6 +809,64 @@
         }
       }
     },
+    "/api/v1/movements/sync": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "SyncMovement",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMovementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovementDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/movements/{id}/classification": {
       "put": {
         "tags": ["Finanzas v1"],
@@ -970,27 +1138,27 @@
         }
       }
     },
-    "/api/v1/operations/shared-purchases": {
+    "/api/v1/operations/balance-transfers/preview": {
       "post": {
         "tags": ["Finanzas v1"],
-        "operationId": "AsentarCompraCompartida",
+        "operationId": "PreviewBalanceTransfer",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AsentarCompraCompartidaRequest"
+                "$ref": "#/components/schemas/CreateBalanceTransferRequest"
               }
             }
           },
           "required": true
         },
         "responses": {
-          "201": {
-            "description": "Created",
+          "200": {
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SharedPurchaseDto"
+                  "$ref": "#/components/schemas/BalanceTransferPreviewDto"
                 }
               }
             }
@@ -1005,8 +1173,66 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operations/balance-transfers": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "CreateBalanceTransfer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBalanceTransferRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1238,6 +1464,123 @@
         }
       }
     },
+    "/api/v1/cards/{id}/statements": {
+      "get": {
+        "tags": ["Finanzas v1"],
+        "operationId": "ListCardStatementTraces",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CardStatementTraceDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "RecordCardStatementTrace",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordCardStatementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardStatementTraceDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cards/{id}/statements/{statementId}/payments": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "ApplyPaymentToCardStatement",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "statementId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyPaymentToCardStatementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardStatementTraceDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/categories": {
       "get": {
         "tags": ["Finanzas v1"],
@@ -1403,6 +1746,16 @@
           },
           "400": {
             "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1689,6 +2042,173 @@
         }
       }
     },
+    "/api/v1/obligations/{id}/payment/preview": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "PreviewObligationPayment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LatePaymentPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatePaymentPreviewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/obligations/{id}/capital-prepayment/preview": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "PreviewCapitalPrepayment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapitalPrepaymentPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapitalPrepaymentPreviewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/obligations/{id}/terms": {
+      "patch": {
+        "tags": ["Finanzas v1"],
+        "operationId": "UpdateObligationTerms",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateObligationTermsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/investments": {
       "get": {
         "tags": ["Finanzas v1"],
@@ -1752,6 +2272,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1788,6 +2318,350 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InvestmentPositionDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investments/{id}/operations": {
+      "get": {
+        "tags": ["Finanzas v1"],
+        "operationId": "GetInvestmentOperations",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvestmentOperationDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "RegisterInvestmentOperation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterInvestmentOperationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestmentOperationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investments/{id}/valuations": {
+      "get": {
+        "tags": ["Finanzas v1"],
+        "operationId": "GetInvestmentValuations",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ValuationDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "AddInvestmentValuation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddValuationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValuationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investments/{id}/operations/{movement}/reverse": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "ReverseInvestmentOperation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "movement",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReverseInvestmentOperationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestmentOperationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investments/{id}/valuations/{valuation}/void": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "VoidInvestmentValuation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "valuation",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValuationDto"
                 }
               }
             }
@@ -2037,6 +2911,27 @@
         }
       }
     },
+    "/api/v1/recurrences/inactive": {
+      "get": {
+        "tags": ["Finanzas v1"],
+        "operationId": "GetInactiveRecurrences",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecurrenceDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/calendar/projected": {
       "get": {
         "tags": ["Finanzas v1"],
@@ -2106,6 +3001,55 @@
         "responses": {
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recurrences/{id}/reactivation": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "ReactivateRecurrence",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurrenceDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2223,6 +3167,54 @@
         }
       }
     },
+    "/api/v1/operations/shared-purchases": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "AsentarCompraCompartida",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AsentarCompraCompartidaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedPurchaseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/settlements": {
       "get": {
         "tags": ["Finanzas v1"],
@@ -2242,6 +3234,14 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "counterparty",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -2294,6 +3294,75 @@
           },
           "400": {
             "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settlements/{id}/cancel": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "CancelSettlement",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelSettlementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3988,6 +5057,334 @@
         }
       }
     },
+    "/api/v1/planning/execution/debts": {
+      "get": {
+        "tags": ["Finanzas v1"],
+        "operationId": "GetDebtPlanExecution",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanActionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "PublishDebtPlanExecution",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanActionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/planning/execution/debts/{id}/confirm": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "ConfirmDebtPlanAction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPlanActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/planning/execution/purchases": {
+      "get": {
+        "tags": ["Finanzas v1"],
+        "operationId": "GetPurchasePlanExecution",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanActionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "PublishPurchasePlanExecution",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanActionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/planning/execution/purchases/{id}/confirm": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "ConfirmPurchasePlanAction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPlanActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/planning/execution/vacations": {
+      "get": {
+        "tags": ["Finanzas v1"],
+        "operationId": "GetVacationPlanExecution",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanActionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "PublishVacationPlanExecution",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanActionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/planning/execution/vacations/{id}/confirm": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "ConfirmVacationPlanAction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPlanActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/planning/execution/investments": {
+      "get": {
+        "tags": ["Finanzas v1"],
+        "operationId": "GetInvestmentPlanExecution",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanActionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "PublishInvestmentPlanExecution",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanActionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/planning/execution/investments/{id}/confirm": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "ConfirmInvestmentPlanAction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPlanActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/organization/members": {
       "get": {
         "tags": ["Finanzas v1"],
@@ -4177,6 +5574,300 @@
         }
       }
     },
+    "/api/v1/organization/admin/roles": {
+      "get": {
+        "tags": ["Finanzas v1"],
+        "operationId": "OrganizationAdminRoles",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": ["integer", "string"],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationRolesView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/admin/roles/{id}/permissions": {
+      "put": {
+        "tags": ["Finanzas v1"],
+        "operationId": "OrganizationAdminRolePermissions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizationRolePermissions"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/superadmin/audit/deletion-preview": {
+      "post": {
+        "tags": ["Superadministración"],
+        "operationId": "SuperAdminAuditDeletionPreview",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditDeletionPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditDeletionPreviewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/superadmin/audit/delete": {
+      "post": {
+        "tags": ["Superadministración"],
+        "operationId": "SuperAdminDeleteAuditByRange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAuditByRangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditDeletionResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/superadmin/errors/{id}": {
+      "delete": {
+        "tags": ["Superadministración"],
+        "operationId": "SuperAdminDeleteError",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Superadministración"],
+        "operationId": "SuperAdminResolveError",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveClientErrorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/superadmin/users": {
       "get": {
         "tags": ["Superadministración"],
@@ -4205,6 +5896,28 @@
               "pattern": "^-?(?:0|[1-9]\\d*)$",
               "type": ["integer", "string"],
               "format": "int32"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -4451,8 +6164,8 @@
               }
             }
           },
-          "400": {
-            "description": "Bad Request",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4461,8 +6174,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "400": {
+            "description": "Bad Request",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4488,8 +6201,8 @@
           }
         ],
         "responses": {
-          "400": {
-            "description": "Bad Request",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4498,8 +6211,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "400": {
+            "description": "Bad Request",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4537,8 +6250,8 @@
               }
             }
           },
-          "400": {
-            "description": "Bad Request",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4547,8 +6260,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "400": {
+            "description": "Bad Request",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4663,8 +6376,8 @@
           "required": true
         },
         "responses": {
-          "400": {
-            "description": "Bad Request",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4673,8 +6386,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "400": {
+            "description": "Bad Request",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4772,6 +6485,69 @@
               }
             }
           },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Superadministración"],
+        "operationId": "SuperAdminResetOrganizationFlag",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expectedEnabled",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrganizationFlagDto"
+                }
+              }
+            }
+          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -4821,8 +6597,8 @@
           "required": true
         },
         "responses": {
-          "400": {
-            "description": "Bad Request",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4831,8 +6607,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "400": {
+            "description": "Bad Request",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5226,6 +7002,13 @@
             }
           },
           {
+            "name": "exactTrace",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -5301,6 +7084,13 @@
               "type": ["integer", "string"],
               "format": "int32"
             }
+          },
+          {
+            "name": "grouped",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -5310,55 +7100,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PageDtoOfClientErrorDto"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/superadmin/errors/{id}": {
-      "put": {
-        "tags": ["Superadministración"],
-        "operationId": "SuperAdminResolveError",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ResolveClientErrorRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClientErrorDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -5427,6 +7168,888 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/superadmin/organizations/{organizationId}/delegations": {
+      "get": {
+        "tags": ["Superadministración"],
+        "operationId": "SuperAdminOrganizationDelegations",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrganizationDelegationTarget"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/superadmin/organizations/{organizationId}/delegations/{kind}/{id}": {
+      "put": {
+        "tags": ["Superadministración"],
+        "operationId": "SuperAdminSetOrganizationDelegation",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizationDelegationChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/users": {
+      "get": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleUsers",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": ["integer", "string"],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": ["integer", "string"],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageDtoOfAdminUserDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/organizations/{id}": {
+      "put": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleRename",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAdminOrganizationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/organizations/{id}/members": {
+      "get": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleMembers",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/roles": {
+      "get": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleRoles",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": ["integer", "string"],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": ["integer", "string"],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageDtoOfAdminRoleDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleCreateRole",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAdminRoleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRoleDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/roles/{id}": {
+      "put": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleUpdateRole",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAdminRoleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleDeleteRole",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/roles/{id}/active": {
+      "put": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleRoleActive",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetRoleActiveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/users/{id}/roles": {
+      "put": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleAssignRole",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignUserRolesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/permissions": {
+      "get": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsolePermissions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PermissionDescriptorDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/capabilities": {
+      "get": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleCapabilities",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CapabilityDescriptorDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/errors": {
+      "get": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleErrors",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "traceId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": ["integer", "string"],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": ["integer", "string"],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "grouped",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageDtoOfClientErrorDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/errors/{id}": {
+      "put": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleResolveError",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveClientErrorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/errors/{id}/screenshot": {
+      "get": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleErrorScreenshot",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/feature-flags": {
+      "get": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleFlags",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminFeatureFlagDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/feature-flags/{key}": {
+      "put": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleSetFlag",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAdminFeatureFlagRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/organizations/{id}/feature-flags": {
+      "get": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleOrganizationFlags",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminOrganizationFlagDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/organizations/{id}/feature-flags/{key}": {
+      "put": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleSetOrganizationFlag",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetOrganizationFlagRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrganizationFlagDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleResetOrganizationFlag",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expectedEnabled",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrganizationFlagDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/audit": {
+      "get": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleAudit",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "actorUserId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "traceId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exactTrace",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": ["integer", "string"],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": ["integer", "string"],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageDtoOfAdminAuditDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/invitations/roles": {
+      "get": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleInvitableRoles",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvitableOrganizationRoleDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/invitations": {
+      "post": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleInvite",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteToOrganizationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationMemberDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/administration/organizations": {
+      "get": {
+        "tags": ["Administración de organización"],
+        "operationId": "OrganizationConsoleOrganization",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageDtoOfAdminOrganizationDto"
                 }
               }
             }
@@ -5520,6 +8143,25 @@
           "userId": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "AddValuationRequest": {
+        "required": ["date", "value", "source"],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "value": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ValuationSourceDto"
+          },
+          "reference": {
+            "type": ["null", "string"]
           }
         }
       },
@@ -5697,6 +8339,22 @@
           "globalEnabled": {
             "type": "boolean",
             "default": true
+          },
+          "updatedAt": {
+            "type": ["null", "string"],
+            "format": "date-time"
+          },
+          "canInherit": {
+            "type": "boolean",
+            "default": false
+          },
+          "inheritedEnabled": {
+            "type": "boolean",
+            "default": false
+          },
+          "hasScopedChoice": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -5748,6 +8406,17 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "assignable": {
+            "type": ["null", "boolean"]
+          },
+          "localPermissionsOnly": {
+            "type": "boolean",
+            "default": false
+          },
+          "editable": {
+            "type": "boolean",
+            "default": true
           }
         }
       },
@@ -5796,14 +8465,17 @@
           }
         }
       },
-      "AnonymousTypeOfbooleanAndboolean": {
-        "required": ["google", "password"],
+      "AnonymousTypeOfbooleanAndbooleanAndboolean": {
+        "required": ["google", "password", "rememberDevice"],
         "type": "object",
         "properties": {
           "google": {
             "type": "boolean"
           },
           "password": {
+            "type": "boolean"
+          },
+          "rememberDevice": {
             "type": "boolean"
           }
         }
@@ -5814,6 +8486,23 @@
         "properties": {
           "token": {
             "type": ["null", "string"]
+          }
+        }
+      },
+      "ApplyPaymentToCardStatementRequest": {
+        "required": ["paymentMovementId", "amountApplied", "effectiveDate"],
+        "type": "object",
+        "properties": {
+          "paymentMovementId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amountApplied": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
           }
         }
       },
@@ -5885,6 +8574,68 @@
           }
         }
       },
+      "AuditDeletionPreviewDto": {
+        "required": ["organizationId", "from", "to", "count"],
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          }
+        }
+      },
+      "AuditDeletionPreviewRequest": {
+        "required": ["organizationId", "from", "to"],
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "from": {
+            "type": ["null", "string"]
+          },
+          "to": {
+            "type": ["null", "string"]
+          }
+        }
+      },
+      "AuditDeletionResultDto": {
+        "required": ["organizationId", "from", "to", "deleted"],
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deleted": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          }
+        }
+      },
       "AuditEventDto": {
         "required": ["id", "userId", "action", "entityType", "entityId", "traceId", "changesJson", "createdAt"],
         "type": "object",
@@ -5941,6 +8692,41 @@
             "items": {
               "$ref": "#/components/schemas/CardDebtDto"
             }
+          }
+        }
+      },
+      "BalanceTransferPreviewDto": {
+        "required": ["sourceOutstanding", "sourcePrincipal", "sourceInterest", "destinationAmount", "confirmation"],
+        "type": "object",
+        "properties": {
+          "sourceOutstanding": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "sourcePrincipal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          },
+          "sourceInterest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          },
+          "destinationAmount": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "confirmation": {
+            "type": "string"
           }
         }
       },
@@ -6188,6 +8974,15 @@
           }
         }
       },
+      "CancelSettlementRequest": {
+        "required": ["reason"],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "CapabilityDescriptorDto": {
         "required": ["key", "module", "description"],
         "type": "object",
@@ -6206,6 +9001,148 @@
       "CapabilityDto": {
         "type": "integer"
       },
+      "CapitalPrepaymentModeDto": {
+        "type": "integer"
+      },
+      "CapitalPrepaymentOptionDto": {
+        "required": ["remainingPayments", "regularPayment", "lastPayment", "interestTotal"],
+        "type": "object",
+        "properties": {
+          "remainingPayments": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "regularPayment": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "lastPayment": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "interestTotal": {
+            "$ref": "#/components/schemas/MoneyDto"
+          }
+        }
+      },
+      "CapitalPrepaymentPreviewDto": {
+        "required": [
+          "outstandingPrincipal",
+          "outstandingInterest",
+          "remainingPrincipal",
+          "nextPayment",
+          "reduceTerm",
+          "reducePayment"
+        ],
+        "type": "object",
+        "properties": {
+          "outstandingPrincipal": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "outstandingInterest": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "remainingPrincipal": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "nextPayment": {
+            "type": "string",
+            "format": "date"
+          },
+          "reduceTerm": {
+            "$ref": "#/components/schemas/CapitalPrepaymentOptionDto"
+          },
+          "reducePayment": {
+            "$ref": "#/components/schemas/CapitalPrepaymentOptionDto"
+          },
+          "ordinaryPayment": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          },
+          "extraPrincipal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          }
+        }
+      },
+      "CapitalPrepaymentPreviewRequest": {
+        "required": ["date", "amount"],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "includeRegularPayment": {
+            "type": "boolean",
+            "default": false
+          },
+          "lateInterestQuote": {
+            "type": ["null", "string"]
+          },
+          "registeredInterestIsOrdinary": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "CapitalPrepaymentScheduleDto": {
+        "required": ["entryId", "appliedOn", "firstPayment", "mode", "principalAfter", "plan"],
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "appliedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "firstPayment": {
+            "type": "string",
+            "format": "date"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/CapitalPrepaymentModeDto"
+          },
+          "principalAfter": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/CapitalPrepaymentOptionDto"
+          }
+        }
+      },
+      "CapitalPrepaymentSelectionDto": {
+        "required": ["mode", "expectedPrincipal"],
+        "type": "object",
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/CapitalPrepaymentModeDto"
+          },
+          "expectedPrincipal": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "includeRegularPayment": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
       "CardBalanceBucketDto": {
         "type": "integer"
       },
@@ -6219,6 +9156,128 @@
           },
           "debt": {
             "$ref": "#/components/schemas/MoneyDto"
+          }
+        }
+      },
+      "CardPaymentPartDto": {
+        "required": ["bucket", "amount"],
+        "type": "object",
+        "properties": {
+          "bucket": {
+            "$ref": "#/components/schemas/CardBalanceBucketDto"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyDto"
+          }
+        }
+      },
+      "CardStatementPaymentTraceDto": {
+        "required": [
+          "id",
+          "paymentMovementId",
+          "amountApplied",
+          "paymentDate",
+          "effectiveDate",
+          "linkedAt",
+          "reversalMovementId",
+          "reversedOn"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "paymentMovementId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amountApplied": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "linkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reversalMovementId": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "reversedOn": {
+            "type": ["null", "string"],
+            "format": "date"
+          }
+        }
+      },
+      "CardStatementTraceDto": {
+        "required": [
+          "id",
+          "cardId",
+          "periodStart",
+          "statementDate",
+          "dueDate",
+          "closingBalance",
+          "billedAmount",
+          "minimumPayment",
+          "confirmedApplied",
+          "uncovered",
+          "recordedAt",
+          "payments"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "statementDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "closingBalance": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "billedAmount": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "minimumPayment": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "confirmedApplied": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "uncovered": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardStatementPaymentTraceDto"
+            }
           }
         }
       },
@@ -6321,6 +9380,9 @@
           "applyPaymentPriority": {
             "type": "boolean",
             "default": true
+          },
+          "chargesInterestOnSingleInstallment": {
+            "type": ["null", "boolean"]
           }
         }
       },
@@ -6469,6 +9531,32 @@
           },
           "traceId": {
             "type": ["null", "string"]
+          },
+          "occurrences": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32",
+            "default": 1
+          },
+          "affectedUsers": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32",
+            "default": 1
+          }
+        }
+      },
+      "ConfirmPlanActionRequest": {
+        "type": "object",
+        "properties": {
+          "movementId": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "reservedAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": ["null", "number", "string"],
+            "format": "double"
           }
         }
       },
@@ -6495,6 +9583,30 @@
             "type": ["integer", "string"],
             "format": "int32",
             "default": 0
+          }
+        }
+      },
+      "ConteoPorColeccionDto": {
+        "required": ["coleccion", "creados", "enlazados", "omitidos"],
+        "type": "object",
+        "properties": {
+          "coleccion": {
+            "type": "string"
+          },
+          "creados": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "enlazados": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "omitidos": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
           }
         }
       },
@@ -6670,6 +9782,75 @@
           }
         }
       },
+      "CreateBalanceTransferRequest": {
+        "required": [
+          "date",
+          "amount",
+          "destinationCard",
+          "sourceCard",
+          "sourceObligation",
+          "apr",
+          "installments",
+          "idempotencyKey"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "destinationCard": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceCard": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "sourceObligation": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "apr": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": ["null", "number", "string"],
+            "format": "double"
+          },
+          "installments": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "description": {
+            "type": ["null", "string"]
+          },
+          "rate": {
+            "type": ["null", "string"]
+          },
+          "destinationAmount": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          },
+          "destinationRate": {
+            "type": ["null", "string"]
+          },
+          "confirmation": {
+            "type": ["null", "string"]
+          }
+        }
+      },
       "CreateCardPaymentRequest": {
         "required": ["date", "amount", "account", "card"],
         "type": "object",
@@ -6693,6 +9874,36 @@
             "type": ["null", "string"]
           },
           "idempotencyKey": {
+            "type": ["null", "string"]
+          },
+          "allocation": {
+            "type": ["null", "array"],
+            "items": {
+              "$ref": "#/components/schemas/CardPaymentPartDto"
+            }
+          },
+          "category": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "rate": {
+            "type": ["null", "string"]
+          },
+          "rateAsOf": {
+            "type": ["null", "string"],
+            "format": "date"
+          },
+          "destinationAmount": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          },
+          "destinationRate": {
             "type": ["null", "string"]
           }
         }
@@ -6731,6 +9942,30 @@
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": ["null", "number", "string"],
             "format": "double"
+          },
+          "category": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "rate": {
+            "type": ["null", "string"]
+          },
+          "rateAsOf": {
+            "type": ["null", "string"],
+            "format": "date"
+          },
+          "destinationAmount": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          },
+          "destinationRate": {
+            "type": ["null", "string"]
           }
         }
       },
@@ -6851,6 +10086,10 @@
           },
           "institution": {
             "type": ["null", "string"]
+          },
+          "institutionId": {
+            "type": ["null", "string"],
+            "format": "uuid"
           }
         }
       },
@@ -6915,6 +10154,22 @@
           },
           "borrowedCardName": {
             "type": ["null", "string"]
+          },
+          "category": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "lateMonthlyRate": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": ["null", "number", "string"],
+            "format": "double"
+          },
+          "rate": {
+            "type": ["null", "string"]
+          },
+          "rateAsOf": {
+            "type": ["null", "string"],
+            "format": "date"
           }
         }
       },
@@ -6973,6 +10228,10 @@
                 "$ref": "#/components/schemas/CardBalanceBucketDto"
               }
             ]
+          },
+          "time": {
+            "type": ["null", "string"],
+            "format": "time"
           }
         }
       },
@@ -7039,6 +10298,30 @@
             "type": ["null", "string"]
           },
           "idempotencyKey": {
+            "type": ["null", "string"]
+          },
+          "category": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "rate": {
+            "type": ["null", "string"]
+          },
+          "rateAsOf": {
+            "type": ["null", "string"],
+            "format": "date"
+          },
+          "destinationAmount": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          },
+          "destinationRate": {
             "type": ["null", "string"]
           }
         }
@@ -7189,6 +10472,21 @@
       "DayOfWeek": {
         "type": "integer"
       },
+      "DebtCurrencyBalanceDto": {
+        "required": ["currency", "ownDebt", "receivable"],
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "ownDebt": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "receivable": {
+            "$ref": "#/components/schemas/MoneyDto"
+          }
+        }
+      },
       "DebtPositionDto": {
         "required": ["counterparty", "ownDebt", "receivable", "asOf"],
         "type": "object",
@@ -7205,6 +10503,12 @@
           "asOf": {
             "type": "string",
             "format": "date"
+          },
+          "otherCurrencies": {
+            "type": ["null", "array"],
+            "items": {
+              "$ref": "#/components/schemas/DebtCurrencyBalanceDto"
+            }
           }
         }
       },
@@ -7217,8 +10521,104 @@
           }
         }
       },
+      "DeleteAuditByRangeRequest": {
+        "required": ["organizationId", "from", "to", "expectedCount"],
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "from": {
+            "type": ["null", "string"]
+          },
+          "to": {
+            "type": ["null", "string"]
+          },
+          "expectedCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["null", "integer", "string"],
+            "format": "int32"
+          }
+        }
+      },
+      "DestinoDeImportacionDto": {
+        "required": ["coleccion", "ref", "id", "estado"],
+        "type": "object",
+        "properties": {
+          "coleccion": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "estado": {
+            "type": "string"
+          }
+        }
+      },
+      "DetalleDelNodoDto": {
+        "required": ["ref", "movimientos"],
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "movimientos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovimientoDelNodoDto"
+            }
+          }
+        }
+      },
       "EconomicEffectDto": {
         "type": "integer"
+      },
+      "EnlaceDelGrafoDto": {
+        "required": ["desde", "hacia", "tipo", "monto", "moneda", "movimientos"],
+        "type": "object",
+        "properties": {
+          "desde": {
+            "type": "string"
+          },
+          "hacia": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "monto": {
+            "type": "string"
+          },
+          "moneda": {
+            "type": ["null", "string"]
+          },
+          "movimientos": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          }
+        }
+      },
+      "ErrorDeImportacionDto": {
+        "required": ["ruta", "code", "mensaje"],
+        "type": "object",
+        "properties": {
+          "ruta": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "mensaje": {
+            "type": "string"
+          }
+        }
       },
       "ExchangeRateDto": {
         "required": ["from", "to", "rate", "asOf", "source"],
@@ -7261,6 +10661,24 @@
           }
         }
       },
+      "GrafoDelPlanDto": {
+        "required": ["nodos", "enlaces"],
+        "type": "object",
+        "properties": {
+          "nodos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NodoDelGrafoDto"
+            }
+          },
+          "enlaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnlaceDelGrafoDto"
+            }
+          }
+        }
+      },
       "InterestPolicyDto": {
         "required": ["kind", "rate", "period"],
         "type": "object",
@@ -7291,6 +10709,46 @@
             "$ref": "#/components/schemas/InterestPolicyDto"
           }
         }
+      },
+      "InvestmentOperationDto": {
+        "required": ["movement", "type", "date", "amount", "quantity", "unitPrice"],
+        "type": "object",
+        "properties": {
+          "movement": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/InvestmentOperationTypeDto"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "quantity": {
+            "type": ["null", "string"]
+          },
+          "unitPrice": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          },
+          "reversedBy": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          }
+        }
+      },
+      "InvestmentOperationTypeDto": {
+        "type": "integer"
       },
       "InvestmentPositionDto": {
         "required": [
@@ -7384,6 +10842,23 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "institutionId": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          }
+        }
+      },
+      "InvitableOrganizationRoleDto": {
+        "required": ["id", "name"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
           }
         }
       },
@@ -7423,6 +10898,91 @@
           },
           "currency": {
             "type": "string"
+          }
+        }
+      },
+      "LatePaymentPreviewDto": {
+        "required": [
+          "lateInterest",
+          "registeredInterest",
+          "principal",
+          "remainingLateInterest",
+          "total",
+          "acceptedQuote",
+          "newLateInterest",
+          "overduePrincipal",
+          "lateMonthlyRate"
+        ],
+        "type": "object",
+        "properties": {
+          "lateInterest": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "registeredInterest": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "principal": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "remainingLateInterest": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "total": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "acceptedQuote": {
+            "type": "string"
+          },
+          "newLateInterest": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "overduePrincipal": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "lateMonthlyRate": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": ["number", "string"],
+            "format": "double"
+          },
+          "warning": {
+            "type": ["null", "string"]
+          },
+          "minimumBeforeCapital": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          },
+          "eligibleCapitalExtra": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          }
+        }
+      },
+      "LatePaymentPreviewRequest": {
+        "required": ["date", "amount"],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "registeredInterestIsOrdinary": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -7511,6 +11071,26 @@
           },
           "borrowedCardName": {
             "type": ["null", "string"]
+          },
+          "capitalSchedule": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CapitalPrepaymentScheduleDto"
+              }
+            ]
+          },
+          "lateMonthlyRate": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": ["null", "number", "string"],
+            "format": "double"
+          },
+          "lateMonthlyRateOverride": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": ["null", "number", "string"],
+            "format": "double"
           }
         }
       },
@@ -7523,6 +11103,13 @@
           },
           "password": {
             "type": "string"
+          },
+          "loginAttempt": {
+            "type": ["null", "string"]
+          },
+          "rememberDevice": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -7555,6 +11142,10 @@
           },
           "idempotencyKey": {
             "type": ["null", "string"]
+          },
+          "occurredOn": {
+            "type": ["null", "string"],
+            "format": "date"
           }
         }
       },
@@ -7649,6 +11240,31 @@
               },
               {
                 "$ref": "#/components/schemas/CardBalanceBucketDto"
+              }
+            ]
+          },
+          "time": {
+            "type": ["null", "string"],
+            "format": "time"
+          },
+          "allocation": {
+            "type": ["null", "array"],
+            "items": {
+              "$ref": "#/components/schemas/CardPaymentPartDto"
+            }
+          },
+          "paidInstallments": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["null", "integer", "string"],
+            "format": "int32"
+          },
+          "recurrenceEvidence": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RecurrenceEvidenceDto"
               }
             ]
           }
@@ -7885,6 +11501,16 @@
                 "$ref": "#/components/schemas/LinkRefDto"
               }
             ]
+          },
+          "positionInstitution": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkRefDto"
+              }
+            ]
           }
         }
       },
@@ -8030,6 +11656,36 @@
           },
           "net": {
             "$ref": "#/components/schemas/MoneyDto"
+          },
+          "cashIn": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          },
+          "cashOut": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          },
+          "cashNet": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
           }
         }
       },
@@ -8040,6 +11696,138 @@
           "organizationId": {
             "type": "string",
             "format": "uuid"
+          },
+          "roleId": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          }
+        }
+      },
+      "MovimientoDelNodoDto": {
+        "required": [
+          "ref",
+          "fecha",
+          "clase",
+          "descripcion",
+          "monto",
+          "moneda",
+          "sentido",
+          "estado",
+          "contraparte",
+          "cuotas",
+          "cuotasPagadas",
+          "cuotasPendientes",
+          "interes",
+          "saldoPendiente"
+        ],
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string"
+          },
+          "clase": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": ["null", "string"]
+          },
+          "monto": {
+            "type": "string"
+          },
+          "moneda": {
+            "type": "string"
+          },
+          "sentido": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string"
+          },
+          "contraparte": {
+            "type": ["null", "string"]
+          },
+          "cuotas": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["null", "integer", "string"],
+            "format": "int32"
+          },
+          "cuotasPagadas": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["null", "integer", "string"],
+            "format": "int32"
+          },
+          "cuotasPendientes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["null", "integer", "string"],
+            "format": "int32"
+          },
+          "interes": {
+            "type": ["null", "string"]
+          },
+          "saldoPendiente": {
+            "type": ["null", "string"]
+          }
+        }
+      },
+      "NodoDelGrafoDto": {
+        "required": [
+          "ref",
+          "tipo",
+          "etiqueta",
+          "estado",
+          "moneda",
+          "entra",
+          "sale",
+          "movimientos",
+          "relacionados",
+          "saldoHoy",
+          "saldoDespues",
+          "conError"
+        ],
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "etiqueta": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string"
+          },
+          "moneda": {
+            "type": ["null", "string"]
+          },
+          "entra": {
+            "type": "string"
+          },
+          "sale": {
+            "type": "string"
+          },
+          "movimientos": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "relacionados": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "saldoHoy": {
+            "type": ["null", "string"]
+          },
+          "saldoDespues": {
+            "type": ["null", "string"]
+          },
+          "conError": {
+            "type": "boolean"
           }
         }
       },
@@ -8250,6 +12038,26 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "lateInterestPaid": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          },
+          "lateInterestAccrued": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
           }
         }
       },
@@ -8317,6 +12125,40 @@
       "OperationKindDto": {
         "type": "integer"
       },
+      "OrganizationDelegationChange": {
+        "required": ["permissions"],
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "OrganizationDelegationTarget": {
+        "required": ["id", "kind", "name", "permissions"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "OrganizationDto": {
         "required": ["id", "name", "slug", "baseCurrency", "isActive", "createdAt"],
         "type": "object",
@@ -8340,6 +12182,25 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "OrganizationLocalRole": {
+        "required": ["id", "name", "permissions"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -8373,6 +12234,33 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "OrganizationRolePermissions": {
+        "required": ["permissions"],
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "OrganizationRolesView": {
+        "required": ["roles", "catalog"],
+        "type": "object",
+        "properties": {
+          "roles": {
+            "$ref": "#/components/schemas/PageDtoOfOrganizationLocalRole"
+          },
+          "catalog": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionDescriptorDto"
+            }
           }
         }
       },
@@ -8586,6 +12474,41 @@
           }
         }
       },
+      "PageDtoOfOrganizationLocalRole": {
+        "required": ["items", "page", "size", "total"],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationLocalRole"
+            }
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "size": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
       "PageRequestDto": {
         "type": "object",
         "properties": {
@@ -8615,6 +12538,26 @@
           },
           "excess": {
             "$ref": "#/components/schemas/MoneyDto"
+          },
+          "lateInterest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          },
+          "ordinaryInterest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
           }
         }
       },
@@ -8710,6 +12653,180 @@
       "PermissionLevelDto": {
         "type": "integer"
       },
+      "PlanActionDto": {
+        "required": [
+          "id",
+          "planId",
+          "key",
+          "type",
+          "month",
+          "name",
+          "amount",
+          "currency",
+          "targetId",
+          "categoryId",
+          "createdAt",
+          "confirmedAt",
+          "movementId",
+          "actualDate",
+          "actualAmount"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": ["number", "string"],
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confirmedAt": {
+            "type": ["null", "string"],
+            "format": "date-time"
+          },
+          "movementId": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "actualDate": {
+            "type": ["null", "string"],
+            "format": "date"
+          },
+          "actualAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": ["null", "number", "string"],
+            "format": "double"
+          }
+        }
+      },
+      "PlanActionRequest": {
+        "required": ["key", "type", "month", "name", "amount", "currency"],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": ["number", "string"],
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          }
+        }
+      },
+      "PlanDeImportacionDto": {
+        "required": [
+          "hashDelArchivo",
+          "versionDelEsquema",
+          "puedeConfirmar",
+          "aplicadoAntes",
+          "totales",
+          "registros",
+          "errores",
+          "truncado",
+          "grafo",
+          "detalles"
+        ],
+        "type": "object",
+        "properties": {
+          "hashDelArchivo": {
+            "type": "string"
+          },
+          "versionDelEsquema": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "puedeConfirmar": {
+            "type": "boolean"
+          },
+          "aplicadoAntes": {
+            "type": ["null", "string"],
+            "format": "date-time"
+          },
+          "totales": {
+            "$ref": "#/components/schemas/TotalesDelPlanDto"
+          },
+          "registros": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegistroDelPlanDto"
+            }
+          },
+          "errores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDeImportacionDto"
+            }
+          },
+          "truncado": {
+            "type": "boolean"
+          },
+          "grafo": {
+            "$ref": "#/components/schemas/GrafoDelPlanDto"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DetalleDelNodoDto"
+            }
+          }
+        }
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -8748,6 +12865,22 @@
           },
           "kind": {
             "$ref": "#/components/schemas/RecurrenceKindDto"
+          }
+        }
+      },
+      "PublishPlanRequest": {
+        "required": ["planId", "actions"],
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanActionRequest"
+            }
           }
         }
       },
@@ -8821,6 +12954,33 @@
           },
           "description": {
             "type": ["null", "string"]
+          }
+        }
+      },
+      "RecordCardStatementRequest": {
+        "required": ["periodStart", "statementDate", "dueDate", "closingBalance", "billedAmount", "minimumPayment"],
+        "type": "object",
+        "properties": {
+          "periodStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "statementDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "closingBalance": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "billedAmount": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "minimumPayment": {
+            "$ref": "#/components/schemas/MoneyDto"
           }
         }
       },
@@ -8899,6 +13059,20 @@
           }
         }
       },
+      "RecurrenceEvidenceDto": {
+        "required": ["scheduledOn", "occurredOn"],
+        "type": "object",
+        "properties": {
+          "scheduledOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "occurredOn": {
+            "type": ["null", "string"],
+            "format": "date"
+          }
+        }
+      },
       "RecurrenceFrequencyDto": {
         "type": "integer"
       },
@@ -8963,6 +13137,45 @@
           }
         }
       },
+      "RegisterInvestmentOperationRequest": {
+        "required": ["type", "date", "amount"],
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/InvestmentOperationTypeDto"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "account": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": ["null", "string"]
+          },
+          "unitPrice": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
+              }
+            ]
+          },
+          "description": {
+            "type": ["null", "string"]
+          },
+          "idempotencyKey": {
+            "type": ["null", "string"]
+          }
+        }
+      },
       "RegisterPaymentRequest": {
         "required": ["date", "amount", "account"],
         "type": "object",
@@ -9003,6 +13216,68 @@
           },
           "idempotencyKey": {
             "type": ["null", "string"]
+          },
+          "capitalPrepayment": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CapitalPrepaymentSelectionDto"
+              }
+            ]
+          },
+          "category": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "lateInterestQuote": {
+            "type": ["null", "string"]
+          },
+          "registeredInterestIsOrdinary": {
+            "type": "boolean",
+            "default": false
+          },
+          "rate": {
+            "type": ["null", "string"]
+          },
+          "rateAsOf": {
+            "type": ["null", "string"],
+            "format": "date"
+          }
+        }
+      },
+      "RegistroDelPlanDto": {
+        "required": ["coleccion", "ref", "ruta", "etiqueta", "estado", "idExistente", "permisoFaltante", "errores"],
+        "type": "object",
+        "properties": {
+          "coleccion": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "ruta": {
+            "type": "string"
+          },
+          "etiqueta": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string"
+          },
+          "idExistente": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "permisoFaltante": {
+            "type": ["null", "string"]
+          },
+          "errores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDeImportacionDto"
+            }
           }
         }
       },
@@ -9054,8 +13329,61 @@
           }
         }
       },
+      "ResultadoDeImportacionDto": {
+        "required": ["hashDelArchivo", "aplicadoAntes", "creados", "enlazados", "omitidos", "porColeccion"],
+        "type": "object",
+        "properties": {
+          "hashDelArchivo": {
+            "type": "string"
+          },
+          "aplicadoAntes": {
+            "type": ["null", "string"],
+            "format": "date-time"
+          },
+          "creados": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "enlazados": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "omitidos": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "porColeccion": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConteoPorColeccionDto"
+            }
+          },
+          "destinos": {
+            "type": ["null", "array"],
+            "items": {
+              "$ref": "#/components/schemas/DestinoDeImportacionDto"
+            }
+          }
+        }
+      },
       "ReversalFilterDto": {
         "type": "integer"
+      },
+      "ReverseInvestmentOperationRequest": {
+        "required": ["date"],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": ["null", "string"]
+          }
+        }
       },
       "ReverseMovementRequest": {
         "required": ["date"],
@@ -9117,6 +13445,12 @@
             "items": {
               "type": "string"
             }
+          },
+          "sessionInstance": {
+            "type": ["null", "string"]
+          },
+          "loginAttempt": {
+            "type": ["null", "string"]
           }
         }
       },
@@ -9272,6 +13606,17 @@
           "issuedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "cancelledAt": {
+            "type": ["null", "string"],
+            "format": "date-time"
+          },
+          "cancelledBy": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "cancellationReason": {
+            "type": ["null", "string"]
           }
         }
       },
@@ -9386,6 +13731,10 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "reversedBy": {
+            "type": ["null", "string"],
+            "format": "uuid"
           }
         }
       },
@@ -9400,6 +13749,37 @@
           "organizationId": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "TotalesDelPlanDto": {
+        "required": ["nuevos", "enlazan", "duplicados", "errores", "sinPermiso"],
+        "type": "object",
+        "properties": {
+          "nuevos": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "enlazan": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "duplicados": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "errores": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "sinPermiso": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
           }
         }
       },
@@ -9586,6 +13966,38 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "institutionId": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          }
+        }
+      },
+      "UpdateObligationTermsRequest": {
+        "required": ["product", "monthlyRate", "termMonths"],
+        "type": "object",
+        "properties": {
+          "product": {
+            "$ref": "#/components/schemas/LoanProductDto"
+          },
+          "monthlyRate": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": ["null", "number", "string"],
+            "format": "double"
+          },
+          "termMonths": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["null", "integer", "string"],
+            "format": "int32"
+          },
+          "lateMonthlyRate": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": ["null", "number", "string"],
+            "format": "double"
+          },
+          "useOrdinaryLateRate": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -9700,6 +14112,10 @@
           },
           "reference": {
             "type": ["null", "string"]
+          },
+          "voided": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -9723,6 +14139,9 @@
     },
     {
       "name": "Superadministración"
+    },
+    {
+      "name": "Administración de organización"
     }
   ]
 }

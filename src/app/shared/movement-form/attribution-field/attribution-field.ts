@@ -14,6 +14,7 @@ import {
 import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo/permissions';
@@ -53,6 +54,7 @@ class PopoverSuperiorResponsabilidad extends BrnPopover {
     FieldComponent,
     HlmButton,
     HlmInput,
+    HlmTooltip,
     HlmPopoverImports,
     IconComponent,
     PopoverSuperiorResponsabilidad,
@@ -145,7 +147,7 @@ class PopoverSuperiorResponsabilidad extends BrnPopover {
               class="size-11 shrink-0"
               data-slot="abrir-alta-persona-responsable"
               [attr.aria-label]="i18n.t('form.movement.counterparty.addPerson')"
-              [title]="i18n.t('form.movement.counterparty.addPerson')"
+              [hlmTooltip]="i18n.t('form.movement.counterparty.addPerson')"
             >
               <fin-icon name="plus" aria-hidden="true" />
             </button>

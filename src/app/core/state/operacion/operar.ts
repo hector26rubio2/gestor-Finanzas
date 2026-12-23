@@ -1,4 +1,4 @@
-import type { ParteDeCompra } from './intencion';
+import type { ParteDeCompra, ConversionDeDestino } from './intencion';
 import type {
   CreateCardPaymentBody,
   CreateCashAdvanceBody,
@@ -11,7 +11,7 @@ import { SHARE_BASIS } from '@core/api/purchases.api';
 import { P } from '@core/modelo/permissions';
 import type { OpcionesDeMapeo } from '@core/modelo/opciones-de-mapeo';
 import { CashFlow, EconomicEffect, MovementKind } from '@core/utils/movement-kinds';
-import { textoDeTasa } from '@core/utils/money';
+import { importeEnBaseMenor, textoDeTasa } from '@core/utils/money';
 import { anualDesdeMensual } from '@core/utils/tasas';
 import type { Account, Movement, Person } from '../../modelo/view-model';
 import type {
@@ -43,12 +43,20 @@ export type CodigoDeError =
   | 'destino_invalido'
   | 'contraparte_requerida'
   | 'tasa_invalida'
+  | 'tasa_requerida'
+  | 'plazo_requerido'
+  | 'cartera_no_disponible'
   | 'tasa_de_cambio_invalida'
   | 'no_corregible'
   | 'movimiento_no_encontrado'
   | 'compra_con_tarjeta_prohibida'
   | 'transferencia_con_tarjeta'
   | 'avance_con_cuentas_invalidas'
+  | 'pago_moneda_incompatible'
+  | 'operacion_moneda_incompatible'
+  | 'operacion_destino_monto'
+  | 'operacion_destino_tasa'
+  | 'operacion_conversion_no_cuadra'
   | 'ingreso_en_tarjeta';
 
 export const CLAVE_DE_ERROR: Readonly<Record<CodigoDeError, string>> = {
@@ -60,6 +68,9 @@ export const CLAVE_DE_ERROR: Readonly<Record<CodigoDeError, string>> = {
   destino_invalido: 'form.movement.error.targetDifferent',
   contraparte_requerida: 'form.movement.error.counterpartyRequired',
   tasa_invalida: 'form.movement.error.rateInvalid',
+  tasa_requerida: 'form.movement.error.creditRateRequired',
+  plazo_requerido: 'form.movement.error.creditTermRequired',
+  cartera_no_disponible: 'form.movement.error.balanceTransferUnavailable',
   tasa_de_cambio_invalida: 'form.movement.error.exchangeRatePositive',
   no_corregible: 'form.movement.error.operationNotCorrectable',
   movimiento_no_encontrado: 'form.movement.error.originalNotFound',
@@ -67,6 +78,11 @@ export const CLAVE_DE_ERROR: Readonly<Record<CodigoDeError, string>> = {
   transferencia_con_tarjeta: 'form.movement.error.transferCreditForbidden',
   avance_con_cuentas_invalidas: 'form.movement.error.advanceAccountInvalid',
   ingreso_en_tarjeta: 'form.movement.error.incomeCreditForbidden',
+  pago_moneda_incompatible: 'workspace.cardPayment.currencyMismatch',
+  operacion_moneda_incompatible: 'form.movement.error.operationCurrencyMismatch',
+  operacion_destino_monto: 'form.movement.error.originalAmountPositive',
+  operacion_destino_tasa: 'form.movement.error.exchangeRatePositive',
+  operacion_conversion_no_cuadra: 'form.movement.error.operationConversionMismatch',
 };
 
 export type { OpcionesDeMapeo } from '@core/modelo/opciones-de-mapeo';
@@ -270,12 +286,16 @@ function solicitudDePrestamo(
     tasaMoraMensual?: number;
     plazoMeses?: number;
     modoDeTarjeta?: IntencionDePrestamo['modoDeTarjeta'];
+    moneda?: string;
+    tasa?: number;
+    tasaExacta?: string;
   },
   env: EntornoDeOperacion,
 ): SolicitudDeOperacion {
   const recibido = datos.sentido === 'recibido';
   const plazo = Number(datos.plazoMeses) > 0 ? Math.round(Number(datos.plazoMeses)) : undefined;
   const tasa = datos.tasaMensual === undefined || datos.tasaMensual === null ? undefined : Number(datos.tasaMensual);
+  const moneda = datos.moneda ?? datos.cuenta.currency;
   return {
     via: 'prestamo',
     cuerpo: {
@@ -283,7 +303,8 @@ function solicitudDePrestamo(
       ...enlaceCategoria(datos.categoria, env),
       direction: recibido ? OBLIGATION_DIRECTION.payable : OBLIGATION_DIRECTION.receivable,
       counterparty: datos.contraparte.id,
-      amount: { amount: String(datos.monto), currency: datos.cuenta.currency },
+      amount: { amount: String(datos.monto), currency: moneda },
+      ...(moneda !== env.monedaBase ? { rate: textoDeTasa(datos.tasa!, datos.tasaExacta), rateAsOf: datos.fecha } : {}),
       ...(esTarjeta(datos.cuenta)
         ? { card: datos.cuenta.id, cardMode: LOAN_CARD_MODE[datos.modoDeTarjeta ?? 'purchase'] }
         : { account: datos.cuenta.id }),
@@ -313,9 +334,22 @@ function operarPrestamo(intencion: IntencionDePrestamo, env: EntornoDeOperacion)
   const cuenta = env.cuenta(intencion.cuentaId);
   if (!cuenta) return fallo('cuenta_invalida');
   if (intencion.sentido === 'recibido' && esTarjeta(cuenta)) return fallo('ingreso_en_tarjeta');
+  const moneda = intencion.moneda ?? cuenta.currency;
+  if (
+    moneda !== cuenta.currency &&
+    (esTarjeta(cuenta) ? !(cuenta.dualCurrency && ['COP', 'USD'].includes(moneda)) : cuenta.currency !== env.monedaBase)
+  )
+    return fallo('operacion_moneda_incompatible');
+  if (moneda !== env.monedaBase && (!Number.isFinite(intencion.tasa) || !(intencion.tasa! > 0)))
+    return fallo('tasa_de_cambio_invalida');
   const contraparte = env.persona(intencion.contraparteId);
   if (!contraparte) return fallo('contraparte_requerida');
   if (!tasaValida(intencion.tasaMensual) || !tasaValida(intencion.tasaMoraMensual)) return fallo('tasa_invalida');
+  if (intencion.producto && intencion.sentido === 'recibido') {
+    if (intencion.tasaMensual === undefined || intencion.tasaMensual === null) return fallo('tasa_requerida');
+    if (!Number.isInteger(intencion.plazoMeses) || intencion.plazoMeses! < 1 || intencion.plazoMeses! > 480)
+      return fallo('plazo_requerido');
+  }
   return exito(solicitudDePrestamo({ ...intencion, contraparte, cuenta }, env));
 }
 
@@ -345,6 +379,8 @@ function operarCompraParaTercero(
   }
   const tercero = env.persona(intencion.terceroId);
   if (!tercero) return fallo('contraparte_requerida');
+  if (!esTarjeta(validada.cuenta) && !intencion.enDolares && validada.cuenta.currency !== env.monedaBase)
+    return fallo('tasa_de_cambio_invalida');
   if (!esTarjeta(validada.cuenta))
     return exito(
       solicitudDePrestamo(
@@ -352,7 +388,10 @@ function operarCompraParaTercero(
           fecha: intencion.fecha,
           categoria: intencion.categoria,
           descripcion: intencion.descripcion,
-          monto: intencion.monto,
+          monto: intencion.enDolares?.monto ?? intencion.monto,
+          moneda: intencion.enDolares ? 'USD' : validada.cuenta.currency,
+          tasa: intencion.enDolares?.tasa,
+          tasaExacta: intencion.enDolares?.tasaExacta,
           sentido: 'otorgado',
           contraparte: tercero,
           cuenta: validada.cuenta,
@@ -384,6 +423,8 @@ function operarCorreccion(
   const original = env.movimiento(intencion.originalId);
   if (!original) return fallo('movimiento_no_encontrado');
   if (original.movementSubtype || original.kind === 'payment' || original.loanRole) return fallo('no_corregible');
+  if (intencion.reemplazo.balde === CARD_BUCKET.balanceTransfer && original.cardBucket !== CARD_BUCKET.balanceTransfer)
+    return fallo('cartera_no_disponible');
   const validada = validarCompra(intencion.reemplazo, env, P.movimientos.editar);
   if (esError(validada)) return fallo(validada.codigo);
   return exito({
@@ -398,17 +439,60 @@ function operarCorreccion(
   });
 }
 
+function conversionDestino(
+  intencion: ConversionDeDestino & { monto: number; tasa?: number; tasaExacta?: string },
+  monedaOrigen: string,
+  monedaDestino: string,
+  env: EntornoDeOperacion,
+): Pick<CreateTransferBody, 'destinationAmount' | 'destinationRate'> | ErrorDeOperacion {
+  if (monedaOrigen === monedaDestino) return {};
+  if (intencion.monedaDestino !== monedaDestino) return { codigo: 'operacion_moneda_incompatible' };
+  if (!montoValido(intencion.montoDestino ?? 0)) return { codigo: 'operacion_destino_monto' };
+  if (monedaDestino !== env.monedaBase && (!Number.isFinite(intencion.tasaDestino) || !(intencion.tasaDestino! > 0)))
+    return { codigo: 'operacion_destino_tasa' };
+  // El API repite esta comprobación en decimal: no hay ajuste de moneda ni comisión implícita.
+  if (monedaOrigen !== env.monedaBase && (!Number.isFinite(intencion.tasa) || !(intencion.tasa! > 0)))
+    return { codigo: 'tasa_de_cambio_invalida' };
+  const origenBase = importeEnBaseMenor(
+    intencion.monto,
+    monedaOrigen,
+    env.monedaBase,
+    intencion.tasa,
+    intencion.tasaExacta,
+  );
+  const destinoBase = importeEnBaseMenor(
+    intencion.montoDestino!,
+    monedaDestino,
+    env.monedaBase,
+    intencion.tasaDestino,
+    intencion.tasaDestinoExacta,
+  );
+  if (origenBase === null || destinoBase === null || origenBase <= 0n || origenBase !== destinoBase)
+    return { codigo: 'operacion_conversion_no_cuadra' };
+  return {
+    destinationAmount: { amount: String(intencion.montoDestino), currency: monedaDestino },
+    ...(monedaDestino !== env.monedaBase
+      ? { destinationRate: textoDeTasa(intencion.tasaDestino!, intencion.tasaDestinoExacta) }
+      : {}),
+  };
+}
+
 function operarTransferencia(
   intencion: Extract<IntencionDeMovimiento, { tipo: 'transferencia' }>,
   env: EntornoDeOperacion,
 ): ResultadoDeOperacion {
   if (!env.permite(P.movimientos.transferencias.crear)) return fallo('sin_permiso');
-  if (!montoValido(intencion.monto)) return fallo('monto_invalido');
   const origen = env.cuenta(intencion.origenId);
   if (!origen) return fallo('cuenta_invalida');
   const destino = env.cuenta(intencion.destinoId);
   if (!destino || destino.id === origen.id) return fallo('destino_invalido');
   if (esTarjeta(origen) || esTarjeta(destino)) return fallo('transferencia_con_tarjeta');
+  const conversion = conversionDestino(intencion, origen.currency, destino.currency, env);
+  if ('codigo' in conversion) return fallo(conversion.codigo);
+  const requiereTasa = origen.currency !== env.monedaBase;
+  if (!montoValido(intencion.monto)) return fallo(requiereTasa ? 'monto_en_dolares_invalido' : 'monto_invalido');
+  if (requiereTasa && (!Number.isFinite(intencion.tasa) || !(intencion.tasa! > 0)))
+    return fallo('tasa_de_cambio_invalida');
   return exito({
     via: 'transferencia',
     cuerpo: {
@@ -417,8 +501,11 @@ function operarTransferencia(
       amount: { amount: String(intencion.monto), currency: origen.currency },
       sourceAccount: origen.id,
       destinationAccount: destino.id,
+      ...conversion,
       description: intencion.descripcion,
       idempotencyKey: env.nuevaClave(),
+      ...(requiereTasa ? { rate: textoDeTasa(intencion.tasa!, intencion.tasaExacta) } : {}),
+      ...(requiereTasa || conversion.destinationRate ? { rateAsOf: intencion.fecha } : {}),
     },
   });
 }
@@ -428,28 +515,38 @@ function operarAvance(
   env: EntornoDeOperacion,
 ): ResultadoDeOperacion {
   if (!env.permite(P.movimientos.avances.crear)) return fallo('sin_permiso');
-  if (!montoValido(intencion.monto)) return fallo('monto_invalido');
   const tarjeta = env.cuenta(intencion.tarjetaId);
   if (!tarjeta) return fallo('cuenta_invalida');
   const destino = env.cuenta(intencion.destinoId);
   if (!esTarjeta(tarjeta) || esTarjeta(destino)) return fallo('avance_con_cuentas_invalidas');
   if (!destino || destino.id === tarjeta.id) return fallo('destino_invalido');
+  const moneda = intencion.moneda ?? tarjeta.currency;
+  const aceptaMoneda =
+    moneda === tarjeta.currency || (tarjeta.dualCurrency === true && ['COP', 'USD'].includes(moneda));
+  if (!aceptaMoneda) return fallo('operacion_moneda_incompatible');
+  const conversion = conversionDestino(intencion, moneda, destino.currency, env);
+  if ('codigo' in conversion) return fallo(conversion.codigo);
+  const requiereTasa = moneda !== env.monedaBase;
+  if (!montoValido(intencion.monto)) return fallo(requiereTasa ? 'monto_en_dolares_invalido' : 'monto_invalido');
+  if (requiereTasa && (!Number.isFinite(intencion.tasa) || !(intencion.tasa! > 0)))
+    return fallo('tasa_de_cambio_invalida');
+  if (!tasaValida(intencion.tasaDeCuota)) return fallo('tasa_invalida');
   const cuotas = cuotasDe(intencion.cuotas);
   return exito({
     via: 'avance',
     cuerpo: {
       ...enlaceCategoria(intencion.categoria, env),
       date: intencion.fecha,
-      amount: { amount: String(intencion.monto), currency: tarjeta.currency },
+      amount: { amount: String(intencion.monto), currency: moneda },
       card: tarjeta.id,
       account: destino.id,
+      ...conversion,
       description: intencion.descripcion,
       idempotencyKey: env.nuevaClave(),
+      ...(requiereTasa ? { rate: textoDeTasa(intencion.tasa!, intencion.tasaExacta) } : {}),
+      ...(requiereTasa || conversion.destinationRate ? { rateAsOf: intencion.fecha } : {}),
       installments: cuotas,
-      apr:
-        cuotas === undefined || intencion.tasaDeCuota === undefined
-          ? undefined
-          : anualDesdeMensual(intencion.tasaDeCuota),
+      apr: intencion.tasaDeCuota == null ? undefined : anualDesdeMensual(intencion.tasaDeCuota),
     },
   });
 }
@@ -463,7 +560,17 @@ function operarPagoDeTarjeta(
   const origen = env.cuenta(intencion.origenId);
   if (!origen) return fallo('cuenta_invalida');
   const tarjeta = env.cuenta(intencion.tarjetaId);
-  if (!tarjeta || tarjeta.id === origen.id) return fallo('destino_invalido');
+  if (!tarjeta || tarjeta.id === origen.id || tarjeta.type !== 'credit' || origen.type === 'credit')
+    return fallo('destino_invalido');
+  const destino = intencion.monedaDestino ?? tarjeta.currency;
+  if (destino !== tarjeta.currency && !(tarjeta.dualCurrency && ['COP', 'USD'].includes(destino)))
+    return fallo('pago_moneda_incompatible');
+  if (origen.currency !== destino && !intencion.monedaDestino) return fallo('pago_moneda_incompatible');
+  const conversion = conversionDestino(intencion, origen.currency, destino, env);
+  if ('codigo' in conversion) return fallo(conversion.codigo);
+  const requiereTasa = origen.currency !== env.monedaBase;
+  if (requiereTasa && (!Number.isFinite(intencion.tasa) || !(intencion.tasa! > 0)))
+    return fallo('tasa_de_cambio_invalida');
   return exito({
     via: 'pagoDeTarjeta',
     cuerpo: {
@@ -474,7 +581,10 @@ function operarPagoDeTarjeta(
       card: tarjeta.id,
       description: intencion.descripcion,
       idempotencyKey: env.nuevaClave(),
-      ...desgloseDelPago(intencion.desglose, origen.currency),
+      ...(requiereTasa ? { rate: textoDeTasa(intencion.tasa!, intencion.tasaExacta) } : {}),
+      ...(requiereTasa || conversion.destinationRate ? { rateAsOf: intencion.fecha } : {}),
+      ...conversion,
+      ...desgloseDelPago(intencion.desglose, destino),
     },
   });
 }
@@ -500,6 +610,9 @@ function operarTarjetaPrestada(
 ): ResultadoDeOperacion {
   if (!env.permite(P.movimientos.prestamos.crear)) return fallo('sin_permiso');
   if (!montoValido(intencion.monto)) return fallo('monto_invalido');
+  const moneda = intencion.moneda ?? env.monedaBase;
+  if (moneda !== env.monedaBase && (!Number.isFinite(intencion.tasa) || !(intencion.tasa! > 0)))
+    return fallo('tasa_de_cambio_invalida');
   const prestamista = env.persona(intencion.prestamistaId);
   if (!prestamista) return fallo('contraparte_requerida');
   return exito({
@@ -509,7 +622,10 @@ function operarTarjetaPrestada(
       date: intencion.fecha,
       direction: OBLIGATION_DIRECTION.payable,
       counterparty: prestamista.id,
-      amount: { amount: String(intencion.monto), currency: env.monedaBase },
+      amount: { amount: String(intencion.monto), currency: moneda },
+      ...(moneda !== env.monedaBase
+        ? { rate: textoDeTasa(intencion.tasa!, intencion.tasaExacta), rateAsOf: intencion.fecha }
+        : {}),
       product: LOAN_PRODUCT.informal,
       description: intencion.descripcion || undefined,
       idempotencyKey: env.nuevaClave(),
@@ -561,8 +677,10 @@ export function operar(intencion: IntencionDeMovimiento, env: EntornoDeOperacion
   switch (intencion.tipo) {
     case 'gasto':
     case 'ingreso':
+      if (intencion.balde === CARD_BUCKET.balanceTransfer) return fallo('cartera_no_disponible');
       return operarCompra(intencion, env, P.movimientos.crear);
     case 'compraParaTercero':
+      if (intencion.balde === CARD_BUCKET.balanceTransfer) return fallo('cartera_no_disponible');
       return operarCompraParaTercero(intencion, env);
     case 'transferencia':
       return operarTransferencia(intencion, env);

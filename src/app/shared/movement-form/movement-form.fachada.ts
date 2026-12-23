@@ -1,8 +1,8 @@
 import type { ParteDeCompra } from '@core/state/operacion/intencion';
+import type { CodigoDeError } from '@core/state/operacion/operar';
 import {
   Injectable,
   DestroyRef,
-  ElementRef,
   Injector,
   afterNextRender,
   computed,
@@ -24,7 +24,7 @@ import { Pantalla } from '@ui/pantalla';
 import { MovementFieldVisibility, MovementVisibilityBuilder } from './movement-visibility-builder';
 import { erroresPorCampo } from '@core/http/api-http-client';
 import { AsyncActionService } from '@core/utils/async-action.service';
-import { baseCurrency, opcionesDeMoneda } from '@core/utils/money';
+import { baseCurrency, currencyCatalog, opcionesDeMoneda } from '@core/utils/money';
 import { Movement } from '@core/modelo/view-model';
 import { trayectoDeInversion } from '@core/modelo/trayecto-de-inversion';
 import { intencionDelFormulario } from './intencion-del-formulario';
@@ -81,6 +81,7 @@ export type MovementFormModel = {
   exchangeRateExact?: string;
   exchangeRatePrefilled?: boolean;
   exchangeRateDate?: string;
+  conversionDestino?: Record<string, unknown>;
 };
 
 const isMovementKind = (value: string): value is MovementKind => MOVEMENT_KINDS.some((kind) => kind === value);
@@ -91,10 +92,14 @@ const isMovementOperationType = (value: string): value is MovementOperationType 
 const CAMPOS_DE_LA_API: Readonly<Record<string, string>> = {
   'amount.amount': 'amount',
   'amount.original.amount': 'originalAmount',
+  monthlyRate: 'monthlyRate',
+  termMonths: 'termMonths',
   'links.account': 'accountId',
   'links.card': 'accountId',
   'links.category': 'category',
   'links.counterparty': 'counterpartyId',
+  'destinationAmount.amount': 'destinationAmount',
+  destinationRate: 'destinationRate',
   sourceAccount: 'accountId',
   destinationAccount: 'targetId',
   account: 'accountId',
@@ -102,6 +107,22 @@ const CAMPOS_DE_LA_API: Readonly<Record<string, string>> = {
   rate: 'exchangeRate',
   installments: 'installmentTotal',
   apr: 'installmentRate',
+};
+
+const CAMPO_DE_ERROR_LOCAL: Readonly<Partial<Record<CodigoDeError, string>>> = {
+  monto_invalido: 'amount',
+  monto_en_dolares_invalido: 'originalAmount',
+  fecha_futura: 'date',
+  cuenta_invalida: 'accountId',
+  destino_invalido: 'targetId',
+  contraparte_requerida: 'counterpartyId',
+  tasa_de_cambio_invalida: 'exchangeRate',
+  operacion_moneda_incompatible: 'targetId',
+  operacion_destino_monto: 'destinationAmount',
+  operacion_destino_tasa: 'destinationRate',
+  operacion_conversion_no_cuadra: 'destinationAmount',
+  tasa_requerida: 'monthlyRate',
+  plazo_requerido: 'termMonths',
 };
 
 const PRODUCTOS_POR_CODIGO: Readonly<Record<number, MovementFormModel['loanProduct'] | undefined>> = {
@@ -130,7 +151,13 @@ export class MovementFormFachada {
   readonly i18n = inject(I18nService);
   readonly error = signal('');
   readonly errores = inject(ErroresDeFormulario);
-  private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly errorRepetidoEnCampo = computed(
+    () => !!this.error() && Object.values(this.errores.porCampo()).includes(this.error()),
+  );
+  readonly errorResumen = computed(() =>
+    this.errorRepetidoEnCampo() ? this.i18n.t('form.movement.error.reviewFields') : this.error(),
+  );
+  readonly anunciarErrorResumen = computed(() => !this.errorRepetidoEnCampo());
   private readonly injector = inject(Injector);
   readonly actions = inject(AsyncActionService);
   readonly saveActionKey = 'movement:save';
@@ -189,6 +216,15 @@ export class MovementFormFachada {
     this.store.form.set(null);
   }
 
+  cerrarConEscape(evento: Event): void {
+    if (evento.defaultPrevented || !(evento.currentTarget instanceof HTMLFormElement)) return;
+    // Un selector o alta abierta conserva el Escape para cerrar solo su propio menú.
+    if (evento.currentTarget.querySelector('[aria-haspopup][aria-expanded="true"]')) return;
+    evento.preventDefault();
+    evento.stopPropagation();
+    this.cerrar();
+  }
+
   constructor() {
     const context = this.store.form()!;
     const m = context.movement;
@@ -218,6 +254,7 @@ export class MovementFormFachada {
       operationType: m ? operacionDe(m) : operacionPedida(context.operationType, context.kind),
       originalCurrency: m?.originalCurrency ?? baseCurrency(),
       originalAmount: m?.originalAmount ?? 0,
+      conversionDestino: { originalAmount: 0, exchangeRate: null },
       ...tasaGuardada(m),
     };
     this.masAbierto.set(masOpcionesAbiertas(this.model, {}));
@@ -343,35 +380,89 @@ export class MovementFormFachada {
       account,
       !!this.model.id,
       this.model.operationType,
-      this.monedaDeCompra(),
+      this.monedaDeOperacion(),
+      this.store.baseCurrency(),
     )
       .withAll()
       .build();
   }
 
-  readonly monedasDeCompra = computed<readonly UiOption[]>(() => opcionesDeMoneda((clave) => this.i18n.t(clave)));
+  monedasDeCompra(): readonly UiOption[] {
+    const origen = this.store.account(this.model.accountId);
+    if (['loan', 'credit', 'borrowedCard'].includes(this.model.operationType) && !origen?.dualCurrency)
+      return currencyCatalog().map((moneda) => ({ value: moneda.code, label: moneda.code }));
+    return opcionesDeMoneda((clave) => this.i18n.t(clave));
+  }
+  esPar(): boolean {
+    return ['transfer', 'advance'].includes(this.model.operationType);
+  }
+  monedaDestino(): string | undefined {
+    return this.esPar() ? this.store.account(this.model.targetId)?.currency : undefined;
+  }
+  conversionCruzada(): boolean {
+    const destino = this.monedaDestino();
+    return !!destino && !!this.model.accountId && destino !== this.monedaDeOperacion();
+  }
 
   monedaDeCompra(): string {
-    const tarjeta = this.store.account(this.model.accountId);
-    if (tarjeta?.type === 'credit' && !tarjeta.dualCurrency) return tarjeta.currency === 'USD' ? 'USD' : baseCurrency();
+    const cuenta = this.store.account(this.model.accountId);
+    if (cuenta && !cuenta.dualCurrency) return cuenta.currency === 'USD' ? 'USD' : baseCurrency();
     return this.model.originalCurrency === 'USD' ? 'USD' : baseCurrency();
   }
 
+  monedaDeOperacion(): string {
+    const origen = this.store.account(this.model.accountId);
+    if (this.model.operationType === 'transfer') return origen?.currency ?? this.store.baseCurrency();
+    if (this.model.operationType === 'advance') {
+      if (origen?.dualCurrency && ['COP', 'USD'].includes(this.model.originalCurrency ?? ''))
+        return this.model.originalCurrency!;
+      return origen?.currency ?? this.store.baseCurrency();
+    }
+    if (this.model.operationType === 'borrowedCard') return this.model.originalCurrency ?? this.store.baseCurrency();
+    if (['loan', 'credit'].includes(this.model.operationType)) {
+      if (origen?.dualCurrency || origen?.currency === this.store.baseCurrency())
+        return this.model.originalCurrency ?? this.store.baseCurrency();
+      return origen?.currency ?? this.store.baseCurrency();
+    }
+    return this.monedaDeCompra();
+  }
+
   elegirMonedaDeCompra(moneda: string): void {
+    if (this.model.originalCurrency !== moneda) {
+      this.model.exchangeRate = null;
+      this.model.exchangeRateExact = undefined;
+      this.model.originalAmount = 0;
+      this.model.amount = 0;
+    }
     this.model.originalCurrency = moneda;
   }
 
-  private mostrarErrores(errores: Readonly<Record<string, string>>): void {
-    this.errores.definir(errores);
-    this.error.set(this.i18n.t('form.movement.error.reviewFields'));
-    afterNextRender(() => this.anfitrion.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), {
-      injector: this.injector,
-    });
+  private enfocarError(formulario: HTMLFormElement | undefined): void {
+    if (!formulario) return;
+    afterNextRender(
+      () => {
+        const enfocables =
+          'input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled), [tabindex]';
+        for (const invalido of formulario.querySelectorAll<HTMLElement>('[aria-invalid="true"]')) {
+          const control = invalido.matches(enfocables)
+            ? invalido
+            : (invalido.querySelector<HTMLElement>('[aria-checked="true"]:not(:disabled)') ??
+              invalido.querySelector<HTMLElement>(enfocables));
+          if (!control?.getClientRects().length) continue;
+          control.focus();
+          if (control.ownerDocument.activeElement === control) return;
+        }
+        formulario.querySelector<HTMLElement>('[data-slot=error-del-movimiento]')?.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   alEditar(evento: Event): void {
     const campo = evento.target instanceof HTMLElement ? evento.target.getAttribute('name') : null;
-    if (campo) this.errores.limpiar(campo);
+    if (!campo) return;
+    this.errores.limpiar(campo);
+    if (Object.keys(this.errores.porCampo()).length === 0) this.error.set('');
   }
 
   private condicionesNuevas(): CondicionesDeCredito | null {
@@ -410,7 +501,8 @@ export class MovementFormFachada {
     );
   }
 
-  async submit() {
+  async submit(evento?: Event) {
+    const formulario = evento?.target instanceof HTMLFormElement ? evento.target : undefined;
     try {
       this.error.set('');
       this.errores.definir({});
@@ -419,13 +511,18 @@ export class MovementFormFachada {
       if (condiciones && original?.loanRole) return await this.guardarSoloCondiciones(condiciones);
       if (!this.visibility().showInstallments) this.model.partes = undefined;
       const intencion = intencionDelFormulario(this.model, {
-        moneda: this.visibility().showCurrency ? 'USD' : this.monedaDeCompra(),
+        moneda: this.monedaDeOperacion(),
+        monedaDestino: this.monedaDestino(),
+        monedaBase: this.store.baseCurrency(),
         personaPorNombre: (nombre) => this.store.data().people.find((persona) => persona.name === nombre),
         movimiento: (id) => this.store.movimiento(id),
       });
-      const invalido = this.movementCommands.validar(intencion);
+      let campo: string | undefined;
+      const invalido = this.movementCommands.validar(intencion, (codigo) => (campo = CAMPO_DE_ERROR_LOCAL[codigo]));
       if (invalido) {
+        if (campo) this.errores.definir({ [campo]: invalido });
         this.error.set(invalido);
+        this.enfocarError(formulario);
         return;
       }
       const guardar = async () => {
@@ -438,9 +535,17 @@ export class MovementFormFachada {
         error: (error) => (error instanceof Error ? error.message : this.i18n.t('form.movement.error.saveFailed')),
       });
     } catch (e) {
-      const deLaApi = erroresPorCampo(e, CAMPOS_DE_LA_API);
-      if (Object.keys(deLaApi).length > 0) return this.mostrarErrores(deLaApi);
-      this.error.set(e instanceof Error ? e.message : this.i18n.t('form.movement.error.saveFailed'));
+      const deLaApi = erroresPorCampo(
+        e,
+        this.visibility().showCurrency ? { ...CAMPOS_DE_LA_API, 'amount.amount': 'originalAmount' } : CAMPOS_DE_LA_API,
+      );
+      if (Object.keys(deLaApi).length > 0) {
+        this.errores.definir(deLaApi);
+        this.error.set(this.i18n.t('form.movement.error.reviewFields'));
+      } else {
+        this.error.set(e instanceof Error ? e.message : this.i18n.t('form.movement.error.saveFailed'));
+      }
+      this.enfocarError(formulario);
     }
   }
 }

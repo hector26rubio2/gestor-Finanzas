@@ -61,10 +61,10 @@ import { ApiAdminUser } from '@core/api';
                 </div>
               </div>
               <div class="col-start-1 flex min-w-0 flex-wrap items-center gap-1.5 ps-10">
-                <fin-chip-estado [tono]="fachada.isUserActive(usuario) ? 'exito' : 'neutro'">
-                  {{
-                    i18n.t(fachada.isUserActive(usuario) ? 'admin.users.state.active' : 'admin.users.state.inactive')
-                  }}
+                <fin-chip-estado
+                  [tono]="fachada.estadoUsuario(usuario) === 'admin.users.state.active' ? 'exito' : 'neutro'"
+                >
+                  {{ i18n.t(fachada.estadoUsuario(usuario)) }}
                 </fin-chip-estado>
                 @for (rol of usuario.roles; track $index) {
                   <span class="min-w-0 rounded-md bg-muted px-2 py-0.5 text-xs font-medium [overflow-wrap:anywhere]">{{
@@ -158,6 +158,10 @@ import { ApiAdminUser } from '@core/api';
                       <span class="grid min-w-0">
                         <b class="truncate">{{ usuario.displayName }}</b>
                         <small class="truncate text-xs text-muted-foreground">{{ usuario.email }}</small>
+                        <small class="hidden text-xs text-muted-foreground [overflow-wrap:anywhere] @max-[36rem]:block">
+                          <span class="sr-only">{{ i18n.t('admin.users.column.roles') }}: </span>
+                          {{ usuario.roles[0] || i18n.t('admin.users.directAccess') }}
+                        </small>
                       </span>
                     </span>
                   </td>
@@ -173,12 +177,10 @@ import { ApiAdminUser } from '@core/api';
                     >
                   </td>
                   <td hlmTd class="px-3 py-1.5">
-                    <fin-chip-estado [tono]="fachada.isUserActive(usuario) ? 'exito' : 'neutro'">
-                      {{
-                        i18n.t(
-                          fachada.isUserActive(usuario) ? 'admin.users.state.active' : 'admin.users.state.inactive'
-                        )
-                      }}
+                    <fin-chip-estado
+                      [tono]="fachada.estadoUsuario(usuario) === 'admin.users.state.active' ? 'exito' : 'neutro'"
+                    >
+                      {{ i18n.t(fachada.estadoUsuario(usuario)) }}
                     </fin-chip-estado>
                     @if (fachada.userHasChanges(usuario)) {
                       <span class="ms-1 text-xs text-warning">{{ i18n.t('admin.common.unsaved') }}</span>

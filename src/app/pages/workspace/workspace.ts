@@ -7,6 +7,7 @@ import { ActivatedRoute, RouterOutlet } from '@angular/router';
 import { AccountFormComponent } from '@features/account-form';
 import { InvestmentOperationComponent } from '@features/investment-operation';
 import { InvestmentValuationComponent } from '@features/investment-valuation';
+import { BalanceTransferComponent } from '@shared/balance-transfer/balance-transfer';
 import { ManagementFormComponent } from '@features/management-form';
 import { IconComponent } from '@ui/icon';
 import { ListaYDetalleComponent } from '@ui/lista-y-detalle';
@@ -52,6 +53,7 @@ const paginasConAccionesEnCabecera: readonly string[] = [
     ManagementFormComponent,
     InvestmentOperationComponent,
     InvestmentValuationComponent,
+    BalanceTransferComponent,
     SinAccesoComponent,
     IconComponent,
     NgTemplateOutlet,

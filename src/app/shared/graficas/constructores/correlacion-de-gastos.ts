@@ -139,7 +139,7 @@ export function graficaDeCorrelacionDeGastos(pedido: Pedido): ChartOption {
       padding: 0,
       itemGap: 4,
       textStyle: { color: palette.text, fontSize: 12, width: 300, overflow: 'break' },
-      subtextStyle: { color: palette.muted, fontSize: 10, width: 310, overflow: 'break' },
+      subtextStyle: { color: palette.muted, fontSize: 12, width: 310, overflow: 'break' },
     },
     aria: { enabled: true, description: encabezado + '. ' + nota },
     grid: { top: 73, left: 18, right: 14, bottom: 50, containLabel: true },

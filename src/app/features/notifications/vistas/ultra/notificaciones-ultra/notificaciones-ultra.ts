@@ -13,7 +13,7 @@ import { NotificacionesLecturaComponent } from '../../../componentes/notificacio
       class="grid h-full min-h-0 min-w-0 grid-rows-[minmax(0,1fr)] items-stretch"
       [class]="
         compacto()
-          ? 'grid-cols-[minmax(10rem,17%)_minmax(0,1fr)_minmax(0,1.12fr)] gap-3'
+          ? 'grid-cols-[minmax(13rem,19%)_minmax(0,1fr)_minmax(0,1.12fr)] gap-3'
           : 'grid-cols-[clamp(13rem,12vw,17rem)_minmax(25rem,0.9fr)_minmax(28rem,1.15fr)] gap-5'
       "
     >

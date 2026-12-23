@@ -14,7 +14,23 @@ describe('fin-flow-item en edición', () => {
     expect(grupo.classList).not.toContain('right-2');
     expect(grupo.classList).toContain('max-[700px]:flex');
     expect(grupo.classList).not.toContain('min-[600px]:max-[700px]:flex');
-    expect(grupo.parentElement!.classList).toContain('max-[700px]:data-editable:pt-6');
+    expect(grupo.closest('[data-slot=dashboard-flow-item]')?.classList).toContain('max-[700px]:data-editable:pt-6');
+  });
+  it('agrupa agarre y flechas solo en la barra móvil activa y conserva sus acciones', () => {
+    const { fixture, cambios } = pruebaRender(FlowItemComponent);
+    fixture.componentRef.setInput('item', { id: 'a', cols: 12, height: 200 });
+    fixture.componentRef.setInput('editable', true);
+    fixture.componentRef.setInput('barraMovil', true);
+    const movimientos: number[] = [];
+    fixture.componentInstance.moved.subscribe((direccion) => movimientos.push(direccion));
+    cambios();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.hasAttribute('data-barra-movil')).toBe(true);
+    const barra = host.querySelector('[data-slot=acciones-orden]')!;
+    const [mango, subir] = barra.querySelectorAll('button');
+    mango.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    subir.click();
+    expect(movimientos).toEqual([1, -1]);
   });
 });
 

@@ -35,6 +35,10 @@ export function toMovement(
   const esRetiro = source.kind === MovementKind.investmentWithdrawal;
   return {
     id: source.id,
+    tipoApi: source.kind,
+    ...(source.links['counterparty'] ? { personaId: source.links['counterparty'] } : {}),
+    ...(source.links['operation'] ? { operacionId: source.links['operation'] } : {}),
+    ...(source.links['sharedPurchase'] ? { compraCompartidaId: source.links['sharedPurchase'] } : {}),
     date: source.date,
     registradoEl: source.createdAt,
     ...(source.links['recurrence'] && source.recurrenceEvidence?.scheduledOn && source.recurrenceEvidence?.occurredOn
@@ -67,9 +71,16 @@ export function toMovement(
     category: source.linkNames['category']?.name ?? opciones.categoria ?? i18n.t('movements.fallback.noCategory'),
     ...(source.kind === MovementKind.cardCashAdvance
       ? { kind: amount < 0 ? ('expense' as const) : ('income' as const), movementSubtype: 'advance' as const }
-      : classifyFamily(family, amount)),
+      : source.kind === MovementKind.cardBalanceTransfer
+        ? { kind: 'expense' as const, movementSubtype: 'balanceTransfer' as const }
+        : source.kind === MovementKind.loanCharge
+          ? { kind: 'expense' as const, sinFlujo: true }
+          : source.kind === MovementKind.loanRepayment && source.flow === CashFlow.none && source.links['operation']
+            ? { kind: 'payment' as const, sinFlujo: true }
+            : classifyFamily(family, amount)),
     effect: efectoDe(source.effect),
     ...(source.reversalOf || source.reversedBy ? { anulado: true } : {}),
+    ...(source.reversalOf ? { esReverso: true } : {}),
     amount,
     status: 'confirmed',
     person: source.linkNames['counterparty']?.name ?? opciones.persona,
@@ -129,5 +140,6 @@ function conceptoDeCargo(source: ApiMovement): number | undefined {
 function rolDePrestamo(source: ApiMovement): Movement['loanRole'] {
   if (source.kind === MovementKind.loanDisbursement) return source.flow === CashFlow.inflow ? 'borrowed' : 'lent';
   if (source.kind === MovementKind.loanRepayment) return 'repayment';
+  if (source.kind === MovementKind.loanCharge) return 'charge';
   return undefined;
 }

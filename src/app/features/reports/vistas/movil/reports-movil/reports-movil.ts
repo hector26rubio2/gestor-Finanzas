@@ -91,32 +91,44 @@ const PASTILLA_DE_TONO: Record<TonoDeMuestra, string> = {
             <h2 class="text-base font-bold">{{ i18n.t('reports.sections.summary') }}</h2>
             <ul class="grid gap-2">
               @for (clave of otros(); track clave) {
-                <li class="grid gap-2">
+                @let tendenciaAbierta = clave === 'tendencia' && abierto(clave);
+                <li class="grid" [class]="tendenciaAbierta ? 'rounded-card bg-card shadow-card' : 'gap-2'">
                   <button
                     type="button"
-                    class="flex min-h-14 w-full items-center gap-3 rounded-card bg-card px-4 text-left text-sm font-semibold shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    class="flex min-h-14 w-full items-center gap-3 px-4 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    [class]="tendenciaAbierta ? 'rounded-t-card' : 'rounded-card bg-card shadow-card'"
                     [attr.aria-expanded]="abierto(clave)"
                     (click)="alternar(clave)"
                   >
-                    <span
-                      class="grid size-9 shrink-0 place-items-center rounded-full"
-                      [class]="pastilla(muestra(clave).tono)"
-                      aria-hidden="true"
-                    >
-                      <fin-icon [name]="icono(clave)" class="[--icon-size:18px]" />
-                    </span>
-                    <span class="min-w-0 flex-1">
-                      <span class="block truncate">{{ titulo(clave) }}</span>
+                    @if (!tendenciaAbierta) {
                       <span
-                        class="block truncate text-xs font-medium text-muted-foreground tabular-nums"
-                        data-slot="muestra"
-                        >{{ muestra(clave).texto }}</span
+                        class="grid size-9 shrink-0 place-items-center rounded-full"
+                        [class]="pastilla(muestra(clave).tono)"
+                        aria-hidden="true"
                       >
+                        <fin-icon [name]="icono(clave)" class="[--icon-size:18px]" />
+                      </span>
+                    }
+                    <span class="min-w-0 flex-1">
+                      <span class="block truncate" [class.text-base]="tendenciaAbierta">{{ titulo(clave) }}</span>
+                      @if (!tendenciaAbierta) {
+                        <span
+                          class="block truncate text-xs font-medium text-muted-foreground tabular-nums"
+                          data-slot="muestra"
+                          >{{ muestra(clave).texto }}</span
+                        >
+                      }
                     </span>
                     <fin-icon [name]="abierto(clave) ? 'chevronUp' : 'chevronDown'" class="text-muted-foreground" />
                   </button>
                   @if (abierto(clave)) {
-                    <fin-reporte [clave]="clave" [altura]="200" [plano]="true" [movil]="true" />
+                    <fin-reporte
+                      [clave]="clave"
+                      [altura]="200"
+                      [plano]="true"
+                      [movil]="true"
+                      [tituloEnControl]="tendenciaAbierta"
+                    />
                   }
                 </li>
               }

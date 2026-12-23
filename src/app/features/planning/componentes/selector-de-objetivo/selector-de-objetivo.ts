@@ -4,7 +4,7 @@ import { I18nService } from '@core/i18n';
 import { VistasGuardadasComponent } from '@shared/vistas-guardadas';
 import { TiraDePestanasDirective } from '@ui/tira-de-pestanas';
 import { leerEstado } from '../../dominio/simulador-estado';
-import { leerFotos } from '../../dominio/historial-del-plan';
+import { leerFotos, mismoPlanPublicable } from '../../dominio/historial-del-plan';
 import { PlanningFachada } from '../../planning.fachada';
 import { PlanMovilComponent } from '../plan-movil/plan-movil';
 
@@ -120,7 +120,10 @@ export class SelectorDeObjetivoComponent {
   }
   planPropioGuardado(): string {
     const vistas = this.vistas();
-    return vistas?.esPropia() && !vistas.sinGuardar() ? vistas.seleccion() : '';
+    return vistas?.esPropia() && mismoPlanPublicable(vistas.guardado(), vistas.estado()) ? vistas.seleccion() : '';
+  }
+  cargandoPlan(): boolean {
+    return this.vistas()?.cargandoSeleccion() ?? false;
   }
   readonly estadoUltrawide = input<string | null>(null);
   protected readonly f = inject(PlanningFachada);

@@ -6,6 +6,7 @@ import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas'
 import { UiSelectOrCreateComponent } from '@ui/select-or-create';
 import { UiSelectComponent } from '@ui/select';
 import { AccountsFachada } from '../../accounts.fachada';
+import { CuentasInactivasComponent } from '../cuentas-inactivas/cuentas-inactivas';
 import { TarjetaDeCuentaComponent } from '../tarjeta-de-cuenta/tarjeta-de-cuenta';
 
 @Component({
@@ -17,6 +18,7 @@ import { TarjetaDeCuentaComponent } from '../tarjeta-de-cuenta/tarjeta-de-cuenta
     UiSelectOrCreateComponent,
     UiSelectComponent,
     TarjetaDeCuentaComponent,
+    CuentasInactivasComponent,
   ],
   host: { class: 'grid min-w-0 shrink-0 gap-2', 'data-tour': 'cuentas-tarjetas', 'data-slot': 'carrusel-de-cuentas' },
   templateUrl: './selector-de-cuentas.html',

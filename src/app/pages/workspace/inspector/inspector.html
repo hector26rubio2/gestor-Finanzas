@@ -62,3 +62,16 @@
   (confirmed)="f.confirmPending()"
   (dismissed)="f.dismissPending()"
 />
+
+@if (f.confirmacionLiquidacion(); as solicitud) {
+<fin-confirm-dialog
+  [open]="true"
+  [title]="f.i18n.t('workspace.person.settlements.confirmTitle')"
+  [description]="f.i18n.t('workspace.person.settlements.confirmDescription', { name: solicitud.name, start: solicitud.hoy.slice(0, 7) + '-01', end: solicitud.hoy, currency: solicitud.currency })"
+  [confirmLabel]="f.i18n.t('workspace.actions.issueSettlement')"
+  [cancelLabel]="f.i18n.t('workspace.confirm.cancel')"
+  tone="default"
+  (confirmed)="f.issueSelectedSettlement()"
+  (dismissed)="f.cancelarLiquidacion()"
+/>
+}

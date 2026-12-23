@@ -244,6 +244,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/import/schema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetImportSchema"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ConfirmImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -372,6 +420,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/movements/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SyncMovement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/movements/{id}/classification": {
         parameters: {
             query?: never;
@@ -468,7 +532,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/operations/shared-purchases": {
+    "/api/v1/operations/balance-transfers/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -477,7 +541,23 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["AsentarCompraCompartida"];
+        post: operations["PreviewBalanceTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operations/balance-transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CreateBalanceTransfer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -558,6 +638,38 @@ export interface paths {
         get?: never;
         put: operations["UpdateCard"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/{id}/statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListCardStatementTraces"];
+        put?: never;
+        post: operations["RecordCardStatementTrace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/{id}/statements/{statementId}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ApplyPaymentToCardStatement"];
         delete?: never;
         options?: never;
         head?: never;
@@ -724,6 +836,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/obligations/{id}/payment/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewObligationPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/obligations/{id}/capital-prepayment/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewCapitalPrepayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/obligations/{id}/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["UpdateObligationTerms"];
+        trace?: never;
+    };
     "/api/v1/investments": {
         parameters: {
             query?: never;
@@ -750,6 +910,70 @@ export interface paths {
         get?: never;
         put: operations["UpdateInvestment"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/investments/{id}/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetInvestmentOperations"];
+        put?: never;
+        post: operations["RegisterInvestmentOperation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/investments/{id}/valuations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetInvestmentValuations"];
+        put?: never;
+        post: operations["AddInvestmentValuation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/investments/{id}/operations/{movement}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReverseInvestmentOperation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/investments/{id}/valuations/{valuation}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VoidInvestmentValuation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -836,6 +1060,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/recurrences/inactive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetInactiveRecurrences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/calendar/projected": {
         parameters: {
             query?: never;
@@ -863,6 +1103,22 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["DeactivateRecurrence"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recurrences/{id}/reactivation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReactivateRecurrence"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -900,6 +1156,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operations/shared-purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AsentarCompraCompartida"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settlements": {
         parameters: {
             query?: never;
@@ -910,6 +1182,22 @@ export interface paths {
         get: operations["GetSettlements"];
         put?: never;
         post: operations["IssueSettlement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settlements/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelSettlement"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1348,6 +1636,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planning/execution/debts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetDebtPlanExecution"];
+        put?: never;
+        post: operations["PublishDebtPlanExecution"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/execution/debts/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ConfirmDebtPlanAction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/execution/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPurchasePlanExecution"];
+        put?: never;
+        post: operations["PublishPurchasePlanExecution"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/execution/purchases/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ConfirmPurchasePlanAction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/execution/vacations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetVacationPlanExecution"];
+        put?: never;
+        post: operations["PublishVacationPlanExecution"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/execution/vacations/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ConfirmVacationPlanAction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/execution/investments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetInvestmentPlanExecution"];
+        put?: never;
+        post: operations["PublishInvestmentPlanExecution"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/execution/investments/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ConfirmInvestmentPlanAction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organization/members": {
         parameters: {
             query?: never;
@@ -1391,6 +1807,86 @@ export interface paths {
         put: operations["SetExchangeRate"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/admin/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationAdminRoles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/admin/roles/{id}/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["OrganizationAdminRolePermissions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/superadmin/audit/deletion-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SuperAdminAuditDeletionPreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/superadmin/audit/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SuperAdminDeleteAuditByRange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/superadmin/errors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SuperAdminResolveError"];
+        post?: never;
+        delete: operations["SuperAdminDeleteError"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1582,7 +2078,7 @@ export interface paths {
         get?: never;
         put: operations["SuperAdminSetOrganizationFlag"];
         post?: never;
-        delete?: never;
+        delete: operations["SuperAdminResetOrganizationFlag"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1732,22 +2228,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/superadmin/errors/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["SuperAdminResolveError"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/superadmin/errors/{id}/screenshot": {
         parameters: {
             query?: never;
@@ -1774,6 +2254,358 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["SuperAdminCreateErrorGithubIssue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/superadmin/organizations/{organizationId}/delegations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SuperAdminOrganizationDelegations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/superadmin/organizations/{organizationId}/delegations/{kind}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SuperAdminSetOrganizationDelegation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationConsoleUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/organizations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["OrganizationConsoleRename"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/organizations/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationConsoleMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationConsoleRoles"];
+        put?: never;
+        post: operations["OrganizationConsoleCreateRole"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/roles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["OrganizationConsoleUpdateRole"];
+        post?: never;
+        delete: operations["OrganizationConsoleDeleteRole"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/roles/{id}/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["OrganizationConsoleRoleActive"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/users/{id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["OrganizationConsoleAssignRole"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationConsolePermissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationConsoleCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationConsoleErrors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/errors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["OrganizationConsoleResolveError"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/errors/{id}/screenshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationConsoleErrorScreenshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/feature-flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationConsoleFlags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/feature-flags/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["OrganizationConsoleSetFlag"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/organizations/{id}/feature-flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationConsoleOrganizationFlags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/organizations/{id}/feature-flags/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["OrganizationConsoleSetOrganizationFlag"];
+        post?: never;
+        delete: operations["OrganizationConsoleResetOrganizationFlag"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationConsoleAudit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/invitations/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationConsoleInvitableRoles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OrganizationConsoleInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/administration/organizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationConsoleOrganization"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1812,6 +2644,13 @@ export interface components {
         AddOrganizationMemberRequest: {
             /** Format: uuid */
             userId: string;
+        };
+        AddValuationRequest: {
+            /** Format: date */
+            date: string;
+            value: components["schemas"]["MoneyDto"];
+            source: components["schemas"]["ValuationSourceDto"];
+            reference?: null | string;
         };
         AdminAuditDto: {
             /** Format: uuid */
@@ -1871,6 +2710,14 @@ export interface components {
             organizationValue: null | boolean;
             /** @default true */
             globalEnabled: boolean;
+            /** Format: date-time */
+            updatedAt?: null | string;
+            /** @default false */
+            canInherit: boolean;
+            /** @default false */
+            inheritedEnabled: boolean;
+            /** @default false */
+            hasScopedChoice: boolean;
         };
         AdminRoleDto: {
             /** Format: uuid */
@@ -1884,6 +2731,11 @@ export interface components {
             isSystem: boolean;
             organizationName: string;
             isActive: boolean;
+            assignable?: null | boolean;
+            /** @default false */
+            localPermissionsOnly: boolean;
+            /** @default true */
+            editable: boolean;
         };
         AdminUserDto: {
             /** Format: uuid */
@@ -1898,12 +2750,20 @@ export interface components {
             lastSeenAt: null | string;
             memberships: components["schemas"]["AdminMembershipDto"][];
         };
-        AnonymousTypeOfbooleanAndboolean: {
+        AnonymousTypeOfbooleanAndbooleanAndboolean: {
             google: boolean;
             password: boolean;
+            rememberDevice: boolean;
         };
         AnonymousTypeOfstring: {
             token: null | string;
+        };
+        ApplyPaymentToCardStatementRequest: {
+            /** Format: uuid */
+            paymentMovementId: string;
+            amountApplied: components["schemas"]["MoneyDto"];
+            /** Format: date */
+            effectiveDate: string;
         };
         AsentarCompraCompartidaRequest: {
             purchase: components["schemas"]["CreateMovementRequest"];
@@ -1921,6 +2781,32 @@ export interface components {
             /** Format: uuid */
             organizationId: string;
             roleIds: string[];
+        };
+        AuditDeletionPreviewDto: {
+            /** Format: uuid */
+            organizationId: string;
+            /** Format: date-time */
+            from: string;
+            /** Format: date-time */
+            to: string;
+            /** Format: int32 */
+            count: number | string;
+        };
+        AuditDeletionPreviewRequest: {
+            /** Format: uuid */
+            organizationId: null | string;
+            from: null | string;
+            to: null | string;
+        };
+        AuditDeletionResultDto: {
+            /** Format: uuid */
+            organizationId: string;
+            /** Format: date-time */
+            from: string;
+            /** Format: date-time */
+            to: string;
+            /** Format: int32 */
+            deleted: number | string;
         };
         AuditEventDto: {
             /** Format: uuid */
@@ -1942,6 +2828,13 @@ export interface components {
             asOf: string;
             accounts: null | components["schemas"]["AccountBalanceDto"][];
             cards: null | components["schemas"]["CardDebtDto"][];
+        };
+        BalanceTransferPreviewDto: {
+            sourceOutstanding: components["schemas"]["MoneyDto"];
+            sourcePrincipal: null | components["schemas"]["MoneyDto"];
+            sourceInterest: null | components["schemas"]["MoneyDto"];
+            destinationAmount: components["schemas"]["MoneyDto"];
+            confirmation: string;
         };
         BillingCycleDto: {
             /** Format: int32 */
@@ -2006,17 +2899,107 @@ export interface components {
             githubStatus: string;
             githubDetail?: null | string;
         };
+        CancelSettlementRequest: {
+            reason: string;
+        };
         CapabilityDescriptorDto: {
             key: string;
             module: string;
             description: string;
         };
         CapabilityDto: number;
+        CapitalPrepaymentModeDto: number;
+        CapitalPrepaymentOptionDto: {
+            /** Format: int32 */
+            remainingPayments: number | string;
+            regularPayment: components["schemas"]["MoneyDto"];
+            lastPayment: components["schemas"]["MoneyDto"];
+            interestTotal: components["schemas"]["MoneyDto"];
+        };
+        CapitalPrepaymentPreviewDto: {
+            outstandingPrincipal: components["schemas"]["MoneyDto"];
+            outstandingInterest: components["schemas"]["MoneyDto"];
+            remainingPrincipal: components["schemas"]["MoneyDto"];
+            /** Format: date */
+            nextPayment: string;
+            reduceTerm: components["schemas"]["CapitalPrepaymentOptionDto"];
+            reducePayment: components["schemas"]["CapitalPrepaymentOptionDto"];
+            ordinaryPayment?: null | components["schemas"]["MoneyDto"];
+            extraPrincipal?: null | components["schemas"]["MoneyDto"];
+        };
+        CapitalPrepaymentPreviewRequest: {
+            /** Format: date */
+            date: string;
+            amount: components["schemas"]["MoneyDto"];
+            /** @default false */
+            includeRegularPayment: boolean;
+            lateInterestQuote?: null | string;
+            /** @default false */
+            registeredInterestIsOrdinary: boolean;
+        };
+        CapitalPrepaymentScheduleDto: {
+            /** Format: uuid */
+            entryId: string;
+            /** Format: date */
+            appliedOn: string;
+            /** Format: date */
+            firstPayment: string;
+            mode: components["schemas"]["CapitalPrepaymentModeDto"];
+            principalAfter: components["schemas"]["MoneyDto"];
+            plan: components["schemas"]["CapitalPrepaymentOptionDto"];
+        };
+        CapitalPrepaymentSelectionDto: {
+            mode: components["schemas"]["CapitalPrepaymentModeDto"];
+            expectedPrincipal: components["schemas"]["MoneyDto"];
+            /** @default false */
+            includeRegularPayment: boolean;
+        };
         CardBalanceBucketDto: number;
         CardDebtDto: {
             /** Format: uuid */
             cardId: string;
             debt: components["schemas"]["MoneyDto"];
+        };
+        CardPaymentPartDto: {
+            bucket: components["schemas"]["CardBalanceBucketDto"];
+            amount: components["schemas"]["MoneyDto"];
+        };
+        CardStatementPaymentTraceDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            paymentMovementId: string;
+            amountApplied: components["schemas"]["MoneyDto"];
+            /** Format: date */
+            paymentDate: string;
+            /** Format: date */
+            effectiveDate: string;
+            /** Format: date-time */
+            linkedAt: string;
+            /** Format: uuid */
+            reversalMovementId: null | string;
+            /** Format: date */
+            reversedOn: null | string;
+        };
+        CardStatementTraceDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            cardId: string;
+            /** Format: date */
+            periodStart: string;
+            /** Format: date */
+            statementDate: string;
+            /** Format: date */
+            dueDate: string;
+            closingBalance: components["schemas"]["MoneyDto"];
+            billedAmount: components["schemas"]["MoneyDto"];
+            minimumPayment: components["schemas"]["MoneyDto"];
+            confirmedApplied: components["schemas"]["MoneyDto"];
+            uncovered: components["schemas"]["MoneyDto"];
+            /** Format: date-time */
+            recordedAt: string;
+            payments: components["schemas"]["CardStatementPaymentTraceDto"][];
         };
         CardStatusDto: {
             card: components["schemas"]["LinkRefDto"];
@@ -2044,6 +3027,7 @@ export interface components {
             dualCurrency: boolean;
             /** @default true */
             applyPaymentPriority: boolean;
+            chargesInterestOnSingleInstallment?: null | boolean;
         };
         CashFlowDto: number;
         CategoryDto: {
@@ -2093,6 +3077,22 @@ export interface components {
             /** Format: int32 */
             githubIssueNumber: null | number | string;
             traceId?: null | string;
+            /**
+             * Format: int32
+             * @default 1
+             */
+            occurrences: number | string;
+            /**
+             * Format: int32
+             * @default 1
+             */
+            affectedUsers: number | string;
+        };
+        ConfirmPlanActionRequest: {
+            /** Format: uuid */
+            movementId?: null | string;
+            /** Format: double */
+            reservedAmount?: null | number | string;
         };
         ConsolidateOrganizationsResultDto: {
             /** Format: uuid */
@@ -2106,6 +3106,15 @@ export interface components {
              * @default 0
              */
             deletedOrganizations: number | string;
+        };
+        ConteoPorColeccionDto: {
+            coleccion: string;
+            /** Format: int32 */
+            creados: number | string;
+            /** Format: int32 */
+            enlazados: number | string;
+            /** Format: int32 */
+            omitidos: number | string;
         };
         ConvertedMoneyDto: {
             original: components["schemas"]["MoneyDto"];
@@ -2169,6 +3178,27 @@ export interface components {
             capabilities: string[];
             permissions?: null | string[];
         };
+        CreateBalanceTransferRequest: {
+            /** Format: date */
+            date: string;
+            amount: components["schemas"]["MoneyDto"];
+            /** Format: uuid */
+            destinationCard: string;
+            /** Format: uuid */
+            sourceCard: null | string;
+            /** Format: uuid */
+            sourceObligation: null | string;
+            /** Format: double */
+            apr: null | number | string;
+            /** Format: int32 */
+            installments: number | string;
+            idempotencyKey: string;
+            description?: null | string;
+            rate?: null | string;
+            destinationAmount?: null | components["schemas"]["MoneyDto"];
+            destinationRate?: null | string;
+            confirmation?: null | string;
+        };
         CreateCardPaymentRequest: {
             /** Format: date */
             date: string;
@@ -2179,6 +3209,14 @@ export interface components {
             card: string;
             description?: null | string;
             idempotencyKey?: null | string;
+            allocation?: null | components["schemas"]["CardPaymentPartDto"][];
+            /** Format: uuid */
+            category?: null | string;
+            rate?: null | string;
+            /** Format: date */
+            rateAsOf?: null | string;
+            destinationAmount?: null | components["schemas"]["MoneyDto"];
+            destinationRate?: null | string;
         };
         CreateCashAdvanceRequest: {
             /** Format: date */
@@ -2194,6 +3232,13 @@ export interface components {
             installments?: null | number | string;
             /** Format: double */
             apr?: null | number | string;
+            /** Format: uuid */
+            category?: null | string;
+            rate?: null | string;
+            /** Format: date */
+            rateAsOf?: null | string;
+            destinationAmount?: null | components["schemas"]["MoneyDto"];
+            destinationRate?: null | string;
         };
         CreateCategoryRequest: {
             name: string;
@@ -2236,6 +3281,8 @@ export interface components {
             risk: components["schemas"]["RiskLevelDto"];
             symbol?: null | string;
             institution?: null | string;
+            /** Format: uuid */
+            institutionId?: null | string;
         };
         CreateLoanRequest: {
             /** Format: date */
@@ -2259,6 +3306,13 @@ export interface components {
             /** @default false */
             borrowedCard: boolean;
             borrowedCardName?: null | string;
+            /** Format: uuid */
+            category?: null | string;
+            /** Format: double */
+            lateMonthlyRate?: null | number | string;
+            rate?: null | string;
+            /** Format: date */
+            rateAsOf?: null | string;
         };
         CreateMovementRequest: {
             /** Format: date */
@@ -2278,6 +3332,8 @@ export interface components {
             /** Format: int32 */
             installments?: null | number | string;
             cardBucket?: null | components["schemas"]["CardBalanceBucketDto"];
+            /** Format: time */
+            time?: null | string;
         };
         CreateRecurrenceRequest: {
             name: string;
@@ -2302,6 +3358,13 @@ export interface components {
             destinationAccount: string;
             description?: null | string;
             idempotencyKey?: null | string;
+            /** Format: uuid */
+            category?: null | string;
+            rate?: null | string;
+            /** Format: date */
+            rateAsOf?: null | string;
+            destinationAmount?: null | components["schemas"]["MoneyDto"];
+            destinationRate?: null | string;
         };
         CreditCardDto: {
             /** Format: uuid */
@@ -2346,17 +3409,56 @@ export interface components {
             end: string;
         };
         DayOfWeek: number;
+        DebtCurrencyBalanceDto: {
+            currency: string;
+            ownDebt: components["schemas"]["MoneyDto"];
+            receivable: components["schemas"]["MoneyDto"];
+        };
         DebtPositionDto: {
             counterparty: components["schemas"]["LinkRefDto"];
             ownDebt: components["schemas"]["MoneyDto"];
             receivable: components["schemas"]["MoneyDto"];
             /** Format: date */
             asOf: string;
+            otherCurrencies?: null | components["schemas"]["DebtCurrencyBalanceDto"][];
         };
         DeleteAccountRequest: {
             confirmation: string;
         };
+        DeleteAuditByRangeRequest: {
+            /** Format: uuid */
+            organizationId: null | string;
+            from: null | string;
+            to: null | string;
+            /** Format: int32 */
+            expectedCount: null | number | string;
+        };
+        DestinoDeImportacionDto: {
+            coleccion: string;
+            ref: string;
+            /** Format: uuid */
+            id: string;
+            estado: string;
+        };
+        DetalleDelNodoDto: {
+            ref: string;
+            movimientos: components["schemas"]["MovimientoDelNodoDto"][];
+        };
         EconomicEffectDto: number;
+        EnlaceDelGrafoDto: {
+            desde: string;
+            hacia: string;
+            tipo: string;
+            monto: string;
+            moneda: null | string;
+            /** Format: int32 */
+            movimientos: number | string;
+        };
+        ErrorDeImportacionDto: {
+            ruta: string;
+            code: string;
+            mensaje: string;
+        };
         ExchangeRateDto: {
             from: string;
             to: string;
@@ -2372,6 +3474,10 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        GrafoDelPlanDto: {
+            nodos: components["schemas"]["NodoDelGrafoDto"][];
+            enlaces: components["schemas"]["EnlaceDelGrafoDto"][];
+        };
         InterestPolicyDto: {
             kind: components["schemas"]["InterestPolicyKindDto"];
             rate: components["schemas"]["PercentageDto"];
@@ -2383,6 +3489,19 @@ export interface components {
             effectiveFrom: string;
             policy: components["schemas"]["InterestPolicyDto"];
         };
+        InvestmentOperationDto: {
+            /** Format: uuid */
+            movement: string;
+            type: components["schemas"]["InvestmentOperationTypeDto"];
+            /** Format: date */
+            date: string;
+            amount: components["schemas"]["MoneyDto"];
+            quantity: null | string;
+            unitPrice: null | components["schemas"]["MoneyDto"];
+            /** Format: uuid */
+            reversedBy?: null | string;
+        };
+        InvestmentOperationTypeDto: number;
         InvestmentPositionDto: {
             /** Format: uuid */
             id: string;
@@ -2403,6 +3522,13 @@ export interface components {
             asOf: string;
             /** Format: date-time */
             createdAt: string;
+            /** Format: uuid */
+            institutionId?: null | string;
+        };
+        InvitableOrganizationRoleDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
         };
         InviteToOrganizationRequest: {
             email: string;
@@ -2416,6 +3542,28 @@ export interface components {
             /** Format: date */
             cutOff: string;
             currency: string;
+        };
+        LatePaymentPreviewDto: {
+            lateInterest: components["schemas"]["MoneyDto"];
+            registeredInterest: components["schemas"]["MoneyDto"];
+            principal: components["schemas"]["MoneyDto"];
+            remainingLateInterest: components["schemas"]["MoneyDto"];
+            total: components["schemas"]["MoneyDto"];
+            acceptedQuote: string;
+            newLateInterest: components["schemas"]["MoneyDto"];
+            overduePrincipal: components["schemas"]["MoneyDto"];
+            /** Format: double */
+            lateMonthlyRate: number | string;
+            warning?: null | string;
+            minimumBeforeCapital?: null | components["schemas"]["MoneyDto"];
+            eligibleCapitalExtra?: null | components["schemas"]["MoneyDto"];
+        };
+        LatePaymentPreviewRequest: {
+            /** Format: date */
+            date: string;
+            amount: components["schemas"]["MoneyDto"];
+            /** @default false */
+            registeredInterestIsOrdinary: boolean;
         };
         LinkRefDto: {
             /** Format: uuid */
@@ -2444,10 +3592,18 @@ export interface components {
             /** @default false */
             borrowedCard: boolean;
             borrowedCardName?: null | string;
+            capitalSchedule?: null | components["schemas"]["CapitalPrepaymentScheduleDto"];
+            /** Format: double */
+            lateMonthlyRate?: null | number | string;
+            /** Format: double */
+            lateMonthlyRateOverride?: null | number | string;
         };
         LoginRequest: {
             userName: string;
             password: string;
+            loginAttempt?: null | string;
+            /** @default false */
+            rememberDevice: boolean;
         };
         MarkNotificationReadRequest: {
             /** @default true */
@@ -2458,6 +3614,8 @@ export interface components {
             occurrence: string;
             amount?: null | components["schemas"]["MoneyDto"];
             idempotencyKey?: null | string;
+            /** Format: date */
+            occurredOn?: null | string;
         };
         MoneyDto: {
             amount: string;
@@ -2487,6 +3645,12 @@ export interface components {
             /** Format: int32 */
             installments?: null | number | string;
             cardBucket?: null | components["schemas"]["CardBalanceBucketDto"];
+            /** Format: time */
+            time?: null | string;
+            allocation?: null | components["schemas"]["CardPaymentPartDto"][];
+            /** Format: int32 */
+            paidInstallments?: null | number | string;
+            recurrenceEvidence?: null | components["schemas"]["RecurrenceEvidenceDto"];
         };
         MovementFilterDto: {
             range?: null | components["schemas"]["DateRangeDto"];
@@ -2526,6 +3690,7 @@ export interface components {
             obligation?: null | components["schemas"]["LinkRefDto"];
             recurrence?: null | components["schemas"]["LinkRefDto"];
             position?: null | components["schemas"]["LinkRefDto"];
+            positionInstitution?: null | components["schemas"]["LinkRefDto"];
         };
         MovementLinksDto: {
             /** Format: uuid */
@@ -2575,10 +3740,50 @@ export interface components {
             income: components["schemas"]["MoneyDto"];
             expense: components["schemas"]["MoneyDto"];
             net: components["schemas"]["MoneyDto"];
+            cashIn?: null | components["schemas"]["MoneyDto"];
+            cashOut?: null | components["schemas"]["MoneyDto"];
+            cashNet?: null | components["schemas"]["MoneyDto"];
         };
         MoveUserOrganizationRequest: {
             /** Format: uuid */
             organizationId: string;
+            /** Format: uuid */
+            roleId?: null | string;
+        };
+        MovimientoDelNodoDto: {
+            ref: string;
+            fecha: string;
+            clase: string;
+            descripcion: null | string;
+            monto: string;
+            moneda: string;
+            sentido: string;
+            estado: string;
+            contraparte: null | string;
+            /** Format: int32 */
+            cuotas: null | number | string;
+            /** Format: int32 */
+            cuotasPagadas: null | number | string;
+            /** Format: int32 */
+            cuotasPendientes: null | number | string;
+            interes: null | string;
+            saldoPendiente: null | string;
+        };
+        NodoDelGrafoDto: {
+            ref: string;
+            tipo: string;
+            etiqueta: string;
+            estado: string;
+            moneda: null | string;
+            entra: string;
+            sale: string;
+            /** Format: int32 */
+            movimientos: number | string;
+            /** Format: int32 */
+            relacionados: number | string;
+            saldoHoy: null | string;
+            saldoDespues: null | string;
+            conError: boolean;
         };
         NotificationDto: {
             /** Format: uuid */
@@ -2644,6 +3849,8 @@ export interface components {
             note: null | string;
             /** Format: date-time */
             createdAt: string;
+            lateInterestPaid?: null | components["schemas"]["MoneyDto"];
+            lateInterestAccrued?: null | components["schemas"]["MoneyDto"];
         };
         ObligationEntryTypeDto: number;
         ObligationOriginDto: number;
@@ -2665,6 +3872,16 @@ export interface components {
             legs: components["schemas"]["MovementDto"][];
         };
         OperationKindDto: number;
+        OrganizationDelegationChange: {
+            permissions: string[];
+        };
+        OrganizationDelegationTarget: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            name: string;
+            permissions: string[];
+        };
         OrganizationDto: {
             /** Format: uuid */
             id: string;
@@ -2674,6 +3891,12 @@ export interface components {
             isActive: boolean;
             /** Format: date-time */
             createdAt: string;
+        };
+        OrganizationLocalRole: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            permissions: string[];
         };
         OrganizationMemberDto: {
             /** Format: uuid */
@@ -2686,6 +3909,13 @@ export interface components {
             roles: string[];
             /** Format: date-time */
             createdAt: string;
+        };
+        OrganizationRolePermissions: {
+            permissions: string[];
+        };
+        OrganizationRolesView: {
+            roles: components["schemas"]["PageDtoOfOrganizationLocalRole"];
+            catalog: components["schemas"]["PermissionDescriptorDto"][];
         };
         PageDtoOfAdminAuditDto: {
             items: components["schemas"]["AdminAuditDto"][];
@@ -2759,6 +3989,18 @@ export interface components {
             totalPages?: number | string;
             hasNext?: boolean;
         };
+        PageDtoOfOrganizationLocalRole: {
+            items: components["schemas"]["OrganizationLocalRole"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            size: number | string;
+            /** Format: int32 */
+            total: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+            hasNext?: boolean;
+        };
         PageRequestDto: {
             /**
              * Format: int32
@@ -2775,6 +4017,8 @@ export interface components {
             principal: components["schemas"]["MoneyDto"];
             interest: components["schemas"]["MoneyDto"];
             excess: components["schemas"]["MoneyDto"];
+            lateInterest?: null | components["schemas"]["MoneyDto"];
+            ordinaryInterest?: null | components["schemas"]["MoneyDto"];
         };
         PaymentAllocationRuleDto: number;
         PendingInvitationDto: {
@@ -2808,6 +4052,62 @@ export interface components {
             description: string;
         };
         PermissionLevelDto: number;
+        PlanActionDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            planId: string;
+            key: string;
+            type: string;
+            /** Format: date */
+            month: string;
+            name: string;
+            /** Format: double */
+            amount: number | string;
+            currency: string;
+            /** Format: uuid */
+            targetId: null | string;
+            /** Format: uuid */
+            categoryId: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            confirmedAt: null | string;
+            /** Format: uuid */
+            movementId: null | string;
+            /** Format: date */
+            actualDate: null | string;
+            /** Format: double */
+            actualAmount: null | number | string;
+        };
+        PlanActionRequest: {
+            key: string;
+            type: string;
+            /** Format: date */
+            month: string;
+            name: string;
+            /** Format: double */
+            amount: number | string;
+            currency: string;
+            /** Format: uuid */
+            targetId?: null | string;
+            /** Format: uuid */
+            categoryId?: null | string;
+        };
+        PlanDeImportacionDto: {
+            hashDelArchivo: string;
+            /** Format: int32 */
+            versionDelEsquema: number | string;
+            puedeConfirmar: boolean;
+            /** Format: date-time */
+            aplicadoAntes: null | string;
+            totales: components["schemas"]["TotalesDelPlanDto"];
+            registros: components["schemas"]["RegistroDelPlanDto"][];
+            errores: components["schemas"]["ErrorDeImportacionDto"][];
+            truncado: boolean;
+            grafo: components["schemas"]["GrafoDelPlanDto"];
+            detalles: components["schemas"]["DetalleDelNodoDto"][];
+        };
         ProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -2822,6 +4122,11 @@ export interface components {
             occurrence: string;
             amount: components["schemas"]["MoneyDto"];
             kind: components["schemas"]["RecurrenceKindDto"];
+        };
+        PublishPlanRequest: {
+            /** Format: uuid */
+            planId: string;
+            actions: components["schemas"]["PlanActionRequest"][];
         };
         PurchaseAllocationDto: {
             shares: components["schemas"]["ResolvedShareDto"][];
@@ -2843,6 +4148,17 @@ export interface components {
             category: null | string;
             description: null | string;
         };
+        RecordCardStatementRequest: {
+            /** Format: date */
+            periodStart: string;
+            /** Format: date */
+            statementDate: string;
+            /** Format: date */
+            dueDate: string;
+            closingBalance: components["schemas"]["MoneyDto"];
+            billedAmount: components["schemas"]["MoneyDto"];
+            minimumPayment: components["schemas"]["MoneyDto"];
+        };
         RecurrenceDto: {
             /** Format: uuid */
             id: string;
@@ -2862,6 +4178,12 @@ export interface components {
             materializedOccurrences: string[];
             /** Format: date-time */
             createdAt: string;
+        };
+        RecurrenceEvidenceDto: {
+            /** Format: date */
+            scheduledOn: string;
+            /** Format: date */
+            occurredOn: null | string;
         };
         RecurrenceFrequencyDto: number;
         RecurrenceKindDto: number;
@@ -2884,6 +4206,18 @@ export interface components {
             dayOfMonth: null | number | string;
             dayOfWeek: null | components["schemas"]["DayOfWeek"];
         };
+        RegisterInvestmentOperationRequest: {
+            type: components["schemas"]["InvestmentOperationTypeDto"];
+            /** Format: date */
+            date: string;
+            amount: components["schemas"]["MoneyDto"];
+            /** Format: uuid */
+            account?: null | string;
+            quantity?: null | string;
+            unitPrice?: null | components["schemas"]["MoneyDto"];
+            description?: null | string;
+            idempotencyKey?: null | string;
+        };
         RegisterPaymentRequest: {
             /** Format: date */
             date: string;
@@ -2894,6 +4228,26 @@ export interface components {
             interest?: null | components["schemas"]["MoneyDto"];
             note?: null | string;
             idempotencyKey?: null | string;
+            capitalPrepayment?: null | components["schemas"]["CapitalPrepaymentSelectionDto"];
+            /** Format: uuid */
+            category?: null | string;
+            lateInterestQuote?: null | string;
+            /** @default false */
+            registeredInterestIsOrdinary: boolean;
+            rate?: null | string;
+            /** Format: date */
+            rateAsOf?: null | string;
+        };
+        RegistroDelPlanDto: {
+            coleccion: string;
+            ref: string;
+            ruta: string;
+            etiqueta: string;
+            estado: string;
+            /** Format: uuid */
+            idExistente: null | string;
+            permisoFaltante: null | string;
+            errores: components["schemas"]["ErrorDeImportacionDto"][];
         };
         ReportClientErrorRequest: {
             source: string;
@@ -2911,7 +4265,25 @@ export interface components {
             amount: components["schemas"]["MoneyDto"];
             roundingAdjustment: components["schemas"]["MoneyDto"];
         };
+        ResultadoDeImportacionDto: {
+            hashDelArchivo: string;
+            /** Format: date-time */
+            aplicadoAntes: null | string;
+            /** Format: int32 */
+            creados: number | string;
+            /** Format: int32 */
+            enlazados: number | string;
+            /** Format: int32 */
+            omitidos: number | string;
+            porColeccion: components["schemas"]["ConteoPorColeccionDto"][];
+            destinos?: null | components["schemas"]["DestinoDeImportacionDto"][];
+        };
         ReversalFilterDto: number;
+        ReverseInvestmentOperationRequest: {
+            /** Format: date */
+            date: string;
+            reason?: null | string;
+        };
         ReverseMovementRequest: {
             /** Format: date */
             date: string;
@@ -2931,6 +4303,8 @@ export interface components {
             /** @default false */
             isSuperAdmin: boolean;
             permissions?: null | string[];
+            sessionInstance?: null | string;
+            loginAttempt?: null | string;
         };
         SetAdminFeatureFlagRequest: {
             /** Format: uuid */
@@ -2981,6 +4355,11 @@ export interface components {
             lines: components["schemas"]["SettlementLineDto"][];
             /** Format: date-time */
             issuedAt: string;
+            /** Format: date-time */
+            cancelledAt?: null | string;
+            /** Format: uuid */
+            cancelledBy?: null | string;
+            cancellationReason?: null | string;
         };
         SettlementLineDto: {
             /** Format: uuid */
@@ -3022,12 +4401,26 @@ export interface components {
             allocation: components["schemas"]["PurchaseAllocationDto"];
             /** Format: date-time */
             createdAt: string;
+            /** Format: uuid */
+            reversedBy?: null | string;
         };
         /** @default 1 */
         SortDirectionDto: number;
         SwitchOrganizationRequest: {
             /** Format: uuid */
             organizationId: string;
+        };
+        TotalesDelPlanDto: {
+            /** Format: int32 */
+            nuevos: number | string;
+            /** Format: int32 */
+            enlazan: number | string;
+            /** Format: int32 */
+            duplicados: number | string;
+            /** Format: int32 */
+            errores: number | string;
+            /** Format: int32 */
+            sinPermiso: number | string;
         };
         UpdateAccountRequest: {
             name: string;
@@ -3088,6 +4481,19 @@ export interface components {
             risk: components["schemas"]["RiskLevelDto"];
             symbol: null | string;
             isActive: boolean;
+            /** Format: uuid */
+            institutionId?: null | string;
+        };
+        UpdateObligationTermsRequest: {
+            product: components["schemas"]["LoanProductDto"];
+            /** Format: double */
+            monthlyRate: null | number | string;
+            /** Format: int32 */
+            termMonths: null | number | string;
+            /** Format: double */
+            lateMonthlyRate?: null | number | string;
+            /** @default false */
+            useOrdinaryLateRate: boolean;
         };
         UpdateUserPreferenceRequest: {
             language: string;
@@ -3126,6 +4532,8 @@ export interface components {
             value: components["schemas"]["MoneyDto"];
             source: components["schemas"]["ValuationSourceDto"];
             reference: null | string;
+            /** @default false */
+            voided: boolean;
         };
         ValuationSourceDto: number;
     };
@@ -3247,6 +4655,8 @@ export interface operations {
         parameters: {
             query?: {
                 returnUrl?: string;
+                loginAttempt?: string;
+                rememberDevice?: boolean;
             };
             header?: never;
             path?: never;
@@ -3272,8 +4682,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description No Content */
-            204: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3296,7 +4706,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AnonymousTypeOfbooleanAndboolean"];
+                    "application/json": components["schemas"]["AnonymousTypeOfbooleanAndbooleanAndboolean"];
                 };
             };
         };
@@ -3476,6 +4886,26 @@ export interface operations {
     };
     ExportMyData: {
         parameters: {
+            query?: {
+                formato?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetImportSchema: {
+        parameters: {
             query?: never;
             header?: never;
             path?: never;
@@ -3489,6 +4919,82 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    PreviewImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanDeImportacionDto"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ConfirmImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDeImportacionDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };
@@ -3779,6 +5285,57 @@ export interface operations {
             };
         };
     };
+    SyncMovement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMovementRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovementDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ReclassifyMovement: {
         parameters: {
             query?: never;
@@ -3992,7 +5549,7 @@ export interface operations {
             };
         };
     };
-    AsentarCompraCompartida: {
+    PreviewBalanceTransfer: {
         parameters: {
             query?: never;
             header?: never;
@@ -4001,17 +5558,17 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AsentarCompraCompartidaRequest"];
+                "application/json": components["schemas"]["CreateBalanceTransferRequest"];
             };
         };
         responses: {
-            /** @description Created */
-            201: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SharedPurchaseDto"];
+                    "application/json": components["schemas"]["BalanceTransferPreviewDto"];
                 };
             };
             /** @description Bad Request */
@@ -4023,8 +5580,59 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description Not Found */
-            404: {
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateBalanceTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBalanceTransferRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4207,6 +5815,81 @@ export interface operations {
             };
         };
     };
+    ListCardStatementTraces: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardStatementTraceDto"][];
+                };
+            };
+        };
+    };
+    RecordCardStatementTrace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordCardStatementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardStatementTraceDto"];
+                };
+            };
+        };
+    };
+    ApplyPaymentToCardStatement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                statementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyPaymentToCardStatementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardStatementTraceDto"];
+                };
+            };
+        };
+    };
     GetCategories: {
         parameters: {
             query?: never;
@@ -4341,6 +6024,15 @@ export interface operations {
             };
             /** @description Bad Request */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4577,6 +6269,129 @@ export interface operations {
             };
         };
     };
+    PreviewObligationPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LatePaymentPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LatePaymentPreviewDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    PreviewCapitalPrepayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CapitalPrepaymentPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapitalPrepaymentPreviewDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UpdateObligationTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateObligationTermsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetInvestments: {
         parameters: {
             query?: {
@@ -4630,6 +6445,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     UpdateInvestment: {
@@ -4654,6 +6478,260 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvestmentPositionDto"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetInvestmentOperations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestmentOperationDto"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RegisterInvestmentOperation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterInvestmentOperationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestmentOperationDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetInvestmentValuations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValuationDto"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AddInvestmentValuation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddValuationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValuationDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ReverseInvestmentOperation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                movement: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReverseInvestmentOperationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestmentOperationDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    VoidInvestmentValuation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                valuation: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValuationDto"];
                 };
             };
             /** @description Not Found */
@@ -4844,6 +6922,26 @@ export interface operations {
             };
         };
     };
+    GetInactiveRecurrences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurrenceDto"][];
+                };
+            };
+        };
+    };
     GetProjectedOccurrences: {
         parameters: {
             query: {
@@ -4889,6 +6987,46 @@ export interface operations {
         responses: {
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ReactivateRecurrence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurrenceDto"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4986,11 +7124,54 @@ export interface operations {
             };
         };
     };
+    AsentarCompraCompartida: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AsentarCompraCompartidaRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedPurchaseDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetSettlements: {
         parameters: {
             query?: {
                 limit?: number | string;
                 after?: string;
+                counterparty?: string;
             };
             header?: never;
             path?: never;
@@ -5042,6 +7223,59 @@ export interface operations {
             };
             /** @description Bad Request */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CancelSettlement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelSettlementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettlementDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6450,6 +8684,278 @@ export interface operations {
             };
         };
     };
+    GetDebtPlanExecution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanActionDto"][];
+                };
+            };
+        };
+    };
+    PublishDebtPlanExecution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanActionDto"][];
+                };
+            };
+        };
+    };
+    ConfirmDebtPlanAction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPlanActionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetPurchasePlanExecution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanActionDto"][];
+                };
+            };
+        };
+    };
+    PublishPurchasePlanExecution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanActionDto"][];
+                };
+            };
+        };
+    };
+    ConfirmPurchasePlanAction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPlanActionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetVacationPlanExecution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanActionDto"][];
+                };
+            };
+        };
+    };
+    PublishVacationPlanExecution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanActionDto"][];
+                };
+            };
+        };
+    };
+    ConfirmVacationPlanAction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPlanActionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetInvestmentPlanExecution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanActionDto"][];
+                };
+            };
+        };
+    };
+    PublishInvestmentPlanExecution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanActionDto"][];
+                };
+            };
+        };
+    };
+    ConfirmInvestmentPlanAction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPlanActionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     GetOrganizationMembers: {
         parameters: {
             query?: never;
@@ -6607,12 +9113,256 @@ export interface operations {
             };
         };
     };
+    OrganizationAdminRoles: {
+        parameters: {
+            query?: {
+                page?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationRolesView"];
+                };
+            };
+        };
+    };
+    OrganizationAdminRolePermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrganizationRolePermissions"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SuperAdminAuditDeletionPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditDeletionPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditDeletionPreviewDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SuperAdminDeleteAuditByRange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAuditByRangeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditDeletionResultDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SuperAdminResolveError: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveClientErrorRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientErrorDto"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SuperAdminDeleteError: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     SuperAdminUsers: {
         parameters: {
             query?: {
                 search?: string;
                 page?: number | string;
                 size?: number | string;
+                organizationId?: string;
+                role?: string;
+                isActive?: boolean;
             };
             header?: never;
             path?: never;
@@ -7067,6 +9817,49 @@ export interface operations {
             };
         };
     };
+    SuperAdminResetOrganizationFlag: {
+        parameters: {
+            query: {
+                expectedEnabled: boolean;
+            };
+            header?: never;
+            path: {
+                id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrganizationFlagDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     SuperAdminMoveUserOrganization: {
         parameters: {
             query?: never;
@@ -7342,6 +10135,7 @@ export interface operations {
                 to?: string;
                 traceId?: string;
                 entityId?: string;
+                exactTrace?: boolean;
                 page?: number | string;
                 size?: number | string;
             };
@@ -7370,6 +10164,7 @@ export interface operations {
                 traceId?: string;
                 page?: number | string;
                 size?: number | string;
+                grouped?: boolean;
             };
             header?: never;
             path?: never;
@@ -7384,41 +10179,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageDtoOfClientErrorDto"];
-                };
-            };
-        };
-    };
-    SuperAdminResolveError: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResolveClientErrorRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ClientErrorDto"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -7472,6 +10232,588 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SuperAdminOrganizationDelegations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationDelegationTarget"][];
+                };
+            };
+        };
+    };
+    SuperAdminSetOrganizationDelegation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                kind: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrganizationDelegationChange"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationConsoleUsers: {
+        parameters: {
+            query?: {
+                search?: string;
+                role?: string;
+                isActive?: boolean;
+                page?: number | string;
+                size?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageDtoOfAdminUserDto"];
+                };
+            };
+        };
+    };
+    OrganizationConsoleRename: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAdminOrganizationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationConsoleMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationConsoleRoles: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                size?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageDtoOfAdminRoleDto"];
+                };
+            };
+        };
+    };
+    OrganizationConsoleCreateRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAdminRoleRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRoleDto"];
+                };
+            };
+        };
+    };
+    OrganizationConsoleUpdateRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAdminRoleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationConsoleDeleteRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationConsoleRoleActive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetRoleActiveRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationConsoleAssignRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignUserRolesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationConsolePermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionDescriptorDto"][];
+                };
+            };
+        };
+    };
+    OrganizationConsoleCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapabilityDescriptorDto"][];
+                };
+            };
+        };
+    };
+    OrganizationConsoleErrors: {
+        parameters: {
+            query?: {
+                status?: string;
+                source?: string;
+                traceId?: string;
+                page?: number | string;
+                size?: number | string;
+                grouped?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageDtoOfClientErrorDto"];
+                };
+            };
+        };
+    };
+    OrganizationConsoleResolveError: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveClientErrorRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationConsoleErrorScreenshot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationConsoleFlags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFeatureFlagDto"][];
+                };
+            };
+        };
+    };
+    OrganizationConsoleSetFlag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetAdminFeatureFlagRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationConsoleOrganizationFlags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrganizationFlagDto"][];
+                };
+            };
+        };
+    };
+    OrganizationConsoleSetOrganizationFlag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetOrganizationFlagRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrganizationFlagDto"];
+                };
+            };
+        };
+    };
+    OrganizationConsoleResetOrganizationFlag: {
+        parameters: {
+            query: {
+                expectedEnabled: boolean;
+            };
+            header?: never;
+            path: {
+                id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrganizationFlagDto"];
+                };
+            };
+        };
+    };
+    OrganizationConsoleAudit: {
+        parameters: {
+            query?: {
+                userId?: string;
+                actorUserId?: string;
+                action?: string;
+                entityType?: string;
+                from?: string;
+                to?: string;
+                traceId?: string;
+                entityId?: string;
+                exactTrace?: boolean;
+                page?: number | string;
+                size?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageDtoOfAdminAuditDto"];
+                };
+            };
+        };
+    };
+    OrganizationConsoleInvitableRoles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitableOrganizationRoleDto"][];
+                };
+            };
+        };
+    };
+    OrganizationConsoleInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteToOrganizationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationMemberDto"];
+                };
+            };
+        };
+    };
+    OrganizationConsoleOrganization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageDtoOfAdminOrganizationDto"];
                 };
             };
         };

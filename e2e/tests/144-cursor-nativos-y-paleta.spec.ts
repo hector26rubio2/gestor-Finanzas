@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../support/fixtures';
 import { apiUrl, webUrl } from '../support/entorno';
@@ -61,29 +60,25 @@ async function comprobarPunteroYEscritura(page: Page, campo: Locator, texto: str
 
 test('Tableta: el textarea nativo de Carga no deja cursor de edición en su borde', async ({ browser }) => {
   const db = process.env.E2E_DB_NAME ?? '';
-  expect(db).toMatch(/^finanzas_e2e_cursor_nativo_\d+$/);
+  test.skip(
+    !/^finanzas_e2e_[a-z0-9_]+$/.test(db) ||
+      !process.env.E2E_DB_CONTAINER ||
+      process.env.E2E_DB_CONTAINER === 'finanzas-postgres' ||
+      !process.env.E2E_DB_PORT ||
+      process.env.E2E_DB_PORT === '5433' ||
+      new URL(apiUrl).port === '5198',
+    'Requiere API y PostgreSQL descartables explícitos',
+  );
   for (const url of [apiUrl, webUrl]) expect(new URL(url).hostname).toBe('localhost');
   const api = await iniciarApiComo('superadmin');
   const session = await api.exigir('GET', '/api/v1/session');
   const org: string = session.organization.id;
   expect(org).toMatch(/^[0-9a-f-]{36}$/i);
-  execFileSync('docker', [
-    'exec',
-    'finanzas-postgres',
-    'psql',
-    '-U',
-    'finanzas',
-    '-d',
-    db,
-    '-At',
-    '-v',
-    'ON_ERROR_STOP=1',
-    '-c',
-    'insert into finanzas.feature_flag_overrides ("Id","Key","IsEnabled","OrganizationId","UpdatedAt") ' +
-      "values(gen_random_uuid(),'import',true,'" +
-      org +
-      "',now()) on conflict do nothing",
-  ]);
+  await api.exigir('PUT', '/api/v1/superadmin/feature-flags/import', {
+    organizationId: org,
+    userId: null,
+    isEnabled: true,
+  });
   const { page, cerrar } = await paginaComo(browser, 'superadmin');
   let escrituras = 0;
   await page.route(/\/api\/v1\/me\/import(?:\/preview)?(?:\?|$)/, (ruta) => {
@@ -98,8 +93,15 @@ test('Tableta: el textarea nativo de Carga no deja cursor de edición en su bord
     await page.setViewportSize({ width: 768, height: 1024 });
     await ir(page, 'import');
     await page.getByRole('button', { name: 'Pegar datos', exact: true }).click();
-    const campo = page.locator('textarea[aria-label="Datos para pegar"]:not([hlmTextarea])');
-    await comprobarPunteroYEscritura(page, campo, 'Texto ficticio para probar');
+    const campo = page.locator('textarea[aria-label="Datos para pegar"]');
+    await expect(campo).toBeVisible();
+    const contorno = campo.locator('xpath=ancestor::*[@data-slot="contorno-editable" or @data-slot="input-group"] [1]');
+    await comprobarPunteroYEscritura(
+      page,
+      campo,
+      'Texto ficticio para probar',
+      (await contorno.count()) ? contorno : campo,
+    );
     expect(escrituras).toBe(0);
   } finally {
     await cerrar();

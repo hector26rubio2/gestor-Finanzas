@@ -85,40 +85,53 @@ test.describe('El «+» de alta en línea se entiende', () => {
     await ir(page, 'movements');
   });
 
-  test('ALT-01 el «+» de categoría pasa a «X» al abrir y vuelve a «+» al cancelar', async ({ page }) => {
-    await atajo(page, 'n', 'g');
-    const formulario = dialogo(page);
-    const boton = formulario.locator('[data-tour=form-categoria-nueva] button');
+  test('ALT-01 el «+» de categoría abre el alta flotante, «X» la cierra y devuelve el foco al «+»', async ({
+    page,
+  }) => {
+    await page.getByRole('button', { name: 'Nuevo movimiento', exact: true }).first().click();
+    await dialogo(page).getByRole('tab', { name: 'Gasto', exact: true }).click();
+    const boton = page.locator('button[data-slot=abrir-alta-categoria-movimiento]:visible');
     await expect(boton).toHaveAccessibleName('Nueva categoría');
     await expect(boton).toHaveAttribute('aria-expanded', 'false');
     await expect(boton.locator('fin-icon[name=plus]')).toHaveCount(1);
+    const modales = await page.locator('[aria-modal=true]:visible').count();
 
     await boton.click();
-    await expect(boton).toHaveAccessibleName('Cancelar');
+    const alta = page.locator('[data-slot=alta-categoria-movimiento]');
+    await expect(alta).toBeVisible();
     await expect(boton).toHaveAttribute('aria-expanded', 'true');
-    await expect(boton.locator('fin-icon[name=close]')).toHaveCount(1);
-    await expect(formulario.locator('input[name=nuevaCategoria]')).toBeVisible();
+    const cerrar = alta.locator('[data-slot=cerrar-alta-categoria-movimiento]');
+    await expect(cerrar).toHaveAccessibleName(/Cerrar/);
+    await expect(cerrar.locator('fin-icon[name=close]')).toHaveCount(1);
+    await expect(alta.locator('input[name=nuevaCategoria]')).toBeVisible();
+    await expect(page.locator('[aria-modal=true]:visible')).toHaveCount(modales);
 
-    await boton.click();
+    await cerrar.click();
+    await expect(alta).toHaveCount(0);
     await expect(boton).toHaveAccessibleName('Nueva categoría');
     await expect(boton).toHaveAttribute('aria-expanded', 'false');
     await expect(boton.locator('fin-icon[name=plus]')).toHaveCount(1);
-    await expect(formulario.locator('input[name=nuevaCategoria]')).toHaveCount(0);
+    await expect(boton).toBeFocused();
   });
 
   test('ALT-02 Escape dentro del alta la cancela sin cerrar el formulario ni borrar lo escrito', async ({ page }) => {
     await atajo(page, 'n', 'g');
     const formulario = dialogo(page);
     await formulario.locator('input[name=description]').fill('E2E se conserva');
-    await formulario.locator('[data-tour=form-categoria-nueva] button').click();
-    const alta = formulario.locator('input[name=nuevaCategoria]');
+    const boton = page.locator('button[data-slot=abrir-alta-categoria-movimiento]:visible');
+    await boton.click();
+    const alta = page.locator('[data-slot=alta-categoria-movimiento] input[name=nuevaCategoria]');
+    const idPopup = await boton.getAttribute('aria-controls');
+    expect(idPopup).toBeTruthy();
     await alta.fill('Borrador');
     await alta.press('Escape');
 
     await expect(alta).toHaveCount(0);
     await expect(formulario).toBeVisible();
     await expect(formulario.locator('input[name=description]')).toHaveValue('E2E se conserva');
-    await expect(formulario.locator('[data-tour=form-categoria-nueva] button')).toBeFocused();
+    await expect(boton).toBeFocused();
+    // El portal elimina primero su contenido; esperar su descarte real libera el Escape del diálogo padre.
+    await expect(page.locator(`[id="${idPopup}"]`)).toHaveCount(0);
 
     await formulario.locator('input[name=description]').press('Escape');
     await expect(formulario).toBeHidden();
@@ -190,16 +203,34 @@ test.describe('Crear al vuelo desde el formulario de movimiento', () => {
     const descripcion = `E2E compra tarjeta nueva ${corrida}`;
     await atajo(page, 'n', 'g');
     const formulario = dialogo(page);
+    await formulario.locator('input[name=description]').fill(descripcion);
     const nuevo = await abrirNuevo(page, formulario, 'Nueva cuenta');
     await elegir(nuevo, 'Tipo de cuenta', /Crédito/);
     await nuevo.locator('input[name="cuenta.name"]').fill(nombre);
     await nuevo.locator('input[name="cuenta.lastFour"]').fill('9876');
-    const entidad = nuevo.getByRole('combobox', { name: /Entidad emisora/ });
-    await entidad.fill(emisor);
+    const tarjetaEnEdicion = page.locator('form:has(input[name="cuenta.name"]):visible');
+    const condiciones = { limit: '5000000', cutDay: '20', dueDay: '5', monthlyRate: '2.11' };
+    for (const [campo, valor] of Object.entries(condiciones)) {
+      await tarjetaEnEdicion.locator(`input[name="cuenta.${campo}"]`).fill(valor);
+    }
+    const limiteAntes = await tarjetaEnEdicion.locator('input[name="cuenta.limit"]').inputValue();
+    const entidad = tarjetaEnEdicion.getByRole('combobox', { name: /Entidad emisora/ });
+    const alta = page.locator('[data-slot=alta-entidad-flotante]');
+    await tarjetaEnEdicion.getByRole('button', { name: 'Nueva entidad' }).click();
+    await expect(alta).toBeVisible();
     const marca = vigilancia.marca();
-    await page.getByRole('option', { name: `Crear «${emisor}»` }).click();
-    await expect.poll(() => vigilancia.exitosasDesde(marca, /POST .*people/).length).toBeGreaterThan(0);
+    await alta.getByRole('textbox', { name: 'Entidad emisora' }).fill(emisor);
+    await alta.getByRole('button', { name: 'Guardar' }).click();
+    await expect.poll(() => vigilancia.exitosasDesde(marca, /POST .*people/).length).toBe(1);
+    await expect(alta).toBeHidden();
     await expect(entidad).toHaveValue(emisor);
+    await expect(tarjetaEnEdicion.locator('input[name="cuenta.name"]')).toHaveValue(nombre);
+    await expect(tarjetaEnEdicion.locator('input[name="cuenta.lastFour"]')).toHaveValue('9876');
+    await expect(tarjetaEnEdicion.locator('input[name="cuenta.limit"]')).toHaveValue(limiteAntes);
+    for (const [campo, valor] of Object.entries(condiciones).filter(([campo]) => campo !== 'limit')) {
+      await expect(tarjetaEnEdicion.locator(`input[name="cuenta.${campo}"]`)).toHaveValue(valor);
+    }
+    expect(vigilancia.exitosasDesde(marca, /POST .*cards/)).toHaveLength(0);
     await guardarNuevo(page, nuevo, /POST .*cards/, vigilancia);
 
     const creadoEmisor = (await personas(page)).find((p) => p.displayName === emisor);
@@ -209,6 +240,7 @@ test.describe('Crear al vuelo desde el formulario de movimiento', () => {
     expect(creada).toMatchObject({ currency: 'COP', lastFour: '9876' });
     expect(creada?.issuerEntity?.id, 'la tarjeta quedó con ese emisor').toBe(creadoEmisor!.id);
     await expect(selector(formulario, 'Cuenta o tarjeta')).toContainText(nombre);
+    await expect(formulario.locator('input[name=description]')).toHaveValue(descripcion);
 
     await guardarMovimiento(page, vigilancia, {
       monto: 21_000,
@@ -248,6 +280,10 @@ test.describe('Crear al vuelo desde el formulario de movimiento', () => {
     await expect(nuevo.locator('input[name="cuenta.limit"]')).toBeVisible();
     await nuevo.locator('input[name="cuenta.name"]').fill(nombre);
     await nuevo.locator('input[name="cuenta.lastFour"]').fill('2468');
+    await nuevo.locator('input[name="cuenta.limit"]').fill('5000000');
+    await nuevo.locator('input[name="cuenta.cutDay"]').fill('20');
+    await nuevo.locator('input[name="cuenta.dueDay"]').fill('5');
+    await nuevo.locator('input[name="cuenta.monthlyRate"]').fill('2.11');
     await guardarNuevo(page, nuevo, /POST .*cards/, vigilancia);
 
     const creada = (await tarjetas(page)).find((t) => t.name === nombre);
@@ -310,13 +346,16 @@ test.describe('Crear al vuelo desde el formulario de movimiento', () => {
     const nuevo = await abrirNuevo(page, formulario, 'Nueva cuenta');
     await nuevo.locator('input[name="cuenta.name"]').fill(nombre);
     const marca = vigilancia.marca();
-    await nuevo.getByRole('button', { name: 'Cancelar' }).click();
+    await nuevo
+      .locator('footer:has(button[type=submit])')
+      .getByRole('button', { name: 'Cancelar', exact: true })
+      .click();
     await expect(page.locator('input[name="cuenta.name"]')).toHaveCount(0);
 
     await expect(formulario.locator('input[name=amount]')).toHaveValue('45.678');
     await expect(formulario.locator('input[name=description]')).toHaveValue(descripcion);
-    await expect(selector(formulario, 'Categoría')).toContainText(nombres.mercado);
-    await expect(selector(formulario, 'Cuenta o tarjeta')).toBeFocused();
+    await expect(formulario.getByRole('button', { name: `Categoría ${nombres.mercado}`, exact: true })).toBeVisible();
+    await expect(formulario.getByRole('button', { name: 'Nueva cuenta', exact: true })).toBeFocused();
     expect(vigilancia.escriturasDesde(marca)).toEqual([]);
     expect((await cuentas(page)).some((c) => c.name === nombre)).toBe(false);
   });
@@ -337,7 +376,10 @@ test.describe('Crear al vuelo desde el formulario de movimiento', () => {
     await expect(nuevo).toContainText('deben ser cuatro números');
     expect(vigilancia.escriturasDesde(marca)).toEqual([]);
 
-    await nuevo.getByRole('button', { name: 'Cancelar' }).click();
+    await nuevo
+      .locator('footer:has(button[type=submit])')
+      .getByRole('button', { name: 'Cancelar', exact: true })
+      .click();
     await expect(formulario.locator('input[name=amount]')).toHaveValue('777');
     await expect(formulario.locator('input[name=description]')).toHaveValue(descripcion);
   });
@@ -392,20 +434,24 @@ async function sesionSinPermisoDeTarjetas(): Promise<() => Promise<void>> {
 test.describe('Crear al vuelo en tableta 1024x768 táctil', () => {
   test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true });
 
-  test('AVU-09 la hoja de cuenta se abre encima de la de movimiento y al cerrarla reaparece intacta', async ({
+  test('AVU-09 el alta flotante se abre sobre la hoja de movimiento y la conserva intacta', async ({
     page,
     vigilancia,
   }) => {
     const nombre = `E2E Tableta al vuelo ${corrida}`;
     const descripcion = `E2E tableta cuenta nueva ${corrida}`;
     await ir(page, 'movements');
-    await atajo(page, 'n', 'g');
+    await page.getByRole('button', { name: 'Nuevo movimiento', exact: true }).first().click();
     const formulario = dialogo(page);
-    await expect(formulario).toHaveAttribute('data-superficie', 'dialogo');
+    await formulario.getByRole('tab', { name: 'Gasto', exact: true }).click();
+    await expect(formulario).toHaveAttribute('data-superficie', 'hoja');
     await formulario.locator('input[name=description]').fill(descripcion);
 
     const nuevo = await abrirNuevo(page, formulario, 'Nueva cuenta');
-    await expect(nuevo).toHaveAttribute('data-superficie', 'hoja');
+    await expect(nuevo.locator('[data-slot=cuenta-al-vuelo-flotante]')).toBeVisible();
+    await expect(
+      page.locator('[data-superficie=hoja]').filter({ has: page.locator('input[name=description]') }),
+    ).toBeVisible();
     await elegir(nuevo, 'Tipo de cuenta', /Ahorros/);
     await nuevo.locator('input[name="cuenta.name"]').fill(nombre);
     await nuevo.locator('input[name="cuenta.lastFour"]').fill('1357');
@@ -413,7 +459,7 @@ test.describe('Crear al vuelo en tableta 1024x768 táctil', () => {
 
     const creada = (await cuentas(page)).find((c) => c.name === nombre);
     expect(creada, 'la cuenta existe en la API').toBeTruthy();
-    await expect(formulario).toHaveAttribute('data-superficie', 'dialogo');
+    await expect(formulario).toHaveAttribute('data-superficie', 'hoja');
     await expect(selector(formulario, 'Cuenta o tarjeta')).toContainText(nombre);
     await expect(formulario.locator('input[name=description]')).toHaveValue(descripcion);
 
@@ -445,8 +491,10 @@ test.describe('Crear al vuelo sin permiso de tarjetas', () => {
     vigilancia,
   }) => {
     await ir(page, 'movements');
-    await atajo(page, 'n', 'a');
+    await page.getByRole('button', { name: 'Nuevo movimiento', exact: true }).first().click();
     const avance = dialogo(page);
+    await avance.getByRole('tab', { name: 'Gasto', exact: true }).click();
+    await elegir(avance, 'Tipo:', 'Avance de tarjeta');
     await expect(selector(avance, 'Tarjeta del avance')).toBeVisible();
     await expect(avance.getByRole('button', { name: 'Nueva tarjeta' })).toHaveCount(0);
     await page.keyboard.press('Escape');

@@ -1,4 +1,5 @@
 import type { Router } from '@angular/router';
+import type { Movement } from '@core/modelo/view-model';
 import type { AppStore } from '@core/state/store';
 import type { TipoDeEntidad } from '@core/state/entidad-seleccionada';
 import type { EntidadDeGuia, FormularioDeGuia } from './catalogo-de-guias';
@@ -26,11 +27,19 @@ function resolverFormulario(
   return formulario;
 }
 
-function resolverEntidad(store: AppStore, entidad: EntidadDeGuia): { tipo: TipoDeEntidad; id: string } | null {
+function resolverEntidad(
+  store: AppStore,
+  entidad: EntidadDeGuia,
+  puedeCompartir: (movimiento: Movement) => boolean,
+): { tipo: TipoDeEntidad; id: string } | null {
   const datos = store.data();
+  const movimientos = store.movimientosConocidos();
   const candidato: { tipo: TipoDeEntidad; id: string | undefined } =
     entidad === 'movimiento'
-      ? { tipo: 'movement', id: datos.movements[0]?.id }
+      ? {
+          tipo: 'movement',
+          id: (movimientos.find(puedeCompartir) ?? movimientos.find((m) => !m.anulado) ?? movimientos[0])?.id,
+        }
       : entidad === 'tarjeta'
         ? { tipo: 'card', id: datos.accounts.find((cuenta) => cuenta.type === 'credit')?.id }
         : entidad === 'cuenta'
@@ -44,13 +53,20 @@ function resolverEntidad(store: AppStore, entidad: EntidadDeGuia): { tipo: TipoD
   return candidato.id ? { tipo: candidato.tipo, id: candidato.id } : null;
 }
 
-export function crearEntornoReal(router: Router, store: AppStore, seccionActual: () => string): EntornoDelMotor {
+export function crearEntornoReal(
+  router: Router,
+  store: AppStore,
+  seccionActual: () => string,
+  puedeCompartir: (movimiento: Movement) => boolean,
+  cargarInversiones: () => Promise<boolean>,
+): EntornoDelMotor {
   return {
     seccionActual,
     navegar: async (ruta, params) => {
       await router.navigate(['/' + ruta], params ? { queryParams: params } : {});
     },
     abrirFormulario: async (accion) => {
+      if (accion.con === 'inversion' && !(await cargarInversiones())) return false;
       const formulario = resolverFormulario(store, accion.form, accion.con);
       if (!formulario) return false;
       if (store.form()) {
@@ -61,6 +77,7 @@ export function crearEntornoReal(router: Router, store: AppStore, seccionActual:
       return true;
     },
     inspeccionar: async (entidad) => {
+      if (entidad === 'inversion' && !(await cargarInversiones())) return false;
       if (entidad === 'persona' && store.inspector()?.type === 'person') return true;
       if (entidad === 'persona' && document.querySelector('[data-slot="directorio-personas-ultra"]')) {
         const selector = '[data-persona-con-prestamo]';
@@ -71,7 +88,7 @@ export function crearEntornoReal(router: Router, store: AppStore, seccionActual:
           return true;
         }
       }
-      const objetivo = resolverEntidad(store, entidad);
+      const objetivo = resolverEntidad(store, entidad, puedeCompartir);
       if (!objetivo) return false;
       store.inspect(objetivo.tipo, objetivo.id);
       return true;

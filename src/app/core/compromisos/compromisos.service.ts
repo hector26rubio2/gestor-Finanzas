@@ -84,6 +84,14 @@ export class CompromisosService {
     this.obligaciones.solicitar(destruccion);
   }
 
+  ocurrenciaPendiente(compromiso: Compromiso) {
+    if (compromiso.tipo !== 'recurrente' || !['vencido', 'pendiente'].includes(compromiso.estado)) return undefined;
+    if (!this.todos().some((actual) => actual.id === compromiso.id && actual.estado !== 'pagado')) return undefined;
+    return this.proyeccion
+      .valor()
+      ?.find((item) => item.recurrence.id === compromiso.origenId && item.occurrence === compromiso.fecha);
+  }
+
   recargar(): void {
     this.proyeccion.recargar();
     this.recurrentes.recargar();

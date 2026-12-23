@@ -67,6 +67,7 @@ export function esquemaDeCuenta(t: Traductor): SchemaFn<DatosDeCuenta> {
       min(dia, 1, mensaje('form.account.error.dayRange'));
       max(dia, 31, mensaje('form.account.error.dayRange'));
     }
+    required(campo.monthlyRate, mensaje('form.account.error.monthlyRateRequired'));
     min(campo.monthlyRate, 0, mensaje('form.movement.error.rateInvalid'));
     max(campo.monthlyRate, 100, mensaje('form.movement.error.rateInvalid'));
     min(campo.monthlyFee, 0, mensaje('form.account.error.monthlyFee'));

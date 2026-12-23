@@ -19,7 +19,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
             {{ inversion.name }}
           </h2>
           <span class="whitespace-normal [overflow-wrap:anywhere] text-sm text-muted-foreground">{{
-            inversion.type
+            fachada.instrumento(inversion.type)
           }}</span>
         </div>
         @if (conCierre()) {

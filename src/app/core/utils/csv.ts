@@ -1,3 +1,8 @@
+/** CSV text originated in descriptions or names must never be a spreadsheet formula. */
+export function textoSeguroParaCsv(valor: string): string {
+  return /^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(valor) ? "'" + valor : valor;
+}
+
 export function escapeCsv(value: unknown, separator = ';'): string {
   if (value === null || value === undefined) return '';
   const text = String(value);

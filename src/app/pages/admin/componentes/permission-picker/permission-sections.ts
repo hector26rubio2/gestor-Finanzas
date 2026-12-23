@@ -55,12 +55,11 @@ export const RESOURCE_FEATURE: Readonly<Record<string, string>> = {
               type="button"
               size="icon-sm"
               variant="outline"
-              role="checkbox"
               data-slot="acceso-modulo"
               class="size-7 shrink-0"
               [class.bg-primary]="enabled(group)"
               [class.text-primary-foreground]="enabled(group)"
-              [attr.aria-checked]="enabled(group)"
+              [attr.data-has-access]="enabled(group)"
               [attr.aria-label]="
                 i18n.t(
                   enabled(group) ? 'admin.permissions.section.removeAccess' : 'admin.permissions.section.chooseAccess',
@@ -70,9 +69,7 @@ export const RESOURCE_FEATURE: Readonly<Record<string, string>> = {
               [disabled]="disabled() || funcionDeshabilitada(group)"
               (click)="alternarAcceso(group, cabeceraModulo)"
             >
-              @if (enabled(group)) {
-                <fin-icon name="check" aria-hidden="true" />
-              }
+              <fin-icon [name]="enabled(group) ? 'close' : 'plus'" aria-hidden="true" />
             </button>
             @if (superpuestos()) {
               <hlm-popover class="min-w-0 flex-1" align="start">

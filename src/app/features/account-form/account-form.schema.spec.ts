@@ -73,6 +73,13 @@ describe('esquema de la cuenta', () => {
     expect(completa.formulario().valid()).toBe(true);
   });
 
+  it('la tasa mensual exige una decision explicita; cero es valido', () => {
+    expect(crear({ type: 'credit', monthlyRate: null }).formulario.monthlyRate().errors()[0].message).toBe(
+      'form.account.error.monthlyRateRequired',
+    );
+    expect(crear({ type: 'credit', monthlyRate: 0 }).formulario.monthlyRate().valid()).toBe(true);
+  });
+
   it('la tasa mensual de una tarjeta va de 0 a 100 y la cuota de manejo no es negativa', () => {
     const { formulario } = crear({ type: 'credit', monthlyRate: 101, monthlyFee: -1 });
 

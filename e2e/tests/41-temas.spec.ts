@@ -2,7 +2,13 @@ import { expect, test, type Page } from '@playwright/test';
 import { prepararContexto } from '../support/contexto';
 import { apiUrl, credencialesCierre, credencialesDeRol, type Credenciales } from '../support/entorno';
 
-test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 1440, height: 900 } });
+// El contexto bloquea SW únicamente para que el 500 sintético llegue al cliente.
+// La consulta offline sigue ejercitada y las pruebas PWA usan el SW real.
+test.use({
+  storageState: { cookies: [], origins: [] },
+  viewport: { width: 1440, height: 900 },
+  serviceWorkers: 'block',
+});
 
 async function entrar(page: Page, cuenta: Credenciales) {
   await page.goto('/login');
@@ -74,25 +80,44 @@ test('tema propio: persistencia, fallo de red y aislamiento entre cuentas', asyn
       if (document.body.innerText.includes('Tema “Solo borrador” guardado')) registro.content = 'sí';
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   });
+  // Offline es consulta sin sesión: el editor no existe y no inicia escrituras.
+  // No se promete sincronizar ni conservar el borrador de tema desconectado.
+  let intentos = 0;
+  const contar = (r: import('@playwright/test').Request) => {
+    if (r.url() === url && r.method() === 'PUT') intentos++;
+  };
+  page.on('request', contar);
   await context.setOffline(true);
   try {
-    // Tras iniciar sesión el primer guardado puede necesitar obtener el token CSRF.
-    const fallo = page.waitForEvent(
-      'requestfailed',
-      (r) => (r.url() === url && r.method() === 'PUT') || r.url() === apiUrl + '/api/v1/auth/csrf',
-    );
-    await guardar.click();
-    await fallo;
-    await expect
-      .soft(page.getByText('No fue posible guardar las preferencias.').first())
-      .toBeVisible({ timeout: 3000 });
-    expect.soft(await page.locator('#confirmacion-indebida').getAttribute('content')).toBeNull();
-    expect.soft(await raiz()).toBe(verde);
-    await expect.soft(guardar).toBeEnabled({ timeout: 2000 });
-    await expect(nombre).toHaveValue('Solo borrador');
+    await expect(page.getByTestId('aviso-sin-conexion')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Consulta sin conexión' })).toBeVisible();
+    await expect(page.locator('fin-theme-studio')).toHaveCount(0);
+    await expect(guardar).toHaveCount(0);
+    expect(intentos).toBe(0);
+    expect(await page.locator('#confirmacion-indebida').getAttribute('content')).toBeNull();
   } finally {
     await context.setOffline(false);
+    page.off('request', contar);
   }
+  await expect(page.getByTestId('aviso-sin-conexion')).toHaveCount(0);
+  if (new URL(page.url()).pathname === '/login') await entrar(page, cuenta);
+  else await page.goto('/settings?section=studio');
+  await comprobar();
+  const confirmadoReconectar = await context.request.get(url);
+  expect(confirmadoReconectar.ok()).toBeTruthy();
+  expect(JSON.parse((await confirmadoReconectar.json()).customThemeJson)).toMatchObject({ name: tema, primary: verde });
+  await nombre.fill('Solo borrador');
+  await color.fill('#8448ac');
+  await expect(guardar).toBeEnabled();
+  await page.evaluate(() => {
+    if (document.querySelector('#confirmacion-indebida')) return;
+    const registro = document.createElement('meta');
+    registro.id = 'confirmacion-indebida';
+    document.head.append(registro);
+    new MutationObserver(() => {
+      if (document.body.innerText.includes('Tema "Solo borrador" guardado')) registro.content = 'sí';
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
   const apiError = async (route: import('@playwright/test').Route) => {
     if (route.request().method() !== 'PUT') return route.continue();
     await route.fulfill({

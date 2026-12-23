@@ -49,7 +49,7 @@
     </ng-template>
     <ng-template finCell="permissions" let-row>
       <div
-        class="flex min-w-0 flex-wrap gap-1.5 min-[1280px]:max-[2559px]:[&>[hlmBadge]]:max-w-full min-[1280px]:max-[2559px]:[&>[hlmBadge]]:whitespace-normal"
+        class="flex min-w-0 flex-wrap gap-1.5 min-[1280px]:max-[2559px]:[&>[hlmBadge]]:max-w-full min-[1280px]:max-[2559px]:[&>[hlmBadge]]:h-auto min-[1280px]:max-[2559px]:[&>[hlmBadge]]:whitespace-normal"
       >
         @for (recurso of f.resourcesOf(row.raw).slice(0, 2); track recurso) {
         <span hlmBadge variant="secondary">{{ f.labels.resource(recurso) }}</span>
@@ -59,7 +59,8 @@
         >
         }
         <span hlmBadge variant="outline"
-          >{{ f.i18n.t('admin.roles.actionsCount', { count: row.raw.permissions.length }) }}</span
+          >{{ f.i18n.t(row.raw.permissions.length === 1 ? 'admin.roles.actionCount' : 'admin.roles.actionsCount', {
+          count: row.raw.permissions.length }) }}</span
         >
       </div>
     </ng-template>

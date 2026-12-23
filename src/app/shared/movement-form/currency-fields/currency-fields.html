@@ -1,19 +1,30 @@
 <fin-field
-  data-tour="form-moneda-original"
-  campo="originalAmount"
-  [label]="i18n.t('form.movement.field.originalAmount')"
->
-  <input hlmInput finMonto name="originalAmount" min="0" step="0.01" [(ngModel)]="model['originalAmount']" />
-</fin-field>
-<fin-field
-  data-tour="form-tasa-cambio"
-  campo="exchangeRate"
-  [label]="i18n.t(esTrm() ? 'form.movement.fx.trm' : 'form.movement.fx.rate', { base: monedaBase() })"
+  [attr.data-tour]="destino() ? 'form-moneda-destino' : 'form-moneda-original'"
+  [campo]="destino() ? 'destinationAmount' : 'originalAmount'"
+  [label]="i18n.t(destino() ? 'form.movement.fx.destination' : 'form.movement.field.originalAmount', { original: monedaOriginal() })"
 >
   <input
     hlmInput
     finMonto
-    name="exchangeRate"
+    [name]="destino() ? 'destinationAmount' : 'originalAmount'"
+    [attr.name]="destino() ? 'destinationAmount' : 'originalAmount'"
+    min="0"
+    step="0.01"
+    [ngModel]="model['originalAmount']"
+    (ngModelChange)="actualizarImporte($event)"
+  />
+</fin-field>
+@if (!esBase()) {
+<fin-field
+  [attr.data-tour]="destino() ? 'form-tasa-destino' : 'form-tasa-cambio'"
+  [campo]="destino() ? 'destinationRate' : 'exchangeRate'"
+  [label]="i18n.t(esTrm() ? 'form.movement.fx.trm' : 'form.movement.fx.rate', { base: monedaBase(), original: monedaOriginal() })"
+>
+  <input
+    hlmInput
+    finMonto
+    [name]="destino() ? 'destinationRate' : 'exchangeRate'"
+    [attr.name]="destino() ? 'destinationRate' : 'exchangeRate'"
     min="0"
     [ngModel]="model['exchangeRate']"
     (ngModelChange)="actualizarTasa($event)"
@@ -31,3 +42,5 @@
   [exacta]="model['exchangeRateExact']"
   (corregida)="usarCorreccion($event)"
 />
+
+}

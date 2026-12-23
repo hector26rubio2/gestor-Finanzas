@@ -7,12 +7,18 @@ import { atajo, dialogo, guardarDialogo, ir } from '../support/ui';
 const corrida = identificadorDeCorrida;
 
 async function filaDeCategoria(page: Page, nombre: string): Promise<Locator> {
-  await page
-    .getByRole('combobox', { name: /^Filas por página/ })
-    .first()
-    .click();
+  const gastos = page.getByRole('region', { name: 'Gastos', exact: true });
+  await gastos.getByRole('combobox', { name: /^Filas por página/ }).click();
   await page.getByRole('option', { name: '24', exact: true }).click();
-  return page.locator('tbody tr').filter({ has: page.getByText(nombre, { exact: true }) });
+  const fila = gastos.locator('tbody tr').filter({ has: page.getByText(nombre, { exact: true }) });
+  const siguiente = gastos.getByRole('button', { name: 'Página siguiente', exact: true });
+  while (!(await fila.count()) && (await siguiente.isEnabled())) {
+    const primero = await gastos.locator('tbody tr').first().innerText();
+    await siguiente.click();
+    await expect(gastos.locator('tbody tr').first()).not.toHaveText(primero);
+  }
+  await expect(fila).toBeVisible();
+  return fila;
 }
 
 test.describe.configure({ mode: 'serial' });

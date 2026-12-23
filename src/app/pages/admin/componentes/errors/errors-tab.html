@@ -10,6 +10,17 @@
       <h2 class="text-base font-semibold">{{ f.i18n.t('admin.errors.title') }}</h2>
       <p class="text-sm text-muted-foreground max-[599.98px]:line-clamp-2">{{ f.i18n.t('admin.errors.subtitle') }}</p>
     </div>
+    <button
+      hlmBtn
+      variant="outline"
+      type="button"
+      class="min-h-11"
+      [attr.aria-pressed]="f.grouped()"
+      [disabled]="f.cargando()"
+      (click)="f.alternarAgrupacion()"
+    >
+      {{ f.i18n.t(f.grouped() ? 'admin.errors.grouped' : 'admin.errors.separated') }}
+    </button>
     <fin-select
       data-tour="admin-errores-estado"
       class="w-52 max-[599.98px]:hidden"

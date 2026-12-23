@@ -1,10 +1,23 @@
-import { Component, ElementRef, computed, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UiSelectComponent } from '@ui/select';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { TiraDePestanasDirective } from '@ui/tira-de-pestanas';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
+import { SkeletonComponent } from '@ui/skeleton';
 import { I18nService } from '@core/i18n';
 import { ChartComponent, ChartThemeService, type ChartOption } from '@ui/chart';
 import { PlanningFachada, type Metrica } from '../planning.fachada';
@@ -48,6 +61,7 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
     HlmButton,
     HlmTabsImports,
     TiraDePestanasDirective,
+    SkeletonComponent,
     ChartComponent,
     ExploradorDelPlanComponent,
     RepartoDelPlanComponent,
@@ -58,9 +72,16 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
   host: { class: 'block min-w-0 min-h-0 h-full', 'data-slot': 'centro-de-planificacion' },
   template: `
     @if (soloGrafica()) {
-      <section class="min-w-0 rounded-xl border border-border bg-card p-3" data-slot="proyeccion-compacta">
+      <section
+        class="min-w-0 rounded-xl border border-border bg-card p-3"
+        data-slot="proyeccion-compacta"
+        [attr.aria-busy]="fuente.cargando()"
+      >
         @if (fuente.cargando()) {
-          <p class="text-sm text-muted-foreground" role="status">{{ t('loading') }}</p>
+          <div class="grid gap-2" role="status">
+            <p class="text-sm text-muted-foreground">{{ t('loading') }}</p>
+            <fin-skeleton tipo="grafica" />
+          </div>
         } @else {
           <ng-container [ngTemplateOutlet]="proyeccionPrincipal" />
         }
@@ -70,6 +91,7 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
         <div
           class="min-h-0 min-w-0 rounded-xl border border-border bg-card px-4 py-3"
           data-slot="lienzo-proyeccion"
+          [attr.aria-busy]="fuente.cargando()"
           [class.overflow-y-auto]="!vistaAcotada()"
           [class.overflow-hidden]="vistaAcotada()"
           [class.flex]="vistaAcotada()"
@@ -85,8 +107,9 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
             }}</span>
           </header>
           @if (fuente.cargando()) {
-            <div class="grid min-h-64 place-items-center rounded-xl border border-border" role="status">
-              {{ t('loading') }}
+            <div class="grid min-h-64 content-start gap-3 rounded-xl border border-border p-4" role="status">
+              <p class="text-sm text-muted-foreground">{{ t('loading') }}</p>
+              <fin-skeleton tipo="grafica" />
             </div>
           } @else {
             <dl
@@ -98,7 +121,7 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
                 <dt class="text-xs font-medium text-muted-foreground">{{ t('cashNow') }}</dt>
                 <dd
                   class="min-w-0 break-words font-semibold leading-tight tabular-nums"
-                  [class]="compacto() ? 'text-sm' : 'text-lg'"
+                  [class]="barraTableta() ? 'text-xs whitespace-nowrap' : compacto() ? 'text-sm' : 'text-lg'"
                 >
                   {{ f.money(fuente.disponible()) }}
                 </dd>
@@ -110,7 +133,7 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
                 </dt>
                 <dd
                   class="min-w-0 break-words font-semibold leading-tight tabular-nums"
-                  [class]="compacto() ? 'text-sm' : 'text-lg'"
+                  [class]="barraTableta() ? 'text-xs whitespace-nowrap' : compacto() ? 'text-sm' : 'text-lg'"
                   [class.text-destructive]="(ajustado()?.saldoPropuesto ?? 0) < 0"
                 >
                   {{ f.money(ajustado()?.saldoPropuesto ?? 0) }}
@@ -123,7 +146,7 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
                 </dt>
                 <dd
                   class="min-w-0 break-words font-semibold leading-tight tabular-nums"
-                  [class]="compacto() ? 'text-sm' : 'text-lg'"
+                  [class]="barraTableta() ? 'text-xs whitespace-nowrap' : compacto() ? 'text-sm' : 'text-lg'"
                   [class.text-destructive]="(seleccionado()?.flujoPropuesto ?? 0) < 0"
                 >
                   {{ numeroObjetivo(seleccionado()?.flujoPropuesto) }}
@@ -147,7 +170,7 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
                 [soloScrollInterno]="barraTableta()"
                 [class]="
                   barraTableta()
-                    ? 'h-11! min-h-11 shrink-0 flex-nowrap items-center gap-1 overflow-x-auto overflow-y-hidden no-scrollbar [&_button]:min-h-9 [&_button]:shrink-0 [&_button]:px-2! [&_button]:text-xs'
+                    ? 'h-11! min-h-11 min-w-0 max-w-full shrink-0 flex-nowrap items-center justify-start! gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar [&_button]:min-h-9 [&_button]:min-w-max [&_button]:pointer-coarse:min-w-11 [&_button]:flex-none! [&_button]:px-2! [&_button]:text-xs'
                     : compacto()
                       ? 'h-auto! flex-wrap gap-y-1'
                       : ''
@@ -483,6 +506,8 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
         <aside
           class="min-h-0 min-w-0 overflow-y-auto rounded-xl border border-border bg-card px-3 py-3"
           data-slot="decision-del-mes"
+          [class.invisible]="fuente.cargando()"
+          [class.px-2]="barraTableta() && f.orientacion() === 'horizontal' && perfil() === 'inversion'"
         >
           <div class="mb-2 flex flex-wrap items-center gap-x-4 gap-y-2">
             <h2 class="text-sm font-bold">{{ t('breakdown', { month: mesCorto(mesElegidoParaObjetivo()) }) }}</h2>
@@ -615,9 +640,24 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
       <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
         <h3 class="text-sm font-semibold">{{ tituloObjetivo() }}</h3>
         @if (filasObjetivo().length) {
-          <button hlmBtn type="button" variant="outline" size="sm" (click)="acercarAlMes(graficaPrincipal())">
-            {{ o('zoomMonth') }}
-          </button>
+          <div class="flex min-w-0 flex-wrap items-center gap-2">
+            @if (!soloGrafica()) {
+              <button
+                hlmBtn
+                type="button"
+                variant="outline"
+                size="sm"
+                [class.min-h-11]="barraTableta()"
+                data-slot="datos-de-la-proyeccion"
+                (click)="abrirDatosDeProyeccion()"
+              >
+                {{ t('openMonthlyData') }}
+              </button>
+            }
+            <button hlmBtn type="button" variant="outline" size="sm" (click)="acercarAlMes(graficaPrincipal())">
+              {{ o('zoomMonth') }}
+            </button>
+          </div>
         }
       </div>
       <p class="mb-2 text-xs text-muted-foreground">{{ explicacionObjetivo() }}</p>
@@ -758,6 +798,7 @@ export class CentroDePlanificacionComponent {
   protected readonly fuente = this.f.liquidez;
   protected readonly i18n = inject(I18nService);
   private readonly tema = inject(ChartThemeService);
+  private readonly injector = inject(Injector);
   protected readonly meses = this.fuente.mesesProyectados;
   readonly soloGrafica = input(false);
   readonly compacto = input(false);
@@ -855,6 +896,11 @@ export class CentroDePlanificacionComponent {
   abrirSeguimiento(): void {
     this.cambiarVista('seguimiento');
   }
+  protected abrirDatosDeProyeccion(): void {
+    this.cambiarVista('detalle');
+    afterNextRender(() => this.scrollDeTabla()?.nativeElement.focus(), { injector: this.injector });
+  }
+
   protected cambiarVista(vista: string): void {
     this.rangoVisible.set(null);
     this.vista.set(vista);

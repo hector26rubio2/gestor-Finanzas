@@ -7,9 +7,19 @@ import { IconComponent } from '@ui/icon';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 import { FlagsFachada } from '@pages/admin/componentes/flags/flags.fachada';
 
+import { HeredarBanderaComponent } from '@pages/admin/componentes/flags/heredar-bandera';
+
 @Component({
   selector: 'app-admin-flags-tabla',
-  imports: [HlmButton, HlmBadge, HlmSwitch, HlmTableImports, IconComponent, ZonaDeCargaComponent],
+  imports: [
+    HeredarBanderaComponent,
+    HlmButton,
+    HlmBadge,
+    HlmSwitch,
+    HlmTableImports,
+    IconComponent,
+    ZonaDeCargaComponent,
+  ],
   host: { class: 'contents' },
   templateUrl: './flags-tabla.html',
 })

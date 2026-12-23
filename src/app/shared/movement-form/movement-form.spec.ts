@@ -100,7 +100,49 @@ describe('formulario de movimiento: el modelo se escribe con un contrato', () =>
     await componente.submit();
 
     expect(componente.error()).toBe(componente.i18n.t('form.movement.error.amountPositive'));
+    expect(componente.errores.de('amount')).toBe(componente.error());
+    expect(componente.errorResumen()).toBe(componente.i18n.t('form.movement.error.reviewFields'));
+    expect(componente.anunciarErrorResumen()).toBe(false);
     expect(ejecutar).not.toHaveBeenCalled();
+  });
+
+  it('una billetera USD fija moneda original y reporta el monto original inválido una sola vez', async () => {
+    const componente = prepararFormulario();
+    const store = TestBed.inject(AppStore);
+    store.data.update((datos) => ({
+      ...datos,
+      accounts: [{ id: 'usd', name: 'Billetera USD', type: 'wallet', currency: 'USD', openingBalance: 100 }],
+    }));
+    Object.assign(componente.model, {
+      accountId: 'usd',
+      originalCurrency: 'COP',
+      originalAmount: 0,
+      exchangeRate: 4100,
+      amount: 0,
+      date: store.hoy(),
+    });
+    expect(componente.monedaDeOperacion()).toBe('USD');
+    await componente.submit();
+    expect(componente.error()).toBe(componente.i18n.t('form.movement.error.originalAmountPositive'));
+    expect(componente.errores.de('originalAmount')).toBe(componente.error());
+    expect(componente.errorResumen()).toBe(componente.i18n.t('form.movement.error.reviewFields'));
+    expect(componente.anunciarErrorResumen()).toBe(false);
+  });
+
+  it('Escape cierra el formulario solo cuando no hay selector abierto', () => {
+    const componente = prepararFormulario();
+    const store = TestBed.inject(AppStore);
+    const formulario = document.createElement('form');
+    const boton = document.createElement('button');
+    boton.setAttribute('aria-haspopup', 'dialog');
+    boton.setAttribute('aria-expanded', 'true');
+    formulario.appendChild(boton);
+    formulario.addEventListener('keydown', (evento) => componente.cerrarConEscape(evento as KeyboardEvent));
+    formulario.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(store.form()).not.toBeNull();
+    boton.setAttribute('aria-expanded', 'false');
+    formulario.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(store.form()).toBeNull();
   });
 
   it('el selector de fecha no deja elegir despues de hoy', async () => {
@@ -272,11 +314,15 @@ describe('formulario de movimiento: errores por campo de la API', () => {
 
   it('marca cada campo que la API rechazó en vez de un solo error global', async () => {
     const componente = conRespuestaInvalida({ 'amount.amount': ['Debe ser mayor a 0'], Description: ['Obligatoria'] });
+    componente.model.amount = 12345;
+    componente.model.description = 'Borrador sintético';
 
     await componente.submit();
 
     expect(componente.errores.de('amount')).toBe('Debe ser mayor a 0');
     expect(componente.errores.de('description')).toBe('Obligatoria');
+    expect(componente.model.amount).toBe(12345);
+    expect(componente.model.description).toBe('Borrador sintético');
     expect(componente.error()).not.toBe('');
   });
 
@@ -290,6 +336,11 @@ describe('formulario de movimiento: errores por campo de la API', () => {
 
     expect(componente.errores.de('amount')).toBe('');
     expect(componente.errores.de('description')).toBe('Mal');
+    expect(componente.error()).not.toBe('');
+    entrada.setAttribute('name', 'description');
+    componente.alEditar({ target: entrada } as unknown as Event);
+    expect(componente.errores.de('description')).toBe('');
+    expect(componente.error()).toBe('');
   });
 });
 

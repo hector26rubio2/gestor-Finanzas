@@ -208,7 +208,7 @@ export class DashboardFachada {
   readonly range = this.periodo.range;
   readonly historiaEtiqueta = this.periodo.historiaEtiqueta;
   readonly verTodosParams = computed(() => {
-    const periodo = periodoDeLaEscala(this.scale(), this.range().start);
+    const periodo = periodoDeLaEscala(this.scale(), this.range());
     const cuenta = this.datos.accountId();
     const categoria = this.datos.globalCategory();
     return { periodo, ...(cuenta === 'all' ? {} : { cuenta }), ...(categoria === 'all' ? {} : { categoria }) };

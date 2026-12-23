@@ -58,7 +58,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
                   <span class="grid min-w-0">
                     <strong class="whitespace-normal [overflow-wrap:anywhere] text-base">{{ inversion.name }}</strong>
                     <small class="whitespace-normal [overflow-wrap:anywhere] text-sm text-muted-foreground">{{
-                      inversion.type
+                      fachada.instrumento(inversion.type)
                     }}</small>
                   </span>
                 </span>

@@ -91,6 +91,9 @@ export interface ApiAdminOrganizationFlag {
   source: 'organization' | 'global' | 'default';
   organizationValue: boolean | null;
   globalEnabled: boolean;
+  updatedAt?: string | null;
+  canInherit?: boolean;
+  inheritedEnabled?: boolean;
 }
 
 export interface ApiPermissionDescriptor {

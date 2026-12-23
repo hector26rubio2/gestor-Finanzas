@@ -98,8 +98,11 @@ describe('intencionDelFormulario', () => {
 
   it('gasto en dolares lleva el monto original y la tasa', () => {
     expect(
-      intencionDelFormulario(modelo({ originalAmount: 10, exchangeRate: 4000 }), contexto({ moneda: 'USD' })),
-    ).toMatchObject({ tipo: 'gasto', enDolares: { monto: 10, tasa: 4000 } });
+      intencionDelFormulario(
+        modelo({ amount: 0, originalAmount: 10, exchangeRate: 4000 }),
+        contexto({ moneda: 'USD' }),
+      ),
+    ).toMatchObject({ tipo: 'gasto', monto: 40000, enDolares: { monto: 10, tasa: 4000 } });
   });
 
   it('gasto con persona conocida es una compra para tercero', () => {
@@ -162,6 +165,23 @@ describe('intencionDelFormulario', () => {
       ),
     ).toMatchObject({ tipo: 'prestamo', sentido: 'recibido', producto: 'mortgage' });
   });
+
+  it.each(['transfer', 'advance'] as const)(
+    '%s usa importe original (no su equivalente en COP) y tasa exacta',
+    (operationType) => {
+      const intencion = intencionDelFormulario(
+        modelo({
+          operationType,
+          originalAmount: 100.25,
+          amount: 411025,
+          exchangeRate: 4100,
+          exchangeRateExact: '4100.000000000001',
+        }),
+        contexto({ moneda: 'USD', monedaBase: 'COP' }),
+      );
+      expect(intencion).toMatchObject({ monto: 100.25, tasa: 4100, tasaExacta: '4100.000000000001' });
+    },
+  );
 
   it('tarjeta prestada', () => {
     expect(
@@ -250,5 +270,39 @@ describe('intencionDelFormulario', () => {
       tipo: 'correccion',
       reemplazo: { enDolares: { tasa: 4100 } },
     });
+  });
+});
+
+it('convierte cada pata sin confundir los importes de origen y destino', () => {
+  expect(
+    intencionDelFormulario(
+      modelo({
+        operationType: 'transfer',
+        originalAmount: 100,
+        exchangeRate: 4200,
+        conversionDestino: { originalAmount: 105, exchangeRate: 4000 },
+      }),
+      contexto({ moneda: 'EUR', monedaDestino: 'USD' }),
+    ),
+  ).toMatchObject({
+    tipo: 'transferencia',
+    monto: 100,
+    tasa: 4200,
+    monedaDestino: 'USD',
+    montoDestino: 105,
+    tasaDestino: 4000,
+  });
+});
+it('una tarjeta prestada USD conserva principal y tasa nativos', () => {
+  expect(
+    intencionDelFormulario(
+      modelo({ operationType: 'borrowedCard', originalAmount: 100, exchangeRate: 4000 }),
+      contexto({ moneda: 'USD' }),
+    ),
+  ).toMatchObject({
+    tipo: 'tarjetaPrestada',
+    monto: 100,
+    moneda: 'USD',
+    tasa: 4000,
   });
 });

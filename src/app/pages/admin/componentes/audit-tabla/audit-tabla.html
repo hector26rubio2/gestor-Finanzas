@@ -41,7 +41,7 @@
         variant="outline"
         size="xs"
         type="button"
-        class="h-auto min-h-6 max-w-full whitespace-normal text-start font-mono [overflow-wrap:anywhere]"
+        class="h-auto min-h-6 pointer-coarse:min-h-11 max-w-full whitespace-normal text-start font-mono [overflow-wrap:anywhere]"
         [hlmTooltip]="f.i18n.t('admin.audit.trace.filterBy')"
         [attr.aria-label]="f.i18n.t('admin.audit.trace.filterBy') + ': ' + row.raw.traceId.slice(0, 12)"
         [attr.aria-description]="row.raw.traceId"

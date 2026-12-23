@@ -43,6 +43,7 @@ export class MovementVisibilityBuilder {
     private readonly isEditing: boolean,
     private readonly operationType: string = 'normal',
     private readonly purchaseCurrency?: string,
+    private readonly monedaBase: string = 'COP',
   ) {}
 
   private get isNormal(): boolean {
@@ -93,6 +94,22 @@ export class MovementVisibilityBuilder {
   }
 
   withCurrency(): this {
+    if (this.operationType === 'transfer' || this.operationType === 'advance') {
+      const moneda = this.purchaseCurrency ?? this.account?.currency;
+      return this.set({
+        showCurrency: !!this.account && !!moneda && moneda !== this.monedaBase,
+        showPurchaseCurrency: this.operationType === 'advance' && !!this.account?.dualCurrency,
+      });
+    }
+    if (['loan', 'credit', 'borrowedCard'].includes(this.operationType)) {
+      return this.set({
+        showCurrency: !!this.purchaseCurrency && this.purchaseCurrency !== this.monedaBase,
+        showPurchaseCurrency:
+          this.operationType === 'borrowedCard' ||
+          !!this.account?.dualCurrency ||
+          this.account?.currency === this.monedaBase,
+      });
+    }
     const compra = this.isNormal && this.kind === 'expense';
     const bimoneda = this.isCreditAccount && this.account?.dualCurrency === true;
     const enDolares = bimoneda ? this.purchaseCurrency === 'USD' : this.account?.currency === 'USD';

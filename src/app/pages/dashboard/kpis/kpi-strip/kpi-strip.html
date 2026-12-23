@@ -25,7 +25,7 @@
     cdkDropList
     cdkDropListOrientation="mixed"
     [attr.data-compactar-ultrawide]="compactarUltrawide() || null"
-    class="grid grid-cols-12 auto-rows-[10px] gap-x-5 [grid-auto-flow:row_dense] max-[599.98px]:grid-cols-2 max-[599.98px]:auto-rows-auto max-[599.98px]:gap-2 [&>fin-flow-item]:max-[599.98px]:!col-span-1 [&>fin-flow-item]:max-[599.98px]:!h-auto [&>fin-flow-item]:max-[599.98px]:min-h-28 [&>fin-flow-item]:max-[599.98px]:w-auto [&>fin-flow-item]:max-[599.98px]:pb-0"
+    class="grid grid-cols-12 auto-rows-[10px] gap-x-5 [grid-auto-flow:row_dense] max-[599.98px]:grid-cols-[repeat(auto-fit,minmax(min(100%,10.5rem),1fr))] max-[599.98px]:auto-rows-auto max-[599.98px]:gap-2 [&>fin-flow-item]:max-[599.98px]:!col-span-1 [&>fin-flow-item]:max-[599.98px]:!h-auto [&>fin-flow-item]:max-[599.98px]:min-h-28 [&>fin-flow-item]:max-[599.98px]:w-auto [&>fin-flow-item]:max-[599.98px]:pb-0"
     (cdkDropListDropped)="dropped($event)"
   >
     @for (item of flow(); track item.id) { @if (entry(item.id); as entry) {
@@ -34,6 +34,7 @@
       [attr.data-dimension-predeterminada]="!tieneAnchoPersonalizado(item) || null"
       [espacioVertical]="10"
       [editable]="resizable()"
+      [barraMovil]="true"
       [minCols]="minCols"
       (resized)="resize.emit({ id: item.id, change: $event })"
       (moved)="move.emit({ id: item.id, direction: $event })"
@@ -89,7 +90,7 @@
 
 <ng-template #tarjeta let-entry>
   <fin-kpi
-    class="h-full"
+    class="h-full max-[599.98px]:h-auto max-[599.98px]:px-3 max-[599.98px]:[&_[data-slot=kpi-label]]:line-clamp-none max-[599.98px]:[&_[data-slot=kpi-label]]:wrap-anywhere"
     [label]="entry.card.label"
     [alineadoInicio]="true"
     [labelCompacta]="compactarUltrawide() ? etiquetaCompacta(entry.customId) : ''"

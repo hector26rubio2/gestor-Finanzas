@@ -34,6 +34,21 @@ async function esperarControl(page: Page): Promise<void> {
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
+  if (process.env.E2E_PWA_SERVIDOR_AISLADO === '1') {
+    if (
+      !process.env.E2E_SIN_SERVIDOR_WEB ||
+      !/^finanzas_e2e_[a-z0-9_]+$/.test(process.env.E2E_DB_NAME ?? '') ||
+      new URL(apiUrl).hostname !== 'localhost' ||
+      new URL(apiUrl).port === '5198' ||
+      puerto === 4310
+    )
+      throw new Error('PWA externo solo en carril descartable y puerto explícito distinto del habitual');
+    await esperarServidor();
+    const manifest = await fetch(`${origen}/ngsw.json`);
+    expect(manifest.ok).toBe(true);
+    expect(await manifest.json()).toHaveProperty('configVersion');
+    return;
+  }
   test.skip(!existsSync(join(raizWeb, 'dist', 'browser', 'ngsw.json')), 'Falta pnpm build (dist/browser/ngsw.json).');
   servidor = spawn(process.execPath, [join(raizWeb, 'scripts', 'servir-dist.mjs')], {
     env: { ...process.env, PWA_PUERTO: String(puerto), API_BASE_URL: apiUrl },

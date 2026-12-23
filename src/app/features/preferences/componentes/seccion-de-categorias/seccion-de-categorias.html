@@ -110,7 +110,7 @@
           data-testid="desactivar-categoria"
           (triggered)="fachada.porDesactivar.set(category)"
         >
-          <fin-icon name="trash" /> {{ fachada.i18n.t('preferences.categories.deactivate') }}
+          <fin-icon name="pause" /> {{ fachada.i18n.t('preferences.categories.deactivate') }}
         </button>
       </div>
     </ng-template>
@@ -169,7 +169,7 @@
     [attr.aria-label]="fachada.i18n.t('preferences.categories.deactivateAria', { name: category.name })"
     (click)="fachada.porDesactivar.set(category)"
   >
-    <fin-icon name="trash" />
+    <fin-icon name="pause" />
   </button>
   }
 </ng-template>

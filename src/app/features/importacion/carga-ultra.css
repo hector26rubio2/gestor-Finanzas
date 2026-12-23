@@ -16,6 +16,10 @@
   align-items: stretch;
 }
 
+:host([data-distribucion-amplia]:not([data-dispositivo='tableta'])) .layout:has(#carga-registro-manual) {
+  grid-template-columns: minmax(21rem, 1fr) minmax(15rem, 0.76fr) minmax(0, 1.54fr);
+}
+
 :host([data-distribucion-amplia]) .preparacion-carga {
   grid-area: preparar;
   overflow: auto;

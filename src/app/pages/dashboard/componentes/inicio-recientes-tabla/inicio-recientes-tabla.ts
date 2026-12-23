@@ -22,6 +22,7 @@ import { DashboardFachada } from '../../dashboard.fachada';
         [class.p-5]="!compacta()"
         [class.p-4]="compacta()"
         data-slot="recientes-tarjeta"
+        data-retorno-recientes
       >
         <header class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="flex items-center gap-2 text-base font-bold">

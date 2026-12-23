@@ -20,6 +20,9 @@ export class PeopleStore {
   private readonly obligaciones = this.compromisos.obligaciones;
 
   readonly estado = this.posiciones.estado;
+  readonly errorDeSaldos = computed(
+    () => this.posiciones.estado() === 'error' || this.obligaciones.estado() === 'error',
+  );
   readonly refrescando = computed(() => this.posiciones.refrescando() || this.obligaciones.refrescando());
   readonly cargando = computed(
     () =>

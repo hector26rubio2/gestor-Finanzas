@@ -8,7 +8,12 @@ export function puedeReversar(
   tipoDeCuenta: Account['type'] | undefined,
   permite: (permiso: string) => boolean,
 ): boolean {
-  if (!permite(P.movimientos.deshabilitar)) return false;
+  if (
+    movimiento.anulado ||
+    (movimiento.loanRole === 'charge' && movimiento.compraCompartidaId) ||
+    !permite(P.movimientos.deshabilitar)
+  )
+    return false;
   const familia = familiaDeMovimiento(movimiento, tipoDeCuenta);
   return !familia || permite(PERMISO_DE_REVERSO[familia]);
 }

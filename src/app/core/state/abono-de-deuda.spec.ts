@@ -76,6 +76,20 @@ describe('PeopleCommands.abonarDeuda', () => {
     expect(component.store.data().movements.some((m) => m.id === 'mov-pago')).toBe(true);
   });
 
+  it('rechaza el abono extranjero sin tasa explícita, con fecha ajena o con precisión no admitida', async () => {
+    const { component, transport } = montar([P.movimientos.pagos.crear]);
+    const usd = { ...solicitud, amount: 20, currency: 'USD' };
+    for (const cambio of [
+      {},
+      { rate: '0', rateAsOf: solicitud.date },
+      { rate: '4000', rateAsOf: '2026-11-17' },
+      { rate: '4000.1234567890123', rateAsOf: solicitud.date },
+    ]) {
+      await expect(component.comandos.abonarDeuda({ ...usd, ...cambio })).rejects.toThrow();
+    }
+    expect(transport.peticiones).toEqual([]);
+  });
+
   it('sin permiso de pagos ni de crear movimientos no toca la API', async () => {
     const { component, transport } = montar([]);
 

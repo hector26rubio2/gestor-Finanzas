@@ -106,6 +106,15 @@ jobs:
       - name: Desactivar Jekyll
         run: touch dist/browser/.nojekyll
 
+      - name: Informar autorización de publicación
+        env:
+          SHA: ${{ github.sha }}
+          SHA_AUTORIZADO: ${{ vars.FINANZAS_RELEASE_SHA }}
+        run: |
+          if [ -z "$SHA_AUTORIZADO" ] || [ "$SHA_AUTORIZADO" != "$SHA" ]; then
+            echo "::notice::SHA no autorizado mediante FINANZAS_RELEASE_SHA; validaciones completas, sin publicar Pages."
+          fi
+
       - name: Subir artefacto de GitHub Pages
         uses: actions/upload-pages-artifact@v5
         with:
@@ -113,6 +122,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/main' && vars.FINANZAS_RELEASE_SHA != '' && vars.FINANZAS_RELEASE_SHA == github.sha
     runs-on: ubuntu-latest
 
     permissions:

@@ -136,12 +136,17 @@
   [attr.aria-label]="f.i18n.t('admin.organizations.column.organization')"
 >
   @if (f.organization(); as org) {
-  <header class="flex shrink-0 items-center gap-3 border-b border-border px-5 py-4">
-    <span aria-hidden="true" class="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-primary">
+  <header
+    class="flex shrink-0 items-center gap-3 border-b border-border px-5 py-4 @max-[20rem]:gap-2 @max-[20rem]:px-3"
+  >
+    <span
+      aria-hidden="true"
+      class="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-primary @max-[20rem]:hidden"
+    >
       <fin-icon name="organization" />
     </span>
     <div class="min-w-0 flex-1">
-      <h2 class="font-semibold [overflow-wrap:anywhere]">{{ org.name }}</h2>
+      <h2 class="font-semibold [overflow-wrap:anywhere] @max-[20rem]:text-base">{{ org.name }}</h2>
       <p class="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
         <span class="min-w-0 truncate" [hlmTooltip]="org.slug">{{ org.slug }}</span>
         <span class="shrink-0" aria-hidden="true">·</span>

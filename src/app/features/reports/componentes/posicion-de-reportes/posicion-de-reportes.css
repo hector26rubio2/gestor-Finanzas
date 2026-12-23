@@ -89,7 +89,7 @@
 .pista-magnitud {
   display: flex;
   inline-size: 100%;
-  border-radius: 1rem;
+  border-radius: calc(var(--radius) + 2px);
   background: var(--surface);
 }
 

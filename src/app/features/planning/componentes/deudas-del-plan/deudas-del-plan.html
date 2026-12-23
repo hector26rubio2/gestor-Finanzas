@@ -1,6 +1,8 @@
 <div class="grid gap-2">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <h3 class="text-xs font-semibold" [class.sr-only]="f.movil()">{{ i18n.t('planning.sim.debts') }}</h3>
+    <h3 class="text-xs font-semibold" [class.sr-only]="f.movil()">
+      {{ i18n.t('planning.sim.debts') }} ({{ f.monedaBase() }})
+    </h3>
     <button
       #agregar
       data-tour="planificacion-agregar-deuda"

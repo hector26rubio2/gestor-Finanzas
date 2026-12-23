@@ -60,7 +60,7 @@
     type="submit"
     form="formulario-de-invitacion"
     class="min-h-11 w-full"
-    [disabled]="!fachada.rolesDisponibles().length"
+    [disabled]="!fachada.rolInvitado"
   >
     <fin-icon name="check" /> {{ fachada.i18n.t('preferences.invite.submitButton') }}
   </button>

@@ -11,13 +11,16 @@
   [attr.aria-label]="acotado() ? f.i18n.t('table.scrollRegion', { label: f.i18n.t('admin.organizations.flags.title') }) : null"
 >
   @for (flag of f.flags(); track flag.key) {
-  <app-admin-fila-interruptor
-    [label]="f.labels.feature(flag.key)"
-    [description]="flag.key + ' · ' + f.i18n.t('admin.organizations.flags.source.' + flag.source)"
-    [checked]="f.flagValue(flag.key, org().id, null)"
-    [changed]="f.flagChanged(flag.key, org().id, null)"
-    [disabled]="!f.puedeEditarBanderas()"
-    (toggled)="f.setFlag(flag.key, org().id, null, $event)"
-  />
+  <div class="flex min-w-0 flex-col gap-1">
+    <app-admin-fila-interruptor
+      [label]="f.labels.feature(flag.key)"
+      [description]="flag.key + ' · ' + f.i18n.t('admin.organizations.flags.source.' + flag.source)"
+      [checked]="f.flagValue(flag.key, org().id, null)"
+      [changed]="f.flagChanged(flag.key, org().id, null)"
+      [disabled]="!f.puedeEditarBanderas()"
+      (toggled)="f.setFlag(flag.key, org().id, null, $event)"
+    />
+    <app-admin-heredar-bandera [key]="flag.key" [organizationId]="org().id" [organizationName]="org().name" />
+  </div>
   }
 </div>

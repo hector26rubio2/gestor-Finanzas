@@ -1,24 +1,45 @@
 <section data-tour="explorador-filtros" class="grid min-w-0 gap-2" data-slot="filtros-movil">
-  <div
-    class="no-scrollbar flex min-w-0 gap-2 overflow-x-auto"
-    role="group"
-    data-slot="chips-de-filtros"
-    [attr.aria-label]="e.i18n.t('reports.explorer.filtersAriaLabel')"
-  >
-    @for (chip of e.chips(); track chip.id) {
-    <button
-      type="button"
-      data-slot="chip-de-filtro"
-      aria-haspopup="dialog"
-      class="inline-flex min-h-11 flex-none items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      [class]="chip.activo ? 'border-primary bg-accent text-primary' : 'border-border bg-card text-muted-foreground'"
-      [attr.aria-label]="e.nombreDeFiltro(chip.id) + ': ' + chip.etiqueta"
-      (click)="e.filtroAbierto.set(chip.id)"
+  <div class="flex min-w-0 items-center gap-2">
+    <div
+      #carril
+      class="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto overscroll-x-contain"
+      (scroll)="actualizarTramo(carril)"
+      role="group"
+      data-slot="chips-de-filtros"
+      [attr.aria-label]="e.i18n.t('reports.explorer.filtersAriaLabel')"
     >
-      {{ chip.etiqueta }}
-      <fin-icon name="chevronDown" class="[--icon-size:16px]" />
+      @for (chip of e.chips(); track chip.id) {
+      <button
+        type="button"
+        data-slot="chip-de-filtro"
+        aria-haspopup="dialog"
+        class="inline-flex min-h-11 flex-none items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        [class]="chip.activo ? 'border-primary bg-accent text-primary' : 'border-border bg-card text-muted-foreground'"
+        [attr.aria-label]="e.nombreDeFiltro(chip.id) + ': ' + chip.etiqueta"
+        (click)="e.filtroAbierto.set(chip.id)"
+      >
+        {{ chip.etiqueta }}
+        <fin-icon name="chevronDown" class="[--icon-size:16px]" />
+      </button>
+      }
+    </div>
+    <button
+      hlmBtn
+      variant="outline"
+      size="icon"
+      type="button"
+      class="size-11 shrink-0 rounded-full"
+      [attr.aria-label]="e.i18n.t(ultimoTramo() ? 'carousel.previous' : 'carousel.next') + ': ' + e.i18n.t('movements.filters.title')"
+      (click)="moverFiltros(carril)"
+    >
+      <fin-icon
+        name="chevronDown"
+        class="[--icon-size:18px]"
+        [class.rotate-90]="ultimoTramo()"
+        [class.-rotate-90]="!ultimoTramo()"
+        aria-hidden="true"
+      />
     </button>
-    }
   </div>
   <div class="flex flex-wrap items-center gap-x-2">
     <span class="min-w-0 flex-1 text-xs whitespace-nowrap text-muted-foreground" role="status">

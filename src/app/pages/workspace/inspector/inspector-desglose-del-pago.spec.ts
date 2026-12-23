@@ -59,6 +59,90 @@ class Anfitrion {
 }
 
 describe('abonar a la tarjeta envía el desglose que se vio', () => {
+  it('no escribe si el saldo categorizado no concilia con la deuda oficial', async () => {
+    const transport = new TransportFalso()
+      .responder(/^POST \/api\/v1\/movements\/search/, {
+        body: { items: [compra('c1', 4_746_600)], hasNext: false },
+      })
+      .responder('GET /api/v1/cards/t1/status', {
+        body: { debt: dinero(3_163_800), availableCredit: dinero(3_163_800), minimumPayment: dinero(3_163_800) },
+      });
+    const montado = pruebaRender(Anfitrion, {
+      transport,
+      session: sesionDe().conCapacidad(P.cuentas.ver, P.movimientos.ver, P.movimientos.pagos.crear),
+      data: datosDe({ accounts: [TARJETA, AHORROS] }),
+    });
+    montado.component.cuenta.set(TARJETA);
+    for (let i = 0; i < 3; i++) {
+      montado.cambios();
+      await montado.estable();
+    }
+    const inspector = montado.component.inspector;
+    inspector.cardPaymentAmount.set(3_163_800);
+    expect(inspector.descuadreDeAbono()).toBe(true);
+    await inspector.confirmarAbono();
+    expect(transport.peticiones.some((p) => p.path === '/api/v1/operations/card-payments')).toBe(false);
+  });
+
+  it.each([false, true])('tarjeta USD exige tasas y distribuye en moneda destino (%s cruzado)', async (cruzado) => {
+    const tarjetaUSD = { ...TARJETA, currency: 'USD' };
+    const ahorroUSD = { ...AHORROS, id: 'ahorro-usd', currency: 'USD' };
+    const usd = { amount: '100.25', currency: 'USD' };
+    const transport = new TransportFalso()
+      .responder(/^POST \/api\/v1\/movements\/search/, {
+        body: {
+          items: [
+            compra('usd', 100.25, {
+              amount: { original: usd, base: dinero(401000), rate: '4000', rateAsOf: todayIso() },
+            }),
+          ],
+          hasNext: false,
+        },
+      })
+      .responder('GET /api/v1/cards/t1/status', {
+        body: { debt: usd, availableCredit: usd, minimumPayment: usd },
+      })
+      .responder('POST /api/v1/operations/card-payments', {
+        body: { id: 'op-usd', kind: 3, date: todayIso(), description: null, legs: [] },
+      });
+    const montado = pruebaRender(Anfitrion, {
+      transport,
+      session: sesionDe().conCapacidad(P.cuentas.ver, P.movimientos.ver, P.movimientos.pagos.crear),
+      data: datosDe({ accounts: [tarjetaUSD, AHORROS, ahorroUSD] }),
+    });
+    montado.component.cuenta.set(tarjetaUSD);
+    for (let i = 0; i < 3; i++) {
+      montado.cambios();
+      await montado.estable();
+    }
+    const inspector = montado.component.inspector;
+    inspector.cardPaymentAmount.set(100.25);
+    expect(inspector.opcionesDeOrigen().map((o) => o.value)).toEqual([AHORROS.id, 'ahorro-usd']);
+    expect(inspector.cuentaDeOrigen()).toBe(ahorroUSD.id);
+    expect(inspector.deudaDesglosada()).toBe(100.25);
+    inspector.cuentaDeOrigen.set(ahorroUSD.id);
+    await inspector.confirmarAbono();
+    expect(transport.peticiones.some((p) => p.path === '/api/v1/operations/card-payments')).toBe(false);
+    inspector.campoTasaDeAbono.set({ exchangeRate: 4012.5, exchangeRateExact: '4012.5' });
+    inspector.cuentaDeOrigen.set(AHORROS.id);
+    await inspector.confirmarAbono();
+    expect(transport.peticiones.some((p) => p.path === '/api/v1/operations/card-payments')).toBe(false);
+    if (cruzado) {
+      inspector.cuentaDeOrigen.set(AHORROS.id);
+      inspector.montoDeOrigen.set(402_253);
+    } else inspector.cuentaDeOrigen.set(ahorroUSD.id);
+    await inspector.confirmarAbono();
+    const post = transport.peticiones.filter((p) => p.path === '/api/v1/operations/card-payments');
+    expect(post).toHaveLength(1);
+    expect(post[0].body).toMatchObject({
+      ...(cruzado
+        ? { amount: dinero(402_253), destinationAmount: usd, destinationRate: '4012.5' }
+        : { amount: usd, rate: '4012.5' }),
+      rateAsOf: todayIso(),
+      allocation: [{ amount: usd }],
+    });
+  });
+
   it('cada parte aplicada viaja con su concepto y las que quedan en cero no', async () => {
     const transport = new TransportFalso()
       .responder(/^POST \/api\/v1\/movements\/search/, {

@@ -63,6 +63,17 @@ export async function elegir(contenedor: Locator, etiqueta: string, opcion?: str
     await elegirCategoriaCompacta(contenedor, opcion ?? /./);
     return;
   }
+  const responsabilidad = contenedor.locator('[data-slot=selector-responsabilidad]');
+  if (/^responsabilidad/i.test(etiqueta) && (await responsabilidad.isVisible())) {
+    await responsabilidad.click();
+    const lista = contenedor.page().locator('[data-slot=responsabilidad-flotante]:visible');
+    const opciones = lista.getByRole('option');
+    const objetivo = opcion ? opciones.filter({ hasText: opcion }).first() : opciones.first();
+    await expect(objetivo).toBeVisible();
+    await objetivo.click();
+    await expect(lista).toBeHidden();
+    return;
+  }
   const page = contenedor.page();
   const disparador = contenedor.locator(`[data-slot=select-trigger][aria-label^="${etiqueta}"]`).first();
   await disparador.evaluate((nodo) => nodo.scrollIntoView({ block: 'center', behavior: 'instant' }));

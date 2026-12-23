@@ -152,6 +152,7 @@ test.describe('Ciclo de cuentas', () => {
     await formulario.locator('input[name="cuenta.limit"]').fill('5000000');
     await formulario.locator('input[name="cuenta.cutDay"]').fill('20');
     await formulario.locator('input[name="cuenta.dueDay"]').fill('5');
+    await formulario.locator('input[name="cuenta.monthlyRate"]').fill('2.11');
     await formulario.getByText('Aplicar orden de prioridad').click();
     await expect(formulario.getByText('El abono paga primero la deuda más vieja.')).toBeVisible();
     await capturar(page, info, '1-crear-tarjeta');

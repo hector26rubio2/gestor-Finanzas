@@ -63,6 +63,9 @@ export class RolesFachada {
   readonly hayRoles = computed(() => this.store.roles().length > 0);
 
   readonly puedeCrear = computed(() => this.caps.allows(P.administracion.roles.crear));
+  readonly puedeAbrirCreacion = computed(
+    () => this.puedeCrear() && !!this.store.organizacionActual() && !this.editing(),
+  );
   readonly puedeEditar = computed(() => this.caps.allows(P.administracion.roles.editar));
   readonly puedeEliminar = computed(() => this.caps.allows(P.administracion.roles.eliminar));
   readonly mostrarCatalogo = computed(

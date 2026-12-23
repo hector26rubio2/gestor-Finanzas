@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { movimiento } from '../../testing/montaje-de-movimientos';
 import {
   claseDeMovimiento,
+  estadoDeMovimiento,
+  signoVisibleDeMovimiento,
   colorDeImporte,
   netoDelDia,
   presentarFilaDeMovimiento,
@@ -47,6 +49,25 @@ describe('presentación de movimientos', () => {
 });
 
 describe('fila de movimiento', () => {
+  it('un gasto y su reverso tienen signo opuesto y estados distintos', () => {
+    const original = movimiento('a', { amount: -100, anulado: true });
+    const reverso = movimiento('r', { amount: 100, anulado: true, esReverso: true });
+    expect([estadoDeMovimiento(original), estadoDeMovimiento(reverso)]).toEqual(['reversed', 'reversal']);
+    expect([signoVisibleDeMovimiento(original), signoVisibleDeMovimiento(reverso)]).toEqual(['-', '+']);
+    expect(tipoDeMovimiento(reverso)).toBe('ingreso');
+    expect(netoDelDia([original, reverso])).toBe(0);
+  });
+  it('un cargo de tarjeta prestada no se expresa como ingreso ni salida de efectivo', () => {
+    const cargo = movimiento('c', { loanRole: 'charge', effect: 'neutral', sinFlujo: true, amount: 100 });
+    expect(presentarFilaDeMovimiento(cargo, { formatearImporte: String })).toMatchObject({
+      tipo: 'neutro',
+      flujo: 'ninguno',
+      efecto: 'neutral',
+      clase: 'prestamo',
+    });
+    expect(signoVisibleDeMovimiento(cargo)).toBe('');
+    expect(netoDelDia([cargo])).toBe(0);
+  });
   it.each([
     ['gasto', movimiento('a', {}), 'gasto', 'gasto', 'debit'],
     ['ingreso', movimiento('a', { kind: 'income', amount: 200 }), 'ingreso', 'ingreso', 'credit'],

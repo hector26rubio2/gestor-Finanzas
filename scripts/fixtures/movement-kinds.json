@@ -43,5 +43,14 @@
     "forbiddenLinks": [8],
     "exactlyOneOfLinks": [],
     "isAlwaysNeutral": true
+  },
+  {
+    "kind": 25,
+    "allowedEffects": [0],
+    "allowedFlows": [2],
+    "requiredLinks": [1, 4],
+    "forbiddenLinks": [2, 32, 128, 256],
+    "exactlyOneOfLinks": [],
+    "isAlwaysNeutral": true
   }
 ]

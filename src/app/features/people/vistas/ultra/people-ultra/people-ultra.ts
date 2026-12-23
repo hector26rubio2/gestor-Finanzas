@@ -68,6 +68,10 @@ export class PeopleUltraComponent {
     () => this.personas().length > 20 || (this.porPagina() !== 20 && this.personas().length > 0),
   );
 
+  protected readonly directorioCorto = computed(
+    () => !this.f.cargando() && !this.mostrarPaginacion() && this.personas().length <= 5,
+  );
+
   protected buscar(consulta: string): void {
     this.consulta.set(consulta);
     this.paginaPedida.set(1);

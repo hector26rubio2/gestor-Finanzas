@@ -3,13 +3,25 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import { periodRange } from '@core/api/shared-api-types';
+import { FinanceApiClient, type ApiProjectedOccurrence } from '@core/api';
+import { firstValueFrom } from 'rxjs';
+import { esFechaOcurridaValida } from '@features/calendar/dominio/fecha-de-ocurrencia';
 import { I18nService } from '@core/i18n';
 import { CompromisosService, type Compromiso } from '@core/compromisos';
 import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES, FEATURES, MovementCommands, Movement, clasificar } from '@core/state';
 import { puedeReversar } from '@core/state/operacion/reverso';
 import { sincronizarConLaUrl } from '@core/utils/url-state';
-import { addDaysToIso, addMonthsToIso, downloadCsv, sumBy, toCsv } from '@core/utils';
+import {
+  addDaysToIso,
+  addMonthsToIso,
+  downloadCsv,
+  sumBy,
+  toCsv,
+  todayIso,
+  parseMoney,
+  textoSeguroParaCsv,
+} from '@core/utils';
 import { AccionDeCabecera, HeaderActionsService, OpcionDeCabecera } from '@shared/header-actions.service';
 import {
   PERIODOS_DE_HISTORIA,
@@ -123,6 +135,38 @@ export class MovementsFachada {
       .filter((compromiso) => cuenta === 'all' || compromiso.cuentaId === cuenta);
     return this.presentadorDeCompromisos.presentarTodos(lista);
   });
+  importeDeOcurrencia(item: ApiProjectedOccurrence): string {
+    return this.store.money(parseMoney(item.amount), item.amount.currency);
+  }
+  ocurrenciaPendiente(compromiso: Compromiso) {
+    return this.can(P.calendario.proyecciones.crear) ? this.compromisos.ocurrenciaPendiente(compromiso) : undefined;
+  }
+  async confirmarRecurrente(item: ApiProjectedOccurrence, occurredOn?: string): Promise<boolean> {
+    if (!this.can(P.calendario.proyecciones.crear) || (occurredOn !== undefined && !esFechaOcurridaValida(occurredOn)))
+      return false;
+    const vigente = this.compromisos
+      .todos()
+      .find((c) => c.tipo === 'recurrente' && c.origenId === item.recurrence.id && c.fecha === item.occurrence);
+    if (!vigente || !this.ocurrenciaPendiente(vigente)) return false;
+    try {
+      await firstValueFrom(
+        this.apiParaRecurrentes.materializeRecurrence(item.recurrence.id, {
+          occurrence: item.occurrence,
+          idempotencyKey: crypto.randomUUID(),
+          ...(occurredOn !== undefined ? { occurredOn } : {}),
+        }),
+      );
+      this.store.toast.set(this.i18n.t('calendar.agenda.materialized'));
+      this.compromisos.recargar();
+      this.store.invalidarListadoDeMovimientos();
+      await this.book.loadMovementPage(1);
+      return true;
+    } catch (error) {
+      this.store.toast.set(error instanceof Error ? error.message : this.i18n.t('calendar.agenda.materializeFailed'));
+      return false;
+    }
+  }
+  private readonly apiParaRecurrentes = inject(FinanceApiClient);
   abrirCompromiso(compromiso: Compromiso): void {
     this.presentadorDeCompromisos.abrir(compromiso, true);
   }
@@ -297,13 +341,11 @@ export class MovementsFachada {
   readonly incomeSeries = computed(() => this.historia().map((punto) => punto.income));
   readonly expenseSeries = computed(() => this.historia().map((punto) => punto.expense));
   readonly recordsSeries = computed(() => this.serieLocal((movs) => movs.length));
-  readonly recurringSeries = computed(() =>
-    this.serieLocal((movs) => movs.filter((m) => !!m.recurring && m.kind === 'expense').length),
-  );
+  readonly recurringSeries = computed(() => this.serieLocal(recurringExpenseCount));
   readonly installmentsSeries = computed(() =>
     this.serieLocal((movs) =>
       sumBy(
-        movs.filter((m) => !!m.installmentTotal),
+        movs.filter((m) => !!m.installmentTotal && !m.anulado),
         (m) => Math.abs(m.amount),
       ),
     ),
@@ -722,12 +764,19 @@ export class MovementsFachada {
       const resultados = await this.book.obtenerFilasParaExportar();
       const filas = filtrarPorTexto(filtrarPorTipo(filtrarPorCategoria(resultados, categoria), tipo), texto);
       downloadCsv(
-        `finanzas-movimientos-${new Date().toISOString().slice(0, 10)}.csv`,
+        `finanzas-movimientos-${todayIso()}.csv`,
         toCsv(
           filas,
           this.book.movementColumns().map((columna) => ({
             header: columna.label,
-            value: (fila: Record<string, unknown>) => fila[columna.key],
+            value: (fila: Record<string, unknown>) => {
+              const valor = fila[columna.key];
+              return ['description', 'category', 'account', 'counterparty', 'responsibility'].includes(columna.key) &&
+                typeof valor === 'string' &&
+                valor !== '-'
+                ? textoSeguroParaCsv(valor)
+                : valor;
+            },
           })),
         ),
       );

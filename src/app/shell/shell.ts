@@ -59,6 +59,7 @@ const FORM_KINDS_SIN_MOVIMIENTO: readonly string[] = [
   'investment',
   'investment-operation',
   'investment-valuation',
+  'balance-transfer',
   'recurrence',
 ];
 
@@ -125,6 +126,7 @@ import { HeaderActionsService } from '@shared/header-actions.service';
   ],
   providers: [{ provide: DEUDAS_DEL_FORMULARIO, useExisting: PeopleStore }],
   templateUrl: './shell.html',
+  styleUrl: './shell.css',
 })
 export class ShellComponent {
   readonly store = inject(AppStore);

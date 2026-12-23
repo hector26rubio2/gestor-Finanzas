@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiBootstrap, ApiRequestError, FinanceApiClient } from '@core/api/api-client';
 import { BASE_CURRENCY, baseCurrency, currencyCatalog, LOCAL_CURRENCIES } from '@core/utils/money';
 import { arranqueDe } from '@testing/arranque-de-prueba';
+import { limpiarBloqueoDePrueba } from '@testing/bloqueo-de-prueba';
 import { IR_AL_INICIO } from './ir-al-inicio';
 import { OrganizacionDeLaSesion } from '@core/http/organizacion-de-la-sesion';
 import { P } from '../modelo/permissions';
@@ -15,6 +16,8 @@ import { AppStore } from '@core/state/store';
 import { guardarColor } from '@core/state/colores-de-cuenta';
 
 describe('RemoteBootstrap', () => {
+  beforeEach(limpiarBloqueoDePrueba);
+  afterEach(limpiarBloqueoDePrueba);
   const session = {
     user: { id: 'u1', displayName: 'Lectora', email: 'lectora@example.test', isActive: true },
     organization: {
@@ -420,11 +423,15 @@ describe('RemoteBootstrap', () => {
     const store = TestBed.inject(AppStore);
     await bootstrap.initialize();
 
+    expect(bootstrap.falloDeCarga('investments')).toBe(false);
     await bootstrap.asegurar('investments');
+    expect(bootstrap.falloDeCarga('investments')).toBe(true);
     expect(store.toast.texto()).not.toBe('');
     await bootstrap.asegurar('investments');
 
     expect(investments).toHaveBeenCalledTimes(2);
+    expect(bootstrap.falloDeCarga('investments')).toBe(false);
+    expect(store.data().investments).toEqual([]);
   });
 
   describe('cargando', () => {
@@ -465,6 +472,7 @@ describe('RemoteBootstrap', () => {
       const sinPermiso = montar(apiCon(() => arranqueDe(session)));
       await sinPermiso.initialize();
       expect(sinPermiso.cargando('investments')).toBe(false);
+      expect(sinPermiso.falloDeCarga('investments')).toBe(false);
     });
   });
 

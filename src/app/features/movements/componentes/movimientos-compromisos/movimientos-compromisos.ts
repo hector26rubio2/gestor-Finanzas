@@ -3,10 +3,12 @@ import { CompromisosListaComponent, type CompromisoPresentado } from '@shared/co
 import { IconComponent } from '@ui/icon/icon';
 import { OverlayComponent } from '@ui/overlay';
 import { MovementsFachada } from '../../movements.fachada';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { ConfirmarRecurrenteComponent } from '@features/calendar/componentes/obligaciones-de-calendario/confirmar-recurrente';
 
 @Component({
   selector: 'app-movimientos-compromisos',
-  imports: [CompromisosListaComponent, IconComponent, OverlayComponent],
+  imports: [CompromisosListaComponent, IconComponent, OverlayComponent, HlmButton, ConfirmarRecurrenteComponent],
   host: {
     class: 'block min-w-0 min-[1280px]:[&:not([aria-busy])]:min-h-[9.5rem]',
     '[attr.aria-busy]': 'f.consultandoCompromisos()',
@@ -57,7 +59,7 @@ import { MovementsFachada } from '../../movements.fachada';
         mode="inspector"
         [title]="item.titulo"
         [inspectorTabletaCompacto]="true"
-        (closed)="recurrente.set(null)"
+        (closed)="cerrarRecurrente()"
       >
         <dl data-slot="pendiente-recurrente-detalle" class="grid min-w-0 gap-4">
           <div>
@@ -75,6 +77,23 @@ import { MovementsFachada } from '../../movements.fachada';
             </div>
           }
         </dl>
+        @if (f.ocurrenciaPendiente(item.compromiso); as ocurrencia) {
+          <p class="mt-4 text-sm font-medium" data-slot="ocurrencia-a-confirmar">
+            {{ f.fechaLarga(ocurrencia.occurrence) }} · {{ f.importeDeOcurrencia(ocurrencia) }}
+          </p>
+          @if (confirmando()) {
+            <fin-confirmar-recurrente
+              class="mt-4"
+              [item]="ocurrencia"
+              [materializar]="materializar"
+              (cerrar)="confirmando.set(false)"
+            />
+          } @else {
+            <button hlmBtn class="mt-4 min-h-11 w-full" type="button" (click)="confirmando.set(true)">
+              {{ f.i18n.t('calendar.agenda.materializeConfirm') }}
+            </button>
+          }
+        }
       </fin-overlay>
     }
   `,
@@ -82,7 +101,21 @@ import { MovementsFachada } from '../../movements.fachada';
 export class MovimientosCompromisosComponent {
   protected readonly f = inject(MovementsFachada);
   protected readonly recurrente = signal<CompromisoPresentado | null>(null);
+  protected readonly confirmando = signal(false);
+  protected readonly materializar = async (
+    item: Parameters<MovementsFachada['confirmarRecurrente']>[0],
+    fecha?: string,
+  ) => {
+    const hecho = await this.f.confirmarRecurrente(item, fecha);
+    if (hecho) this.cerrarRecurrente();
+    return hecho;
+  };
+  protected cerrarRecurrente(): void {
+    this.confirmando.set(false);
+    this.recurrente.set(null);
+  }
   protected abrir(item: CompromisoPresentado): void {
+    this.confirmando.set(false);
     if (item.compromiso.tipo === 'recurrente') this.recurrente.set(item);
     else this.f.abrirCompromiso(item.compromiso);
   }

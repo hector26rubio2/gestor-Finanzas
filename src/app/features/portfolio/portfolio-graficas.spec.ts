@@ -71,17 +71,22 @@ describe('Patrimonio, gráficas frente a las inversiones reales', () => {
   it('la distribución por tipo suma solo la moneda base y agrupa por tipo', async () => {
     const componente = await montar([
       inversion('a', { type: 'cdt', value: 500_000 }),
-      inversion('b', { type: 'cdt', value: 300_000 }),
+      inversion('b', { type: 'CDT', value: 300_000 }),
       inversion('c', { type: 'acciones', value: 200_000 }),
       inversion('usd', { type: 'etf', currency: 'USD', value: 9_999 }),
     ]);
 
     const serie = (componente.distributionOption() as Opcion).series?.[0];
     const datos = (serie?.data ?? []) as { name: string; value: number }[];
-    expect(datos.map((d) => [d.name, d.value]).sort()).toEqual([
-      ['acciones', 200_000],
-      ['cdt', 800_000],
-    ]);
+    expect(datos).toHaveLength(2);
+    expect(datos.map((d) => [d.name, d.value])).toEqual(
+      expect.arrayContaining([
+        [componente.instrumento('acciones', true), 200_000],
+        [componente.instrumento('CDT'), 800_000],
+      ]),
+    );
+    expect(componente.distribucionPorTipo()).toHaveLength(2);
+    expect(componente.leyendaDelAnillo()).toHaveLength(2);
   });
 
   it('sin inversiones no hay datos que graficar', async () => {

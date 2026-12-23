@@ -112,6 +112,8 @@ export class VistasGuardadasComponent {
   readonly elegidos = signal<ReadonlySet<string>>(new Set());
   readonly confirmarBorrado = signal(false);
   readonly error = signal('');
+  readonly cargandoSeleccion = signal(false);
+  private versionSeleccion = 0;
   private readonly fijarAlCargar = signal(false);
   private readonly fijarLineaBase = effect(() => {
     const estado = this.estado();
@@ -119,6 +121,7 @@ export class VistasGuardadasComponent {
     untracked(() => {
       this.guardado.set(estado);
       this.fijarAlCargar.set(false);
+      this.cargandoSeleccion.set(false);
     });
   });
 
@@ -173,33 +176,44 @@ export class VistasGuardadasComponent {
   private readonly traer = effect(() => {
     const tipo = this.tipo();
     if (!this.disponible()) return;
-    untracked(() => void this.recargar(tipo));
+    untracked(() => {
+      this.versionSeleccion++;
+      this.fijarAlCargar.set(false);
+      this.cargandoSeleccion.set(false);
+      void this.recargar(tipo);
+    });
   });
 
   async elegir(valor: string): Promise<void> {
     this.error.set('');
+    const version = ++this.versionSeleccion;
+    const tipo = this.tipo();
+    this.guardado.set(null);
+    this.fijarAlCargar.set(false);
+    this.cargandoSeleccion.set(false);
     this.seleccion.set(valor);
     if (valor === SIN_VISTA) {
-      this.guardado.set(null);
       this.cargar.emit({ json: null, soloLectura: false });
       return;
     }
     if (valor.startsWith(PREFIJO_PLANTILLA)) {
       const plantilla = this.plantillas().find((p) => `${PREFIJO_PLANTILLA}${p.id}` === valor);
-      this.guardado.set(null);
       this.cargar.emit({ json: plantilla?.json ?? null, soloLectura: false });
       return;
     }
+    this.cargandoSeleccion.set(true);
     try {
-      const vista = await firstValueFrom(this.api.una(this.tipo(), valor));
+      const vista = await firstValueFrom(this.api.una(tipo, valor));
+      if (version !== this.versionSeleccion || tipo !== this.tipo()) return;
       this.cargar.emit({ json: vista.layoutJson, soloLectura: !vista.isMine });
-      this.guardado.set(null);
       this.fijarAlCargar.set(vista.isMine);
+      if (!vista.isMine) this.cargandoSeleccion.set(false);
     } catch (error) {
+      if (version !== this.versionSeleccion || tipo !== this.tipo()) return;
       this.error.set(this.mensaje(error));
+      this.cargandoSeleccion.set(false);
     }
   }
-
   alCambiarFlotante(accion: Exclude<Panel, null>, estado: 'open' | 'closed'): void {
     if (estado === 'open' && this.panel() !== accion) this.abrirPanel(accion);
     else if (estado === 'closed' && this.panel() === accion) this.panel.set(null);

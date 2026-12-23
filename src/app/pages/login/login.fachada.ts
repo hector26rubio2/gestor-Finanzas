@@ -6,6 +6,7 @@ import { ApiAuthMethods, FinanceApiClient } from '@core/api';
 import { ApiRequestError } from '@core/http';
 import { applyTheme, AppStore, Preferences } from '@core/state';
 import { RemoteBootstrap, safeReturnPath } from '@core/session';
+import { RETORNO_DE_INGRESO } from '@core/session/bloqueo-de-sesion';
 import { Pantalla } from '@ui/pantalla';
 import { UiOption } from '@ui/select';
 
@@ -22,7 +23,14 @@ export class LoginFachada {
   readonly pantalla = inject(Pantalla);
   readonly estadoRemoto = this.store.remoteState;
   readonly errorRemoto = this.store.remoteError;
+  readonly avisoDeCierre = computed(() => {
+    const cierre = this.remote.bloqueo.estado();
+    if (!cierre) return '';
+    if (cierre.confirmado) return this.i18n.t('login.closedRemote');
+    return this.i18n.t(cierre.compartido ? 'login.closedLocal' : 'login.closedThisTab');
+  });
   readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
+  readonly ultra = computed(() => this.pantalla.dispositivo() === 'ultra');
   readonly compacta = computed(() => this.pantalla.dispositivo() === 'movil');
   readonly claseDeLaPagina = computed(() =>
     this.tableta()
@@ -40,6 +48,8 @@ export class LoginFachada {
   readonly methods = signal<ApiAuthMethods | null>(null);
   readonly showGoogle = computed(() => this.methods()?.google ?? true);
   readonly showPassword = computed(() => this.methods()?.password ?? false);
+  readonly puedeRecordarDispositivo = computed(() => this.methods()?.rememberDevice === true);
+  readonly recordarDispositivo = signal(false);
   readonly passwordError = signal('');
   readonly signingIn = signal(false);
   userName = '';
@@ -65,9 +75,29 @@ export class LoginFachada {
       return;
     }
     this.signingIn.set(true);
+    const bloqueo = this.remote.bloqueo;
+    const cerrado = bloqueo.sincronizar();
+    const intento = bloqueo.inicioExplicito();
     try {
-      await firstValueFrom(this.api.loginWithPassword(this.userName.trim(), this.password));
+      await firstValueFrom(
+        this.api.loginWithPassword(
+          this.userName.trim(),
+          this.password,
+          cerrado ? intento.id : undefined,
+          this.puedeRecordarDispositivo() && this.recordarDispositivo(),
+        ),
+      );
       this.password = '';
+      if (cerrado || !bloqueo.sigueVigente(intento)) {
+        const confirmada = cerrado && (await this.remote.confirmarInicioExplicito(intento));
+        if (confirmada && this.router.url.startsWith('/login')) {
+          await this.router.navigateByUrl(this.returnPath(), { replaceUrl: true });
+        } else if (!confirmada) {
+          this.passwordError.set(this.i18n.t('login.reopenNotConfirmed'));
+        }
+        this.signingIn.set(false);
+        return;
+      }
       window.location.assign(`${window.location.origin}${this.location.prepareExternalUrl(this.returnPath())}`);
     } catch (error) {
       this.password = '';
@@ -118,7 +148,6 @@ export class LoginFachada {
   elegirTema(valor: string): void {
     this.selectedTheme = valor as Preferences['theme'];
     this.theme(valor);
-    this.hojaTema.set(false);
   }
   private returnPath(): string {
     return safeReturnPath(this.route.snapshot.queryParamMap.get('returnUrl')) ?? '/dashboard';
@@ -136,8 +165,27 @@ export class LoginFachada {
     const returnUrl = encodeURIComponent(
       `${window.location.origin}${this.location.prepareExternalUrl(this.returnPath())}`,
     );
-    return `${this.store.runtime.apiBaseUrl}/api/v1/auth/google?returnUrl=${returnUrl}`;
+    const recordar = this.puedeRecordarDispositivo() && this.recordarDispositivo() ? '&rememberDevice=true' : '';
+    return `${this.store.runtime.apiBaseUrl}/api/v1/auth/google?returnUrl=${returnUrl}${recordar}`;
   }
+  entrarConGoogle(evento: MouseEvent): void {
+    const bloqueo = this.remote.bloqueo;
+    if (!bloqueo.sincronizar()) return;
+    evento.preventDefault();
+    const intento = bloqueo.inicioExplicito();
+    if (!bloqueo.guardarRetornoGoogle(intento)) {
+      this.store.remoteError.set(this.i18n.t('login.reopenNotConfirmed'));
+      this.store.remoteState.set('error');
+      return;
+    }
+    const retorno = new URL(this.location.prepareExternalUrl('/login'), window.location.origin);
+    retorno.searchParams.set('returnUrl', this.returnPath());
+    retorno.searchParams.set(RETORNO_DE_INGRESO, intento.id);
+    const consulta = new URLSearchParams({ returnUrl: retorno.href, loginAttempt: intento.id });
+    if (this.puedeRecordarDispositivo() && this.recordarDispositivo()) consulta.set('rememberDevice', 'true');
+    window.location.assign(`${this.store.runtime.apiBaseUrl}/api/v1/auth/google?${consulta}`);
+  }
+
   retry(): void {
     void this.remote.initialize();
   }

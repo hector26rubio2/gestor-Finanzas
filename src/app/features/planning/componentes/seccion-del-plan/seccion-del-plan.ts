@@ -16,7 +16,7 @@ let secuencia = 0;
           hlmBtn
           type="button"
           variant="ghost"
-          class="h-auto min-h-10 w-full justify-between px-3 py-2 text-start"
+          class="h-auto min-h-10 pointer-coarse:min-h-11 w-full justify-between px-3 py-2 text-start"
           [attr.data-tour]="guia() || null"
           [attr.aria-expanded]="expandida()"
           [attr.aria-controls]="contenidoId"
@@ -30,7 +30,7 @@ let secuencia = 0;
           </span>
           <fin-icon name="chevronDown" class="shrink-0 text-muted-foreground" [class.rotate-180]="expandida()" />
         </button>
-        <div [id]="contenidoId" [hidden]="!expandida()" class="px-3 pb-3 pt-1">
+        <div [id]="contenidoId" [hidden]="!expandida()" class="px-3 pb-3 pt-1" [class.px-1!]="compacta()">
           <ng-container *ngTemplateOutlet="contenido" />
         </div>
       </section>
@@ -64,6 +64,7 @@ export class SeccionDelPlanComponent {
   readonly plegable = input(false);
   readonly abierta = input(false);
   readonly spartan = input(false);
+  readonly compacta = input(false);
   protected readonly contenidoId = 'seccion-del-plan-' + ++secuencia;
   protected readonly expandida = linkedSignal(() => this.abierta());
 }

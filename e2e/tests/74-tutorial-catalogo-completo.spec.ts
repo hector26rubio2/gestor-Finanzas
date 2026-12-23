@@ -94,6 +94,22 @@ test('TUT-CAT todas las guías ofrecidas inician y recorren sus pasos reales sin
     description: 'E2E prestamo para el recorrido',
     idempotencyKey: 'e2e-tutorial-catalogo-prestamo',
   });
+  // Compra confirmada con tercero real: es el ejemplo elegible para compartir sin guardar desde la guía.
+  await admin.exigir('POST', '/api/v1/movements', {
+    date: ayer,
+    kind: 20,
+    effect: 2,
+    flow: 2,
+    amount: { amount: '50000', currency: 'COP' },
+    links: {
+      card: semilla.tarjeta,
+      category: semilla.catalogos['mercado'],
+      counterparty: semilla.catalogos['persona'],
+    },
+    description: 'E2E compra elegible para el recorrido',
+    installments: 1,
+    idempotencyKey: 'e2e-tutorial-catalogo-compra-compartida',
+  });
   await page.setViewportSize({ width: 2560, height: 1080 });
   const ruta = 'settings?section=tutorial';
   const catalogo = page.getByTestId('lista-amplia-de-tutoriales');
@@ -207,7 +223,7 @@ test('TUT-CAT todas las guías ofrecidas inician y recorren sus pasos reales sin
   expect(
     vigilancia.exitosasDesde(
       marca,
-      /^(POST|PUT|PATCH|DELETE) \/api\/v1\/(movements(?!\/search)|accounts|people|obligations|investments|planning|loans|recurrences|cards|dashboards)\b/,
+      /^(POST|PUT|PATCH|DELETE) \/api\/v1\/(movements(?!\/search)|accounts|people|obligations|investments|planning|loans|recurrences|cards|dashboards|shared-purchases)\b/,
     ),
     'avanzar el tutorial no registra cambios financieros',
   ).toEqual([]);

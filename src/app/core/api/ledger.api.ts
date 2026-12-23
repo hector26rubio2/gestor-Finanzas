@@ -52,6 +52,10 @@ export interface CreateTransferBody {
   destinationAccount: string;
   description?: string;
   idempotencyKey: string;
+  rate?: string;
+  rateAsOf?: string;
+  destinationAmount?: ApiMoney;
+  destinationRate?: string;
 }
 
 export interface ApiCardPaymentPart {
@@ -67,7 +71,11 @@ export interface CreateCardPaymentBody {
   card: string;
   description?: string;
   idempotencyKey: string;
+  rate?: string;
+  rateAsOf?: string;
   allocation?: readonly ApiCardPaymentPart[];
+  destinationAmount?: ApiMoney;
+  destinationRate?: string;
 }
 
 export interface CreateCashAdvanceBody {
@@ -80,6 +88,10 @@ export interface CreateCashAdvanceBody {
   idempotencyKey: string;
   installments?: number;
   apr?: number;
+  rate?: string;
+  rateAsOf?: string;
+  destinationAmount?: ApiMoney;
+  destinationRate?: string;
 }
 
 export interface ApiMovement {
@@ -105,6 +117,28 @@ export interface ApiMovement {
   allocation?: readonly ApiCardPaymentPart[] | null;
 }
 
+export interface CreateBalanceTransferBody {
+  date: string;
+  amount: ApiMoney;
+  destinationCard: string;
+  sourceCard?: string;
+  sourceObligation?: string;
+  apr: number;
+  installments: number;
+  idempotencyKey: string;
+  description?: string;
+  rate?: string;
+  destinationAmount?: ApiMoney;
+  destinationRate?: string;
+  confirmation?: string;
+}
+export interface ApiBalanceTransferPreview {
+  sourceOutstanding: ApiMoney;
+  sourcePrincipal?: ApiMoney | null;
+  sourceInterest?: ApiMoney | null;
+  destinationAmount: ApiMoney;
+  confirmation: string;
+}
 export interface ApiOperation {
   id: string;
   kind: number;
@@ -150,6 +184,18 @@ export class LedgerApi {
     return this.transport.request<ApiMovement>({ method: 'POST', path: API_ROUTES.movements, body: request });
   }
 
+  syncMovement(request: CreateMovementBody, expectativa: { organizationId: string; sessionInstance: string }) {
+    return this.transport.request<ApiMovement>({
+      method: 'POST',
+      path: API_ROUTES.movementSync,
+      body: request,
+      headers: {
+        'X-Organization-Id': expectativa.organizationId,
+        'X-Finanzas-Session-Instance': expectativa.sessionInstance,
+      },
+    });
+  }
+
   reclassifyMovement(id: string, request: { category: string | null; description: string | null }) {
     return this.transport.request<ApiMovement>({
       method: 'PUT',
@@ -182,6 +228,16 @@ export class LedgerApi {
     return this.transport.request<ApiOperation>({ method: 'POST', path: API_ROUTES.cardPayments, body: request });
   }
 
+  previewBalanceTransfer(request: CreateBalanceTransferBody) {
+    return this.transport.request<ApiBalanceTransferPreview>({
+      method: 'POST',
+      path: API_ROUTES.balanceTransferPreview,
+      body: request,
+    });
+  }
+  createBalanceTransfer(request: CreateBalanceTransferBody) {
+    return this.transport.request<ApiOperation>({ method: 'POST', path: API_ROUTES.balanceTransfers, body: request });
+  }
   createCashAdvance(request: CreateCashAdvanceBody) {
     return this.transport.request<ApiOperation>({ method: 'POST', path: API_ROUTES.cashAdvances, body: request });
   }

@@ -23,6 +23,29 @@ describe('registros existentes que la carga puede referenciar', () => {
     expect(resultado['people']).toEqual([]);
   });
 
+  it('solo ofrece tarjetas existentes con el permiso específico para listarlas', () => {
+    const cuentas = [
+      {
+        id: 'tc1',
+        name: 'Tarjeta ficticia',
+        type: 'credit' as const,
+        currency: 'COP',
+        openingBalance: 0,
+        limit: 1_000_000,
+        cutDay: 15,
+        dueDay: 25,
+      },
+    ];
+    const sinTarjetas = registrosExistentes({ ...fuentes, cuentas, permite: (permiso) => permiso === P.cuentas.ver });
+    expect(sinTarjetas['cards']).toEqual([]);
+    const conTarjetas = registrosExistentes({
+      ...fuentes,
+      cuentas,
+      permite: (permiso) => permiso === P.cuentas.tarjetas.listar,
+    });
+    expect(conTarjetas['cards']).toMatchObject([{ ref: 'vinculo:tc1', name: 'Tarjeta ficticia' }]);
+  });
+
   it('prefiere la fila del documento sobre la existente con la misma referencia', () => {
     const doc = { people: [{ ref: 'p1', name: 'Del lote' }] };
     const existentes = {

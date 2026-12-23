@@ -77,6 +77,16 @@ function montar() {
 describe('Administración: roles', () => {
   beforeEach(() => vi.clearAllMocks());
 
+  it('espera la organización antes de habilitar la creación de roles', () => {
+    const { store, pestana } = montar();
+    expect(pestana.puedeCrear()).toBe(true);
+    expect(pestana.puedeAbrirCreacion()).toBe(false);
+    store.organizations.set([{ id: 'o1', name: 'Finanzas' } as import('@core/api').ApiAdminOrganization]);
+    expect(pestana.puedeAbrirCreacion()).toBe(true);
+    pestana.editing.set(rol('r1'));
+    expect(pestana.puedeAbrirCreacion()).toBe(false);
+  });
+
   it('las filas traen miembros, cantidad de permisos y estado', () => {
     const { store, pestana } = montar();
     const colaborador = rol('r1');

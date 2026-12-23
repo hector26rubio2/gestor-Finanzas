@@ -28,6 +28,7 @@ const clases: Record<string, string> = {
   TransferOut: 'Traslado · salida',
   TransferIn: 'Traslado · entrada',
   CardPurchase: 'Compra con tarjeta',
+  CardBalanceTransfer: 'Compra de cartera',
   CardPayment: 'Pago de tarjeta',
   CardCashAdvance: 'Avance de tarjeta',
   CardInterest: 'Interés de tarjeta',
@@ -167,7 +168,43 @@ export function relacionarVistaPrevia(doc: Fila, plan: Plan | null) {
         grupo.length === 2
           ? grupo.find((x) => x !== f && x.currency === f.currency && mismoImporte(x.amount, f.amount))
           : undefined;
-      if (tipo === 'Income' || tipo === 'OpeningBalance') {
+      const cargoCartera = grupo.length === 2 ? grupo.find((x) => x.kind === 'CardBalanceTransfer') : undefined;
+      const origenCartera = cargoCartera ? grupo.find((x) => x !== cargoCartera) : undefined;
+      const parejaCartera =
+        cargoCartera &&
+        origenCartera &&
+        cargoCartera.effect === 'Neutral' &&
+        cargoCartera.flow === 'Outflow' &&
+        origenCartera.effect === 'Neutral' &&
+        cargoCartera.date === origenCartera.date &&
+        ((origenCartera.kind === 'CardPayment' && origenCartera.flow === 'Inflow') ||
+          (origenCartera.kind === 'LoanRepayment' && origenCartera.flow === 'None')) &&
+        [cargoCartera, origenCartera].every((pata) =>
+          ['nuevo', 'enlaza', 'duplicado'].includes(estados.get(clave('movements', pata.ref))?.estado ?? ''),
+        );
+      if (parejaCartera && cargoCartera && origenCartera) {
+        // La vista previa del API valida el equivalente en base. No exigir igualdad nominal
+        // de monedas distintas ni presentar este traslado de deuda como un gasto.
+        origen = tarjeta(cargoCartera);
+        destino =
+          origenCartera.kind === 'CardPayment'
+            ? tarjeta(origenCartera)
+            : punto('obligations', origenCartera.obligationRef);
+        vinculo = 'Compra de cartera vinculada';
+        if (f === cargoCartera) {
+          dato('Fecha de corte', f.balanceTransferCutoff);
+          const saldoOrigen = (valor: unknown) =>
+            textoDe(valor) ? [textoDe(origenCartera.currency), textoDe(valor)].filter(Boolean).join(' ') : '';
+          dato('Saldo de origen al corte', saldoOrigen(f.sourceOutstanding));
+          dato('Capital de origen al corte', saldoOrigen(f.sourcePrincipal));
+          dato('Interés de origen al corte', saldoOrigen(f.sourceInterest));
+          dato('Referencia de la operación', f.operationRef);
+        }
+      } else if (tipo === 'CardBalanceTransfer') {
+        // Una pata aislada o inválida nunca equivale a un gasto ni a una operación conciliada.
+        origen = medio;
+        vinculo = 'Compra de cartera sin pareja validada';
+      } else if (tipo === 'Income' || tipo === 'OpeningBalance') {
         origen = contra ?? categoria(f) ?? ingreso;
         destino = medio;
       } else if (['TransferOut', 'TransferIn', 'CardPayment', 'CardCashAdvance'].includes(tipo) && par) {

@@ -37,7 +37,6 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
         <fin-icon name="calendar" class="[--icon-size:16px]" /><span class="block first-letter:uppercase">{{
           presupuestos.etiquetaDelMes()
         }}</span>
-        <fin-icon name="chevronDown" class="text-muted-foreground [--icon-size:16px]" />
       </span>
     </div>
     <fin-segmented

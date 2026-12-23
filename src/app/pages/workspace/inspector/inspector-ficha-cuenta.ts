@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, viewChild } from '@angular/core';
 import { BankCardComponent } from '@ui/bank-card';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
@@ -19,13 +19,18 @@ import { colorDeCuentaEnUltra } from '../../../features/accounts/dominio/aparien
     HlmButton,
     HlmPopoverImports,
   ],
-  host: { class: 'contents' },
+  host: {
+    class: 'contents',
+    '[attr.data-editando-extracto]': 'editandoExtracto() ? "" : null',
+  },
   templateUrl: './inspector-ficha-cuenta.html',
 })
 export class InspectorFichaCuentaComponent {
   readonly f = inject(InspectorFachada);
   readonly a = input.required<Account>();
   readonly distribucionUltra = input(false);
+  private readonly extractos = viewChild(InspectorExtractosRegistradosComponent);
+  protected readonly editandoExtracto = computed(() => this.extractos()?.editando() ?? false);
   readonly color = computed(() =>
     this.distribucionUltra()
       ? colorDeCuentaEnUltra(this.a())

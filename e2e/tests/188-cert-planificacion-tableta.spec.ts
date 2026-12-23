@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { apiUrl, identificadorDeCorrida, webUrl } from '../support/entorno';
@@ -156,7 +157,7 @@ for (const [width, height, orientacion] of [
         }),
       ).toBe(true);
       await nav.locator('#brn-tabs-label-desviaciones').click();
-      await page.addScriptTag({ path: axePath });
+      await page.evaluate(readFileSync(axePath, 'utf8'));
       const reporte = await page.evaluate(async () => {
         const axe = (window as any).axe;
         const { violations } = await axe.run('app-planning-tableta', {

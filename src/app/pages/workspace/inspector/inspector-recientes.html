@@ -5,7 +5,14 @@
       {{ f.i18n.t('workspace.recent.seeAll') }}
     </button>
   </div>
-  @if (f.esMovil()) {
+  @if (f.recientes.error()) {
+  <div class="grid justify-items-start gap-2 py-3" data-slot="recientes-no-disponibles">
+    <p class="text-sm text-muted-foreground" role="status">{{ f.i18n.t('workspace.recent.error') }}</p>
+    <button hlmBtn variant="outline" type="button" class="min-h-11" (click)="f.recientes.reintentar()">
+      {{ f.i18n.t('table.error.retry') }}
+    </button>
+  </div>
+  } @else if (f.esMovil()) {
   <fin-movimientos-compactos
     [movimientos]="f.recientes.movimientos()"
     [maximo]="f.cantidadDeRecientes"

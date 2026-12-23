@@ -67,14 +67,14 @@ const evento = () => ({ preventDefault: vi.fn() }) as unknown as Event;
 describe('Preferencias: miembros e invitar', () => {
   beforeEach(() => localStorage.clear());
 
-  it('carga los miembros y los roles, y propone el primer rol para invitar', async () => {
+  it('carga los miembros y los roles, sin preseleccionar un rol para invitar', async () => {
     const { componente } = montar();
 
     componente.ngOnInit();
     await vi.waitFor(() => expect(componente.miembros()).toHaveLength(1));
 
     expect(componente.rolesDisponibles().map((rol) => rol.name)).toEqual(['Beta', 'Colaborador']);
-    expect(componente.rolInvitado).toBe('rol-beta');
+    expect(componente.rolInvitado).toBe('');
   });
 
   it('solo ofrece para invitar los roles de la organización activa', async () => {
@@ -103,6 +103,7 @@ describe('Preferencias: miembros e invitar', () => {
     await vi.waitFor(() => expect(componente.miembros()).toHaveLength(1));
     componente.correoInvitado = '  beto@test.dev ';
     componente.nombreInvitado = 'Beto';
+    componente.rolInvitado = 'rol-beta';
 
     await componente.invitar(evento());
 
@@ -119,20 +120,24 @@ describe('Preferencias: miembros e invitar', () => {
   it('al invitar se limpian el correo y el nombre', async () => {
     const { componente } = montar();
     componente.ngOnInit();
-    await vi.waitFor(() => expect(componente.rolInvitado).toBe('rol-beta'));
+    await vi.waitFor(() => expect(componente.rolesDisponibles()).toHaveLength(2));
+    componente.rolInvitado = 'rol-beta';
     componente.correoInvitado = 'beto@test.dev';
     componente.nombreInvitado = 'Beto';
+    componente.rolInvitado = 'rol-beta';
 
     await componente.invitar(evento());
 
     expect(componente.correoInvitado).toBe('');
     expect(componente.nombreInvitado).toBe('');
+    expect(componente.rolInvitado).toBe('');
   });
 
   it('un nombre en blanco no se envía', async () => {
     const { componente, api } = montar();
     componente.ngOnInit();
-    await vi.waitFor(() => expect(componente.rolInvitado).toBe('rol-beta'));
+    await vi.waitFor(() => expect(componente.rolesDisponibles()).toHaveLength(2));
+    componente.rolInvitado = 'rol-beta';
     componente.correoInvitado = 'beto@test.dev';
     componente.nombreInvitado = '   ';
 
@@ -159,7 +164,8 @@ describe('Preferencias: miembros e invitar', () => {
       invitar: vi.fn(() => throwError(() => new Error('Ese correo ya es miembro.'))),
     });
     componente.ngOnInit();
-    await vi.waitFor(() => expect(componente.rolInvitado).toBe('rol-beta'));
+    await vi.waitFor(() => expect(componente.rolesDisponibles()).toHaveLength(2));
+    componente.rolInvitado = 'rol-beta';
     componente.correoInvitado = 'ana@test.dev';
 
     await componente.invitar(evento());

@@ -87,7 +87,11 @@ export const P = {
     prestamos: { crear: 'personas.prestamos.crear' },
     obligaciones: { listar: 'personas.obligaciones.listar' },
     compras: { listar: 'personas.compras.listar', crear: 'personas.compras.crear' },
-    liquidaciones: { listar: 'personas.liquidaciones.listar', crear: 'personas.liquidaciones.crear' },
+    liquidaciones: {
+      listar: 'personas.liquidaciones.listar',
+      crear: 'personas.liquidaciones.crear',
+      deshabilitar: 'personas.liquidaciones.deshabilitar',
+    },
   },
   patrimonio: {
     ver: 'patrimonio.ver',
@@ -162,6 +166,11 @@ export const P = {
       editar: 'administracion.organizaciones.editar',
     },
     roles: {
+      delegar: {
+        invitaciones: 'administracion.roles.delegar.invitaciones',
+        banderas: 'administracion.roles.delegar.banderas',
+        auditoria: 'administracion.roles.delegar.auditoria',
+      },
       listar: 'administracion.roles.listar',
       crear: 'administracion.roles.crear',
       editar: 'administracion.roles.editar',
@@ -177,3 +186,8 @@ export const P = {
     },
   },
 } as const;
+
+export const DELEGACIONES_DE_ORGANIZACION: readonly string[] = [
+  P.administracion.organizacion.gestionar,
+  ...Object.values(P.administracion.roles.delegar),
+];

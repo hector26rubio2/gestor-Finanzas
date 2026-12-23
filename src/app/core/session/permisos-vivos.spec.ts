@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { P } from '../modelo/permissions';
 
@@ -21,27 +23,44 @@ function aplanar(nodo: unknown, prefijo = 'P'): [string, string][] {
   );
 }
 
-type GlobDeVite = (patron: string, opciones: { query: string; import: string; eager: true }) => Record<string, string>;
+function fuentesDe(carpeta: string): string[] {
+  return readdirSync(carpeta).flatMap((entrada) => {
+    const ruta = join(carpeta, entrada);
+    if (statSync(ruta).isDirectory()) return fuentesDe(ruta);
+    if (!/\.(ts|html)$/.test(entrada) || entrada.endsWith('.spec.ts')) return [];
+    if (entrada === 'permissions.ts' || entrada === 'view-model.ts') return [];
+    return [readFileSync(ruta, 'utf8')];
+  });
+}
 
-const modulos = (import.meta as unknown as { glob: GlobDeVite }).glob('/src/app/**/*.{ts,html}', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
+// Un alias de módulo (`const admin = P.administracion`) no concede ni comprueba
+// ninguna hoja por sí mismo. Solo cuentan las referencias concretas del mismo archivo.
+function referenciasEn(fuente: string): string[] {
+  const referencias: string[] = fuente.match(/\bP\.[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*/g) ?? [];
+  const alias = fuente.matchAll(/\bconst\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(P(?:\.[A-Za-z_][A-Za-z0-9_]*)+)\s*;/g);
+  for (const [, nombre, ruta] of alias) {
+    const usos = fuente.matchAll(new RegExp(`\\b${nombre}((?:\\.[A-Za-z_][A-Za-z0-9_]*)+)`, 'g'));
+    for (const [, sufijo] of usos) referencias.push(ruta + sufijo);
+  }
+  return referencias;
+}
 
 describe('cada permiso sirve para algo', () => {
   const declarados = aplanar(P);
-  const comprobables = Object.entries(modulos)
-    .filter(([ruta]) => !ruta.endsWith('.spec.ts'))
-    .filter(([ruta]) => !ruta.endsWith('/permissions.ts') && !ruta.endsWith('/view-model.ts'))
-    .map(([, fuente]) => fuente)
-    .join('\n');
-  const comprobados = new Set(comprobables.match(/P\.[A-Za-zÁÉÍÓÚáéíóúñÑ]+(?:\.[A-Za-z]+)*/g) ?? []);
+  const comprobados = new Set(fuentesDe(join(process.cwd(), 'src', 'app')).flatMap(referenciasEn));
 
-  it('el catálogo del cliente tiene los 136 códigos', () => {
-    expect(declarados).toHaveLength(136);
+  it('resuelve alias del mapa sin atribuir usos a hojas no consultadas ni a otros archivos', () => {
+    const ruta = 'P.administracion.roles.delegar.banderas';
+    const fuente = 'const admin = P.administracion; if (allows(admin.roles.delegar.banderas)) consultar();';
+    expect(referenciasEn(fuente)).toContain(ruta);
+    expect(referenciasEn(fuente)).not.toContain('P.administracion.roles.delegar.auditoria');
+    expect(referenciasEn('allows(admin.roles.delegar.banderas);')).not.toContain(ruta);
+  });
+
+  it('el catálogo del cliente tiene los 140 códigos', () => {
+    expect(declarados).toHaveLength(140);
     const codigos = new Set(declarados.map(([, codigo]) => codigo));
-    expect(codigos.size).toBe(136);
+    expect(codigos.size).toBe(140);
     expect(codigos.has(P.administracion.auditoria.eliminar)).toBe(true);
     expect(codigos.has(P.administracion.errores.eliminar)).toBe(true);
   });

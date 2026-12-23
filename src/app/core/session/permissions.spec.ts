@@ -71,7 +71,9 @@ describe('permisos granulares', () => {
       expect(codigo).not.toMatch(/[áéíóúñ]/);
       const partes = codigo.split('.');
       expect(partes.length).toBeGreaterThanOrEqual(2);
-      expect(acciones).toContain(partes[partes.length - 1]);
+      if (Object.values(P.administracion.roles.delegar).some((delegacion) => delegacion === codigo)) {
+        expect(partes.slice(0, -1)).toEqual(['administracion', 'roles', 'delegar']);
+      } else expect(acciones).toContain(partes[partes.length - 1]);
     }
   });
 
@@ -85,6 +87,19 @@ describe('permisos granulares', () => {
     });
     expect(menu().some((entrada) => entrada.path === 'admin')).toBe(false);
   });
+
+  it.each(Object.values(P.administracion.roles.delegar))(
+    'muestra Administración únicamente por la delegación vigente %s',
+    (codigo) => {
+      const store = TestBed.inject(AppStore);
+      const menu = TestBed.runInInjectionContext(() => seccionesPermitidas());
+      store.featureFlagsLoaded.set(true);
+      store.user.set({ ...USUARIO_DE_PRUEBA, capabilities: [codigo] });
+      expect(menu().map((n) => n.path)).toEqual(['admin']);
+      store.user.set({ ...USUARIO_DE_PRUEBA, capabilities: [] });
+      expect(menu()).toEqual([]);
+    },
+  );
 
   it('no hay dos códigos repetidos', () => {
     const recorrer = (nodo: unknown): string[] =>

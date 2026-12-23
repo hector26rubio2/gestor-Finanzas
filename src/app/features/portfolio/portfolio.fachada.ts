@@ -4,7 +4,7 @@ import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES } from '@core/state';
 import { formatReturnRate } from '@core/utils';
 import { I18nService } from '@core/i18n';
-import { compactMoney } from '@shared/utils';
+import { compactMoney, etiquetaDeInstrumento } from '@shared/utils';
 import { ponerAccionDeCabecera, type AccionDeCabecera } from '@shared/header-actions.service';
 import { Pantalla } from '@ui/pantalla';
 import { ChartThemeService, anillo, barrasHorizontales, etiquetaDeCentro } from '@ui/chart';
@@ -21,7 +21,22 @@ export class PortfolioFachada {
   readonly puedeCrear = computed(() => this.capabilities.allows(P.patrimonio.inversiones.crear));
   private readonly arranque = inject(RemoteBootstrap);
   readonly cargando = computed(() => this.arranque.cargando('investments'));
+  readonly errorDeInversiones = computed(
+    () => this.capabilities.allows(P.patrimonio.ver) && this.arranque.falloDeCarga('investments'),
+  );
+
+  reintentarInversiones(): void {
+    void this.arranque.asegurar('investments');
+  }
+
   readonly hayInversiones = computed(() => this.store.data().investments.length > 0);
+  readonly puedeCrearPrimeraInversion = computed(
+    () =>
+      this.capabilities.allows(P.patrimonio.ver) &&
+      this.puedeCrear() &&
+      this.arranque.cargaConfirmada('investments') &&
+      !this.hayInversiones(),
+  );
 
   readonly investmentColumns = computed(() => [
     { key: 'name', label: this.i18n.t('portfolio.column.name'), essential: true },
@@ -34,7 +49,10 @@ export class PortfolioFachada {
     { key: 'actions', label: this.i18n.t('portfolio.column.actions'), sortable: false },
   ]);
   readonly investmentRows = computed(() =>
-    this.store.data().investments.map((i) => filaDeInversion(i, (valor, moneda) => this.store.money(valor, moneda))),
+    this.store.data().investments.map((i) => ({
+      ...filaDeInversion(i, (valor, moneda) => this.store.money(valor, moneda)),
+      type: this.instrumento(i.type),
+    })),
   );
   readonly resumen = computed(() => resumenCartera(this.store.data().investments, this.store.baseCurrency()));
   readonly investmentValue = computed(() => this.resumen().valor);
@@ -54,11 +72,17 @@ export class PortfolioFachada {
     return this.store.money(valor, moneda);
   }
   private readonly compacto = (valor: number) => compactMoney(valor, this.store.preferences().locale);
+  instrumento(tipo: string, agrupado = false): string {
+    return etiquetaDeInstrumento(tipo, (clave) => this.i18n.t(clave), agrupado);
+  }
   readonly hasInvestments = computed(() => this.store.data().investments.some((i) => i.value > 0 || i.cost > 0));
   readonly distributionOption = computed(() => {
     const porTipo = new Map<string, number>();
     for (const inversion of this.store.data().investments.filter((i) => i.currency === this.store.baseCurrency()))
-      porTipo.set(inversion.type, (porTipo.get(inversion.type) ?? 0) + inversion.value);
+      porTipo.set(
+        this.instrumento(inversion.type, true),
+        (porTipo.get(this.instrumento(inversion.type, true)) ?? 0) + inversion.value,
+      );
     return anillo(
       this.temaGrafica.palette(),
       [...porTipo.entries()].map(([nombre, valor]) => ({ nombre, valor })),
@@ -135,7 +159,10 @@ export class PortfolioFachada {
   readonly distribucionPorTipo = computed(() => {
     const porTipo = new Map<string, number>();
     for (const inversion of this.inversiones().filter((i) => i.currency === this.store.baseCurrency()))
-      porTipo.set(inversion.type, (porTipo.get(inversion.type) ?? 0) + inversion.value);
+      porTipo.set(
+        this.instrumento(inversion.type, true),
+        (porTipo.get(this.instrumento(inversion.type, true)) ?? 0) + inversion.value,
+      );
     const total = [...porTipo.values()].reduce((suma, valor) => suma + valor, 0);
     return [...porTipo.entries()]
       .map(([tipo, valor]) => ({ tipo, valor, porcentaje: total > 0 ? (valor / total) * 100 : 0 }))
@@ -152,7 +179,7 @@ export class PortfolioFachada {
       .map((i) => ({
         id: i.id,
         nombre: i.name,
-        tipo: i.type,
+        tipo: this.instrumento(i.type),
         valor: this.dinero(i.value, i.currency),
         rendimiento: formatReturnRate(i.value, i.cost),
         sube: i.value >= i.cost,
@@ -163,7 +190,10 @@ export class PortfolioFachada {
     const colores = this.temaGrafica.palette().categorical;
     const porTipo = new Map<string, number>();
     for (const inversion of this.inversiones().filter((i) => i.currency === this.store.baseCurrency()))
-      porTipo.set(inversion.type, (porTipo.get(inversion.type) ?? 0) + inversion.value);
+      porTipo.set(
+        this.instrumento(inversion.type, true),
+        (porTipo.get(this.instrumento(inversion.type, true)) ?? 0) + inversion.value,
+      );
     const total = [...porTipo.values()].reduce((suma, valor) => suma + valor, 0);
     return [...porTipo.entries()].map(([tipo, valor], indice) => ({
       tipo,

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import type { Page } from '@playwright/test';
@@ -75,7 +76,7 @@ for (const [width, height, orientacion] of [
       const nombre = '000 Categoría cert ' + orientacion;
       await api.exigir('POST', '/api/v1/categories', { name: nombre, type: 2, color: '#7c3aed', icon: 'cart' });
       const app = await entrar(page);
-      await page.addScriptTag({ path: axeJs });
+      await page.evaluate(readFileSync(axeJs, 'utf8'));
       async function auditar(seccion: string) {
         await page.evaluate(() =>
           Promise.all(

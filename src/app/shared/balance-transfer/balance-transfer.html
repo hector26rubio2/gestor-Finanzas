@@ -1,0 +1,187 @@
+<fin-overlay mode="formulario" [title]="i18n.t('card.bucket.balanceTransfer')" (closed)="cerrar()">
+  <div class="grid min-w-0 gap-3 sm:grid-cols-2" data-testid="balance-transfer-form">
+    <p class="col-span-full text-sm text-muted-foreground">{{i18n.t('balanceTransfer.neutral')}}</p>
+    @if (cargando()) {
+    <p role="status" class="col-span-full text-sm">{{i18n.t('balanceTransfer.loading')}}</p>
+    }
+    <label class="grid min-w-0 gap-1 text-sm"
+      >{{i18n.t('balanceTransfer.origin')}}
+      <select
+        class="min-h-11 min-w-0 rounded-md border border-border bg-card px-2"
+        [ngModel]="modelo().origen"
+        (ngModelChange)="cambiar('origen',$event)"
+        [disabled]="!!previo() || ocupado() || cargando()"
+        data-testid="balance-transfer-origin"
+      >
+        <option value="">{{i18n.t('form.actions.select')}}</option>
+        @for (item of origenes(); track item.id) {
+        <option [value]="item.id">{{item.label}}</option>
+        }
+      </select>
+    </label>
+    <label class="grid min-w-0 gap-1 text-sm"
+      >{{i18n.t('balanceTransfer.destination')}}
+      <select
+        class="min-h-11 min-w-0 rounded-md border border-border bg-card px-2"
+        [ngModel]="modelo().destino"
+        (ngModelChange)="cambiar('destino',$event)"
+        [disabled]="!!previo() || ocupado()"
+        data-testid="balance-transfer-destination"
+      >
+        <option value="">{{i18n.t('form.actions.select')}}</option>
+        @for (card of cards(); track card.id) {
+        <option [value]="card.id">{{card.name}} · {{card.currency}}</option>
+        }
+      </select>
+    </label>
+    <label class="grid min-w-0 gap-1 text-sm"
+      >{{i18n.t('form.movement.field.date')}}
+      <input
+        hlmInput
+        type="date"
+        [max]="store.hoy()"
+        [ngModel]="modelo().fecha"
+        (ngModelChange)="cambiar('fecha',$event)"
+        [disabled]="!!previo() || ocupado()"
+      />
+    </label>
+    <label class="grid min-w-0 gap-1 text-sm"
+      >{{i18n.t('balanceTransfer.sourceAmount')}} {{origen()?.currency}}
+      <input
+        hlmInput
+        type="text"
+        inputmode="decimal"
+        [ngModel]="modelo().importe"
+        (ngModelChange)="cambiar('importe',$event)"
+        [disabled]="!!previo() || ocupado()"
+        data-testid="balance-transfer-amount"
+      />
+    </label>
+    @if (origen() && origen()!.currency !== base()) {
+    <label class="grid gap-1 text-sm"
+      >{{i18n.t('balanceTransfer.sourceRate')}} ({{base()}}/{{origen()!.currency}})
+      <input
+        hlmInput
+        type="text"
+        inputmode="decimal"
+        [ngModel]="modelo().tasa"
+        (ngModelChange)="cambiar('tasa',$event)"
+        [disabled]="!!previo() || ocupado()"
+      />
+    </label>
+    } @if (distinta()) {
+    <label class="grid gap-1 text-sm"
+      >{{i18n.t('balanceTransfer.destAmount')}} {{destino()?.currency}}
+      <input
+        hlmInput
+        type="text"
+        inputmode="decimal"
+        [ngModel]="modelo().importeDestino"
+        (ngModelChange)="cambiar('importeDestino',$event)"
+        [disabled]="!!previo() || ocupado()"
+      />
+    </label>
+    @if (destino()!.currency !== base()) {
+    <label class="grid gap-1 text-sm"
+      >{{i18n.t('balanceTransfer.destRate')}} ({{base()}}/{{destino()!.currency}})
+      <input
+        hlmInput
+        type="text"
+        inputmode="decimal"
+        [ngModel]="modelo().tasaDestino"
+        (ngModelChange)="cambiar('tasaDestino',$event)"
+        [disabled]="!!previo() || ocupado()"
+      />
+    </label>
+    } }
+    <label class="grid min-w-0 gap-1 text-sm"
+      >{{i18n.t('balanceTransfer.apr')}}
+      <input
+        hlmInput
+        type="text"
+        inputmode="decimal"
+        [ngModel]="modelo().apr"
+        (ngModelChange)="cambiar('apr',$event)"
+        [disabled]="!!previo() || ocupado()"
+        data-testid="balance-transfer-rate"
+      />
+    </label>
+    <label class="grid min-w-0 gap-1 text-sm"
+      >{{i18n.t('form.movement.field.installmentTotal')}}
+      <input
+        hlmInput
+        type="text"
+        inputmode="numeric"
+        [ngModel]="modelo().cuotas"
+        (ngModelChange)="cambiar('cuotas',$event)"
+        [disabled]="!!previo() || ocupado()"
+        data-testid="balance-transfer-installments"
+      />
+    </label>
+    <label class="col-span-full grid gap-1 text-sm"
+      >{{i18n.t('form.movement.field.description')}}
+      <input
+        hlmInput
+        type="text"
+        maxlength="300"
+        [ngModel]="modelo().descripcion"
+        (ngModelChange)="cambiar('descripcion',$event)"
+        [disabled]="!!previo() || ocupado()"
+      />
+    </label>
+    @if (previo(); as p) {
+    <section
+      class="col-span-full grid gap-2 rounded-md border border-border p-3"
+      data-testid="balance-transfer-preview"
+    >
+      <p class="font-semibold">{{i18n.t('balanceTransfer.preview')}}</p>
+      <p>
+        {{i18n.t('balanceTransfer.outstanding')}}: {{p.view.sourceOutstanding.currency}}
+        {{p.view.sourceOutstanding.amount}}
+      </p>
+      @if (p.view.sourcePrincipal; as capital) {
+      <p>{{i18n.t('balanceTransfer.principal')}}: {{capital.currency}} {{capital.amount}}</p>
+      } @if (p.view.sourceInterest; as interes) {
+      <p>{{i18n.t('balanceTransfer.interest')}}: {{interes.currency}} {{interes.amount}}</p>
+      } @if (!p.view.sourcePrincipal) {
+      <p>{{i18n.t('balanceTransfer.cardPriority')}}</p>
+      }
+      <p>
+        {{i18n.t('balanceTransfer.destAmount')}}: {{p.view.destinationAmount.currency}}
+        {{p.view.destinationAmount.amount}}
+      </p>
+    </section>
+    <button
+      hlmBtn
+      variant="outline"
+      type="button"
+      (click)="editar()"
+      [disabled]="ocupado() || confirmado() || intentoIncierto()"
+    >
+      {{i18n.t('balanceTransfer.edit')}}
+    </button>
+    <button
+      hlmBtn
+      type="button"
+      (click)="confirmar()"
+      [disabled]="ocupado() || confirmado() || !puede()"
+      data-testid="balance-transfer-confirm"
+    >
+      {{i18n.t('balanceTransfer.confirm')}}
+    </button>
+    } @else {
+    <button
+      hlmBtn
+      class="col-span-full"
+      type="button"
+      (click)="previsualizar()"
+      [disabled]="ocupado() || !puede()"
+      data-testid="balance-transfer-review"
+    >
+      {{i18n.t('balanceTransfer.preview')}}
+    </button>
+    } @if (error()) {
+    <p role="alert" class="col-span-full text-sm text-destructive">{{error()}}</p>
+    }
+  </div>
+</fin-overlay>

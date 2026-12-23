@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { consultarPostgresSintetico } from '../support/postgres-sintetico';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type Download, type Route } from '@playwright/test';
@@ -50,19 +50,16 @@ test('Carga histórica y CSV de Movimientos por fecha, cuenta y categoría', asy
   const sesion = await api.exigir('GET', '/api/v1/session');
   const org = sesion.organization.id;
   expect(org).toMatch(/^[0-9a-f-]{36}$/i);
-  const sql = (consulta: string) =>
-    execFileSync(
-      'docker',
-      ['exec', 'finanzas-postgres', 'psql', '-U', 'finanzas', '-d', db, '-At', '-v', 'ON_ERROR_STOP=1', '-c', consulta],
-      { encoding: 'utf8' },
-    ).trim();
+  const sql = (consulta: string) => consultarPostgresSintetico(db, consulta);
   const cantidad = () => Number(sql(`select count(*) from finanzas.movements where organization_id='${org}'`));
   expect(cantidad()).toBe(0);
-  sql(
-    `insert into finanzas.feature_flag_overrides ("Id","Key","IsEnabled","OrganizationId","UpdatedAt") values(gen_random_uuid(),'import',true,'${org}',now())`,
-  );
+  await api.exigir('PUT', '/api/v1/superadmin/feature-flags/import', {
+    organizationId: org,
+    userId: null,
+    isEnabled: true,
+  });
 
-  const { page, cerrar } = await paginaComo(browser, 'superadmin');
+  const { page, cerrar } = await paginaComo(browser, 'superadmin', 'block');
   page.setDefaultTimeout(7000);
   await page.setViewportSize(
     process.env.E2E_CARGA_ULTRAWIDE === '1' ? { width: 2560, height: 1080 } : { width: 1440, height: 900 },
@@ -254,9 +251,12 @@ test('Carga histórica y CSV de Movimientos por fecha, cuenta y categoría', asy
       ].join('\n');
       await subir(doc, invalido);
       await expect(confirmar).toBeDisabled();
-      await expect(page.getByRole('alert').filter({ hasText: 'movements[1].amount' }).first()).toContainText(
-        'movements[1].amount',
-      );
+      await expect(
+        page
+          .getByRole('alert')
+          .filter({ hasText: /Movimientos\s*\/\s*#2\s*\/\s*Monto/ })
+          .first(),
+      ).toContainText('Revisa el importe indicado.');
       expect(estado()).toEqual(original);
     });
     await test.step('Carga con COP y USD a una tasa de 4.000', async () => {

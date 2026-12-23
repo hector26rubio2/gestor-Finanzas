@@ -727,7 +727,18 @@ describe('MovementCommands.asentar — compras de terceros y tarjeta prestada', 
   });
 
   it('una compra con tarjeta prestada deja la deuda con quien la prestó sin cuenta propia', async () => {
-    const transport = new TransportFalso().responder('POST /api/v1/loans', prestamoRespuesta('prestada', []));
+    const transport = new TransportFalso().responder(
+      'POST /api/v1/loans',
+      prestamoRespuesta('prestada', [
+        apiMovement({
+          id: 'cargo-prestado',
+          kind: MovementKind.loanCharge,
+          effect: EconomicEffect.neutral,
+          flow: CashFlow.none,
+          links: { obligation: 'prestada', counterparty: 'persona-1' },
+        }),
+      ]),
+    );
     const { store, component, cambios } = pruebaRender(ComponenteVacio, {
       session: sesionDe().conTodosLosPermisos(),
       data: datosDe(),
@@ -760,7 +771,13 @@ describe('MovementCommands.asentar — compras de terceros y tarjeta prestada', 
     });
     expect(peticion.body).not.toHaveProperty('account');
     expect(peticion.body).not.toHaveProperty('card');
-    expect(store.data().movements).toHaveLength(antes);
+    expect(store.data().movements).toHaveLength(antes + 1);
+    expect(store.data().movements[0]).toMatchObject({
+      id: 'cargo-prestado',
+      loanRole: 'charge',
+      effect: 'neutral',
+      sinFlujo: true,
+    });
     expect(store.form()).toBeNull();
   });
 });

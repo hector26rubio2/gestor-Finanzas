@@ -135,6 +135,14 @@ describe('DashboardComponent y las cifras del servidor', () => {
 
     const enlace = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a[href^="/movements"]');
     expect(enlace?.getAttribute('href')).toBe('/movements?periodo=2026-03&cuenta=banco');
+
+    componente.periodo.scale.set('week');
+    componente.datos.globalCategory.set('Mercado');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(enlace?.getAttribute('href')).toBe(
+      '/movements?periodo=2026-03-16..2026-03-22&cuenta=banco&categoria=Mercado',
+    );
   });
 
   it('un filtro local devuelve el cálculo a la pantalla, porque el servidor no lo conoce', async () => {

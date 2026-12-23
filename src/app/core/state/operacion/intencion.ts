@@ -46,27 +46,41 @@ export interface IntencionDeCompraParaTercero extends DatosDeCompra {
   readonly partes?: readonly ParteDeCompra[];
 }
 
-export interface IntencionDeTransferencia extends DatosBase {
+export interface ConversionDeDestino {
+  readonly monedaDestino?: string;
+  readonly montoDestino?: number;
+  readonly tasaDestino?: number;
+  readonly tasaDestinoExacta?: string;
+}
+
+export interface IntencionDeTransferencia extends DatosBase, ConversionDeDestino {
   readonly tipo: 'transferencia';
   readonly origenId: string;
   readonly destinoId: string;
   readonly monto: number;
+  readonly tasa?: number;
+  readonly tasaExacta?: string;
 }
 
-export interface IntencionDeAvance extends DatosBase {
+export interface IntencionDeAvance extends DatosBase, ConversionDeDestino {
   readonly tipo: 'avance';
   readonly tarjetaId: string;
   readonly destinoId: string;
   readonly monto: number;
   readonly cuotas?: number;
   readonly tasaDeCuota?: number;
+  readonly tasa?: number;
+  readonly tasaExacta?: string;
+  readonly moneda?: string;
 }
 
-export interface IntencionDePagoDeTarjeta extends DatosBase {
+export interface IntencionDePagoDeTarjeta extends DatosBase, ConversionDeDestino {
   readonly tipo: 'pagoDeTarjeta';
   readonly origenId: string;
   readonly tarjetaId: string;
   readonly monto: number;
+  readonly tasa?: number;
+  readonly tasaExacta?: string;
   readonly desglose?: readonly { readonly concepto: number; readonly monto: number }[];
 }
 
@@ -83,6 +97,9 @@ export interface IntencionDePrestamo extends DatosBase {
   readonly tasaMoraMensual?: number;
   readonly plazoMeses?: number;
   readonly modoDeTarjeta?: LoanCardModeKey;
+  readonly moneda?: string;
+  readonly tasa?: number;
+  readonly tasaExacta?: string;
 }
 
 export interface IntencionDeTarjetaPrestada extends DatosBase {
@@ -92,6 +109,9 @@ export interface IntencionDeTarjetaPrestada extends DatosBase {
   readonly nombreDeTarjeta?: string;
   readonly plazoMeses?: number;
   readonly tasaMensual?: number;
+  readonly moneda?: string;
+  readonly tasa?: number;
+  readonly tasaExacta?: string;
 }
 
 export interface IntencionDeCorreccion {

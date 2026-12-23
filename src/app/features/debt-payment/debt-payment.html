@@ -70,6 +70,39 @@
         [attr.aria-label]="i18n.t('form.debtPayment.field.amount')"
       />
     </fin-field>
+    @if (necesitaTasa()) {
+    <section class="col-span-full grid min-w-0 gap-2 rounded-lg border border-border p-3" data-slot="tasa-abono-deuda">
+      <fin-field
+        [label]="i18n.t('form.movement.fx.rate', { base: monedaBase(), original: currency() })"
+        [error]="mensaje(formulario.exchangeRate)"
+      >
+        <input
+          hlmInput
+          type="number"
+          inputmode="decimal"
+          min="0"
+          step="any"
+          required
+          [value]="modelo().exchangeRate ?? ''"
+          [attr.aria-label]="i18n.t('form.movement.fx.rate', { base: monedaBase(), original: currency() })"
+          [attr.aria-invalid]="!!mensaje(formulario.exchangeRate)"
+          (input)="actualizarTasa($any($event.target).value)"
+          (blur)="formulario.exchangeRate().markAsTouched()"
+        />
+      </fin-field>
+      <p class="text-xs text-muted-foreground">{{ i18n.t('form.movement.fx.date', { date: modelo().date }) }}</p>
+      <fin-estado-de-tasa
+        [valor]="modelo().exchangeRate"
+        [exacta]="modelo().exchangeRateExact"
+        (corregida)="usarCorreccion($event)"
+      />
+      @if (equivalenteEnBase(); as equivalente) {
+      <p data-testid="abono-equivalente-base" class="text-sm font-semibold tabular-nums" aria-live="polite">
+        {{ i18n.t('form.movement.fx.estimate', { base: monedaBase(), value: equivalente }) }}
+      </p>
+      }
+    </section>
+    }
     <fin-field
       data-tour="form-abono-cuenta"
       class="col-span-full"
@@ -251,7 +284,7 @@
         hlmBtn
         size="lg"
         type="submit"
-        [disabled]="!accountOptions().length || sinFondos() || consultandoPago() || comparandoCapital() || (!!modoCapitalVigente() && !puedeElegirCapital())"
+        [disabled]="!accountOptions().length || sinFondos() || (necesitaTasa() && (!tasaValida() || !equivalenteEnBase())) || consultandoPago() || comparandoCapital() || (!!modoCapitalVigente() && !puedeElegirCapital())"
       >
         {{ i18n.t(modoCapitalVigente() ? 'form.debtPayment.capital.confirm' : necesitaDesgloseDeMora() ?
         previaDePagoVigente() ? 'form.debtPayment.latePreview.confirm' : 'form.debtPayment.latePreview.review' :

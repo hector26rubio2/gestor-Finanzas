@@ -29,11 +29,14 @@ for (const d of dispositivos) {
       await trigger.click({ trial: true });
       const cajaInicial = (await formulario.boundingBox())!;
       const cuenta = page.getByRole('option', { name: nombres.ahorros, exact: false }).first();
-      const menu = page.getByRole('listbox').filter({ has: cuenta }).first();
+      const lista = page.getByRole('listbox').filter({ has: cuenta }).first();
+      // El listbox interno tiene todas las filas; el host limita y desplaza su altura visible.
+      const menu = page.locator('hlm-select-content').filter({ has: lista }).first();
 
       await trigger.focus();
       await trigger.press('Enter');
       await expect(cuenta).toBeVisible();
+      await expect(lista).toBeVisible();
       await expect(menu).toBeVisible();
       await expect(page.locator('[aria-modal=true]:visible')).toHaveCount(modalCount);
       await expect

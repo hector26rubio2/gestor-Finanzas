@@ -1,5 +1,5 @@
 import { expect, test } from '../support/fixtures';
-import { ir } from '../support/ui';
+import { dialogo, ir } from '../support/ui';
 
 for (const [width, height] of [
   [768, 1024],
@@ -14,7 +14,9 @@ for (const [width, height] of [
       await abrir.tap();
       const formulario = page.locator('[data-slot=formulario-tableta]');
       await expect(formulario).toBeVisible();
-      await formulario.getByRole('tab', { name: 'Gasto', exact: true }).tap();
+      const gasto = dialogo(page).getByRole('tab', { name: 'Gasto', exact: true });
+      await gasto.tap();
+      await expect(gasto).toHaveAttribute('aria-selected', 'true');
       const campos = formulario.locator('[data-slot=campos-del-movimiento]');
       const monto = campos.locator('input[name=amount]');
       const descripcion = campos.locator('input[name=description],textarea[name=description]').first();

@@ -18,6 +18,11 @@ import { InspectorFachada } from './inspector.fachada';
   ],
   host: { class: 'contents' },
   templateUrl: './inspector-panel-cuenta.html',
+  styles: `
+    :host:has(app-inspector-ficha-cuenta[data-editando-extracto]) [data-lectura-cuenta] {
+      display: none;
+    }
+  `,
 })
 export class InspectorPanelCuentaComponent {
   readonly ultra = input.required<boolean>();

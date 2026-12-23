@@ -63,8 +63,19 @@ describe('guard de rutas: sin sección abierta no hay rebote infinito', () => {
     expect(TestBed.inject(Router).serializeUrl(destino as UrlTree)).toBe('/movements');
   });
 
-  it('la pantalla de aviso no está guardada: es donde el bucle termina', () => {
-    expect(routes.find((r) => r.path === 'sin-acceso')?.canMatch).toBeUndefined();
+  it('la pantalla de aviso es terminal online y sin conexión deriva a la vista offline sin bucle', () => {
+    montar([P.dashboard.ver], {});
+    const conexion = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+    try {
+      expect(guardDe('sin-acceso')()).toBe(true);
+      conexion.mockReturnValue(false);
+      const destino = guardDe('sin-acceso')();
+      expect(destino).toBeInstanceOf(UrlTree);
+      expect(TestBed.inject(Router).serializeUrl(destino as UrlTree)).toMatch(/^\/consulta-offline/);
+      expect(guardDe('consulta-offline')()).toBe(true);
+    } finally {
+      conexion.mockRestore();
+    }
   });
 
   it('sin sesión sigue mandando a la pantalla de acceso', () => {

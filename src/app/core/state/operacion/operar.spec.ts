@@ -72,6 +72,9 @@ function errorDe(intencion: IntencionDeMovimiento, env = entorno()) {
 }
 
 describe('operar gasto', () => {
+  it('la compra de cartera sin deuda de origen no se registra como gasto', () => {
+    expect(errorDe(gasto({ cuentaId: 'visa', balde: CARD_BUCKET.balanceTransfer }))).toBe('cartera_no_disponible');
+  });
   it('permitido: salida de efectivo con efecto gasto y signo negativo', () => {
     const solicitud = solicitudDe(gasto());
     if (solicitud.via !== 'movimiento') throw new Error('via');
@@ -237,6 +240,37 @@ describe('operar transferencia', () => {
     });
   });
 
+  it('exige conversión explícita para dos cuentas USD, conserva monto y bloquea cruce a COP', () => {
+    const base = entorno();
+    const env = {
+      ...base,
+      cuenta: (id: string) =>
+        id === 'ahorros'
+          ? { ...ahorros, currency: 'USD' }
+          : id === 'efectivo'
+            ? { ...base.cuenta(id)!, currency: 'USD' }
+            : base.cuenta(id),
+    };
+    expect(errorDe(transferencia({ monto: 100.25 }), env)).toBe('tasa_de_cambio_invalida');
+    expect(solicitudDe(transferencia({ monto: 100.25, tasa: 4100 }), env)).toMatchObject({
+      cuerpo: { amount: { amount: '100.25', currency: 'USD' }, rate: '4100', rateAsOf: '2026-10-01' },
+    });
+    expect(
+      errorDe(transferencia({ monto: 100.25, tasa: 4100 }), {
+        ...base,
+        cuenta: (id) => (id === 'ahorros' ? { ...ahorros, currency: 'USD' } : base.cuenta(id)),
+      }),
+    ).toBe('operacion_moneda_incompatible');
+  });
+
+  it('en base USD también exige conversión explícita para dos cuentas COP', () => {
+    const env = { ...entorno(), monedaBase: 'USD' };
+    expect(errorDe(transferencia(), env)).toBe('tasa_de_cambio_invalida');
+    expect(solicitudDe(transferencia({ monto: 410000, tasa: 0.00025 }), env)).toMatchObject({
+      cuerpo: { amount: { amount: '410000', currency: 'COP' }, rate: '0.00025', rateAsOf: '2026-10-01' },
+    });
+  });
+
   it('no permitido: sin permiso, mismo destino, destino inexistente o con tarjeta', () => {
     expect(errorDe(transferencia(), entorno({ permisos: [P.movimientos.crear] }))).toBe('sin_permiso');
     expect(errorDe(transferencia({ destinoId: 'ahorros' }))).toBe('destino_invalido');
@@ -267,11 +301,49 @@ describe('operar avance', () => {
     });
   });
 
-  it('una sola cuota no se envia', () => {
+  it('pide tasa para USD y no confunde moneda de tarjeta con cuenta destino', () => {
+    const base = entorno();
+    const ambosUsd = {
+      ...base,
+      cuenta: (id: string) =>
+        id === 'visa'
+          ? { ...visa, currency: 'USD' }
+          : id === 'ahorros'
+            ? { ...ahorros, currency: 'USD' }
+            : base.cuenta(id),
+    };
+    expect(errorDe(avance({ monto: 100.25 }), ambosUsd)).toBe('tasa_de_cambio_invalida');
+    expect(solicitudDe(avance({ monto: 100.25, tasa: 4100 }), ambosUsd)).toMatchObject({
+      cuerpo: { amount: { amount: '100.25', currency: 'USD' }, rate: '4100', apr: 26.824 },
+    });
+    expect(
+      errorDe(avance({ monto: 100.25, tasa: 4100 }), {
+        ...base,
+        cuenta: (id) => (id === 'visa' ? { ...visa, currency: 'USD' } : base.cuenta(id)),
+      }),
+    ).toBe('operacion_moneda_incompatible');
+    const bimoneda = {
+      ...base,
+      cuenta: (id: string) =>
+        id === 'visa'
+          ? { ...visa, dualCurrency: true }
+          : id === 'ahorros'
+            ? { ...ahorros, currency: 'USD' }
+            : base.cuenta(id),
+    };
+    expect(solicitudDe(avance({ moneda: 'USD', monto: 100, tasa: 4100 }), bimoneda)).toMatchObject({
+      cuerpo: { amount: { amount: '100', currency: 'USD' }, rate: '4100' },
+    });
+  });
+
+  it('una cuota implícita permite tasa propia y conserva el 0 explícito', () => {
     const solicitud = solicitudDe(avance({ cuotas: 1 }));
     if (solicitud.via !== 'avance') throw new Error('via');
     expect(solicitud.cuerpo.installments).toBeUndefined();
-    expect(solicitud.cuerpo.apr).toBeUndefined();
+    expect(solicitud.cuerpo.apr).toBe(26.824);
+    expect(solicitudDe(avance({ cuotas: 1, tasaDeCuota: 0 }))).toMatchObject({ cuerpo: { apr: 0 } });
+    expect(solicitudDe(avance({ cuotas: 1, tasaDeCuota: undefined }))).toMatchObject({ cuerpo: { apr: undefined } });
+    expect(errorDe(avance({ tasaDeCuota: -1 }))).toBe('tasa_invalida');
   });
 
   it('no permitido: sin permiso, origen que no es tarjeta o destino tarjeta', () => {
@@ -297,6 +369,36 @@ describe('operar pago de tarjeta', () => {
     expect(solicitudDe(pago())).toMatchObject({
       via: 'pagoDeTarjeta',
       cuerpo: { account: 'ahorros', card: 'visa', amount: { amount: '100000', currency: 'COP' } },
+    });
+  });
+
+  it('rechaza cuenta COP y tarjeta USD porque falta contrato de conversión de origen a destino', () => {
+    const base = entorno();
+    const env = { ...base, cuenta: (id: string) => (id === 'visa' ? { ...visa, currency: 'USD' } : base.cuenta(id)) };
+    expect(errorDe(pago(), env)).toBe('pago_moneda_incompatible');
+  });
+
+  it('exige tasa para USD a USD cuando la moneda base es COP y conserva el importe de USD', () => {
+    const base = entorno();
+    const env = {
+      ...base,
+      cuenta: (id: string) =>
+        id === 'visa'
+          ? { ...visa, currency: 'USD' }
+          : id === 'ahorros'
+            ? { ...ahorros, currency: 'USD' }
+            : base.cuenta(id),
+    };
+    expect(errorDe(pago({ monto: 100 }), env)).toBe('tasa_de_cambio_invalida');
+    expect(solicitudDe(pago({ monto: 100, tasa: 4012.5, tasaExacta: '4012.500000000001' }), env)).toMatchObject({
+      via: 'pagoDeTarjeta',
+      cuerpo: { amount: { amount: '100', currency: 'USD' }, rate: '4012.5', rateAsOf: '2026-10-01' },
+    });
+    expect(solicitudDe(pago({ monto: 100, tasa: 4012.5, tasaExacta: '4012.5' }), env)).toMatchObject({
+      cuerpo: { rate: '4012.5' },
+    });
+    expect(solicitudDe(pago({ monto: 100 }), { ...env, monedaBase: 'USD' })).toMatchObject({
+      cuerpo: { amount: { amount: '100', currency: 'USD' } },
     });
   });
 
@@ -367,6 +469,16 @@ describe('operar préstamo', () => {
         termMonths: 12,
       },
       presentacion: { propiedad: 'loaned', plazoMeses: 12, aprAnual: 12.683, producto: 'personal' },
+    });
+  });
+
+  it('crédito recibido formal exige tasa y plazo explícitos, incluso tasa 0', () => {
+    const credito = { sentido: 'recibido', producto: 'personal' };
+    expect(errorDe(prestamo(credito))).toBe('tasa_requerida');
+    expect(errorDe(prestamo({ ...credito, tasaMensual: 0 }))).toBe('plazo_requerido');
+    expect(errorDe(prestamo({ ...credito, tasaMensual: 0, plazoMeses: 481 }))).toBe('plazo_requerido');
+    expect(solicitudDe(prestamo({ ...credito, tasaMensual: 0, plazoMeses: 12 }))).toMatchObject({
+      cuerpo: { monthlyRate: 0, termMonths: 12 },
     });
   });
 
@@ -605,4 +717,36 @@ describe('operar con fecha futura', () => {
   it('el mensaje de fecha futura es uno solo', () => {
     expect(CLAVE_DE_ERROR.fecha_futura).toBe('form.movement.error.dateInFuture');
   });
+});
+
+it('convierte EUR a USD con ambas tasas y rechaza descuadre sin tolerancia', () => {
+  const cuentas: Account[] = [
+    { ...efectivo, id: 'eur', currency: 'EUR' },
+    { ...ahorros, id: 'usd', currency: 'USD' },
+  ];
+  const env = { ...entorno(), cuenta: (id: string) => cuentas.find((c) => c.id === id) };
+  const i = {
+    tipo: 'transferencia' as const,
+    fecha: '2026-10-01',
+    descripcion: 'FX',
+    origenId: 'eur',
+    destinoId: 'usd',
+    monto: 100,
+    tasa: 4200,
+    monedaDestino: 'USD',
+    montoDestino: 105,
+    tasaDestino: 4000,
+  };
+  const s = solicitudDe(i, env);
+  expect(s).toMatchObject({
+    via: 'transferencia',
+    cuerpo: {
+      amount: { amount: '100', currency: 'EUR' },
+      rate: '4200',
+      destinationAmount: { amount: '105', currency: 'USD' },
+      destinationRate: '4000',
+    },
+  });
+  expect(errorDe({ ...i, montoDestino: 104.99 }, env)).toBe('operacion_conversion_no_cuadra');
+  expect(errorDe({ ...i, tasaDestino: undefined }, env)).toBe('operacion_destino_tasa');
 });

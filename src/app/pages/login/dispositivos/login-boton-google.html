@@ -3,6 +3,7 @@
   [variant]="l.showPassword() ? 'outline' : 'default'"
   class="api-login h-12 w-full text-base"
   [href]="l.googleLoginUrl()"
+  (click)="l.entrarConGoogle($event)"
   ><svg viewBox="0 0 48 48" class="mr-2.5 size-5" aria-hidden="true">
     <path
       fill="#EA4335"

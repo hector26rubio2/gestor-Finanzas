@@ -234,7 +234,7 @@ export class PreferencesFachada {
     evento.preventDefault();
     this.errorDeInvitacion.set('');
     const email = this.correoInvitado.trim();
-    if (!email || !this.rolInvitado) return;
+    if (!email || !this.rolesDisponibles().some((role) => role.id === this.rolInvitado)) return;
     try {
       const miembro = await firstValueFrom(
         this.api.inviteOrganizationMember({
@@ -246,6 +246,7 @@ export class PreferencesFachada {
       this.miembros.update((xs) => [...xs, miembro]);
       this.correoInvitado = '';
       this.nombreInvitado = '';
+      this.rolInvitado = '';
       this.store.toast.set(this.i18n.t('preferences.invite.successToast', { email: miembro.email }));
     } catch (error) {
       this.errorDeInvitacion.set(error instanceof Error ? error.message : this.i18n.t('preferences.invite.error'));
@@ -264,7 +265,7 @@ export class PreferencesFachada {
       ]);
       this.miembros.set(gente);
       this.rolesDisponibles.set(roles);
-      if (!this.rolInvitado && roles.length) this.rolInvitado = roles[0].id;
+      if (!roles.some((role) => role.id === this.rolInvitado)) this.rolInvitado = '';
     } catch {
     } finally {
       this.cargandoMiembros.set(false);

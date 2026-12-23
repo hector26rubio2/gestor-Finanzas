@@ -1,11 +1,20 @@
 import { expect, test, type Locator, type Page } from '../support/fixtures';
 import { webUrl } from '../support/entorno';
-import { abrirPaleta, atajo, dialogo, ir } from '../support/ui';
+import { abrirPaleta, dialogo, ir } from '../support/ui';
 
 const EDITABLES =
   'input:not([type]), input:is([type=text],[type=search],[type=number],[type=email],[type=password],[type=tel],[type=url]), textarea';
 
 async function revisarCampos(page: Page, raiz: Locator, etiqueta: string, comprobarFoco: boolean) {
+  await expect(raiz).toBeVisible();
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+        .map((a) => a.finished),
+    ),
+  );
   const campos = await raiz.locator(EDITABLES).all();
   const revisados: string[] = [];
   for (const campo of campos) {
@@ -83,7 +92,7 @@ for (const [width, height] of [
     test('formularios de Nueva cuenta, Nueva persona y Nueva inversión', async ({ page }) => {
       test.setTimeout(90000);
       await ir(page, 'accounts');
-      await atajo(page, 'n', 'c');
+      await abrirPaleta(page, 'Nueva cuenta');
       await expect(dialogo(page).locator('input[name="cuenta.name"]')).toBeVisible();
       expect(await revisarCampos(page, dialogo(page), 'Nueva cuenta ' + width, true)).toBeGreaterThanOrEqual(2);
 
@@ -105,6 +114,7 @@ for (const [width, height] of [
         page
           .getByRole('textbox', { name: 'Buscar cuenta' })
           .or(page.getByRole('searchbox', { name: 'Buscar cuenta' }))
+          .or(page.getByRole('combobox', { name: 'Buscar cuenta' }))
           .or(page.locator('input[aria-label="Buscar cuenta"]'))
           .first(),
       ).toBeVisible();
@@ -112,15 +122,33 @@ for (const [width, height] of [
         1,
       );
       await ir(page, 'planning');
-      const escenarios = page
-        .getByRole('button', { name: 'Escenarios', exact: true })
-        .or(page.getByRole('radio', { name: 'Escenarios', exact: true }))
-        .or(page.getByRole('tab', { name: 'Escenarios', exact: true }))
-        .first();
-      await escenarios.click();
-      const plan = page.locator('[data-slot=plan-tableta-escenarios]');
-      await expect(plan.locator('input').first()).toBeVisible();
+      await page.getByRole('tab', { name: 'Deudas', exact: true }).click();
+      // El nombre del escenario se ofrece solo cuando existe una proyección de deuda efectiva.
+      // Agregamos una deuda hipotética reproducible, sin escribir movimientos ni guardar el plan.
+      const deudas = page.locator('button[data-tour=planificacion-abrir-deudas]');
+      await expect(deudas).toBeVisible();
+      if ((await deudas.getAttribute('aria-expanded')) !== 'true') await deudas.click();
+      await page.locator('[data-tour=planificacion-agregar-deuda]').click();
+      const hipotetica = page.locator('[data-slot=formulario-deuda-simulada]');
+      await hipotetica.locator('input[name=nombre]').fill('Deuda simulada cursor Tablet');
+      await hipotetica.locator('input[name=saldo]').fill('1200000');
+      await hipotetica.locator('input[name=tasa]').fill('1');
+      await hipotetica.locator('input[name=cuotas]').fill('12');
+      await hipotetica.locator('button[type=submit]').click();
+      await expect(page.locator('[data-slot=deuda-simulada] input').first()).toHaveValue(
+        'Deuda simulada cursor Tablet',
+      );
+      const escenarios = page.getByRole('button', { name: 'Métricas y escenarios guardados', exact: true });
+      await expect(escenarios).toBeVisible();
+      if ((await escenarios.getAttribute('aria-expanded')) === 'false') await escenarios.click();
+      await expect(escenarios).toHaveAttribute('aria-expanded', 'true');
+      const plan = page.locator('fin-metricas-del-simulador');
+      await expect(plan.locator('[data-tour=planificacion-nombre-escenario] input')).toBeVisible();
       expect(await revisarCampos(page, plan, 'Planificación, escenarios ' + width, true)).toBeGreaterThanOrEqual(1);
+      const nombreEscenario = plan.locator('[data-tour=planificacion-nombre-escenario] input');
+      await nombreEscenario.fill('Escenario de prueba');
+      await expect(nombreEscenario).toBeFocused();
+      await expect(nombreEscenario).toHaveValue('Escenario de prueba');
       await ir(page, 'reports?vista=builder');
       const informe = page.locator('[data-slot=creador-de-informe]');
       await expect(informe.locator('input').first()).toBeVisible();
@@ -128,23 +156,30 @@ for (const [width, height] of [
     });
 
     test('usuario y contraseña del acceso local, sin enviar el formulario', async ({ browser }) => {
-      const contexto = await browser.newContext({ viewport: { width, height } });
+      const contexto = await browser.newContext({
+        viewport: { width, height },
+        reducedMotion: 'reduce',
+        locale: 'es-CO',
+        // Playwright aplica el storageState propietario del proyecto por defecto.
+        // El acceso sin inicio de sesión exige un contexto explícitamente anónimo.
+        storageState: { cookies: [], origins: [] },
+      });
       try {
-        // Render the password variant without enabling a login provider or submitting credentials.
-        await contexto.route('**/api/v1/auth/methods', (route) =>
-          route.fulfill({
-            json: { google: false, password: true },
-            headers: {
-              'access-control-allow-origin': new URL(webUrl).origin,
-              'access-control-allow-credentials': 'true',
-            },
-          }),
-        );
+        // El API local del carril ofrece contraseña; no simular métodos ni enviar credenciales.
         const login = await contexto.newPage();
         await login.goto(webUrl + '/login');
         const acceso = login.locator('form').filter({ has: login.locator('input[name=password]') });
-        await expect(acceso.locator('input[name=password]')).toBeVisible();
+        await expect(acceso.locator('input[name=userName]')).toBeEditable({ timeout: 30_000 });
+        await expect(acceso.locator('input[name=password]')).toBeEditable();
         expect(await revisarCampos(login, acceso, 'Acceso ' + width, true)).toBe(2);
+        const usuario = acceso.locator('input[name=userName]');
+        const clave = acceso.locator('input[name=password]');
+        await usuario.fill('prueba-cursor-tableta');
+        await expect(usuario).toBeFocused();
+        await expect(usuario).toHaveValue('prueba-cursor-tableta');
+        await clave.fill('clave-ficticia-no-enviada');
+        await expect(clave).toBeFocused();
+        await expect(clave).toHaveValue('clave-ficticia-no-enviada');
       } finally {
         await contexto.close();
       }

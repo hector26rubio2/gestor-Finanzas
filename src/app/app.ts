@@ -28,6 +28,8 @@ import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
 import { SkeletonComponent } from '@ui/skeleton';
 import { instalarPunteroDeCampo } from '@ui/field/puntero-de-campo';
 import { AvisoPwaComponent } from '@shared/pwa/aviso-pwa';
+import { ConsultaOfflineVista } from '@shared/pwa/consulta-offline-vista';
+import { ConsultaOffline } from '@core/pwa/consulta-offline.service';
 import { ShellComponent } from '@app/shell/shell';
 import { seccionesPermitidas } from '@app/shell/secciones-permitidas';
 
@@ -38,6 +40,7 @@ import { seccionesPermitidas } from '@app/shell/secciones-permitidas';
   },
   imports: [
     AvisoPwaComponent,
+    ConsultaOfflineVista,
     CommandPaletteComponent,
     CentroDeTutorialesComponent,
     OfertaDelTutorialComponent,
@@ -53,6 +56,7 @@ import { seccionesPermitidas } from '@app/shell/secciones-permitidas';
 })
 export class AppComponent {
   readonly store = inject(AppStore);
+  readonly consultaOffline = inject(ConsultaOffline);
   readonly caps = inject(CAPABILITIES);
   readonly paleta = inject(CommandPaletteService);
   readonly tutorial = inject(TutorialService);
@@ -116,6 +120,7 @@ export class AppComponent {
   });
   private readonly allowed = seccionesPermitidas();
   atajoDeBusqueda(evento: KeyboardEvent): void {
+    if (this.consultaOffline.sinConexion()) return;
     if ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === 'k') {
       evento.preventDefault();
       this.paleta.alternar();

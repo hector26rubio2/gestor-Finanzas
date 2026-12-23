@@ -33,6 +33,19 @@ import { CuentasTabletaResumenComponent } from '../cuentas-tableta-resumen/cuent
     CuentasDetalleComponent,
   ],
   templateUrl: './accounts-tableta.html',
+  styles: `
+    @media (max-height: 949px) {
+      [data-orientacion='vertical'] {
+        contain: paint;
+        overflow-y: auto;
+      }
+
+      [data-orientacion='vertical'] > [data-slot='zona-detalle'] {
+        min-height: 28rem;
+        flex-shrink: 0;
+      }
+    }
+  `,
   host: {
     class: 'flex min-h-0 min-w-0 flex-1 flex-col',
     'data-slot': 'cuentas-tableta',
@@ -67,6 +80,7 @@ export class AccountsTabletaComponent {
     // Horizontal already maintains selection in the façade.
     if (this.fachada.horizontal() || this.cuentaVisible()) return;
     const primera = this.fachada.elementosDelCarrusel()[0];
-    if (primera) untracked(() => this.fachada.elegirEnHorizontal(primera));
+    // La selección inicial de la tabla no debe cerrar un abono abierto por un atajo.
+    if (primera) untracked(() => this.fachada.filterByAccount(primera.id));
   });
 }

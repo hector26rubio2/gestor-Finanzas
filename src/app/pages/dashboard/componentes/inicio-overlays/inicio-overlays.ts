@@ -142,9 +142,14 @@ import { CreadorDeWidgetComponent } from '../../widgets/creador-de-widget/creado
               </dd>
             </div>
           </dl>
-          <a hlmBtn class="h-11 w-full" routerLink="/movements" (click)="f.cerrarInspector()">{{
-            f.i18n.t('dashboard.detailModal.openInMovements')
-          }}</a>
+          <a
+            hlmBtn
+            class="h-11 w-full"
+            routerLink="/movements"
+            [queryParams]="f.verTodosParams()"
+            (click)="f.cerrarInspector()"
+            >{{ f.i18n.t('dashboard.detailModal.openInMovements') }}</a
+          >
         </div></fin-overlay
       >
     }

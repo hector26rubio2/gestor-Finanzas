@@ -27,10 +27,12 @@ import { mapaDesdeBootstrap } from '@core/saldos';
 import { setCurrencyCatalog } from '@core/utils/money';
 import { todayIso } from '@core/utils/dates';
 import { I18nService } from '@core/i18n/i18n.service';
-import { Movement } from '@core/modelo/view-model';
+import { Movement, createEmptyData } from '@core/modelo/view-model';
+import { ConsultaOffline } from '@core/pwa/consulta-offline.service';
 import { SaldosService } from './saldos.service';
 import { IR_AL_INICIO, seccionTrasCambiarOrganizacion } from './ir-al-inicio';
 import { OrganizacionDeLaSesion } from '@core/http/organizacion-de-la-sesion';
+import { BloqueoDeSesion, IntentoDeAcceso, RETORNO_DE_INGRESO } from './bloqueo-de-sesion';
 
 const INTERVALO_MINIMO_AL_ENFOCAR_MS = 60_000;
 const PARTES_SIN_AVISO = new Set(['currencies', 'notifications', 'balances']);
@@ -46,6 +48,8 @@ export class RemoteBootstrap {
   private readonly destroyRef = inject(DestroyRef);
   private readonly irAlInicio = inject(IR_AL_INICIO);
   private readonly organizacionDeLasPeticiones = inject(OrganizacionDeLaSesion);
+  readonly bloqueo = inject(BloqueoDeSesion);
+  private readonly consultaOffline = inject(ConsultaOffline);
   private started = false;
 
   private canal: EventSource | null = null;
@@ -53,6 +57,7 @@ export class RemoteBootstrap {
   private cerradaAProposito = false;
 
   private identidad: string | null = null;
+  private instanciaSesion: string | undefined;
   private permisos = new Set<string>();
   private refrescando = false;
   private raw: RawData = emptyRaw();
@@ -85,37 +90,130 @@ export class RemoteBootstrap {
   async start(): Promise<void> {
     if (this.started) return;
     this.started = true;
-    await this.initialize();
-    if (this.destroyRef.destroyed) return;
-    const alEnfocar = () => {
-      if (Date.now() - this.ultimaRevision >= INTERVALO_MINIMO_AL_ENFOCAR_MS) void this.cargarSesion();
+    this.consultaOffline.iniciar();
+    const alConectar = () => {
+      // En un arranque frío offline no se cargó config.js; en este caso el
+      // transporte no tiene URL. La recarga recupera la configuración online
+      // y el arranque verifica la cookie de nuevo (respeta el cierre local).
+      if (!this.store.runtime.apiBaseUrl) {
+        window.location.reload();
+        return;
+      }
+      if (this.sincronizarCierre()) {
+        // La ruta offline pudo quedar activa tras cerrar en otra pestaña;
+        // al recuperar la conexión solo se permite el inicio explícito.
+        void this.router.navigateByUrl('/login', { replaceUrl: true }).catch(() => false);
+        return;
+      }
+      {
+        const enCopia = this.router.url.split(/[?#]/)[0] === '/consulta-offline';
+        const destino = safeReturnPath(this.router.parseUrl(this.router.url).queryParams['returnUrl']) ?? '/dashboard';
+        void this.initialize()
+          .then(() => {
+            if (enCopia && !this.sincronizarCierre()) return this.router.navigateByUrl(destino, { replaceUrl: true });
+            return false;
+          })
+          .catch(() => false);
+      }
     };
+    const alDesconectar = () => this.suspenderPorDesconexion();
+    const alEnfocar = () => {
+      if (!this.sincronizarCierre() && Date.now() - this.ultimaRevision >= INTERVALO_MINIMO_AL_ENFOCAR_MS)
+        void this.cargarSesion();
+    };
+    const alCambiarBloqueo = (evento: StorageEvent) => {
+      if (this.bloqueo.perteneceAlBloqueo(evento.key)) this.sincronizarCierre();
+    };
+    const alVolver = () => this.sincronizarCierre();
+    window.addEventListener('storage', alCambiarBloqueo);
+    window.addEventListener('pageshow', alVolver);
     window.addEventListener('focus', alEnfocar);
+    window.addEventListener('online', alConectar);
+    window.addEventListener('offline', alDesconectar);
     this.destroyRef.onDestroy(() => {
+      window.removeEventListener('storage', alCambiarBloqueo);
+      window.removeEventListener('pageshow', alVolver);
       window.removeEventListener('focus', alEnfocar);
+      window.removeEventListener('online', alConectar);
+      window.removeEventListener('offline', alDesconectar);
       this.canal?.close();
       this.canal = null;
     });
-    this.escucharCambiosDeAcceso();
+
+    if (navigator.onLine === false) {
+      if (!this.sincronizarCierre()) this.suspenderPorDesconexion();
+      return;
+    }
+
+    const retorno = new URL(window.location.href);
+    const id = retorno.searchParams.get(RETORNO_DE_INGRESO);
+    if (id !== null) {
+      const intento = this.bloqueo.tomarRetornoGoogle(id, retorno.searchParams.has('authError'));
+      retorno.searchParams.delete(RETORNO_DE_INGRESO);
+      retorno.searchParams.delete('authError');
+      window.history.replaceState(window.history.state, '', retorno);
+      if (!intento || !(await this.confirmarInicioExplicito(intento))) {
+        this.sincronizarCierre();
+        this.store.remoteError.set(this.i18n.t('login.authError'));
+        this.store.remoteState.set('error');
+      } else {
+        const destino = safeReturnPath(retorno.searchParams.get('returnUrl')) ?? '/dashboard';
+        await this.router.navigateByUrl(destino, { replaceUrl: true }).catch(() => false);
+      }
+      return;
+    }
+    await this.initialize();
   }
 
   async initialize(): Promise<void> {
-    this.cerradaAProposito = false;
+    await this.inicializar();
+  }
+
+  async confirmarInicioExplicito(intento: IntentoDeAcceso): Promise<boolean> {
+    return this.inicializar(intento);
+  }
+
+  private async inicializar(intento?: IntentoDeAcceso): Promise<boolean> {
+    if (intento ? !this.bloqueo.sigueVigente(intento) : this.sincronizarCierre()) return false;
+    if (navigator.onLine === false) {
+      this.suspenderPorDesconexion();
+      return false;
+    }
     const generacion = ++this.generacion;
     this.organizacionDeLasPeticiones.actual = null;
-    this.store.remoteState.set('loading');
+    // El formulario de un inicio explícito ya muestra su propio progreso. No desmontarlo antes de confirmar.
+    if (!intento) this.store.remoteState.set('loading');
     try {
       const boot = await firstValueFrom(this.api.bootstrap(todayIso()));
-      if (generacion !== this.generacion || this.cerradaAProposito || this.destroyRef.destroyed) return;
+      if (generacion !== this.generacion || this.destroyRef.destroyed) return false;
+      if (intento && !this.bloqueo.sigueVigente(intento)) {
+        this.sincronizarCierre();
+        if (this.store.remoteState() === 'loading') this.store.remoteState.set('anonymous');
+        return false;
+      }
+      if (!intento && this.sincronizarCierre()) return false;
       const session = boot.session;
+      if (intento && session.loginAttempt !== intento.id) {
+        this.consultaOffline.invalidar();
+        this.store.remoteState.set('anonymous');
+        return false;
+      }
 
       if (!session.permissions?.length) {
+        this.consultaOffline.invalidar();
         this.store.remoteError.set(this.i18n.t('session.error.noPermissions'));
         this.store.remoteState.set('error');
         this.store.user.set(null);
-        return;
+        return false;
       }
       if (!boot.featureFlags) throw new Error('No fue posible cargar la API.');
+      if (intento) {
+        if (!this.bloqueo.abrirTrasConfirmacion(intento)) {
+          this.store.remoteState.set('anonymous');
+          return false;
+        }
+        this.cerradaAProposito = false;
+      }
 
       this.identidad = identidadDe(session);
       this.permisos = new Set(session.permissions);
@@ -135,20 +233,32 @@ export class RemoteBootstrap {
       this.aplicarSesion(session, boot.featureFlags);
       if (boot.omitted.some((omision) => omision.reason === 'failed' && !PARTES_SIN_AVISO.has(omision.part)))
         this.store.toast.set(this.i18n.t('shell.partialLoad'));
+      this.store.remoteError.set('');
       this.store.remoteState.set('ready');
+      await this.consultaOffline.confirmarOnline(boot);
+      if (generacion !== this.generacion || this.destroyRef.destroyed) return false;
       this.escucharCambiosDeAcceso();
+      return true;
     } catch (error) {
-      if (generacion !== this.generacion || this.cerradaAProposito || this.destroyRef.destroyed) return;
+      if (generacion !== this.generacion || this.destroyRef.destroyed) return false;
+      if (error instanceof ApiRequestError && (error.status === 401 || error.status === 403))
+        this.consultaOffline.invalidar();
+      if (intento) {
+        this.store.remoteState.set('anonymous');
+        return false;
+      }
+      if (this.sincronizarCierre()) return false;
       if (error instanceof ApiRequestError && error.status === 401) {
         const authError = this.consumeAuthError();
         this.store.remoteError.set(authError ?? '');
         this.store.user.set(null);
         this.store.remoteState.set(authError ? 'error' : 'anonymous');
-        return;
+        return false;
       }
       this.store.remoteError.set(error instanceof Error ? error.message : 'No fue posible cargar la API.');
       this.store.remoteState.set('error');
       this.store.user.set(null);
+      return false;
     }
   }
 
@@ -158,6 +268,16 @@ export class RemoteBootstrap {
     const permiso = PERMISO_DE_CARGA[clave];
     if (permiso && !this.permisos.has(permiso)) return false;
     return this.enCurso.has(clave) || !(this.cargadas.has(clave) || this.fallidas.has(clave));
+  }
+
+  falloDeCarga(clave: Carga): boolean {
+    this.versionDeCargas();
+    return this.store.remoteState() === 'ready' && this.fallidas.has(clave);
+  }
+
+  cargaConfirmada(clave: Carga): boolean {
+    this.versionDeCargas();
+    return this.store.remoteState() === 'ready' && this.cargadas.has(clave);
   }
 
   async asegurar(...claves: Carga[]): Promise<void> {
@@ -274,6 +394,7 @@ export class RemoteBootstrap {
   }
 
   private aplicarSesion(session: ApiSession, flags: readonly { key: string; isEnabled: boolean }[] | null): void {
+    this.instanciaSesion = session.sessionInstance ?? undefined;
     const user = toViewUser(session);
     const actual = this.store.user();
     const igual =
@@ -303,22 +424,24 @@ export class RemoteBootstrap {
     this.store.featureFlagsLoaded.set(true);
   }
 
-  private async cargarSesion(forzar = false): Promise<void> {
-    if (this.cerradaAProposito) return;
-    if (this.store.remoteState() === 'loading' || this.refrescando) return;
+  private async cargarSesion(forzar = false, pasivo = false): Promise<void> {
+    if (this.sincronizarCierre()) return;
+    if (navigator.onLine === false || this.store.remoteState() === 'loading' || this.refrescando) return;
     this.refrescando = true;
     const categoriasAlPedir = this.store.categories();
     const generacion = this.generacion;
     this.ultimaRevision = Date.now();
     try {
-      const boot = await firstValueFrom(this.api.bootstrap(todayIso()));
-      if (generacion !== this.generacion || this.cerradaAProposito || this.destroyRef.destroyed) return;
+      const boot = await firstValueFrom(pasivo ? this.api.bootstrap(todayIso(), true) : this.api.bootstrap(todayIso()));
+      if (generacion !== this.generacion || this.destroyRef.destroyed || this.sincronizarCierre()) return;
       const session = boot.session;
       if (this.identidad !== null && esOtraOrganizacion(this.identidad, session)) {
+        this.consultaOffline.invalidar();
         this.irAlInicio(seccionTrasCambiarOrganizacion(this.router.url));
         return;
       }
       if (this.identidad !== null && identidadDe(session) !== this.identidad) {
+        this.consultaOffline.invalidar();
         this.refrescando = false;
         await this.initialize();
         return;
@@ -352,8 +475,11 @@ export class RemoteBootstrap {
         this.aplicarSaldos(boot);
       }
       this.aplicarSesion(session, boot.featureFlags);
+      await this.consultaOffline.confirmarOnline(boot);
     } catch (error) {
       if (generacion !== this.generacion || this.cerradaAProposito || this.destroyRef.destroyed) return;
+      if (error instanceof ApiRequestError && (error.status === 401 || error.status === 403))
+        this.consultaOffline.invalidar();
       if (error instanceof ApiRequestError && error.status === 401) {
         this.canal?.close();
         this.canal = null;
@@ -378,21 +504,63 @@ export class RemoteBootstrap {
   }
 
   private escucharCambiosDeAcceso(): void {
-    if (typeof EventSource === 'undefined') return;
+    if (this.store.remoteState() !== 'ready' || this.cerradaAProposito || typeof EventSource === 'undefined') return;
     if (this.canal) return;
     try {
       this.canal = new EventSource(`${this.store.runtime.apiBaseUrl}/api/v1/events`, {
         withCredentials: true,
       });
       this.canal.addEventListener('permisos', () => {
-        if (!this.cerradaAProposito) void this.cargarSesion();
+        if (!this.cerradaAProposito) void this.cargarSesion(false, true);
       });
     } catch {
       this.canal = null;
     }
   }
 
-  async cerrarSesion(): Promise<void> {
+  private sincronizarCierre(): boolean {
+    const anterior = this.bloqueo.estado()?.id;
+    if (!this.bloqueo.sincronizar()) return this.cerradaAProposito;
+    if (!this.cerradaAProposito || anterior !== this.bloqueo.estado()?.id) {
+      this.limpiarSesionLocal();
+      void this.router.navigateByUrl('/login', { replaceUrl: true }).catch(() => false);
+    }
+    return true;
+  }
+
+  private suspenderPorDesconexion(): void {
+    // Una copia offline nunca mantiene una sesión 'ready'. No es un logout:
+    // el retorno a la red debe consultar al servidor antes de recrearla.
+    this.generacion++;
+    this.identidad = null;
+    this.permisos = new Set();
+    this.raw = emptyRaw();
+    this.cargadas.clear();
+    this.enCurso.clear();
+    this.fallidas.clear();
+    this.canal?.close();
+    this.canal = null;
+    this.store.remoteState.set('anonymous');
+    this.store.user.set(null);
+    this.store.form.set(null);
+    this.store.inspector.set(null);
+    this.store.data.set(createEmptyData());
+    this.store.categories.set([]);
+    this.store.tarjetasCrudas.set([]);
+    this.store.organization.set(null);
+    this.store.organizations.set([]);
+    this.store.saldosDelServidor.set(null);
+    this.store.avisosRecientes.set([]);
+    this.store.sinLeerDelArranque.set(0);
+    this.store.sinLeerMarcadas.set(new Set());
+    this.store.featureFlagsLoaded.set(false);
+    this.reiniciarMovimientos();
+    this.organizacionDeLasPeticiones.actual = null;
+  }
+
+  private limpiarSesionLocal(): void {
+    this.consultaOffline.invalidar();
+    this.instanciaSesion = undefined;
     this.cerradaAProposito = true;
     this.generacion++;
     this.identidad = null;
@@ -403,18 +571,30 @@ export class RemoteBootstrap {
     this.canal?.close();
     this.canal = null;
 
-    try {
-      await firstValueFrom(this.api.logout());
-    } catch {}
-    this.organizacionDeLasPeticiones.actual = null;
-
+    // Restaura el estado local antes de esperar la red: la vista anterior no debe iniciar nuevas lecturas.
     this.store.remoteState.set('anonymous');
     clearAppearanceOverrides();
     this.store.user.set(null);
     this.store.form.set(null);
     this.store.inspector.set(null);
     this.reiniciarMovimientos();
-    await this.router.navigateByUrl('/login', { replaceUrl: true });
+    this.organizacionDeLasPeticiones.actual = null;
+    this.store.remoteError.set('');
+  }
+
+  async cerrarSesion(): Promise<void> {
+    if (this.cerradaAProposito) return;
+    const instancia = this.instanciaSesion;
+    const id = this.bloqueo.cerrar();
+    this.limpiarSesionLocal();
+    const navegacion = this.router.navigateByUrl('/login', { replaceUrl: true }).catch(() => false);
+    if (navigator.onLine !== false) {
+      try {
+        await firstValueFrom(this.api.logout(instancia));
+        this.bloqueo.confirmarCierre(id);
+      } catch {}
+    }
+    await navegacion;
   }
 
   private async pedirIniciarSesion(): Promise<void> {

@@ -64,7 +64,9 @@
       >
     </dd>
   </dl>
-  @if (f.puedeVerTraza(error)) {
+  @if (f.grouped() && error.occurrences > 1) {
+  <p class="text-xs text-muted-foreground">{{ f.i18n.t('admin.errors.groupNote') }}</p>
+  } @if (f.puedeVerTraza(error)) {
   <button hlmBtn variant="outline" type="button" class="min-h-11 self-start" (click)="f.verAccion(error)">
     <fin-icon name="filter" /> {{ f.i18n.t('admin.errors.drawer.viewAction') }}
   </button>

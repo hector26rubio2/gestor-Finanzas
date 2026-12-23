@@ -37,6 +37,29 @@ describe('extracto de tarjeta', () => {
     expect(pendientes.map((c) => c.pendiente)).toEqual([50000, 50000]);
   });
 
+  it('arrastra el saldo a favor anterior a las compras y concilia el saldo neto del emisor', () => {
+    const compras = comprasPendientes([
+      mov({ id: 'abono', kind: 'payment', amount: 1_582_800, date: '2026-08-31' }),
+      mov({ id: 'compra', amount: -4_746_600, date: '2026-09-01' }),
+    ]);
+    expect(compras.map((c) => c.pendiente)).toEqual([3_163_800]);
+  });
+
+  it('arrastra solo el excedente del pago que liquida cargos ya existentes', () => {
+    const compras = comprasPendientes([
+      mov({ id: 'cargo-anterior', amount: -100, date: '2026-08-01' }),
+      mov({
+        id: 'abono',
+        kind: 'payment',
+        amount: 150,
+        date: '2026-08-02',
+        desglose: [{ concepto: CARD_BUCKET.singleInstallmentPurchases, monto: 100 }],
+      }),
+      mov({ id: 'cargo-siguiente', amount: -200, date: '2026-08-03' }),
+    ]);
+    expect(compras.map((c) => [c.id, c.pendiente])).toEqual([['cargo-siguiente', 150]]);
+  });
+
   it('aplica un abono nuevo tras cinco cuotas importadas', () => {
     const [compra] = comprasPendientes([
       mov({ amount: -1200000, installmentTotal: 12, paidInstallments: 5 }),

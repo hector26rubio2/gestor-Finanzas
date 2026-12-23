@@ -138,6 +138,22 @@ fin-flow-item {
   padding-bottom: calc(1rem + var(--safe-bottom));
 }
 
+/* En paisaje bajo, la bandeja y la lectura tienen su propio desplazamiento. */
+@media (600px <= width < 1280px) and (360px <= height < 640px) and (orientation: landscape) {
+  [data-page='workspace'][data-section='notifications'][data-columnas-fijas] {
+    min-height: 0;
+  }
+}
+
+@media (360px <= height <= 420px) and (600px <= width < 1280px) and (orientation: landscape) {
+  [data-slot='notificaciones-tableta'] [encabezado-bandeja] {
+    min-height: 2rem;
+  }
+
+  [data-slot='notificaciones-tableta'] [data-slot='barra-de-avisos'] {
+    padding-block: 0.5rem;
+  }
+}
 @media (max-width: 1199px) {
   [data-page='workspace']:not([data-columnas-fijas]) {
     height: auto;
@@ -148,9 +164,15 @@ fin-flow-item {
   }
 }
 
+/* The toast offset must only affect the vertical axis, not the available width. */
+body:has(fin-shell) [data-sonner-toaster][data-y-position='top'] {
+  top: var(--aviso-offset, 5rem);
+}
+
 @media (max-width: 767px) {
   :root {
     --mobile-navigation-clearance: calc(88px + env(safe-area-inset-bottom, 0px));
+    --aviso-offset: calc(8rem + env(safe-area-inset-top, 0px));
   }
   [data-responsive-content] {
     padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
@@ -322,8 +344,14 @@ fin-flow-item {
 
 [data-tablas-fijas] [data-slot='roles-espacio']:has([data-slot='catalogo-permisos-scroll']) {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+[data-tablas-fijas]
+  [data-slot='roles-espacio']:has([data-slot='catalogo-permisos-scroll'])
+  app-admin-roles-tabla
+  th:first-child {
+  width: 25%;
 }
 [data-tablas-fijas] app-admin-permission-catalog:has([data-slot='catalogo-permisos-scroll']),
 [data-tablas-fijas] app-admin-permission-catalog:has([data-slot='catalogo-permisos-scroll']) > app-admin-panel {

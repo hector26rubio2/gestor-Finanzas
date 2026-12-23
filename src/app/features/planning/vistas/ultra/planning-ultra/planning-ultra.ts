@@ -75,12 +75,15 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
                 data-slot="publicar-plan-compacto"
                 aria-label="Publicar plan"
                 hlmTooltip="Publicar plan"
+                [disabled]="planCargando()"
                 (click)="publicarPlan()"
               >
                 <fin-icon name="upload" aria-hidden="true" />
               </button>
             } @else {
-              <button hlmBtn type="button" variant="outline" (click)="publicarPlan()">Publicar plan</button>
+              <button hlmBtn type="button" variant="outline" [disabled]="planCargando()" (click)="publicarPlan()">
+                Publicar plan
+              </button>
             }
           }
         </div>
@@ -190,6 +193,7 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
               >
                 <fin-seccion-del-plan
                   [titulo]="i18n.t('planning.parametersLabel')"
+                  [compacta]="horizontalEnTableta() && f.planningTab() === 'Inversión'"
                   [plegable]="true"
                   [spartan]="true"
                   [abierta]="true"
@@ -237,10 +241,12 @@ export class PlanningUltraComponent {
   private readonly seguimiento = viewChild(SeguimientoDeEjecucionComponent);
   protected readonly ejecucionApi = this.f.ejecucion;
   protected readonly objetivoDeEjecucion = computed(() => this.f.tipoDePlan() as ObjetivoDeEjecucion);
+  protected readonly planCargando = computed(() => this.selector()?.cargandoPlan() ?? false);
   protected readonly planGuardado = computed(() => this.selector()?.planPropioGuardado() ?? '');
   protected readonly retorno = signal(this.borradorEntreVistas.recuperar());
 
   protected publicarPlan(): void {
+    if (this.planCargando()) return;
     this.centro()?.abrirSeguimiento();
     this.seguimiento()?.abrirPublicacion();
   }

@@ -187,6 +187,8 @@ export async function sembrarDatosDeMedidas(api: ClienteApi): Promise<void> {
     300_000,
     { account: cuentaLarga, counterparty: personas.uno, obligation: prestamoUno.obligation.id },
     'Abono parcial al préstamo informal',
+    // Se está cobrando el préstamo por cobrar (dirección 1), no refinanciando cartera sin flujo.
+    { flow: 1 },
   );
 
   await api.exigir('POST', '/api/v1/recurrences', {

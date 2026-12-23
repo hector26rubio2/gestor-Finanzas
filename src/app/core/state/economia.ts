@@ -56,7 +56,8 @@ const TONO_DE_FLUJO: Readonly<Record<FlujoDeCaja, TonoDeMovimiento>> = {
   ninguno: 'neutro',
 };
 
-export function flujoDe(movimiento: Pick<Movement, 'amount'>): FlujoDeCaja {
+export function flujoDe(movimiento: Pick<Movement, 'amount' | 'sinFlujo'>): FlujoDeCaja {
+  if (movimiento.sinFlujo) return 'ninguno';
   if (movimiento.amount > 0) return 'entra';
   return movimiento.amount < 0 ? 'sale' : 'ninguno';
 }

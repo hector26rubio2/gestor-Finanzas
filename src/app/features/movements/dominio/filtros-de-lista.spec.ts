@@ -71,6 +71,15 @@ describe('principalesCategoriasDeGasto', () => {
     expect(principalesCategoriasDeGasto(lista, 2).map((fila) => fila.category)).toEqual(['A', 'B']);
   });
 
+  it('un reverso resta el gasto de su categoría en vez de contarlo dos veces', () => {
+    const lista = [
+      movimiento({ category: 'A', amount: -100, anulado: true }),
+      movimiento({ category: 'A', amount: 100, anulado: true, esReverso: true }),
+      movimiento({ category: 'B', amount: -50 }),
+    ];
+    expect(principalesCategoriasDeGasto(lista, 5)).toEqual([{ category: 'B', amount: 50, percent: 100 }]);
+  });
+
   it('sin gastos devuelve lista vacía', () => {
     expect(principalesCategoriasDeGasto([], 3)).toEqual([]);
   });

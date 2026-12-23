@@ -6,16 +6,27 @@ export interface DatosDeAbono {
   account: string;
   note: string;
   category: string;
+  exchangeRate: number | null;
+  exchangeRateExact?: string;
+  exchangeRatePrefilled: boolean;
+  exchangeRateDate: string;
 }
 
 export function esquemaDeAbono(
   pendiente: () => number,
   traducir: (clave: string) => string,
   sinFondos: () => boolean = () => false,
+  necesitaTasa: () => boolean = () => false,
+  tasaValida: () => boolean = () => true,
 ): SchemaFn<DatosDeAbono> {
   return (campo) => {
     required(campo.date, { message: () => traducir('form.management.error.startRequired') });
     required(campo.account, { message: () => traducir('form.debtPayment.error.account') });
+    validate(campo.exchangeRate, () =>
+      necesitaTasa() && !tasaValida()
+        ? { kind: 'exchangeRateInvalid', message: traducir('form.movement.error.exchangeRatePositive') }
+        : undefined,
+    );
     validate(campo.amount, ({ value }) => {
       const importe = value() ?? 0;
       if (!(importe > 0)) return { kind: 'amountPositive', message: traducir('form.movement.error.amountPositive') };

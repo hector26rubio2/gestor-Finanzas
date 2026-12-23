@@ -8,6 +8,7 @@ import type { ApiSettlement } from '@core/api/settlements.api';
 import type { CapitalPrepaymentSelectionBody } from '@core/api/obligations.api';
 import { P } from '@core/modelo/permissions';
 import { toMovement } from '@core/modelo/mappers/movements.mapper';
+import { importeEnBaseMenor } from '@core/utils/money';
 import { AppStore, CAPABILITIES } from './store';
 import { renombrarEnMovimientos } from './catalog-mappers';
 
@@ -125,11 +126,23 @@ export class PeopleCommands {
     if (!puede || (solicitud.capitalPrepayment && !this.capabilities.allows(P.movimientos.pagos.crear)))
       throw new Error(this.i18n.t('form.error.forbidden'));
     if (!(solicitud.amount > 0)) throw new Error(this.i18n.t('form.movement.error.amountPositive'));
+    const base = this.store.baseCurrency();
+    const extranjera = solicitud.currency !== base;
+    if (
+      extranjera &&
+      (!solicitud.rate ||
+        solicitud.rateAsOf !== solicitud.date ||
+        !/^\d+(?:\.\d{1,12})?$/.test(solicitud.rate) ||
+        (importeEnBaseMenor(solicitud.amount, solicitud.currency, base, Number(solicitud.rate), solicitud.rate) ??
+          0n) <= 0n)
+    )
+      throw new Error(this.i18n.t('form.exchangeRate.error.invalidRate'));
     const pago = await firstValueFrom(
       this.client.registerObligationPayment(solicitud.obligationId, {
         date: solicitud.date,
         amount: { amount: String(solicitud.amount), currency: solicitud.currency },
         account: solicitud.accountId,
+        ...(extranjera ? { rate: solicitud.rate!, rateAsOf: solicitud.rateAsOf! } : {}),
         ...(solicitud.categoryId ? { category: solicitud.categoryId } : {}),
         ...(solicitud.note?.trim() ? { note: solicitud.note.trim() } : {}),
         idempotencyKey: solicitud.idempotencyKey ?? crypto.randomUUID(),
@@ -158,4 +171,6 @@ export interface SolicitudDeAbono {
   capitalPrepayment?: CapitalPrepaymentSelectionBody;
   lateInterestQuote?: string;
   categoryId?: string;
+  rate?: string;
+  rateAsOf?: string;
 }

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 export type TonoDeEstado = 'exito' | 'aviso' | 'peligro' | 'info' | 'neutro';
 
 const CLASES: Readonly<Record<TonoDeEstado, string>> = {
-  exito: 'bg-success-soft text-success',
+  exito: 'bg-success-soft text-foreground ring-1 ring-inset ring-success/35',
   aviso: 'bg-warning-soft text-warning',
   peligro: 'bg-danger-soft text-destructive',
   info: 'bg-info-soft text-primary',

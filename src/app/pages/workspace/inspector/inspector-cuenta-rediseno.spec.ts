@@ -2,7 +2,6 @@ import { signal, type Provider } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { P } from '@core/modelo';
-import { CARD_BUCKET } from '@core/api/card-buckets';
 import { FEATURES } from '@core/state';
 import type { Account } from '@core/state';
 import { datosDe } from '@testing/datos-de-prueba';
@@ -40,7 +39,9 @@ async function abrir(
       provideRouter([{ path: '**', children: [] }]) as unknown as Provider,
       { provide: Pantalla, useValue: { tamano: signal(tamano), dispositivo: signal(dispositivoDe(tamano)) } },
     ],
-    transport: new TransportFalso(),
+    transport: new TransportFalso().responder('POST /api/v1/movements/search', {
+      body: { items: [], page: 1, size: 8, total: 0, totalPages: 0, hasNext: false, nextCursor: null },
+    }),
   });
   if (tamano === 'ultra') montado.fixture.componentRef.setInput('cuentaEnUltra', true);
   montado.store.inspector.set({ type: tipo, id: cuenta.id });
@@ -73,19 +74,17 @@ describe('detalle de cuenta rediseñado', () => {
     const tarjeta = await abrir('ultra', { ...AHORROS, id: 'tarjeta', type: 'credit' }, 'card', [
       P.movimientos.crear,
       P.movimientos.avances.crear,
+      P.movimientos.creditos.crear,
+      P.movimientos.pagos.crear,
     ]);
     const peticionesPrevias = tarjeta.transport.peticiones.length;
     boton('Registrar compra')!.click();
     expect(tarjeta.store.form()).toEqual({ kind: 'expense', operationType: 'normal', accountId: 'tarjeta' });
     boton('Avance de tarjeta')!.click();
     expect(tarjeta.store.form()).toEqual({ kind: 'expense', operationType: 'advance', accountId: 'tarjeta' });
+    tarjeta.store.form.set(null);
     boton('Compra de cartera')!.click();
-    expect(tarjeta.store.form()).toEqual({
-      kind: 'expense',
-      operationType: 'normal',
-      accountId: 'tarjeta',
-      cardBucket: CARD_BUCKET.balanceTransfer,
-    });
+    expect(tarjeta.store.form()).toEqual({ kind: 'balance-transfer', accountId: 'tarjeta' });
     expect(tarjeta.transport.peticiones).toHaveLength(peticionesPrevias);
   });
 

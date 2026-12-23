@@ -72,6 +72,10 @@ for (const [width, height, dispositivo] of [
         await expect(alta.locator('[data-tour=form-cuenta-cupo] input')).toBeVisible();
         await expect(alta.locator('[data-tour=form-cuenta-corte] input')).toBeVisible();
         await expect(alta.locator('[data-tour=form-cuenta-pago] input')).toBeVisible();
+        await alta.locator('input[name="cuenta.limit"]').fill('5000000');
+        await alta.locator('input[name="cuenta.cutDay"]').fill('20');
+        await alta.locator('input[name="cuenta.dueDay"]').fill('5');
+        await alta.locator('input[name="cuenta.monthlyRate"]').fill('2.11');
       }
       const nombreCuenta = 'Alta flotante ' + width + ' ' + identificadorDeCorrida;
       await nombre.fill(nombreCuenta);

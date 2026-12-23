@@ -173,11 +173,10 @@ export class PlanningFachada extends SimuladorDePlanificacion {
   readonly visiblePlanningTabs = computed(() =>
     this.planningTabs.filter((tab) => this.capabilities.allows(this.planningPermissions[tab])),
   );
-  readonly planningTab = signal<PestanaDePlanificacion>('Deudas');
+  readonly planningTab = this.pestana;
   private readonly urlDePlanificacion = sincronizarConLaUrl('objetivo', this.planningTab, 'Deudas', (v) =>
     (this.planningTabs as readonly string[]).includes(v),
   );
-  private readonly sincronizarPestana = effect(() => this.pestana.set(this.planningTab()));
   private readonly ajustarPlanificacion = effect(() => {
     const visibles = this.visiblePlanningTabs();
     if (visibles.length && !visibles.includes(this.planningTab())) this.planningTab.set(visibles[0]);
@@ -380,7 +379,7 @@ export class PlanningFachada extends SimuladorDePlanificacion {
       default:
         return [
           {
-            label: t('planning.sim.metric.totalDebt'),
+            label: t('planning.sim.metric.totalDebt', { currency: this.monedaBase() }),
             ...cifraDeMetrica(this.deudaTotal(), (valor) => this.money(valor)),
             hint: t('planning.sim.metric.monthlyNow', { amount: this.money(this.cuotaDelPrimerMes()) }),
           },

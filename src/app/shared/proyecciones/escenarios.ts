@@ -8,7 +8,7 @@ import {
   totalDeGastos,
   totalDeIngresos,
 } from '@core/state/economia';
-import { sumBy } from '@core/utils';
+import { baseCurrency, sumBy } from '@core/utils';
 import { cuotaFija, enPorcentaje } from '@core/utils/tasas';
 import { type Deuda, type Flujo, type Palanca, CursorDeDeuda } from './amortizacion';
 
@@ -231,8 +231,12 @@ export function deudasActuales(
   hoy = '',
   porConcepto?: TarjetasPorConcepto,
 ): DeudaActual[] {
+  // La proyección usa una única moneda. Los saldos de otras divisas no son
+  // importes convertidos y nunca se pueden sumar como si fueran moneda base.
+  const moneda = baseCurrency();
+  const obligacionesBase = obligaciones.filter((o) => o.totalOutstanding.currency === moneda);
   const tarjetas = cuentas
-    .filter((c) => c.type === 'credit' && saldo(c) < 0)
+    .filter((c) => c.type === 'credit' && c.currency === moneda && saldo(c) < 0)
     .flatMap<DeudaActual>((c) =>
       porConcepto
         ? deudasDeTarjeta(
@@ -244,7 +248,11 @@ export function deudasActuales(
           )
         : [DeudaDeTarjetaSimple({ tarjeta: c, saldo: -saldo(c), movimientos })],
     );
-  return [...tarjetas, ...DeudaDeObligaciones({ obligaciones, hoy }), ...DeudaPorAcreedor({ personas, obligaciones })];
+  return [
+    ...tarjetas,
+    ...DeudaDeObligaciones({ obligaciones: obligacionesBase, hoy }),
+    ...DeudaPorAcreedor({ personas, obligaciones: obligacionesBase }),
+  ];
 }
 
 const grupoDe = (deuda: Deuda) => deuda.grupo ?? deuda.id;

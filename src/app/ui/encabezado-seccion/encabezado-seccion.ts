@@ -3,27 +3,42 @@ import { Params, RouterLink } from '@angular/router';
 import { IconComponent } from '@ui/icon/icon';
 
 const CLASE_ACCION =
-  'inline-flex min-h-11 items-center gap-0.5 rounded-lg ps-2 text-sm font-semibold text-primary no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'ms-auto inline-flex min-h-11 min-w-11 max-w-full items-center gap-0.5 rounded-lg px-2 text-start text-sm font-semibold text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 @Component({
   selector: 'fin-encabezado-seccion',
   imports: [IconComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { 'data-slot': 'encabezado-seccion', class: 'flex min-w-0 items-center justify-between gap-3' },
+  host: {
+    'data-slot': 'encabezado-seccion',
+    class: 'flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-0.5',
+  },
   template: `
     @if (nivel() === 3) {
-      <h3 class="min-w-0 truncate text-base font-bold">{{ titulo() }}</h3>
+      <h3 class="min-w-[min(9rem,100%)] flex-1 text-base leading-tight font-bold [overflow-wrap:anywhere]">
+        {{ titulo() }}
+      </h3>
     } @else {
-      <h2 class="min-w-0 truncate text-base font-bold">{{ titulo() }}</h2>
+      <h2 class="min-w-[min(9rem,100%)] flex-1 text-base leading-tight font-bold [overflow-wrap:anywhere]">
+        {{ titulo() }}
+      </h2>
     }
     @if (accion(); as texto) {
       @if (enlace(); as ruta) {
         <a data-slot="accion-de-seccion" [class]="claseAccion" [routerLink]="ruta" [queryParams]="consulta()">
-          {{ texto }}<fin-icon name="next" class="[--icon-size:16px]" />
+          <span class="min-w-0 [overflow-wrap:anywhere]">{{ texto }}</span><fin-icon
+            name="next"
+            class="shrink-0 [--icon-size:16px]"
+            aria-hidden="true"
+          />
         </a>
       } @else {
         <button data-slot="accion-de-seccion" type="button" [class]="claseAccion" (click)="accionPulsada.emit()">
-          {{ texto }}<fin-icon name="next" class="[--icon-size:16px]" />
+          <span class="min-w-0 [overflow-wrap:anywhere]">{{ texto }}</span><fin-icon
+            name="next"
+            class="shrink-0 [--icon-size:16px]"
+            aria-hidden="true"
+          />
         </button>
       }
     }

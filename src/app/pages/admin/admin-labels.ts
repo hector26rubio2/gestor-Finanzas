@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ApiClientError, ApiPermissionDescriptor } from '@core/api';
+import { ApiAdminUser, ApiClientError, ApiPermissionDescriptor } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { AppStore } from '@core/state';
 import { formatDateTime, formatDateTimeLong } from '@core/utils';
@@ -23,6 +23,7 @@ const FEATURE_KEYS: ReadonlySet<string> = new Set([
   'portfolio',
   'planning',
   'import',
+  'offline.sync',
   'reports',
   'notifications',
   'settings',
@@ -114,7 +115,16 @@ export class AdminLabels {
 
   resource(name: string): string {
     if (name === 'importacion') return this.i18n.t('nav.import');
+    if (name === 'graficas') return this.i18n.t('dashboard.view.charts');
     return RESOURCE_KEYS.has(name) ? this.i18n.t(`admin.resources.${name}`) : name;
+  }
+
+  userStateKey(user: ApiAdminUser, organizationId: string | undefined, active = user.isActive): string {
+    if (!active) return 'admin.users.state.inactive';
+    const membership = user.memberships?.find((item) => item.organizationId === organizationId);
+    if (membership?.status.toLowerCase() === 'invited') return 'preferences.members.status.invited';
+    if (membership && membership.status.toLowerCase() !== 'active') return 'admin.users.state.inactive';
+    return 'admin.users.state.active';
   }
 
   errorState(status: ApiClientError['status']): string {

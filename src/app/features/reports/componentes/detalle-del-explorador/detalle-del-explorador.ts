@@ -1,7 +1,8 @@
 import { Component, DestroyRef, computed, inject, linkedSignal, signal } from '@angular/core';
 import { FinanceApiClient } from '@core/api';
 import { P, toMovement } from '@core/modelo';
-import { AppStore, CAPABILITIES } from '@core/state';
+import { AppStore, CAPABILITIES, type Movement } from '@core/state';
+import { isForeignCurrency } from '@core/utils/money';
 import { firstValueFrom } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -152,7 +153,7 @@ const TAMANO = 12;
               <tr class="border-b border-border text-muted-foreground">
                 <th scope="col" class="p-2 text-start">{{ e.i18n.t('dashboard.dimension.date') }}</th>
                 <th scope="col" class="p-2 text-start">{{ e.i18n.t('movements.column.description') }}</th>
-                <th scope="col" class="p-2 text-end">{{ e.i18n.t('movements.column.amount') }}</th>
+                <th scope="col" class="p-2 text-end">{{ e.i18n.t('movements.column.amount') }} ({{ monedaBase() }})</th>
               </tr>
             </thead>
             <tbody>
@@ -181,7 +182,16 @@ const TAMANO = 12;
                       {{ e.nombreDeCuenta(m) }} · {{ m.category || e.i18n.t('movements.fallback.noCategory') }}
                     </div>
                   </td>
-                  <td class="break-words px-2 py-2 text-end tabular-nums">{{ e.dinero(m.amount) }}</td>
+                  <td class="break-words px-2 py-2 text-end tabular-nums">
+                    {{ e.dinero(m.amount) }}
+                    @if (importeOriginal(m); as original) {
+                      <span
+                        class="block whitespace-normal text-muted-foreground"
+                        data-slot="explorador-importe-original"
+                        >{{ e.i18n.t('reports.explorer.detail.originalAmount', { amount: original }) }}</span
+                      >
+                    }
+                  </td>
                 </tr>
               }
             </tbody>
@@ -223,6 +233,7 @@ export class DetalleDelExploradorComponent {
     () => this.pantalla.dispositivo() === 'tableta' && this.pantalla.orientacion() === 'horizontal',
   );
   private readonly store = inject(AppStore);
+  protected readonly monedaBase = this.store.baseCurrency;
   private readonly api = inject(FinanceApiClient);
   private readonly permisos = inject(CAPABILITIES);
   private readonly destruccion = inject(DestroyRef);
@@ -237,6 +248,13 @@ export class DetalleDelExploradorComponent {
       !this.e.errorDeCarga(),
   );
   protected readonly textoPdf = (clave: string) => this.e.i18n.t('reports.explorer.pdf.' + clave);
+
+  protected importeOriginal(movimiento: Movement): string | null {
+    const { originalAmount, originalCurrency } = movimiento;
+    return originalCurrency && originalAmount !== undefined && isForeignCurrency(originalCurrency)
+      ? this.store.money(originalAmount, originalCurrency)
+      : null;
+  }
 
   protected async exportarPdf(): Promise<void> {
     if (!this.puedeGuardarArchivo() || this.creandoPdf()) return;

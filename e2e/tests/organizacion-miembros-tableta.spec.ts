@@ -2,6 +2,10 @@ import { apiUrl, webUrl } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
 import { ir } from '../support/ui';
 
+// Este fixture visual intercepta solo la lista de miembros; el SW no debe omitir la ruta simulada.
+// Las pruebas de PWA siguen utilizando el service worker real.
+test.use({ serviceWorkers: 'block' });
+
 for (const [width, height] of [
   [768, 1024],
   [1024, 768],

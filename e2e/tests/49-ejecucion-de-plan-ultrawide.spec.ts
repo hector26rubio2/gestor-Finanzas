@@ -186,8 +186,18 @@ for (const viewport of [
     const planes = page.getByRole('combobox', { name: /Mis planes/ });
     await planes.click({ timeout: 8000 });
     await page.getByRole('option', { name: new RegExp(nombre) }).click({ timeout: 8000 });
-    await page.getByRole('button', { name: 'Publicar plan', exact: true }).click();
+    const monto = page.locator('[data-slot=parametros-compra] input[finMonto]');
+    await expect(monto).toHaveValue('90.000');
+    const publicar = page.getByRole('button', { name: 'Publicar plan', exact: true });
     const previa = page.getByRole('region', { name: 'Publicar plan' });
+    // Una modificación económica sí exige guardar; no debe crear pendientes.
+    await monto.fill('90001');
+    await publicar.click();
+    await expect(previa).toContainText('Guarda primero una copia propia del plan');
+    expect((await api.exigir<{ planId: string }[]>('GET', ruta)).filter((a) => a.planId === plan.id)).toHaveLength(0);
+    await previa.getByRole('button', { name: 'Cerrar', exact: true }).click();
+    await monto.fill('90000');
+    await publicar.click();
     await expect(previa).toBeVisible();
     await expect(previa).toContainText('No cambia la caja');
     const opciones = previa.getByRole('checkbox');

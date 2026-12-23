@@ -1,12 +1,70 @@
 import { getDebugNode } from '@angular/core';
 import { BrnTooltip } from '@spartan-ng/brain/tooltip';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { MovementsBookService } from '@shared/movements';
+import { parseCsv } from '@core/utils/csv';
 import { HeaderActionsService } from '@shared/header-actions.service';
 import { todayIso } from '@core/utils/dates';
 import { montarMovimientos, movimiento } from '../../testing/montaje-de-movimientos';
 
 describe('Movimientos según el dispositivo', () => {
+  it('la descarga CSV protege fórmulas de texto sin alterar el importe firmado ni fecha', async () => {
+    const { fachada } = await montarMovimientos('ultra', [
+      movimiento('formula-qa', { amount: -1000, description: '=1+1' }),
+    ]);
+    const book = TestBed.inject(MovementsBookService);
+    const original = book.movementRows()[0];
+    const fila = {
+      ...original,
+      description: '=1+1',
+      category: ' +1',
+      account: '@QA',
+      counterparty: '-QA',
+      responsibility: '\tQA',
+    };
+    const obtener = vi.spyOn(book, 'obtenerFilasParaExportar').mockResolvedValue([fila]);
+    const crear = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:movimientos-qa');
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    try {
+      await fachada.exportMovements();
+      expect(obtener).toHaveBeenCalledTimes(1);
+      const [blob] = crear.mock.calls[0];
+      const texto = await new Promise<string>((resolve, reject) => {
+        const lector = new FileReader();
+        lector.onload = () => resolve(String(lector.result));
+        lector.onerror = () => reject(lector.error);
+        lector.readAsText(blob as Blob);
+      });
+      const [, datos] = parseCsv(texto);
+      const columnas = book.movementColumns();
+      const valor = (key: string) => datos[columnas.findIndex((column) => column.key === key)];
+      for (const key of ['description', 'category', 'account', 'counterparty', 'responsibility'] as const)
+        expect(valor(key)).toBe("'" + fila[key]);
+      expect(valor('amount')).toBe(original.amount);
+      expect(valor('date')).toBe(original.date);
+      expect(click).toHaveBeenCalledTimes(1);
+    } finally {
+      obtener.mockRestore();
+      crear.mockRestore();
+      click.mockRestore();
+    }
+  });
+
+  it.each(['compacto', 'amplio', 'expandido', 'ultra'] as const)(
+    '%s: muestra Reversado y Reverso con signos opuestos',
+    async (pantalla) => {
+      const { raiz, fachada } = await montarMovimientos(pantalla, [
+        movimiento('original-qa', { anulado: true, amount: -1000 }),
+        movimiento('reverso-qa', { anulado: true, esReverso: true, amount: 1000 }),
+      ]);
+      expect(raiz.textContent).toContain('Reversado');
+      expect(raiz.textContent).toContain('Reverso');
+      expect(fachada.filasVisibles().map((fila) => fila.status)).toEqual(
+        expect.arrayContaining(['Reversado', 'Reverso']),
+      );
+    },
+  );
   it('móvil: búsqueda, selector de periodo, chips, resumen compacto y lista por día sin tabla', async () => {
     const { raiz } = await montarMovimientos('compacto');
     expect(raiz.querySelector('[data-slot="movimientos-movil"]')).not.toBeNull();
@@ -201,7 +259,13 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelector('fin-select[data-slot="periodo-rapido-tableta"]')).not.toBeNull();
     expect(raiz.querySelector('fin-table fin-select')).not.toBeNull();
     expect(raiz.querySelector('[data-slot="abrir-filtros"]')).not.toBeNull();
-    expect(raiz.querySelectorAll('table tbody button[aria-expanded]').length).toBe(2);
+    const grupos = raiz.querySelectorAll('tbody[data-slot="encabezado-de-grupo"] button[aria-expanded="true"]');
+    expect(grupos).toHaveLength(2);
+    expect(raiz.querySelectorAll('[data-slot="abrir-fila-movimiento-tableta"]')).toHaveLength(3);
+    for (const boton of grupos) {
+      const cuerpo = raiz.querySelector('tbody[data-grupo-tabla][aria-labelledby="' + boton.id + '"]');
+      expect(cuerpo?.id).toBe(boton.getAttribute('aria-controls'));
+    }
     expect(
       raiz.querySelector('[data-slot=tabla-movimientos-estandar] [data-testid=table-scroll] table'),
     ).not.toBeNull();

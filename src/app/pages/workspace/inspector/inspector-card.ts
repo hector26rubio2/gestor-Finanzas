@@ -10,7 +10,8 @@ import {
   claveDeConcepto,
   completarPrioridad,
 } from '@core/api';
-import { isForeignCurrency, parseMoney, sumBy } from '@core/utils';
+import { decimalsFor, isForeignCurrency, parseMoney, sumBy } from '@core/utils';
+import { importeEnBaseMenor } from '@core/utils/money';
 import { AsyncActionService } from '@core/utils/async-action.service';
 import { I18nService } from '@core/i18n';
 import { toMovement } from '@core/modelo';
@@ -18,6 +19,7 @@ import { CashFlow } from '@core/utils/movement-kinds';
 import type { Account, Movement } from '@core/state';
 import { AppStore, MovementCommands } from '@core/state';
 import { fraccionMensualDesdeEA } from '@core/utils/tasas';
+import type { CampoDeTasa } from '@core/state/tasa-de-cambio';
 import {
   aplicarAbono,
   comprasPendientes,
@@ -64,13 +66,133 @@ export class InspectorCard {
     if (this.tarjeta()?.id === plan.tarjetaId) this.cardPaymentAmount.set(plan.montoSugerido);
   });
   readonly cuentaDeOrigen = signal('');
+  readonly montoDeOrigen = signal(0);
+  readonly campoTasaDeOrigen = signal<CampoDeTasa>({ exchangeRate: null });
+  readonly monedaBaseDelAbono = this.store.baseCurrency;
+  readonly fechaDelAbono = () => this.store.hoy();
+  readonly monedaDelAbono = computed(() => this.tarjeta()?.currency ?? this.monedaBaseDelAbono());
+  readonly requiereTasaDeAbono = computed(() => this.monedaDelAbono() !== this.monedaBaseDelAbono());
+  readonly campoTasaDeAbono = signal<CampoDeTasa>({ exchangeRate: null });
+  readonly tasaDeAbonoValida = computed(
+    () =>
+      !this.requiereTasaDeAbono() ||
+      (Number.isFinite(this.campoTasaDeAbono().exchangeRate) && Number(this.campoTasaDeAbono().exchangeRate) > 0),
+  );
+  prepararTasaDeAbono(): void {
+    this.campoTasaDeAbono.set({ exchangeRate: null });
+    this.campoTasaDeOrigen.set({ exchangeRate: null });
+    this.montoDeOrigen.set(0);
+    if (this.requiereTasaDeAbono() && !this.store.abonoDesdePlan()) this.cardPaymentAmount.set(0);
+  }
+  moneyAbono(valor: number): string {
+    return this.store.money(valor, this.monedaDelAbono());
+  }
   readonly cuentasDeOrigen = computed(() => this.store.data().accounts.filter((a) => a.type !== 'credit'));
+  readonly cuentaOrigenSeleccionada = computed(() =>
+    this.cuentasDeOrigen().find((c) => c.id === this.cuentaDeOrigen()),
+  );
+  readonly monedaDeOrigen = computed(() => this.cuentaOrigenSeleccionada()?.currency ?? this.monedaDelAbono());
+  readonly abonoCruzado = computed(() => this.monedaDeOrigen() !== this.monedaDelAbono());
+  readonly requiereTasaDeOrigen = computed(
+    () => this.abonoCruzado() && this.monedaDeOrigen() !== this.monedaBaseDelAbono(),
+  );
+  readonly tasaDeOrigenValida = computed(
+    () =>
+      !this.requiereTasaDeOrigen() ||
+      (Number.isFinite(this.campoTasaDeOrigen().exchangeRate) && Number(this.campoTasaDeOrigen().exchangeRate) > 0),
+  );
+  readonly origenDeAbonoValido = computed(() => !!this.cuentaOrigenSeleccionada());
+  private tarjetaDelOrigen: string | undefined;
   private readonly origenPorDefecto = effect(() => {
     const cuentas = this.cuentasDeOrigen();
-    if (!cuentas.some((c) => c.id === untracked(this.cuentaDeOrigen)))
-      this.cuentaDeOrigen.set((cuentas.find((c) => c.type === 'savings') ?? cuentas[0])?.id ?? '');
+    const moneda = this.monedaDelAbono();
+    const tarjetaId = this.tarjeta()?.id;
+    const cambioTarjeta = tarjetaId !== this.tarjetaDelOrigen;
+    this.tarjetaDelOrigen = tarjetaId;
+    if (cambioTarjeta || !cuentas.some((c) => c.id === untracked(this.cuentaDeOrigen))) {
+      this.montoDeOrigen.set(0);
+      this.campoTasaDeOrigen.set({ exchangeRate: null });
+      const nativas = cuentas.filter((c) => c.currency === moneda);
+      this.cuentaDeOrigen.set(
+        (
+          nativas.find((c) => c.type === 'savings') ??
+          nativas[0] ??
+          cuentas.find((c) => c.type === 'savings') ??
+          cuentas[0]
+        )?.id ?? '',
+      );
+    }
   });
-  readonly opcionesDeOrigen = computed(() => this.cuentasDeOrigen().map((c) => ({ value: c.id, label: c.name })));
+  readonly opcionesDeOrigen = computed(() =>
+    this.cuentasDeOrigen().map((c) => ({ value: c.id, label: `${c.name} · ${c.currency}` })),
+  );
+  cambiarOrigenDeAbono(id: string): void {
+    const anterior = this.monedaDeOrigen();
+    this.cuentaDeOrigen.set(id);
+    if (anterior !== this.monedaDeOrigen()) {
+      this.montoDeOrigen.set(0);
+      this.campoTasaDeOrigen.set({ exchangeRate: null });
+    }
+  }
+  minimoEnMoneda(moneda: string): number {
+    return 10 ** -decimalsFor(moneda);
+  }
+  private montoNativoValido(monto: number, moneda: string): boolean {
+    return (
+      Number.isFinite(monto) &&
+      monto > 0 &&
+      Number.isSafeInteger(Math.round(monto * 10 ** decimalsFor(moneda))) &&
+      Number(monto.toFixed(decimalsFor(moneda))) === monto
+    );
+  }
+  readonly montoOrigenValido = computed(
+    () => !this.abonoCruzado() || this.montoNativoValido(this.montoDeOrigen(), this.monedaDeOrigen()),
+  );
+  readonly montoDestinoValido = computed(() => this.montoNativoValido(this.cardPaymentAmount(), this.monedaDelAbono()));
+  readonly tasaOrigenAplicada = computed(() =>
+    this.monedaDeOrigen() === this.monedaBaseDelAbono()
+      ? 1
+      : this.abonoCruzado()
+        ? this.campoTasaDeOrigen().exchangeRate
+        : this.campoTasaDeAbono().exchangeRate,
+  );
+  readonly tasaDestinoAplicada = computed(() =>
+    this.monedaDelAbono() === this.monedaBaseDelAbono() ? 1 : this.campoTasaDeAbono().exchangeRate,
+  );
+  readonly importeDeOrigen = computed(() => (this.abonoCruzado() ? this.montoDeOrigen() : this.cardPaymentAmount()));
+  readonly origenEnBase = computed(() =>
+    importeEnBaseMenor(
+      this.importeDeOrigen(),
+      this.monedaDeOrigen(),
+      this.monedaBaseDelAbono(),
+      this.tasaOrigenAplicada(),
+      this.abonoCruzado() ? this.campoTasaDeOrigen().exchangeRateExact : this.campoTasaDeAbono().exchangeRateExact,
+    ),
+  );
+  readonly destinoEnBase = computed(() =>
+    importeEnBaseMenor(
+      this.cardPaymentAmount(),
+      this.monedaDelAbono(),
+      this.monedaBaseDelAbono(),
+      this.tasaDestinoAplicada(),
+      this.campoTasaDeAbono().exchangeRateExact,
+    ),
+  );
+  readonly conversionCoincide = computed(
+    () =>
+      !this.abonoCruzado() ||
+      (this.origenEnBase() !== null &&
+        this.destinoEnBase() !== null &&
+        this.origenEnBase()! > 0n &&
+        this.origenEnBase() === this.destinoEnBase()),
+  );
+  private mostrarEquivalente(minor: bigint | null): string | null {
+    return minor === null
+      ? null
+      : this.store.money(Number(minor) / 10 ** decimalsFor(this.monedaBaseDelAbono()), this.monedaBaseDelAbono());
+  }
+  readonly equivalenteDeOrigen = computed(() => this.mostrarEquivalente(this.origenEnBase()));
+  readonly equivalenteDeAbono = computed(() => this.mostrarEquivalente(this.destinoEnBase()));
   readonly movimientosDeTarjeta = signal<readonly Movement[]>([]);
   private readonly movimientosPorMoneda = signal<ReadonlyMap<string, readonly Movement[]>>(new Map());
   private readonly cambiosDeCompras = signal<ReadonlyMap<string, CambioDeCompra>>(new Map());
@@ -104,7 +226,12 @@ export class InspectorCard {
     const estado = this.estadoDeTarjeta();
     if (estado) return parseMoney(estado.debt);
     const account = this.tarjeta();
-    return account ? this.store.deudaDe(account) || sumBy(this.comprasPendientes(), (c) => c.pendiente) : 0;
+    return account ? this.store.deudaDe(account) || sumarCentavos(this.comprasPendientes(), (c) => c.pendiente) : 0;
+  });
+  readonly deudaDesglosada = computed(() => sumarCentavos(this.saldosPorConcepto(), (fila) => fila.saldo));
+  readonly descuadreDeAbono = computed(() => {
+    const estado = this.estadoDeTarjeta();
+    return estado !== null && Math.abs(this.deudaDesglosada() - parseMoney(estado.debt)) > 0.01;
   });
   readonly periodoActual = computed(() => this.estadoDeTarjeta()?.currentPeriod ?? null);
   readonly paymentAllocation = computed(() =>
@@ -114,7 +241,7 @@ export class InspectorCard {
   readonly sinDistribuir = computed(() =>
     Math.max(
       0,
-      Math.round((this.appliedPayment() - sumBy(this.paymentAllocation(), (row) => row.aplicado)) * 100) / 100,
+      Math.round((this.appliedPayment() - sumarCentavos(this.paymentAllocation(), (row) => row.aplicado)) * 100) / 100,
     ),
   );
   readonly motivoDeAbono = signal('');
@@ -127,9 +254,9 @@ export class InspectorCard {
       order: String(indice + 1),
       description: this.etiquetaDeConcepto(row.concepto),
       installment: String(this.saldosPorConcepto()[indice]?.compras.length ?? 0),
-      before: this.store.money(row.antes),
-      applied: this.store.money(row.aplicado),
-      after: this.store.money(row.despues),
+      before: this.moneyAbono(row.antes),
+      applied: this.moneyAbono(row.aplicado),
+      after: this.moneyAbono(row.despues),
     })),
   );
   readonly paymentAllocationColumns = computed(() => [
@@ -256,15 +383,25 @@ export class InspectorCard {
     return this.i18n.t(`card.bucket.${claveDeConcepto(concepto) ?? 'fees'}`);
   }
 
+  readonly abonoConfirmable = computed(
+    () =>
+      this.origenDeAbonoValido() &&
+      this.tasaDeAbonoValida() &&
+      this.tasaDeOrigenValida() &&
+      this.montoDestinoValido() &&
+      this.montoOrigenValido() &&
+      this.conversionCoincide() &&
+      this.destinoEnBase() !== null &&
+      this.destinoEnBase()! > 0n &&
+      this.origenEnBase() !== null &&
+      this.origenEnBase()! > 0n &&
+      !this.descuadreDeAbono() &&
+      this.sinDistribuir() === 0,
+  );
+
   async confirmarAbono(): Promise<void> {
     const card = this.tarjeta();
-    if (
-      !card ||
-      this.sinDistribuir() > 0 ||
-      !Number.isFinite(this.cardPaymentAmount()) ||
-      this.cardPaymentAmount() <= 0
-    )
-      return;
+    if (!card || !this.abonoConfirmable()) return;
     const guardado = await this.acciones
       .run(
         'card:payment',
@@ -276,7 +413,27 @@ export class InspectorCard {
               origenId: this.cuentaDeOrigen(),
               tarjetaId: card.id,
               descripcion: this.motivoDeAbono().trim() || `Abono a ${card.name}`,
-              monto: this.cardPaymentAmount(),
+              monto: this.importeDeOrigen(),
+              ...(this.monedaDeOrigen() !== this.monedaBaseDelAbono()
+                ? {
+                    tasa: this.tasaOrigenAplicada()!,
+                    tasaExacta: this.abonoCruzado()
+                      ? this.campoTasaDeOrigen().exchangeRateExact
+                      : this.campoTasaDeAbono().exchangeRateExact,
+                  }
+                : {}),
+              ...(this.abonoCruzado()
+                ? {
+                    monedaDestino: this.monedaDelAbono(),
+                    montoDestino: this.cardPaymentAmount(),
+                    ...(this.requiereTasaDeAbono()
+                      ? {
+                          tasaDestino: this.campoTasaDeAbono().exchangeRate!,
+                          tasaDestinoExacta: this.campoTasaDeAbono().exchangeRateExact,
+                        }
+                      : {}),
+                  }
+                : {}),
               desglose: this.paymentAllocation()
                 .filter((fila) => fila.aplicado > 0)
                 .map((fila) => ({ concepto: fila.concepto, monto: fila.aplicado })),

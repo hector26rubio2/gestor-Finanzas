@@ -106,7 +106,7 @@ export class AdminFlagsStore {
       ),
       saved,
     ]);
-    if (change.organizationId && !change.userId) this.parchearBanderaDeOrganizacion(change);
+    if (change.organizationId && !change.userId) this.parchearBanderaDeOrganizacion(change, saved.updatedAt);
     else if (!change.organizationId && !change.userId) await this.recargarBanderasDeOrganizaciones();
   }
 
@@ -116,7 +116,8 @@ export class AdminFlagsStore {
       if (efectiva)
         return this.caps.deOrganizacion()
           ? efectiva.isEnabled
-          : (efectiva.organizationValue ?? (efectiva.globalEnabled ? efectiva.isEnabled : key !== 'import'));
+          : (efectiva.organizationValue ??
+              (efectiva.globalEnabled ? efectiva.isEnabled : key !== 'import' && key !== 'offline.sync'));
     }
     const candidatas = this.flags().filter((flag) => flag.key === key);
     const propia = userId
@@ -126,15 +127,53 @@ export class AdminFlagsStore {
       ? candidatas.find((f) => !f.userId && f.organizationId === organizationId)
       : undefined;
     const global = candidatas.find((f) => !f.userId && !f.organizationId);
-    if (organizationId && key === 'import' && !deOrganizacion && !propia) return false;
+    if (organizationId && (key === 'import' || key === 'offline.sync') && !deOrganizacion && !propia) return false;
     return (propia ?? deOrganizacion ?? global)?.isEnabled ?? false;
+  }
+
+  herenciaDisponible(key: string, organizationId: string): ApiAdminOrganizationFlag | undefined {
+    if (
+      !organizationId ||
+      this.drafts.dirty() ||
+      this.drafts.saving() ||
+      !this.caps.allows(P.administracion.banderas.editar) ||
+      (this.caps.deOrganizacion() && this.app.organization()?.id !== organizationId)
+    )
+      return undefined;
+    const flag = this.organizationFlagsOf(organizationId)?.find((item) => item.key === key);
+    return flag?.canInherit && flag.inheritedEnabled !== undefined ? flag : undefined;
+  }
+
+  async restaurarHerencia(key: string, organizationId: string, expectedEnabled: boolean): Promise<boolean> {
+    const disponible = this.herenciaDisponible(key, organizationId);
+    if (!disponible || disponible.inheritedEnabled !== expectedEnabled) return false;
+    const saved = await firstValueFrom(this.api.resetAdminOrganizationFlag(organizationId, key, expectedEnabled));
+    this.flagsByOrganization.update((all) => ({
+      ...all,
+      [organizationId]: (all[organizationId] ?? []).map((flag) => (flag.key === key ? saved : flag)),
+    }));
+    this.flags.update((rows) => [
+      ...rows.filter((flag) => !(flag.key === key && flag.organizationId === organizationId && !flag.userId)),
+      ...(this.caps.deOrganizacion()
+        ? [
+            {
+              key,
+              organizationId,
+              userId: null,
+              isEnabled: saved.isEnabled,
+              updatedAt: saved.updatedAt ?? '',
+            },
+          ]
+        : []),
+    ]);
+    return true;
   }
 
   async recargarBanderasDeOrganizaciones(): Promise<void> {
     for (const id of Object.keys(this.flagsByOrganization())) await this.cargarBanderasDe(id);
   }
 
-  private parchearBanderaDeOrganizacion(change: FlagChange): void {
+  private parchearBanderaDeOrganizacion(change: FlagChange, updatedAt: string): void {
     const id = change.organizationId as string;
     this.flagsByOrganization.update((todas) => {
       const actuales = todas[id];
@@ -147,6 +186,9 @@ export class AdminFlagsStore {
         source: 'organization',
         organizationValue: change.value,
         globalEnabled,
+        updatedAt,
+        canInherit: true,
+        inheritedEnabled: previa?.inheritedEnabled ?? previa?.isEnabled,
       };
       return {
         ...todas,

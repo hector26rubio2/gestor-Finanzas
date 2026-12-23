@@ -55,7 +55,8 @@ describe('encabezado de sección', () => {
     const boton = raiz(fixture).querySelector<HTMLButtonElement>('button[data-slot=accion-de-seccion]')!;
     expect(boton.textContent).toContain('Ver todos');
     expect(boton.className).toContain('min-h-11');
-    expect(boton.className).toContain('text-primary');
+    expect(boton.classList.contains('text-foreground')).toBe(true);
+    expect(boton.classList.contains('underline')).toBe(true);
     boton.click();
     expect(fixture.componentInstance.veces()).toBe(1);
   });
@@ -68,6 +69,22 @@ describe('encabezado de sección', () => {
     expect(enlace.getAttribute('href')).toBe('/movements');
     expect(enlace.className).toContain('min-h-11');
     expect(raiz(fixture).querySelector('button')).toBeNull();
+  });
+
+  it('mantiene los textos largos y permite que el encabezado y la acción ocupen filas distintas', () => {
+    const fixture = montar();
+    const texto = 'Ver todas las obligaciones y movimientos de esta cuenta';
+    fixture.componentInstance.accion.set(texto);
+    fixture.detectChanges();
+
+    const encabezado = raiz(fixture).querySelector('[data-slot=encabezado-seccion]')!;
+    const titulo = encabezado.querySelector('h2')!;
+    const boton = encabezado.querySelector('button')!;
+    expect(encabezado.classList.contains('flex-wrap')).toBe(true);
+    expect(titulo.classList.contains('truncate')).toBe(false);
+    expect(boton.textContent?.trim()).toBe(texto);
+    expect(boton.classList.contains('min-w-11')).toBe(true);
+    expect(boton.querySelector('fin-icon')?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('con consulta agrega los parámetros al href', () => {

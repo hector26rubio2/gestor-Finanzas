@@ -22,28 +22,44 @@ const MONEDA_ORIGINAL = 'USD';
 export class MovementCurrencyFieldsComponent implements OnInit {
   @Input({ required: true }) model!: Record<string, any>;
   readonly fecha = input.required<string>();
+  readonly monedaOriginal = input(MONEDA_ORIGINAL);
+  readonly destino = input(false);
+  readonly esBase = computed(() => this.monedaOriginal() === this.monedaBase());
+  private ultimoPar: string | null = null;
   readonly i18n = inject(I18nService);
   private readonly datos = inject(DatosDelFormularioFachada);
   private readonly tasa = inject(TasaDeCambio);
   private readonly vista = inject(ChangeDetectorRef);
   readonly monedaBase = computed(() => this.datos.baseCurrency());
-  readonly esTrm = computed(() => this.monedaBase() === 'COP');
+  readonly esTrm = computed(() => this.monedaBase() === 'COP' && this.monedaOriginal() === 'USD');
 
   ngOnInit() {
-    this.model['originalCurrency'] = MONEDA_ORIGINAL;
+    if (this.model['originalCurrency'] && this.model['originalCurrency'] !== this.monedaOriginal()) {
+      this.actualizarTasa(null);
+      if (this.destino()) this.model['originalAmount'] = 0;
+    }
+    this.model['originalCurrency'] = this.monedaOriginal();
     if (this.model['exchangeRate'] && !this.model['exchangeRateDate']) this.model['exchangeRateDate'] = this.fecha();
   }
 
   private par(): ParDeTasa | null {
     const base = this.monedaBase();
     const fecha = this.fecha();
-    return fecha && base !== MONEDA_ORIGINAL ? { from: MONEDA_ORIGINAL, to: base, date: fecha } : null;
+    const original = this.monedaOriginal();
+    return fecha && base !== original ? { from: original, to: base, date: fecha } : null;
   }
 
   private readonly consultarTasa = effect(() => {
     const par = this.par();
     untracked(() => {
       const fecha = this.fecha();
+      const clave = par ? `${par.from}/${par.to}` : null;
+      if (this.model['originalCurrency'] && this.model['originalCurrency'] !== this.monedaOriginal()) {
+        this.actualizarTasa(null);
+        if (this.destino()) this.model['originalAmount'] = 0;
+      }
+      this.ultimoPar = clave;
+      this.model['originalCurrency'] = this.monedaOriginal();
       if (this.model['exchangeRateDate'] && this.model['exchangeRateDate'] !== fecha) {
         this.actualizarTasa(null);
       }
@@ -66,9 +82,20 @@ export class MovementCurrencyFieldsComponent implements OnInit {
       Object.assign(this.model, precarga, {
         exchangeRateDate: consulta.fase === 'lista' ? consulta.par.date : undefined,
       });
+      this.actualizarEquivalente();
       this.vista.markForCheck();
     });
   });
+
+  actualizarImporte(importe: number | null): void {
+    this.model['originalAmount'] = importe;
+    this.actualizarEquivalente();
+  }
+
+  private actualizarEquivalente(): void {
+    const equivalente = Number(this.model['originalAmount']) * Number(this.model['exchangeRate']);
+    this.model['amount'] = Number.isFinite(equivalente) && equivalente > 0 ? equivalente : 0;
+  }
 
   actualizarTasa(tasa: number | null): void {
     Object.assign(this.model, {
@@ -77,6 +104,7 @@ export class MovementCurrencyFieldsComponent implements OnInit {
       exchangeRatePrefilled: false,
       exchangeRateDate: tasa === null ? undefined : this.fecha(),
     });
+    this.actualizarEquivalente();
     this.vista.markForCheck();
   }
 

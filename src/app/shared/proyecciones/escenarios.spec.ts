@@ -136,6 +136,36 @@ describe('escenarios de planificación', () => {
     });
   });
 
+  it('no suma deudas de otras monedas como COP y conserva la posición base de la persona', () => {
+    const cuentas: Account[] = [
+      { id: 'cop', name: 'COP', type: 'credit', currency: 'COP', openingBalance: 0 },
+      { id: 'usd', name: 'USD', type: 'credit', currency: 'USD', openingBalance: 0 },
+    ];
+    const personas: Person[] = [{ id: 'p', name: 'Ana', owed: 0, owing: 57_000_000 }];
+    const extranjera = {
+      id: 'o-usd',
+      counterparty: { id: 'p', name: 'Ana' },
+      direction: 2 as const,
+      currency: 'USD',
+      openedOn: '2026-01-01',
+      dueOn: null,
+      description: null,
+      status: 1,
+      totalOutstanding: { amount: '100', currency: 'USD' },
+      interestPolicies: [],
+    };
+    const deudas = deudasActuales(
+      cuentas,
+      personas,
+      [],
+      (c) => (c.id === 'cop' ? -5_905_800 : -123),
+      [extranjera],
+      '2026-12-23',
+    );
+    expect(deudas.map((d) => d.id)).toEqual(['tarjeta:cop', 'persona:p']);
+    expect(deudas.reduce((suma, d) => suma + d.saldo, 0)).toBe(62_905_800);
+  });
+
   it('actualiza la prioridad al cambiar la tasa en el escenario', () => {
     const deudas = [
       { id: 'a', nombre: 'A', tipo: 'credito' as const, saldo: 1200000, tasaMensual: 2, cuotas: 12 },

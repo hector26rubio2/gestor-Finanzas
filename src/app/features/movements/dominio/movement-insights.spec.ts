@@ -36,6 +36,13 @@ describe('longestInstallmentDebt', () => {
     expect(longestInstallmentDebt(list)).toEqual({ description: 'Nevera', remaining: 8, total: 12 });
   });
 
+  it('ignora compras reversadas incluso si conservan las cuotas históricas', () => {
+    expect(
+      longestInstallmentDebt([movement({ installmentCurrent: 1, installmentTotal: 12, anulado: true })]),
+    ).toBeNull();
+    expect(recurringExpenseCount([movement({ recurring: true, anulado: true })])).toBe(0);
+  });
+
   it('ignora compras ya terminadas y devuelve null si no hay cuotas', () => {
     expect(longestInstallmentDebt([movement({ installmentCurrent: 6, installmentTotal: 6 })])).toBeNull();
     expect(longestInstallmentDebt([movement({})])).toBeNull();
@@ -51,6 +58,15 @@ describe('topSpendingCategory', () => {
       movement({ category: 'Sueldo', kind: 'income', amount: 9000 }),
     ];
     expect(topSpendingCategory(list)).toEqual({ category: 'Ocio', amount: 350 });
+  });
+
+  it('el top no incluye un gasto cancelado por su reverso', () => {
+    expect(
+      topSpendingCategory([
+        movement({ amount: -100, anulado: true }),
+        movement({ amount: 100, anulado: true, esReverso: true }),
+      ]),
+    ).toBeNull();
   });
 
   it('devuelve null sin gastos', () => {

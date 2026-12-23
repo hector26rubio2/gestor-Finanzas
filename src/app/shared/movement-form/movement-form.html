@@ -1,6 +1,12 @@
 @if (f.trayectoDeInversion(); as trayecto) {
 <fin-overlay [title]="f.title()" mode="formulario" (closed)="f.cerrar()">
-  <form class="grid gap-4" (ngSubmit)="f.submit()" (input)="f.alEditar($event)" (change)="f.alEditar($event)">
+  <form
+    class="grid gap-4"
+    (ngSubmit)="f.submit($event)"
+    (keydown.escape)="f.cerrarConEscape($event)"
+    (input)="f.alEditar($event)"
+    (change)="f.alEditar($event)"
+  >
     <dl
       class="grid grid-cols-1 gap-3 rounded-card bg-muted/50 p-3 min-[600px]:grid-cols-2"
       data-slot="trayecto-de-inversion"
@@ -19,7 +25,14 @@
       <input hlmInput type="text" name="description" [(ngModel)]="f.model['description']" />
     </fin-field>
     @if (f.error()) {
-    <p class="text-destructive" role="alert">{{ f.error() }}</p>
+    <p
+      class="text-destructive"
+      [attr.role]="f.anunciarErrorResumen() ? 'alert' : null"
+      tabindex="-1"
+      data-slot="error-del-movimiento"
+    >
+      {{ f.errorResumen() }}
+    </p>
     }
     <footer finAcciones class="flex flex-wrap justify-end gap-2.5 border-t border-border pt-4">
       <button hlmBtn variant="outline" type="button" (click)="f.cerrar()">{{ f.i18n.t('form.actions.cancel') }}</button>
@@ -53,7 +66,8 @@
   <form
     class="flex flex-col gap-5 max-[599.98px]:gap-4"
     [class.gap-4]="f.model.operationType === 'credit'"
-    (ngSubmit)="f.submit()"
+    (ngSubmit)="f.submit($event)"
+    (keydown.escape)="f.cerrarConEscape($event)"
     (input)="f.alEditar($event)"
     (change)="f.alEditar($event)"
   >
@@ -101,6 +115,7 @@
         [operation]="f.model['operationType']"
         [showTargetAccount]="vis.showTargetAccount"
         [showAccount]="vis.showAccount"
+        [showAmount]="!vis.showCurrency"
       />
       @if (vis.counterparty; as alcance) {
       <fin-movement-counterparty-field [model]="f.model" [scope]="alcance" />
@@ -141,13 +156,24 @@
         <fin-select
           name="purchaseCurrency"
           [options]="f.monedasDeCompra()"
-          [ngModel]="f.monedaDeCompra()"
+          [ngModel]="f.monedaDeOperacion()"
           (ngModelChange)="f.elegirMonedaDeCompra($event)"
           [ariaLabel]="f.i18n.t('form.movement.field.purchaseCurrency')"
         />
       </fin-field>
       } @if (vis.showCurrency) {
-      <fin-movement-currency-fields [model]="f.model" [fecha]="f.model['date']" />
+      <fin-movement-currency-fields
+        [model]="f.model"
+        [fecha]="f.model['date']"
+        [monedaOriginal]="f.monedaDeOperacion()"
+      />
+      } @if (f.conversionCruzada()) {
+      <fin-movement-currency-fields
+        [model]="f.model.conversionDestino!"
+        [fecha]="f.model.date"
+        [monedaOriginal]="f.monedaDestino()!"
+        [destino]="true"
+      />
       }
       <fin-field
         data-tour="form-descripcion"
@@ -157,9 +183,10 @@
       >
         <input hlmInput type="text" name="description" [(ngModel)]="f.model['description']" required />
       </fin-field>
-      @if (vis.showInstallments && f.model.operationType === 'advance' && !f.compacto()) {
+      @if (vis.showInstallments && f.model.operationType === 'advance') {
       <fin-movement-installment-fields [model]="f.model" [currentEditable]="vis.installmentCurrentEditable" />
-      } @if (f.compacto() && (vis.showAttribution || vis.showRecurrence || vis.showInstallments)) {
+      } @if (f.compacto() && (vis.showAttribution || vis.showRecurrence || (vis.showInstallments &&
+      f.model.operationType !== 'advance'))) {
       <details
         class="group col-span-full rounded-card border border-border bg-card"
         data-slot="mas-opciones"
@@ -177,7 +204,7 @@
           <fin-movement-attribution-field [divisible]="vis.showInstallments && !f.model.id" [model]="f.model" />
           } @if (vis.showRecurrence && !vis.showInstallments) {
           <fin-movement-recurrence-fields [model]="f.model" />
-          } @if (vis.showInstallments) {
+          } @if (vis.showInstallments && f.model.operationType !== 'advance') {
           <fin-movement-installment-fields
             [model]="f.model"
             [currentEditable]="vis.installmentCurrentEditable"
@@ -189,7 +216,14 @@
       }
     </div>
     } @if (f.error()) {
-    <p class="text-destructive" role="alert">{{ f.error() }}</p>
+    <p
+      class="text-destructive"
+      [attr.role]="f.anunciarErrorResumen() ? 'alert' : null"
+      tabindex="-1"
+      data-slot="error-del-movimiento"
+    >
+      {{ f.errorResumen() }}
+    </p>
     }
     <footer
       finAcciones
@@ -200,12 +234,20 @@
         variant="outline"
         size="lg"
         type="button"
+        class="max-[599.98px]:h-full max-[599.98px]:min-h-11"
         [class.max-[599.98px]:col-span-2]="!f.model['kind']"
         (click)="f.cerrar()"
       >
         <fin-icon name="close" /> {{ f.i18n.t('form.actions.cancel') }}</button
       >@if (f.model['kind']) {
-      <button data-tour="form-guardar" hlmBtn size="lg" type="submit" [disabled]="f.actions.isRunning(f.saveActionKey)">
+      <button
+        data-tour="form-guardar"
+        hlmBtn
+        size="lg"
+        type="submit"
+        class="max-[599.98px]:h-auto max-[599.98px]:min-h-11 max-[599.98px]:px-2 max-[599.98px]:py-1.5 max-[599.98px]:text-center max-[599.98px]:leading-tight max-[599.98px]:whitespace-normal"
+        [disabled]="f.actions.isRunning(f.saveActionKey)"
+      >
         {{ f.actions.isRunning(f.saveActionKey) ? f.i18n.t('form.movement.actions.saving') :
         f.i18n.t('form.movement.actions.save') }}
       </button>

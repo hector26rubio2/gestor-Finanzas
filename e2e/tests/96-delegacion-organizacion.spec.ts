@@ -206,7 +206,7 @@ test('Beta permite guardar un permiso local sin mostrar módulos apagados global
     await page.keyboard.press('Escape');
     await expect(ventana).toBeHidden();
     if (codigosPrevios.length) await acceso.click();
-    await expect(acceso).toHaveAttribute('aria-checked', 'false');
+    await expect(acceso).toHaveAttribute('data-has-access', 'false');
     await acceso.click();
     await expect(ventana).toBeVisible();
     const desdeCheck = await medirPopup();
@@ -214,7 +214,7 @@ test('Beta permite guardar un permiso local sin mostrar módulos apagados global
     expect(desdeTitulo).not.toBeNull();
     expect(Math.abs(desdeCheck!.x - desdeTitulo!.x)).toBeLessThanOrEqual(4);
     expect(Math.abs(desdeCheck!.y - desdeTitulo!.y)).toBeLessThanOrEqual(4);
-    await expect(acceso).toHaveAttribute('aria-checked', 'false');
+    await expect(acceso).toHaveAttribute('data-has-access', 'false');
     await expect(ventana.locator('[role="checkbox"][aria-checked="true"]')).toHaveCount(0);
     const disponible = await ventana
       .locator('[data-permiso]')
@@ -225,7 +225,7 @@ test('Beta permite guardar un permiso local sin mostrar módulos apagados global
       .getByRole('checkbox')
       .click();
     await expect(ventana.locator('[role="checkbox"][aria-checked="true"]')).toHaveCount(1);
-    await expect(acceso).toHaveAttribute('aria-checked', 'true');
+    await expect(acceso).toHaveAttribute('data-has-access', 'true');
     await page.keyboard.press('Escape');
     const respuesta = page.waitForResponse(
       (r) => r.request().method() === 'PUT' && r.url().includes('/organization/administration/roles/'),
@@ -304,7 +304,7 @@ test('El rol propio es visible sin edición y otro administrador local es editab
     await campoNombre.fill(nombre + ' editado');
     await campoDescripcion.fill('Descripción actualizada');
     const movimientos = editor.locator('[data-modulo-permisos="movimientos"] [data-slot="acceso-modulo"]');
-    await expect(movimientos).toHaveAttribute('aria-checked', 'true');
+    await expect(movimientos).toHaveAttribute('data-has-access', 'true');
     await movimientos.click();
     await editor.getByRole('button', { name: 'Guardar rol', exact: true }).click();
     await expect(editor.getByRole('status')).toHaveText('Rol guardado.');
@@ -315,9 +315,86 @@ test('El rol propio es visible sin edición y otro administrador local es editab
       .getByRole('button', { name: 'Editar', exact: true })
       .click();
     await expect(campoDescripcion).toHaveValue('Descripción actualizada');
-    await expect(movimientos).toHaveAttribute('aria-checked', 'false');
+    await expect(movimientos).toHaveAttribute('data-has-access', 'false');
   } finally {
     await cerrar();
     await restablecerLimitado(global);
   }
 });
+
+for (const [accion, seccion] of [
+  ['invitaciones', 'invitations'],
+  ['banderas', 'flags'],
+  ['auditoria', 'audit'],
+] as const) {
+  test(`delegación exclusiva de ${accion} en organización activa`, async ({ browser, apiComo }) => {
+    const global = await apiComo('superadmin');
+    const limitado = await apiComo('limitado');
+    const sesion = await global.exigir<{ organization: { id: string } }>('GET', '/api/v1/session');
+    const organizationId = sesion.organization.id;
+    const codigo = `administracion.roles.delegar.${accion}`;
+    await configurarLimitado(global);
+    await delegarGestionLocal(global, [codigo]);
+    await expect
+      .poll(async () => (await limitado.exigir<{ permissions: string[] }>('GET', '/api/v1/session')).permissions)
+      .toContain(codigo);
+    const { page, cerrar } = await paginaComo(browser, 'limitado');
+    try {
+      const requests: string[] = [];
+      page.on('request', (r) => requests.push(new URL(r.url()).pathname));
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await ir(page, 'admin?tab=roles');
+      const tabs = page.locator('[data-slot=riel-de-admin] [data-seccion]');
+      await expect(tabs).toHaveCount(1);
+      await expect(tabs.first()).toHaveAttribute('data-seccion', seccion);
+      await expect(tabs.first()).toHaveAttribute('aria-current', 'page');
+      const prefijo = '/api/v1/organization/administration/';
+      if (accion === 'invitaciones') {
+        const name = 'E2E rol invitación ' + identificadorDeCorrida;
+        const rol = await global.exigir<{ id: string }>('POST', '/api/v1/superadmin/roles', {
+          organizationId,
+          name,
+          capabilities: [],
+          permissions: ['dashboard.ver'],
+        });
+        // Recargar el panel para consultar el nuevo catálogo de invitaciones permitido.
+        await page.reload();
+        const panel = page.locator('[data-slot=admin-invitations]');
+        const email = `delegado-${identificadorDeCorrida}@example.test`;
+        await panel.locator('input[name=email]').fill(email);
+        const submit = panel.getByRole('button', { name: 'Invitar', exact: true });
+        await expect(submit).toBeDisabled();
+        await panel.getByRole('combobox').click();
+        await page.getByRole('option', { name, exact: true }).click();
+        await expect(submit).toBeEnabled();
+        const resp = page.waitForResponse(
+          (r) => r.url().endsWith(prefijo + 'invitations') && r.request().method() === 'POST',
+        );
+        await submit.click();
+        expect((await resp).status()).toBe(201);
+        await expect(panel.getByRole('status')).toContainText(email);
+        const roles = await limitado.exigir<{ id: string; name: string }[]>('GET', prefijo + 'invitations/roles');
+        expect(roles).toContainEqual({ id: rol.id, name });
+        expect(roles.some((r) => r.name === nombreDelRolLimitado)).toBe(false);
+      } else if (accion === 'banderas') {
+        await expect(page.getByRole('table', { name: 'Funcionalidades' })).toBeVisible();
+        const flags = await limitado.exigir<{ key: string; organizationId: string }[]>(
+          'GET',
+          prefijo + 'feature-flags',
+        );
+        expect(flags.length).toBeGreaterThan(0);
+        expect(flags.every((f) => f.organizationId === organizationId && f.key !== 'offline.sync')).toBe(true);
+      } else {
+        await expect(page.locator('app-admin-audit-tab')).toBeVisible();
+        const audit = await limitado.exigir<{ items: { organizationId: string }[] }>('GET', prefijo + 'audit');
+        expect(audit.items.every((e) => e.organizationId === organizationId)).toBe(true);
+      }
+      expect(requests.some((r) => r.startsWith('/api/v1/superadmin/'))).toBe(false);
+      for (const ruta of ['users', 'roles', 'errors'])
+        expect((await limitado.llamar('GET', prefijo + ruta)).estado).toBe(403);
+    } finally {
+      await cerrar();
+      await restablecerLimitado(global);
+    }
+  });
+}

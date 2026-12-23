@@ -87,9 +87,14 @@
               <span hlmBadge variant="secondary">{{ f.i18n.t('admin.common.unsaved') }}</span>
               }
             </span>
+            <app-admin-heredar-bandera
+              [key]="row.key"
+              [organizationId]="f.organizationId()"
+              [organizationName]="f.organizationName()"
+            />
             }
           </td>
-          <td hlmTd class="px-5 text-muted-foreground">{{ f.labels.dateTime(row.updatedAt) }}</td>
+          <td hlmTd class="px-5 text-muted-foreground">{{ f.fechaDeFila(row.key, row.updatedAt) }}</td>
         </tr>
         } @empty {
         <tr hlmTr>

@@ -91,7 +91,7 @@ export function bandaHistorica(pedido: Pedido): ChartOption {
       padding: 0,
       itemGap: 4,
       textStyle: { color: palette.text, fontSize: 12, width: 280, overflow: 'break' },
-      subtextStyle: { color: palette.muted, fontSize: 10, width: 280, overflow: 'break' },
+      subtextStyle: { color: palette.muted, fontSize: 12, width: 280, overflow: 'break' },
     },
     aria: { enabled: true, description: nombre + '. ' + nota },
     grid: { top: 65, left: 12, right: 16, bottom: 32, containLabel: true },

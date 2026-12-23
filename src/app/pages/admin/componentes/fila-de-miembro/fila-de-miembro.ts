@@ -28,8 +28,11 @@ import { AdminFachada } from '../../admin.fachada';
             <small class="min-w-0 flex-1 truncate text-xs text-muted-foreground" data-slot="rol-de-miembro">{{
               usuario().roles[0] || i18n.t('admin.users.directAccess')
             }}</small>
-            <fin-chip-estado class="shrink-0" [tono]="fachada.isUserActive(usuario()) ? 'exito' : 'neutro'">
-              {{ i18n.t(fachada.isUserActive(usuario()) ? 'admin.users.state.active' : 'admin.users.state.inactive') }}
+            <fin-chip-estado
+              class="shrink-0"
+              [tono]="fachada.estadoUsuario(usuario()) === 'admin.users.state.active' ? 'exito' : 'neutro'"
+            >
+              {{ i18n.t(fachada.estadoUsuario(usuario())) }}
             </fin-chip-estado>
           </span>
           <span class="sr-only" data-slot="correo-de-miembro">{{ usuario().email }}</span>
@@ -63,8 +66,10 @@ import { AdminFachada } from '../../admin.fachada';
           >
             {{ usuario().roles[0] || i18n.t('admin.users.directAccess') }}
           </span>
-          <fin-chip-estado [tono]="fachada.isUserActive(usuario()) ? 'exito' : 'neutro'">
-            {{ i18n.t(fachada.isUserActive(usuario()) ? 'admin.users.state.active' : 'admin.users.state.inactive') }}
+          <fin-chip-estado
+            [tono]="fachada.estadoUsuario(usuario()) === 'admin.users.state.active' ? 'exito' : 'neutro'"
+          >
+            {{ i18n.t(fachada.estadoUsuario(usuario())) }}
           </fin-chip-estado>
         </span>
         @if (abrible()) {

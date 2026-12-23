@@ -274,6 +274,8 @@ describe('Administración por dispositivo', () => {
     expect(hay('riel-de-admin')).toBe(true);
     (raiz.querySelector('[data-slot="riel-de-admin"] [data-seccion="users"]') as HTMLButtonElement).click();
     fixture.detectChanges();
+    expect(hay('tabla-de-usuarios')).toBe(true);
+    expect(hay('detalle-de-usuario')).toBe(false);
     fixture.debugElement.injector.get(AdminFachada).elegirUsuario('u1');
     fixture.detectChanges();
     await fixture.whenStable();
@@ -281,6 +283,12 @@ describe('Administración por dispositivo', () => {
     expect(hay('tabla-de-usuarios')).toBe(true);
     expect(hay('permisos-efectivos')).toBe(true);
     expect(raiz.querySelectorAll('[data-slot="ficha-del-usuario"] [role="tab"]')).toHaveLength(4);
+    (
+      raiz.querySelector('[data-slot="detalle-de-usuario"] button[aria-label="Cerrar panel"]') as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+    expect(hay('detalle-de-usuario')).toBe(false);
+    expect(hay('tabla-de-usuarios')).toBe(true);
   });
 
   it('ultrawide: tabla y ficha del usuario con pestañas de permisos, rol y actividad', async () => {

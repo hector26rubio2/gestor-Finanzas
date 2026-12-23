@@ -69,6 +69,11 @@
         @if (!f.globalFlagValue(row.key)) { {{ f.i18n.t('admin.flags.blockedByGlobal') }} } @else { {{
         f.sourceLabel(row.key) }} }
       </small>
+      <app-admin-heredar-bandera
+        [key]="row.key"
+        [organizationId]="f.organizationId()"
+        [organizationName]="f.organizationName()"
+      />
       }
     </li>
     }

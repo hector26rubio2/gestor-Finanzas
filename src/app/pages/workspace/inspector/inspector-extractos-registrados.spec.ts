@@ -104,6 +104,61 @@ describe('Extractos registrados del Inspector', () => {
     expect(transport.peticiones.map((x) => x.method + ' ' + x.path)).toEqual(['GET ' + RUTA]);
   });
 
+  it('limita la edición al formulario activo y vuelve a la lectura al cancelar', async () => {
+    const otro = { ...CORTE, id: 'otro-corte' };
+    const transporte = new TransportFalso().responder('GET ' + RUTA, { body: [CORTE, otro] });
+    const vista = montar(transporte, [P.cuentas.extracto.ver, P.cuentas.tarjetas.editar]);
+    await vista.activar();
+
+    vista.boton('Registrar extracto').click();
+    await vista.actualiza();
+    expect(vista.fixture.componentInstance.editando()).toBe(true);
+    expect(vista.el.querySelectorAll('[data-slot="corte-registrado"]:not([hidden])')).toHaveLength(0);
+    expect(vista.el.querySelector('[data-slot="acciones-edicion-extracto"]')?.textContent).toContain(
+      'Guardar extracto',
+    );
+
+    vista.boton('Cancelar').click();
+    await vista.actualiza();
+    expect(vista.fixture.componentInstance.editando()).toBe(false);
+    expect(vista.el.querySelectorAll('[data-slot="corte-registrado"]:not([hidden])')).toHaveLength(2);
+    expect(vista.boton('Registrar extracto')).toBeDefined();
+    expect(transporte.peticiones.map((p) => p.method)).toEqual(['GET']);
+  });
+
+  it('explica el mínimo inválido junto al campo y permite corregirlo sin perder el borrador', async () => {
+    const transporte = new TransportFalso()
+      .responder('GET ' + RUTA, { body: [] })
+      .responder('POST ' + RUTA, { body: CORTE });
+    const vista = montar(transporte, [P.cuentas.extracto.ver, P.cuentas.tarjetas.editar]);
+    await vista.activar();
+    vista.boton('Registrar extracto').click();
+    await vista.actualiza();
+    for (const [nombre, valor] of [
+      ['inicio', CORTE.periodStart],
+      ['corte', CORTE.statementDate],
+      ['vencimiento', CORTE.dueDate],
+      ['saldo', '520000'],
+      ['facturado', '340000'],
+      ['minimo', '350000'],
+    ])
+      vista.input(nombre, valor);
+
+    await vista.enviar('formulario-corte-registrado');
+    const minimo = vista.el.querySelector<HTMLInputElement>('input[name="minimo"]')!;
+    expect(minimo.getAttribute('aria-invalid')).toBe('true');
+    expect(minimo.getAttribute('aria-describedby')).toBe('error-extracto-minimo');
+    expect(vista.el.querySelector('#error-extracto-minimo')?.textContent).toContain('no puede superar');
+    expect(vista.el.querySelector<HTMLInputElement>('input[name="facturado"]')?.value).toBe('340000');
+    expect(transporte.peticiones.filter((p) => p.method === 'POST')).toHaveLength(0);
+
+    vista.input('minimo', '65000');
+    await vista.actualiza();
+    expect(minimo.hasAttribute('aria-invalid')).toBe(false);
+    await vista.enviar('formulario-corte-registrado');
+    expect(transporte.peticiones.filter((p) => p.method === 'POST')).toHaveLength(1);
+  });
+
   it('registra los tres importes del extracto sin crear movimientos', async () => {
     let filas: ApiCardStatementTrace[] = [];
     const transport = new TransportFalso()
@@ -195,9 +250,17 @@ describe('Extractos registrados del Inspector', () => {
     }
     selector.viewToModelUpdate(pago.id);
     await vista.actualiza();
-    vista.input('importe', '70000');
+    vista.input('importe', '100001');
     vista.input('fecha', '2026-02-04');
+    await vista.enviar('formulario-vincular-abono');
+    const importe = vista.el.querySelector<HTMLInputElement>('input[name="importe"]')!;
+    expect(importe.getAttribute('aria-describedby')).toBe('error-extracto-importe');
+    expect(vista.el.querySelector('#error-extracto-importe')?.textContent).toContain('No superes');
+    expect(vista.el.querySelector<HTMLInputElement>('input[name="fecha"]')?.value).toBe('2026-02-04');
+    expect(transport.peticiones.some((x) => x.method === 'POST' && x.path.endsWith('/payments'))).toBe(false);
+    vista.input('importe', '70000');
     await vista.actualiza();
+    expect(importe.hasAttribute('aria-invalid')).toBe(false);
     await vista.enviar('formulario-vincular-abono');
     expect(vista.el.querySelector('[data-slot="abono-vinculado"]')?.textContent).toContain('2026-02-04');
     expect(transport.peticiones.filter((x) => x.method === 'POST')).toEqual([

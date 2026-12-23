@@ -113,7 +113,7 @@ import { PreferencesFachada } from '../../../preferences.fachada';
           </div>
         </section>
         <section
-          class="grid min-w-0 gap-4 p-5"
+          class="@container/formato grid min-w-0 gap-4 p-5"
           [class]="verticalCompacta() ? 'p-2! gap-2!' : ''"
           aria-labelledby="pref-formato-titulo"
         >
@@ -121,7 +121,7 @@ import { PreferencesFachada } from '../../../preferences.fachada';
             {{ fachada.i18n.t('preferences.typographyLanguage.title') }}
           </h3>
           <div
-            class="grid grid-cols-1 gap-4 @[42rem]:grid-cols-2"
+            class="grid grid-cols-1 gap-4 @min-[23rem]/formato:[&_fin-field_label]:grid @min-[23rem]/formato:[&_fin-field_label]:grid-cols-[minmax(0,1fr)_15rem] @min-[23rem]/formato:[&_fin-field_label]:items-center"
             [class]="verticalCompacta() ? 'grid-cols-1! gap-2!' : ''"
           >
             <fin-field data-tour="preferencias-idioma" [label]="fachada.i18n.t('preferences.language.label')">
@@ -145,11 +145,16 @@ import { PreferencesFachada } from '../../../preferences.fachada';
               />
             </fin-field>
           </div>
-          <div class="grid gap-2" [class]="verticalCompacta() ? 'gap-1!' : ''" data-tour="preferencias-densidad">
+          <div
+            class="grid gap-2 @min-[23rem]/formato:grid-cols-[minmax(0,1fr)_15rem] @min-[23rem]/formato:items-center"
+            [class]="verticalCompacta() ? 'gap-1!' : ''"
+            data-tour="preferencias-densidad"
+          >
             <span id="pref-densidad-etiqueta" class="text-xs font-medium text-muted-foreground">{{
               fachada.i18n.t('preferences.density.label')
             }}</span>
             <fin-segmented
+              class="@min-[23rem]/formato:[&_[role=tablist]]:w-full!"
               [value]="fachada.preferencias().density"
               [options]="fachada.densityOptions()"
               [ariaLabel]="fachada.i18n.t('preferences.density.label')"

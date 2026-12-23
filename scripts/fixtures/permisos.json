@@ -82,6 +82,7 @@
   "calendario.proyecciones.crear",
   "personas.liquidaciones.listar",
   "personas.liquidaciones.crear",
+  "personas.liquidaciones.deshabilitar",
   "reportes.exportar",
   "movimientos.exportar",
   "reportes.propios.crear",

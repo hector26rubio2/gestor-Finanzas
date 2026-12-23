@@ -7,7 +7,9 @@ for (const viewport of [
   { width: 1024, height: 768 },
 ]) {
   test.describe(`Administración Tableta ${viewport.width}`, () => {
-    test.use({ viewport, hasTouch: true });
+    // Los mocks de directorio, auditoría y banderas necesitan interceptar cada página, también tras el arranque.
+    // La caché Service Worker se verifica en sus propios perfiles, no en esta suite de navegación.
+    test.use({ viewport, hasTouch: true, serviceWorkers: 'block' });
     test('Usuarios conserva el ancho y solo abre la ficha cuando se selecciona', async ({ page }) => {
       test.skip(
         !/^finanzas_e2e_admin_tableta_\d+$/.test(process.env.E2E_DB_NAME ?? '') ||
@@ -42,17 +44,18 @@ for (const viewport of [
       const titulo = vista.locator('[data-slot=seccion-abierta] > h2');
       await expect(menu).toBeVisible();
       await expect(titulo).toBeVisible();
-      const previa = panel.locator('[data-slot=vista-previa-del-tema]');
+      const apariencia = panel.locator('app-preferencias-tableta-apariencia');
       const controles = panel.locator('[data-slot=apariencia-controles-desplazables]');
-      await expect(previa).toBeInViewport();
-      const ubicacion = await previa.boundingBox();
+      await expect(apariencia).toBeVisible();
+      await expect(apariencia.locator('fin-theme-preview')).toHaveCount(0);
+      await expect(controles).toBeVisible();
+      const ubicacionMenu = await menu.boundingBox();
       const controlScroll = await controles.evaluate((elemento) => {
         elemento.scrollTop = 500;
         return { mueve: elemento.scrollTop, exceso: elemento.scrollHeight - elemento.clientHeight };
       });
       if (controlScroll.exceso > 1) expect(controlScroll.mueve).toBeGreaterThan(0);
-      expect(await previa.boundingBox()).toEqual(ubicacion);
-      expect(await previa.evaluate((elemento) => elemento.scrollTop)).toBe(0);
+      expect(await menu.boundingBox()).toEqual(ubicacionMenu);
       const inicio = await titulo.boundingBox();
       await panel.evaluate((elemento) => (elemento.scrollTop = 500));
       expect((await titulo.boundingBox())?.y).toBe(inicio?.y);
@@ -98,6 +101,8 @@ for (const viewport of [
       });
       expect(flujo.exceso, JSON.stringify(flujo)).toBeLessThanOrEqual(2);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      await apariencia.getByRole('button', { name: /Crear o editar mi tema/ }).click();
+      await expect(panel.locator('fin-theme-studio fin-theme-preview')).toBeVisible();
       await menu.locator('button').last().tap();
       await expect(menu.locator('button').last()).toHaveAttribute('aria-current', 'page');
       await expect(titulo).toBeVisible();
@@ -198,6 +203,7 @@ for (const viewport of [
           ],
         };
       });
+      const consultas: { page: number; size: number; search: string }[] = [];
       await pagina.route(/\/api\/v1\/superadmin\/users(?:[?].*)?$/, async (route) => {
         if (route.request().method() !== 'GET') return route.continue();
         const url = new URL(route.request().url());
@@ -205,9 +211,11 @@ for (const viewport of [
         const size = Number(url.searchParams.get('size') || 10);
         const search = (url.searchParams.get('search') || '').toLowerCase();
         const matches = items.filter((u) => u.displayName.toLowerCase().includes(search) || u.email.includes(search));
-        const response = await route.fetch();
+        consultas.push({ page, size, search });
+        // El mock debe ser JSON plano: no heredar Content-Type ni longitud de la respuesta real cifrada.
         await route.fulfill({
-          response,
+          status: 200,
+          contentType: 'application/json',
           json: {
             items: matches.slice((page - 1) * size, page * size),
             page,
@@ -236,9 +244,13 @@ for (const viewport of [
       await expect(pagina.getByRole('combobox', { name: /^Rol/ })).toBeVisible();
       await pagina.keyboard.press('Escape');
       await zona.locator('fin-pager').getByRole('button', { name: '5', exact: true }).click();
+      await expect.poll(() => consultas.some((c) => c.page === 5 && c.size === 10 && c.search === '')).toBe(true);
       await expect(filas).toHaveCount(10);
       await expect(filas.last()).toContainText('Usuario ficticio 50');
       await zona.locator('fin-search-field input').fill('Usuario ficticio 50');
+      await expect
+        .poll(() => consultas.some((c) => c.page === 1 && c.size === 10 && c.search === 'usuario ficticio 50'))
+        .toBe(true);
       await expect(filas).toHaveCount(1);
       await expect(filas.first()).toContainText('Usuario ficticio 50');
     });
@@ -317,7 +329,10 @@ for (const viewport of [
       await expect(filas.first()).toContainText('prueba_tableta_00');
       expect(await pagina.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     });
-    test('Auditoría fluye con la página sin otra barra en su tabla', async ({ paginaComo }) => {
+    test('Auditoría conserva navegación y paginador con desplazamiento interno de filas', async ({
+      paginaComo,
+      apiComo,
+    }) => {
       test.skip(
         !/^finanzas_e2e_admin_tableta_\d+$/.test(process.env.E2E_DB_NAME ?? '') ||
           new URL(apiUrl).hostname !== 'localhost',
@@ -325,6 +340,8 @@ for (const viewport of [
       );
       const pagina = await paginaComo('superadmin');
       await pagina.setViewportSize(viewport);
+      const api = await apiComo('superadmin');
+      const sesion = await api.exigir<{ organization: { id: string } }>('GET', '/api/v1/session');
       await pagina.route(/\/api\/v1\/superadmin\/audit(?:[?].*)?$/, (route) => {
         const query = new URL(route.request().url()).searchParams;
         const page = Number(query.get('page') ?? 1);
@@ -338,6 +355,7 @@ for (const viewport of [
             total,
             items: Array.from({ length: Math.min(size, total - offset) }, (_, i) => ({
               id: 'auditoria-prueba-' + (offset + i),
+              organizationId: sesion.organization.id,
               userId: null,
               actorUserId: null,
               entityType: 'account',
@@ -351,21 +369,39 @@ for (const viewport of [
         });
       });
       await ir(pagina, 'admin?tab=audit');
-      const paginaAdmin = pagina.locator('app-admin[data-flujo-admin-tableta=pagina]');
-      const cuerpo = paginaAdmin.locator('[data-slot=cuerpo-de-seccion-admin-tableta]');
+      const paginaAdmin = pagina.locator('app-admin[data-columnas-fijas]');
+      const cuerpo = paginaAdmin.locator('[data-slot=cuerpo-de-seccion-admin-tableta][data-tablas-fijas]');
       const tabla = cuerpo.locator('app-admin-audit-tabla [data-testid=table-scroll]');
       await expect(tabla.locator('tbody tr')).toHaveCount(25);
       const paginador = cuerpo.locator('[data-slot=paginador-auditoria-tableta]');
-      await paginador.scrollIntoViewIfNeeded();
       await expect(paginador).toBeInViewport();
+      const menu = paginaAdmin.locator('[data-slot=riel-de-secciones]');
+      const ubicacionMenu = await menu.boundingBox();
+      const inicioPaginador = await paginador.boundingBox();
+      const desplazamiento = await tabla.evaluate((el) => {
+        el.scrollTop = el.scrollHeight;
+        return {
+          exceso: el.scrollHeight - el.clientHeight,
+          mueve: el.scrollTop,
+          overflow: getComputedStyle(el).overflowY,
+        };
+      });
+      expect(desplazamiento.exceso).toBeGreaterThan(0);
+      expect(desplazamiento.mueve).toBeGreaterThan(0);
+      expect(['auto', 'scroll']).toContain(desplazamiento.overflow);
+      expect(await menu.boundingBox()).toEqual(ubicacionMenu);
+      expect(await paginador.boundingBox()).toEqual(inicioPaginador);
       const finDeTabla = await tabla.evaluate((elemento) => elemento.getBoundingClientRect().bottom);
       expect((await paginador.boundingBox())!.y).toBeGreaterThanOrEqual(finDeTabla - 1);
-      expect(await pagina.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+      expect(await pagina.evaluate(() => window.scrollY)).toBe(0);
+      expect(
+        await pagina.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight),
+      ).toBeLessThanOrEqual(1);
       await paginador.getByRole('button', { name: '2', exact: true }).tap();
       await expect(tabla.locator('tbody tr')).toHaveCount(7);
       await expect(tabla.locator('tbody tr').first()).toContainText('event.tableta.25');
-      expect(await cuerpo.evaluate((el) => getComputedStyle(el).overflowY)).toBe('visible');
-      expect(await tabla.evaluate((el) => getComputedStyle(el).overflowY)).toBe('visible');
+      await expect(paginador).toBeInViewport();
+      expect(await pagina.evaluate(() => window.scrollY)).toBe(0);
       expect(await pagina.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     });
   });

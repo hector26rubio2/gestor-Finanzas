@@ -1,10 +1,11 @@
 import { HttpClient, HttpContext, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { inject, Injectable, InjectionToken } from '@angular/core';
-import { Observable, catchError, filter, of, shareReplay, switchMap, throwError } from 'rxjs';
+import { Observable, catchError, filter, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import { I18nService } from '@core/i18n/i18n.service';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { API_ROUTES } from '@core/api/api-routes';
 import { IR_AL_INICIO } from '@core/session/ir-al-inicio';
+import { ConsultaOffline } from '@core/pwa/consulta-offline.service';
 import { CABECERA_DE_ORGANIZACION, OrganizacionDeLaSesion } from './organizacion-de-la-sesion';
 
 export interface ApiRequest<TBody = unknown> {
@@ -12,6 +13,7 @@ export interface ApiRequest<TBody = unknown> {
   path: string;
   body?: TBody;
   params?: Readonly<Record<string, string | number | boolean | undefined>>;
+  headers?: Readonly<Record<string, string>>;
   responseType?: 'blob';
 }
 
@@ -73,6 +75,7 @@ export class HttpApiTransport implements ApiTransport {
   private readonly i18n = inject(I18nService);
   private readonly organizacion = inject(OrganizacionDeLaSesion);
   private readonly irAlInicio = inject(IR_AL_INICIO);
+  private readonly consultaOffline = inject(ConsultaOffline);
   private csrfToken: string | null = null;
   private csrfInFlight: Observable<string> | null = null;
 
@@ -87,8 +90,19 @@ export class HttpApiTransport implements ApiTransport {
     const organizacion = this.organizacion.para(request.path);
     const version = this.organizacion.version;
     const vigente = () => !organizacion || version === this.organizacion.version;
+    const sincronizacion = request.path === API_ROUTES.movementSync;
+    const errorDeAlcance = () => new ApiRequestError(409, { code: 'authentication.session_changed' });
+    if (
+      sincronizacion &&
+      (request.method !== 'POST' ||
+        !organizacion ||
+        request.headers?.[CABECERA_DE_ORGANIZACION] !== organizacion ||
+        !/^[a-f0-9]{32}$/.test(request.headers?.['X-Finanzas-Session-Instance'] ?? ''))
+    )
+      return throwError(() => errorDeAlcance());
     const send = (csrfToken?: string) => {
-      let headers = new HttpHeaders({ Accept: 'application/json' });
+      if (sincronizacion && !vigente()) return throwError(() => errorDeAlcance());
+      let headers = new HttpHeaders({ Accept: 'application/json', ...request.headers });
       if (csrfToken) headers = headers.set('X-CSRF-Token', csrfToken);
       if (organizacion) headers = headers.set(CABECERA_DE_ORGANIZACION, organizacion);
       const options = {
@@ -110,7 +124,7 @@ export class HttpApiTransport implements ApiTransport {
           switchMap((token) =>
             send(token).pipe(
               catchError((error: HttpErrorResponse) =>
-                this.isStaleCsrf(error)
+                request.path !== API_ROUTES.logout && this.isStaleCsrf(error)
                   ? this.csrf(true).pipe(switchMap((renewed) => send(renewed)))
                   : throwError(() => error),
               ),
@@ -121,7 +135,13 @@ export class HttpApiTransport implements ApiTransport {
 
     return response$.pipe(
       filter(vigente),
-      catchError((error: HttpErrorResponse) => {
+      tap(() => {
+        if (request.path === API_ROUTES.sessionOrganization && request.method === 'PUT')
+          this.consultaOffline.invalidar();
+      }),
+      catchError((error: HttpErrorResponse | ApiRequestError) => {
+        if (error instanceof ApiRequestError) return throwError(() => error);
+        if (vigente() && (error.status === 401 || error.status === 403)) this.consultaOffline.invalidar();
         if (vigente() && organizacion && this.esDeOtraOrganizacion(error)) this.irAlInicio();
         return throwError(() => this.toRequestError(error));
       }),

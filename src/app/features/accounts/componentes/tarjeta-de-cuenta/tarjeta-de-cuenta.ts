@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { formatNumber } from '@core/utils/money';
 import { PREFERENCES } from '@core/utils/preferencias';
@@ -32,6 +32,9 @@ const FONDO_DE_CUENTA = 'var(--hero-gradient)';
       "
       [class.pb-8]="conDetalle() && !accionEnFlujo()"
       data-slot="seleccionar-tarjeta"
+      [hlmTooltip]="tooltipDeSeleccion()"
+      (pointerover)="actualizarTooltipDeSeleccion($event)"
+      (focus)="restaurarTooltipDeNombre()"
       [style.background]="accionEnFlujo() ? null : fondo()"
       [attr.aria-pressed]="seleccionada()"
       [class.ring-2]="!accionEnFlujo() && seleccionada() === true"
@@ -41,12 +44,12 @@ const FONDO_DE_CUENTA = 'var(--hero-gradient)';
       <span class="flex items-start justify-between gap-2">
         <span
           class="min-w-0 truncate text-xs font-bold tracking-widest uppercase opacity-90"
-          [class]="compacta() ? 'text-[10px] tracking-normal' : ''"
+          [class]="compacta() ? 'text-[12px] tracking-normal' : ''"
           >{{ marcaEnEsquina() ? etiquetaDeTipo() : (conDetalle() && marca()) || etiquetaDeTipo() }}</span
         >
         <span class="flex min-w-0 shrink-0 items-center gap-1">
           @if (marcaEnEsquina() && marca(); as marcaDeLaTarjeta) {
-            <span class="rounded-sm bg-black/45 px-1 py-px text-[10px] font-semibold" data-slot="marca-de-tarjeta">
+            <span class="rounded-sm bg-black/45 px-1 py-px text-[12px] font-semibold" data-slot="marca-de-tarjeta">
               {{ marcaDeLaTarjeta }}
             </span>
           }
@@ -78,7 +81,7 @@ const FONDO_DE_CUENTA = 'var(--hero-gradient)';
         @let textoDeuda = importe(deuda());
         @let textoDisponible = importe(uso().disponible);
         <span class="grid min-w-0 gap-1.5">
-          <span class="grid grid-cols-2 gap-3 text-xs">
+          <span class="grid grid-cols-2 gap-3 text-xs" data-slot="cifras-de-credito">
             <span class="grid min-w-0">
               <span class="font-medium opacity-90">{{ i18n.t('accounts.card.debt') }}</span>
               <b
@@ -90,7 +93,6 @@ const FONDO_DE_CUENTA = 'var(--hero-gradient)';
                 "
                 [style.--digitos]="textoDeuda.length"
                 data-slot="deuda-en-tarjeta"
-                [hlmTooltip]="fachada.dinero(deuda(), cuenta().currency)"
                 >{{ textoDeuda }}</b
               >
             </span>
@@ -105,7 +107,6 @@ const FONDO_DE_CUENTA = 'var(--hero-gradient)';
                 "
                 [style.--digitos]="textoDisponible.length"
                 data-slot="disponible-en-tarjeta"
-                [hlmTooltip]="fachada.dinero(uso().disponible, cuenta().currency)"
                 >{{ textoDisponible }}</b
               >
             </span>
@@ -144,7 +145,7 @@ const FONDO_DE_CUENTA = 'var(--hero-gradient)';
       >
         @if (accionEnFlujo() && esCredito() && cuenta().limit) {
           <span class="grid min-w-0 gap-1">
-            <span class="text-xs leading-none" [class]="compacta() ? 'text-[10px]' : ''">{{
+            <span class="text-xs leading-none" [class]="compacta() ? 'text-[12px]' : ''">{{
               i18n.t('accounts.card.usageValue', { percent: uso().porcentaje })
             }}</span>
             <span
@@ -231,6 +232,32 @@ export class TarjetaDeCuentaComponent {
   protected readonly saldo = computed(() => this.fachada.saldoDe(this.cuenta()));
   protected readonly saldoFormateado = computed(() => this.fachada.dinero(this.saldo(), this.cuenta().currency));
   protected readonly deuda = computed(() => this.fachada.deudaDe(this.cuenta()));
+  // Un único trigger Spartan en el botón evita dos overlays anidados. El puntero
+  // puede leer el importe exacto de cada cifra; el foco siempre describe el nombre.
+  private readonly cifraSobrevolada = signal<'deuda' | 'disponible' | null>(null);
+  protected readonly tooltipDeSeleccion = computed(() => {
+    const cifra = this.cifraSobrevolada();
+    if (cifra === 'deuda') return this.fachada.dinero(this.deuda(), this.cuenta().currency);
+    if (cifra === 'disponible') return this.fachada.dinero(this.uso().disponible, this.cuenta().currency);
+    return this.cuenta().name;
+  });
+
+  protected actualizarTooltipDeSeleccion(evento: PointerEvent): void {
+    if (evento.pointerType !== 'mouse' && evento.pointerType !== 'pen') return;
+    const objetivo = evento.target instanceof Element ? evento.target : null;
+    this.cifraSobrevolada.set(
+      objetivo?.closest('[data-slot=deuda-en-tarjeta]')
+        ? 'deuda'
+        : objetivo?.closest('[data-slot=disponible-en-tarjeta]')
+          ? 'disponible'
+          : null,
+    );
+  }
+
+  protected restaurarTooltipDeNombre(): void {
+    this.cifraSobrevolada.set(null);
+  }
+
   protected importe(valor: number): string {
     const moneda = this.cuenta().currency;
     return this.accionEnFlujo()

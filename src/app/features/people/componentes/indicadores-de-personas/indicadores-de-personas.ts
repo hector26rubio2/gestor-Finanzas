@@ -15,6 +15,11 @@ import { PeopleFachada } from '../../people.fachada';
   template: `
     <fin-zona-de-carga
       tipo="kpi"
+      [class]="
+        compacto() && columnas() === 4
+          ? 'min-h-[100px] [&_fin-skeleton]:min-h-[100px] [&_fin-skeleton]:p-2! [&_fin-skeleton>div]:grid-cols-4!'
+          : ''
+      "
       [filas]="4"
       [cargando]="fachada.cargandoOActualizando()"
       [hayDatos]="fachada.posicionesListas()"

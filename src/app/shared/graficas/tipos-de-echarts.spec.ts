@@ -90,6 +90,15 @@ const configDe = (tipo: TipoVisual, variant?: string): ConfiguracionVisual => ({
   ...(variant ? { variant } : {}),
 });
 
+describe('rotulo de dona personalizada', () => {
+  it('muestra cantidad de movimientos cuando la medida es conteo, no gasto total', () => {
+    const [serie] = construir({ tipo: 'pie', variant: 'donut', measure: 'count', dimension: 'category' }).series;
+    const label = serie['label'] as { formatter: () => string };
+    expect(label.formatter()).toContain('dashboard.measure.count');
+    expect(label.formatter()).not.toContain('dashboard.widget.donut.totalLabel');
+  });
+});
+
 describe('los 23 tipos de serie de ECharts', () => {
   it('el catálogo, más el medidor fijo, cubre todos', () => {
     const producidos = new Set<string>(['gauge']);

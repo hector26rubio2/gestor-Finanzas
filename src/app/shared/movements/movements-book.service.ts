@@ -5,7 +5,7 @@ import { UiOption } from '@ui/select';
 import { P, toMovement } from '@core/modelo';
 import { CompromisosService, describirNumeroDeCuota, pagosQueCubrenCuotas } from '@core/compromisos';
 import { CAPABILITIES, AppStore } from '@core/state';
-import { presentarFilaDeMovimiento } from './movimiento-presentacion';
+import { estadoDeMovimiento, presentarFilaDeMovimiento } from './movimiento-presentacion';
 import { recorrerMovimientos } from './recorrer-movimientos';
 import { isForeignCurrency, parseMoney } from '@core/utils';
 
@@ -164,7 +164,9 @@ export class MovementsBookService {
     {
       key: 'status',
       label: this.i18n.t('movements.column.status'),
-      options: ['confirmed', 'pending'].map((clave) => this.i18n.t(`movements.column.status.${clave}`)),
+      options: ['confirmed', 'pending', 'reversed', 'reversal'].map((clave) =>
+        this.i18n.t(`movements.column.status.${clave}`),
+      ),
     },
     { key: 'amount', numerica: true, label: this.i18n.t('movements.column.amount') },
   ]);
@@ -279,7 +281,7 @@ export class MovementsBookService {
         dateIso: fila.date,
         description: fila.descripcion,
         category: fila.categoria,
-        status: this.i18n.t(`movements.column.status.${m.status === 'pending' ? 'pending' : 'confirmed'}`),
+        status: this.i18n.t(`movements.column.status.${estadoDeMovimiento(m)}`),
         account: this.accountLabel(m.accountId, m.accountName),
         product: this.i18n.t(
           `movements.column.product.${this.store.account(m.accountId)?.type === 'credit' ? 'credit' : 'debit'}`,
@@ -297,9 +299,11 @@ export class MovementsBookService {
                 ? this.i18n.t('movements.column.financing.loanGiven')
                 : m.loanRole === 'borrowed'
                   ? this.i18n.t('movements.column.financing.loanReceived')
-                  : fila.flujo === 'sale' && this.store.account(m.accountId)?.type === 'credit'
-                    ? this.i18n.t('movements.column.financing.singleInstallment')
-                    : this.i18n.t('movements.column.financing.none'),
+                  : m.loanRole === 'charge'
+                    ? this.i18n.t('workspace.inspector.facts.loanCharge')
+                    : fila.flujo === 'sale' && this.store.account(m.accountId)?.type === 'credit'
+                      ? this.i18n.t('movements.column.financing.singleInstallment')
+                      : this.i18n.t('movements.column.financing.none'),
         counterparty: m.person ?? m.entidadDeInversion?.nombre ?? this.nombreDeEntidadDeInversion(m.inversionId) ?? '—',
         responsibility:
           m.loanRole === 'borrowed' || (m.loanRole === 'repayment' && m.amount < 0)

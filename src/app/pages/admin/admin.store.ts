@@ -21,7 +21,7 @@ import { AdminPermissionsStore } from './stores/admin-permissions.store';
 import { AdminDrafts, SaveFailure } from './stores/admin-drafts';
 import { AdminFlagsStore } from './stores/admin-flags.store';
 
-export type AdminTab = 'summary' | 'users' | 'roles' | 'organizations' | 'flags' | 'audit' | 'errors';
+export type AdminTab = 'summary' | 'users' | 'roles' | 'organizations' | 'flags' | 'audit' | 'errors' | 'invitations';
 
 export type { SaveFailure };
 

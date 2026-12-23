@@ -1,5 +1,7 @@
 import { type Provider, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { BrnTooltip } from '@spartan-ng/brain/tooltip';
 import { describe, expect, it } from 'vitest';
 import { P } from '@core/modelo';
 import type { Account, Movement } from '@core/state';
@@ -29,7 +31,7 @@ const MOVIMIENTOS = (hoy: string): Movement[] => [
   },
 ];
 
-async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisado = false) {
+async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisado = false, abonoAbierto = false) {
   const montado = pruebaRender(AccountsTabComponent, {
     session: sesionDe().conCapacidad(P.cuentas.ver, P.movimientos.ver),
     data: datosDe({ accounts: CUENTAS, movements: MOVIMIENTOS(todayIso()) }),
@@ -45,6 +47,10 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisa
       },
     ],
   });
+  if (abonoAbierto) {
+    montado.store.inspect('card', 'v');
+    montado.store.cardPaymentMode.set(true);
+  }
   montado.cambios();
   await montado.estable();
   montado.cambios();
@@ -74,6 +80,13 @@ describe('Cuentas por dispositivo', () => {
     expect(indicadores.length).toBe(4);
     indicadores.forEach((indicador) => expect(indicador.getAttribute('data-disposicion')).toBe('apilada'));
     expect(raiz.querySelector('[data-slot="indicadores"]')?.textContent).not.toContain('Cuentas de efectivo');
+  });
+
+  it('tableta vertical: seleccionar la primera cuenta al entrar no cierra un abono abierto por atajo', async () => {
+    const { store } = await montar('medio', 'tableta', false, true);
+    expect(store.accountFilter()).toBe('a');
+    expect(store.inspector()).toEqual({ type: 'card', id: 'v' });
+    expect(store.cardPaymentMode()).toBe(true);
   });
 
   it('tableta: los indicadores se montan dentro del carrusel compartido', async () => {
@@ -190,6 +203,36 @@ describe('Cuentas por dispositivo', () => {
       expect(zona.getAttribute('aria-label')).toBe('Visa Oro');
     },
   );
+
+  it('tableta: tooltip único conserva nombre al foco y moneda de cada cifra al pasar el puntero', async () => {
+    const { fixture, raiz, cambios } = await montar('medio', 'tableta');
+    const botones = fixture.debugElement.queryAll(By.css('[data-slot=seleccionar-tarjeta]'));
+    const credito = botones.find((boton) => boton.nativeElement.textContent.includes('Visa Oro'))!;
+    const tooltip = credito.injector.get(BrnTooltip);
+    expect(tooltip.brnTooltip()).toBe('Visa Oro');
+    const deuda = credito.nativeElement.querySelector('[data-slot=deuda-en-tarjeta]') as HTMLElement;
+    const disponible = credito.nativeElement.querySelector('[data-slot=disponible-en-tarjeta]') as HTMLElement;
+    const pasarPuntero = (elemento: HTMLElement, pointerType: string) => {
+      const evento = new Event('pointerover', { bubbles: true });
+      Object.defineProperty(evento, 'pointerType', { value: pointerType });
+      elemento.dispatchEvent(evento);
+      cambios();
+    };
+    pasarPuntero(deuda, 'mouse');
+    expect(tooltip.brnTooltip()).toMatch(/COP\s+0/);
+    pasarPuntero(disponible, 'pen');
+    expect(tooltip.brnTooltip()).toMatch(/COP\s+1[.,]000[.,]000/);
+    credito.nativeElement.dispatchEvent(new Event('focus'));
+    cambios();
+    expect(tooltip.brnTooltip()).toBe('Visa Oro');
+    pasarPuntero(disponible, 'touch');
+    expect(tooltip.brnTooltip()).toBe('Visa Oro');
+    // El tooltip de detalle continúa siendo independiente y el contenido de crédito no se pierde.
+    expect(raiz.querySelector('[data-slot=ver-detalle-en-tarjeta]')).not.toBeNull();
+    expect(
+      credito.query(By.css('[data-slot=deuda-en-tarjeta]')).injector.get(BrnTooltip, null, { self: true }),
+    ).toBeNull();
+  });
 
   it('tableta: las acciones de crear van al menú de la cabecera y no en filas de botones', async () => {
     const { raiz } = await montar('medio', 'tableta');

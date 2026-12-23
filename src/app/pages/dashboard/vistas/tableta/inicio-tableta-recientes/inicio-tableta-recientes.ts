@@ -14,7 +14,11 @@ import { DashboardFachada, FilaReciente } from '../../../dashboard.fachada';
   host: { class: 'block min-w-0', 'data-slot': 'recientes-tableta' },
   template: `
     @if (f.puedeVerRecientes()) {
-      <section class="rounded-card bg-card p-5 shadow-card" [attr.aria-label]="f.i18n.t('home.recent.title')">
+      <section
+        class="rounded-card bg-card p-5 shadow-card"
+        data-retorno-recientes
+        [attr.aria-label]="f.i18n.t('home.recent.title')"
+      >
         <header class="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-x-2">
           <div class="flex min-w-0 items-center gap-1">
             <h2 class="min-w-0 text-base font-bold">

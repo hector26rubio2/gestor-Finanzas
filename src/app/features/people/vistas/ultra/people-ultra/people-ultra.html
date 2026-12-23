@@ -1,7 +1,7 @@
 <fin-personas-indicadores
   class="shrink-0"
   [class]="enTableta()
-    ? '[&_[data-slot=indicador]>div>div:first-child]:min-h-7 [&_[data-slot=cifra-del-indicador]]:text-[0.84375rem]! [&_[data-kpi-pago-lento]_[data-slot=cifra-del-indicador]]:truncate!'
+    ? '[&_[data-slot=indicador]>div>div:first-child]:min-h-7 [&_[data-slot=cifra-del-indicador]]:text-[12px]! [&_[data-kpi-pago-lento]_[data-slot=cifra-del-indicador]]:truncate!'
     : ''"
   [columnas]="4"
   [compacto]="enTableta()"
@@ -24,6 +24,8 @@
   }
   <section
     class="flex min-h-0 min-w-0 flex-1 flex-col rounded-card border border-border bg-card shadow-card"
+    [class.self-start]="directorioCorto()"
+    [class.max-h-full]="directorioCorto()"
     data-tour="personas-tabla"
     data-slot="directorio-personas-ultra"
     [attr.aria-label]="f.i18n.t('people.table.title')"
@@ -91,8 +93,8 @@
     </header>
     <div class="min-h-0 flex-1 overflow-auto" data-slot="scroll-directorio-personas">
       <table
-        class="w-full table-fixed"
-        [class]="enTableta() ? 'text-[0.8125rem]' : 'text-sm'"
+        class="w-full"
+        [class]="enTableta() ? 'table-fixed text-[12px]' : 'table-auto text-sm'"
         [attr.aria-label]="f.i18n.t('people.table.title')"
       >
         <thead class="sticky top-0 z-10 bg-card text-xs text-muted-foreground">
@@ -152,24 +154,24 @@
             </td>
             @if (f.puedeVerDeudas()) {
             <td
-              class="text-end font-semibold tabular-nums wrap-anywhere"
-              [class]="enTableta() ? 'px-1! tracking-[-0.03em]' : ''"
+              class="text-end font-semibold tabular-nums"
+              [class]="enTableta() ? 'px-1! tracking-[-0.03em] wrap-anywhere' : 'whitespace-nowrap'"
               [class.text-success]="p.owed > 0"
             >
               {{ f.dinero(p.owed) }}
             </td>
             } @if (f.puedeVerObligaciones()) {
             <td
-              class="text-end font-semibold tabular-nums wrap-anywhere"
-              [class]="enTableta() ? 'px-1! tracking-[-0.03em]' : ''"
+              class="text-end font-semibold tabular-nums"
+              [class]="enTableta() ? 'px-1! tracking-[-0.03em] wrap-anywhere' : 'whitespace-nowrap'"
               [class.text-destructive]="p.owing > 0"
             >
               {{ f.dinero(p.owing) }}
             </td>
             } @if (f.puedeVerDeudas() && f.puedeVerObligaciones()) {
             <td
-              class="text-end font-bold tabular-nums wrap-anywhere"
-              [class]="enTableta() ? 'px-1! tracking-[-0.03em]' : ''"
+              class="text-end font-bold tabular-nums"
+              [class]="enTableta() ? 'px-1! tracking-[-0.03em] wrap-anywhere' : 'whitespace-nowrap'"
             >
               {{ f.dinero(p.owed - p.owing) }}
             </td>
@@ -236,7 +238,7 @@
         : ''
     "
     data-responsive-charts
-    [alto]="tabletaHorizontal() ? 104 : 'fill'"
+    [alto]="tabletaHorizontal() ? 104 : !enTableta() && directorioCorto() ? 224 : 'fill'"
     [titulo]="f.i18n.t('people.chart.balances')"
     [descripcion]="f.i18n.t('people.chart.balancesHint')"
     [opcion]="f.balancesOption()"

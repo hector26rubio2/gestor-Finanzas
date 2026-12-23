@@ -159,6 +159,14 @@ export class AdminFachada {
     return this.store.isUserActive(user);
   }
 
+  estadoUsuario(user: ApiAdminUser): string {
+    return this.labels.userStateKey(
+      user,
+      this.organizacionActual()?.id ?? this.userOrganizationId(user),
+      this.isUserActive(user),
+    );
+  }
+
   userRoleIds(user: ApiAdminUser): readonly string[] {
     return this.store.userRoleIds(user);
   }
