@@ -1,3 +1,4 @@
+import { DetalleCuotaDeCalendarioComponent } from './componentes/dia-elegido/detalle-cuota-de-calendario';
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TAB_PAGE_HOST_CLASS } from '@shared/tab-page-layout';
@@ -15,6 +16,7 @@ import { CalendarUltraComponent } from './vistas/ultra/calendar-ultra/calendar-u
     ConfirmDialogComponent,
     CalendarMovilComponent,
     CalendarTabletaComponent,
+    DetalleCuotaDeCalendarioComponent,
     CalendarEscritorioComponent,
     CalendarUltraComponent,
   ],
@@ -29,6 +31,7 @@ import { CalendarUltraComponent } from './vistas/ultra/calendar-ultra/calendar-u
       @case ('tableta') {
         @defer (on immediate) {
           <app-calendar-tableta />
+          <app-detalle-cuota-de-calendario />
         }
       }
       @case ('escritorio') {

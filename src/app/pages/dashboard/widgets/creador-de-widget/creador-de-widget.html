@@ -1,4 +1,28 @@
+@if (ladoTableta(); as lado) {
+<hlm-sheet [side]="lado" state="open" (stateChanged)="$event === 'closed' && cerrado.emit()">
+  <hlm-sheet-content
+    *hlmSheetPortal
+    data-slot="panel-creador-grafica-tableta"
+    class="flex min-w-0 flex-col gap-0 overflow-hidden p-0 motion-reduce:animate-none data-[side=bottom]:h-[92dvh] data-[side=bottom]:rounded-t-card data-[side=right]:w-[min(40rem,calc(100vw-2rem))] data-[side=right]:sm:max-w-none"
+  >
+    <hlm-sheet-header class="shrink-0 border-b border-border px-5 py-4 pe-16">
+      <h2 hlmSheetTitle class="text-lg">{{ i18n.t('dashboard.actions.createWidget') }}</h2>
+    </hlm-sheet-header>
+    <div
+      data-slot="cuerpo-creador-grafica"
+      class="min-h-0 min-w-0 flex-1 cursor-default overflow-y-auto overscroll-contain scroll-py-4 px-5 py-4 [&_[data-slot=select-trigger]:not([aria-disabled=true])]:cursor-pointer [&_fin-select]:min-w-0 [&_input]:min-w-0 [&_input]:max-w-full [&_input:not([readonly]):not(:disabled)]:cursor-text"
+    >
+      <ng-container [ngTemplateOutlet]="formulario" />
+    </div>
+  </hlm-sheet-content>
+</hlm-sheet>
+} @else {
 <fin-overlay [title]="i18n.t('dashboard.actions.createWidget')" mode="modal" [wide]="true" (closed)="cerrado.emit()">
+  <ng-container [ngTemplateOutlet]="formulario" />
+</fin-overlay>
+}
+
+<ng-template #formulario>
   <form class="grid gap-4" (submit)="crear($event)">
     <div class="grid grid-cols-2 gap-3 max-[640px]:grid-cols-1">
       <fin-field data-tour="widget-nombre" [label]="i18n.t('dashboard.widgetForm.name')">
@@ -13,8 +37,11 @@
         />
       </fin-field>
     </div>
-    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-5 max-[900px]:grid-cols-1">
-      <div class="flex max-h-[62vh] min-w-0 flex-col gap-4 overflow-y-auto pe-1">
+    <div
+      class="grid min-w-0 gap-5"
+      [class]="ladoTableta() === 'right' ? 'grid-cols-1' : ladoTableta() === 'bottom' ? 'grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] max-[640px]:grid-cols-1' : 'grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] max-[900px]:grid-cols-1'"
+    >
+      <div class="flex min-w-0 flex-col gap-4 pe-1" [class]="ladoTableta() ? '' : 'max-h-[62vh] overflow-y-auto'">
         <fin-galeria-visual
           data-tour="widget-tipo"
           [tiposPermitidos]="tiposPermitidos()"
@@ -88,4 +115,4 @@
       ><button data-tour="widget-guardar" hlmBtn type="submit">{{ i18n.t('dashboard.widgetForm.submit') }}</button>
     </div>
   </form>
-</fin-overlay>
+</ng-template>

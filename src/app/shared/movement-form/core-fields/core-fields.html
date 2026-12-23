@@ -116,6 +116,7 @@
     />
     <fin-crear-cuenta-al-vuelo
       dataTour="form-cuenta-nueva"
+      [flotante]="true"
       [propuesta]="propuestaOrigen()"
       (creada)="elegirCuenta('accountId', $event)"
     />
@@ -133,6 +134,7 @@
     />
     <fin-crear-cuenta-al-vuelo
       dataTour="form-cuenta-destino-nueva"
+      [flotante]="true"
       [propuesta]="propuestaDestino()"
       (creada)="elegirCuenta('targetId', $event)"
     />

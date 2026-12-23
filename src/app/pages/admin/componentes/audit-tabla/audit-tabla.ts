@@ -15,4 +15,5 @@ import { AuditFachada } from '@pages/admin/componentes/audit/audit.fachada';
 export class AuditTablaComponent {
   readonly f = inject(AuditFachada);
   readonly enLinea = input(false);
+  readonly pieExterno = input(false);
 }

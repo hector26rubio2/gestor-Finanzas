@@ -84,20 +84,20 @@ describe('Preferencias por dispositivo', () => {
     expect(hoja.textContent).toContain('Crear mi tema');
   });
 
-  it('tableta horizontal: secciones a la izquierda, controles directos y vista previa del tema', async () => {
+  it('tableta horizontal: riel superior y controles directos sin vista previa en Apariencia', async () => {
     const { hay, raiz } = await montar('amplio', 'tableta');
 
     expect(hay('preferencias-tableta')).toBe(true);
     expect(hay('preferencias-tableta-secciones')).toBe(true);
     expect(hay('preferencias-tableta-apariencia')).toBe(true);
-    expect(hay('vista-previa-del-tema')).toBe(true);
-    expect(raiz.querySelector('fin-theme-preview')).not.toBeNull();
-    expect(raiz.querySelector('[data-slot="perfil-de-usuario"]')).not.toBeNull();
+    expect(hay('pista-riel-tableta')).toBe(true);
+    expect(raiz.querySelector('fin-theme-preview')).toBeNull();
+    expect(raiz.querySelector('[data-slot="perfil-de-usuario"]')).toBeNull();
     expect(hay('preferencias-movil')).toBe(false);
     expect(document.body.querySelector('[data-slot="hoja-contenido"]')).toBeNull();
   });
 
-  it('tableta vertical: lista estrecha de secciones y la sección abierta a la derecha sin hojas', async () => {
+  it('tableta vertical: riel visible, sección activa debajo y sin hojas', async () => {
     const { hay, raiz, fixture } = await montar('medio', 'tableta');
 
     expect(hay('preferencias-tableta')).toBe(true);

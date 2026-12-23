@@ -1,8 +1,12 @@
-import { computed, Inject, Injectable, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { computed, Inject, Injectable, OnDestroy, signal } from '@angular/core';
+import { firstValueFrom, retry, throwError, timer } from 'rxjs';
 import { API_ROUTES } from '@core/api/api-routes';
+import type { ApiObligation } from '@core/api/obligations.api';
 import { API_TRANSPORT, ApiTransport } from '@core/http/api-http-client';
-import { Fila, Lote, Modo, Plan } from './borrador';
+import { I18nService } from '@core/i18n';
+import { P } from '@core/modelo/permissions';
+import { Campo, Fila, Lote, Modo, Plan } from './borrador';
+import { CargaAcceso } from './carga.acceso';
 import { conciliaSaldo } from './conciliacion';
 import { ContextoDeCarga, prepararLoteDeCarga } from './dominio/preparar-lote-de-carga';
 import { leerTextoDeArchivo } from './entrada-tabular';
@@ -18,14 +22,7 @@ interface BorradorEnviado {
   documento: string;
 }
 
-interface ReglasDeEnvio {
-  acceso(): boolean;
-  vistaPrevia(): boolean;
-  permiteModo(modo: Modo): boolean;
-  editando(): boolean;
-  vigente(): boolean;
-  alComenzar(): void;
-}
+export type AccesoDeCarga = Pick<CargaAcceso, 'acceso' | 'preview' | 'permite' | 'permiteModo'>;
 
 export interface ReciboDeCarga {
   hashDelArchivo?: string;
@@ -41,9 +38,8 @@ type ResultadoDeEnvio =
   | { tipo: 'aplicado'; recibo: ReciboDeCarga }
   | { tipo: 'error'; estado?: number };
 
-/** Una instancia por pantalla: los borradores y su vista previa no se comparten entre cargas. */
 @Injectable()
-export class CargaFachada {
+export class CargaFachada implements OnDestroy {
   private readonly estadoLotes = signal<Lote[]>([]);
   private readonly estadoDocumento = signal<Fila>({});
   readonly lotes = this.estadoLotes.asReadonly();
@@ -59,10 +55,26 @@ export class CargaFachada {
     const plan = this.plan();
     return !!plan?.aplicadoAntes && !plan.totales['nuevos'] && !plan.totales['errores'] && !plan.totales['sinPermiso'];
   });
+  readonly mensaje = signal('');
+  readonly editando = signal<number | null>(null);
+  readonly esquema = signal<Record<string, Campo>>({});
+  readonly tipos = computed(() => Object.keys(this.esquema()).filter((k) => this.esquema()[k].items?.properties));
+  readonly deudas = signal<readonly ApiObligation[]>([]);
+  private readonly estadoCargandoFormato = signal(false);
+  readonly cargandoFormato = this.estadoCargandoFormato.asReadonly();
 
   private documentoValidado = '';
+  private vigente = true;
 
-  constructor(@Inject(API_TRANSPORT) private readonly api: ApiTransport) {}
+  constructor(
+    @Inject(API_TRANSPORT) private readonly api: ApiTransport,
+    @Inject(CargaAcceso) private readonly acceso: AccesoDeCarga,
+    @Inject(I18nService) private readonly i18n: Pick<I18nService, 't'> = { t: (clave: string) => clave },
+  ) {}
+
+  ngOnDestroy(): void {
+    this.vigente = false;
+  }
 
   actualizar(lotes: Lote[], contexto: ContextoDeCarga): void {
     const doc = prepararLoteDeCarga(lotes, contexto);
@@ -71,17 +83,64 @@ export class CargaFachada {
     this.estadoDocumento.set(doc);
   }
 
+  async cargarFormato(): Promise<void> {
+    if (this.cargandoFormato()) return;
+    this.estadoCargandoFormato.set(true);
+    this.mensaje.set('');
+    try {
+      const formato = await firstValueFrom(
+        this.api.request<Campo>({ method: 'GET', path: API_ROUTES.meImport + '/schema' }).pipe(
+          retry({
+            count: 2,
+            delay: (error: { status?: number }, intento) => {
+              const estado = error?.status;
+              const transitorio = estado === 0 || estado === 408 || (estado != null && estado >= 500);
+              return transitorio ? timer(400 * intento) : throwError(() => error);
+            },
+          }),
+        ),
+      );
+      if (!this.sigueDisponible()) return;
+      this.esquema.set(formato.properties ?? {});
+      await this.cargarDeudas();
+    } catch (e) {
+      this.mensaje.set(
+        this.i18n.t(
+          (e as { status?: number })?.status === 429
+            ? 'carga.error.demasiadasConsultas'
+            : 'carga.error.formatoNoConsultado',
+        ),
+      );
+    } finally {
+      this.estadoCargandoFormato.set(false);
+    }
+  }
+
+  private sigueDisponible(): boolean {
+    return this.acceso.acceso() && this.vigente;
+  }
+
+  private async cargarDeudas(): Promise<void> {
+    const permisos = [P.importacion.manual, P.personas.ver, P.personas.obligaciones.listar];
+    if (!permisos.every((permiso) => this.acceso.permite(permiso))) return;
+    try {
+      const deudas = await firstValueFrom(
+        this.api.request<readonly ApiObligation[]>({ method: 'GET', path: API_ROUTES.obligations }),
+      );
+      if (this.sigueDisponible()) this.deudas.set(deudas);
+    } catch {
+      this.mensaje.set(this.i18n.t('carga.error.deudasNoConsultadas'));
+    }
+  }
+
   async leerArchivo(archivo: File): Promise<string | undefined> {
     if (this.ocupado()) return;
     this.estadoOcupado.set(true);
     try {
-      if (!/\.(json|csv|tsv)$/i.test(archivo.name))
-        throw Error(
-          'Formato no admitido. Sube un archivo JSON, CSV o TSV. Para Excel, guarda la hoja como CSV o TSV, o copia y pega sus celdas.',
-        );
-      if (archivo.size > 10485760) throw Error('El archivo supera 10 MB.');
+      if (!/\.(json|csv|tsv)$/i.test(archivo.name)) throw Error(this.i18n.t('carga.error.formatoNoAdmitido'));
+      if (archivo.size > 10485760) throw Error(this.i18n.t('carga.error.supera10'));
       const texto = await leerTextoDeArchivo(archivo);
-      if (!texto.trim()) throw Error('El archivo está vacío.');
+      if (!texto.trim()) throw Error(this.i18n.t('carga.error.vacio'));
       return texto;
     } finally {
       this.estadoOcupado.set(false);
@@ -105,23 +164,19 @@ export class CargaFachada {
     return true;
   }
 
-  async enviar(ver: boolean, confirmado: boolean, reglas: ReglasDeEnvio): Promise<ResultadoDeEnvio> {
-    if (
-      !reglas.acceso() ||
-      this.ocupado() ||
-      reglas.editando() ||
-      !this.lotes().length ||
-      this.lotes().some((lote) => !reglas.permiteModo(lote.modo))
-    )
-      return { tipo: 'omitido' };
+  private puedeEnviar(ver: boolean): boolean {
+    const modoRevocado = (modo: Modo) => !this.acceso.permiteModo(modo);
+    if (!this.acceso.acceso() || this.ocupado() || this.editando() !== null) return false;
+    if (!this.lotes().length || this.lotes().some((lote) => modoRevocado(lote.modo))) return false;
+    if (ver) return this.acceso.preview();
+    return !this.acceso.preview() || (this.planConfirmable() && !this.loteYaGuardadoSinCambios());
+  }
 
-    if (
-      ver ? !reglas.vistaPrevia() : reglas.vistaPrevia() && (!this.planConfirmable() || this.loteYaGuardadoSinCambios())
-    )
-      return { tipo: 'omitido' };
+  async enviar(ver: boolean, confirmado = false): Promise<ResultadoDeEnvio> {
+    if (!this.puedeEnviar(ver)) return { tipo: 'omitido' };
 
     const borrador = this.solicitud();
-    if (!ver && reglas.vistaPrevia() && !this.coincideConVistaPrevia(borrador)) {
+    if (!ver && this.acceso.preview() && !this.coincideConVistaPrevia(borrador)) {
       this.plan.set(null);
       return { tipo: 'borrador-cambio' };
     }
@@ -130,19 +185,19 @@ export class CargaFachada {
     this.estadoOcupado.set(true);
     this.estadoAplicando.set(!ver);
     try {
-      reglas.alComenzar();
+      this.mensaje.set('');
       this.plan.set(null);
       if (ver) {
         const plan = await firstValueFrom(
           this.api.request<Plan>({ ...borrador.request, path: API_ROUTES.meImport + '/preview' }),
         );
-        if (reglas.vistaPrevia() && reglas.vigente() && this.aceptarVistaPrevia(borrador, plan))
+        if (this.acceso.preview() && this.vigente && this.aceptarVistaPrevia(borrador, plan))
           return { tipo: 'vista-previa', plan };
       } else {
         const recibo = await firstValueFrom(
           this.api.request<ReciboDeCarga>({ ...borrador.request, path: API_ROUTES.meImport }),
         );
-        if (reglas.acceso()) return { tipo: 'aplicado', recibo };
+        if (this.acceso.acceso()) return { tipo: 'aplicado', recibo };
       }
       return { tipo: 'omitido' };
     } catch (e) {

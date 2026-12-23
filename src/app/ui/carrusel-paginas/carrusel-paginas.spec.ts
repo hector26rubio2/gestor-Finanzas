@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Pantalla, type Dispositivo } from '@ui/pantalla';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CarruselPaginasComponent, PaginaDirective, alturaDeLasPaginas, paginaMasCercana } from './index';
 
@@ -20,7 +21,8 @@ class Anfitrion {
   readonly pagina = signal(0);
 }
 
-function montar() {
+function montar(dispositivo: Dispositivo = 'escritorio') {
+  TestBed.overrideProvider(Pantalla, { useValue: { dispositivo: signal(dispositivo) } });
   const fixture = TestBed.createComponent(Anfitrion);
   fixture.detectChanges();
   fixture.detectChanges();
@@ -128,14 +130,25 @@ describe('fin-carrusel-paginas', () => {
     expect(punto.getAttribute('aria-label')).toBe('Página 1 de 3');
   });
 
-  it('los puntos tienen 44px de área táctil y el activo es alargado y de acento', () => {
+  it('usa puntos circulares compactos, con objetivo táctil y contraste activo', () => {
     const { puntos } = montar();
-    puntos().forEach((punto) => expect(punto.className).toContain('size-11'));
-    const marca = (indice: number) => puntos()[indice].querySelector('span')!.className;
-    expect(marca(0)).toContain('w-6');
-    expect(marca(0)).toContain('bg-primary');
-    expect(marca(1)).toContain('w-2');
-    expect(marca(1)).not.toContain('bg-primary');
+    puntos().forEach((punto) => {
+      expect(punto.className).toContain('min-h-6');
+      expect(punto.querySelector('span')?.className).toContain('size-1.5');
+    });
+    expect(puntos()[0].querySelector('span')?.className).toContain('bg-primary');
+    expect(puntos()[1].querySelector('span')?.className).not.toContain('bg-primary');
+  });
+
+  it('en tableta usa los tres puntos circulares y no añade margen superior', () => {
+    const { raiz, puntos } = montar('tableta');
+    expect(raiz.querySelector('[data-slot=carrusel-controles]')?.className).not.toContain('mt-1');
+    expect(puntos()).toHaveLength(3);
+    puntos().forEach((punto) => {
+      expect(punto.className).toContain('min-h-6');
+      expect(punto.querySelector('span')?.className).toContain('size-1.5');
+    });
+    expect(puntos()[0].getAttribute('aria-current')).toBe('true');
   });
 
   it('pulsar un punto cambia pagina', () => {
@@ -169,30 +182,12 @@ describe('fin-carrusel-paginas', () => {
     expect(pista.getAttribute('tabindex')).toBe('0');
   });
 
-  it('las flechas visuales solo existen con puntero fino y se desactivan en los extremos', () => {
-    const { fixture, raiz } = montar();
-    const anterior = raiz.querySelector('[data-slot=carrusel-anterior]') as HTMLButtonElement;
-    const siguiente = raiz.querySelector('[data-slot=carrusel-siguiente]') as HTMLButtonElement;
-    expect(anterior.className).toContain('fino:flex');
-    expect(anterior.className).toContain('hidden');
-    expect(anterior.disabled).toBe(true);
-    expect(siguiente.disabled).toBe(false);
-    siguiente.click();
-    fixture.detectChanges();
-    expect(fixture.componentInstance.pagina()).toBe(1);
-    expect(anterior.disabled).toBe(false);
-  });
-
-  it('las flechas viven en la fila de los puntos y nunca flotan sobre el contenido', () => {
-    const { pista, raiz } = montar();
+  it('los puntos quedan inmediatamente debajo de la pista y no hay flechas visuales', () => {
+    const { pista, raiz, puntos } = montar();
     const controles = raiz.querySelector('[data-slot=carrusel-controles]')!;
-    const anterior = raiz.querySelector('[data-slot=carrusel-anterior]') as HTMLElement;
-    const siguiente = raiz.querySelector('[data-slot=carrusel-siguiente]') as HTMLElement;
-    expect(controles.contains(anterior)).toBe(true);
-    expect(controles.contains(siguiente)).toBe(true);
-    expect(pista.contains(anterior)).toBe(false);
-    expect(anterior.className).not.toContain('absolute');
-    expect(siguiente.className).not.toContain('absolute');
+    expect(pista.nextElementSibling).toBe(controles);
+    expect(controles.contains(puntos()[0])).toBe(true);
+    expect(raiz.querySelector('[data-slot=carrusel-anterior], [data-slot=carrusel-siguiente]')).toBeNull();
   });
 
   it('la pista alinea las páginas arriba para que una baja no deje hueco', () => {
@@ -233,17 +228,25 @@ describe('fin-carrusel-paginas', () => {
 describe('CarruselPaginas con muchas páginas', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('con más de 6 páginas muestra n / total en vez de puntos', () => {
+  it('con más de tres páginas muestra tres puntos y sigue la posición activa', () => {
     const { fixture, raiz, puntos } = montar();
     fixture.componentInstance.paginas.set([1, 2, 3, 4, 5, 6, 7]);
     fixture.componentInstance.etiquetas = [];
     fixture.detectChanges();
     fixture.detectChanges();
-    expect(puntos()).toHaveLength(0);
-    expect(raiz.querySelector('[data-slot=carrusel-contador]')?.textContent?.trim()).toBe('1 / 7');
+    expect(puntos()).toHaveLength(3);
+    fixture.componentInstance.pagina.set(4);
+    fixture.detectChanges();
+    expect(puntos().map((punto) => punto.getAttribute('aria-label'))).toEqual([
+      'Página 4 de 7',
+      'Página 5 de 7',
+      'Página 6 de 7',
+    ]);
+    expect(puntos()[1].getAttribute('aria-current')).toBe('true');
+    expect(raiz.querySelector('[data-slot=carrusel-contador]')).toBeNull();
   });
 
-  it('con 6 páginas o menos muestra puntos en una sola línea', () => {
+  it('con tres páginas muestra puntos en una sola línea', () => {
     const { raiz, puntos } = montar();
     expect(puntos()).toHaveLength(3);
     expect(raiz.querySelector('[data-slot=carrusel-contador]')).toBeNull();

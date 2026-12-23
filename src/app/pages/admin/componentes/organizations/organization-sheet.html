@@ -1,4 +1,134 @@
-@if (inline()) {
+@if (tableta()) {
+<hlm-sheet
+  [side]="horizontalTableta() ? 'right' : 'bottom'"
+  [state]="f.organization() ? 'open' : 'closed'"
+  (stateChanged)="$event === 'closed' && closed.emit()"
+>
+  <hlm-sheet-content
+    *hlmSheetPortal
+    data-testid="gestion-organizacion-tableta"
+    [attr.data-orientacion]="horizontalTableta() ? 'horizontal' : 'vertical'"
+    class="w-full gap-0 overflow-hidden p-0 data-[side=bottom]:h-[92dvh] data-[side=bottom]:rounded-t-card data-[side=right]:w-[min(58rem,calc(100vw-2rem))] data-[side=right]:sm:max-w-none"
+  >
+    @if (f.organization(); as org) {
+    <hlm-sheet-header class="flex-row items-center gap-3 border-b border-border px-5 py-4 pe-16">
+      <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary" aria-hidden="true">
+        <fin-icon name="organization" />
+      </span>
+      <div class="min-w-0">
+        <h2 hlmSheetTitle class="text-lg [overflow-wrap:anywhere]">{{ org.name }}</h2>
+        <p hlmSheetDescription class="flex flex-wrap gap-x-2 [overflow-wrap:anywhere]">
+          <span>{{ org.slug }}</span><span aria-hidden="true">·</span><span>{{ org.baseCurrency }}</span>
+        </p>
+      </div>
+    </hlm-sheet-header>
+    <hlm-tabs
+      data-testid="secciones-gestion-organizacion-tableta"
+      class="flex min-h-0 min-w-0 flex-1 flex-col gap-0"
+      [tab]="seccionTableta()"
+      activationMode="automatic"
+      (tabActivated)="seccionTableta.set($event)"
+    >
+      <div class="shrink-0 border-b border-border px-4 py-2">
+        <hlm-tabs-list
+          class="grid h-auto min-h-11 w-full grid-cols-2 gap-1"
+          [attr.aria-label]="f.i18n.t('admin.organizations.manage')"
+        >
+          <button type="button" class="min-h-11" hlmTabsTrigger="miembros">
+            {{ f.i18n.t('admin.organizations.members.title') }}
+          </button>
+          <button type="button" class="min-h-11" hlmTabsTrigger="informacion">
+            {{ f.i18n.t('workspace.investment.general.title') }}
+          </button>
+        </hlm-tabs-list>
+      </div>
+      <div
+        hlmTabsContent="miembros"
+        class="min-h-0 min-w-0 flex-1 flex-col overflow-hidden px-4"
+        [class.flex]="seccionTableta() === 'miembros'"
+        [class.hidden]="seccionTableta() !== 'miembros'"
+      >
+        <app-organization-miembros class="min-h-0 flex-1" [org]="org" [tableta]="true" />
+      </div>
+      <div
+        hlmTabsContent="informacion"
+        class="min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+        [class.flex]="seccionTableta() === 'informacion'"
+        [class.hidden]="seccionTableta() !== 'informacion'"
+      >
+        <hlm-tabs
+          data-testid="informacion-gestion-organizacion-tableta"
+          class="flex min-h-0 min-w-0 flex-1 flex-col gap-0"
+          [tab]="detalleTableta()"
+          activationMode="automatic"
+          (tabActivated)="detalleTableta.set($event)"
+        >
+          <div class="shrink-0 border-b border-border px-4 py-2">
+            <hlm-tabs-list
+              class="flex h-auto min-h-11 w-full flex-wrap gap-1"
+              [attr.aria-label]="f.i18n.t('workspace.investment.general.title')"
+            >
+              <button type="button" class="min-h-11 flex-1" hlmTabsTrigger="general">
+                {{ f.i18n.t('admin.organizations.column.organization') }}
+              </button>
+              <button type="button" class="min-h-11 flex-1" hlmTabsTrigger="roles">
+                {{ f.i18n.t('admin.organizations.roles.title') }}
+              </button>
+              @if (f.puedeVerBanderas()) {
+              <button type="button" class="min-h-11 flex-1" hlmTabsTrigger="funcionalidades">
+                {{ f.i18n.t('admin.tabs.flags') }}
+              </button>
+              }
+            </hlm-tabs-list>
+          </div>
+          <div
+            hlmTabsContent="general"
+            class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
+            [class.hidden]="detalleTableta() !== 'general'"
+          >
+            <dl class="grid grid-cols-2 gap-3 rounded-lg border border-border bg-card p-3">
+              <div>
+                <dt class="text-xs text-muted-foreground">
+                  {{ f.i18n.t('admin.organizations.drawer.currencyLabel') }}
+                </dt>
+                <dd class="text-sm font-semibold">{{ org.baseCurrency }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-muted-foreground">{{ f.i18n.t('admin.users.column.status') }}</dt>
+                <dd class="text-sm font-semibold">{{ f.statusLabel(f.isActive(org) ? 'active' : 'inactive') }}</dd>
+              </div>
+            </dl>
+            @if (f.puedeEditar()) {
+            <app-organization-nombre [org]="org" />
+            @if (!f.ambitoOrganizacion()) {
+            <app-organization-estado [org]="org" (deleteRequested)="deleteRequested.emit($event)" />
+            } }
+          </div>
+          <div
+            hlmTabsContent="roles"
+            class="min-h-0 min-w-0 flex-1 flex-col overflow-hidden px-4"
+            [class.flex]="detalleTableta() === 'roles'"
+            [class.hidden]="detalleTableta() !== 'roles'"
+          >
+            <app-organization-roles [org]="org" [acotado]="true" (abrir)="abrirRoles(org)" />
+          </div>
+          @if (f.puedeVerBanderas()) {
+          <div
+            hlmTabsContent="funcionalidades"
+            class="min-h-0 min-w-0 flex-1 flex-col overflow-hidden px-4"
+            [class.flex]="detalleTableta() === 'funcionalidades'"
+            [class.hidden]="detalleTableta() !== 'funcionalidades'"
+          >
+            <app-organization-banderas [org]="org" [acotado]="true" />
+          </div>
+          }
+        </hlm-tabs>
+      </div>
+    </hlm-tabs>
+    }
+  </hlm-sheet-content>
+</hlm-sheet>
+} @else if (inline()) {
 <section
   id="detalle-organizacion-ultra"
   class="@container flex min-h-0 min-w-0 flex-col rounded-xl border border-border bg-card"

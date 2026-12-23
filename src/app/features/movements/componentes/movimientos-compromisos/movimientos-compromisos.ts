@@ -1,11 +1,12 @@
-import { Component, inject, signal } from '@angular/core';
-import { CompromisosListaComponent } from '@shared/compromisos';
+import { Component, computed, inject, signal } from '@angular/core';
+import { CompromisosListaComponent, type CompromisoPresentado } from '@shared/compromisos';
 import { IconComponent } from '@ui/icon/icon';
+import { OverlayComponent } from '@ui/overlay';
 import { MovementsFachada } from '../../movements.fachada';
 
 @Component({
   selector: 'app-movimientos-compromisos',
-  imports: [CompromisosListaComponent, IconComponent],
+  imports: [CompromisosListaComponent, IconComponent, OverlayComponent],
   host: {
     class: 'block min-w-0 min-[1280px]:[&:not([aria-busy])]:min-h-[9.5rem]',
     '[attr.aria-busy]': 'f.consultandoCompromisos()',
@@ -14,23 +15,27 @@ import { MovementsFachada } from '../../movements.fachada';
     @if (!f.compromisosPendientes().length && f.consultandoCompromisos()) {
       <div class="h-11 rounded-card bg-muted min-[1280px]:h-[9.5rem]" aria-busy="true"></div>
     } @else if (f.compromisosPendientes().length) {
-      <section class="grid min-w-0 gap-2" data-slot="movimientos-compromisos">
-        @if (f.dispositivo() === 'movil') {
+      <section class="grid min-w-0" [class]="esTableta() ? 'gap-1' : 'gap-2'" data-slot="movimientos-compromisos">
+        @if (f.dispositivo() === 'movil' || esTableta()) {
           <button
             type="button"
             data-slot="compromisos-alternar"
             class="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg bg-card px-3 text-start text-sm font-semibold shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            [class]="esTableta() ? 'text-xs!' : ''"
             [attr.aria-expanded]="abierto()"
-            (click)="abierto.set(!abierto())"
+            (click)="alternar()"
           >
             <span>{{ f.i18n.t('compromisos.movimientos.titulo') }} ({{ f.compromisosPendientes().length }})</span>
             <fin-icon [name]="abierto() ? 'chevronUp' : 'chevronDown'" class="[--icon-size:16px]" />
           </button>
           @if (abierto()) {
             <fin-compromisos-lista
+              [variante]="esTableta() ? 'chips' : 'lista'"
+              [conCarrusel]="esTableta()"
+              [class]="esTableta() ? claseCompacta : ''"
               [items]="f.compromisosPendientes()"
               [etiqueta]="f.i18n.t('compromisos.movimientos.titulo')"
-              (abrir)="f.abrirCompromiso($event.compromiso)"
+              (abrir)="abrir($event)"
             />
           }
         } @else {
@@ -39,18 +44,59 @@ import { MovementsFachada } from '../../movements.fachada';
           </h2>
           <fin-compromisos-lista
             variante="chips"
-            [conFlechas]="f.dispositivo() === 'ultra' || f.dispositivo() === 'escritorio'"
-            [ocultarFlechasSiCaben]="f.dispositivo() === 'escritorio'"
+            [conCarrusel]="conCarrusel()"
             [items]="f.compromisosPendientes()"
             [etiqueta]="f.i18n.t('compromisos.movimientos.titulo')"
-            (abrir)="f.abrirCompromiso($event.compromiso)"
+            (abrir)="abrir($event)"
           />
         }
       </section>
+    }
+    @if (recurrente(); as item) {
+      <fin-overlay
+        mode="inspector"
+        [title]="item.titulo"
+        [inspectorTabletaCompacto]="true"
+        (closed)="recurrente.set(null)"
+      >
+        <dl data-slot="pendiente-recurrente-detalle" class="grid min-w-0 gap-4">
+          <div>
+            <dt class="text-sm text-muted-foreground">{{ f.i18n.t('dashboard.detail.date') }}</dt>
+            <dd class="text-base font-medium">{{ item.fecha }}</dd>
+          </div>
+          <div>
+            <dt class="text-sm text-muted-foreground">{{ f.i18n.t('workspace.inspector.facts.status') }}</dt>
+            <dd class="text-base font-medium">{{ item.estado }}</dd>
+          </div>
+          @if (item.monto; as monto) {
+            <div>
+              <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.column.amount') }}</dt>
+              <dd class="text-lg font-semibold tabular-nums">{{ monto }}</dd>
+            </div>
+          }
+        </dl>
+      </fin-overlay>
     }
   `,
 })
 export class MovimientosCompromisosComponent {
   protected readonly f = inject(MovementsFachada);
-  protected readonly abierto = signal(false);
+  protected readonly recurrente = signal<CompromisoPresentado | null>(null);
+  protected abrir(item: CompromisoPresentado): void {
+    if (item.compromiso.tipo === 'recurrente') this.recurrente.set(item);
+    else this.f.abrirCompromiso(item.compromiso);
+  }
+  protected readonly esTableta = computed(() => this.f.dispositivo() === 'tableta');
+  private readonly abiertoMovil = signal(false);
+  private readonly abiertoTableta = signal(true);
+  protected readonly abierto = computed(() => (this.esTableta() ? this.abiertoTableta() : this.abiertoMovil()));
+  protected readonly claseCompacta =
+    '[&_[data-slot=compromiso]]:min-h-16! [&_[data-slot=compromiso]]:py-1! [&_[data-slot=compromiso]]:gap-0.5! [&_[data-slot=compromiso]]:px-2.5! [&_[data-slot=compromiso]_.text-sm]:text-xs!';
+  protected alternar(): void {
+    (this.esTableta() ? this.abiertoTableta : this.abiertoMovil).update((valor) => !valor);
+  }
+  protected readonly conCarrusel = computed(() => {
+    const dispositivo = this.f.dispositivo();
+    return dispositivo === 'ultra' || dispositivo === 'escritorio';
+  });
 }

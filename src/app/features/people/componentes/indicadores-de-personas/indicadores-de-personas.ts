@@ -26,6 +26,7 @@ import { PeopleFachada } from '../../people.fachada';
       >
         @if (fachada.puedeVerDeudas()) {
           <fin-indicador
+            [compacto]="compacto()"
             [etiqueta]="fachada.i18n.t('people.kpi.owed.label')"
             icono="trendUp"
             tono="exito"
@@ -35,6 +36,7 @@ import { PeopleFachada } from '../../people.fachada';
         }
         @if (fachada.puedeVerObligaciones()) {
           <fin-indicador
+            [compacto]="compacto()"
             [etiqueta]="fachada.i18n.t('people.kpi.owing.label')"
             icono="trendDown"
             tono="peligro"
@@ -43,12 +45,15 @@ import { PeopleFachada } from '../../people.fachada';
           />
         }
         <fin-indicador
+          [compacto]="compacto()"
           [etiqueta]="fachada.i18n.t('people.kpi.count.label')"
           icono="people"
           [valor]="fachada.cantidadDePersonas().toString()"
           [pista]="fachada.i18n.t('people.kpi.count.hint')"
         />
         <fin-indicador
+          data-kpi-pago-lento
+          [compacto]="compacto()"
           [etiqueta]="fachada.i18n.t('people.kpi.slowest.label')"
           icono="clock"
           tono="aviso"
@@ -62,4 +67,5 @@ import { PeopleFachada } from '../../people.fachada';
 export class IndicadoresDePersonasComponent {
   protected readonly fachada = inject(PeopleFachada);
   readonly columnas = input<2 | 4>(2);
+  readonly compacto = input(false);
 }

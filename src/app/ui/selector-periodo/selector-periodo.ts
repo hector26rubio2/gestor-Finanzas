@@ -21,6 +21,7 @@ import {
   seleccionDeAncla,
   semanasDelMes,
   textoDelPeriodo,
+  textoDetalladoDelPeriodo,
 } from './periodo';
 
 const GRANULARIDADES: readonly Granularidad[] = ['dia', 'semana', 'mes', 'anio', 'rango'];
@@ -64,6 +65,7 @@ export class SelectorPeriodoComponent {
   readonly conIcono = input(false);
   readonly etiquetasCompletas = input(false);
   readonly detalleCompleto = input(false);
+  readonly altoAcotado = input(false);
 
   protected readonly abierto = signal(false);
   protected readonly botonDePaso = BOTON_DE_PASO;
@@ -168,20 +170,10 @@ export class SelectorPeriodoComponent {
   );
 
   private textoDe(seleccion: SeleccionDePeriodo): string {
-    if (this.detalleCompleto() && seleccion.granularidad === 'mes') {
-      const mes = new Intl.DateTimeFormat(this.locale(), {
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'UTC',
-      }).format(new Date(seleccion.desde + 'T00:00:00Z'));
-      return mes.charAt(0).toLocaleUpperCase(this.locale()) + mes.slice(1);
-    }
-    const etiqueta = textoDelPeriodo(seleccion, this.locale(), (numero) =>
-      this.i18n.t('periodSelector.weekLabel', { n: numero }),
-    );
-    if (!this.detalleCompleto() || seleccion.granularidad !== 'semana') return etiqueta;
-    const rango = textoDelPeriodo({ ...seleccion, granularidad: 'rango' }, this.locale(), () => '');
-    return etiqueta + ' · ' + rango;
+    const semana = (n: number) => this.i18n.t('periodSelector.weekLabel', { n });
+    return this.detalleCompleto()
+      ? textoDetalladoDelPeriodo(seleccion, this.locale(), semana)
+      : textoDelPeriodo(seleccion, this.locale(), semana);
   }
 
   protected mover(pasos: number): void {

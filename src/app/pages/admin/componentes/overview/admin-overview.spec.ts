@@ -34,14 +34,17 @@ function montar() {
 }
 
 describe('Administración: resumen de miembros', () => {
-  it('lista los miembros como filas planas separadas por línea, sin tarjetas anidadas', () => {
+  it('muestra los nombres de los miembros en elementos de lista', () => {
     const { fixture } = montar();
     const raiz = fixture.nativeElement as HTMLElement;
     const lista = raiz.querySelector('[data-slot=admin-miembros] ul')!;
 
-    expect(lista.className).toContain('divide-y');
+    expect(lista.classList.contains('grid')).toBe(true);
     expect(lista.querySelectorAll('li')).toHaveLength(2);
-    expect(lista.querySelectorAll('li [class*="border "]').length).toBe(0);
+    expect(Array.from(lista.querySelectorAll('li')).map((fila) => fila.textContent)).toEqual([
+      expect.stringContaining('Persona a'),
+      expect.stringContaining('Persona b'),
+    ]);
   });
 
   it('el atajo de agregar lleva a usuarios con objetivo táctil de 44 px', () => {
@@ -51,7 +54,7 @@ describe('Administración: resumen de miembros', () => {
       '[data-slot=admin-miembros] header button',
     )!;
 
-    expect(boton.className).toContain('size-11');
+    expect(boton.classList.contains('min-h-11')).toBe(true);
     boton.click();
     cambios();
     expect(store.tab()).toBe('users');

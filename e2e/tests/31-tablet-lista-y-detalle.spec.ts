@@ -7,11 +7,12 @@ import { atajo, buscarMovimientos, esperarMovimiento, guardarMovimientoCompacto,
 
 const corrida = identificadorDeCorrida;
 
-const filas = (page: Page): Locator => page.locator('main [data-slot=fila-de-movimiento]');
+const filas = (page: Page): Locator => page.locator('main tr:has([data-slot=abrir-fila-movimiento-tableta])');
 const filasDeTabla = (page: Page): Locator => page.locator('main table tbody:not([data-slot=encabezado-de-grupo]) tr');
 const detalle = (page: Page): Locator => page.locator('main').getByRole('complementary');
 const telon = (page: Page): Locator => page.locator('[data-slot=sheet-overlay], .cdk-overlay-backdrop');
-const botonDeFila = (page: Page, indice: number): Locator => filas(page).nth(indice);
+const botonDeFila = (page: Page, indice: number): Locator =>
+  filas(page).nth(indice).locator('[data-slot=abrir-fila-movimiento-tableta]');
 const botonDeFilaDeTabla = (page: Page, indice: number): Locator =>
   filasDeTabla(page)
     .nth(indice)
@@ -52,35 +53,36 @@ test.describe('Lista y detalle en tablet horizontal 1024x768', () => {
     await abrirMovimientos(page);
   });
 
-  test('LYD-01 la lista y el detalle se ven a la vez, sin solaparse, sin telón y sin scroll horizontal', async ({
-    page,
-  }) => {
+  test('LYD-01 el detalle se superpone sin cambiar el ancho de la tabla', async ({ page }) => {
     const anchoSinDetalle = await anchoDeLaLista(page);
     await botonDeFila(page, 0).tap();
     await expect(detalle(page)).toBeVisible();
     await expect(filas(page).first()).toBeVisible();
     const lista = (await filas(page).first().boundingBox())!;
     const panel = (await detalle(page).boundingBox())!;
-    expect(lista.x + lista.width).toBeLessThanOrEqual(panel.x + 1);
+    expect(lista.x + lista.width).toBeGreaterThan(panel.x + 1);
     expect(panel.width).toBeGreaterThanOrEqual(340);
-    expect(panel.width).toBeLessThanOrEqual(420);
+    expect(panel.width).toBeLessThanOrEqual(432 + 1);
     expect(panel.x + panel.width).toBeLessThanOrEqual(1024);
-    expect(lista.width).toBeLessThan(anchoSinDetalle);
-    await expect(telon(page)).toHaveCount(0);
-    await expect(page.locator('[data-slot=sheet-content]')).toHaveCount(0);
+    expect(lista.width).toBeCloseTo(anchoSinDetalle, 0);
+    await expect(page.locator('[data-slot=zona-detalle][role=dialog]')).toBeVisible();
     await sinScrollHorizontal(page);
   });
 
-  test('LYD-02 tocar otra fila cambia el detalle sin cerrarlo y marca la fila elegida', async ({ page }) => {
+  test('LYD-02 cerrar y abrir otra fila cambia la selección sin navegar', async ({ page }) => {
     await botonDeFila(page, 0).tap();
     await expect(detalle(page)).toBeVisible();
     const antes = await detalle(page).innerText();
-    const panel = await detalle(page).elementHandle();
+    const ruta = page.url();
+    await page.keyboard.press('Escape');
+    await expect(detalle(page)).toHaveCount(0);
     await botonDeFila(page, 2).tap();
     await expect(detalle(page)).toBeVisible();
     await expect.poll(() => detalle(page).innerText()).not.toBe(antes);
-    expect(await panel!.evaluate((nodo) => nodo.isConnected)).toBe(true);
-    await expect(page.locator('main [data-slot=fila-de-movimiento][aria-current=true]')).toHaveCount(1);
+    expect(page.url()).toBe(ruta);
+    await expect(page.locator('main tr[aria-current=true]:has([data-slot=abrir-fila-movimiento-tableta])')).toHaveCount(
+      1,
+    );
     await expect(filas(page).nth(2)).toHaveAttribute('aria-current', 'true');
     await expect(filas(page).nth(0)).not.toHaveAttribute('aria-current', 'true');
   });
@@ -89,7 +91,7 @@ test.describe('Lista y detalle en tablet horizontal 1024x768', () => {
     const ancho = await anchoDeLaLista(page);
     await botonDeFila(page, 0).tap();
     await expect(detalle(page)).toBeVisible();
-    expect(await anchoDeLaLista(page)).toBeLessThan(ancho);
+    expect(await anchoDeLaLista(page)).toBeCloseTo(ancho, 0);
     await page.keyboard.press('Escape');
     await expect(detalle(page)).toHaveCount(0);
     await expect.poll(() => anchoDeLaLista(page)).toBeCloseTo(ancho, 0);
@@ -98,11 +100,13 @@ test.describe('Lista y detalle en tablet horizontal 1024x768', () => {
     await expect(detalle(page)).toBeVisible();
     const cerrar = detalle(page).getByRole('button', { name: 'Cerrar' });
     const caja = (await cerrar.boundingBox())!;
-    expect(caja.height).toBeGreaterThanOrEqual(44);
-    expect(caja.width).toBeGreaterThanOrEqual(44);
+    expect(Math.round(caja.height)).toBeGreaterThanOrEqual(44);
+    expect(Math.round(caja.width)).toBeGreaterThanOrEqual(44);
     await cerrar.tap();
     await expect(detalle(page)).toHaveCount(0);
-    await expect(page.locator('main [data-slot=fila-de-movimiento][aria-current=true]')).toHaveCount(0);
+    await expect(page.locator('main tr[aria-current=true]:has([data-slot=abrir-fila-movimiento-tableta])')).toHaveCount(
+      0,
+    );
     await expect.poll(() => anchoDeLaLista(page)).toBeCloseTo(ancho, 0);
   });
 

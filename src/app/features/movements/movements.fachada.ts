@@ -124,7 +124,7 @@ export class MovementsFachada {
     return this.presentadorDeCompromisos.presentarTodos(lista);
   });
   abrirCompromiso(compromiso: Compromiso): void {
-    this.presentadorDeCompromisos.abrir(compromiso);
+    this.presentadorDeCompromisos.abrir(compromiso, true);
   }
   readonly P = P;
   readonly variacion = variacion;
@@ -326,7 +326,7 @@ export class MovementsFachada {
     filtrarPorTexto(this.filasVisibles(), this.busqueda()).map((fila) => fila.raw),
   );
   private readonly opcionDeAgruparPorDia = signal<boolean | null>(null);
-  readonly agruparPorDia = computed(() => this.opcionDeAgruparPorDia() ?? true);
+  readonly agruparPorDia = computed(() => this.dispositivo() === 'tableta' || (this.opcionDeAgruparPorDia() ?? true));
   private readonly _diasContraidos = signal<ReadonlySet<string>>(new Set());
   readonly diasContraidos = this._diasContraidos.asReadonly();
 
@@ -646,9 +646,21 @@ export class MovementsFachada {
     }
   }
   cerrarPanel(): void {
-    const fila = this.raizDeLaVista()?.querySelector<HTMLElement>('[role=option][aria-selected=true]');
+    const fila = this.raizDeLaVista()?.querySelector<HTMLElement>(
+      '[data-slot=abrir-fila-movimiento-tableta][data-activa=true], [role=option][aria-selected=true]',
+    );
     this.elegido.set(null);
-    queueMicrotask(() => (fila ?? this.raizDeLaVista()?.querySelector<HTMLElement>('[role=listbox]'))?.focus());
+    const devolverFoco = () =>
+      (fila ?? this.raizDeLaVista()?.querySelector<HTMLElement>('[role=listbox]'))?.focus({ preventScroll: true });
+    if (this.dispositivo() === 'tableta' && this.orientacion() === 'horizontal') {
+      // La lista deja de ser inert al aplicar el cierre en la siguiente vista.
+      requestAnimationFrame(() => {
+        if (fila?.closest('[inert]')) requestAnimationFrame(devolverFoco);
+        else devolverFoco();
+      });
+    } else {
+      queueMicrotask(devolverFoco);
+    }
   }
   fechaLarga(fecha: string): string {
     return new Intl.DateTimeFormat(this.store.preferences().locale, { dateStyle: 'long', timeZone: 'UTC' }).format(

@@ -18,6 +18,7 @@ import { UiSelectComponent } from '@ui/select/select';
 import { ErroresDeFormulario, FieldComponent } from '@ui/field';
 import { FORMULARIO_DE_MOVIMIENTO } from './dispositivos/tableta/formulario-de-movimiento.token';
 import { MovementFormTabletaComponent } from './dispositivos/tableta/movement-form-tableta';
+import { MovementCategoryFieldTabletaComponent } from './dispositivos/tableta/category-field-tableta';
 import { MovementFormFachada } from './movement-form.fachada';
 
 export type {
@@ -39,6 +40,7 @@ export type {
     SegmentedComponent,
     MovementCoreFieldsComponent,
     MovementCategoryFieldComponent,
+    MovementCategoryFieldTabletaComponent,
     MovementCurrencyFieldsComponent,
     MovementInstallmentFieldsComponent,
     MovementRecurrenceFieldsComponent,

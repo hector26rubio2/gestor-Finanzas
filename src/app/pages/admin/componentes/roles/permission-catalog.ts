@@ -1,16 +1,27 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { IconComponent } from '@ui/icon';
+import { PagerComponent } from '@ui/pager';
+import { Pantalla } from '@ui/pantalla';
 import { SheetPanelComponent } from '@ui/sheet-panel';
 import { AdminPanelComponent } from '@pages/admin/componentes/panel/admin-panel';
 import { PermissionCatalogFachada } from './permission-catalog.fachada';
 
 @Component({
   selector: 'app-admin-permission-catalog',
-  imports: [FormsModule, HlmButton, HlmInput, HlmTextarea, IconComponent, SheetPanelComponent, AdminPanelComponent],
+  imports: [
+    FormsModule,
+    HlmButton,
+    HlmInput,
+    HlmTextarea,
+    IconComponent,
+    PagerComponent,
+    SheetPanelComponent,
+    AdminPanelComponent,
+  ],
   providers: [PermissionCatalogFachada],
   host: {
     class: 'min-w-0 min-[1280px]:flex min-[1280px]:min-h-0',
@@ -33,7 +44,7 @@ import { PermissionCatalogFachada } from './permission-catalog.fachada';
             [placeholder]="f.i18n.t('admin.permissions.catalog.search')"
             [attr.aria-label]="f.i18n.t('admin.permissions.catalog.search')"
             [ngModel]="f.filtro()"
-            (ngModelChange)="f.filtro.set($event)"
+            (ngModelChange)="f.filtro.set($event); paginaSolicitada.set(1)"
           />
         } @else {
           <span class="text-sm text-muted-foreground tabular-nums" aria-live="polite">{{
@@ -56,13 +67,16 @@ import { PermissionCatalogFachada } from './permission-catalog.fachada';
       @if (f.abierto()) {
         <div class="flex min-h-0 min-w-0 flex-1 flex-col p-3">
           <div
-            class="flex min-h-0 min-w-0 max-h-[min(48vh,26rem)] flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pe-1 min-[1280px]:max-h-none"
+            class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 pe-1"
+            [class]="
+              tableta() ? null : 'max-h-[min(48vh,26rem)] overflow-y-auto overscroll-contain min-[1280px]:max-h-none'
+            "
             data-slot="catalogo-permisos-scroll"
             tabindex="0"
             role="region"
             [attr.aria-label]="f.i18n.t('admin.permissions.catalog.title')"
           >
-            @for (grupo of f.grupos(); track grupo.recurso) {
+            @for (grupo of gruposMostrados(); track grupo.recurso) {
               <section
                 data-slot="catalogo-seccion"
                 class="flex min-w-0 shrink-0 flex-col gap-1 rounded-lg border border-border/75 p-2.5"
@@ -101,6 +115,15 @@ import { PermissionCatalogFachada } from './permission-catalog.fachada';
               </p>
             }
           </div>
+          @if (tableta() && f.visibles().length > tamanoPagina) {
+            <fin-pager
+              class="mt-3 border-t border-border pt-3"
+              [page]="pagina()"
+              [size]="tamanoPagina"
+              [total]="f.visibles().length"
+              (pageChange)="paginaSolicitada.set($event)"
+            />
+          }
         </div>
       }
     </app-admin-panel>
@@ -176,4 +199,26 @@ import { PermissionCatalogFachada } from './permission-catalog.fachada';
 export class PermissionCatalogComponent {
   readonly f = inject(PermissionCatalogFachada);
   readonly expandido = this.f.abierto.asReadonly();
+  protected readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
+  private readonly pantalla = inject(Pantalla);
+  protected readonly tamanoPagina = 10;
+  protected readonly paginaSolicitada = signal(1);
+  protected readonly pagina = computed(() =>
+    Math.min(this.paginaSolicitada(), Math.max(1, Math.ceil(this.f.visibles().length / this.tamanoPagina))),
+  );
+  protected readonly gruposMostrados = computed(() => {
+    const grupos = this.f.grupos();
+    if (!this.tableta()) return grupos;
+    const inicio = (this.pagina() - 1) * this.tamanoPagina;
+    const fin = inicio + this.tamanoPagina;
+    let posicion = 0;
+    return grupos.flatMap((grupo) => {
+      const desde = Math.max(0, inicio - posicion);
+      const hasta = fin - posicion;
+      posicion += grupo.permisos.length;
+      return hasta > desde && desde < grupo.permisos.length
+        ? [{ ...grupo, permisos: grupo.permisos.slice(desde, hasta) }]
+        : [];
+    });
+  });
 }

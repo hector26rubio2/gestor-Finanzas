@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdministrationApi, ApiPermissionDescriptor } from '@core/api';
+import { Pantalla } from '@ui/pantalla';
 import { RemoteBootstrap } from '@core/session';
 import { AppStore, CAPABILITIES } from '@core/state';
 import { ADMIN_STORE_PROVIDERS } from '@pages/admin/admin.providers';
@@ -28,11 +29,12 @@ const api = {
 };
 const toast = { set: vi.fn() };
 
-function montar(puedeEditar = true) {
+function montar(puedeEditar = true, tableta = false) {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
       ...ADMIN_STORE_PROVIDERS,
+      ...(tableta ? [{ provide: Pantalla, useValue: { dispositivo: () => 'tableta', tamano: () => 'medio' } }] : []),
       { provide: AdministrationApi, useValue: api },
       { provide: RemoteBootstrap, useValue: { pollSession: vi.fn() } },
       { provide: AppStore, useValue: { runtime: { mode: 'api' }, toast } },
@@ -48,6 +50,33 @@ function montar(puedeEditar = true) {
 
 describe('Administración: catálogo de capacidades', () => {
   beforeEach(() => vi.clearAllMocks());
+
+  it('en tableta pagina permisos filtrados de diez en diez dentro del catálogo', async () => {
+    const { permisos, fixture, catalogo } = montar(true, true);
+    permisos.catalog.set(Array.from({ length: 23 }, (_, i) => permiso('cuentas.accion' + i, 'Acción ' + i)));
+    catalogo.abierto.set(true);
+    fixture.detectChanges();
+    const raiz = fixture.nativeElement as HTMLElement;
+    const filas = () => Array.from(raiz.querySelectorAll('[data-slot="catalogo-fila"]'));
+    expect(filas()).toHaveLength(10);
+    const pagina = (numero: string) =>
+      Array.from(raiz.querySelectorAll<HTMLButtonElement>('fin-pager button')).find(
+        (boton) => boton.textContent.trim() === numero,
+      );
+    pagina('2')?.click();
+    fixture.detectChanges();
+    expect(filas()[0]?.textContent).toContain('cuentas.accion10');
+    pagina('3')?.click();
+    fixture.detectChanges();
+    expect(filas()).toHaveLength(3);
+    const filtro = raiz.querySelector<HTMLInputElement>('input[type="search"]')!;
+    filtro.value = 'accion0';
+    filtro.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(filas()).toHaveLength(1);
+    expect(filas()[0]?.textContent).toContain('cuentas.accion0');
+  });
 
   describe('listar', () => {
     it('agrupa por recurso, en el orden en que llegan', () => {

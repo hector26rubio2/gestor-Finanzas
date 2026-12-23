@@ -30,6 +30,9 @@ import { CajaEstadisticaComponent } from './caja-estadistica';
     .estadistica-fluida > fin-flow-item {
       grid-row: auto;
     }
+    .estadistica-par-tableta > fin-flow-item.estadistica-par {
+      grid-column: span 6;
+    }
   `,
   template: `
     @if (f.puedeVerEstadistica()) {
@@ -76,6 +79,7 @@ import { CajaEstadisticaComponent } from './caja-estadistica';
       <div
         data-slot="estadistica-coleccion"
         [class.estadistica-fluida]="lecturaFluida()"
+        [class.estadistica-par-tableta]="parAlineado()"
         cdkDropList
         cdkDropListOrientation="mixed"
         [cdkDropListDisabled]="!editando()"
@@ -87,18 +91,22 @@ import { CajaEstadisticaComponent } from './caja-estadistica';
             [item]="item"
             [editable]="editando()"
             [espacioVertical]="10"
+            [class.estadistica-par]="esParAlineado(item.id)"
             class="max-[599.98px]:!h-auto"
             (resized)="editando() && f.layout.resizeWidget(item.id, $event)"
             (moved)="mover(i, $event)"
           >
-            <div class="min-h-0 min-w-0 rounded-lg" [class]="lecturaFluida() ? '' : 'h-full overflow-auto'">
+            <div
+              class="min-h-0 min-w-0 rounded-lg"
+              [class]="esParAlineado(item.id) ? 'grid h-full' : lecturaFluida() ? '' : 'h-full overflow-auto'"
+            >
               @switch (item.id) {
                 @case ('estadistica:banda') {
                   <fin-chart-card
                     [title]="f.i18n.t('charts.type.historicalBand')"
                     [description]="t('bandHint')"
                     [option]="banda()"
-                    [height]="altoDeGrafica(item.height)"
+                    [height]="altoDeGrafica(esParAlineado(item.id) ? 320 : item.height)"
                     [hasData]="periodoListo() && bandaConDatos()"
                     [empty]="f.i18n.t('charts.historicalBand.empty')"
                   />
@@ -108,7 +116,7 @@ import { CajaEstadisticaComponent } from './caja-estadistica';
                     [title]="t('trend')"
                     [description]="t('trendHint')"
                     [option]="tendencia()"
-                    [height]="altoDeGrafica(item.height)"
+                    [height]="esParAlineado(item.id) ? 'fill' : altoDeGrafica(item.height)"
                     [hasData]="periodoListo() && gastos().length > 0"
                     [empty]="t('noHistory')"
                   />
@@ -154,8 +162,20 @@ export class InicioEstadisticaComponent {
   protected readonly ordenando = signal(false);
   protected readonly comparando = signal(false);
   readonly flujoNatural = input(false);
+  readonly alinearParEnTableta = input(false);
   protected readonly lecturaFluida = computed(() => this.flujoNatural() && !this.editando());
   protected readonly editando = computed(() => this.ordenando() && this.f.puedeOrdenarEstadistica());
+  protected readonly parAlineado = computed(() => {
+    if (!this.alinearParEnTableta() || !this.lecturaFluida()) return false;
+    const paneles = this.paneles();
+    return (
+      paneles.some((panel) => panel.id === 'estadistica:banda') &&
+      paneles.some((panel) => panel.id === 'estadistica:tendencia')
+    );
+  });
+  protected esParAlineado(id: string): boolean {
+    return this.parAlineado() && (id === 'estadistica:banda' || id === 'estadistica:tendencia');
+  }
   protected readonly periodoListo = computed(() => !this.f.datos.cargandoPeriodo() && !this.f.periodoParcial());
   private readonly widgetsPorId = computed(() => new Map(this.f.widgetsDeEstadistica().map((w) => [w.id, w])));
   protected readonly widget = (id: string) => this.widgetsPorId().get(id);

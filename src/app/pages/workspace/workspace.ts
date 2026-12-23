@@ -98,17 +98,35 @@ export class WorkspaceComponent {
     () => this.pantalla.dispositivo() === 'tableta' && this.pantalla.orientacion() === 'horizontal',
   );
   readonly columnasFijas = computed(
-    () => this.tabletaApaisada() || ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
+    () =>
+      this.tabletaApaisada() ||
+      (this.pantalla.dispositivo() === 'tableta' && ['accounts', 'people', 'portfolio'].includes(this.page())) ||
+      ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
+  );
+  protected readonly patrimonioEnTableta = computed(
+    () => this.page() === 'portfolio' && this.pantalla.dispositivo() === 'tableta',
+  );
+  protected readonly cuentasEnTabletaVertical = computed(
+    () => this.page() === 'accounts' && this.pantalla.dispositivo() === 'tableta' && !this.tabletaApaisada(),
   );
   readonly page = computed(() => this.route.snapshot.url[0]?.path ?? 'movements');
   protected readonly detalleMovimientoEnPanel = computed(
     () => this.page() === 'movements' && ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
   );
   protected readonly detalleCuentaCompleto = computed(
-    () => this.page() === 'accounts' && ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
+    () => this.page() === 'accounts' && ['tableta', 'escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
   );
+  protected readonly inspectorCompactoEnTableta = computed(() => {
+    const tipo = this.store.inspector()?.type;
+    return (
+      this.page() === 'calendar' ||
+      (this.page() === 'accounts' && (tipo === 'account' || tipo === 'card' || tipo === 'movement')) ||
+      (this.page() === 'people' && tipo === 'person') ||
+      (this.page() === 'portfolio' && tipo === 'investment')
+    );
+  });
   protected readonly detallePersonaEnUltra = computed(
-    () => this.page() === 'people' && ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
+    () => this.page() === 'people' && ['tableta', 'escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
   );
   readonly accionesEnCabecera = computed(() => paginasConAccionesEnCabecera.includes(this.page()));
   readonly meta = computed(() => {

@@ -7,7 +7,11 @@
 </ng-template>
 
 <ng-template #panel>
-  <div class="grid gap-4" data-slot="selector-periodo-panel">
+  <div
+    class="grid gap-4"
+    [class]="altoAcotado() ? 'max-h-[min(24rem,42dvh)] overflow-y-auto overscroll-contain' : ''"
+    data-slot="selector-periodo-panel"
+  >
     <fin-segmented
       estilo="acento"
       [anchoCompleto]="etiquetasCompletas()"

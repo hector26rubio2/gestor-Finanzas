@@ -46,7 +46,7 @@
 >
   <span
     class="line-clamp-3 min-w-0 leading-3 text-muted-foreground max-[599.98px]:line-clamp-2"
-    [class]="alineadoInicio() ? 'text-[11px]' : 'text-xs'"
+    [class]="alineadoInicio() ? '[font-size:var(--fin-kpi-nota,11px)]' : 'text-xs'"
     [hlmTooltip]="hint()"
     >@if (delta() !== null && comparacionCompacta()) {
     <span class="sr-only">{{ comparacionVisible() }}</span>

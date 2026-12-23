@@ -1,0 +1,472 @@
+/* La variante vertical conserva la distribución lineal. */
+.cara-control-carga,
+.cuerpo-resumen,
+.acciones-previa-vertical {
+  display: contents;
+}
+
+:host([data-dispositivo='tableta']) .acciones-previa-vertical:has(.alternar-previa-vertical) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+}
+
+:host([data-dispositivo='tableta']) .alternar-previa-vertical {
+  min-block-size: 2.75rem;
+}
+
+:host([data-dispositivo='tableta']) .layout.previa-plegada-tableta {
+  min-block-size: 0;
+  grid-template-areas: 'preparar' 'resumen';
+  grid-template-rows: auto auto;
+}
+
+:host([data-dispositivo='tableta']) .previa-plegada-tableta :is(.previsualizacion-carga, .detalle-previa-ultra) {
+  display: none !important;
+}
+
+:host([data-dispositivo='tableta']) .layout {
+  block-size: auto;
+  min-block-size: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  grid-template-areas: 'preparar' 'resumen' 'previsualizar' 'detalle';
+  align-content: start;
+  gap: 0.65rem;
+}
+
+:host([data-dispositivo='tableta']) .resumen-carga {
+  max-block-size: min(15rem, 32dvh);
+}
+
+:host([data-dispositivo='tableta']) .previsualizacion-carga {
+  min-block-size: 15rem;
+  padding: 0.55rem;
+}
+
+:host([data-dispositivo='tableta']) .previsualizacion-carga:has(fin-mapa-de-carga) {
+  block-size: clamp(24rem, 45dvh, 34rem);
+}
+
+:host([data-dispositivo='tableta']) .preparacion-carga {
+  align-self: start;
+}
+
+:host([data-dispositivo='tableta'])
+  :is(.preparacion-carga .modos-compactos, .formatos-del-lote, .vistas-previas)
+  button {
+  min-block-size: 2.75rem;
+}
+
+:host([data-dispositivo='tableta']) .preparacion-carga .modos-compactos button {
+  gap: 0.28rem;
+}
+
+@media (orientation: landscape) {
+  :host([data-dispositivo='tableta']) {
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  :host([data-dispositivo='tableta']) .layout {
+    block-size: 100%;
+    min-block-size: 0;
+    position: relative;
+    grid-template-columns: minmax(18.5rem, 0.55fr) minmax(0, 1.45fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'preparar resumen' 'previsualizar previsualizar' 'pie pie';
+    align-content: stretch;
+    gap: 0.8rem;
+  }
+
+  :host([data-dispositivo='tableta']) .layout.carga-editando-en-panel {
+    grid-template-areas: 'preparar resumen' 'manual manual' 'pie pie';
+  }
+
+  :host([data-dispositivo='tableta']) .preparacion-carga {
+    min-block-size: 0;
+    align-self: stretch;
+    display: block;
+    overflow: visible;
+    z-index: 4;
+  }
+
+  :host([data-dispositivo='tableta']) .contenido-preparacion {
+    display: flex;
+    align-items: center;
+    min-block-size: 100%;
+    overflow: visible;
+    padding: 0.4rem 0.65rem;
+  }
+
+  :host([data-dispositivo='tableta']) .contenido-preparacion h2 {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :host([data-dispositivo='tableta']) .preparacion-carga .preparacion-modos {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.8rem;
+    padding: 0;
+    border: 0;
+  }
+
+  :host([data-dispositivo='tableta']) .preparacion-carga .modos-compactos button {
+    flex: 0 0 auto;
+    flex-direction: row;
+    justify-content: center;
+    inline-size: auto;
+    min-inline-size: 3.15rem;
+    min-block-size: 2.75rem;
+    gap: 0.18rem;
+    padding: 0.28rem 0.35rem;
+    font-size: 0.71rem;
+    line-height: 1.1;
+  }
+
+  :host([data-dispositivo='tableta']) .preparacion-carga .modos-compactos button[aria-pressed='false']:not(:hover) {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  :host([data-dispositivo='tableta']) .preparacion-carga .modos-compactos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  :host([data-dispositivo='tableta']) .preparacion-carga .acciones-preparacion {
+    padding-block-start: 0.15rem;
+  }
+
+  :host([data-dispositivo='tableta']) .resumen-carga {
+    z-index: 3;
+    overflow: visible;
+    max-block-size: none;
+    padding: 0.45rem 0.65rem;
+  }
+
+  :host([data-dispositivo='tableta']) .barra-resumen-tableta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.85rem;
+    min-block-size: 2.75rem;
+  }
+
+  :host([data-dispositivo='tableta']) :is(.barra-resumen-tableta .vistas-previas, .acciones-resumen-tableta) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  :host([data-dispositivo='tableta']) .barra-resumen-tableta button {
+    min-block-size: 2.75rem;
+  }
+
+  :host([data-dispositivo='tableta']) .rotulo-previsualizacion {
+    font-size: 0.95rem;
+  }
+
+  :host([data-dispositivo='tableta']) .cuerpo-resumen {
+    display: none;
+  }
+
+  :host([data-dispositivo='tableta']) .cuerpo-resumen.cuerpo-resumen-abierto {
+    position: absolute;
+    inset-block-start: calc(100% + 0.4rem);
+    inset-inline-end: 0;
+    display: grid;
+    gap: 0.75rem;
+    inline-size: min(34rem, 100%);
+    max-block-size: min(24rem, 58dvh);
+    padding: 0.9rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius) * 1.25);
+    box-shadow: 0 12px 30px color-mix(in srgb, var(--text) 18%, transparent);
+  }
+
+  :host([data-dispositivo='tableta']) .detalle-previa-ultra {
+    position: absolute;
+    z-index: 2;
+    grid-area: previsualizar;
+    inset-inline-end: 0.7rem;
+    inset-block-end: 0.7rem;
+    inline-size: min(29rem, calc(100% - 1.4rem));
+    max-block-size: 62%;
+    overflow: auto;
+    box-shadow: 0 10px 28px color-mix(in srgb, var(--text) 18%, transparent);
+    padding-block-start: 2.8rem;
+  }
+
+  :host([data-dispositivo='tableta']) .cerrar-detalle-tableta {
+    position: absolute;
+    inset-inline-end: 0.5rem;
+    inset-block-start: 0.4rem;
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+  }
+
+  :host([data-dispositivo='tableta']) .panel-manual-tableta .formatos-del-lote {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
+    justify-self: start;
+    align-items: center;
+  }
+
+  :host([data-dispositivo='tableta']) .limite-archivo-tableta {
+    font-size: 0.73rem;
+    white-space: nowrap;
+  }
+
+  :host([data-dispositivo='tableta']) .panel-manual-tableta .acciones-preparacion:has(.limite-archivo-tableta) {
+    column-gap: 0.7rem;
+  }
+
+  :host([data-dispositivo='tableta'])
+    :is(.formatos-del-lote, .acciones-preparacion, .pie-manual-tableta)
+    button:has(.cara-control-carga),
+  :host([data-dispositivo='tableta']) button.plantilla-general-carga {
+    inline-size: auto;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    color: var(--text);
+    box-shadow: none;
+  }
+
+  :host([data-dispositivo='tableta']) button.plantilla-general-carga {
+    justify-self: start;
+  }
+
+  :host([data-dispositivo='tableta']) .cara-control-carga {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    min-block-size: 1.7rem;
+    padding: 0.14rem 0.52rem;
+    border: 1px solid transparent;
+    border-radius: calc(var(--radius) * 0.55);
+    font-size: 0.78rem;
+    line-height: 1.1;
+  }
+
+  :host([data-dispositivo='tableta'])
+    :is(.acciones-preparacion, .pie-manual-tableta)
+    button:not([data-variant='outline'])
+    .cara-control-carga {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 650;
+  }
+
+  :host([data-dispositivo='tableta']) .formatos-del-lote button[aria-pressed='true'] .cara-control-carga {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 650;
+  }
+
+  :host([data-dispositivo='tableta']) button:enabled:hover .cara-control-carga {
+    border-color: var(--line);
+    background: color-mix(in srgb, var(--surface) 92%, var(--text));
+  }
+  :host([data-dispositivo='tableta']) .campo-pegar-tableta {
+    display: grid;
+    min-block-size: 0;
+    align-self: stretch;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.4rem;
+    font-size: 0.8rem;
+  }
+
+  :host([data-dispositivo='tableta']) .panel-pegado-tableta .campo-pegar-tableta textarea {
+    field-sizing: fixed;
+    min-block-size: 0;
+    block-size: 100%;
+    resize: none;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  :host([data-dispositivo='tableta']) .plantillas-pegar-tableta {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  :host([data-dispositivo='tableta']) .ayuda-tasas-tableta {
+    position: relative;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  :host([data-dispositivo='tableta']) .ayuda-tasas-tableta summary {
+    min-block-size: 2.75rem;
+    line-height: 2.75rem;
+  }
+
+  :host([data-dispositivo='tableta']) .ayuda-tasas-tableta p {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    inline-size: min(17rem, 60vw);
+    margin-block-start: 0.35rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--text) 18%, transparent);
+    padding: 0.65rem;
+  }
+
+  :host([data-dispositivo='tableta']) .pie-carga-tableta {
+    grid-area: pie;
+    min-inline-size: 0;
+    max-block-size: min(12rem, 29dvh);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  :host([data-dispositivo='tableta']) .pie-carga-tableta ::ng-deep .pie-preparacion {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.8rem;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius) * 1.25);
+  }
+
+  :host([data-dispositivo='tableta']) .pie-carga-tableta ::ng-deep .revision-de-lote {
+    margin-inline-start: auto;
+  }
+
+  :host([data-dispositivo='tableta']) .pie-carga-tableta ::ng-deep .aviso-preparacion {
+    flex: 1 1 100%;
+  }
+
+  :host([data-dispositivo='tableta']) .previsualizacion-carga {
+    min-block-size: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  :host([data-dispositivo='tableta']) .previsualizacion-carga:has(fin-mapa-de-carga) {
+    block-size: auto;
+  }
+
+  :host([data-dispositivo='tableta']) :is(.estado-previsualizacion, .vista-previa-activa) {
+    min-block-size: 0;
+    overflow: auto;
+  }
+
+  :host([data-dispositivo='tableta']) .vista-previa-activa:has(fin-mapa-de-carga) {
+    overflow: hidden;
+  }
+
+  :host([data-dispositivo='tableta']) .vista-previa-activa.vista-listado {
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+    overflow: hidden;
+  }
+
+  :host([data-dispositivo='tableta']) .vista-listado .tabla-relaciones {
+    max-block-size: none;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  :host([data-dispositivo='tableta']) .tabla-relaciones table {
+    min-inline-size: 34rem;
+  }
+
+  :host([data-dispositivo='tableta']) .tabla-relaciones thead th {
+    white-space: nowrap;
+  }
+
+  :host([data-dispositivo='tableta']) .tabla-relaciones .col-fecha {
+    width: 5.9rem;
+  }
+
+  :host([data-dispositivo='tableta']) .tabla-relaciones .col-monto {
+    width: 6.75rem;
+  }
+
+  :host([data-dispositivo='tableta']) .tabla-relaciones .col-estado {
+    width: 5.7rem;
+  }
+
+  :host([data-dispositivo='tableta']) .panel-manual-tableta {
+    grid-area: manual;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-block-size: 0;
+    overflow: hidden;
+    padding: 0.75rem;
+    gap: 0.65rem;
+  }
+
+  :host([data-dispositivo='tableta']) .panel-manual-tableta:not(:has(.pie-manual-tableta)) {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  :host([data-dispositivo='tableta']) .cabecera-edicion-carga {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.45rem 1rem;
+    padding-block-end: 0.6rem;
+    border-block-end: 1px solid var(--line);
+  }
+
+  :host([data-dispositivo='tableta']) .cabecera-edicion-carga p {
+    margin-block-start: 0.25rem;
+    font-size: 0.8rem;
+  }
+
+  :host([data-dispositivo='tableta']) .panel-pegado-tableta .contenido-manual-tableta fieldset {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-rows: auto minmax(11rem, 1fr) auto;
+    block-size: 100%;
+    align-items: end;
+    gap: 0.65rem 1rem;
+  }
+
+  :host([data-dispositivo='tableta']) .panel-pegado-tableta fieldset > :not(.formatos-del-lote, .tipo-de-entrada) {
+    grid-column: 1 / -1;
+  }
+
+  :host([data-dispositivo='tableta']) .panel-pegado-tableta fieldset > .tipo-de-entrada {
+    max-inline-size: 20rem;
+  }
+
+  :host([data-dispositivo='tableta']) .contenido-manual-tableta {
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  :host([data-dispositivo='tableta']) .pie-manual-tableta {
+    border-block-start: 1px solid var(--line);
+    padding-block-start: 0.5rem;
+  }
+}

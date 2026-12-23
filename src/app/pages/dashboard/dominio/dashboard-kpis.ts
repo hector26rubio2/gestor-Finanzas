@@ -1,12 +1,14 @@
-import { Signal, computed, inject, signal } from '@angular/core';
-import { Movement, esEconomico } from '@core/state';
+import { computed, inject, signal } from '@angular/core';
+import { AppStore, CAPABILITIES, Movement, esEconomico } from '@core/state';
+import { I18nService } from '@core/i18n';
+import type { ResumenDelPeriodo } from '@shared/resumen-del-periodo';
 import { PuntoDeFlujo, variacion } from '@shared/historia';
 import { P } from '@core/modelo';
 import { sumBy } from '@core/utils';
 import { SIN_DATO } from '@shared/utils';
 import { IconName } from '@ui/icon';
 import { UiOption } from '@ui/select';
-import { Dimension, KpiFormula, Measure } from '@shared/tablero/dashboard.model';
+import { CategorySlice, Dimension, KpiFormula, Measure } from '@shared/tablero/dashboard.model';
 import { DashboardVisuals } from './dashboard-visuals';
 import { DashboardLayoutService, KpiDefinition, KpiFilter } from '@shared/tablero/dashboard-layout.service';
 import { KpiRanges, RANGOS_POR_DEFECTO, estadoDe } from '@shared/tablero/kpi-ranges';
@@ -57,13 +59,28 @@ const FORMULAS_DE_FOTO: readonly KpiFormula[] = [
   'mostUsedCard',
 ];
 
-export abstract class DashboardKpis extends DashboardVisuals {
-  abstract readonly range: Signal<{ start: string; end: string }>;
-  abstract readonly historial: Signal<readonly PuntoDeFlujo[]>;
-  abstract readonly historiaEtiqueta: Signal<string>;
-  abstract readonly income: Signal<number>;
-  abstract readonly expense: Signal<number>;
-  protected readonly kpiLayout = inject(DashboardLayoutService);
+export interface FuenteDeIndicadores {
+  range: () => { start: string; end: string };
+  historial: () => readonly PuntoDeFlujo[];
+  historiaEtiqueta: () => string;
+  movements: () => readonly Movement[];
+  categoryDistribution: () => readonly CategorySlice[];
+  income: () => number;
+  expense: () => number;
+  resumen: () => ResumenDelPeriodo;
+  measureOptions: () => readonly UiOption[];
+}
+
+export class DashboardKpis {
+  private readonly store = inject(AppStore);
+  private readonly caps = inject(CAPABILITIES);
+  private readonly i18n = inject(I18nService);
+  private readonly kpiLayout = inject(DashboardLayoutService);
+
+  constructor(
+    private readonly fuente: FuenteDeIndicadores,
+    private readonly graficas: DashboardVisuals,
+  ) {}
 
   rangosDe(id: string, formula: KpiFormula): KpiRanges | null {
     const guardados = this.kpiLayout.ranges();
@@ -92,7 +109,7 @@ export abstract class DashboardKpis extends DashboardVisuals {
   readonly filterValueOptions = computed<readonly UiOption[]>(() => {
     const dimension = this.newKpiDimension();
     if (dimension === 'none') return [];
-    const valores = new Set(this.movements().map((m) => this.dimensionKey(m, dimension).label));
+    const valores = new Set(this.fuente.movements().map((m) => this.graficas.dimensionKey(m, dimension).label));
     return [...valores].sort((a, b) => a.localeCompare(b)).map((valor) => ({ value: valor, label: valor }));
   });
   readonly usedKpiKeys = computed(
@@ -118,7 +135,7 @@ export abstract class DashboardKpis extends DashboardVisuals {
     this.newKpiDimension() === 'none' ? this.availableKpiFormulaOptions() : this.filterableFormulaOptions(),
   );
   readonly kpiFormulaOptions = computed<readonly UiOption[]>(() => [
-    ...this.measureOptions(),
+    ...this.fuente.measureOptions(),
     ...opcionesDeFormulasDerivadas((key) => this.i18n.t(key)),
   ]);
   readonly usedKpiFormulas = computed<Set<KpiFormula>>(() => {
@@ -136,24 +153,24 @@ export abstract class DashboardKpis extends DashboardVisuals {
   readonly availableKpiFormulaOptions = computed<readonly UiOption[]>(() =>
     this.kpiFormulaOptions().filter((o) => !this.usedKpiFormulas().has(o.value as KpiFormula)),
   );
-  protected diasDelPeriodo(): number {
-    return diasDelRango(this.range());
+  private diasDelPeriodo(): number {
+    return diasDelRango(this.fuente.range());
   }
-  protected disponibleLiquido(): number {
+  private disponibleLiquido(): number {
     return this.store.available();
   }
-  protected deudaTarjetas(): number {
+  private deudaTarjetas(): number {
     return this.store.debt();
   }
-  protected cupoTotalTarjetas(): number {
+  private cupoTotalTarjetas(): number {
     return sumBy(
       this.store.data().accounts.filter((a) => a.type === 'credit'),
       (a) => a.limit ?? 0,
     );
   }
-  protected tarjetaMasUsada(): { name: string; count: number } | null {
+  private tarjetaMasUsada(): { name: string; count: number } | null {
     const conteo = new Map<string, number>();
-    for (const m of this.movements()) {
+    for (const m of this.fuente.movements()) {
       const cuenta = this.store.account(m.accountId);
       if (cuenta?.type === 'credit') conteo.set(cuenta.id, (conteo.get(cuenta.id) ?? 0) + 1);
     }
@@ -164,27 +181,27 @@ export abstract class DashboardKpis extends DashboardVisuals {
       : null;
   }
   kpiValue(formula: KpiFormula): number | null {
-    const movs = this.movements();
+    const movs = this.fuente.movements();
     const economicos = movs.filter(esEconomico);
-    if (formula === 'savingsRate') return this.resumen().tasaDeAhorro;
+    if (formula === 'savingsRate') return this.fuente.resumen().tasaDeAhorro;
     if (formula === 'expenseShare') {
-      const ingreso = this.income();
-      return ingreso > 0 ? (this.expense() / ingreso) * 100 : 0;
+      const ingreso = this.fuente.income();
+      return ingreso > 0 ? (this.fuente.expense() / ingreso) * 100 : 0;
     }
     if (formula === 'dailyExpense' || formula === 'dailyIncome') {
-      const total = formula === 'dailyExpense' ? this.expense() : this.income();
+      const total = formula === 'dailyExpense' ? this.fuente.expense() : this.fuente.income();
       return total / this.diasDelPeriodo();
     }
     if (formula === 'liquidityMonths' || formula === 'daysToDeplete') {
-      const gastoDiario = this.expense() / this.diasDelPeriodo();
+      const gastoDiario = this.fuente.expense() / this.diasDelPeriodo();
       if (gastoDiario <= 0) return 0;
       return formula === 'liquidityMonths'
         ? this.disponibleLiquido() / (gastoDiario * 30)
         : this.disponibleLiquido() / gastoDiario;
     }
-    if (formula === 'expenseConcentration') return this.categoryDistribution()[0]?.percent ?? 0;
+    if (formula === 'expenseConcentration') return this.fuente.categoryDistribution()[0]?.percent ?? 0;
     if (formula === 'debtToIncome') {
-      const ingreso = this.income();
+      const ingreso = this.fuente.income();
       return ingreso > 0 ? (this.deudaTarjetas() / ingreso) * 100 : 0;
     }
     if (formula === 'avgPaymentDelay') {
@@ -193,7 +210,7 @@ export abstract class DashboardKpis extends DashboardVisuals {
       return personas.reduce((s, p) => s + (p.averagePaymentDays ?? 0), 0) / personas.length;
     }
     if (formula === 'fixedExpenseShare' || formula === 'installmentExpenseShare') {
-      const totalGasto = this.expense();
+      const totalGasto = this.fuente.expense();
       if (totalGasto <= 0) return 0;
       const parcial =
         formula === 'fixedExpenseShare'
@@ -206,32 +223,32 @@ export abstract class DashboardKpis extends DashboardVisuals {
       return cupo > 0 ? (this.deudaTarjetas() / cupo) * 100 : 0;
     }
     if (formula === 'mostUsedCard') return this.tarjetaMasUsada()?.count ?? 0;
-    return this.measureValue(movs, formula);
+    return this.graficas.measureValue(movs, formula);
   }
   kpiSeriesFor(formula: KpiFormula): number[] {
     if (FORMULAS_DE_FOTO.includes(formula)) return [];
-    const historia = this.historial();
-    const medir = (movs: readonly Movement[], medida: Measure) => this.measureValue(movs, medida);
+    const historia = this.fuente.historial();
+    const medir = (movs: readonly Movement[], medida: Measure) => this.graficas.measureValue(movs, medida);
     const valores = historia.map((punto) => valorDeKpiEnPunto(formula, punto, medir));
     return valores.every((valor) => valor === null) ? [] : valores.map((valor) => valor ?? 0);
   }
   private cumpleFiltro(m: Movement, filtro: KpiFilter): boolean {
-    return this.dimensionKey(m, filtro.dimension).label === filtro.value;
+    return this.graficas.dimensionKey(m, filtro.dimension).label === filtro.value;
   }
   kpiValueDe(kpi: KpiDefinition): number | null {
     const filtro = kpi.filter;
     if (!filtro) return this.kpiValue(kpi.formula);
     return valorDeKpiSobre(
       kpi.formula,
-      this.movements().filter((m) => this.cumpleFiltro(m, filtro)),
+      this.fuente.movements().filter((m) => this.cumpleFiltro(m, filtro)),
       this.diasDelPeriodo(),
-      (movs, medida) => this.measureValue(movs, medida),
+      (movs, medida) => this.graficas.measureValue(movs, medida),
     );
   }
   kpiSeriesDe(kpi: KpiDefinition): number[] {
     const filtro = kpi.filter;
     if (!filtro) return this.kpiSeriesFor(kpi.formula);
-    const historia = this.historial();
+    const historia = this.fuente.historial();
     if (historia.some((punto) => !punto.movs)) return [];
     return historia.map(
       (punto) =>
@@ -239,7 +256,7 @@ export abstract class DashboardKpis extends DashboardVisuals {
           kpi.formula,
           (punto.movs ?? []).filter((m) => this.cumpleFiltro(m, filtro)),
           diasDelRango(punto.rango),
-          (movs, medida) => this.measureValue(movs, medida),
+          (movs, medida) => this.graficas.measureValue(movs, medida),
         ) ?? 0,
     );
   }
@@ -265,7 +282,7 @@ export abstract class DashboardKpis extends DashboardVisuals {
     if (formula === 'liquidityMonths') return this.i18n.t('dashboard.unit.months', { value: valor.toFixed(1) });
     if (formula === 'daysToDeplete' || formula === 'avgPaymentDelay')
       return this.i18n.t('dashboard.unit.days', { value: valor.toFixed(0) });
-    return this.formatMeasure(valor, {
+    return this.graficas.formatMeasure(valor, {
       measure: formula === 'dailyExpense' ? 'expense' : formula === 'dailyIncome' ? 'income' : formula,
     });
   }
@@ -359,7 +376,7 @@ export abstract class DashboardKpis extends DashboardVisuals {
         subirEsBueno: this.kpiSubirEsBueno(kpi.formula),
         progress: filtro ? null : this.kpiProgressFor(kpi.formula),
         status: this.kpiStatusFor(CUSTOM_KPI_PREFIX + kpi.id, kpi.formula, valor),
-        caption: serie.length > 1 ? this.historiaEtiqueta() : '',
+        caption: serie.length > 1 ? this.fuente.historiaEtiqueta() : '',
         formula: kpi.formula,
         ranges: this.rangosDe(CUSTOM_KPI_PREFIX + kpi.id, kpi.formula),
       };

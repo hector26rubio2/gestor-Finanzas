@@ -42,6 +42,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
           [class]="detalleEnInspector() ? '[&_td[data-key=actions]]:w-12' : ''"
           [rows]="fachada.investmentRows()"
           [densa]="true"
+          [filtrosEnPopover]="filtrosEnPopover()"
           [filaActivaId]="fachada.inversionElegidaId()"
           (rowSelected)="abrirFila($event['id'])"
         >
@@ -121,6 +122,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
 })
 export class CarteraTablaComponent {
   readonly detalleEnInspector = input(false);
+  readonly filtrosEnPopover = input(false);
   protected readonly fachada = inject(PortfolioFachada);
   protected readonly columnas = computed(() =>
     this.fachada

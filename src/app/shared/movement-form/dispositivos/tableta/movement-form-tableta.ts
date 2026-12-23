@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -32,6 +33,7 @@ import { FORMULARIO_DE_MOVIMIENTO } from './formulario-de-movimiento.token';
     MovementFinancingFieldsComponent,
     MovementInstallmentFieldsComponent,
     MovementRecurrenceFieldsComponent,
+    NgTemplateOutlet,
     OverlayComponent,
     SegmentedComponent,
     UiSelectComponent,
@@ -44,4 +46,16 @@ export class MovementFormTabletaComponent {
   private readonly pantalla = inject(Pantalla);
   protected readonly orientacion = this.pantalla.orientacion;
   protected readonly horizontal = computed(() => this.orientacion() === 'horizontal');
+
+  protected get contraparteEnCamposPrincipales(): boolean {
+    return this.f.model['kind'] === 'income' && ['received', 'credit'].includes(this.f.model['operationType']);
+  }
+
+  protected get operacionCompacta(): boolean {
+    return (
+      this.contraparteEnCamposPrincipales ||
+      (this.f.model['kind'] === 'expense' &&
+        ['transfer', 'advance', 'borrowedCard'].includes(this.f.model['operationType']))
+    );
+  }
 }

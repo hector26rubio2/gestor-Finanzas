@@ -3,7 +3,7 @@ import { baseCurrency } from '@core/utils/money';
 import type { Account, Person, PersonKind } from '../modelo/view-model';
 import type { CondicionesDeTarjeta } from './store';
 import { AccountsCommands } from './accounts-commands';
-import { CategoriesCommands } from './categories-commands';
+import { type AparienciaDeCategoria, CategoriesCommands } from './categories-commands';
 import { PeopleCommands } from './people-commands';
 import { InvestmentsCommands } from './investments-commands';
 import { RecurrenceCommands } from './recurrence-commands';
@@ -68,8 +68,8 @@ export class CatalogCommands {
   crearCategoriaParaLimite(name: string, color: string, icon: string) {
     return this.categorias.crear(name, color, icon, 'expense');
   }
-  createCategoryInline(name: string, kind: 'income' | 'expense') {
-    return this.categorias.createCategoryInline(name, kind);
+  createCategoryInline(name: string, kind: 'income' | 'expense', apariencia?: AparienciaDeCategoria) {
+    return this.categorias.createCategoryInline(name, kind, apariencia);
   }
   desactivarCategoria(id: string) {
     return this.categorias.desactivarCategoria(id);

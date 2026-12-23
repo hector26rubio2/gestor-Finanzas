@@ -22,6 +22,7 @@ import {
   HlmDropdownMenuTrigger,
 } from '@spartan-ng/helm/dropdown-menu';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { firstValueFrom } from 'rxjs';
 import { type ApiSavedDashboard, type ApiDashboardMember, DashboardsApi, type TipoDeVista } from '@core/api';
@@ -69,6 +70,7 @@ type Panel = 'nuevo' | 'renombrar' | 'compartir' | null;
     HlmDropdownMenuSeparator,
     HlmDropdownMenuTrigger,
     HlmInput,
+    HlmTooltip,
     HlmPopoverImports,
     ConfirmDialogComponent,
     HojaComponent,
@@ -76,7 +78,7 @@ type Panel = 'nuevo' | 'renombrar' | 'compartir' | null;
     NgTemplateOutlet,
     UiSelectComponent,
   ],
-  host: { class: 'grid gap-2' },
+  host: { class: 'grid gap-2', '[class.gap-0!]': 'accionesCompactas()' },
   templateUrl: './vistas-guardadas.html',
 })
 export class VistasGuardadasComponent {
@@ -96,6 +98,7 @@ export class VistasGuardadasComponent {
   readonly plantillas = input<readonly PlantillaDeVista[]>([]);
   readonly movil = input(false);
   readonly formulariosFlotantes = input(false);
+  readonly accionesCompactas = input(false);
   readonly cargar = output<VistaCargada>();
   readonly estadoGuardado = output<string>();
 

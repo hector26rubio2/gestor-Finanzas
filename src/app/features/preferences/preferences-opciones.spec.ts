@@ -1,21 +1,23 @@
+import type { Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceApiClient } from '@core/api';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
-import { AppStore, CatalogCommands } from '@core/state';
+import { AppStore, CAPABILITIES, CatalogCommands } from '@core/state';
 import { PreferencesFachada } from './preferences.fachada';
 
 type Pedido = { language: string; theme: string; font: string; density: string; customThemeJson?: string | null };
 
-function montar(actualizar = vi.fn((pedido: Pedido) => of(pedido))) {
+function montar(actualizar = vi.fn((pedido: Pedido) => of(pedido)), extras: Provider[] = []) {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       { provide: RUNTIME_CONFIG, useValue: { apiBaseUrl: 'http://api.test' } },
       { provide: FinanceApiClient, useValue: { updatePreferences: actualizar } },
+      ...extras,
     ],
   });
   const componente = TestBed.runInInjectionContext(() => new PreferencesFachada());
@@ -125,39 +127,92 @@ describe('Preferencias: desactivar una categoría', () => {
       ...cambios,
     }) as never;
 
+  const movements = vi.fn();
+  const fila = (id: string) => ({
+    id,
+    date: '2026-10-01',
+    kind: 2,
+    effect: 2,
+    flow: 2,
+    status: 2,
+    description: id,
+    amount: { base: '10', original: { amount: '10', currency: 'COP' }, rate: '1' },
+    links: { account: 'a', category: 'c1' },
+    linkNames: {},
+  });
+  const pagina = (ids: string[], hasNext = false) => ({
+    items: ids.map(fila),
+    total: null,
+    hasNext,
+    nextCursor: hasNext ? 'siguiente' : null,
+  });
+
+  async function asentar() {
+    TestBed.tick();
+    await new Promise((resolve) => setTimeout(resolve));
+    TestBed.tick();
+  }
+
   function montarConCategoria() {
-    const montado = montar();
+    movements.mockReset().mockReturnValue(of(pagina([])));
+    const montado = montar(undefined, [
+      { provide: FinanceApiClient, useValue: { movements } },
+      { provide: CAPABILITIES, useValue: { allows: () => true } },
+    ]);
     const desactivar = vi.spyOn(TestBed.inject(CatalogCommands), 'desactivarCategoria').mockResolvedValue(undefined);
     montado.store.categories.set([categoria()]);
+    montado.store.remoteState.set('ready');
+    montado.store.organization.set({ id: 'org-1' } as never);
     return { ...montado, desactivar };
   }
 
-  it('el aviso cuenta los movimientos cargados que la usan', () => {
+  it('el aviso cuenta todas las páginas del servidor y no lo que hay en pantalla', async () => {
     const { componente, store } = montarConCategoria();
-    const movimiento = (id: string, categoriaDelMovimiento: string) => ({
-      id,
-      date: '2026-10-01',
-      description: id,
-      accountId: 'a',
-      category: categoriaDelMovimiento,
-      kind: 'expense' as const,
-      amount: -10,
-      status: 'confirmed' as const,
-    });
-    store.data.update((datos) => ({
-      ...datos,
-      movements: [movimiento('1', 'Mercado'), movimiento('2', 'Mercado'), movimiento('3', 'Ocio')],
-    }));
-    componente.porDesactivar.set(categoria());
+    movements.mockReturnValueOnce(of(pagina(['1', '2'], true))).mockReturnValueOnce(of(pagina(['3'])));
+    store.data.update((datos) => ({ ...datos, movements: [] }));
 
-    expect(componente.usosDe(categoria())).toBe(2);
-    expect(componente.textoDeDesactivar()).toContain('2');
+    componente.porDesactivar.set(categoria());
+    await asentar();
+
+    expect(componente.textoDeDesactivar()).toContain('3 movimientos la usan');
+    expect(movements.mock.calls[0][0]).toMatchObject({ filter: { categories: ['c1'] } });
   });
 
-  it('sin movimientos el aviso no menciona usos', () => {
+  it('sin movimientos el aviso no menciona usos', async () => {
     const { componente } = montarConCategoria();
     componente.porDesactivar.set(categoria());
+    await asentar();
 
+    expect(componente.textoDeDesactivar()).not.toMatch(/\d/);
+  });
+
+  it.each([
+    ['falla', () => throwError(() => new Error('caída'))],
+    ['queda incompleta', () => of(pagina([], true))],
+  ])('si la lectura %s no da ninguna cifra', async (_caso, respuesta) => {
+    const { componente } = montarConCategoria();
+    movements.mockImplementation(respuesta);
+
+    componente.porDesactivar.set(categoria());
+    await asentar();
+
+    expect(componente.textoDeDesactivar()).toContain('No se pudo contar');
+    expect(componente.textoDeDesactivar()).not.toMatch(/\d/);
+  });
+
+  it('cambiar de categoría u organización no arrastra la cifra anterior', async () => {
+    const { componente, store } = montarConCategoria();
+    movements.mockReturnValueOnce(of(pagina(['1', '2']))).mockReturnValue(new Subject());
+    componente.porDesactivar.set(categoria());
+    await asentar();
+    expect(componente.textoDeDesactivar()).toContain('2');
+
+    componente.porDesactivar.set(categoria({ id: 'c2', name: 'Ocio' }));
+    expect(componente.textoDeDesactivar()).toContain('Comprobando');
+    expect(componente.textoDeDesactivar()).not.toMatch(/\d/);
+
+    componente.porDesactivar.set(categoria());
+    store.organization.set({ id: 'org-2' } as never);
     expect(componente.textoDeDesactivar()).not.toMatch(/\d/);
   });
 

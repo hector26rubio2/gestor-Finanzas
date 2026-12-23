@@ -79,21 +79,38 @@
   <ng-container [ngTemplateOutlet]="formulario" />
 </fin-hoja>
 } @else {
-<div class="flex flex-wrap items-center gap-2" role="group" [attr.aria-label]="etiqueta()">
+<div
+  class="flex min-w-0 items-center gap-2"
+  [class.flex-wrap]="!accionesCompactas()"
+  role="group"
+  [attr.aria-label]="etiqueta()"
+>
   <fin-select
-    class="w-64 max-[700px]:w-full"
+    [class]="accionesCompactas() ? 'min-w-0 flex-1 [&_button]:min-h-11' : 'w-64 max-[700px]:w-full'"
     [options]="opciones()"
     [ngModel]="seleccion()"
     (ngModelChange)="elegir($event)"
     [ariaLabel]="etiqueta()"
   />
   @if (activa() && !esPropia()) {
-  <span class="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
+  <span
+    class="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground"
+    [class.sr-only]="accionesCompactas()"
+  >
     {{ i18n.t('savedViews.readOnly', { name: activa()?.owner?.name ?? '' }) }}
   </span>
   } @if (sinGuardar()) {
-  <button hlmBtn size="sm" type="button" (click)="guardarCambios()">
-    <fin-icon name="check" /> {{ i18n.t('savedViews.saveChanges') }}
+  <button
+    hlmBtn
+    [size]="accionesCompactas() ? 'icon' : 'sm'"
+    type="button"
+    (click)="guardarCambios()"
+    [class]="accionesCompactas() ? 'size-11 shrink-0' : ''"
+    [attr.aria-label]="accionesCompactas() ? i18n.t('savedViews.saveChanges') : null"
+    [hlmTooltip]="accionesCompactas() ? i18n.t('savedViews.saveChanges') : null"
+  >
+    <fin-icon name="check" aria-hidden="true" />
+    @if (!accionesCompactas()) { {{ i18n.t('savedViews.saveChanges') }} }
   </button>
   } @if (puedeCrear()) { @if (formulariosFlotantes()) {
   <ng-container
@@ -125,7 +142,9 @@
     hlmBtn
     type="button"
     variant="ghost"
-    size="icon-sm"
+    [size]="accionesCompactas() ? 'icon' : 'icon-sm'"
+    [class]="accionesCompactas() ? 'size-11 shrink-0' : ''"
+    [hlmTooltip]="accionesCompactas() ? i18n.t('planning.ultra.planActions') : null"
     [attr.aria-label]="i18n.t('planning.ultra.planActions')"
     [hlmDropdownMenuTrigger]="menuDeAcciones"
   >
@@ -154,8 +173,19 @@
     [state]="panel() === accion ? 'open' : 'closed'"
     (stateChanged)="alCambiarFlotante(accion, $event)"
   >
-    <button hlmBtn hlmPopoverTrigger [variant]="variante" size="sm" type="button">
-      @if (icono) { <fin-icon name="plus" /> } {{ etiqueta }}
+    <button
+      hlmBtn
+      hlmPopoverTrigger
+      [variant]="variante"
+      [size]="accionesCompactas() ? 'icon' : 'sm'"
+      type="button"
+      [class]="accionesCompactas() ? 'size-11 shrink-0' : ''"
+      [attr.aria-label]="accionesCompactas() ? etiqueta : null"
+      [hlmTooltip]="accionesCompactas() ? etiqueta : null"
+    >
+      @if (accionesCompactas()) {
+      <fin-icon [name]="icono ? 'plus' : 'edit'" aria-hidden="true" />
+      } @else { @if (icono) { <fin-icon name="plus" /> } {{ etiqueta }} }
     </button>
     <div
       *hlmPopoverPortal

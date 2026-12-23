@@ -51,7 +51,11 @@ import { PreferencesFachada } from './preferences.fachada';
       (dismissed)="fachada.porDesactivar.set(null)"
     />
   `,
-  host: { class: TAB_PAGE_HOST_CLASS },
+  host: {
+    class: TAB_PAGE_HOST_CLASS,
+    '[attr.data-page]': "pantalla.dispositivo() === 'tableta' ? 'preferencias' : null",
+    '[attr.data-columnas-fijas]': "pantalla.dispositivo() === 'tableta' ? '' : null",
+  },
 })
 export class PreferencesTabComponent implements OnInit {
   protected readonly pantalla = inject(Pantalla);

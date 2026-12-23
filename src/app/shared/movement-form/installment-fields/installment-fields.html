@@ -21,6 +21,7 @@
   class="col-span-full grid min-w-0 items-start gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,10.5rem),1fr))]"
   data-slot="financiacion-de-tarjeta"
 >
+  @if (!esCompraAUnaCuota()) {
   <fin-field data-tour="form-cuotas" campo="installmentTotal" [label]="i18n.t('form.movement.field.installmentTotal')">
     <input
       hlmInput
@@ -29,10 +30,11 @@
       min="1"
       max="120"
       step="1"
-      [(ngModel)]="model['installmentTotal']"
+      [ngModel]="model['installmentTotal']"
+      (ngModelChange)="onTotalChange($event)"
     />
   </fin-field>
-  @if (currentEditable()) {
+  } @if (currentEditable() && !esCompraAUnaCuota()) {
   <fin-field data-tour="form-cuota-actual" [label]="i18n.t('form.movement.field.installmentCurrent')">
     <input
       hlmInput
@@ -43,16 +45,17 @@
       [(ngModel)]="model['installmentCurrent']"
     />
   </fin-field>
-  } @if (conCuotas()) {
+  } @if (muestraTasa()) {
   <fin-field
     data-tour="form-tasa-cuotas"
     campo="installmentRate"
-    [label]="i18n.t('form.movement.field.installmentRate')"
+    [label]="i18n.t('form.movement.field.installmentRateShort')"
   >
     <input
       hlmInput
       type="number"
       name="installmentRate"
+      [attr.aria-label]="i18n.t('form.movement.field.installmentRate')"
       min="0"
       max="100"
       step="0.01"

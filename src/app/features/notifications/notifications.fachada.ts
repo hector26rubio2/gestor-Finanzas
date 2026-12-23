@@ -98,6 +98,14 @@ export class NotificationsFachada implements OnInit, OnDestroy {
   seleccionar(id: string): void {
     this.seleccionId.set(id);
   }
+  elegirRelacionado(id: string): void {
+    if (!this.filtradas().some((aviso) => aviso.id === id)) {
+      if (!this.porEstado().some((aviso) => aviso.id === id)) this.cambiarFiltro('all');
+      if (!this.filtradas().some((aviso) => aviso.id === id)) this.elegirCategoria('all');
+    }
+    this.seleccionar(id);
+  }
+
   elegirEnLista(id: string): void {
     this.seleccionar(id);
     if (!this.horizontal()) this.panelAbierto.set(true);

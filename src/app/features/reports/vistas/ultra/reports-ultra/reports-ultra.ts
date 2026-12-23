@@ -1,4 +1,15 @@
-import { Component, ElementRef, computed, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UiSelectComponent } from '@ui/select';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -89,7 +100,7 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
 
         <div
           class="ms-auto flex min-w-0 flex-wrap items-center gap-2"
-          [class]="compacto() ? 'max-[1599px]:basis-full' : ''"
+          [class]="tableta() ? 'basis-full' : compacto() ? 'max-[1599px]:basis-full' : ''"
           data-tour="reportes-periodo"
         >
           <span class="text-xs font-medium text-muted-foreground">{{ i18n.t('reports.overview.periodLabel') }}</span>
@@ -193,7 +204,8 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
               </button>
               <div
                 #pista
-                class="flex min-w-0 flex-1 snap-x items-center gap-1 overflow-x-auto whitespace-nowrap [scrollbar-width:thin]"
+                class="flex min-w-0 flex-1 snap-x items-center gap-1 overflow-x-auto whitespace-nowrap"
+                [class]="tableta() ? 'no-scrollbar overscroll-x-contain' : '[scrollbar-width:thin]'"
               >
                 @for (opcion of paneles(); track opcion.value) {
                   <button
@@ -223,25 +235,38 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
                 <fin-icon name="next" />
               </button>
             </div>
-            <fin-indicadores-de-reportes class="flex-none" [columnas]="4" [compacto]="true" />
+            <fin-indicadores-de-reportes
+              class="flex-none"
+              [columnas]="apilarEnTableta() ? 2 : 4"
+              [sinTruncar]="tableta()"
+              [compacto]="true"
+            />
             <div
-              class="grid min-h-0 min-w-0 flex-1 gap-3 overflow-hidden"
+              #lienzoResumen
+              class="grid min-h-0 min-w-0 flex-1 gap-3"
               [class]="
-                !hayColumnaGrafica()
-                  ? 'grid-cols-1'
-                  : panel() === 'posicion'
-                    ? compacto()
-                      ? 'grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'
-                      : 'grid-cols-[minmax(0,1fr)_minmax(0,3fr)]'
-                    : compacto()
-                      ? 'grid-cols-[minmax(0,5fr)_minmax(0,6fr)]'
-                      : 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
+                apilarEnTableta()
+                  ? 'grid-cols-1 content-start auto-rows-max overflow-y-auto overscroll-contain'
+                  : !hayColumnaGrafica()
+                    ? 'grid-cols-1 overflow-hidden'
+                    : panel() === 'posicion'
+                      ? compacto()
+                        ? 'grid-cols-[minmax(0,1fr)_minmax(0,2fr)] overflow-hidden'
+                        : 'grid-cols-[minmax(0,1fr)_minmax(0,3fr)] overflow-hidden'
+                      : compacto()
+                        ? 'grid-cols-[minmax(0,5fr)_minmax(0,6fr)] overflow-hidden'
+                        : 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden'
               "
               data-slot="rejilla-de-reportes"
             >
               @if (hayColumnaGrafica()) {
                 <div
-                  class="grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto overscroll-contain pe-1"
+                  class="grid min-h-0 min-w-0 content-start gap-2 pe-1"
+                  [class]="
+                    apilarEnTableta()
+                      ? 'overflow-visible [&_[data-slot=tabla-equivalente]]:max-h-none! [&_[data-slot=tabla-equivalente]]:overflow-visible!'
+                      : 'overflow-y-auto overscroll-contain'
+                  "
                   data-slot="reportes-graficas"
                 >
                   @if (graficaActiva(); as grafica) {
@@ -280,11 +305,13 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
               }
               <aside
                 class="flex min-h-0 min-w-0 flex-col rounded-xl border border-border bg-card"
+                #panelContexto
                 data-slot="panel-lateral-reportes"
               >
                 @if (panel() !== 'comparacion' && comparacionFija(); as fija) {
                   <section
-                    class="relative max-h-[40%] flex-none overflow-y-auto overscroll-contain border-b border-border p-2"
+                    class="relative flex-none border-b border-border p-2"
+                    [class]="apilarEnTableta() ? '' : 'max-h-[40%] overflow-y-auto overscroll-contain'"
                     data-slot="comparacion-fijada"
                   >
                     <button
@@ -312,7 +339,11 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
                   <section
                     hlmCard
                     class="mx-2 mt-2 flex-none shrink-0 gap-2 border-primary/20 bg-muted/35 p-3"
-                    [class]="compacto() ? 'min-h-0 max-h-[56%] overflow-y-auto overscroll-contain' : 'min-h-fit'"
+                    [class]="
+                      compacto() && !apilarEnTableta()
+                        ? 'min-h-0 max-h-[56%] overflow-y-auto overscroll-contain'
+                        : 'min-h-fit'
+                    "
                     data-slot="comparar-controles"
                   >
                     <header class="flex flex-wrap items-center justify-between gap-2">
@@ -479,7 +510,8 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
                 }
                 <div
                   #contexto
-                  class="grid min-h-0 min-w-0 flex-1 content-start gap-2 overflow-y-auto overscroll-contain p-2"
+                  class="grid min-h-0 min-w-0 flex-1 content-start gap-2 p-2"
+                  [class]="apilarEnTableta() ? 'overflow-visible' : 'overflow-y-auto overscroll-contain'"
                   data-slot="reportes-contexto"
                 >
                   @if (f.can(f.P.movimientos.ver) && detalle(); as seleccion) {
@@ -547,7 +579,7 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
       } @else if (f.seccion() === 'builder' && f.puedeCrearInforme()) {
         <fin-creador-de-informe data-slot="seccion-crear-informe" class="block min-h-0 min-w-0 flex-1 overflow-auto" />
       } @else {
-        <fin-seccion-explorador class="min-h-0 flex-1 overflow-hidden" />
+        <fin-seccion-explorador class="min-h-0 flex-1 overflow-hidden" [estructuraDeEscritorio]="tableta()" />
       }
     </div>
   `,
@@ -558,8 +590,10 @@ import { SeccionExploradorComponent } from '../../../componentes/seccion-explora
 })
 export class ReportsUltraComponent {
   readonly compacto = input(false);
+  readonly tableta = input(false);
   protected readonly f = inject(ReportsFachada);
   protected readonly i18n = inject(I18nService);
+  protected readonly apilarEnTableta = computed(() => this.tableta() && !this.f.horizontal());
   protected readonly detalle = linkedSignal<ReturnType<ReportsFachada['rangoDelReporte']>, SeleccionDeResumen | null>({
     source: this.f.rangoDelReporte,
     computation: () => null,
@@ -693,6 +727,9 @@ export class ReportsUltraComponent {
   }
 
   private readonly pista = viewChild<ElementRef<HTMLElement>>('pista');
+  private readonly injector = inject(Injector);
+  private readonly lienzoResumen = viewChild<ElementRef<HTMLElement>>('lienzoResumen');
+  private readonly panelContexto = viewChild<ElementRef<HTMLElement>>('panelContexto');
   protected readonly indiceDePanel = computed(() => this.paneles().findIndex(({ value }) => value === this.panel()));
   protected avanzarPanel(delta: number): void {
     const siguiente = this.paneles()[this.indiceDePanel() + delta];
@@ -707,17 +744,41 @@ export class ReportsUltraComponent {
     if (!this.paneles().some((opcion) => opcion.value === valor)) return;
     if (valor !== this.panel()) this.detalle.set(null);
     this.panel.set(valor as ReturnType<typeof this.panel>);
-    this.pista()
-      ?.nativeElement.querySelector<HTMLElement>(`[data-report-panel="${valor}"]`)
-      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-    const contexto = this.contexto()?.nativeElement;
-    if (contexto) contexto.scrollTop = 0;
+    const pista = this.pista()?.nativeElement;
+    const boton = pista?.querySelector<HTMLElement>('[data-report-panel="' + valor + '"]');
+    if (pista && boton && this.tableta()) {
+      const visible = pista.getBoundingClientRect();
+      const destino = boton.getBoundingClientRect();
+      if (destino.left < visible.left) pista.scrollLeft -= visible.left - destino.left;
+      else if (destino.right > visible.right) pista.scrollLeft += destino.right - visible.right;
+    } else {
+      boton?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    }
+    this.revelarContexto(valor !== 'resumen');
   }
   protected abrirDetalle(seleccion: SeleccionDeResumen): void {
     if (!this.f.can(this.f.P.movimientos.ver)) return;
     this.detalle.set(seleccion);
-    const contexto = this.contexto()?.nativeElement;
-    if (contexto) contexto.scrollTop = 0;
+    this.revelarContexto(true);
+  }
+
+  private revelarContexto(mostrar: boolean): void {
+    if (!this.apilarEnTableta()) {
+      const contexto = this.contexto()?.nativeElement;
+      if (contexto) contexto.scrollTop = 0;
+      return;
+    }
+    afterNextRender(
+      () => {
+        const lienzo = this.lienzoResumen()?.nativeElement;
+        const panel = this.panelContexto()?.nativeElement;
+        if (!lienzo || !panel) return;
+        lienzo.scrollTop = mostrar
+          ? lienzo.scrollTop + panel.getBoundingClientRect().top - lienzo.getBoundingClientRect().top
+          : 0;
+      },
+      { injector: this.injector },
+    );
   }
 
   protected cerrarDetalle(): void {

@@ -100,17 +100,29 @@ test('Movimientos conserva tabla, filtros, semanas y carruseles en Escritorio y 
     }
     const compromisos = vista.locator('[data-slot=movimientos-compromisos]');
     await expect(compromisos.getByText('Compromiso ficticio de Escritorio 6').first()).toBeAttached();
-    const avance = compromisos.locator('[data-slot=compromisos-siguiente]');
+    const carruselCompromisos = compromisos.locator('[data-slot=compromisos-carrusel]');
+    const pistaCompromisos = carruselCompromisos.locator('[data-slot=carrusel-pista]');
+    const avance = carruselCompromisos.locator('[data-slot=carrusel-punto]').nth(1);
+    await expect(
+      compromisos.locator('[data-slot=compromisos-siguiente], [data-slot=compromisos-anterior]'),
+    ).toHaveCount(0);
     await expect(avance).toBeEnabled();
+    const controlesCompromisos = carruselCompromisos.locator('[data-slot=carrusel-controles]');
+    expect(
+      Math.abs(
+        (await controlesCompromisos.boundingBox())!.y -
+          (await pistaCompromisos.boundingBox())!.y -
+          (await pistaCompromisos.boundingBox())!.height,
+      ),
+    ).toBeLessThanOrEqual(1);
     await avance.click();
-    await expect
-      .poll(() => compromisos.locator('[data-slot=compromisos-fila]').evaluate((el) => el.scrollLeft))
-      .toBeGreaterThan(10);
+    await expect(avance).toHaveAttribute('aria-current', 'true');
+    await expect.poll(() => pistaCompromisos.evaluate((el) => el.scrollLeft)).toBeGreaterThan(10);
     const indicadores = vista.locator('[data-slot=indicadores-escritorio]');
     await vista.getByRole('button', { name: 'Ver todos los indicadores' }).click();
     await expect(indicadores.locator('fin-indicador')).toHaveCount(7);
     if (width === 1280) {
-      await indicadores.locator('[data-slot=carrusel-siguiente]').click();
+      await indicadores.locator('[data-slot=carrusel-punto]').nth(1).click();
       await expect
         .poll(() => indicadores.locator('[data-slot=carrusel-pista]').evaluate((el) => el.scrollLeft))
         .toBeGreaterThan(10);

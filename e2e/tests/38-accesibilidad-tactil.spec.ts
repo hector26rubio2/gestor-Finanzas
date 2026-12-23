@@ -49,9 +49,10 @@ test.describe('Tablero en modo personalizar · tableta', () => {
 
   test('ACC-04 el asa de arrastre no queda recortada por la tarjeta', async ({ page }) => {
     await ir(page, 'dashboard?vista=tablero');
-    await page.locator('[data-tour=dashboard-personalizar]').first().click();
-    await page.locator('[data-slot=velo-del-panel]').click({ position: { x: 12, y: 100 } });
-    const asa = page.locator('[cdkdraghandle]').first();
+    const explorar = page.locator('fin-inicio-tableta-explorar');
+    await explorar.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }).tap();
+    await expect(explorar.locator('[data-tour=dashboard-panel]')).toBeVisible();
+    const asa = explorar.locator('[data-slot=tablero-grid] [cdkdraghandle]').first();
     await asa.evaluate((nodo) => nodo.scrollIntoView({ block: 'center' }));
     await expect
       .poll(() =>

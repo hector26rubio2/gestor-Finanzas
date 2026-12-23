@@ -13,7 +13,7 @@ let contadorDeCampos = 0;
     <div hlmField class="min-w-0 gap-2" [class.col-span-full]="full()" [attr.data-invalid]="mensaje() ? true : null">
       <label class="flex flex-col gap-2">
         <span hlmFieldLabel class="text-xs font-medium text-muted-foreground">{{ label() }}</span>
-        <ng-content />
+        <span data-slot="contorno-editable"><ng-content /></span>
       </label>
       @if (mensaje()) {
         <p class="text-xs text-destructive" role="alert" [id]="idDelError">{{ mensaje() }}</p>

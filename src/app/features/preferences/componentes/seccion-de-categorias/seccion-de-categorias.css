@@ -1,3 +1,16 @@
+:host([data-ajuste-tableta]),
+.panel-categoria-tableta:not([hidden]) {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+}
+
+:host([data-ajuste-tableta]) {
+  gap: 0.5rem;
+}
+
 @media (min-height: 720px) {
   :host([data-ajuste-ultra]) {
     display: block;

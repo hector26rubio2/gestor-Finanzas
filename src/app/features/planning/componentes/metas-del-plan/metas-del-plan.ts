@@ -1,4 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -14,6 +16,9 @@ import { PlanningFachada } from '../../planning.fachada';
   selector: 'fin-metas-del-plan',
   imports: [
     BarraDeAvanceComponent,
+    CarruselPaginasComponent,
+    PaginaDirective,
+    NgTemplateOutlet,
     IconComponent,
     FormsModule,
     HlmButton,
@@ -30,6 +35,8 @@ export class MetasDelPlanComponent {
   protected readonly i18n = this.f.i18n;
   readonly variante = input<'tarjetas' | 'movil'>('tarjetas');
   readonly ultra = input(false);
+  readonly carruselTableta = input(false);
+  readonly tableta = input(false);
   protected readonly hoja = signal(false);
   protected readonly form = signal<MetaDeReparto>({ id: '', nombre: '', destino: 'compra', objetivo: 0, aporte: 0 });
   protected readonly metasBase = computed(() =>
@@ -46,6 +53,12 @@ export class MetasDelPlanComponent {
       ),
   );
   protected readonly metasPropias = computed(() => this.f.metasReparto().filter((m) => m.nombre));
+  protected readonly paginasDeMetas = computed(() => {
+    const metas = this.metasPropias();
+    return Array.from({ length: Math.ceil(metas.length / 2) }, (_, pagina) =>
+      metas.slice(pagina * 2, (pagina + 1) * 2),
+    );
+  });
   protected readonly tipos = computed(() =>
     (['compra', 'vacaciones', 'inversion'] as const).map((tipo) => ({
       value: tipo,

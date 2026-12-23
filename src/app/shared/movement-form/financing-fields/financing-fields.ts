@@ -19,6 +19,7 @@ export class MovementFinancingFieldsComponent {
   @Input({ required: true }) model!: Record<string, any>;
   readonly showProduct = input(false);
   readonly showCardMode = input(false);
+  readonly tasasEnFila = input(false);
   readonly soloLectura = input(false);
   readonly cuotaActual = input<number | null>(null);
 

@@ -7,6 +7,7 @@ import { AppStore, CAPABILITIES } from '@core/state';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ChartComponent, ChartThemeService, type ChartOption } from '@ui/chart';
 import { UiSelectComponent } from '@ui/select';
+import { Pantalla } from '@ui/pantalla';
 import { ExploradorFachada } from '../../explorador.fachada';
 import { CalendarioDePagosComponent } from './calendario-de-pagos';
 import { historialDeCartera } from '../../dominio/historial-de-cartera';
@@ -171,6 +172,7 @@ export class HistorialDeCarteraComponent {
   private readonly store = inject(AppStore);
   protected readonly i18n = inject(I18nService);
   private readonly tema = inject(ChartThemeService);
+  private readonly pantalla = inject(Pantalla);
   private readonly ref = inject(DestroyRef);
   private readonly permisos = inject(CAPABILITIES);
   protected readonly permitido = computed(() => this.permisos.allows(P.personas.obligaciones.listar));
@@ -224,11 +226,23 @@ export class HistorialDeCarteraComponent {
     if (!cortes?.length) return null;
     const palette = this.tema.palette();
     const metrica = this.metrica();
+    const enTableta = this.pantalla.dispositivo() === 'tableta';
     return {
       color: [...palette.categorical],
-      grid: { top: 38, bottom: 26, containLabel: true, left: 14, right: 12 },
-      legend: { type: 'scroll', textStyle: { color: palette.text } },
-      xAxis: { type: 'category', data: cortes.map((c) => c.fecha), axisLabel: { color: palette.muted } },
+      grid: { top: enTableta ? 48 : 38, bottom: 26, containLabel: true, left: 14, right: 12 },
+      legend: {
+        type: 'scroll',
+        textStyle: { color: palette.text },
+        ...(enTableta ? { top: 4, left: 12, right: 12, tooltip: { show: true } } : {}),
+      },
+      xAxis: {
+        type: 'category',
+        data: cortes.map((c) => c.fecha),
+        axisLabel: {
+          color: palette.muted,
+          ...(enTableta ? { hideOverlap: true, showMinLabel: true, showMaxLabel: true } : {}),
+        },
+      },
       yAxis: { type: 'value', axisLabel: { color: palette.muted }, splitLine: { lineStyle: { color: palette.line } } },
       tooltip: { trigger: 'axis', valueFormatter: (valor: unknown) => this.dinero(Number(valor)) },
       series: filas.map((fila) => ({

@@ -35,7 +35,11 @@ import { AccountsUltraComponent } from './vistas/ultra/accounts-ultra/accounts-u
       }
     }
   `,
-  host: { class: `${TAB_PAGE_HOST_CLASS} overflow-y-auto max-[599.98px]:overflow-x-hidden` },
+  host: {
+    class: `${TAB_PAGE_HOST_CLASS} max-[599.98px]:overflow-x-hidden`,
+    '[class.overflow-hidden]': "pantalla.dispositivo() === 'tableta'",
+    '[class.overflow-y-auto]': "pantalla.dispositivo() !== 'tableta'",
+  },
 })
 export class AccountsTabComponent {
   protected readonly pantalla = inject(Pantalla);

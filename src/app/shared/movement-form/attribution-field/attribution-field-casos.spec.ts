@@ -12,10 +12,11 @@ import { MovementAttributionFieldComponent } from './attribution-field';
 
 @Component({
   imports: [FormsModule, MovementAttributionFieldComponent],
-  template: `<form><fin-movement-attribution-field [model]="model" /></form>`,
+  template: `<form><fin-movement-attribution-field [model]="model" [divisible]="divisible" /></form>`,
 })
 class Anfitrion {
   model: Record<string, any> = { person: '' };
+  divisible = false;
 }
 
 const nueva = { id: 'persona-nueva', displayName: 'Laura Gil', email: null };
@@ -47,6 +48,23 @@ describe('campo de responsabilidad: casos de la persona nueva', () => {
     expect(fixture.nativeElement.querySelector('button[aria-label="Nueva persona"]')).not.toBeNull();
   });
 
+  it('ofrece el reparto solo cuando corresponde y conserva el modelo de cada modo', () => {
+    const { component, campo } = montar([P.personas.compras.crear]);
+    expect(campo.opcionesDeResponsabilidad.map((x) => x.value)).not.toContain('reparto');
+    campo.elegirResponsabilidad('reparto');
+    expect(component.model['partes']).toBeUndefined();
+    component.divisible = true;
+    campo.divisible = true;
+    expect(campo.opcionesDeResponsabilidad.map((x) => x.value)).toContain('reparto');
+    campo.elegirResponsabilidad('reparto');
+    expect(campo.responsabilidadActual).toBe('reparto');
+    expect(component.model['partes']).toEqual([{ personaId: '', porcentaje: 50 }]);
+    expect(campo.invalido()).toBe(true);
+    campo.elegirResponsabilidad('');
+    expect(campo.responsabilidadActual).toBe('');
+    expect(component.model['person']).toBe('');
+    expect(component.model['partes']).toBeUndefined();
+  });
   it('sin elegir relación se guarda con la relación por defecto', async () => {
     const transport = new TransportFalso().responder('POST /api/v1/people', { body: nueva });
     const { campo, component } = montar([P.personas.crear], transport);

@@ -17,6 +17,7 @@ import { AppStore, CAPABILITIES, Account, clasificar } from '@core/state';
 import { agruparPorDia } from '@ui/fila-movimiento';
 import { I18nService } from '@core/i18n';
 import { MovementsBookService, presentarFilaDeMovimiento } from '@shared/movements';
+import { crearLecturaDeMovimientos } from '@shared/movements/lectura-de-movimientos';
 import { compactMoney, marcasDeValores } from '@shared/utils';
 import { ChartThemeService, barrasAgrupadas, barrasHorizontales } from '@ui/chart';
 import { Pantalla } from '@ui/pantalla';
@@ -246,6 +247,13 @@ export class AccountsFachada implements OnDestroy {
     const id = this.store.accountFilter();
     return id === 'all' ? null : (this.store.account(id) ?? null);
   });
+  readonly lecturaDeLaCuenta = crearLecturaDeMovimientos(
+    computed(() => {
+      const cuenta = this.cuentaSeleccionada();
+      if (!cuenta) return null;
+      return { filter: cuenta.type === 'credit' ? { cards: [cuenta.id] } : { accounts: [cuenta.id] } };
+    }),
+  );
   readonly puedePagar = computed(() => this.capabilities.allows(P.movimientos.pagos.crear));
   deudaDe(cuenta: Account): number {
     return this.debtOf(cuenta);
@@ -322,7 +330,6 @@ export class AccountsFachada implements OnDestroy {
   );
   readonly puedeCrear = computed(() => this.capabilities.allows(P.cuentas.crear));
   readonly cantidadDeCuentas = computed(() => this.store.data().accounts.length);
-  readonly movimientosDeTodas = computed(() => this.store.data().movements);
   readonly hoy = computed(() => this.store.hoy());
   readonly locale = computed(() => this.store.preferences().locale);
   readonly tamanoDePagina = computed(() => this.store.remoteMovementSize());

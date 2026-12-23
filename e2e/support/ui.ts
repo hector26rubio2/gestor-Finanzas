@@ -56,6 +56,13 @@ export async function llenarNumerosVacios(contenedor: Locator, valor: string): P
 }
 
 export async function elegir(contenedor: Locator, etiqueta: string, opcion?: string | RegExp): Promise<void> {
+  if (
+    /^(categoría|categoria)/i.test(etiqueta) &&
+    (await contenedor.locator('[data-slot=abrir-categorias-movimiento]').isVisible())
+  ) {
+    await elegirCategoriaCompacta(contenedor, opcion ?? /./);
+    return;
+  }
   const page = contenedor.page();
   const disparador = contenedor.locator(`[data-slot=select-trigger][aria-label^="${etiqueta}"]`).first();
   await disparador.evaluate((nodo) => nodo.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -88,6 +95,7 @@ export interface BusquedaDeMovimientos {
     kind: number;
     description: string | null;
     amount: { original: { amount: string; currency: string } };
+    date: string;
     reversedBy?: unknown;
     links: Record<string, string | null>;
   }[];
@@ -123,6 +131,16 @@ export async function elegirCuentaCompacta(formulario: Locator, nombre: string |
 }
 
 export async function elegirCategoriaCompacta(formulario: Locator, nombre: string | RegExp): Promise<void> {
+  const abrir = formulario.locator('[data-slot=abrir-categorias-movimiento]');
+  if (await abrir.isVisible()) {
+    await abrir.click();
+    const popover = formulario.page().locator('[data-slot=categorias-movimiento-popover]');
+    const opcion = popover.locator('[data-slot=categoria-icono]').filter({ hasText: nombre }).first();
+    await opcion.click();
+    await expect(popover).toHaveCount(0);
+    await expect(abrir).toContainText(nombre);
+    return;
+  }
   const icono = formulario.locator('[data-slot=categoria-icono]').filter({ hasText: nombre }).first();
   if (await icono.isVisible()) {
     await icono.click();

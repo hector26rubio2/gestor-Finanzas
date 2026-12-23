@@ -38,8 +38,12 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
   template: `
     <p class="text-xs text-muted-foreground">{{ soloMetas() ? i18n.t('planning.goal.repartoMetas') : t('hint') }}</p>
     <fin-seccion-del-plan [titulo]="t('funds')" [plegable]="true" [spartan]="true" [abierta]="true">
-      <div class="grid grid-cols-2 gap-2">
-        <fin-field [label]="t('buffer')"
+      <div
+        class="grid grid-cols-2 gap-2"
+        [class]="horizontalTableta() && !soloMetas() ? 'grid-cols-3! items-end [--fin-altura-campo:2.75rem]' : ''"
+        data-slot="campos-sobrante-y-abonos"
+      >
+        <fin-field [label]="t(horizontalTableta() ? 'bufferCompact' : 'buffer')"
           ><input
             hlmInput
             type="number"
@@ -48,7 +52,7 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
             (ngModelChange)="poner('colchon', $event)"
             [attr.aria-label]="t('buffer')"
         /></fin-field>
-        <fin-field [label]="t('extraCap')"
+        <fin-field [label]="t(horizontalTableta() ? 'extraCapCompact' : 'extraCap')"
           ><input
             hlmInput
             type="number"
@@ -58,7 +62,7 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
             [attr.aria-label]="t('extraCap')"
         /></fin-field>
         @if (!soloMetas()) {
-          <fin-field [label]="t('weight')"
+          <fin-field [label]="t(horizontalTableta() ? 'weightCompact' : 'weight')"
             ><input
               hlmInput
               type="number"
@@ -67,17 +71,34 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
               [ngModel]="borrador().peso"
               (ngModelChange)="poner('peso', $event)"
               [attr.aria-label]="t('weight')"
+              [attr.title]="horizontalTableta() ? t('weight') : null"
           /></fin-field>
         }
-        <button hlmBtn type="button" size="sm" variant="outline" class="self-end" (click)="prioridad()">
+        <button
+          hlmBtn
+          type="button"
+          size="sm"
+          variant="outline"
+          class="self-end"
+          [class]="horizontalTableta() && !soloMetas() ? 'col-span-full min-h-11 justify-self-start' : ''"
+          (click)="prioridad()"
+        >
           {{ t(borrador().deudaPrimero ? 'debtFirst' : 'goalFirst') }}
         </button>
       </div>
     </fin-seccion-del-plan>
     <fin-seccion-del-plan [titulo]="t('goals')" [plegable]="true" [spartan]="true" [abierta]="soloMetas()">
       @for (meta of metas(); track meta.id) {
-        <div class="grid grid-cols-2 gap-2 border-b border-border pb-2">
-          <h4 class="col-span-2 text-sm font-semibold">{{ meta.nombre || t(meta.destino) }}</h4>
+        <div
+          class="grid grid-cols-2 gap-2 border-b border-border pb-2"
+          [class]="
+            horizontalTableta()
+              ? 'grid-cols-3! items-end [--fin-altura-campo:2.75rem] [&_input[type=month]]:min-h-11 [&_[data-slot=select-trigger]]:min-h-11 [&_fin-date-field_button]:min-h-11'
+              : ''
+          "
+          data-slot="campos-meta-reparto"
+        >
+          <h4 class="col-span-full text-sm font-semibold">{{ meta.nombre || t(meta.destino) }}</h4>
           <fin-field [label]="t('target')"
             ><input
               hlmInput
@@ -102,7 +123,15 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
     </fin-seccion-del-plan>
     @if (!soloMetas()) {
       <fin-seccion-del-plan [titulo]="t('oneOff')" [plegable]="true" [spartan]="true">
-        <div class="grid grid-cols-2 gap-2">
+        <div
+          class="grid grid-cols-2 gap-2"
+          [class]="
+            horizontalTableta()
+              ? 'grid-cols-3! items-end [--fin-altura-campo:2.75rem] [&_input[type=month]]:min-h-11 [&_[data-slot=select-trigger]]:min-h-11 [&_fin-date-field_button]:min-h-11'
+              : ''
+          "
+          data-slot="campos-abono-extraordinario"
+        >
           <fin-field [label]="t('origin')">
             <fin-select
               [ariaLabel]="t('origin')"
@@ -131,7 +160,15 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
       @if (bimoneda().length) {
         <fin-seccion-del-plan [titulo]="t('dualPayment')" [plegable]="true" [spartan]="true">
           <p class="text-xs text-muted-foreground">{{ t('dualHint') }}</p>
-          <div class="grid grid-cols-2 gap-2" data-slot="abono-bimoneda">
+          <div
+            class="grid grid-cols-2 gap-2"
+            [class]="
+              horizontalTableta()
+                ? 'grid-cols-3! items-end [--fin-altura-campo:2.75rem] [&_input[type=month]]:min-h-11 [&_[data-slot=select-trigger]]:min-h-11 [&_fin-date-field_button]:min-h-11'
+                : ''
+            "
+            data-slot="abono-bimoneda"
+          >
             <fin-field [label]="t('statementCurrency')">
               <fin-select
                 [ariaLabel]="t('statementCurrency')"
@@ -366,6 +403,7 @@ export class RepartoDelPlanComponent {
   protected readonly rangoDelMes = computed(() => (this.mesId() ? contextoDelMes(this.mesId()) : null));
   protected readonly fechaDestacada = computed(() => (this.mesId() ? cierreDelMes(this.mesId()) : null));
   readonly soloMetas = input(false);
+  readonly horizontalTableta = input(false);
   protected readonly Math = Math;
   protected readonly f = inject(PlanningFachada);
   protected readonly i18n = inject(I18nService);

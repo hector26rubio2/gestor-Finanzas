@@ -5,6 +5,7 @@ import type {
   CreateMovementBody,
   CreateTransferBody,
 } from '@core/api/ledger.api';
+import { CARD_BUCKET } from '@core/api/card-buckets';
 import { LOAN_CARD_MODE, LOAN_PRODUCT, OBLIGATION_DIRECTION, type CreateLoanBody } from '@core/api/obligations.api';
 import { SHARE_BASIS } from '@core/api/purchases.api';
 import { P } from '@core/modelo/permissions';
@@ -170,9 +171,21 @@ function cuerpoSinClave(
       : intencion.tipo === 'ingreso'
         ? intencion.contraparteId
         : undefined;
-  const cuotas = cuotasDe(intencion.cuotas);
-  const aprPropia =
-    cuotas === undefined || intencion.tasaDeCuota === undefined ? undefined : anualDesdeMensual(intencion.tasaDeCuota);
+  const aUnaCuota = intencion.balde === CARD_BUCKET.singleInstallmentPurchases;
+  const cuotas = aUnaCuota ? 1 : cuotasDe(intencion.cuotas);
+  const sinInteres =
+    intencion.balde === CARD_BUCKET.zeroRatePurchases ||
+    (intencion.balde === CARD_BUCKET.deferredInstallmentPurchases && cuotas === undefined);
+  // La tasa queda en la compra y no se recalcula cuando cambien los términos de la tarjeta.
+  const aprPropia = sinInteres
+    ? 0
+    : aUnaCuota
+      ? cuenta.chargesInterestOnSingleInstallment
+        ? cuenta.annualRate
+        : undefined
+      : cuotas === undefined || intencion.tasaDeCuota === undefined
+        ? undefined
+        : anualDesdeMensual(intencion.tasaDeCuota);
   const dolares = intencion.enDolares;
   return {
     date: intencion.fecha,

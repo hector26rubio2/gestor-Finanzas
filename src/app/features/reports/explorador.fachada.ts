@@ -48,7 +48,10 @@ export class ExploradorFachada {
   readonly horizontal = computed(() => this.orientacion() === 'horizontal');
   readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
   readonly escritorio = computed(() => this.pantalla.dispositivo() === 'escritorio');
-  readonly ultra = computed(() => this.escritorio() || this.pantalla.dispositivo() === 'ultra');
+  readonly estructuraDeEscritorio = signal(false);
+  readonly ultra = computed(
+    () => this.estructuraDeEscritorio() || this.escritorio() || this.pantalla.dispositivo() === 'ultra',
+  );
   readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
   readonly enCompacto = computed(() => this.movil() || this.tableta());
   readonly filtroAbierto = signal<FiltroDelExplorador | null>(null);

@@ -1,4 +1,4 @@
-@if (inline()) {
+@if (vistaCompleta()) {
 <div class="flex shrink-0 flex-wrap items-start justify-between gap-2">
   <div class="min-w-36 flex-1">
     <h3 class="text-sm font-semibold">
@@ -9,13 +9,14 @@
     </h3>
     <p class="mt-0.5 text-xs text-muted-foreground">{{ f.i18n.t('admin.organizations.members.hint') }}</p>
   </div>
-  @if (inline() && f.puedeAgregarMiembros()) {
+  @if (f.puedeAgregarMiembros()) {
   <button
     hlmBtn
     type="button"
     variant="outline"
     size="sm"
     data-slot="sumar-persona"
+    [class.min-h-11]="tableta()"
     aria-controls="alta-de-miembro"
     [attr.aria-expanded]="mostrandoAlta()"
     (click)="alternarAlta()"
@@ -35,7 +36,55 @@
   <span class="text-sm font-semibold text-muted-foreground tabular-nums">{{ f.members().length }}</span>
 </div>
 
-}
+} @if (tableta()) {
+<div class="flex shrink-0 items-center gap-2">
+  <fin-search-field
+    class="min-w-0 flex-1"
+    [placeholder]="f.i18n.t('admin.organizations.members.search')"
+    [value]="f.memberSearch()"
+    (valueChange)="buscarMiembros($event)"
+  />
+  <hlm-popover align="end">
+    <button
+      type="button"
+      hlmBtn
+      hlmPopoverTrigger
+      variant="outline"
+      class="min-h-11"
+      data-testid="filtros-miembros-tableta"
+      aria-haspopup="dialog"
+    >
+      <fin-icon name="filter" /> {{ f.i18n.t('admin.filters.open') }} @if (filtrosActivos()) {
+      <span class="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{{ filtrosActivos() }}</span>
+      }
+    </button>
+    <div
+      *hlmPopoverPortal
+      hlmPopoverContent
+      class="grid w-[min(20rem,calc(100vw-2rem))] gap-3 p-4"
+      [attr.aria-label]="f.i18n.t('admin.filters.sheetTitle')"
+    >
+      <fin-select
+        [ariaLabel]="f.i18n.t('admin.users.column.status')"
+        [options]="opcionesDeEstado()"
+        [ngModel]="estadoMiembro()"
+        (ngModelChange)="seleccionarFiltro('estado', $event)"
+      />
+      <fin-select
+        [ariaLabel]="f.i18n.t('admin.users.column.roles')"
+        [options]="opcionesDeRol()"
+        [ngModel]="rolMiembro()"
+        (ngModelChange)="seleccionarFiltro('rol', $event)"
+      />
+      @if (filtrosActivos()) {
+      <button hlmBtn type="button" variant="outline" class="min-h-11" (click)="limpiarFiltros()">
+        {{ f.i18n.t('admin.users.clearFilters') }}
+      </button>
+      }
+    </div>
+  </hlm-popover>
+</div>
+} @else {
 <input
   hlmInput
   type="search"
@@ -45,7 +94,7 @@
   [ngModel]="f.memberSearch()"
   (ngModelChange)="buscarMiembros($event)"
 />
-@if (inline() && mostrandoAlta() && f.puedeAgregarMiembros()) {
+} @if (vistaCompleta() && mostrandoAlta() && f.puedeAgregarMiembros()) {
 <section
   id="alta-de-miembro"
   class="flex shrink-0 min-w-0 flex-col gap-2 rounded-lg border border-border bg-accent/20 p-3"
@@ -54,15 +103,16 @@
 </section>
 }
 <ul
+  #listaMiembros
   data-slot="lista-miembros"
   class="divide-y divide-border"
-  [class]="inline() ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring' : ''"
-  [attr.tabindex]="inline() ? 0 : null"
-  [attr.aria-label]="inline() ? f.i18n.t('table.scrollRegion', {label: f.i18n.t('admin.organizations.members.title')}) : null"
+  [class]="vistaCompleta() ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring' : ''"
+  [attr.tabindex]="vistaCompleta() ? 0 : null"
+  [attr.aria-label]="vistaCompleta() ? f.i18n.t('table.scrollRegion', {label: f.i18n.t('admin.organizations.members.title')}) : null"
 >
-  @for (member of (inline() ? f.pagedMembers() : f.previewMembers()); track member.membershipId) {
+  @for (member of filasVisibles(); track member.membershipId) {
   <li>
-    <app-organization-fila-miembro [member]="member" />
+    <app-organization-fila-miembro [member]="member" [tableta]="tableta()" />
   </li>
   } @empty {
   <li class="py-4 text-center text-sm text-muted-foreground">
@@ -75,14 +125,14 @@
   </li>
   }
 </ul>
-@if (inline()) { @if (f.filteredMembers().length > f.pageSize) {
+@if (vistaCompleta()) { @if (tableta() || totalFiltrado() > f.pageSize) {
 <fin-pager
   class="shrink-0"
   [page]="f.memberPage()"
   [size]="f.pageSize"
-  [total]="f.filteredMembers().length"
-  [summary]="f.i18n.t('admin.organizations.memberCount', { count: f.filteredMembers().length })"
-  (pageChange)="f.memberPage.set($event)"
+  [total]="totalFiltrado()"
+  [summary]="f.i18n.t('admin.organizations.memberCount', { count: totalFiltrado() })"
+  (pageChange)="cambiarPagina($event)"
 />
 } } @else if (f.filteredMembers().length > f.previewSize) {
 <button
@@ -95,7 +145,7 @@
 >
   {{ f.i18n.t('admin.organizations.members.viewAll', { count: f.members().length }) }}
 </button>
-} @if (!inline() && f.puedeAgregarMiembros()) {
+} @if (!vistaCompleta() && f.puedeAgregarMiembros()) {
 <ng-container [ngTemplateOutlet]="alta" />
 }
 <ng-template #alta>
@@ -114,9 +164,9 @@
   <ul
     data-slot="resultados-de-alta"
     class="divide-y divide-border"
-    [class]="inline() ? 'max-h-[min(22dvh,12rem)] overflow-y-auto overscroll-contain' : ''"
-    [attr.tabindex]="inline() ? 0 : null"
-    [attr.aria-label]="inline() ? f.i18n.t('admin.organizations.members.add') : null"
+    [class]="vistaCompleta() ? 'max-h-[min(22dvh,12rem)] overflow-y-auto overscroll-contain' : ''"
+    [attr.tabindex]="vistaCompleta() ? 0 : null"
+    [attr.aria-label]="vistaCompleta() ? f.i18n.t('admin.organizations.members.add') : null"
   >
     @for (user of f.results(); track user.id) {
     <li class="flex min-h-11 items-center justify-between gap-3 py-2">

@@ -1,0 +1,67 @@
+<footer class="pie-preparacion" [attr.aria-label]="t('acciones')">
+  @if (mensaje()) {
+  <p class="aviso-preparacion" role="alert">{{mensaje()}}</p>
+  } @if (comprobante()) {
+  <p role="status">{{comprobante()}}</p>
+  <button hlmBtn variant="outline" size="sm" type="button" (click)="descargarComprobante.emit()">
+    {{t('descargarComprobante')}}
+  </button>
+  }
+  <div class="linea-del-borrador">
+    <p>{{t(cantidadDeLotes()===1?'unLote':'variosLotes', { total: cantidadDeLotes() })}}</p>
+    @if (cantidadDeLotes() && !editando()) {
+    <div class="gestionar-lotes" role="group" [attr.aria-label]="t('gestionar')">
+      <button hlmBtn variant="outline" size="sm" type="button" [disabled]="ocupado()" (click)="quitarUltimo.emit()">
+        {{t('quitarUltimo')}}
+      </button>
+      <button hlmBtn variant="outline" size="sm" type="button" [disabled]="ocupado()" (click)="vaciar.emit()">
+        {{t('vaciar')}}
+      </button>
+    </div>
+    }
+  </div>
+  @if (lotesEditables().length) {
+  <details class="editar-lotes-previos">
+    <summary>{{t('editarManuales', { total: lotesEditables().length })}}</summary>
+    <div class="list">
+      @for(l of lotesEditables();track l.indice){
+      <button
+        hlmBtn
+        variant="outline"
+        size="sm"
+        type="button"
+        [disabled]="ocupado()"
+        (click)="editarLote.emit(l.indice)"
+      >
+        {{t('editarLote', { numero: l.indice + 1, nombre: l.nombre })}}
+      </button>
+      }
+    </div>
+  </details>
+  }
+  <div class="revision-de-lote">
+    <p id="estado-importacion-ultra" role="status">{{estado()}}</p>
+    @if (puedeReintentar()) {
+    <button
+      hlmBtn
+      variant="outline"
+      size="sm"
+      type="button"
+      [disabled]="ocupado()"
+      (click)="reintentarVistaPrevia.emit()"
+    >
+      {{t('reintentarVistaPrevia')}}
+    </button>
+    } @if (!faltaPermiso() && !yaGuardado()) {<button
+      hlmBtn
+      class="primary"
+      size="sm"
+      type="button"
+      aria-describedby="estado-importacion-ultra"
+      [disabled]="confirmacionBloqueada()"
+      (click)="confirmar.emit()"
+    >
+      {{t('confirmarImportacion')}}</button
+    >}
+  </div>
+</footer>

@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { PresentadorDeCompromisos } from '@shared/compromisos';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { DetalleComponent } from '@ui/lista-y-detalle';
 import { InspectorDiaComponent } from './inspector-dia';
@@ -30,6 +31,8 @@ import { InspectorPanelCuentaComponent } from './inspector-panel-cuenta';
 export class InspectorComponent {
   readonly movimientoEnPanel = input(false);
   readonly cuentaEnUltra = input(false);
+  readonly inspectorTabletaCompacto = input(false);
   readonly personaEnUltra = input(false);
   readonly f = inject(InspectorFachada);
+  protected readonly compactoDePendientes = inject(PresentadorDeCompromisos).inspectorCompactoDePendientes;
 }

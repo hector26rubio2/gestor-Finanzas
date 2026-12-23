@@ -46,11 +46,21 @@
     </label>
     } @if (cifraDeFallos()) {
     <p role="alert">{{ i18n.t('movements.import.retry', { count: cifraDeFallos() }) }}</p>
-    }
+    } @if (!verificado()) { @if (lectura.estado() === 'cargando') {
+    <p class="text-xs text-muted-foreground" role="status">{{ i18n.t('movements.import.checking') }}</p>
+    } @else if (lectura.estado() !== 'inactiva') {
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-accent p-3 text-xs text-warning">
+      <p role="alert">{{ i18n.t('movements.import.unverified') }}</p>
+      <button hlmBtn variant="outline" size="sm" type="button" (click)="lectura.reintentar()">
+        {{ i18n.t('movements.import.reload') }}
+      </button>
+    </div>
+    } }
     <p class="grid gap-1 text-xs text-muted-foreground" role="status">
       <span>{{ i18n.t('movements.import.summary.rows', { count: extracto.filas.length }) }}</span>
+      @if (verificado()) {
       <span>{{ i18n.t('movements.import.summary.new', { count: filasNuevas().length }) }}</span>
-      @if (duplicadasEnElArchivo() > 0) {
+      } @if (verificado() && duplicadasEnElArchivo() > 0) {
       <span>{{ i18n.t('movements.import.summary.duplicates', { count: duplicadasEnElArchivo() }) }}</span>
       } @if (extracto.omitidas > 0) {
       <span>{{ i18n.t('movements.import.summary.skipped', { count: extracto.omitidas }) }}</span>
@@ -66,20 +76,30 @@
         [tableLabel]="i18n.t('movements.import.title')"
       />
     </fin-table-zone>
-    } }
-    <footer class="flex justify-end gap-2.5">
+    } } @if (motivoSinCarga(); as motivo) {
+    <p class="rounded-lg bg-accent p-3 text-xs text-warning" role="alert">
+      {{ i18n.t('movements.import.sinCarga.' + motivo) }}
+    </p>
+    }
+    <footer class="flex flex-wrap justify-end gap-2.5">
       <button hlmBtn variant="outline" size="lg" type="button" (click)="cerrado.emit()">
         <fin-icon name="close" />
         {{ i18n.t('form.actions.cancel') }}
       </button>
+      @if (puedeRevisarEnCarga()) {
+      <button hlmBtn variant="outline" size="lg" type="button" (click)="revisarEnCarga()">
+        <fin-icon name="upload" />
+        {{ i18n.t('movements.import.reviewInImport') }}
+      </button>
+      }
       <button
         hlmBtn
         size="lg"
         type="submit"
-        [disabled]="!cuentaSeleccionada() || !filasNuevas().length || importando()"
+        [disabled]="!cuentaSeleccionada() || !verificado() || !filasNuevas().length || importando()"
       >
-        {{ i18n.t(importando() ? 'movements.import.importing' : 'movements.import.confirm', { count:
-        filasNuevas().length }) }}
+        {{ i18n.t(importando() ? 'movements.import.importing' : 'movements.import.confirm', { count: verificado() ?
+        filasNuevas().length : '…' }) }}
       </button>
     </footer>
   </form>

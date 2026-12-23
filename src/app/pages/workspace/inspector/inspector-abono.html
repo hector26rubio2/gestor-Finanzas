@@ -6,7 +6,7 @@
       >
       <h3 class="mt-1 truncate">{{ f.selectedAccount()?.name }}</h3>
     </div>
-    <button hlmBtn variant="outline" size="sm" (click)="f.cardPaymentMode.set(false)">
+    <button hlmBtn variant="outline" size="sm" (click)="volver.emit()">
       {{ f.i18n.t('workspace.cardPayment.back') }}
     </button>
   </header>

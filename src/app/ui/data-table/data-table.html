@@ -45,36 +45,61 @@
     [placeholder]="i18n.t('table.search.pinPlaceholder')"
     [ariaLabel]="i18n.t('table.search.ariaLabel', { label: tableLabel() })"
   />
+  } @if (!filtrosEnPopover()) {
+  <ng-container *ngTemplateOutlet="campoDeBusqueda" />
   }
-  <fin-select
-    class="w-44 max-[599.98px]:hidden"
-    [options]="fieldOptions()"
-    [ngModel]="searchField()"
-    (ngModelChange)="setSearchField($event)"
-    [ariaLabel]="i18n.t('table.search.field')"
-  />
   <ng-content select="[finTableTools]" />
-  @for (condicion of pinned(); track condicion.id) {
-  <span
-    class="inline-flex h-9 max-w-72 shrink-0 items-center gap-1.5 rounded-md border border-border bg-background ps-2.5 pe-1 text-sm font-medium shadow-xs dark:border-input dark:bg-input/30"
-    data-testid="table-pinned-filter"
-  >
-    <fin-icon name="filter" />
-    <span class="text-muted-foreground">{{ pinnedLabel(condicion.field) }}:</span>
-    <span class="truncate">{{ pinnedText(condicion) }}</span>
+  @if (filtrosEnPopover()) {
+  <hlm-popover align="end" class="shrink-0">
     <button
+      hlmPopoverTrigger
       hlmBtn
-      variant="ghost"
-      size="icon-sm"
       type="button"
-      class="size-7"
-      [attr.aria-label]="i18n.t('filters.remove', { label: pinnedLabel(condicion.field) + ' ' + condicion.value })"
-      (click)="unpin(condicion.id)"
+      variant="outline"
+      data-slot="abrir-filtros-de-tabla"
+      data-tour="tabla-filtros"
+      class="min-h-11 gap-2 whitespace-nowrap"
+      [class.border-primary]="cantidadDeFiltros() > 0"
     >
-      <fin-icon name="close" />
+      <fin-icon name="filter" /> {{ i18n.t('movements.filters.title') }} @if (cantidadDeFiltros() > 0) {
+      <span hlmBadge variant="secondary">{{ cantidadDeFiltros() }}</span>
+      }
     </button>
-  </span>
-  } @for (facet of facetColumns(); track facet.key) { @let selected = facetSelection(facet.key);
+    <div
+      *hlmPopoverPortal
+      hlmPopoverContent
+      data-slot="filtros-de-tabla-flotantes"
+      class="grid max-h-[min(28rem,calc(100dvh-6rem))] w-[min(23rem,calc(100vw-2rem))] gap-3 overflow-y-auto p-3"
+      [attr.aria-label]="i18n.t('movements.filters.title')"
+    >
+      <ng-container *ngTemplateOutlet="campoDeBusqueda; context: { flotante: true }" />
+      <div class="flex flex-wrap gap-2">
+        <ng-container *ngTemplateOutlet="filtrosFijados" />
+      </div>
+      @for (facet of facetColumns(); track facet.key) {
+      <fieldset class="min-w-0 rounded-md border border-border px-2 pb-1">
+        <legend class="px-1 text-xs font-semibold">{{ facet.label }}</legend>
+        @let seleccion = facetSelection(facet.key); @for (option of facetValues(facet.key); track option.value) {
+        <label class="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 px-1 text-sm">
+          <hlm-checkbox
+            [checked]="seleccion.includes(option.value)"
+            [attr.aria-label]="option.value"
+            (checkedChange)="toggleFacet(facet.key, option.value)"
+          />
+          <span class="flex-1 [overflow-wrap:anywhere]">{{ option.value }}</span>
+          <span class="text-xs tabular-nums text-muted-foreground">{{ option.count }}</span>
+        </label>
+        } @empty {
+        <p class="px-2 py-1.5 text-xs text-muted-foreground">{{ i18n.t('table.filter.noValues') }}</p>
+        }
+      </fieldset>
+      }
+      <ng-container *ngTemplateOutlet="limpiarFiltros" />
+    </div>
+  </hlm-popover>
+  } @else {
+  <ng-container *ngTemplateOutlet="filtrosFijados" />
+  @for (facet of facetColumns(); track facet.key) { @let selected = facetSelection(facet.key);
   <button
     hlmBtn
     variant="outline"
@@ -108,16 +133,57 @@
       }
     </div>
   </ng-template>
-  } @if (hasFilters()) {
+  }
+  <ng-container *ngTemplateOutlet="limpiarFiltros" />
+  }
+  <ng-container *ngTemplateOutlet="controlDeColumnas" />
+</div>
+}
+<ng-template #campoDeBusqueda let-flotante="flotante">
+  <fin-select
+    [class]="flotante ? 'w-full' : 'w-44 max-[599.98px]:hidden'"
+    [options]="fieldOptions()"
+    [ngModel]="searchField()"
+    (ngModelChange)="setSearchField($event)"
+    [ariaLabel]="i18n.t('table.search.field')"
+  />
+</ng-template>
+<ng-template #filtrosFijados>
+  @for (condicion of pinned(); track condicion.id) {
+  <span
+    class="inline-flex h-9 max-w-72 shrink-0 items-center gap-1.5 rounded-md border border-border bg-background ps-2.5 pe-1 text-sm font-medium shadow-xs dark:border-input dark:bg-input/30"
+    data-testid="table-pinned-filter"
+  >
+    <fin-icon name="filter" />
+    <span class="text-muted-foreground">{{ pinnedLabel(condicion.field) }}:</span>
+    <span class="truncate">{{ pinnedText(condicion) }}</span>
+    <button
+      hlmBtn
+      variant="ghost"
+      size="icon-sm"
+      type="button"
+      class="size-7"
+      [attr.aria-label]="i18n.t('filters.remove', { label: pinnedLabel(condicion.field) + ' ' + condicion.value })"
+      (click)="unpin(condicion.id)"
+    >
+      <fin-icon name="close" />
+    </button>
+  </span>
+  }
+</ng-template>
+<ng-template #limpiarFiltros>
+  @if (hasFilters()) {
   <button hlmBtn variant="ghost" type="button" class="gap-2" (click)="clearFilters()">
     <fin-icon name="close" /> {{ i18n.t('table.filters.clear') }}
   </button>
   }
+</ng-template>
+<ng-template #controlDeColumnas let-enPie="enPie">
   <button
     hlmBtn
     variant="outline"
     type="button"
-    class="ms-auto gap-2 max-[599.98px]:hidden"
+    [class]="enPie ? 'min-h-11 gap-2' : 'ms-auto gap-2 max-[599.98px]:hidden'"
     [hlmDropdownMenuTrigger]="columnsMenu"
     align="end"
     data-tour="tabla-columnas"
@@ -142,10 +208,10 @@
       }
     </div>
   </ng-template>
-</div>
-}
+</ng-template>
 <div
   class="min-h-0 flex-1 overflow-auto [background:linear-gradient(to_right,var(--surface)_30%,transparent)_left_center/24px_100%_no-repeat_local,linear-gradient(to_left,var(--surface)_30%,transparent)_right_center/24px_100%_no-repeat_local,linear-gradient(to_right,rgb(0_0_0/0.14),transparent)_left_center/10px_100%_no-repeat_scroll,linear-gradient(to_left,rgb(0_0_0/0.14),transparent)_right_center/10px_100%_no-repeat_scroll] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary compacto:max-h-[48dvh] compacto:overflow-x-hidden compacto:overflow-y-auto compacto:overscroll-contain compacto:p-2"
+  [class]="cabeceraFijaOpaca() ? 'isolate bg-none!' : ''"
   data-testid="table-scroll"
   tabindex="0"
   role="region"
@@ -155,15 +221,15 @@
     <caption class="sr-only">
       {{ tableLabel() }}
     </caption>
-    <thead hlmTHead class="compacto:sr-only">
+    <thead hlmTHead class="compacto:sr-only" [class]="cabeceraFijaOpaca() ? 'sticky top-0 z-20 bg-card' : ''">
       <tr hlmTr class="border-0 hover:bg-transparent">
         @for (header of visibleHeaders(); track header.id) { @let column = header.column; @let direction =
         column.getIsSorted();
         <th
           hlmTh
           scope="col"
-          class="sticky top-0 z-[1] h-[var(--alto-cabecera-tabla,2.5rem)] border-b border-border bg-card px-3 py-[var(--espacio-fila-tabla,0.5rem)] text-xs font-semibold tracking-wide whitespace-nowrap text-muted-foreground"
-          [class]="alineacion(column.id) + (densa() ? ' px-3!' : '')"
+          class="h-[var(--alto-cabecera-tabla,2.5rem)] border-b border-border bg-card px-3 py-[var(--espacio-fila-tabla,0.5rem)] text-xs font-semibold tracking-wide whitespace-nowrap text-muted-foreground"
+          [class]="alineacion(column.id) + (densa() ? ' px-3!' : '') + (cabeceraFijaOpaca() ? '' : ' sticky top-0 z-[1]')"
           [attr.aria-sort]="column.getCanSort() ? ariaSort(direction) : null"
         >
           @if (column.id === '__select') {
@@ -348,7 +414,10 @@
   [class]="footerCompacto() ? 'gap-2 px-3 py-[2px] pointer-fine:[&_[data-slot=select-trigger]]:h-[32px]! pointer-fine:[&_[data-slot=select-trigger]]:min-h-[32px]! pointer-fine:[&_[data-slot=select-trigger]]:py-0!' : 'gap-4 px-4 py-3'"
 >
   <ng-content select="[finTableFooterActions]" />
-  <span [id]="rangeId" aria-live="polite"
+  @if (columnasEnPie()) {
+  <ng-container *ngTemplateOutlet="controlDeColumnas; context: { enPie: true }" />
+  }
+  <span [id]="rangeId" aria-live="polite" [class.sr-only]="columnasEnPie()"
     >{{ i18n.t('table.showingRange', { from: start(), to: end(), total: totalCount() }) }} @if (multiSelect() &&
     selectedCount()) { · {{ i18n.t('table.selection.count', { count: selectedCount() }) }} }</span
   >

@@ -10,7 +10,8 @@ import { ReportsFachada } from '../../reports.fachada';
   template: `
     @if (compacto()) {
       <dl
-        class="grid min-w-0 divide-x divide-border overflow-hidden rounded-xl border border-border bg-card"
+        class="grid min-w-0 overflow-hidden rounded-xl border border-border"
+        [class]="sinTruncar() ? 'gap-px bg-border' : 'divide-x divide-border bg-card'"
         [style.grid-template-columns]="plantillaDeColumnas()"
         data-tour="reportes-kpis"
         data-slot="reportes-kpis-compactos"
@@ -18,11 +19,20 @@ import { ReportsFachada } from '../../reports.fachada';
         @for (dato of indicadoresCompactos(); track dato.clave) {
           <div
             class="flex min-h-12 min-w-0 items-center justify-between gap-2 px-3 py-2"
+            [class]="sinTruncar() ? 'flex-wrap bg-card gap-x-2 gap-y-0.5' : ''"
             [hlmTooltip]="dato.ayuda ? dato.valor + ' · ' + dato.ayuda : dato.valor"
             tabindex="0"
           >
-            <dt class="min-w-0 truncate text-xs font-medium text-muted-foreground">{{ dato.etiqueta }}</dt>
-            <dd class="m-0 min-w-0 truncate text-end text-sm font-semibold tabular-nums">
+            <dt
+              class="min-w-0 text-xs font-medium text-muted-foreground"
+              [class]="sinTruncar() ? 'wrap-anywhere' : 'truncate'"
+            >
+              {{ dato.etiqueta }}
+            </dt>
+            <dd
+              class="m-0 min-w-0 text-end text-sm font-semibold tabular-nums"
+              [class]="sinTruncar() ? 'ms-auto wrap-anywhere' : 'truncate'"
+            >
               {{ dato.valor }}
             </dd>
           </div>
@@ -75,6 +85,7 @@ export class IndicadoresDeReportesComponent {
   protected readonly i18n = inject(I18nService);
   readonly columnas = input(2);
   readonly compacto = input(false);
+  readonly sinTruncar = input(false);
   readonly sinFlujoNeto = input(false);
   protected readonly indicadoresCompactos = computed(() => [
     ...(this.sinFlujoNeto()

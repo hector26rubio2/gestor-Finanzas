@@ -19,6 +19,7 @@ import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';
 import { MontoInputDirective } from '@ui/monto-input';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
+import { Pantalla } from '@ui/pantalla';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { buildCategoryOptions } from '@shared/movement-form/movement-category-options.factory';
 import { type DatosDeAbono, esquemaDeAbono } from './debt-payment.schema';
@@ -54,6 +55,13 @@ export class DebtPaymentComponent {
   readonly error = signal('');
   readonly debtId = this.store.form()?.targetId ?? '';
   private readonly vencimientoSugerido = this.store.form()?.vencimientoSugerido;
+  private readonly pantalla = inject(Pantalla);
+  protected readonly pagoDeCalendarioEnTableta = computed(
+    () => !!this.vencimientoSugerido && this.pantalla.dispositivo() === 'tableta',
+  );
+  protected readonly ladoDelPagoDeCalendario = computed(() =>
+    this.pagoDeCalendarioEnTableta() ? (this.pantalla.orientacion() === 'vertical' ? 'bottom' : 'right') : undefined,
+  );
   readonly cuotaSeleccionada = computed(() => {
     const deuda = this.debt();
     if (!deuda) return null;
@@ -178,6 +186,11 @@ export class DebtPaymentComponent {
         .map((c) => ({ value: c.id, label: c.name })),
     ];
   });
+  readonly titulo = computed(() =>
+    this.i18n.t(this.debt()?.direccion === 'owed' ? 'form.debtPayment.collectionTitle' : 'form.debtPayment.title', {
+      name: this.debt()?.persona ?? '',
+    }),
+  );
   readonly pendingText = computed(() =>
     this.i18n.t('form.debtPayment.hint.pending', {
       amount: this.store.money(this.pending(), this.currency()),
@@ -187,10 +200,7 @@ export class DebtPaymentComponent {
     date: this.store.hoy(),
     amount: this.montoInicial(),
     account: this.cuentaInicial(),
-    note:
-      this.store.form()?.importeSugerido && this.debt()?.persona
-        ? this.i18n.t('form.debtPayment.title', { name: this.debt()?.persona ?? '' })
-        : '',
+    note: this.store.form()?.importeSugerido && this.debt()?.persona ? this.titulo() : '',
     category: '',
   });
   readonly montoSuperaLaCuota = computed(() => {

@@ -20,6 +20,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { ColumnDef, injectTable } from '@tanstack/angular-table';
 import { guardarColumnasOcultas, leerColumnasOcultas } from './columnas-recordadas';
@@ -72,6 +73,7 @@ export interface GrupoDeFilaDeTabla {
     HlmCheckbox,
     HlmDropdownMenuImports,
     HlmTableImports,
+    HlmPopoverImports,
     IconComponent,
     SearchFieldComponent,
     UiSelectComponent,
@@ -106,6 +108,9 @@ export class DataTableComponent {
   readonly filaActivaId = input<string | null>(null);
   readonly densa = input(false);
   readonly footerCompacto = input(false);
+  readonly filtrosEnPopover = input(false);
+  readonly columnasEnPie = input(false);
+  readonly cabeceraFijaOpaca = input(false);
   readonly columnasOcultas = input<readonly string[]>([]);
   readonly multiSelect = input(false);
   readonly toolbar = input<boolean | null>(null);
@@ -261,6 +266,12 @@ export class DataTableComponent {
       this.facetColumns().some(
         (column) => (this.table.getColumn(column.key)?.getFilterValue() as unknown[] | undefined)?.length,
       ),
+  );
+  readonly cantidadDeFiltros = computed(
+    () =>
+      Number(this.searchText().trim() !== '') +
+      this.pinned().length +
+      this.facetColumns().reduce((total, facet) => total + this.facetSelection(facet.key).length, 0),
   );
   readonly pageSelectOptions = computed<readonly UiOption[]>(() =>
     Array.from({ length: this.pageCount() }, (_, index) => ({

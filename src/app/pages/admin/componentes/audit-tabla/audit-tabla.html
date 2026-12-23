@@ -2,7 +2,13 @@
   [cargando]="f.cargando()"
   [hayDatos]="f.events().length > 0"
   [columnas]="6"
-  [class]="enLinea() ? 'h-full! overflow-hidden rounded-lg border border-border bg-card' : '[height:max(22rem,calc(100dvh-26rem))]! max-[599.98px]:hidden'"
+  [class]="
+    pieExterno()
+      ? 'h-auto! max-h-none! overflow-visible'
+      : enLinea()
+        ? 'h-full! overflow-hidden rounded-lg border border-border bg-card'
+        : '[height:max(22rem,calc(100dvh-26rem))]! max-[599.98px]:hidden'
+  "
 >
   <fin-table
     data-tour="admin-auditoria"
@@ -14,6 +20,7 @@
     [totalRows]="f.total()"
     [remotePage]="f.page()"
     [pageSize]="f.size()"
+    [showFooter]="!pieExterno()"
     [tableLabel]="f.i18n.t('admin.audit.title')"
     (rowSelected)="f.seleccionarEnTabla($event['raw'], enLinea())"
     (pageSizeChange)="f.fijarTamano($event)"

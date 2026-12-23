@@ -1,5 +1,5 @@
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
-import { Component, inject } from '@angular/core';
+import { Component, inject, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -25,4 +25,5 @@ import { InspectorFachada } from './inspector.fachada';
 export class InspectorAbonoComponent {
   readonly f = inject(InspectorFachada);
   readonly Math = Math;
+  readonly volver = output<void>();
 }

@@ -43,8 +43,28 @@ export class MovementInstallmentFieldsComponent {
     return anual === undefined ? undefined : mensualDesdeAnual(anual);
   }
 
-  conCuotas(): boolean {
-    return Number(this.model['installmentTotal']) > 1;
+  esCompraAUnaCuota(): boolean {
+    return (
+      this.model['operationType'] !== 'advance' && this.model['cardBucket'] === CARD_BUCKET.singleInstallmentPurchases
+    );
+  }
+
+  muestraTasa(): boolean {
+    return (
+      Number(this.model['installmentTotal']) > 1 &&
+      (this.model['operationType'] === 'advance' ||
+        (!this.esCompraAUnaCuota() && this.model['cardBucket'] !== CARD_BUCKET.zeroRatePurchases))
+    );
+  }
+
+  onTotalChange(total: number | null): void {
+    this.model['installmentTotal'] = total;
+    if (this.model['operationType'] === 'advance') return;
+    if (this.model['cardBucket'] === CARD_BUCKET.zeroRatePurchases) {
+      this.model['installmentRate'] = 0;
+    } else if (Number(total) <= 1) {
+      this.model['installmentRate'] = undefined;
+    }
   }
 
   monthlyRate(): number | null {
@@ -75,6 +95,7 @@ export class MovementInstallmentFieldsComponent {
 
   onTipoDeCompra(valor: string): void {
     const tipo = Number(valor) || undefined;
+    if (this.model['cardBucket'] !== tipo) this.model['installmentRate'] = undefined;
     this.model['cardBucket'] = tipo;
     if (tipo === CARD_BUCKET.zeroRatePurchases) this.model['installmentRate'] = 0;
     if (tipo === CARD_BUCKET.singleInstallmentPurchases) this.model['installmentTotal'] = 1;

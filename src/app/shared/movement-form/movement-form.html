@@ -38,23 +38,26 @@
   mode="formulario"
   [anchoDialogoRem]="dispositivo() === 'escritorio' && !f.model.id ? 54 : undefined"
   (closed)="f.cerrar()"
-  ><form
+>
+  <fin-segmented
+    finPestanas
+    data-tour="form-tipo"
+    data-slot="pestanas-tipo-movimiento"
+    estilo="carpeta"
+    class="shrink-0 border-b border-border px-6 pt-2"
+    [value]="f.model['kind']"
+    [options]="f.types()"
+    [ariaLabel]="f.i18n.t('form.movement.typeGroup')"
+    (valueChange)="f.setKind($event)"
+  />
+  <form
     class="flex flex-col gap-5 max-[599.98px]:gap-4"
     [class.gap-4]="f.model.operationType === 'credit'"
     (ngSubmit)="f.submit()"
     (input)="f.alEditar($event)"
     (change)="f.alEditar($event)"
   >
-    @let vis = f.visibility();
-    <fin-segmented
-      data-tour="form-tipo"
-      [class]="f.compacto() ? 'w-full [&_[data-slot=tabs-list]]:grid [&_[data-slot=tabs-list]]:w-full [&_[data-slot=tabs-list]]:auto-cols-fr [&_[data-slot=tabs-list]]:grid-flow-col' : ''"
-      [value]="f.model['kind']"
-      [options]="f.types()"
-      [ariaLabel]="f.i18n.t('form.movement.typeGroup')"
-      (valueChange)="f.setKind($event)"
-    />
-    @if (!f.model['kind']) {
+    @let vis = f.visibility(); @if (!f.model['kind']) {
     <div
       class="-mt-2 flex flex-col items-center gap-3 rounded-card bg-accent px-4 py-6 text-center"
       [class.hidden]="!f.compacto()"
@@ -101,9 +104,11 @@
       />
       @if (vis.counterparty; as alcance) {
       <fin-movement-counterparty-field [model]="f.model" [scope]="alcance" />
-      } @if (vis.showCategory) {
+      } @if (vis.showCategory) { @if (f.compacto()) {
       <fin-movement-category-field [model]="f.model" [kind]="f.model['kind']" />
-      } @if (vis.showAttribution && !f.compacto()) {
+      } @else {
+      <fin-movement-category-field-tableta [model]="f.model" [kind]="f.model['kind']" />
+      } } @if (vis.showAttribution && !f.compacto()) {
       <fin-movement-attribution-field [divisible]="vis.showInstallments && !f.model.id" [model]="f.model" />
       } @if (vis.showBorrowedCardName) {
       <fin-field data-tour="form-tarjeta-prestada" [label]="f.i18n.t('form.movement.field.borrowedCardName')">

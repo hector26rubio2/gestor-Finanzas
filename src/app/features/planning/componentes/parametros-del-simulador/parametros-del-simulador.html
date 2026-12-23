@@ -25,7 +25,11 @@
   [spartan]="ultra()"
   [abierta]="true"
 >
-  <div class="grid grid-cols-2 gap-3">
+  <div
+    class="grid grid-cols-2 gap-3"
+    [class]="horizontalTableta() ? 'grid-cols-3! items-end [--fin-altura-campo:2.75rem] [&_input[type=month]]:min-h-11 [&_[data-slot=select-trigger]]:min-h-11 [&_fin-date-field_button]:min-h-11' : ''"
+    data-slot="parametros-compra"
+  >
     <fin-field [label]="i18n.t('planning.sim.purchase.name')" [full]="true">
       <input
         hlmInput
@@ -64,12 +68,17 @@
         (ngModelChange)="f.compraTasa.set(f.numero($event))"
       />
     </fin-field>
-    <fin-field [label]="i18n.t('planning.sim.purchase.startMonth')" [full]="true">
+    <fin-field
+      [label]="i18n.t(horizontalTableta() ? 'planning.sim.purchase.startMonthCompact' : 'planning.sim.purchase.startMonth')"
+      [full]="!horizontalTableta()"
+    >
       <input
         hlmInput
         type="number"
         min="0"
         max="120"
+        [attr.aria-label]="i18n.t('planning.sim.purchase.startMonth')"
+        [attr.title]="horizontalTableta() ? i18n.t('planning.sim.purchase.startMonth') : null"
         [ngModel]="f.compraMes()"
         (ngModelChange)="f.compraMes.set(f.numero($event))"
       />
@@ -84,8 +93,12 @@
   [spartan]="ultra()"
   [abierta]="true"
 >
-  <div class="grid grid-cols-2 gap-3">
-    <fin-field [label]="i18n.t('planning.sim.goal.amount')" [full]="true">
+  <div
+    class="grid grid-cols-2 gap-3"
+    [class]="horizontalTableta() ? 'grid-cols-3! items-end [--fin-altura-campo:2.75rem] [&_input[type=month]]:min-h-11 [&_[data-slot=select-trigger]]:min-h-11 [&_fin-date-field_button]:min-h-11' : ''"
+    data-slot="parametros-vacaciones"
+  >
+    <fin-field [label]="i18n.t('planning.sim.goal.amount')" [full]="!horizontalTableta()">
       <input
         hlmInput
         finMonto
@@ -95,7 +108,7 @@
         (ngModelChange)="f.metaMonto.set(f.numero($event))"
       />
     </fin-field>
-    <fin-field [label]="i18n.t('planning.sim.goal.saved')" [full]="true">
+    <fin-field [label]="i18n.t('planning.sim.goal.saved')" [full]="!horizontalTableta()">
       <input
         hlmInput
         finMonto
@@ -105,7 +118,7 @@
         (ngModelChange)="f.metaAhorroInicial.set(f.numero($event))"
       />
     </fin-field>
-    <fin-field [label]="i18n.t('planning.sim.goal.date')" [full]="true">
+    <fin-field [label]="i18n.t('planning.sim.goal.date')" [full]="!horizontalTableta()">
       <fin-date-field
         [min]="f.manana()"
         [max]="f.limiteDeFechas()"
@@ -122,8 +135,12 @@
   [spartan]="ultra()"
   [abierta]="true"
 >
-  <div class="grid grid-cols-2 gap-3">
-    <fin-field [label]="i18n.t('planning.sim.investment.initial')" [full]="true">
+  <div
+    class="grid grid-cols-2 gap-3"
+    [class]="horizontalTableta() ? 'grid-cols-3! items-end [--fin-altura-campo:2.75rem] [&_input[type=month]]:min-h-11 [&_[data-slot=select-trigger]]:min-h-11 [&_fin-date-field_button]:min-h-11' : ''"
+    data-slot="parametros-inversion"
+  >
+    <fin-field [label]="i18n.t('planning.sim.investment.initial')" [full]="!horizontalTableta()">
       <input
         hlmInput
         finMonto
@@ -155,7 +172,10 @@
         (ngModelChange)="f.inversionTasa.set(f.numero($event))"
       />
     </fin-field>
-    <fin-field [label]="i18n.t(ultra() ? 'planning.goal.cdtTerm' : 'planning.sim.investment.until')" [full]="true">
+    <fin-field
+      [label]="i18n.t(ultra() ? 'planning.goal.cdtTerm' : 'planning.sim.investment.until')"
+      [full]="!horizontalTableta()"
+    >
       <fin-date-field
         [min]="f.manana()"
         [max]="f.limiteDeFechas()"
@@ -175,7 +195,11 @@
   [spartan]="ultra()"
   [abierta]="true"
 >
-  <div class="grid grid-cols-2 gap-3">
+  <div
+    class="grid grid-cols-2 gap-3"
+    [class]="horizontalTableta() ? 'items-end [&_[data-slot=select-trigger]]:min-h-11 [&_[data-slot=date-picker-trigger]]:min-h-11' : ''"
+    data-slot="parametros-deudas"
+  >
     <fin-field [label]="i18n.t('planning.debtMode.label')" [full]="true">
       <fin-select
         [options]="objetivo()"
@@ -185,12 +209,15 @@
       />
     </fin-field>
     @if (f.modoDeDeudas() === 'monto') {
-    <fin-field [label]="i18n.t('planning.sim.extraMonthly')">
+    <fin-field [label]="i18n.t(horizontalTableta() ? 'planning.sim.extraMonthlyCompact' : 'planning.sim.extraMonthly')">
       <input
         hlmInput
         finMonto
+        [class.min-h-11]="horizontalTableta()"
         min="0"
         step="50000"
+        [attr.aria-label]="i18n.t('planning.sim.extraMonthly')"
+        [attr.title]="horizontalTableta() ? i18n.t('planning.sim.extraMonthly') : null"
         [ngModel]="f.abonoMensual()"
         (ngModelChange)="f.abonoMensual.set(f.numero($event))"
       />
@@ -205,7 +232,7 @@
       />
     </fin-field>
     }
-    <fin-field [label]="i18n.t('planning.sim.order.label')">
+    <fin-field [label]="i18n.t(horizontalTableta() ? 'planning.sim.order.labelCompact' : 'planning.sim.order.label')">
       <fin-select
         [options]="f.ordenes()"
         [ngModel]="f.orden()"

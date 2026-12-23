@@ -2,6 +2,7 @@
 !!f.inversionDeOrigen());
 <fin-detalle
   [titulo]="f.inspectorTitle()"
+  [inspectorTabletaCompacto]="inspectorTabletaCompacto() || compactoDePendientes()"
   [ancho]="f.cardPaymentMode() || f.isAccountInspector() || (personaEnUltra() && selected.type === 'person')"
   [acoplable]="selected.type === 'movement' && !detalleEnPanel"
   (cerrado)="f.cerrar()"

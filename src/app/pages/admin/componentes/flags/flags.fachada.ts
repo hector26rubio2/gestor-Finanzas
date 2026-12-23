@@ -64,7 +64,7 @@ export class FlagsFachada {
   readonly pagina = signal(1);
   readonly hojaDeFiltros = signal(false);
   readonly esqueleto = [0, 1, 2, 3, 4];
-  readonly tamano = computed(() => (['escritorio', 'ultra'].includes(this.pantalla.dispositivo()) ? 10 : 25));
+  readonly tamano = computed(() => (this.pantalla.dispositivo() === 'movil' ? 25 : 10));
   readonly selectedOrganizationId = this.store.organizacionId;
 
   readonly cargando = this.store.loading;
@@ -103,9 +103,12 @@ export class FlagsFachada {
       .sort((a, b) => this.labels.feature(a.key).localeCompare(this.labels.feature(b.key)));
   });
 
+  readonly paginaVisible = computed(() =>
+    Math.min(this.pagina(), Math.max(1, Math.ceil(this.rows().length / this.tamano()))),
+  );
   readonly paginaActual = computed(() => {
     const tamano = this.tamano();
-    const inicio = (Math.min(this.pagina(), Math.max(1, Math.ceil(this.rows().length / tamano))) - 1) * tamano;
+    const inicio = (this.paginaVisible() - 1) * tamano;
     return this.rows().slice(inicio, inicio + tamano);
   });
 

@@ -1,4 +1,4 @@
-import { Component, OnInit, effect, inject, untracked } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, untracked } from '@angular/core';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
 import { sincronizarConLaUrl } from '@core/utils/url-state';
@@ -16,7 +16,14 @@ import { AdminSaveBarComponent } from './componentes/save-bar/admin-save-bar';
 
 @Component({
   selector: 'app-admin',
-  host: { '(window:beforeunload)': 'warnBeforeUnload($event)', class: 'block min-w-0' },
+  host: {
+    '(window:beforeunload)': 'warnBeforeUnload($event)',
+    class: 'min-w-0',
+    '[class]': "fijaEnTableta() ? 'flex min-h-0! flex-col overflow-hidden' : 'block'",
+    '[attr.data-page]': "pantalla.dispositivo() === 'tableta' ? 'admin' : null",
+    '[attr.data-columnas-fijas]': "fijaEnTableta() ? '' : null",
+    '[attr.data-flujo-admin-tableta]': "pantalla.dispositivo() === 'tableta' && !fijaEnTableta() ? 'pagina' : null",
+  },
   imports: [
     AdminEscritorioComponent,
     AdminMovilComponent,
@@ -49,7 +56,10 @@ import { AdminSaveBarComponent } from './componentes/save-bar/admin-save-bar';
         }
       }
     }
-    <app-admin-save-bar class="mt-4 min-[1280px]:mt-0" />
+    <app-admin-save-bar
+      class="mt-4 min-[1280px]:mt-0"
+      [class]="pantalla.dispositivo() === 'tableta' ? 'mt-0! shrink-0' : ''"
+    />
     <fin-confirm-dialog
       [open]="!!fachada.leaving()"
       [title]="i18n.t('admin.leave.title')"
@@ -65,6 +75,7 @@ export class AdminComponent implements OnInit {
   protected readonly pantalla = inject(Pantalla);
   protected readonly fachada = inject(AdminFachada);
   protected readonly store = inject(AdminStore);
+  protected readonly fijaEnTableta = computed(() => this.pantalla.dispositivo() === 'tableta');
   protected readonly i18n = inject(I18nService);
 
   constructor() {

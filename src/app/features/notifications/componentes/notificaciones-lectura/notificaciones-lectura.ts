@@ -78,7 +78,7 @@ import { tipoDeAviso } from '../../dominio/notification-presentation';
                   <button
                     type="button"
                     class="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-start hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring"
-                    (click)="f.seleccionar(otro.id)"
+                    (click)="f.elegirRelacionado(otro.id)"
                   >
                     <span
                       class="grid size-8 flex-none place-items-center rounded-lg [--icon-size:16px]"

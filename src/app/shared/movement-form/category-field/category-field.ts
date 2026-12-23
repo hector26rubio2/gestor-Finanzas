@@ -12,6 +12,7 @@ import { BotonDeAltaComponent, CancelarConEscape } from '@ui/select-or-create';
 import { P } from '@core/modelo/permissions';
 import { CAPABILITIES } from '@core/state/store';
 import { CatalogCommands } from '@core/state/catalog-commands';
+import type { AparienciaDeCategoria } from '@core/state/categories-commands';
 import { ErroresDeFormulario } from '@ui/field';
 import { IconComponent } from '@ui/icon/icon';
 import { Pantalla } from '@ui/pantalla';
@@ -82,7 +83,7 @@ export class MovementCategoryFieldComponent {
     return this.caps.allows(P.cuentas.categorias.crear);
   }
 
-  async agregar(): Promise<void> {
+  async agregar(apariencia?: AparienciaDeCategoria): Promise<void> {
     const nombre = this.nombreNuevo().trim();
     if (!nombre || this.guardando()) return;
     this.guardando.set(true);
@@ -90,8 +91,9 @@ export class MovementCategoryFieldComponent {
       const creada = await this.catalogCommands.createCategoryInline(
         nombre,
         this.kind === 'income' ? 'income' : 'expense',
+        apariencia,
       );
-      this.model['category'] = creada.name;
+      this.elegir(creada.name);
       this.nombreNuevo.set('');
       this.creando.set(false);
     } finally {

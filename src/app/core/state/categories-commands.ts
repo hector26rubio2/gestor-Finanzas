@@ -6,6 +6,9 @@ import { P } from '@core/modelo/permissions';
 import { AppStore, CAPABILITIES } from './store';
 import { renombrarEnMovimientos } from './catalog-mappers';
 
+export const COLOR_PREDETERMINADO_CATEGORIA = '#64748b';
+export type AparienciaDeCategoria = Readonly<{ icono?: string; color?: string }>;
+
 /** Comandos de alta/edición de categorías, con renombrado propagado a los movimientos. */
 @Injectable({ providedIn: 'root' })
 export class CategoriesCommands {
@@ -23,10 +26,15 @@ export class CategoriesCommands {
     this.store.toast.set(this.i18n.t('toast.category.created', { name }));
   }
 
-  async createCategoryInline(name: string, kind: 'income' | 'expense') {
+  async createCategoryInline(name: string, kind: 'income' | 'expense', apariencia: AparienciaDeCategoria = {}) {
     const nombre = name.trim();
     if (!nombre) throw new Error(this.i18n.t('form.management.error.nameRequired'));
-    const creada = await this.crear(nombre, '#64748b', 'tag', kind);
+    const creada = await this.crear(
+      nombre,
+      apariencia.color ?? COLOR_PREDETERMINADO_CATEGORIA,
+      apariencia.icono ?? 'tag',
+      kind,
+    );
     this.store.toast.set(this.i18n.t('toast.category.created', { name: nombre }));
     return creada;
   }

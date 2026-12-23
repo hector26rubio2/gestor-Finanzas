@@ -1,9 +1,24 @@
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, Injector, OnInit, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  OnInit,
+  afterRenderEffect,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { FormField, FormRoot, form, type FieldTree } from '@angular/forms/signals';
 import {
   AccountViewType,
@@ -27,6 +42,7 @@ import {
 } from '@core/state';
 import { EstadoDeTasaComponent } from '@shared/tasas';
 import { COLORES_DE_CUENTA } from '@core/state/colores-de-cuenta';
+import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas/carrusel-paginas';
 import {
   aplicarAbono,
   comprasPendientes,
@@ -39,6 +55,7 @@ import { P } from '@core/modelo';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { UiSelectOrCreateComponent } from '@ui/select-or-create';
+import { textoParaCrear } from '@ui/select-or-create/select-or-create';
 import { MontoInputDirective } from '@ui/monto-input';
 import { NumericInputDirective } from '@ui/numeric-input';
 import { FieldComponent } from '@ui/field';
@@ -52,6 +69,8 @@ import { permisoParaTipoDeCuenta } from '@shared/cuenta-al-vuelo/propuesta-de-cu
 export function permisoParaEditarCuenta(tipo: AccountViewType): string {
   return tipo === 'credit' ? P.cuentas.tarjetas.editar : P.cuentas.editar;
 }
+
+let siguienteAltaEmisor = 0;
 
 function datosIniciales(cuenta: Account | null, tipoNuevo: AccountViewType): DatosDeCuenta {
   return {
@@ -78,7 +97,10 @@ function datosIniciales(cuenta: Account | null, tipoNuevo: AccountViewType): Dat
   selector: 'fin-account-form',
   imports: [
     HlmTooltip,
+    CarruselPaginasComponent,
+    PaginaDirective,
     HlmButton,
+    HlmPopoverImports,
     HlmCheckbox,
     HlmInput,
     FormField,
@@ -99,6 +121,7 @@ function datosIniciales(cuenta: Account | null, tipoNuevo: AccountViewType): Dat
 })
 export class AccountFormComponent implements OnInit {
   readonly modo = input<'normal' | 'al-vuelo'>('normal');
+  readonly incrustada = input(false);
   readonly tipoSugerido = input<AccountViewType | null>(null);
   readonly monedaSugerida = input<'COP' | 'USD' | null>(null);
   readonly tiposAdmitidos = input<readonly AccountViewType[] | null>(null);
@@ -113,6 +136,21 @@ export class AccountFormComponent implements OnInit {
   readonly editing = this.store.form()?.account ?? null;
   readonly colores = COLORES_DE_CUENTA;
   readonly color = signal<string | null>(this.editing?.color ?? null);
+  readonly coloresPorVista = signal(3);
+  private readonly paletaDeCuenta = viewChild<ElementRef<HTMLElement>>('paletaDeCuenta');
+  readonly paginaDeLaPaleta = computed(() => {
+    const elegido = this.colores.findIndex((opcion) => opcion.valor === this.color());
+    return Math.max(0, Math.min(elegido, this.colores.length - this.coloresPorVista()));
+  });
+  private readonly medirPaletaDeCuenta = afterRenderEffect((limpiar) => {
+    const elemento = this.paletaDeCuenta()?.nativeElement;
+    if (!elemento || typeof ResizeObserver === 'undefined') return;
+    const medir = () => this.coloresPorVista.set(elemento.clientWidth >= 280 ? 4 : 3);
+    medir();
+    const observador = new ResizeObserver(medir);
+    observador.observe(elemento);
+    limpiar(() => observador.disconnect());
+  });
   readonly modelo = signal(datosIniciales(this.editing, this.store.form()?.accountType ?? 'savings'));
   readonly formulario = form(
     this.modelo,
@@ -171,6 +209,7 @@ export class AccountFormComponent implements OnInit {
   readonly currencyOptions = computed<readonly UiOption[]>(() => opcionesDeMoneda((clave) => this.i18n.t(clave)));
   readonly bimoneda = signal(this.editing?.dualCurrency === true);
   readonly aplicarPrioridad = signal(this.editing?.applyPaymentPriority !== false);
+  readonly cobrarInteresAUnaCuota = signal(this.editing?.chargesInterestOnSingleInstallment === true);
   readonly monedasDePrioridad = computed<readonly UiOption[]>(() => [
     { value: 'pesos', label: this.i18n.t('form.account.priority.local') },
     { value: 'dolares', label: this.i18n.t('form.account.priority.foreign') },
@@ -264,11 +303,43 @@ export class AccountFormComponent implements OnInit {
   );
   readonly puedeCrearEmisor = computed(() => this.capabilities.allows(P.personas.crear));
 
+  readonly tituloAltaEmisorId = `alta-emisor-cuenta-${siguienteAltaEmisor++}`;
+  readonly altaEmisorAbierta = signal(false);
+  readonly nombreDelEmisor = signal('');
+  readonly guardandoEmisor = signal(false);
+  readonly nombreDeAltaValido = computed(() =>
+    textoParaCrear(this.issuerOptions(), this.nombreDelEmisor(), this.puedeCrearEmisor()),
+  );
+
+  cerrarAltaEmisor(disparador: HTMLButtonElement, evento?: Event): void {
+    evento?.preventDefault();
+    evento?.stopPropagation();
+    this.altaEmisorAbierta.set(false);
+    setTimeout(() => disparador.focus({ preventScroll: true }));
+  }
+
+  async guardarAltaEmisor(evento: Event, disparador: HTMLButtonElement): Promise<void> {
+    evento.preventDefault();
+    evento.stopPropagation();
+    const nombre = this.nombreDeAltaValido();
+    if (!nombre || this.guardandoEmisor()) return;
+    this.guardandoEmisor.set(true);
+    try {
+      if (await this.crearEmisor(nombre)) {
+        this.nombreDelEmisor.set('');
+        if (this.altaEmisorAbierta()) this.cerrarAltaEmisor(disparador);
+      }
+    } finally {
+      this.guardandoEmisor.set(false);
+    }
+  }
+
   elegirEmisor(issuerId: string): void {
     this.modelo.update((datos) => ({ ...datos, issuerId }));
   }
 
-  async crearEmisor(nombre: string): Promise<void> {
+  async crearEmisor(nombre: string): Promise<boolean> {
+    if (!this.puedeCrearEmisor()) return false;
     const creado = await this.actions
       .run(`account:issuer:${nombre}`, () => this.catalogCommands.createCounterparty(nombre, 'institution'), {
         loading: this.i18n.t('form.account.issuer.creating'),
@@ -277,6 +348,7 @@ export class AccountFormComponent implements OnInit {
       })
       .catch(() => null);
     if (creado) this.elegirEmisor(creado.id);
+    return !!creado;
   }
   readonly actions = inject(AsyncActionService);
   readonly saveActionKey = this.editing ? `account:update:${this.editing.id}` : 'account:create';
@@ -312,6 +384,7 @@ export class AccountFormComponent implements OnInit {
       monthlyFee: Number(datos.monthlyFee) || 0,
       dualCurrency: this.bimoneda(),
       applyPaymentPriority: this.aplicarPrioridad(),
+      chargesInterestOnSingleInstallment: this.cobrarInteresAUnaCuota(),
     };
   }
 

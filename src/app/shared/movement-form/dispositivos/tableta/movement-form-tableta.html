@@ -1,11 +1,28 @@
 <fin-overlay
   mode="formulario"
   [title]="f.title()"
-  [variante]="horizontal() ? 'dialogo-ancho' : 'panel-ancho'"
+  variante="panel-ancho"
+  [accionesFijasHoja]="true"
+  [anchoHojaRem]="horizontal() ? 42 : undefined"
+  [ladoHoja]="horizontal() ? 'right' : 'bottom'"
+  [altoHojaInferiorVh]="86"
+  [hojaAjustadaAlContenido]="true"
   (closed)="f.cerrar()"
 >
+  <fin-segmented
+    finPestanas
+    data-tour="form-tipo"
+    data-slot="pestanas-tipo-movimiento"
+    estilo="carpeta"
+    class="shrink-0 border-b border-border px-6 pt-2"
+    [value]="f.model['kind']"
+    [options]="f.types()"
+    [ariaLabel]="f.i18n.t('form.movement.typeGroup')"
+    (valueChange)="f.setKind($event)"
+  />
   <form
-    class="flex flex-col gap-6 tactil:[&_[data-slot=select-trigger]]:min-h-11 tactil:[&_button]:min-h-11 tactil:[&_input:not([type=checkbox]):not([type=radio])]:min-h-11"
+    id="formulario-nuevo-movimiento-tableta"
+    class="@container/formulario flex min-w-0 flex-col gap-4 tactil:[&_[data-slot=select-trigger]]:min-h-11 tactil:[&_button]:min-h-11 tactil:[&_input:not([type=checkbox]):not([type=radio])]:min-h-11"
     data-slot="formulario-tableta"
     [attr.data-orientacion]="orientacion()"
     (ngSubmit)="f.submit()"
@@ -13,17 +30,16 @@
     (change)="f.alEditar($event)"
   >
     @let vis = f.visibility();
-    <div class="grid items-start gap-4" [class]="horizontal() ? 'grid-cols-2' : 'grid-cols-1'">
-      <fin-segmented
-        data-tour="form-tipo"
-        class="[&_[data-slot=tabs-list]]:grid [&_[data-slot=tabs-list]]:w-full [&_[data-slot=tabs-list]]:auto-cols-fr [&_[data-slot=tabs-list]]:grid-flow-col"
-        [value]="f.model['kind']"
-        [options]="f.types()"
-        [ariaLabel]="f.i18n.t('form.movement.typeGroup')"
-        (valueChange)="f.setKind($event)"
-      />
+    <div class="min-w-0">
       @if (f.model['kind']) {
-      <div class="flex flex-col gap-1.5">
+      <div
+        class="grid min-w-0 grid-cols-1 gap-2 @min-[36rem]/formulario:items-end @min-[36rem]/formulario:gap-x-4"
+        [class]="
+          operacionCompacta
+            ? '@min-[23rem]/formulario:grid-cols-2 @min-[23rem]/formulario:items-end'
+            : '@min-[36rem]/formulario:grid-cols-2'
+        "
+      >
         <fin-field data-tour="form-operacion" [label]="f.i18n.t('form.movement.field.operationType')">
           <fin-select
             name="operationType"
@@ -33,7 +49,9 @@
             [ariaLabel]="f.i18n.t('form.movement.field.operationType')"
           />
         </fin-field>
-        <p class="px-0.5 text-sm text-muted-foreground">{{ f.operationHint() }}</p>
+        <p class="px-0.5 text-xs leading-snug text-muted-foreground @min-[36rem]/formulario:pb-1.5">
+          {{ f.operationHint() }}
+        </p>
       </div>
       }
     </div>
@@ -43,47 +61,60 @@
     </p>
     } @else {
     <div
-      class="grid items-start gap-x-8 gap-y-6"
-      [class]="horizontal() ? 'grid-cols-2' : 'grid-cols-1'"
+      class="grid min-w-0 grid-cols-1 items-start gap-x-4 gap-y-4"
+      [class]="operacionCompacta ? '' : '@min-[36rem]/formulario:grid-cols-2'"
       data-slot="campos-del-movimiento"
     >
-      <section class="grid min-w-0 content-start gap-5" [attr.aria-labelledby]="'seccion-principal-tableta'">
-        <h3 id="seccion-principal-tableta" class="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+      <section
+        class="grid min-w-0 content-start gap-3"
+        [class]="operacionCompacta ? '@min-[23rem]/formulario:grid-cols-2' : ''"
+        aria-labelledby="seccion-principal-tableta"
+      >
+        <h3
+          id="seccion-principal-tableta"
+          class="col-span-full text-sm font-semibold tracking-wide text-muted-foreground uppercase"
+        >
           {{ f.i18n.t('form.movement.tablet.section.main') }}
         </h3>
         <fin-movement-core-fields-tableta
+          [rejillaCompartida]="operacionCompacta"
           [model]="f.model"
           [kind]="f.model['kind']"
           [operation]="f.model['operationType']"
           [showTargetAccount]="vis.showTargetAccount"
           [showAccount]="vis.showAccount"
-        />
+        >
+          <ng-container ngProjectAs="[finCampoDeRelacion]">
+            @if (contraparteEnCamposPrincipales) { @if (vis.counterparty; as alcance) {
+            <fin-movement-counterparty-field [model]="f.model" [scope]="alcance" />
+            } }
+          </ng-container>
+        </fin-movement-core-fields-tableta>
         @if (vis.showCategory) {
         <fin-movement-category-field-tableta [model]="f.model" [kind]="f.model['kind']" />
+        } @if (operacionCompacta) {
+        <ng-container [ngTemplateOutlet]="descripcionMovimiento" />
         }
       </section>
-      <section class="grid min-w-0 content-start gap-4" [attr.aria-labelledby]="'seccion-detalles-tableta'">
-        <h3 id="seccion-detalles-tableta" class="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+      @if (!operacionCompacta || (vis.counterparty && !contraparteEnCamposPrincipales) || vis.showAttribution ||
+      vis.showBorrowedCardName || vis.showPurchaseCurrency || vis.showCurrency || vis.showLoanTerms ||
+      vis.showRecurrence || vis.showInstallments) {
+      <section
+        class="grid min-w-0 content-start gap-3"
+        [class]="operacionCompacta ? '@min-[23rem]/formulario:grid-cols-2' : ''"
+        aria-labelledby="seccion-detalles-tableta"
+      >
+        <h3
+          id="seccion-detalles-tableta"
+          class="col-span-full text-sm font-semibold tracking-wide text-muted-foreground uppercase"
+        >
           {{ f.i18n.t('form.movement.tablet.section.details') }}
         </h3>
-        <fin-field
-          data-tour="form-descripcion"
-          campo="description"
-          [label]="f.i18n.t('form.movement.field.description')"
-          [full]="true"
-        >
-          <input
-            hlmInput
-            type="text"
-            name="description"
-            class="min-h-11"
-            [(ngModel)]="f.model['description']"
-            required
-          />
-        </fin-field>
-        @if (vis.counterparty; as alcance) {
+        @if (!operacionCompacta) {
+        <ng-container [ngTemplateOutlet]="descripcionMovimiento" />
+        } @if (!contraparteEnCamposPrincipales) { @if (vis.counterparty; as alcance) {
         <fin-movement-counterparty-field [model]="f.model" [scope]="alcance" />
-        } @if (vis.showAttribution) {
+        } } @if (vis.showAttribution) {
         <fin-movement-attribution-field [divisible]="vis.showInstallments && !f.model.id" [model]="f.model" />
         } @if (vis.showBorrowedCardName) {
         <fin-field data-tour="form-tarjeta-prestada" [label]="f.i18n.t('form.movement.field.borrowedCardName')">
@@ -109,13 +140,22 @@
         } @if (vis.showCurrency) {
         <fin-movement-currency-fields [model]="f.model" [fecha]="f.model['date']" />
         } @if (vis.showLoanTerms) {
-        <fin-movement-financing-fields
-          [model]="f.model"
-          [showProduct]="vis.showLoanProduct"
-          [showCardMode]="vis.showCardMode"
-          [soloLectura]="f.condicionesDeSoloLectura()"
-          [cuotaActual]="f.deudaVinculada()?.cuotaActual ?? null"
-        />
+        <div
+          [class]="
+            (f.model['operationType'] === 'borrowedCard' || f.model['operationType'] === 'credit')
+              ? 'col-span-full grid min-w-0 grid-cols-1 gap-3 @min-[23rem]/formulario:grid-cols-2'
+              : 'contents'
+          "
+        >
+          <fin-movement-financing-fields
+            [model]="f.model"
+            [showProduct]="vis.showLoanProduct"
+            [showCardMode]="vis.showCardMode"
+            [tasasEnFila]="f.model['operationType'] === 'credit'"
+            [soloLectura]="f.condicionesDeSoloLectura()"
+            [cuotaActual]="f.deudaVinculada()?.cuotaActual ?? null"
+          />
+        </div>
         } @if (vis.showRecurrence && !vis.showInstallments) {
         <fin-movement-recurrence-fields [model]="f.model" />
         } @if (vis.showInstallments) {
@@ -126,10 +166,22 @@
         />
         }
       </section>
+      }
     </div>
-    } @if (f.error()) {
+    }
+    <ng-template #descripcionMovimiento>
+      <fin-field
+        data-tour="form-descripcion"
+        campo="description"
+        [label]="f.i18n.t('form.movement.field.description')"
+        [full]="!operacionCompacta"
+      >
+        <input hlmInput type="text" name="description" class="min-h-11" [(ngModel)]="f.model['description']" required />
+      </fin-field>
+    </ng-template>
+    @if (f.error()) {
     <p class="text-destructive" role="alert">{{ f.error() }}</p>
     }
-    <fin-movement-form-tableta-acciones [horizontal]="horizontal()" />
   </form>
+  <fin-movement-form-tableta-acciones finHojaAcciones />
 </fin-overlay>

@@ -150,6 +150,27 @@
   table-layout: fixed;
   min-width: 46rem;
 }
+:host([data-dispositivo='tableta']) .filtros-compactos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  align-items: start;
+  gap: 0.55rem;
+}
+:host([data-dispositivo='tableta']) :is(.filtros-compactos input, .filtros-compactos button) {
+  min-block-size: 2.75rem;
+}
+:host([data-dispositivo='tableta']) .barra-visual-previa {
+  flex-wrap: wrap;
+}
+:host([data-dispositivo='tableta']) .tabla-relaciones table {
+  min-width: 39rem;
+}
+:host([data-dispositivo='tableta']) :is(.paginacion-previa button, .registro-relacion) {
+  min-block-size: 2.75rem;
+}
+:host([data-dispositivo='tableta']) .paginacion-previa button {
+  min-inline-size: 2.75rem;
+}
 .tabla-relaciones .col-fecha {
   width: 6.8rem;
 }

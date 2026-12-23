@@ -139,7 +139,9 @@ export class CalendarFachada {
     return this.store.dayMoves(iso);
   }
   inspeccionar(tipo: TipoDeEntidad, id: string): void {
-    this.store.inspect(tipo, id);
+    const esTarjetaEnTableta =
+      tipo === 'account' && this.pantalla.dispositivo() === 'tableta' && this.store.account(id)?.type === 'credit';
+    this.store.inspect(esTarjetaEnTableta ? 'card' : tipo, id);
   }
   saldoDe(cuenta: Account) {
     return this.store.balance(cuenta);
@@ -521,7 +523,13 @@ export class CalendarFachada {
     const movimiento = this.movimientoRegistradoDe(compromiso);
     if (movimiento) this.abrirMovimiento(compromiso.fecha, movimiento.id);
     else if (compromiso.tipo === 'recurrente') this.irAFecha(compromiso.fecha);
-    else this.presentador.inspeccionar(compromiso);
+    else if (
+      this.pantalla.dispositivo() === 'tableta' &&
+      compromiso.cuentaId &&
+      (compromiso.tipo === 'pago-tarjeta' || compromiso.tipo === 'corte-tarjeta')
+    ) {
+      this.inspeccionar('account', compromiso.cuentaId);
+    } else this.presentador.inspeccionar(compromiso);
   }
   proximaFechaDe(recurrenteId: string): string | null {
     const siguiente = this.compromisos

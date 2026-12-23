@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UiSelectComponent } from '@ui/select';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { TiraDePestanasDirective } from '@ui/tira-de-pestanas';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { I18nService } from '@core/i18n';
 import { ChartComponent, ChartThemeService, type ChartOption } from '@ui/chart';
@@ -15,23 +16,28 @@ import {
   fechasEnRango,
   franjaDelMes,
   inicioDelMes,
-  mesesConDeuda,
   type RangoTemporal,
 } from '../dominio/escala-temporal-del-plan';
+import {
+  claveDeObjetivo,
+  clavesDeMetricas,
+  columnasDelObjetivo,
+  curvasDelObjetivo,
+  filasDelObjetivo,
+  graficaDelObjetivo,
+  lineasPrincipales,
+  mensajeDelObjetivo,
+  perfilDeObjetivo,
+  type DatosDelObjetivo,
+  type LineaDeObjetivo,
+  type TextosDelObjetivo,
+} from '../dominio/objetivo-del-plan';
 import { mesMasAjustado } from '../dominio/liquidez-del-plan';
 import { CategoriasDelPlanComponent } from './categorias-del-plan';
 import { ExploradorDelPlanComponent } from './explorador-del-plan';
 import { RepartoDelPlanComponent } from './reparto-del-plan';
 import { SeguimientoDelPlanComponent } from './seguimiento-del-plan';
 import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
-
-interface FilaDeObjetivo {
-  id: string;
-  base: number;
-  propuesta: number;
-  brecha: number;
-  valores: Record<string, number>;
-}
 
 @Component({
   selector: 'fin-centro-de-planificacion',
@@ -41,6 +47,7 @@ interface FilaDeObjetivo {
     UiSelectComponent,
     HlmButton,
     HlmTabsImports,
+    TiraDePestanasDirective,
     ChartComponent,
     ExploradorDelPlanComponent,
     RepartoDelPlanComponent,
@@ -134,7 +141,17 @@ interface FilaDeObjetivo {
             >
               <hlm-tabs-list
                 class="w-full justify-start"
-                [class]="compacto() ? 'h-auto! flex-wrap gap-y-1' : ''"
+                data-slot="navegacion-principal-plan"
+                finTiraDePestanas
+                [tiraActiva]="barraTableta()"
+                [soloScrollInterno]="barraTableta()"
+                [class]="
+                  barraTableta()
+                    ? 'h-11! min-h-11 shrink-0 flex-nowrap items-center gap-1 overflow-x-auto overflow-y-hidden no-scrollbar [&_button]:min-h-9 [&_button]:shrink-0 [&_button]:px-2! [&_button]:text-xs'
+                    : compacto()
+                      ? 'h-auto! flex-wrap gap-y-1'
+                      : ''
+                "
                 [attr.aria-label]="t('title')"
               >
                 <button hlmTabsTrigger="saldo">{{ t('projection') }}</button>
@@ -148,7 +165,7 @@ interface FilaDeObjetivo {
               <div hlmTabsContent="saldo" class="min-w-0">
                 @if (vista() === 'saldo') {
                   <ng-container [ngTemplateOutlet]="proyeccionPrincipal" />
-                  @if (perfil() === 'debt' && filaObjetivo()) {
+                  @if (perfil() === 'deuda' && filaObjetivo()) {
                     <fin-seccion-del-plan
                       class="my-2 block"
                       data-slot="desglose-deuda-plegable"
@@ -238,7 +255,7 @@ interface FilaDeObjetivo {
                 [class.min-h-0]="vistaAcotada()"
               >
                 @if (vista() === 'detalle') {
-                  <div class="my-2 flex flex-wrap items-center justify-between gap-2">
+                  <div class="my-2 flex flex-wrap items-center justify-between gap-2" data-slot="controles-mes-a-mes">
                     <p class="text-xs text-muted-foreground">{{ explicacionObjetivo() }}</p>
                     @if (filasObjetivo().length) {
                       <div class="ms-auto flex flex-wrap items-center justify-end gap-2">
@@ -351,21 +368,35 @@ interface FilaDeObjetivo {
                 @if (vista() === 'desviaciones') {
                   <div
                     class="@container grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-2"
+                    [class.overflow-y-auto]="horizontalTableta()"
+                    [attr.tabindex]="horizontalTableta() ? 0 : null"
+                    [attr.role]="horizontalTableta() ? 'region' : null"
+                    [attr.aria-label]="horizontalTableta() ? t('variances') : null"
+                    [class]="barraTableta() ? 'grid-rows-[auto_auto]! content-start' : ''"
                     data-slot="desviaciones-ajustadas"
                   >
                     <p class="text-xs text-muted-foreground">{{ t('variancesHint') }}</p>
                     <div
                       class="grid min-h-0 min-w-0 auto-rows-fr gap-3"
-                      [class]="filasObjetivo().length && filasDePresupuesto().length ? '@min-[720px]:grid-cols-2' : ''"
+                      [class]="
+                        barraTableta()
+                          ? 'auto-rows-max! content-start'
+                          : filasObjetivo().length && filasDePresupuesto().length
+                            ? '@min-[720px]:grid-cols-2'
+                            : ''
+                      "
                     >
                       @if (filasObjetivo().length) {
-                        <section class="flex min-h-0 min-w-0 flex-col rounded-lg border border-border p-2">
+                        <section
+                          class="flex min-h-0 min-w-0 flex-col rounded-lg border border-border p-2"
+                          [class]="barraTableta() ? 'min-h-fit!' : ''"
+                        >
                           <h3 class="text-sm font-semibold">{{ o('goalGap') }}</h3>
                           <fin-chart
-                            class="min-h-0!"
+                            [class]="barraTableta() ? 'min-h-fit! flex-none!' : 'min-h-0!'"
                             data-slot="desviacion-del-objetivo"
                             [option]="graficaBrecha()"
-                            [height]="'fill'"
+                            [height]="barraTableta() ? altoDeLienzoDeDesviacionTableta : 'fill'"
                             [ariaLabel]="o('goalGap')"
                             [zoomTemporal]="true"
                             [fechaDestacada]="finDelMesElegido()"
@@ -375,13 +406,16 @@ interface FilaDeObjetivo {
                         </section>
                       }
                       @if (filasDePresupuesto().length) {
-                        <section class="flex min-h-0 min-w-0 flex-col rounded-lg border border-border p-2">
+                        <section
+                          class="flex min-h-0 min-w-0 flex-col rounded-lg border border-border p-2"
+                          [class]="barraTableta() ? 'min-h-fit!' : ''"
+                        >
                           <h3 class="text-sm font-semibold">{{ t('budget') }}</h3>
                           <fin-chart
-                            class="min-h-0!"
+                            [class]="barraTableta() ? 'min-h-fit! flex-none!' : 'min-h-0!'"
                             data-slot="desviaciones-presupuesto"
                             [option]="graficaDeDesviaciones()"
-                            [height]="'fill'"
+                            [height]="barraTableta() ? altoDeLienzoDeDesviacionTableta : 'fill'"
                             [ariaLabel]="t('variances')"
                           />
                         </section>
@@ -397,7 +431,8 @@ interface FilaDeObjetivo {
                   <ng-container [ngTemplateOutlet]="resumenActivo" />
                 }
                 <fin-reparto-del-plan
-                  [soloMetas]="perfil() !== 'debt'"
+                  [soloMetas]="perfil() !== 'deuda'"
+                  [horizontalTableta]="horizontalTableta()"
                   [meses]="meses()"
                   [disponible]="fuente.disponible()"
                   [deudas]="fuente.deudasParaComparar()"
@@ -427,8 +462,18 @@ interface FilaDeObjetivo {
                     [mesId]="mesElegidoParaObjetivo()"
                     (eligeMes)="elegirMes($event)"
                   />
-                  <fin-seccion-del-plan class="mt-3" [titulo]="o('categories')" [plegable]="true" [spartan]="true">
-                    <fin-categorias-del-plan [meses]="meses()" [mesId]="mesElegidoParaObjetivo()" />
+                  <fin-seccion-del-plan
+                    class="block"
+                    [class]="barraTableta() ? 'mt-4' : 'mt-3'"
+                    [titulo]="o('categories')"
+                    [plegable]="true"
+                    [spartan]="true"
+                  >
+                    <fin-categorias-del-plan
+                      [integradaEnTableta]="barraTableta()"
+                      [meses]="meses()"
+                      [mesId]="mesElegidoParaObjetivo()"
+                    />
                   </fin-seccion-del-plan>
                 }
               </div>
@@ -483,7 +528,7 @@ interface FilaDeObjetivo {
             </dl>
           }
           @if (vista() !== 'caja' && !fuente.cargando()) {
-            @if (perfil() === 'debt' && filaObjetivo()) {
+            @if (perfil() === 'deuda' && filaObjetivo()) {
               <div class="mb-3" data-slot="desglose-deuda-lateral">
                 <fin-seccion-del-plan [titulo]="tituloObjetivo()" [plegable]="true" [spartan]="true" [abierta]="true">
                   <ng-container [ngTemplateOutlet]="cifrasDelObjetivo" />
@@ -598,8 +643,14 @@ interface FilaDeObjetivo {
     </ng-template>
     <ng-template #controlesTemporales let-grafica>
       <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
-        <p class="text-xs text-muted-foreground">{{ o('zoomHint') }}</p>
-        <div class="flex flex-wrap items-center gap-1">
+        <p class="text-xs text-muted-foreground" [class]="barraTableta() ? 'min-w-0 flex-1' : ''">
+          {{ o('zoomHint') }}
+        </p>
+        <div
+          class="flex items-center gap-1"
+          [class]="barraTableta() ? 'ms-auto shrink-0 justify-end' : 'flex-wrap'"
+          data-slot="controles-zoom-plan"
+        >
           <button
             hlmBtn
             type="button"
@@ -620,7 +671,15 @@ interface FilaDeObjetivo {
           >
             −
           </button>
-          <button hlmBtn type="button" variant="ghost" size="sm" (click)="grafica.ajustarZoomTemporal('restaurar')">
+          <button
+            hlmBtn
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-slot="restablecer-zoom-plan"
+            [class.min-h-11]="barraTableta()"
+            (click)="grafica.ajustarZoomTemporal('restaurar')"
+          >
             {{ o('zoomReset') }}
           </button>
         </div>
@@ -658,17 +717,30 @@ interface FilaDeObjetivo {
       </section>
     </ng-template>
     <ng-template #cifrasDelObjetivo>
-      @if (perfil() === 'debt' && reservaDeMetasDelMes(); as reserva) {
+      @if (perfil() === 'deuda' && reservaDeMetasDelMes(); as reserva) {
         <p class="mt-1 text-xs">
           {{ o('reservedForGoals', { amount: f.money(reserva.reservado), free: f.money(reserva.cajaLibre) }) }}
         </p>
       }
       @if (filaObjetivo(); as fila) {
-        <dl class="mt-1 grid grid-cols-2 gap-2 tabular-nums">
+        <dl
+          class="mt-1 grid grid-cols-2 gap-2 tabular-nums"
+          [class]="barraTableta() && perfil() === 'deuda' ? 'grid-cols-1! gap-0! divide-y divide-border' : ''"
+        >
           @for (clave of columnasObjetivo(); track clave) {
-            <div class="min-w-0">
+            <div
+              class="min-w-0"
+              [class]="barraTableta() && perfil() === 'deuda' ? 'flex items-center justify-between gap-2 py-1' : ''"
+            >
               <dt class="text-xs text-muted-foreground">{{ o(clave) }}</dt>
-              <dd class="break-words font-semibold">{{ numeroObjetivo(fila.valores[clave]) }}</dd>
+              <dd
+                class="font-semibold"
+                [class]="
+                  barraTableta() && perfil() === 'deuda' ? 'shrink-0 whitespace-nowrap text-end text-sm' : 'break-words'
+                "
+              >
+                {{ numeroObjetivo(fila.valores[clave]) }}
+              </dd>
             </div>
           }
         </dl>
@@ -689,6 +761,9 @@ export class CentroDePlanificacionComponent {
   protected readonly meses = this.fuente.mesesProyectados;
   readonly soloGrafica = input(false);
   readonly compacto = input(false);
+  readonly barraTableta = input(false);
+  readonly horizontalTableta = input(false);
+  protected readonly altoDeLienzoDeDesviacionTableta = 260;
   readonly abrirEnSeguimiento = input(false);
   protected readonly graficaPrincipal = viewChild<ChartComponent>('graficaPrincipalRef');
   protected acercarAlMes(grafica?: ChartComponent): void {
@@ -957,119 +1032,34 @@ export class CentroDePlanificacionComponent {
     }
   }
 
-  private readonly perfil = computed(() => this.f.sufijo(this.f.planningTab()));
-  private readonly compraFinanciada = computed(() => this.perfil() === 'purchase' && this.f.compraCuotas() > 1);
-  protected readonly tituloObjetivo = computed(() =>
-    this.o(this.compraFinanciada() ? 'creditPurchase' : this.perfil()),
-  );
-  protected readonly explicacionObjetivo = computed(() =>
-    this.o((this.compraFinanciada() ? 'creditPurchase' : this.perfil()) + 'Hint'),
-  );
-  protected readonly columnasObjetivo = computed<readonly string[]>(() => {
-    switch (this.perfil()) {
-      case 'debt':
-        return [
-          'saldoBase',
-          'saldoPropuesto',
-          'obligatorioBase',
-          'obligatorio',
-          'abono',
-          'total',
-          'intereses',
-          'capital',
-          'cargos',
-        ];
-      case 'investment':
-        return ['invertido', 'ganancia', 'valor', 'restituido'];
-      default:
-        return this.compraFinanciada()
-          ? ['saldoCompra', 'cuotaCompra', 'saldoCaja']
-          : ['meta', 'apartado', 'aporte', 'pendiente', 'saldoCaja'];
-    }
-  });
-  protected readonly filasObjetivo = computed<readonly FilaDeObjetivo[]>(() => {
-    if (this.perfil() === 'debt') {
-      if (!this.f.hayDeudas()) return [];
-      return mesesConDeuda(this.fuente.pagosDelObjetivo().meses).map(({ id, base, propuesta }) => ({
-        id,
-        base: base.saldo,
-        propuesta: propuesta.saldo,
-        brecha: base.saldo - propuesta.saldo,
-        valores: {
-          saldoBase: base.saldo,
-          saldoPropuesto: propuesta.saldo,
-          obligatorioBase: base.obligatorio,
-          obligatorio: propuesta.obligatorio,
-          abono: propuesta.abono,
-          total: propuesta.total,
-          intereses: propuesta.intereses,
-          capital: propuesta.capital,
-          cargos: propuesta.cargos,
-        },
-      }));
-    }
-    if (this.perfil() === 'investment') {
-      const cdt = this.fuente.objetivoDeCdt();
-      if (!cdt) return [];
-      const filas = cdt.puntos.map((p) => ({
-        id: p.id,
-        base: cdt.mesConstitucion && p.id >= cdt.mesConstitucion ? cdt.capital : 0,
-        propuesta: p.valorContratado,
-        brecha: p.valorContratado > 0 ? p.valorContratado - cdt.capital : -cdt.faltante,
-        valores: {
-          invertido: p.capitalInvertido,
-          ganancia: p.valorContratado > 0 ? p.valorContratado - cdt.capital : 0,
-          valor: p.valorContratado,
-          restituido: p.restituido,
-        },
-      }));
-      if (cdt.mesVencimiento && !filas.some((m) => m.id === cdt.mesVencimiento) && cdt.valorAlVencimiento != null) {
-        filas.push({
-          id: cdt.mesVencimiento,
-          base: cdt.capital,
-          propuesta: cdt.valorAlVencimiento,
-          brecha: cdt.rendimiento ?? 0,
-          valores: {
-            invertido: 0,
-            ganancia: cdt.rendimiento ?? 0,
-            valor: cdt.valorAlVencimiento,
-            restituido: cdt.valorAlVencimiento,
-          },
-        });
-      }
-      return filas;
-    }
-    if (this.compraFinanciada()) {
-      const serie = this.f.escenario().deudas.find((d) => d.id === 'compra:simulada');
-      if (!serie) return [];
-      return this.meses().map((m, i) => {
-        const saldo = serie.saldo[i] ?? 0,
-          cuota = (serie.capital[i] ?? 0) + (serie.interes[i] ?? 0);
+  private readonly clave = computed(() => claveDeObjetivo(this.f.sufijo(this.f.planningTab()), this.f.compraCuotas()));
+  private readonly perfil = computed(() => perfilDeObjetivo(this.clave()));
+  private readonly textos: TextosDelObjetivo = {
+    texto: (clave, parametros) => this.o(clave, parametros),
+    mes: (id) => this.mesCorto(id),
+    dinero: (monto) => this.f.money(monto),
+  };
+  private readonly datosDelObjetivo = computed<DatosDelObjetivo>(() => {
+    const perfil = this.perfil();
+    switch (perfil) {
+      case 'deuda':
+        return { perfil, pagos: this.f.hayDeudas() ? this.fuente.pagosDelObjetivo() : null };
+      case 'inversion':
+        return { perfil, cdt: this.fuente.objetivoDeCdt() };
+      case 'compra':
         return {
-          id: m.id,
-          base: 0,
-          propuesta: saldo,
-          brecha: m.saldoPropuesto - m.saldo,
-          valores: { saldoCompra: saldo, cuotaCompra: cuota, saldoCaja: m.saldoPropuesto },
+          perfil,
+          meses: this.meses(),
+          serie: this.f.escenario().deudas.find((d) => d.id === 'compra:simulada') ?? null,
         };
-      });
+      case 'ahorro':
+        return { perfil, ahorro: this.fuente.objetivoDeAhorro() };
     }
-    const ahorro = this.fuente.objetivoDeAhorro();
-    if (!ahorro) return [];
-    return ahorro.puntos.map((p) => ({
-      id: p.id,
-      base: ahorro.objetivo,
-      propuesta: p.acumulado,
-      brecha: p.faltante,
-      valores: {
-        meta: ahorro.objetivo,
-        apartado: p.acumulado,
-        aporte: p.aporte,
-        pendiente: p.faltante,
-        saldoCaja: p.cajaLibre,
-      },
-    }));
   });
+  protected readonly tituloObjetivo = computed(() => this.o(this.clave()));
+  protected readonly explicacionObjetivo = computed(() => this.o(this.clave() + 'Hint'));
+  protected readonly columnasObjetivo = computed(() => columnasDelObjetivo(this.perfil()));
+  protected readonly filasObjetivo = computed(() => filasDelObjetivo(this.datosDelObjetivo()));
   protected readonly reservaDeMetasDelMes = computed(() =>
     this.fuente.reservasDelPlanDeDeuda().find((m) => m.id === this.mesElegidoParaObjetivo()),
   );
@@ -1079,15 +1069,7 @@ export class CentroDePlanificacionComponent {
   readonly metricasVerificadas = computed<readonly Metrica[]>(() => {
     const fila = this.filaObjetivo();
     if (!fila) return [];
-    const claves =
-      this.perfil() === 'debt'
-        ? ['saldoPropuesto', 'total', 'abono', 'intereses']
-        : this.perfil() === 'investment'
-          ? ['invertido', 'ganancia', 'valor', 'restituido']
-          : this.compraFinanciada()
-            ? ['saldoCompra', 'cuotaCompra', 'saldoCaja']
-            : ['meta', 'aporte', 'pendiente', 'saldoCaja'];
-    return claves.map((clave) => ({
+    return clavesDeMetricas(this.perfil()).map((clave) => ({
       label: this.o(clave),
       value: this.numeroObjetivo(fila.valores[clave]),
       hint: this.mesCorto(fila.id),
@@ -1095,7 +1077,7 @@ export class CentroDePlanificacionComponent {
   });
 
   readonly instantaneaDeDeuda = computed(() => {
-    if (this.perfil() !== 'debt' || !this.filasObjetivo().length) return null;
+    if (this.perfil() !== 'deuda' || !this.filasObjetivo().length) return null;
     const meses = this.fuente.pagosDelObjetivo().meses;
     return {
       mesesDeProyeccion: meses.map((m) => m.id),
@@ -1104,94 +1086,39 @@ export class CentroDePlanificacionComponent {
       flujoLibre: [],
     };
   });
-  protected readonly mensajeObjetivo = computed(() => {
-    if (this.perfil() === 'debt') {
-      const resultado = this.fuente.pagosDelObjetivo();
-      if (!this.f.hayDeudas()) return '';
-      const fila = resultado.meses.find((f) => f.id === this.mesElegidoParaObjetivo());
-      const fecha = fila?.propuesta.datosIncompletos
-        ? this.o('incomplete')
-        : this.o('debtEnd', {
-            base: this.mesCorto(resultado.mesSinDeudaBase ?? '') || this.o('horizon'),
-            proposal: this.mesCorto(resultado.mesSinDeudaPropuesta ?? '') || this.o('horizon'),
-          });
-      return fecha;
-    }
-    if (this.perfil() === 'investment') {
-      const cdt = this.fuente.objetivoDeCdt();
-      if (!cdt) return '';
-      return cdt.mesVencimiento
-        ? this.o('maturity', { month: this.mesCorto(cdt.mesVencimiento), amount: this.f.money(cdt.rendimiento ?? 0) })
-        : this.o('goalMissing', { amount: this.f.money(cdt.faltante) });
-    }
-    const ahorro = this.fuente.objetivoDeAhorro();
-    if (!ahorro) return this.compraFinanciada() ? this.o('creditPurchaseHint') : '';
-    const falta = ahorro.faltanteEnFecha ?? ahorro.faltante;
-    return ahorro.mesAlcanzado
-      ? this.o('goalReached', { month: this.mesCorto(ahorro.mesAlcanzado) }) +
-          (falta > 0 ? ' ' + this.o('goalAtDate', { amount: this.f.money(falta) }) : '')
-      : this.o('goalMissing', { amount: this.f.money(ahorro.faltante) });
-  });
+  protected readonly mensajeObjetivo = computed(() =>
+    mensajeDelObjetivo(this.datosDelObjetivo(), this.mesElegidoParaObjetivo(), this.textos),
+  );
 
-  protected readonly graficaObjetivo = computed(() => {
-    const nombres =
-      this.perfil() === 'debt'
-        ? [this.o('saldoBase'), this.o('saldoPropuesto')]
-        : this.perfil() === 'investment'
-          ? [this.o('principal'), this.o('valor')]
-          : this.compraFinanciada()
-            ? [this.o('withoutPurchase'), this.o('saldoCompra')]
-            : [this.o('meta'), this.o('apartado')];
-    return this.trazarObjetivo([
-      [nombres[0], (f) => f.base],
-      [nombres[1], (f) => f.propuesta],
-    ]);
-  });
-  protected readonly graficaBrecha = computed(() => this.trazarObjetivo([[this.o('goalGap'), (f) => f.brecha]]));
+  protected readonly graficaObjetivo = computed(() =>
+    this.trazarObjetivo(lineasPrincipales(this.perfil(), this.textos)),
+  );
+  protected readonly graficaBrecha = computed(() =>
+    this.trazarObjetivo([{ nombre: this.o('goalGap'), dato: (f) => f.brecha }]),
+  );
   protected readonly escenariosDelObjetivo = computed(() => {
     const guardados =
-      this.perfil() === 'debt' ? this.f.escenariosGuardados().filter((g) => g.mesesDeProyeccion?.length) : [];
+      this.perfil() === 'deuda' ? this.f.escenariosGuardados().filter((g) => g.mesesDeProyeccion?.length) : [];
     const comparacion = guardados.length
       ? [
           {
             id: 'otros-escenarios-de-deuda',
             etiqueta: this.i18n.t('planning.sim.chart.compare'),
             grafica: this.trazarObjetivo([
-              [this.o('saldoBase'), (f) => f.base],
-              [this.o('saldoPropuesto'), (f) => f.propuesta],
-              ...guardados.map(
-                (guardado) =>
-                  [
-                    guardado.nombre,
-                    (fila: FilaDeObjetivo) =>
-                      guardado.saldoTotal[guardado.mesesDeProyeccion?.indexOf(fila.id) ?? -1] ?? null,
-                  ] as const,
-              ),
+              ...lineasPrincipales('deuda', this.textos),
+              ...guardados.map((guardado): LineaDeObjetivo => ({
+                nombre: guardado.nombre,
+                dato: (fila) => guardado.saldoTotal[guardado.mesesDeProyeccion?.indexOf(fila.id) ?? -1] ?? null,
+              })),
             ]),
           },
         ]
       : [];
-    const curvas =
-      this.perfil() === 'debt'
-        ? [
-            {
-              id: 'objetivo-pagos',
-              etiqueta: this.o('total'),
-              grafica: this.trazarObjetivo([
-                [this.o('obligatorioBase'), (f) => f.valores['obligatorioBase']],
-                [this.o('total'), (f) => f.valores['total']],
-              ]),
-            },
-            {
-              id: 'objetivo-interes',
-              etiqueta: this.o('intereses'),
-              grafica: this.trazarObjetivo([
-                [this.o('intereses'), (f) => f.valores['intereses']],
-                [this.o('capital'), (f) => f.valores['capital']],
-              ]),
-            },
-          ]
-        : [];
+    const curvas = curvasDelObjetivo(this.perfil(), this.textos).map(({ id, etiqueta, lineas }) => ({
+      id,
+      etiqueta,
+      grafica: this.trazarObjetivo(lineas),
+    }));
     return [
       { id: 'contexto-objetivo', etiqueta: this.tituloObjetivo(), grafica: this.graficaObjetivo() },
       ...curvas,
@@ -1200,40 +1127,14 @@ export class CentroDePlanificacionComponent {
       { id: 'contexto-caja', etiqueta: this.o('cash'), grafica: this.grafica() },
     ];
   });
-  private trazarObjetivo(
-    lineas: readonly (readonly [string, (f: FilaDeObjetivo, i: number) => number | null])[],
-  ): ChartOption {
-    const tema = this.tema.palette();
-    const filas = this.filasObjetivo();
-    return {
-      animation: false,
-      color: [tema.muted, tema.accent],
-      ...escalaTemporalDelPlan(
-        filas.map((f) => f.id),
-        this.f.locale(),
-        tema.muted,
-        tema.surface,
-      ),
-      grid: { top: 36, left: 12, right: 12, bottom: 36, containLabel: true },
-      legend: { top: 0, textStyle: { color: tema.text } },
-      tooltip: { trigger: 'axis', valueFormatter: (valor: unknown) => this.formatearImporteTemporal(valor) },
-      yAxis: {
-        type: 'value',
-        axisLabel: { color: tema.muted, formatter: (valor: number) => this.f.compactMoney(valor) },
-      },
-      series: lineas.map(([name, dato], i) => ({
-        name,
-        type: 'line' as const,
-        symbol: 'circle',
-        ...(!i ? franjaDelMes(this.mesElegidoParaObjetivo(), tema.accent) : {}),
-        lineStyle: { type: i === 0 && lineas.length > 1 ? ('dashed' as const) : ('solid' as const) },
-        data: filas.map((f, j) => ({
-          id: f.id,
-          value: [cierreDelMes(f.id), dato(f, j)],
-          symbolSize: f.id === this.mesElegidoParaObjetivo() ? 10 : 4,
-        })),
-      })),
-    };
+  private trazarObjetivo(lineas: readonly LineaDeObjetivo[]): ChartOption {
+    return graficaDelObjetivo(this.filasObjetivo(), lineas, {
+      locale: this.f.locale(),
+      mesElegido: this.mesElegidoParaObjetivo(),
+      tema: this.tema.palette(),
+      compacto: (monto) => this.f.compactMoney(monto),
+      importe: (valor) => this.formatearImporteTemporal(valor),
+    });
   }
   private formatearImporteTemporal(valor: unknown): string {
     const monto = Array.isArray(valor) ? valor[1] : valor;

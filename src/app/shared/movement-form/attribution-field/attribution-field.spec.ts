@@ -38,15 +38,17 @@ describe('campo de responsabilidad: persona nueva al vuelo', () => {
     await settle(fixture);
     const vista: HTMLElement = fixture.nativeElement;
 
-    vista.querySelector<HTMLButtonElement>('button[aria-label="Nueva persona"]')!.click();
+    vista.querySelector<HTMLButtonElement>('[data-slot=abrir-alta-persona-responsable]')!.click();
     await settle(fixture);
 
-    const nombre = vista.querySelector<HTMLInputElement>('input[name="nuevaPersonaResponsable"]')!;
+    const alta = document.querySelector<HTMLElement>('[data-slot=alta-persona-responsable]')!;
+    expect(alta).not.toBeNull();
+    const nombre = alta.querySelector<HTMLInputElement>('input[name="nuevaPersonaResponsable"]')!;
     nombre.value = 'Laura Gil';
     nombre.dispatchEvent(new Event('input'));
     await settle(fixture);
 
-    const selector = vista.querySelector<HTMLButtonElement>('[aria-label^="Relación"]')!;
+    const selector = alta.querySelector<HTMLButtonElement>('[aria-label^="Relación"]')!;
     selector.click();
     await settle(fixture);
     [...document.querySelectorAll<HTMLElement>('[data-slot="select-item"]')]
@@ -54,7 +56,7 @@ describe('campo de responsabilidad: persona nueva al vuelo', () => {
       .click();
     await settle(fixture);
 
-    const agregar = [...vista.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+    const agregar = [...alta.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
       b.textContent?.includes('Agregar'),
     )!;
     agregar.click();
@@ -63,6 +65,7 @@ describe('campo de responsabilidad: persona nueva al vuelo', () => {
 
     expect(transport.peticiones[0].body).toMatchObject({ displayName: 'Laura Gil', relationship: 'Familia' });
     expect(component.model['person']).toBe('Laura Gil');
+    expect(document.querySelector('[data-slot=alta-persona-responsable]')).toBeNull();
     expect(store.data().people.find((p) => p.id === 'persona-nueva')?.relationship).toBe('Familia');
   });
 });

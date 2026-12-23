@@ -1,8 +1,19 @@
 <div
-  class="grid min-w-0 grid-cols-2 items-center gap-2"
+  class="grid min-w-0 items-center gap-2"
+  [class]="
+    barraTableta() === 'vertical'
+      ? 'grid-cols-[minmax(0,1fr)_minmax(7rem,11rem)] min-[730px]:grid-cols-[minmax(7rem,1fr)_minmax(0,1.35fr)_minmax(7rem,10rem)]'
+      : barraTableta() === 'horizontal'
+        ? 'grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'
+        : 'grid-cols-2'
+  "
+  [attr.data-slot]="barraTableta() ? 'barra-de-cuentas' : null"
   role="search"
   [attr.aria-label]="i18n.t('accounts.filters.ariaLabel')"
 >
+  @if (barraTableta() === 'vertical') {
+  <h2 class="sr-only text-sm font-semibold min-[730px]:not-sr-only">{{ i18n.t('accounts.section.all') }}</h2>
+  }
   <fin-select-or-create
     class="min-w-0 [&_[data-slot=input-group]]:min-h-11"
     [options]="opcionesDeCuenta()"
@@ -14,6 +25,7 @@
   />
   <fin-select
     class="min-w-0 [&_[data-slot=select-trigger]]:min-h-11"
+    [compacto]="!!barraTableta()"
     [ngModel]="fachada.accountType()"
     (ngModelChange)="cambiarTipo($event)"
     [options]="fachada.book.accountTypeOptions()"
@@ -24,7 +36,7 @@
 <fin-carrusel-paginas
   [ariaLabel]="i18n.t('accounts.section.all')"
   [porVista]="porVista()"
-  [flechasLaterales]="true"
+  [ventanaCompleta]="true"
   [(pagina)]="pagina"
   [etiquetas]="nombres()"
 >
@@ -36,6 +48,8 @@
       [seleccionada]="fachada.elegida() === cuenta.id"
       [conDetalle]="true"
       [accionEnFlujo]="adaptable()"
+      [compacta]="tarjetasCompactas()"
+      [marcaEnEsquina]="tarjetasCompactas() && tarjetasPorVista() === 1"
       (elegir)="elegirTarjeta($event)"
       (verDetalle)="fachada.verDetalle($event)"
     />

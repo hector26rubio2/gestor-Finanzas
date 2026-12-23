@@ -34,6 +34,7 @@ export function cardToViewAccount(card: ApiCard): Account {
     ...(card.terms?.monthlyFee ? { monthlyFee: parseMoney(card.terms.monthlyFee) } : {}),
     dualCurrency: card.terms?.dualCurrency === true,
     applyPaymentPriority: card.terms?.applyPaymentPriority !== false,
+    chargesInterestOnSingleInstallment: card.terms?.chargesInterestOnSingleInstallment === true,
     issuerId: card.issuerEntity?.id,
   };
 }

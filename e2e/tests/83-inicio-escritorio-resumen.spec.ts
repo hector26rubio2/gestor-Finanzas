@@ -95,7 +95,7 @@ test('Inicio Escritorio conserva el resumen de Ultrawide y muestra completos mes
     expect(rectPrincipal!.x + rectPrincipal!.width).toBeLessThan(rectLateral!.x + 1);
     const carrusel = resumen.locator('[data-slot=carrusel-resumen-escritorio]');
     const pista = carrusel.locator('[data-slot=carrusel-pista]');
-    const avance = carrusel.locator('[data-slot=carrusel-siguiente]');
+    const avance = carrusel.locator('[data-slot=carrusel-punto]').nth(1);
     if (width === 1280) {
       await expect(avance).toBeEnabled();
       await avance.click();
@@ -103,13 +103,10 @@ test('Inicio Escritorio conserva el resumen de Ultrawide y muestra completos mes
       await pista.focus();
       await pista.press('Home');
       await expect.poll(() => pista.evaluate((nodo) => nodo.scrollLeft)).toBeLessThanOrEqual(1);
-      const [izq, centro, der] = await Promise.all([
-        carrusel.locator('[data-slot=carrusel-anterior]').boundingBox(),
-        pista.boundingBox(),
-        avance.boundingBox(),
-      ]);
-      expect(izq!.x + izq!.width).toBeLessThanOrEqual(centro!.x);
-      expect(der!.x).toBeGreaterThanOrEqual(centro!.x + centro!.width - 1);
+      const controles = carrusel.locator('[data-slot=carrusel-controles]');
+      const [cajaPista, cajaPuntos] = await Promise.all([pista.boundingBox(), controles.boundingBox()]);
+      expect(Math.abs(cajaPuntos!.y - (cajaPista!.y + cajaPista!.height))).toBeLessThanOrEqual(1);
+      await expect(carrusel.locator('[data-slot=carrusel-anterior], [data-slot=carrusel-siguiente]')).toHaveCount(0);
     } else {
       await expect(carrusel.locator('[data-slot=carrusel-controles]')).toHaveCount(0);
     }

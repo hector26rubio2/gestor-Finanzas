@@ -10,7 +10,7 @@ const TABLETAS = [
   { nombre: 'tablet horizontal', ancho: 1024, alto: 768, filasMinimas: 3 },
 ];
 
-const filas = (page: Page) => page.locator('main [data-slot=fila-de-movimiento]');
+const filas = (page: Page) => page.locator('main tr:has([data-slot=abrir-fila-movimiento-tableta])');
 
 async function abrirMovimientos(page: Page): Promise<void> {
   await ir(page, 'movements');
@@ -27,9 +27,10 @@ const cabeceras = (page: Page): Promise<string[]> =>
 
 async function filasCompletamenteVisibles(page: Page): Promise<number> {
   return page.evaluate(() => {
-    const arriba = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
-    const abajo = window.innerHeight;
-    return [...document.querySelectorAll('main [data-slot=fila-de-movimiento]')].filter((fila) => {
+    const scroll = document.querySelector('[data-testid=table-scroll]')?.getBoundingClientRect();
+    const arriba = Math.max(document.querySelector('header')?.getBoundingClientRect().bottom ?? 0, scroll?.top ?? 0);
+    const abajo = Math.min(window.innerHeight, scroll?.bottom ?? window.innerHeight);
+    return [...document.querySelectorAll('main tr:has([data-slot=abrir-fila-movimiento-tableta])')].filter((fila) => {
       const caja = fila.getBoundingClientRect();
       return caja.height > 0 && caja.top >= arriba - 1 && caja.bottom <= abajo + 1;
     }).length;
@@ -54,7 +55,7 @@ for (const tableta of TABLETAS) {
 
     test(`TAB-08 una descripción larga se trunca en la fila sin desbordar la página`, async ({ page }) => {
       const medidas = await page.evaluate(() => {
-        const fila = document.querySelector('main [data-slot=fila-de-movimiento]')!;
+        const fila = document.querySelector('main tr:has([data-slot=abrir-fila-movimiento-tableta])')!;
         const titulo = fila.querySelector('[class*=truncate]');
         if (titulo) titulo.textContent = 'E2E compartida doble clic 1731400000000 con una descripción larga de prueba';
         const caja = fila.getBoundingClientRect();
@@ -68,15 +69,26 @@ for (const tableta of TABLETAS) {
       expect(medidas.paginaScroll).toBeLessThanOrEqual(medidas.paginaVista);
     });
 
-    test(`TAB-02 la lista usa filas con filtros accesibles y no una tabla`, async ({ page }) => {
-      await expect(page.locator('main table')).toHaveCount(0);
-      const vertical = tableta.alto > tableta.ancho;
-      const filtros = page.locator(vertical ? '[data-slot=barra-de-filtros]' : '[data-slot=zona-riel]');
+    test(`TAB-02 usa la tabla estándar con filtros accesibles`, async ({ page }) => {
+      await expect(page.locator('main [data-slot=tabla-movimientos-estandar] table')).toBeVisible();
+      const filtros = page.locator('[data-slot=barra-de-filtros]');
       await expect(filtros).toBeVisible();
-      await expect(filtros.locator(vertical ? '[data-slot=abrir-filtros]' : 'button').first()).toBeVisible();
+      await expect(filtros.locator('[data-slot=abrir-filtros]').first()).toBeVisible();
     });
 
     test(`TAB-03 caben al menos ${tableta.filasMinimas} filas a la vista`, async ({ page }) => {
+      if (tableta.ancho === 768) {
+        const posicionesDeFiltros = await page
+          .locator('[data-slot=segmentados] fin-segmented, [data-slot=periodo-rapido-tableta]')
+          .evaluateAll((filtros) =>
+            filtros.map((filtro) => {
+              const caja = filtro.getBoundingClientRect();
+              return caja.top + caja.height / 2;
+            }),
+          );
+        expect(posicionesDeFiltros).toHaveLength(2);
+        expect(Math.max(...posicionesDeFiltros) - Math.min(...posicionesDeFiltros)).toBeLessThanOrEqual(2);
+      }
       expect(await filasCompletamenteVisibles(page)).toBeGreaterThanOrEqual(tableta.filasMinimas);
     });
 

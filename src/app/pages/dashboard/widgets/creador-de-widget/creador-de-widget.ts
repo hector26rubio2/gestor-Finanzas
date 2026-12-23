@@ -1,7 +1,9 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { I18nService } from '@core/i18n';
 import { ChartComponent, ChartOption } from '@ui/chart';
 import { FieldComponent } from '@ui/field';
@@ -35,6 +37,8 @@ function sinTipo(config: ConfiguracionVisual): Omit<ConfiguracionVisual, 'tipo'>
     FormsModule,
     HlmButton,
     HlmInput,
+    HlmSheetImports,
+    NgTemplateOutlet,
     ChartComponent,
     FieldComponent,
     IconComponent,
@@ -48,6 +52,7 @@ function sinTipo(config: ConfiguracionVisual): Omit<ConfiguracionVisual, 'tipo'>
 export class CreadorDeWidgetComponent {
   readonly i18n = inject(I18nService);
 
+  readonly ladoTableta = input<'right' | 'bottom' | null>(null);
   readonly puedeCrear = input(true);
   readonly tiposPermitidos = input<readonly string[] | null>(null);
   readonly otherTypeOptions = input<readonly UiOption[]>([]);

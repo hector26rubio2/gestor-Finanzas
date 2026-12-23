@@ -30,6 +30,17 @@
           >
             <fin-icon [name]="e.iconoDeAccion(item.accion)" /> {{ e.etiquetaDeAccion(item.accion) }}
           </button>
+          } @if (e.puedeCrearInforme()) {
+          <button
+            hlmDropdownMenuItem
+            type="button"
+            class="min-h-11"
+            data-slot="explorador-pasar-al-informe"
+            [disabled]="borrador.graficas().length >= maximoDeInforme"
+            (triggered)="pasarAlInforme(vista)"
+          >
+            <fin-icon name="plus" /> {{ e.i18n.t('reports.builder.addTo') }}
+          </button>
           }
         </div>
       </ng-template>

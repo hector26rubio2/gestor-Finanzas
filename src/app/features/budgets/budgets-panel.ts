@@ -43,6 +43,7 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
     TablaPaginadaDeCategoriasComponent,
   ],
   host: {
+    '[attr.data-ajuste-tableta]': "ajusteTabletaDeTabla() ? '' : null",
     '[attr.data-ajuste-ultra]': "ajusteUltrawideDeTabla() && filas().length > 6 ? '' : null",
   },
   templateUrl: './budgets-panel.html',
@@ -53,6 +54,7 @@ export class BudgetsPanelComponent extends BudgetsFachada {
   readonly plano = input(false);
   readonly tituloDeTabla = input<string | null>(null);
   readonly ajusteUltrawideDeTabla = input(false);
+  readonly ajusteTabletaDeTabla = input(false);
   protected readonly idDeFila = (fila: FilaDePresupuesto) => fila.categoria.id;
   protected readonly tarjetaPlana = TARJETA_PLANA;
 }

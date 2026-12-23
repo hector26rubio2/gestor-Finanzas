@@ -36,6 +36,7 @@ import { SeccionDelPlanComponent } from '../seccion-del-plan/seccion-del-plan';
 })
 export class ParametrosDelSimuladorComponent {
   readonly ultra = input(false);
+  readonly horizontalTableta = input(false);
   protected readonly f = inject(PlanningFachada);
   protected readonly i18n = inject(I18nService);
   private get liquidez() {

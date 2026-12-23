@@ -1,4 +1,5 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal, type Signal } from '@angular/core';
+import { crearLecturaDeMovimientos } from '@shared/movements/lectura-de-movimientos';
 import { API_TRANSPORT, ApiRequestError } from '@core/http/api-http-client';
 import { AppStore, CAPABILITIES, type RegistroDesdePlan } from '@core/state';
 import { I18nService } from '@core/i18n';
@@ -130,8 +131,11 @@ export class EjecucionDelPlanApi {
     return this.store.data().investments.filter((inversion) => inversion.currency === moneda);
   }
 
-  movimientosRecientes() {
-    return this.puedeLeerMovimientos() ? this.store.data().movements.slice(0, 60) : [];
+  crearLecturaDeRecientes(activa: Signal<boolean>) {
+    return crearLecturaDeMovimientos(
+      computed(() => (activa() && this.puedeLeerMovimientos() ? {} : null)),
+      { maximoDePaginas: 1 },
+    );
   }
 
   async abrirMovimiento(id: string): Promise<void> {

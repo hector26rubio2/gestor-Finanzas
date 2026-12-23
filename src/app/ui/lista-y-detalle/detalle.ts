@@ -42,7 +42,12 @@ import { ListaYDetalleComponent } from './lista-y-detalle';
         </div>
       </aside>
     } @else {
-      <fin-overlay [title]="titulo()" mode="inspector" [wide]="ancho()" (closed)="cerrado.emit()"
+      <fin-overlay
+        [title]="titulo()"
+        mode="inspector"
+        [wide]="ancho()"
+        [inspectorTabletaCompacto]="inspectorTabletaCompacto()"
+        (closed)="cerrado.emit()"
         ><ng-container [ngTemplateOutlet]="cuerpo"
       /></fin-overlay>
     }
@@ -57,6 +62,7 @@ export class DetalleComponent {
   private readonly lista = inject(ListaYDetalleComponent, { optional: true });
   readonly titulo = input('');
   readonly ancho = input(false);
+  readonly inspectorTabletaCompacto = input(false);
   readonly acoplable = input(true);
   readonly cerrado = output<void>();
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');

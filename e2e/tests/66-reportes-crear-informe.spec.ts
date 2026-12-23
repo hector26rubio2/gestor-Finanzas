@@ -4,6 +4,8 @@ import { expect, test } from '../support/fixtures';
 import { ir } from '../support/ui';
 
 for (const viewport of [
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
   { width: 1280, height: 720 },
   { width: 2560, height: 1080 },
 ]) {
@@ -44,7 +46,13 @@ for (const viewport of [
     await page.getByRole('tab', { name: 'Explorador', exact: true }).click();
     const originales = page.locator('[data-tipo-de-grafica]');
     await expect(originales).toHaveCount(6);
-    await originales.first().locator('[data-slot="explorador-pasar-al-informe"]').click();
+    const primera = originales.first();
+    if (viewport.width <= 1024) {
+      await primera.locator('[data-slot="opciones-de-tarjeta"]').click();
+      await page.getByRole('menuitem', { name: 'Añadir al informe', exact: true }).click();
+    } else {
+      await primera.locator('[data-slot="explorador-pasar-al-informe"]').click();
+    }
     await page.getByRole('tab', { name: 'Crear informe', exact: true }).click();
     const creador = page.locator('[data-slot="creador-de-informe"]');
     await expect(creador.locator('article[data-chart-id]')).toHaveCount(1);

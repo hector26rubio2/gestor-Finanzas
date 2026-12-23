@@ -373,8 +373,47 @@ export class PeopleFachada {
     const base = this.balancesBase() as Record<string, unknown> & { xAxis: Record<string, unknown> };
     const eje = base.xAxis as { axisLabel?: Record<string, unknown> };
     if (this.pantalla.dispositivo() === 'movil') return this.ajustarParaMovil(base, eje);
+    if (this.pantalla.dispositivo() === 'tableta' && this.horizontal()) {
+      return this.ajustarGraficaEnTabletaHorizontal(base, eje);
+    }
     return { ...base, xAxis: { ...eje, splitNumber: 3, axisLabel: { ...eje.axisLabel, hideOverlap: true } } };
   });
+  private ajustarGraficaEnTabletaHorizontal(
+    base: Record<string, unknown>,
+    eje: { axisLabel?: Record<string, unknown> },
+  ) {
+    const categorias = base['yAxis'] as { axisLabel?: Record<string, unknown> };
+    const leyenda = base['legend'] as { textStyle?: Record<string, unknown> };
+    const series = base['series'] as readonly { itemStyle?: Record<string, unknown> }[];
+    return {
+      ...base,
+      grid: { left: 60, right: 16, top: 22, bottom: 24, containLabel: false, outerBoundsMode: 'none' },
+      legend: {
+        ...leyenda,
+        type: 'plain',
+        orient: 'horizontal',
+        left: 'center',
+        padding: 0,
+        itemGap: 12,
+        textStyle: { ...leyenda.textStyle, fontSize: 11 },
+      },
+      xAxis: {
+        ...categorias,
+        inverse: false,
+        axisLabel: { ...categorias.axisLabel, width: 86, margin: 6, fontSize: 11, overflow: 'truncate' },
+      },
+      yAxis: {
+        ...eje,
+        splitNumber: 2,
+        axisLabel: { ...eje.axisLabel, hideOverlap: true, margin: 5, fontSize: 11 },
+      },
+      series: series.map((serie) => ({
+        ...serie,
+        barMaxWidth: 18,
+        itemStyle: { ...serie.itemStyle, borderRadius: [4, 4, 0, 0] },
+      })),
+    };
+  }
   private ajustarParaMovil(base: Record<string, unknown>, eje: { axisLabel?: Record<string, unknown> }) {
     const mayor = Math.max(0, ...this.conSaldo().flatMap((persona) => [persona.owed, persona.owing]));
     const categorias = base['yAxis'] as { axisLabel?: Record<string, unknown> };

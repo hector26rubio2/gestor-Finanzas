@@ -155,7 +155,8 @@ describe('Administración móvil: lista plana en vez de tabla', () => {
       const el = raiz(montar(componente));
       expect(lista(el)).not.toBeNull();
       expect(lista(el)!.closest('.min-\\[600px\\]\\:hidden')).not.toBeNull();
-      expect(el.querySelector('fin-table')!.closest('.max-\\[599\\.98px\\]\\:hidden')).not.toBeNull();
+      const tabla = el.querySelector('fin-table')!;
+      expect(tabla.closest('.max-\\[599\\.98px\\]\\:hidden, .max-\\[599\\.98px\\]\\:hidden\\!')).not.toBeNull();
     });
 
     it(`${nombre}: la fila móvil mide al menos 44px y no tiene botón Gestionar ni Ver más`, () => {

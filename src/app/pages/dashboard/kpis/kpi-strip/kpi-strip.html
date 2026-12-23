@@ -1,6 +1,6 @@
 <section #seccion class="@container flex flex-col gap-4" [attr.aria-label]="i18n.t('dashboard.indicators.label')">
   @if (conCarrusel() && !resizable()) {
-  <fin-carrusel-paginas [ariaLabel]="i18n.t('dashboard.indicators.label')" [flechasLaterales]="true">
+  <fin-carrusel-paginas [ariaLabel]="i18n.t('dashboard.indicators.label')" [ventanaCompleta]="true">
     @for (pagina of paginasDeKpis(); track pagina[0][0].id) {
     <div finPagina class="grid gap-2">
       @for (fila of pagina; track $index) {

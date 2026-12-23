@@ -5,6 +5,7 @@
       ? 'min-h-[max(560px,calc(100dvh-72px-2rem))]'
       : 'h-[calc(100dvh-72px-2rem)] min-h-[560px]'
   "
+  [style.min-height]="cuentasEnTabletaVertical() ? 'clamp(54rem, calc(100dvh - 3rem), 61rem)' : null"
   data-page="workspace"
   [attr.data-columnas-fijas]="columnasFijas() ? '' : null"
   [attr.data-section]="page()"
@@ -12,7 +13,7 @@
   <h1 class="sr-only min-[1280px]:hidden">{{ meta().title }}</h1>
   <header
     class="flex min-h-11 flex-none flex-wrap items-center justify-between gap-x-4 gap-y-2 max-[599.98px]:hidden min-[600px]:max-[1279.98px]:justify-end"
-    [class]="accionesEnCabecera() ? 'min-[600px]:max-[1279.98px]:hidden' : ''"
+    [class]="accionesEnCabecera() || page() === 'import' ? 'min-[600px]:max-[1279.98px]:hidden' : ''"
   >
     <div class="flex min-w-0 flex-1 items-baseline gap-x-3 min-[600px]:max-[1279.98px]:hidden">
       <h1 class="m-0 flex-none font-display text-[clamp(22px,1.2vw+8px,28px)] leading-tight">{{ meta().title }}</h1>
@@ -101,8 +102,10 @@
   <fin-lista-y-detalle [habilitado]="page() === 'movements'">
     <router-outlet />
     <fin-inspector
+      [class]="(page() === 'people' && tabletaApaisada()) || patrimonioEnTableta() ? '[&>fin-detalle>fin-overlay]:absolute' : ''"
       [movimientoEnPanel]="detalleMovimientoEnPanel()"
       [cuentaEnUltra]="detalleCuentaCompleto()"
+      [inspectorTabletaCompacto]="inspectorCompactoEnTableta()"
       [personaEnUltra]="detallePersonaEnUltra()"
     />
   </fin-lista-y-detalle>

@@ -32,17 +32,25 @@ describe('Patrimonio, distribución por instrumento sin repetir', () => {
     montado.cambios();
     await montado.estable();
     montado.cambios();
-    return montado.fixture.nativeElement as HTMLElement;
+    return { raiz: montado.fixture.nativeElement as HTMLElement, cambios: montado.cambios };
   }
 
   it.each<TamanoDePantalla>(['compacto', 'medio', 'expandido', 'ultra'])(
     'en %s hay una sola gráfica de distribución y sigue el costo contra valor',
     async (tamano) => {
-      const raiz = await montar(tamano);
+      const { raiz, cambios } = await montar(tamano);
       const dona = [...raiz.querySelectorAll('[data-slot="distribucion"]')];
       expect(dona).toHaveLength(1);
       expect(dona[0].textContent).toContain('Distribución por instrumento');
       expect(dona[0].querySelectorAll('fin-chart')).toHaveLength(1);
+      if (tamano === 'medio') {
+        expect(raiz.querySelector('[data-slot="costo-valor"]')).toBeNull();
+        const tabs = raiz.querySelectorAll<HTMLButtonElement>('[data-slot="selector-grafica-de-cartera"] [role="tab"]');
+        expect(tabs).toHaveLength(3);
+        tabs[1].click();
+        cambios();
+        expect(raiz.querySelector('[data-slot="distribucion"]')).toBeNull();
+      }
       const costoValor = [...raiz.querySelectorAll('[data-slot="costo-valor"]')].map(
         (tarjeta) => tarjeta.textContent ?? '',
       );

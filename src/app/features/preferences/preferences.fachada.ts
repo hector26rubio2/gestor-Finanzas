@@ -18,6 +18,7 @@ import {
   StoredPalette,
 } from '@core/state';
 import { I18nService } from '@core/i18n';
+import { crearLecturaDeMovimientos } from '@shared/movements/lectura-de-movimientos';
 import { Pantalla } from '@ui/pantalla';
 import { describirTema } from './dominio/tema-actual';
 import { PUNTOS_DE_PARTIDA, type Borrador } from './dominio/puntos-de-partida';
@@ -275,13 +276,19 @@ export class PreferencesFachada {
   readonly textoDeDesactivar = computed(() => {
     const categoria = this.porDesactivar();
     if (!categoria) return '';
-    const usos = this.usosDe(categoria);
     const base = this.i18n.t('preferences.categories.deactivateDetail');
+    const estado = this.lecturaDeUsos.estado();
+    if (estado === 'cargando') return `${base} ${this.i18n.t('preferences.categories.deactivateChecking')}`;
+    if (estado !== 'completa') return `${base} ${this.i18n.t('preferences.categories.deactivateUnknown')}`;
+    const usos = this.lecturaDeUsos.movimientos().length;
     return usos > 0 ? `${base} ${this.i18n.t('preferences.categories.deactivateInUse', { count: usos })}` : base;
   });
-  usosDe(categoria: ApiCategory): number {
-    return this.store.data().movements.filter((movimiento) => movimiento.category === categoria.name).length;
-  }
+  private readonly lecturaDeUsos = crearLecturaDeMovimientos(
+    computed(() => {
+      const categoria = this.porDesactivar();
+      return categoria ? { filter: { categories: [categoria.id] } } : null;
+    }),
+  );
   async desactivarCategoria(): Promise<void> {
     const categoria = this.porDesactivar();
     this.porDesactivar.set(null);

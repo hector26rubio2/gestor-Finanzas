@@ -229,3 +229,160 @@ fin-flow-item {
     animation: entrada-suave 160ms ease-out;
   }
 }
+
+/* Tableta: la página absorbe la altura de las secciones de trabajo; sin scroll anidado en sus tablas. */
+[data-flujo-admin-tableta='pagina'] app-admin-grid {
+  height: auto !important;
+  max-height: none !important;
+}
+[data-flujo-admin-tableta='pagina'] app-admin-grid [data-testid='table-scroll'] {
+  overflow: visible;
+  max-height: none;
+  background: none;
+}
+[data-flujo-admin-tableta='pagina'] app-admin-grid table {
+  width: 100%;
+  table-layout: fixed;
+}
+[data-flujo-admin-tableta='pagina'] app-admin-grid :is(th, td) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Las secciones tabulares de Administracion en Tableta ceden el alto disponible a las filas. */
+[data-tablas-fijas][data-slot='cuerpo-de-seccion-admin-tableta'],
+[data-tablas-fijas]
+  :is(
+    app-seccion-de-admin,
+    app-admin-roles-tab,
+    app-admin-organizations-tab,
+    app-admin-flags-tab,
+    app-admin-audit-tab,
+    app-admin-errors-tab,
+    [data-slot='roles-espacio'],
+    [data-slot='funcionalidades-espacio'],
+    app-admin-audit-tab > section,
+    app-admin-errors-tab > section,
+    app-admin-organizations-tab app-admin-panel,
+    app-admin-roles-tab [data-slot='roles-espacio'] > app-admin-panel,
+    app-admin-flags-tab [data-slot='funcionalidades-espacio'] > app-admin-panel,
+    app-admin-organizations-tab
+      app-admin-panel
+      > div:has(> app-admin-organizations-directorio-tableta, > app-admin-organizations-tabla),
+    app-admin-organizations-directorio-tableta,
+    app-admin-organizations-directorio-tableta > div,
+    app-admin-organizations-directorio-tableta > div > fin-zona-de-carga,
+    app-admin-flags-tabla,
+    app-admin-flags-tabla > div,
+    app-admin-flags-tabla > fin-zona-de-carga,
+    app-admin-grid
+  ) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+}
+[data-tablas-fijas] app-admin-grid {
+  height: auto !important;
+  max-height: none !important;
+}
+[data-tablas-fijas]
+  :is(
+    [data-testid='table-scroll'],
+    [data-slot='banderas-tabla-scroll'],
+    app-admin-organizations-directorio-tableta > div > fin-zona-de-carga > ul
+  ) {
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+[data-tablas-fijas] [data-slot='banderas-tabla-scroll'] thead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--card);
+}
+[data-tablas-fijas] :is(app-admin-grid, [data-slot='banderas-tabla-scroll']) table {
+  width: 100%;
+  table-layout: fixed;
+}
+[data-tablas-fijas] :is(app-admin-grid, [data-slot='banderas-tabla-scroll']) :is(th, td) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+[data-tablas-fijas]
+  :is(fin-pager, app-admin-organizations-tab fin-segmented, app-admin-organizations-directorio-tableta > div > div) {
+  flex-shrink: 0;
+}
+
+[data-tablas-fijas] [data-slot='roles-espacio']:has([data-slot='catalogo-permisos-scroll']) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+[data-tablas-fijas] app-admin-permission-catalog:has([data-slot='catalogo-permisos-scroll']),
+[data-tablas-fijas] app-admin-permission-catalog:has([data-slot='catalogo-permisos-scroll']) > app-admin-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+}
+[data-tablas-fijas] [data-slot='catalogo-permisos-scroll'] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Dar aire a las filas de Organizaciones cuando se muestran las dos barras. */
+[data-tablas-fijas] app-admin-organizations-tab app-admin-panel > header {
+  gap: 0.5rem;
+  padding-block: 0.5rem;
+}
+
+/* Las columnas de estado no desplazan el nombre de la funcionalidad. */
+[data-tablas-fijas] [data-slot='banderas-tabla-scroll'] thead th:nth-child(2) {
+  width: 17%;
+}
+[data-tablas-fijas] [data-slot='banderas-tabla-scroll'] thead th:nth-child(3) {
+  width: 19%;
+}
+[data-tablas-fijas] [data-slot='banderas-tabla-scroll'] thead th:nth-child(4) {
+  width: 21%;
+}
+[data-tablas-fijas] [data-slot='banderas-tabla-scroll'] :is(th, td) {
+  padding-inline: 0.5rem;
+}
+
+/* Preferencias en Tableta: el shell cede su área real a la sección, no una altura estimada de cabecera. */
+fin-shell > [data-slot='sidebar-wrapper']:has(app-preferences-tab[data-page='preferencias']) {
+  height: 100dvh;
+  min-height: 0;
+}
+fin-shell
+  [data-slot='sidebar-wrapper']
+  > div:has(> #contenido-principal app-preferences-tab[data-page='preferencias']) {
+  min-height: 0;
+}
+#contenido-principal:has(app-preferences-tab[data-page='preferencias']) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: clip;
+}
+#contenido-principal > :has(app-preferences-tab[data-page='preferencias']),
+#contenido-principal article:has(> app-preferences-tab[data-page='preferencias']) {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+app-preferences-tab[data-page='preferencias'][data-columnas-fijas] {
+  height: auto;
+  min-height: 0;
+}

@@ -1,6 +1,8 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import type { Person } from '@core/state';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { GraficaDeSaldosComponent } from '@shared/graficas/grafica-de-saldos/grafica-de-saldos';
 import { FormsModule } from '@angular/forms';
 import { UiSelectComponent } from '@ui/select';
@@ -23,7 +25,9 @@ const normalizar = (valor: string) =>
 @Component({
   selector: 'app-people-ultra',
   imports: [
+    NgTemplateOutlet,
     HlmButton,
+    HlmTooltip,
     GraficaDeSaldosComponent,
     AvatarInicialesComponent,
     IconComponent,
@@ -44,6 +48,9 @@ const normalizar = (valor: string) =>
 })
 export class PeopleUltraComponent {
   readonly compacto = input(false);
+  readonly orientacionTableta = input<'vertical' | 'horizontal' | null>(null);
+  protected readonly enTableta = computed(() => this.orientacionTableta() !== null);
+  protected readonly tabletaHorizontal = computed(() => this.orientacionTableta() === 'horizontal');
   protected readonly f = inject(PeopleFachada);
   protected readonly consulta = signal('');
   protected readonly personas = computed(() => {

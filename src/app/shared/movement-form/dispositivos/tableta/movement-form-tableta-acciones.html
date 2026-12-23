@@ -1,10 +1,5 @@
 <footer
-  class="sticky bottom-0 z-10 -mx-6 flex items-center justify-end gap-3 border-t border-border bg-card px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
-  [class]="
-        horizontal()
-          ? '-mb-6'
-          : 'bottom-[calc(-6rem-env(safe-area-inset-bottom))] -mb-[calc(6rem+env(safe-area-inset-bottom))]'
-      "
+  class="flex items-center justify-end gap-3 border-t border-border bg-card px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
   data-slot="acciones-del-formulario"
 >
   <button hlmBtn variant="outline" size="lg" type="button" class="min-h-11" (click)="f.cerrar()">
@@ -16,6 +11,7 @@
     hlmBtn
     size="lg"
     type="submit"
+    form="formulario-nuevo-movimiento-tableta"
     class="min-h-11"
     [disabled]="f.actions.isRunning(f.saveActionKey)"
   >

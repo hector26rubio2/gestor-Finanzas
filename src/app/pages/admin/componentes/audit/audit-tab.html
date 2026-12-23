@@ -11,9 +11,20 @@
         <h2 class="text-base font-semibold compacto:sr-only">{{ f.i18n.t('admin.audit.title') }}</h2>
         <p class="text-sm text-muted-foreground max-[599.98px]:line-clamp-2">{{ f.i18n.t('admin.audit.subtitle') }}</p>
       </div>
-      <app-admin-eliminar-auditoria (eliminado)="f.cerrarDetalle(); f.cargarPagina(1)" />
+      <div class="flex flex-wrap items-center gap-2">
+        @if (tableta()) {
+        <app-admin-boton-filtros
+          class="min-[600px]:inline-flex!"
+          [activos]="f.activeFilters()"
+          (abrir)="f.hojaDeFiltros.set(true)"
+        />
+        }
+        <app-admin-eliminar-auditoria (eliminado)="f.cerrarDetalle(); f.cargarPagina(1)" />
+      </div>
     </div>
+    @if (!tableta()) {
     <app-admin-audit-filtros variante="rejilla" />
+    }
     <app-admin-barra-movil [activos]="f.activeFilters()" (abrirFiltros)="f.hojaDeFiltros.set(true)" />
     <fin-hoja [(abierta)]="f.hojaDeFiltros" [titulo]="f.i18n.t('admin.filters.sheetTitle')">
       <app-admin-audit-filtros variante="hoja" />
@@ -32,7 +43,7 @@
     </div>
     } @if (!ultra()) {
     <app-admin-audit-traza />
-    } @if (f.hasFilters()) {
+    } @if (!tableta() && f.hasFilters()) {
     <div>
       <button hlmBtn variant="ghost" size="sm" class="max-[599.98px]:min-h-11" (click)="f.clear()">
         <fin-icon name="close" /> {{ f.i18n.t('admin.audit.clearFilters') }}
@@ -61,7 +72,18 @@
     [class]="ultra() ? 'grid flex-1 min-h-0 [@media(max-height:690px)]:min-h-72 min-w-0 grid-cols-[minmax(0,1fr)_clamp(24rem,27%,38rem)] gap-3 border-t border-border bg-muted/30 p-3' : 'contents'"
     [attr.data-slot]="ultra() ? 'auditoria-ultrawide' : null"
   >
-    <app-admin-audit-tabla [enLinea]="ultra()" />
+    <app-admin-audit-tabla class="max-[599.98px]:hidden!" [enLinea]="ultra()" [pieExterno]="tableta()" />
     <app-admin-audit-detalle [enLinea]="ultra()" />
   </div>
+  @if (tableta() && (f.total() > 0 || f.cargando())) {
+  <fin-pager
+    data-slot="paginador-auditoria-tableta"
+    class="border-t border-border px-3 py-2"
+    [page]="f.page()"
+    [size]="f.size()"
+    [total]="f.total()"
+    [summary]="f.i18n.t('admin.audit.title') + ': ' + f.total()"
+    (pageChange)="f.cargarPagina($event)"
+  />
+  }
 </section>

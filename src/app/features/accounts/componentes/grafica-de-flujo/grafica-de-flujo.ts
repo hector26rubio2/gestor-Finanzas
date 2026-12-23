@@ -7,7 +7,7 @@ import { AccountsFachada } from '../../accounts.fachada';
 @Component({
   selector: 'fin-cuentas-grafica-flujo',
   imports: [ChartCardComponent, SegmentedComponent],
-  host: { 'data-slot': 'grafica-de-flujo', class: 'block min-w-0' },
+  host: { 'data-slot': 'grafica-de-flujo', class: 'block min-w-0', '[class.h-full]': "alto() === 'fill'" },
   template: `
     <fin-chart-card
       [title]="fachada.flujoTitulo()"
@@ -29,5 +29,5 @@ import { AccountsFachada } from '../../accounts.fachada';
 export class GraficaDeFlujoComponent {
   protected readonly fachada = inject(AccountsFachada);
   protected readonly i18n = inject(I18nService);
-  readonly alto = input(280);
+  readonly alto = input<number | 'fill'>(280);
 }

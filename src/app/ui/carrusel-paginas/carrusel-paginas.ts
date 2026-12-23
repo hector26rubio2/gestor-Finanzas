@@ -3,6 +3,8 @@ import {
   Directive,
   ElementRef,
   afterRenderEffect,
+  afterNextRender,
+  DestroyRef,
   computed,
   contentChildren,
   effect,
@@ -14,10 +16,11 @@ import {
   viewChild,
 } from '@angular/core';
 import { I18nService } from '@core/i18n';
-import { IconComponent } from '@ui/icon/icon';
+import { HlmButton } from '@spartan-ng/helm/button';
 
 const TOLERANCIA_DE_SCROLL = 2;
-const MAXIMO_DE_PUNTOS = 6;
+const MAXIMO_DE_PUNTOS = 3;
+export const ROTACION_DE_CARRUSEL_MS = 6000;
 
 export function alturaDeLasPaginas(alturas: readonly number[], pagina: number, porVista: number): number | null {
   const primera = Math.max(0, Math.min(pagina, alturas.length - porVista));
@@ -61,35 +64,17 @@ export class PaginaDirective {
 
 @Component({
   selector: 'fin-carrusel-paginas',
-  imports: [IconComponent],
-  host: { class: 'block min-w-0', '[class.flechas-laterales]': 'flechasLaterales() && ultimaPagina() > 0' },
-  styles: [
-    `
-      :host(.flechas-laterales) {
-        display: grid;
-        grid-template-columns: 2rem minmax(0, 1fr) 2rem;
-        align-items: center;
-        gap: 0.25rem;
-      }
-      :host(.flechas-laterales) [data-slot='carrusel-pista'] {
-        grid-area: 1 / 2;
-      }
-      :host(.flechas-laterales) [data-slot='carrusel-controles'] {
-        display: contents;
-      }
-      :host(.flechas-laterales) :is([data-slot='carrusel-anterior'], [data-slot='carrusel-siguiente']) {
-        display: flex;
-        width: 2rem;
-        min-width: 2rem;
-      }
-      :host(.flechas-laterales) [data-slot='carrusel-anterior'] {
-        grid-area: 1 / 1;
-      }
-      :host(.flechas-laterales) [data-slot='carrusel-siguiente'] {
-        grid-area: 1 / 3;
-      }
-    `,
-  ],
+  imports: [HlmButton],
+  host: {
+    class: 'block min-w-0',
+    '(pointerenter)': 'alEntrar($event)',
+    '(pointerleave)': 'ratonEncima.set(false)',
+    '(pointerdown)': 'presionado.set(true)',
+    '(window:pointerup)': 'presionado.set(false)',
+    '(window:pointercancel)': 'presionado.set(false)',
+    '(focusin)': 'alEnfocar($event)',
+    '(focusout)': 'alSalirFoco($event)',
+  },
   template: `
     <div
       #pista
@@ -103,94 +88,148 @@ export class PaginaDirective {
       (scroll)="alDeslizar()"
       (scrollend)="destino = null"
       (pointerdown)="destino = null"
-      (wheel)="destino = null"
+      (wheel)="destino = null; reiniciarRotacion()"
+      [attr.aria-keyshortcuts]="rotacionAutomatica() ? 'Space' : null"
+      [attr.aria-description]="
+        rotacionAutomatica()
+          ? i18n.t(pausado() ? 'dashboard.tablet.carousel.play' : 'dashboard.tablet.carousel.pause')
+          : null
+      "
       (keydown)="alPulsarTecla($event)"
     >
       <ng-content />
     </div>
     @if (ultimaPagina() > 0) {
       <div
-        class="mt-1 flex flex-nowrap items-center justify-center"
+        class="flex flex-nowrap items-center justify-center"
         data-slot="carrusel-controles"
         role="group"
         [attr.aria-label]="i18n.t('carousel.pages')"
       >
-        <button
-          type="button"
-          data-slot="carrusel-anterior"
-          class="hidden size-11 min-h-11 min-w-11 items-center justify-center rounded-lg text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-30 fino:flex"
-          [disabled]="pagina() <= 0"
-          [attr.aria-label]="i18n.t('carousel.previous')"
-          (click)="ir(pagina() - 1)"
-        >
-          <fin-icon name="previous" />
-        </button>
-        @if (!flechasLaterales() && comoContador()) {
-          <span
-            data-slot="carrusel-contador"
-            class="min-w-16 px-2 text-center text-sm font-medium tabular-nums text-muted-foreground"
-            role="status"
-            >{{ pagina() + 1 }} / {{ total() }}</span
+        @for (punto of puntos(); track punto.indice) {
+          <button
+            hlmBtn
+            type="button"
+            variant="ghost"
+            data-slot="carrusel-punto"
+            class="h-6 min-h-6 w-8 min-w-8 rounded-full border-0! bg-transparent! p-0 [box-shadow:none]! focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+            [attr.aria-label]="punto.etiqueta"
+            [attr.aria-current]="punto.indice === pagina() ? 'true' : null"
+            (click)="elegir(punto.indice)"
+            (keydown)="alPulsarTecla($event)"
           >
-        } @else if (!flechasLaterales()) {
-          @for (punto of puntos(); track punto.indice) {
-            <button
-              type="button"
-              data-slot="carrusel-punto"
-              class="flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring"
-              [attr.aria-label]="punto.etiqueta"
-              [attr.aria-current]="punto.indice === pagina() ? 'true' : null"
-              (click)="ir(punto.indice)"
-            >
-              <span
-                class="block h-2 rounded-full transition-all motion-reduce:transition-none"
-                [class]="punto.indice === pagina() ? 'w-6 bg-primary' : 'w-2 bg-muted-foreground/40'"
-              ></span>
-            </button>
-          }
+            <span
+              class="size-1.5 rounded-full"
+              [class]="punto.indice === pagina() ? 'bg-primary' : 'bg-muted-foreground/60'"
+            ></span>
+          </button>
         }
-        <button
-          type="button"
-          data-slot="carrusel-siguiente"
-          class="hidden size-11 min-h-11 min-w-11 items-center justify-center rounded-lg text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-30 fino:flex"
-          [disabled]="pagina() >= ultimaPagina()"
-          [attr.aria-label]="i18n.t('carousel.next')"
-          (click)="ir(pagina() + 1)"
-        >
-          <fin-icon name="next" />
-        </button>
       </div>
     }
   `,
 })
 export class CarruselPaginasComponent {
   protected readonly i18n = inject(I18nService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly destruir = inject(DestroyRef);
+  private readonly auto = signal(false);
+  private readonly enPantalla = signal(false);
+  protected readonly pausado = signal(false);
+  protected readonly presionado = signal(false);
+  protected readonly ratonEncima = signal(false);
+  private readonly foco = signal(false);
+  private readonly reinicio = signal(0);
   readonly ariaLabel = input.required<string>();
   readonly etiquetas = input<string[]>([]);
   readonly porVista = input(1);
-  readonly flechasLaterales = input(false);
+  readonly ventanaCompleta = input(false);
+  readonly rotacionAutomatica = input(true);
   readonly pagina = model(0);
 
   private readonly pista = viewChild.required<ElementRef<HTMLElement>>('pista');
   private readonly paginas = contentChildren(PaginaDirective, { descendants: true });
   protected readonly total = computed(() => this.paginas().length);
   protected readonly ultimaPagina = computed(() =>
-    Math.max(0, this.total() - (this.flechasLaterales() ? Math.floor(this.porVista()) : 1)),
+    Math.max(0, this.total() - (this.ventanaCompleta() ? Math.floor(this.porVista()) : 1)),
   );
-  protected readonly comoContador = computed(() => this.total() > MAXIMO_DE_PUNTOS);
   protected destino: number | null = null;
   protected readonly altura = signal<number | null>(null);
 
   protected readonly puntos = computed(() => {
-    const total = this.total();
+    const total = this.ultimaPagina() + 1;
+    const cantidad = Math.min(total, MAXIMO_DE_PUNTOS);
+    const primero = Math.max(0, Math.min(this.pagina() - 1, total - cantidad));
     const etiquetas = this.etiquetas();
-    return Array.from({ length: total }, (_, indice) => ({
-      indice,
-      etiqueta: etiquetas[indice]
-        ? this.i18n.t('carousel.goTo', { name: etiquetas[indice] })
-        : this.i18n.t('carousel.page', { n: indice + 1, total }),
-    }));
+    return Array.from({ length: cantidad }, (_, offset) => {
+      const indice = primero + offset;
+      return {
+        indice,
+        etiqueta: etiquetas[indice]
+          ? this.i18n.t('carousel.goTo', { name: etiquetas[indice] })
+          : this.i18n.t('carousel.page', { n: indice + 1, total }),
+      };
+    });
   });
+
+  constructor() {
+    afterNextRender(() => {
+      const movimiento = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+      const actualizar = () => this.auto.set(!movimiento?.matches);
+      actualizar();
+      movimiento?.addEventListener?.('change', actualizar);
+      this.destruir.onDestroy(() => movimiento?.removeEventListener?.('change', actualizar));
+      if (typeof IntersectionObserver === 'undefined') {
+        this.enPantalla.set(true);
+        return;
+      }
+      const observador = new IntersectionObserver(([entrada]) => this.enPantalla.set(entrada.isIntersecting));
+      observador.observe(this.host);
+      this.destruir.onDestroy(() => observador.disconnect());
+    });
+    effect((limpiar) => {
+      const fin = this.ultimaPagina();
+      this.reinicio();
+      if (
+        !this.rotacionAutomatica() ||
+        !this.auto() ||
+        !this.enPantalla() ||
+        !fin ||
+        this.pausado() ||
+        this.presionado() ||
+        this.ratonEncima() ||
+        this.foco()
+      )
+        return;
+      const timer = window.setInterval(() => {
+        if (document.visibilityState === 'visible') this.ir((this.pagina() + 1) % (fin + 1));
+      }, ROTACION_DE_CARRUSEL_MS);
+      limpiar(() => window.clearInterval(timer));
+    });
+  }
+
+  protected alEntrar(evento: PointerEvent): void {
+    if (evento.pointerType === 'mouse') this.ratonEncima.set(true);
+  }
+
+  protected alEnfocar(evento: FocusEvent): void {
+    this.foco.set(
+      evento.target instanceof HTMLElement &&
+        evento.target.matches(':focus-visible, input, textarea, select, [contenteditable=true]'),
+    );
+  }
+
+  protected alSalirFoco(evento: FocusEvent): void {
+    if (!(evento.relatedTarget instanceof Node) || !this.host.contains(evento.relatedTarget)) this.foco.set(false);
+  }
+
+  protected reiniciarRotacion(): void {
+    this.reinicio.update((valor) => valor + 1);
+  }
+
+  protected elegir(indice: number): void {
+    this.reiniciarRotacion();
+    this.ir(indice);
+  }
 
   private readonly numerarPaginas = effect(() => {
     const paginas = this.paginas();
@@ -222,7 +261,7 @@ export class CarruselPaginasComponent {
     const paginas = this.paginas();
     untracked(() => {
       const pista = this.pista().nativeElement;
-      if (this.flechasLaterales() && indice > this.ultimaPagina()) {
+      if (this.ventanaCompleta() && indice > this.ultimaPagina()) {
         this.ir(this.ultimaPagina());
         return;
       }
@@ -242,15 +281,21 @@ export class CarruselPaginasComponent {
   }
 
   protected alPulsarTecla(evento: KeyboardEvent): void {
+    if (evento.target !== evento.currentTarget) return;
+    if (this.rotacionAutomatica() && evento.key === ' ' && evento.target === this.pista().nativeElement) {
+      evento.preventDefault();
+      this.pausado.update((valor) => !valor);
+      return;
+    }
     const destinos: Record<string, number> = {
       ArrowLeft: this.pagina() - 1,
       ArrowRight: this.pagina() + 1,
       Home: 0,
-      End: this.total() - 1,
+      End: this.ultimaPagina(),
     };
     if (!(evento.key in destinos)) return;
     evento.preventDefault();
-    this.ir(destinos[evento.key]);
+    this.elegir(destinos[evento.key]);
     if (evento.key === 'Home' || evento.key === 'End') {
       // Interrumpe un desplazamiento animado anterior, incluso si la página lógica ya coincide.
       const pista = this.pista().nativeElement;
@@ -271,6 +316,6 @@ export class CarruselPaginasComponent {
       this.ultimaPagina(),
       paginaMasCercana(pista.scrollLeft, inicios, pista.clientWidth, pista.scrollWidth),
     );
-    if (indice !== this.pagina()) this.pagina.set(indice);
+    if (indice !== this.pagina()) this.elegir(indice);
   }
 }

@@ -16,6 +16,7 @@ export interface ApiCard {
     monthlyFee?: ApiMoney | null;
     dualCurrency?: boolean | null;
     applyPaymentPriority?: boolean | null;
+    chargesInterestOnSingleInstallment?: boolean | null;
   } | null;
   issuer: string | null;
   lastFour: string | null;

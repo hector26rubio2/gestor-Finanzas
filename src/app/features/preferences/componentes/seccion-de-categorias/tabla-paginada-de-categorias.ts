@@ -12,10 +12,33 @@ import { UiSelectComponent } from '@ui/select/select';
   imports: [FormsModule, HlmButton, IconComponent, NgTemplateOutlet, UiSelectComponent],
   host: {
     class: 'block min-w-0 rounded-lg border border-border',
+    '[attr.data-ajuste-tableta]': "ajusteTableta() ? '' : null",
     '[attr.data-ajuste-ultra]': "ajusteUltrawide() && filas().length > 6 ? '' : null",
   },
   styles: [
     `
+      :host([data-ajuste-tableta]) {
+        display: flex;
+        min-height: 0;
+        flex: 1 1 0;
+        flex-direction: column;
+        border: 0;
+        border-radius: 0;
+      }
+
+      :host([data-ajuste-tableta]) [data-slot='scroll-categorias'] {
+        min-height: 0;
+        max-height: none;
+        flex: 1 1 0;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+      }
+
+      :host([data-ajuste-tableta]) td {
+        padding-block: 0.375rem;
+        padding-inline: 0.5rem;
+      }
+
       @media (min-height: 720px) {
         :host([data-ajuste-ultra]) {
           display: flex;
@@ -117,6 +140,7 @@ export class TablaPaginadaDeCategoriasComponent<T> {
   readonly identificar = input.required<(fila: T) => string>();
   readonly aprovecharAlturaUltrawide = input(false);
   readonly ajusteUltrawide = input(false);
+  readonly ajusteTableta = input(false);
   private readonly ultrawideAlto = signal(false);
   protected readonly amplia = computed(() => this.aprovecharAlturaUltrawide() && this.ultrawideAlto());
   private readonly tamanos = [6, 12, 24] as const;

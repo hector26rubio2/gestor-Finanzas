@@ -2,20 +2,46 @@
 <div class="mb-2 flex justify-end">
   <button hlmBtn type="button" size="sm" variant="outline" (click)="abrirMeta()">{{ t('newGoal') }}</button>
 </div>
-@if (metasPropias().length) {
+@if (metasPropias().length) { @if (carruselTableta()) {
+<fin-carrusel-paginas
+  class="mb-2"
+  data-slot="carrusel-metas-ahorro"
+  [ariaLabel]="i18n.t('planning.overview.goals')"
+  [rotacionAutomatica]="false"
+>
+  @for (metas of paginasDeMetas(); track $index) {
+  <div finPagina>
+    <ul class="grid min-w-0 grid-cols-2 items-stretch gap-2" data-slot="metas-personalizadas">
+      @for (m of metas; track m.id) {
+      <ng-container *ngTemplateOutlet="filaDeMeta; context: { $implicit: m }" />
+      }
+    </ul>
+  </div>
+  }
+</fin-carrusel-paginas>
+} @else {
 <ul class="mb-3 divide-y divide-border" data-slot="metas-personalizadas">
   @for (m of metasPropias(); track m.id) {
-  <li class="flex min-w-0 items-start gap-2 py-2 text-sm">
+  <ng-container *ngTemplateOutlet="filaDeMeta; context: { $implicit: m }" />
+  }
+</ul>
+} }
+<ng-template #filaDeMeta let-m>
+  <li
+    class="flex min-w-0 items-start gap-2 py-2 text-sm"
+    [class]="(tableta() ? 'relative w-full max-w-full' : '') + (carruselTableta() ? ' rounded-lg border border-border px-2' : '')"
+  >
     <button
       hlmBtn
       type="button"
       variant="ghost"
       class="h-auto min-w-0 flex-1 justify-start p-1 text-start"
+      [class]="tableta() ? 'min-h-11 w-full max-w-full whitespace-normal!' : ''"
       (click)="abrirMeta(m)"
     >
-      <span class="min-w-0 break-words">
-        <strong>{{ m.nombre }}</strong>
-        <span class="block text-xs text-muted-foreground"
+      <span class="min-w-0 break-words" [class]="tableta() ? 'block w-full max-w-full' : ''">
+        <strong [class]="tableta() ? 'block wrap-anywhere pe-10' : ''">{{ m.nombre }}</strong>
+        <span class="block text-xs text-muted-foreground" [class]="tableta() ? 'wrap-anywhere' : ''"
           >{{ f.money(m.objetivo) }} · {{ f.money(m.aporte) }} / {{ t('month') }}</span
         >
         @if (m.mesDeUso) { <span class="block text-xs text-muted-foreground">{{ m.mesDeUso }}</span> }
@@ -27,14 +53,13 @@
       size="icon-sm"
       variant="ghost"
       (click)="quitarMeta(m.id)"
+      [class]="tableta() ? 'absolute end-0 top-1.5 min-h-11 min-w-11 shrink-0' : ''"
       [attr.aria-label]="t('removeGoal') + ': ' + m.nombre"
     >
       ×
     </button>
   </li>
-  }
-</ul>
-}
+</ng-template>
 <fin-sheet-panel
   [open]="hoja()"
   [title]="t(form().id ? 'editGoal' : 'newGoal')"

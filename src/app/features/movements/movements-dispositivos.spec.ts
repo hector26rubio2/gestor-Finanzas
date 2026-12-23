@@ -192,85 +192,100 @@ describe('Movimientos según el dispositivo', () => {
     expect(document.querySelector('[data-slot="chips-de-categoria-en-hoja"]')).toBeNull();
   });
 
-  it('tableta vertical: banda de resumen, segmentados, botón Filtros y lista a ancho completo sin tabla', async () => {
+  it('tableta vertical: banda de resumen, segmentados, botón Filtros y tabla estandar con desplazamiento propio', async () => {
     const { raiz } = await montarMovimientos('medio');
     expect(raiz.querySelector('[data-slot="movimientos-vertical"]')).not.toBeNull();
     expect(raiz.querySelector('[data-slot="movimientos-horizontal"]')).toBeNull();
     expect(raiz.querySelector('[data-slot="banda-de-resumen"]')).not.toBeNull();
-    expect(raiz.querySelectorAll('[data-slot="segmentados"] fin-segmented')).toHaveLength(2);
+    expect(raiz.querySelectorAll('[data-slot="segmentados"] fin-segmented')).toHaveLength(1);
+    expect(raiz.querySelector('fin-select[data-slot="periodo-rapido-tableta"]')).not.toBeNull();
+    expect(raiz.querySelector('fin-table fin-select')).not.toBeNull();
     expect(raiz.querySelector('[data-slot="abrir-filtros"]')).not.toBeNull();
-    expect(raiz.querySelectorAll('[data-slot="grupo-de-dia"]').length).toBe(2);
-    expect(raiz.querySelector('table')).toBeNull();
+    expect(raiz.querySelectorAll('table tbody button[aria-expanded]').length).toBe(2);
+    expect(
+      raiz.querySelector('[data-slot=tabla-movimientos-estandar] [data-testid=table-scroll] table'),
+    ).not.toBeNull();
     expect(raiz.querySelector('[data-slot="panel-lateral"]')).toBeNull();
   });
 
-  it('tableta vertical: tocar un movimiento abre el panel lateral de 420 px con región nombrada', async () => {
+  it('tableta vertical: tocar un movimiento abre el panel lateral acotado con región nombrada', async () => {
     const { raiz, cambios } = await montarMovimientos('medio');
-    const fila = raiz.querySelector<HTMLElement>('[data-slot="fila-de-movimiento"]')!;
+    const fila = raiz.querySelector<HTMLElement>('[data-slot="abrir-fila-movimiento-tableta"]')!;
     fila.click();
     cambios();
     const panel = raiz.querySelector('[data-slot="panel-lateral"]')!;
     expect(panel.getAttribute('role')).toBe('region');
     expect(panel.getAttribute('aria-label')).toBeTruthy();
-    expect(panel.className).toContain('w-[420px]');
-    expect(raiz.querySelector('[data-slot="fila-de-movimiento"][aria-selected="true"]')).not.toBeNull();
+    expect(panel.className).toContain('w-[min(23rem,48vw)]');
+    expect(panel.className).toContain('overflow-x-hidden');
+    expect(raiz.querySelector('[data-slot="abrir-fila-movimiento-tableta"][data-activa="true"]')).not.toBeNull();
     raiz.querySelector<HTMLElement>('[data-slot="cerrar-detalle"]')!.click();
     cambios();
     expect(raiz.querySelector('[data-slot="panel-lateral"]')).toBeNull();
   });
 
-  it('tableta horizontal: tres zonas con filtros persistentes, lista y detalle con resumen sin selección', async () => {
-    const { raiz } = await montarMovimientos('amplio');
-    expect(raiz.querySelector('[data-slot="movimientos-horizontal"]')).not.toBeNull();
-    expect(raiz.querySelector('[data-slot="zona-filtros"] [role="radiogroup"]')).not.toBeNull();
-    expect(
-      raiz.querySelectorAll('[data-slot="zona-filtros"] [role="radio"][aria-checked="true"]').length,
-    ).toBeGreaterThan(2);
-    expect(raiz.querySelector('[data-slot="zona-lista"] [role="listbox"]')).not.toBeNull();
-    expect(raiz.querySelectorAll('[role="option"]')).toHaveLength(3);
-    const detalle = raiz.querySelector('[data-slot="zona-detalle"]')!;
-    expect(detalle.getAttribute('role')).toBe('region');
-    expect(detalle.getAttribute('aria-label')).toBeTruthy();
-    expect(detalle.querySelector('[data-slot="tableta-resumen-del-periodo"]')).not.toBeNull();
-    expect(raiz.querySelector('[data-slot="abrir-filtros"]')).toBeNull();
-  });
-
-  it('tableta horizontal: el riel de filtros ofrece periodo, tipo, cuenta y categoría con popover', async () => {
-    const { raiz } = await montarMovimientos('amplio');
-    const botones = [...raiz.querySelectorAll<HTMLElement>('[data-slot="zona-riel"] [data-slot="riel-filtro"]')];
-    expect(botones.map((boton) => boton.dataset['seccion'])).toEqual(['periodo', 'tipo', 'cuenta', 'categoria']);
-    expect(
-      botones.every((boton) => boton.getAttribute('aria-haspopup') === 'dialog' && !!boton.getAttribute('aria-label')),
-    ).toBe(true);
-  });
-
-  it('tableta horizontal: ↑/↓ mueven la selección y el detalle muestra el movimiento y sus acciones', async () => {
+  it('tableta horizontal: buscador y filtros arriba, resumen y lista sin detalle hasta seleccionar', async () => {
     const { raiz, cambios } = await montarMovimientos('amplio');
-    const lista = raiz.querySelector<HTMLElement>('[role="listbox"]')!;
-    lista.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-    cambios();
-    const opciones = [...raiz.querySelectorAll('[role="option"]')];
-    expect(opciones[0].getAttribute('aria-selected')).toBe('true');
-    expect(lista.getAttribute('aria-activedescendant')).toBe(opciones[0].id);
-    lista.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-    cambios();
-    expect(opciones[1].getAttribute('aria-selected')).toBe('true');
-    expect(opciones[0].getAttribute('aria-selected')).toBe('false');
+    const vista = raiz.querySelector('[data-slot="movimientos-horizontal"]')!;
+    const barra = vista.querySelector('[data-slot="barra-de-filtros"]')!;
+    expect(barra.querySelector('[role="search"] input')).not.toBeNull();
+    expect(barra.querySelector('[data-slot="abrir-filtros"]')).not.toBeNull();
+    expect(vista.querySelector('[data-slot="zona-riel"], [data-slot="zona-filtros"]')).toBeNull();
+    expect(
+      vista.querySelector('[data-slot="tabla-movimientos-estandar"] [data-testid="table-scroll"] table'),
+    ).not.toBeNull();
+    expect(vista.querySelectorAll('[data-slot="abrir-fila-movimiento-tableta"]')).toHaveLength(3);
+    expect(vista.querySelectorAll('[data-slot="resumen-del-periodo"] dd')).toHaveLength(3);
+    expect(vista.querySelector('[data-slot="zona-detalle"]')).toBeNull();
+    vista.querySelector<HTMLElement>('[data-slot="abrir-fila-movimiento-tableta"]')!.click();
+    await cambios();
+    const detalle = vista.querySelector('[data-slot="zona-detalle"]')!;
+    expect(detalle.getAttribute('role')).toBe('dialog');
+    expect(detalle.getAttribute('aria-modal')).toBe('true');
+    expect(detalle.getAttribute('aria-label')).toBeTruthy();
+    expect(vista.querySelector('[data-slot="zona-lista"]')?.hasAttribute('inert')).toBe(true);
+    expect(vista.querySelectorAll('[data-slot="resumen-del-periodo"] dd')).toHaveLength(3);
+  });
+
+  it('tableta horizontal: el boton Filtros abre un panel con los controles completos', async () => {
+    const { raiz, cambios } = await montarMovimientos('amplio');
+    const boton = raiz.querySelector<HTMLButtonElement>('[data-slot="barra-de-filtros"] [data-slot="abrir-filtros"]')!;
+    expect(boton.getAttribute('aria-haspopup')).toBe('dialog');
+    boton.click();
+    await cambios();
+    const panel = document.body.querySelector('app-movimientos-filtros')!;
+    expect(panel.querySelector('fin-selector-periodo')).not.toBeNull();
+    expect(panel.querySelectorAll('[role="radiogroup"]').length).toBeGreaterThan(0);
+  });
+
+  it('tableta horizontal: una celda de descripción abre el detalle con sus acciones', async () => {
+    const { raiz, cambios } = await montarMovimientos('amplio');
+    const botones = [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="abrir-fila-movimiento-tableta"]')];
+    expect(botones).toHaveLength(3);
+    expect(botones[1].tabIndex).toBe(0);
+    botones[1].focus();
+    expect(document.activeElement).toBe(botones[1]);
+    botones[1].click();
+    await cambios();
+    expect(botones[1].dataset['activa']).toBe('true');
     const detalle = raiz.querySelector('[data-slot="zona-detalle"]')!;
     expect(detalle.querySelector('[data-slot="datos-del-movimiento"]')).not.toBeNull();
     expect(detalle.querySelector('[data-slot="acciones-del-detalle"]')).not.toBeNull();
   });
 
-  it('tableta horizontal: elegir un tipo en la barra lateral filtra la lista', async () => {
+  it('tableta horizontal: elegir un tipo desde Filtros filtra la lista', async () => {
     const { raiz, cambios } = await montarMovimientos('amplio');
-    const antes = raiz.querySelectorAll('[role="option"]').length;
-    const gastos = [...raiz.querySelectorAll<HTMLElement>('[data-slot="opcion-de-filtro"]')].find((boton) =>
+    const antes = raiz.querySelectorAll('[data-slot="abrir-fila-movimiento-tableta"]').length;
+    raiz.querySelector<HTMLButtonElement>('[data-slot="abrir-filtros"]')!.click();
+    await cambios();
+    const panel = document.body.querySelector('app-movimientos-filtros')!;
+    const gastos = [...panel.querySelectorAll<HTMLElement>('[data-slot="opcion-de-filtro"]')].find((boton) =>
       /Gastos/.test(boton.textContent ?? ''),
     )!;
     gastos.click();
-    cambios();
+    await cambios();
     expect(gastos.getAttribute('aria-checked')).toBe('true');
-    expect(raiz.querySelectorAll('[role="option"]').length).toBeLessThan(antes);
+    expect(raiz.querySelectorAll('[data-slot="abrir-fila-movimiento-tableta"]').length).toBeLessThan(antes);
   });
 
   it('escritorio: el panel vuelve con la misma selección y no cambia el resumen', async () => {

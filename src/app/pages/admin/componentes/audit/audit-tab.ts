@@ -5,6 +5,7 @@ import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon';
 import { PagerComponent } from '@ui/pager';
 import { AdminBarraMovilComponent } from '@pages/admin/componentes/panel/admin-barra-movil';
+import { AdminBotonFiltrosComponent } from '@pages/admin/componentes/panel/admin-boton-filtros';
 import { AdminListaMovilComponent } from '@pages/admin/componentes/panel/admin-lista-movil';
 import { AuditDetalleComponent } from '@pages/admin/componentes/audit-detalle/audit-detalle';
 import { AuditFiltrosComponent } from '@pages/admin/componentes/audit-filtros/audit-filtros';
@@ -17,6 +18,7 @@ import { AuditFachada } from './audit.fachada';
   selector: 'app-admin-audit-tab',
   imports: [
     AdminBarraMovilComponent,
+    AdminBotonFiltrosComponent,
     AdminListaMovilComponent,
     AuditDetalleComponent,
     AuditFiltrosComponent,
@@ -34,6 +36,7 @@ import { AuditFachada } from './audit.fachada';
 })
 export class AuditTabComponent {
   private readonly pantalla = inject(Pantalla);
+  readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
   readonly ultra = computed(() => ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()));
   readonly f = inject(AuditFachada);
 }

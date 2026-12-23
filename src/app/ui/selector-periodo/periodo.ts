@@ -156,3 +156,20 @@ export function deMovimientos(periodo: string, hoy: string): SeleccionDePeriodo 
   if (periodo.length === 4) return seleccionDeAncla(`${periodo}-01-01`, 'anio');
   return seleccionDeAncla(`${periodo}-01`, 'mes');
 }
+
+export function textoDetalladoDelPeriodo(
+  seleccion: SeleccionDePeriodo,
+  locale: string,
+  etiquetaSemana: (numero: number) => string,
+): string {
+  if (seleccion.granularidad === 'mes') {
+    const mes = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+      new Date(seleccion.desde + 'T00:00:00Z'),
+    );
+    return mes.charAt(0).toLocaleUpperCase(locale) + mes.slice(1);
+  }
+  const etiqueta = textoDelPeriodo(seleccion, locale, etiquetaSemana);
+  if (seleccion.granularidad !== 'semana') return etiqueta;
+  const rango = textoDelPeriodo({ ...seleccion, granularidad: 'rango' }, locale, () => '');
+  return etiqueta + ' · ' + rango;
+}

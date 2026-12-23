@@ -1,6 +1,7 @@
 import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AdminStore } from '@pages/admin/admin.store';
 import { ADMIN_STORE_PROVIDERS } from '@pages/admin/admin.providers';
 import { AdminCommands } from '@pages/admin/stores/admin-commands';
 import { AdministrationApi } from '@core/api';
@@ -89,5 +90,70 @@ describe('organizaciones: la moneda base se elige de un catálogo', () => {
 
     expect(guardar).toHaveBeenCalledWith({ name: 'Espacio nuevo', baseCurrency: 'USD' });
     expect(componente.creating()).toBe(false);
+  });
+  it('Tableta presenta un listado, permite buscar y paginar sin perder la alternativa de tabla', async () => {
+    const store = TestBed.inject(AdminStore);
+    const componentes = TestBed.createComponent(OrganizationsTabComponent);
+    componentes.componentRef.setInput('tableta', true);
+    const nombres = Array.from({ length: 10 }, (_, i) =>
+      i === 9 ? 'Organización Río con nombre especialmente largo' : 'Organización ' + (i + 1),
+    );
+    store.organizations.set(
+      nombres.map((name, i) => ({
+        id: 'organizacion-' + i,
+        name,
+        slug: 'codigo-' + i,
+        baseCurrency: i === 9 ? 'USD' : 'COP',
+        memberCount: i + 1,
+        createdAt: '2026-01-01T00:00:00Z',
+        isActive: true,
+        isDefault: false,
+      })),
+    );
+    componentes.detectChanges();
+    await componentes.whenStable();
+    componentes.detectChanges();
+    const raiz = componentes.nativeElement as HTMLElement;
+    const filas = () => [...raiz.querySelectorAll('[data-slot=fila-de-organizacion-tableta]')];
+    expect(filas()).toHaveLength(8);
+    const filtros = raiz.querySelector<HTMLElement>('[data-slot=filtros-de-organizaciones-tableta]')!;
+    const alternar = raiz.querySelector<HTMLButtonElement>('button[aria-controls=filtros-organizaciones-tableta]')!;
+    expect(filtros.hidden).toBe(true);
+    alternar.click();
+    componentes.detectChanges();
+    expect(filtros.hidden).toBe(false);
+    expect(alternar.getAttribute('aria-expanded')).toBe('true');
+    alternar.click();
+    componentes.detectChanges();
+    expect(filtros.hidden).toBe(true);
+    expect(raiz.querySelector('app-admin-organizations-tabla')).toBeNull();
+    const pager = raiz.querySelector('fin-pager');
+    const siguiente = Array.from(pager?.querySelectorAll('button') ?? []).at(-1);
+    siguiente?.click();
+    componentes.detectChanges();
+    expect(filas()).toHaveLength(2);
+    expect(filas()[1].querySelector('[data-slot=nombre-organizacion-tableta-fila]')?.textContent?.trim()).toBe(
+      nombres[9],
+    );
+    expect(filas()[1].textContent).toContain('USD');
+    const control = raiz.querySelector<HTMLInputElement>('fin-search-field input')!;
+    control.value = 'rio usd';
+    control.dispatchEvent(new Event('input', { bubbles: true }));
+    componentes.detectChanges();
+    await componentes.whenStable();
+    componentes.detectChanges();
+    expect(filas()).toHaveLength(1);
+    expect(filas()[0].textContent).toContain(nombres[9]);
+    const gestionar = filas()[0].querySelector<HTMLButtonElement>('button[aria-label*="' + nombres[9] + '"]');
+    gestionar?.click();
+    expect(componentes.componentInstance.f.managing()?.id).toBe('organizacion-9');
+    componentes.componentInstance.f.managingId.set(null);
+    const tab = Array.from(raiz.querySelectorAll<HTMLButtonElement>('[role=tab]')).at(-1);
+    tab?.click();
+    componentes.detectChanges();
+    await componentes.whenStable();
+    componentes.detectChanges();
+    expect(raiz.querySelector('app-admin-organizations-tabla')).not.toBeNull();
+    expect(filas()).toHaveLength(0);
   });
 });

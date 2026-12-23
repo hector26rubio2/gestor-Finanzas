@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, output } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
@@ -13,7 +14,7 @@ import { serieDeSaldoDeCuenta } from '../../dominio/cuentas-tableta-logica';
 
 @Component({
   selector: 'app-cuentas-detalle',
-  imports: [HlmTooltip, ChartComponent, HlmButton, IconComponent, RouterLink],
+  imports: [HlmTooltip, ChartComponent, HlmButton, IconComponent, NgTemplateOutlet, RouterLink],
   host: {
     class: 'min-w-0',
     '[class]': "compacto() ? 'flex h-full min-h-0 flex-col gap-2 overflow-hidden' : 'grid content-start gap-5'",
@@ -97,94 +98,115 @@ import { serieDeSaldoDeCuenta } from '../../dominio/cuentas-tableta-logica';
             @for (alto of barrasDeSilueta; track $index) {
               <span class="flex-1 rounded-t-sm bg-muted" [style.height.%]="alto" aria-hidden="true"></span>
             }
-            <p class="absolute inset-x-0 top-2 text-center text-sm text-muted-foreground" role="status">
-              {{ i18n.t('accounts.detail.empty') }}
-            </p>
-          </div>
-        } @else {
-          <p class="text-center text-sm text-muted-foreground" [class]="compacto() ? 'py-2' : 'py-6'">
-            {{ i18n.t('accounts.detail.empty') }}
-          </p>
-        }
-      </section>
-      <section
-        class="grid gap-2"
-        [class]="compacto() ? 'min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-1' : ''"
-        [attr.aria-label]="fachada.tituloDeMovimientos()"
-      >
-        <header class="flex flex-wrap items-center justify-between gap-x-2">
-          <h3 class="text-base font-bold" data-slot="titulo-de-movimientos">{{ fachada.tituloDeMovimientos() }}</h3>
-          @if (puedeVerMovimientos()) {
-            <a
-              hlmBtn
-              variant="ghost"
-              size="sm"
-              class="rounded-lg text-primary"
-              [class]="compacto() ? 'min-h-8' : 'min-h-11'"
-              routerLink="/movements"
-              [queryParams]="{ cuenta: cuenta.id }"
-              >{{ i18n.t('accounts.detail.seeAll') }}<fin-icon name="next"
-            /></a>
-          }
-        </header>
-        @if (!filas().length) {
-          <p class="py-4 text-center text-sm text-muted-foreground" role="status">
-            {{ fachada.cargandoMovimientos() ? i18n.t('accounts.detail.loading') : i18n.t('accounts.detail.empty') }}
-          </p>
-        } @else {
-          <div
-            role="table"
-            [attr.aria-label]="fachada.tituloDeMovimientos()"
-            [class]="compacto() ? 'grid min-h-0 grid-rows-[auto_minmax(0,1fr)]' : ''"
-            data-slot="tabla-de-movimientos-cuenta"
-            data-tour="cuentas-tabla"
-          >
-            <div role="rowgroup">
-              <div
-                role="row"
-                class="grid grid-cols-[3.5rem_minmax(0,1fr)_7rem] items-center gap-x-3 px-2 pb-1 text-xs font-semibold text-muted-foreground"
-              >
-                <span role="columnheader">{{ i18n.t('movements.column.date') }}</span>
-                <span role="columnheader">{{ i18n.t('movements.column.description') }}</span>
-                <span role="columnheader" class="text-end">{{ i18n.t('movements.column.amount') }}</span>
-              </div>
-            </div>
-            <div
-              role="rowgroup"
-              class="divide-y divide-border"
-              [class]="compacto() ? 'min-h-0 overflow-y-auto overscroll-contain' : ''"
-              data-slot="movimientos-de-cuenta-filas"
-            >
-              @for (fila of filas(); track fila.id) {
-                <div
-                  role="row"
-                  data-slot="fila-de-movimiento-cuenta"
-                  class="grid min-h-12 cursor-pointer grid-cols-[3.5rem_minmax(0,1fr)_7rem] items-center gap-x-3 rounded-lg px-2 py-1.5 hover:bg-accent/60"
-                  (click)="fachada.abrirMovimiento(fila.id)"
-                >
-                  <span role="cell" class="text-sm text-muted-foreground tabular-nums">{{
-                    fechaCorta(fila.date)
-                  }}</span>
-                  <span role="cell" class="grid min-w-0">
-                    <span class="truncate text-base font-semibold" [hlmTooltip]="fila.description" tabindex="0">{{
-                      fila.description
-                    }}</span>
-                    <span class="truncate text-sm text-muted-foreground">{{ fila.category }}</span>
-                  </span>
-                  <span
-                    role="cell"
-                    class="text-end text-base font-bold whitespace-nowrap tabular-nums"
-                    [class.text-success]="fila.tipo === 'ingreso'"
-                    [class.text-destructive]="fila.tipo === 'gasto'"
-                    >{{ signoDeTono(fila.tipo) }}{{ fila.importe }}</span
-                  >
-                </div>
+            <div class="absolute inset-x-0 top-2 grid justify-items-center gap-1">
+              <p class="text-center text-sm text-muted-foreground" role="status">{{ avisoDeGrafica() }}</p>
+              @if (sePuedeReintentar()) {
+                <ng-container [ngTemplateOutlet]="reintento" />
               }
             </div>
           </div>
+        } @else {
+          <div class="grid justify-items-center gap-1" [class]="compacto() ? 'py-2' : 'py-6'">
+            <p class="text-center text-sm text-muted-foreground" role="status">{{ avisoDeGrafica() }}</p>
+            @if (sePuedeReintentar()) {
+              <ng-container [ngTemplateOutlet]="reintento" />
+            }
+          </div>
         }
+        <ng-template #reintento>
+          <button
+            hlmBtn
+            variant="outline"
+            size="sm"
+            type="button"
+            class="rounded-lg"
+            (click)="fachada.lecturaDeLaCuenta.reintentar()"
+          >
+            {{ i18n.t('accounts.tablet.chart.retry') }}
+          </button>
+        </ng-template>
       </section>
-      @if (!soloActividad()) {
+      <ng-content select="[cuentasMovimientos]" />
+      @if (!sinMovimientos()) {
+        <section
+          class="grid gap-2"
+          [class]="compacto() ? 'min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-1' : ''"
+          [attr.aria-label]="fachada.tituloDeMovimientos()"
+        >
+          <header class="flex flex-wrap items-center justify-between gap-x-2">
+            <h3 class="text-base font-bold" data-slot="titulo-de-movimientos">{{ fachada.tituloDeMovimientos() }}</h3>
+            @if (puedeVerMovimientos()) {
+              <a
+                hlmBtn
+                variant="ghost"
+                size="sm"
+                class="rounded-lg text-primary"
+                [class]="compacto() ? 'min-h-8' : 'min-h-11'"
+                routerLink="/movements"
+                [queryParams]="{ cuenta: cuenta.id }"
+                >{{ i18n.t('accounts.detail.seeAll') }}<fin-icon name="next"
+              /></a>
+            }
+          </header>
+          @if (!filas().length) {
+            <p class="py-4 text-center text-sm text-muted-foreground" role="status">
+              {{ fachada.cargandoMovimientos() ? i18n.t('accounts.detail.loading') : i18n.t('accounts.detail.empty') }}
+            </p>
+          } @else {
+            <div
+              role="table"
+              [attr.aria-label]="fachada.tituloDeMovimientos()"
+              [class]="compacto() ? 'grid min-h-0 grid-rows-[auto_minmax(0,1fr)]' : ''"
+              data-slot="tabla-de-movimientos-cuenta"
+              data-tour="cuentas-tabla"
+            >
+              <div role="rowgroup">
+                <div
+                  role="row"
+                  class="grid grid-cols-[3.5rem_minmax(0,1fr)_7rem] items-center gap-x-3 px-2 pb-1 text-xs font-semibold text-muted-foreground"
+                >
+                  <span role="columnheader">{{ i18n.t('movements.column.date') }}</span>
+                  <span role="columnheader">{{ i18n.t('movements.column.description') }}</span>
+                  <span role="columnheader" class="text-end">{{ i18n.t('movements.column.amount') }}</span>
+                </div>
+              </div>
+              <div
+                role="rowgroup"
+                class="divide-y divide-border"
+                [class]="compacto() ? 'min-h-0 overflow-y-auto overscroll-contain' : ''"
+                data-slot="movimientos-de-cuenta-filas"
+              >
+                @for (fila of filas(); track fila.id) {
+                  <div
+                    role="row"
+                    data-slot="fila-de-movimiento-cuenta"
+                    class="grid min-h-12 cursor-pointer grid-cols-[3.5rem_minmax(0,1fr)_7rem] items-center gap-x-3 rounded-lg px-2 py-1.5 hover:bg-accent/60"
+                    (click)="fachada.abrirMovimiento(fila.id)"
+                  >
+                    <span role="cell" class="text-sm text-muted-foreground tabular-nums">{{
+                      fechaCorta(fila.date)
+                    }}</span>
+                    <span role="cell" class="grid min-w-0">
+                      <span class="truncate text-base font-semibold" [hlmTooltip]="fila.description" tabindex="0">{{
+                        fila.description
+                      }}</span>
+                      <span class="truncate text-sm text-muted-foreground">{{ fila.category }}</span>
+                    </span>
+                    <span
+                      role="cell"
+                      class="text-end text-base font-bold whitespace-nowrap tabular-nums"
+                      [class.text-success]="fila.tipo === 'ingreso'"
+                      [class.text-destructive]="fila.tipo === 'gasto'"
+                      >{{ signoDeTono(fila.tipo) }}{{ fila.importe }}</span
+                    >
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </section>
+      }
+      @if (!soloActividad() && (!sinMovimientos() || (esTarjeta() && fachada.puedePagar()))) {
         <footer class="flex shrink-0 flex-wrap gap-2" data-slot="acciones-de-cuenta">
           @if (esTarjeta() && fachada.puedePagar()) {
             <button
@@ -199,17 +221,19 @@ import { serieDeSaldoDeCuenta } from '../../dominio/cuentas-tableta-logica';
               {{ i18n.t('accounts.selected.payment') }}
             </button>
           }
-          <button
-            hlmBtn
-            variant="outline"
-            type="button"
-            class="rounded-lg"
-            [class]="compacto() ? 'min-h-9' : 'min-h-11'"
-            data-slot="ver-extracto"
-            (click)="fachada.verDetalle(cuenta)"
-          >
-            {{ i18n.t('accounts.selected.detail') }}<span class="sr-only"> · {{ cuenta.name }}</span>
-          </button>
+          @if (!sinMovimientos()) {
+            <button
+              hlmBtn
+              variant="outline"
+              type="button"
+              class="rounded-lg"
+              [class]="compacto() ? 'min-h-9' : 'min-h-11'"
+              data-slot="ver-extracto"
+              (click)="fachada.verDetalle(cuenta)"
+            >
+              {{ i18n.t('accounts.selected.detail') }}<span class="sr-only"> · {{ cuenta.name }}</span>
+            </button>
+          }
         </footer>
       }
     } @else {
@@ -225,6 +249,7 @@ export class CuentasDetalleComponent {
   private readonly capacidades = inject(CAPABILITIES);
   readonly conCierre = input(false);
   readonly soloActividad = input(false);
+  readonly sinMovimientos = input(false);
   readonly compacto = input(false);
   readonly altoActividad = input(104);
   protected readonly barrasDeSilueta = [30, 55, 45, 65, 55, 75, 60, 80] as const;
@@ -243,9 +268,9 @@ export class CuentasDetalleComponent {
   });
   protected readonly opcion = computed(() => {
     const cuenta = this.fachada.cuentaSeleccionada();
-    if (!cuenta) return null;
+    if (!cuenta || this.fachada.lecturaDeLaCuenta.estado() !== 'completa') return null;
     const actual = cuenta.type === 'credit' ? -this.fachada.deudaDe(cuenta) : this.fachada.saldoDe(cuenta);
-    const serie = serieDeSaldoDeCuenta(actual, cuenta.id, this.fachada.movimientosDeTodas());
+    const serie = serieDeSaldoDeCuenta(actual, cuenta.id, this.fachada.lecturaDeLaCuenta.movimientos());
     if (serie.length < 2) return null;
     const dinero = (valor: number) => this.fachada.dinero(valor, cuenta.currency);
     const palette = this.tema.palette();
@@ -262,6 +287,14 @@ export class CuentasDetalleComponent {
       dinero,
       (valor) => compactMoney(valor, this.fachada.locale()),
     );
+  });
+
+  protected readonly sePuedeReintentar = computed(() =>
+    ['incompleta', 'error', 'no-disponible'].includes(this.fachada.lecturaDeLaCuenta.estado()),
+  );
+  protected readonly avisoDeGrafica = computed(() => {
+    if (this.fachada.lecturaDeLaCuenta.estado() === 'cargando') return this.i18n.t('accounts.detail.loading');
+    return this.i18n.t(this.sePuedeReintentar() ? 'accounts.tablet.chart.incomplete' : 'accounts.detail.empty');
   });
 
   protected fechaCorta(fecha: string): string {

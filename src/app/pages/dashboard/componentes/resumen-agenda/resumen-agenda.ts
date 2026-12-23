@@ -22,6 +22,9 @@ export class ResumenAgendaComponent {
   protected readonly agenda = this.f.agenda;
   readonly variante = input<'resumen' | 'tableta'>('resumen');
 
+  readonly plegable = input(false);
+  protected readonly desplegada = signal(true);
+  protected readonly mostrarContenido = computed(() => !this.plegable() || this.desplegada());
   protected readonly ampliada = signal(false);
   protected readonly visibles = computed(() =>
     this.ampliada() ? this.agenda.entradas() : this.agenda.entradas().slice(0, ENTRADAS_POR_VARIANTE[this.variante()]),

@@ -110,6 +110,7 @@ import { RecurrentesDeCalendarioComponent } from '../../../componentes/recurrent
         @if (fachada.hayPendientes()) {
           <app-obligaciones-de-calendario
             tour="calendario-pendientes"
+            [plegable]="true"
             [titulo]="fachada.i18n.t('calendar.agenda.pending')"
             [entradas]="fachada.agendaPendiente()"
             [limite]="4"
@@ -117,6 +118,7 @@ import { RecurrentesDeCalendarioComponent } from '../../../componentes/recurrent
         }
         <app-obligaciones-de-calendario
           tour="calendario-proximos"
+          [plegable]="true"
           testidMas="proximos-mas"
           [titulo]="fachada.i18n.t('calendar.agenda.title')"
           [entradas]="fachada.agendaProxima()"

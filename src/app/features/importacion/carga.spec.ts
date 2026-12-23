@@ -8,10 +8,12 @@ import { API_TRANSPORT, ApiRequest } from '@core/http/api-http-client';
 import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import { AppStore } from '@core/state/store';
 import { P } from '@core/modelo/permissions';
+import { Dispositivo, Pantalla } from '@ui/pantalla';
+import { UiSelectComponent } from '@ui/select';
 import { CargaComponent } from './carga';
 import { leer, unir } from './borrador';
 const p = P.importacion;
-async function montar(permisos: string[], activa = true) {
+async function montar(permisos: string[], activa = true, dispositivo?: Dispositivo) {
   const user = signal({ id: 'u', capabilities: permisos });
   const organization = signal<{ id: string } | null>(null);
   const request = vi.fn((r: ApiRequest) =>
@@ -43,6 +45,7 @@ async function montar(permisos: string[], activa = true) {
           featureFlags: signal({ import: activa }),
         },
       },
+      ...(dispositivo ? [{ provide: Pantalla, useValue: { dispositivo: signal(dispositivo) } }] : []),
       { provide: RemoteBootstrap, useValue: { initialize: vi.fn() } },
       { provide: API_TRANSPORT, useValue: { request } },
     ],
@@ -86,8 +89,98 @@ describe('Carga histórica', () => {
     c.plan.update((plan) => plan && { ...plan, registros: registros.slice(0, 1) });
     expect(c['vistaActual']()).toBe('Mapa');
   });
-  it('sincroniza selección y moneda entre vistas sin aplicar el lote', async () => {
-    const { c, request } = await montar([p.ver, p.manual, p.previsualizar]);
+  it('usa selectores Spartan en Tableta y preserva la selección de filtros sin escribir', async () => {
+    const { c, f, request } = await montar([p.ver, p.manual, p.previsualizar], true, 'tableta');
+    c.esquema.update((esquema) => ({
+      ...esquema,
+      people: { items: { properties: { activo: { type: 'boolean' } }, required: ['activo'] } },
+    }));
+    c.modo = 'manual';
+    c.tipo = 'people';
+    c.plan.set({
+      registros: [
+        { ref: 'uno', etiqueta: 'Uno', coleccion: 'people', estado: 'nuevo' },
+        { ref: 'dos', etiqueta: 'Dos', coleccion: 'people', estado: 'duplicado' },
+      ],
+      grafo: { nodos: [], enlaces: [] },
+      errores: [],
+      detalles: [],
+      aplicadoAntes: null,
+      truncado: false,
+      totales: {},
+      puedeConfirmar: false,
+    });
+    c.vista.set('Tabla');
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+
+    const vista = f.nativeElement as HTMLElement;
+    expect(vista.hasAttribute('data-distribucion-amplia')).toBe(true);
+    expect(vista.querySelector('.preparacion-carga fin-pie-del-borrador')).not.toBeNull();
+    expect(vista.querySelector('.detalle-previa-ultra')).not.toBeNull();
+    expect(vista.querySelector('.resumen-carga')?.getAttribute('aria-label')).toBe('Resumen de previsualización');
+    expect(vista.querySelector('.filtros-compactos select, #carga-registro-manual select')).toBeNull();
+    const selectores = f.debugElement
+      .queryAll(By.directive(UiSelectComponent))
+      .map((elemento) => elemento.componentInstance as UiSelectComponent);
+    expect(selectores.map((selector) => selector.ariaLabel())).toEqual(
+      expect.arrayContaining(['Filtrar por estado', 'Filtrar por tipo', 'Filtrar por moneda', 'Filtrar por persona']),
+    );
+    expect(selectores.some((selector) => selector.ariaLabel() === 'Tipo de registro')).toBe(true);
+    expect(vista.querySelector('#carga-registro-manual fin-select')).not.toBeNull();
+    selectores.find((selector) => selector.ariaLabel() === 'Filtrar por estado')!.choose('duplicado');
+    f.detectChanges();
+    expect(c.filtro()).toBe('duplicado');
+    expect(c.filas().map(({ ref }) => ref)).toEqual(['people:dos']);
+    expect(request.mock.calls.every(([r]) => r.method === 'GET')).toBe(true);
+  });
+  it('muestra relaciones y pagina desde la cabecera en Tableta sin importar el lote', async () => {
+    const { c, f, request } = await montar([p.ver, p.manual, p.previsualizar], true, 'tableta');
+    const registros = Array.from({ length: 105 }, (_, i) => ({
+      ref: 'accounts:' + i,
+      etiqueta: 'Cuenta sintética ' + i,
+      coleccion: 'accounts',
+      estado: 'nuevo',
+    }));
+    c.plan.set({
+      registros,
+      grafo: { nodos: [], enlaces: [] },
+      errores: [],
+      detalles: [],
+      aplicadoAntes: null,
+      truncado: false,
+      totales: {},
+      puedeConfirmar: true,
+    });
+    c.vista.set('Tabla');
+    f.detectChanges();
+
+    const vista = f.nativeElement as HTMLElement;
+    const paginador = vista.querySelector('nav[aria-label="Páginas de la tabla"]')!;
+    const [anterior, siguiente] = [...paginador.querySelectorAll('button')];
+    const filas = () => vista.querySelectorAll('.tabla-relaciones tbody tr');
+    expect(vista.getAttribute('data-dispositivo')).toBe('tableta');
+    expect(vista.querySelector('.tabla-relaciones thead')?.textContent).toContain('Relación');
+    expect(paginador.textContent).toContain('1 de 2');
+    expect(anterior.disabled).toBe(true);
+    expect(filas()).toHaveLength(100);
+    expect(paginador.compareDocumentPosition(filas()[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    siguiente.click();
+    f.detectChanges();
+    expect(paginador.textContent).toContain('2 de 2');
+    expect(filas()).toHaveLength(5);
+    expect(filas()[0].textContent).toContain('Cuenta sintética 100');
+    expect(siguiente.disabled).toBe(true);
+
+    anterior.click();
+    f.detectChanges();
+    expect(paginador.textContent).toContain('1 de 2');
+    expect(request.mock.calls.every(([r]) => r.method === 'GET')).toBe(true);
+  });
+  it('sincroniza selección y moneda entre vistas sin aplicar el lote en la vista compacta', async () => {
+    const { c, request } = await montar([p.ver, p.manual, p.previsualizar], true, 'movil');
     const registros = ['a', 'b'].map((ref) => ({ ref, etiqueta: ref, coleccion: 'accounts', estado: 'nuevo' }));
     const nodos = registros.map((r) => ({
       ...r,
@@ -249,7 +342,9 @@ describe('Carga histórica', () => {
     expect(c.disponibles()).toHaveLength(0);
   });
   it('confirma directamente sin consultar ni mostrar el plan', async () => {
-    const { c, request, f } = await montar([p.ver, p.pegar]);
+    const { c, request, f } = await montar([p.ver, p.pegar], true, 'tableta');
+    c.modo = 'pegar';
+    c['formatoDeLote'].set('tabla');
     c.texto = 'ref\tname\na\tAna';
     c.agregarEntrada();
     f.detectChanges();

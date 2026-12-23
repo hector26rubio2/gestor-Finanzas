@@ -1,144 +1,149 @@
-<fin-overlay [title]="title()" mode="formulario" (closed)="closed()"
-  ><form
+@if (incrustada()) {
+<form class="grid grid-cols-2 gap-3" [formRoot]="formulario" (submit)="$event.stopPropagation()">
+  <ng-container *ngTemplateOutlet="camposDeCuenta" />
+  <footer class="col-span-full flex flex-wrap justify-end gap-2">
+    <ng-container *ngTemplateOutlet="accionesDeCuenta" />
+  </footer>
+</form>
+} @else {
+<fin-overlay [title]="title()" mode="formulario" (closed)="closed()">
+  <form
     class="grid grid-cols-2 gap-[18px] max-[599.98px]:grid-cols-1 max-[599.98px]:gap-3 min-[600px]:max-[1199px]:gap-3.5"
     [formRoot]="formulario"
   >
-    @if (editing) {
-    <div
-      class="contents compacto:grid compacto:gap-3.5 compacto:rounded-card compacto:bg-card compacto:p-4 compacto:shadow-card"
-      data-slot="grupo-de-campos"
+    <ng-container *ngTemplateOutlet="camposDeCuenta" />
+    <footer finAcciones class="col-span-full flex flex-wrap justify-end gap-2 max-[500px]:col-auto">
+      <ng-container *ngTemplateOutlet="accionesDeCuenta" />
+    </footer>
+  </form>
+</fin-overlay>
+}
+<ng-template #camposDeCuenta>
+  @if (editing) {
+  <div
+    class="contents compacto:grid compacto:gap-3.5 compacto:rounded-card compacto:bg-card compacto:p-4 compacto:shadow-card"
+    data-slot="grupo-de-campos"
+  >
+    <fin-field data-tour="form-cuenta-tipo" [label]="i18n.t('form.account.field.type')">
+      <input hlmInput name="typeLabel" [value]="typeLabel()" disabled />
+    </fin-field>
+    <fin-field data-tour="form-cuenta-nombre" [label]="i18n.t('form.field.name')" [error]="mensaje(formulario.name)">
+      <input hlmInput [formField]="formulario.name" />
+    </fin-field>
+    <fin-field data-tour="form-cuenta-moneda" [label]="i18n.t('form.field.currency')">
+      <input hlmInput name="currencyLabel" [value]="modelo().currency" disabled />
+    </fin-field>
+  </div>
+  <div
+    class="contents compacto:grid compacto:gap-3.5 compacto:rounded-card compacto:bg-card compacto:p-4 compacto:shadow-card"
+    data-slot="grupo-de-campos"
+  >
+    <fin-field
+      data-tour="form-cuenta-ultimos"
+      [label]="i18n.t('form.account.field.lastFour')"
+      [error]="mensaje(formulario.lastFour)"
     >
-      <fin-field data-tour="form-cuenta-tipo" [label]="i18n.t('form.account.field.type')">
-        <input hlmInput name="typeLabel" [value]="typeLabel()" disabled />
-      </fin-field>
-      <fin-field data-tour="form-cuenta-nombre" [label]="i18n.t('form.field.name')" [error]="mensaje(formulario.name)">
-        <input hlmInput [formField]="formulario.name" />
-      </fin-field>
-      <fin-field data-tour="form-cuenta-moneda" [label]="i18n.t('form.field.currency')">
-        <input hlmInput name="currencyLabel" [value]="modelo().currency" disabled />
-      </fin-field>
-    </div>
-    <div
-      class="contents compacto:grid compacto:gap-3.5 compacto:rounded-card compacto:bg-card compacto:p-4 compacto:shadow-card"
-      data-slot="grupo-de-campos"
-    >
-      <fin-field
-        data-tour="form-cuenta-ultimos"
-        [label]="i18n.t('form.account.field.lastFour')"
-        [error]="mensaje(formulario.lastFour)"
-      >
-        <input hlmInput [formField]="formulario.lastFour" finDigitos inputmode="numeric" autocomplete="off" />
-      </fin-field>
-      @if (modelo().type !== 'cash') {
-      <fin-field data-tour="form-cuenta-entidad" [label]="i18n.t('form.account.field.issuer')">
-        <fin-select-or-create
-          data-campo="issuerId"
-          [options]="issuerOptions()"
-          [value]="modelo().issuerId"
-          [ariaLabel]="i18n.t('form.account.field.issuer')"
-          [placeholder]="i18n.t('form.account.issuer.placeholder')"
-          [canCreate]="puedeCrearEmisor()"
-          (valueChange)="elegirEmisor($event)"
-          (create)="crearEmisor($event)"
-        />
-      </fin-field>
-      } @if (modelo().type === 'credit') {
-      <ng-container *ngTemplateOutlet="camposDeCredito" />
-      }
-    </div>
-    } @else {
-    <div
-      class="contents compacto:grid compacto:gap-3.5 compacto:rounded-card compacto:bg-card compacto:p-4 compacto:shadow-card"
-      data-slot="grupo-de-campos"
-    >
-      <fin-field data-tour="form-cuenta-tipo" [label]="i18n.t('form.account.field.type')">
-        <fin-select
-          [formField]="formulario.type"
-          [options]="accountTypes()"
-          [ariaLabel]="i18n.t('form.account.field.typeAria')"
-        />
-      </fin-field>
-      <fin-field data-tour="form-cuenta-nombre" [label]="i18n.t('form.field.name')" [error]="mensaje(formulario.name)">
-        <input hlmInput [formField]="formulario.name" [placeholder]="i18n.t('form.account.field.namePlaceholder')" />
-      </fin-field>
-      <fin-field data-tour="form-cuenta-moneda" [label]="i18n.t('form.field.currency')">
-        <fin-select
-          [formField]="formulario.currency"
-          [options]="currencyOptions()"
-          [ariaLabel]="i18n.t('form.field.currency')"
-        />
-      </fin-field>
-      @if (modelo().type !== 'credit') {
-      <fin-field data-tour="form-cuenta-saldo" [label]="i18n.t('form.account.field.opening')">
-        <input hlmInput [formField]="formulario.opening" finMonto />
-      </fin-field>
-      }
-    </div>
-    <div
-      class="contents compacto:grid compacto:gap-3.5 compacto:rounded-card compacto:bg-card compacto:p-4 compacto:shadow-card"
-      data-slot="grupo-de-campos"
-    >
-      <fin-field
-        data-tour="form-cuenta-ultimos"
-        [label]="i18n.t('form.account.field.lastFour')"
-        [error]="mensaje(formulario.lastFour)"
-      >
-        <input hlmInput [formField]="formulario.lastFour" finDigitos inputmode="numeric" autocomplete="off" />
-      </fin-field>
-      @if (modelo().currency === 'USD' && modelo().type !== 'credit') {
-      <fin-field [label]="i18n.t('form.account.field.exchangeRate')" [error]="mensaje(formulario.exchangeRate)">
-        <input hlmInput [formField]="formulario.exchangeRate" finMonto />
-      </fin-field>
-      <fin-estado-de-tasa
-        [valor]="modelo().exchangeRate"
-        [exacta]="modelo().exchangeRateExact"
-        (corregida)="usarCorreccion($event)"
+      <input hlmInput [formField]="formulario.lastFour" finDigitos inputmode="numeric" autocomplete="off" />
+    </fin-field>
+    @if (modelo().type !== 'cash') {
+    <ng-container *ngTemplateOutlet="campoDeEntidad" />
+    } @if (modelo().type === 'credit') {
+    <ng-container *ngTemplateOutlet="camposDeCredito" />
+    }
+  </div>
+  } @else {
+  <div
+    class="contents compacto:grid compacto:gap-3.5 compacto:rounded-card compacto:bg-card compacto:p-4 compacto:shadow-card"
+    data-slot="grupo-de-campos"
+  >
+    <fin-field data-tour="form-cuenta-tipo" [label]="i18n.t('form.account.field.type')">
+      <fin-select
+        [formField]="formulario.type"
+        [options]="accountTypes()"
+        [ariaLabel]="i18n.t('form.account.field.typeAria')"
       />
-      } @if (modelo().type !== 'cash') {
-      <fin-field data-tour="form-cuenta-entidad" [label]="i18n.t('form.account.field.issuer')">
-        <fin-select-or-create
-          data-campo="issuerId"
-          [options]="issuerOptions()"
-          [value]="modelo().issuerId"
-          [ariaLabel]="i18n.t('form.account.field.issuer')"
-          [placeholder]="i18n.t('form.account.issuer.placeholder')"
-          [canCreate]="puedeCrearEmisor()"
-          (valueChange)="elegirEmisor($event)"
-          (create)="crearEmisor($event)"
-        />
-      </fin-field>
-      } @if (modelo().type === 'credit') {
-      <ng-container *ngTemplateOutlet="camposDeCredito" />
-      }
-    </div>
+    </fin-field>
+    <fin-field data-tour="form-cuenta-nombre" [label]="i18n.t('form.field.name')" [error]="mensaje(formulario.name)">
+      <input hlmInput [formField]="formulario.name" [placeholder]="i18n.t('form.account.field.namePlaceholder')" />
+    </fin-field>
+    <fin-field data-tour="form-cuenta-moneda" [label]="i18n.t('form.field.currency')">
+      <fin-select
+        [formField]="formulario.currency"
+        [options]="currencyOptions()"
+        [ariaLabel]="i18n.t('form.field.currency')"
+      />
+    </fin-field>
     @if (modelo().type !== 'credit') {
-    <p
-      class="col-span-full rounded-lg border border-border bg-card p-3 text-xs max-[500px]:col-auto compacto:border-0 compacto:bg-transparent compacto:px-1 compacto:py-0 compacto:text-muted-foreground"
+    <fin-field data-tour="form-cuenta-saldo" [label]="i18n.t('form.account.field.opening')">
+      <input hlmInput [formField]="formulario.opening" finMonto />
+    </fin-field>
+    }
+  </div>
+  <div
+    class="contents compacto:grid compacto:gap-3.5 compacto:rounded-card compacto:bg-card compacto:p-4 compacto:shadow-card"
+    data-slot="grupo-de-campos"
+  >
+    <fin-field
+      data-tour="form-cuenta-ultimos"
+      [label]="i18n.t('form.account.field.lastFour')"
+      [error]="mensaje(formulario.lastFour)"
     >
-      {{ i18n.t('form.account.hint.opening') }}
-    </p>
-    } }
-    <fieldset class="col-span-full min-w-0" data-slot="colores-de-cuenta">
-      <legend class="mb-2 text-sm font-medium">{{ i18n.t('form.account.color.label') }}</legend>
-      <div class="flex flex-wrap gap-2">
-        <button
-          hlmBtn
-          variant="outline"
-          type="button"
-          class="min-h-11"
-          [attr.aria-pressed]="color() === null"
-          [class.ring-2]="color() === null"
-          [class.ring-ring]="color() === null"
-          (click)="color.set(null)"
-        >
-          {{ i18n.t('form.account.color.default') }}
-        </button>
-        @for (opcion of colores; track opcion.id) {
+      <input hlmInput [formField]="formulario.lastFour" finDigitos inputmode="numeric" autocomplete="off" />
+    </fin-field>
+    @if (modelo().currency === 'USD' && modelo().type !== 'credit') {
+    <fin-field [label]="i18n.t('form.account.field.exchangeRate')" [error]="mensaje(formulario.exchangeRate)">
+      <input hlmInput [formField]="formulario.exchangeRate" finMonto />
+    </fin-field>
+    <fin-estado-de-tasa
+      [valor]="modelo().exchangeRate"
+      [exacta]="modelo().exchangeRateExact"
+      (corregida)="usarCorreccion($event)"
+    />
+    } @if (modelo().type !== 'cash') {
+    <ng-container *ngTemplateOutlet="campoDeEntidad" />
+    } @if (modelo().type === 'credit') {
+    <ng-container *ngTemplateOutlet="camposDeCredito" />
+    }
+  </div>
+  @if (modelo().type !== 'credit') {
+  <p
+    class="col-span-full rounded-lg border border-border bg-card p-3 text-xs max-[500px]:col-auto compacto:border-0 compacto:bg-transparent compacto:px-1 compacto:py-0 compacto:text-muted-foreground"
+  >
+    {{ i18n.t('form.account.hint.opening') }}
+  </p>
+  } }
+  <fieldset #paletaDeCuenta class="col-span-full min-w-0" data-slot="colores-de-cuenta">
+    <legend class="sr-only">{{ i18n.t('form.account.color.label') }}</legend>
+    <div class="mb-1 flex h-11 min-w-0 shrink-0 items-center justify-between gap-2">
+      <span class="min-w-0 truncate whitespace-nowrap text-sm font-medium"
+        >{{ i18n.t('form.account.color.label') }}</span
+      >
+      <button
+        hlmBtn
+        variant="ghost"
+        type="button"
+        class="h-11 min-h-11 min-w-0 truncate whitespace-nowrap px-2.5 aria-pressed:bg-accent aria-pressed:text-primary"
+        [attr.aria-pressed]="color() === null"
+        (click)="color.set(null)"
+      >
+        {{ i18n.t('form.account.color.default') }}
+      </button>
+    </div>
+    <fin-carrusel-paginas
+      [ariaLabel]="i18n.t('form.account.color.label')"
+      [porVista]="coloresPorVista()"
+      [ventanaCompleta]="true"
+      [pagina]="paginaDeLaPaleta()"
+      [rotacionAutomatica]="false"
+    >
+      @for (opcion of colores; track opcion.id) {
+      <div finPagina class="grid h-12 min-w-0 place-items-center">
         <button
           hlmBtn
           variant="outline"
           type="button"
           class="size-11 shrink-0 p-0"
+          data-slot="opcion-de-color-cuenta"
           [attr.aria-label]="i18n.t('form.account.color.' + opcion.id)"
           [hlmTooltip]="i18n.t('form.account.color.' + opcion.id)"
           [attr.aria-pressed]="color() === opcion.valor"
@@ -148,169 +153,177 @@
         >
           <span class="size-6 rounded-full" [style.backgroundColor]="opcion.valor" aria-hidden="true"></span>
         </button>
-        }
       </div>
-    </fieldset>
-    @if (esTarjeta()) {
-    <label class="col-span-full flex items-center gap-2 text-xs font-medium">
-      <hlm-checkbox [checked]="bimoneda()" (checkedChange)="alternarBimoneda($event)" />
-      <span>{{ i18n.t('form.account.field.dualCurrency') }}</span>
-      <small class="text-muted-foreground">{{ i18n.t('form.account.hint.dualCurrency') }}</small>
-    </label>
-    <fin-field
-      data-tour="form-cuenta-cuota-manejo"
-      [label]="i18n.t('form.account.field.monthlyFee')"
-      [error]="mensaje(formulario.monthlyFee)"
-    >
-      <input hlmInput [formField]="formulario.monthlyFee" finMonto step="1000" placeholder="0" />
-      <p class="text-xs text-muted-foreground">{{ i18n.t('form.account.hint.feeZero') }}</p>
-    </fin-field>
-    <label class="col-span-full flex items-center gap-2 text-xs font-medium">
-      <hlm-checkbox [checked]="aplicarPrioridad()" (checkedChange)="aplicarPrioridad.set($event)" />
-      <span>{{ i18n.t('form.account.field.applyPriority') }}</span>
-      <small class="text-muted-foreground"
-        >{{ i18n.t(aplicarPrioridad() ? 'form.account.hint.applyPriority' : 'form.account.hint.oldestFirst') }}</small
-      >
-    </label>
-    @if (aplicarPrioridad()) {
-    <fin-field data-tour="form-cuenta-prioridad" [label]="i18n.t('form.account.field.paymentPriority')" [full]="true">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        @if (bimoneda()) {
-        <fin-select
-          class="w-56"
-          [formField]="formulario.monedaDePrioridad"
-          [options]="monedasDePrioridad()"
-          [ariaLabel]="i18n.t('form.account.priority.currency')"
-        />
-        }
-        <button hlmBtn variant="ghost" size="sm" type="button" (click)="restablecerPrioridad()">
-          {{ i18n.t('form.account.priority.reset') }}
-        </button>
-      </div>
-      <ol
-        class="grid max-h-80 gap-2 overflow-y-auto pr-1"
-        [attr.aria-label]="i18n.t('form.account.field.paymentPriorityAria')"
-        (dragover)="$event.preventDefault()"
-      >
-        @for (item of paymentPriorityOrder(); track item; let i = $index, first = $first, last = $last) {
-        <li
-          class="flex cursor-grab items-center gap-2.5 rounded-md border border-border bg-card px-2.5 py-2 active:cursor-grabbing"
-          draggable="true"
-          (dragstart)="startDragPriority(i)"
-          (dragover)="$event.preventDefault()"
-          (drop)="dropPriority(i)"
-        >
-          <fin-icon name="grip" class="flex-none text-muted-foreground" />
-          <span
-            class="grid size-[22px] flex-none place-items-center rounded-full bg-accent text-xs font-bold text-primary"
-            >{{ i + 1 }}</span
-          >
-          <span class="flex-1 text-sm font-medium text-foreground">{{ etiquetaDeConcepto(item) }}</span>
-          <span class="flex flex-none gap-1">
-            <button
-              hlmBtn
-              variant="outline"
-              size="icon-xs"
-              type="button"
-              [disabled]="first"
-              (click)="movePriority(i, -1)"
-              [attr.aria-label]="i18n.t('form.account.priorityMoveUp')"
-            >
-              <fin-icon name="chevronUp" />
-            </button>
-            <button
-              hlmBtn
-              variant="outline"
-              size="icon-xs"
-              type="button"
-              [disabled]="last"
-              (click)="movePriority(i, 1)"
-              [attr.aria-label]="i18n.t('form.account.priorityMoveDown')"
-            >
-              <fin-icon name="chevronDown" />
-            </button>
-          </span>
-        </li>
-        }
-      </ol>
-      <small class="text-xs text-muted-foreground">{{ i18n.t('form.account.priorityHint') }}</small>
-    </fin-field>
-    }
-    <section
-      class="col-span-full grid gap-2 rounded-[10px] border border-border p-3 compacto:rounded-card compacto:border-0 compacto:bg-card compacto:p-4 compacto:shadow-card"
-      [attr.aria-label]="i18n.t('form.account.preview.title')"
-    >
-      <div class="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h3 class="text-xs font-semibold">{{ i18n.t('form.account.preview.title') }}</h3>
-          <small class="text-xs text-muted-foreground"
-            >{{ i18n.t(!editing ? 'form.account.preview.hintCreate' : aplicarPrioridad() ?
-            'form.account.preview.hintEdit' : 'form.account.preview.hintEditOldest') }}</small
-          >
-        </div>
-        @if (editing) {
-        <label class="grid gap-1 text-xs text-muted-foreground">
-          {{ i18n.t('form.account.preview.amount') }}
-          <input
-            hlmInput
-            class="w-40"
-            name="abonoDePrueba"
-            finMonto
-            min="0"
-            step="10000"
-            [formField]="formulario.abonoDePrueba"
-          />
-        </label>
-        }
-      </div>
-      @if (editing && vistaPrevia().length) {
-      <table class="w-full text-xs">
-        <thead class="text-muted-foreground">
-          <tr>
-            <th class="text-start font-medium">#</th>
-            <th class="text-start font-medium">{{ i18n.t('workspace.cardPayment.table.bucket') }}</th>
-            <th class="text-end font-medium">{{ i18n.t('workspace.cardPayment.table.balanceBefore') }}</th>
-            <th class="text-end font-medium">{{ i18n.t('workspace.cardPayment.table.applied') }}</th>
-            <th class="text-end font-medium">{{ i18n.t('workspace.cardPayment.table.balanceAfter') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (fila of vistaPrevia(); track fila.concepto; let i = $index) {
-          <tr [class.font-semibold]="fila.aplicado > 0">
-            <td>{{ i + 1 }}</td>
-            <td>{{ etiquetaDeConcepto(fila.concepto) }}</td>
-            <td class="text-end">{{ dinero(fila.antes) }}</td>
-            <td class="text-end">{{ dinero(fila.aplicado) }}</td>
-            <td class="text-end">{{ dinero(fila.despues) }}</td>
-          </tr>
-          }
-        </tbody>
-      </table>
-      } @else {
-      <p class="text-xs">{{ i18n.t('form.account.preview.order', { order: primerosConceptos() }) }}</p>
       }
-    </section>
-    } @if (error()) {
-    <p class="col-span-full text-destructive max-[500px]:col-auto" role="alert">{{ error() }}</p>
-    }
-    <footer finAcciones class="col-span-full flex flex-wrap justify-end gap-2 max-[500px]:col-auto">
-      <button hlmBtn variant="outline" size="lg" class="max-[599.98px]:min-h-11" type="button" (click)="closed()">
-        <fin-icon name="close" /> {{ i18n.t('form.actions.cancel') }}</button
-      ><button
-        data-tour="form-cuenta-guardar"
-        hlmBtn
-        size="lg"
-        class="max-[599.98px]:min-h-11"
-        type="submit"
-        [disabled]="actions.isRunning(saveActionKey)"
-      >
-        @if (editing) { {{ actions.isRunning(saveActionKey) ? i18n.t('form.account.actions.saving') :
-        i18n.t('form.actions.save') }} } @else { {{ actions.isRunning(saveActionKey) ?
-        i18n.t('form.account.actions.creating') : i18n.t('form.account.actions.create') }} }
+    </fin-carrusel-paginas>
+  </fieldset>
+  @if (esTarjeta()) {
+  <label class="col-span-full flex items-center gap-2 text-xs font-medium">
+    <hlm-checkbox
+      [checked]="cobrarInteresAUnaCuota()"
+      (checkedChange)="cobrarInteresAUnaCuota.set($event)"
+      [attr.aria-label]="i18n.t('form.account.field.interestOnSingleInstallment')"
+    />
+    <span>{{ i18n.t('form.account.field.interestOnSingleInstallment') }}</span>
+  </label>
+  <label class="col-span-full flex items-center gap-2 text-xs font-medium">
+    <hlm-checkbox [checked]="bimoneda()" (checkedChange)="alternarBimoneda($event)" />
+    <span>{{ i18n.t('form.account.field.dualCurrency') }}</span>
+    <small class="text-muted-foreground">{{ i18n.t('form.account.hint.dualCurrency') }}</small>
+  </label>
+  <fin-field
+    data-tour="form-cuenta-cuota-manejo"
+    [label]="i18n.t('form.account.field.monthlyFee')"
+    [error]="mensaje(formulario.monthlyFee)"
+  >
+    <input hlmInput [formField]="formulario.monthlyFee" finMonto step="1000" placeholder="0" />
+    <p class="text-xs text-muted-foreground">{{ i18n.t('form.account.hint.feeZero') }}</p>
+  </fin-field>
+  <label class="col-span-full flex items-center gap-2 text-xs font-medium">
+    <hlm-checkbox [checked]="aplicarPrioridad()" (checkedChange)="aplicarPrioridad.set($event)" />
+    <span>{{ i18n.t('form.account.field.applyPriority') }}</span>
+    <small class="text-muted-foreground"
+      >{{ i18n.t(aplicarPrioridad() ? 'form.account.hint.applyPriority' : 'form.account.hint.oldestFirst') }}</small
+    >
+  </label>
+  @if (aplicarPrioridad()) {
+  <fin-field data-tour="form-cuenta-prioridad" [label]="i18n.t('form.account.field.paymentPriority')" [full]="true">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      @if (bimoneda()) {
+      <fin-select
+        class="w-56"
+        [formField]="formulario.monedaDePrioridad"
+        [options]="monedasDePrioridad()"
+        [ariaLabel]="i18n.t('form.account.priority.currency')"
+      />
+      }
+      <button hlmBtn variant="ghost" size="sm" type="button" (click)="restablecerPrioridad()">
+        {{ i18n.t('form.account.priority.reset') }}
       </button>
-    </footer>
-  </form></fin-overlay
->
+    </div>
+    <ol
+      class="grid max-h-80 gap-2 overflow-y-auto pr-1"
+      [attr.aria-label]="i18n.t('form.account.field.paymentPriorityAria')"
+      (dragover)="$event.preventDefault()"
+    >
+      @for (item of paymentPriorityOrder(); track item; let i = $index, first = $first, last = $last) {
+      <li
+        class="flex cursor-grab items-center gap-2.5 rounded-md border border-border bg-card px-2.5 py-2 active:cursor-grabbing"
+        draggable="true"
+        (dragstart)="startDragPriority(i)"
+        (dragover)="$event.preventDefault()"
+        (drop)="dropPriority(i)"
+      >
+        <fin-icon name="grip" class="flex-none text-muted-foreground" />
+        <span
+          class="grid size-[22px] flex-none place-items-center rounded-full bg-accent text-xs font-bold text-primary"
+          >{{ i + 1 }}</span
+        >
+        <span class="flex-1 text-sm font-medium text-foreground">{{ etiquetaDeConcepto(item) }}</span>
+        <span class="flex flex-none gap-1">
+          <button
+            hlmBtn
+            variant="outline"
+            size="icon-xs"
+            type="button"
+            [disabled]="first"
+            (click)="movePriority(i, -1)"
+            [attr.aria-label]="i18n.t('form.account.priorityMoveUp')"
+          >
+            <fin-icon name="chevronUp" />
+          </button>
+          <button
+            hlmBtn
+            variant="outline"
+            size="icon-xs"
+            type="button"
+            [disabled]="last"
+            (click)="movePriority(i, 1)"
+            [attr.aria-label]="i18n.t('form.account.priorityMoveDown')"
+          >
+            <fin-icon name="chevronDown" />
+          </button>
+        </span>
+      </li>
+      }
+    </ol>
+    <small class="text-xs text-muted-foreground">{{ i18n.t('form.account.priorityHint') }}</small>
+  </fin-field>
+  }
+  <section
+    class="col-span-full grid gap-2 rounded-[10px] border border-border p-3 compacto:rounded-card compacto:border-0 compacto:bg-card compacto:p-4 compacto:shadow-card"
+    [attr.aria-label]="i18n.t('form.account.preview.title')"
+  >
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <div>
+        <h3 class="text-xs font-semibold">{{ i18n.t('form.account.preview.title') }}</h3>
+        <small class="text-xs text-muted-foreground"
+          >{{ i18n.t(!editing ? 'form.account.preview.hintCreate' : aplicarPrioridad() ? 'form.account.preview.hintEdit'
+          : 'form.account.preview.hintEditOldest') }}</small
+        >
+      </div>
+      @if (editing) {
+      <label class="grid gap-1 text-xs text-muted-foreground">
+        {{ i18n.t('form.account.preview.amount') }}
+        <input
+          hlmInput
+          class="w-40"
+          name="abonoDePrueba"
+          finMonto
+          min="0"
+          step="10000"
+          [formField]="formulario.abonoDePrueba"
+        />
+      </label>
+      }
+    </div>
+    @if (editing && vistaPrevia().length) {
+    <table class="w-full text-xs">
+      <thead class="text-muted-foreground">
+        <tr>
+          <th class="text-start font-medium">#</th>
+          <th class="text-start font-medium">{{ i18n.t('workspace.cardPayment.table.bucket') }}</th>
+          <th class="text-end font-medium">{{ i18n.t('workspace.cardPayment.table.balanceBefore') }}</th>
+          <th class="text-end font-medium">{{ i18n.t('workspace.cardPayment.table.applied') }}</th>
+          <th class="text-end font-medium">{{ i18n.t('workspace.cardPayment.table.balanceAfter') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of vistaPrevia(); track fila.concepto; let i = $index) {
+        <tr [class.font-semibold]="fila.aplicado > 0">
+          <td>{{ i + 1 }}</td>
+          <td>{{ etiquetaDeConcepto(fila.concepto) }}</td>
+          <td class="text-end">{{ dinero(fila.antes) }}</td>
+          <td class="text-end">{{ dinero(fila.aplicado) }}</td>
+          <td class="text-end">{{ dinero(fila.despues) }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    } @else {
+    <p class="text-xs">{{ i18n.t('form.account.preview.order', { order: primerosConceptos() }) }}</p>
+    }
+  </section>
+  } @if (error()) {
+  <p class="col-span-full text-destructive max-[500px]:col-auto" role="alert">{{ error() }}</p>
+  }
+</ng-template>
+<ng-template #accionesDeCuenta>
+  <button hlmBtn variant="outline" size="lg" class="max-[599.98px]:min-h-11" type="button" (click)="closed()">
+    <fin-icon name="close" /> {{ i18n.t('form.actions.cancel') }}</button
+  ><button
+    data-tour="form-cuenta-guardar"
+    hlmBtn
+    size="lg"
+    class="max-[599.98px]:min-h-11"
+    type="submit"
+    [disabled]="actions.isRunning(saveActionKey)"
+  >
+    @if (editing) { {{ actions.isRunning(saveActionKey) ? i18n.t('form.account.actions.saving') :
+    i18n.t('form.actions.save') }} } @else { {{ actions.isRunning(saveActionKey) ?
+    i18n.t('form.account.actions.creating') : i18n.t('form.account.actions.create') }} }
+  </button>
+</ng-template>
 <ng-template #camposDeCredito>
   <fin-field
     data-tour="form-cuenta-cupo"
@@ -339,5 +352,86 @@
     [error]="mensaje(formulario.monthlyRate)"
   >
     <input hlmInput [formField]="formulario.monthlyRate" type="number" step="0.01" />
+  </fin-field>
+</ng-template>
+
+<ng-template #campoDeEntidad>
+  <fin-field data-tour="form-cuenta-entidad" [label]="i18n.t('form.account.field.issuer')">
+    <div class="flex min-w-0 items-center gap-2">
+      <fin-select-or-create
+        class="min-w-0 flex-1"
+        data-campo="issuerId"
+        [options]="issuerOptions()"
+        [value]="modelo().issuerId"
+        [ariaLabel]="i18n.t('form.account.field.issuer')"
+        [placeholder]="i18n.t('form.account.issuer.none')"
+        (valueChange)="elegirEmisor($event)"
+      />
+      @if (puedeCrearEmisor()) {
+      <hlm-popover
+        align="end"
+        [state]="altaEmisorAbierta() ? 'open' : 'closed'"
+        (stateChanged)="altaEmisorAbierta.set($event === 'open')"
+      >
+        <button
+          #masEntidad
+          hlmPopoverTrigger
+          hlmBtn
+          type="button"
+          variant="outline"
+          size="icon"
+          class="tactil:size-11"
+          aria-haspopup="dialog"
+          data-slot="abrir-alta-entidad"
+          [attr.aria-label]="i18n.t('form.movement.counterparty.addInstitution')"
+        >
+          <fin-icon name="plus" aria-hidden="true" />
+        </button>
+        <div
+          *hlmPopoverPortal
+          hlmPopoverContent
+          class="max-h-[70dvh] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain p-0"
+          data-slot="alta-entidad-flotante"
+          [attr.aria-labelledby]="tituloAltaEmisorId"
+          (keydown.escape)="cerrarAltaEmisor(masEntidad, $event)"
+        >
+          <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-1">
+            <h2 class="text-sm font-semibold" [id]="tituloAltaEmisorId">
+              {{ i18n.t('form.movement.counterparty.addInstitution') }}
+            </h2>
+            <button
+              hlmBtn
+              variant="ghost"
+              type="button"
+              class="size-11 shrink-0 p-0"
+              data-slot="cerrar-alta-entidad"
+              [attr.aria-label]="i18n.t('form.actions.cancel')"
+              (click)="cerrarAltaEmisor(masEntidad)"
+            >
+              <fin-icon name="close" aria-hidden="true" />
+            </button>
+          </div>
+          <form class="grid gap-3 p-4" (submit)="guardarAltaEmisor($event, masEntidad)">
+            <fin-field [label]="i18n.t('form.account.field.issuer')">
+              <input
+                hlmInput
+                required
+                autocomplete="off"
+                data-slot="nombre-nueva-entidad"
+                [value]="nombreDelEmisor()"
+                [attr.aria-label]="i18n.t('form.account.field.issuer')"
+                (input)="nombreDelEmisor.set($any($event.target).value)"
+              />
+            </fin-field>
+            <div class="flex justify-end">
+              <button hlmBtn type="submit" [disabled]="!nombreDeAltaValido() || guardandoEmisor()">
+                {{ i18n.t('form.actions.save') }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </hlm-popover>
+      }
+    </div>
   </fin-field>
 </ng-template>

@@ -1,6 +1,10 @@
 <fin-overlay
-  [title]="i18n.t('form.debtPayment.title', { name: debt()?.persona ?? '' })"
+  [title]="titulo()"
   mode="formulario"
+  [variante]="pagoDeCalendarioEnTableta() ? 'panel-ancho' : 'predeterminada'"
+  [ladoHoja]="ladoDelPagoDeCalendario()"
+  [altoHojaInferiorVh]="pagoDeCalendarioEnTableta() ? 86 : undefined"
+  [hojaAjustadaAlContenido]="pagoDeCalendarioEnTableta()"
   (closed)="store.form.set(null)"
 >
   <form

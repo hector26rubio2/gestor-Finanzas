@@ -1,89 +1,56 @@
-import { HlmTooltip } from '@spartan-ng/helm/tooltip';
+import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  computed,
+  DestroyRef,
   ElementRef,
-  afterRenderEffect,
   inject,
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
+import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas';
 import { ChipEstadoComponent } from '@ui/chips';
-import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon/icon';
 import type { CompromisoPresentado } from './presentador-de-compromisos';
-
-let siguienteIdDeFila = 0;
-
 @Component({
   selector: 'fin-compromisos-lista',
-  imports: [HlmTooltip, ChipEstadoComponent, IconComponent],
+  imports: [
+    HlmTooltip,
+    CarruselPaginasComponent,
+    ChipEstadoComponent,
+    IconComponent,
+    NgTemplateOutlet,
+    PaginaDirective,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-w-0', 'data-slot': 'compromisos' },
   template: `
     @if (variante() === 'chips') {
-      <div
-        class="grid min-w-0 items-center gap-2"
-        [class]="flechasVisibles() ? 'grid-cols-[2.75rem_minmax(0,1fr)_2.75rem]' : 'grid-cols-[minmax(0,1fr)]'"
-      >
-        @if (flechasVisibles()) {
-          <button
-            type="button"
-            data-slot="compromisos-anterior"
-            class="grid size-11 cursor-pointer place-items-center rounded-lg border border-border bg-card hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-35"
-            [disabled]="!puedeRetroceder()"
-            [attr.aria-label]="i18n.t('carousel.previous')"
-            [attr.aria-controls]="filaId"
-            (click)="desplazar(-1)"
-          >
-            <fin-icon name="previous" aria-hidden="true" />
-          </button>
-        }
-        <ul
-          #fila
-          class="flex min-w-0 gap-2 overflow-x-auto pb-1"
-          data-slot="compromisos-fila"
-          [class.no-scrollbar]="conFlechas()"
-          [id]="filaId"
-          [attr.aria-label]="etiqueta()"
-          (scroll)="medir()"
-          [attr.tabindex]="conFlechas() ? 0 : null"
+      @if (conCarrusel()) {
+        <fin-carrusel-paginas
+          data-slot="compromisos-carrusel"
+          [ariaLabel]="etiqueta()"
+          [porVista]="tarjetasPorVista()"
+          [ventanaCompleta]="true"
         >
           @for (item of items(); track item.id) {
-            <li class="flex-none">
-              <button
-                type="button"
-                data-slot="compromiso"
-                class="grid min-h-[5.5rem] w-72 gap-1 rounded-lg border border-border bg-card px-3 py-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                (click)="abrir.emit(item)"
-              >
-                <span class="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                  <span>{{ item.fecha }}</span>
-                  <fin-chip-estado [tono]="item.tono">{{ item.estado }}</fin-chip-estado>
-                </span>
-                <span class="truncate text-sm font-semibold" [hlmTooltip]="item.titulo">{{ item.titulo }}</span>
-                <b class="text-sm tabular-nums">{{ item.monto ?? ' ' }}</b>
-              </button>
+            <div finPagina>
+              <ng-container [ngTemplateOutlet]="tarjeta" [ngTemplateOutletContext]="{ $implicit: item }" />
+            </div>
+          }
+        </fin-carrusel-paginas>
+      } @else {
+        <ul class="flex min-w-0 gap-2 overflow-x-auto pb-1" data-slot="compromisos-fila" [attr.aria-label]="etiqueta()">
+          @for (item of items(); track item.id) {
+            <li class="w-72 flex-none">
+              <ng-container [ngTemplateOutlet]="tarjeta" [ngTemplateOutletContext]="{ $implicit: item }" />
             </li>
           }
         </ul>
-        @if (flechasVisibles()) {
-          <button
-            type="button"
-            data-slot="compromisos-siguiente"
-            class="grid size-11 cursor-pointer place-items-center rounded-lg border border-border bg-card hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-35"
-            [disabled]="!puedeAvanzar()"
-            [attr.aria-label]="i18n.t('carousel.next')"
-            [attr.aria-controls]="filaId"
-            (click)="desplazar(1)"
-          >
-            <fin-icon name="next" aria-hidden="true" />
-          </button>
-        }
-      </div>
+      }
     } @else {
       <ul class="grid gap-1" [attr.aria-label]="etiqueta()">
         @for (item of items(); track item.id) {
@@ -117,58 +84,39 @@ let siguienteIdDeFila = 0;
         }
       </ul>
     }
+    <ng-template #tarjeta let-item>
+      <button
+        type="button"
+        data-slot="compromiso"
+        class="grid min-h-[5.5rem] w-full min-w-0 gap-1 rounded-lg border border-border bg-card px-3 py-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        (click)="abrir.emit(item)"
+      >
+        <span class="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span>{{ item.fecha }}</span>
+          <fin-chip-estado [tono]="item.tono">{{ item.estado }}</fin-chip-estado>
+        </span>
+        <span class="truncate text-sm font-semibold" [hlmTooltip]="item.titulo">{{ item.titulo }}</span>
+        <b class="text-sm tabular-nums">{{ item.monto ?? ' ' }}</b>
+      </button>
+    </ng-template>
   `,
 })
 export class CompromisosListaComponent {
-  protected readonly i18n = inject(I18nService);
-  protected readonly filaId = 'compromisos-fila-' + siguienteIdDeFila++;
-  readonly conFlechas = input(false);
-  readonly ocultarFlechasSiCaben = input(false);
-  private readonly desborda = signal(false);
-  protected readonly flechasVisibles = computed(
-    () => this.conFlechas() && (!this.ocultarFlechasSiCaben() || this.desborda()),
-  );
-  private readonly fila = viewChild<ElementRef<HTMLElement>>('fila');
-  protected readonly puedeRetroceder = signal(false);
-  protected readonly puedeAvanzar = signal(false);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+  readonly conCarrusel = input(false);
+  protected readonly tarjetasPorVista = signal(1);
 
   constructor() {
-    afterRenderEffect((limpiar) => {
-      const activa = this.conFlechas();
-      this.items();
-      const fila = this.fila()?.nativeElement;
-      if (!activa || !fila) return;
-      this.medir();
+    afterNextRender(() => {
+      const medir = (ancho: number) => this.tarjetasPorVista.set(Math.max(1, Math.floor((ancho + 12) / 300)));
+      medir(this.host.clientWidth);
       if (typeof ResizeObserver === 'undefined') return;
-      const observador = new ResizeObserver(() => this.medir());
-      observador.observe(fila);
-      if (fila.parentElement) observador.observe(fila.parentElement);
-      limpiar(() => observador.disconnect());
+      const observador = new ResizeObserver(([entrada]) => medir(entrada.contentRect.width));
+      observador.observe(this.host);
+      this.destroyRef.onDestroy(() => observador.disconnect());
     });
   }
-
-  protected medir(): void {
-    const fila = this.fila()?.nativeElement;
-    if (!fila || !this.conFlechas()) return;
-    const disponibleSinFlechas = fila.parentElement?.clientWidth ?? fila.clientWidth;
-    this.desborda.set(fila.scrollWidth > disponibleSinFlechas + 1);
-    this.puedeRetroceder.set(fila.scrollLeft > 1);
-    this.puedeAvanzar.set(fila.scrollLeft + fila.clientWidth < fila.scrollWidth - 1);
-  }
-
-  protected desplazar(direccion: -1 | 1): void {
-    const fila = this.fila()?.nativeElement;
-    const tarjeta = fila?.firstElementChild;
-    if (!fila || !tarjeta) return;
-    const estilos = fila.ownerDocument.defaultView;
-    const espacio = estilos ? parseFloat(estilos.getComputedStyle(fila).columnGap) || 0 : 0;
-    const sinAnimacion = estilos?.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    fila.scrollBy({
-      left: direccion * (tarjeta.getBoundingClientRect().width + espacio),
-      behavior: sinAnimacion ? 'instant' : 'smooth',
-    });
-  }
-
   readonly items = input.required<readonly CompromisoPresentado[]>();
   readonly variante = input<'lista' | 'chips'>('lista');
   readonly mostrarFecha = input(true);

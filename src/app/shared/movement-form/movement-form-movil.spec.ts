@@ -101,7 +101,8 @@ describe('formulario de movimiento en móvil', () => {
     expect(componente.model.kind).toBe('expense');
     expect(raiz.querySelector('[data-slot="formulario-tableta"]')).not.toBeNull();
     expect(raiz.querySelector('[data-slot="chips-de-fecha"]')).toBeNull();
-    expect(raiz.querySelector('[data-slot="rejilla-de-categorias"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="abrir-categorias-movimiento"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="rejilla-de-categorias"]')).toBeNull();
     expect(raiz.querySelector('[data-slot="acciones-del-formulario"]')).not.toBeNull();
   });
 

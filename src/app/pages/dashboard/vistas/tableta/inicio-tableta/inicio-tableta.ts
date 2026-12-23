@@ -1,10 +1,12 @@
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
+import { AppStore } from '@core/state';
 import { BienvenidaBetaComponent } from '@features/bienvenida-beta';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
-import { ChartCardComponent, ChartComponent } from '@ui/chart';
+import { CarruselInicioTabletaComponent, DiapositivaInicioDirective } from './carrusel-inicio-tableta';
+import { ChartComponent } from '@ui/chart';
 import { IconComponent } from '@ui/icon';
 import { Pantalla } from '@ui/pantalla';
 import { SegmentedComponent } from '@ui/segmented/segmented';
@@ -33,7 +35,8 @@ import { InicioTabletaSaldoComponent } from '../inicio-tableta-saldo/inicio-tabl
     InicioEstadisticaComponent,
     BienvenidaBetaComponent,
     CategoryListComponent,
-    ChartCardComponent,
+    CarruselInicioTabletaComponent,
+    DiapositivaInicioDirective,
     ChartComponent,
     HlmButton,
     HlmPopoverImports,
@@ -55,14 +58,33 @@ import { InicioTabletaSaldoComponent } from '../inicio-tableta-saldo/inicio-tabl
     InicioTabletaRecientesComponent,
     InicioTabletaSaldoComponent,
   ],
-  host: { class: 'block min-w-0', 'data-slot': 'inicio-tableta' },
+  host: { class: 'block min-w-0', 'data-slot': 'inicio-tableta', '(window:resize)': 'medirViewport()' },
   templateUrl: './inicio-tableta.html',
 })
 export class InicioTabletaComponent {
   readonly f = inject(DashboardFachada);
   readonly orientacion = inject(Pantalla).orientacion;
+  private readonly store = inject(AppStore);
+  readonly saludoCompleto = computed(() => {
+    const name = this.store.user()?.name?.trim();
+    return name ? this.f.i18n.t('dashboard.greeting', { name }) : this.f.saludo();
+  });
+  private readonly altoViewport = signal(1024);
+  readonly altoGrafica = computed(() =>
+    this.orientacion() === 'horizontal'
+      ? 218
+      : Math.min(232, Math.max(160, Math.floor(this.altoViewport() * 0.33) - 107)),
+  );
+
+  readonly altoEvolucion = computed(() => (this.orientacion() === 'horizontal' ? 260 : this.altoGrafica()));
+
+  constructor() {
+    afterNextRender(() => this.medirViewport());
+  }
+  medirViewport(): void {
+    this.altoViewport.set(window.innerHeight);
+  }
   readonly cifrasOcultas = signal(false);
-  readonly panelEnFlujo = computed(() => this.f.hoja() === 'personalizar' && this.orientacion() === 'horizontal');
 
   alternarPersonalizacion(): void {
     const activa = !this.f.customizing();

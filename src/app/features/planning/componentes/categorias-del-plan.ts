@@ -21,8 +21,8 @@ import { PlanningFachada } from '../planning.fachada';
   imports: [ChartComponent, FormsModule, UiSelectComponent],
   host: { class: 'block min-w-0', 'data-slot': 'categorias-del-plan' },
   template: `
-    <div class="grid gap-3 rounded-xl border p-4">
-      <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="grid min-w-0 gap-3" [class]="integradaEnTableta() ? 'py-1' : 'rounded-xl border p-4'">
+      <div class="flex flex-wrap justify-between gap-3" [class]="integradaEnTableta() ? 'items-center' : 'items-start'">
         <div class="min-w-0">
           <h3 class="font-medium">{{ titulo() }}</h3>
           @if (categorias().length) {
@@ -65,6 +65,7 @@ import { PlanningFachada } from '../planning.fachada';
 export class CategoriasDelPlanComponent {
   readonly meses = input.required<readonly MesDeLiquidez[]>();
   readonly mesId = input('');
+  readonly integradaEnTableta = input(false);
   protected readonly rangoDelMes = computed(() =>
     this.datos().meses.includes(this.mesId()) ? contextoDelMes(this.mesId()) : null,
   );

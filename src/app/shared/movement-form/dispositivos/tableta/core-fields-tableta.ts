@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
 import { CrearCuentaAlVueloComponent } from '@shared/cuenta-al-vuelo/crear-cuenta-al-vuelo';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -19,12 +19,20 @@ import { MovementCoreFieldsComponent } from '../../core-fields/core-fields';
     MontoInputDirective,
     UiSelectComponent,
   ],
-  host: { class: 'grid min-w-0 content-start gap-5', 'data-slot': 'campos-principales-tableta' },
+  host: {
+    class: 'min-w-0 content-start gap-3',
+    '[class.grid]': '!rejillaCompartida()',
+    '[class.contents]': 'rejillaCompartida()',
+    'data-slot': 'campos-principales-tableta',
+  },
   viewProviders: [{ provide: ControlContainer, useExisting: NgForm }],
   template: `
     <fin-field data-tour="form-monto" campo="amount" [label]="i18n.t('form.field.amount')">
-      <span class="flex min-w-0 items-center gap-3 rounded-xl bg-accent px-4" data-slot="monto-destacado">
-        <span class="text-base font-semibold text-muted-foreground" data-slot="moneda-del-monto">{{
+      <span
+        class="flex min-w-0 cursor-default items-center gap-2 rounded-xl bg-accent px-3 focus-within:ring-2 focus-within:ring-ring/50"
+        data-slot="monto-destacado"
+      >
+        <span class="text-sm font-semibold text-muted-foreground" data-slot="moneda-del-monto">{{
           monedaDelMonto()
         }}</span>
         <input
@@ -34,7 +42,7 @@ import { MovementCoreFieldsComponent } from '../../core-fields/core-fields';
           inputmode="decimal"
           autocomplete="off"
           placeholder="0"
-          class="h-16 min-w-0 flex-1 border-0! bg-transparent! p-0 text-end text-4xl! font-bold! tabular-nums shadow-none! focus-visible:ring-0!"
+          class="h-11 min-w-0 flex-1 cursor-text border-0! bg-transparent! p-0 text-end text-2xl! font-bold! tabular-nums shadow-none! focus-visible:ring-0!"
           [(ngModel)]="model['amount']"
           required
         />
@@ -42,7 +50,7 @@ import { MovementCoreFieldsComponent } from '../../core-fields/core-fields';
     </fin-field>
     <div
       class="grid items-start gap-3"
-      [class]="admiteHora() ? 'grid-cols-[minmax(0,1fr)_9rem]' : 'grid-cols-[minmax(0,1fr)]'"
+      [class]="admiteHora() ? 'grid-cols-[minmax(0,1fr)_minmax(6.75rem,0.8fr)]' : 'grid-cols-[minmax(0,1fr)]'"
       data-slot="fecha-y-hora"
     >
       <fin-field data-tour="form-fecha" campo="date" [label]="i18n.t('form.movement.field.date')">
@@ -66,6 +74,7 @@ import { MovementCoreFieldsComponent } from '../../core-fields/core-fields';
           />
           <fin-crear-cuenta-al-vuelo
             dataTour="form-cuenta-nueva"
+            [flotante]="true"
             [propuesta]="propuestaOrigen()"
             (creada)="elegirCuenta('accountId', $event)"
           />
@@ -84,12 +93,16 @@ import { MovementCoreFieldsComponent } from '../../core-fields/core-fields';
           />
           <fin-crear-cuenta-al-vuelo
             dataTour="form-cuenta-destino-nueva"
+            [flotante]="true"
             [propuesta]="propuestaDestino()"
             (creada)="elegirCuenta('targetId', $event)"
           />
         </div>
       </fin-field>
     }
+    <ng-content select="[finCampoDeRelacion]" />
   `,
 })
-export class MovementCoreFieldsTabletaComponent extends MovementCoreFieldsComponent {}
+export class MovementCoreFieldsTabletaComponent extends MovementCoreFieldsComponent {
+  readonly rejillaCompartida = input(false);
+}

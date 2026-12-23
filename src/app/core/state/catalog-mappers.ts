@@ -22,6 +22,9 @@ export function conPrioridad(terms: unknown, credito: CondicionesDeTarjeta, mone
       : {}),
     ...(credito.dualCurrency !== undefined ? { dualCurrency: credito.dualCurrency } : {}),
     ...(credito.applyPaymentPriority !== undefined ? { applyPaymentPriority: credito.applyPaymentPriority } : {}),
+    ...(credito.chargesInterestOnSingleInstallment === undefined
+      ? {}
+      : { chargesInterestOnSingleInstallment: credito.chargesInterestOnSingleInstallment }),
   };
 }
 
@@ -60,6 +63,7 @@ export function tarjetaAAccount(
     ...(condiciones.monthlyFee ? { monthlyFee: condiciones.monthlyFee } : {}),
     dualCurrency: card.terms?.dualCurrency === true,
     applyPaymentPriority: card.terms?.applyPaymentPriority !== false,
+    chargesInterestOnSingleInstallment: card.terms?.chargesInterestOnSingleInstallment === true,
   };
 }
 

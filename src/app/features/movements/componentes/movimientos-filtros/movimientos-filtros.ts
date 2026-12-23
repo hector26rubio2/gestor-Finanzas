@@ -3,6 +3,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { IconComponent } from '@ui/icon/icon';
+import { Pantalla } from '@ui/pantalla';
 import { UiSelectOrCreateComponent } from '@ui/select-or-create';
 import { SelectorPeriodoComponent } from '@ui/selector-periodo';
 import { MovementsFachada } from '../../movements.fachada';
@@ -39,7 +40,14 @@ import { OpcionMarcable, SeccionDeFiltros, marcarOpciones, seccionVisible } from
             }
           </div>
           <fin-selector-periodo
-            class="mt-1 px-3"
+            [class]="
+              enTableta()
+                ? 'mt-1 w-full min-w-0 [&_[data-slot=selector-periodo-chip]]:h-auto [&_[data-slot=selector-periodo-chip]]:min-h-11 [&_[data-slot=selector-periodo-chip]]:w-full [&_[data-slot=selector-periodo-chip]>span]:whitespace-normal!'
+                : 'mt-1 px-3'
+            "
+            [etiquetasCompletas]="enTableta()"
+            [detalleCompleto]="enTableta()"
+            [altoAcotado]="enTableta()"
             [conFlechas]="false"
             [sinPeriodo]="f.sinPeriodo()"
             [seleccion]="f.seleccion()"
@@ -220,6 +228,8 @@ import { OpcionMarcable, SeccionDeFiltros, marcarOpciones, seccionVisible } from
   `,
 })
 export class MovimientosFiltrosComponent {
+  private readonly dispositivo = inject(Pantalla).dispositivo;
+  protected readonly enTableta = computed(() => this.dispositivo() === 'tableta');
   protected readonly f = inject(MovementsFachada);
   readonly conPeriodoYTipo = input(true);
   readonly seccion = input<SeccionDeFiltros>('todas');

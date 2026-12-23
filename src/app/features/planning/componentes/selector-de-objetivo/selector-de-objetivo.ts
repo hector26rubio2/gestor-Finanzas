@@ -19,6 +19,23 @@ import { PlanMovilComponent } from '../plan-movil/plan-movil';
         align-items: center;
       }
 
+      :host(.ultra-barra-plan.plan-barra-dos-filas) {
+        display: contents;
+      }
+
+      :host(.ultra-barra-plan.plan-barra-dos-filas) > hlm-tabs {
+        grid-column: 1 / -1;
+        min-width: 0;
+      }
+
+      :host(.ultra-barra-plan.plan-barra-dos-filas) > fin-vistas-guardadas {
+        min-width: 0;
+      }
+
+      :host(.ultra-barra-plan.plan-acciones-compactas) button {
+        padding-inline: 0.375rem;
+      }
+
       :host(.ultra-barra-plan) [data-tour='planificacion-pestanas'] {
         height: auto;
         align-items: center;
@@ -34,6 +51,7 @@ import { PlanMovilComponent } from '../plan-movil/plan-movil';
     <hlm-tabs [tab]="f.planningTab()" (tabActivated)="f.planningTab.set($any($event))">
       <hlm-tabs-list
         finTiraDePestanas
+        [soloScrollInterno]="barraDosFilas()"
         data-tour="planificacion-pestanas"
         class="no-scrollbar w-full justify-start overflow-x-auto"
         [class]="movil() ? 'h-auto gap-2 bg-transparent p-0.5' : ultra() ? 'grid auto-cols-fr grid-flow-col gap-1' : ''"
@@ -67,6 +85,7 @@ import { PlanMovilComponent } from '../plan-movil/plan-movil';
         [class.min-w-0]="ultra()"
         [tipo]="f.tipoDePlan()"
         [formulariosFlotantes]="ultra()"
+        [accionesCompactas]="accionesCompactas()"
         [estado]="estadoUltrawide() ?? f.estado()"
         [seleccionInicial]="planInicial()"
         [etiqueta]="i18n.t('planning.plans.label')"
@@ -85,10 +104,14 @@ import { PlanMovilComponent } from '../plan-movil/plan-movil';
     class: 'flex min-w-0 flex-col gap-3',
     'data-slot': 'selector-de-objetivo',
     '[class.ultra-barra-plan]': 'ultra()',
+    '[class.plan-acciones-compactas]': 'accionesCompactas()',
+    '[class.plan-barra-dos-filas]': 'barraDosFilas()',
   },
 })
 export class SelectorDeObjetivoComponent {
   readonly ultra = input(false);
+  readonly accionesCompactas = input(false);
+  readonly barraDosFilas = input(false);
   readonly planInicial = input<{ readonly id: string; readonly base: string | null }>();
   private readonly vistas = viewChild(VistasGuardadasComponent);
   estadoDelSelector(): { id: string; base: string | null } | undefined {

@@ -58,18 +58,23 @@ interface FilaDeIndicador {
         </ul>
       </section>
     } @else {
-      <ul class="grid grid-cols-4 gap-3">
+      <ul class="grid h-full min-w-0 auto-rows-fr grid-cols-2 gap-2">
         @for (fila of filas(); track fila.id) {
           <li
-            class="grid aspect-square min-w-0 grid-rows-[auto_1fr_auto] gap-1 rounded-card bg-card p-3.5 shadow-card"
+            class="grid min-w-0 content-center gap-1.5 rounded-card bg-card p-2.5 shadow-card"
             [attr.data-indicador]="fila.id"
           >
-            <span class="grid size-9 place-items-center rounded-full" [class]="fila.tono">
-              <fin-icon [name]="fila.icono" />
-            </span>
-            <p class="self-end truncate text-lg leading-tight font-bold tabular-nums" [hlmTooltip]="fila.valor">
-              {{ fila.valor }}
-            </p>
+            <div class="flex min-w-0 items-center justify-between gap-1.5">
+              <p
+                class="min-w-0 truncate text-sm leading-tight font-bold tabular-nums min-[760px]:text-lg"
+                [hlmTooltip]="fila.valor"
+              >
+                {{ fila.valor }}
+              </p>
+              <span class="grid size-7 shrink-0 place-items-center rounded-full" [class]="fila.tono">
+                <fin-icon [name]="fila.icono" class="[--icon-size:14px]" />
+              </span>
+            </div>
             <div class="min-w-0">
               <p class="line-clamp-2 text-xs font-semibold text-muted-foreground">{{ fila.etiqueta }}</p>
               @if (fila.cambio !== null) {

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -7,6 +7,7 @@ import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';
 import { OverlayComponent } from '@ui/overlay';
+import { Pantalla } from '@ui/pantalla';
 import { UiSelectComponent } from '@ui/select';
 import { DashboardFachada } from '../../dashboard.fachada';
 import { CreadorDeWidgetComponent } from '../../widgets/creador-de-widget/creador-de-widget';
@@ -29,6 +30,7 @@ import { CreadorDeWidgetComponent } from '../../widgets/creador-de-widget/creado
   template: `
     @if (f.widgetCreatorOpen() && f.puedeCrearWidgetVisible()) {
       <fin-creador-de-widget
+        [ladoTableta]="ladoCreadorTableta()"
         [tiposPermitidos]="f.enEstadistica() ? f.tiposEstadisticos() : null"
         [otherTypeOptions]="f.otherWidgetTypeOptions()"
         [dimensionOptions]="f.dimensionOptions()"
@@ -108,10 +110,11 @@ import { CreadorDeWidgetComponent } from '../../widgets/creador-de-widget/creado
       <fin-overlay
         [title]="f.i18n.t('workspace.inspector.title.movement')"
         mode="inspector"
+        [inspectorTabletaCompacto]="true"
         (closed)="f.cerrarInspector()"
-        ><div class="grid gap-3.5">
+        ><div class="grid min-w-0 gap-3.5">
           <span class="text-xs tracking-[0.12em] text-primary">{{ f.i18n.t('dashboard.detailModal.kicker') }}</span>
-          <h2>{{ movement.description }}</h2>
+          <h2 class="min-w-0 wrap-anywhere">{{ movement.description }}</h2>
           <strong class="text-[1.8rem]">{{ f.dinero(movement.amount) }}</strong>
           <dl
             class="grid gap-2.5 [&>div]:flex [&>div]:justify-between [&>div]:border-b [&>div]:border-border [&>div]:pb-2.5 [&_dt]:text-muted-foreground"
@@ -149,4 +152,9 @@ import { CreadorDeWidgetComponent } from '../../widgets/creador-de-widget/creado
 })
 export class InicioOverlaysComponent {
   readonly f = inject(DashboardFachada);
+  readonly tableta = input(false);
+  private readonly orientacion = inject(Pantalla).orientacion;
+  protected readonly ladoCreadorTableta = computed(() =>
+    this.tableta() ? (this.orientacion() === 'horizontal' ? 'right' : 'bottom') : null,
+  );
 }

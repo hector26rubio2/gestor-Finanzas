@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -49,12 +49,20 @@ import { TarjetasDelExploradorComponent } from '../tarjetas-del-explorador/tarje
   ],
   providers: [ExploradorFachada],
   host: {
-    class: 'flex flex-col gap-3.5',
-    '[class.min-h-0]': 'e.ultra()',
-    '[class.flex-1]': 'e.ultra()',
-    '[class.overflow-hidden]': 'e.ultra()',
+    class: 'flex min-w-0 flex-col gap-3.5',
+    '[class.min-h-0]': 'usarPaneles()',
+    '[class.flex-1]': 'usarPaneles()',
+    '[class.overflow-hidden]': 'usarPaneles()',
   },
 })
 export class ExploradorDeReportesComponent {
+  readonly estructuraDeEscritorio = input(false);
   protected readonly e = inject(ExploradorFachada);
+  protected readonly usarPaneles = computed(() => this.e.ultra() || this.estructuraDeEscritorio());
+  protected readonly compacto = computed(() => this.e.escritorio() || this.estructuraDeEscritorio());
+  protected readonly apilado = computed(() => this.estructuraDeEscritorio() && !this.e.horizontal());
+
+  constructor() {
+    effect(() => this.e.estructuraDeEscritorio.set(this.estructuraDeEscritorio()));
+  }
 }

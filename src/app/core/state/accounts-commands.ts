@@ -58,6 +58,9 @@ export class AccountsCommands {
             monthlyFee: credit.monthlyFee ? { amount: String(credit.monthlyFee), currency } : null,
             dualCurrency: credit.dualCurrency === true,
             applyPaymentPriority: credit.applyPaymentPriority !== false,
+            ...(credit.chargesInterestOnSingleInstallment === undefined
+              ? {}
+              : { chargesInterestOnSingleInstallment: credit.chargesInterestOnSingleInstallment }),
           },
           lastFour: digitos ?? null,
           issuerEntity: credit.issuerId || null,
@@ -180,6 +183,9 @@ export class AccountsCommands {
             ...(credito.applyPaymentPriority === undefined
               ? {}
               : { applyPaymentPriority: credito.applyPaymentPriority }),
+            ...(credito.chargesInterestOnSingleInstallment === undefined
+              ? {}
+              : { chargesInterestOnSingleInstallment: credito.chargesInterestOnSingleInstallment }),
           }
         : changes.issuerId === undefined
           ? {}

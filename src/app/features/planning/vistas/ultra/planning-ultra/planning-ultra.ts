@@ -3,6 +3,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { SeguimientoDeEjecucionComponent } from '../../../componentes/seguimiento-de-ejecucion';
 import type { ObjetivoDeEjecucion } from '../../../componentes/ejecucion-del-plan.api';
 import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
+import { IconComponent } from '@ui/icon';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
 import { CentroDePlanificacionComponent } from '../../../componentes/centro-de-planificacion';
@@ -19,6 +21,8 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
   selector: 'app-planning-ultra',
   imports: [
     HlmButton,
+    HlmTooltip,
+    IconComponent,
     SeguimientoDeEjecucionComponent,
     CentroDePlanificacionComponent,
     SeccionDelPlanComponent,
@@ -31,43 +35,100 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
   template: `
     <div class="grid h-full min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-3">
       <header class="min-w-0 rounded-xl border border-border bg-card px-3 py-2" data-slot="barra-planificacion">
-        <div class="flex flex-wrap items-center gap-2">
+        <div
+          class="items-center gap-2"
+          [class]="orientacionTableta() ? 'grid grid-cols-[minmax(0,1fr)_auto_auto]' : 'flex flex-wrap'"
+        >
           <fin-selector-de-objetivo
             class="min-w-0 flex-1"
             [ultra]="true"
+            [accionesCompactas]="orientacionTableta() !== null"
+            [barraDosFilas]="orientacionTableta() !== null"
             [estadoUltrawide]="estado()"
             [planInicial]="retorno()?.plan"
           />
+          @if (horizontalEnTableta()) {
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              size="icon"
+              class="size-11 shrink-0"
+              (click)="alternarPanel()"
+              data-slot="plegar-presupuesto"
+              [attr.aria-expanded]="panel()"
+              aria-controls="plan-ultra-panel"
+              [attr.aria-label]="etiquetaPresupuesto()"
+              [hlmTooltip]="etiquetaPresupuesto()"
+            >
+              <fin-icon name="wallet" aria-hidden="true" />
+            </button>
+          }
           @if (ejecucionApi.puedeCrear() && f.visiblePlanningTabs().length) {
-            <button hlmBtn type="button" variant="outline" (click)="publicarPlan()">Publicar plan</button>
+            @if (orientacionTableta()) {
+              <button
+                hlmBtn
+                type="button"
+                variant="outline"
+                size="icon"
+                class="size-11 shrink-0"
+                data-slot="publicar-plan-compacto"
+                aria-label="Publicar plan"
+                hlmTooltip="Publicar plan"
+                (click)="publicarPlan()"
+              >
+                <fin-icon name="upload" aria-hidden="true" />
+              </button>
+            } @else {
+              <button hlmBtn type="button" variant="outline" (click)="publicarPlan()">Publicar plan</button>
+            }
           }
         </div>
       </header>
       <div
         class="grid min-h-0 min-w-0 gap-3"
-        [style.grid-template-columns]="panel() ? 'minmax(16rem, 20%) minmax(0, 1fr)' : '3rem minmax(0, 1fr)'"
+        [class]="verticalEnTableta() ? 'grid-cols-1 grid-rows-[auto_auto] content-start overflow-y-auto' : ''"
+        [style.grid-template-columns]="
+          verticalEnTableta()
+            ? null
+            : panel()
+              ? orientacionTableta()
+                ? 'minmax(13rem, 22%) minmax(0, 1fr)'
+                : 'minmax(16rem, 20%) minmax(0, 1fr)'
+              : horizontalEnTableta()
+                ? 'minmax(0, 1fr)'
+                : '3rem minmax(0, 1fr)'
+        "
       >
         <aside
           class="flex min-h-0 min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-2"
           data-slot="columna-presupuestos"
+          [class]="horizontalEnTableta() && !panel() ? 'hidden!' : ''"
         >
-          <button
-            hlmBtn
-            type="button"
-            variant="outline"
-            size="sm"
-            (click)="panel.set(!panel())"
-            data-slot="plegar-presupuesto"
-            [attr.aria-expanded]="panel()"
-            aria-controls="plan-ultra-panel"
-            [attr.aria-label]="i18n.t(panel() ? 'planning.ultra.collapse' : 'planning.ultra.expand')"
+          @if (!horizontalEnTableta()) {
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              size="sm"
+              (click)="alternarPanel()"
+              data-slot="plegar-presupuesto"
+              [attr.aria-expanded]="panel()"
+              aria-controls="plan-ultra-panel"
+              [attr.aria-label]="i18n.t(panel() ? 'planning.ultra.collapse' : 'planning.ultra.expand')"
+            >
+              <span aria-hidden="true">{{ panel() ? '‹' : '›' }}</span>
+              @if (panel() || verticalEnTableta()) {
+                {{ i18n.t('planning.overview.budget') }}
+              }
+            </button>
+          }
+          <div
+            id="plan-ultra-panel"
+            [hidden]="!panel()"
+            class="min-h-0 min-w-0 max-w-full overflow-y-auto"
+            [class]="verticalEnTableta() ? 'max-h-[min(70dvh,42rem)]' : ''"
           >
-            <span aria-hidden="true">{{ panel() ? '‹' : '›' }}</span>
-            @if (panel()) {
-              {{ i18n.t('planning.overview.budget') }}
-            }
-          </button>
-          <div id="plan-ultra-panel" [hidden]="!panel()" class="min-h-0 overflow-y-auto">
             <section class="min-w-0" data-slot="panel-presupuestos">
               <fin-seccion-del-plan
                 [titulo]="i18n.t('planning.overview.budget')"
@@ -76,7 +137,7 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
                 [spartan]="true"
               >
                 <p class="text-xs text-muted-foreground">{{ i18n.t('planning.hub.realBudget') }}</p>
-                <fin-presupuestos-del-plan [columnas]="1" />
+                <fin-presupuestos-del-plan [columnas]="1" [orientacionTableta]="orientacionTableta()" />
               </fin-seccion-del-plan>
             </section>
             <section class="mt-2 min-w-0" data-slot="panel-metas">
@@ -86,7 +147,11 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
                 [spartan]="true"
                 [abierta]="true"
               >
-                <fin-metas-del-plan [ultra]="true" />
+                <fin-metas-del-plan
+                  [ultra]="true"
+                  [tableta]="orientacionTableta() !== null"
+                  [carruselTableta]="verticalEnTableta()"
+                />
               </fin-seccion-del-plan>
             </section>
           </div>
@@ -101,6 +166,13 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
               #centro
               [retorno]="retorno()"
               [compacto]="compacto()"
+              [barraTableta]="orientacionTableta() !== null"
+              [horizontalTableta]="horizontalEnTableta()"
+              [class]="
+                verticalEnTableta()
+                  ? 'h-auto! [&>div]:h-auto! [&>div]:grid-cols-1! [&_[data-slot=lienzo-proyeccion]]:overflow-visible! [&_[data-slot=decision-del-mes]]:overflow-visible!'
+                  : ''
+              "
               [abrirEnSeguimiento]="desdeCalendario()"
               (salidaAlCalendario)="guardarBorrador($event)"
             >
@@ -122,11 +194,16 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
                   [spartan]="true"
                   [abierta]="true"
                 >
-                  <fin-parametros-del-simulador [ultra]="true" data-tour="planificacion-parametros" />
+                  <fin-parametros-del-simulador
+                    [ultra]="true"
+                    [horizontalTableta]="horizontalEnTableta()"
+                    data-tour="planificacion-parametros"
+                  />
                 </fin-seccion-del-plan>
                 <fin-seccion-del-plan [titulo]="i18n.t('planning.hub.details')" [plegable]="true" [spartan]="true">
                   <fin-metricas-del-simulador
                     [columnas]="2"
+                    [filasCompactas]="orientacionTableta() !== null && f.sufijo(f.planningTab()) === 'debt'"
                     [metricasVerificadas]="centro.metricasVerificadas()"
                     [instantaneaDeDeuda]="centro.instantaneaDeDeuda()"
                   />
@@ -145,6 +222,12 @@ import { SelectorDeObjetivoComponent } from '../../../componentes/selector-de-ob
 })
 export class PlanningUltraComponent {
   readonly compacto = input(false);
+  readonly orientacionTableta = input<'vertical' | 'horizontal' | null>(null);
+  protected readonly horizontalEnTableta = computed(() => this.orientacionTableta() === 'horizontal');
+  protected readonly etiquetaPresupuesto = computed(() =>
+    this.i18n.t(this.panel() ? 'planning.ultra.collapse' : 'planning.ultra.expand'),
+  );
+  protected readonly verticalEnTableta = computed(() => this.orientacionTableta() === 'vertical');
   protected readonly f = inject(PlanningFachada);
   private readonly borradorEntreVistas = this.f.borradorEntreVistas;
   private readonly selector = viewChild(SelectorDeObjetivoComponent);
@@ -193,5 +276,13 @@ export class PlanningUltraComponent {
     );
   });
   protected readonly accionesPrevistas = computed(() => this.fuente.accionesPublicables(this.planGuardado()));
-  protected readonly panel = signal(true);
+  private readonly panelEnEscritorio = signal(true);
+  private readonly panelEnTableta = signal(false);
+  protected readonly panel = computed(() =>
+    this.orientacionTableta() ? this.panelEnTableta() : this.panelEnEscritorio(),
+  );
+
+  protected alternarPanel(): void {
+    (this.orientacionTableta() ? this.panelEnTableta : this.panelEnEscritorio).update((abierto) => !abierto);
+  }
 }

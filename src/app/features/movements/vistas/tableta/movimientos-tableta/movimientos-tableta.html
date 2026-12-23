@@ -11,83 +11,86 @@
 </ng-template>
 
 @if (f.orientacion() === 'horizontal') {
-<div
-  class="grid min-h-0 flex-1 grid-cols-[2.75rem_minmax(0,1fr)_18.5rem] grid-rows-[minmax(0,1fr)] items-start gap-5 min-[1180px]:grid-cols-[14rem_minmax(0,1fr)_22.5rem] min-[1180px]:gap-6"
-  data-slot="movimientos-horizontal"
-  [class]="f.movimientoElegido() ? 'max-[1179.98px]:grid-cols-[2.75rem_minmax(0,1fr)_22rem]' : ''"
->
-  <aside
-    class="relative max-h-full self-start overflow-y-auto rounded-card bg-card p-3 shadow-card max-[1179.98px]:hidden"
-    data-slot="zona-filtros"
-    [attr.aria-label]="f.i18n.t('movements.filters.title')"
+<div class="flex min-h-0 min-w-0 flex-1 flex-col" data-slot="movimientos-horizontal">
+  <div
+    class="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5"
+    data-slot="zona-lista"
+    [attr.inert]="f.movimientoElegido() ? '' : null"
   >
-    <app-movimientos-filtros />
-  </aside>
-  <nav
-    class="relative max-h-full self-stretch overflow-y-auto rounded-card bg-card py-2 shadow-card min-[1180px]:hidden"
-    data-slot="zona-riel"
-    [attr.aria-label]="f.i18n.t('movements.filters.title')"
-  >
-    <app-movimientos-tableta-riel />
-  </nav>
-  <div class="flex h-full min-h-0 min-w-0 flex-col gap-4" data-slot="zona-lista">
-    <div class="flex flex-none items-center gap-2"><ng-container [ngTemplateOutlet]="busqueda" /></div>
-    <app-movimientos-flujo-de-cuentas />
+    <div class="flex flex-none items-center gap-2" data-slot="barra-de-filtros">
+      <ng-container [ngTemplateOutlet]="busqueda" />
+      <hlm-popover align="end">
+        <button
+          hlmPopoverTrigger
+          hlmBtn
+          variant="outline"
+          type="button"
+          data-slot="abrir-filtros"
+          data-tour="tabla-filtros"
+          class="relative h-11 shrink-0 gap-2 rounded-lg px-4"
+          aria-haspopup="dialog"
+        >
+          <fin-icon name="filter" /><span>{{ f.i18n.t('movements.filters.title') }}</span>
+          @if (f.filtrosActivos()) {
+          <span class="rounded-full bg-primary px-2 text-xs leading-5 text-primary-foreground">
+            {{ f.filtrosActivos() }}
+          </span>
+          }
+        </button>
+        <div
+          *hlmPopoverPortal="let ctx"
+          hlmPopoverContent
+          class="max-h-[min(34rem,calc(100dvh-8rem))] w-[min(23rem,calc(100vw-1.5rem))] overflow-y-auto p-3"
+          [attr.aria-label]="f.i18n.t('movements.filters.title')"
+        >
+          <app-movimientos-filtros />
+        </div>
+      </hlm-popover>
+    </div>
+    <app-movimientos-resumen />
+    <app-movimientos-flujo-de-cuentas class="[&_section]:py-1.5!" />
     <app-movimientos-compromisos class="flex-none" />
-    <app-movimientos-lista
-      class="relative -m-1 min-h-0 flex-1 overflow-y-auto p-1"
-      [seleccionado]="f.seleccionado()"
-      (seleccionar)="f.elegir($event)"
-    />
+    <div class="flex min-h-0 flex-1 flex-col" data-slot="tabla-movimientos-estandar">
+      <app-movimientos-tabla
+        [enTableta]="true"
+        [agruparEnPie]="true"
+        [conFiltros]="false"
+        [compactarEscritorio]="true"
+      />
+    </div>
   </div>
+  @if (f.movimientoElegido(); as movimiento) {
+  <div
+    class="fixed inset-0 z-40 bg-foreground/30"
+    data-slot="velo-del-panel"
+    aria-hidden="true"
+    (click)="f.cerrarPanel()"
+  ></div>
   <section
-    role="region"
-    tabindex="0"
-    class="relative max-h-full self-start overflow-y-auto rounded-card bg-card shadow-card"
+    role="dialog"
+    aria-modal="true"
+    cdkTrapFocus
+    class="fixed inset-y-2 end-0 z-50 flex w-[min(27rem,85vw)] max-h-[calc(100dvh-1rem)] flex-col overflow-x-hidden overflow-y-auto overscroll-contain rounded-s-card bg-card shadow-card"
     data-slot="zona-detalle"
     [attr.aria-label]="f.i18n.t('movements.tablet.detail.label')"
+    (keydown.escape)="f.cerrarPanel()"
   >
-    @if (f.movimientoElegido(); as movimiento) {
     <div
       role="complementary"
       tabindex="-1"
-      class="p-5"
+      class="min-w-0 p-5 outline-none"
       [attr.aria-label]="f.i18n.t('movements.tablet.detail.label')"
-      (keydown.escape)="f.cerrarPanel()"
     >
       <app-movimientos-detalle [movimiento]="movimiento" [conCierre]="true" (cerrar)="f.cerrarPanel()" />
     </div>
-    } @else {
-    <app-movimientos-resumen class="p-6" />
-    }
   </section>
+  }
 </div>
 } @else {
-<div class="grid min-w-0 gap-4" data-slot="movimientos-vertical">
-  <dl
-    class="grid grid-cols-3 gap-px overflow-hidden rounded-card bg-card shadow-card"
-    data-slot="banda-de-resumen"
-    data-testid="movimientos-kpis-resumen"
-    [attr.aria-label]="f.i18n.t('movements.kpi.summary.label')"
-  >
-    <div class="grid min-w-0 gap-0.5 px-5 py-3.5">
-      <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
-      <dd class="min-w-0 [overflow-wrap:anywhere] text-xl font-bold text-success tabular-nums">
-        {{ f.dinero(f.ingresosMostrados()) }}
-      </dd>
-    </div>
-    <div class="grid min-w-0 gap-0.5 px-5 py-3.5">
-      <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
-      <dd class="min-w-0 [overflow-wrap:anywhere] text-xl font-bold text-destructive tabular-nums">
-        {{ f.dinero(f.gastosMostrados()) }}
-      </dd>
-    </div>
-    <div class="grid min-w-0 gap-0.5 px-5 py-3.5">
-      <dt class="text-sm text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
-      <dd class="min-w-0 [overflow-wrap:anywhere] text-xl font-bold tabular-nums">{{ f.dinero(f.netoMostrado()) }}</dd>
-    </div>
-  </dl>
-  <app-movimientos-flujo-de-cuentas />
+<div class="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5" data-slot="movimientos-vertical">
+  <app-movimientos-resumen />
+  <app-movimientos-flujo-de-cuentas class="[&_section]:py-1.5!" [compacto]="true" />
+  <app-movimientos-compromisos />
   <div class="flex items-center gap-2" data-slot="barra-de-filtros">
     <ng-container [ngTemplateOutlet]="busqueda" />
     <hlm-popover align="end">
@@ -118,24 +121,30 @@
       </div>
     </hlm-popover>
   </div>
-  <div class="flex flex-wrap items-center gap-3" data-slot="segmentados">
+  <div class="flex flex-wrap items-center justify-between gap-2" data-slot="segmentados">
     <fin-segmented
-      class="w-72 max-w-full"
+      class="w-72 max-w-full min-[744px]:w-64"
       [value]="f.tipoElegido()"
       [options]="f.opcionesDeTipo()"
       [ariaLabel]="f.i18n.t('movements.filters.type')"
       (valueChange)="f.elegirTipo($event)"
     />
-    <fin-segmented
-      class="w-96 max-w-full"
-      [value]="f.periodo()"
-      [options]="f.periodosRapidos()"
-      [ariaLabel]="f.i18n.t('movements.chips.periodLabel')"
-      (valueChange)="f.elegirPeriodo($event)"
-    />
+    <div class="flex min-w-0 items-center gap-2">
+      <span class="text-sm font-medium text-muted-foreground">{{ f.i18n.t('movements.chips.periodLabel') }}</span>
+      <fin-select
+        class="max-w-[min(25rem,60vw)] [&_[data-slot=select-trigger]]:h-auto [&_[data-slot=select-trigger]]:min-h-11 [&_[data-slot=select-value]]:overflow-visible [&_[data-slot=select-value]]:whitespace-normal"
+        [class]="periodoRapido() ? 'w-36' : 'w-[25rem]'"
+        data-slot="periodo-rapido-tableta"
+        [ngModel]="f.periodo()"
+        [options]="opcionesDePeriodo()"
+        [ariaLabel]="f.i18n.t('movements.chips.periodLabel')"
+        (ngModelChange)="f.elegirPeriodo($event)"
+      />
+    </div>
   </div>
-  <app-movimientos-lista [seleccionado]="f.seleccionado()" (seleccionar)="f.elegir($event)" />
-  <app-movimientos-compromisos />
+  <div class="flex min-h-0 min-w-0 flex-1 flex-col" data-slot="tabla-movimientos-estandar">
+    <app-movimientos-tabla [enTableta]="true" [agruparEnPie]="true" [conFiltros]="false" [compactarEscritorio]="true" />
+  </div>
   @if (f.movimientoElegido(); as movimiento) {
   <div
     class="fixed inset-0 z-40 bg-foreground/30"
@@ -146,7 +155,7 @@
   <section
     role="region"
     tabindex="-1"
-    class="fixed inset-y-0 end-0 z-50 w-[420px] max-w-full overflow-y-auto bg-card p-6 shadow-card outline-none"
+    class="fixed inset-y-2 end-0 z-50 w-[min(23rem,48vw)] max-h-[calc(100dvh-1rem)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-s-card bg-card p-4 shadow-card outline-none"
     data-slot="panel-lateral"
     [attr.aria-label]="f.i18n.t('movements.tablet.detail.label')"
     (keydown.escape)="f.cerrarPanel()"

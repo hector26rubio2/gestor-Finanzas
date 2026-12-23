@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FinanceApiClient } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { AppStore } from '@core/state';
@@ -26,7 +26,7 @@ import { evolucionDeCartera, type CorteDeCartera } from '../../dominio/evolucion
               : 'portfolio.chart.empty'
         )
       "
-      height="fill"
+      [height]="alto()"
     >
       @if (estado() === 'error') {
         <button finChartAcciones hlmBtn variant="ghost" size="sm" type="button" (click)="reintentar()">
@@ -37,6 +37,7 @@ import { evolucionDeCartera, type CorteDeCartera } from '../../dominio/evolucion
   `,
 })
 export class CarteraEvolucionComponent {
+  readonly alto = input<number | 'fill'>('fill');
   protected readonly i18n = inject(I18nService);
   private readonly api = inject(FinanceApiClient);
   private readonly store = inject(AppStore);

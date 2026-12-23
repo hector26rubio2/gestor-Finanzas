@@ -159,7 +159,7 @@ export async function bordesDeControlDebiles(page: Page, minimo = 3): Promise<st
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
     const selector =
-      'input:not([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file]), textarea, [data-slot=select-trigger], [data-slot=checkbox], [data-slot=input-group]';
+      'input:not([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file]), textarea, [data-slot=select-trigger], [data-slot=checkbox], [data-slot=input-group], [data-slot=contorno-editable]';
     return [...document.querySelectorAll(selector)].flatMap((el) => {
       const estilo = getComputedStyle(el);
       const caja = el.getBoundingClientRect();

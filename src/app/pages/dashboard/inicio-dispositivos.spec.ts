@@ -275,7 +275,7 @@ describe('Inicio por dispositivo', () => {
     expect(TestBed.inject(HeaderActionsService).accionMovil()).toBeNull();
   });
 
-  it('tableta vertical: saldo, cuatro mosaicos, gráfica ancha y rejilla de widgets sin carrusel', async () => {
+  it('tableta vertical: saludo y saldo comparten cabecera y los complementos van en carrusel', async () => {
     const { raiz } = await montar('medio');
     expect(ranura(raiz, 'inicio-tableta')).not.toBeNull();
     expect(raiz.querySelector('[data-slot="resumen-tableta"]')?.getAttribute('data-orientacion')).toBe('vertical');
@@ -286,8 +286,8 @@ describe('Inicio por dispositivo', () => {
     expect(raiz.querySelector('fin-indicador')).toBeNull();
     expect(ranura(raiz, 'carrusel-graficas')).toBeNull();
     expect(ranura(raiz, 'recientes-lista')).toBeNull();
-    expect(ranura(raiz, 'widgets-tableta')).not.toBeNull();
-    expect(ranura(raiz, 'widgets-apilados')?.querySelectorAll('[data-visual]').length).toBeGreaterThanOrEqual(3);
+    expect(ranura(raiz, 'cabecera-saldo-tableta')?.querySelector('h1 + fin-inicio-tableta-saldo')).not.toBeNull();
+    expect(ranura(raiz, 'carrusel-lateral-tableta')?.querySelector('[data-slot=proximos-tableta]')).not.toBeNull();
     expect(visuales(raiz)).toEqual(
       expect.arrayContaining(['indicadores', 'flujo', 'categorias', 'tarjetas', 'presupuestos', 'deudores', 'agenda']),
     );
@@ -296,35 +296,53 @@ describe('Inicio por dispositivo', () => {
   it.each<[TamanoDePantalla, boolean]>([
     ['amplio', false],
     ['medio', true],
-  ])(
-    'tableta horizontal (%s, apaisado=%s): columna principal 2fr y lateral 1fr sin carrusel',
-    async (tamano, apaisado) => {
-      const { raiz } = await montar(tamano, TODOS, '', true, apaisado);
-      expect(ranura(raiz, 'tablero-horizontal')).not.toBeNull();
-      expect(ranura(raiz, 'tablero-vertical')).toBeNull();
-      const principal = ranura(raiz, 'columna-principal')!;
-      const lateral = ranura(raiz, 'columna-lateral')!;
-      expect(ranura(raiz, 'tablero-horizontal')!.className).toContain('grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)]');
-      expect(principal.querySelector('[data-slot="saldo-tableta"]')).not.toBeNull();
-      expect(principal.querySelector('[data-visual="flujo"]')).not.toBeNull();
-      expect(principal.querySelector('[role="table"]')).not.toBeNull();
-      expect(lateral.querySelectorAll('[data-slot="indicadores-tableta"] li')).toHaveLength(4);
-      expect(lateral.querySelector('[data-visual="presupuestos"]')).not.toBeNull();
-      expect(lateral.querySelector('[data-visual="agenda"]')).not.toBeNull();
-      expect(lateral.querySelector('[data-visual="deudores"]')).not.toBeNull();
-      expect(ranura(raiz, 'carrusel-graficas')).toBeNull();
-    },
-  );
+  ])('tableta horizontal (%s, apaisado=%s): carruseles separados y tabla a todo el ancho', async (tamano, apaisado) => {
+    const { raiz } = await montar(tamano, TODOS, '', true, apaisado);
+    expect(ranura(raiz, 'tablero-horizontal')).not.toBeNull();
+    expect(ranura(raiz, 'tablero-vertical')).toBeNull();
+    const principal = ranura(raiz, 'columna-principal')!;
+    const lateral = ranura(raiz, 'columna-lateral')!;
+    expect(ranura(raiz, 'carrusel-gastos-tableta')).not.toBeNull();
+    expect(ranura(raiz, 'carrusel-lateral-tableta')).not.toBeNull();
+    expect(principal.querySelector('[data-slot="saldo-tableta"]')).not.toBeNull();
+    expect(principal.querySelector('[data-visual="flujo"]')).not.toBeNull();
+    expect(principal.querySelector('[role="table"]')).toBeNull();
+    expect(
+      ranura(raiz, 'tablero-horizontal')?.querySelector(':scope > fin-inicio-tableta-recientes [role=table]'),
+    ).not.toBeNull();
+    expect(lateral.querySelectorAll('[data-slot="indicadores-tableta"] li')).toHaveLength(4);
+    expect(lateral.querySelector('[data-visual="presupuestos"]')).not.toBeNull();
+    expect(lateral.querySelector('[data-visual="agenda"]')).not.toBeNull();
+    expect(lateral.querySelector('[data-visual="deudores"]')).not.toBeNull();
+    const gastos = ranura(raiz, 'carrusel-gastos-tableta')!;
+    expect([...gastos.querySelectorAll('[data-visual]')].map((el) => el.getAttribute('data-visual'))).toEqual([
+      'flujo',
+      'tendencia',
+      'categorias',
+    ]);
+  });
 
-  it('tableta horizontal: la tabla de recientes tiene cuatro columnas con cabecera', async () => {
-    const { raiz } = await montar('amplio', TODOS, '', true);
+  it('tableta horizontal: la tabla permite plegar y volver a abrir un día', async () => {
+    const { raiz, fixture } = await montar('amplio', TODOS, '', true);
     const cabeceras = raiz.querySelectorAll('[data-slot="tabla-de-recientes"] [role="columnheader"]');
     expect(cabeceras).toHaveLength(4);
-    expect(raiz.querySelectorAll('[data-slot="fila-de-reciente"]').length).toBeGreaterThan(0);
+    const boton = raiz.querySelector<HTMLButtonElement>('[data-slot=plegar-dia-tableta]')!;
+    expect(boton.getAttribute('aria-expanded')).toBe('true');
+    boton.click();
+    fixture.detectChanges();
+    expect(boton.getAttribute('aria-expanded')).toBe('false');
+    expect(raiz.querySelectorAll('[data-slot=fila-de-reciente]')).toHaveLength(0);
+    boton.click();
+    fixture.detectChanges();
+    expect(raiz.querySelectorAll('[data-slot=fila-de-reciente]').length).toBeGreaterThan(0);
   });
 
   it('tableta vertical: los recientes son una tabla de dos columnas', async () => {
-    const { raiz } = await montar('medio', TODOS, '', true);
+    const { raiz, fixture } = await montar('medio', TODOS, '', true);
+    const abrir = raiz.querySelector<HTMLButtonElement>('[data-slot=plegar-recientes-tableta]')!;
+    expect(abrir.getAttribute('aria-expanded')).toBe('false');
+    abrir.click();
+    fixture.detectChanges();
     expect(raiz.querySelectorAll('[data-slot="tabla-de-recientes"] [role="columnheader"]')).toHaveLength(2);
   });
 

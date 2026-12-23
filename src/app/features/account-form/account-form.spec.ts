@@ -10,7 +10,7 @@ import { type Account, AppStore, CatalogCommands } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { AccountFormComponent } from './account-form';
 
-async function abrirFormulario(accountType: 'credit' | 'savings', account?: Account) {
+async function abrirFormulario(accountType: 'credit' | 'savings', account?: Account, puedeCrearEntidad = false) {
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'http://api.test' };
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
@@ -35,6 +35,7 @@ async function abrirFormulario(accountType: 'credit' | 'savings', account?: Acco
       P.cuentas.ahorro.crear,
       P.cuentas.tarjetas.crear,
       P.cuentas.tarjetas.editar,
+      ...(puedeCrearEntidad ? [P.personas.crear] : []),
     ],
   });
   store.form.set({ kind: 'account', accountType, account });
@@ -63,6 +64,18 @@ describe('formulario de cuenta nueva', () => {
     expect(vista.querySelector('input[name="cuenta.opening"]')).not.toBeNull();
     expect(vista.querySelector('input[name="cuenta.limit"]')).toBeNull();
     expect(vista.querySelector('fin-select-or-create[data-campo="issuerId"]')).not.toBeNull();
+  });
+
+  it('el formulario directo muestra el mismo + de entidad solo cuando tiene permiso de crear', async () => {
+    const sinPermiso = await abrirFormulario('credit');
+    expect(sinPermiso.vista.querySelector('[data-slot="abrir-alta-entidad"]')).toBeNull();
+    const conPermiso = await abrirFormulario('credit', undefined, true);
+    const boton = conPermiso.vista.querySelector<HTMLButtonElement>('[data-slot="abrir-alta-entidad"]');
+    expect(boton?.getAttribute('aria-label')).toBe('Nueva entidad');
+    expect(boton?.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(
+      conPermiso.vista.querySelector('fin-select-or-create[data-campo="issuerId"] input')?.getAttribute('placeholder'),
+    ).toBe('Sin entidad');
   });
 
   async function escribir(fixture: ComponentFixture<AccountFormComponent>, nombre: string, valor: string) {

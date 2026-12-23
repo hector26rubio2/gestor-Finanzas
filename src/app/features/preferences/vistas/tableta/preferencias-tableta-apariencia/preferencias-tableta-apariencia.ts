@@ -6,29 +6,37 @@ import { IconComponent } from '@ui/icon';
 import { SegmentedComponent } from '@ui/segmented';
 import { UiSelectComponent } from '@ui/select';
 import { PreferencesFachada } from '../../../preferences.fachada';
-import { ThemePreviewComponent } from '../../../componentes/theme-preview/theme-preview';
 
 @Component({
   selector: 'app-preferencias-tableta-apariencia',
-  imports: [
-    FieldComponent,
-    FormsModule,
-    HlmButton,
-    IconComponent,
-    SegmentedComponent,
-    ThemePreviewComponent,
-    UiSelectComponent,
-  ],
-  host: { class: 'block min-w-0', 'data-slot': 'preferencias-tableta-apariencia' },
+  imports: [FieldComponent, FormsModule, HlmButton, IconComponent, SegmentedComponent, UiSelectComponent],
+  host: {
+    class: '@container flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden',
+    'data-slot': 'preferencias-tableta-apariencia',
+  },
   template: `
-    <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-5 min-[1180px]:grid-cols-[minmax(0,1fr)_21rem]">
-      <div class="grid min-w-0 gap-5">
-        <section class="grid gap-4 rounded-card bg-card p-5 shadow-card" aria-labelledby="pref-tema-titulo">
+    <div
+      class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-1"
+      data-slot="apariencia-controles-desplazables"
+    >
+      <div
+        class="grid min-w-0 content-start items-start gap-3"
+        [class]="
+          verticalCompacta() ? 'grid-cols-1 @[35rem]:grid-cols-[minmax(0,0.48fr)_minmax(0,0.52fr)]' : 'grid-cols-2'
+        "
+      >
+        <section
+          class="grid min-w-0 gap-4 p-5"
+          [class]="verticalCompacta() ? 'p-2! gap-2!' : ''"
+          aria-labelledby="pref-tema-titulo"
+        >
           <header>
             <h3 id="pref-tema-titulo" data-tour="preferencias-tema" class="text-lg font-bold">
-              {{ fachada.i18n.t('preferences.appearance.title') }}
+              {{ fachada.i18n.t(verticalCompacta() ? 'preferences.quick.theme' : 'preferences.appearance.title') }}
             </h3>
-            <p class="text-sm text-muted-foreground">{{ fachada.i18n.t('preferences.appearance.description') }}</p>
+            @if (!verticalCompacta()) {
+              <p class="text-sm text-muted-foreground">{{ fachada.i18n.t('preferences.appearance.description') }}</p>
+            }
           </header>
           <fin-segmented
             data-tour="preferencias-modo"
@@ -37,16 +45,26 @@ import { ThemePreviewComponent } from '../../../componentes/theme-preview/theme-
             [ariaLabel]="fachada.i18n.t('preferences.quick.theme')"
             (valueChange)="fachada.cambiarModo($event)"
           />
-          <div class="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3" data-slot="temas">
+          <div
+            class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,7rem),1fr))] gap-3"
+            data-slot="temas"
+            [class]="verticalCompacta() ? 'gap-1.5! grid-cols-[repeat(auto-fit,minmax(min(100%,5rem),1fr))]!' : ''"
+          >
             @for (theme of fachada.themes(); track theme.id) {
               <button
+                hlmBtn
+                variant="ghost"
                 type="button"
-                class="grid min-h-11 gap-2 rounded-xl bg-muted/50 p-2.5 text-start text-sm font-medium transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-accent aria-pressed:ring-2 aria-pressed:ring-primary disabled:opacity-50"
+                class="grid h-auto min-h-11 justify-stretch gap-2 rounded-xl bg-muted/50 p-2.5 text-start text-sm font-medium whitespace-normal transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-accent aria-pressed:ring-2 aria-pressed:ring-primary disabled:opacity-50"
                 [attr.aria-pressed]="!fachada.preferencias().custom && fachada.preferencias().theme === theme.id"
                 [disabled]="!fachada.puedeEditar()"
                 (click)="fachada.setTheme(theme.id)"
               >
-                <span data-slot="miniatura-tema" class="grid h-14 w-full grid-cols-2 overflow-hidden rounded-lg">
+                <span
+                  data-slot="miniatura-tema"
+                  [class]="verticalCompacta() ? 'h-6!' : ''"
+                  class="grid h-9 w-full grid-cols-2 overflow-hidden rounded-lg"
+                >
                   <span [style.background]="theme.fondo"></span><span [style.background]="theme.acento"></span>
                 </span>
                 {{ theme.label }}
@@ -54,13 +72,19 @@ import { ThemePreviewComponent } from '../../../componentes/theme-preview/theme-
             }
             @if (fachada.preferencias().customSaved; as miTema) {
               <button
+                hlmBtn
+                variant="ghost"
                 type="button"
-                class="grid min-h-11 gap-2 rounded-xl bg-muted/50 p-2.5 text-start text-sm font-medium transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-accent aria-pressed:ring-2 aria-pressed:ring-primary"
+                class="grid h-auto min-h-11 justify-stretch gap-2 rounded-xl bg-muted/50 p-2.5 text-start text-sm font-medium whitespace-normal transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-accent aria-pressed:ring-2 aria-pressed:ring-primary"
                 [attr.aria-pressed]="fachada.preferencias().custom"
                 [disabled]="!fachada.canCustomize()"
                 (click)="fachada.usarMiTema()"
               >
-                <span data-slot="miniatura-tema" class="grid h-14 w-full grid-cols-2 overflow-hidden rounded-lg">
+                <span
+                  data-slot="miniatura-tema"
+                  [class]="verticalCompacta() ? 'h-6!' : ''"
+                  class="grid h-9 w-full grid-cols-2 overflow-hidden rounded-lg"
+                >
                   <span [style.background]="miTema.background"></span><span [style.background]="miTema.primary"></span>
                 </span>
                 {{ miTema.name }}
@@ -88,11 +112,18 @@ import { ThemePreviewComponent } from '../../../componentes/theme-preview/theme-
             }
           </div>
         </section>
-        <section class="grid gap-4 rounded-card bg-card p-5 shadow-card" aria-labelledby="pref-formato-titulo">
+        <section
+          class="grid min-w-0 gap-4 p-5"
+          [class]="verticalCompacta() ? 'p-2! gap-2!' : ''"
+          aria-labelledby="pref-formato-titulo"
+        >
           <h3 id="pref-formato-titulo" class="text-lg font-bold">
             {{ fachada.i18n.t('preferences.typographyLanguage.title') }}
           </h3>
-          <div class="grid grid-cols-1 gap-4 min-[1024px]:max-[1179.98px]:grid-cols-2">
+          <div
+            class="grid grid-cols-1 gap-4 @[42rem]:grid-cols-2"
+            [class]="verticalCompacta() ? 'grid-cols-1! gap-2!' : ''"
+          >
             <fin-field data-tour="preferencias-idioma" [label]="fachada.i18n.t('preferences.language.label')">
               <fin-select
                 class="w-full"
@@ -114,7 +145,7 @@ import { ThemePreviewComponent } from '../../../componentes/theme-preview/theme-
               />
             </fin-field>
           </div>
-          <div class="grid gap-2" data-tour="preferencias-densidad">
+          <div class="grid gap-2" [class]="verticalCompacta() ? 'gap-1!' : ''" data-tour="preferencias-densidad">
             <span id="pref-densidad-etiqueta" class="text-xs font-medium text-muted-foreground">{{
               fachada.i18n.t('preferences.density.label')
             }}</span>
@@ -125,28 +156,27 @@ import { ThemePreviewComponent } from '../../../componentes/theme-preview/theme-
               (valueChange)="fachada.cambiarDensidad($event)"
             />
           </div>
-          <dl class="grid gap-1 rounded-xl bg-muted/50 p-3" data-slot="moneda-base">
+          <dl
+            class="grid gap-1 rounded-xl bg-muted/50 p-3"
+            [class]="verticalCompacta() ? 'grid-cols-[1fr_auto] items-center px-2! py-1.5!' : ''"
+            data-slot="moneda-base"
+          >
             <dt class="text-xs font-medium text-muted-foreground">
               {{ fachada.i18n.t('preferences.quick.currency') }}
             </dt>
             <dd class="m-0 text-base font-bold">{{ fachada.monedaBase() }}</dd>
-            <dd class="m-0 text-sm text-muted-foreground">{{ fachada.i18n.t('preferences.currency.note') }}</dd>
+            <dd class="m-0 text-sm text-muted-foreground" [class.col-span-2]="verticalCompacta()">
+              {{ fachada.i18n.t('preferences.currency.note') }}
+            </dd>
           </dl>
         </section>
       </div>
-      <aside
-        class="grid min-w-0 gap-3 rounded-card bg-card p-4 shadow-card min-[1180px]:sticky min-[1180px]:top-4"
-        data-slot="vista-previa-del-tema"
-        [attr.aria-label]="fachada.i18n.t('preferences.preview.label')"
-      >
-        <h3 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          {{ fachada.i18n.t('preferences.preview.label') }}
-        </h3>
-        <div inert aria-hidden="true"><fin-theme-preview [palette]="fachada.paletaActual()" /></div>
-      </aside>
     </div>
   `,
 })
 export class PreferenciasTabletaAparienciaComponent {
   protected readonly fachada = inject(PreferencesFachada);
+  protected verticalCompacta(): boolean {
+    return !this.fachada.horizontal();
+  }
 }

@@ -28,16 +28,16 @@ import { AdminFachada } from '../../admin.fachada';
   template: `
     @switch (fachada.tab()) {
       @case ('summary') {
-        @if (!movil() && !ultrawide()) {
+        @if (!movil() && !ultrawide() && !tableta()) {
           <app-admin-overview />
         }
-        <app-admin-summary-tab [ultrawide]="ultrawide()" [compacto]="compacto()" />
+        <app-admin-summary-tab [ultrawide]="ultrawide()" [compacto]="compacto()" [tableta]="tableta()" />
       }
       @case ('roles') {
         <app-admin-roles-tab />
       }
       @case ('organizations') {
-        <app-admin-organizations-tab [ultrawide]="ultrawide()" />
+        <app-admin-organizations-tab [ultrawide]="ultrawide()" [tableta]="tableta()" />
       }
       @case ('flags') {
         <app-admin-flags-tab />
@@ -54,6 +54,7 @@ import { AdminFachada } from '../../admin.fachada';
 export class SeccionDeAdminComponent {
   protected readonly fachada = inject(AdminFachada);
   readonly movil = input(false);
+  readonly tableta = input(false);
   readonly ultrawide = input(false);
   readonly compacto = input(false);
 }

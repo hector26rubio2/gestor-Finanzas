@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CARD_BUCKET } from '@core/api/card-buckets';
 import { P } from '@core/modelo/permissions';
 import { CashFlow, EconomicEffect, MovementKind, signOf } from '@core/utils/movement-kinds';
 import type { Account, Movement, Person } from '../../modelo/view-model';
@@ -104,6 +105,32 @@ describe('operar gasto', () => {
       purchaseApr: 12.683,
       cardBucket: 3,
     });
+  });
+
+  it.each([
+    { balde: CARD_BUCKET.zeroRatePurchases, total: 7, cuotasFinales: 7, apr: 0 },
+    { balde: CARD_BUCKET.deferredInstallmentPurchases, total: 1, cuotasFinales: undefined, apr: 0 },
+    { balde: CARD_BUCKET.deferredInstallmentPurchases, total: 5, cuotasFinales: 5, apr: 12.683 },
+    { balde: CARD_BUCKET.singleInstallmentPurchases, total: 7, cuotasFinales: 1, apr: 27.5 },
+  ])(
+    'aplica el modo $balde con $total cuotas sin reutilizar una tasa inaplicable',
+    ({ balde, total, cuotasFinales, apr }) => {
+      const tarjeta = { ...visa, annualRate: 27.5, chargesInterestOnSingleInstallment: true };
+      const env = { ...entorno(), cuenta: () => tarjeta };
+      const solicitud = solicitudDe(gasto({ cuentaId: 'visa', cuotas: total, tasaDeCuota: 1, balde }), env);
+      if (solicitud.via !== 'movimiento') throw new Error('via');
+      expect(solicitud.cuerpo.installments).toBe(cuotasFinales);
+      expect(solicitud.cuerpo.purchaseApr).toBe(apr);
+    },
+  );
+
+  it('una cuota sin interés configurado ignora una tasa de borrador', () => {
+    const solicitud = solicitudDe(
+      gasto({ cuentaId: 'visa', cuotas: 7, tasaDeCuota: 1, balde: CARD_BUCKET.singleInstallmentPurchases }),
+    );
+    if (solicitud.via !== 'movimiento') throw new Error('via');
+    expect(solicitud.cuerpo.installments).toBe(1);
+    expect(solicitud.cuerpo.purchaseApr).toBeUndefined();
   });
 
   it('en dolares envia el monto original y la tasa', () => {

@@ -26,6 +26,17 @@ features/<f>/
 
 Las dependencias solo bajan: `core` no importa `ui`, `shared`, `features` ni `pages`; `shared` no importa `features` ni `pages`; `features` no importa `pages`; `ui` no importa `features`, `pages` ni `shared` y de `core` solo usa `@core/i18n` y `@core/utils`. ESLint (`no-restricted-imports`) lo hace cumplir.
 
+## Composición de la fachada
+
+- La fachada se compone de colaboradores, no hereda de ellos. No recibe reglas como funciones de vuelta desde la vista: los permisos entran por un colaborador inyectado (en Carga, `CargaAcceso`) y el transporte vive en la fachada.
+- `DashboardFachada` no hereda: compone `DashboardVisuals` (gráficas) y `DashboardKpis` (indicadores). Cada colaborador recibe una fuente de lecturas (`FuenteDeGraficas`, `FuenteDeIndicadores`) y la fachada delega para que las vistas consuman los mismos miembros. `ResumenDeInicio` y `DisenoDeIndicadores` siguen la misma forma; sus acciones son propiedades flecha para que la fachada las re-exponga sin envoltorios.
+
+### Extracto bancario por Carga
+
+El extracto conserva su camino directo (`movimientos.crear`). Además ofrece «Revisar en Carga histórica» solo a quien ya tiene `movimientos.crear`, la bandera `import`, `importacion.ver`, `importacion.archivos` e `importacion.previsualizar`. `lote-desde-extracto.ts` traduce las filas nuevas y `EntregaDeExtracto` las pasa en memoria a Carga, que solo guarda tras confirmar. No se amplían roles ni banderas.
+
+Retirar el camino directo, como propone el candidato 5, cambiaría quién puede importar y requiere decidir la política de acceso.
+
 ## Consecuencias
 
 - Cambiar de dispositivo no cambia el comportamiento: la lógica no se duplica entre vistas.

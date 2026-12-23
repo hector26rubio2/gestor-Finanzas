@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { type Compromiso, CompromisosService, type TipoDeCompromiso } from '@core/compromisos';
 import { I18nService } from '@core/i18n';
@@ -45,6 +45,11 @@ export class PresentadorDeCompromisos {
   private readonly i18n = inject(I18nService);
   private readonly compromisos = inject(CompromisosService);
   private readonly router = inject(Router);
+  private readonly inspeccionDePendientes = signal<ReturnType<AppStore['inspector']>>(null);
+  readonly inspectorCompactoDePendientes = computed(() => {
+    const origen = this.inspeccionDePendientes();
+    return origen !== null && this.store.inspector() === origen;
+  });
 
   presentar(compromiso: Compromiso): CompromisoPresentado {
     const cerrado = compromiso.tipo === 'corte-tarjeta' && compromiso.estado === 'pagado';
@@ -71,7 +76,14 @@ export class PresentadorDeCompromisos {
     else if (compromiso.cuentaId) this.store.inspect('account', compromiso.cuentaId);
   }
 
-  abrir(compromiso: Compromiso): void {
+  abrir(compromiso: Compromiso, desdePendientes = false): void {
+    const esInspeccionable = compromiso.tipo !== 'recurrente' && (compromiso.personaId || compromiso.cuentaId);
+    if (desdePendientes && esInspeccionable) {
+      this.inspeccionar(compromiso);
+      this.inspeccionDePendientes.set(this.store.inspector());
+      return;
+    }
+    this.inspeccionDePendientes.set(null);
     const ruta = compromiso.ruta ?? '/calendar';
     if (compromiso.tipo === 'recurrente') this.store.selectedCalendarDate.set(compromiso.fecha);
     const despues = () => this.inspeccionar(compromiso);

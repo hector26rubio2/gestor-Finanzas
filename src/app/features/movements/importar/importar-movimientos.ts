@@ -14,7 +14,11 @@ import { UiOption, UiSelectComponent } from '@ui/select';
 import { TableZoneComponent } from '@ui/table-zone';
 import { DataTableComponent } from '@ui/data-table';
 import { MovementsBookService } from '@shared/movements';
+import { crearLecturaDeMovimientos } from '@shared/movements/lectura-de-movimientos';
 import { ExtractoParseado, FilaDelExtracto, interpretarExtracto, normalizar } from '../dominio/extracto-parse';
+import { Router } from '@angular/router';
+import { loteDesdeExtracto, type MotivoSinLote } from '@features/importacion/dominio/lote-desde-extracto';
+import { EntregaDeExtracto } from '@features/importacion/entrega-de-extracto';
 
 export function clavesDelLibro(movimientos: readonly Movement[], cuentaId: string): ReadonlyMap<string, number> {
   const claves = new Map<string, number>();
@@ -93,16 +97,31 @@ export class ImportarMovimientosComponent {
   private readonly api = inject(FinanceApiClient);
   private readonly capabilities = inject(CAPABILITIES);
   private readonly book = inject(MovementsBookService);
+  private readonly entrega = inject(EntregaDeExtracto);
+  private readonly router = inject(Router);
   readonly cerrado = output<void>();
 
   private readonly archivo = signal<ExtractoParseado | null>(null);
   readonly cargosPositivos = signal(false);
   readonly fallidas = signal<readonly string[] | null>(null);
+  private readonly clavesCongeladas = signal<ReadonlyMap<string, number> | null>(null);
+  private readonly consultaDelLibro = computed(() => {
+    const filas = this.archivo()?.filas;
+    const cuenta = this.cuentaSeleccionada();
+    if (!filas?.length || !cuenta || this.importando() || this.fallidas()) return null;
+    const fechas = filas.map((fila) => fila.fecha).sort();
+    const range = { start: fechas[0], end: fechas[fechas.length - 1] };
+    return { filter: cuenta.type === 'credit' ? { cards: [cuenta.id], range } : { accounts: [cuenta.id], range } };
+  });
+  readonly lectura = crearLecturaDeMovimientos(this.consultaDelLibro);
+  readonly verificado = computed(
+    () => this.fallidas() !== null || this.clavesCongeladas() !== null || this.lectura.estado() === 'completa',
+  );
   readonly extracto = computed(() => {
     const archivo = this.archivo();
     if (!archivo) return null;
     const invertir = this.cuentaSeleccionada()?.type === 'credit' && this.cargosPositivos();
-    const claves = clavesDelLibro(this.store.data().movements, this.cuentaId());
+    const claves = this.clavesCongeladas() ?? clavesDelLibro(this.lectura.movimientos(), this.cuentaId());
     return { ...archivo, filas: filasConOcurrencia(archivo.filas, claves, invertir, this.fallidas()) };
   });
   readonly nombreArchivo = signal('');
@@ -147,13 +166,16 @@ export class ImportarMovimientosComponent {
           ? this.i18n.t('movements.import.summary.cardIncome')
           : fila.duplicada
             ? this.i18n.t('movements.import.duplicate')
-            : '—',
+            : this.verificado()
+              ? '—'
+              : this.i18n.t('movements.import.unverifiedRow'),
     })),
   );
 
   elegirCuenta(value: string): void {
     if (this.importando() || this.fallidas()) return;
     this.cargosPositivos.set(false);
+    this.motivoSinCarga.set(null);
     this.cuentaId.set(value);
   }
 
@@ -168,6 +190,7 @@ export class ImportarMovimientosComponent {
     lector.onload = () => {
       const texto = typeof lector.result === 'string' ? lector.result : '';
       this.fallidas.set(null);
+      this.clavesCongeladas.set(null);
       this.cargosPositivos.set(false);
       this.archivo.set(interpretarExtracto(texto));
       if (!this.cuentaId())
@@ -181,17 +204,43 @@ export class ImportarMovimientosComponent {
     if (this.importando()) return;
     this.archivo.set(null);
     this.fallidas.set(null);
+    this.clavesCongeladas.set(null);
     this.nombreArchivo.set('');
+    this.motivoSinCarga.set(null);
     this.cifraDeCreados.set(null);
     this.cifraDeFallos.set(0);
+  }
+
+  readonly puedeRevisarEnCarga = computed(
+    () =>
+      this.entrega.disponible() &&
+      !this.importando() &&
+      !this.fallidas() &&
+      this.verificado() &&
+      this.filasNuevas().length > 0,
+  );
+  readonly motivoSinCarga = signal<MotivoSinLote | null>(null);
+
+  async revisarEnCarga(): Promise<void> {
+    const cuenta = this.cuentaSeleccionada();
+    if (!cuenta || !this.puedeRevisarEnCarga()) return;
+    const resultado = loteDesdeExtracto(this.filasNuevas(), cuenta);
+    if (resultado.tipo === 'no-representable') {
+      this.motivoSinCarga.set(resultado.motivo);
+      return;
+    }
+    this.entrega.entregar(resultado.lote);
+    if (await this.router.navigateByUrl('/import').catch(() => false)) this.cerrado.emit();
+    else this.entrega.recoger();
   }
 
   confirmar(event?: Event): void {
     event?.preventDefault();
     const cuenta = this.cuentaSeleccionada();
-    if (!cuenta || this.importando() || !this.capabilities.allows(P.movimientos.crear)) return;
+    if (!cuenta || this.importando() || !this.verificado() || !this.capabilities.allows(P.movimientos.crear)) return;
     const filas = this.filasNuevas();
     if (!filas.length) return;
+    this.clavesCongeladas.set(clavesDelLibro(this.lectura.movimientos(), cuenta.id));
     this.importando.set(true);
     void this.importar(filas, cuenta);
   }

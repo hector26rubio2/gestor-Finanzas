@@ -26,8 +26,13 @@ export class SelectorDeCuentasComponent {
   protected readonly i18n = inject(I18nService);
   protected readonly nombres = computed(() => this.fachada.elementosDelCarrusel().map((cuenta) => cuenta.name));
   readonly adaptable = input(false);
+  readonly tarjetasPorVista = input<number | null>(null);
+  readonly tarjetasCompactas = input(false);
+  readonly barraTableta = input<'vertical' | 'horizontal' | null>(null);
   private readonly ancho = signal(0);
-  protected readonly porVista = computed(() => (this.adaptable() && this.ancho() < 500 ? 1 : 2));
+  protected readonly porVista = computed(
+    () => this.tarjetasPorVista() ?? (this.adaptable() && this.ancho() < 500 ? 1 : 2),
+  );
   protected readonly pagina = signal(0);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 

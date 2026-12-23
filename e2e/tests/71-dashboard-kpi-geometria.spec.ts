@@ -66,7 +66,7 @@ test('Inicio compacta el KPI de 120 a 110 px y no recorta gráfico ni pie en esc
     expect(primeraFila.every((kpi) => kpi.recorteCifra < 2 && kpi.recorteTitulo < 2)).toBe(true);
 
     if (width === 1440) {
-      const siguiente = carrusel.locator('[data-slot="carrusel-siguiente"]');
+      const siguiente = carrusel.locator('[data-slot="carrusel-punto"]').nth(1);
       await expect(siguiente).toBeEnabled();
       await siguiente.click();
       await expect.poll(() => pista.evaluate((el) => el.scrollLeft)).toBeGreaterThan(100);

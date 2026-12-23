@@ -52,6 +52,7 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
   ],
   template: `
     <ng-template #body><ng-content /></ng-template>
+    <ng-template #pestanasDelFormulario><ng-content select="[finPestanas]" /></ng-template>
     @if (superficie() === 'dialogo') {
       <hlm-dialog state="open" (stateChanged)="onStateChanged($event)">
         <hlm-dialog-content
@@ -67,6 +68,7 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
               <fin-icon name="close" />
             </button>
           </header>
+          <ng-container [ngTemplateOutlet]="pestanasDelFormulario" />
           <ng-scrollbar hlm orientation="vertical" class="min-h-0 flex-1"
             ><div data-form-body class="p-6"><ng-container [ngTemplateOutlet]="body" /></div
           ></ng-scrollbar>
@@ -79,7 +81,9 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
           [showCloseButton]="false"
           data-superficie="hoja"
           [style.width]="ladoDeHoja() === 'right' ? anchoDeHoja() : null"
-          [style.height]="ladoDeHoja() === 'bottom' ? ALTO_DE_HOJA_INFERIOR : null"
+          [style.height]="hojaAjustadaAlContenido() ? 'fit-content' : ladoDeHoja() === 'bottom' ? altoDeHoja() : null"
+          [style.max-height]="hojaAjustadaAlContenido() ? (ladoDeHoja() === 'bottom' ? altoDeHoja() : '100dvh') : null"
+          [style.margin-block]="hojaAjustadaAlContenido() && ladoDeHoja() === 'right' ? 'auto' : null"
           class="w-full gap-0 p-0 data-[side=bottom]:rounded-t-card data-[side=right]:sm:max-w-none"
         >
           <header class="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-4">
@@ -95,12 +99,19 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
               <fin-icon name="close" />
             </button>
           </header>
+          <ng-container [ngTemplateOutlet]="pestanasDelFormulario" />
           <div
             data-slot="cuerpo-de-hoja"
-            class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-6 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] tactil:[&_[data-slot=select-trigger]]:min-h-11 tactil:[&_button]:min-h-11 tactil:[&_input:not([type=checkbox]):not([type=radio])]:min-h-11"
+            class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-6 pt-6 tactil:[&_[data-slot=select-trigger]]:min-h-11 tactil:[&_button]:min-h-11 tactil:[&_input:not([type=checkbox]):not([type=radio])]:min-h-11"
+            [class]="accionesFijasHoja() ? 'pb-6' : 'pb-[calc(6rem+env(safe-area-inset-bottom))]'"
           >
             <ng-container [ngTemplateOutlet]="body" />
           </div>
+          @if (accionesFijasHoja()) {
+            <div class="shrink-0" data-slot="acciones-fijas-de-hoja">
+              <ng-content select="[finHojaAcciones]" />
+            </div>
+          }
         </hlm-sheet-content>
       </hlm-sheet>
     } @else {
@@ -110,17 +121,26 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
           [showCloseButton]="false"
           data-superficie="inspector"
           [class]="
-            ancho()
-              ? 'data-[side=right]:sm:max-w-none'
-              : wide()
-                ? 'data-[side=right]:sm:max-w-3xl'
-                : 'data-[side=right]:sm:max-w-xl'
+            esInspectorCompactoEnTableta()
+              ? 'data-[side=right]:sm:max-w-none data-[side=right]:inset-y-2 data-[side=right]:rounded-s-card [&_header]:px-4 [&_header]:py-3 [&_[data-form-body]]:px-4 [&_[data-form-body]]:pt-4'
+              : ancho()
+                ? 'data-[side=right]:sm:max-w-none'
+                : wide()
+                  ? 'data-[side=right]:sm:max-w-3xl'
+                  : 'data-[side=right]:sm:max-w-xl'
           "
-          [style.width.px]="ladoDeHoja() === 'right' ? ancho() : null"
-          [style.height]="ladoDeHoja() === 'bottom' ? ALTO_DE_HOJA_INFERIOR : null"
+          [attr.data-compacto-tableta]="esInspectorCompactoEnTableta() ? '' : null"
+          [style.width]="anchoDelInspector()"
+          [style.height]="
+            ladoDeHoja() === 'bottom'
+              ? ALTO_DE_HOJA_INFERIOR
+              : esInspectorCompactoEnTableta()
+                ? 'calc(100dvh - 1rem)'
+                : null
+          "
           class="finance-inspector w-full gap-0 p-0 data-[side=bottom]:rounded-t-card"
         >
-          @if (ladoDeHoja() === 'right') {
+          @if (ladoDeHoja() === 'right' && !esInspectorCompactoEnTableta()) {
             <div
               role="separator"
               tabindex="0"
@@ -172,6 +192,18 @@ export class OverlayComponent {
   readonly title = input(this.i18n.t('overlay.defaultTitle'));
   readonly mode = input<'modal' | 'formulario' | 'inspector'>('inspector');
   readonly wide = input(false);
+  readonly inspectorTabletaCompacto = input(false);
+  protected readonly esInspectorCompactoEnTableta = computed(
+    () => this.inspectorTabletaCompacto() && this.pantalla.dispositivo() === 'tableta',
+  );
+  protected readonly anchoDelInspector = computed(() => {
+    if (this.ladoDeHoja() !== 'right') return null;
+    if (this.esInspectorCompactoEnTableta()) {
+      return this.pantalla.orientacion() === 'vertical' ? 'min(23rem, 48vw)' : 'min(26rem, 42vw)';
+    }
+    const anchoGuardado = this.ancho();
+    return anchoGuardado === null ? null : anchoGuardado + 'px';
+  });
   readonly anchoDialogoRem = input<number>();
   protected readonly anchoDelDialogo = computed(() => {
     const ancho = this.anchoDialogoRem();
@@ -180,9 +212,20 @@ export class OverlayComponent {
   });
 
   readonly variante = input<'predeterminada' | 'dialogo-ancho' | 'panel-ancho'>('predeterminada');
-  protected readonly anchoDeHoja = computed(() =>
-    this.variante() === 'panel-ancho' ? this.ANCHO_DE_PANEL : this.ANCHO_DE_HOJA,
-  );
+  readonly anchoHojaRem = input<number>();
+  readonly accionesFijasHoja = input(false);
+  readonly ladoHoja = input<'right' | 'bottom'>();
+  readonly altoHojaInferiorVh = input<number>();
+  readonly hojaAjustadaAlContenido = input(false);
+  protected readonly altoDeHoja = computed(() => {
+    const alto = this.altoHojaInferiorVh();
+    return alto ? alto + 'dvh' : this.ALTO_DE_HOJA_INFERIOR;
+  });
+  protected readonly anchoDeHoja = computed(() => {
+    const ancho = this.anchoHojaRem();
+    if (ancho) return `min(${ancho}rem, 72vw)`;
+    return this.variante() === 'panel-ancho' ? this.ANCHO_DE_PANEL : this.ANCHO_DE_HOJA;
+  });
   readonly closed = output<void>();
   protected readonly superficie = computed<'dialogo' | 'hoja' | 'inspector'>(() => {
     if (this.mode() === 'inspector') return 'inspector';
@@ -190,8 +233,8 @@ export class OverlayComponent {
     if (this.variante() === 'panel-ancho') return 'hoja';
     return this.mode() === 'formulario' && !esEscritorio(this.pantalla.tamano()) ? 'hoja' : 'dialogo';
   });
-  protected readonly ladoDeHoja = computed<'right' | 'bottom'>(() =>
-    this.pantalla.tamano() === 'compacto' ? 'bottom' : 'right',
+  protected readonly ladoDeHoja = computed<'right' | 'bottom'>(
+    () => this.ladoHoja() ?? (this.pantalla.tamano() === 'compacto' ? 'bottom' : 'right'),
   );
   private emittedClose = false;
 

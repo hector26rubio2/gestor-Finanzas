@@ -15,8 +15,7 @@ import {
 
 const corrida = identificadorDeCorrida;
 const ANCHO_DE_HOJA = 480;
-const ANCHO_DEL_PANEL_DE_MOVIMIENTO = 520;
-const ANCHO_MAXIMO_DEL_DIALOGO_DE_MOVIMIENTO = 992;
+const ANCHO_MAXIMO_DEL_PANEL_HORIZONTAL = 672;
 
 const PANTALLAS_DE_PIE = [
   { nombre: 'tablet vertical', ancho: 820, alto: 1180 },
@@ -28,7 +27,7 @@ const TABLETAS = [
   { nombre: 'tablet vertical', ancho: 768, alto: 1024 },
 ];
 
-const filas = (page: Page): Locator => page.locator('main [data-slot=fila-de-movimiento]');
+const filas = (page: Page): Locator => page.locator('main tr:has([data-slot=abrir-fila-movimiento-tableta])');
 
 const menuDeCabecera = (page: Page): Locator => page.getByRole('button', { name: 'Más acciones' });
 
@@ -67,9 +66,7 @@ for (const tableta of TABLETAS) {
   test.describe(`Formularios en ${tableta.nombre} ${tableta.ancho}x${tableta.alto}`, () => {
     test.use({ viewport: { width: tableta.ancho, height: tableta.alto }, hasTouch: true });
 
-    test(`HOJ-01 «Nuevo movimiento» es un diálogo ancho en horizontal y un panel lateral de 520 px en vertical`, async ({
-      page,
-    }) => {
+    test(`HOJ-01 «Nuevo movimiento» abre un panel lateral en ambas orientaciones`, async ({ page }) => {
       await ir(page, 'movements');
       await expect(filas(page).first()).toBeVisible();
       const lista = await medidas(filas(page).first());
@@ -77,20 +74,22 @@ for (const tableta of TABLETAS) {
       const hoja = dialogo(page);
       await expect(hoja).toBeVisible();
       const horizontal = tableta.ancho > tableta.alto;
-      await expect(hoja).toHaveAttribute('data-superficie', horizontal ? 'dialogo' : 'hoja');
+      await expect(hoja).toHaveAttribute('data-superficie', 'hoja');
       const caja = await medidas(hoja);
       if (horizontal) {
-        const anchoEsperado = Math.min(ANCHO_MAXIMO_DEL_DIALOGO_DE_MOVIMIENTO, tableta.ancho - 48);
+        const anchoEsperado = Math.min(ANCHO_MAXIMO_DEL_PANEL_HORIZONTAL, tableta.ancho * 0.72);
         expect(Math.abs(caja.width - anchoEsperado)).toBeLessThanOrEqual(2);
-        expect(Math.abs(caja.x + caja.width / 2 - tableta.ancho / 2)).toBeLessThanOrEqual(2);
-        await expect(hoja.locator('[data-slot=rejilla-de-categorias]')).toBeAttached();
-        await expect(hoja.locator('[data-slot=campos-del-movimiento]')).toHaveCSS('grid-template-columns', /px .*px/);
-      } else {
         expect(Math.abs(caja.x + caja.width - tableta.ancho)).toBeLessThanOrEqual(2);
-        expect(Math.abs(caja.width - ANCHO_DEL_PANEL_DE_MOVIMIENTO)).toBeLessThanOrEqual(2);
         expect(Math.abs(caja.height - tableta.alto)).toBeLessThanOrEqual(2);
-        expect(caja.y).toBeLessThanOrEqual(1);
         expect(lista.x).toBeLessThan(caja.x);
+        await expect(hoja.locator('[data-slot=formulario-tableta]')).toHaveAttribute('data-orientacion', 'horizontal');
+        await expect(hoja.locator('[data-slot=campos-del-movimiento]')).toBeVisible();
+      } else {
+        expect(caja.x).toBeCloseTo(0, 0);
+        expect(caja.width).toBeCloseTo(tableta.ancho, 0);
+        expect(Math.abs(caja.y + caja.height - tableta.alto)).toBeLessThanOrEqual(2);
+        expect(Math.abs(caja.height - tableta.alto * 0.86)).toBeLessThanOrEqual(2);
+        expect(caja.y).toBeGreaterThan(0);
       }
       await expect(filas(page).first()).toBeVisible();
       await sinScrollHorizontal(page);
@@ -190,10 +189,12 @@ for (const tableta of TABLETAS) {
     test(`HOJ-08 los controles táctiles de la hoja miden al menos 44 px y los selectores caben en pantalla`, async ({
       page,
     }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await ir(page, 'movements');
       await atajo(page, 'n', 'g');
       const hoja = dialogo(page);
       await expect(hoja).toBeVisible();
+      await medidas(hoja);
       const chicos = await hoja.evaluate((nodo) =>
         [
           ...nodo.querySelectorAll<HTMLElement>(
@@ -201,14 +202,25 @@ for (const tableta of TABLETAS) {
           ),
         ]
           .filter((el) => el.offsetParent !== null && el.getBoundingClientRect().height > 0)
-          .filter((el) => el.getBoundingClientRect().height < 43.5)
+          .filter((el) => {
+            const marco = el.closest('[data-slot=contorno-editable]');
+            // The label activates the input even when tapping the visible outline.
+            // Count that actual target only if it exists and belongs to this input.
+            const objetivo =
+              el instanceof HTMLInputElement &&
+              marco?.getClientRects().length &&
+              [...(el.labels ?? [])].some((etiqueta) => etiqueta.contains(marco))
+                ? marco
+                : el;
+            return objetivo.getBoundingClientRect().height < 43.5;
+          })
           .map((el) => `${el.tagName} ${el.getAttribute('aria-label') ?? el.getAttribute('name') ?? ''}`),
       );
       expect(chicos).toEqual([]);
       await hoja.locator('[data-slot=select-trigger]').first().click();
       const lista = page
         .locator('[role=listbox]:visible')
-        .filter({ hasNot: page.locator('[data-slot=fila-de-movimiento]') })
+        .filter({ hasNot: page.locator('tr:has([data-slot=abrir-fila-movimiento-tableta])') })
         .last();
       await expect(lista).toBeVisible();
       const caja = await medidas(lista);
@@ -242,7 +254,7 @@ for (const pantalla of PANTALLAS_DE_PIE) {
       await ir(page, 'movements');
       await atajo(page, 'n', 'g');
       const hoja = dialogo(page);
-      await expect(hoja).toHaveAttribute('data-superficie', pantalla.ancho > pantalla.alto ? 'dialogo' : 'hoja');
+      await expect(hoja).toHaveAttribute('data-superficie', 'hoja');
       await pegadoAlBorde(hoja);
       await expect(hoja.locator('button[type=submit]')).toBeInViewport({ ratio: 1 });
       await expect(hoja.getByRole('button', { name: 'Cancelar' })).toBeInViewport({ ratio: 1 });

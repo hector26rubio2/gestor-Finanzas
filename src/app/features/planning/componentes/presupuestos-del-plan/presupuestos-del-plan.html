@@ -211,13 +211,26 @@
 } @else {
 <fin-zona-de-carga tipo="lista" [filas]="4" [cargando]="b.presupuestos.cargando()" [hayDatos]="b.hayPresupuestos()">
   @if (b.resumen().cantidad) {
-  <section class="mb-3 grid gap-2 rounded-2xl border border-border bg-card p-3.5" data-slot="resumen">
-    <dl class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
-      <div class="flex gap-1.5">
+  <section
+    class="mb-3 grid min-w-0 gap-2 rounded-2xl border border-border bg-card p-3.5"
+    [class]="orientacionTableta() ? 'gap-1! rounded-lg! p-2!' : ''"
+    data-slot="resumen"
+  >
+    <dl
+      class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground"
+      [class]="orientacionTableta() === 'horizontal' ? 'grid! gap-x-1!' : ''"
+    >
+      <div
+        class="flex gap-1.5"
+        [class]="orientacionTableta() === 'horizontal' ? 'flex-wrap items-baseline gap-x-1!' : ''"
+      >
         <dt>{{ b.i18n.t('budgets.summary.spent') }}</dt>
         <dd class="text-sm font-semibold text-foreground tabular-nums">{{ b.dinero(b.resumen().gastado) }}</dd>
       </div>
-      <div class="flex gap-1.5">
+      <div
+        class="flex gap-1.5"
+        [class]="orientacionTableta() === 'horizontal' ? 'flex-wrap items-baseline gap-x-1!' : ''"
+      >
         <dt>{{ b.i18n.t('budgets.summary.limit') }}</dt>
         <dd class="text-sm font-semibold text-foreground tabular-nums">{{ b.dinero(b.resumen().limite) }}</dd>
       </div>
@@ -228,64 +241,103 @@
       [etiqueta]="b.i18n.t('budgets.title') + ' ' + porcentajeTotal() + ' %'"
     />
   </section>
-  }
+  } @if (orientacionTableta() === 'vertical' && b.filas().length) {
+  <fin-carrusel-paginas
+    data-slot="carrusel-presupuestos-plan"
+    [ariaLabel]="b.i18n.t('budgets.title')"
+    [rotacionAutomatica]="false"
+  >
+    @for (filas of paginasTableta(); track $index) {
+    <div finPagina>
+      <ul class="grid min-w-0 grid-cols-2 items-stretch gap-2">
+        @for (fila of filas; track fila.categoria.id) {
+        <ng-container *ngTemplateOutlet="tarjetaPresupuesto; context: { $implicit: fila }" />
+        }
+      </ul>
+    </div>
+    }
+  </fin-carrusel-paginas>
+  } @else {
   <ul
-    class="grid gap-2.5"
+    class="grid min-w-0 gap-2.5"
     [style.grid-template-columns]="plantillaDeColumnas()"
     [attr.aria-label]="b.i18n.t('budgets.title')"
   >
     @for (fila of b.filas(); track fila.categoria.id) {
+    <ng-container *ngTemplateOutlet="tarjetaPresupuesto; context: { $implicit: fila }" />
+    }
+  </ul>
+  }
+  <ng-template #tarjetaPresupuesto let-fila>
     <li
       class="grid min-w-0 gap-2.5 rounded-2xl border border-border bg-card p-3"
+      [class]="orientacionTableta() ? 'gap-1.5! rounded-lg! p-2!' : ''"
       [attr.data-categoria]="fila.categoria.name"
     >
-      <div class="flex min-w-0 items-center gap-2.5">
+      <div
+        class="flex min-w-0 items-center gap-2.5"
+        [class]="orientacionTableta() === 'horizontal' ? 'grid! grid-cols-[auto_minmax(0,1fr)] gap-1!' : ''"
+      >
         <span
           class="grid size-10 flex-none place-items-center rounded-full"
+          [class]="orientacionTableta() ? 'size-5!' : ''"
           [style.background]="fila.categoria.color"
           aria-hidden="true"
-          ><fin-category-icon class="text-white" [icon]="fila.categoria.icon"
+          ><fin-category-icon
+            class="text-white"
+            [class]="orientacionTableta() ? '[&_svg]:size-3' : ''"
+            [icon]="fila.categoria.icon"
         /></span>
-        <span class="min-w-0 flex-1 truncate text-sm font-semibold">{{ fila.categoria.name }}</span>
-        @if (b.editando() !== fila.categoria.id) { @if (b.puedeEditar()) {
-        <button
-          hlmBtn
-          variant="ghost"
-          size="icon-sm"
-          type="button"
-          class="size-11"
-          [attr.aria-label]="
+        <span class="min-w-0 flex-1 text-sm font-semibold" [class]="orientacionTableta() ? 'wrap-anywhere' : 'truncate'"
+          >{{ fila.categoria.name }}</span
+        >
+        @if (b.editando() !== fila.categoria.id && b.puedeEditar()) {
+        <div [class]="orientacionTableta() === 'horizontal' ? 'col-span-full flex justify-end' : 'contents'">
+          <button
+            hlmBtn
+            variant="ghost"
+            size="icon-sm"
+            type="button"
+            class="size-11"
+            [attr.aria-label]="
             b.i18n.t(b.tieneLimite(fila) ? 'budgets.editAria' : 'budgets.setAria', { name: fila.categoria.name })
           "
-          (click)="b.editar(fila)"
-        >
-          <fin-icon [name]="b.tieneLimite(fila) ? 'edit' : 'plus'" />
-        </button>
-        @if (b.tieneLimite(fila)) {
-        <button
-          hlmBtn
-          variant="ghost"
-          size="icon-sm"
-          type="button"
-          class="size-11"
-          [attr.aria-label]="b.i18n.t('budgets.deleteAria', { name: fila.categoria.name })"
-          [disabled]="b.presupuestos.guardando() === fila.categoria.id"
-          (click)="b.porQuitar.set(fila)"
-        >
-          <fin-icon name="trash" />
-        </button>
-        } } }
+            (click)="b.editar(fila)"
+          >
+            <fin-icon [name]="b.tieneLimite(fila) ? 'edit' : 'plus'" />
+          </button>
+          @if (b.tieneLimite(fila)) {
+          <button
+            hlmBtn
+            variant="ghost"
+            size="icon-sm"
+            type="button"
+            class="size-11"
+            [attr.aria-label]="b.i18n.t('budgets.deleteAria', { name: fila.categoria.name })"
+            [disabled]="b.presupuestos.guardando() === fila.categoria.id"
+            (click)="b.porQuitar.set(fila)"
+          >
+            <fin-icon name="trash" />
+          </button>
+          }
+        </div>
+        }
       </div>
       @if (b.editando() === fila.categoria.id) {
-      <form class="flex flex-wrap items-start gap-2" [formRoot]="b.formulario">
+      <form
+        class="flex flex-wrap items-start gap-2"
+        [class]="orientacionTableta() === 'horizontal' ? 'grid! gap-1!' : ''"
+        [formRoot]="b.formulario"
+      >
         <fin-field
           class="min-w-40 flex-1"
+          [class]="orientacionTableta() === 'horizontal' ? 'min-w-0!' : ''"
           [label]="b.i18n.t('budgets.field.limit', { currency: b.store.baseCurrency() })"
           [error]="b.errorDeCampo()"
         >
           <input hlmInput data-slot="limite" finMonto step="any" [formField]="b.formulario.limite" />
         </fin-field>
-        <div class="flex gap-2 pt-6">
+        <div class="flex gap-2 pt-6" [class]="orientacionTableta() === 'horizontal' ? 'flex-wrap gap-1! pt-0!' : ''">
           <button hlmBtn type="submit" [disabled]="b.presupuestos.guardando() === fila.categoria.id">
             {{ b.i18n.t('budgets.save') }}
           </button>
@@ -297,9 +349,12 @@
       } @else if (fila.estado; as estado) {
       <div class="grid gap-1.5">
         <div class="flex flex-wrap items-baseline justify-between gap-x-3 text-xs">
-          <span class="tabular-nums"
+          <span class="tabular-nums" [class]="orientacionTableta() === 'horizontal' ? 'grid' : ''"
             ><b class="text-sm text-foreground">{{ b.dinero(fila.gastado) }}</b>
-            <span class="text-muted-foreground"> / {{ b.dinero(fila.limite ?? 0) }}</span></span
+            <span class="text-muted-foreground"
+              ><span [class]="orientacionTableta() === 'horizontal' ? 'sr-only' : ''"> / </span>{{ b.dinero(fila.limite
+              ?? 0) }}</span
+            ></span
           >
           <span
             class="font-medium"
@@ -326,8 +381,7 @@
       </p>
       }
     </li>
-    }
-  </ul>
+  </ng-template>
   <fin-empty
     finVacio
     icon="tag"

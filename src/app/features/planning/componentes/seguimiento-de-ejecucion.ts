@@ -8,6 +8,8 @@ import { FinEjecucionDelPlanComponent, type FilaEjecucion } from './panel-de-eje
 import { uuidDeAccion, type ApiAccionDelPlan, type ObjetivoDeEjecucion } from './ejecucion-del-plan.api';
 import type { AccionPrevistaDelPlan } from '../dominio/ejecucion-del-plan';
 
+const MAXIMO_DE_RECIENTES = 60;
+
 @Component({
   selector: 'fin-seguimiento-de-ejecucion',
   imports: [FinEjecucionDelPlanComponent, FormsModule, HlmButton, HlmInput],
@@ -98,6 +100,12 @@ import type { AccionPrevistaDelPlan } from '../dominio/ejecucion-del-plan';
             >ID del movimiento registrado
             <input hlmInput type="text" [ngModel]="idMovimiento()" (ngModelChange)="cambiarMovimiento($event)" />
           </label>
+          @if (avisoDeRecientes(); as aviso) {
+            <p class="text-xs text-muted-foreground" role="status">{{ aviso }}</p>
+          }
+          @if (recientes.estado() === 'error') {
+            <button hlmBtn type="button" variant="outline" (click)="recientes.reintentar()">Reintentar</button>
+          }
           @if (movimientosRecientes().length) {
             <label class="grid gap-1 text-sm"
               >O elige de los movimientos recientes
@@ -179,7 +187,21 @@ export class SeguimientoDeEjecucionComponent {
   protected readonly idValido = computed(
     () => this.idMovimiento() && uuidDeAccion(this.idMovimiento()) === this.idMovimiento(),
   );
-  protected readonly movimientosRecientes = computed(() => this.api.movimientosRecientes());
+  protected readonly recientes = this.api.crearLecturaDeRecientes(
+    computed(() => !!this.detalle() && this.modo() !== 'reserva'),
+  );
+  protected readonly movimientosRecientes = computed(() =>
+    [...this.recientes.movimientos()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, MAXIMO_DE_RECIENTES),
+  );
+  protected readonly avisoDeRecientes = computed(() => {
+    const estado = this.recientes.estado();
+    if (estado === 'cargando') return 'Cargando movimientos recientes…';
+    if (estado === 'error' || estado === 'no-disponible')
+      return 'No se pudieron cargar los recientes; pega el ID del movimiento.';
+    return estado === 'incompleta' || this.recientes.movimientos().length > MAXIMO_DE_RECIENTES
+      ? 'Solo se muestran los más recientes; si no está, pega su ID.'
+      : '';
+  });
   protected readonly filas = computed<readonly FilaEjecucion[]>(() =>
     this.acciones().map((a) => ({
       clave: a.id,

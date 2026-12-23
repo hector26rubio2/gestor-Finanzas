@@ -99,26 +99,41 @@ describe('Reportes por dispositivo', () => {
     expect(fachada.reportPeriod()).toBe('3');
   });
 
-  it('tableta horizontal: panel lateral de filtros y lienzo de gráficas en rejilla de dos columnas', async () => {
-    const { raiz, hay } = await montar('amplio', 'tableta', true);
-
-    expect(hay('reportes-tableta')).toBe(true);
-    expect(raiz.querySelector('fin-carrusel-paginas')).toBeNull();
-    expect(hay('filtros-laterales')).toBe(true);
-    expect(hay('abrir-filtros')).toBe(false);
-    expect(hay('flujo-neto')).toBe(true);
-    expect(raiz.querySelector('[data-slot="rejilla-de-reportes"]')?.className).toContain('grid-cols-2');
-    expect(hay('detalle')).toBe(true);
-  });
-
-  it('tableta vertical: filtros en popover y gráficas apiladas a ancho completo', async () => {
-    const { raiz, hay } = await montar('medio', 'tableta');
-
-    expect(hay('abrir-filtros')).toBe(true);
-    expect(hay('filtros-laterales')).toBe(false);
-    expect(raiz.querySelector('[data-slot="rejilla-de-reportes"]')?.className).toContain('grid-cols-1');
-    expect(hay('detalle')).toBe(true);
-  });
+  it.each([
+    ['amplio', true],
+    ['medio', false],
+  ] as const)(
+    'tableta %s comparte navegación y paneles de Escritorio y adapta solo la rejilla',
+    async (tamano, horizontal) => {
+      const { raiz, hay, cambios, fixture } = await montar(tamano, 'tableta', horizontal, true, true);
+      expect(hay('reportes-tableta')).toBe(true);
+      expect(hay('reportes-vista-compacta')).toBe(true);
+      expect(hay('barra-de-filtros')).toBe(true);
+      expect(hay('reportes-control-panel')).toBe(true);
+      expect(hay('filtros-laterales')).toBe(false);
+      expect(raiz.querySelector('[data-slot="rejilla-de-reportes"]')?.className).toContain(
+        horizontal ? 'grid-cols-[minmax(0,5fr)_minmax(0,6fr)]' : 'grid-cols-1',
+      );
+      for (const [panel, slot] of [
+        ['finanzas', 'reportes-panel-finanzas'],
+        ['analisis', 'reportes-analisis'],
+        ['prevision', 'reportes-prevision'],
+        ['posicion', 'reportes-secundarios'],
+      ]) {
+        raiz.querySelector<HTMLButtonElement>('[data-report-panel=' + panel + ']')?.click();
+        cambios();
+        expect(hay(slot)).toBe(true);
+      }
+      const f = fixture.debugElement.injector.get(ReportsFachada);
+      f.elegirSeccion('explorer');
+      cambios();
+      expect(hay('explorador-ultrawide')).toBe(true);
+      expect(hay('explorador-filtros-plegables')).toBe(true);
+      f.elegirSeccion('builder');
+      cambios();
+      expect(hay('seccion-crear-informe')).toBe(true);
+    },
+  );
 
   it('escritorio comparte los paneles de Ultrawide, con trazabilidad y comparación', async () => {
     const { raiz, hay } = await montar('expandido', 'escritorio');

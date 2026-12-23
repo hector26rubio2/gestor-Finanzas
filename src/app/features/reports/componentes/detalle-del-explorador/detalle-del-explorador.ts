@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { UiSelectComponent, type UiOption } from '@ui/select';
+import { Pantalla } from '@ui/pantalla';
 import { ExploradorFachada } from '../../explorador.fachada';
 
 const TAMANO = 12;
@@ -13,6 +14,54 @@ const TAMANO = 12;
 @Component({
   selector: 'fin-detalle-del-explorador',
   imports: [FormsModule, HlmButton, UiSelectComponent],
+  styles: `
+    .detalle-tableta-horizontal {
+      container: detalle-reportes / inline-size;
+    }
+
+    @container detalle-reportes (width < 27rem) {
+      table,
+      thead,
+      tbody {
+        display: block;
+      }
+      colgroup {
+        display: none;
+      }
+      tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: baseline;
+      }
+      thead th:nth-child(2) {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        padding: 0;
+      }
+      td:nth-child(1),
+      td:nth-child(3) {
+        grid-row: 1;
+        padding-block-end: 0.125rem;
+        white-space: nowrap;
+      }
+      td:nth-child(3) {
+        grid-column: 2;
+      }
+      td:nth-child(2) {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        padding-block-start: 0;
+        overflow-wrap: anywhere;
+      }
+      td:nth-child(2) button {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+    }
+  `,
   template: `
     <aside
       class="flex h-full min-h-0 min-w-0 flex-col gap-3 overflow-hidden rounded-card border border-border bg-card p-4"
@@ -88,6 +137,7 @@ const TAMANO = 12;
         <div
           class="min-h-0 overflow-auto overscroll-contain rounded-md border border-border"
           data-slot="explorador-detalle-scroll"
+          [class.detalle-tableta-horizontal]="tabletaHorizontal()"
           tabindex="0"
           role="region"
           [attr.aria-label]="t('title')"
@@ -168,6 +218,10 @@ const TAMANO = 12;
 })
 export class DetalleDelExploradorComponent {
   protected readonly e = inject(ExploradorFachada);
+  private readonly pantalla = inject(Pantalla);
+  protected readonly tabletaHorizontal = computed(
+    () => this.pantalla.dispositivo() === 'tableta' && this.pantalla.orientacion() === 'horizontal',
+  );
   private readonly store = inject(AppStore);
   private readonly api = inject(FinanceApiClient);
   private readonly permisos = inject(CAPABILITIES);

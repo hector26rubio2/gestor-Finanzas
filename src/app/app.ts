@@ -1,6 +1,16 @@
 import { CargaDePagina } from '@core/routing/carga-de-pagina';
-import { NgTemplateOutlet } from '@angular/common';
-import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import {
+  Component,
+  DestroyRef,
+  NgZone,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { P } from '@core/modelo/permissions';
@@ -16,6 +26,7 @@ import { TutorialService } from '@shared/tutorial';
 import { HlmToaster } from '@spartan-ng/helm/sonner';
 import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
 import { SkeletonComponent } from '@ui/skeleton';
+import { instalarPunteroDeCampo } from '@ui/field/puntero-de-campo';
 import { AvisoPwaComponent } from '@shared/pwa/aviso-pwa';
 import { ShellComponent } from '@app/shell/shell';
 import { seccionesPermitidas } from '@app/shell/secciones-permitidas';
@@ -52,6 +63,9 @@ export class AppComponent {
   private readonly cargarIdioma = effect(() => void this.i18n.load(this.store.preferences().locale));
 
   constructor() {
+    const documento = inject(DOCUMENT);
+    const zona = inject(NgZone);
+    afterNextRender(() => zona.runOutsideAngular(() => this.destroyRef.onDestroy(instalarPunteroDeCampo(documento))));
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((evento) => {
       if (evento instanceof NavigationEnd) {
         const ruta = evento.urlAfterRedirects.split(/[?#]/)[0].replace(/\/$/, '');

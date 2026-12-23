@@ -54,6 +54,7 @@ export interface Account {
   exchangeRate?: number;
   annualRate?: number;
   issuerId?: string;
+  chargesInterestOnSingleInstallment?: boolean;
   paymentPriority?: readonly number[];
   foreignPaymentPriority?: readonly number[];
   monthlyFee?: number;

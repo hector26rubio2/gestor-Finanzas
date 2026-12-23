@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -43,10 +44,11 @@ export interface VistaEditable {
   template: `
     <fin-overlay
       [title]="titulo()"
-      mode="modal"
+      [mode]="tableta() ? 'formulario' : 'modal'"
       [wide]="true"
-      [variante]="editorAmplio() ? 'dialogo-ancho' : 'predeterminada'"
-      (closed)="cerrar.emit()"
+      [variante]="tableta() ? 'panel-ancho' : editorAmplio() ? 'dialogo-ancho' : 'predeterminada'"
+      [ladoHoja]="ladoEnTableta()"
+      (closed)="cancelar()"
     >
       <form class="grid gap-4" (submit)="enviar($event)">
         <div class="grid grid-cols-2 gap-3 max-[640px]:grid-cols-1">
@@ -70,8 +72,11 @@ export interface VistaEditable {
             />
           </fin-field>
         </div>
-        <div class="grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)] gap-5 max-[900px]:grid-cols-1">
-          <div class="max-h-[60vh] min-w-0 overflow-y-auto pe-1">
+        <div
+          class="grid gap-5"
+          [class]="tableta() ? 'grid-cols-1' : 'grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)] max-[900px]:grid-cols-1'"
+        >
+          <div class="min-w-0 pe-1" [class]="tableta() ? '' : 'max-h-[60vh] overflow-y-auto'">
             <fin-galeria-visual [valor]="config().tipo" [dosColumnas]="editorAmplio()" (valorChange)="elegir($event)" />
           </div>
           <div class="flex min-w-0 flex-col gap-3">
@@ -82,7 +87,7 @@ export interface VistaEditable {
           </div>
         </div>
         <div class="flex justify-end gap-2">
-          <button hlmBtn variant="outline" type="button" (click)="cerrar.emit()">
+          <button hlmBtn variant="outline" type="button" (click)="cancelar()">
             <fin-icon name="close" /> {{ i18n.t('dashboard.widgetForm.cancel') }}
           </button>
           <button hlmBtn type="submit" [disabled]="!nombre().trim() || !tipoPermitido()">
@@ -98,6 +103,12 @@ export class EditorDeVistaComponent implements OnInit {
   private readonly store = inject(AppStore);
   private readonly tema = inject(ChartThemeService);
   private readonly pantalla = inject(Pantalla);
+  private readonly documento = inject(DOCUMENT);
+  private disparador: HTMLElement | null = null;
+  protected readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
+  protected readonly ladoEnTableta = computed(() =>
+    this.tableta() ? (this.pantalla.orientacion() === 'vertical' ? 'bottom' : 'right') : undefined,
+  );
   private readonly opciones = inject(OpcionesDeGraficas);
   readonly editorAmplio = computed(() => {
     const dispositivo = this.pantalla.dispositivo();
@@ -142,7 +153,19 @@ export class EditorDeVistaComponent implements OnInit {
         }),
   );
 
+  protected cancelar(): void {
+    this.cerrar.emit();
+    const disparador = this.disparador;
+    if (this.tableta() && disparador) {
+      requestAnimationFrame(() => {
+        if (disparador.isConnected) disparador.focus({ preventScroll: true });
+      });
+    }
+  }
+
   ngOnInit(): void {
+    const activo = this.documento.activeElement;
+    if (activo instanceof HTMLElement) this.disparador = activo;
     const actual = this.vista();
     if (!actual) return;
     this.nombre.set(actual.title);

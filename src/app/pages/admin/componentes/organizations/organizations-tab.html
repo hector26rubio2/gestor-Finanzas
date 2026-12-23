@@ -33,10 +33,16 @@
       class="ml-auto flex flex-wrap items-center gap-2 max-[599.98px]:hidden"
     >
       @if (f.canConsolidate()) {
-      <button hlmBtn variant="outline" (click)="f.confirmingConsolidation.set(true)">
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        [class.min-h-11]="tableta()"
+        (click)="f.confirmingConsolidation.set(true)"
+      >
         <fin-icon name="layers" /> {{ f.i18n.t('admin.organizations.consolidate.action') }}
       </button>
-      }
+      } @if (!tableta() || vista() === 'tabla') {
       <label class="flex min-h-9 items-center gap-2 text-sm text-muted-foreground">
         <hlm-switch
           [checked]="f.showArchived()"
@@ -45,8 +51,8 @@
         />
         {{ f.i18n.t('admin.organizations.showArchived') }}
       </label>
-      @if (f.puedeCrear()) {
-      <button hlmBtn (click)="f.creating.set(true)">
+      } @if (f.puedeCrear()) {
+      <button hlmBtn type="button" [class.min-h-11]="tableta()" (click)="f.creating.set(true)">
         <fin-icon name="plus" /> {{ f.i18n.t('admin.organizations.actions.create') }}
       </button>
       }
@@ -90,8 +96,23 @@
       [etiqueta]="f.i18n.t('admin.organizations.title')"
       (elegida)="f.managingId.set($event)"
     />
+    @if (tableta()) {
+    <div class="flex min-w-0 flex-col gap-3">
+      <fin-segmented
+        [options]="vistas()"
+        [value]="vista()"
+        [ariaLabel]="f.i18n.t('admin.organizations.view.label')"
+        (valueChange)="vista.set($event)"
+      />
+      @if (vista() === 'lista') {
+      <app-admin-organizations-directorio-tableta />
+      } @else {
+      <app-admin-organizations-tabla />
+      }
+    </div>
+    } @else {
     <app-admin-organizations-tabla [ultrawide]="ultrawide()" />
-    @if (f.puedeCrear()) {
+    } @if (f.puedeCrear()) {
     <app-admin-pie-movil>
       <button hlmBtn data-slot="crear-organizacion" (click)="f.creating.set(true)">
         <fin-icon name="plus" /> {{ f.i18n.t('admin.organizations.actions.create') }}
@@ -103,6 +124,7 @@
   <app-organization-sheet
     [organization]="f.managing()"
     [inline]="ultrawide()"
+    [tableta]="tableta()"
     (closed)="f.managingId.set(null)"
     (deleteRequested)="f.managingId.set(null); f.deleting.set($event)"
   />

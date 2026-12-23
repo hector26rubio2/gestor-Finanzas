@@ -13,4 +13,5 @@ import { OrganizationSheetFachada } from '@pages/admin/componentes/organizations
 export class OrganizationFilaMiembroComponent {
   readonly f = inject(OrganizationSheetFachada);
   readonly member = input.required<ApiOrganizationMember>();
+  readonly tableta = input(false);
 }

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { ChartCardComponent } from '@ui/chart';
 import { PortfolioFachada } from '../../portfolio.fachada';
 
@@ -9,7 +9,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
   template: `
     <fin-chart-card
       [title]="fachada.i18n.t('portfolio.chart.costValue')"
-      height="fill"
+      [height]="alto()"
       [option]="fachada.costValueOption()"
       [hasData]="fachada.hasInvestments()"
       [empty]="fachada.i18n.t('portfolio.chart.empty')"
@@ -17,5 +17,6 @@ import { PortfolioFachada } from '../../portfolio.fachada';
   `,
 })
 export class CarteraCostoValorComponent {
+  readonly alto = input<number | 'fill'>('fill');
   protected readonly fachada = inject(PortfolioFachada);
 }

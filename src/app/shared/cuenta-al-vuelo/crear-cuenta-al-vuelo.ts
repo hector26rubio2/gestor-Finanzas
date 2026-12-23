@@ -1,5 +1,6 @@
 import { Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { I18nService } from '@core/i18n';
 import type { Account } from '@core/state';
 import { IconComponent } from '@ui/icon/icon';
@@ -8,32 +9,86 @@ import type { PropuestaDeCuenta } from './propuesta-de-cuenta';
 
 @Component({
   selector: 'fin-crear-cuenta-al-vuelo',
-  imports: [HlmButton, IconComponent, AccountFormComponent],
+  imports: [HlmButton, HlmPopoverImports, IconComponent, AccountFormComponent],
   host: { style: 'display: contents' },
   template: `
     @if (propuesta(); as sugerencia) {
-      <button
-        hlmBtn
-        type="button"
-        variant="outline"
-        size="icon"
-        [attr.data-tour]="dataTour()"
-        [attr.aria-label]="etiqueta()"
-        [attr.aria-haspopup]="'dialog'"
-        [attr.aria-expanded]="abierto()"
-        (click)="abierto.set(true)"
-      >
-        <fin-icon name="plus" />
-      </button>
-      @if (abierto()) {
-        <fin-account-form
-          modo="al-vuelo"
-          [tipoSugerido]="sugerencia.tipoSugerido"
-          [monedaSugerida]="sugerencia.monedaSugerida"
-          [tiposAdmitidos]="sugerencia.tipos"
-          (creada)="alCrear($event)"
-          (cancelada)="cerrar()"
-        />
+      @if (flotante()) {
+        <hlm-popover
+          align="end"
+          [state]="abierto() ? 'open' : 'closed'"
+          (stateChanged)="abierto.set($event === 'open')"
+        >
+          <button
+            hlmPopoverTrigger
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="icon"
+            class="tactil:size-11"
+            [attr.data-tour]="dataTour()"
+            [attr.aria-label]="etiqueta()"
+            aria-haspopup="dialog"
+          >
+            <fin-icon name="plus" />
+          </button>
+          <div
+            *hlmPopoverPortal
+            hlmPopoverContent
+            class="flex max-h-[min(75dvh,36rem)] w-[min(33rem,calc(100vw-1.5rem))] flex-col overflow-hidden p-0"
+            data-slot="cuenta-al-vuelo-flotante"
+            [attr.aria-labelledby]="tituloFlotanteId()"
+          >
+            <div class="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-1">
+              <h2 class="text-sm font-semibold" [id]="tituloFlotanteId()">{{ etiqueta() }}</h2>
+              <button
+                hlmBtn
+                variant="ghost"
+                type="button"
+                class="size-11 shrink-0 p-0"
+                data-slot="cerrar-cuenta-al-vuelo-flotante"
+                [attr.aria-label]="i18n.t('form.actions.cancel')"
+                (click)="cerrar()"
+              >
+                <fin-icon name="close" aria-hidden="true" />
+              </button>
+            </div>
+            <fin-account-form
+              class="block min-h-0 overflow-y-auto overscroll-contain px-4 py-3"
+              modo="al-vuelo"
+              [incrustada]="true"
+              [tipoSugerido]="sugerencia.tipoSugerido"
+              [monedaSugerida]="sugerencia.monedaSugerida"
+              [tiposAdmitidos]="sugerencia.tipos"
+              (creada)="alCrear($event)"
+              (cancelada)="cerrar()"
+            />
+          </div>
+        </hlm-popover>
+      } @else {
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          size="icon"
+          [attr.data-tour]="dataTour()"
+          [attr.aria-label]="etiqueta()"
+          [attr.aria-haspopup]="'dialog'"
+          [attr.aria-expanded]="abierto()"
+          (click)="abierto.set(true)"
+        >
+          <fin-icon name="plus" />
+        </button>
+        @if (abierto()) {
+          <fin-account-form
+            modo="al-vuelo"
+            [tipoSugerido]="sugerencia.tipoSugerido"
+            [monedaSugerida]="sugerencia.monedaSugerida"
+            [tiposAdmitidos]="sugerencia.tipos"
+            (creada)="alCrear($event)"
+            (cancelada)="cerrar()"
+          />
+        }
       }
     }
   `,
@@ -43,6 +98,8 @@ export class CrearCuentaAlVueloComponent {
   private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly propuesta = input<PropuestaDeCuenta | null>(null);
   readonly dataTour = input<string | null>(null);
+  readonly flotante = input(false);
+  readonly tituloFlotanteId = computed(() => (this.dataTour() ?? 'cuenta-al-vuelo') + '-titulo');
   readonly creada = output<Account>();
   readonly abierto = signal(false);
 
@@ -56,17 +113,20 @@ export class CrearCuentaAlVueloComponent {
 
   alCrear(cuenta: Account): void {
     this.creada.emit(cuenta);
-    this.cerrar();
+    this.cerrar(true);
   }
 
-  cerrar(): void {
+  cerrar(cuentaCreada = false): void {
     if (!this.abierto()) return;
     this.abierto.set(false);
-    setTimeout(() => this.enfocarSelector());
+    setTimeout(() => this.enfocarSelector(!cuentaCreada && this.flotante()));
   }
 
-  private enfocarSelector(): void {
+  private enfocarSelector(alBotonMas: boolean): void {
     const campo = this.anfitrion.nativeElement.parentElement;
-    campo?.querySelector<HTMLElement>('[data-slot="select-trigger"]')?.focus();
+    const control = alBotonMas
+      ? this.anfitrion.nativeElement.querySelector('button')
+      : campo?.querySelector('[data-slot="select-trigger"]');
+    (control as HTMLElement | null)?.focus({ preventScroll: true });
   }
 }

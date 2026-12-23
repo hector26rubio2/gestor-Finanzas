@@ -1,28 +1,28 @@
-@if (e.tableta()) {
+@if (e.tableta() && !estructuraDeEscritorio()) {
 <fin-historial-de-cartera />
 <app-explorador-tableta />
 } @else {
 <div
-  [class.contents]="!e.ultra()"
-  [class]="e.ultra() ? 'relative z-10 flex shrink-0 items-start gap-3' : ''"
-  [class.flex-wrap]="e.escritorio()"
+  [class.contents]="!usarPaneles()"
+  [class]="usarPaneles() ? 'relative z-10 flex shrink-0 items-start gap-3' : ''"
+  [class.flex-wrap]="compacto()"
   data-slot="explorador-toolbar"
 >
   <fin-vistas-guardadas
     data-tour="explorador-guardado"
     tipo="reporte"
-    [class.min-w-0]="e.ultra()"
-    [formulariosFlotantes]="e.ultra()"
-    [movil]="e.enCompacto()"
+    [class.min-w-0]="usarPaneles()"
+    [formulariosFlotantes]="usarPaneles()"
+    [movil]="e.enCompacto() && !estructuraDeEscritorio()"
     [estado]="e.estado()"
     [etiqueta]="e.i18n.t('reports.saved.label')"
     [vacia]="e.i18n.t('reports.saved.none')"
     [plantillas]="e.plantillas()"
     (cargar)="e.cargarReporte($event.json)"
   />
-  @if (e.enCompacto()) {
+  @if (e.enCompacto() && !estructuraDeEscritorio()) {
   <app-filtros-del-explorador-movil />
-  } @else if (e.ultra()) {
+  } @else if (usarPaneles()) {
 
   <details
     class="ms-auto min-w-0 shrink-0 rounded-card border border-border bg-card"
@@ -53,7 +53,7 @@
     hlmInput
     type="search"
     class="h-9"
-    [class]="e.escritorio() ? 'min-w-40 max-w-72 flex-1' : 'w-72 shrink-0'"
+    [class]="compacto() ? 'min-w-40 max-w-72 flex-1' : 'w-72 shrink-0'"
     data-slot="explorador-busqueda"
     [attr.aria-label]="e.i18n.t('shell.search')"
     [placeholder]="e.i18n.t('shell.searchPlaceholder')"
@@ -68,14 +68,15 @@
   <app-filtros-del-explorador />
   }
 </div>
-@if (e.ultra()) {
+@if (usarPaneles()) {
 <div
-  class="grid min-h-0 min-w-0 flex-1 overflow-hidden"
-  [class]="e.escritorio() ? 'grid-cols-[minmax(0,1fr)_minmax(17rem,31%)] gap-3' : 'grid-cols-[minmax(0,1fr)_minmax(20rem,30%)] gap-4'"
+  class="grid min-h-0 min-w-0 flex-1"
+  [class]="apilado() ? 'grid-cols-1 auto-rows-max content-start gap-3 overflow-y-auto overscroll-contain' : compacto() ? 'grid-cols-[minmax(0,1fr)_minmax(17rem,31%)] gap-3 overflow-hidden' : 'grid-cols-[minmax(0,1fr)_minmax(20rem,30%)] gap-4 overflow-hidden'"
   data-slot="explorador-ultrawide"
 >
   <div
-    class="min-h-0 min-w-0 overflow-auto overscroll-contain pe-2"
+    class="min-h-0 min-w-0 pe-2"
+    [class]="apilado() ? 'overflow-visible' : 'overflow-auto overscroll-contain'"
     data-slot="explorador-tarjetas-scroll"
     role="region"
     tabindex="0"
@@ -93,7 +94,7 @@
     }
   </div>
   @if (!e.errorDeCarga() && !e.cargando()) {
-  <fin-detalle-del-explorador />
+  <fin-detalle-del-explorador [class]="apilado() ? 'max-h-none! overflow-visible!' : ''" />
   }
 </div>
 } @else if (e.errorDeCarga()) {

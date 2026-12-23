@@ -35,7 +35,11 @@ import { PeopleFachada } from './people.fachada';
       }
     }
   `,
-  host: { class: `${TAB_PAGE_HOST_CLASS} overflow-y-auto` },
+  host: {
+    class: TAB_PAGE_HOST_CLASS,
+    '[class.overflow-y-hidden]': "pantalla.dispositivo() === 'tableta'",
+    '[class.overflow-y-auto]': "pantalla.dispositivo() !== 'tableta'",
+  },
 })
 export class PeopleTabComponent {
   protected readonly pantalla = inject(Pantalla);

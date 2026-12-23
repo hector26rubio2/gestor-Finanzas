@@ -1,3 +1,44 @@
+:host([data-ajuste-tableta]),
+:host([data-ajuste-tableta]) [data-slot='presupuestos'],
+:host([data-ajuste-tableta]) fin-zona-de-carga {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+}
+
+:host([data-ajuste-tableta]) [data-slot='presupuestos'] {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:host([data-ajuste-tableta]) [data-slot='contexto-presupuestos'],
+:host([data-ajuste-tableta]) [data-slot='resumen'],
+:host([data-ajuste-tableta]) [data-slot='error-de-guardado'] {
+  flex-shrink: 0;
+}
+
+:host([data-ajuste-tableta]) .fila-ampliable {
+  gap: 0.375rem 0.625rem;
+}
+
+@container (min-width: 30rem) {
+  :host([data-ajuste-tableta]) .fila-ampliable {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  :host([data-ajuste-tableta]) .fila-ampliable > form {
+    grid-column: span 2;
+  }
+
+  :host([data-ajuste-tableta]) .fila-ampliable > [data-slot='acciones-presupuesto'] {
+    justify-content: flex-end;
+  }
+}
+
 :host {
   display: block;
   min-width: 0;

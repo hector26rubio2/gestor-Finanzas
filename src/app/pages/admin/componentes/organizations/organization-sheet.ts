@@ -1,8 +1,10 @@
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, computed, effect, inject, input, linkedSignal, output } from '@angular/core';
+import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { IconComponent } from '@ui/icon';
+import { Pantalla } from '@ui/pantalla';
 import { ApiAdminOrganization } from '@core/api';
 import { SheetPanelComponent } from '@ui/sheet-panel';
 import { OrganizationBanderasComponent } from '@pages/admin/componentes/organization-banderas/organization-banderas';
@@ -20,6 +22,7 @@ import { OrganizationSheetFachada } from './organization-sheet.fachada';
     SheetPanelComponent,
     HlmButton,
     HlmTabsImports,
+    HlmSheetImports,
     IconComponent,
     OrganizationBanderasComponent,
     OrganizationEstadoComponent,
@@ -36,6 +39,17 @@ export class OrganizationSheetComponent {
   readonly f = inject(OrganizationSheetFachada);
   readonly organization = input.required<ApiAdminOrganization | null>();
   readonly inline = input(false);
+  readonly tableta = input(false);
+  private readonly pantalla = inject(Pantalla);
+  protected readonly horizontalTableta = computed(() => this.pantalla.orientacion() === 'horizontal');
+  protected readonly seccionTableta = linkedSignal<string | undefined, string>({
+    source: computed(() => this.organization()?.id),
+    computation: () => 'miembros',
+  });
+  protected readonly detalleTableta = linkedSignal<string | undefined, string>({
+    source: computed(() => this.organization()?.id),
+    computation: () => 'general',
+  });
   protected readonly pestana = linkedSignal<string | undefined, string>({
     source: computed(() => this.organization()?.id),
     computation: () => 'roles',

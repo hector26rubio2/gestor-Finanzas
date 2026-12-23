@@ -4,11 +4,27 @@
     <div class="min-w-0">
       <h2 class="text-base font-bold">{{ f.i18n.t('summary.agenda.title') }}</h2>
     </div>
-    <a hlmBtn variant="ghost" size="sm" class="min-h-11 rounded-lg text-primary" routerLink="/calendar"
-      >{{ f.i18n.t('summary.agenda.manage') }}<fin-icon name="next"
-    /></a>
+    <div class="flex items-center gap-1">
+      @if (plegable()) {
+      <button
+        hlmBtn
+        variant="ghost"
+        type="button"
+        data-slot="plegar-proximos-tableta"
+        class="min-h-9 gap-1 rounded-lg text-sm"
+        [attr.aria-expanded]="mostrarContenido()"
+        (click)="desplegada.set(!desplegada())"
+      >
+        <fin-icon name="next" [class.rotate-90]="mostrarContenido()" />
+        {{ f.i18n.t(mostrarContenido() ? 'table.detailToggle.hide' : 'table.detailToggle.show') }}
+      </button>
+      }
+      <a hlmBtn variant="ghost" size="sm" class="min-h-11 rounded-lg text-primary" routerLink="/calendar"
+        >{{ f.i18n.t('summary.agenda.manage') }}<fin-icon name="next"
+      /></a>
+    </div>
   </header>
-  @if (agenda.cargando()) {
+  @if (mostrarContenido()) { @if (agenda.cargando()) {
   <fin-skeleton tipo="lista" />
   } @else if (agenda.fallo()) {
   <div class="grid justify-items-start gap-2" role="alert">
@@ -46,7 +62,7 @@
   </button>
   } } @else {
   <p class="text-base text-muted-foreground">{{ f.i18n.t('summary.agenda.empty', { days: agenda.dias }) }}</p>
-  }
+  } }
 </section>
 } @else {
 <section hlmCard class="min-w-0 content-start gap-3 p-4" data-slot="agenda">

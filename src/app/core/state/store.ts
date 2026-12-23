@@ -98,6 +98,7 @@ export interface CondicionesDeTarjeta {
   monthlyFee?: number;
   dualCurrency?: boolean;
   applyPaymentPriority?: boolean;
+  chargesInterestOnSingleInstallment?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

@@ -4,13 +4,37 @@ import { FormsModule } from '@angular/forms';
 import { UiSelectComponent } from '@ui/select';
 import { IconComponent } from '@ui/icon';
 import { AdminFachada } from '@pages/admin/admin.fachada';
+import { AppStore } from '@core/state';
 
 @Component({
   selector: 'app-selector-de-organizacion',
   imports: [FormsModule, IconComponent, UiSelectComponent],
   host: { class: 'block min-w-0', 'data-slot': 'selector-organizacion' },
   template: `
-    @if (!fachada.esSuperadmin()) {
+    @if (tableta()) {
+      <div class="grid min-w-0 gap-0.5" data-slot="organizacion-en-tableta">
+        <div class="flex min-w-0 items-center justify-end gap-1.5 text-xs font-medium text-muted-foreground">
+          <fin-icon name="organization" class="shrink-0" aria-hidden="true" />
+          <span>{{ i18n.t('admin.managedOrganization') }}</span>
+        </div>
+        @if (fachada.esSuperadmin()) {
+          <fin-select
+            class="min-w-0 [&_[data-slot=select-trigger]]:h-auto! [&_[data-slot=select-trigger]]:min-h-11 [&_[data-slot=select-value]]:line-clamp-none! [&_[data-slot=select-value]]:block! [&_[data-slot=select-value]]:min-w-0 [&_[data-slot=select-value]]:text-start [&_[data-slot=select-value]]:whitespace-normal! [&_[data-slot=select-value]]:[overflow-wrap:anywhere]"
+            [ariaLabel]="i18n.t('admin.managedOrganization')"
+            [options]="fachada.organizationOptions()"
+            [ngModel]="fachada.organizacionActual()?.id ?? ''"
+            (ngModelChange)="fachada.elegirOrganizacion($event)"
+          />
+        } @else {
+          <strong
+            class="block min-w-0 text-sm leading-snug whitespace-normal [overflow-wrap:anywhere]"
+            data-slot="nombre-organizacion-tableta"
+          >
+            {{ nombreOrganizacionDeTableta() }}
+          </strong>
+        }
+      </div>
+    } @else if (!fachada.esSuperadmin()) {
       <div class="flex min-w-0 items-center gap-2" data-slot="organizacion-administrada-fija">
         <fin-icon name="organization" class="shrink-0 text-muted-foreground" aria-hidden="true" />
         <span class="shrink-0 text-xs font-medium text-muted-foreground">{{
@@ -81,6 +105,11 @@ import { AdminFachada } from '@pages/admin/admin.fachada';
 export class SelectorDeOrganizacionComponent {
   readonly compacto = input(false);
   readonly barra = input(false);
+  readonly tableta = input(false);
+  private readonly app = inject(AppStore);
+  protected readonly nombreOrganizacionDeTableta = computed(
+    () => this.fachada.organizacionActual()?.name ?? this.app.organization()?.name ?? '',
+  );
   protected readonly cantidadDeMiembros = computed(
     () => this.fachada.organizacionActual()?.memberCount ?? this.fachada.miembrosDeOrganizacion().length,
   );

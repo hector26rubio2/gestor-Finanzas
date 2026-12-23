@@ -69,34 +69,31 @@ describe('Planificación por dispositivo', () => {
     expect(hay('presupuestos')).toBe(false);
   });
 
-  it('tableta horizontal: navegación lateral, tabla de presupuestos y detalle persistente', async () => {
-    const { raiz, hay, cambios } = await montar('amplio', 'tableta', true);
+  it.each([
+    ['medio', false, 'vertical'],
+    ['amplio', true, 'horizontal'],
+  ] as const)('tableta %s conserva los controles del centro completo', async (tamano, apaisado, orientacion) => {
+    const { raiz, hay, cambios } = await montar(tamano, 'tableta', apaisado);
 
-    expect(raiz.querySelector('[data-orientacion]')?.getAttribute('data-orientacion')).toBe('horizontal');
-    expect(hay('navegacion-del-plan')).toBe(true);
-    expect(raiz.querySelectorAll('[data-slot="seccion-plan"]')).toHaveLength(4);
-    expect(hay('tabla-de-presupuestos') || hay('plan-tableta-presupuestos')).toBe(true);
-    expect(hay('panel-de-presupuesto')).toBe(true);
-    expect(hay('abrir-simulador')).toBe(false);
-    expect(raiz.querySelector('fin-segmented')).toBeNull();
-
-    raiz.querySelectorAll<HTMLElement>('[data-slot="seccion-plan"]')[2].click();
+    expect(raiz.querySelector('[data-orientacion]')?.getAttribute('data-orientacion')).toBe(orientacion);
+    expect(hay('barra-planificacion')).toBe(true);
+    expect(hay('centro-de-planificacion')).toBe(true);
+    expect(hay('panel-parametros')).toBe(true);
+    expect(raiz.querySelectorAll('[data-slot=lienzo-proyeccion] [role=tab]')).toHaveLength(7);
+    const alternar = raiz.querySelector<HTMLButtonElement>('[data-slot=plegar-presupuesto]')!;
+    expect(alternar.getAttribute('aria-expanded')).toBe('false');
+    alternar.click();
     cambios();
-    expect(hay('formulario-del-simulador')).toBe(true);
-    expect(hay('resultado-del-simulador')).toBe(true);
-  });
+    expect(alternar.getAttribute('aria-expanded')).toBe('true');
+    expect(hay('panel-presupuestos')).toBe(true);
+    expect(hay('panel-metas')).toBe(true);
 
-  it('tableta vertical: segmentado arriba y sin navegación lateral ni panel persistente', async () => {
-    const { raiz, hay, cambios } = await montar('medio', 'tableta');
-
-    expect(raiz.querySelector('[data-orientacion]')?.getAttribute('data-orientacion')).toBe('vertical');
-    expect(raiz.querySelector('fin-segmented')).not.toBeNull();
-    expect(hay('navegacion-del-plan')).toBe(false);
-    expect(hay('panel-de-presupuesto')).toBe(false);
-
-    raiz.querySelectorAll<HTMLElement>('fin-segmented button')[1].click();
+    raiz.querySelector<HTMLButtonElement>('#brn-tabs-label-caja')!.click();
     cambios();
-    expect(hay('plan-tableta-metas')).toBe(true);
+    expect(hay('liquidez-grafica')).toBe(true);
+    raiz.querySelector<HTMLButtonElement>('#brn-tabs-label-seguimiento')!.click();
+    cambios();
+    expect(raiz.querySelector('fin-seguimiento-de-ejecucion')).not.toBeNull();
   });
 
   it('escritorio reutiliza el centro completo con pestañas y seguimiento', async () => {
