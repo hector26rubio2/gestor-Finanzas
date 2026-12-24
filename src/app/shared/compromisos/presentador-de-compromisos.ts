@@ -22,6 +22,7 @@ const ICONO_DE_TIPO: Readonly<Record<TipoDeCompromiso, string>> = {
   'corte-tarjeta': 'calendar',
   'cuota-obligacion': 'people',
   recurrente: 'repeat',
+  'accion-de-plan': 'planning',
 };
 
 const CLASE_DE_TIPO: Readonly<Record<TipoDeCompromiso, string>> = {
@@ -29,6 +30,7 @@ const CLASE_DE_TIPO: Readonly<Record<TipoDeCompromiso, string>> = {
   'corte-tarjeta': 'bg-muted text-muted-foreground',
   'cuota-obligacion': 'bg-info-soft text-primary',
   recurrente: 'bg-accent text-primary',
+  'accion-de-plan': 'bg-info-soft text-primary',
 };
 
 const TONO_DE_ESTADO: Readonly<Record<Compromiso['estado'], TonoDeEstado>> = {

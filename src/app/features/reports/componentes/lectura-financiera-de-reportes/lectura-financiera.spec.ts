@@ -128,6 +128,15 @@ describe('Lectura financiera de Reportes', () => {
     expect(conciliarGastoPresupuestal(presupuesto(100), '2026-11', gastos)).toBeNull();
   });
 
+  it('concilia una compra compartida por la parte propia', () => {
+    const compra = movimiento('uno', MovementKind.cardPurchase, 1, 2000, {
+      effect: EconomicEffect.expense,
+      links: { card: 'visa', category: 'p1' },
+      othersShare: { amount: '1200', currency: 'COP' },
+    });
+    expect(conciliarGastoPresupuestal(presupuesto(800), '2026-12', [compra])?.map((f) => f.importe)).toEqual([800]);
+  });
+
   it('no presenta una conciliación falsa si faltan filas y distingue un presupuesto sin gastos', () => {
     expect(conciliarGastoPresupuestal(presupuesto(93), '2026-12', [])).toBeNull();
     expect(conciliarGastoPresupuestal(presupuesto(0), '2026-12', [])).toEqual([]);

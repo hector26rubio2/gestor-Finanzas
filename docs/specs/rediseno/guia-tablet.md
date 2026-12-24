@@ -1,6 +1,6 @@
 # Guía visual de tableta
 
-Objetivo: que cada vista en tableta (`Pantalla.dispositivo() === 'tableta'`, de 600 a 1279 px) hable el mismo idioma que el móvil ya cerrado ([guia-movil.md](guia-movil.md)) pero aproveche el ancho: dos columnas, lista y detalle, paneles laterales en lugar de hojas a pantalla completa.
+Objetivo: que cada vista en tableta (`Pantalla.dispositivo() === 'tableta'`, de 600 a 1279 px, y desde 1280 px cuando el puntero principal es táctil) hable el mismo idioma que el móvil ya cerrado ([guia-movil.md](guia-movil.md)) pero aproveche el ancho: dos columnas, lista y detalle, paneles laterales en lugar de hojas a pantalla completa.
 
 ## Principio: tableta nativa, no móvil estirado
 
@@ -12,7 +12,7 @@ La tableta no es el móvil con más ancho ni el escritorio encogido. Cada vista 
 
 ## Tamaños de revisión
 
-600 × 960, 768 × 1024 y 820 × 1180 en vertical; 1024 × 768 y 1180 × 820 en horizontal; 1279 × 800 como borde superior. Claro, oscuro y un tema propio (arena).
+600 × 960, 768 × 1024 y 820 × 1180 en vertical; 1024 × 768 y 1180 × 820 en horizontal; 1279 × 800 como borde superior; 1333 × 800 y 1502 × 901 táctiles (tabletas de 11 pulgadas). Claro, oscuro y un tema propio (arena).
 
 ## Base que se hereda del móvil
 
@@ -118,8 +118,8 @@ La tableta no es el móvil con más ancho ni el escritorio encogido. Cada vista 
 
 ## Reglas
 
-- Solo tableta: no cambiar el aspecto en móvil (< 600) ni en escritorio (≥ 1280). Usar la composición `dispositivos/<vista>-tableta.*` o variantes `min-[600px]:max-[1279px]:`.
+- Solo tableta: no cambiar el aspecto en móvil (< 600) ni en escritorio (≥ 1280). Usar la composición `dispositivos/<vista>-tableta.*` o la variante `tableta:`.
 - No quitar funciones, permisos, traducciones ni acciones.
 - Solo tokens; sin comentarios en el código; i18n en los 4 idiomas.
-- En Tailwind 4 `max-[Npx]` es exclusivo (`width < N`): para los cortes de dispositivo usar `max-[599.98px]`, `max-[1023.98px]` y `max-[1279.98px]`, o el viewport de 599, 1023 y 1279 px cae en el diseño equivocado.
+- En Tailwind 4 `max-[Npx]` es exclusivo (`width < N`): para los cortes de dispositivo usar `max-[599.98px]` y `max-[1023.98px]`, y las variantes `tableta:`, `hoja:` y `expandido:` en lugar de cortes a 1280 px, o el viewport de 599, 1023 y 1279 px cae en el diseño equivocado.
 - Las tablas se usan desde 600 px: la administración muestra tablas densas en tableta (la lista de filas queda solo en móvil, < 600).

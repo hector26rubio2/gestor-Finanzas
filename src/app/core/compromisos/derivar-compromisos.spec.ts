@@ -248,6 +248,15 @@ describe('derivarCompromisos', () => {
     });
   });
 
+  it('un recurrente simple toma la cuenta o la tarjeta de su destino', () => {
+    const cuentaDe = (target: ApiRecurrence['target']) =>
+      derivarCompromisos(entrada({ recurrentes: [{ ...recurrente(['2026-12-03']), sourceAccount: null, target }] }))[0]
+        .cuentaId;
+    expect(cuentaDe({ account: 'ahorros', card: null })).toBe('ahorros');
+    expect(cuentaDe({ account: null, card: 'visa' })).toBe('visa');
+    expect(cuentaDe({})).toBeNull();
+  });
+
   it('un recurrente ya materializado queda pagado', () => {
     const lista = derivarCompromisos(entrada({ recurrentes: [recurrente(['2026-12-03', '2027-01-03'])] }));
 

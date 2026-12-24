@@ -92,9 +92,7 @@
 >
   <fin-icon name="organization" class="[--icon-size:18px]" />
   <span class="sr-only">{{ i18n.t('shell.organization.switch') }}</span>
-  <span class="max-w-[220px] truncate max-[1279.98px]:max-w-[140px] max-[599.98px]:max-w-[96px]"
-    >{{ espacioActivo() }}</span
-  >
+  <span class="max-w-[220px] truncate tableta:max-w-[140px] max-[599.98px]:max-w-[96px]">{{ espacioActivo() }}</span>
   @if (invitaciones.lista().length; as pendientes) {
   <span
     aria-hidden="true"
@@ -115,7 +113,7 @@
 <ng-template #organizaciones>
   <div
     hlmDropdownMenu
-    class="min-w-[218px] max-w-[min(320px,calc(100vw-24px))] min-[600px]:max-[1279.98px]:min-w-[16rem] min-[600px]:max-[1279.98px]:[&_[role^=menuitem]]:min-h-11"
+    class="min-w-[218px] max-w-[min(320px,calc(100vw-24px))] tableta:min-w-[16rem] tableta:[&_[role^=menuitem]]:min-h-11"
   >
     <div hlmDropdownMenuLabel>{{ i18n.t('shell.organization.switch') }}</div>
     <div hlmDropdownMenuGroup>
@@ -149,7 +147,7 @@
         <button
           hlmDropdownMenuItem
           type="button"
-          class="min-h-9 flex-1 justify-center font-semibold min-[600px]:max-[1279.98px]:min-h-11"
+          class="min-h-9 flex-1 justify-center font-semibold tableta:min-h-11"
           [disabled]="invitaciones.respondiendo()"
           [attr.aria-label]="i18n.t('shell.invitations.acceptFrom', { name: invitacion.organizationName })"
           (triggered)="aceptar(invitacion)"
@@ -160,7 +158,7 @@
           hlmDropdownMenuItem
           variant="destructive"
           type="button"
-          class="min-h-9 flex-1 justify-center min-[600px]:max-[1279.98px]:min-h-11"
+          class="min-h-9 flex-1 justify-center tableta:min-h-11"
           [disabled]="invitaciones.respondiendo()"
           [attr.aria-label]="i18n.t('shell.invitations.rejectFrom', { name: invitacion.organizationName })"
           (triggered)="porRechazar.set(invitacion)"

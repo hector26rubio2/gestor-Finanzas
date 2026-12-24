@@ -1,4 +1,4 @@
-import { Movement, clasificar, claseDeTono, signoDeTono } from '@core/state';
+import { Movement, clasificar, claseDeTono, esGasto, montoDeGasto, signoDeTono } from '@core/state';
 import type { TipoDeImporte } from '@ui/fila-movimiento';
 
 export type ClaseDeMovimiento = 'ingreso' | 'gasto' | 'transferencia' | 'pago' | 'prestamo';
@@ -91,11 +91,14 @@ export function subtituloDeMovimiento(
   return partes.filter((parte) => parte.trim() !== '').join(' · ');
 }
 
+const importePropio = (movimiento: Movement): number =>
+  esGasto(movimiento) ? Math.abs(montoDeGasto(movimiento)) : Math.abs(movimiento.amount);
+
 export function netoDelDia(movimientos: readonly Movement[]): number {
   return movimientos.reduce((total, movimiento) => {
     const tipo = tipoDeMovimiento(movimiento);
-    if (tipo === 'ingreso') return total + Math.abs(movimiento.amount);
-    if (tipo === 'gasto') return total - Math.abs(movimiento.amount);
+    if (tipo === 'ingreso') return total + importePropio(movimiento);
+    if (tipo === 'gasto') return total - importePropio(movimiento);
     return total;
   }, 0);
 }

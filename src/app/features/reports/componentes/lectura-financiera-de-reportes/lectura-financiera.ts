@@ -80,7 +80,9 @@ export function conciliarGastoPresupuestal(
 
   let suma = 0;
   const detalle = filas.map((m) => {
-    const importe = toMinor(m.amount.base.amount, gastoApi.currency) * (m.reversalOf ? -1 : 1);
+    const propio =
+      toMinor(m.amount.base.amount, gastoApi.currency) - toMinor(m.othersShare?.amount ?? '0', gastoApi.currency);
+    const importe = propio * (m.reversalOf ? -1 : 1);
     suma += importe;
     return {
       id: m.id,

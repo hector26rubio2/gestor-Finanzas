@@ -1,4 +1,14 @@
-import { Directive, ElementRef, Injector, effect, forwardRef, inject, input, untracked } from '@angular/core';
+import {
+  Directive,
+  ElementRef,
+  Injector,
+  booleanAttribute,
+  effect,
+  forwardRef,
+  inject,
+  input,
+  untracked,
+} from '@angular/core';
 import {
   AbstractControl,
   ControlValueAccessor,
@@ -84,6 +94,7 @@ export class MontoInputDirective implements ControlValueAccessor, Validator {
   private readonly injector = inject(Injector);
   readonly minimo = input(undefined, { alias: 'min', transform: limite });
   readonly maximo = input(undefined, { alias: 'max', transform: limite });
+  readonly conSigno = input(false, { transform: booleanAttribute });
 
   private valor: number | null = null;
   private alCambiar: (valor: number | null) => void = () => {};
@@ -141,7 +152,13 @@ export class MontoInputDirective implements ControlValueAccessor, Validator {
     if (TECLAS_DE_CONTROL.has(event.key) || event.key.length !== 1) return;
     if (/[0-9]/.test(event.key)) return;
     event.preventDefault();
+    if (event.key === '-' && this.conSigno()) return this.alternarSigno();
     if ((event.key === '.' || event.key === ',') && this.permiteDecimales) this.reemplazarSeleccion('.');
+  }
+
+  private alternarSigno(): void {
+    const actual = this.canonico(this.campo.value);
+    this.mostrar(actual.startsWith('-') ? actual.slice(1) : `-${actual}`, null);
   }
 
   private sinNegativos(): boolean {
@@ -164,9 +181,11 @@ export class MontoInputDirective implements ControlValueAccessor, Validator {
 
   onPaste(event: ClipboardEvent): void {
     event.preventDefault();
-    const pegado = canonicoDePegado(event.clipboardData?.getData('text') ?? '', this.separadores);
+    const texto = (event.clipboardData?.getData('text') ?? '').trim();
+    const negativo = this.conSigno() && texto.startsWith('-');
+    const pegado = canonicoDePegado(negativo ? texto.slice(1) : texto, this.separadores);
     if (pegado === null || (!this.permiteDecimales && pegado.includes('.'))) return;
-    this.reemplazarSeleccion(pegado);
+    this.reemplazarSeleccion(negativo ? `-${pegado}` : pegado);
   }
 
   onBlur(): void {
@@ -200,7 +219,7 @@ export class MontoInputDirective implements ControlValueAccessor, Validator {
     const antes = this.canonico(texto.slice(0, inicio));
     const despues = this.canonico(texto.slice(fin));
     const unido = this.conservarUnDecimal(`${antes}${insertado}${despues}`);
-    const significativos = antes.length + insertado.length;
+    const significativos = `${antes}${insertado}`.replace('-', '').length;
     this.mostrar(unido, significativos);
   }
 
@@ -213,7 +232,7 @@ export class MontoInputDirective implements ControlValueAccessor, Validator {
     let resultado = '';
     let hayDecimal = false;
     for (const caracter of texto) {
-      if (/[0-9]/.test(caracter)) resultado += caracter;
+      if (/[0-9]/.test(caracter) || (caracter === '-' && !resultado && this.conSigno())) resultado += caracter;
       else if (caracter === '.' && !hayDecimal && this.permiteDecimales) {
         resultado += '.';
         hayDecimal = true;
@@ -232,6 +251,7 @@ export class MontoInputDirective implements ControlValueAccessor, Validator {
   }
 
   private formatear(canonico: string): string {
+    if (canonico.startsWith('-') && this.conSigno()) return `-${this.formatear(canonico.slice(1))}`;
     const normal = normalizar(canonico.startsWith('.') ? `0${canonico}` : canonico);
     if (normal === '') return '';
     const [entero, decimales] = normal.split('.');
@@ -241,7 +261,7 @@ export class MontoInputDirective implements ControlValueAccessor, Validator {
   }
 
   private posicionTras(texto: string, significativos: number): number {
-    if (significativos <= 0) return 0;
+    if (significativos <= 0) return texto.startsWith('-') ? 1 : 0;
     const { decimal } = this.separadores;
     let contados = 0;
     for (let i = 0; i < texto.length; i += 1) {

@@ -7,7 +7,7 @@ import { EmptyStateComponent } from '@ui/empty-state/empty-state';
   imports: [EmptyStateComponent],
   host: {
     class:
-      'block rounded-lg border border-border bg-card max-[599.98px]:rounded-2xl max-[599.98px]:border-0 max-[599.98px]:shadow-card min-[600px]:max-[1279.98px]:mx-auto min-[600px]:max-[1279.98px]:mt-12 min-[600px]:max-[1279.98px]:max-w-[34rem] min-[600px]:max-[1279.98px]:rounded-card min-[600px]:max-[1279.98px]:border-0 min-[600px]:max-[1279.98px]:p-6 min-[600px]:max-[1279.98px]:shadow-card',
+      'block rounded-lg border border-border bg-card max-[599.98px]:rounded-2xl max-[599.98px]:border-0 max-[599.98px]:shadow-card tableta:mx-auto tableta:mt-12 tableta:max-w-[34rem] tableta:rounded-card tableta:border-0 tableta:p-6 tableta:shadow-card',
     role: 'status',
   },
   template: `<fin-empty icon="shield" [title]="i18n.t('sinAcceso.title')" [detail]="i18n.t('sinAcceso.detail')" />`,

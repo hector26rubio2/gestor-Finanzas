@@ -172,7 +172,8 @@ export class DashboardKpis {
     const conteo = new Map<string, number>();
     for (const m of this.fuente.movements()) {
       const cuenta = this.store.account(m.accountId);
-      if (cuenta?.type === 'credit') conteo.set(cuenta.id, (conteo.get(cuenta.id) ?? 0) + 1);
+      if (cuenta?.type === 'credit' && !m.anulado && !m.esReverso)
+        conteo.set(cuenta.id, (conteo.get(cuenta.id) ?? 0) + 1);
     }
     let mejor: { id: string; count: number } | null = null;
     for (const [id, count] of conteo) if (!mejor || count > mejor.count) mejor = { id, count };
@@ -279,7 +280,8 @@ export class DashboardKpis {
     if (valor === null) return SIN_DATO;
     if (formula === 'mostUsedCard') return this.tarjetaMasUsada()?.name ?? this.i18n.t('dashboard.kpi.noData');
     if (enPorcentaje(formula)) return `${valor.toFixed(0)}%`;
-    if (formula === 'liquidityMonths') return this.i18n.t('dashboard.unit.months', { value: valor.toFixed(1) });
+    if (formula === 'liquidityMonths')
+      return this.i18n.t('dashboard.unit.months', { value: this.store.number(valor, 1) });
     if (formula === 'daysToDeplete' || formula === 'avgPaymentDelay')
       return this.i18n.t('dashboard.unit.days', { value: valor.toFixed(0) });
     return this.graficas.formatMeasure(valor, {

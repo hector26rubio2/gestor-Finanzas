@@ -28,7 +28,7 @@ import { FlagsFachada } from './flags.fachada';
     UiSelectComponent,
   ],
   providers: [FlagsFachada],
-  host: { class: 'flex min-w-0 flex-col gap-4 min-[1280px]:min-h-0 min-[1280px]:flex-1' },
+  host: { class: 'flex min-w-0 flex-col gap-4 expandido:min-h-0 expandido:flex-1' },
   templateUrl: './flags-tab.html',
 })
 export class FlagsTabComponent {

@@ -107,6 +107,7 @@ describe('AppStore en modo API', () => {
     });
     expect(store.data().movements[0]).toMatchObject({
       id: 'mov-remoto-1',
+      parteAjena: 45900,
       category: 'Mercado',
       person: 'Camilo',
       ownership: 'loaned',

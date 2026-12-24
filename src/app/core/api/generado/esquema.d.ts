@@ -596,6 +596,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard/balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetBalanceSeries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cards": {
         parameters: {
             query?: never;
@@ -2855,6 +2871,12 @@ export interface components {
             /** Format: uuid */
             actorUserId?: null | string;
         };
+        BalancePointDto: {
+            /** Format: date */
+            asOf: string;
+            accounts: components["schemas"]["AccountBalanceDto"][];
+            cards: components["schemas"]["CardDebtDto"][];
+        };
         BalancesDto: {
             /** Format: date */
             asOf: string;
@@ -3692,6 +3714,7 @@ export interface components {
             /** Format: int32 */
             paidInstallments?: null | number | string;
             recurrenceEvidence?: null | components["schemas"]["RecurrenceEvidenceDto"];
+            othersShare?: null | components["schemas"]["MoneyDto"];
         };
         MovementFilterDto: {
             range?: null | components["schemas"]["DateRangeDto"];
@@ -5724,6 +5747,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetBalanceSeries: {
+        parameters: {
+            query: {
+                dates: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalancePointDto"][];
                 };
             };
             /** @description Bad Request */

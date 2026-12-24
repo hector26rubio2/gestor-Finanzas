@@ -16,6 +16,7 @@ export interface MovimientoApi {
   date: string;
   kind: number;
   effect: number;
+  othersShare?: { amount: string } | null;
   reversalOf: string | null;
   reversedBy: string | null;
   description: string | null;
@@ -109,9 +110,12 @@ export async function movimientosDelRango(page: Page, rango: Rango): Promise<Mov
 export const importe = (movimiento: MovimientoApi) =>
   Number(movimiento.amount.base.amount) * (movimiento.reversalOf ? -1 : 1);
 
+const gastoPropio = (movimiento: MovimientoApi) =>
+  importe(movimiento) - Number(movimiento.othersShare?.amount ?? 0) * (movimiento.reversalOf ? -1 : 1);
+
 export function totalesDe(movimientos: readonly MovimientoApi[]): TotalesApi {
   const ingresos = movimientos.filter((m) => m.effect === 1).reduce((suma, m) => suma + importe(m), 0);
-  const gastos = movimientos.filter((m) => m.effect === 2).reduce((suma, m) => suma + importe(m), 0);
+  const gastos = movimientos.filter((m) => m.effect === 2).reduce((suma, m) => suma + gastoPropio(m), 0);
   return { ingresos, gastos, balance: ingresos - gastos, movimientos: movimientos.length };
 }
 

@@ -15,6 +15,7 @@ export interface MovimientosDelPeriodo {
   readonly movimientos: Signal<readonly Movement[]>;
   readonly movimientosApi: Signal<readonly ApiMovement[] | null>;
   readonly cargando: Signal<boolean>;
+  readonly provisional: Signal<boolean>;
   readonly completos: Signal<boolean>;
   readonly error: Signal<boolean>;
   reintentar(): void;
@@ -104,6 +105,10 @@ export function crearMovimientosDelPeriodo(rango: Signal<Rango | null>): Movimie
         : null;
     }),
     cargando: cargando.asReadonly(),
+    provisional: computed(() => {
+      const actual = rango();
+      return !!actual && cargando() && remotos()?.clave !== claveDe(actual);
+    }),
     error: error.asReadonly(),
     reintentar: () => intento.update((n) => n + 1),
     completos: computed(() => {

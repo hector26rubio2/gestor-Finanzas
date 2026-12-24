@@ -1,11 +1,11 @@
 <app-admin-grid
-  class="max-[599.98px]:hidden min-[1280px]:h-auto min-[1280px]:flex-1"
+  class="max-[599.98px]:hidden expandido:h-auto expandido:flex-1"
   [cargando]="f.cargando()"
   [hayDatos]="f.hayRoles()"
   [columnas]="6"
 >
   <fin-table
-    class="min-[1280px]:h-auto min-[1280px]:max-[2559px]:[&_th]:px-1.5! min-[1280px]:max-[2559px]:[&_td]:px-1.5! min-[1280px]:max-[2559px]:[&_th]:whitespace-normal! min-[1280px]:max-[2559px]:[&_th_button]:px-1.5! min-[1280px]:max-[2559px]:[&_th_button]:ms-0! min-[1280px]:max-[2559px]:[&_th_button]:whitespace-normal! min-[1280px]:max-[2559px]:[&_td]:[overflow-wrap:anywhere]"
+    class="expandido:h-auto expandido:max-[2559px]:[&_th]:px-1.5! expandido:max-[2559px]:[&_td]:px-1.5! expandido:max-[2559px]:[&_th]:whitespace-normal! expandido:max-[2559px]:[&_th_button]:px-1.5! expandido:max-[2559px]:[&_th_button]:ms-0! expandido:max-[2559px]:[&_th_button]:whitespace-normal! expandido:max-[2559px]:[&_td]:[overflow-wrap:anywhere]"
     data-tour="admin-roles"
     [columns]="f.columns()"
     [rows]="f.rows()"
@@ -17,18 +17,18 @@
     [tableLabel]="f.i18n.t('admin.roles.title')"
   >
     <ng-template finCell="role" let-row>
-      <div class="flex min-w-0 max-w-[clamp(10rem,18vw,18rem)] items-center gap-2 min-[1280px]:max-[2559px]:max-w-48">
+      <div class="flex min-w-0 max-w-[clamp(10rem,18vw,18rem)] items-center gap-2 expandido:max-[2559px]:max-w-48">
         <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-primary">
           <fin-icon name="shield" />
         </span>
         <span class="flex min-w-0 flex-1 flex-col">
-          <b class="text-sm min-[1280px]:hidden">{{ row.raw.name }}</b>
+          <b class="text-sm expandido:hidden">{{ row.raw.name }}</b>
           <button
             hlmBtn
             type="button"
             variant="ghost"
             size="sm"
-            class="hidden h-auto min-h-8 w-full min-w-0 justify-start px-0 py-1 text-start min-[1280px]:inline-flex"
+            class="hidden h-auto min-h-8 w-full min-w-0 justify-start px-0 py-1 text-start expandido:inline-flex"
             [hlmTooltip]="row.raw.name"
             [attr.aria-pressed]="f.rolEnRevision() === row.raw.id"
             [class.bg-accent]="f.rolEnRevision() === row.raw.id"
@@ -49,7 +49,7 @@
     </ng-template>
     <ng-template finCell="permissions" let-row>
       <div
-        class="flex min-w-0 flex-wrap gap-1.5 min-[1280px]:max-[2559px]:[&>[hlmBadge]]:max-w-full min-[1280px]:max-[2559px]:[&>[hlmBadge]]:h-auto min-[1280px]:max-[2559px]:[&>[hlmBadge]]:whitespace-normal"
+        class="flex min-w-0 flex-wrap gap-1.5 expandido:max-[2559px]:[&>[hlmBadge]]:max-w-full expandido:max-[2559px]:[&>[hlmBadge]]:h-auto expandido:max-[2559px]:[&>[hlmBadge]]:whitespace-normal"
       >
         @for (recurso of f.resourcesOf(row.raw).slice(0, 2); track recurso) {
         <span hlmBadge variant="secondary">{{ f.labels.resource(recurso) }}</span>
@@ -87,11 +87,11 @@
           hlmBtn
           variant="outline"
           size="sm"
-          class="min-[1280px]:max-[2559px]:w-9 min-[1280px]:max-[2559px]:px-0"
+          class="expandido:max-[2559px]:w-9 expandido:max-[2559px]:px-0"
           [hlmTooltip]="f.i18n.t('admin.roles.actions.edit')"
           (click)="f.editing.set(row.raw)"
         >
-          <fin-icon name="edit" /><span class="min-[1280px]:max-[2559px]:sr-only"
+          <fin-icon name="edit" /><span class="expandido:max-[2559px]:sr-only"
             >{{ f.i18n.t('admin.roles.actions.edit') }}</span
           >
         </button>

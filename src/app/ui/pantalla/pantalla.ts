@@ -47,16 +47,17 @@ export class Pantalla {
     const [medio, amplio, expandido, ultra] = consultas;
     const apaisado = vista.matchMedia('(orientation: landscape)');
     const panoramica = vista.matchMedia('(min-aspect-ratio: 2/1)');
-    consultas.push(apaisado, panoramica);
+    const tactil = vista.matchMedia('(pointer: coarse)');
+    consultas.push(apaisado, panoramica, tactil);
     const actualizar = () => {
       this._apaisado.set(apaisado.matches);
       this._tamano.set(
-        ultra.matches && panoramica.matches
-          ? 'ultra'
-          : expandido.matches
-            ? 'expandido'
-            : amplio.matches
-              ? 'amplio'
+        amplio.matches && (tactil.matches || !expandido.matches)
+          ? 'amplio'
+          : ultra.matches && panoramica.matches
+            ? 'ultra'
+            : expandido.matches
+              ? 'expandido'
               : medio.matches
                 ? 'medio'
                 : 'compacto',

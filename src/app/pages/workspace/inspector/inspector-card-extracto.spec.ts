@@ -4,6 +4,7 @@ import type { ApiMovement } from '@core/api/api-client';
 import { CARD_BUCKET } from '@core/api';
 import { P } from '@core/modelo/permissions';
 import type { Account } from '@core/state';
+import { TestBed } from '@angular/core/testing';
 import { todayIso } from '@core/utils/dates';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
@@ -83,6 +84,42 @@ describe('extracto estimado de una tarjeta', () => {
     });
     expect(inspector.cardStatementTotal()).toBe(monthlyFee);
     expect(inspector.minimoEstimadoDelCorte()).toBe(monthlyFee);
+  });
+
+  it('propone como abono la deuda real y conserva lo que el usuario ya escribió', async () => {
+    const inspector = await montar([]);
+    const monto = (amount: number) => ({ amount: String(amount), currency: 'COP' });
+    const conDeuda = (deuda: number) => {
+      inspector.estadoDeTarjeta.set({
+        debt: monto(deuda),
+        availableCredit: monto(0),
+        minimumPayment: monto(0),
+        currentPeriod: { range: { start: '', end: '' }, statementDate: '', dueDate: '' },
+      });
+      TestBed.tick();
+    };
+    expect(inspector.cardPaymentAmount()).toBe(0);
+    conDeuda(242_000);
+    expect(inspector.cardPaymentAmount()).toBe(242_000);
+    conDeuda(0);
+    expect(inspector.cardPaymentAmount()).toBe(0);
+    expect(inspector.abonoConfirmable()).toBe(false);
+    inspector.cardPaymentAmount.set(50_000);
+    conDeuda(300_000);
+    expect(inspector.cardPaymentAmount()).toBe(50_000);
+  });
+
+  it('un mínimo de cero informado por el servidor no se sustituye por la estimación', async () => {
+    const inspector = await montar([compra('compra', 242_000)]);
+    const monto = (amount: number) => ({ amount: String(amount), currency: 'COP' });
+    inspector.estadoDeTarjeta.set({
+      debt: monto(0),
+      availableCredit: monto(0),
+      minimumPayment: monto(0),
+      currentPeriod: { range: { start: todayIso(), end: todayIso() }, statementDate: todayIso(), dueDate: todayIso() },
+    });
+    expect(inspector.minimoEstimadoDelCorte()).toBeGreaterThan(0);
+    expect(inspector.minimoVisibleDelCorte()).toBe(0);
   });
 
   it.each([0, 22500, 45000])('no descuenta %i por cobrar de la deuda del emisor', async (porCobrar) => {

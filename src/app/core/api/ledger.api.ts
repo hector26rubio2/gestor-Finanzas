@@ -115,6 +115,7 @@ export interface ApiMovement {
   paidInstallments?: number | null;
   time?: string | null;
   allocation?: readonly ApiCardPaymentPart[] | null;
+  othersShare?: ApiMoney | null;
 }
 
 export interface CreateBalanceTransferBody {

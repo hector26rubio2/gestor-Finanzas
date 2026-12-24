@@ -1,5 +1,5 @@
 import { I18nService } from '@core/i18n';
-import { PlanningFachada } from '../planning.fachada';
+import { AppStore } from '@core/state';
 import {
   Component,
   computed,
@@ -18,7 +18,12 @@ import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { FinEjecucionDelPlanComponent, type FilaEjecucion } from './panel-de-ejecucion-del-plan';
-import { uuidDeAccion, type ApiAccionDelPlan, type ObjetivoDeEjecucion } from './ejecucion-del-plan.api';
+import {
+  EjecucionDelPlanApi,
+  uuidDeAccion,
+  type ApiAccionDelPlan,
+  type ObjetivoDeEjecucion,
+} from './ejecucion-del-plan.api';
 import type { AccionPrevistaDelPlan } from '../dominio/ejecucion-del-plan';
 
 const MAXIMO_DE_RECIENTES = 60;
@@ -179,8 +184,8 @@ export class SeguimientoDeEjecucionComponent {
   readonly publicacionCerrada = output<void>();
   private readonly publicacion = viewChild<ElementRef<HTMLElement>>('publicacion');
   private readonly injector = inject(Injector);
-  private readonly f = inject(PlanningFachada);
-  protected readonly api = this.f.ejecucion;
+  private readonly store = inject(AppStore);
+  protected readonly api = inject(EjecucionDelPlanApi);
   private readonly i18n = inject(I18nService);
   protected readonly cargando = signal(false);
   protected readonly error = signal('');
@@ -229,7 +234,7 @@ export class SeguimientoDeEjecucionComponent {
       clave: a.id,
       nombre: a.name,
       mes: this.mesVisible(a.month),
-      estado: a.confirmedAt ? 'cumplida' : a.month.slice(0, 7) < this.f.hoy().slice(0, 7) ? 'vencida' : 'pendiente',
+      estado: a.confirmedAt ? 'cumplida' : a.month.slice(0, 7) < this.store.hoy().slice(0, 7) ? 'vencida' : 'pendiente',
       previsto: this.monto(a.amount, a.currency),
       real: a.actualAmount == null ? undefined : this.monto(a.actualAmount, a.currency),
       fechaReal: a.actualDate ?? undefined,
@@ -241,7 +246,7 @@ export class SeguimientoDeEjecucionComponent {
 
   constructor() {
     effect(() => {
-      this.f.organizacionId();
+      this.store.organization();
       this.tipo();
       if (this.activo())
         untracked(() => {

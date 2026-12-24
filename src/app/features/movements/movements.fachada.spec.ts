@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing';
+import { todayIso } from '@core/utils/dates';
 import { describe, expect, it } from 'vitest';
 import en from '@core/i18n/en';
 import es from '@core/i18n/es';
@@ -77,6 +79,19 @@ describe('periodo y filtros de la fachada', () => {
     const ultima = busquedas.at(-1)?.body as { filter: { range?: { start: string; end: string } } } | undefined;
     return ultima?.filter.range;
   };
+
+  it('«Abrir en Movimientos» deja abierto el movimiento pedido', async () => {
+    const id = '11111111-2222-4333-8444-555555555555';
+    const abrir = async (tamano: 'expandido' | 'medio') => {
+      TestBed.resetTestingModule();
+      const { store, fachada } = await montarMovimientos(tamano, [movimiento(id, { date: todayIso() })], false, {
+        movimiento: id,
+      });
+      return { inspector: store.inspector()?.id ?? null, elegido: fachada.movimientoElegido()?.id ?? null };
+    };
+    expect(await abrir('expandido')).toMatchObject({ inspector: id });
+    expect(await abrir('medio')).toEqual({ inspector: null, elegido: id });
+  });
 
   it('elegir un mes carga ese periodo en el store y pide ese mes al servidor', async () => {
     const { fachada, store, transport, estable } = await montarMovimientos('expandido', movimientos);

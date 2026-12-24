@@ -4,6 +4,7 @@ import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas'
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { MontoInputDirective } from '@ui/monto-input';
 import { SheetPanelComponent } from '@ui/sheet-panel';
 import { FieldComponent } from '@ui/field';
 import { UiSelectComponent } from '@ui/select';
@@ -24,6 +25,7 @@ import { PlanningFachada } from '../../planning.fachada';
     FormsModule,
     HlmButton,
     HlmInput,
+    MontoInputDirective,
     SheetPanelComponent,
     FieldComponent,
     UiSelectComponent,

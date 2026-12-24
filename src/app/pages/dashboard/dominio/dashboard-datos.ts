@@ -114,6 +114,7 @@ export class DatosDelTablero {
 
   private readonly delPeriodo = crearMovimientosDelPeriodo(computed(() => this.periodo.range()));
   readonly cargandoPeriodo = this.delPeriodo.cargando;
+  readonly periodoProvisional = this.delPeriodo.provisional;
   readonly periodoParcial = computed(
     () => this.store.remoteState() === 'ready' && !this.cargandoPeriodo() && !this.delPeriodo.completos(),
   );

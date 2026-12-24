@@ -656,7 +656,7 @@ export class DashboardFachada {
     income: () => this.income(),
     expense: () => this.expense(),
     net: () => this.net(),
-    cargandoPeriodo: () => this.datos.cargandoPeriodo(),
+    periodoProvisional: () => this.datos.periodoProvisional(),
     periodoParcial: () => this.datos.periodoParcial(),
     nadaQueMostrar: () => this.nadaQueMostrar(),
     contextoDeGrafica: () => this.graficas.contextoDeGrafica(),

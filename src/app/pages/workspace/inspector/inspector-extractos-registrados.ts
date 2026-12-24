@@ -31,6 +31,7 @@ import { decimalsFor, parseMoney } from '@core/utils/money';
 import { CashFlow, MovementKind } from '@core/utils/movement-kinds';
 import { recorrerMovimientos } from '@shared/movements/recorrer-movimientos';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
+import { MontoInputDirective } from '@ui/monto-input';
 import { UiSelectComponent, type UiOption } from '@ui/select';
 import { Subject, firstValueFrom } from 'rxjs';
 
@@ -58,7 +59,7 @@ type Carga<T> = {
 
 @Component({
   selector: 'app-inspector-extractos-registrados',
-  imports: [ConfirmDialogComponent, FormsModule, HlmButton, HlmInput, UiSelectComponent],
+  imports: [ConfirmDialogComponent, FormsModule, HlmButton, HlmInput, MontoInputDirective, UiSelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inspector-extractos-registrados.html',
   styles: `
@@ -303,12 +304,12 @@ export class InspectorExtractosRegistradosComponent {
     );
   }
 
-  protected campoCorte(campo: keyof BorradorDeCorte, valor: string): void {
-    this.borrador.update((x) => ({ ...x, [campo]: valor }));
+  protected campoCorte(campo: keyof BorradorDeCorte, valor: string | number | null): void {
+    this.borrador.update((x) => ({ ...x, [campo]: String(valor ?? '') }));
   }
 
-  protected campoAbono(campo: keyof BorradorDeAplicacion, valor: string): void {
-    this.borradorAplicacion.update((x) => ({ ...x, [campo]: valor }));
+  protected campoAbono(campo: keyof BorradorDeAplicacion, valor: string | number | null): void {
+    this.borradorAplicacion.update((x) => ({ ...x, [campo]: String(valor ?? '') }));
   }
 
   protected elegirAbono(id: string): void {

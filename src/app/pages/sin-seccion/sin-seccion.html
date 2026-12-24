@@ -1,23 +1,13 @@
 <section class="contents" role="status">
   @if (haySesion()) {
-  <h1 class="text-[1.2rem] min-[600px]:max-[1279.98px]:text-3xl min-[600px]:max-[1279.98px]:font-bold">
-    {{ i18n.t('sinSeccion.withSession.title') }}
-  </h1>
-  <p class="leading-[1.6] text-muted-foreground min-[600px]:max-[1279.98px]:text-lg">
-    {{ i18n.t('sinSeccion.withSession.detail') }}
-  </p>
-  <button hlmBtn type="button" class="mt-1.5 min-[600px]:max-[1279.98px]:min-h-11" (click)="reintentar()">
+  <h1 class="text-[1.2rem] tableta:text-3xl tableta:font-bold">{{ i18n.t('sinSeccion.withSession.title') }}</h1>
+  <p class="leading-[1.6] text-muted-foreground tableta:text-lg">{{ i18n.t('sinSeccion.withSession.detail') }}</p>
+  <button hlmBtn type="button" class="mt-1.5 tableta:min-h-11" (click)="reintentar()">
     <fin-icon name="undo" /> {{ i18n.t('sinSeccion.withSession.retry') }}
   </button>
   } @else {
-  <h1 class="text-[1.2rem] min-[600px]:max-[1279.98px]:text-3xl min-[600px]:max-[1279.98px]:font-bold">
-    {{ i18n.t('sinSeccion.noSession.title') }}
-  </h1>
-  <p class="leading-[1.6] text-muted-foreground min-[600px]:max-[1279.98px]:text-lg">
-    {{ i18n.t('sinSeccion.noSession.detail') }}
-  </p>
-  <a hlmBtn routerLink="/login" class="mt-1.5 min-[600px]:max-[1279.98px]:min-h-11"
-    >{{ i18n.t('sinSeccion.noSession.goToLogin') }}</a
-  >
+  <h1 class="text-[1.2rem] tableta:text-3xl tableta:font-bold">{{ i18n.t('sinSeccion.noSession.title') }}</h1>
+  <p class="leading-[1.6] text-muted-foreground tableta:text-lg">{{ i18n.t('sinSeccion.noSession.detail') }}</p>
+  <a hlmBtn routerLink="/login" class="mt-1.5 tableta:min-h-11">{{ i18n.t('sinSeccion.noSession.goToLogin') }}</a>
   }
 </section>

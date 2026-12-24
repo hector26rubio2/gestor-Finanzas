@@ -6,7 +6,7 @@ import { parseMoney } from '@core/utils/money';
 import { cuotaDeObligacion, obligacionReversada, obligacionSaldada, pagosQueCubrenCuotas } from './cuota-de-obligacion';
 import { fechasDeTarjeta, type RangoDeFechas } from './fechas-de-tarjeta';
 
-export type TipoDeCompromiso = 'pago-tarjeta' | 'corte-tarjeta' | 'cuota-obligacion' | 'recurrente';
+export type TipoDeCompromiso = 'pago-tarjeta' | 'corte-tarjeta' | 'cuota-obligacion' | 'recurrente' | 'accion-de-plan';
 export type EstadoDeCompromiso = 'vencido' | 'pendiente' | 'programado' | 'pagado' | 'sin-confirmar';
 
 export interface Compromiso {
@@ -61,6 +61,7 @@ const PESO_DEL_TIPO: Readonly<Record<TipoDeCompromiso, number>> = {
   'cuota-obligacion': 1,
   recurrente: 2,
   'corte-tarjeta': 3,
+  'accion-de-plan': 4,
 };
 
 function estadoPorFecha(fecha: string, hoy: string): EstadoDeCompromiso {
@@ -107,7 +108,13 @@ function deRecurrentes(entrada: EntradaDeCompromisos): Compromiso[] {
   const porId = new Map(entrada.recurrentes.map((recurrente) => [recurrente.id, recurrente]));
   const cuentaDe = (id: string) => {
     const recurrente = porId.get(id);
-    return recurrente?.sourceAccount ?? recurrente?.destinationAccount ?? null;
+    return (
+      recurrente?.sourceAccount ??
+      recurrente?.destinationAccount ??
+      recurrente?.target['card'] ??
+      recurrente?.target['account'] ??
+      null
+    );
   };
   const proyectadas = entrada.ocurrencias
     .filter((item) => enRango(item.occurrence, entrada))

@@ -34,7 +34,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
           [icono]="fachada.gainIcon()"
           [tono]="fachada.gainTone() === 'danger' ? 'peligro' : 'exito'"
           [valor]="fachada.dinero(fachada.investmentGain())"
-          [pista]="fachada.i18n.t('portfolio.kpi.gain.hint', { rate: fachada.investmentReturn() })"
+          [pista]="fachada.pistaDeGanancia()"
         />
       </div>
     </fin-zona-de-carga>

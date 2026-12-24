@@ -194,7 +194,7 @@ describe('Extractos registrados del Inspector', () => {
     expect(minimo.getAttribute('aria-invalid')).toBe('true');
     expect(minimo.getAttribute('aria-describedby')).toBe('error-extracto-minimo');
     expect(vista.el.querySelector('#error-extracto-minimo')?.textContent).toContain('no puede superar');
-    expect(vista.el.querySelector<HTMLInputElement>('input[name="facturado"]')?.value).toBe('340000');
+    expect(vista.el.querySelector<HTMLInputElement>('input[name="facturado"]')?.value).toBe('340.000');
     expect(transporte.peticiones.filter((p) => p.method === 'POST')).toHaveLength(0);
 
     vista.input('minimo', '65000');

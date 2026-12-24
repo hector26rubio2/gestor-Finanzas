@@ -1,7 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { API_TRANSPORT } from '@core/http/api-http-client';
 import { API_ROUTES } from './api-routes';
+import type { EsquemaApi } from './generado/esquemas';
 import { ApiLinkRef, ApiMoney } from './shared-api-types';
+
+export type ApiBalancePoint = EsquemaApi<'BalancePointDto'>;
 
 export interface ApiPeriodPoint {
   date: string;
@@ -32,5 +35,13 @@ export class ReportingApi {
 
   dashboard(from?: string, to?: string) {
     return this.transport.request<ApiDashboard>({ method: 'GET', path: API_ROUTES.dashboard, params: { from, to } });
+  }
+
+  balances(dates: readonly string[]) {
+    const consulta = new URLSearchParams(dates.map((fecha) => ['dates', fecha]));
+    return this.transport.request<readonly ApiBalancePoint[]>({
+      method: 'GET',
+      path: `${API_ROUTES.dashboardBalances}?${consulta}`,
+    });
   }
 }

@@ -64,7 +64,7 @@ const FORM_KINDS_SIN_MOVIMIENTO: readonly string[] = [
 ];
 
 const GRUPOS_CERRADOS_KEY = 'finanzas.sidebar.grupos-cerrados';
-const RANGO_DE_TABLETA = '(min-width: 600px) and (max-width: 1279px)';
+const RANGO_DE_TABLETA = '(min-width: 600px) and (max-width: 1279.98px), (min-width: 1280px) and (pointer: coarse)';
 
 function leerGruposCerrados(): ReadonlySet<string> {
   try {

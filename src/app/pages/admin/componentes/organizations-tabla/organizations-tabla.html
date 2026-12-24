@@ -1,5 +1,5 @@
 <app-admin-grid
-  class="max-[599.98px]:hidden min-[1280px]:max-[2559px]:[&_th]:whitespace-normal! min-[1280px]:max-[2559px]:[&_th]:px-1.5! min-[1280px]:max-[2559px]:[&_td]:px-1.5! min-[1280px]:max-[2559px]:[&_td]:[overflow-wrap:anywhere] min-[1280px]:max-[2559px]:[&_th_button]:whitespace-normal! min-[1280px]:max-[2559px]:[&_th_button]:px-1.5!"
+  class="max-[599.98px]:hidden expandido:max-[2559px]:[&_th]:whitespace-normal! expandido:max-[2559px]:[&_th]:px-1.5! expandido:max-[2559px]:[&_td]:px-1.5! expandido:max-[2559px]:[&_td]:[overflow-wrap:anywhere] expandido:max-[2559px]:[&_th_button]:whitespace-normal! expandido:max-[2559px]:[&_th_button]:px-1.5!"
   [class]="ultrawide() ? '[&_th]:px-1.5! [&_td]:px-1.5! [&_th_button]:gap-0.5! [&_th_button]:ms-0! [&_th_button]:px-0! [&_footer]:gap-2 [&_footer]:py-1 [&_footer_button]:h-8! [&_footer_[data-slot=select-trigger]]:h-8!' : ''"
   [cargando]="f.cargando()"
   [hayDatos]="f.hayOrganizaciones()"
@@ -18,7 +18,7 @@
         <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-primary">
           <fin-icon name="organization" />
         </span>
-        <span class="flex min-w-0 max-w-[clamp(6.25rem,12vw,18rem)] flex-col min-[600px]:max-[1279px]:max-w-none">
+        <span class="flex min-w-0 max-w-[clamp(6.25rem,12vw,18rem)] flex-col tableta:max-w-none">
           <b class="text-sm whitespace-normal [overflow-wrap:anywhere]">{{ row.raw.name }}</b>
           <small
             class="block min-w-0 truncate text-xs text-muted-foreground"

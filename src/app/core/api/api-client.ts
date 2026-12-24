@@ -226,6 +226,9 @@ export class FinanceApiClient {
   dashboard(from?: string, to?: string) {
     return this.reportingApi.dashboard(from, to);
   }
+  balances(dates: readonly string[]) {
+    return this.reportingApi.balances(dates);
+  }
   movements(query: MovementQuery) {
     return this.ledgerApi.movements(query);
   }

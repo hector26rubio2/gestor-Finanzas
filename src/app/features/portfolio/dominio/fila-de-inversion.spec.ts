@@ -14,29 +14,30 @@ const inversion = (currency: string): Investment => ({
 });
 
 const dinero = (valor: number, moneda: string) => `${moneda} ${valor}`;
+const rendimiento = (valor: number, costo: number) => (costo ? `${valor / costo}` : '—');
 
 describe('filaDeInversion', () => {
   it('formatea costo y valor en la moneda de la inversion USD', () => {
-    const fila = filaDeInversion(inversion('USD'), dinero);
+    const fila = filaDeInversion(inversion('USD'), dinero, rendimiento);
     expect(fila.cost).toBe('USD 1000');
     expect(fila.value).toBe('USD 1200');
   });
 
   it('formatea costo y valor en la moneda de la inversion COP', () => {
-    const fila = filaDeInversion(inversion('COP'), dinero);
+    const fila = filaDeInversion(inversion('COP'), dinero, rendimiento);
     expect(fila.cost).toBe('COP 1000');
     expect(fila.value).toBe('COP 1200');
   });
 
   it('marca las inversiones sin valorización', () => {
-    expect(filaDeInversion(inversion('COP'), dinero).sinValoracion).toBe(false);
-    expect(filaDeInversion({ ...inversion('COP'), sinValoracion: true }, dinero).sinValoracion).toBe(true);
+    expect(filaDeInversion(inversion('COP'), dinero, rendimiento).sinValoracion).toBe(false);
+    expect(filaDeInversion({ ...inversion('COP'), sinValoracion: true }, dinero, rendimiento).sinValoracion).toBe(true);
   });
 
   it('muestra el riesgo aunque no haya liquidez', () => {
-    expect(filaDeInversion({ ...inversion('COP'), risk: 'Alto' }, dinero).risk).toBe('Alto');
-    expect(filaDeInversion({ ...inversion('COP'), risk: 'Alto', liquidity: 'Inmediata' }, dinero).risk).toBe(
-      'Alto · Inmediata',
-    );
+    expect(filaDeInversion({ ...inversion('COP'), risk: 'Alto' }, dinero, rendimiento).risk).toBe('Alto');
+    expect(
+      filaDeInversion({ ...inversion('COP'), risk: 'Alto', liquidity: 'Inmediata' }, dinero, rendimiento).risk,
+    ).toBe('Alto · Inmediata');
   });
 });

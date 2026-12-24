@@ -14,7 +14,7 @@ import { MovementFormComponent } from './movement-form';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { pantallaDe } from '@testing/pantalla-de-prueba';
 
-function prepararFormulario() {
+function prepararFormulario(preparar: (store: AppStore) => void = () => {}) {
   window.__FINANZAS_CONFIG__ = { apiBaseUrl: 'http://api.test' };
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
@@ -28,11 +28,45 @@ function prepararFormulario() {
   const store = TestBed.inject(AppStore);
   store.user.set({ ...USUARIO_DE_PRUEBA, capabilities: [P.movimientos.ver, P.movimientos.crear] });
   store.form.set({ kind: 'expense' });
+  preparar(store);
   return TestBed.createComponent(MovementFormComponent).componentInstance.f;
 }
 
 describe('formulario de movimiento: el modelo se escribe con un contrato', () => {
   beforeEach(() => TestBed.resetTestingModule());
+
+  it('preselecciona la predeterminada, la última usada que el tipo admita o la primera disponible', () => {
+    const cuenta = (id: string, type: 'savings' | 'credit', isDefault = false) => ({
+      id,
+      name: id,
+      type,
+      currency: 'COP',
+      openingBalance: 0,
+      isDefault,
+    });
+    const usada = (accountId: string, date: string, anulado = false) =>
+      ({ id: accountId + date, accountId, date, anulado, kind: 'expense', amount: -1 }) as Movement;
+    const elegida = (kind: 'expense' | 'income', movements: Movement[], predeterminada = false) => {
+      TestBed.resetTestingModule();
+      return prepararFormulario((store) => {
+        store.form.set({ kind });
+        store.data.update((data) => ({
+          ...data,
+          accounts: [
+            cuenta('visa', 'credit'),
+            cuenta('ahorros', 'savings'),
+            cuenta('nomina', 'savings', predeterminada),
+          ],
+          movements,
+        }));
+      }).model.accountId;
+    };
+    const usos = [usada('ahorros', '2026-12-01'), usada('visa', '2026-12-10'), usada('nomina', '2026-12-20', true)];
+    expect(elegida('expense', [])).toBe('ahorros');
+    expect(elegida('expense', usos)).toBe('visa');
+    expect(elegida('income', usos)).toBe('ahorros');
+    expect(elegida('expense', usos, true)).toBe('nomina');
+  });
 
   it('arranca con el tipo que mando el almacén y la operación normal', () => {
     const componente = prepararFormulario();

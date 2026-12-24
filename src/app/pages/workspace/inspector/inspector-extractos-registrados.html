@@ -105,8 +105,8 @@
             {{ t('closingBalance') }}
             <input
               hlmInput
-              type="text"
-              inputmode="decimal"
+              finMonto
+              conSigno
               name="saldo"
               [attr.aria-invalid]="errorCorte('saldo') ? 'true' : null"
               [attr.aria-describedby]="errorCorte('saldo') ? 'error-extracto-saldo' : null"
@@ -122,8 +122,7 @@
             {{ t('billed') }}
             <input
               hlmInput
-              type="text"
-              inputmode="decimal"
+              finMonto
               name="facturado"
               [attr.aria-invalid]="errorCorte('facturado') ? 'true' : null"
               [attr.aria-describedby]="errorCorte('facturado') ? 'error-extracto-facturado' : null"
@@ -139,8 +138,7 @@
             {{ t('minimum') }}
             <input
               hlmInput
-              type="text"
-              inputmode="decimal"
+              finMonto
               name="minimo"
               [attr.aria-invalid]="errorCorte('minimo') ? 'true' : null"
               [attr.aria-describedby]="errorCorte('minimo') ? 'error-extracto-minimo' : null"
@@ -305,8 +303,7 @@
               {{ t('applyAmount') }} ({{ corte.billedAmount.currency }})
               <input
                 hlmInput
-                type="text"
-                inputmode="decimal"
+                finMonto
                 required
                 name="importe"
                 [attr.aria-invalid]="errorVinculo('importe') ? 'true' : null"

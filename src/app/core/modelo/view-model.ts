@@ -22,6 +22,7 @@ export interface Movement {
   personaId?: string;
   sinFlujo?: boolean;
   amount: number;
+  parteAjena?: number;
   status: 'confirmed' | 'pending';
   person?: string;
   ownership?: 'own' | 'loaned';

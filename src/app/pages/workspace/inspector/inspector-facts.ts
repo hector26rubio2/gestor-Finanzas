@@ -1,5 +1,5 @@
 import type { Account, Movement, ViewData } from '@core/state';
-import { baseCurrency, formatReturnRate, isForeignCurrency } from '@core/utils';
+import { baseCurrency, isForeignCurrency, returnRate } from '@core/utils';
 import type { DeudaConPersona } from '@features/people';
 import { describirNumeroDeCuota } from '@core/compromisos';
 import { cuotasCubiertasPorMovimiento } from '@features/people/dominio/deudas';
@@ -41,8 +41,7 @@ function cuotasDe(m: Movement, t: Translate, accountType: InspectorFactsContext[
 
 function recurrenciaDe(m: Movement, t: Translate): string {
   if (!m.recurring) return t('movements.column.financing.none');
-  const frecuencia = m.recurrence === 'weekly' ? 'weekly' : m.recurrence === 'yearly' ? 'yearly' : 'monthly';
-  return `✓ ${t(`movements.column.recurrence.${frecuencia}`)}`;
+  return `✓ ${t(`movements.column.recurrence.${m.recurrence ?? 'unknown'}`)}`;
 }
 
 export function hechosDeMovimiento(
@@ -128,8 +127,10 @@ export function hechosDePersona(p: Person, { t, money }: InspectorFactsContext):
   ];
 }
 
-export function hechosDeInversion(i: Investment, { t, money }: InspectorFactsContext): InspectorFact[] {
+export function hechosDeInversion(i: Investment, { t, money, number }: InspectorFactsContext): InspectorFact[] {
+  const sinCosto = i.cost === 0 && i.value > 0;
   const ganancia = i.sinValoracion ? 0 : i.value - i.cost;
+  const tasa = returnRate(i.value, i.cost);
   return [
     [t('workspace.inspector.facts.instrument'), i.type],
     [t('workspace.inspector.facts.risk'), i.risk ?? SIN_DATO],
@@ -138,8 +139,8 @@ export function hechosDeInversion(i: Investment, { t, money }: InspectorFactsCon
     [t('workspace.inspector.facts.netContributions'), money(i.netContributions, i.currency)],
     [t('workspace.inspector.facts.cost'), money(i.cost, i.currency)],
     [t('workspace.inspector.facts.value'), money(i.value, i.currency)],
-    [t('workspace.inspector.facts.gain'), money(ganancia, i.currency)],
-    [t('workspace.inspector.facts.variation'), formatReturnRate(i.value, i.cost)],
+    [t('workspace.inspector.facts.gain'), sinCosto ? t('portfolio.value.noCost') : money(ganancia, i.currency)],
+    [t('workspace.inspector.facts.variation'), tasa === null ? SIN_DATO : `${number(tasa, 1)} %`],
     [t('workspace.inspector.facts.lastValuation'), i.valuedAt ?? t('workspace.inspector.facts.noValuation')],
   ];
 }

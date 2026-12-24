@@ -57,6 +57,12 @@ describe('fila de movimiento', () => {
     expect(tipoDeMovimiento(reverso)).toBe('ingreso');
     expect(netoDelDia([original, reverso])).toBe(0);
   });
+  it('el neto del día solo cuenta la parte propia de una compra compartida', () => {
+    const compra = movimiento('a', { amount: -2000, effect: 'expense', parteAjena: 1200 });
+    const reverso = movimiento('r', { amount: 2000, effect: 'expense', esReverso: true, parteAjena: 1200 });
+    expect(netoDelDia([compra])).toBe(-800);
+    expect(netoDelDia([compra, reverso])).toBe(0);
+  });
   it('presenta una corrección entrante de gasto por su flujo y no por su efecto original', () => {
     const correccion = movimiento('c', { amount: 32345, effect: 'expense' });
     const reversoIngreso = movimiento('r', { amount: -32345, effect: 'income', esReverso: true });

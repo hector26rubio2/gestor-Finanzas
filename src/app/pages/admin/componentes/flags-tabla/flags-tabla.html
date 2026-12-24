@@ -1,5 +1,5 @@
 <fin-zona-de-carga
-  class="max-[599.98px]:hidden min-[1280px]:flex min-[1280px]:min-h-0 min-[1280px]:flex-1 min-[1280px]:flex-col"
+  class="max-[599.98px]:hidden expandido:flex expandido:min-h-0 expandido:flex-1 expandido:flex-col"
   tipo="tabla"
   [cargando]="f.cargando()"
   [hayDatos]="f.hayBanderas()"
@@ -10,22 +10,22 @@
     #tablaScroll
     data-tour="admin-banderas"
     data-slot="banderas-tabla-scroll"
-    class="min-[1280px]:min-h-0 min-[1280px]:flex-1 min-[1280px]:overflow-y-auto min-[1280px]:overscroll-contain"
+    class="expandido:min-h-0 expandido:flex-1 expandido:overflow-y-auto expandido:overscroll-contain"
     hlmTableContainer
   >
     <table hlmTable [attr.aria-label]="f.i18n.t('admin.flags.title')">
-      <thead hlmTHead class="bg-muted/40 min-[1280px]:sticky min-[1280px]:top-0 min-[1280px]:z-10 min-[1280px]:bg-card">
+      <thead hlmTHead class="bg-muted/40 expandido:sticky expandido:top-0 expandido:z-10 expandido:bg-card">
         <tr hlmTr>
           <th hlmTh class="h-11 px-5">{{ f.i18n.t('admin.flags.column.feature') }}</th>
           @if (!f.ambitoOrganizacion()) {
-          <th hlmTh class="w-56 px-4 min-[1280px]:max-[1599px]:w-28">{{ f.i18n.t('admin.flags.audience.global') }}</th>
+          <th hlmTh class="w-56 px-4 expandido:max-[1599px]:w-28">{{ f.i18n.t('admin.flags.audience.global') }}</th>
           }
-          <th hlmTh class="w-72 px-4 min-[1280px]:max-[1599px]:w-32">
+          <th hlmTh class="w-72 px-4 expandido:max-[1599px]:w-32">
             {{ f.i18n.t('admin.flags.audience.organization') }} @if (f.organizationName()) {
             <span class="font-normal text-muted-foreground">· {{ f.organizationName() }}</span>
             }
           </th>
-          <th hlmTh class="w-44 px-5 min-[1280px]:max-[1599px]:w-24">{{ f.i18n.t('admin.flags.column.updated') }}</th>
+          <th hlmTh class="w-44 px-5 expandido:max-[1599px]:w-24">{{ f.i18n.t('admin.flags.column.updated') }}</th>
         </tr>
       </thead>
       <tbody hlmTBody>
@@ -37,13 +37,13 @@
                 <fin-icon name="flag" />
               </span>
               <span class="flex min-w-0 flex-col">
-                <b class="text-sm min-[1280px]:hidden">{{ f.labels.feature(row.key) }}</b>
+                <b class="text-sm expandido:hidden">{{ f.labels.feature(row.key) }}</b>
                 <button
                   hlmBtn
                   type="button"
                   variant="ghost"
                   size="sm"
-                  class="hidden h-auto min-h-8 justify-start px-1.5 py-1 text-start whitespace-normal min-[1280px]:inline-flex"
+                  class="hidden h-auto min-h-8 justify-start px-1.5 py-1 text-start whitespace-normal expandido:inline-flex"
                   [attr.aria-pressed]="f.banderaSeleccionada() === row.key"
                   [class.bg-accent]="f.banderaSeleccionada() === row.key"
                   (click)="f.banderaEnRevision.set(row.key)"

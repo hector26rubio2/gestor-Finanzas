@@ -98,5 +98,6 @@ export const API_ROUTES = {
   movementCorrection: (id: string) => `/api/v1/movements/${encodeURIComponent(id)}/correction`,
   account: (id: string) => `/api/v1/accounts/${encodeURIComponent(id)}`,
   dashboard: '/api/v1/dashboard',
+  dashboardBalances: '/api/v1/dashboard/balances',
   openApi: '/openapi/v1.json',
 } as const;

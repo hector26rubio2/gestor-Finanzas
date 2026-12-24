@@ -1,5 +1,6 @@
 import { Provider, signal } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { P } from '@core/modelo';
 import type { Movement } from '@core/state';
 import { todayIso } from '@core/utils/dates';
@@ -32,7 +33,12 @@ export const pantallaSimulada = (tamano: TamanoDePantalla, apaisado = false): Pr
   },
 });
 
-export async function montarMovimientos(tamano: TamanoDePantalla, movimientos?: Movement[], apaisado = false) {
+export async function montarMovimientos(
+  tamano: TamanoDePantalla,
+  movimientos?: Movement[],
+  apaisado = false,
+  parametros?: Record<string, string>,
+) {
   const mesActual = todayIso().slice(0, 7);
   const datos = datosDe({
     movements: movimientos ?? [
@@ -47,6 +53,17 @@ export async function montarMovimientos(tamano: TamanoDePantalla, movimientos?: 
     providers: [
       provideRouter([{ path: '**', children: [] }]) as unknown as Provider,
       pantallaSimulada(tamano, apaisado),
+      ...(parametros
+        ? [
+            {
+              provide: ActivatedRoute,
+              useValue: {
+                snapshot: { queryParamMap: convertToParamMap(parametros) },
+                queryParamMap: of(convertToParamMap(parametros)),
+              },
+            },
+          ]
+        : []),
     ],
     transport: new TransportFalso().responder(/^POST \/api\/v1\/movements\/search/, {
       body: { items: [], hasNext: false, size: 25, total: 3 },

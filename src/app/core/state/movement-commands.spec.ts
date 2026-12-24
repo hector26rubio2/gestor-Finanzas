@@ -180,6 +180,20 @@ describe('MovementCommands.asentar — alta de movimientos', () => {
     expect(transport.peticiones.map((p) => p.method)).toEqual(['POST', 'POST', 'DELETE']);
   });
 
+  it('gasto recurrente: si tampoco puede retirar la recurrencia, avisa de que quedó creada', async () => {
+    const transport = new TransportFalso()
+      .responder('POST /api/v1/recurrences', { body: { id: 'rec-1' } })
+      .responder('DELETE /api/v1/recurrences/rec-1', { error: { status: 500, detail: 'falló' } });
+    const { component, cambios } = pruebaRender(ComponenteVacio, {
+      session: sesionDe().conTodosLosPermisos(),
+      data: datosDe(),
+      transport,
+    });
+    cambios();
+
+    await expect(component.comandos.asentar(gastoRecurrente)).rejects.toThrow('la regla recurrente sí quedó creada');
+  });
+
   it('compra con tarjeta: kind 20 con enlace card, cuotas y APR que devuelve el servidor', async () => {
     const transport = new TransportFalso().responder('POST /api/v1/movements', {
       body: apiMovement({
@@ -237,7 +251,7 @@ describe('MovementCommands.asentar — alta de movimientos', () => {
     expect(creado.purchaseApr).toBe(12.683);
   });
 
-  it('transferencia dos patas: una operación con pata saliente y entrante, categoría Transferencias', async () => {
+  it('transferencia dos patas: una operación con pata saliente y entrante, sin inventar categoría', async () => {
     const transport = new TransportFalso().responder('POST /api/v1/operations/transfers', {
       body: operacion('op-1', [
         apiMovement({
@@ -304,7 +318,7 @@ describe('MovementCommands.asentar — alta de movimientos', () => {
       movementSubtype: 'transfer',
       amount: 50000,
     });
-    expect(patas.every((m) => m.category === 'Transferencias')).toBe(true);
+    expect(patas.every((m) => m.category === 'Sin categoría')).toBe(true);
     expect(store.form()).toBeNull();
   });
 

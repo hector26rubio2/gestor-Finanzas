@@ -48,6 +48,21 @@ describe('campo de responsabilidad: casos de la persona nueva', () => {
     expect(fixture.nativeElement.querySelector('button[aria-label="Nueva persona"]')).not.toBeNull();
   });
 
+  it('al dividir no reclama la persona hasta enviar, pero sí un porcentaje imposible', async () => {
+    const { component, campo, fixture, cambios } = montar([P.personas.compras.crear]);
+    component.divisible = true;
+    campo.divisible = true;
+    campo.elegirResponsabilidad('reparto');
+    expect(campo.invalido()).toBe(true);
+    expect(campo.mostrarError()).toBe(false);
+    campo.partes[0].porcentaje = 120;
+    expect(campo.mostrarError()).toBe(true);
+    campo.partes[0].porcentaje = 50;
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+    cambios();
+    expect(campo.mostrarError()).toBe(true);
+  });
+
   it('ofrece el reparto solo cuando corresponde y conserva el modelo de cada modo', () => {
     const { component, campo } = montar([P.personas.compras.crear]);
     expect(campo.opcionesDeResponsabilidad.map((x) => x.value)).not.toContain('reparto');

@@ -146,7 +146,7 @@ import { CreadorDeWidgetComponent } from '../../widgets/creador-de-widget/creado
             hlmBtn
             class="h-11 w-full"
             routerLink="/movements"
-            [queryParams]="f.verTodosParams()"
+            [queryParams]="{ periodo: f.verTodosParams().periodo, movimiento: movement.id }"
             (click)="f.cerrarInspector()"
             >{{ f.i18n.t('dashboard.detailModal.openInMovements') }}</a
           >
