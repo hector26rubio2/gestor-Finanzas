@@ -4,10 +4,12 @@ import {
   effect,
   inject,
   Injector,
+  linkedSignal,
   runInInjectionContext,
   signal,
   untracked,
 } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { P } from '@core/modelo';
 import { CAPABILITIES, type Account } from '@core/state';
 import { crearMovimientosDelPeriodo } from '@shared/historia';
@@ -44,7 +46,6 @@ import { SECCIONES_DEL_PLAN, type SeccionDelPlan } from './dominio/plan-tableta-
 import { type FilaDePresupuesto, estadoDelPresupuesto } from '@shared/presupuestos';
 import type { VistasGuardadasComponent } from '@shared/vistas-guardadas';
 import type { TipoDeVista } from '@core/api';
-import type { SegmentedOption } from '@ui/segmented';
 import type { IconName } from '@ui/icon';
 
 type PestanaDePlanificacion = 'Deudas' | 'Compra' | 'Vacaciones' | 'Inversión';
@@ -77,6 +78,7 @@ export class PlanningFachada extends SimuladorDePlanificacion {
   private readonly temaGrafica = inject(ChartThemeService);
   private readonly pantalla = inject(Pantalla);
   private readonly inyector = inject(Injector);
+  private readonly ruta = inject(ActivatedRoute, { optional: true });
   private fuenteDeLiquidez?: FuentesDeLiquidez;
   // Se solicita una sola vez al mostrar el primer consumidor, no al entrar al resumen de presupuestos.
   get liquidez(): FuentesDeLiquidez {
@@ -99,12 +101,6 @@ export class PlanningFachada extends SimuladorDePlanificacion {
     return crearMovimientosDelPeriodo(rango);
   }
   readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
-  readonly vistaPrincipal = signal<'presupuesto' | 'metas'>('presupuesto');
-  readonly simuladorAbierto = signal(false);
-  readonly opcionesPrincipales = computed<readonly SegmentedOption[]>(() => [
-    { value: 'presupuesto', label: this.i18n.t('planning.overview.budget') },
-    { value: 'metas', label: this.i18n.t('planning.overview.goals') },
-  ]);
   readonly metasDeAhorro = computed<readonly MetaDeAhorro[]>(() => {
     const locale = this.store.preferences().locale;
     const vacaciones = vistaDeMeta({
@@ -409,26 +405,47 @@ export class PlanningFachada extends SimuladorDePlanificacion {
   readonly orientacion = this.pantalla.orientacion;
   readonly horizontal = computed(() => this.orientacion() === 'horizontal');
 
-  readonly seccion = signal<SeccionDelPlan>('presupuestos');
+  readonly dispositivo = this.pantalla.dispositivo;
+  readonly retornoDelCalendario = this.borradorEntreVistas.recuperar();
+  private readonly seccionInicial: SeccionDelPlan =
+    this.movil() && !this.retornoDelCalendario && this.ruta?.snapshot?.queryParamMap.get('seguimiento') !== 'ejecucion'
+      ? 'presupuestos'
+      : 'simulador';
+  readonly seccion = signal<SeccionDelPlan>(this.seccionInicial);
+  private readonly urlDeSeccion = sincronizarConLaUrl('seccion', this.seccion, this.seccionInicial, (v) =>
+    SECCIONES_DEL_PLAN.some((item) => item.valor === v),
+  );
+  readonly enSimulador = computed(() => this.seccion() === 'simulador' || this.seccion() === 'escenarios');
+  readonly simuladorVisitado = linkedSignal<boolean, boolean>({
+    source: this.enSimulador,
+    computation: (visible, anterior) => visible || (anterior?.value ?? false),
+  });
   readonly seccionesDelPlan = computed(() =>
     SECCIONES_DEL_PLAN.map((item) => ({ ...item, etiqueta: this.i18n.t(item.claveI18n) })),
   );
   readonly opcionesDeSeccion = computed(() =>
     this.seccionesDelPlan().map((item) => ({ value: item.valor, label: item.etiqueta, icon: item.icono })),
   );
+  readonly opcionesDeSeccionMovil = computed(() =>
+    this.opcionesDeSeccion()
+      .filter((opcion) => opcion.value !== 'escenarios')
+      .map(({ value, label }) => ({ value, label })),
+  );
   readonly presupuestoElegidoId = signal<string | null>(null);
   readonly panelDePresupuestoAbierto = signal(false);
+  private readonly conDetalleAlLado = computed(() =>
+    this.pantalla.dispositivo() === 'tableta' ? this.horizontal() : !this.movil(),
+  );
   private readonly elegirPrimerPresupuesto = effect(() => {
-    if (this.pantalla.dispositivo() !== 'tableta') return;
     const primera = this.presupuestos.filas()[0];
-    if (this.horizontal() && !untracked(this.presupuestoElegidoId) && primera)
+    if (this.conDetalleAlLado() && !untracked(this.presupuestoElegidoId) && primera)
       this.presupuestoElegidoId.set(primera.categoria.id);
   });
 
   elegirPresupuesto(fila: FilaDePresupuesto): void {
     this.presupuestoElegidoId.set(fila.categoria.id);
     this.presupuestos.cancelar();
-    if (!this.horizontal()) this.panelDePresupuestoAbierto.set(true);
+    if (!this.conDetalleAlLado()) this.panelDePresupuestoAbierto.set(true);
   }
   cerrarPanelDePresupuesto(): void {
     this.panelDePresupuestoAbierto.set(false);

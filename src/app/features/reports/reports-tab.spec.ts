@@ -233,7 +233,7 @@ describe('reports-tab: render mínimo', () => {
 
     expect(component.cargando()).toBe(false);
     const raiz = fixture.nativeElement as HTMLElement;
-    expect(raiz.querySelectorAll('[data-slot=reportes-kpis-compactos] dd')).toHaveLength(4);
+    expect(raiz.querySelectorAll('[data-slot=reportes-kpis-compactos] > div')).toHaveLength(4);
     // Solo la tarjeta de categorías muestra el aviso de vacío: las series del
     // comparativo/tendencia siempre existen (con ceros), así que pintan gráfica.
     expect((raiz.textContent?.match(/No hay movimientos en el periodo/g) ?? []).length).toBe(1);

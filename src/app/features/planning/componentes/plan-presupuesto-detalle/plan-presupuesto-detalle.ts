@@ -1,4 +1,4 @@
-import { PlanningFachada } from '../../../planning.fachada';
+import { PlanningFachada } from '../../planning.fachada';
 import { Component, computed, inject, input, output } from '@angular/core';
 import { FormField, FormRoot } from '@angular/forms/signals';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -11,7 +11,7 @@ import { IconComponent } from '@ui/icon';
 import { MontoInputDirective } from '@ui/monto-input';
 
 @Component({
-  selector: 'app-plan-tableta-presupuesto-detalle',
+  selector: 'fin-plan-presupuesto-detalle',
   imports: [
     BarraDeAvanceComponent,
     CategoryIconComponent,
@@ -24,7 +24,7 @@ import { MontoInputDirective } from '@ui/monto-input';
     IconComponent,
     MontoInputDirective,
   ],
-  host: { class: 'grid min-w-0 content-start gap-5', 'data-slot': 'plan-tableta-presupuesto-detalle' },
+  host: { class: 'grid min-w-0 content-start gap-5', 'data-slot': 'plan-presupuesto-detalle' },
   template: `
     @if (fila(); as f) {
       <header class="flex min-w-0 items-center gap-3">
@@ -107,7 +107,13 @@ import { MontoInputDirective } from '@ui/monto-input';
         </form>
       } @else if (b.puedeEditar()) {
         <div class="flex flex-wrap gap-2" data-slot="acciones-del-presupuesto">
-          <button hlmBtn type="button" class="min-h-11" data-slot="editar-presupuesto" (click)="b.editar(f)">
+          <button
+            hlmBtn
+            type="button"
+            class="min-h-11 rounded-xl font-semibold"
+            data-slot="editar-presupuesto"
+            (click)="b.editar(f)"
+          >
             <fin-icon name="edit" />
             {{ b.i18n.t(b.tieneLimite(f) ? 'budgets.editAria' : 'budgets.setAria', { name: f.categoria.name }) }}
           </button>
@@ -143,7 +149,7 @@ import { MontoInputDirective } from '@ui/monto-input';
     />
   `,
 })
-export class PlanTabletaPresupuestoDetalleComponent {
+export class PlanPresupuestoDetalleComponent {
   protected readonly b = inject(PlanningFachada).presupuestos;
   readonly categoriaId = input<string | null>(null);
   readonly conCierre = input(false);

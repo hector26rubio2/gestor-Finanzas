@@ -76,9 +76,7 @@ import { PortfolioFachada } from './portfolio.fachada';
     }
   `,
   host: {
-    class: TAB_PAGE_HOST_CLASS,
-    '[class.overflow-y-hidden]': "pantalla.dispositivo() === 'tableta'",
-    '[class.overflow-y-auto]': "pantalla.dispositivo() !== 'tableta'",
+    class: `${TAB_PAGE_HOST_CLASS} overflow-y-auto min-[600px]:-mb-8`,
   },
 })
 export class PortfolioTabComponent {

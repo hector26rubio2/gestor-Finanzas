@@ -1,202 +1,212 @@
-<section class="grid min-w-0 grid-cols-1 gap-3 p-2" data-slot="creador-de-informe">
-  <header class="rounded-card border border-border bg-card p-3">
-    <h2 class="text-lg font-semibold">{{ t('title') }}</h2>
-    <p class="mb-2 text-sm text-muted-foreground">{{ t('hint') }}</p>
-    <div
-      class="grid min-w-0 items-end gap-2 sm:grid-cols-2 xl:grid-cols-[minmax(12rem,1fr)_auto_auto_minmax(10rem,.7fr)_auto]"
-    >
-      <label class="grid gap-1 text-sm"
+<section class="@container min-w-0" data-slot="creador-de-informe">
+  <div class="grid min-w-0 items-start gap-3.5 @min-[52rem]:grid-cols-[20rem_minmax(0,1fr)]">
+    <header class="grid min-w-0 gap-3 rounded-card bg-card p-4 shadow-card">
+      <div>
+        <h2 class="text-base font-bold">{{ t('title') }}</h2>
+        <p class="text-sm text-muted-foreground">{{ t('hint') }}</p>
+      </div>
+      <label class="grid gap-1 text-sm font-medium"
         >{{ t('name') }}
         <input
           hlmInput
+          class="h-12 w-full rounded-xl"
           maxlength="75"
           [value]="borrador.titulo()"
           (input)="borrador.titulo.set($any($event.target).value)"
           [placeholder]="t('defaultTitle')"
         />
       </label>
-      <label class="grid gap-1 text-sm"
-        >{{ t('start') }}
-        <input
-          hlmInput
-          type="date"
-          [value]="borrador.desde()"
-          (change)="borrador.desde.set($any($event.target).value)"
-        />
-      </label>
-      <label class="grid gap-1 text-sm"
-        >{{ t('end') }}
-        <input
-          hlmInput
-          type="date"
-          [value]="borrador.hasta()"
-          (change)="borrador.hasta.set($any($event.target).value)"
-        />
-      </label>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="grid gap-1 text-sm font-medium"
+          >{{ t('start') }}
+          <input
+            hlmInput
+            class="h-12 w-full rounded-xl"
+            type="date"
+            [value]="borrador.desde()"
+            (change)="borrador.desde.set($any($event.target).value)"
+          />
+        </label>
+        <label class="grid gap-1 text-sm font-medium"
+          >{{ t('end') }}
+          <input
+            hlmInput
+            class="h-12 w-full rounded-xl"
+            type="date"
+            [value]="borrador.hasta()"
+            (change)="borrador.hasta.set($any($event.target).value)"
+          />
+        </label>
+      </div>
       <fin-select
         [ariaLabel]="t('account')"
         [options]="cuentas()"
         [ngModel]="borrador.cuenta()"
         (ngModelChange)="borrador.cuenta.set($event)"
       />
-      @if (puedeExportar()) {
-      <button hlmBtn type="button" [disabled]="bloqueado()" (click)="exportar()">
-        {{ libre(generando() ? 'reports.explorer.pdf.working' : 'reports.explorer.pdf.export') }}
-      </button>
-      }
-    </div>
-    @if (aviso()) {
-    <p role="status" class="mt-2 text-sm">{{ aviso() }}</p>
-    } @if (!puedeVer()) {
-    <p role="status">{{ t('permission') }}</p>
-    } @else if (!rango()) {
-    <p role="status">{{ t('invalidRange') }}</p>
-    } @else if (error()) {
-    <p role="alert">{{ t('loadError') }}</p>
-    <button hlmBtn variant="outline" type="button" (click)="reintentar()">
-      {{ libre('reports.explorer.cartera.retry') }}
-    </button>
-    } @else if (cargando()) {
-    <p role="status">{{ libre('reports.explorer.loading') }}</p>
-    } @else if (!completos()) {
-    <p role="status">{{ libre('reports.partialWarning') }}</p>
-    }
-  </header>
-
-  <div class="flex flex-wrap items-center justify-between gap-2">
-    <button
-      hlmBtn
-      variant="outline"
-      type="button"
-      [disabled]="!puedeVer() || graficas().length >= limite"
-      (click)="editando.set(null)"
-    >
-      {{ libre('reports.explorer.addView') }}
-    </button>
-    @if (!graficas().length && puedeAgregarGrafica()) {
-    <button hlmBtn variant="ghost" type="button" (click)="cargarEjemplo()">{{ t('example') }}</button>
-    }
-    <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-      <input
-        type="checkbox"
-        class="size-5 accent-current pointer-coarse:size-11"
-        [checked]="borrador.incluirTabla()"
-        (change)="borrador.incluirTabla.set($any($event.target).checked)"
-      />
-      {{ t('includeTable') }}
-    </label>
-  </div>
-
-  @if (!graficas().length) {
-  <p class="text-sm text-muted-foreground">{{ t('emptyCharts') }}</p>
-  }
-  <div class="grid gap-3 xl:grid-cols-2">
-    @for (g of graficas(); track g.id; let primero = $first, ultimo = $last) {
-    <article
-      class="min-w-0 rounded-card border border-border bg-card p-3"
-      [class]="g.wide ? 'xl:col-span-2' : ''"
-      [attr.data-chart-id]="g.id"
-    >
-      <header class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 class="text-sm font-semibold">{{ g.titulo }}</h3>
-          <p class="text-xs text-muted-foreground">{{ etiquetaRango(g.fuente) }}</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-1">
-          <fin-select
-            class="w-48"
-            [options]="fuentes()"
-            [ariaLabel]="t('source') + ': ' + g.titulo"
-            [ngModel]="g.fuente"
-            (ngModelChange)="borrador.actualizar(g.id, { fuente: $event })"
-          />
-          <button
-            hlmBtn
-            variant="ghost"
-            size="sm"
-            type="button"
-            [disabled]="primero"
-            [attr.aria-label]="t('up') + ': ' + g.titulo"
-            (click)="borrador.mover(g.id, -1)"
-          >
-            ↑
-          </button>
-          <button
-            hlmBtn
-            variant="ghost"
-            size="sm"
-            type="button"
-            [disabled]="ultimo"
-            [attr.aria-label]="t('down') + ': ' + g.titulo"
-            (click)="borrador.mover(g.id, 1)"
-          >
-            ↓
-          </button>
-          <button hlmBtn variant="ghost" size="sm" type="button" (click)="editando.set(g)">
-            {{ libre('reports.explorer.editView') }}
-          </button>
-          <button hlmBtn variant="ghost" size="sm" type="button" (click)="borrador.quitar(g.id)">
-            {{ t('remove') }}
-          </button>
-        </div>
-      </header>
-      @if (g.opcion; as opcion) {
-      <fin-chart [claveDeVista]="g.id" [ariaLabel]="g.titulo" [option]="opcion" [height]="270" />
-      }
-    </article>
-    }
-  </div>
-
-  @if (borrador.incluirTabla() && puedeVer()) {
-  <section class="min-w-0 rounded-card border border-border bg-card p-3" data-slot="creador-tabla">
-    <h3 class="text-base font-semibold">{{ t('movements') }}</h3>
-    <p class="text-sm text-muted-foreground">{{ t('tableHint') }}</p>
-    <div class="overflow-auto" role="region" tabindex="0" [attr.aria-label]="t('movements')">
-      <table class="w-full min-w-[32rem] text-sm">
-        <thead>
-          <tr class="border-b border-border text-start">
-            <th scope="col" class="p-2 text-start">{{ libre('dashboard.dimension.date') }}</th>
-            <th scope="col" class="p-2 text-start">{{ libre('movements.column.description') }}</th>
-            <th scope="col" class="p-2 text-start">{{ t('account') }}</th>
-            <th scope="col" class="p-2 text-end">{{ libre('movements.column.amount') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (m of filas(); track m.id) {
-          <tr class="border-b border-border">
-            <td class="p-2 whitespace-nowrap">{{ m.date }}</td>
-            <td class="p-2">{{ m.description }}</td>
-            <td class="p-2">{{ cuentaDe(m) }}</td>
-            <td class="whitespace-nowrap p-2 text-end tabular-nums">{{ dinero(m.amount) }}</td>
-          </tr>
-          } @empty {
-          <tr>
-            <td colspan="4" class="p-2">{{ libre('reports.empty') }}</td>
-          </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    @if (totalPaginas() > 1) {
-    <div class="flex items-center justify-end gap-2 pt-2">
-      <button hlmBtn variant="ghost" size="sm" type="button" [disabled]="pagina() <= 1" (click)="cambiarPagina(-1)">
-        {{ libre('carousel.previous') }}
-      </button>
-      <span aria-live="polite">{{ pagina() }} / {{ totalPaginas() }}</span>
+      <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          class="size-6 accent-primary"
+          [checked]="borrador.incluirTabla()"
+          (change)="borrador.incluirTabla.set($any($event.target).checked)"
+        />
+        {{ t('includeTable') }}
+      </label>
       <button
         hlmBtn
-        variant="ghost"
-        size="sm"
+        variant="secondary"
         type="button"
-        [disabled]="pagina() >= totalPaginas()"
-        (click)="cambiarPagina(1)"
+        class="min-h-11 w-full rounded-xl font-semibold"
+        [disabled]="!puedeVer() || graficas().length >= limite"
+        (click)="editando.set(null)"
       >
-        {{ libre('carousel.next') }}
+        {{ libre('reports.explorer.addView') }}
       </button>
+      @if (!graficas().length && puedeAgregarGrafica()) {
+      <button hlmBtn variant="ghost" type="button" (click)="cargarEjemplo()">{{ t('example') }}</button>
+      } @if (puedeExportar()) {
+      <button
+        hlmBtn
+        type="button"
+        class="min-h-12 w-full rounded-xl font-semibold"
+        [disabled]="bloqueado()"
+        (click)="exportar()"
+      >
+        {{ libre(generando() ? 'reports.explorer.pdf.working' : 'reports.explorer.pdf.export') }}
+      </button>
+      } @if (aviso()) {
+      <p role="status" class="mt-2 text-sm">{{ aviso() }}</p>
+      } @if (!puedeVer()) {
+      <p role="status">{{ t('permission') }}</p>
+      } @else if (!rango()) {
+      <p role="status">{{ t('invalidRange') }}</p>
+      } @else if (error()) {
+      <p role="alert">{{ t('loadError') }}</p>
+      <button hlmBtn variant="outline" type="button" (click)="reintentar()">
+        {{ libre('reports.explorer.cartera.retry') }}
+      </button>
+      } @else if (cargando()) {
+      <p role="status">{{ libre('reports.explorer.loading') }}</p>
+      } @else if (!completos()) {
+      <p role="status">{{ libre('reports.partialWarning') }}</p>
+      }
+    </header>
+    <div class="grid min-w-0 gap-3.5">
+      @if (!graficas().length) {
+      <p class="rounded-card bg-card p-6 text-center text-sm text-muted-foreground shadow-card">
+        {{ t('emptyCharts') }}
+      </p>
+      }
+      <div class="grid gap-3.5 xl:grid-cols-2">
+        @for (g of graficas(); track g.id; let primero = $first, ultimo = $last) {
+        <article
+          class="min-w-0 rounded-card bg-card p-4 shadow-card"
+          [class]="g.wide ? 'xl:col-span-2' : ''"
+          [attr.data-chart-id]="g.id"
+        >
+          <header class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold">{{ g.titulo }}</h3>
+              <p class="text-xs text-muted-foreground">{{ etiquetaRango(g.fuente) }}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">
+              <fin-select
+                class="w-48"
+                [options]="fuentes()"
+                [ariaLabel]="t('source') + ': ' + g.titulo"
+                [ngModel]="g.fuente"
+                (ngModelChange)="borrador.actualizar(g.id, { fuente: $event })"
+              />
+              <button
+                hlmBtn
+                variant="ghost"
+                size="sm"
+                type="button"
+                [disabled]="primero"
+                [attr.aria-label]="t('up') + ': ' + g.titulo"
+                (click)="borrador.mover(g.id, -1)"
+              >
+                ↑
+              </button>
+              <button
+                hlmBtn
+                variant="ghost"
+                size="sm"
+                type="button"
+                [disabled]="ultimo"
+                [attr.aria-label]="t('down') + ': ' + g.titulo"
+                (click)="borrador.mover(g.id, 1)"
+              >
+                ↓
+              </button>
+              <button hlmBtn variant="ghost" size="sm" type="button" (click)="editando.set(g)">
+                {{ libre('reports.explorer.editView') }}
+              </button>
+              <button hlmBtn variant="ghost" size="sm" type="button" (click)="borrador.quitar(g.id)">
+                {{ t('remove') }}
+              </button>
+            </div>
+          </header>
+          @if (g.opcion; as opcion) {
+          <fin-chart [claveDeVista]="g.id" [ariaLabel]="g.titulo" [option]="opcion" [height]="270" />
+          }
+        </article>
+        }
+      </div>
+
+      @if (borrador.incluirTabla() && puedeVer()) {
+      <section class="min-w-0 rounded-card bg-card p-4 shadow-card" data-slot="creador-tabla">
+        <h3 class="text-base font-semibold">{{ t('movements') }}</h3>
+        <p class="text-sm text-muted-foreground">{{ t('tableHint') }}</p>
+        <div class="overflow-auto" role="region" tabindex="0" [attr.aria-label]="t('movements')">
+          <table class="w-full min-w-[32rem] text-sm">
+            <thead>
+              <tr class="border-b border-border text-start">
+                <th scope="col" class="p-2 text-start">{{ libre('dashboard.dimension.date') }}</th>
+                <th scope="col" class="p-2 text-start">{{ libre('movements.column.description') }}</th>
+                <th scope="col" class="p-2 text-start">{{ t('account') }}</th>
+                <th scope="col" class="p-2 text-end">{{ libre('movements.column.amount') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of filas(); track m.id) {
+              <tr class="border-b border-border">
+                <td class="p-2 whitespace-nowrap">{{ m.date }}</td>
+                <td class="p-2">{{ m.description }}</td>
+                <td class="p-2">{{ cuentaDe(m) }}</td>
+                <td class="whitespace-nowrap p-2 text-end tabular-nums">{{ dinero(m.amount) }}</td>
+              </tr>
+              } @empty {
+              <tr>
+                <td colspan="4" class="p-2">{{ libre('reports.empty') }}</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (totalPaginas() > 1) {
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button hlmBtn variant="ghost" size="sm" type="button" [disabled]="pagina() <= 1" (click)="cambiarPagina(-1)">
+            {{ libre('carousel.previous') }}
+          </button>
+          <span aria-live="polite">{{ pagina() }} / {{ totalPaginas() }}</span>
+          <button
+            hlmBtn
+            variant="ghost"
+            size="sm"
+            type="button"
+            [disabled]="pagina() >= totalPaginas()"
+            (click)="cambiarPagina(1)"
+          >
+            {{ libre('carousel.next') }}
+          </button>
+        </div>
+        }
+      </section>
+      }
     </div>
-    }
-  </section>
-  }
+  </div>
 </section>
 @if (editando() !== undefined && puedeAgregarGrafica()) {
 <fin-editor-de-vista

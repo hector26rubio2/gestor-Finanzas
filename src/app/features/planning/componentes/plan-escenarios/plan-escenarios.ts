@@ -7,17 +7,18 @@ import { ChartCardComponent } from '@ui/chart';
 import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';
 import { UiSelectComponent } from '@ui/select';
-import { PlanningFachada } from '../../../planning.fachada';
-import { menuDePlan } from '../../../dominio/menu-de-plan';
+import { PlanningFachada } from '../../planning.fachada';
+import type { EscenarioGuardado } from '@shared/proyecciones';
+import { menuDePlan } from '../../dominio/menu-de-plan';
 
 @Component({
-  selector: 'app-plan-tableta-escenarios',
+  selector: 'fin-plan-escenarios',
   imports: [ChartCardComponent, FieldComponent, FormsModule, HlmButton, HlmInput, IconComponent, UiSelectComponent],
-  host: { class: 'grid min-w-0 content-start gap-5', 'data-slot': 'plan-tableta-escenarios' },
+  host: { class: 'grid min-w-0 content-start gap-5', 'data-slot': 'plan-escenarios' },
   template: `
     <div
       class="grid min-w-0 items-start gap-5"
-      [class]="horizontal() ? 'grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]' : 'grid-cols-1'"
+      [class]="apilado() ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]'"
     >
       <section
         class="grid min-w-0 content-start gap-4 rounded-card bg-card p-5 shadow-card"
@@ -72,7 +73,8 @@ import { menuDePlan } from '../../../dominio/menu-de-plan';
             type="button"
             class="min-h-11"
             data-tour="planificacion-guardar-escenario"
-            (click)="f.guardarEscenarioConNombre()"
+            [disabled]="!puedeGuardar()"
+            (click)="f.guardarEscenarioConNombre(instantanea() ?? undefined)"
           >
             <fin-icon name="plus" /> {{ i18n.t('planning.sim.compare.save') }}
           </button>
@@ -111,10 +113,15 @@ import { menuDePlan } from '../../../dominio/menu-de-plan';
     </div>
   `,
 })
-export class PlanTabletaEscenariosComponent {
-  readonly horizontal = input(true);
+export class PlanEscenariosComponent {
+  readonly apilado = input(false);
+  readonly listo = input(true);
+  readonly instantanea = input<Omit<EscenarioGuardado, 'id' | 'nombre'> | null>(null);
   protected readonly f = inject(PlanningFachada);
   protected readonly i18n = inject(I18nService);
+  protected readonly puedeGuardar = computed(
+    () => this.f.movil() || (this.listo() && (this.f.planningTab() !== 'Deudas' || this.instantanea() !== null)),
+  );
   protected readonly comparar = computed(
     () =>
       menuDePlan({

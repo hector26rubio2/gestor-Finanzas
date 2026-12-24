@@ -34,18 +34,19 @@ describe('indicadores de la cartera', () => {
     return montado.fixture.nativeElement as HTMLElement;
   }
 
-  it('el primer indicador dice patrimonio líquido neto, que es lo que valora', async () => {
-    const textos = Array.from((await montar()).querySelectorAll('[data-tour="inversiones-kpis"] fin-indicador')).map(
-      (kpi) => kpi.textContent ?? '',
-    );
-    expect(textos[0]).toContain('Patrimonio líquido neto');
-    expect(textos[0]).toContain('Disponible menos deudas');
+  it('los dos primeros indicadores separan el patrimonio neto del líquido', async () => {
+    const textos = Array.from(
+      (await montar()).querySelectorAll('[data-tour="inversiones-kpis"] [data-slot="cifra"]'),
+    ).map((kpi) => kpi.textContent ?? '');
+    expect(textos[0]).toContain('Patrimonio neto');
+    expect(textos[1]).toContain('Patrimonio líquido neto');
+    expect(textos[1]).toContain('Disponible menos deudas');
   });
 
   it('el rendimiento va dentro de la ganancia y no como indicador aparte', async () => {
-    const kpis = Array.from((await montar()).querySelectorAll('[data-tour="inversiones-kpis"] fin-indicador'));
-    expect(kpis).toHaveLength(3);
-    expect(kpis[2].textContent).toContain('Ganancia no realizada');
-    expect(kpis[2].textContent).toContain('rendimiento 10 %');
+    const kpis = Array.from((await montar()).querySelectorAll('[data-tour="inversiones-kpis"] [data-slot="cifra"]'));
+    expect(kpis).toHaveLength(4);
+    expect(kpis[3].textContent).toContain('Ganancia no realizada');
+    expect(kpis[3].textContent).toContain('rendimiento 10 %');
   });
 });

@@ -1,11 +1,7 @@
-<header role="presentation">
-  <span class="text-xs font-bold tracking-widest text-primary">{{ i18n.t('planning.parametersLabel') }}</span>
-  <h2 class="mt-1 mb-1 text-[1.05rem]">{{ i18n.t('planning.sim.title.' + f.sufijo(f.planningTab())) }}</h2>
-  <p class="text-xs leading-normal text-muted-foreground">
-    {{ i18n.t(ultra() && f.sufijo(f.planningTab()) === 'investment' ? 'planning.goal.investmentHint' :
-    'planning.sim.helper.' + f.sufijo(f.planningTab())) }}
-  </p>
-</header>
+<p class="text-xs leading-normal text-muted-foreground">
+  {{ i18n.t(ultra() && f.sufijo(f.planningTab()) === 'investment' ? 'planning.goal.investmentHint' :
+  'planning.sim.helper.' + f.sufijo(f.planningTab())) }}
+</p>
 @if (ultra()) {
 <fin-field data-slot="inicio-de-la-propuesta" [label]="i18n.t('planning.goal.proposalStart')">
   <fin-select

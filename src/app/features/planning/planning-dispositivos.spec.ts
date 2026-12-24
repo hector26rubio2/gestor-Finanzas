@@ -45,67 +45,58 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisa
 }
 
 describe('Planificación por dispositivo', () => {
-  it('móvil: pestañas Presupuesto/Metas, chip de periodo y simulador en hoja, no apilado', async () => {
-    const { raiz, hay } = await montar('compacto', 'movil');
+  const abrir = (raiz: HTMLElement, seccion: string) =>
+    [...raiz.querySelectorAll<HTMLElement>('[data-slot=secciones-del-plan] button, fin-segmented button')]
+      .find((boton) => boton.textContent?.trim() === seccion)!
+      .click();
+
+  it('móvil: abre en Presupuestos y el simulador no se carga hasta entrar en él', async () => {
+    const { raiz, hay, cambios } = await montar('compacto', 'movil');
 
     expect(hay('planificacion-movil')).toBe(true);
     expect(hay('periodo')).toBe(true);
     expect(hay('presupuestos')).toBe(true);
-    expect(hay('abrir-simulador')).toBe(true);
-    expect(hay('parametros')).toBe(false);
-    expect(hay('graficas')).toBe(false);
-    expect(raiz.querySelector('fin-segmented')).not.toBeNull();
-    expect(hay('planificacion-escritorio')).toBe(false);
-  });
+    expect(hay('panel-simulador')).toBe(false);
 
-  it('móvil: la pestaña Metas reemplaza a los presupuestos', async () => {
-    const { raiz, hay, cambios } = await montar('compacto', 'movil');
-    const botones = [...raiz.querySelectorAll<HTMLElement>('fin-segmented button')];
-
-    botones[1].click();
+    abrir(raiz, 'Metas');
     cambios();
-
     expect(hay('metas')).toBe(true);
     expect(hay('presupuestos')).toBe(false);
-  });
 
-  it.each([
-    ['medio', false, 'vertical'],
-    ['amplio', true, 'horizontal'],
-  ] as const)('tableta %s conserva los controles del centro completo', async (tamano, apaisado, orientacion) => {
-    const { raiz, hay, cambios } = await montar(tamano, 'tableta', apaisado);
-
-    expect(raiz.querySelector('[data-orientacion]')?.getAttribute('data-orientacion')).toBe(orientacion);
-    expect(hay('barra-planificacion')).toBe(true);
-    expect(hay('centro-de-planificacion')).toBe(true);
-    expect(hay('panel-parametros')).toBe(true);
-    expect(raiz.querySelectorAll('[data-slot=lienzo-proyeccion] [role=tab]')).toHaveLength(7);
-    const alternar = raiz.querySelector<HTMLButtonElement>('[data-slot=plegar-presupuesto]')!;
-    expect(alternar.getAttribute('aria-expanded')).toBe('false');
-    alternar.click();
+    abrir(raiz, 'Simulador');
     cambios();
-    expect(alternar.getAttribute('aria-expanded')).toBe('true');
-    expect(hay('panel-presupuestos')).toBe(true);
-    expect(hay('panel-metas')).toBe(true);
-
-    raiz.querySelector<HTMLButtonElement>('#brn-tabs-label-caja')!.click();
-    cambios();
-    expect(hay('liquidez-grafica')).toBe(true);
-    raiz.querySelector<HTMLButtonElement>('#brn-tabs-label-seguimiento')!.click();
-    cambios();
-    expect(raiz.querySelector('fin-seguimiento-de-ejecucion')).not.toBeNull();
-  });
-
-  it('escritorio reutiliza el centro completo con pestañas y seguimiento', async () => {
-    const { hay, raiz, cambios } = await montar('expandido', 'escritorio');
-
-    expect(hay('planificacion-escritorio')).toBe(true);
-    expect(hay('panel-presupuestos')).toBe(true);
-    expect(hay('panel-metas')).toBe(true);
     expect(hay('panel-simulador')).toBe(true);
     expect(hay('parametros')).toBe(true);
     expect(hay('centro-de-planificacion')).toBe(true);
-    expect(hay('proyeccion-compacta')).toBe(false);
+  });
+
+  it('móvil: los escenarios se abren desde el simulador y se vuelve sin perderlo', async () => {
+    const { raiz, hay, cambios } = await montar('compacto', 'movil');
+    abrir(raiz, 'Simulador');
+    cambios();
+    const centro = raiz.querySelector('fin-centro-de-planificacion');
+
+    raiz.querySelector<HTMLButtonElement>('[data-slot=alternar-escenarios]')!.click();
+    cambios();
+    expect(hay('plan-escenarios')).toBe(true);
+    raiz.querySelector<HTMLButtonElement>('[data-slot=alternar-escenarios]')!.click();
+    cambios();
+    expect(hay('plan-escenarios')).toBe(false);
+    expect(raiz.querySelector('fin-centro-de-planificacion')).toBe(centro);
+  });
+
+  it.each([
+    ['tableta vertical', 'medio', 'tableta', false],
+    ['tableta horizontal', 'amplio', 'tableta', true],
+    ['escritorio', 'expandido', 'escritorio', false],
+    ['ultra', 'ultra', 'ultra', false],
+  ] as const)('%s: cuatro secciones y el simulador completo', async (nombre, tamano, dispositivo, apaisado) => {
+    const { raiz, hay, cambios } = await montar(tamano, dispositivo, apaisado);
+
+    expect(raiz.querySelectorAll('[data-slot=secciones-del-plan] button')).toHaveLength(4);
+    expect(hay('barra-planificacion')).toBe(true);
+    expect(hay('panel-parametros')).toBe(true);
+    expect(hay('contexto-del-plan')).toBe(nombre === 'ultra');
     expect(raiz.querySelectorAll('[data-slot=lienzo-proyeccion] [role=tab]')).toHaveLength(7);
     raiz.querySelector<HTMLButtonElement>('#brn-tabs-label-caja')!.click();
     cambios();
@@ -113,24 +104,20 @@ describe('Planificación por dispositivo', () => {
     raiz.querySelector<HTMLButtonElement>('#brn-tabs-label-seguimiento')!.click();
     cambios();
     expect(raiz.querySelector('fin-seguimiento-de-ejecucion')).not.toBeNull();
-    expect(hay('abrir-simulador')).toBe(false);
-  });
 
-  it('ultra: presupuestos, metas, parámetros y simulador a la vez', async () => {
-    const { hay, raiz, cambios } = await montar('ultra', 'ultra');
-
-    expect(hay('planificacion-ultra')).toBe(true);
-    expect(hay('panel-presupuestos')).toBe(true);
-    expect(hay('panel-metas')).toBe(true);
-    expect(hay('panel-parametros')).toBe(true);
-    expect(hay('panel-simulador')).toBe(true);
-    expect(hay('metricas')).toBe(true);
-    expect(hay('centro-de-planificacion')).toBe(true);
-    expect(raiz.querySelector('#brn-tabs-content-saldo h3')).not.toBeNull();
-    expect(hay('liquidez-grafica')).toBe(false);
-    raiz.querySelector<HTMLButtonElement>('#brn-tabs-label-caja')?.click();
+    abrir(raiz, 'Presupuestos');
     cambios();
-    expect(hay('liquidez-grafica')).toBe(true);
-    expect(hay('graficas')).toBe(false);
+    expect(hay('plan-presupuestos')).toBe(true);
+    expect(hay('plan-presupuesto-detalle')).toBe(nombre !== 'tableta vertical');
+    expect(raiz.querySelector('fin-simulador-del-plan')?.classList).toContain('hidden!');
+
+    abrir(raiz, 'Metas');
+    cambios();
+    expect(hay('panel-metas')).toBe(true);
+
+    abrir(raiz, 'Escenarios');
+    cambios();
+    expect(hay('plan-escenarios')).toBe(true);
+    expect(raiz.querySelector('fin-simulador-del-plan')?.classList).not.toContain('hidden!');
   });
 });

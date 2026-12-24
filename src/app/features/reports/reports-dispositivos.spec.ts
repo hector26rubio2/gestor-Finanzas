@@ -1,6 +1,4 @@
 import { type Provider, signal } from '@angular/core';
-import { By } from '@angular/platform-browser';
-import { UiSelectComponent } from '@ui/select';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { datosDe } from '@testing/datos-de-prueba';
@@ -58,13 +56,13 @@ async function montar(
 }
 
 describe('Reportes por dispositivo', () => {
-  it('móvil: chips de rango, ingresos vs gastos primero y resto como lista de accesos', async () => {
+  it('móvil: chips de rango, ingresos vs gastos y categorías primero y resto como lista de accesos', async () => {
     const { raiz, hay } = await montar('compacto', 'movil');
 
     expect(hay('reportes-movil')).toBe(true);
     expect(hay('rango')).toBe(true);
     expect(raiz.querySelector('[data-reporte="ingresos"]')).not.toBeNull();
-    expect(raiz.querySelectorAll('[data-slot="mas-reportes"] button').length).toBe(5);
+    expect(raiz.querySelectorAll('[data-slot="mas-reportes"] button').length).toBe(4);
     expect(raiz.querySelector('[data-slot="accion-de-cabecera"]')).toBeNull();
     expect(hay('exportar')).toBe(false);
     expect(raiz.querySelectorAll('[data-slot="rango"] button').length).toBe(4);
@@ -76,7 +74,7 @@ describe('Reportes por dispositivo', () => {
 
     expect(hay('flujo-neto')).toBe(true);
     expect(raiz.querySelector('[data-slot="indicadores"]')).toBeNull();
-    expect(raiz.querySelectorAll('[data-slot="mas-reportes"] [data-slot="muestra"]').length).toBe(5);
+    expect(raiz.querySelectorAll('[data-slot="mas-reportes"] [data-slot="muestra"]').length).toBe(4);
   });
 
   it('móvil: sin movimientos la gráfica de ingresos y gastos muestra el estado vacío', async () => {
@@ -111,9 +109,10 @@ describe('Reportes por dispositivo', () => {
       expect(hay('barra-de-filtros')).toBe(true);
       expect(hay('reportes-control-panel')).toBe(true);
       expect(hay('filtros-laterales')).toBe(false);
-      expect(raiz.querySelector('[data-slot="rejilla-de-reportes"]')?.className).toContain(
-        horizontal ? 'grid-cols-[minmax(0,5fr)_minmax(0,6fr)]' : 'grid-cols-1',
+      expect(raiz.querySelector('[data-slot="rejilla-de-reportes"]')?.className.includes('grid-cols-[')).toBe(
+        horizontal,
       );
+      expect(hay('detalle-por-mes')).toBe(true);
       for (const [panel, slot] of [
         ['finanzas', 'reportes-panel-finanzas'],
         ['analisis', 'reportes-analisis'],
@@ -141,32 +140,20 @@ describe('Reportes por dispositivo', () => {
     expect(hay('reportes-escritorio')).toBe(true);
     expect(hay('reportes-vista-compacta')).toBe(true);
     expect(hay('reportes-control-panel')).toBe(true);
-    expect(hay('reportes-contexto')).toBe(true);
+    expect(hay('detalle-por-mes')).toBe(true);
     expect(raiz.querySelector('[data-report-panel=comparacion]')).not.toBeNull();
     expect(hay('barra-de-filtros')).toBe(true);
     expect(hay('rejilla-de-reportes')).toBe(true);
     expect(raiz.querySelector('fin-carrusel-paginas')).toBeNull();
   });
 
-  it('ultra: cabecera única y paneles internos sin desplazamiento general', async () => {
-    const { raiz, hay, cambios, fixture } = await montar('ultra', 'ultra', false, true);
+  it('ultra: cuatro columnas con las seis gráficas a la vista y todos los paneles', async () => {
+    const { raiz, hay, cambios } = await montar('ultra', 'ultra', false, true);
     expect(hay('reportes-ultra')).toBe(true);
-    expect(raiz.querySelector('[data-slot="lienzo-de-reportes"]')?.classList).toContain('overflow-hidden');
     expect(raiz.querySelectorAll('[data-slot="reportes-kpis-compactos"] > div')).toHaveLength(4);
-    expect(raiz.querySelectorAll('[data-slot="reportes-principal"] fin-reporte')).toHaveLength(1);
-    expect(raiz.querySelectorAll('[data-slot="reportes-graficas"] fin-reporte')).toHaveLength(3);
-    const elegir = (etiqueta: string, valor: string) => {
-      const selector = fixture.debugElement
-        .queryAll(By.directive(UiSelectComponent))
-        .map((d) => d.componentInstance as UiSelectComponent)
-        .find((s) => s.ariaLabel() === etiqueta);
-      expect(selector).toBeDefined();
-      selector?.choose(valor);
-      cambios();
-    };
-    elegir('Gráfica principal', 'tendencia');
-    expect(raiz.querySelector('[data-slot="reportes-principal"] [data-reporte="tendencia"]')).not.toBeNull();
-    const grafica = raiz.querySelector('[data-slot="reportes-principal"] fin-reporte');
+    for (const clave of ['ingresos', 'categorias', 'tendencia', 'deuda', 'patrimonio', 'hallazgos']) {
+      expect(raiz.querySelectorAll(`[data-slot="rejilla-de-reportes"] [data-reporte="${clave}"]`)).toHaveLength(1);
+    }
     const elegirPanel = (nombre: string) => {
       const boton = Array.from(
         raiz.querySelectorAll<HTMLButtonElement>('[data-slot="reportes-control-panel"] button'),
@@ -175,7 +162,6 @@ describe('Reportes por dispositivo', () => {
       boton?.click();
       cambios();
       expect(boton?.getAttribute('aria-pressed')).toBe('true');
-      expect(raiz.querySelector('[data-slot="reportes-principal"] fin-reporte')).toBe(grafica);
     };
     elegirPanel('Flujo y presupuesto');
     expect(hay('reportes-panel-finanzas')).toBe(true);

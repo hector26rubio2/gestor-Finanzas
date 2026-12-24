@@ -37,16 +37,6 @@
       >
         <fin-icon name="plus" /> {{ i18n.t('workspace.actions.newInstitution') }}
       </button>
-      } @if (page() === 'portfolio' && can(P.patrimonio.inversiones.crear)) {
-      <button
-        hlmBtn
-        variant="outline"
-        size="lg"
-        data-tour="inversiones-nueva"
-        (click)="store.form.set({ kind: 'investment' })"
-      >
-        <fin-icon name="plus" /> {{ i18n.t('workspace.actions.newInvestment') }}
-      </button>
       } @if (page() === 'movements' && can(P.movimientos.exportar)) {
       <button
         hlmBtn

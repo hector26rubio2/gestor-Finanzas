@@ -1,4 +1,4 @@
-import { PlanningFachada } from '../../../planning.fachada';
+import { PlanningFachada } from '../../planning.fachada';
 import { Component, inject, input, output } from '@angular/core';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -10,7 +10,7 @@ import { IconComponent } from '@ui/icon';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 
 @Component({
-  selector: 'app-plan-tableta-presupuestos',
+  selector: 'fin-plan-presupuestos',
   imports: [
     BarraDeAvanceComponent,
     CategoryIconComponent,
@@ -22,7 +22,7 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
   ],
   host: {
     '[class]': "llena() ? 'flex h-full min-h-0 min-w-0 flex-col gap-4' : 'grid min-w-0 content-start gap-4'",
-    'data-slot': 'plan-tableta-presupuestos',
+    'data-slot': 'plan-presupuestos',
   },
   template: `
     @if (!b.puedeEditar()) {
@@ -168,7 +168,7 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
     }
   `,
 })
-export class PlanTabletaPresupuestosComponent {
+export class PlanPresupuestosComponent {
   protected readonly f = inject(PlanningFachada);
   protected readonly b = this.f.presupuestos;
   readonly seleccionadaId = input<string | null>(null);
