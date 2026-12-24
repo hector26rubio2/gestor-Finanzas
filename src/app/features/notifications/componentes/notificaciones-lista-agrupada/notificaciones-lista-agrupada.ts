@@ -48,8 +48,8 @@ import { NotificationsFachada } from '../../notifications.fachada';
             >
               <h2
                 [id]="(movil() ? 'notificaciones-' : 'notificaciones-tableta-') + grupo.clave"
-                class="text-xs font-semibold text-muted-foreground"
-                [class]="movil() ? 'px-1' : 'px-3 tracking-wide uppercase'"
+                class="text-sm font-medium text-muted-foreground"
+                [class]="movil() ? 'px-1' : 'px-3'"
               >
                 {{ grupo.titulo }}
               </h2>
@@ -80,12 +80,6 @@ import { NotificationsFachada } from '../../notifications.fachada';
                         aria-hidden="true"
                       >
                         <fin-icon [name]="f.icono(n)" />
-                        @if (!n.read && !movil()) {
-                          <span
-                            data-slot="punto-no-leido"
-                            class="absolute -end-1 -top-1 size-2.5 rounded-full bg-primary ring-2 ring-card"
-                          ></span>
-                        }
                       </span>
                       <span class="grid min-w-0 flex-1 gap-0.5">
                         <span class="flex min-w-0 items-baseline justify-between gap-x-3" [class.flex-wrap]="movil()">
@@ -110,17 +104,15 @@ import { NotificationsFachada } from '../../notifications.fachada';
                         <span class="line-clamp-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">{{
                           n.detail
                         }}</span>
-                        <span class="sr-only">{{
-                          n.read ? i18n.t('notifications.state.read') : i18n.t('notifications.state.unread')
-                        }}</span>
+                        <span class="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                          {{ f.categoriaDe(n) }}
+                          <span
+                            data-slot="estado-de-lectura"
+                            [class]="n.read ? '' : 'rounded-full bg-accent px-2 py-0.5 font-semibold text-primary'"
+                            >{{ i18n.t(n.read ? 'notifications.state.read' : 'notifications.state.unread') }}</span
+                          >
+                        </span>
                       </span>
-                      @if (movil() && !n.read) {
-                        <span
-                          aria-hidden="true"
-                          data-slot="punto-no-leido"
-                          class="mt-4 size-2.5 flex-none rounded-full bg-primary"
-                        ></span>
-                      }
                     </button>
                   </li>
                 }
@@ -130,9 +122,9 @@ import { NotificationsFachada } from '../../notifications.fachada';
           @if (f.restantes() > 0) {
             <button
               hlmBtn
-              variant="outline"
+              variant="secondary"
               type="button"
-              class="min-h-11 justify-self-center"
+              class="min-h-11 w-full rounded-xl font-semibold"
               data-testid="mostrar-mas-avisos"
               (click)="f.mostrarMas()"
             >

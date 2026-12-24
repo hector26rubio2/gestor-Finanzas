@@ -144,77 +144,55 @@ describe('Personas por dispositivo', () => {
     expect(document.body.querySelector('[data-slot="ficha-de-persona"]')).not.toBeNull();
   });
 
-  it.each([
-    ['medio', false, 'vertical'],
-    ['amplio', true, 'horizontal'],
-  ] as const)('tableta %s: reutiliza el directorio y abre la ficha lateral', async (tamano, apaisada, orientacion) => {
-    const { raiz, fachada, hay, cambios, store } = await montar(tamano, 'tableta', apaisada);
+  it('tableta vertical: tabla y ficha en un panel que se abre al tocar', async () => {
+    const { raiz, fachada, hay, cambios, store } = await montar('medio', 'tableta');
 
-    expect(raiz.querySelector('[data-slot="personas-tableta"]')?.getAttribute('data-orientacion')).toBe(orientacion);
-    expect(hay('personas-directorio-compacto')).toBe(true);
-    expect(hay('directorio-personas-ultra')).toBe(true);
-    expect(hay('grafica-de-saldos')).toBe(true);
+    expect(raiz.querySelector('[data-slot="personas-tableta"]')?.getAttribute('data-orientacion')).toBe('vertical');
+    expect(hay('directorio-de-personas')).toBe(true);
     expect(hay('panel-de-ficha')).toBe(false);
-    expect(store.inspector()).toBeNull();
+    expect(fachada.panelAbierto()).toBe(false);
     raiz.querySelector<HTMLButtonElement>('[data-slot="fila-de-persona"]')!.click();
     cambios();
     expect(fachada.personaElegida()?.id).toBe('ana');
-    expect(store.inspector()).toMatchObject({ type: 'person', id: 'ana' });
-    expect(raiz.querySelector('table')).not.toBeNull();
+    expect(fachada.panelAbierto()).toBe(true);
+    expect(store.inspector()).toBeNull();
   });
 
-  it('tableta horizontal adapta los ejes a la gráfica ancha sin alterar los de vertical', async () => {
-    const { fachada } = await montar('amplio', 'tableta', true);
-    expect(fachada.balancesOption()).toMatchObject({
-      grid: { left: 60, top: 22, containLabel: false },
-      xAxis: { type: 'category' },
-      yAxis: { type: 'value', splitNumber: 2 },
-    });
+  it.each([
+    ['amplio', 'tableta', true, 'lista-de-personas'],
+    ['expandido', 'escritorio', false, 'directorio-de-personas'],
+    ['ultra', 'ultra', false, 'lista-de-personas'],
+  ] as const)('%s: directorio con la ficha al lado', async (tamano, dispositivo, apaisado, directorio) => {
+    const { raiz, fachada, hay, cambios, store } = await montar(tamano, dispositivo, apaisado);
 
-    const vertical = await montar('medio', 'tableta');
-    expect(vertical.fachada.balancesOption()).toMatchObject({
-      xAxis: { type: 'value', splitNumber: 3 },
-      yAxis: { type: 'category' },
-    });
-  });
-
-  it('escritorio: reutiliza el directorio y abre la ficha sin sustituir la tabla', async () => {
-    const { raiz, hay, store, cambios } = await montar('expandido', 'escritorio');
-
-    expect(hay('personas-escritorio')).toBe(true);
-    expect(hay('personas-directorio-compacto')).toBe(true);
-    expect(hay('panel-de-ficha')).toBe(false);
+    expect(hay(directorio)).toBe(true);
     expect(hay('grafica-de-saldos')).toBe(true);
-    expect(raiz.querySelector('table')).not.toBeNull();
-    raiz.querySelector<HTMLButtonElement>('[data-slot="fila-de-persona"]')!.click();
+    expect(raiz.querySelector('[data-slot="panel-de-ficha"]')?.textContent).toContain('Ana');
+    raiz.querySelectorAll<HTMLButtonElement>('[data-slot="fila-de-persona"]')[1].click();
     cambios();
-    expect(store.inspector()).toMatchObject({ type: 'person', id: 'ana' });
-    expect(raiz.querySelector('table')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="panel-de-ficha"]')?.textContent).toContain('Beto');
+    expect(fachada.panelAbierto()).toBe(false);
+    raiz.querySelector<HTMLButtonElement>('[data-slot="editar-persona"]')!.click();
+    expect(store.inspector()).toMatchObject({ type: 'person', id: 'beto' });
   });
 
-  it('ultrawide: directorio amplio y detalle bajo demanda sin columnas vacias', async () => {
-    const { raiz, hay, cambios, store, fachada } = await montar('ultra', 'ultra');
-    expect(hay('personas-ultra')).toBe(true);
-    expect(hay('directorio-personas-ultra')).toBe(true);
-    expect(raiz.querySelector('[data-slot=grafica-de-saldos] fin-chart')).not.toBeNull();
-    expect(hay('panel-de-ficha')).toBe(false);
-    expect(hay('panel-de-historial')).toBe(false);
-    expect(hay('abonos-de-persona')).toBe(false);
-    expect(fachada.personaElegida()).toBeNull();
-    raiz.querySelector<HTMLButtonElement>('[data-slot="fila-de-persona"]')!.click();
-    cambios();
-    expect(store.inspector()).toMatchObject({ type: 'person', id: 'ana' });
+  it('los saldos por persona llevan signo y la barra mayor llena el ancho', async () => {
+    const { fachada } = await montar('expandido', 'escritorio');
+    expect(fachada.saldosPorPersona().map(({ nombre, valor, porcentaje }) => [nombre, valor, porcentaje])).toEqual([
+      ['Ana', 500000, 100],
+      ['Beto', -90000, 18],
+    ]);
   });
-  it('ultrawide pagina solo la tabla cuando crece el directorio', async () => {
-    const { raiz, store, cambios } = await montar('ultra', 'ultra');
+
+  it('escritorio pagina la tabla cuando crece el directorio', async () => {
+    const { raiz, store, cambios } = await montar('expandido', 'escritorio');
     store.data.update((datos) => ({
       ...datos,
       people: Array.from({ length: 25 }, (_, i) => ({ id: 'p' + i, name: 'Persona ' + i, owed: 0, owing: 0 })),
     }));
     cambios();
     expect(raiz.querySelectorAll('[data-slot=fila-de-persona]')).toHaveLength(20);
-    expect(raiz.querySelector('[data-slot=grafica-de-saldos] fin-grafica-fantasma')).not.toBeNull();
-    const pie = raiz.querySelector('[data-slot=paginacion-personas-ultra]')!;
+    const pie = raiz.querySelector('[data-slot=paginacion-de-personas]')!;
     expect(pie.textContent).toMatch(/1[-–]20 de 25/);
     const siguiente = [...pie.querySelectorAll('button')].find((b) => b.textContent?.includes('siguiente'))!;
     siguiente.click();

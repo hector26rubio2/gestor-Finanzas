@@ -13,7 +13,7 @@ import { presentacionDeAviso } from '../../dominio/notification-presentation';
   },
   template: `
     <section class="grid gap-1" data-tour="notificaciones-filtro">
-      <h2 class="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+      <h2 class="px-3 pb-1 text-sm font-bold">
         {{ i18n.t('notifications.filter.label') }}
       </h2>
       <div
@@ -26,9 +26,10 @@ import { presentacionDeAviso } from '../../dominio/notification-presentation';
             type="button"
             role="radio"
             data-slot="opcion-de-estado"
-            class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-base transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+            class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
             [class.bg-accent]="f.filtro() === opcion.value"
             [class.font-semibold]="f.filtro() === opcion.value"
+            [class.text-primary]="f.filtro() === opcion.value"
             [attr.aria-checked]="f.filtro() === opcion.value"
             (click)="f.cambiarFiltro(opcion.value)"
           >
@@ -39,7 +40,7 @@ import { presentacionDeAviso } from '../../dominio/notification-presentation';
       </div>
     </section>
     <section class="grid gap-1">
-      <h2 class="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+      <h2 class="px-3 pb-1 text-sm font-bold">
         {{ i18n.t('notifications.tablet.categories') }}
       </h2>
       <div
@@ -51,9 +52,10 @@ import { presentacionDeAviso } from '../../dominio/notification-presentation';
           type="button"
           role="radio"
           data-slot="opcion-de-categoria"
-          class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-base transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
           [class.bg-accent]="f.categoria() === 'all'"
           [class.font-semibold]="f.categoria() === 'all'"
+          [class.text-primary]="f.categoria() === 'all'"
           [attr.aria-checked]="f.categoria() === 'all'"
           (click)="f.elegirCategoria('all')"
         >
@@ -66,9 +68,10 @@ import { presentacionDeAviso } from '../../dominio/notification-presentation';
             type="button"
             role="radio"
             data-slot="opcion-de-categoria"
-            class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-base transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+            class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
             [class.bg-accent]="f.categoria() === categoria.tipo"
             [class.font-semibold]="f.categoria() === categoria.tipo"
+            [class.text-primary]="f.categoria() === categoria.tipo"
             [attr.aria-checked]="f.categoria() === categoria.tipo"
             (click)="f.elegirCategoria(categoria.tipo)"
           >

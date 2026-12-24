@@ -136,7 +136,7 @@ describe('ficha de persona móvil', () => {
     expect(sinCuotas.textContent).toContain('Valor');
   });
 
-  it('abonar es un botón pequeño de contorno, no a todo el ancho', async () => {
+  it('abonar es un botón pequeño, no a todo el ancho', async () => {
     await montar();
     const boton = tarjetas()[0].querySelector<HTMLElement>('[data-slot="abonar-deuda"]')!;
     expect(boton.className).not.toContain('w-full');
@@ -157,7 +157,7 @@ describe('ficha de persona móvil', () => {
 
 it('la búsqueda móvil filtra sólo el directorio y mantiene los saldos', async () => {
   const { raiz, cambios, estable } = await montar();
-  const filtro = raiz.querySelector<HTMLInputElement>('[data-slot="buscar-persona-movil"] input')!;
+  const filtro = raiz.querySelector<HTMLInputElement>('[data-slot="buscar-persona"] input')!;
   filtro.value = 'EVA';
   filtro.dispatchEvent(new Event('input'));
   cambios();

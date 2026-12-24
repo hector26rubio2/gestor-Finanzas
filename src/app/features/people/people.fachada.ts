@@ -6,9 +6,8 @@ import { firstValueFrom } from 'rxjs';
 import { CAPABILITIES, AppStore } from '@core/state';
 import { I18nService } from '@core/i18n';
 import { formatNumber, sumBy } from '@core/utils';
-import { SIN_DATO, compactMoney, hechosConDato, marcasDeValores } from '@shared/utils';
-import { ChartThemeService, barrasHorizontales } from '@ui/chart';
-import { ponerAccionDeCabecera, type AccionDeCabecera } from '@shared/header-actions.service';
+import { addDaysToIso } from '@core/utils/dates';
+import { SIN_DATO, hechosConDato } from '@shared/utils';
 import { Pantalla } from '@ui/pantalla';
 import type { SegmentedOption } from '@ui/segmented';
 import type { TonoDeEstado } from '@ui/chips';
@@ -31,10 +30,6 @@ import {
   tonoDeComportamiento,
   VistaDePersonas,
 } from './dominio/personas-visuales';
-
-const MARCAS_EN_MOVIL = 4;
-const TAMANO_DE_MARCA_EN_MOVIL = 10;
-const ANCHO_DE_NOMBRE_EN_MOVIL = 100;
 
 @Injectable()
 export class PeopleFachada {
@@ -71,19 +66,6 @@ export class PeopleFachada {
     () => this.people.personas().find((p) => p.id === this.personaElegidaId()) ?? null,
   );
   readonly deudasDeLaElegida = computed(() => this.deudasDe(this.personaElegidaId()));
-  readonly abonosDeLaElegida = computed(() =>
-    this.deudasDeLaElegida()
-      .flatMap((deuda) =>
-        deuda.abonos.map((abono) => ({
-          clave: `${deuda.id}-${abono.fecha}-${abono.monto}`,
-          fecha: abono.fecha,
-          concepto: this.detalleDeDeuda(deuda),
-          texto: this.textoDeAbonoConMoneda(abono, deuda.moneda),
-        })),
-      )
-      .sort((a, b) => b.fecha.localeCompare(a.fecha)),
-  );
-
   readonly orientacion = this.pantalla.orientacion;
   readonly horizontal = computed(() => this.orientacion() === 'horizontal');
   readonly panelAbierto = signal(false);
@@ -91,13 +73,14 @@ export class PeopleFachada {
   readonly puedeCrear = computed(() => this.can(P.personas.crear));
   readonly puedeVerDeudas = computed(() => this.can(P.personas.deudas.listar));
   readonly puedeVerObligaciones = computed(() => this.can(P.personas.obligaciones.listar));
+  readonly conDetalleAlLado = computed(() => {
+    const dispositivo = this.pantalla.dispositivo();
+    return dispositivo === 'tableta' ? this.horizontal() : dispositivo !== 'movil';
+  });
   private readonly mantenerVigente = effect(() => {
     const primera = this.personasVisibles()[0];
-    const conFichaPersistente =
-      this.pantalla.dispositivo() === 'escritorio' || (this.pantalla.dispositivo() === 'tableta' && this.horizontal());
-    if (conFichaPersistente && !this.personaElegidaId() && primera) this.elegir(primera.id);
+    if (this.conDetalleAlLado() && !this.personaElegidaId() && primera) this.elegir(primera.id);
   });
-  private readonly cabecera = ponerAccionDeCabecera(() => this.accionDeCabecera());
 
   constructor() {
     this.people.solicitar();
@@ -112,41 +95,70 @@ export class PeopleFachada {
   elegir(personaId: string): void {
     this.personaElegidaId.set(personaId);
   }
-  elegirEnVertical(personaId: string): void {
+  elegirFila(personaId: string): void {
     this.elegir(personaId);
-    this.panelAbierto.set(true);
+    if (!this.conDetalleAlLado()) this.panelAbierto.set(true);
   }
+  conSigno(valor: number): string {
+    return (valor > 0 ? '+' : valor < 0 ? '−' : '') + this.dinero(Math.abs(valor));
+  }
+  saldoVisual(persona: Person): string {
+    return this.conSigno(this.saldoConSigno(persona));
+  }
+  claseDeSaldo(persona: Person): string {
+    const saldo = this.saldoConSigno(persona);
+    return saldo > 0 ? 'text-success' : saldo < 0 ? 'text-destructive' : 'text-muted-foreground';
+  }
+  private saldoConSigno(persona: Person): number {
+    if (this.vista() === 'me-deben') return persona.owed;
+    if (this.vista() === 'debo') return -persona.owing;
+    return persona.owed - persona.owing;
+  }
+  buscarPersonas(consulta: string): Person[] {
+    const normalizar = (texto: string) =>
+      texto
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '')
+        .toLocaleLowerCase()
+        .trim();
+    const termino = normalizar(consulta);
+    return this.personasVisibles().filter((persona) => !termino || normalizar(persona.name).includes(termino));
+  }
+  tonoDeDeuda(deuda: DeudaConPersona): TonoDeEstado {
+    return deuda.saldada ? 'exito' : tonoDeComportamiento(comportamientoDePago([deuda]).estado);
+  }
+  readonly proximasCuotas = computed(() => {
+    const hasta = addDaysToIso(this.store.hoy(), 30);
+    const formato = new Intl.DateTimeFormat(this.store.preferences().locale, {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    });
+    return this.people
+      .deudas()
+      .filter((deuda) => !deuda.saldada)
+      .flatMap((deuda) =>
+        deuda.cronograma
+          .filter((cuota) => cuota.estado !== 'pagado' && cuota.fecha <= hasta)
+          .map((cuota) => ({ cuota, deuda })),
+      )
+      .sort((a, b) => a.cuota.fecha.localeCompare(b.cuota.fecha))
+      .slice(0, 8)
+      .map(({ cuota, deuda }) => ({
+        id: cuota.id,
+        personaId: deuda.personaId,
+        nombre: [deuda.persona, deuda.descripcion].filter(Boolean).join(', '),
+        fecha: formato.format(new Date(`${cuota.fecha}T12:00:00Z`)),
+        importe: cuota.monto === null ? SIN_DATO : this.importeConMoneda(cuota.monto, cuota.moneda),
+        meDebe: deuda.direccion === 'owed',
+      }));
+  });
   soltar(): void {
     this.personaElegidaId.set(null);
   }
   cerrarPanel(): void {
     this.panelAbierto.set(false);
     this.soltar();
-  }
-  private accionDeCabecera(): AccionDeCabecera | null {
-    if (!this.puedeCrear()) return null;
-    const dispositivo = this.pantalla.dispositivo();
-    if (dispositivo === 'movil')
-      return {
-        icono: 'plus',
-        etiqueta: this.i18n.t('workspace.actions.newPerson'),
-        ejecutar: () => this.crearPersona(),
-      };
-    if (dispositivo !== 'tableta') return null;
-    return {
-      icono: 'more',
-      etiqueta: this.i18n.t('workspace.actions.more'),
-      ejecutar: () => undefined,
-      tour: 'personas-nueva',
-      opciones: [
-        { icono: 'plus', etiqueta: this.i18n.t('workspace.actions.newPerson'), ejecutar: () => this.crearPersona() },
-        {
-          icono: 'plus',
-          etiqueta: this.i18n.t('workspace.actions.newInstitution'),
-          ejecutar: () => this.crearPersona('institution'),
-        },
-      ],
-    };
   }
   editar(personaId: string): void {
     this.store.inspect('person', personaId);
@@ -160,18 +172,6 @@ export class PeopleFachada {
     return this.capabilities.allows(permiso);
   }
 
-  readonly peopleColumns = computed(() => [
-    { key: 'name', label: this.i18n.t('people.column.name'), essential: true },
-    { key: 'kind', label: this.i18n.t('people.column.kind'), facet: true, hidden: true },
-    { key: 'relationship', label: this.i18n.t('people.column.relationship'), facet: true, hidden: true },
-    { key: 'currency', label: this.i18n.t('people.column.currency'), hidden: true },
-    { key: 'owed', label: this.i18n.t('people.column.owed'), hidden: true, numerica: true },
-    { key: 'owing', label: this.i18n.t('people.column.owing'), hidden: true, numerica: true },
-    { key: 'balance', label: this.i18n.t('people.column.balance'), numerica: true },
-    { key: 'payment', label: this.i18n.t('people.column.payment') },
-    { key: 'lastMovement', label: this.i18n.t('people.column.lastMovement') },
-    { key: 'actions', label: this.i18n.t('people.column.actions'), sortable: false },
-  ]);
   detalleDeFila(persona: Person): string {
     return [
       this.tipoVisual(persona),
@@ -188,25 +188,6 @@ export class PeopleFachada {
     return monedas.includes('+') ? monedas : '';
   }
 
-  readonly peopleRows = computed(() =>
-    this.personasVisibles().map((p) => ({
-      id: p.id,
-      name: p.name,
-      kind: this.i18n.t(p.kind === 'institution' ? 'people.kind.institution' : 'people.kind.person'),
-      relationship: p.relationship ?? SIN_DATO,
-      subtitle: [p.relationship, monedasDe(p, this.store.baseCurrency())].filter(Boolean).join(' · '),
-      currency: monedasDe(p, this.store.baseCurrency()),
-      owed: this.numero(p.owed),
-      owing: this.numero(p.owing),
-      balance: this.numero(p.owed - p.owing),
-      payment: this.textoDeComportamiento(comportamientoDePago(this.deudasDe(p.id))),
-      lastMovement: this.ultimoMovimientoDe(p.id),
-      tono: this.estadoVisual(p.id).tono,
-      conEstado: this.conEstado(p.id),
-      saldoNeto: p.owed - p.owing,
-      saldoTexto: this.numero(p.owed - p.owing),
-    })),
-  );
   deudasDe(personaId: unknown): DeudaConPersona[] {
     return this.people.deudas().filter((deuda) => deuda.personaId === personaId);
   }
@@ -240,11 +221,6 @@ export class PeopleFachada {
   abonar(deuda: DeudaConPersona): void {
     this.store.form.set({ kind: 'debt-payment', targetId: deuda.id });
   }
-  tieneDeudas = (fila: Record<string, unknown>): boolean => this.deudasDe(fila['id']).length > 0;
-  etiquetaDeDeudas = (fila: Record<string, unknown>, abierto: boolean): string =>
-    abierto
-      ? this.i18n.t('people.table.hideDebts')
-      : this.i18n.t('people.table.showDebts', { count: this.deudasDe(fila['id']).length });
   tipoDeDeuda(deuda: DeudaConPersona): string {
     return this.i18n.t(deuda.direccion === 'owed' ? 'people.column.owed' : 'people.column.owing');
   }
@@ -282,9 +258,6 @@ export class PeopleFachada {
   importe(valor: number, moneda: string): string {
     return formatNumber(valor, moneda, this.store.preferences().locale);
   }
-  cuotaDe(deuda: DeudaConPersona): string {
-    return deuda.cuota === null ? SIN_DATO : this.importe(deuda.cuota, deuda.moneda);
-  }
   numeroDeCuota(deuda: DeudaConPersona): string {
     if (deuda.totalCuotas === null) return SIN_DATO;
     const posicion = this.i18n.t('people.debts.installmentOf', {
@@ -313,32 +286,27 @@ export class PeopleFachada {
       ? this.i18n.t('people.payment.paid')
       : this.textoDeComportamiento(comportamientoDePago([deuda]));
   }
-  private numero(valor: number): string {
-    return formatNumber(valor, this.store.baseCurrency(), this.store.preferences().locale);
-  }
   private textoDeComportamiento(comportamiento: Comportamiento): string {
     return this.i18n.t(`people.payment.${comportamiento.estado}`, { count: comportamiento.atrasadas });
   }
-  private readonly temaGrafica = inject(ChartThemeService);
   private readonly conSaldo = computed(() =>
     [...this.people.personas()]
       .filter((p) => p.owed > 0 || p.owing > 0)
       .sort((a, b) => b.owed + b.owing - (a.owed + a.owing))
       .slice(0, 8),
   );
-  readonly hasBalances = computed(() => this.conSaldo().length > 0);
-  private readonly balancesBase = computed(() => {
-    const palette = this.temaGrafica.palette();
+  readonly saldosPorPersona = computed(() => {
     const personas = this.conSaldo();
-    return barrasHorizontales(
-      palette,
-      personas.map((p) => p.name),
-      [
-        { nombre: this.i18n.t('people.column.owed'), valores: personas.map((p) => p.owed), color: palette.success },
-        { nombre: this.i18n.t('people.column.owing'), valores: personas.map((p) => p.owing), color: palette.danger },
-      ],
-      (valor) => this.store.money(valor),
-      (valor) => compactMoney(valor, this.store.preferences().locale),
+    const mayor = Math.max(1, ...personas.flatMap((p) => [p.owed, p.owing]));
+    return personas.flatMap((p) =>
+      [p.owed, -p.owing]
+        .filter((valor) => valor !== 0)
+        .map((valor) => ({
+          clave: `${p.id}${valor < 0 ? '-' : '+'}`,
+          nombre: p.name,
+          valor,
+          porcentaje: (Math.abs(valor) / mayor) * 100,
+        })),
     );
   });
   readonly otrasMonedas = computed(() => totalesEnOtrasMonedas(this.people.personas()));
@@ -408,66 +376,6 @@ export class PeopleFachada {
   estadoVisual(personaId: string): { texto: string; tono: TonoDeEstado } {
     const estado = comportamientoDePago(this.deudasDe(personaId));
     return { texto: this.textoDeComportamiento(estado), tono: tonoDeComportamiento(estado.estado) };
-  }
-  readonly balancesOption = computed(() => {
-    const base = this.balancesBase() as Record<string, unknown> & { xAxis: Record<string, unknown> };
-    const eje = base.xAxis as { axisLabel?: Record<string, unknown> };
-    if (this.pantalla.dispositivo() === 'movil') return this.ajustarParaMovil(base, eje);
-    if (this.pantalla.dispositivo() === 'tableta' && this.horizontal()) {
-      return this.ajustarGraficaEnTabletaHorizontal(base, eje);
-    }
-    return { ...base, xAxis: { ...eje, splitNumber: 3, axisLabel: { ...eje.axisLabel, hideOverlap: true } } };
-  });
-  private ajustarGraficaEnTabletaHorizontal(
-    base: Record<string, unknown>,
-    eje: { axisLabel?: Record<string, unknown> },
-  ) {
-    const categorias = base['yAxis'] as { axisLabel?: Record<string, unknown> };
-    const leyenda = base['legend'] as { textStyle?: Record<string, unknown> };
-    const series = base['series'] as readonly { itemStyle?: Record<string, unknown> }[];
-    return {
-      ...base,
-      grid: { left: 60, right: 16, top: 22, bottom: 24, containLabel: false, outerBoundsMode: 'none' },
-      legend: {
-        ...leyenda,
-        type: 'plain',
-        orient: 'horizontal',
-        left: 'center',
-        padding: 0,
-        itemGap: 12,
-        textStyle: { ...leyenda.textStyle, fontSize: 12 },
-      },
-      xAxis: {
-        ...categorias,
-        inverse: false,
-        axisLabel: { ...categorias.axisLabel, width: 86, margin: 6, fontSize: 12, overflow: 'truncate' },
-      },
-      yAxis: {
-        ...eje,
-        splitNumber: 2,
-        axisLabel: { ...eje.axisLabel, hideOverlap: true, margin: 5, fontSize: 12 },
-      },
-      series: series.map((serie) => ({
-        ...serie,
-        barMaxWidth: 18,
-        itemStyle: { ...serie.itemStyle, borderRadius: [4, 4, 0, 0] },
-      })),
-    };
-  }
-  private ajustarParaMovil(base: Record<string, unknown>, eje: { axisLabel?: Record<string, unknown> }) {
-    const mayor = Math.max(0, ...this.conSaldo().flatMap((persona) => [persona.owed, persona.owing]));
-    const categorias = base['yAxis'] as { axisLabel?: Record<string, unknown> };
-    return {
-      ...base,
-      grid: { ...(base['grid'] as object), right: 4 },
-      xAxis: {
-        ...eje,
-        axisLabel: { ...eje.axisLabel, fontSize: TAMANO_DE_MARCA_EN_MOVIL },
-        splitNumber: MARCAS_EN_MOVIL,
-        ...marcasDeValores(0, mayor, MARCAS_EN_MOVIL),
-      },
-      yAxis: { ...categorias, axisLabel: { ...categorias.axisLabel, width: ANCHO_DE_NOMBRE_EN_MOVIL } },
-    };
   }
   conEstado(personaId: string): boolean {
     return comportamientoDePago(this.deudasDe(personaId)).estado !== 'sinDeudas';

@@ -4,12 +4,13 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { IconComponent } from '@ui/icon';
+import { AvisosRelacionadosComponent } from '../avisos-relacionados/avisos-relacionados';
 import { NotificationsFachada } from '../../notifications.fachada';
 import { tipoDeAviso } from '../../dominio/notification-presentation';
 
 @Component({
   selector: 'app-notificaciones-lectura',
-  imports: [EmptyStateComponent, HlmButton, IconComponent],
+  imports: [AvisosRelacionadosComponent, EmptyStateComponent, HlmButton, IconComponent],
   host: { class: 'grid min-w-0 content-start gap-5', 'data-slot': 'notificaciones-lectura' },
   template: `
     @if (actual(); as n) {
@@ -41,22 +42,29 @@ import { tipoDeAviso } from '../../dominio/notification-presentation';
           }
         </header>
         <div class="grid gap-1">
+          <span class="text-sm text-muted-foreground">{{ f.categoriaDe(n) }}</span>
           <h2 class="text-xl font-bold break-words">{{ n.title }}</h2>
           <time class="text-sm text-muted-foreground" [attr.datetime]="n.createdAt">{{ f.fechaCompleta(n) }}</time>
         </div>
         <p class="text-base leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{{ n.detail }}</p>
         <div class="flex flex-wrap gap-2" data-slot="acciones-del-aviso">
           @if (etiquetaDeOrigen(); as etiqueta) {
-            <button hlmBtn type="button" class="min-h-11" data-slot="ir-al-origen" (click)="irAlOrigen()">
+            <button
+              hlmBtn
+              type="button"
+              class="min-h-11 rounded-xl px-4 font-semibold"
+              data-slot="ir-al-origen"
+              (click)="irAlOrigen()"
+            >
               {{ etiqueta }}
             </button>
           }
           @if (f.puedeMarcar) {
             <button
               hlmBtn
-              variant="outline"
+              variant="secondary"
               type="button"
-              class="min-h-11"
+              class="min-h-11 rounded-xl px-4 font-semibold"
               data-slot="cambiar-lectura"
               [attr.aria-disabled]="f.marcando().has(n.id) || null"
               [attr.aria-label]="
@@ -69,34 +77,8 @@ import { tipoDeAviso } from '../../dominio/notification-presentation';
             </button>
           }
         </div>
-        @if (conRelacionados() && f.relacionados().length) {
-          <section class="grid gap-2 border-t border-border pt-4" data-slot="avisos-relacionados">
-            <h3 class="text-sm font-semibold text-muted-foreground">{{ i18n.t('notifications.related') }}</h3>
-            <ul class="grid gap-1">
-              @for (otro of f.relacionados(); track otro.id) {
-                <li>
-                  <button
-                    type="button"
-                    class="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-start hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring"
-                    (click)="f.elegirRelacionado(otro.id)"
-                  >
-                    <span
-                      class="grid size-8 flex-none place-items-center rounded-lg [--icon-size:16px]"
-                      [class]="f.presentacion(otro).tono"
-                      aria-hidden="true"
-                      ><fin-icon [name]="f.icono(otro)"
-                    /></span>
-                    <span class="min-w-0 flex-1 truncate text-sm">{{ otro.title }}</span>
-                    <time
-                      class="flex-none text-xs text-muted-foreground tabular-nums"
-                      [attr.datetime]="otro.createdAt"
-                      >{{ f.hora(otro) }}</time
-                    >
-                  </button>
-                </li>
-              }
-            </ul>
-          </section>
+        @if (conRelacionados()) {
+          <fin-avisos-relacionados class="border-t border-border pt-4" />
         }
       </article>
     } @else {

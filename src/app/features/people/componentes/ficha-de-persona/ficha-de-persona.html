@@ -1,18 +1,16 @@
-@if (movil()) { @if (fachada.personaElegida(); as persona) {
+@if (fachada.personaElegida(); as persona) {
 <header class="flex items-center gap-3">
   <fin-avatar [nombre]="persona.name" tamano="lg" />
-  <div class="grid min-w-0 flex-1 justify-items-start gap-1">
-    <h3 class="max-w-full text-base font-bold [overflow-wrap:anywhere]">{{ persona.name }}</h3>
-    <span class="flex max-w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-      <small class="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground"
-        >{{ fachada.tipoVisual(persona) + (persona.relationship ? ' · ' + persona.relationship : '') }}</small
-      >
-      @if (fachada.conEstado(persona.id)) {
-      <fin-chip-estado [tono]="fachada.estadoVisual(persona.id).tono"
-        >{{ fachada.estadoVisual(persona.id).texto }}</fin-chip-estado
-      >
-      }
-    </span>
+  <div class="grid min-w-0 flex-1 justify-items-start gap-0.5">
+    <h2 class="max-w-full text-base font-bold wrap-anywhere">{{ persona.name }}</h2>
+    <p class="text-sm text-muted-foreground wrap-anywhere">
+      {{ fachada.tipoVisual(persona) + (persona.relationship ? ' · ' + persona.relationship : '') }}
+    </p>
+    @if (fachada.conEstado(persona.id)) {
+    <fin-chip-estado [tono]="fachada.estadoVisual(persona.id).tono"
+      >{{ fachada.estadoVisual(persona.id).texto }}</fin-chip-estado
+    >
+    }
   </div>
   <button
     hlmBtn
@@ -25,133 +23,102 @@
     <fin-icon name="edit" />{{ fachada.i18n.t('table.rowDetail.show') }}
   </button>
 </header>
-<dl class="grid min-w-0 grid-cols-2 gap-2 text-center [&_dd]:[overflow-wrap:anywhere]">
-  <div class="min-w-0 rounded-card bg-success-soft p-2.5">
-    <dt class="text-xs text-muted-foreground">{{ fachada.i18n.t('people.kpi.owed.label') }}</dt>
-    <dd class="text-sm font-bold text-success tabular-nums">{{ fachada.dinero(persona.owed) }}</dd>
+<dl class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-3 border-b border-border pb-4">
+  @if (fachada.puedeVerDeudas()) {
+  <div class="min-w-0">
+    <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('people.column.owed') }}</dt>
+    <dd class="text-base font-bold tabular-nums wrap-anywhere" [class.text-success]="persona.owed > 0">
+      {{ fachada.dinero(persona.owed) }}
+    </dd>
   </div>
-  <div class="min-w-0 rounded-card bg-danger-soft p-2.5">
-    <dt class="text-xs text-muted-foreground">{{ fachada.i18n.t('people.kpi.owing.label') }}</dt>
-    <dd class="text-sm font-bold text-destructive tabular-nums">{{ fachada.dinero(persona.owing) }}</dd>
+  } @if (fachada.puedeVerObligaciones()) {
+  <div class="min-w-0">
+    <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('people.column.owing') }}</dt>
+    <dd class="text-base font-bold tabular-nums wrap-anywhere" [class.text-destructive]="persona.owing > 0">
+      {{ fachada.dinero(persona.owing) }}
+    </dd>
   </div>
-  <div class="col-span-2 min-w-0 rounded-card bg-accent p-2.5">
-    <dt class="text-xs text-muted-foreground">{{ fachada.i18n.t('people.summary.net') }}</dt>
-    <dd class="text-sm font-bold text-primary tabular-nums">{{ fachada.dinero(persona.owed - persona.owing) }}</dd>
+  } @if (fachada.puedeVerDeudas() && fachada.puedeVerObligaciones()) {
+  <div class="min-w-0">
+    <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('people.summary.net') }}</dt>
+    <dd class="text-base font-bold tabular-nums wrap-anywhere">{{ fachada.conSigno(persona.owed - persona.owing) }}</dd>
   </div>
+  }
 </dl>
 @if (persona.otherCurrencies?.length) {
 <ul class="grid gap-1 text-sm text-muted-foreground" data-slot="saldos-nativos-de-persona">
   @for (saldo of persona.otherCurrencies ?? []; track saldo.currency) {
-  <li class="whitespace-normal [overflow-wrap:anywhere]">
+  <li class="wrap-anywhere">
     {{ fachada.i18n.t('people.otherCurrencies.line', { currency: saldo.currency, owed:
     fachada.importeConMoneda(saldo.owed, saldo.currency), owing: fachada.importeConMoneda(saldo.owing, saldo.currency)
     }) }}
   </li>
   }
 </ul>
-}
-<section class="grid gap-3" data-slot="historial-de-persona">
-  <h4 class="text-base font-bold">{{ fachada.i18n.t('people.ficha.debts') }}</h4>
+} @if (fachada.puedeVerObligaciones()) {
+<section class="grid min-w-0 gap-4" data-slot="historial-de-persona">
+  <h3 class="text-base font-bold">{{ fachada.i18n.t('people.ficha.debts') }}</h3>
   @for (deuda of fachada.deudasDeLaElegida(); track deuda.id) {
-  <article class="grid min-w-0 gap-3 rounded-card bg-background p-3.5" data-slot="deuda-de-persona">
-    <header class="flex min-w-0 flex-wrap items-start justify-between gap-2 max-[360px]:grid max-[360px]:grid-cols-1">
-      <div class="grid min-w-0">
-        <strong class="whitespace-normal [overflow-wrap:anywhere] text-sm">{{ fachada.detalleDeDeuda(deuda) }}</strong>
-        <small class="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground"
-          >{{ fachada.tipoDeDeuda(deuda) }} · {{ fachada.estadoDeDeuda(deuda) }}</small
-        >
+  <article class="grid min-w-0 gap-3 border-b border-border pb-4 last:border-0 last:pb-0" data-slot="deuda-de-persona">
+    <header class="flex min-w-0 items-start gap-3">
+      <span
+        class="grid size-11 shrink-0 place-items-center rounded-xl"
+        [class]="deuda.direccion === 'owed' ? 'bg-success-soft text-success' : 'bg-danger-soft text-destructive'"
+        aria-hidden="true"
+        ><fin-icon [name]="deuda.saldada ? 'check' : deuda.direccion === 'owed' ? 'trendUp' : 'trendDown'"
+      /></span>
+      <div class="min-w-0 flex-1">
+        <strong class="block wrap-anywhere">{{ fachada.detalleDeDeuda(deuda) }}</strong>
+        <span class="text-sm text-muted-foreground">{{ fachada.tipoDeDeuda(deuda) }}</span>
       </div>
-      <strong class="min-w-0 text-sm tabular-nums [overflow-wrap:anywhere]"
-        >{{ fachada.importeConMoneda(deuda.pendiente, deuda.moneda) }}</strong
-      >
+      <fin-chip-estado [tono]="fachada.tonoDeDeuda(deuda)">{{ fachada.estadoDeDeuda(deuda) }}</fin-chip-estado>
     </header>
-    @if (fachada.progresoDe(deuda); as progreso) {
-    <div class="grid gap-1" data-slot="progreso-de-cuotas">
-      <fin-barra-de-avance [porcentaje]="progreso.porcentaje" [etiqueta]="progreso.texto" grosor="fina" />
-      <small class="text-xs text-muted-foreground tabular-nums">{{ progreso.texto }}</small>
-    </div>
-    }
-    <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs text-muted-foreground">
+    <dl class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-x-3 gap-y-2">
+      <div class="min-w-0">
+        <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('people.debts.column.pending') }}</dt>
+        <dd class="text-base font-bold tabular-nums wrap-anywhere">
+          {{ fachada.importeConMoneda(deuda.pendiente, deuda.moneda) }}
+        </dd>
+      </div>
       @for (hecho of fachada.hechosDeDeuda(deuda); track hecho[0]) {
-      <dt>{{ hecho[0] }}</dt>
-      <dd class="text-end tabular-nums text-foreground [overflow-wrap:anywhere]">{{ hecho[1] }}</dd>
+      <div class="min-w-0">
+        <dt class="text-sm text-muted-foreground">{{ hecho[0] }}</dt>
+        <dd class="font-semibold tabular-nums wrap-anywhere">{{ hecho[1] }}</dd>
+      </div>
+      } @if (fachada.proximaCuotaDe(deuda); as proxima) {
+      <div class="min-w-0">
+        <dt class="text-sm text-muted-foreground">{{ fachada.i18n.t('compromisos.proximaCuota') }}</dt>
+        <dd class="font-semibold tabular-nums" data-slot="proxima-cuota">{{ proxima }}</dd>
+      </div>
       }
     </dl>
-    <fin-detalle-deuda-pagos [deuda]="deuda" /> @if (fachada.puedeAbonar(deuda)) {
-    <footer class="flex justify-end">
-      <button
-        hlmBtn
-        variant="outline"
-        size="sm"
-        type="button"
-        class="min-h-11 rounded-xl px-4"
-        data-slot="abonar-deuda"
-        (click)="fachada.abonar(deuda)"
-      >
-        {{ fachada.i18n.t('people.debts.pay') }}
-      </button>
-    </footer>
+    @if (fachada.progresoDe(deuda); as progreso) {
+    <div class="grid gap-1" data-slot="progreso-de-cuotas">
+      <span class="text-sm font-medium tabular-nums">{{ progreso.texto }}</span>
+      <fin-barra-de-avance [porcentaje]="progreso.porcentaje" [etiqueta]="progreso.texto" nivel="ok" />
+    </div>
+    }
+    <fin-detalle-deuda-pagos [deuda]="deuda" />
+    @if (fachada.puedeAbonar(deuda)) {
+    <button
+      hlmBtn
+      variant="secondary"
+      size="sm"
+      type="button"
+      class="min-h-11 justify-self-start rounded-xl px-4 font-semibold"
+      data-slot="abonar-deuda"
+      (click)="fachada.abonar(deuda)"
+    >
+      {{ fachada.i18n.t('people.debts.pay') }}
+    </button>
     }
   </article>
   } @empty {
-  <p class="rounded-card bg-background p-4 text-sm text-muted-foreground">
-    {{ fachada.i18n.t('people.ficha.noDebts') }}
-  </p>
+  <p class="text-sm text-muted-foreground">{{ fachada.i18n.t('people.ficha.noDebts') }}</p>
   }
 </section>
-} @else {
-<p data-slot="ficha-vacia" class="rounded-card bg-background p-6 text-center text-sm text-muted-foreground">
-  {{ fachada.i18n.t('people.ficha.empty') }}
-</p>
-} } @else { @if (fachada.personaElegida(); as persona) {
-<header class="flex items-center gap-3 rounded-card border border-border bg-card p-3.5 shadow-card">
-  <fin-avatar [nombre]="persona.name" tamano="lg" />
-  <div class="grid min-w-0 flex-1 justify-items-start gap-0.5">
-    <h3 class="max-w-full text-base font-bold [overflow-wrap:anywhere]">{{ persona.name }}</h3>
-    <small class="max-w-full whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground"
-      >{{ fachada.tipoVisual(persona) + (persona.relationship ? ' · ' + persona.relationship : '') }}</small
-    >
-    @if (fachada.conEstado(persona.id)) {
-    <fin-chip-estado [tono]="fachada.estadoVisual(persona.id).tono"
-      >{{ fachada.estadoVisual(persona.id).texto }}</fin-chip-estado
-    >
-    }
-  </div>
-  <button
-    hlmBtn
-    variant="outline"
-    type="button"
-    class="min-h-11 shrink-0 gap-1.5"
-    data-slot="editar-persona"
-    (click)="fachada.editar(persona.id)"
-  >
-    <fin-icon name="next" />{{ fachada.i18n.t('table.rowDetail.show') }}
-  </button>
-</header>
-<dl
-  class="grid grid-cols-3 compacto:grid-cols-2 compacto:[&>div:last-child]:col-span-2 gap-2 text-center [&_dd]:[overflow-wrap:anywhere]"
->
-  <div class="rounded-card border border-border bg-card p-2.5 shadow-card">
-    <dt class="text-xs text-muted-foreground">{{ fachada.i18n.t('people.kpi.owed.label') }}</dt>
-    <dd class="text-sm font-bold text-success tabular-nums">{{ fachada.dinero(persona.owed) }}</dd>
-  </div>
-  <div class="rounded-card border border-border bg-card p-2.5 shadow-card">
-    <dt class="text-xs text-muted-foreground">{{ fachada.i18n.t('people.kpi.owing.label') }}</dt>
-    <dd class="text-sm font-bold text-destructive tabular-nums">{{ fachada.dinero(persona.owing) }}</dd>
-  </div>
-  <div class="rounded-card border border-border bg-card p-2.5 shadow-card">
-    <dt class="text-xs text-muted-foreground">{{ fachada.i18n.t('people.summary.net') }}</dt>
-    <dd class="text-sm font-bold tabular-nums">{{ fachada.dinero(persona.owed - persona.owing) }}</dd>
-  </div>
-</dl>
-@if (conHistorial()) {
-<h4 class="text-sm font-bold">{{ fachada.i18n.t('people.ficha.debts') }}</h4>
-<fin-persona-historial />
 } } @else {
-<p
-  data-slot="ficha-vacia"
-  class="rounded-card border border-border bg-card p-6 text-center text-sm text-muted-foreground shadow-card"
->
+<p data-slot="ficha-vacia" class="py-10 text-center text-sm text-muted-foreground">
   {{ fachada.i18n.t('people.ficha.empty') }}
 </p>
-} }
+}

@@ -100,11 +100,12 @@ describe('Acciones en la lectura de Tableta', () => {
 });
 
 describe('Notificaciones en Escritorio', () => {
-  it('comparte las categorías, la bandeja y la lectura persistente de Ultrawide', async () => {
+  it('bandeja con filtros arriba y lectura persistente al lado', async () => {
     const { hay } = await montar('expandido', 'escritorio');
     expect(hay('notificaciones-escritorio')).toBe(true);
     expect(hay('notificaciones-vista-compacta')).toBe(true);
-    expect(hay('categorias-laterales')).toBe(true);
+    expect(hay('categorias-laterales')).toBe(false);
+    expect(hay('barra-de-avisos')).toBe(true);
     expect(hay('bandeja-de-avisos')).toBe(true);
     expect(hay('lectura-persistente')).toBe(true);
   });

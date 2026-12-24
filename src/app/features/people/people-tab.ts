@@ -15,7 +15,7 @@ import { PeopleFachada } from './people.fachada';
   template: `
     @if (fachada.errorDeSaldos()) {
       <section
-        class="grid min-w-0 justify-items-start gap-2 rounded-card border border-border bg-card p-4"
+        class="grid min-w-0 justify-items-start gap-2 rounded-card bg-card p-4 shadow-card"
         data-slot="personas-saldos-no-disponibles"
       >
         <div role="status">
@@ -52,9 +52,7 @@ import { PeopleFachada } from './people.fachada';
     }
   `,
   host: {
-    class: TAB_PAGE_HOST_CLASS,
-    '[class.overflow-y-hidden]': "pantalla.dispositivo() === 'tableta'",
-    '[class.overflow-y-auto]': "pantalla.dispositivo() !== 'tableta'",
+    class: `${TAB_PAGE_HOST_CLASS} overflow-y-auto min-[600px]:-mb-8`,
   },
 })
 export class PeopleTabComponent {
