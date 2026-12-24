@@ -76,7 +76,7 @@ export class HlmToaster {
         ...options?.classes,
         toast: hlm('rounded-card! pe-12!', options?.classes?.toast),
         closeButton: hlm(
-          'start-auto! end-2! top-1/2! size-9! -translate-y-1/2! transform-none! rounded-md! border-0! bg-transparent! text-muted-foreground! hover:bg-muted!',
+          'start-auto! end-2! top-1/2! size-9! -translate-y-1/2! transform-none! rounded-md! border-0! bg-transparent! text-inherit! opacity-80 hover:opacity-100',
           options?.classes?.closeButton,
         ),
       },
@@ -86,9 +86,9 @@ export class HlmToaster {
   public readonly userClass = input<ClassValue>('', { alias: 'class' });
   public readonly userStyle = input<Record<string, string>>(
     {
-      '--normal-bg': 'var(--surface)',
-      '--normal-text': 'var(--text)',
-      '--normal-border': 'var(--line)',
+      '--normal-bg': 'var(--text)',
+      '--normal-text': 'var(--surface)',
+      '--normal-border': 'var(--text)',
       '--border-radius': 'var(--radius)',
     },
     { alias: 'style' },

@@ -36,8 +36,8 @@ type HlmDialogContentContext = {
       <button
         hlmBtn
         variant="ghost"
-        size="icon-sm"
-        class="absolute end-4 top-4 compacto:size-11 tactil:size-11"
+        size="icon"
+        class="absolute end-4 top-4 size-11 shrink-0 rounded-full border border-border bg-card shadow-card"
         hlmDialogClose
       >
         <span class="sr-only">{{ i18n.t('overlay.close') }}</span>
@@ -62,7 +62,7 @@ export class HlmDialogContent {
 
   constructor() {
     classes(() => [
-      'bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 ring-foreground/10 grid max-w-[calc(100%-2rem)] gap-6 rounded-xl p-6 text-sm ring-1 duration-100 sm:max-w-md relative mx-auto w-full outline-none sm:mx-0',
+      'bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 grid max-w-[calc(100%-2rem)] gap-6 rounded-2xl p-6 text-sm shadow-2xl duration-100 sm:max-w-md relative mx-auto w-full outline-none sm:mx-0',
       this._dynamicComponentClass,
     ]);
   }

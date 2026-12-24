@@ -4,21 +4,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  Component,
-  ElementRef,
-  Injector,
-  OnInit,
-  afterRenderEffect,
-  computed,
-  effect,
-  inject,
-  input,
-  output,
-  signal,
-  untracked,
-  viewChild,
-} from '@angular/core';
+import { Component, Injector, OnInit, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { FormField, FormRoot, form, type FieldTree } from '@angular/forms/signals';
 import {
   AccountViewType,
@@ -42,7 +28,6 @@ import {
 } from '@core/state';
 import { EstadoDeTasaComponent } from '@shared/tasas';
 import { COLORES_DE_CUENTA } from '@core/state/colores-de-cuenta';
-import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas/carrusel-paginas';
 import {
   aplicarAbono,
   comprasPendientes,
@@ -97,8 +82,6 @@ function datosIniciales(cuenta: Account | null, tipoNuevo: AccountViewType): Dat
   selector: 'fin-account-form',
   imports: [
     HlmTooltip,
-    CarruselPaginasComponent,
-    PaginaDirective,
     HlmButton,
     HlmPopoverImports,
     HlmCheckbox,
@@ -136,21 +119,6 @@ export class AccountFormComponent implements OnInit {
   readonly editing = this.store.form()?.account ?? null;
   readonly colores = COLORES_DE_CUENTA;
   readonly color = signal<string | null>(this.editing?.color ?? null);
-  readonly coloresPorVista = signal(3);
-  private readonly paletaDeCuenta = viewChild<ElementRef<HTMLElement>>('paletaDeCuenta');
-  readonly paginaDeLaPaleta = computed(() => {
-    const elegido = this.colores.findIndex((opcion) => opcion.valor === this.color());
-    return Math.max(0, Math.min(elegido, this.colores.length - this.coloresPorVista()));
-  });
-  private readonly medirPaletaDeCuenta = afterRenderEffect((limpiar) => {
-    const elemento = this.paletaDeCuenta()?.nativeElement;
-    if (!elemento || typeof ResizeObserver === 'undefined') return;
-    const medir = () => this.coloresPorVista.set(elemento.clientWidth >= 280 ? 4 : 3);
-    medir();
-    const observador = new ResizeObserver(medir);
-    observador.observe(elemento);
-    limpiar(() => observador.disconnect());
-  });
   readonly modelo = signal(datosIniciales(this.editing, this.store.form()?.accountType ?? 'savings'));
   readonly formulario = form(
     this.modelo,
@@ -360,6 +328,9 @@ export class AccountFormComponent implements OnInit {
           : 'form.account.title.edit'
         : 'form.account.title.create',
     ),
+  );
+  protected readonly saldoEnVistaPrevia = computed(() =>
+    this.store.money(Number(this.modelo().opening) || 0, this.modelo().currency),
   );
   readonly typeLabel = computed(() => (this.editing ? this.i18n.t(`form.account.type.${this.editing.type}`) : ''));
 

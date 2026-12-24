@@ -22,7 +22,6 @@ import { FieldComponent } from '@ui/field';
 import { IconComponent } from '@ui/icon';
 import { MontoInputDirective } from '@ui/monto-input';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
-import { Pantalla } from '@ui/pantalla';
 import { UiOption, UiSelectComponent } from '@ui/select';
 import { buildCategoryOptions } from '@shared/movement-form/movement-category-options.factory';
 import { type DatosDeAbono, esquemaDeAbono } from './debt-payment.schema';
@@ -62,13 +61,6 @@ export class DebtPaymentComponent {
   private ultimoPar: string | null = null;
   readonly debtId = this.store.form()?.targetId ?? '';
   private readonly vencimientoSugerido = this.store.form()?.vencimientoSugerido;
-  private readonly pantalla = inject(Pantalla);
-  protected readonly pagoDeCalendarioEnTableta = computed(
-    () => !!this.vencimientoSugerido && this.pantalla.dispositivo() === 'tableta',
-  );
-  protected readonly ladoDelPagoDeCalendario = computed(() =>
-    this.pagoDeCalendarioEnTableta() ? (this.pantalla.orientacion() === 'vertical' ? 'bottom' : 'right') : undefined,
-  );
   readonly cuotaSeleccionada = computed(() => {
     const deuda = this.debt();
     if (!deuda) return null;

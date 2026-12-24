@@ -1,12 +1,4 @@
-<fin-overlay
-  [title]="titulo()"
-  mode="formulario"
-  [variante]="pagoDeCalendarioEnTableta() ? 'panel-ancho' : 'predeterminada'"
-  [ladoHoja]="ladoDelPagoDeCalendario()"
-  [altoHojaInferiorVh]="pagoDeCalendarioEnTableta() ? 86 : undefined"
-  [hojaAjustadaAlContenido]="pagoDeCalendarioEnTableta()"
-  (closed)="store.form.set(null)"
->
+<fin-overlay [title]="titulo()" mode="formulario" (closed)="store.form.set(null)">
   <form
     class="grid grid-cols-2 gap-4 max-[500px]:grid-cols-1 compacto:[&_[hlmField]]:rounded-card compacto:[&_[hlmField]]:bg-background compacto:[&_[hlmField]]:p-3"
     [formRoot]="formulario"
@@ -273,12 +265,9 @@
     } @if (error()) {
     <p class="col-span-full text-destructive max-[500px]:col-auto" role="alert">{{ error() }}</p>
     }
-    <footer
-      finAcciones
-      class="col-span-full flex justify-end gap-2.5 max-[500px]:col-auto compacto:grid compacto:grid-cols-2"
-    >
-      <button hlmBtn variant="outline" size="lg" type="button" (click)="store.form.set(null)">
-        <fin-icon name="close" /> {{ i18n.t('form.actions.cancel') }}</button
+    <footer finAcciones>
+      <button hlmBtn variant="secondary" size="lg" type="button" (click)="store.form.set(null)">
+        {{ i18n.t('form.actions.cancel') }}</button
       ><button
         data-tour="form-abono-guardar"
         hlmBtn

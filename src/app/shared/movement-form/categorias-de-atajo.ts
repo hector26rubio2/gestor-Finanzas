@@ -1,7 +1,7 @@
 import type { Movement } from '@core/state';
 import { categoriasFrecuentes } from '@shared/movements/categorias-frecuentes';
 
-export const CATEGORIAS_EN_ATAJO = 7;
+export const CATEGORIAS_EN_ATAJO = 6;
 
 export function categoriasDeAtajo(
   disponibles: readonly string[],

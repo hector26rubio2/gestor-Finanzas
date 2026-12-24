@@ -12,22 +12,22 @@
         : 'mt-[22px] flex flex-wrap gap-2'
   "
 >
-  @if (f.tipo() === 'movement') { @if (!f.selectedMovement()?.anulado && f.can(f.P.movimientos.editar)) {
+  @if (f.tipo() === 'movement') { @if (f.canReverseSelected()) {
   <button
-    data-tour="detalle-editar"
+    data-tour="detalle-reversar"
     hlmBtn
-    variant="outline"
-    class="min-h-11 flex-1 basis-[9rem]"
-    (click)="f.editSelected()"
+    variant="ghost"
+    class="min-h-11 basis-full justify-start rounded-xl px-2 font-semibold text-destructive hover:text-destructive"
+    (click)="f.askReverse()"
   >
-    <fin-icon name="edit" /> {{ f.i18n.t('workspace.actions.edit') }}
+    <fin-icon name="undo" /> {{ f.i18n.t('workspace.actions.reverse') }}
   </button>
   } @if (f.canShareSelected()) {
   <button
     data-tour="detalle-compartir"
     hlmBtn
     variant="outline"
-    class="min-h-11 flex-1 basis-[9rem]"
+    class="min-h-11 basis-full rounded-xl font-semibold"
     [disabled]="f.repartoEnCurso() !== null"
     (click)="f.shareSelected()"
   >
@@ -35,15 +35,19 @@
   </button>
   } @if (f.avisoDeReparto(); as aviso) {
   <p class="w-full text-sm" [attr.role]="aviso.error ? 'alert' : 'status'">{{ aviso.mensaje }}</p>
-  } @if (f.canReverseSelected()) {
+  } @if (f.can(f.P.movimientos.crear)) {
   <button
-    data-tour="detalle-reversar"
     hlmBtn
-    variant="destructive"
-    class="min-h-11 flex-1 basis-[9rem]"
-    (click)="f.askReverse()"
+    variant="secondary"
+    class="min-h-11 rounded-xl px-4 font-semibold"
+    data-slot="duplicar"
+    (click)="f.duplicarSeleccionado()"
   >
-    {{ f.i18n.t('workspace.actions.reverse') }}
+    {{ f.i18n.t('movements.tablet.duplicate') }}
+  </button>
+  } @if (!f.selectedMovement()?.anulado && f.can(f.P.movimientos.editar)) {
+  <button data-tour="detalle-editar" hlmBtn class="min-h-11 flex-1 rounded-xl font-semibold" (click)="f.editSelected()">
+    {{ f.i18n.t('workspace.actions.edit') }}
   </button>
   } } @if (f.tipo() === 'person' && f.can(f.P.personas.liquidaciones.crear)) {
   <button

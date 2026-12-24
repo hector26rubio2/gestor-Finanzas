@@ -1,112 +1,228 @@
-@if (compacto()) {
-<div class="flex min-w-0 flex-col gap-3" data-tour="form-categoria" data-slot="categorias-iconos">
-  <div class="flex items-center justify-between gap-2">
-    <span class="text-xs font-medium text-muted-foreground" id="categoria-movil-etiqueta"
+<div class="grid min-w-0 gap-1.5" data-tour="form-categoria">
+  <div class="flex min-w-0 items-center gap-1">
+    <span class="flex-1 text-xs font-medium text-muted-foreground" id="categoria-etiqueta"
       >{{ i18n.t('form.movement.field.category') }}</span
     >
+    <hlm-popover align="start" [state]="abierto() ? 'open' : 'closed'" (stateChanged)="abierto.set($event === 'open')">
+      <button
+        hlmPopoverTrigger
+        hlmBtn
+        variant="ghost"
+        type="button"
+        class="min-h-11 gap-1 px-2 font-semibold text-primary"
+        data-slot="abrir-categorias-movimiento"
+        aria-haspopup="dialog"
+        [attr.aria-label]="i18n.t('form.movement.field.category') + ': ' + (model['category'] || i18n.t('form.actions.select'))"
+      >
+        {{ i18n.t('form.movement.category.more') }}
+        <fin-icon name="chevronDown" class="[--icon-size:16px]" />
+      </button>
+      <div
+        *hlmPopoverPortal="let ctx"
+        hlmPopoverContent
+        class="grid max-h-[min(27rem,68dvh)] w-[min(24rem,calc(100vw-2rem))] max-w-full gap-3 overflow-y-auto overscroll-contain p-3"
+        data-slot="categorias-movimiento-popover"
+        [attr.aria-label]="i18n.t('form.movement.field.category')"
+      >
+        <div class="flex min-w-0 items-center justify-between gap-2">
+          <p class="text-sm font-semibold">{{ i18n.t('form.movement.field.category') }}</p>
+          <button
+            hlmBtn
+            variant="ghost"
+            size="icon"
+            type="button"
+            class="size-11 shrink-0"
+            data-slot="cerrar-categorias-movimiento"
+            [attr.aria-label]="i18n.t('sheet.close')"
+            (click)="abierto.set(false)"
+          >
+            <fin-icon name="close" />
+          </button>
+        </div>
+        @if (todas().length === 0) {
+        <p class="text-sm text-muted-foreground" data-slot="categorias-vacias">
+          {{ i18n.t('form.movement.category.none') }}
+        </p>
+        } @else {
+        <div
+          role="radiogroup"
+          aria-labelledby="categoria-etiqueta"
+          class="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-1.5 rounded-xl bg-muted/40 p-2"
+          data-slot="rejilla-de-categorias"
+          [attr.aria-invalid]="mensaje() ? true : null"
+        >
+          @for (nombre of todas(); track nombre) { @let activa = model['category'] === nombre;
+          <button
+            type="button"
+            role="radio"
+            class="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            [class]="activa ? 'bg-accent ring-2 ring-primary' : 'bg-card hover:bg-accent/60'"
+            [attr.aria-checked]="activa"
+            data-slot="categoria-icono"
+            (click)="elegirYcerrar(nombre)"
+          >
+            <fin-icono-de-movimiento
+              [clase]="clase()"
+              [icono]="iconoDe(nombre)"
+              [color]="colorDe(nombre)"
+              [cuadrado]="true"
+            />
+            <span class="w-full text-center text-sm leading-tight font-medium break-words">{{ nombre }}</span>
+          </button>
+          }
+        </div>
+        }
+      </div>
+    </hlm-popover>
     @if (puedeCrear()) {
-    <fin-boton-de-alta
-      class="[&_button]:size-11"
-      data-tour="form-categoria-nueva"
-      [etiqueta]="i18n.t('form.movement.category.add')"
-      [abierto]="creando()"
-      (alternar)="creando.set(!creando())"
-    />
+    <div
+      finPopoverSuperior
+      align="end"
+      [sideOffset]="6"
+      [state]="creando() ? 'open' : 'closed'"
+      (stateChanged)="estadoAlta($event === 'open')"
+    >
+      <button
+        hlmBtn
+        hlmPopoverTrigger
+        variant="outline"
+        size="icon"
+        type="button"
+        class="size-11 shrink-0"
+        data-tour="form-categoria-nueva"
+        data-slot="abrir-alta-categoria-movimiento"
+        aria-haspopup="dialog"
+        [attr.aria-label]="i18n.t('form.movement.category.add')"
+        [hlmTooltip]="i18n.t('form.movement.category.add')"
+      >
+        <fin-icon name="plus" />
+      </button>
+      <div
+        *hlmPopoverPortal="let ctx"
+        hlmPopoverContent
+        class="grid max-h-[min(24rem,62dvh)] w-[min(23rem,calc(100vw-2rem))] gap-2 overflow-y-auto overscroll-contain p-3"
+        data-slot="alta-categoria-movimiento"
+        data-tour="form-categoria-alta"
+        [attr.aria-label]="i18n.t('form.movement.category.add')"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-sm font-semibold">{{ i18n.t('form.movement.category.add') }}</p>
+          <button
+            hlmBtn
+            variant="ghost"
+            size="icon"
+            type="button"
+            class="size-11 shrink-0"
+            data-slot="cerrar-alta-categoria-movimiento"
+            [attr.aria-label]="i18n.t('sheet.close')"
+            (click)="estadoAlta(false)"
+          >
+            <fin-icon name="close" />
+          </button>
+        </div>
+        <div class="grid min-w-0 grid-cols-[minmax(0,1fr)_5rem] items-start gap-2">
+          <fin-field [label]="i18n.t('form.field.name')" campo="nuevaCategoria">
+            <input
+              hlmInput
+              class="min-h-11"
+              type="text"
+              name="nuevaCategoria"
+              [ngModel]="nombreNuevo()"
+              [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="nombreNuevo.set($event); errorAlta.set('')"
+              (keydown.enter)="$event.preventDefault(); agregarYcerrar()"
+            />
+          </fin-field>
+          <fin-field [label]="i18n.t('form.management.field.color')" campo="colorCategoria">
+            <input
+              hlmInput
+              type="color"
+              name="colorCategoria"
+              class="h-11 w-full cursor-pointer rounded-md border border-input bg-background p-1"
+              data-slot="color-alta-categoria-movimiento"
+              [value]="colorNuevo()"
+              [attr.aria-label]="i18n.t('form.management.field.color')"
+              (input)="colorNuevo.set($any($event.target).value)"
+            />
+          </fin-field>
+        </div>
+        <div class="grid gap-1.5">
+          <p class="text-xs font-medium text-muted-foreground">{{ i18n.t('form.management.field.icon') }}</p>
+          <input
+            hlmInput
+            type="search"
+            class="min-h-11"
+            [value]="busquedaIcono()"
+            (input)="busquedaIcono.set($any($event.target).value)"
+            [placeholder]="i18n.t('iconPicker.search')"
+            [attr.aria-label]="i18n.t('iconPicker.search')"
+            (keydown.enter)="$event.preventDefault()"
+          />
+          <div class="grid max-h-24 grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1 overflow-y-auto p-0.5">
+            @for (icono of iconosVisibles(); track icono) {
+            <button
+              hlmBtn
+              type="button"
+              variant="ghost"
+              size="icon"
+              class="size-11 aria-pressed:bg-accent aria-pressed:text-primary aria-pressed:ring-1 aria-pressed:ring-primary"
+              [attr.aria-label]="icono"
+              [attr.aria-pressed]="iconoNuevo() === icono"
+              [hlmTooltip]="icono"
+              (click)="iconoNuevo.set(icono)"
+            >
+              <fin-category-icon [icon]="icono" [style.color]="iconoNuevo() === icono ? colorNuevo() : null" />
+            </button>
+            } @empty {
+            <p class="col-span-full text-center text-xs text-muted-foreground">{{ i18n.t('iconPicker.empty') }}</p>
+            }
+          </div>
+        </div>
+        @if (errorAlta()) {
+        <p class="text-xs text-destructive" role="alert">{{ errorAlta() }}</p>
+        }
+        <button
+          hlmBtn
+          type="button"
+          class="min-h-11 justify-self-end"
+          data-slot="guardar-alta-categoria-movimiento"
+          [disabled]="!nombreNuevo().trim() || guardando()"
+          (click)="agregarYcerrar()"
+        >
+          {{ i18n.t('form.actions.add') }}
+        </button>
+      </div>
+    </div>
     }
   </div>
-  @if (atajo().length === 0) {
-  <p class="text-sm text-muted-foreground" data-slot="categorias-vacias">{{ i18n.t('form.movement.category.none') }}</p>
-  } @else {
+
+  @if (atajo().length) {
   <div
     role="radiogroup"
-    aria-labelledby="categoria-movil-etiqueta"
-    class="grid grid-cols-4 gap-x-2 gap-y-3"
+    aria-labelledby="categoria-etiqueta"
+    class="grid grid-cols-2 gap-2 min-[400px]:grid-cols-3"
+    data-slot="categorias-de-atajo"
     [attr.aria-invalid]="mensaje() ? true : null"
+    [attr.aria-describedby]="mensaje() ? 'categoria-error' : null"
   >
-    @for (nombre of atajo(); track nombre) { @let activa = model['category'] === nombre;
+    @for (nombre of atajo(); track nombre) { @let elegida = model['category'] === nombre;
     <button
       type="button"
       role="radio"
-      class="flex min-h-11 min-w-0 flex-col items-center gap-1.5 rounded-xl px-0.5 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      [class]="activa ? 'bg-accent ring-2 ring-primary' : 'hover:bg-muted'"
-      [attr.aria-checked]="activa"
-      data-slot="categoria-icono"
+      class="flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl border px-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      [class]="elegida ? 'border-primary bg-accent text-primary' : 'border-border bg-card hover:bg-muted'"
+      [attr.aria-checked]="elegida"
+      data-slot="categoria-atajo"
       (click)="elegir(nombre)"
     >
-      <fin-icono-de-movimiento
-        [clase]="clase()"
-        [icono]="iconoDe(nombre)"
-        [color]="colorDe(nombre)"
-        [cuadrado]="true"
-        [grande]="true"
-      />
-      <span class="w-full truncate text-center text-xs leading-tight" [hlmTooltip]="nombre">{{ nombre }}</span>
+      <fin-category-icon [icon]="iconoDe(nombre)" class="shrink-0" />
+      <span class="min-w-0 truncate" [hlmTooltip]="nombre">{{ nombre }}</span>
     </button>
     }
-    <button
-      type="button"
-      class="flex min-h-11 min-w-0 flex-col items-center gap-1.5 rounded-xl px-0.5 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring hover:bg-muted"
-      data-slot="categoria-mas"
-      [attr.aria-expanded]="mostrarTodas()"
-      (click)="mostrarTodas.set(!mostrarTodas())"
-    >
-      <span class="grid size-12 place-items-center rounded-xl bg-muted text-lg text-muted-foreground"
-        ><fin-icon name="more"
-      /></span>
-      <span class="w-full text-center text-xs leading-tight">{{ i18n.t('form.movement.category.more') }}</span>
-    </button>
   </div>
-  } @if (mostrarTodas()) {
-  <fin-select
-    name="category"
-    [(ngModel)]="model['category']"
-    [options]="categoryOptions()"
-    [ariaLabel]="i18n.t('form.movement.field.category')"
-  />
+  } @else {
+  <p class="text-sm text-muted-foreground" data-slot="sin-categorias">{{ i18n.t('form.movement.category.none') }}</p>
   } @if (mensaje()) {
-  <p class="text-xs text-destructive" role="alert">{{ mensaje() }}</p>
+  <p class="text-xs text-destructive" id="categoria-error" role="alert">{{ mensaje() }}</p>
   }
 </div>
-} @else {
-<fin-field data-tour="form-categoria" campo="category" [label]="i18n.t('form.movement.field.category')">
-  <div class="flex items-center gap-2">
-    <fin-select
-      class="min-w-0 flex-1"
-      name="category"
-      [(ngModel)]="model['category']"
-      [options]="categoryOptions()"
-      [ariaLabel]="i18n.t('form.movement.field.category')"
-    />
-    @if (puedeCrear()) {
-    <fin-boton-de-alta
-      data-tour="form-categoria-nueva"
-      [etiqueta]="i18n.t('form.movement.category.add')"
-      [abierto]="creando()"
-      (alternar)="creando.set(!creando())"
-    />
-    }
-  </div>
-</fin-field>
-} @if (creando()) {
-<fin-field
-  finCancelarConEscape
-  (cancelar)="creando.set(false)"
-  data-tour="form-categoria-alta"
-  [label]="i18n.t('form.movement.category.add')"
->
-  <div class="flex items-center gap-2">
-    <input
-      hlmInput
-      class="min-w-0 flex-1"
-      type="text"
-      name="nuevaCategoria"
-      [ngModel]="nombreNuevo()"
-      (ngModelChange)="nombreNuevo.set($event)"
-      (keydown.enter)="$event.preventDefault(); agregar()"
-    />
-    <button hlmBtn type="button" size="sm" [disabled]="!nombreNuevo().trim() || guardando()" (click)="agregar()">
-      {{ i18n.t('form.actions.add') }}
-    </button>
-  </div>
-</fin-field>
-}

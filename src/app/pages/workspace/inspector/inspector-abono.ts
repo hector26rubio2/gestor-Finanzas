@@ -3,7 +3,7 @@ import { Component, effect, inject, output, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
-import { IconComponent } from '@ui/icon';
+import { FinAcciones } from '@ui/overlay';
 import { MontoInputDirective } from '@ui/monto-input';
 import { UiSelectOrCreateComponent } from '@ui/select-or-create';
 import { InspectorFachada } from './inspector.fachada';
@@ -76,7 +76,7 @@ export class InspectorAbonoTasaOrigenComponent {
     FormsModule,
     HlmButton,
     HlmInput,
-    IconComponent,
+    FinAcciones,
     MontoInputDirective,
     UiSelectOrCreateComponent,
     EstadoDeTasaComponent,

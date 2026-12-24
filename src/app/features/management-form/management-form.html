@@ -4,6 +4,7 @@
     <div class="col-span-full max-[500px]:col-auto">
       <fin-segmented
         data-tour="form-gestion-tipo"
+        [anchoCompleto]="true"
         [value]="modelo().personKind"
         [options]="personKindOptions()"
         [ariaLabel]="i18n.t('form.management.field.personKind')"
@@ -156,17 +157,10 @@
     } @if (error()) {
     <p class="col-span-full text-destructive max-[500px]:col-auto" role="alert">{{ error() }}</p>
     }
-    <footer finAcciones class="col-span-full flex flex-wrap justify-end gap-2 max-[500px]:col-auto">
-      <button
-        hlmBtn
-        variant="outline"
-        size="lg"
-        class="max-[599.98px]:min-h-11"
-        type="button"
-        (click)="store.form.set(null)"
-      >
-        <fin-icon name="close" /> {{ i18n.t('form.actions.cancel') }}</button
-      ><button data-tour="form-gestion-guardar" hlmBtn size="lg" class="max-[599.98px]:min-h-11" type="submit">
+    <footer finAcciones>
+      <button hlmBtn variant="secondary" size="lg" type="button" (click)="store.form.set(null)">
+        {{ i18n.t('form.actions.cancel') }}</button
+      ><button data-tour="form-gestion-guardar" hlmBtn size="lg" type="submit">
         {{ i18n.t('form.actions.save') }}
       </button>
     </footer>

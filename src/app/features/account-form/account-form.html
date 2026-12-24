@@ -12,7 +12,7 @@
     [formRoot]="formulario"
   >
     <ng-container *ngTemplateOutlet="camposDeCuenta" />
-    <footer finAcciones class="col-span-full flex flex-wrap justify-end gap-2 max-[500px]:col-auto">
+    <footer finAcciones>
       <ng-container *ngTemplateOutlet="accionesDeCuenta" />
     </footer>
   </form>
@@ -20,10 +20,7 @@
 }
 <ng-template #camposDeCuenta>
   @if (editing) {
-  <div
-    class="contents compacto:grid compacto:gap-3.5 compacto:rounded-card compacto:bg-card compacto:p-4 compacto:shadow-card"
-    data-slot="grupo-de-campos"
-  >
+  <div class="contents" data-slot="grupo-de-campos">
     <fin-field data-tour="form-cuenta-tipo" [label]="i18n.t('form.account.field.type')">
       <input hlmInput name="typeLabel" [value]="typeLabel()" disabled />
     </fin-field>
@@ -34,10 +31,7 @@
       <input hlmInput name="currencyLabel" [value]="modelo().currency" disabled />
     </fin-field>
   </div>
-  <div
-    class="contents compacto:grid compacto:gap-3.5 compacto:rounded-card compacto:bg-card compacto:p-4 compacto:shadow-card"
-    data-slot="grupo-de-campos"
-  >
+  <div class="contents" data-slot="grupo-de-campos">
     <fin-field
       data-tour="form-cuenta-ultimos"
       [label]="i18n.t('form.account.field.lastFour')"
@@ -52,10 +46,7 @@
     }
   </div>
   } @else {
-  <div
-    class="contents compacto:grid compacto:gap-3.5 compacto:rounded-card compacto:bg-card compacto:p-4 compacto:shadow-card"
-    data-slot="grupo-de-campos"
-  >
+  <div class="contents" data-slot="grupo-de-campos">
     <fin-field data-tour="form-cuenta-tipo" [label]="i18n.t('form.account.field.type')">
       <fin-select
         [formField]="formulario.type"
@@ -79,10 +70,7 @@
     </fin-field>
     }
   </div>
-  <div
-    class="contents compacto:grid compacto:gap-3.5 compacto:rounded-card compacto:bg-card compacto:p-4 compacto:shadow-card"
-    data-slot="grupo-de-campos"
-  >
+  <div class="contents" data-slot="grupo-de-campos">
     <fin-field
       data-tour="form-cuenta-ultimos"
       [label]="i18n.t('form.account.field.lastFour')"
@@ -106,13 +94,27 @@
     }
   </div>
   @if (modelo().type !== 'credit') {
-  <p
-    class="col-span-full rounded-lg border border-border bg-card p-3 text-xs max-[500px]:col-auto compacto:border-0 compacto:bg-transparent compacto:px-1 compacto:py-0 compacto:text-muted-foreground"
+  <div
+    class="col-span-full grid gap-0.5 rounded-xl bg-accent p-4 max-[500px]:col-auto"
+    data-slot="vista-previa-de-cuenta"
+    aria-hidden="true"
   >
+    <strong class="text-sm wrap-anywhere">{{ modelo().name || title() }}</strong>
+    <span class="text-xs text-muted-foreground"
+      >{{ i18n.t('form.account.type.' + modelo().type) }} · {{ modelo().currency }}</span
+    >
+    <span
+      class="mt-1 text-2xl font-bold tabular-nums wrap-anywhere"
+      [style.color]="color()"
+      [class.text-primary]="!color()"
+      >{{ saldoEnVistaPrevia() }}</span
+    >
+  </div>
+  <p class="col-span-full text-xs text-muted-foreground max-[500px]:col-auto">
     {{ i18n.t('form.account.hint.opening') }}
   </p>
   } }
-  <fieldset #paletaDeCuenta class="col-span-full min-w-0" data-slot="colores-de-cuenta">
+  <fieldset class="col-span-full min-w-0" data-slot="colores-de-cuenta">
     <legend class="sr-only">{{ i18n.t('form.account.color.label') }}</legend>
     <div class="mb-1 flex h-11 min-w-0 shrink-0 items-center justify-between gap-2">
       <span class="min-w-0 truncate whitespace-nowrap text-sm font-medium"
@@ -129,33 +131,25 @@
         {{ i18n.t('form.account.color.default') }}
       </button>
     </div>
-    <fin-carrusel-paginas
-      [ariaLabel]="i18n.t('form.account.color.label')"
-      [porVista]="coloresPorVista()"
-      [ventanaCompleta]="true"
-      [pagina]="paginaDeLaPaleta()"
-      [rotacionAutomatica]="false"
-    >
+    <div class="flex flex-wrap gap-2">
       @for (opcion of colores; track opcion.id) {
-      <div finPagina class="grid h-12 min-w-0 place-items-center">
-        <button
-          hlmBtn
-          variant="outline"
-          type="button"
-          class="size-11 shrink-0 p-0"
-          data-slot="opcion-de-color-cuenta"
-          [attr.aria-label]="i18n.t('form.account.color.' + opcion.id)"
-          [hlmTooltip]="i18n.t('form.account.color.' + opcion.id)"
-          [attr.aria-pressed]="color() === opcion.valor"
-          [class.ring-2]="color() === opcion.valor"
-          [class.ring-ring]="color() === opcion.valor"
-          (click)="color.set(opcion.valor)"
-        >
-          <span class="size-6 rounded-full" [style.backgroundColor]="opcion.valor" aria-hidden="true"></span>
-        </button>
-      </div>
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="size-11 shrink-0 rounded-full border-transparent bg-transparent p-0 shadow-none"
+        data-slot="opcion-de-color-cuenta"
+        [attr.aria-label]="i18n.t('form.account.color.' + opcion.id)"
+        [hlmTooltip]="i18n.t('form.account.color.' + opcion.id)"
+        [attr.aria-pressed]="color() === opcion.valor"
+        [class.ring-2]="color() === opcion.valor"
+        [class.ring-ring]="color() === opcion.valor"
+        (click)="color.set(opcion.valor)"
+      >
+        <span class="size-8 rounded-full" [style.backgroundColor]="opcion.valor" aria-hidden="true"></span>
+      </button>
       }
-    </fin-carrusel-paginas>
+    </div>
   </fieldset>
   @if (esTarjeta()) {
   <label class="col-span-full flex items-center gap-2 text-xs font-medium">
@@ -309,16 +303,9 @@
   }
 </ng-template>
 <ng-template #accionesDeCuenta>
-  <button hlmBtn variant="outline" size="lg" class="max-[599.98px]:min-h-11" type="button" (click)="closed()">
-    <fin-icon name="close" /> {{ i18n.t('form.actions.cancel') }}</button
-  ><button
-    data-tour="form-cuenta-guardar"
-    hlmBtn
-    size="lg"
-    class="max-[599.98px]:min-h-11"
-    type="submit"
-    [disabled]="actions.isRunning(saveActionKey)"
-  >
+  <button hlmBtn variant="secondary" size="lg" type="button" (click)="closed()">
+    {{ i18n.t('form.actions.cancel') }}</button
+  ><button data-tour="form-cuenta-guardar" hlmBtn size="lg" type="submit" [disabled]="actions.isRunning(saveActionKey)">
     @if (editing) { {{ actions.isRunning(saveActionKey) ? i18n.t('form.account.actions.saving') :
     i18n.t('form.actions.save') }} } @else { {{ actions.isRunning(saveActionKey) ?
     i18n.t('form.account.actions.creating') : i18n.t('form.account.actions.create') }} }

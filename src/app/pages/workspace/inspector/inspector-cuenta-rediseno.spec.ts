@@ -103,7 +103,7 @@ describe('detalle de cuenta rediseñado', () => {
   it('en compacto el inspector sube como hoja inferior', async () => {
     await abrir('compacto');
     expect(hoja()?.getAttribute('data-side')).toBe('bottom');
-    expect(hoja()?.style.height).toBe('90dvh');
+    expect(hoja()?.style.maxHeight).toBe('90dvh');
     expect(hoja()?.getAttribute('data-slot')).toBe('sheet-content');
   });
 

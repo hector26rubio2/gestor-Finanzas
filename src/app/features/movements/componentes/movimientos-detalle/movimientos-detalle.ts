@@ -1,6 +1,5 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { P } from '@core/modelo';
 import type { Movement } from '@core/state';
 import {
@@ -18,14 +17,7 @@ import { MovementsFachada } from '../../movements.fachada';
 
 @Component({
   selector: 'app-movimientos-detalle',
-  imports: [
-    HlmButton,
-    HlmTooltip,
-    ChipEstadoComponent,
-    ConfirmDialogComponent,
-    IconComponent,
-    IconoDeMovimientoComponent,
-  ],
+  imports: [HlmButton, ChipEstadoComponent, ConfirmDialogComponent, IconComponent, IconoDeMovimientoComponent],
   host: { class: 'flex h-full min-h-0 flex-col', 'data-slot': 'tableta-detalle' },
   template: `
     @let m = movimiento();
@@ -59,7 +51,7 @@ import { MovementsFachada } from '../../movements.fachada';
           size="icon"
           type="button"
           data-slot="cerrar-detalle"
-          class="size-11 shrink-0 rounded-full"
+          class="size-11 shrink-0 rounded-full border border-border bg-card shadow-card"
           [attr.aria-label]="f.i18n.t('overlay.close')"
           (click)="cerrar.emit()"
         >
@@ -75,40 +67,40 @@ import { MovementsFachada } from '../../movements.fachada';
         </div>
       }
     </dl>
-    <footer class="mt-3 flex shrink-0 gap-2 empty:hidden" data-slot="acciones-del-detalle">
-      @if (!m.anulado && f.can(P.movimientos.editar)) {
-        <button hlmBtn type="button" class="min-h-11 flex-1 gap-2 rounded-xl" data-slot="editar" (click)="editar()">
-          <fin-icon name="edit" />{{ f.i18n.t('workspace.actions.edit') }}
-        </button>
-      }
+    @if (puedeReversar()) {
+      <button
+        hlmBtn
+        variant="ghost"
+        type="button"
+        class="mt-2 min-h-11 justify-start gap-2 self-start rounded-xl px-2 font-semibold text-destructive hover:text-destructive"
+        data-slot="reversar"
+        (click)="confirmando.set(true)"
+      >
+        <fin-icon name="undo" />{{ f.i18n.t('workspace.actions.reverse') }}
+      </button>
+    }
+    <footer class="mt-2 flex shrink-0 gap-2 empty:hidden" data-slot="acciones-del-detalle">
       @if (f.can(P.movimientos.crear)) {
         <button
           hlmBtn
           variant="secondary"
-          size="icon"
           type="button"
-          class="size-11 rounded-xl"
+          class="min-h-11 rounded-xl px-4 font-semibold"
           data-slot="duplicar"
-          [attr.aria-label]="f.i18n.t('movements.tablet.duplicate')"
-          [hlmTooltip]="f.i18n.t('movements.tablet.duplicate')"
           (click)="duplicar()"
         >
-          <fin-icon name="copy" />
+          {{ f.i18n.t('movements.tablet.duplicate') }}
         </button>
       }
-      @if (puedeReversar()) {
+      @if (!m.anulado && f.can(P.movimientos.editar)) {
         <button
           hlmBtn
-          variant="secondary"
-          size="icon"
           type="button"
-          class="size-11 rounded-xl text-destructive"
-          data-slot="reversar"
-          [attr.aria-label]="f.i18n.t('workspace.actions.reverse')"
-          [hlmTooltip]="f.i18n.t('workspace.actions.reverse')"
-          (click)="confirmando.set(true)"
+          class="min-h-11 flex-1 gap-2 rounded-xl font-semibold"
+          data-slot="editar"
+          (click)="editar()"
         >
-          <fin-icon name="undo" />
+          {{ f.i18n.t('workspace.actions.edit') }}
         </button>
       }
     </footer>

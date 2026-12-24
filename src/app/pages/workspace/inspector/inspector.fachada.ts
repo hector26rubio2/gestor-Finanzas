@@ -372,6 +372,10 @@ export class InspectorFachada {
     const m = this.selectedMovement();
     if (m) this.store.open(m.kind, m.accountId, m);
   }
+  duplicarSeleccionado(): void {
+    const m = this.selectedMovement();
+    if (m) this.store.open(m.kind, m.accountId, { ...m, id: '' });
+  }
   askReverse(): void {
     const movement = this.selectedMovement();
     if (!movement) return;

@@ -58,13 +58,13 @@
     *hlmSheetPortal="let ctx"
     data-slot="hoja-mas"
     [showCloseButton]="false"
-    class="max-h-[85dvh] gap-0 rounded-t-card p-0"
+    class="max-h-[90dvh] gap-0 bg-card p-0"
   >
-    <hlm-sheet-header class="flex-row items-center justify-between border-b border-border px-4 py-1">
-      <h2 hlmSheetTitle class="text-base font-bold">{{ i18n.t('shell.more') }}</h2>
+    <hlm-sheet-header class="flex-row items-center justify-between px-5 pt-2 pb-3">
+      <h2 hlmSheetTitle class="text-xl font-bold">{{ i18n.t('shell.more') }}</h2>
       <button
         type="button"
-        class="grid size-11 place-items-center rounded-lg text-muted-foreground hover:bg-accent"
+        class="grid size-11 place-items-center rounded-full border border-border bg-card shadow-card hover:bg-accent"
         [attr.aria-label]="i18n.t('shell.closeMenu')"
         (click)="cerrarMas()"
       >
@@ -72,99 +72,94 @@
       </button>
     </hlm-sheet-header>
     <div class="min-h-0 flex-1 overflow-y-auto px-3 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-      <ul class="grid grid-cols-3 gap-2">
+      @if (usuario(); as persona) {
+      <div class="flex items-center gap-3 border-b border-border px-3 pb-3">
+        @if (persona.photoUrl) {
+        <img
+          class="size-11 flex-none rounded-full object-cover"
+          [src]="persona.photoUrl"
+          alt=""
+          width="44"
+          height="44"
+          decoding="async"
+          referrerpolicy="no-referrer"
+        />
+        } @else {
+        <span
+          class="grid size-11 place-items-center rounded-full bg-accent text-sm font-bold text-primary"
+          aria-hidden="true"
+          >{{ persona.initials }}</span
+        >
+        }
+        <span class="grid min-w-0"
+          ><strong class="truncate text-sm leading-tight">{{ persona.name }}</strong
+          ><small class="truncate text-xs leading-tight text-muted-foreground">{{ persona.email }}</small>@if
+          (espacioActivo()) {
+          <small class="text-xs leading-tight font-medium break-words text-popover-foreground"
+            >{{ espacioActivo() }}</small
+          >
+          }</span
+        >
+      </div>
+      }
+      <ul class="grid gap-0.5 py-2">
         @for (item of resto(); track item.path) {
         <li>
           <a
             [routerLink]="'/' + item.path"
             routerLinkActive="activo"
             ariaCurrentWhenActive="page"
-            class="group flex min-h-[5.5rem] flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-transparent px-1 py-2 text-center text-xs font-medium text-popover-foreground no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current aria-[current=page]:border-current! aria-[current=page]:bg-popover aria-[current=page]:font-semibold"
+            class="flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-popover-foreground no-underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current aria-[current=page]:bg-accent aria-[current=page]:text-primary"
             (click)="cerrarMas()"
           >
-            <span
-              class="grid size-12 place-items-center rounded-xl bg-accent text-primary group-[.activo]:text-popover-foreground"
-              ><fin-icon [name]="item.icon" class="[--icon-size:22px]"
-            /></span>
-            <span
-              class="line-clamp-2 w-full leading-tight group-aria-[current=page]:underline group-aria-[current=page]:underline-offset-2"
-              >{{ i18n.t('nav.' + item.path) }}</span
-            >
+            <fin-icon [name]="item.icon" class="[--icon-size:20px]" />
+            <span class="min-w-0 flex-1">{{ i18n.t('nav.' + item.path) }}</span>
+            <fin-icon name="next" class="text-muted-foreground [--icon-size:16px]" />
           </a>
         </li>
         }
       </ul>
-      <div class="mt-2 grid gap-0.5 border-t border-border pt-2">
-        @if (usuario(); as persona) {
-        <div class="flex min-h-11 items-center gap-3 px-3">
-          @if (persona.photoUrl) {
-          <img
-            class="size-8 flex-none rounded-full object-cover"
-            [src]="persona.photoUrl"
-            alt=""
-            width="32"
-            height="32"
-            decoding="async"
-            referrerpolicy="no-referrer"
-          />
-          } @else {
-          <span
-            class="grid size-8 place-items-center rounded-full bg-accent text-xs font-bold text-primary"
-            aria-hidden="true"
-            >{{ persona.initials }}</span
-          >
-          }
-          <span class="grid min-w-0"
-            ><strong class="truncate text-sm leading-tight">{{ persona.name }}</strong
-            ><small class="truncate text-xs leading-tight text-muted-foreground">{{ persona.email }}</small>@if
-            (espacioActivo()) {
-            <small class="text-xs leading-tight font-medium break-words text-popover-foreground"
-              >{{ espacioActivo() }}</small
-            >
-            }</span
-          >
-        </div>
-        }
+      <div class="grid gap-0.5 border-t border-border pt-2">
         <button
           type="button"
-          class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-start text-sm font-medium disabled:opacity-60"
+          class="flex min-h-12 items-center gap-3 rounded-xl px-3 text-start text-sm font-semibold disabled:opacity-60"
           [disabled]="actualizando()"
           (click)="accion(actualizar)"
         >
-          <fin-icon name="refresh" class="text-primary [--icon-size:20px]" />
+          <fin-icon name="refresh" class="[--icon-size:20px]" />
           <span>{{ i18n.t('shell.refresh') }}</span>
         </button>
         <button
           type="button"
-          class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-start text-sm font-medium"
+          class="flex min-h-12 items-center gap-3 rounded-xl px-3 text-start text-sm font-semibold"
           (click)="accion(verTutorial)"
         >
-          <fin-icon name="info" class="text-primary [--icon-size:20px]" />
+          <fin-icon name="info" class="[--icon-size:20px]" />
           <span>{{ i18n.t('tutorial.menu') }}</span>
         </button>
         @if (puedeInstalar()) {
         <button
           type="button"
-          class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-start text-sm font-medium"
+          class="flex min-h-12 items-center gap-3 rounded-xl px-3 text-start text-sm font-semibold"
           data-testid="instalar-app"
           (click)="accion(instalar)"
         >
-          <fin-icon name="download" class="text-primary [--icon-size:20px]" />
+          <fin-icon name="download" class="[--icon-size:20px]" />
           <span>{{ i18n.t('pwa.install') }}</span>
         </button>
         }
         <button
           type="button"
-          class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-start text-sm font-medium"
+          class="flex min-h-12 items-center gap-3 rounded-xl px-3 text-start text-sm font-semibold"
           data-tour="reportar"
           (click)="accion(reportarProblema)"
         >
-          <fin-icon name="flag" class="text-primary [--icon-size:20px]" />
+          <fin-icon name="flag" class="[--icon-size:20px]" />
           <span>{{ i18n.t('bugReport.fab.label') }}</span>
         </button>
         <button
           type="button"
-          class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-start text-sm font-medium text-destructive"
+          class="flex min-h-12 items-center gap-3 rounded-xl px-3 text-start text-sm font-semibold text-destructive"
           (click)="accion(cerrarSesion)"
         >
           <fin-icon name="logout" class="[--icon-size:20px]" />

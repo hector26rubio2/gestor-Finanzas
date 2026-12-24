@@ -248,12 +248,12 @@ describe('formulario de inversión', () => {
 describe('formulario de gestión: aspecto', () => {
   beforeEach(() => TestBed.resetTestingModule());
 
-  it('el pie permite envolver y sus botones miden 44 px en móvil', async () => {
+  it('el pie es fijo y sus botones miden 44 px', async () => {
     await abrir('person');
     const pie = document.body.querySelector('footer')!;
 
-    expect(pie.className).toContain('flex-wrap');
-    pie.querySelectorAll('button').forEach((boton) => expect(boton.className).toContain('max-[599.98px]:min-h-11'));
+    expect(pie.className).toContain('sticky');
+    expect(pie.className).toContain('[&>button]:min-h-11');
   });
 
   it('el color de categoría por defecto es de la paleta sobria', async () => {

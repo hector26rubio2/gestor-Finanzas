@@ -1,15 +1,5 @@
 <section class="grid min-w-0 gap-4">
-  <header class="flex min-w-0 items-center justify-between gap-3">
-    <div class="min-w-0">
-      <span class="text-xs tracking-wide text-muted-foreground uppercase"
-        >{{ f.i18n.t('workspace.cardPayment.title') }}</span
-      >
-      <h3 class="mt-1 truncate">{{ f.selectedAccount()?.name }}</h3>
-    </div>
-    <button hlmBtn variant="outline" size="sm" (click)="volver.emit()">
-      {{ f.i18n.t('workspace.cardPayment.back') }}
-    </button>
-  </header>
+  <p class="text-xs text-muted-foreground">{{ f.i18n.t('workspace.cardPayment.title') }}</p>
   <div class="grid min-w-0 gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))]">
     <div class="grid min-w-0 gap-1.5 text-muted-foreground">
       <span>{{ f.i18n.t('workspace.cardPayment.sourceAccount') }}</span>
@@ -102,19 +92,25 @@
       [ngModel]="f.tarjeta.motivoDeAbono()"
       (ngModelChange)="f.tarjeta.motivoDeAbono.set($event)"
   /></label>
-  <div
-    class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-3 text-xs [&_b]:text-sm [&_b]:text-foreground [&_b]:tabular-nums [&_b]:wrap-anywhere [&>span]:grid [&>span]:min-w-0 [&>span]:gap-[5px] [&>span]:rounded-[10px] [&>span]:border [&>span]:border-border [&>span]:p-3 [&>span]:text-muted-foreground"
+  <dl
+    class="grid gap-2 rounded-xl bg-accent p-4 text-sm [&>div]:flex [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-3 [&_dt]:text-muted-foreground [&_dd]:m-0 [&_dd]:text-end [&_dd]:font-semibold [&_dd]:tabular-nums [&_dd]:wrap-anywhere"
+    data-slot="despues-del-abono"
   >
-    <span
-      >{{ f.i18n.t('workspace.cardPayment.debtBefore') }} <b>{{ f.tarjeta.moneyAbono(f.tarjeta.cardDebt()) }}</b></span
-    ><span
-      >{{ f.i18n.t('workspace.cardPayment.appliedAmount') }}
-      <b>{{ f.tarjeta.moneyAbono(f.tarjeta.appliedPayment()) }}</b></span
-    ><span
-      >{{ f.i18n.t('workspace.cardPayment.estimatedBalance') }}
-      <b>{{ f.tarjeta.moneyAbono(Math.max(0, f.tarjeta.cardDebt() - f.tarjeta.appliedPayment())) }}</b></span
-    >
-  </div>
+    <div>
+      <dt>{{ f.i18n.t('workspace.cardPayment.debtBefore') }}</dt>
+      <dd>{{ f.tarjeta.moneyAbono(f.tarjeta.cardDebt()) }}</dd>
+    </div>
+    <div>
+      <dt>{{ f.i18n.t('workspace.cardPayment.appliedAmount') }}</dt>
+      <dd>{{ f.tarjeta.moneyAbono(f.tarjeta.appliedPayment()) }}</dd>
+    </div>
+    <div class="border-t border-border pt-2">
+      <dt>{{ f.i18n.t('workspace.cardPayment.estimatedBalance') }}</dt>
+      <dd class="text-lg text-primary">
+        {{ f.tarjeta.moneyAbono(Math.max(0, f.tarjeta.cardDebt() - f.tarjeta.appliedPayment())) }}
+      </dd>
+    </div>
+  </dl>
   @if (f.tarjeta.saldoAFavor() > 0) {
   <p class="rounded-[10px] border border-border bg-accent p-3 text-sm" role="status">
     {{ f.i18n.t('workspace.cardPayment.creditBalance', { amount: f.tarjeta.moneyAbono(f.tarjeta.saldoAFavor()) }) }}
@@ -164,17 +160,22 @@
     {{ f.i18n.t('workspace.cardPayment.unallocated', { amount: f.tarjeta.moneyAbono(f.tarjeta.sinDistribuir()) }) }}
   </p>
   }
-  <button
-    data-tour="abono-confirmar"
-    hlmBtn
-    class="h-10"
-    [disabled]="!f.tarjeta.abonoConfirmable()"
-    (click)="f.tarjeta.confirmarAbono()"
-  >
-    <fin-icon name="check" /> {{ f.i18n.t('workspace.cardPayment.confirm') }}
-  </button>
   <small class="text-xs text-muted-foreground"
     >{{ f.i18n.t(f.tarjeta.porAntiguedad() ? 'workspace.cardPayment.oldestFirstNote' :
     'workspace.cardPayment.priorityNote') }}</small
   >
+  <footer finAcciones>
+    <button hlmBtn variant="secondary" type="button" (click)="volver.emit()">
+      {{ f.i18n.t('workspace.cardPayment.back') }}
+    </button>
+    <button
+      data-tour="abono-confirmar"
+      hlmBtn
+      type="button"
+      [disabled]="!f.tarjeta.abonoConfirmable()"
+      (click)="f.tarjeta.confirmarAbono()"
+    >
+      {{ f.i18n.t('workspace.cardPayment.confirm') }}
+    </button>
+  </footer>
 </section>

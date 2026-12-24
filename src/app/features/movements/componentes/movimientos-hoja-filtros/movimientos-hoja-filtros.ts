@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ChipFiltroComponent } from '@ui/chips';
@@ -6,7 +6,8 @@ import { HojaComponent } from '@ui/hoja';
 import { SegmentedComponent } from '@ui/segmented/segmented';
 import { UiSelectComponent } from '@ui/select';
 import { UiSelectOrCreateComponent } from '@ui/select-or-create';
-import { MovementsFachada } from '../../../movements.fachada';
+import { SelectorPeriodoComponent } from '@ui/selector-periodo';
+import { MovementsFachada } from '../../movements.fachada';
 
 @Component({
   selector: 'app-movimientos-hoja-filtros',
@@ -16,15 +17,28 @@ import { MovementsFachada } from '../../../movements.fachada';
     ChipFiltroComponent,
     HojaComponent,
     SegmentedComponent,
+    SelectorPeriodoComponent,
     UiSelectComponent,
     UiSelectOrCreateComponent,
   ],
   template: `
     <fin-hoja [titulo]="f.i18n.t('movements.filters.title')" [(abierta)]="f.filtrosAbiertos">
       <div class="grid gap-5" data-slot="hoja-filtros">
+        @if (conPeriodo()) {
+          <section class="grid justify-items-start gap-2" [attr.aria-label]="f.i18n.t('movements.chips.periodLabel')">
+            <h2 class="text-xs font-semibold text-muted-foreground">{{ f.i18n.t('movements.chips.periodLabel') }}</h2>
+            <fin-selector-periodo
+              [conFlechas]="false"
+              [sinPeriodo]="f.sinPeriodo()"
+              [seleccion]="f.seleccion()"
+              (seleccionChange)="f.elegirSeleccion($event)"
+            />
+          </section>
+        }
         <section class="grid gap-2" [attr.aria-label]="f.i18n.t('movements.filters.type')">
           <h2 class="text-xs font-semibold text-muted-foreground">{{ f.i18n.t('movements.filters.type') }}</h2>
           <fin-segmented
+            [anchoCompleto]="true"
             [value]="f.tipoElegido()"
             [options]="f.opcionesDeTipo()"
             [ariaLabel]="f.i18n.t('movements.filters.type')"
@@ -66,6 +80,34 @@ import { MovementsFachada } from '../../../movements.fachada';
             </div>
           }
         </section>
+        @if (f.opcionesDeContraparte().length > 1) {
+          <section class="grid min-w-0 gap-2" data-slot="filtro-de-contraparte">
+            <h2 class="text-xs font-semibold text-muted-foreground">
+              {{ f.i18n.t('movements.filters.counterparty') }}
+            </h2>
+            <fin-select-or-create
+              [ajustarAncho]="true"
+              [options]="f.opcionesDeContraparte()"
+              [value]="f.contraparteElegida() ?? ''"
+              [ariaLabel]="f.i18n.t('movements.filters.counterparty')"
+              [placeholder]="f.i18n.t('movements.filters.counterpartyAll')"
+              (valueChange)="f.elegirContraparte($event)"
+            />
+          </section>
+        }
+        @if (f.opcionesDePrestamo().length > 1 || f.prestamoElegido()) {
+          <section class="grid min-w-0 gap-2" data-slot="filtro-de-prestamo">
+            <h2 class="text-xs font-semibold text-muted-foreground">{{ f.i18n.t('movements.filters.loan') }}</h2>
+            <fin-select-or-create
+              [ajustarAncho]="true"
+              [options]="f.opcionesDePrestamo()"
+              [value]="f.prestamoElegido() ?? ''"
+              [ariaLabel]="f.i18n.t('movements.filters.loan')"
+              [placeholder]="f.i18n.t('movements.filters.loanAll')"
+              (valueChange)="f.elegirPrestamo($event)"
+            />
+          </section>
+        }
         @if (f.opcionesDeInversion().length > 1) {
           <section class="grid min-w-0 gap-2" data-slot="filtro-de-inversion">
             <h2 class="text-xs font-semibold text-muted-foreground">{{ f.i18n.t('movements.filters.investment') }}</h2>
@@ -79,17 +121,33 @@ import { MovementsFachada } from '../../../movements.fachada';
             />
           </section>
         }
+      </div>
+      <div hojaPie class="flex gap-3" data-slot="hoja-acciones">
         @if (f.filtrosActivos()) {
-          <div class="grid gap-2 border-t border-border pt-4" data-slot="hoja-acciones">
-            <button hlmBtn variant="ghost" type="button" class="min-h-11" (click)="f.limpiarFiltros()">
-              {{ f.i18n.t('movements.filters.clear') }}
-            </button>
-          </div>
+          <button
+            hlmBtn
+            variant="secondary"
+            type="button"
+            class="min-h-11 rounded-xl px-4 font-semibold"
+            (click)="f.limpiarFiltros()"
+          >
+            {{ f.i18n.t('movements.filters.clear') }}
+          </button>
         }
+        <button
+          hlmBtn
+          type="button"
+          class="min-h-11 flex-1 rounded-xl font-semibold"
+          data-slot="aplicar-filtros"
+          (click)="f.filtrosAbiertos.set(false)"
+        >
+          {{ f.i18n.t('periodSelector.apply') }}
+        </button>
       </div>
     </fin-hoja>
   `,
 })
 export class MovimientosHojaFiltrosComponent {
   protected readonly f = inject(MovementsFachada);
+  readonly conPeriodo = input(false);
 }

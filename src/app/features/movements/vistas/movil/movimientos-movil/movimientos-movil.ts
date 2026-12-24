@@ -8,7 +8,7 @@ import { SearchFieldComponent } from '@ui/search-field';
 import { SelectorPeriodoComponent } from '@ui/selector-periodo';
 import { ponerAccionDeCabecera } from '@shared/header-actions.service';
 import { MovementsFachada, enfocarBusquedaSiPiden } from '../../../movements.fachada';
-import { MovimientosHojaFiltrosComponent } from '../movimientos-hoja-filtros/movimientos-hoja-filtros';
+import { MovimientosHojaFiltrosComponent } from '../../../componentes/movimientos-hoja-filtros/movimientos-hoja-filtros';
 import { MovimientosListaMovilComponent } from '../movimientos-lista-movil/movimientos-lista-movil';
 
 import { MovimientosFlujoDeCuentasComponent } from '../../../componentes/movimientos-flujo-de-cuentas/movimientos-flujo-de-cuentas';
