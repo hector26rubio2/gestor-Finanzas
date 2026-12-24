@@ -36,9 +36,9 @@ export function estadoDeMovimiento(movimiento: Movement): 'confirmed' | 'pending
   return movimiento.anulado ? 'reversed' : movimiento.status;
 }
 
-export function signoVisibleDeMovimiento(movimiento: Movement): '+' | '-' | '' {
+export function signoVisibleDeMovimiento(movimiento: Movement): '+' | '−' | '' {
   if (movimiento.sinFlujo || movimiento.amount === 0) return '';
-  return movimiento.amount > 0 ? '+' : '-';
+  return movimiento.amount > 0 ? '+' : '−';
 }
 
 export const presentacionDeClase = (clase: ClaseDeMovimiento): PresentacionDeClase => PRESENTACION[clase];

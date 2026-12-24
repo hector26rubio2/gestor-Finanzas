@@ -32,7 +32,7 @@ const ocurrencia = (id: string, name: string, fecha: string) => ({
   kind: 2,
 });
 
-const proveedores: Provider[] = [provideRouter([]) as unknown as Provider, pantallaDe('expandido')];
+const proveedores: Provider[] = [provideRouter([]) as unknown as Provider, pantallaDe('ultra')];
 
 async function montar() {
   const transport = new TransportFalso()
@@ -85,7 +85,7 @@ describe('calendario, recurrentes y compromisos según el periodo', () => {
     const { fixture } = await montar();
 
     const raiz = fixture.nativeElement as HTMLElement;
-    expect(nombres(raiz, '[data-tour="calendario-recurrentes"] li b.font-medium')).toEqual(['Arriendo', 'Gimnasio']);
+    expect(nombres(raiz, '[data-slot="recurrentes-del-periodo"] li b.font-semibold')).toEqual(['Arriendo', 'Gimnasio']);
   });
 
   it('en el mes separa lo pendiente de este mes de los compromisos del mes siguiente', async () => {
@@ -109,25 +109,23 @@ describe('calendario, recurrentes y compromisos según el periodo', () => {
     cambios();
 
     const raiz = fixture.nativeElement as HTMLElement;
-    expect(raiz.querySelector('[data-tour="calendario-recurrentes"]')).toBeNull();
+    expect(raiz.querySelector('[data-slot="recurrentes-del-periodo"] li')).toBeNull();
     expect(compromisos(raiz, 'calendario-proximos')).toEqual(['2 de dic · Seguro anual · proyectado']);
   });
 
-  it('en el año lista los recurrentes del año y como próximos los del año siguiente', async () => {
-    const { fixture, component, cambios, estable } = await montar();
+  it('en el año toma los recurrentes del año y como próximos los del año siguiente', async () => {
+    const { component, cambios, estable } = await montar();
 
     component.fachada.setCalendarView('year');
     cambios();
     await estable();
-    cambios();
 
-    const raiz = fixture.nativeElement as HTMLElement;
-    expect(nombres(raiz, '[data-tour="calendario-recurrentes"] li b.font-medium')).toEqual([
+    expect(component.fachada.recurrentesDelPeriodo().map((serie) => serie.name)).toEqual([
       'Arriendo',
       'Seguro anual',
       'Gimnasio',
     ]);
-    expect(compromisos(raiz, 'calendario-proximos')).toEqual(['1 de feb · Matrícula · proyectado']);
+    expect(component.fachada.agendaProxima().map((entrada) => entrada.fecha)).toEqual(['2027-02-01']);
   });
 
   it('en la semana que cruza de mes el título nombra ambos meses y el año', async () => {

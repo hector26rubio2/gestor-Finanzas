@@ -7,7 +7,7 @@ import { MovementsFachada } from '../../movements.fachada';
   template: `
     @if (f.flujoDeCuentas(); as flujo) {
       <section
-        class="min-w-0 rounded-card border border-border bg-card py-2"
+        class="min-w-0 rounded-xl bg-muted py-2"
         [class]="
           compacto()
             ? 'flex flex-wrap items-baseline gap-x-3 gap-y-1 px-3'

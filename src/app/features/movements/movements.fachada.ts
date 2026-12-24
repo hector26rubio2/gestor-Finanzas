@@ -40,7 +40,6 @@ import { compactMoney } from '@shared/utils';
 import { formatoDeTasaDeAhorro, resumenDeTotales } from '@shared/resumen-del-periodo';
 import { TABLE_ALL_FIELDS, TableFilter, TableRow } from '@ui/data-table';
 import { TipoDeImporte, agruparPorDia, etiquetaDeDia } from '@ui/fila-movimiento';
-import { ListaYDetalleComponent } from '@ui/lista-y-detalle';
 import { Pantalla, esEscritorio, type TamanoDePantalla } from '@ui/pantalla';
 import { UiOption } from '@ui/select';
 import { SeleccionDePeriodo, aPeriodoDeMovimientos, deMovimientos } from '@ui/selector-periodo/periodo';
@@ -71,20 +70,7 @@ const CATEGORIAS_EN_CHIPS = 6;
 const CATEGORIAS_EN_EL_PANEL = 5;
 const ESPERA_DE_BUSQUEDA_MS = 400;
 const FILAS_EN_MOVIL = 20;
-const FILAS_EN_TABLETA_ANGOSTA = 10;
 const FILAS_POR_DEFECTO = 25;
-
-export function columnasOcultasConDetalle(
-  columnas: readonly { key: string; prioridad?: 1 | 2 | 3 }[],
-  detalleAcoplado: boolean,
-  tamano: TamanoDePantalla,
-): string[] {
-  if (!detalleAcoplado) return [];
-  const secundarias = esEscritorio(tamano)
-    ? columnas.filter((columna) => (columna.prioridad ?? 1) > 1).map((columna) => columna.key)
-    : [];
-  return ['account', ...secundarias];
-}
 
 const COLUMNAS_OCULTAS_EN_ESCRITORIO = ['product', 'effect', 'financing'];
 
@@ -102,8 +88,7 @@ export function columnasConOcultasPorDefecto<T extends { key: string; hidden?: b
 }
 
 export function filasDeLaPagina(tamano: TamanoDePantalla): number {
-  if (tamano === 'compacto') return FILAS_EN_MOVIL;
-  return tamano === 'medio' ? FILAS_EN_TABLETA_ANGOSTA : FILAS_POR_DEFECTO;
+  return tamano === 'compacto' ? FILAS_EN_MOVIL : FILAS_POR_DEFECTO;
 }
 
 export function enfocarBusquedaSiPiden(raiz: HTMLElement, fachada: MovementsFachada): void {
@@ -123,7 +108,6 @@ export class MovementsFachada {
   private readonly route = inject(ActivatedRoute);
   private readonly headerActions = inject(HeaderActionsService);
   private readonly raiz = inject<ElementRef<HTMLElement>>(ElementRef, { optional: true });
-  private readonly lista = inject(ListaYDetalleComponent, { optional: true });
   readonly orientacion = this.pantalla.orientacion;
   readonly dispositivo = this.pantalla.dispositivo;
   private readonly compromisos = inject(CompromisosService);
@@ -267,9 +251,7 @@ export class MovementsFachada {
   readonly movimientoElegido = computed(
     () => this.movimientosVisibles().find((movimiento) => movimiento.id === this.seleccionado()) ?? null,
   );
-  readonly periodosRapidos = computed(() =>
-    this.periodosDeChips().map((periodo) => ({ value: periodo.periodo, label: periodo.label })),
-  );
+  readonly movimientoDeDetalle = computed(() => this.movimientoElegido() ?? this.movimientosVisibles()[0] ?? null);
 
   readonly filaActivaId = computed(() => {
     const elegida = this.store.inspector();
@@ -277,13 +259,6 @@ export class MovementsFachada {
   });
   readonly columnasDeLaTabla = computed(() =>
     columnasConOcultasPorDefecto(this.book.movementColumns(), this.pantalla.tamano()),
-  );
-  readonly columnasOcultas = computed(() =>
-    columnasOcultasConDetalle(
-      this.book.movementColumns(),
-      this.lista?.detalleAcoplado() ?? false,
-      this.pantalla.tamano(),
-    ),
   );
 
   private readonly rangoDeIndicadores = computed<Rango>(() => {
@@ -701,30 +676,11 @@ export class MovementsFachada {
   }
   elegir(id: string | null): void {
     this.elegido.set(id);
-    if (id && this.orientacion() === 'horizontal') {
-      requestAnimationFrame(() =>
-        this.raizDeLaVista()
-          ?.querySelector<HTMLElement>('[data-slot=zona-detalle] [role=complementary]')
-          ?.focus({ preventScroll: true }),
-      );
-    }
   }
   cerrarPanel(): void {
-    const fila = this.raizDeLaVista()?.querySelector<HTMLElement>(
-      '[data-slot=abrir-fila-movimiento-tableta][data-activa=true], [role=option][aria-selected=true]',
-    );
+    const lista = this.raizDeLaVista()?.querySelector<HTMLElement>('[role=option][aria-selected=true]')?.parentElement;
     this.elegido.set(null);
-    const devolverFoco = () =>
-      (fila ?? this.raizDeLaVista()?.querySelector<HTMLElement>('[role=listbox]'))?.focus({ preventScroll: true });
-    if (this.dispositivo() === 'tableta' && this.orientacion() === 'horizontal') {
-      // La lista deja de ser inert al aplicar el cierre en la siguiente vista.
-      requestAnimationFrame(() => {
-        if (fila?.closest('[inert]')) requestAnimationFrame(devolverFoco);
-        else devolverFoco();
-      });
-    } else {
-      queueMicrotask(devolverFoco);
-    }
+    queueMicrotask(() => lista?.focus({ preventScroll: true }));
   }
   fechaLarga(fecha: string): string {
     return new Intl.DateTimeFormat(this.store.preferences().locale, { dateStyle: 'long', timeZone: 'UTC' }).format(

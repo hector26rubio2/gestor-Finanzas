@@ -25,7 +25,7 @@ export type TipoDeImporte = TonoDeMovimiento;
     </span>
     <span class="flex-none text-end text-sm font-bold whitespace-nowrap tabular-nums" [class]="colorDelImporte()">
       <span class="sr-only">{{ tipo() === 'ingreso' ? '+' : tipo() === 'gasto' ? '-' : '' }}</span>
-      <span aria-hidden="true">{{ signo() }}</span> {{ importe() }}
+      <span aria-hidden="true">{{ signo() }}</span>{{ importe() }}
     </span>
   `,
 })

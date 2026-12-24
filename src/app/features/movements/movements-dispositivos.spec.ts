@@ -71,32 +71,26 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelector('[role="search"] input')).not.toBeNull();
     expect(raiz.querySelectorAll('fin-selector-periodo').length).toBe(1);
     expect(raiz.querySelector('[data-slot="chips-de-periodo"]')).toBeNull();
-    expect(raiz.querySelector('[data-slot="chips-de-categoria"]')).not.toBeNull();
     expect(raiz.querySelector('[data-slot="resumen-movil"]')).not.toBeNull();
     expect(raiz.querySelectorAll('[data-slot="grupo-de-dia"]').length).toBe(2);
     expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(3);
     expect(raiz.querySelector('table')).toBeNull();
   });
 
-  it('móvil: el periodo precede a las categorías plegadas', async () => {
-    const { raiz } = await montarMovimientos('compacto');
+  it('móvil: una sola fila con periodo, tipo y filtros; el tipo se quita al volver a tocarlo', async () => {
+    const { raiz, cambios, fachada } = await montarMovimientos('compacto');
     const fila = raiz.querySelector('[data-slot="fila-de-chips"]')!;
-    const plegables = fila.querySelector<HTMLDetailsElement>('details')!;
-    expect(plegables.open).toBe(false);
-    expect(fila.className).toContain('flex-wrap');
-    const periodo = fila.querySelector('[data-slot="periodo-movil"]')!;
-    const categorias = fila.querySelector('[data-slot="chips-de-categoria"]')!;
-    expect(periodo.querySelector('[data-slot="selector-periodo-anterior"]')).toBeNull();
-    expect(periodo.compareDocumentPosition(categorias) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
-  it('móvil: el chip de periodo lleva icono de calendario y el de categorías se nombra completo', async () => {
-    const { raiz } = await montarMovimientos('compacto');
-    const periodo = raiz.querySelector('[data-slot="periodo-movil"] [data-slot="selector-periodo-chip"]')!;
-    expect(periodo.querySelector('fin-icon')).not.toBeNull();
-    expect(periodo.textContent).toContain('Todo el tiempo');
-    const todas = raiz.querySelector('[data-slot="chips-de-categoria"] button')!;
-    expect(todas.textContent?.trim()).toBe('Todas las categorías');
+    expect(fila.querySelector('[data-slot="periodo-movil"]')?.textContent).toContain('Todo');
+    expect(fila.querySelector('[data-slot="abrir-filtros"]')).not.toBeNull();
+    const gastos = [...fila.querySelectorAll<HTMLButtonElement>('fin-chip-filtro button')].find((boton) =>
+      boton.textContent?.includes('Gastos'),
+    )!;
+    gastos.click();
+    await cambios();
+    expect(fachada.tipoElegido()).toBe('gasto');
+    gastos.click();
+    await cambios();
+    expect(fachada.tipoElegido()).toBe('todos');
   });
 
   it('móvil: resumen del periodo en una franja de tres columnas sin caja por grupo', async () => {
@@ -146,7 +140,6 @@ describe('Movimientos según el dispositivo', () => {
     expect(cabeceras.length).toBe(5);
     for (const cabecera of cabeceras) {
       expect(cabecera.tagName).toBe('H2');
-      expect(cabecera.querySelector('fin-icon')).toBeNull();
     }
     const boton = cabeceras[0].querySelector('button')!;
     const total = raiz.querySelector('[data-slot=resumen-movil]')!.textContent;
@@ -196,17 +189,6 @@ describe('Movimientos según el dispositivo', () => {
     expect(resumen?.querySelector('.bg-success-soft, .bg-danger-soft')).toBeFalsy();
   });
 
-  it('móvil: el chip de categoría deja solo esa categoría', async () => {
-    const { raiz, cambios } = await montarMovimientos('compacto');
-    const categorias = raiz.querySelector<HTMLDetailsElement>('[data-slot=categorias-plegables]')!;
-    expect(categorias.open).toBe(false);
-    categorias.open = true;
-    const chips = [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="chips-de-categoria"] button')];
-    chips.find((chip) => chip.textContent?.trim() === 'Sueldo')?.click();
-    cambios();
-    expect(raiz.querySelectorAll('[data-slot="fila-de-movimiento"]').length).toBe(1);
-  });
-
   it('móvil: sin resultados por una búsqueda ofrece Limpiar filtros y recupera la lista', async () => {
     const { raiz, cambios, fachada } = await montarMovimientos('compacto');
     expect(raiz.querySelector('[data-slot="limpiar-filtros-vacio"]')).toBeNull();
@@ -254,147 +236,77 @@ describe('Movimientos según el dispositivo', () => {
     expect(document.querySelector('[data-slot="chips-de-categoria-en-hoja"]')).toBeNull();
   });
 
-  it('tableta vertical: banda de resumen, segmentados, botón Filtros y tabla estandar con desplazamiento propio', async () => {
+  it('tableta vertical: buscador, tipo, resumen y lista por día sin tabla ni panel abierto', async () => {
     const { raiz } = await montarMovimientos('medio');
-    expect(raiz.querySelector('[data-slot="movimientos-vertical"]')).not.toBeNull();
+    const vista = raiz.querySelector('[data-slot="movimientos-vertical"]')!;
     expect(raiz.querySelector('[data-slot="movimientos-horizontal"]')).toBeNull();
-    expect(raiz.querySelector('[data-slot="banda-de-resumen"]')).not.toBeNull();
-    expect(raiz.querySelectorAll('[data-slot="segmentados"] fin-segmented')).toHaveLength(1);
-    expect(raiz.querySelector('fin-select[data-slot="periodo-rapido-tableta"]')).not.toBeNull();
-    expect(raiz.querySelector('fin-table fin-select')).not.toBeNull();
-    expect(raiz.querySelector('[data-slot="abrir-filtros"]')).not.toBeNull();
-    const grupos = raiz.querySelectorAll('tbody[data-slot="encabezado-de-grupo"] button[aria-expanded="true"]');
-    expect(grupos).toHaveLength(2);
-    expect(raiz.querySelectorAll('[data-slot="abrir-fila-movimiento-tableta"]')).toHaveLength(3);
-    for (const boton of grupos) {
-      const cuerpo = raiz.querySelector('tbody[data-grupo-tabla][aria-labelledby="' + boton.id + '"]');
-      expect(cuerpo?.id).toBe(boton.getAttribute('aria-controls'));
-    }
-    expect(
-      raiz.querySelector('[data-slot=tabla-movimientos-estandar] [data-testid=table-scroll] table'),
-    ).not.toBeNull();
-    expect(raiz.querySelector('[data-slot="panel-lateral"]')).toBeNull();
+    expect(vista.querySelectorAll('[data-slot="resumen-del-periodo"] dd')).toHaveLength(3);
+    expect(vista.querySelector('fin-segmented[data-slot="segmentados"]')).not.toBeNull();
+    expect(vista.querySelector('[data-slot="abrir-filtros"]')).not.toBeNull();
+    expect(vista.querySelectorAll('[role="option"]')).toHaveLength(3);
+    expect(vista.querySelector('table')).toBeNull();
+    expect(vista.querySelector('[data-slot="panel-lateral"]')).toBeNull();
   });
 
-  it('tableta vertical: tocar un movimiento abre el panel lateral acotado con región nombrada', async () => {
+  it('tableta vertical: tocar un movimiento abre el detalle como diálogo y se puede cerrar', async () => {
     const { raiz, cambios } = await montarMovimientos('medio');
-    const fila = raiz.querySelector<HTMLElement>('[data-slot="abrir-fila-movimiento-tableta"]')!;
-    fila.click();
-    cambios();
+    raiz.querySelector<HTMLElement>('[role="option"]')!.click();
+    await cambios();
     const panel = raiz.querySelector('[data-slot="panel-lateral"]')!;
-    expect(panel.getAttribute('role')).toBe('region');
+    expect(panel.getAttribute('role')).toBe('dialog');
     expect(panel.getAttribute('aria-label')).toBeTruthy();
-    expect(panel.className).toContain('w-[min(23rem,48vw)]');
-    expect(panel.className).toContain('overflow-x-hidden');
-    expect(raiz.querySelector('[data-slot="abrir-fila-movimiento-tableta"][data-activa="true"]')).not.toBeNull();
+    expect(raiz.querySelector('[role="option"][aria-selected="true"]')).not.toBeNull();
     raiz.querySelector<HTMLElement>('[data-slot="cerrar-detalle"]')!.click();
-    cambios();
+    await cambios();
     expect(raiz.querySelector('[data-slot="panel-lateral"]')).toBeNull();
   });
 
-  it('tableta horizontal: buscador y filtros arriba, resumen y lista sin detalle hasta seleccionar', async () => {
+  it('tableta horizontal: filtros, lista y detalle a la vez, con el primer movimiento a la vista', async () => {
     const { raiz, cambios } = await montarMovimientos('amplio');
     const vista = raiz.querySelector('[data-slot="movimientos-horizontal"]')!;
-    const barra = vista.querySelector('[data-slot="barra-de-filtros"]')!;
-    expect(barra.querySelector('[role="search"] input')).not.toBeNull();
-    expect(barra.querySelector('[data-slot="abrir-filtros"]')).not.toBeNull();
-    expect(vista.querySelector('[data-slot="zona-riel"], [data-slot="zona-filtros"]')).toBeNull();
-    expect(
-      vista.querySelector('[data-slot="tabla-movimientos-estandar"] [data-testid="table-scroll"] table'),
-    ).not.toBeNull();
-    expect(vista.querySelectorAll('[data-slot="abrir-fila-movimiento-tableta"]')).toHaveLength(3);
-    expect(vista.querySelectorAll('[data-slot="resumen-del-periodo"] dd')).toHaveLength(3);
-    expect(vista.querySelector('[data-slot="zona-detalle"]')).toBeNull();
-    vista.querySelector<HTMLElement>('[data-slot="abrir-fila-movimiento-tableta"]')!.click();
+    expect(vista.querySelector('[data-slot="zona-filtros"] fin-selector-periodo')).not.toBeNull();
+    expect(vista.querySelector('[role="search"] input')).not.toBeNull();
+    const filas = [...vista.querySelectorAll<HTMLElement>('[role="option"]')];
+    expect(filas).toHaveLength(3);
+    const concepto = () => vista.querySelector('[data-slot="zona-detalle"] [data-slot="concepto"]')?.textContent;
+    expect(filas[0].textContent).toContain(concepto());
+    expect(filas[0].getAttribute('aria-selected')).toBe('true');
+    filas[1].click();
     await cambios();
-    const detalle = vista.querySelector('[data-slot="zona-detalle"]')!;
-    expect(detalle.getAttribute('role')).toBe('dialog');
-    expect(detalle.getAttribute('aria-modal')).toBe('true');
-    expect(detalle.getAttribute('aria-label')).toBeTruthy();
-    expect(vista.querySelector('[data-slot="zona-lista"]')?.hasAttribute('inert')).toBe(true);
-    expect(vista.querySelectorAll('[data-slot="resumen-del-periodo"] dd')).toHaveLength(3);
+    expect(filas[1].getAttribute('aria-selected')).toBe('true');
+    expect(filas[1].textContent).toContain(concepto());
+    expect(vista.querySelector('[data-slot="acciones-del-detalle"]')).not.toBeNull();
   });
 
-  it('tableta horizontal: el boton Filtros abre un panel con los controles completos', async () => {
+  it('tableta horizontal: elegir un tipo en los filtros reduce la lista', async () => {
     const { raiz, cambios } = await montarMovimientos('amplio');
-    const boton = raiz.querySelector<HTMLButtonElement>('[data-slot="barra-de-filtros"] [data-slot="abrir-filtros"]')!;
-    expect(boton.getAttribute('aria-haspopup')).toBe('dialog');
-    boton.click();
-    await cambios();
-    const panel = document.body.querySelector('app-movimientos-filtros')!;
-    expect(panel.querySelector('fin-selector-periodo')).not.toBeNull();
-    expect(panel.querySelectorAll('[role="radiogroup"]').length).toBeGreaterThan(0);
-  });
-
-  it('tableta horizontal: una celda de descripción abre el detalle con sus acciones', async () => {
-    const { raiz, cambios } = await montarMovimientos('amplio');
-    const botones = [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="abrir-fila-movimiento-tableta"]')];
-    expect(botones).toHaveLength(3);
-    expect(botones[1].tabIndex).toBe(0);
-    botones[1].focus();
-    expect(document.activeElement).toBe(botones[1]);
-    botones[1].click();
-    await cambios();
-    expect(botones[1].dataset['activa']).toBe('true');
-    const detalle = raiz.querySelector('[data-slot="zona-detalle"]')!;
-    expect(detalle.querySelector('[data-slot="datos-del-movimiento"]')).not.toBeNull();
-    expect(detalle.querySelector('[data-slot="acciones-del-detalle"]')).not.toBeNull();
-  });
-
-  it('tableta horizontal: elegir un tipo desde Filtros filtra la lista', async () => {
-    const { raiz, cambios } = await montarMovimientos('amplio');
-    const antes = raiz.querySelectorAll('[data-slot="abrir-fila-movimiento-tableta"]').length;
-    raiz.querySelector<HTMLButtonElement>('[data-slot="abrir-filtros"]')!.click();
-    await cambios();
-    const panel = document.body.querySelector('app-movimientos-filtros')!;
-    const gastos = [...panel.querySelectorAll<HTMLElement>('[data-slot="opcion-de-filtro"]')].find((boton) =>
-      /Gastos/.test(boton.textContent ?? ''),
-    )!;
+    const antes = raiz.querySelectorAll('[role="option"]').length;
+    const gastos = [
+      ...raiz.querySelectorAll<HTMLElement>('[data-slot="zona-filtros"] [data-slot="opcion-de-filtro"]'),
+    ].find((boton) => /Gastos/.test(boton.textContent ?? ''))!;
     gastos.click();
     await cambios();
     expect(gastos.getAttribute('aria-checked')).toBe('true');
-    expect(raiz.querySelectorAll('[data-slot="abrir-fila-movimiento-tableta"]').length).toBeLessThan(antes);
+    expect(raiz.querySelectorAll('[role="option"]').length).toBeLessThan(antes);
   });
 
-  it('escritorio: el panel vuelve con la misma selección y no cambia el resumen', async () => {
-    const { raiz, cambios } = await montarMovimientos('expandido');
-    const boton = raiz.querySelector<HTMLButtonElement>('[data-slot="alternar-filtros-escritorio"]')!;
-    const panel = raiz.querySelector<HTMLElement>('#movimientos-filtros-panel')!;
-    const tipo = panel.querySelector<HTMLButtonElement>('[aria-controls="filtros-ultra-tipo"]')!;
-    tipo.click();
-    await cambios();
-    const seleccionado = panel.querySelector('[aria-checked=true]');
-    const resumen = raiz.querySelector('[data-slot=resumen-escritorio] dl')!.textContent;
-    expect(seleccionado).not.toBeNull();
-    boton.click();
-    await cambios();
-    expect(panel.hidden).toBe(true);
-    boton.click();
-    await cambios();
-    expect(panel.hidden).toBe(false);
-    expect(panel.querySelector('[aria-checked=true]')).toBe(seleccionado);
-    expect(raiz.querySelector('[data-slot=resumen-escritorio] dl')!.textContent).toBe(resumen);
-  });
-
-  it('escritorio: columna de filtros fija a la izquierda y tabla densa con chips de estado', async () => {
+  it('escritorio: filtros en una fila, tabla con chips de estado y detalle fijo del primer movimiento', async () => {
     const { raiz } = await montarMovimientos('expandido');
-    expect(raiz.querySelector('[data-slot="movimientos-escritorio"]')).not.toBeNull();
+    const barra = raiz.querySelector('[data-slot="barra-de-filtros"]')!;
+    expect(barra.querySelector('[data-slot="movimientos-periodo-resumen"]')).not.toBeNull();
+    expect(barra.querySelectorAll('fin-select')).toHaveLength(2);
+    expect(barra.querySelector('[data-slot="abrir-filtros"]')).not.toBeNull();
     expect(raiz.querySelector('table')).not.toBeNull();
-    expect(raiz.querySelector('[data-slot="zona-filtros"] fin-selector-periodo')).toBeNull();
-    expect(raiz.querySelector('[data-slot="movimientos-periodo-resumen"] fin-selector-periodo')).not.toBeNull();
-    expect(raiz.querySelector('[data-slot="barra-de-herramientas"] fin-selector-periodo')).toBeNull();
     expect(raiz.querySelectorAll('[data-slot="chip-estado"]').length).toBeGreaterThan(0);
-    expect(raiz.querySelector('[data-slot="lista-por-dia"]')).toBeNull();
+    expect(raiz.querySelector('[data-slot="zona-detalle"] [data-slot="datos-del-movimiento"]')).not.toBeNull();
     expect(raiz.querySelector('[data-slot="panel-derecho"]')).toBeNull();
   });
 
-  it('móvil y tableta: buscador y botón de filtros usan rounded-lg, no rounded-full', async () => {
-    const movil = (await montarMovimientos('compacto')).raiz;
-    expect(movil.querySelector('[data-slot="abrir-filtros"]')!.className).toContain('rounded-lg');
-    expect(movil.querySelector('[data-slot="abrir-filtros"]')!.className).not.toContain('rounded-full');
-    expect(movil.querySelector('fin-search-field')!.className).not.toContain('rounded-full');
-    const tableta = (await montarMovimientos('medio')).raiz;
-    expect(tableta.querySelector('fin-search-field')!.className).not.toContain('rounded-full');
+  it('escritorio: abrir una fila cede el sitio del detalle fijo a la ficha completa', async () => {
+    const { raiz, store, cambios } = await montarMovimientos('expandido');
+    store.inspect('movement', store.data().movements[0]?.id ?? 'm');
+    await cambios();
+    expect(raiz.querySelector('[data-slot="zona-detalle"]')).toBeNull();
   });
 
   it('escritorio: la barra de filtros fija altura y radio homogéneos', async () => {
@@ -408,7 +320,9 @@ describe('Movimientos según el dispositivo', () => {
     const { raiz, cambios } = await montarMovimientos('expandido');
     expect(raiz.querySelector('[data-slot="indicadores-escritorio"]')).toBeNull();
     raiz
-      .querySelector<HTMLButtonElement>('[data-slot="resumen-escritorio"] button:not([aria-controls])[aria-expanded]')
+      .querySelector<HTMLButtonElement>(
+        '[data-slot="resumen-escritorio"] app-movimientos-resumen button[aria-expanded]',
+      )
       ?.click();
     cambios();
     expect(
@@ -421,7 +335,7 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelector('[data-slot="movimientos-ultra"] table')).not.toBeNull();
     const panel = raiz.querySelector('[data-slot="panel-derecho"]');
     expect(panel).not.toBeNull();
-    expect(panel?.querySelector('[data-slot="resumen-del-periodo"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="resumen-del-periodo"]')).not.toBeNull();
     expect(panel?.querySelectorAll('[data-slot="categorias-principales"] li').length).toBeGreaterThan(0);
     expect(panel?.querySelector('[data-slot="indicadores-del-periodo"]')).not.toBeNull();
   });

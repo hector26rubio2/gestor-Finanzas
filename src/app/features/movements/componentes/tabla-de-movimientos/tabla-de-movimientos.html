@@ -1,8 +1,4 @@
-<fin-table-zone
-  class="relative min-h-0 [&:not([aria-busy])]:invisible"
-  [class]="enTableta() ? 'min-h-0! max-[700px]:flex-1!' : ''"
-  [attr.aria-busy]="f.cargando()"
->
+<fin-table-zone class="relative min-h-0 [&:not([aria-busy])]:invisible" [attr.aria-busy]="f.cargando()">
   @if (f.cargando()) { @if (!f.hayFilasCargadas()) {
   <fin-skeleton class="absolute inset-0 z-[2] overflow-hidden opacity-90" />
   } @else {
@@ -13,17 +9,12 @@
   ></div>
   } }
   <fin-table
-    class="[&_th:last-child]:sticky [&_th:last-child]:right-0 [&_th:last-child]:z-10 [&_td[data-key=amount]]:sticky [&_td[data-key=amount]]:right-0 [&_td[data-key=amount]]:z-[2] [&_td[data-key=amount]]:bg-card [&_td[data-key=amount]]:whitespace-nowrap"
-    [class]="
-      (f.columnasOcultas().length ? '[&_table]:table-fixed [&_th]:truncate [&_td]:min-w-0! [&_td]:w-auto! [&_td]:truncate' : '')
-      + (enTableta() ? ' min-h-0! [&>[role=region]]:relative [--espacio-fila-tabla:0.25rem] [--alto-fila-tabla:2.75rem] [&_td[data-key=description]]:py-0! [&_td[data-key=description]]:max-w-[clamp(10rem,34vw,27rem)] [&_td[data-key=account]]:max-w-[clamp(8rem,24vw,19rem)]' : '')
-      + (compactarEscritorio() ? ' @container @max-[59rem]:[&_th]:px-2! @max-[59rem]:[&_td]:px-2! @max-[59rem]:[&_th_button]:-ms-2 @max-[59rem]:[&_th_button]:px-2 @max-[59rem]:[&_td[data-key=description]]:min-w-[9.5rem]!' : '')
-    "
+    class="@container @max-[59rem]:[&_th]:px-2! @max-[59rem]:[&_td]:px-2! @max-[59rem]:[&_th_button]:-ms-2 @max-[59rem]:[&_th_button]:px-2 @max-[59rem]:[&_td[data-key=description]]:min-w-[9.5rem]! [&_th:last-child]:sticky [&_th:last-child]:right-0 [&_th:last-child]:z-10 [&_td[data-key=amount]]:sticky [&_td[data-key=amount]]:right-0 [&_td[data-key=amount]]:z-[2] [&_td[data-key=amount]]:bg-card [&_td[data-key=amount]]:whitespace-nowrap"
     data-tour="movimientos-tabla"
     urlKey="pagina"
-    [recordarColumnas]="enTableta() ? 'movimientos-tableta' : 'movimientos'"
-    [columns]="enTableta() ? columnasTableta() : f.columnasDeLaTabla()"
-    [rows]="enTableta() ? filasTableta() : f.filasVisibles()"
+    recordarColumnas="movimientos"
+    [columns]="f.columnasDeLaTabla()"
+    [rows]="f.filasVisibles()"
     [agruparPor]="f.agruparPorDia() ? f.agruparFilaPorDia : null"
     [gruposContraidos]="f.diasContraidos()"
     (alternarGrupo)="f.alternarDia($event)"
@@ -32,88 +23,29 @@
     [pageSize]="f.tamanoDePagina()"
     [totalRows]="f.total()"
     [remotePage]="f.pagina()"
-    (pageSizeChange)="cambiarTamano($event)"
-    (pageChange)="cambiarPagina($event)"
-    (rowSelected)="enTableta() ? f.elegir('' + $event['id']) : f.abrirFila($event)"
-    [toolbar]="!enTableta()"
-    [footerCompacto]="enTableta()"
-    [tableLabel]="enTableta() ? f.i18n.t('movements.list.label') : f.i18n.t('table.defaultLabel')"
-    [filaActivaId]="enTableta() ? f.seleccionado() : f.filaActivaId()"
-    [columnasOcultas]="enTableta() ? [] : f.columnasOcultas()"
-    [columnasEnPie]="enTableta()"
-    [cabeceraFijaOpaca]="enTableta()"
+    (pageSizeChange)="f.changeMovementPageSize($event)"
+    (pageChange)="f.loadMovementPage($event)"
+    (rowSelected)="f.abrirFila($event)"
+    [tableLabel]="f.i18n.t('table.defaultLabel')"
+    [filaActivaId]="f.filaActivaId()"
+    [toolbar]="true"
     [densa]="true"
     (pinnedChange)="f.fijarFiltrosDeLaTabla($event)"
   >
-    @if (agruparEnPie()) {
-    <app-agrupar-movimientos finTableFooterActions [soloPlegado]="true" [conPlegadoTotal]="true" />
-    }
     <span
       finTableTools
       class="flex flex-wrap items-center gap-2 [&_button]:min-h-10 [&_button]:rounded-lg [&_[data-slot=input-group]]:min-h-10 [&_[data-slot=input-group]]:rounded-lg"
       data-slot="barra-de-herramientas"
     >
       <app-agrupar-movimientos />
-      @if (conFiltros()) {
-      <fin-selector-periodo
-        [conFlechas]="true"
-        [sinPeriodo]="f.sinPeriodo()"
-        [seleccion]="f.seleccion()"
-        (seleccionChange)="f.elegirSeleccion($event)"
-      />
-      <fin-select
-        class="w-36"
-        [ngModel]="f.tipoElegido()"
-        (ngModelChange)="f.elegirTipo($event)"
-        [options]="f.opcionesDeTipo()"
-        [ariaLabel]="f.i18n.t('movements.filters.type')"
-      />
-      <fin-select
-        class="w-44"
-        [ngModel]="f.cuentaFiltrada()"
-        (ngModelChange)="f.elegirCuenta($event)"
-        [options]="f.opcionesDeCuenta()"
-        [ariaLabel]="f.i18n.t('movements.filters.account')"
-      />
-      <fin-select
-        class="w-40"
-        [ngModel]="f.categoriaElegida() ?? 'all'"
-        (ngModelChange)="f.elegirCategoriaDeLista($event)"
-        [options]="f.opcionesDeCategoria()"
-        [ariaLabel]="f.i18n.t('movements.filters.category')"
-      />
-      }
     </span>
-    @if (enTableta()) {
-    <ng-template finCell="date" let-fila>
-      <time class="whitespace-nowrap" [attr.datetime]="fila.dateIso">{{ fila.date }}</time>
-    </ng-template>
-    }
     <ng-template finCell="description" let-fila>
-      @if (enTableta()) {
-      <button
-        type="button"
-        class="flex min-h-11 w-full min-w-0 items-center text-start text-sm focus-visible:outline-2 focus-visible:outline-ring"
-        data-slot="abrir-fila-movimiento-tableta"
-        [attr.data-activa]="f.seleccionado() === fila.id ? 'true' : null"
-        (click)="$event.stopPropagation(); f.elegir(fila.id)"
-      >
-        <fin-celda-descripcion
-          class="block min-w-0"
-          [descripcion]="fila.description"
-          [categoria]="f.categoriaConocida(fila.category) ? fila.category : ''"
-          [icono]="fila.categoryIcon"
-          [color]="fila.categoryColor"
-        />
-      </button>
-      } @else {
       <fin-celda-descripcion
         [descripcion]="fila.description"
         [categoria]="f.categoriaConocida(fila.category) ? fila.category : ''"
         [icono]="fila.categoryIcon"
         [color]="fila.categoryColor"
       />
-      }
     </ng-template>
     <ng-template finCell="account" let-fila>
       <span

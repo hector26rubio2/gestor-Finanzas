@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { P } from '@core/modelo';
 import type { Movement } from '@core/state';
 import {
@@ -17,11 +18,18 @@ import { MovementsFachada } from '../../movements.fachada';
 
 @Component({
   selector: 'app-movimientos-detalle',
-  imports: [HlmButton, ChipEstadoComponent, ConfirmDialogComponent, IconComponent, IconoDeMovimientoComponent],
-  host: { class: 'flex min-h-0 flex-col', 'data-slot': 'tableta-detalle' },
+  imports: [
+    HlmButton,
+    HlmTooltip,
+    ChipEstadoComponent,
+    ConfirmDialogComponent,
+    IconComponent,
+    IconoDeMovimientoComponent,
+  ],
+  host: { class: 'flex h-full min-h-0 flex-col', 'data-slot': 'tableta-detalle' },
   template: `
     @let m = movimiento();
-    <header class="flex items-start gap-4">
+    <header class="flex items-start gap-3">
       <fin-icono-de-movimiento
         [clase]="clase()"
         [cuadrado]="true"
@@ -30,9 +38,9 @@ import { MovementsFachada } from '../../movements.fachada';
         [color]="f.colorDe(m.category)"
       />
       <div class="min-w-0 flex-1">
-        <h2 class="line-clamp-2 text-lg font-semibold break-words" data-slot="concepto">{{ m.description }}</h2>
+        <h2 class="line-clamp-2 text-sm font-medium break-words" data-slot="concepto">{{ m.description }}</h2>
         <p
-          class="mt-1 text-2xl leading-tight font-bold break-words tabular-nums min-[1180px]:text-3xl"
+          class="text-2xl leading-tight font-bold break-words tabular-nums"
           data-slot="monto-del-movimiento"
           [class]="colorDelMonto()"
         >
@@ -59,52 +67,48 @@ import { MovementsFachada } from '../../movements.fachada';
         </button>
       }
     </header>
-    <dl
-      class="mt-6 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] items-baseline gap-x-5 gap-y-3.5"
-      data-slot="datos-del-movimiento"
-    >
+    <dl class="mt-3 min-h-0 flex-1 divide-y divide-border overflow-y-auto" data-slot="datos-del-movimiento">
       @for (dato of datos(); track dato[0]) {
-        <dt class="text-sm text-foreground">{{ dato[0] }}</dt>
-        <dd class="m-0 min-w-0 text-base font-medium break-words">{{ dato[1] }}</dd>
+        <div class="flex min-h-11 items-center justify-between gap-4 py-2">
+          <dt class="shrink-0 text-sm text-muted-foreground">{{ dato[0] }}</dt>
+          <dd class="m-0 min-w-0 text-end text-sm font-semibold break-words">{{ dato[1] }}</dd>
+        </div>
       }
     </dl>
-    <footer class="mt-8 grid grid-cols-3 gap-2" data-slot="acciones-del-detalle">
+    <footer class="mt-3 flex shrink-0 gap-2 empty:hidden" data-slot="acciones-del-detalle">
       @if (!m.anulado && f.can(P.movimientos.editar)) {
-        <button
-          hlmBtn
-          variant="outline"
-          type="button"
-          class="min-h-11 flex-col gap-1 rounded-xl py-2 h-auto"
-          data-slot="editar"
-          (click)="editar()"
-        >
-          <fin-icon name="edit" /><span class="text-sm">{{ f.i18n.t('workspace.actions.edit') }}</span>
+        <button hlmBtn type="button" class="min-h-11 flex-1 gap-2 rounded-xl" data-slot="editar" (click)="editar()">
+          <fin-icon name="edit" />{{ f.i18n.t('workspace.actions.edit') }}
         </button>
       }
       @if (f.can(P.movimientos.crear)) {
         <button
           hlmBtn
-          variant="outline"
+          variant="secondary"
+          size="icon"
           type="button"
-          class="min-h-11 flex-col gap-1 rounded-xl py-2 h-auto"
+          class="size-11 rounded-xl"
           data-slot="duplicar"
+          [attr.aria-label]="f.i18n.t('movements.tablet.duplicate')"
+          [hlmTooltip]="f.i18n.t('movements.tablet.duplicate')"
           (click)="duplicar()"
         >
-          <fin-icon name="copy" /><span class="text-sm">{{ f.i18n.t('movements.tablet.duplicate') }}</span>
+          <fin-icon name="copy" />
         </button>
       }
       @if (puedeReversar()) {
         <button
           hlmBtn
-          variant="destructive"
+          variant="secondary"
+          size="icon"
           type="button"
-          class="min-h-11 flex-col gap-1 rounded-xl py-2 h-auto"
+          class="size-11 rounded-xl text-destructive"
           data-slot="reversar"
+          [attr.aria-label]="f.i18n.t('workspace.actions.reverse')"
+          [hlmTooltip]="f.i18n.t('workspace.actions.reverse')"
           (click)="confirmando.set(true)"
         >
-          <fin-icon name="trash" /><span class="text-sm text-foreground">{{
-            f.i18n.t('workspace.actions.reverse')
-          }}</span>
+          <fin-icon name="undo" />
         </button>
       }
     </footer>

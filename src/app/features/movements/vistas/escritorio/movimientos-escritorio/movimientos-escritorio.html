@@ -1,201 +1,153 @@
-<div
-  class="grid h-full min-h-0 min-w-0 grid-cols-[14.5rem_minmax(0,1fr)] gap-5"
-  [style.grid-template-columns]="mostrarFiltros() ? '14.5rem minmax(0,1fr)' : 'minmax(0,1fr)'"
-  data-slot="zonas-de-movimientos"
->
-  <aside
-    class="relative min-w-0 max-h-full self-start overflow-y-auto rounded-card bg-card p-4 shadow-card ultra:[scrollbar-width:none] ultra:[&::-webkit-scrollbar]:hidden"
-    [class.overflow-x-hidden]="adaptado()"
-    [class.no-scrollbar]="adaptado()"
-    data-slot="zona-filtros"
-    id="movimientos-filtros-panel"
-    [hidden]="!mostrarFiltros()"
-    [attr.aria-label]="f.i18n.t('movements.filters.title')"
-  >
-    @if (filtrosPlegables()) {
-    <div class="mb-3 flex items-center justify-between gap-2 border-b border-border pb-2">
-      <span class="text-sm font-semibold">{{ f.i18n.t('movements.filters.title') }}</span>
+<div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3" data-slot="zona-tabla">
+  <div class="flex flex-wrap items-center gap-2" data-slot="barra-de-filtros">
+    <fin-selector-periodo
+      data-slot="movimientos-periodo-resumen"
+      [etiquetasCompletas]="true"
+      [detalleCompleto]="true"
+      [conFlechas]="true"
+      [sinPeriodo]="f.sinPeriodo()"
+      [seleccion]="f.seleccion()"
+      (seleccionChange)="f.elegirSeleccion($event)"
+    />
+    @if (!f.sinPeriodo()) {
+    <button hlmBtn variant="ghost" type="button" class="min-h-11" (click)="f.elegirPeriodo('all')">
+      {{ f.i18n.t('periodSelector.allTime') }}
+    </button>
+    }
+    <fin-select
+      class="w-32"
+      [ngModel]="f.tipoElegido()"
+      (ngModelChange)="f.elegirTipo($event)"
+      [options]="f.opcionesDeTipo()"
+      [ariaLabel]="f.i18n.t('movements.filters.type')"
+    />
+    <fin-select
+      class="w-40"
+      [ngModel]="f.cuentaFiltrada()"
+      (ngModelChange)="f.elegirCuenta($event)"
+      [options]="f.opcionesDeCuentaEnHoja()"
+      [ariaLabel]="f.i18n.t('movements.filters.account')"
+    />
+    <app-movimientos-boton-filtros [conPeriodo]="false" />
+  </div>
+  <section class="min-w-0 rounded-card bg-card shadow-card" data-slot="resumen-escritorio">
+    <app-movimientos-resumen [conCategorias]="false">
       <button
         hlmBtn
         variant="ghost"
-        size="icon"
         type="button"
-        class="size-11"
-        aria-controls="movimientos-filtros-panel"
-        [attr.aria-label]="f.i18n.t('overlay.close') + ': ' + f.i18n.t('movements.filters.title')"
-        (click)="plegarFiltros(botonFiltros)"
+        class="min-h-11 gap-1.5 text-primary"
+        [attr.aria-expanded]="f.kpisDesplegados()"
+        (click)="f.kpisDesplegados.set(!f.kpisDesplegados())"
       >
-        <fin-icon name="close" aria-hidden="true" />
+        {{ f.i18n.t(f.kpisDesplegados() ? 'movements.kpi.summary.collapse' : 'movements.kpi.summary.expand') }}
+        <fin-icon [name]="f.kpisDesplegados() ? 'chevronUp' : 'chevronDown'" />
       </button>
-    </div>
-    }
-    <app-movimientos-filtros [plegable]="filtrosPlegables()" [conPeriodo]="!periodoEnResumen()" />
-  </aside>
-  <div class="flex min-h-0 min-w-0 flex-col gap-3" data-slot="zona-tabla">
-    <div
-      data-testid="movimientos-kpis-resumen"
-      data-slot="resumen-escritorio"
-      role="group"
-      class="flex min-h-11 flex-wrap items-center [&:not([aria-label])]:invisible gap-x-6 gap-y-1 rounded-card border border-border bg-card ps-4 pe-2 py-1 shadow-card"
-      [attr.aria-label]="f.i18n.t('movements.kpi.summary.label')"
-    >
-      <dl class="flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1">
-        <div class="flex items-baseline gap-2">
-          <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
-          <dd class="font-semibold text-success tabular-nums">{{ f.dinero(f.ingresosMostrados()) }}</dd>
-        </div>
-        <div class="flex items-baseline gap-2">
-          <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
-          <dd class="font-semibold text-destructive tabular-nums">{{ f.dinero(f.gastosMostrados()) }}</dd>
-        </div>
-        <div class="flex items-baseline gap-2">
-          <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
-          <dd class="font-semibold tabular-nums">{{ f.dinero(f.netoMostrado()) }}</dd>
-        </div>
-      </dl>
-      <div class="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2" data-slot="controles-del-resumen">
-        @if (periodoEnResumen()) {
-        <div class="flex min-w-0 flex-wrap items-center gap-2" data-slot="movimientos-periodo-resumen">
-          <fin-selector-periodo
-            [etiquetasCompletas]="true"
-            [detalleCompleto]="true"
-            [conFlechas]="true"
-            [sinPeriodo]="f.sinPeriodo()"
-            [seleccion]="f.seleccion()"
-            (seleccionChange)="f.elegirSeleccion($event)"
-          />
-          @if (!f.sinPeriodo()) {
-          <button hlmBtn variant="ghost" size="sm" type="button" (click)="f.elegirPeriodo('all')">
-            {{ f.i18n.t('periodSelector.allTime') }}
-          </button>
-          }
-        </div>
-        }
-        <button
-          hlmBtn
-          variant="ghost"
-          size="sm"
-          type="button"
-          class="gap-1.5 tactil:min-h-11 tactil:min-w-11"
-          [attr.aria-expanded]="f.kpisDesplegados()"
-          (click)="f.kpisDesplegados.set(!f.kpisDesplegados())"
-        >
-          <span
-            >{{ f.i18n.t(f.kpisDesplegados() ? 'movements.kpi.summary.collapse' : 'movements.kpi.summary.expand')
-            }}</span
-          >
-          <fin-icon [name]="f.kpisDesplegados() ? 'chevronUp' : 'chevronDown'" />
-        </button>
-      </div>
-      <button
-        hlmBtn
-        type="button"
-        variant="outline"
-        size="sm"
-        #botonFiltros
-        data-tour="tabla-filtros"
-        aria-controls="movimientos-filtros-panel"
-        [attr.aria-expanded]="mostrarFiltros()"
-        (click)="mostrarFiltros.set(!mostrarFiltros())"
-        data-slot="alternar-filtros-escritorio"
-      >
-        {{ f.i18n.t('movements.filters.title') }} ({{ f.filtrosActivos() }})
-        <fin-icon [name]="mostrarFiltros() ? 'chevronUp' : 'chevronDown'" />
-      </button>
-    </div>
+    </app-movimientos-resumen>
+    @if (conContexto()) {
     <app-movimientos-flujo-de-cuentas />
-    @if (f.kpisDesplegados()) {
-    <div #rielIndicadores data-tour="movimientos-kpis" data-slot="indicadores-escritorio" class="min-w-0">
-      <fin-carrusel-paginas
-        [ariaLabel]="f.i18n.t('movements.panel.indicators')"
-        [porVista]="kpisPorVista()"
-        [ventanaCompleta]="true"
-      >
-        <fin-indicador
-          finPagina
-          [compacto]="true"
-          [etiqueta]="f.i18n.t('movements.kpi.income.label')"
-          icono="trendUp"
-          tono="exito"
-          [valor]="f.dinero(f.ingresosMostrados())"
-          [pista]="f.i18n.t(f.hintDe('income'))"
-          [serie]="f.incomeSeries()"
-          [variacion]="f.variacion(f.incomeSeries())"
-          [comparacion]="f.incomeSeries().length > 1 ? f.historiaEtiqueta() : ''"
-        />
-        <fin-indicador
-          finPagina
-          [compacto]="true"
-          [etiqueta]="f.i18n.t('movements.kpi.expense.label')"
-          icono="trendDown"
-          tono="peligro"
-          [valor]="f.dinero(f.gastosMostrados())"
-          [pista]="f.i18n.t(f.hintDe('expense'))"
-          [serie]="f.expenseSeries()"
-          [variacion]="f.variacion(f.expenseSeries())"
-          [comparacion]="f.expenseSeries().length > 1 ? f.historiaEtiqueta() : ''"
-          [subirEsBueno]="false"
-        />
-        <fin-indicador
-          finPagina
-          [compacto]="true"
-          [etiqueta]="f.i18n.t('movements.kpi.savings.label')"
-          icono="savings"
-          [valor]="f.tasaDeAhorroMostrada()"
-          [pista]="f.i18n.t(f.hintDe('savings'))"
-        />
-        <fin-indicador
-          finPagina
-          [compacto]="true"
-          [etiqueta]="f.i18n.t('movements.kpi.records.label')"
-          icono="movements"
-          [valor]="f.numero(f.registrosMostrados())"
-          [pista]="f.i18n.t(f.hintDe('records'))"
-          [serie]="f.recordsSeries()"
-          [variacion]="f.variacion(f.recordsSeries())"
-          [comparacion]="f.recordsSeries().length > 1 ? f.historiaEtiqueta() : ''"
-        />
-        <fin-indicador
-          finPagina
-          [compacto]="true"
-          [etiqueta]="f.i18n.t('movements.kpi.recurring.label')"
-          icono="calendar"
-          tono="aviso"
-          [valor]="f.recurringExpenses().toString()"
-          [pista]="f.i18n.t(f.hintDe('recurring'))"
-          [serie]="f.recurringSeries()"
-          [variacion]="f.variacion(f.recurringSeries())"
-          [comparacion]="f.recurringSeries().length > 1 ? f.historiaEtiqueta() : ''"
-          [subirEsBueno]="false"
-        />
-        @let debt = f.longestDebt();
-        <fin-indicador
-          finPagina
-          [compacto]="true"
-          [etiqueta]="f.i18n.t('movements.kpi.installments.label')"
-          icono="clock"
-          tono="peligro"
-          [valor]="debt ? f.i18n.t('movements.kpi.installments.value', { count: debt.remaining }) : f.i18n.t('movements.kpi.none')"
-          [pista]="debt ? f.i18n.t(f.hintDe('installments'), { name: debt.description, total: debt.total }) : f.i18n.t('movements.kpi.installments.empty')"
-          [serie]="f.installmentsSeries()"
-          [variacion]="f.variacion(f.installmentsSeries())"
-          [comparacion]="f.installmentsSeries().length > 1 ? f.historiaEtiqueta() : ''"
-          [subirEsBueno]="false"
-        />
-        @let top = f.topCategory();
-        <fin-indicador
-          finPagina
-          [compacto]="true"
-          [etiqueta]="f.i18n.t('movements.kpi.topCategory.label')"
-          icono="trendDown"
-          tono="peligro"
-          [valor]="top ? top.category : f.i18n.t('movements.kpi.none')"
-          [pista]="top ? f.i18n.t(f.hintDe('topCategory'), { amount: f.dinero(top.amount) }) : f.i18n.t('movements.kpi.topCategory.empty')"
-        />
-      </fin-carrusel-paginas>
-    </div>
+    <app-movimientos-compromisos class="px-3 pb-3 empty:hidden" />
     }
-    <app-movimientos-compromisos />
-    <app-movimientos-tabla [conFiltros]="false" [compactarEscritorio]="adaptado()" />
+  </section>
+  @if (f.kpisDesplegados()) {
+  <div #rielIndicadores data-tour="movimientos-kpis" data-slot="indicadores-escritorio" class="min-w-0">
+    <fin-carrusel-paginas
+      [ariaLabel]="f.i18n.t('movements.panel.indicators')"
+      [porVista]="kpisPorVista()"
+      [ventanaCompleta]="true"
+    >
+      <fin-indicador
+        finPagina
+        [compacto]="true"
+        [etiqueta]="f.i18n.t('movements.kpi.income.label')"
+        icono="trendUp"
+        tono="exito"
+        [valor]="f.dinero(f.ingresosMostrados())"
+        [pista]="f.i18n.t(f.hintDe('income'))"
+        [serie]="f.incomeSeries()"
+        [variacion]="f.variacion(f.incomeSeries())"
+        [comparacion]="f.incomeSeries().length > 1 ? f.historiaEtiqueta() : ''"
+      />
+      <fin-indicador
+        finPagina
+        [compacto]="true"
+        [etiqueta]="f.i18n.t('movements.kpi.expense.label')"
+        icono="trendDown"
+        tono="peligro"
+        [valor]="f.dinero(f.gastosMostrados())"
+        [pista]="f.i18n.t(f.hintDe('expense'))"
+        [serie]="f.expenseSeries()"
+        [variacion]="f.variacion(f.expenseSeries())"
+        [comparacion]="f.expenseSeries().length > 1 ? f.historiaEtiqueta() : ''"
+        [subirEsBueno]="false"
+      />
+      <fin-indicador
+        finPagina
+        [compacto]="true"
+        [etiqueta]="f.i18n.t('movements.kpi.savings.label')"
+        icono="savings"
+        [valor]="f.tasaDeAhorroMostrada()"
+        [pista]="f.i18n.t(f.hintDe('savings'))"
+      />
+      <fin-indicador
+        finPagina
+        [compacto]="true"
+        [etiqueta]="f.i18n.t('movements.kpi.records.label')"
+        icono="movements"
+        [valor]="f.numero(f.registrosMostrados())"
+        [pista]="f.i18n.t(f.hintDe('records'))"
+        [serie]="f.recordsSeries()"
+        [variacion]="f.variacion(f.recordsSeries())"
+        [comparacion]="f.recordsSeries().length > 1 ? f.historiaEtiqueta() : ''"
+      />
+      <fin-indicador
+        finPagina
+        [compacto]="true"
+        [etiqueta]="f.i18n.t('movements.kpi.recurring.label')"
+        icono="calendar"
+        tono="aviso"
+        [valor]="f.recurringExpenses().toString()"
+        [pista]="f.i18n.t(f.hintDe('recurring'))"
+        [serie]="f.recurringSeries()"
+        [variacion]="f.variacion(f.recurringSeries())"
+        [comparacion]="f.recurringSeries().length > 1 ? f.historiaEtiqueta() : ''"
+        [subirEsBueno]="false"
+      />
+      @let debt = f.longestDebt();
+      <fin-indicador
+        finPagina
+        [compacto]="true"
+        [etiqueta]="f.i18n.t('movements.kpi.installments.label')"
+        icono="clock"
+        tono="peligro"
+        [valor]="debt ? f.i18n.t('movements.kpi.installments.value', { count: debt.remaining }) : f.i18n.t('movements.kpi.none')"
+        [pista]="debt ? f.i18n.t(f.hintDe('installments'), { name: debt.description, total: debt.total }) : f.i18n.t('movements.kpi.installments.empty')"
+        [serie]="f.installmentsSeries()"
+        [variacion]="f.variacion(f.installmentsSeries())"
+        [comparacion]="f.installmentsSeries().length > 1 ? f.historiaEtiqueta() : ''"
+        [subirEsBueno]="false"
+      />
+      @let top = f.topCategory();
+      <fin-indicador
+        finPagina
+        [compacto]="true"
+        [etiqueta]="f.i18n.t('movements.kpi.topCategory.label')"
+        icono="trendDown"
+        tono="peligro"
+        [valor]="top ? top.category : f.i18n.t('movements.kpi.none')"
+        [pista]="top ? f.i18n.t(f.hintDe('topCategory'), { amount: f.dinero(top.amount) }) : f.i18n.t('movements.kpi.topCategory.empty')"
+      />
+    </fin-carrusel-paginas>
   </div>
+  }
+  <app-movimientos-tabla />
 </div>
+@if (!f.filaActivaId() && f.movimientoDeDetalle(); as movimiento) {
+<aside
+  class="flex min-h-0 w-[22rem] max-w-[36%] flex-none flex-col rounded-card bg-card p-4 shadow-card"
+  data-slot="zona-detalle"
+  [attr.aria-label]="f.i18n.t('movements.tablet.detail.label')"
+>
+  <app-movimientos-detalle [movimiento]="movimiento" />
+</aside>
+}

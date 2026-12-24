@@ -110,9 +110,6 @@ export class WorkspaceComponent {
   protected readonly patrimonioEnTableta = computed(
     () => this.page() === 'portfolio' && this.pantalla.dispositivo() === 'tableta',
   );
-  protected readonly cuentasEnTabletaVertical = computed(
-    () => this.page() === 'accounts' && this.pantalla.dispositivo() === 'tableta' && !this.tabletaApaisada(),
-  );
   readonly page = computed(() => this.route.snapshot.url[0]?.path ?? 'movements');
   protected readonly detalleMovimientoEnPanel = computed(
     () => this.page() === 'movements' && ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),

@@ -7,12 +7,7 @@ import fr from '@core/i18n/fr';
 import pt from '@core/i18n/pt';
 import type { SeleccionDePeriodo } from '@ui/selector-periodo/periodo';
 import { movimiento, montarMovimientos } from '../../testing/montaje-de-movimientos';
-import {
-  columnasConOcultasPorDefecto,
-  columnasOcultasConDetalle,
-  movementsKpiHintKey,
-  type MovementsKpi,
-} from './movements.fachada';
+import { columnasConOcultasPorDefecto, movementsKpiHintKey, type MovementsKpi } from './movements.fachada';
 
 describe('pistas de los KPI de movimientos', () => {
   it('en modo API la pista dice que el dato es de la página cargada', () => {
@@ -40,27 +35,6 @@ describe('pistas de los KPI de movimientos', () => {
     for (const catalogo of catalogos) {
       for (const clave of claves) expect(catalogo[clave], `falta ${clave}`).toBeTruthy();
     }
-  });
-});
-
-describe('columnas de movimientos con el detalle acoplado', () => {
-  const columnas = [
-    { key: 'date', label: 'Fecha' },
-    { key: 'account', label: 'Cuenta' },
-    { key: 'currency', label: 'Moneda', prioridad: 2 as const },
-  ];
-
-  it('sin detalle acoplado no oculta ninguna', () => {
-    expect(columnasOcultasConDetalle(columnas, false, 'expandido')).toEqual([]);
-  });
-
-  it('acoplado en tableta oculta la cuenta, que el detalle ya muestra', () => {
-    expect(columnasOcultasConDetalle(columnas, true, 'amplio')).toEqual(['account']);
-  });
-
-  it('acoplado en escritorio oculta además las secundarias para que la tabla quepa', () => {
-    expect(columnasOcultasConDetalle(columnas, true, 'expandido')).toEqual(['account', 'currency']);
-    expect(columnasOcultasConDetalle(columnas, true, 'ultra')).toEqual(['account', 'currency']);
   });
 });
 

@@ -23,10 +23,16 @@ import { chipDeFecha } from '@shared/movement-form/chips-de-fecha';
 import { ponerAccionDeCabecera } from '@shared/header-actions.service';
 import { Pantalla } from '@ui/pantalla';
 import { MovementsBookService, claseDeMovimiento } from '@shared/movements';
-import { Rango, crearMovimientosDelPeriodo, crearResumenDelAnio } from '@shared/historia';
+import {
+  Rango,
+  crearHistoriaDeFlujo,
+  crearMovimientosDelPeriodo,
+  crearResumenDelAnio,
+  rangosMensuales,
+} from '@shared/historia';
 import { cardDues, creditCards } from '@features/accounts/dominio/card-insights';
 import { type FechaDeTarjeta, fechasDeTarjeta } from '@core/compromisos';
-import { resumenDelDia } from './dominio/calendario-tableta-logica';
+import { resumenDelDia } from './dominio/resumen-del-dia';
 import { franjasDelDia, horasVisibles } from './dominio/franjas-horarias';
 import { type RangoDeFechas, enRango, rangoSiguiente, rangoVisible, tituloDeRango } from './dominio/periodos';
 import { efectoEnElDisponible, inicioDeLaProyeccion, saldosProyectados } from './dominio/saldo-proyectado';
@@ -119,16 +125,61 @@ export class CalendarFachada {
   readonly orientacion = this.pantalla.orientacion;
   readonly horizontal = computed(() => this.orientacion() === 'horizontal');
   readonly hojaDeVista = signal(false);
-  readonly hojaDeRecurrentes = signal(false);
+  readonly viendoRecurrentes = signal(false);
   readonly otraFecha = signal(false);
   readonly chipActivo = computed(() =>
     this.otraFecha() || chipDeFecha(this.fechaElegida(), this.hoy()) !== 'hoy' ? 'otra' : 'hoy',
   );
-  readonly opcionesDelPanel = computed(() => [
-    { value: 'agenda', label: this.i18n.t('calendar.panel.agenda') },
-    { value: 'recurrentes', label: this.i18n.t('calendar.recurring.title') },
-  ]);
   readonly resumenDelDiaElegido = computed(() => resumenDelDia(this.movimientosDelDiaElegido()));
+  readonly resumenDelPeriodo = computed(() =>
+    resumenDelDia(
+      this.visibleCalendarDays()
+        .filter((dia) => this.calendarView() !== 'month' || dia.current)
+        .flatMap((dia) => this.store.dayMoves(dia.iso)),
+    ),
+  );
+  readonly saldoDelDiaElegido = computed(() => this.saldoProyectado(this.fechaElegida()));
+  readonly saldoAlCierre = computed(() => {
+    const iso = this.calendarDays()
+      .filter((dia) => dia.current)
+      .at(-1)?.iso;
+    const saldo = iso ? this.saldoProyectado(iso) : null;
+    return iso && saldo !== null ? { iso, saldo } : null;
+  });
+  readonly proximosSieteDias = computed(() => this.presentador.presentarTodos(this.compromisos.proximos(7)));
+  importeConSigno(valor: number, moneda?: string): { valor: string; clase: string } {
+    const texto = this.dinero(Math.abs(valor), moneda);
+    if (!valor) return { valor: texto, clase: '' };
+    return valor > 0
+      ? { valor: `+${texto}`, clase: 'text-success' }
+      : { valor: `−${texto}`, clase: 'text-destructive' };
+  }
+  importeDeRecurrente(recurrente: ApiRecurrence): { valor: string; clase: string } {
+    const { amount, currency } = recurrente.amount;
+    const efecto = efectoEnElDisponible(recurrente.movementTemplate, Number(amount));
+    return efecto
+      ? this.importeConSigno(efecto, currency)
+      : { valor: this.dinero(Number(amount), currency), clase: '' };
+  }
+  cuentaDeRecurrente(recurrente: ApiRecurrence): string | null {
+    const id = recurrente.sourceAccount ?? recurrente.destinationAccount;
+    return id ? (this.store.account(id)?.name ?? null) : null;
+  }
+  fechasProyectadasDe(recurrenteId: string): readonly string[] {
+    return this.projectedOccurrences()
+      .filter((item) => item.recurrence.id === recurrenteId && item.occurrence >= this.hoy())
+      .map((item) => item.occurrence)
+      .sort()
+      .slice(0, 3);
+  }
+  diaConNombre(iso: string): string {
+    return new Intl.DateTimeFormat(this.locale(), {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    }).format(new Date(`${iso}T00:00:00Z`));
+  }
   dinero(valor: number, moneda?: string): string {
     return this.store.money(valor, moneda);
   }
@@ -151,8 +202,8 @@ export class CalendarFachada {
     ponerAccionDeCabecera(() =>
       this.pantalla.dispositivo() === 'movil'
         ? {
-            icono: 'filter',
-            etiqueta: this.i18n.t('calendar.mobile.viewOptions'),
+            icono: 'calendar',
+            etiqueta: this.i18n.t('calendar.nav.goToDate'),
             ejecutar: () => this.hojaDeVista.set(true),
           }
         : null,
@@ -211,6 +262,13 @@ export class CalendarFachada {
   private readonly resumenAnual = crearResumenDelAnio(
     computed(() => (this.calendarView() === 'year' ? this.rangoAnual() : null)),
   );
+  private readonly historiaDelAnio = crearHistoriaDeFlujo(
+    computed(() => (this.calendarView() === 'year' ? rangosMensuales(12, `${this.calendarYear()}-12-15`) : [])),
+  );
+  readonly flujoDelAnio = computed(() => {
+    const meses = this.historiaDelAnio();
+    return meses.length && meses.every((mes) => mes.movs === null) ? meses : null;
+  });
   readonly falloElAnio = this.resumenAnual.fallo;
   private readonly rangoVisible = computed<Rango | null>(() => {
     if (this.calendarView() === 'year') return null;
@@ -314,6 +372,18 @@ export class CalendarFachada {
   etiquetaDeTarjeta(fecha: FechaDeTarjeta): string {
     return this.i18n.t(fecha.tipo === 'corte' ? 'calendar.card.cut' : 'calendar.card.due', { name: fecha.nombre });
   }
+  etiquetaCortaDeTarjeta(fecha: FechaDeTarjeta): string {
+    return this.i18n.t(fecha.tipo === 'corte' ? 'calendar.card.shortCut' : 'calendar.card.shortDue', {
+      name: fecha.nombre,
+    });
+  }
+  readonly fechasDeTarjetasDelPeriodo = computed(() =>
+    this.calendarDays()
+      .filter((dia) => dia.current)
+      .flatMap(({ iso }) =>
+        this.tarjetasDelDia(iso).map((fecha) => ({ iso, etiqueta: this.etiquetaDeTarjeta(fecha) })),
+      ),
+  );
   private readonly saldosPorDia = computed(() => {
     const base = this.store.baseCurrency();
     const plantillas = new Map(this.recurrences().map((recurrente) => [recurrente.id, recurrente.movementTemplate]));
@@ -333,14 +403,6 @@ export class CalendarFachada {
       dias: this.calendarDays().map((day) => day.iso),
     });
   });
-  saldoCompacto(saldo: number): string {
-    return new Intl.NumberFormat(this.locale(), { notation: 'compact', maximumFractionDigits: 1 }).format(saldo);
-  }
-  saldoCambia(iso: string): boolean {
-    const dias = this.visibleCalendarDays();
-    const indice = dias.findIndex((dia) => dia.iso === iso);
-    return indice <= 0 || this.saldoProyectado(iso) !== this.saldoProyectado(dias[indice - 1].iso);
-  }
   saldoProyectado(iso: string): number | null {
     return this.saldosPorDia().get(iso) ?? null;
   }
@@ -728,6 +790,12 @@ export class CalendarFachada {
     this.calendarView.set(view);
     this.hojaDeVista.set(false);
     void this.loadCalendarProjection();
+  }
+  elegirVista(valor: string): void {
+    this.setCalendarView(valor as 'day' | 'week' | 'month' | 'year');
+  }
+  verElDiaElegido(): void {
+    this.setCalendarView('day');
   }
   shiftCalendar(direction: -1 | 1): void {
     const selected = new Date(`${this.store.selectedCalendarDate()}T00:00:00Z`);

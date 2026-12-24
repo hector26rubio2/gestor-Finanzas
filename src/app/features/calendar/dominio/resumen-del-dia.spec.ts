@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Movement } from '@core/state';
-import { cifraDeCelda, proximosDias, resumenDelDia, sinSemanasAjenas } from './calendario-tableta-logica';
+import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from './resumen-del-dia';
 
 function movimiento(parcial: Partial<Movement>): Movement {
   return {
@@ -58,17 +58,5 @@ describe('cifraDeCelda', () => {
     [-5_000, '5 k'],
   ])('%i se muestra como %s', (valor, esperado) => {
     expect(cifraDeCelda(valor)).toBe(esperado);
-  });
-});
-
-describe('proximosDias', () => {
-  it('lista siete días desde hoy con sus importes y marcas', () => {
-    const dias = proximosDias('2026-12-30', 3, (iso) => ({
-      ingresos: iso === '2026-12-31' ? 100 : 0,
-      gastos: 0,
-      marcas: [],
-    }));
-    expect(dias.map((dia) => dia.iso)).toEqual(['2026-12-30', '2026-12-31', '2027-01-01']);
-    expect(dias[1].ingresos).toBe(100);
   });
 });

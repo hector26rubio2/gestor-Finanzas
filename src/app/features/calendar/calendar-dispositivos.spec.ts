@@ -46,10 +46,10 @@ async function montar(tamano: TamanoDePantalla, dispositivo: Dispositivo, apaisa
 }
 
 describe('Calendario por dispositivo', () => {
-  it('registra el filtro solo en móvil y lo limpia al cambiar de dispositivo o salir', async () => {
+  it('registra el acceso a la fecha solo en móvil y lo limpia al cambiar de dispositivo o salir', async () => {
     const { fixture, component, cambios, dispositivoActual } = await montar('compacto', 'movil');
     const cabecera = fixture.debugElement.injector.get(HeaderActionsService);
-    expect(cabecera.accionMovil()?.icono).toBe('filter');
+    expect(cabecera.accionMovil()?.icono).toBe('calendar');
     cabecera.accionMovil()?.ejecutar();
     expect(component.fachada.hojaDeVista()).toBe(true);
     dispositivoActual.set('escritorio');
@@ -57,20 +57,19 @@ describe('Calendario por dispositivo', () => {
     expect(cabecera.accionMovil()).toBeNull();
     dispositivoActual.set('movil');
     cambios();
-    expect(cabecera.accionMovil()?.icono).toBe('filter');
+    expect(cabecera.accionMovil()?.icono).toBe('calendar');
     fixture.destroy();
     expect(cabecera.accionMovil()).toBeNull();
   });
 
-  it('móvil: mes de la composición móvil con puntos, día elegido y recurrentes en hoja, sin botones de granularidad', async () => {
+  it('móvil: mes de la composición móvil con puntos, día elegido y recurrentes, con las cuatro escalas a la vista', async () => {
     const { raiz, hay } = await montar('compacto', 'movil');
 
     expect(hay('calendario-movil')).toBe(true);
     expect(hay('calendario-mes-movil')).toBe(true);
-    expect(hay('calendario-mes-compacto')).toBe(false);
     expect(hay('dia-elegido')).toBe(true);
     expect(hay('abrir-recurrentes')).toBe(true);
-    expect(raiz.querySelector('[data-tour="calendario-vistas"]')).toBeNull();
+    expect(raiz.querySelectorAll('[data-tour="calendario-vistas"] [role="tab"]')).toHaveLength(4);
     expect(hay('calendario-mes-grande')).toBe(false);
     expect(hay('calendario-escritorio')).toBe(false);
   });
@@ -97,30 +96,26 @@ describe('Calendario por dispositivo', () => {
     expect(store.inspector()).toBeNull();
   });
 
-  it('tableta horizontal: mes grande con importes a la izquierda y agenda del día persistente a la derecha', async () => {
+  it('tableta horizontal: mes con importes a la izquierda y columna del día persistente a la derecha', async () => {
     const { raiz, hay } = await montar('amplio', 'tableta');
 
     expect(raiz.querySelector('[data-slot="calendario-tableta"]')?.getAttribute('data-orientacion')).toBe('horizontal');
-    expect(hay('calendario-tableta-mes')).toBe(true);
-    expect(hay('calendario-mes-compacto')).toBe(false);
-    expect(hay('calendario-mes-grande')).toBe(false);
+    expect(hay('calendario-mes-grande')).toBe(true);
     expect(raiz.querySelectorAll('[data-slot="calendar-day"]').length).toBeGreaterThanOrEqual(35);
-    expect(hay('zona-agenda')).toBe(true);
     expect(hay('dia-elegido')).toBe(true);
+    expect(hay('proximos-siete-dias')).toBe(true);
     expect(raiz.querySelector('[data-slot="columna-lateral"]')?.className).toContain('overflow-y-auto');
-    expect(raiz.querySelector('[data-slot="columna-lateral"]')?.className).not.toContain('sticky');
-    expect(raiz.querySelectorAll('[data-slot="proximo-dia"]')).toHaveLength(7);
-    expect(raiz.querySelector('[role="tablist"]')).not.toBeNull();
+    expect(hay('cifras-del-periodo')).toBe(false);
     expect(hay('calendario-movil')).toBe(false);
   });
 
-  it('tableta vertical: mes arriba y agenda debajo sin columna lateral', async () => {
+  it('tableta vertical: mes, cifras y tarjetas en cuadrícula debajo', async () => {
     const { raiz, hay } = await montar('medio', 'tableta');
 
     expect(raiz.querySelector('[data-slot="calendario-tableta"]')?.getAttribute('data-orientacion')).toBe('vertical');
-    expect(hay('calendario-tableta-mes')).toBe(true);
     expect(raiz.querySelector('[data-slot="calendario"]')?.className).toContain('grid-cols-[minmax(0,1fr)]');
-    expect(raiz.querySelector('[data-slot="zona-agenda"]')?.className).not.toContain('sticky');
+    expect(raiz.querySelector('[data-slot="columna-lateral"]')?.className).toContain('grid-cols-2');
+    expect(hay('cifras-del-periodo')).toBe(true);
     expect(hay('dia-elegido')).toBe(true);
   });
 
@@ -136,20 +131,19 @@ describe('Calendario por dispositivo', () => {
     expect(store.inspector()).toBeNull();
   });
 
-  it('escritorio: mes grande con importes, obligaciones y recurrentes al lado', async () => {
+  it('escritorio: mes grande con importes, cifras y obligaciones al lado', async () => {
     const { hay, raiz } = await montar('expandido', 'escritorio');
 
     expect(hay('calendario-escritorio')).toBe(true);
     expect(hay('calendario-mes-grande')).toBe(true);
-    expect(hay('recurrentes')).toBe(true);
+    expect(hay('cifras-del-periodo')).toBe(true);
     expect(raiz.querySelector('[data-tour="calendario-proximos"]')).not.toBeNull();
-    expect(hay('calendario-mes-compacto')).toBe(false);
   });
 
   it('escritorio: puede plegar Próximos sin desmontar el mes ni la columna lateral', async () => {
     const { raiz, cambios } = await montar('expandido', 'escritorio');
     const cuerpo = raiz.querySelector('[data-slot=cuerpo-del-calendario]');
-    const lateral = raiz.querySelector('[data-slot=recurrentes-y-dia]');
+    const lateral = raiz.querySelector('[data-slot=columna-lateral]');
     const boton = lateral?.querySelector<HTMLButtonElement>('[aria-controls=calendario-proximos-contenido]');
     const contenido = lateral?.querySelector('#calendario-proximos-contenido');
     expect(boton?.getAttribute('aria-expanded')).toBe('true');
@@ -158,7 +152,7 @@ describe('Calendario por dispositivo', () => {
     expect(boton?.getAttribute('aria-expanded')).toBe('false');
     expect(contenido?.classList.contains('hidden')).toBe(true);
     expect(raiz.querySelector('[data-slot=cuerpo-del-calendario]')).toBe(cuerpo);
-    expect(raiz.querySelector('[data-slot=recurrentes-y-dia]')).toBe(lateral);
+    expect(raiz.querySelector('[data-slot=columna-lateral]')).toBe(lateral);
     boton?.click();
     cambios();
     expect(boton?.getAttribute('aria-expanded')).toBe('true');
@@ -171,31 +165,38 @@ describe('Calendario por dispositivo', () => {
     expect(hay('calendario-ultra')).toBe(true);
     expect(hay('calendario-mes-grande')).toBe(true);
     expect(hay('obligaciones')).toBe(true);
-    expect(hay('recurrentes-y-dia')).toBe(true);
+    expect(hay('recurrentes-del-periodo')).toBe(true);
     expect(hay('dia-elegido')).toBe(true);
   });
 
   it.each([
     ['expandido', 'escritorio'],
     ['ultra', 'ultra'],
-  ] as const)('en %s, año llena el marco del calendario sin desplazar la agenda', async (tamano, dispositivo) => {
+    ['amplio', 'tableta'],
+  ] as const)('en %s, el año ocupa todo el ancho y elegir un mes vuelve al mes', async (tamano, dispositivo) => {
     const { component, cambios, raiz, hay } = await montar(tamano, dispositivo);
 
-    const marco = raiz.querySelector('[data-slot="calendario"]');
-    const distribucion = marco?.className;
     component.fachada.setCalendarView('year');
     cambios();
 
     const meses = raiz.querySelectorAll<HTMLButtonElement>('[data-slot="calendar-month"]');
     expect(meses).toHaveLength(12);
-    expect(marco?.className).toBe(distribucion);
-    expect(raiz.querySelector('[data-slot="cuerpo-del-calendario"]')?.classList.contains('flex')).toBe(true);
-    expect(hay('dia-elegido')).toBe(true);
+    expect(raiz.querySelectorAll('[data-slot="cifras-del-anio"] dd')).toHaveLength(4);
+    expect(hay('dia-elegido')).toBe(false);
 
     meses[0].click();
     cambios();
 
     expect(hay('calendario-mes-grande')).toBe(true);
     expect(hay('dia-elegido')).toBe(true);
+  });
+
+  it('escritorio: la semana lista siete días elegibles', async () => {
+    const { component, cambios, raiz } = await montar('expandido', 'escritorio');
+
+    component.fachada.setCalendarView('week');
+    cambios();
+
+    expect(raiz.querySelectorAll('[data-slot="calendario-semana"] [data-slot="calendar-day"]')).toHaveLength(7);
   });
 });

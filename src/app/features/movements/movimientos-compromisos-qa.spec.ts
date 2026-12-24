@@ -64,6 +64,8 @@ async function montar(permiso: boolean) {
 describe('Confirmar un compromiso recurrente desde Movimientos', () => {
   it('la ocurrencia vencida se confirma con permiso y no se vuelve a ofrecer', async () => {
     const { fixture, estable, cambios, transport, fachada } = await montar(true);
+    fixture.nativeElement.querySelector('[data-slot="compromisos-alternar"]').click();
+    cambios();
     const boton = [...(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)].find((b) =>
       b.textContent?.includes('Arriendo QA'),
     );

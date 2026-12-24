@@ -3,9 +3,7 @@ import { ApiWritesBus, FinanceApiClient } from '@core/api';
 import type { Movement } from '@core/state';
 import { traerMovimientosDeTarjetas } from '@shared/tarjetas';
 import { filtrarCuentas } from './dominio/filtrar-cuentas';
-import { agruparCuentasPorTipo, idVigenteDeCuenta } from './dominio/cuentas-tableta-logica';
-import { ponerAccionDeCabecera, type AccionDeCabecera } from '@shared/header-actions.service';
-import { elementosDelCarrusel } from './dominio/seleccion-del-carrusel';
+import { idVigenteDeCuenta } from './dominio/cuentas-tableta-logica';
 import { aplicarSiVigente, crearUltimaPeticion } from './dominio/ultima-peticion';
 import { construirVisual, crearEntorno } from '@shared/graficas';
 import { deudaPendienteComoMovimientos } from './dominio/deuda-por-categoria';
@@ -14,7 +12,6 @@ import { NivelDeUso, usoDeCredito } from './dominio/uso-de-credito';
 import { NivelDeAvance } from '@ui/barra-de-avance';
 import { IconName } from '@ui/icon/icon';
 import { AppStore, CAPABILITIES, Account, clasificar } from '@core/state';
-import { agruparPorDia } from '@ui/fila-movimiento';
 import { I18nService } from '@core/i18n';
 import { MovementsBookService, presentarFilaDeMovimiento, signoVisibleDeMovimiento } from '@shared/movements';
 import { crearLecturaDeMovimientos } from '@shared/movements/lectura-de-movimientos';
@@ -36,6 +33,7 @@ import {
   crearMovimientosDelPeriodo,
 } from '@shared/historia';
 import { P } from '@core/modelo';
+import { permisoParaEditarCuenta } from '@features/account-form';
 import { addDaysToIso } from '@core/utils';
 
 const CUENTAS_EN_COLUMNAS = 6;
@@ -83,7 +81,6 @@ const ICONO_POR_TIPO: Readonly<Record<Account['type'], IconName>> = {
 
 @Injectable()
 export class AccountsFachada implements OnDestroy {
-  readonly Math = Math;
   private readonly store = inject(AppStore);
   readonly book = inject(MovementsBookService);
   private readonly intentoDeCarga = signal(false);
@@ -100,6 +97,15 @@ export class AccountsFachada implements OnDestroy {
 
   private readonly referenceDate = computed(() => this.store.hoy());
   private readonly cards = computed(() => creditCards(this.store.data().accounts));
+  readonly tarjetas = this.cards;
+  readonly cuentasSinTarjetas = computed(() => this.store.data().accounts.filter((cuenta) => cuenta.type !== 'credit'));
+  readonly cupoTotal = computed(() => {
+    const conCupo = this.cards().filter((tarjeta) => tarjeta.currency === this.store.baseCurrency());
+    return {
+      limite: conCupo.reduce((suma, tarjeta) => suma + (tarjeta.limit ?? 0), 0),
+      disponible: conCupo.reduce((suma, tarjeta) => suma + this.usoDe(tarjeta).disponible, 0),
+    };
+  });
   private readonly debtOf = (card: Account) => this.store.deudaDe(card);
   readonly nextDue = computed(() => nextCardDue(this.cards(), this.debtOf, this.referenceDate()));
   private readonly ultimos30 = crearMovimientosDelPeriodo(
@@ -118,7 +124,7 @@ export class AccountsFachada implements OnDestroy {
   private readonly temaGrafica = inject(ChartThemeService);
   private readonly pantalla = inject(Pantalla);
   private readonly compacto = (valor: number) => compactMoney(valor, this.store.preferences().locale);
-  private readonly cuentasDeSaldo = computed(() =>
+  readonly cuentasDeSaldo = computed(() =>
     this.store
       .data()
       .accounts.filter((account) => account.type !== 'credit' && account.currency === this.store.baseCurrency()),
@@ -243,7 +249,6 @@ export class AccountsFachada implements OnDestroy {
       this.store.preferences().locale,
     ),
   );
-  readonly elementosDelCarrusel = computed(() => elementosDelCarrusel(this.filteredAccounts()));
   readonly selectedAccountFilter = computed(() => this.store.accountFilter());
   readonly cuentaSeleccionada = computed(() => {
     const id = this.store.accountFilter();
@@ -275,11 +280,6 @@ export class AccountsFachada implements OnDestroy {
     this.store.accountFilter.set(id);
     void this.book.loadMovementPage(1);
   }
-  selectAccount(id: string, type: string): void {
-    this.filterByAccount(id);
-    this.store.cardPaymentMode.set(false);
-    this.store.inspect(type === 'credit' ? 'card' : 'account', id);
-  }
 
   readonly filasDeMovimientos = computed(() => {
     const categorias = new Map(this.store.categories().map((categoria) => [categoria.name, categoria]));
@@ -306,12 +306,6 @@ export class AccountsFachada implements OnDestroy {
         };
       });
   });
-  readonly gruposDeMovimientos = computed(() =>
-    agruparPorDia(this.filasDeMovimientos(), this.store.hoy(), this.store.preferences().locale, {
-      hoy: this.i18n.t('day.today'),
-      ayer: this.i18n.t('day.yesterday'),
-    }),
-  );
   readonly tituloDeMovimientos = computed(() => {
     const cuenta = this.cuentaSeleccionada();
     return cuenta
@@ -321,28 +315,17 @@ export class AccountsFachada implements OnDestroy {
   readonly totalDisponible = computed(() => this.store.money(this.store.available()));
   readonly deudaTotal = computed(() => this.store.money(this.store.debt()));
 
-  elegirCuenta(id: string): void {
-    if (this.store.accountFilter() === id) return this.filterByAccount('all');
-    this.filterByAccount(id);
-    this.store.cardPaymentMode.set(false);
-  }
   readonly orientacion = this.pantalla.orientacion;
   readonly horizontal = computed(
     () => this.orientacion() === 'horizontal' || ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
   );
   readonly puedeCrear = computed(() => this.capabilities.allows(P.cuentas.crear));
   readonly cantidadDeCuentas = computed(() => this.store.data().accounts.length);
-  readonly hoy = computed(() => this.store.hoy());
   readonly locale = computed(() => this.store.preferences().locale);
-  readonly tamanoDePagina = computed(() => this.store.remoteMovementSize());
-  readonly totalDeFilas = computed(() => this.store.remoteMovementTotal());
-  readonly paginaRemota = computed(() => this.store.remoteMovementPage());
-  readonly panelAbierto = signal(false);
   readonly elegida = computed(() => {
     const id = this.selectedAccountFilter();
     return id === 'all' ? null : id;
   });
-  readonly grupos = computed(() => agruparCuentasPorTipo(this.filteredAccounts(), (cuenta) => this.saldoDe(cuenta)));
   private readonly mantenerVigente = effect(() => {
     if (!this.horizontal()) return;
     const id = idVigenteDeCuenta(
@@ -351,7 +334,6 @@ export class AccountsFachada implements OnDestroy {
     );
     if (id !== null && id !== this.elegida()) untracked(() => this.filterByAccount(id));
   });
-  private readonly cabecera = ponerAccionDeCabecera(() => this.accionDeCabecera());
 
   dinero(valor: number, moneda?: string): string {
     return this.store.money(valor, moneda);
@@ -359,51 +341,29 @@ export class AccountsFachada implements OnDestroy {
   saldoDe(cuenta: Account): number {
     return this.store.balance(cuenta);
   }
-  saldoVisible(cuenta: Account): number {
-    return cuenta.type === 'credit' ? 0 - this.deudaDe(cuenta) || 0 : this.saldoDe(cuenta);
-  }
   crearCuenta(accountType?: Account['type']): void {
     this.store.form.set({ kind: 'account', accountType });
   }
   elegirEnHorizontal(cuenta: Account): void {
     if (this.elegida() !== cuenta.id) this.seleccionar(cuenta);
   }
-  elegirEnVertical(cuenta: Account): void {
-    this.seleccionar(cuenta);
-    this.panelAbierto.set(true);
-  }
-  cerrarPanel(): void {
-    this.panelAbierto.set(false);
-    this.filterByAccount('all');
-  }
   private seleccionar(cuenta: Account): void {
     this.filterByAccount(cuenta.id);
     this.store.cardPaymentMode.set(false);
   }
-  private accionDeCabecera(): AccionDeCabecera | null {
-    if (!this.puedeCrear()) return null;
-    const dispositivo = this.pantalla.dispositivo();
-    if (dispositivo === 'movil')
-      return {
-        icono: 'plus',
-        etiqueta: this.i18n.t('workspace.actions.newAccount'),
-        ejecutar: () => this.crearCuenta(),
-      };
-    if (dispositivo !== 'tableta') return null;
-    return {
-      icono: 'more',
-      etiqueta: this.i18n.t('workspace.actions.more'),
-      ejecutar: () => undefined,
-      tour: 'cuentas-nueva',
-      opciones: [
-        { icono: 'plus', etiqueta: this.i18n.t('workspace.actions.newAccount'), ejecutar: () => this.crearCuenta() },
-        {
-          icono: 'plus',
-          etiqueta: this.i18n.t('form.movement.account.addCard'),
-          ejecutar: () => this.crearCuenta('credit'),
-        },
-      ],
-    };
+  puedeEditar(cuenta: Account): boolean {
+    return this.capabilities.allows(permisoParaEditarCuenta(cuenta.type));
+  }
+  editarCuenta(account: Account): void {
+    this.store.form.set({ kind: 'account', account });
+  }
+  fechaLarga(iso: string): string {
+    return new Intl.DateTimeFormat(this.locale(), {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(`${iso}T00:00:00Z`));
   }
   verDetalle(cuenta: Account): void {
     this.store.cardPaymentMode.set(false);

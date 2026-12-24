@@ -49,6 +49,7 @@ async function montar(transport: TransportFalso, ...capacidades: string[]) {
   });
   montado.cambios();
   await montado.estable();
+  montado.component.fachada.viendoRecurrentes.set(true);
   montado.cambios();
   return montado;
 }
@@ -93,7 +94,7 @@ describe('calendario, reactivar un recurrente', () => {
     const raiz = fixture.nativeElement as HTMLElement;
     expect(store.toast.texto()).toBe('Recurrente «Gimnasio» reactivado.');
     expect(lista(raiz)).toBeNull();
-    expect(raiz.querySelector('[data-tour="calendario-recurrentes"]')?.textContent).toContain('Gimnasio');
+    expect(raiz.querySelector('[data-slot="series-recurrentes"]')?.textContent).toContain('Gimnasio');
   });
 
   it('si la API aún no ofrece la lista de desactivados, el calendario carga sin error', async () => {

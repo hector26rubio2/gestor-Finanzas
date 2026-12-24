@@ -1,4 +1,3 @@
-import { addDaysToIso } from '@core/utils/dates';
 import { montoDeGasto, montoDeIngreso, type Movement } from '@core/state';
 
 export interface ResumenDelDia {
@@ -29,25 +28,4 @@ export function cifraDeCelda(valor: number): string {
   if (magnitud >= 1_000_000) return `${Math.round(magnitud / 100_000) / 10} M`;
   if (magnitud >= 1_000) return `${Math.round(magnitud / 1_000)} k`;
   return `${Math.round(magnitud)}`;
-}
-
-export interface DatosDeProximoDia {
-  readonly ingresos: number;
-  readonly gastos: number;
-  readonly marcas: readonly string[];
-}
-
-export interface ProximoDia extends DatosDeProximoDia {
-  readonly iso: string;
-}
-
-export function proximosDias(
-  desde: string,
-  cantidad: number,
-  datosDe: (iso: string) => DatosDeProximoDia,
-): ProximoDia[] {
-  return Array.from({ length: cantidad }, (_, indice) => {
-    const iso = addDaysToIso(desde, indice);
-    return { iso, ...datosDe(iso) };
-  });
 }

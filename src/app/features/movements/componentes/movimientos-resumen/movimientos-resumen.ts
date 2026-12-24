@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { BarraDeAvanceComponent } from '@ui/barra-de-avance';
@@ -9,29 +9,41 @@ import { MovementsFachada } from '../../movements.fachada';
   selector: 'app-movimientos-resumen',
   imports: [BarraDeAvanceComponent, HlmButton, HlmSheetImports, IconComponent],
   host: {
-    class: 'grid min-w-0 rounded-card bg-card shadow-card',
-    '[class]': "f.orientacion() === 'horizontal' ? 'gap-0.5 px-3 pb-2' : 'gap-1 px-3 pb-3'",
-    'data-slot': 'tableta-resumen-del-periodo',
+    class: 'flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3',
+    'data-slot': 'resumen-de-movimientos',
   },
   template: `
-    <div class="flex min-w-0 items-center justify-between gap-2">
-      <h2 class="min-w-0 text-sm font-semibold">{{ f.i18n.t('movements.panel.label') }}</h2>
+    <dl
+      class="grid min-w-0 flex-[1_1_16rem] grid-cols-3 gap-4"
+      data-slot="resumen-del-periodo"
+      data-testid="movimientos-kpis-resumen"
+      [attr.aria-label]="f.i18n.t('movements.kpi.summary.label')"
+    >
+      @for (cifra of cifras(); track cifra.etiqueta) {
+        <div class="@container min-w-0">
+          <dt class="text-xs text-muted-foreground">{{ cifra.etiqueta }}</dt>
+          <dd
+            class="text-[clamp(0.75rem,11cqi,1.125rem)] leading-snug font-bold whitespace-nowrap tabular-nums"
+            [class]="cifra.color"
+          >
+            {{ cifra.valor }}
+          </dd>
+        </div>
+      }
+    </dl>
+    <ng-content />
+    @if (conCategorias()) {
       <hlm-sheet side="right">
         <button
           hlmSheetTrigger
           hlmBtn
           variant="ghost"
           type="button"
-          class="group/categorias min-h-11 min-w-11 shrink-0 rounded-lg border-0 bg-transparent! p-0!"
+          class="min-h-11 shrink-0 gap-1 rounded-lg px-2 text-sm text-primary"
           data-slot="ver-categorias-del-periodo"
         >
-          <span
-            data-slot="categorias-del-periodo-visual"
-            class="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-card px-2 text-xs font-medium group-hover/categorias:bg-muted group-focus-visible/categorias:bg-muted"
-          >
-            {{ f.i18n.t('movements.panel.topCategories') }}
-            <fin-icon name="next" class="[--icon-size:12px]" aria-hidden="true" />
-          </span>
+          {{ f.i18n.t('movements.panel.topCategories') }}
+          <fin-icon name="next" class="[--icon-size:16px]" aria-hidden="true" />
         </button>
         <hlm-sheet-content
           *hlmSheetPortal
@@ -66,52 +78,23 @@ import { MovementsFachada } from '../../movements.fachada';
           }
         </hlm-sheet-content>
       </hlm-sheet>
-    </div>
-    <dl
-      class="grid min-w-0 grid-cols-3 gap-2"
-      [attr.data-slot]="f.orientacion() === 'vertical' ? 'banda-de-resumen' : 'resumen-del-periodo'"
-      data-testid="movimientos-kpis-resumen"
-    >
-      <div
-        class="@container/importe flex min-w-0 items-baseline gap-x-2 rounded-xl bg-muted"
-        [class]="f.orientacion() === 'vertical' ? 'justify-between px-2 py-1.5' : 'px-2.5 py-1'"
-      >
-        <dt class="shrink-0 text-xs leading-tight text-muted-foreground">
-          {{ f.i18n.t('movements.kpi.summary.net') }}
-        </dt>
-        <dd class="text-[clamp(0.625rem,6cqi,0.875rem)] leading-tight font-bold whitespace-nowrap tabular-nums">
-          {{ f.dinero(f.netoMostrado()) }}
-        </dd>
-      </div>
-      <div
-        class="@container/importe flex min-w-0 items-baseline gap-x-2 rounded-xl bg-success-soft"
-        [class]="f.orientacion() === 'vertical' ? 'justify-between px-2 py-1.5' : 'px-2.5 py-1'"
-      >
-        <dt class="shrink-0 text-xs leading-tight text-muted-foreground">
-          {{ f.i18n.t('movements.kpi.summary.income') }}
-        </dt>
-        <dd
-          class="text-[clamp(0.625rem,6cqi,0.875rem)] leading-tight font-bold whitespace-nowrap tabular-nums text-success"
-        >
-          {{ f.dinero(f.ingresosMostrados()) }}
-        </dd>
-      </div>
-      <div
-        class="@container/importe flex min-w-0 items-baseline gap-x-2 rounded-xl bg-danger-soft"
-        [class]="f.orientacion() === 'vertical' ? 'justify-between px-2 py-1.5' : 'px-2.5 py-1'"
-      >
-        <dt class="shrink-0 text-xs leading-tight text-muted-foreground">
-          {{ f.i18n.t('movements.kpi.summary.expense') }}
-        </dt>
-        <dd
-          class="text-[clamp(0.625rem,6cqi,0.875rem)] leading-tight font-bold whitespace-nowrap tabular-nums text-destructive"
-        >
-          {{ f.dinero(f.gastosMostrados()) }}
-        </dd>
-      </div>
-    </dl>
+    }
   `,
 })
 export class MovimientosResumenComponent {
+  readonly conCategorias = input(true);
   protected readonly f = inject(MovementsFachada);
+  protected readonly cifras = computed(() => [
+    {
+      etiqueta: this.f.i18n.t('movements.kpi.summary.income'),
+      valor: this.f.dinero(this.f.ingresosMostrados()),
+      color: 'text-success',
+    },
+    {
+      etiqueta: this.f.i18n.t('movements.kpi.summary.expense'),
+      valor: this.f.dinero(this.f.gastosMostrados()),
+      color: 'text-destructive',
+    },
+    { etiqueta: this.f.i18n.t('movements.kpi.summary.net'), valor: this.f.dinero(this.f.netoMostrado()), color: '' },
+  ]);
 }

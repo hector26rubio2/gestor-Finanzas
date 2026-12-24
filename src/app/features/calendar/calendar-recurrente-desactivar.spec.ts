@@ -60,6 +60,7 @@ describe('calendario, desactivar un recurrente', () => {
     });
     cambios();
     await estable();
+    fixture.componentInstance.fachada.viendoRecurrentes.set(true);
     cambios();
 
     const boton = fixture.nativeElement.querySelector('[data-tour="calendario-eliminar"]') as HTMLElement;

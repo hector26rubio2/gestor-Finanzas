@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, DestroyRef, ElementRef, effect, inject, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, effect, inject, input, output, viewChild } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon/icon';
@@ -17,10 +17,10 @@ import { ListaYDetalleComponent } from './lista-y-detalle';
         role="complementary"
         tabindex="-1"
         [attr.aria-label]="titulo()"
-        class="ml-4 flex min-h-0 w-[380px] max-w-[40%] flex-none flex-col overflow-hidden rounded-lg border border-border bg-card text-foreground outline-none"
+        class="ml-4 flex min-h-0 w-[22rem] max-w-[36%] flex-none flex-col overflow-hidden rounded-card bg-card shadow-card text-foreground outline-none"
         (keydown.escape)="cerrar($event)"
       >
-        <header class="flex shrink-0 items-center justify-between gap-2 border-b border-border py-2 pr-2 pl-4">
+        <header class="flex shrink-0 items-center justify-between gap-2 py-2 pr-2 pl-4">
           <h2 class="min-w-0 truncate text-base font-semibold">{{ titulo() }}</h2>
           <button
             hlmBtn
@@ -71,8 +71,6 @@ export class DetalleComponent {
   readonly acoplado = () => this.acoplable() && (this.lista?.acoplado() ?? false);
 
   constructor() {
-    effect(() => this.lista?.detalleAcoplado.set(this.acoplado()));
-    inject(DestroyRef).onDestroy(() => this.lista?.detalleAcoplado.set(false));
     effect(() => {
       const panel = this.panel()?.nativeElement;
       if (!panel) return;

@@ -1,117 +1,169 @@
-import { HlmTooltip } from '@spartan-ng/helm/tooltip';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
+import { IconComponent } from '@ui/icon/icon';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
-import { claseDeFlujo } from '@core/state';
 import { CalendarFachada } from '../../calendar.fachada';
+import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../dominio/resumen-del-dia';
 
 @Component({
   selector: 'app-calendario-mes-grande',
-  imports: [HlmTooltip, HlmButton, ZonaDeCargaComponent],
-  host: { class: 'flex min-h-0 min-w-0 flex-1 flex-col', 'data-slot': 'calendario-mes-grande' },
+  imports: [HlmButton, HlmTooltip, IconComponent, ZonaDeCargaComponent],
+  host: { class: 'flex min-h-0 min-w-0 flex-1 flex-col p-3', 'data-slot': 'calendario-mes-grande' },
   template: `
-    <div class="grid grid-cols-[repeat(7,minmax(0,1fr))] border-y border-border py-2">
-      @for (d of fachada.week(); track d) {
-        <b class="text-center text-xs font-semibold text-muted-foreground">{{ d }}</b>
+    <div class="grid grid-cols-[repeat(7,minmax(0,1fr))] gap-1.5 pb-2" aria-hidden="true">
+      @for (dia of fachada.week(); track dia) {
+        <b class="text-center text-xs font-semibold text-muted-foreground">{{ dia }}</b>
       }
     </div>
-    <fin-zona-de-carga class="flex min-h-0 flex-1 flex-col" [cargando]="fachada.cargandoRango()" [hayDatos]="true">
+    <fin-zona-de-carga class="flex flex-[1_0_auto] flex-col" [cargando]="fachada.cargandoRango()" [hayDatos]="true">
       <div
-        class="grid min-h-0 flex-1 auto-rows-[minmax(min-content,1fr)] grid-cols-[repeat(7,minmax(0,1fr))] overflow-y-auto"
+        class="grid flex-1 grid-cols-[repeat(7,minmax(0,1fr))] gap-1.5"
+        [style.grid-template-rows]="filas()"
+        data-slot="rejilla-del-mes"
       >
-        @for (day of fachada.visibleCalendarDays(); track day.iso) {
+        @for (celda of celdas(); track celda.dia.iso) {
           <button
-            data-tour="calendario-dia"
             hlmBtn
             variant="ghost"
+            type="button"
+            data-tour="calendario-dia"
             data-slot="calendar-day"
-            class="@container flex h-auto min-h-[74px] min-w-0 flex-col items-start justify-start gap-0 rounded-none border-e border-b border-border bg-card p-1 text-start font-normal whitespace-normal text-foreground"
-            [class.bg-accent]="day.iso === fachada.fechaElegida()"
-            [class.text-muted-foreground]="!day.current"
-            [attr.aria-pressed]="day.iso === fachada.fechaElegida()"
-            [hlmTooltip]="
-              fachada.saldoProyectado(day.iso) === null
-                ? null
-                : fachada.i18n.t('calendar.balance.projected', {
-                    amount: fachada.dinero(fachada.saldoProyectado(day.iso) ?? 0),
-                  })
-            "
-            (click)="fachada.selectCalendarDay(day.iso)"
+            class="@container flex h-auto min-w-0 flex-col items-stretch justify-start gap-0.5 overflow-hidden rounded-xl border border-border p-1.5 text-start font-normal whitespace-normal text-foreground hover:bg-accent/60 hover:text-foreground"
+            [class.bg-accent]="celda.elegido"
+            [class.border-primary]="celda.elegido"
+            [class.bg-muted]="!celda.dia.current && !celda.elegido"
+            [class.text-muted-foreground]="!celda.dia.current"
+            [attr.aria-pressed]="celda.elegido"
+            [attr.aria-current]="celda.dia.iso === fachada.hoy() ? 'date' : null"
+            [hlmTooltip]="celda.saldo"
+            (click)="fachada.elegirDia(celda.dia.iso)"
           >
-            <b
-              class="grid size-7 shrink-0 place-items-center rounded-full text-sm font-medium"
-              [class]="fachada.numeroDelDia(day)"
-              aria-hidden="true"
-              >{{ day.day }}</b
-            >
-            <span class="sr-only">{{
-              fachada.i18n.t('calendar.day.ariaLabel', {
-                label: day.label,
-                count: fachada.movimientosDe(day.iso).length,
-              })
-            }}</span>
-            @if (
-              fachada.saldoProyectado(day.iso) !== null &&
-              (fachada.saldoCambia(day.iso) || day.iso === fachada.fechaElegida())
-            ) {
-              @let saldo = fachada.saldoProyectado(day.iso) ?? 0;
-              <small
-                data-slot="calendar-balance"
-                class="block w-full shrink-0 text-xs break-words text-muted-foreground tabular-nums"
-                [class.text-destructive]="saldo < 0"
-                [hlmTooltip]="fachada.i18n.t('calendar.balance.projected', { amount: fachada.dinero(saldo) })"
-                >{{ fachada.saldoCompacto(saldo) }}</small
+            <span class="flex w-full items-center justify-between gap-1">
+              <b
+                class="grid h-5 min-w-5 place-items-center rounded-full text-xs"
+                [class]="
+                  celda.dia.iso === fachada.hoy()
+                    ? 'bg-primary px-1 font-bold text-primary-foreground'
+                    : celda.resumen.cantidad
+                      ? 'font-bold'
+                      : 'font-medium'
+                "
+                aria-hidden="true"
+                >{{ celda.dia.day }}</b
               >
-            }
-            @for (fecha of fachada.tarjetasDelDia(day.iso); track fecha.tarjetaId + fecha.tipo) {
+              <span class="flex gap-0.5 @max-[3.5rem]:hidden" aria-hidden="true">
+                @if (celda.recurrente) {
+                  <fin-icon name="repeat" class="text-primary [--icon-size:12px]" />
+                }
+                @if (celda.tarjetas.length) {
+                  <fin-icon name="accounts" class="text-warning [--icon-size:12px]" />
+                }
+              </span>
+            </span>
+            <span class="sr-only">{{ celda.descripcion }}</span>
+            @for (fecha of celda.tarjetas; track fecha.tarjetaId + fecha.tipo) {
               <span
                 data-slot="calendar-card-mark"
-                class="mt-0.5 block w-full shrink-0 text-xs font-medium break-words @max-[4rem]:size-2 @max-[4rem]:rounded-sm @max-[4rem]:bg-current"
-                [class.text-warning]="day.iso !== fachada.fechaElegida()"
-                [class.text-foreground]="day.iso === fachada.fechaElegida()"
+                class="block truncate text-[11px] leading-4 font-semibold text-warning"
+                aria-hidden="true"
                 [hlmTooltip]="fachada.etiquetaDeTarjeta(fecha)"
-                ><span class="block whitespace-normal [overflow-wrap:anywhere] @max-[4rem]:sr-only">{{
-                  fachada.etiquetaDeTarjeta(fecha)
-                }}</span></span
+                >{{ fachada.etiquetaCortaDeTarjeta(fecha) }}</span
               >
             }
-            @for (item of fachada.compromisosDe(day.iso); track item.id) {
-              @if (item.compromiso.tipo === 'cuota-obligacion' || item.compromiso.tipo === 'recurrente') {
-                <span
-                  data-slot="calendar-obligation-mark"
-                  class="mt-0.5 block w-full shrink-0 text-xs font-medium break-words @max-[4rem]:size-2 @max-[4rem]:rounded-sm @max-[4rem]:bg-current"
-                  [class.text-destructive]="item.tono === 'peligro'"
-                  [class.text-primary]="item.tono !== 'peligro'"
-                  [hlmTooltip]="item.titulo + ' · ' + item.estado"
-                  ><span class="block whitespace-normal [overflow-wrap:anywhere] @max-[4rem]:sr-only">{{
-                    item.titulo
-                  }}</span></span
-                >
-              }
-            }
-            @for (m of fachada.movimientosDe(day.iso).slice(0, 2); track m.id) {
+            @for (item of celda.obligaciones; track item.id) {
               <span
-                data-slot="calendar-movement"
-                class="mt-0.5 block w-full shrink-0 text-xs break-words @max-[4rem]:size-2 @max-[4rem]:rounded-full @max-[4rem]:bg-current"
-                [class]="claseDeFlujo(m)"
-                [hlmTooltip]="m.description"
-                ><span class="block whitespace-normal [overflow-wrap:anywhere] @max-[4rem]:sr-only">{{
-                  m.description
-                }}</span></span
+                data-slot="calendar-obligation-mark"
+                class="block truncate text-[11px] leading-4 font-semibold"
+                [class]="item.tono === 'peligro' ? 'text-destructive' : 'text-primary'"
+                [hlmTooltip]="item.titulo + ' · ' + item.estado"
+                >{{ item.titulo }}</span
               >
             }
-            @if (fachada.movimientosDe(day.iso).length > 2) {
-              <em class="mt-0.5 block w-full shrink-0 text-xs break-words text-primary not-italic">{{
-                fachada.i18n.t('calendar.day.more', { count: fachada.movimientosDe(day.iso).length - 2 })
-              }}</em>
+            @for (importe of celda.importes; track importe.slot) {
+              <span
+                [attr.data-slot]="importe.slot"
+                class="block text-[11px] leading-4 font-bold whitespace-nowrap tabular-nums @min-[7.5rem]:text-xs"
+                [class]="importe.clase"
+              >
+                <span class="@max-[5rem]:hidden">{{ importe.completo }}</span>
+                <span class="hidden @max-[5rem]:inline" aria-hidden="true">{{ importe.corto }}</span>
+              </span>
+            }
+            @if (conDescripciones() && celda.nombres) {
+              <span class="block truncate text-[11px] leading-4 text-muted-foreground" data-slot="calendar-movement">{{
+                celda.nombres
+              }}</span>
             }
           </button>
         }
       </div>
     </fin-zona-de-carga>
+    <ul class="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 pt-3 text-xs" data-slot="leyenda-del-calendario">
+      @for (marca of leyenda(); track marca.texto) {
+        <li class="flex items-center gap-1.5">
+          <i class="size-2 rounded-full" [class]="marca.color" aria-hidden="true"></i>{{ marca.texto }}
+        </li>
+      }
+    </ul>
   `,
 })
 export class CalendarioMesGrandeComponent {
   protected readonly fachada = inject(CalendarFachada);
-  protected readonly claseDeFlujo = claseDeFlujo;
+  readonly conDescripciones = input(false);
+
+  protected readonly celdas = computed(() =>
+    sinSemanasAjenas(this.fachada.visibleCalendarDays()).map((dia) => {
+      const movimientos = this.fachada.movimientosDe(dia.iso);
+      const resumen = resumenDelDia(movimientos);
+      const tarjetas = this.fachada.tarjetasDelDia(dia.iso);
+      const compromisos = this.fachada.compromisosDe(dia.iso);
+      const saldo = this.fachada.saldoProyectado(dia.iso);
+      return {
+        dia,
+        resumen,
+        tarjetas,
+        elegido: dia.iso === this.fachada.fechaElegida(),
+        recurrente:
+          compromisos.some((item) => item.compromiso.tipo === 'recurrente') ||
+          movimientos.some((movimiento) => movimiento.recurrenceId),
+        obligaciones: compromisos.filter(
+          ({ compromiso }) =>
+            compromiso.tipo === 'cuota-obligacion' ||
+            (compromiso.tipo === 'recurrente' && compromiso.estado !== 'pagado'),
+        ),
+        importes: this.importesDe(resumen.ingresos, resumen.gastos),
+        nombres: movimientos.map((movimiento) => movimiento.description).join(' · '),
+        saldo:
+          saldo === null
+            ? null
+            : this.fachada.i18n.t('calendar.balance.projected', { amount: this.fachada.dinero(saldo) }),
+        descripcion: [
+          this.fachada.i18n.t('calendar.day.ariaLabel', { label: dia.label, count: resumen.cantidad }),
+          ...tarjetas.map((fecha) => this.fachada.etiquetaDeTarjeta(fecha)),
+        ].join('. '),
+      };
+    }),
+  );
+  protected readonly filas = computed(() => `repeat(${this.celdas().length / 7}, minmax(5rem, 1fr))`);
+  protected readonly leyenda = computed(() => [
+    { color: 'bg-success', texto: this.fachada.i18n.t('movements.kpi.summary.income') },
+    { color: 'bg-destructive', texto: this.fachada.i18n.t('movements.kpi.summary.expense') },
+    { color: 'bg-warning', texto: this.fachada.i18n.t('calendar.legend.cards') },
+    { color: 'bg-primary', texto: this.fachada.i18n.t('calendar.recurring.title') },
+  ]);
+
+  private importesDe(ingresos: number, gastos: number) {
+    return [
+      { slot: 'importe-ingresos', signo: '+', valor: ingresos, clase: 'text-success' },
+      { slot: 'importe-gastos', signo: '−', valor: gastos, clase: 'text-destructive' },
+    ]
+      .filter((importe) => importe.valor)
+      .map(({ slot, signo, valor, clase }) => ({
+        slot,
+        clase,
+        completo: signo + this.fachada.dinero(valor),
+        corto: signo + cifraDeCelda(valor),
+      }));
+  }
 }
