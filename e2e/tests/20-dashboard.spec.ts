@@ -1579,22 +1579,35 @@ test.describe('Tablero: Resumen y Explorar', () => {
       description: `E2E resumen préstamo ${corrida}`,
       idempotencyKey: `e2e-das21-${corrida}`,
     });
-    // El panel de tarjetas por pagar necesita deuda real; el seed básico queda a favor.
+    const nombreDeTarjeta = `E2E resumen tarjeta ${corrida}`;
+    const tasa = { rate: '0.27' };
+    const tarjeta = await api.exigir<{ id: string }>('POST', '/api/v1/cards', {
+      name: nombreDeTarjeta,
+      currency: 'COP',
+      creditLimit: { amount: '3000000', currency: 'COP' },
+      cycle: { statementDay: 1, paymentDueDay: Number(hoy().slice(-2)) },
+      terms: {
+        purchaseApr: tasa,
+        cashAdvanceApr: tasa,
+        internationalPurchaseApr: tasa,
+        deferredDefaultApr: tasa,
+        minimumPaymentRate: { rate: '0.05' },
+        minimumPaymentFloor: { amount: '40000', currency: 'COP' },
+        gracePeriodDays: 20,
+      },
+    });
     await api.exigir('POST', '/api/v1/movements', {
       date: hoy(),
       kind: 20,
       effect: 2,
       flow: 2,
       amount: { amount: '1000000', currency: 'COP' },
-      links: { card: semilla().tarjeta, category: semilla().catalogos.mercado },
+      links: { card: tarjeta.id, category: semilla().catalogos.mercado },
       description: `E2E resumen compra tarjeta ${corrida}`,
       installments: 1,
       idempotencyKey: `e2e-das21-tarjeta-${corrida}`,
     });
-    const estadoTarjeta = await api.exigir<{ debt: { amount: string } }>(
-      'GET',
-      `/api/v1/cards/${semilla().tarjeta}/status`,
-    );
+    const estadoTarjeta = await api.exigir<{ debt: { amount: string } }>('GET', `/api/v1/cards/${tarjeta.id}/status`);
     expect(Number(estadoTarjeta.debt.amount)).toBeGreaterThan(0);
     const recurrente = `E2E resumen recurrente ${corrida}`;
     const comprobarAgenda = async () => {
@@ -1665,14 +1678,14 @@ test.describe('Tablero: Resumen y Explorar', () => {
       if (ancho === 390) {
         const tarjetas = page.locator('[data-visual=tarjetas]');
         await expect(tarjetas).toBeVisible();
-        await expect(tarjetas).toContainText(nombres.tarjeta);
+        await expect(tarjetas).toContainText(nombreDeTarjeta);
         await page.getByRole('button', { name: 'Más del periodo' }).click();
         await expect(page.locator('[data-slot=hoja-mas]')).toBeVisible();
       }
       for (const visual of ['tarjetas', 'presupuestos', 'deudores', 'agenda']) {
         const panel = page.locator(`[data-visual="${visual}"]`);
         await expect(panel).toBeVisible();
-        if (visual === 'tarjetas') await expect(panel).toContainText(nombres.tarjeta);
+        if (visual === 'tarjetas') await expect(panel).toContainText(nombreDeTarjeta);
         if (visual === 'deudores') await expect(panel).toContainText(nombres.persona);
       }
       const medida = await desbordeHorizontal(page);
