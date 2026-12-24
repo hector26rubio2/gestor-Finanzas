@@ -20,12 +20,15 @@ function montar() {
 describe('PreferencesFachada', () => {
   beforeEach(() => localStorage.clear());
 
-  it('la sección de estudio se muestra como apariencia en ultrawide', () => {
+  it('reparte todas las secciones visibles en grupos, sin repetir ni perder ninguna', () => {
     const fachada = montar();
-    fachada.seccion.set('studio');
-    expect(fachada.seccionVisibleEnUltra()).toBe('appearance');
-    fachada.seccion.set('data');
-    expect(fachada.seccionVisibleEnUltra()).toBe('data');
+    const enGrupos = fachada.gruposDeSecciones().flatMap((grupo) => grupo.secciones.map((seccion) => seccion.id));
+    expect([...enGrupos].sort()).toEqual(
+      fachada
+        .secciones()
+        .map((seccion) => seccion.id)
+        .sort(),
+    );
   });
 
   it('abrir una sección muestra su detalle salvo en apariencia', () => {

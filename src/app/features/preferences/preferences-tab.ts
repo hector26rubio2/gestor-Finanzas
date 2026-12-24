@@ -52,9 +52,7 @@ import { PreferencesFachada } from './preferences.fachada';
     />
   `,
   host: {
-    class: TAB_PAGE_HOST_CLASS,
-    '[attr.data-page]': "pantalla.dispositivo() === 'tableta' ? 'preferencias' : null",
-    '[attr.data-columnas-fijas]': "pantalla.dispositivo() === 'tableta' ? '' : null",
+    class: `${TAB_PAGE_HOST_CLASS} overflow-y-auto min-[600px]:-mb-8`,
   },
 })
 export class PreferencesTabComponent implements OnInit {

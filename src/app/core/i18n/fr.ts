@@ -1212,7 +1212,7 @@ export default {
   'preferences.customizeRestricted': 'Votre accès permet de choisir des préréglages, mais pas de les personnaliser.',
   'preferences.preview.ariaLabel': 'Aperçu du thème',
   'preferences.preview.movements': 'Mouvements',
-  'preferences.preview.label': 'APERÇU',
+  'preferences.preview.title': 'Aperçu',
   'preferences.preview.balance': 'Solde',
   'preferences.preview.expenses': 'Dépenses',
   'preferences.preview.actionButton': 'Action principale',

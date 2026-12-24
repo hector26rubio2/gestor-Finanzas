@@ -37,7 +37,7 @@ describe('Preferencias: navegación de secciones', () => {
     const { fixture } = await montar();
     const raiz = raizDe(fixture);
     expect(raiz.querySelector('[data-tour=preferencias-secciones]')).not.toBeNull();
-    expect(raiz.querySelector('[data-slot=detalle-de-seccion]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot=seccion-abierta]')).not.toBeNull();
   });
   it('indica la sección activa', async () => {
     const { fixture } = await montar();

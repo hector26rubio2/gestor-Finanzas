@@ -388,32 +388,3 @@ fin-flow-item {
 [data-tablas-fijas] [data-slot='banderas-tabla-scroll'] :is(th, td) {
   padding-inline: 0.5rem;
 }
-
-/* Preferencias en Tableta: el shell cede su área real a la sección, no una altura estimada de cabecera. */
-fin-shell > [data-slot='sidebar-wrapper']:has(app-preferences-tab[data-page='preferencias']) {
-  height: 100dvh;
-  min-height: 0;
-}
-fin-shell
-  [data-slot='sidebar-wrapper']
-  > div:has(> #contenido-principal app-preferences-tab[data-page='preferencias']) {
-  min-height: 0;
-}
-#contenido-principal:has(app-preferences-tab[data-page='preferencias']) {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: clip;
-}
-#contenido-principal > :has(app-preferences-tab[data-page='preferencias']),
-#contenido-principal article:has(> app-preferences-tab[data-page='preferencias']) {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-}
-app-preferences-tab[data-page='preferencias'][data-columnas-fijas] {
-  height: auto;
-  min-height: 0;
-}

@@ -1,12 +1,8 @@
-import { Component, inject, input } from '@angular/core';
-import { HlmCard } from '@spartan-ng/helm/card';
-import { PreferencesFachada, Seccion } from '../../preferences.fachada';
-import { TARJETA_PLANA } from '@ui/tarjeta-plana';
+import { Component, input } from '@angular/core';
+import type { Seccion } from '../../preferences.fachada';
 import { PrivacySectionComponent } from '../privacy-section/privacy-section';
 import { ConfigurarConsultaOffline } from '../configurar-consulta-offline/configurar-consulta-offline';
 import { ThemeStudioComponent } from '../theme-studio/theme-studio';
-import { AjusteDeIdiomaYFuenteComponent } from '../ajuste-de-idioma-y-fuente/ajuste-de-idioma-y-fuente';
-import { AjusteDeTemasComponent } from '../ajuste-de-temas/ajuste-de-temas';
 import { SeccionDeCategoriasComponent } from '../seccion-de-categorias/seccion-de-categorias';
 import { SeccionDeDatosComponent } from '../seccion-de-datos/seccion-de-datos';
 import { SeccionDeMiembrosComponent } from '../seccion-de-miembros/seccion-de-miembros';
@@ -15,9 +11,6 @@ import { SeccionDeTutorialComponent } from '../seccion-de-tutorial/seccion-de-tu
 @Component({
   selector: 'app-detalle-de-seccion',
   imports: [
-    HlmCard,
-    AjusteDeIdiomaYFuenteComponent,
-    AjusteDeTemasComponent,
     PrivacySectionComponent,
     ConfigurarConsultaOffline,
     SeccionDeCategoriasComponent,
@@ -32,20 +25,8 @@ import { SeccionDeTutorialComponent } from '../seccion-de-tutorial/seccion-de-tu
   },
   template: `
     @switch (seccion()) {
-      @case ('appearance') {
-        <app-ajuste-de-temas [conSelectorDeModo]="conSelectorDeModo()" />
-        <app-ajuste-de-idioma-y-fuente />
-      }
       @case ('studio') {
-        <article hlmCard [class]="plano() ? tarjetaPlana : 'gap-4 p-5'">
-          @if (!plano()) {
-            <header>
-              <h2 class="text-base font-semibold">{{ fachada.i18n.t('preferences.studio.title') }}</h2>
-              <p class="text-xs text-muted-foreground">{{ fachada.i18n.t('preferences.studio.description') }}</p>
-            </header>
-          }
-          <fin-theme-studio />
-        </article>
+        <fin-theme-studio [plano]="plano()" />
       }
       @case ('organization') {
         <app-seccion-de-miembros [plano]="plano()" />
@@ -67,9 +48,6 @@ import { SeccionDeTutorialComponent } from '../seccion-de-tutorial/seccion-de-tu
   `,
 })
 export class DetalleDeSeccionComponent {
-  protected readonly fachada = inject(PreferencesFachada);
   readonly seccion = input.required<Seccion>();
-  readonly conSelectorDeModo = input(true);
   readonly plano = input(false);
-  protected readonly tarjetaPlana = TARJETA_PLANA;
 }

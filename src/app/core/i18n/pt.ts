@@ -1198,7 +1198,7 @@ export default {
   'preferences.customizeRestricted': 'Seu acesso permite escolher predefinições, mas não personalizá-las.',
   'preferences.preview.ariaLabel': 'Prévia do tema',
   'preferences.preview.movements': 'Movimentações',
-  'preferences.preview.label': 'PRÉVIA',
+  'preferences.preview.title': 'Prévia',
   'preferences.preview.balance': 'Saldo',
   'preferences.preview.expenses': 'Gastos',
   'preferences.preview.actionButton': 'Ação principal',

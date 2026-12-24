@@ -1196,7 +1196,7 @@ export default {
   'preferences.customizeRestricted': 'Your access lets you choose presets, but not customize them.',
   'preferences.preview.ariaLabel': 'Theme preview',
   'preferences.preview.movements': 'Transactions',
-  'preferences.preview.label': 'PREVIEW',
+  'preferences.preview.title': 'Preview',
   'preferences.preview.balance': 'Balance',
   'preferences.preview.expenses': 'Expenses',
   'preferences.preview.actionButton': 'Primary action',

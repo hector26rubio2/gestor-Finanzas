@@ -1200,7 +1200,7 @@ export default {
   'preferences.customizeRestricted': 'Tu acceso permite elegir presets, pero no personalizarlos.',
   'preferences.preview.ariaLabel': 'Vista previa del tema',
   'preferences.preview.movements': 'Movimientos',
-  'preferences.preview.label': 'VISTA PREVIA',
+  'preferences.preview.title': 'Vista previa',
   'preferences.preview.balance': 'Balance',
   'preferences.preview.expenses': 'Gastos',
   'preferences.preview.actionButton': 'Acción principal',

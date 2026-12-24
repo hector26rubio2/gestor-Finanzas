@@ -4,27 +4,29 @@
 </p>
 } @else {
 <div
-  class="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-4"
-  [class]="fluido() ? 'gap-2! @min-[600px]:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] @min-[1000px]:[@media(min-height:850px)]:h-full @min-[1000px]:[@media(min-height:850px)]:grid-rows-[minmax(0,1fr)_auto]' : acotado() ? 'h-full min-h-0 grid-rows-[minmax(0,1fr)_minmax(0,1fr)_auto] @2xl:grid-cols-[minmax(0,46fr)_minmax(0,54fr)] @2xl:grid-rows-[minmax(0,1fr)_auto]' : '@2xl:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]'"
+  class="grid min-w-0 grid-cols-1 items-start gap-3.5 @min-[42rem]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"
+  data-slot="estudio-en-vivo"
 >
   <div
     data-slot="estudio-controles"
-    class="flex min-w-0 flex-col gap-3"
-    [class]="fluido() ? 'gap-2 @min-[1000px]:[@media(min-height:850px)]:min-h-0 @min-[1000px]:[@media(min-height:850px)]:self-stretch @min-[1000px]:[@media(min-height:850px)]:justify-evenly' : acotado() ? 'h-full min-h-0 gap-2 [@media(min-height:851px)]:justify-evenly [@media(max-height:850px)]:gap-1 [@media(max-height:620px)]:max-h-full [@media(max-height:620px)]:overflow-auto [@media(max-height:620px)]:overscroll-contain' : ''"
+    class="flex min-w-0 flex-col gap-4"
+    [class]="plano() ? '' : 'rounded-card bg-card p-5 shadow-card'"
   >
+    @if (!plano()) {
+    <h2 class="text-lg font-bold">{{ i18n.t('preferences.sections.studio') }}</h2>
+    }
     <fin-field [label]="i18n.t('preferences.themeName.label')">
       <input hlmInput name="themeName" [ngModel]="borrador().name" (ngModelChange)="cambiarNombre($event)" />
     </fin-field>
     <div class="flex flex-col gap-2">
-      <span class="text-xs font-medium">{{ i18n.t('preferences.studio.startFrom') }}</span>
-      <div data-slot="estudio-presets" class="gap-2" [class]="acotado() ? 'grid grid-cols-3' : 'flex flex-wrap'">
+      <span class="text-sm font-semibold">{{ i18n.t('preferences.studio.startFrom') }}</span>
+      <div data-slot="estudio-presets" class="flex flex-wrap gap-2">
         @for (punto of puntosDePartida; track punto.id) {
         <button
           hlmBtn
-          variant="outline"
-          size="sm"
+          variant="secondary"
           type="button"
-          class="min-w-0 gap-1.5 px-1.5 max-[599.98px]:min-h-11"
+          class="min-h-11 min-w-0 gap-2 rounded-xl px-3"
           (click)="partirDe(punto.id)"
         >
           <span class="flex size-4 flex-none overflow-hidden rounded-sm border border-border" aria-hidden="true">
@@ -36,19 +38,11 @@
         }
       </div>
     </div>
-    <div
-      data-slot="estudio-colores"
-      class="grid gap-3"
-      [class]="acotado() ? 'grid-cols-3 gap-2' : 'grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]'"
-    >
+    <div data-slot="estudio-colores" class="grid grid-cols-2 gap-2">
       @for (color of colores; track color.key) {
-      <label
-        class="flex min-w-0 items-center gap-2.5 rounded-lg border border-border bg-card p-2"
-        [class]="acotado() ? 'gap-1.5 p-1.5' : ''"
-      >
+      <label class="flex min-w-0 items-center gap-2.5 rounded-xl border border-border bg-card p-2">
         <input
           class="size-9 flex-none cursor-pointer rounded-md border border-border bg-transparent p-0.5 max-[599.98px]:size-11 focus-visible:outline-2 focus-visible:outline-ring"
-          [class]="acotado() ? 'size-7' : ''"
           type="color"
           [name]="'color-' + color.key"
           [ngModel]="borrador()[color.key]"
@@ -66,7 +60,6 @@
         #redondeado
         type="range"
         class="my-2 h-6 max-[599.98px]:min-h-11 w-full cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        [class]="acotado() ? '[@media(max-height:850px)]:my-0.5 [@media(max-height:850px)]:h-3' : ''"
         min="0"
         max="24"
         step="1"
@@ -80,31 +73,23 @@
       {{ i18n.t('preferences.studio.lowContrast', { ratio: contrasteTexto().toFixed(1) }) }}
     </p>
     }
-  </div>
-  <div
-    data-slot="estudio-vista"
-    class="flex min-w-0 flex-col gap-2"
-    [class]="fluido() ? 'min-h-[16rem] self-stretch' : acotado() ? 'h-full max-h-full min-h-0 overflow-auto overscroll-contain' : ''"
-  >
-    <span class="text-xs text-muted-foreground">{{ i18n.t('preferences.studio.previewHint') }}</span>
-    <fin-theme-preview class="min-h-0 flex-1" [palette]="paletaDeVista()" [ampliada]="acotado()" />
-  </div>
-  <div
-    data-slot="estudio-acciones"
-    [class]="fluido() ? 'col-span-full pt-2! [&>button]:min-h-9' : ''"
-    class="flex min-w-0 flex-wrap items-center justify-end gap-2 border-t border-border pt-3 [@media(max-height:850px)]:pt-2 @2xl:col-span-full max-[599.98px]:sticky max-[599.98px]:bottom-0 max-[599.98px]:-mx-5 max-[599.98px]:bg-card max-[599.98px]:px-5 max-[599.98px]:pb-3 [&>button]:min-h-11 [&>button]:max-w-full [&>button]:whitespace-normal max-[599.98px]:[&>button]:flex-1"
-  >
-    <button hlmBtn variant="outline" type="button" [disabled]="!hayCambios()" (click)="descartar()">
-      <fin-icon name="undo" /> {{ i18n.t('preferences.studio.discard') }}
-    </button>
-    <button
-      hlmBtn
-      type="button"
-      [disabled]="!hayCambios() && fachada.preferencias().custom"
-      (click)="guardarYAplicar()"
+    <div
+      data-slot="estudio-acciones"
+      class="flex min-w-0 flex-wrap items-center justify-between gap-2 max-[599.98px]:sticky max-[599.98px]:bottom-0 max-[599.98px]:-mx-5 max-[599.98px]:bg-card max-[599.98px]:px-5 max-[599.98px]:py-3 [&>button]:min-h-11 [&>button]:max-w-full [&>button]:rounded-xl [&>button]:font-semibold [&>button]:whitespace-normal max-[599.98px]:[&>button]:flex-1"
     >
-      <fin-icon name="check" /> {{ i18n.t('preferences.studio.saveApply') }}
-    </button>
+      <button hlmBtn variant="secondary" type="button" [disabled]="!hayCambios()" (click)="descartar()">
+        <fin-icon name="undo" /> {{ i18n.t('preferences.studio.discard') }}
+      </button>
+      <button
+        hlmBtn
+        type="button"
+        [disabled]="!hayCambios() && fachada.preferencias().custom"
+        (click)="guardarYAplicar()"
+      >
+        <fin-icon name="check" /> {{ i18n.t('preferences.studio.saveApply') }}
+      </button>
+    </div>
   </div>
+  <fin-theme-preview data-slot="estudio-vista" [palette]="paletaDeVista()" [plano]="plano()" />
 </div>
 }
