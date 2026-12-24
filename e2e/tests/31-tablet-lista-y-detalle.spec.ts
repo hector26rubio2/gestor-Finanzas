@@ -7,12 +7,12 @@ import { atajo, buscarMovimientos, esperarMovimiento, guardarMovimientoCompacto,
 
 const corrida = identificadorDeCorrida;
 
-const filas = (page: Page): Locator => page.locator('main tr:has([data-slot=abrir-fila-movimiento-tableta])');
+const filas = (page: Page): Locator => page.locator('main [data-slot=fila-de-movimiento]');
 const filasDeTabla = (page: Page): Locator => page.locator('main table tbody:not([data-slot=encabezado-de-grupo]) tr');
 const detalle = (page: Page): Locator => page.locator('main').getByRole('complementary');
 const telon = (page: Page): Locator => page.locator('[data-slot=sheet-overlay], .cdk-overlay-backdrop');
 const botonDeFila = (page: Page, indice: number): Locator =>
-  filas(page).nth(indice).locator('[data-slot=abrir-fila-movimiento-tableta]');
+  filas(page).nth(indice).locator('[data-slot=fila-de-movimiento]');
 const botonDeFilaDeTabla = (page: Page, indice: number): Locator =>
   filasDeTabla(page)
     .nth(indice)
@@ -80,9 +80,7 @@ test.describe('Lista y detalle en tablet horizontal 1024x768', () => {
     await expect(detalle(page)).toBeVisible();
     await expect.poll(() => detalle(page).innerText()).not.toBe(antes);
     expect(page.url()).toBe(ruta);
-    await expect(page.locator('main tr[aria-current=true]:has([data-slot=abrir-fila-movimiento-tableta])')).toHaveCount(
-      1,
-    );
+    await expect(page.locator('main [data-slot=fila-de-movimiento][aria-current=true]')).toHaveCount(1);
     await expect(filas(page).nth(2)).toHaveAttribute('aria-current', 'true');
     await expect(filas(page).nth(0)).not.toHaveAttribute('aria-current', 'true');
   });
@@ -104,9 +102,7 @@ test.describe('Lista y detalle en tablet horizontal 1024x768', () => {
     expect(Math.round(caja.width)).toBeGreaterThanOrEqual(44);
     await cerrar.tap();
     await expect(detalle(page)).toHaveCount(0);
-    await expect(page.locator('main tr[aria-current=true]:has([data-slot=abrir-fila-movimiento-tableta])')).toHaveCount(
-      0,
-    );
+    await expect(page.locator('main [data-slot=fila-de-movimiento][aria-current=true]')).toHaveCount(0);
     await expect.poll(() => anchoDeLaLista(page)).toBeCloseTo(ancho, 0);
   });
 

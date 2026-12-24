@@ -85,8 +85,8 @@ test.describe('Movimientos Tableta: filtros arriba y detalle superpuesto', () =>
 
     const tabla = vista.locator('[data-slot=tabla-movimientos-estandar]');
     await expect(tabla.locator('[data-testid=table-scroll]')).toBeVisible();
-    const fila = tabla.locator('table tr:has([data-slot=abrir-fila-movimiento-tableta])').first();
-    const abrir = fila.locator('[data-slot=abrir-fila-movimiento-tableta]');
+    const fila = tabla.locator('table [data-slot=fila-de-movimiento]').first();
+    const abrir = fila.locator('[data-slot=fila-de-movimiento]');
     const antes = (await fila.boundingBox())!;
     await abrir.tap();
     await expect(detalle).toBeVisible();

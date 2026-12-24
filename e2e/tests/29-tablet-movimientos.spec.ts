@@ -10,7 +10,7 @@ const TABLETAS = [
   { nombre: 'tablet horizontal', ancho: 1024, alto: 768, filasMinimas: 3 },
 ];
 
-const filas = (page: Page) => page.locator('main tr:has([data-slot=abrir-fila-movimiento-tableta])');
+const filas = (page: Page) => page.locator('main [data-slot=fila-de-movimiento]');
 
 async function abrirMovimientos(page: Page): Promise<void> {
   await ir(page, 'movements');
@@ -30,7 +30,7 @@ async function filasCompletamenteVisibles(page: Page): Promise<number> {
     const scroll = document.querySelector('[data-testid=table-scroll]')?.getBoundingClientRect();
     const arriba = Math.max(document.querySelector('header')?.getBoundingClientRect().bottom ?? 0, scroll?.top ?? 0);
     const abajo = Math.min(window.innerHeight, scroll?.bottom ?? window.innerHeight);
-    return [...document.querySelectorAll('main tr:has([data-slot=abrir-fila-movimiento-tableta])')].filter((fila) => {
+    return [...document.querySelectorAll('main [data-slot=fila-de-movimiento]')].filter((fila) => {
       const caja = fila.getBoundingClientRect();
       return caja.height > 0 && caja.top >= arriba - 1 && caja.bottom <= abajo + 1;
     }).length;
@@ -55,7 +55,7 @@ for (const tableta of TABLETAS) {
 
     test(`TAB-08 una descripción larga se trunca en la fila sin desbordar la página`, async ({ page }) => {
       const medidas = await page.evaluate(() => {
-        const fila = document.querySelector('main tr:has([data-slot=abrir-fila-movimiento-tableta])')!;
+        const fila = document.querySelector('main [data-slot=fila-de-movimiento]')!;
         const titulo = fila.querySelector('[class*=truncate]');
         if (titulo) titulo.textContent = 'E2E compartida doble clic 1731400000000 con una descripción larga de prueba';
         const caja = fila.getBoundingClientRect();

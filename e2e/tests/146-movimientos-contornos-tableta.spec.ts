@@ -26,7 +26,7 @@ test('audita todos los campos visibles de Nuevo movimiento en Tableta al 68%', a
   const errores: unknown[] = [];
   for (const orientacion of ['Vertical', 'Horizontal']) {
     const app = page.locator('iframe[title=' + orientacion + ']').contentFrame();
-    const formulario = app.locator('[data-slot=formulario-tableta]');
+    const formulario = app.locator('[data-slot=formulario-de-movimiento]');
     for (const tipo of [/^Gasto$/i, /^Ingreso$/i]) {
       await app.locator('[data-tour=nuevo-movimiento]').click();
       const pestaña = app.locator('[data-slot=pestanas-tipo-movimiento]').getByRole('tab', { name: tipo });

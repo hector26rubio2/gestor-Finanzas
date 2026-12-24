@@ -98,7 +98,7 @@ test('Movimientos permite agrupar por día y plegar cada grupo sin cambiar filtr
   await expect(tablet.getByRole('button', { name: new RegExp(texto + ' 8') })).toBeVisible();
   const plegadoTotal = tablet.getByRole('button', { name: 'Colapsar todos los días', exact: true });
   await plegadoTotal.click();
-  await expect(tablet.locator('[data-slot=abrir-fila-movimiento-tableta]')).toHaveCount(0);
+  await expect(tablet.locator('[data-slot=fila-de-movimiento]')).toHaveCount(0);
   await tablet.getByRole('button', { name: 'Expandir todos los días', exact: true }).click();
   await expect(tablet.locator('time[datetime="' + fechaAnterior + '"]').first()).toBeVisible();
 

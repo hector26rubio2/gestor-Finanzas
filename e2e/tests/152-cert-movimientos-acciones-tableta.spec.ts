@@ -42,7 +42,7 @@ for (const [width, height, zona] of [
       await expect(buscar).toBeVisible();
       await buscar.fill(incluido);
       await buscar.press('Enter');
-      const filas = disposicion.locator('tr:has([data-slot=abrir-fila-movimiento-tableta])');
+      const filas = disposicion.locator('[data-slot=fila-de-movimiento]');
       await expect(filas.filter({ hasText: incluido })).toHaveCount(1);
       await expect(filas.filter({ hasText: excluido })).toHaveCount(0);
 

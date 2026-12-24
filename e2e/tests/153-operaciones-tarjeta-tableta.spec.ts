@@ -111,7 +111,7 @@ for (const [width, height] of [
       await expect(page.locator('[data-tour=nuevo-movimiento]')).toBeVisible();
       const antes = await estadoContable(page);
       await atajo(page, 'n', 'a');
-      await expect(page.locator('[data-slot=formulario-tableta]')).toBeVisible();
+      await expect(page.locator('[data-slot=formulario-de-movimiento]')).toBeVisible();
       const resumen = await guardarMovimiento(page, vigilancia, {
         monto: 200_000,
         descripcion,
@@ -162,7 +162,7 @@ for (const [width, height] of [
       const antes = await estadoContable(page);
       await atajo(page, 'n', 'g');
       const formulario = dialogo(page);
-      await expect(page.locator('[data-slot=formulario-tableta]')).toBeVisible();
+      await expect(page.locator('[data-slot=formulario-de-movimiento]')).toBeVisible();
       await elegir(formulario, 'Tipo:', 'Compra con tarjeta prestada');
       await expect(formulario.locator('[data-slot=select-trigger][aria-label^="Cuenta o tarjeta"]')).toHaveCount(0);
       await formulario.locator('input[name=borrowedCardName]').fill('Visa sintetica ' + width);

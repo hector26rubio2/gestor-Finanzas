@@ -4,7 +4,7 @@ import { expect, test } from '../support/fixtures';
 import { nombres } from '../support/semilla';
 import { buscarMovimientos, elegir, esperarMovimiento, guardarMovimientoCompacto, ir } from '../support/ui';
 
-const lista = (page: Page) => page.locator('main tr:has([data-slot=abrir-fila-movimiento-tableta])');
+const lista = (page: Page) => page.locator('main [data-slot=fila-de-movimiento]');
 async function aparece(page: Page, descripcion: string) {
   const buscar = page.locator('main input[type=search], main input[placeholder*="Buscar"]').first();
   await buscar.fill(descripcion);
@@ -13,7 +13,7 @@ async function aparece(page: Page, descripcion: string) {
 }
 async function abrir(page: Page, tipo: string) {
   await page.locator('[data-tour=nuevo-movimiento]').click({ timeout: 10000 });
-  const formulario = page.locator('[data-slot=formulario-tableta]');
+  const formulario = page.locator('[data-slot=formulario-de-movimiento]');
   await expect(formulario).toBeVisible();
   const tipoVisible = tipo === 'i' ? 'Ingreso' : 'Gasto';
   await page
@@ -91,7 +91,7 @@ for (const [width, height] of [
             .click({ timeout: 10000 });
           const editando = page
             .locator('[data-superficie=hoja]')
-            .filter({ has: page.locator('[data-slot=formulario-tableta]') });
+            .filter({ has: page.locator('[data-slot=formulario-de-movimiento]') });
           const editor = editando.locator('input[name=description]');
           await expect(editor).toBeVisible();
           const editada = descripcion + ' editado';

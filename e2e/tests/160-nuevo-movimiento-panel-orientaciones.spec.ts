@@ -17,7 +17,7 @@ for (const [width, height] of [
       await abrir.tap();
       const panel = page
         .locator('[data-superficie=hoja]')
-        .filter({ has: page.locator('[data-slot=formulario-tableta]') });
+        .filter({ has: page.locator('[data-slot=formulario-de-movimiento]') });
       await expect(panel).toBeVisible();
       const vertical = height > width;
       await expect(panel).toHaveAttribute('data-side', vertical ? 'bottom' : 'right');

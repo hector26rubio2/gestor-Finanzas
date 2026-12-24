@@ -23,7 +23,7 @@ for (const [width, height] of [
     test('lista y filtros de semana y rango completos al tacto', async ({ page }) => {
       await ir(page, 'movements');
       const app = page.locator('[data-slot=movimientos-tableta]');
-      await objetivo(app.locator('[data-slot=abrir-fila-movimiento-tableta]').first(), 'Fila de movimiento');
+      await objetivo(app.locator('[data-slot=fila-de-movimiento]').first(), 'Fila de movimiento');
       const filtros = app.locator('[data-slot=abrir-filtros]');
       await objetivo(filtros, 'Abrir filtros');
       await filtros.tap();
@@ -64,7 +64,7 @@ for (const [width, height] of [
 
     test('inspector conserva foco, contraste y ancho en vista de lectura', async ({ page }) => {
       await ir(page, 'movements');
-      const fila = page.locator('[data-slot=movimientos-tableta] [data-slot=abrir-fila-movimiento-tableta]').first();
+      const fila = page.locator('[data-slot=movimientos-tableta] [data-slot=fila-de-movimiento]').first();
       await expect(fila).toBeVisible();
       const anchoFilaInicial = (await fila.boundingBox())!.width;
       await fila.focus();

@@ -18,7 +18,7 @@ for (const [width, height, zona] of [
       const vista = page.locator('[data-slot=movimientos-' + zona + ']');
       const agrupar = vista.getByRole('button', { name: 'Agrupar por día', exact: true });
       const grupos = vista.locator('table [data-slot=encabezado-de-grupo]');
-      const filas = vista.locator('table [data-slot=abrir-fila-movimiento-tableta]');
+      const filas = vista.locator('table [data-slot=fila-de-movimiento]');
       await expect(agrupar).toHaveCount(0);
       const primero = grupos.nth(0).getByRole('button').first();
       const segundo = grupos.nth(1).getByRole('button').first();
@@ -29,7 +29,7 @@ for (const [width, height, zona] of [
       const cuerpo = vista.locator('[id="' + cuerpoId + '"]');
       await expect(cuerpo).toBeVisible();
       const total = await filas.count();
-      const cantidad = await cuerpo.locator('[data-slot=abrir-fila-movimiento-tableta]').count();
+      const cantidad = await cuerpo.locator('[data-slot=fila-de-movimiento]').count();
       expect(cantidad).toBeGreaterThan(0);
       await primero.tap();
       await expect(primero).toHaveAttribute('aria-expanded', 'false');

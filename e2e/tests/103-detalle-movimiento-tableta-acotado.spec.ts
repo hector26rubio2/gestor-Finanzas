@@ -52,7 +52,7 @@ for (const [width, height] of [
         width === 768
           ? page.locator('[data-slot=movimientos-vertical]')
           : page.locator('[data-slot=movimientos-horizontal]');
-      const fila = zona.locator('tr:has([data-slot=abrir-fila-movimiento-tableta])').first();
+      const fila = zona.locator('[data-slot=fila-de-movimiento]').first();
       await expect(fila).toBeVisible();
       const tabla = zona.getByTestId('table-scroll');
       const anchoAntes = (await tabla.boundingBox())!.width;
@@ -85,7 +85,7 @@ for (const [width, height] of [
         await page.keyboard.press('Escape');
         await expect(dialogo).toHaveCount(0);
         await expect(lista).not.toHaveAttribute('inert', '');
-        await expect(fila.locator('[data-slot=abrir-fila-movimiento-tableta]')).toBeFocused();
+        await expect(fila.locator('[data-slot=fila-de-movimiento]')).toBeFocused();
       }
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),

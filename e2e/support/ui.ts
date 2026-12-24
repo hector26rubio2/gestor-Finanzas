@@ -129,37 +129,18 @@ export async function esperarMovimiento(page: Page, descripcion: string, monto: 
 }
 
 export async function elegirCuentaCompacta(formulario: Locator, nombre: string | RegExp): Promise<void> {
-  const selector = formulario.locator('[data-slot=select-trigger][aria-label^="Cuenta o tarjeta"]');
-  await expect(selector.or(formulario.locator('[data-slot=chips-de-cuenta]')).first()).toBeVisible();
-  if (await selector.isVisible()) {
-    await elegir(formulario, 'Cuenta o tarjeta', nombre);
-    await expect(selector).toContainText(nombre);
-    return;
-  }
-  const chip = formulario.locator('[data-slot=chips-de-cuenta] button').filter({ hasText: nombre }).first();
-  await chip.click();
-  await expect(chip).toHaveAttribute('aria-checked', 'true');
+  await elegir(formulario, 'Cuenta o tarjeta', nombre);
+  await expect(formulario.locator('[data-slot=select-trigger][aria-label^="Cuenta o tarjeta"]')).toContainText(nombre);
 }
 
 export async function elegirCategoriaCompacta(formulario: Locator, nombre: string | RegExp): Promise<void> {
   const abrir = formulario.locator('[data-slot=abrir-categorias-movimiento]');
-  if (await abrir.isVisible()) {
-    await abrir.click();
-    const popover = formulario.page().locator('[data-slot=categorias-movimiento-popover]');
-    const opcion = popover.locator('[data-slot=categoria-icono]').filter({ hasText: nombre }).first();
-    await opcion.click();
-    await expect(popover).toHaveCount(0);
-    await expect(abrir).toContainText(nombre);
-    return;
-  }
-  const icono = formulario.locator('[data-slot=categoria-icono]').filter({ hasText: nombre }).first();
-  if (await icono.isVisible()) {
-    await icono.click();
-    await expect(icono).toHaveAttribute('aria-checked', 'true');
-    return;
-  }
-  await formulario.locator('[data-slot=categoria-mas]').click();
-  await elegir(formulario, 'Categoría', nombre);
+  await abrir.click();
+  const popover = formulario.page().locator('[data-slot=categorias-movimiento-popover]');
+  const opcion = popover.locator('[data-slot=categoria-icono]').filter({ hasText: nombre }).first();
+  await opcion.click();
+  await expect(popover).toHaveCount(0);
+  await expect(abrir).toHaveAttribute('aria-label', typeof nombre === 'string' ? new RegExp(nombre) : nombre);
 }
 
 export async function guardarMovimientoCompacto(

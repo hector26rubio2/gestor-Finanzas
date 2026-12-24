@@ -10,7 +10,7 @@ for (const [width, height] of [
     test.use({ viewport: { width, height }, hasTouch: true, reducedMotion: 'reduce' });
     test('el nombre accesible incluye todo el texto visible y Axe no detecta graves', async ({ page }) => {
       await ir(page, 'movements');
-      const fila = page.locator('[data-slot=abrir-fila-movimiento-tableta]').first();
+      const fila = page.locator('[data-slot=fila-de-movimiento]').first();
       await expect(fila).toBeVisible();
       const texto = (await fila.innerText()).trim().replace(/\s+/g, ' ');
       expect(texto.length).toBeGreaterThan(0);

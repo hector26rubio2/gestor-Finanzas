@@ -12,7 +12,7 @@ for (const [width, height] of [
     test('crea categoría con icono desde + y conserva el borrador de gasto', async ({ page }) => {
       await ir(page, 'movements');
       await atajo(page, 'n', 'g');
-      const cuerpo = page.locator('[data-slot=formulario-tableta]');
+      const cuerpo = page.locator('[data-slot=formulario-de-movimiento]');
       const descripcion = cuerpo.locator('input[name=description]');
       await descripcion.fill('Borrador de gasto sin enviar');
       const categoria = cuerpo.locator('[data-slot=abrir-categorias-movimiento]');

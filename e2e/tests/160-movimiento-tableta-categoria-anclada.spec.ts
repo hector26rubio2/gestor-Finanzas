@@ -12,7 +12,7 @@ for (const [width, height] of [
     test('el popover no desplaza el formulario y conserva foco, selección y guardado', async ({ page, vigilancia }) => {
       await ir(page, 'movements');
       await atajo(page, 'n', 'g');
-      const cuerpo = page.locator('[data-slot=formulario-tableta]');
+      const cuerpo = page.locator('[data-slot=formulario-de-movimiento]');
       const editor = cuerpo.locator('input[name=description]');
       const monto = cuerpo.locator('input[name=amount]');
       const abrir = cuerpo.locator('[data-slot=abrir-categorias-movimiento]');

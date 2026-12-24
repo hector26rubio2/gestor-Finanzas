@@ -53,7 +53,7 @@ test('Movimientos vertical: periodo, agrupacion y pagina fuera del scroll intern
   await tamano.tap();
   await page.getByRole('option', { name: '10', exact: true }).tap();
   await expect(tamano).toContainText('10');
-  const filas = contenido.locator('tr').filter({ has: page.locator('[data-slot=abrir-fila-movimiento-tableta]') });
+  const filas = contenido.locator('tr').filter({ has: page.locator('[data-slot=fila-de-movimiento]') });
   await expect(filas).toHaveCount(10);
   const caja = (await contenido.boundingBox())!;
   const pie = (await tamano.boundingBox())!;

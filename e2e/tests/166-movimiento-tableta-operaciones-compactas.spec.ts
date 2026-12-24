@@ -33,7 +33,7 @@ for (const [width, height, anchoHoja] of [
       test.skip(!!anchoHoja, 'Compra se apila en hoja estrecha; las variantes compactas conservan los pares.');
       await ir(page, 'movements');
       await page.locator('[data-tour=nuevo-movimiento]').click({ timeout: 10_000 });
-      const formulario = page.locator('[data-slot=formulario-tableta]');
+      const formulario = page.locator('[data-slot=formulario-de-movimiento]');
       const hoja = page.locator('[data-superficie=hoja]').filter({ has: formulario });
       await expect(formulario).toBeVisible();
       await limitarHoja(hoja);
@@ -63,7 +63,7 @@ for (const [width, height, anchoHoja] of [
     test('Ingreso crédito alinea tasa, mora y su ayuda', async ({ page }) => {
       await ir(page, 'movements');
       await page.locator('[data-tour=nuevo-movimiento]').click({ timeout: 10_000 });
-      const formulario = page.locator('[data-slot=formulario-tableta]');
+      const formulario = page.locator('[data-slot=formulario-de-movimiento]');
       const hoja = page.locator('[data-superficie=hoja]').filter({ has: formulario });
       await expect(formulario).toBeVisible();
       await limitarHoja(hoja);
@@ -96,7 +96,7 @@ for (const [width, height, anchoHoja] of [
     test('Ingreso transferencia coloca Cuenta y quién transfirió en la misma fila', async ({ page }) => {
       await ir(page, 'movements');
       await page.locator('[data-tour=nuevo-movimiento]').click({ timeout: 10_000 });
-      const formulario = page.locator('[data-slot=formulario-tableta]');
+      const formulario = page.locator('[data-slot=formulario-de-movimiento]');
       const hoja = page.locator('[data-superficie=hoja]').filter({ has: formulario });
       await expect(formulario).toBeVisible();
       await limitarHoja(hoja);
@@ -117,7 +117,7 @@ for (const [width, height, anchoHoja] of [
       test(String(tipo) + ' usa el espacio del panel sin mover el pie', async ({ page }, testInfo) => {
         await ir(page, 'movements');
         await page.locator('[data-tour=nuevo-movimiento]').click({ timeout: 10_000 });
-        const formulario = page.locator('[data-slot=formulario-tableta]');
+        const formulario = page.locator('[data-slot=formulario-de-movimiento]');
         const hoja = page.locator('[data-superficie=hoja]').filter({ has: formulario });
         await expect(formulario).toBeVisible();
         await limitarHoja(hoja);
@@ -146,7 +146,7 @@ for (const [width, height, anchoHoja] of [
         const caja = await hoja.boundingBox();
         const cuerpo = hoja.locator('[data-slot=cuerpo-de-hoja]');
         const espacioInferior = await cuerpo.evaluate((el) => {
-          const contenido = el.querySelector('[data-slot=formulario-tableta]')!;
+          const contenido = el.querySelector('[data-slot=formulario-de-movimiento]')!;
           return el.getBoundingClientRect().bottom - contenido.getBoundingClientRect().bottom;
         });
         expect(espacioInferior).toBeLessThanOrEqual(32);
