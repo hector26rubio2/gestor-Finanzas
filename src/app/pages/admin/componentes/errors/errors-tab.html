@@ -96,7 +96,7 @@
             variant="ghost"
             type="button"
             class="h-auto min-h-7 px-0 py-1"
-            [attr.aria-label]="f.i18n.t('table.rowDetail', { value: row.raw.title || row.raw.message })"
+            [attr.aria-label]="row.raw.source + ': ' + f.i18n.t('table.rowDetail', { value: row.raw.title || row.raw.message })"
             (click)="$event.stopPropagation(); f.abrirError(row.raw.id)"
           >
             <span hlmBadge variant="outline">{{ row.raw.source }}</span>

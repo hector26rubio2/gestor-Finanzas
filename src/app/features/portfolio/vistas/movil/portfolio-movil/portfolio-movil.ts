@@ -20,7 +20,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
   template: `
     <div class="grid min-w-0 gap-4 pb-4">
       <fin-tarjeta-destacada
-        class="flex min-h-[13.5rem] flex-col justify-center"
+        class="flex min-w-0 flex-col justify-center"
         data-slot="patrimonio-neto"
         data-tour="inversiones-kpis"
         [etiqueta]="fachada.i18n.t('portfolio.overview.netWorth')"
@@ -52,7 +52,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
               {{ visible(fachada.ganancia()) }}
             </dd>
             @if (fachada.avisoSinCosto(); as aviso) {
-              <dd class="text-xs text-white/75" data-slot="aviso-sin-costo">{{ aviso }}</dd>
+              <dd class="text-xs text-white/75 [overflow-wrap:anywhere]" data-slot="aviso-sin-costo">{{ aviso }}</dd>
             }
           </div>
         </dl>

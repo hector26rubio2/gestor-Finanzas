@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { API_TRANSPORT } from '@core/http/api-http-client';
 import { API_ROUTES } from './api-routes';
 import { ApiLinkRef, ApiMoney } from './shared-api-types';
+import type { ApiMovement, CreateMovementBody } from './ledger.api';
 
 export interface ApiRecurrence {
   id: string;
@@ -75,6 +76,18 @@ export class RecurrencesApi {
 
   createRecurrence(request: CreateRecurrenceBody) {
     return this.transport.request<ApiRecurrence>({ method: 'POST', path: API_ROUTES.recurrences, body: request });
+  }
+
+  registerRecurringMovement(movement: CreateMovementBody, schedule: ApiRecurrence['schedule']) {
+    return this.transport.request<ApiMovement>({
+      method: 'POST',
+      path: API_ROUTES.recurringRegistration,
+      body: { movement, schedule },
+    });
+  }
+
+  updateRecurrence(id: string, request: Pick<ApiRecurrence, 'name' | 'amount' | 'schedule' | 'isActive'>) {
+    return this.transport.request<ApiRecurrence>({ method: 'PUT', path: API_ROUTES.recurrence(id), body: request });
   }
 
   projectedCalendar(from: string, to: string) {

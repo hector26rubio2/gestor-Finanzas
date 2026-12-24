@@ -388,6 +388,14 @@ export class FinanceApiClient {
   createRecurrence(request: Parameters<RecurrencesApi['createRecurrence']>[0]) {
     return this.recurrencesApi.createRecurrence(request);
   }
+  registerRecurringMovement(...args: Parameters<RecurrencesApi['registerRecurringMovement']>) {
+    return this.recurrencesApi.registerRecurringMovement(...args);
+  }
+
+  updateRecurrence(...args: Parameters<RecurrencesApi['updateRecurrence']>) {
+    return this.recurrencesApi.updateRecurrence(...args);
+  }
+
   projectedCalendar(from: string, to: string) {
     return this.recurrencesApi.projectedCalendar(from, to);
   }

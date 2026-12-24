@@ -63,6 +63,28 @@ describe('Preferencias por dispositivo', () => {
     expect(hay('preferencias-escritorio')).toBe(false);
   });
 
+  it('móvil: los ajustes tienen nombre accesible usando etiqueta y valor visibles', async () => {
+    const { raiz } = await montar('compacto', 'movil');
+    const filas = [...raiz.querySelectorAll<HTMLButtonElement>('app-fila-de-ajuste button')];
+    expect(filas.length).toBeGreaterThanOrEqual(5);
+    const ids = new Set<string>();
+    for (const boton of filas) {
+      const etiqueta = boton.querySelector<HTMLElement>('[data-slot=etiqueta-ajuste]')!;
+      const valor = boton.querySelector<HTMLElement>('[data-slot=valor-ajuste]');
+      expect(etiqueta.textContent?.trim()).toBeTruthy();
+      const referencias = (boton.getAttribute('aria-labelledby') ?? '').split(' ');
+      expect(referencias).toEqual(valor?.textContent?.trim() ? [etiqueta.id, valor.id] : [etiqueta.id]);
+      expect(boton.hasAttribute('aria-label')).toBe(false);
+      expect(boton.textContent?.trim()).toBe(
+        [etiqueta.textContent?.trim(), valor?.textContent?.trim()].filter(Boolean).join(' '),
+      );
+      for (const id of referencias) {
+        expect(ids.has(id)).toBe(false);
+        ids.add(id);
+      }
+    }
+  });
+
   it('móvil: tocar una sección abre su detalle en hoja', async () => {
     const { raiz, fixture } = await montar('compacto', 'movil');
     const fachada = fixture.debugElement.injector.get(PreferencesFachada);

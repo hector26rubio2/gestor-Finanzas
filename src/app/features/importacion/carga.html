@@ -542,11 +542,12 @@
     <p>{{tx('tablaCorta')}}</p>
     } } @else {
     <p>{{tx('ayudaTabla')}} {{tx(modo==='pegar'?'ayudaTablaPegar':'ayudaTablaSubir')}}</p>
-    } } } @if (distribucionAmplia() && (modo==='manual' || formatoDeLote()==='tabla')) {
+    } } } @if (!distribucionAmplia() || modo==='manual' || formatoDeLote()==='tabla') {
     <div class="tipo-de-entrada">
       <label
-        >{{tx(modo==='manual'?'tipoDeRegistro':esTableta()?'tipoDeTablaCsv':'tipoDeTabla')}}
+        >{{tx(modo==='manual'?'tipoDeRegistro':(esTableta() || !distribucionAmplia())?'tipoDeTablaCsv':'tipoDeTabla')}}
         <fin-select
+          class="min-w-0 max-[599.98px]:[&_[data-slot=select-trigger]]:min-h-11"
           [ariaLabel]="tx(modo==='manual'?'tipoDeRegistro':'tipoDeTabla')"
           [options]="opcionesDeTipo()"
           [disabled]="editando()!==null"
@@ -555,15 +556,6 @@
         />
       </label>
     </div>
-    } @else if (!distribucionAmplia()) {
-    <label
-      >{{tx(modo==='manual'?'tipoDeRegistro':'tipoDeTablaCsv')}}
-      <select [disabled]="editando()!==null" [(ngModel)]="tipo" (ngModelChange)="fila={}">
-        @for(k of tipos();track k){
-        <option [value]="k">{{nombre(k)}}</option>
-        }
-      </select></label
-    >
     } @if (carteraAdmitida() && (tipo==='movements' || (modo!=='manual' && formatoDeLote()==='json'))) {
     <details data-slot="ayuda-cartera-historica">
       <summary>{{tx('carteraTitulo')}}</summary>
@@ -609,8 +601,9 @@
         @for(k of keys(campos());track tipo+k){ @let c=campos()[k]; @let requerido=campoRequerido(k);
         <label [class.full]="c.type==='array'"
           >{{nombre(k)}} {{requerido?'*':''}} @if(k==='purchaseRef'){<small>{{tx('ayudaReferenciaCompra')}}</small>}
-          @if(c.enum||c.type==='boolean'){ @if (distribucionAmplia() || esTableta()) {
+          @if(c.enum||c.type==='boolean'){
           <fin-select
+            class="min-w-0 max-[599.98px]:[&_[data-slot=select-trigger]]:min-h-11"
             [name]="k"
             [ariaLabel]="nombre(k)"
             [options]="opcionesDelCampo(c)"
@@ -618,14 +611,7 @@
             [required]="requerido"
             [disabled]="ocupado()"
           />
-          } @else {
-          <select [name]="k" [(ngModel)]="fila[k]" [required]="requerido">
-            <option value="">{{i18n.t('carga.filtro.elegir')}}</option>
-            @for(v of c.enum??['true','false'];track v){
-            <option [value]="v">{{etiquetaEnum(v)}}</option>
-            }
-          </select>
-          } }@else if(c.type==='array'){ @if(k==='shares'){
+          }@else if(c.type==='array'){ @if(k==='shares'){
           <small>{{tx('ayudaPartes')}}</small>
           <code>{{ '[{"ref":"parte1","counterpartyRef":"ana","percent":40}]' }}</code>
           }
@@ -651,24 +637,18 @@
               </div>
             </hlm-autocomplete-content>
           </hlm-autocomplete>
-          } @else { @if (distribucionAmplia()) {
+          } @else {
           <input
             hlmInput
-            [type]="c.format==='date'?'date':'text'"
+            [type]="c.format==='date'?'date':k==='email'?'email':'text'"
+            [email]="k==='email'"
             [name]="k"
             [required]="requerido"
             [(ngModel)]="fila[k]"
             [attr.aria-label]="nombre(k)"
+            [placeholder]="distribucionAmplia()?'':nombre(k)"
           />
-          } @else {
-          <input
-            [type]="c.format==='date'?'date':'text'"
-            [name]="k"
-            [required]="requerido"
-            [(ngModel)]="fila[k]"
-            [placeholder]="nombre(k)"
-          />
-          } }
+          }
         </label>
         }
       </div>
@@ -731,6 +711,7 @@
     ></textarea>
     } @else {
     <textarea
+      hlmTextarea
       rows="6"
       [attr.aria-label]="tx('datosParaPegar')"
       [placeholder]="tx(distribucionAmplia() ? (formatoDeLote()==='json'?'pegaLoteJson':'pegaEncabezados') : 'pegaGenerico')"
@@ -1061,6 +1042,7 @@
         hlmBtn
         [size]="distribucionAmplia()?'sm':'default'"
         class="primary"
+        [class.min-h-11]="esTableta()"
         [disabled]="ocupado()||(preview()&&!planConfirmable())"
         (click)="enviar(false)"
       >
@@ -1310,28 +1292,37 @@
         <table>
           <thead>
             <tr>
-              <th>{{tx('registro')}}</th>
-              <th>{{tx('tipo')}}</th>
-              <th>{{tx('estado')}}</th>
+              <th scope="col">{{tx('registro')}}</th>
+              <th scope="col">{{tx('estado')}}</th>
             </tr>
           </thead>
           <tbody>
-            @for (r of filas(); track $index) {
+            @for (r of tablaDelLote(); track r.ref) {
             <tr>
               <td>
                 <button
                   hlmBtn
                   variant="outline"
-                  [size]="distribucionAmplia()?'sm':'default'"
                   type="button"
+                  class="registro-movil"
                   [attr.aria-pressed]="seleccionado()===r.ref"
                   (click)="seleccionarDetalle(r.ref)"
                 >
-                  {{r.etiqueta}} · {{r.ref}}
+                  <span class="concepto-movil">{{r.concepto}}</span>
+                  <small>{{r.tipo || nombre(r.coleccion)}} · {{r.ref}}</small>
+                  @if(r.fecha){<time [attr.datetime]="r.fecha">{{fechaLegible(r.fecha)}}</time>} @if(r.monto){<span
+                    class="importe-movil tabular-nums"
+                    >{{tx('monto')}}: {{r.monto}}</span
+                  >}
                 </button>
               </td>
-              <td>{{nombre(r.coleccion)}}</td>
-              <td>{{estadoDeVista(r.estado)}} {{r.permisoFaltante}}</td>
+              <td class="estado-movil">
+                {{estadoDeVista(r.estado)}} @if(r.permisoFaltante){<small>{{r.permisoFaltante}}</small>}
+              </td>
+            </tr>
+            } @empty {
+            <tr>
+              <td colspan="2">{{tx('sinRegistrosFiltro')}}</td>
             </tr>
             }
           </tbody>

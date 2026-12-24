@@ -80,7 +80,12 @@ import { DashboardFachada } from '../../dashboard.fachada';
                     class="px-2 text-end font-bold whitespace-nowrap tabular-nums"
                     [class]="colorDeImporte(fila.tipo)"
                   >
-                    {{ signoDeTono(fila.tipo) }}{{ fila.importe }}
+                    <span class="sr-only">{{
+                      fila.signo ?? (fila.tipo === 'ingreso' ? '+' : fila.tipo === 'gasto' ? '-' : '')
+                    }}</span><span aria-hidden="true">{{
+                      (fila.signo ?? signoDeTono(fila.tipo)).replace('-', '−')
+                    }}</span
+                    >{{ fila.importe }}
                   </td>
                 </tr>
               }

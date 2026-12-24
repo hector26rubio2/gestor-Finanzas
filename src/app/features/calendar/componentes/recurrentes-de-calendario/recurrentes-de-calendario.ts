@@ -1,4 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import type { ApiRecurrence } from '@core/api';
+import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { P } from '@core/modelo';
 import { ChipEstadoComponent } from '@ui/chips';
@@ -8,7 +11,7 @@ import { CalendarFachada } from '../../calendar.fachada';
 
 @Component({
   selector: 'app-recurrentes-de-calendario',
-  imports: [ChipEstadoComponent, EmptyStateComponent, HlmButton, IconComponent],
+  imports: [ChipEstadoComponent, EmptyStateComponent, FormsModule, HlmButton, HlmInput, IconComponent],
   host: { class: '@container grid min-w-0 content-start gap-3.5', 'data-slot': 'recurrentes' },
   template: `
     <header class="flex items-center gap-3">
@@ -147,6 +150,71 @@ import { CalendarFachada } from '../../calendar.fachada';
               </ul>
             }
           }
+          @if (fachada.can(P.calendario.recurrencias.crear)) {
+            @if (editando()?.id === serie.id) {
+              <form class="mt-3 grid gap-3" data-slot="editar-recurrente" (ngSubmit)="guardar(serie)">
+                <p class="text-sm text-muted-foreground">{{ fachada.i18n.t('calendar.recurring.editFuture') }}</p>
+                <label class="grid gap-1 text-sm">
+                  {{ fachada.i18n.t('form.field.name') }}
+                  <input hlmInput name="name" [(ngModel)]="nombre" required maxlength="200" class="min-h-11 w-full" />
+                </label>
+                <label class="grid gap-1 text-sm">
+                  {{ fachada.i18n.t('form.field.amount') }} ({{ serie.amount.currency }})
+                  <input
+                    hlmInput
+                    name="amount"
+                    [(ngModel)]="nuevoImporte"
+                    required
+                    inputmode="decimal"
+                    pattern="[0-9]+([.,][0-9]+)?"
+                    class="min-h-11 w-full"
+                  />
+                </label>
+                <label class="grid gap-1 text-sm">
+                  {{ fachada.i18n.t('reports.builder.end') }}
+                  <input
+                    hlmInput
+                    type="date"
+                    name="end"
+                    [(ngModel)]="fin"
+                    [min]="finMinimo(serie)"
+                    class="min-h-11 w-full"
+                  />
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="outline"
+                    class="min-h-11 rounded-xl"
+                    [disabled]="guardando()"
+                    (click)="editando.set(null)"
+                  >
+                    {{ fachada.i18n.t('form.actions.cancel') }}
+                  </button>
+                  <button
+                    hlmBtn
+                    type="submit"
+                    class="min-h-11 rounded-xl"
+                    [disabled]="guardando() || !edicionValida(serie)"
+                  >
+                    {{ fachada.i18n.t('form.actions.save') }}
+                  </button>
+                </div>
+              </form>
+            } @else {
+              <button
+                hlmBtn
+                variant="outline"
+                type="button"
+                class="mt-3 min-h-11 w-full rounded-xl font-semibold"
+                data-slot="abrir-edicion-recurrente"
+                (click)="iniciarEdicion(serie)"
+              >
+                {{ fachada.i18n.t('workspace.actions.edit') }}
+              </button>
+            }
+          }
           @if (fachada.can(P.calendario.recurrencias.deshabilitar)) {
             <button
               data-tour="calendario-eliminar"
@@ -173,6 +241,11 @@ export class RecurrentesDeCalendarioComponent {
     const series = this.fachada.recurrences();
     return series.find((serie) => serie.id === this.idElegido()) ?? series.at(0);
   });
+  protected readonly editando = signal<ApiRecurrence | null>(null);
+  protected readonly guardando = signal(false);
+  protected nombre = '';
+  protected nuevoImporte = '';
+  protected fin = '';
   protected readonly datos = computed(() => {
     const serie = this.elegido();
     if (!serie) return [];
@@ -185,4 +258,38 @@ export class RecurrentesDeCalendarioComponent {
       .filter((dato) => dato.valor)
       .map((dato) => ({ ...dato, etiqueta: this.fachada.i18n.t(dato.etiqueta) }));
   });
+  protected iniciarEdicion(serie: ApiRecurrence): void {
+    this.nombre = serie.name;
+    this.nuevoImporte = serie.amount.amount;
+    this.fin = serie.schedule.end ?? '';
+    this.editando.set(serie);
+  }
+  protected finMinimo(serie: ApiRecurrence): string {
+    return [serie.schedule.start, ...serie.materializedOccurrences].sort().at(-1)!;
+  }
+  protected edicionValida(serie: ApiRecurrence): boolean {
+    return (
+      !!this.nombre.trim() &&
+      +this.nuevoImporte.replace(',', '.') > 0 &&
+      (!this.fin || this.fin >= this.finMinimo(serie))
+    );
+  }
+  protected async guardar(serie: ApiRecurrence): Promise<void> {
+    if (this.guardando() || !this.edicionValida(serie)) return;
+    this.guardando.set(true);
+    try {
+      const guardado = await this.fachada.editarRecurrente(
+        serie,
+        this.nombre.trim(),
+        this.nuevoImporte.replace(',', '.'),
+        {
+          ...serie.schedule,
+          end: this.fin || null,
+        },
+      );
+      if (guardado) this.editando.set(null);
+    } finally {
+      this.guardando.set(false);
+    }
+  }
 }

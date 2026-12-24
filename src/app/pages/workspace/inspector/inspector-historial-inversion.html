@@ -103,8 +103,8 @@
       ><b class="block truncate" [class.line-through]="valorizacion.voided"
         >{{ f.i18n.t(f.claveDeFuente(valorizacion.source)) }}</b
       ><small class="text-muted-foreground"
-        >{{ valorizacion.date }}@if (valorizacion.reference) { · {{ valorizacion.reference }} }@if (valorizacion.voided)
-        { · {{ f.i18n.t('workspace.investment.voided') }} }</small
+        >{{ f.fechaVisible(valorizacion.date) }}@if (valorizacion.reference) { · {{ valorizacion.reference }} }@if
+        (valorizacion.voided) { · {{ f.i18n.t('workspace.investment.voided') }} }</small
       ></span
     >
     <span class="flex flex-wrap items-baseline gap-2">

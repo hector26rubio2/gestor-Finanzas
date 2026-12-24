@@ -16,6 +16,17 @@
   min-block-size: 2.75rem;
 }
 
+/* Confirmar usa el pie compartido con escritorio; en Tableta conserva un objetivo táctil. */
+:host([data-dispositivo='tableta'])
+  ::ng-deep
+  fin-pie-del-borrador
+  .pie-preparacion
+  .revision-de-lote
+  button.primary[data-slot='button'] {
+  height: auto;
+  min-height: 44px;
+}
+
 :host([data-dispositivo='tableta']) .layout.previa-plegada-tableta {
   min-block-size: 0;
   grid-template-areas: 'preparar' 'resumen';

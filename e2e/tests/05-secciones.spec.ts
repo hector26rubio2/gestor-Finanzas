@@ -65,8 +65,8 @@ test.describe('Secciones', () => {
   test('CAL-04 calendario: avanzar y retroceder de mes', async ({ page }) => {
     await ir(page, 'calendar');
     const titulo = async () => (await page.locator('main').innerText()).match(nombreDeMes)?.[0] ?? '';
+    await expect.poll(titulo).not.toBe('');
     const antes = await titulo();
-    expect(antes).not.toBe('');
     await page.getByRole('button', { name: 'Periodo siguiente' }).click();
     await expect.poll(titulo).not.toBe(antes);
     await page.getByRole('button', { name: 'Periodo anterior' }).click();

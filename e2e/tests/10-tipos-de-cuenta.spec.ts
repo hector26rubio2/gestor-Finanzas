@@ -37,7 +37,7 @@ test.describe('Tipo de cuenta', () => {
       await expect(cuenta, 'la cuenta aparece al filtrar por su tipo').toHaveAttribute('aria-pressed', 'true');
       await expect(cuenta, 'la lista muestra el tipo').toContainText(tipo.etiqueta);
       await expect(
-        pagina.locator(`section[aria-label="${nombre}"]`),
+        pagina.getByRole('heading', { name: nombre, level: 2 }).locator('..'),
         'etiqueta de tipo de la cuenta seleccionada',
       ).toContainText(tipo.etiqueta);
     });

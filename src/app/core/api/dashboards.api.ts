@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { Subject, tap } from 'rxjs';
 import { API_TRANSPORT } from '@core/http/api-http-client';
 import { API_ROUTES } from './api-routes';
 import { ApiLinkRef } from './shared-api-types';
@@ -35,6 +36,7 @@ export type TipoDeVista = keyof typeof PREFIJO_DE_VISTA;
 @Injectable({ providedIn: 'root' })
 export class DashboardsApi {
   private readonly transport = inject(API_TRANSPORT);
+  readonly planEliminado = new Subject<{ tipo: TipoDeVista; id: string; pendingActions: 'keep' | 'delete' }>();
 
   lista(tipo: TipoDeVista) {
     return this.transport.request<readonly ApiSavedDashboard[]>({ method: 'GET', path: PREFIJO_DE_VISTA[tipo] });
@@ -67,11 +69,17 @@ export class DashboardsApi {
   }
 
   borrar(tipo: TipoDeVista, id: string, pendingActions?: 'keep' | 'delete') {
-    return this.transport.request<void>({
-      method: 'DELETE',
-      path: `${PREFIJO_DE_VISTA[tipo]}/${encodeURIComponent(id)}`,
-      ...(pendingActions ? { params: { pendingActions } } : {}),
-    });
+    return this.transport
+      .request<void>({
+        method: 'DELETE',
+        path: `${PREFIJO_DE_VISTA[tipo]}/${encodeURIComponent(id)}`,
+        ...(pendingActions ? { params: { pendingActions } } : {}),
+      })
+      .pipe(
+        tap(() => {
+          if (tipo.startsWith('plan.')) this.planEliminado.next({ tipo, id, pendingActions: pendingActions ?? 'keep' });
+        }),
+      );
   }
 
   compartirCon(tipo: TipoDeVista, id: string, users: readonly string[]) {

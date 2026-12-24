@@ -71,4 +71,24 @@ describe('indicador', () => {
     expect(montar({ pista: 'Este mes' }).textContent).toContain('Este mes');
     expect(montar({ pista: 'Este mes' }).querySelector('[data-slot=variacion-del-indicador]')).toBeNull();
   });
+  it('la pista apilada usa contraste de primer plano sobre fondo tintado y mantiene muted en horizontal', () => {
+    const apilada = montar({ disposicion: 'apilada', pista: 'Personas registradas' });
+    const pistaApilada = apilada.querySelector('[data-slot=pista-del-indicador]')!;
+    expect(pistaApilada.classList.contains('text-foreground')).toBe(true);
+    expect(pistaApilada.classList.contains('text-muted-foreground')).toBe(false);
+    const horizontal = montar({ pista: 'Personas registradas' });
+    expect(
+      horizontal.querySelector('[data-slot=pista-del-indicador]')!.classList.contains('text-muted-foreground'),
+    ).toBe(true);
+  });
+  it('la etiqueta compacta usa contraste de primer plano solo sobre fondo tintado', () => {
+    const apilada = montar({ disposicion: 'apilada', compacto: true });
+    expect(apilada.querySelector('[data-slot=etiqueta-del-indicador]')!.classList.contains('text-foreground')).toBe(
+      true,
+    );
+    const horizontal = montar({ compacto: true });
+    expect(
+      horizontal.querySelector('[data-slot=etiqueta-del-indicador]')!.classList.contains('text-muted-foreground'),
+    ).toBe(true);
+  });
 });

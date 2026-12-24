@@ -103,4 +103,36 @@ describe('calendario, reactivar un recurrente', () => {
     expect(lista(fixture.nativeElement as HTMLElement)).toBeNull();
     expect(store.toast.texto()).toBeFalsy();
   });
+  it('permite editar el importe futuro conservando regla, moneda e historial', async () => {
+    const activa = { ...DESACTIVADO, isActive: true, materializedOccurrences: ['2026-01-05'] };
+    const actualizada = { ...activa, name: 'Gimnasio nuevo', amount: { amount: '140000', currency: 'COP' } };
+    const transport = transporteCon({ body: [] })
+      .responder('GET /api/v1/recurrences', { body: [activa] })
+      .responder('PUT /api/v1/recurrences/rec-9', { body: actualizada });
+    const { fixture, cambios, estable } = await montar(transport, P.calendario.recurrencias.crear);
+    const ficha = () => fixture.nativeElement.querySelector('[data-slot="ficha-recurrente"]') as HTMLElement;
+    expect(ficha().textContent).toContain('Gimnasio');
+    transport.responder('GET /api/v1/recurrences', { body: [actualizada] });
+    ficha().querySelector<HTMLButtonElement>('[data-slot="abrir-edicion-recurrente"]')!.click();
+    cambios();
+    await estable();
+    const escribir = (campo: string, valor: string) => {
+      const entrada = ficha().querySelector<HTMLInputElement>(`input[name="${campo}"]`)!;
+      entrada.value = valor;
+      entrada.dispatchEvent(new Event('input'));
+    };
+    escribir('name', actualizada.name);
+    escribir('amount', '140000');
+    cambios();
+    ficha().querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    await estable();
+    cambios();
+    expect(transport.peticiones.find((p) => p.method === 'PUT')?.body).toEqual({
+      name: actualizada.name,
+      amount: actualizada.amount,
+      schedule: activa.schedule,
+      isActive: true,
+    });
+    expect(fixture.componentInstance.fachada.recurrences()[0].materializedOccurrences).toEqual(['2026-01-05']);
+  });
 });

@@ -15,5 +15,6 @@ export const filaDeInversion = (
   value: money(i.value, i.currency),
   return: rendimiento(i.value, i.cost),
   sinValoracion: i.sinValoracion,
+  archivada: i.isActive === false,
   ganancia: i.cost === 0 ? 0 : i.value - i.cost,
 });

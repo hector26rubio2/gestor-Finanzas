@@ -53,11 +53,17 @@ export class PeopleFachada {
     { value: 'debo', label: this.i18n.t('people.column.owing') },
     { value: 'archivadas', label: this.i18n.t('people.archive.tab') },
   ]);
-  readonly personasVisibles = computed(() => personasDeVista(this.people.personas(), this.vista()));
+  readonly puedeVerDeudas = computed(() => this.can(P.personas.deudas.listar));
+  readonly puedeVerObligaciones = computed(() => this.can(P.personas.obligaciones.listar));
+  readonly puedeVerSaldos = computed(() => this.puedeVerDeudas() || this.puedeVerObligaciones());
+  private readonly personasPermitidas = computed(() =>
+    this.people.personas().map((persona) => this.saldosPermitidos(persona)),
+  );
+  readonly personasVisibles = computed(() => personasDeVista(this.personasPermitidas(), this.vista()));
 
   readonly personaElegidaId = signal<string | null>(null);
   readonly personaElegida = computed(
-    () => this.people.personas().find((p) => p.id === this.personaElegidaId()) ?? null,
+    () => this.personasPermitidas().find((p) => p.id === this.personaElegidaId()) ?? null,
   );
   readonly deudasDeLaElegida = computed(() => this.deudasDe(this.personaElegidaId()));
   readonly orientacion = this.pantalla.orientacion;
@@ -65,8 +71,6 @@ export class PeopleFachada {
   readonly panelAbierto = signal(false);
   readonly cantidadDePersonas = computed(() => this.store.data().people.filter((p) => p.isActive !== false).length);
   readonly puedeCrear = computed(() => this.can(P.personas.crear));
-  readonly puedeVerDeudas = computed(() => this.can(P.personas.deudas.listar));
-  readonly puedeVerObligaciones = computed(() => this.can(P.personas.obligaciones.listar));
   readonly conDetalleAlLado = computed(() => {
     const dispositivo = this.pantalla.dispositivo();
     return dispositivo === 'tableta' ? this.horizontal() : dispositivo !== 'movil';
@@ -96,7 +100,19 @@ export class PeopleFachada {
   conSigno(valor: number): string {
     return (valor > 0 ? '+' : valor < 0 ? '−' : '') + this.dinero(Math.abs(valor));
   }
+  private saldosPermitidos(persona: Person): Person {
+    const verDeudas = this.puedeVerDeudas();
+    const verObligaciones = this.puedeVerObligaciones();
+    if (verDeudas && verObligaciones) return persona;
+    const filtrar = <T extends { owed: number; owing: number }>(saldo: T): T => ({
+      ...saldo,
+      owed: verDeudas ? saldo.owed : 0,
+      owing: verObligaciones ? saldo.owing : 0,
+    });
+    return { ...filtrar(persona), otherCurrencies: persona.otherCurrencies?.map(filtrar) };
+  }
   saldoVisual(persona: Person): string {
+    if (!this.puedeVerSaldos()) return '—';
     return this.conSigno(this.saldoConSigno(persona));
   }
   claseDeSaldo(persona: Person): string {
@@ -284,7 +300,7 @@ export class PeopleFachada {
     return this.i18n.t(`people.payment.${comportamiento.estado}`, { count: comportamiento.atrasadas });
   }
   private readonly conSaldo = computed(() =>
-    [...this.people.personas()]
+    [...this.personasPermitidas()]
       .filter((p) => p.owed > 0 || p.owing > 0)
       .sort((a, b) => b.owed + b.owing - (a.owed + a.owing))
       .slice(0, 8),
@@ -303,9 +319,9 @@ export class PeopleFachada {
         })),
     );
   });
-  readonly otrasMonedas = computed(() => totalesEnOtrasMonedas(this.people.personas()));
-  readonly peopleOwed = computed(() => sumBy(this.people.personas(), (p) => p.owed));
-  readonly peopleOwing = computed(() => sumBy(this.people.personas(), (p) => p.owing));
+  readonly otrasMonedas = computed(() => totalesEnOtrasMonedas(this.personasPermitidas()));
+  readonly peopleOwed = computed(() => sumBy(this.personasPermitidas(), (p) => p.owed));
+  readonly peopleOwing = computed(() => sumBy(this.personasPermitidas(), (p) => p.owing));
   readonly slowestPayer = computed(() => {
     const peor = masAtrasado(this.people.deudas());
     return peor

@@ -128,6 +128,29 @@ class MiembroMovil {
   seleccion = '';
 }
 
+describe('Crear rol en cabecera y pie movil', () => {
+  it('mantiene disabled nativo en ambos controles hasta establecer la organizacion', () => {
+    const r = montar(RolesTabComponent);
+    const store = r.fixture.debugElement.injector.get(AdminStore);
+    const botones = () =>
+      Array.from(
+        raiz(r).querySelectorAll<HTMLButtonElement>('[data-tour="admin-roles-crear"], [data-slot="crear-rol"]'),
+      );
+    expect(botones()).toHaveLength(2);
+    store.organizations.set([]);
+    r.cambios();
+    expect(botones().every((b) => b.disabled && b.tabIndex === -1)).toBe(true);
+    botones().forEach((b) => b.click());
+    expect(r.component.f.creating()).toBe(false);
+    store.organizations.set([organizacion]);
+    r.cambios();
+    expect(botones().every((b) => !b.disabled)).toBe(true);
+    botones()[1].click();
+    r.cambios();
+    expect(r.component.f.creating()).toBe(true);
+  });
+});
+
 describe('Usuarios en móvil', () => {
   it('usa una fila táctil sin tabla ni acciones anidadas', () => {
     const el = raiz(montar(MiembroMovil));

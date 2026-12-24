@@ -113,13 +113,19 @@ export class MovementsFachada {
   private readonly compromisos = inject(CompromisosService);
   private readonly presentadorDeCompromisos = inject(PresentadorDeCompromisos);
   private readonly ejecucionDelPlan = inject(EjecucionDelPlanApi);
-  readonly consultandoCompromisos = this.compromisos.consultando;
+  readonly consultandoCompromisos = computed(
+    () => this.compromisos.consultando() || this.ejecucionDelPlan.consultando(),
+  );
+  readonly falloPendientesDelPlan = this.ejecucionDelPlan.fallo;
+  recargarPendientesDelPlan(): void {
+    void this.ejecucionDelPlan.actualizarVisibles();
+  }
   readonly compromisosPendientes = computed(() => {
     const dias = this.pantalla.dispositivo() === 'ultra' ? DIAS_DE_COMPROMISOS_EN_ULTRA : DIAS_DE_COMPROMISOS;
     const cuenta = this.store.accountFilter();
     const lista = ordenarCompromisos([
       ...this.compromisos.proximos(dias),
-      ...pendientesDelPlan(this.ejecucionDelPlan.acciones(), this.store.hoy(), dias),
+      ...pendientesDelPlan(this.ejecucionDelPlan.acciones(), this.store.hoy()),
     ]).filter((compromiso) => cuenta === 'all' || compromiso.cuentaId === cuenta);
     return this.presentadorDeCompromisos.presentarTodos(lista);
   });
@@ -456,9 +462,9 @@ export class MovementsFachada {
     this.book.mantenerListadoAlDia();
     effect(() => {
       if (this.store.remoteState() !== 'ready' || !this.store.organization()) return;
-      const cargadas = untracked(this.ejecucionDelPlan.acciones);
-      for (const objetivo of this.ejecucionDelPlan.objetivosVisibles())
-        if (!cargadas[objetivo]) void this.ejecucionDelPlan.actualizar(objetivo).catch(() => undefined);
+      this.store.user();
+      this.ejecucionDelPlan.objetivosVisibles();
+      untracked(() => this.recargarPendientesDelPlan());
     });
     effect(() => {
       if (this.store.remoteState() !== 'ready' || !this.store.organization() || !this.can(P.patrimonio.ver)) return;

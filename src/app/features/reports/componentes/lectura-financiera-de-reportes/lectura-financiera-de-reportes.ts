@@ -5,6 +5,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { P } from '@core/modelo';
 import { AppStore } from '@core/state';
 import { baseCurrency, parseMoney } from '@core/utils/money';
+import { fechaCompleta } from '@shared/utils/fecha-corta';
 import { ReportsFachada } from '../../reports.fachada';
 import { conciliarGastoPresupuestal, separarFlujosDelPeriodo } from './lectura-financiera';
 
@@ -20,6 +21,9 @@ type LecturaDePresupuesto =
   styleUrl: './lectura-financiera-de-reportes.scss',
 })
 export class LecturaFinancieraDeReportesComponent {
+  protected fechaVisible(iso: string): string {
+    return fechaCompleta(iso, this.store.preferences().locale);
+  }
   readonly colapsable = input(false);
   readonly inicioPlegado = input(false);
   protected readonly f = inject(ReportsFachada);

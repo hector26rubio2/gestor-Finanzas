@@ -62,7 +62,7 @@ export class PresentadorDeCompromisos {
       estado: this.compromisos.estado(compromiso),
       tono: cerrado ? 'neutro' : TONO_DE_ESTADO[compromiso.estado],
       monto: compromiso.monto === null ? null : this.store.money(compromiso.monto, compromiso.moneda),
-      fecha: this.fecha(compromiso.fecha),
+      fecha: compromiso.tipo === 'accion-de-plan' ? this.mes(compromiso.fecha) : this.fecha(compromiso.fecha),
       icono: ICONO_DE_TIPO[compromiso.tipo],
       claseDeIcono: CLASE_DE_TIPO[compromiso.tipo],
     };
@@ -98,6 +98,14 @@ export class PresentadorDeCompromisos {
     return compromiso.cantidad && compromiso.cantidad > 1
       ? `${base} · ${this.i18n.t('compromisos.cuotasVencidas', { count: compromiso.cantidad })}`
       : base;
+  }
+
+  private mes(iso: string): string {
+    return new Intl.DateTimeFormat(this.store.preferences().locale, {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(`${iso}T12:00:00Z`));
   }
 
   private fecha(iso: string): string {

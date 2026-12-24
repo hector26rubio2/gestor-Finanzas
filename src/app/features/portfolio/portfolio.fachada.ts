@@ -55,7 +55,13 @@ export class PortfolioFachada {
         (valor, costo) => this.rendimientoDe(valor, costo),
       ),
       type: this.instrumento(i.type),
-      subtitulo: [this.instrumento(i.type), i.institution].filter(Boolean).join(' · '),
+      subtitulo: [
+        this.instrumento(i.type),
+        i.institution,
+        i.isActive === false && this.i18n.t('portfolio.archive.archived'),
+      ]
+        .filter(Boolean)
+        .join(' · '),
     })),
   );
   readonly resumen = computed(() => resumenCartera(this.store.data().investments, this.store.baseCurrency()));

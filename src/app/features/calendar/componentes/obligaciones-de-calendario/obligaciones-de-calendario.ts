@@ -6,6 +6,7 @@ import { claseDeFlujo } from '@core/state';
 import { ChipEstadoComponent } from '@ui/chips';
 import { EmptyStateComponent } from '@ui/empty-state/empty-state';
 import { EncabezadoSeccionComponent } from '@ui/encabezado-seccion';
+import { fechaCompleta } from '@shared/utils/fecha-corta';
 import { IconComponent } from '@ui/icon/icon';
 import { CalendarFachada, type EntradaDeAgenda } from '../../calendar.fachada';
 import { ConfirmarRecurrenteComponent } from './confirmar-recurrente';
@@ -26,6 +27,9 @@ import { ConfirmarRecurrenteComponent } from './confirmar-recurrente';
 })
 export class ObligacionesDeCalendarioComponent {
   protected readonly fachada = inject(CalendarFachada);
+  protected fechaVisible(iso: string): string {
+    return fechaCompleta(iso, this.fachada.locale());
+  }
   protected readonly P = P;
   protected readonly claseDeFlujo = claseDeFlujo;
   readonly entradas = input.required<readonly EntradaDeAgenda[]>();

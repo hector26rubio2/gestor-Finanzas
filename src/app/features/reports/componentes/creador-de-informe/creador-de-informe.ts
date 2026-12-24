@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES, esEconomico, type Movement } from '@core/state';
+import { fechaCompleta } from '@shared/utils/fecha-corta';
 import { addDaysToIso } from '@core/utils/dates';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -35,6 +36,9 @@ export class CreadorDeInformeComponent {
   private readonly ref = inject(DestroyRef);
   readonly t = (clave: string, params?: Record<string, string | number>) =>
     this.i18n.t('reports.builder.' + clave, params);
+  protected fechaVisible(iso: string): string {
+    return fechaCompleta(iso, this.store.preferences().locale);
+  }
   readonly libre = (clave: string) => this.i18n.t(clave);
   readonly puedeCrear = computed(
     () => this.permisos.allows(P.reportes.ver) && this.permisos.allows(P.reportes.informes.crear),

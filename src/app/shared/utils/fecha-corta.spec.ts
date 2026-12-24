@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fechaCorta } from './fecha-corta';
+import { fechaCompleta, fechaCorta } from './fecha-corta';
 
 describe('fechaCorta', () => {
   it('da día y mes abreviado en el idioma pedido', () => {
@@ -15,5 +15,17 @@ describe('fechaCorta', () => {
 
   it('devuelve el texto original si no es una fecha', () => {
     expect(fechaCorta('pronto', 'es-CO')).toBe('pronto');
+  });
+});
+
+describe('fechaCompleta', () => {
+  it('localiza fecha con año sin desplazar el día', () => {
+    expect(fechaCompleta('2026-01-01T00:03:00Z', 'en-US')).toBe('Jan 1, 2026');
+    expect(fechaCompleta('2026-12-23', 'es-CO')).toBe(
+      new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeZone: 'UTC' }).format(
+        new Date('2026-12-23T00:00:00Z'),
+      ),
+    );
+    expect(fechaCompleta('pronto', 'es-CO')).toBe('pronto');
   });
 });

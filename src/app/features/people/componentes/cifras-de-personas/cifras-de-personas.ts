@@ -17,14 +17,14 @@ import { PeopleFachada } from '../../people.fachada';
             class="@container min-w-0 rounded-card px-4 py-3 shadow-card min-[900px]:bg-transparent min-[900px]:shadow-none"
             [class]="cifra.fondo"
           >
-            <dt class="text-sm text-muted-foreground">{{ cifra.etiqueta }}</dt>
+            <dt class="text-sm text-foreground">{{ cifra.etiqueta }}</dt>
             <dd
               class="text-[clamp(1rem,11cqi,1.5rem)] leading-snug font-bold tabular-nums wrap-anywhere"
               [class]="cifra.tono"
             >
               {{ cifra.valor }}
             </dd>
-            <dd class="text-xs text-muted-foreground">{{ cifra.pista }}</dd>
+            <dd class="text-xs text-foreground">{{ cifra.pista }}</dd>
           </div>
         }
       </dl>

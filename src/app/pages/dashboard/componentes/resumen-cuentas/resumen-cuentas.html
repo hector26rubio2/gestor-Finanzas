@@ -22,11 +22,11 @@
   @if (c.hayTarjetas()) {
   <div class="grid grid-cols-2 gap-2">
     <div class="rounded-xl bg-danger-soft p-2.5">
-      <p class="text-xs text-muted-foreground">{{ f.i18n.t('home.debtTotal') }} ({{ c.monedaBase() }})</p>
+      <p class="text-xs text-foreground">{{ f.i18n.t('home.debtTotal') }} ({{ c.monedaBase() }})</p>
       <p class="text-sm font-bold tabular-nums wrap-anywhere">{{ f.dinero(c.deudaTotal()) }}</p>
     </div>
     <div class="rounded-xl bg-success-soft p-2.5">
-      <p class="text-xs text-muted-foreground">{{ f.i18n.t('home.creditAvailable') }} ({{ c.monedaBase() }})</p>
+      <p class="text-xs text-foreground">{{ f.i18n.t('home.creditAvailable') }} ({{ c.monedaBase() }})</p>
       <p class="text-sm font-bold tabular-nums wrap-anywhere">{{ f.dinero(c.cupo()) }}</p>
     </div>
   </div>

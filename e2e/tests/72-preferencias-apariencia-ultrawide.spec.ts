@@ -14,7 +14,7 @@ test('Apariencia Ultrawide muestra los ajustes junto al creador de temas', async
   ]) {
     await page.setViewportSize({ width, height });
     await expect(estudio).toBeVisible();
-    await expect(ajustes.getByRole('button', { name: /Crear o editar mi tema/ })).toHaveCount(0);
+    await expect(ajustes.getByRole('button', { name: /Crear mi tema/ })).toHaveCount(0);
     const [izquierda, derecha] = await Promise.all([ajustes.boundingBox(), estudio.boundingBox()]);
     expect(izquierda!.x + izquierda!.width).toBeLessThan(derecha!.x);
     expect(await pantalla.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);

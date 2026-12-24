@@ -1,11 +1,12 @@
-import { computed, inject, Injectable, signal, type Signal } from '@angular/core';
+import { computed, inject, Injectable, linkedSignal, type Signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { crearLecturaDeMovimientos } from '@shared/movements/lectura-de-movimientos';
 import { API_TRANSPORT, ApiRequestError } from '@core/http/api-http-client';
 import { AppStore, CAPABILITIES, type RegistroDesdePlan } from '@core/state';
 import { I18nService } from '@core/i18n';
 import { toMovement } from '@core/modelo/mappers/movements.mapper';
 import { prepararRegistroDelPlan } from '../dominio/registro-de-ejecucion-del-plan';
-import { FinanceApiClient } from '@core/api';
+import { DashboardsApi, FinanceApiClient } from '@core/api';
 import { firstValueFrom } from 'rxjs';
 import type { TipoDeAccionDelPlan, AccionPrevistaDelPlan } from '../dominio/ejecucion-del-plan';
 
@@ -44,11 +45,6 @@ export class EjecucionDelPlanApi {
   private readonly store = inject(AppStore);
   private readonly i18n = inject(I18nService);
   private readonly permisos = inject(CAPABILITIES);
-  private readonly cache = signal<{
-    organizacion: string;
-    tipos: Partial<Record<ObjetivoDeEjecucion, readonly ApiAccionDelPlan[]>>;
-  }>({ organizacion: '', tipos: {} });
-  readonly acciones = computed(() => (this.cache().organizacion === this.organizacion() ? this.cache().tipos : {}));
   readonly puedeCrear = computed(() => this.permisos.allows('planificacion.planes.crear'));
   readonly puedeLeerMovimientos = computed(() => this.permisos.allows('movimientos.detalle.ver'));
   readonly objetivosVisibles = computed(() =>
@@ -56,35 +52,92 @@ export class EjecucionDelPlanApi {
       this.permisos.allows(OBJETIVOS_DE_EJECUCION[tipo].permiso),
     ),
   );
+  private readonly cache = linkedSignal<{
+    contexto: { clave: string };
+    tipos: Partial<Record<ObjetivoDeEjecucion, readonly ApiAccionDelPlan[]>>;
+    estados: Partial<Record<ObjetivoDeEjecucion, 'cargando' | 'lista' | 'error' | 'denegada'>>;
+  }>(() => ({ contexto: { clave: this.organizacion() }, tipos: {}, estados: {} }));
+  private secuencia = 0;
+  private readonly lecturas = new Map<ObjetivoDeEjecucion, number>();
+  readonly acciones = computed(() => this.cache().tipos);
+  readonly consultando = computed(() => Object.values(this.cache().estados).includes('cargando'));
+  readonly fallo = computed(() =>
+    Object.values(this.cache().estados).some((estado) => estado === 'error' || estado === 'denegada'),
+  );
+  denegado(tipo: ObjetivoDeEjecucion): boolean {
+    return this.cache().estados[tipo] === 'denegada';
+  }
 
+  constructor() {
+    inject(DashboardsApi)
+      .planEliminado?.pipe(takeUntilDestroyed())
+      .subscribe(({ tipo, id, pendingActions }) => {
+        if (pendingActions !== 'delete' || !this.objetivosVisibles().includes(tipo as ObjetivoDeEjecucion)) return;
+        const objetivo = tipo as ObjetivoDeEjecucion;
+        const org = this.cache().contexto;
+        const acciones = this.acciones()[objetivo];
+        if (acciones)
+          this.guardar(
+            org,
+            objetivo,
+            acciones.filter((a) => a.planId !== id || !!a.confirmedAt || !!a.movementId),
+          );
+        // Descarta una GET anterior al borrado y vuelve a consultar el estado confirmado por el servidor.
+        void this.actualizar(objetivo).catch(() => undefined);
+      });
+  }
   private organizacion() {
     const organizacion = this.store.organization()?.id;
     const usuario = this.store.user()?.id;
-    return organizacion && usuario ? organizacion + ':' + usuario : '';
+    return organizacion && usuario ? organizacion + ':' + usuario + ':' + this.objetivosVisibles().join(',') : '';
   }
   private ruta(tipo: ObjetivoDeEjecucion) {
     return '/api/v1/planning/execution/' + OBJETIVOS_DE_EJECUCION[tipo].ruta;
   }
 
-  private guardar(organizacion: string, tipo: ObjetivoDeEjecucion, acciones: readonly ApiAccionDelPlan[]) {
-    if (!organizacion || organizacion !== this.organizacion()) return;
+  private vigente(contexto: { clave: string }, tipo: ObjetivoDeEjecucion): boolean {
+    return !!contexto.clave && contexto === this.cache().contexto && this.objetivosVisibles().includes(tipo);
+  }
+
+  private guardar(contexto: { clave: string }, tipo: ObjetivoDeEjecucion, acciones: readonly ApiAccionDelPlan[]) {
+    if (!this.vigente(contexto, tipo)) return;
     this.cache.update((prev) => ({
-      organizacion,
-      tipos: { ...(prev.organizacion === organizacion ? prev.tipos : {}), [tipo]: acciones },
+      ...prev,
+      tipos: { ...prev.tipos, [tipo]: acciones },
+      estados: { ...prev.estados, [tipo]: 'lista' },
     }));
   }
 
   async actualizar(tipo: ObjetivoDeEjecucion) {
-    const org = this.organizacion();
-    if (!org || !this.objetivosVisibles().includes(tipo)) return;
-    const acciones = await firstValueFrom(
-      this.transport.request<readonly ApiAccionDelPlan[]>({ method: 'GET', path: this.ruta(tipo) }),
-    );
-    this.guardar(org, tipo, acciones);
+    const org = this.cache().contexto;
+    if (!this.vigente(org, tipo)) return;
+    const lectura = ++this.secuencia;
+    this.lecturas.set(tipo, lectura);
+    this.cache.update((prev) => ({ ...prev, estados: { ...prev.estados, [tipo]: 'cargando' } }));
+    const vigente = () => this.vigente(org, tipo) && this.lecturas.get(tipo) === lectura;
+    try {
+      const acciones = await firstValueFrom(
+        this.transport.request<readonly ApiAccionDelPlan[]>({ method: 'GET', path: this.ruta(tipo) }),
+      );
+      if (vigente()) this.guardar(org, tipo, acciones);
+    } catch (error) {
+      if (vigente()) {
+        const denegada = error instanceof ApiRequestError && (error.status === 401 || error.status === 403);
+        this.cache.update((prev) => {
+          const tipos = { ...prev.tipos };
+          if (denegada) delete tipos[tipo];
+          return { ...prev, tipos, estados: { ...prev.estados, [tipo]: denegada ? 'denegada' : 'error' } };
+        });
+        throw error;
+      }
+    }
   }
 
+  actualizarVisibles(): Promise<unknown> {
+    return Promise.allSettled(this.objetivosVisibles().map((tipo) => this.actualizar(tipo)));
+  }
   async publicar(tipo: ObjetivoDeEjecucion, planId: string, acciones: readonly AccionPrevistaDelPlan[]) {
-    const org = this.organizacion();
+    const org = this.cache().contexto;
     const publicadas = await firstValueFrom(
       this.transport.request<readonly ApiAccionDelPlan[]>({
         method: 'POST',
@@ -103,12 +156,14 @@ export class EjecucionDelPlanApi {
         },
       }),
     );
+    if (!this.vigente(org, tipo)) return;
+    this.lecturas.set(tipo, ++this.secuencia);
     const otras = (this.acciones()[tipo] ?? []).filter((x) => x.planId !== planId);
     this.guardar(org, tipo, [...otras, ...publicadas]);
   }
 
   async confirmar(tipo: ObjetivoDeEjecucion, id: string, body: { movementId?: string; reservedAmount?: number }) {
-    const org = this.organizacion();
+    const org = this.cache().contexto;
     const accion = await firstValueFrom(
       this.transport.request<ApiAccionDelPlan>({
         method: 'POST',
@@ -116,6 +171,8 @@ export class EjecucionDelPlanApi {
         body,
       }),
     );
+    if (!this.vigente(org, tipo)) return;
+    this.lecturas.set(tipo, ++this.secuencia);
     this.guardar(
       org,
       tipo,

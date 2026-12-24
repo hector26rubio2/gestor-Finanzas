@@ -7,7 +7,7 @@ for (const viewport of [
 ]) {
   test.describe(`Administración Tableta ${viewport.width}`, () => {
     test.use({ viewport, hasTouch: true, serviceWorkers: 'block' });
-    test('Usuarios abre la ficha junto a la lista', async ({ paginaComo }) => {
+    test('Usuarios abre la ficha y se vuelve a la lista', async ({ paginaComo }) => {
       const pagina = await paginaComo('superadmin');
       await pagina.setViewportSize(viewport);
       await ir(pagina, 'admin?tab=users');
@@ -16,6 +16,8 @@ for (const viewport of [
       const usuario = vista.getByRole('button', { name: /^Gestionar:/ }).first();
       await usuario.tap();
       await expect(pagina.locator('app-ficha-usuario')).toBeVisible();
+      if (viewport.width < viewport.height)
+        await pagina.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).tap();
       await expect(usuario).toBeVisible();
       expect(await pagina.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     });
@@ -23,7 +25,7 @@ for (const viewport of [
       await ir(page, 'settings');
       const vista = page.locator('[data-slot=preferencias-tableta]');
       await expect(vista).toBeVisible();
-      await vista.getByRole('button', { name: /Crear o editar mi tema/ }).tap();
+      await vista.getByRole('button', { name: /Crear mi tema/ }).tap();
       await expect(page.locator('fin-theme-studio fin-theme-preview')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     });

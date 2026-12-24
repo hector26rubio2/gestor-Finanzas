@@ -2822,6 +2822,12 @@ export default {
   'workspace.statement.monthlyFee': 'Cotisation',
   'planning.sim.debt.unreconciled': 'Solde non rapproché',
   'planning.sim.flow.cardFee': 'Cotisation · {name}',
+  'calendar.recurring.editFuture':
+    'Les modifications concernent les prochaines occurrences et préservent les mouvements passés.',
+  'calendar.recurring.updated': 'Récurrence mise à jour.',
+  'calendar.recurring.updateFailed': 'Impossible de modifier la récurrence.',
+  'calendar.recurring.manageAll': 'Gérer toutes les récurrences',
+  'calendar.recurring.thisPeriod': 'Afficher les récurrences de la période',
   'calendar.recurring.title': 'Récurrents',
   'calendar.recurring.frequency.1': 'Tous les {n} jour(s)',
   'calendar.recurring.frequency.2': 'Toutes les {n} semaine(s)',

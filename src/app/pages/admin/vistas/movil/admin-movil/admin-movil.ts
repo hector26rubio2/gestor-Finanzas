@@ -64,6 +64,8 @@ const ETIQUETAS_CORTAS: Readonly<Record<string, string>> = {
         </button>
         <h1 class="min-w-0 truncate text-lg font-bold">{{ i18n.t(fachada.etiquetaActual()) }}</h1>
       </header>
+    } @else {
+      <h1 class="sr-only">{{ i18n.t('admin.title') }}</h1>
     }
     @if (!fachada.seccionAbierta()) {
       <nav [attr.aria-label]="i18n.t('admin.title')" data-slot="secciones-de-admin">

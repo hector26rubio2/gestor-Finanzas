@@ -21,14 +21,16 @@ import { ReportsFachada } from '../../reports.fachada';
       >
         <button
           hlmTabsTrigger="summary"
-          class="min-h-11 gap-2 px-3.5 font-semibold flex-none max-[599.98px]:min-w-0 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
+          [attr.aria-label]="i18n.t('reports.sections.summary')"
+          class="min-h-11 gap-2 px-3.5 font-semibold flex-none transition-colors max-[599.98px]:min-w-11 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
         >
           <fin-icon class="max-[599.98px]:hidden" name="reports" /> {{ i18n.t('reports.sections.summary') }}
         </button>
         <button
           data-tour="reportes-explorador"
           hlmTabsTrigger="explorer"
-          class="min-h-11 gap-2 px-3.5 font-semibold flex-none max-[599.98px]:min-w-0 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
+          [attr.aria-label]="i18n.t('reports.sections.explorer')"
+          class="min-h-11 gap-2 px-3.5 font-semibold flex-none transition-colors max-[599.98px]:min-w-11 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
         >
           <fin-icon class="max-[599.98px]:hidden" name="portfolio" /> {{ i18n.t('reports.sections.explorer') }}
         </button>
@@ -37,7 +39,8 @@ import { ReportsFachada } from '../../reports.fachada';
           <button
             data-tour="reportes-crear-informe"
             hlmTabsTrigger="builder"
-            class="min-h-11 gap-2 px-3.5 font-semibold flex-none max-[599.98px]:min-w-0 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
+            [attr.aria-label]="i18n.t('reports.sections.builder')"
+            class="min-h-11 gap-2 px-3.5 font-semibold flex-none transition-colors max-[599.98px]:min-w-11 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
           >
             <fin-icon class="max-[599.98px]:hidden" name="plus" /> {{ i18n.t('reports.sections.builder') }}
           </button>

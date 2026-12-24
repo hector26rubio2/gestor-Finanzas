@@ -67,4 +67,13 @@ describe('movimientos compactos', () => {
     expect(montar([]).raiz.textContent).toContain('Todavía no hay movimientos');
     expect(montar([], undefined, true).raiz.textContent).toContain('Cargando movimientos');
   });
+  it('conserva el signo de los movimientos neutros con flujo y sin convertirlos en gasto', () => {
+    const { raiz } = montar([
+      movimiento('sale', { movementSubtype: 'transfer', amount: -1000 }),
+      movimiento('entra', { movementSubtype: 'transfer', amount: 1000 }),
+    ]);
+    const filas = Array.from(raiz.querySelectorAll('[data-slot="fila-clasificada"]'));
+    expect(filas[0].querySelector('.tabular-nums [aria-hidden="true"]')?.textContent).toBe('−');
+    expect(filas[1].querySelector('.tabular-nums [aria-hidden="true"]')?.textContent).toBe('+');
+  });
 });

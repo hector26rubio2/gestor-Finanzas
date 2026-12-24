@@ -376,6 +376,30 @@ figcaption {
   max-height: min(50dvh, 24rem);
   overscroll-behavior-x: contain;
 }
+:host([data-dispositivo='movil']) .registro-movil {
+  display: grid;
+  height: auto;
+  min-height: 44px;
+  width: 100%;
+  gap: 0.25rem;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  justify-content: start;
+}
+:host([data-dispositivo='movil']) .registro-movil .concepto-movil,
+:host([data-dispositivo='movil']) .registro-movil .importe-movil {
+  font-weight: 650;
+}
+:host([data-dispositivo='movil']) .estado-movil {
+  vertical-align: top;
+  width: 26%;
+}
+:host([data-dispositivo='movil']) .estado-movil small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
 :host([data-dispositivo='movil']) code {
   overflow-wrap: anywhere;
 }

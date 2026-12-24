@@ -1,4 +1,4 @@
-import { Provider, Type } from '@angular/core';
+import { Provider, Type, signal } from '@angular/core';
 import { ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -16,6 +16,7 @@ import {
 import { RemoteBootstrap } from '@core/session';
 import { CAPABILITIES } from '@core/state';
 import { pruebaRender } from '@testing/prueba-render';
+import { Pantalla } from '@ui/pantalla';
 import { ADMIN_STORE_PROVIDERS } from './admin.providers';
 import { AdminStore } from './admin.store';
 import { AdminErrorsStore } from './stores/admin-errors.store';
@@ -100,6 +101,7 @@ const miembro = (n: number, status = 'Active'): ApiOrganizationMember => ({
 function montar<T>(
   componente: Type<T>,
   preparar: (store: AdminStore, permisos: AdminPermissionsStore) => void = () => {},
+  adicionales: Provider[] = [],
 ) {
   const miembros = Array.from({ length: 23 }, (_, i) => miembro(i + 1, i === 1 ? 'Suspended' : 'Active'));
   const api = {
@@ -113,6 +115,7 @@ function montar<T>(
     { provide: AdministrationApi, useValue: api },
     { provide: RemoteBootstrap, useValue: { pollSession: () => Promise.resolve() } },
     { provide: CAPABILITIES, useValue: { allows: () => true } },
+    ...adicionales,
   ];
   const resultado = pruebaRender(componente, { providers });
   const inyector = resultado.fixture.debugElement.injector;
@@ -344,6 +347,31 @@ describe('detalles de auditoría y errores', () => {
     expect(payload.className).toContain('font-mono');
     expect(payload.className).toContain('overflow-x-auto');
   });
+
+  it.each(['escritorio', 'ultra'] as const)(
+    'el boton de fuente en %s contiene su texto visible en el nombre accesible',
+    async (dispositivo) => {
+      const r = montar(ErrorsTabComponent, undefined, [
+        {
+          provide: Pantalla,
+          useValue: {
+            dispositivo: signal(dispositivo),
+            tamano: signal({ width: dispositivo === 'escritorio' ? 1440 : 2560, height: 900 }),
+            orientacion: signal('horizontal'),
+          },
+        },
+      ]);
+      r.fixture.debugElement.injector.get(AdminErrorsStore).items.set([falla]);
+      await abrir(r);
+      const botones = Array.from(
+        (r.fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
+      );
+      const fuente = botones.find((boton) => boton.textContent?.trim() === falla.source);
+      expect(fuente).toBeDefined();
+      expect(fuente?.getAttribute('aria-label')).toContain(falla.source);
+      expect(fuente?.getAttribute('aria-label')).toContain(falla.title);
+    },
+  );
 
   it('el detalle de errores es un dl en grilla y el mensaje va en bloque monoespaciado', async () => {
     const r = montar(ErrorsTabComponent);

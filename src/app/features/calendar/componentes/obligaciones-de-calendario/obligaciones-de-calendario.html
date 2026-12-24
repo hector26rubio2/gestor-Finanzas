@@ -125,7 +125,7 @@
         <span class="text-sm font-semibold wrap-anywhere" [hlmTooltip]="entrada.cuota.titulo"
           >{{ entrada.cuota.titulo }}</span
         >
-        <small class="text-muted-foreground">{{ entrada.cuota.fecha }}</small>
+        <small class="text-muted-foreground">{{ fechaVisible(entrada.cuota.fecha) }}</small>
       </span>
       <span class="ms-auto grid shrink-0 justify-items-end gap-1">
         @if (entrada.cuota.monto) {

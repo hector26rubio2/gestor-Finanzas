@@ -3121,7 +3121,112 @@
         }
       }
     },
+    "/api/v1/recurrences/registration": {
+      "post": {
+        "tags": ["Finanzas v1"],
+        "operationId": "RegisterRecurringMovement",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRecurringMovementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovementDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/recurrences/{id}": {
+      "put": {
+        "tags": ["Finanzas v1"],
+        "operationId": "UpdateRecurrence",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRecurrenceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurrenceDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": ["Finanzas v1"],
         "operationId": "DeactivateRecurrence",
@@ -13575,6 +13680,18 @@
           }
         }
       },
+      "RegisterRecurringMovementRequest": {
+        "required": ["movement", "schedule"],
+        "type": "object",
+        "properties": {
+          "movement": {
+            "$ref": "#/components/schemas/CreateMovementRequest"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/RecurrenceScheduleDto"
+          }
+        }
+      },
       "RegistroDelPlanDto": {
         "required": ["coleccion", "ref", "ruta", "etiqueta", "estado", "idExistente", "permisoFaltante", "errores"],
         "type": "object",
@@ -14326,6 +14443,24 @@
           "useOrdinaryLateRate": {
             "type": "boolean",
             "default": false
+          }
+        }
+      },
+      "UpdateRecurrenceRequest": {
+        "required": ["name", "amount", "schedule", "isActive"],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyDto"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/RecurrenceScheduleDto"
+          },
+          "isActive": {
+            "type": "boolean"
           }
         }
       },

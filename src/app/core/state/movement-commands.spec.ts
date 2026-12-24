@@ -141,70 +141,59 @@ describe('MovementCommands.asentar — alta de movimientos', () => {
     frecuencia: 'monthly',
   } as const;
 
-  it('gasto recurrente: crea la recurrencia y enlaza el movimiento con ella', async () => {
-    const transport = new TransportFalso()
-      .responder('POST /api/v1/recurrences', { body: { id: 'rec-1' } })
-      .responder('POST /api/v1/movements', {
-        body: apiMovement({ id: 'mov-rec', links: { account: 'cuenta-2', recurrence: 'rec-1' } }),
-      });
+  it('gasto recurrente: registra regla y movimiento en la misma solicitud', async () => {
+    const transport = new TransportFalso().responder('POST /api/v1/recurrences/registration', {
+      body: apiMovement({ id: 'mov-rec', links: { account: 'cuenta-2', recurrence: 'rec-1' } }),
+    });
     const { store, component, cambios } = pruebaRender(ComponenteVacio, {
       session: sesionDe().conTodosLosPermisos(),
       data: datosDe(),
       transport,
     });
     cambios();
-
     await component.comandos.asentar(gastoRecurrente);
-
-    expect(transport.peticiones.map((p) => `${p.method} ${p.path}`)).toEqual([
-      'POST /api/v1/recurrences',
-      'POST /api/v1/movements',
-    ]);
-    expect(transport.peticiones[1].body).toMatchObject({ links: { account: 'cuenta-2', recurrence: 'rec-1' } });
+    expect(transport.peticiones.map((p) => `${p.method} ${p.path}`)).toEqual(['POST /api/v1/recurrences/registration']);
+    expect(transport.peticiones[0].body).toMatchObject({
+      movement: { links: { account: 'cuenta-2' }, idempotencyKey: expect.any(String) },
+      schedule: { frequency: 3 },
+    });
     expect(store.data().movements[0]).toMatchObject({ id: 'mov-rec', recurring: true });
   });
 
-  it('gasto recurrente: si el movimiento falla, retira la recurrencia recién creada', async () => {
-    const transport = new TransportFalso()
-      .responder('POST /api/v1/recurrences', { body: { id: 'rec-1' } })
-      .responder('DELETE /api/v1/recurrences/rec-1', {});
+  it('gasto recurrente: si se rechaza no crea ni compensa una regla por separado', async () => {
+    const transport = new TransportFalso().responder('POST /api/v1/recurrences/registration', {
+      error: { status: 400 },
+    });
     const { component, cambios } = pruebaRender(ComponenteVacio, {
       session: sesionDe().conTodosLosPermisos(),
       data: datosDe(),
       transport,
     });
     cambios();
-
     await expect(component.comandos.asentar(gastoRecurrente)).rejects.toBeDefined();
-
-    expect(transport.peticiones.map((p) => p.method)).toEqual(['POST', 'POST', 'DELETE']);
+    expect(transport.peticiones.map((p) => p.method)).toEqual(['POST']);
   });
 
-  it('gasto recurrente: si se pierde la respuesta conserva la recurrencia y el reintento la reutiliza', async () => {
+  it('gasto recurrente: reintenta la misma transacción si se pierde la respuesta', async () => {
     let intento = 0;
-    const transport = new TransportFalso()
-      .responder('POST /api/v1/recurrences', { body: { id: 'rec-1' } })
-      .responder('POST /api/v1/movements', () =>
-        ++intento === 1
-          ? { error: { status: 0 } }
-          : { body: apiMovement({ id: 'mov-rec', links: { account: 'cuenta-2', recurrence: 'rec-1' } }) },
-      );
+    const transport = new TransportFalso().responder('POST /api/v1/recurrences/registration', () =>
+      ++intento === 1
+        ? { error: { status: 0 } }
+        : { body: apiMovement({ id: 'mov-rec', links: { account: 'cuenta-2', recurrence: 'rec-1' } }) },
+    );
     const { component, cambios } = pruebaRender(ComponenteVacio, {
       session: sesionDe().conTodosLosPermisos(),
       data: datosDe(),
       transport,
     });
     cambios();
-
     await expect(component.comandos.asentar(gastoRecurrente)).rejects.toBeDefined();
     await component.comandos.asentar(gastoRecurrente);
-
     expect(transport.peticiones.map((p) => `${p.method} ${p.path}`)).toEqual([
-      'POST /api/v1/recurrences',
-      'POST /api/v1/movements',
-      'POST /api/v1/movements',
+      'POST /api/v1/recurrences/registration',
+      'POST /api/v1/recurrences/registration',
     ]);
-    expect(transport.peticiones[2].body).toEqual(transport.peticiones[1].body);
+    expect(transport.peticiones[1].body).toEqual(transport.peticiones[0].body);
   });
 
   it('un gasto reintentado conserva su clave y otro igual ya guardado recibe una nueva', async () => {
@@ -228,20 +217,6 @@ describe('MovementCommands.asentar — alta de movimientos', () => {
     expect(claves[0]).toBeTruthy();
     expect(claves[1]).toBe(claves[0]);
     expect(claves[2]).not.toBe(claves[0]);
-  });
-
-  it('gasto recurrente: si tampoco puede retirar la recurrencia, avisa de que quedó creada', async () => {
-    const transport = new TransportFalso()
-      .responder('POST /api/v1/recurrences', { body: { id: 'rec-1' } })
-      .responder('DELETE /api/v1/recurrences/rec-1', { error: { status: 500, detail: 'falló' } });
-    const { component, cambios } = pruebaRender(ComponenteVacio, {
-      session: sesionDe().conTodosLosPermisos(),
-      data: datosDe(),
-      transport,
-    });
-    cambios();
-
-    await expect(component.comandos.asentar(gastoRecurrente)).rejects.toThrow('la regla recurrente sí quedó creada');
   });
 
   it('compra con tarjeta: kind 20 con enlace card, cuotas y APR que devuelve el servidor', async () => {

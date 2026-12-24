@@ -126,6 +126,7 @@ describe('Movimientos según el dispositivo', () => {
     cambios();
     const boton = raiz.querySelector<HTMLButtonElement>('[data-slot="cargar-mas-boton"]');
     expect(boton?.textContent).toContain('Cargar más');
+    expect(boton?.className).toContain('transition-[color,background-color,border-color,box-shadow]!');
     expect(boton?.className).toContain('w-full');
     expect(raiz.querySelector('[data-slot="cargar-mas"]')?.textContent).toContain('3 de 30');
   });

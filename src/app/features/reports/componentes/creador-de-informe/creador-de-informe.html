@@ -172,7 +172,7 @@
             <tbody>
               @for (m of filas(); track m.id) {
               <tr class="border-b border-border">
-                <td class="p-2 whitespace-nowrap">{{ m.date }}</td>
+                <td class="p-2 whitespace-nowrap">{{ fechaVisible(m.date) }}</td>
                 <td class="p-2">{{ m.description }}</td>
                 <td class="p-2">{{ cuentaDe(m) }}</td>
                 <td class="whitespace-nowrap p-2 text-end tabular-nums">{{ dinero(m.amount) }}</td>

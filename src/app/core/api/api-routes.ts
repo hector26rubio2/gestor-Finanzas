@@ -50,6 +50,7 @@ export const API_ROUTES = {
   superAdminFeatureFlags: '/api/v1/superadmin/feature-flags',
   superAdminAudit: '/api/v1/superadmin/audit',
   recurrences: '/api/v1/recurrences',
+  recurringRegistration: '/api/v1/recurrences/registration',
   inactiveRecurrences: '/api/v1/recurrences/inactive',
   projectedCalendar: '/api/v1/calendar/projected',
   sharedPurchases: '/api/v1/shared-purchases',

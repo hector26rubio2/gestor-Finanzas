@@ -20,7 +20,8 @@ test('REC-10 un gasto marcado como recurrente crea su recurrencia y se proyecta 
   await panel.locator('[data-slot=cerrar-recurrentes-flotante]').click();
 
   const escrituras = await guardarMovimiento(page, vigilancia, { monto: 82_000, descripcion });
-  expect(escrituras).toMatch(/POST .*recurrences.*POST .*movements/);
+  expect(escrituras).toMatch(/POST .*recurrences\/registration/);
+  expect(escrituras).not.toMatch(/POST .*\/movements(?:\s|$)/);
   await esperarMovimiento(page, descripcion, 82_000);
 
   const [movimiento] = await buscarMovimientos(page, descripcion);
@@ -36,5 +37,34 @@ test('REC-10 un gasto marcado como recurrente crea su recurrencia y se proyecta 
 
   await ir(page, 'calendar');
   await page.reload();
-  await expect(page.locator('[data-tour="calendario-recurrentes"] li').filter({ hasText: descripcion })).toBeVisible();
+  await page.locator('[data-slot=abrir-recurrentes]').click();
+  await expect(page.locator('[data-slot=series-recurrentes] li').filter({ hasText: descripcion })).toBeVisible();
+  const fila = page.locator('[data-slot=series-recurrentes] li').filter({ hasText: descripcion });
+  await fila.getByRole('button').click();
+  const ficha = page.locator('[data-slot=ficha-recurrente]');
+  await expect(ficha).toContainText(descripcion);
+  await ficha.getByRole('button', { name: 'Editar', exact: true }).click();
+  await ficha.locator('input[name=amount]').fill('93000');
+  const marcaEdicion = vigilancia.marca();
+  await ficha.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect.poll(() => vigilancia.exitosasDesde(marcaEdicion, /PUT .*recurrences/).length).toBe(1);
+  await expect(ficha.locator('input[name=amount]')).toHaveCount(0);
+  const nuevasProyecciones = (await (
+    await page.request.get(`${apiUrl}/api/v1/calendar/projected?from=${movimiento.date}&to=${enUnAnio}`)
+  ).json()) as { recurrence: { id: string }; occurrence: string; amount: { amount: string } }[];
+  const nuevas = nuevasProyecciones.filter((p) => p.recurrence.id === recurrencia);
+  expect(nuevas.map((p) => p.occurrence)).toEqual(fechas);
+  expect(nuevas.every((p) => Number(p.amount.amount) === 93000)).toBe(true);
+  await esperarMovimiento(page, descripcion, 82_000);
+
+  await ficha.locator('[data-tour="calendario-eliminar"]').click();
+  const marcaCancelacion = vigilancia.marca();
+  await page.locator('[role=alertdialog] button').last().click();
+  await expect.poll(() => vigilancia.exitosasDesde(marcaCancelacion, /DELETE .*recurrences/).length).toBe(1);
+  await expect(fila).toHaveCount(0);
+  const finales = (await (
+    await page.request.get(`${apiUrl}/api/v1/calendar/projected?from=${movimiento.date}&to=${enUnAnio}`)
+  ).json()) as { recurrence: { id: string } }[];
+  expect(finales.some((p) => p.recurrence.id === recurrencia)).toBe(false);
+  await esperarMovimiento(page, descripcion, 82_000);
 });

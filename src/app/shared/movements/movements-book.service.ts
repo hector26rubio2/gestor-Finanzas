@@ -11,6 +11,7 @@ import { isForeignCurrency, parseMoney } from '@core/utils';
 
 import { EconomicEffect, MovementKind } from '@core/utils/movement-kinds';
 import { TABLE_ALL_FIELDS, TableColumn, TableFilter } from '@ui/data-table';
+import { fechaCompleta } from '@shared/utils/fecha-corta';
 import { I18nService } from '@core/i18n';
 import type { Dispositivo } from '@ui/pantalla';
 import type { Account, Movement } from '@core/state';
@@ -363,12 +364,7 @@ export class MovementsBookService {
     return `${account.name} · ${this.i18n.t(`form.account.type.${account.type}`)}`;
   }
   formatDate(value: string): string {
-    const parsed = new Date(`${value}T00:00:00Z`);
-    if (Number.isNaN(parsed.getTime())) return value;
-    return new Intl.DateTimeFormat(this.store.preferences().locale, {
-      dateStyle: 'medium',
-      timeZone: 'UTC',
-    }).format(parsed);
+    return fechaCompleta(value, this.store.preferences().locale);
   }
   readonly movementsLoading = signal(false);
   readonly errorDeCarga = signal<string | null>(null);

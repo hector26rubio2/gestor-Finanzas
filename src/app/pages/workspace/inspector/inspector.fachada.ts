@@ -36,7 +36,7 @@ import {
   tipoDeMovimiento,
 } from '@shared/movements';
 import { PresentadorDeCompromisos } from '@shared/compromisos';
-import { SIN_DATO, variacionDeInversion } from '@shared/utils';
+import { SIN_DATO, fechaCompleta, variacionDeInversion } from '@shared/utils';
 
 import { Pantalla } from '@ui/pantalla';
 import { InspectorCard } from './inspector-card';
@@ -142,6 +142,9 @@ export class InspectorFachada {
   readonly tarjeta = new InspectorCard(() => this.selectedAccount());
   readonly origenDelMovimiento = new OrigenDelMovimiento();
   readonly recientes = new RecientesDeCuenta(() => (this.isAccountInspector() ? this.selectedAccount() : undefined));
+  fechaVisible(iso: string): string {
+    return fechaCompleta(iso, this.store.preferences().locale);
+  }
   fechaCorta(iso: string): string {
     const fecha = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
     if (Number.isNaN(fecha.getTime())) return iso;

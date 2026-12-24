@@ -65,8 +65,7 @@ import { AltaDePersonasComponent } from '../alta-de-personas/alta-de-personas';
                 }}</strong>
                 <small class="max-w-full whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{{
                   (persona.isActive === false ? fachada.i18n.t('people.archive.tab') : fachada.tipoVisual(persona)) +
-                    ' · ' +
-                    fachada.subtituloVisual(persona)
+                    (fachada.puedeVerSaldos() ? ' · ' + fachada.subtituloVisual(persona) : '')
                 }}</small>
                 @if (fachada.ultimoMovimientoDe(persona.id) !== '—') {
                   <small class="text-xs text-muted-foreground tabular-nums"

@@ -88,6 +88,19 @@ describe('calendario, recurrentes y compromisos según el periodo', () => {
     expect(nombres(raiz, '[data-slot="recurrentes-del-periodo"] li b.font-semibold')).toEqual(['Arriendo', 'Gimnasio']);
   });
 
+  it('gestionar abre todas las series aunque no caigan en el periodo', async () => {
+    const { fixture, component, cambios } = await montar();
+    const raiz = fixture.nativeElement as HTMLElement;
+    component.fachada.viendoRecurrentes.set(true);
+    cambios();
+    expect(nombres(raiz, '[data-slot="series-recurrentes"] li b.font-semibold')).toEqual([
+      'Arriendo',
+      'Seguro anual',
+      'Gimnasio',
+      'Matrícula',
+    ]);
+  });
+
   it('en el mes separa lo pendiente de este mes de los compromisos del mes siguiente', async () => {
     const { fixture } = await montar();
 
