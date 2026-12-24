@@ -166,7 +166,7 @@ import { serieDeSaldoDeCuenta } from '../../dominio/cuentas-tableta-logica';
               <div role="rowgroup">
                 <div
                   role="row"
-                  class="grid grid-cols-[3.5rem_minmax(0,1fr)_7rem] items-center gap-x-3 px-2 pb-1 text-xs font-semibold text-muted-foreground"
+                  class="grid grid-cols-[3.5rem_minmax(0,1fr)_9rem] items-center gap-x-3 px-2 pb-1 text-xs font-semibold text-muted-foreground"
                 >
                   <span role="columnheader">{{ i18n.t('movements.column.date') }}</span>
                   <span role="columnheader">{{ i18n.t('movements.column.description') }}</span>
@@ -183,7 +183,7 @@ import { serieDeSaldoDeCuenta } from '../../dominio/cuentas-tableta-logica';
                   <div
                     role="row"
                     data-slot="fila-de-movimiento-cuenta"
-                    class="grid min-h-12 cursor-pointer grid-cols-[3.5rem_minmax(0,1fr)_7rem] items-center gap-x-3 rounded-lg px-2 py-1.5 hover:bg-accent/60"
+                    class="grid min-h-12 cursor-pointer grid-cols-[3.5rem_minmax(0,1fr)_9rem] items-center gap-x-3 rounded-lg px-2 py-1.5 hover:bg-accent/60"
                     (click)="fachada.abrirMovimiento(fila.id)"
                   >
                     <span role="cell" class="text-sm text-muted-foreground tabular-nums">{{
