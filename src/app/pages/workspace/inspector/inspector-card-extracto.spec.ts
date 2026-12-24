@@ -109,6 +109,20 @@ describe('extracto estimado de una tarjeta', () => {
     expect(inspector.cardPaymentAmount()).toBe(50_000);
   });
 
+  it('conserva el abono escrito antes de que llegue el estado de la tarjeta', async () => {
+    const inspector = await montar([]);
+    const cero = { amount: '0', currency: 'COP' };
+    inspector.cardPaymentAmount.set(50_000);
+    inspector.estadoDeTarjeta.set({
+      debt: { amount: '242000', currency: 'COP' },
+      availableCredit: cero,
+      minimumPayment: cero,
+      currentPeriod: { range: { start: '', end: '' }, statementDate: '', dueDate: '' },
+    });
+    TestBed.tick();
+    expect(inspector.cardPaymentAmount()).toBe(50_000);
+  });
+
   it('un mínimo de cero informado por el servidor no se sustituye por la estimación', async () => {
     const inspector = await montar([compra('compra', 242_000)]);
     const monto = (amount: number) => ({ amount: String(amount), currency: 'COP' });

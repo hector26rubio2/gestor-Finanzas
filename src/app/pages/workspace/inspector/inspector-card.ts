@@ -75,11 +75,14 @@ export class InspectorCard {
   private readonly sugerirDeuda = effect(() => {
     const estado = this.estadoDeTarjeta();
     const tarjetaId = this.tarjeta()?.id;
-    if (!estado || this.store.abonoDesdePlan()) return;
+    if (this.store.abonoDesdePlan()) return;
+    if (tarjetaId !== this.tarjetaSugerida) {
+      this.tarjetaSugerida = tarjetaId;
+      this.sugerirMonto(0);
+    }
+    if (!estado) return;
     const deuda = estado.debt.currency === this.monedaDelAbono() ? Math.max(0, parseMoney(estado.debt)) : 0;
-    const sinEditar = untracked(this.cardPaymentAmount) === this.montoSugerido;
-    if (sinEditar || tarjetaId !== this.tarjetaSugerida) this.sugerirMonto(deuda);
-    this.tarjetaSugerida = tarjetaId;
+    if (untracked(this.cardPaymentAmount) === this.montoSugerido) this.sugerirMonto(deuda);
   });
   readonly cuentaDeOrigen = signal('');
   readonly montoDeOrigen = signal(0);
