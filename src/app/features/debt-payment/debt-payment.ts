@@ -432,10 +432,8 @@ export class DebtPaymentComponent {
         ]);
         if (this.intentoDeCapital?.clave !== clave) this.intentoDeCapital = { clave, id: crypto.randomUUID() };
       }
-      if (previa?.acceptedQuote || tasa) {
-        const clave = JSON.stringify([deuda.id, datos, previa?.acceptedQuote, capitalPrepayment, tasa]);
-        if (this.intentoDePago?.clave !== clave) this.intentoDePago = { clave, id: crypto.randomUUID() };
-      }
+      const clave = JSON.stringify([deuda.id, datos, previa?.acceptedQuote, capitalPrepayment, tasa]);
+      if (this.intentoDePago?.clave !== clave) this.intentoDePago = { clave, id: crypto.randomUUID() };
       const plan = this.store.form()?.ejecucionPlan;
       if (plan && (plan.tipo !== 'abono' || plan.moneda !== deuda.moneda))
         throw new Error('Selecciona la obligación en la moneda del plan.');
@@ -447,7 +445,8 @@ export class DebtPaymentComponent {
         accountId: datos.account,
         note: datos.note,
         ...(datos.category ? { categoryId: datos.category } : {}),
-        ...(tasa ? { ...tasa, idempotencyKey: this.intentoDePago?.id } : {}),
+        idempotencyKey: this.intentoDePago.id,
+        ...(tasa ?? {}),
         ...(capitalPrepayment ? { capitalPrepayment, idempotencyKey: this.intentoDeCapital?.id } : {}),
         ...(previa?.acceptedQuote
           ? { lateInterestQuote: previa.acceptedQuote, idempotencyKey: this.intentoDePago?.id }

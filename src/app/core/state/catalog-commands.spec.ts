@@ -196,6 +196,35 @@ describe('CatalogCommands — cuentas y tarjetas', () => {
     });
   });
 
+  it('createAccount con apertura: reintentar tras perder la respuesta usa la misma clave y otra cuenta usa una nueva', async () => {
+    let intento = 0;
+    const transport = new TransportFalso().responder('POST /api/v1/accounts/with-opening', () =>
+      ++intento === 1
+        ? { error: { status: 503 } }
+        : {
+            body: {
+              account: apiCuenta({ id: `cuenta-${intento}`, name: 'Ahorro nuevo', kind: 3 }),
+              openingMovement: apiMovement({ id: `mov-${intento}` }),
+            },
+          },
+    );
+    const { component, cambios } = pruebaRender(ComponenteVacio, {
+      data: datosDe({ accounts: [], movements: [] }),
+      transport,
+    });
+    cambios();
+    const crear = () => component.comandos.createAccount('Ahorro nuevo', 'savings', 300000, 'COP');
+
+    await expect(crear()).rejects.toBeDefined();
+    await crear();
+    await crear();
+
+    const claves = transport.peticiones.map((p) => (p.body as { idempotencyKey: string }).idempotencyKey);
+    expect(claves[0]).toBeTruthy();
+    expect(claves[1]).toBe(claves[0]);
+    expect(claves[2]).not.toBe(claves[0]);
+  });
+
   it('createAccount de noche: la apertura lleva la fecha local y no la del día siguiente en UTC', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 9, 28, 23, 30));

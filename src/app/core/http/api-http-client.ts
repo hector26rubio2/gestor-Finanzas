@@ -84,7 +84,8 @@ export class HttpApiTransport implements ApiTransport {
     for (const [key, value] of Object.entries(request.params ?? {})) {
       if (value !== undefined) params = params.set(key, String(value));
     }
-    if (!this.config.apiBaseUrl) return throwError(() => new Error('El transporte HTTP no está activo en modo demo.'));
+    if (!this.config.apiBaseUrl)
+      return throwError(() => new Error('Falta la dirección de la API en la configuración.'));
 
     const unsafe = request.method !== 'GET';
     const organizacion = this.organizacion.para(request.path);

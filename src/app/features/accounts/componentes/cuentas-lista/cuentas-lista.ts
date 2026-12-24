@@ -46,9 +46,13 @@ import { agruparCuentasPorTipo } from '../../dominio/cuentas-tableta-logica';
       >
         <header class="flex items-baseline justify-between gap-3 bg-muted/60 px-4 py-2">
           <h2 class="text-sm font-semibold">{{ i18n.t('form.account.type.' + grupo.tipo) }}</h2>
-          <span class="text-sm font-semibold tabular-nums" [class.text-destructive]="grupo.subtotal < 0">{{
-            fachada.dinero(grupo.subtotal)
-          }}</span>
+          <span class="flex flex-wrap justify-end gap-x-3 text-sm font-semibold tabular-nums">
+            @for (subtotal of grupo.subtotales; track subtotal.moneda) {
+              <span [class.text-destructive]="subtotal.total < 0">{{
+                fachada.dinero(subtotal.total, subtotal.moneda)
+              }}</span>
+            }
+          </span>
         </header>
         @for (cuenta of grupo.cuentas; track cuenta.id) {
           <button

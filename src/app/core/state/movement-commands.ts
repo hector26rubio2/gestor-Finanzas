@@ -27,6 +27,10 @@ import { MovementKind } from '@core/utils/movement-kinds';
 
 const CODIGO_FECHA_FUTURA = 'movement.date_in_future';
 
+function sinRespuestaConfirmada(error: unknown): boolean {
+  return error instanceof ApiRequestError && (error.status === 0 || error.status >= 500);
+}
+
 export interface CondicionesDeCredito {
   readonly producto: LoanProductKey;
   readonly tasaMensual: number | null;
@@ -41,6 +45,7 @@ export class MovementCommands {
   private readonly i18n = inject(I18nService);
   private readonly capabilities = inject(CAPABILITIES);
   private claveRecordada: { readonly huella: string; readonly clave: string } | null = null;
+  private recurrenciaSinConfirmar: { readonly clave: string; readonly id: string } | null = null;
 
   validar(intencion: IntencionDeMovimiento, identificarError?: (codigo: CodigoDeError) => void): string | null {
     const resultado = operar(intencion, this.entorno());
@@ -52,7 +57,7 @@ export class MovementCommands {
   async asentar(intencion: IntencionDeMovimiento, plan?: RegistroDesdePlan): Promise<void> {
     const resultado = operar(intencion, this.entorno());
     if (!resultado.ok) throw new Error(this.i18n.t(CLAVE_DE_ERROR[resultado.error.codigo]));
-    const solicitud = resultado.solicitud;
+    const solicitud = this.conClaveEstable(resultado.solicitud);
     if (plan) {
       if (solicitud.via === 'movimiento' && plan.tipo === 'compra') {
         if (
@@ -73,6 +78,8 @@ export class MovementCommands {
     const id = await this.ejecutar(solicitud).catch((error: unknown) => {
       throw this.traducido(error);
     });
+    this.claveRecordada = null;
+    this.recurrenciaSinConfirmar = null;
     this.store.invalidarListadoDeMovimientos();
     this.store.form.set(null);
     if (plan && id) await plan.alGuardar(id);
@@ -183,13 +190,17 @@ export class MovementCommands {
       monedaBase: this.store.baseCurrency(),
       hoy: this.store.hoy(),
       nuevaClave: () => crypto.randomUUID(),
-      claveDeOperacion: (huella) => this.claveParaHuella(huella),
     };
   }
 
-  private claveParaHuella(huella: string): string {
-    if (this.claveRecordada?.huella !== huella) this.claveRecordada = { huella, clave: crypto.randomUUID() };
-    return this.claveRecordada.clave;
+  private conClaveEstable(solicitud: SolicitudDeOperacion): SolicitudDeOperacion {
+    if (solicitud.via === 'reclasificacion') return solicitud;
+    const clave = solicitud.cuerpo.idempotencyKey;
+    solicitud.cuerpo.idempotencyKey = '';
+    const huella = JSON.stringify(solicitud);
+    if (this.claveRecordada?.huella !== huella) this.claveRecordada = { huella, clave };
+    solicitud.cuerpo.idempotencyKey = this.claveRecordada.clave;
+    return solicitud;
   }
 
   private movimientoDeCompraCompartida(
@@ -257,10 +268,17 @@ export class MovementCommands {
     recurrencia: CreateRecurrenceBody,
   ): Promise<ApiMovement> {
     const client = this.client();
-    const { id } = await firstValueFrom(client.createRecurrence(recurrencia));
+    const clave = cuerpo.idempotencyKey;
+    const id =
+      this.recurrenciaSinConfirmar?.clave === clave
+        ? this.recurrenciaSinConfirmar.id
+        : (await firstValueFrom(client.createRecurrence(recurrencia))).id;
+    this.recurrenciaSinConfirmar = { clave, id };
     try {
       return await firstValueFrom(client.createMovement({ ...cuerpo, links: { ...cuerpo.links, recurrence: id } }));
     } catch (error) {
+      if (sinRespuestaConfirmada(error)) throw error;
+      this.recurrenciaSinConfirmar = null;
       const compensada = await firstValueFrom(client.deleteRecurrence(id)).then(
         () => true,
         () => false,
@@ -284,7 +302,6 @@ export class MovementCommands {
         const compartida = await firstValueFrom(
           client.asentarCompraCompartida(operacionCompartida(solicitud.cuerpo, solicitud.reparto)),
         );
-        this.claveRecordada = null;
         this.agregar([
           this.movimientoDeCompraCompartida(
             solicitud.cuerpo,

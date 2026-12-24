@@ -2,16 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { agruparCuentasPorTipo, idVigenteDeCuenta, serieDeSaldo, serieDeSaldoDeCuenta } from './cuentas-tableta-logica';
 
 describe('agruparCuentasPorTipo', () => {
-  it('ordena por tipo, omite los vacíos y suma el subtotal', () => {
+  it('ordena por tipo, omite los vacíos y suma cada moneda por separado', () => {
     const cuentas = [
-      { id: 'a', type: 'credit' as const, saldo: -50 },
-      { id: 'b', type: 'savings' as const, saldo: 100 },
-      { id: 'c', type: 'savings' as const, saldo: 20 },
+      { id: 'a', type: 'credit' as const, currency: 'COP', saldo: -50 },
+      { id: 'b', type: 'savings' as const, currency: 'COP', saldo: 100 },
+      { id: 'c', type: 'savings' as const, currency: 'COP', saldo: 20 },
+      { id: 'd', type: 'savings' as const, currency: 'USD', saldo: 500 },
     ];
     const grupos = agruparCuentasPorTipo(cuentas, (cuenta) => cuenta.saldo);
     expect(grupos.map((grupo) => grupo.tipo)).toEqual(['savings', 'credit']);
-    expect(grupos[0].subtotal).toBe(120);
-    expect(grupos[1].subtotal).toBe(-50);
+    expect(grupos[0].subtotales).toEqual([
+      { moneda: 'COP', total: 120 },
+      { moneda: 'USD', total: 500 },
+    ]);
+    expect(grupos[1].subtotales).toEqual([{ moneda: 'COP', total: -50 }]);
   });
 });
 

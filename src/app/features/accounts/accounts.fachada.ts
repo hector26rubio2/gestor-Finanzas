@@ -119,7 +119,9 @@ export class AccountsFachada implements OnDestroy {
   private readonly pantalla = inject(Pantalla);
   private readonly compacto = (valor: number) => compactMoney(valor, this.store.preferences().locale);
   private readonly cuentasDeSaldo = computed(() =>
-    this.store.data().accounts.filter((account) => account.type !== 'credit'),
+    this.store
+      .data()
+      .accounts.filter((account) => account.type !== 'credit' && account.currency === this.store.baseCurrency()),
   );
   readonly balancesOption = computed(() => {
     const palette = this.temaGrafica.palette();

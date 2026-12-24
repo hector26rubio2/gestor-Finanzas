@@ -5,16 +5,18 @@ const ORDEN_DE_TIPOS: readonly Account['type'][] = ['checking', 'savings', 'cash
 export interface GrupoDeCuentas<T extends Pick<Account, 'type'>> {
   readonly tipo: Account['type'];
   readonly cuentas: readonly T[];
-  readonly subtotal: number;
+  readonly subtotales: readonly { readonly moneda: string; readonly total: number }[];
 }
 
-export function agruparCuentasPorTipo<T extends Pick<Account, 'type'>>(
+export function agruparCuentasPorTipo<T extends Pick<Account, 'type' | 'currency'>>(
   cuentas: readonly T[],
   saldoDe: (cuenta: T) => number,
 ): GrupoDeCuentas<T>[] {
   return ORDEN_DE_TIPOS.map((tipo) => {
     const delTipo = cuentas.filter((cuenta) => cuenta.type === tipo);
-    return { tipo, cuentas: delTipo, subtotal: delTipo.reduce((suma, cuenta) => suma + saldoDe(cuenta), 0) };
+    const totales = new Map<string, number>();
+    for (const cuenta of delTipo) totales.set(cuenta.currency, (totales.get(cuenta.currency) ?? 0) + saldoDe(cuenta));
+    return { tipo, cuentas: delTipo, subtotales: [...totales].map(([moneda, total]) => ({ moneda, total })) };
   }).filter((grupo) => grupo.cuentas.length > 0);
 }
 

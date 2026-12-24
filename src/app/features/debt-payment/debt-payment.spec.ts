@@ -443,6 +443,20 @@ describe('formulario de abono a una deuda', () => {
     expect(store.toast.texto()).toBeTruthy();
   });
 
+  it('reintentar un abono sin respuesta usa la misma clave', async () => {
+    const { fixture, transport } = abrir();
+    transport.responder('POST /api/v1/obligations/deuda-1/payments', { error: { status: 503 } });
+    await fixture.whenStable();
+
+    await fixture.componentInstance.save();
+    await fixture.componentInstance.save();
+
+    const claves = transport.peticiones.map((p) => (p.body as { idempotencyKey: string }).idempotencyKey);
+    expect(claves).toHaveLength(2);
+    expect(claves[0]).toBeTruthy();
+    expect(claves[1]).toBe(claves[0]);
+  });
+
   it('un abono mayor a lo pendiente no se envía', async () => {
     const { fixture, transport } = abrir();
     await fixture.whenStable();

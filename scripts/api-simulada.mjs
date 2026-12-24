@@ -484,6 +484,7 @@ export async function simularApi(
       ),
     ),
   );
+  await context.route('**/api/v1/movements/monthly-counts*', (route) => route.fulfill(json(Array(12).fill(0))));
   await context.route('**/api/v1/movements/search*', (route) =>
     route.fulfill(
       json(conDatos ? paginaDeMovimientos(route.request().postData()) : { items: [], page: 1, size: 25, total: 0 }),

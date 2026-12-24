@@ -30,8 +30,6 @@ export const ADMIN_TABS: readonly AdminTabItem[] = [
   { id: 'errors', labelKey: 'admin.tabs.errors', icon: 'notifications', capability: P.administracion.errores.listar },
 ];
 
-export const ADMIN_TAB_IDS: readonly string[] = ADMIN_TABS.map((tab) => tab.id);
-
 export function pestanasDisponibles(alcance: AlcanceAdministrativo): readonly AdminTabItem[] {
   return ADMIN_TABS.filter(
     (tab) =>

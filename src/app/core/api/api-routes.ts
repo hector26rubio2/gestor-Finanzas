@@ -25,6 +25,7 @@ export const API_ROUTES = {
   investments: '/api/v1/investments',
   movementKinds: '/api/v1/movement-kinds',
   movementSearch: '/api/v1/movements/search',
+  movementMonthlyCounts: '/api/v1/movements/monthly-counts',
   movements: '/api/v1/movements',
   movementSync: '/api/v1/movements/sync',
   transfers: '/api/v1/operations/transfers',
