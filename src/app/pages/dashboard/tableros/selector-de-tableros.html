@@ -83,7 +83,7 @@
 <form
   class="grid max-w-xl gap-2.5 rounded-lg border border-border bg-card p-3"
   data-slot="tablero-acciones-panel"
-  [class]="panelSuperpuesto() ? 'absolute inset-s-0 top-full mt-2 max-h-72 w-full overflow-y-auto overscroll-contain bg-popover shadow-md' : ''"
+  [class]="panelSuperpuesto() ? 'absolute inset-s-0 top-full mt-2 max-h-[min(24rem,60dvh)] w-full overflow-y-auto overscroll-contain bg-popover shadow-md' : ''"
   (keydown.escape)="$event.stopPropagation(); panel.set(null)"
   (ngSubmit)="confirmar()"
 >
