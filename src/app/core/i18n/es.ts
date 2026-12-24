@@ -2937,7 +2937,7 @@ export default {
   'summary.kpi.expense': 'Gastos',
   'summary.kpi.net': 'Resultado neto',
   'summary.kpi.savings': 'Tasa de ahorro',
-  'summary.kpi.vsPrevious': 'vs periodo anterior',
+  'summary.kpi.vsPrevious': 'vs anterior',
   'summary.flow.titleDirect': 'Flujo del periodo',
   'summary.flow.description': 'Ingresos y gastos de cada tramo.',
   'summary.flow.empty': 'No hay movimientos en este periodo.',

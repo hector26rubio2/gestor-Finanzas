@@ -2926,7 +2926,7 @@ export default {
   'summary.kpi.expense': 'Despesas',
   'summary.kpi.net': 'Resultado líquido',
   'summary.kpi.savings': 'Taxa de poupança',
-  'summary.kpi.vsPrevious': 'vs período anterior',
+  'summary.kpi.vsPrevious': 'vs anterior',
   'summary.flow.titleDirect': 'Fluxo do período',
   'summary.flow.description': 'Receitas e despesas de cada trecho.',
   'summary.flow.empty': 'Não há movimentações neste período.',

@@ -2964,7 +2964,7 @@ export default {
   'summary.kpi.expense': 'Dépenses',
   'summary.kpi.net': 'Résultat net',
   'summary.kpi.savings': 'Taux d’épargne',
-  'summary.kpi.vsPrevious': 'vs période précédente',
+  'summary.kpi.vsPrevious': 'vs précédent',
   'summary.flow.titleDirect': 'Flux de la période',
   'summary.flow.description': 'Revenus et dépenses de chaque tranche.',
   'summary.flow.empty': 'Aucun mouvement sur cette période.',
