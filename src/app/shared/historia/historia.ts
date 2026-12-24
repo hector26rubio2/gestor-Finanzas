@@ -120,17 +120,21 @@ export function crearHistoriaDeSaldos(rangos: Signal<readonly Rango[]>) {
     if (store.remoteState() !== 'ready' || !lista.length) return;
     const clave = claveDe(lista);
     untracked(() => {
-      void Promise.all(lista.map((rango) => firstValueFrom(api.dashboard(rango.start, rango.end))))
-        .then((tableros) =>
+      void firstValueFrom(api.balances(lista.map((rango) => rango.end)))
+        .then((cortes) => {
+          const porFecha = new Map(cortes.map((corte) => [corte.asOf, corte]));
           remota.set({
             clave,
-            puntos: tableros.map((tablero, indice) => ({
-              rango: lista[indice],
-              available: sumBy(tablero.accounts ?? [], (cuenta) => parseMoney(cuenta.balance)),
-              debt: sumBy(tablero.cards ?? [], (tarjeta) => parseMoney(tarjeta.debt)),
-            })),
-          }),
-        )
+            puntos: lista.map((rango) => {
+              const corte = porFecha.get(rango.end);
+              return {
+                rango,
+                available: sumBy(corte?.accounts ?? [], (cuenta) => parseMoney(cuenta.balance)),
+                debt: sumBy(corte?.cards ?? [], (tarjeta) => parseMoney(tarjeta.debt)),
+              };
+            }),
+          });
+        })
         .catch(() => remota.set(null));
     });
   });

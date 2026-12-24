@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:5198/"
+      "url": "http://localhost/"
     }
   ],
   "paths": {
@@ -1294,6 +1294,51 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DashboardDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard/balances": {
+      "get": {
+        "tags": ["Finanzas v1"],
+        "operationId": "GetBalanceSeries",
+        "parameters": [
+          {
+            "name": "dates",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BalancePointDto"
+                  }
                 }
               }
             }
@@ -8844,6 +8889,28 @@
           }
         }
       },
+      "BalancePointDto": {
+        "required": ["asOf", "accounts", "cards"],
+        "type": "object",
+        "properties": {
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountBalanceDto"
+            }
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardDebtDto"
+            }
+          }
+        }
+      },
       "BalancesDto": {
         "required": ["asOf", "accounts", "cards"],
         "type": "object",
@@ -11466,6 +11533,16 @@
               },
               {
                 "$ref": "#/components/schemas/RecurrenceEvidenceDto"
+              }
+            ]
+          },
+          "othersShare": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyDto"
               }
             ]
           }
