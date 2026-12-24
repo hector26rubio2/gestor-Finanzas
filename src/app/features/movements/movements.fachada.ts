@@ -6,8 +6,10 @@ import { periodRange } from '@core/api/shared-api-types';
 import { FinanceApiClient, type ApiProjectedOccurrence } from '@core/api';
 import { firstValueFrom } from 'rxjs';
 import { esFechaOcurridaValida } from '@features/calendar/dominio/fecha-de-ocurrencia';
+import { EjecucionDelPlanApi } from '@features/planning/componentes/ejecucion-del-plan.api';
+import { objetivoDelPendiente, pendientesDelPlan } from './dominio/pendientes-del-plan';
 import { I18nService } from '@core/i18n';
-import { CompromisosService, type Compromiso } from '@core/compromisos';
+import { CompromisosService, ordenarCompromisos, type Compromiso } from '@core/compromisos';
 import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES, FEATURES, MovementCommands, Movement, clasificar } from '@core/state';
 import { puedeReversar } from '@core/state/operacion/reverso';
@@ -126,15 +128,20 @@ export class MovementsFachada {
   readonly dispositivo = this.pantalla.dispositivo;
   private readonly compromisos = inject(CompromisosService);
   private readonly presentadorDeCompromisos = inject(PresentadorDeCompromisos);
+  private readonly ejecucionDelPlan = inject(EjecucionDelPlanApi);
   readonly consultandoCompromisos = this.compromisos.consultando;
   readonly compromisosPendientes = computed(() => {
     const dias = this.pantalla.dispositivo() === 'ultra' ? DIAS_DE_COMPROMISOS_EN_ULTRA : DIAS_DE_COMPROMISOS;
     const cuenta = this.store.accountFilter();
-    const lista = this.compromisos
-      .proximos(dias)
-      .filter((compromiso) => cuenta === 'all' || compromiso.cuentaId === cuenta);
+    const lista = ordenarCompromisos([
+      ...this.compromisos.proximos(dias),
+      ...pendientesDelPlan(this.ejecucionDelPlan.acciones(), this.store.hoy(), dias),
+    ]).filter((compromiso) => cuenta === 'all' || compromiso.cuentaId === cuenta);
     return this.presentadorDeCompromisos.presentarTodos(lista);
   });
+  objetivoDelPendiente(compromiso: Compromiso) {
+    return objetivoDelPendiente(this.ejecucionDelPlan.acciones(), compromiso.origenId);
+  }
   importeDeOcurrencia(item: ApiProjectedOccurrence): string {
     return this.store.money(parseMoney(item.amount), item.amount.currency);
   }
@@ -477,6 +484,12 @@ export class MovementsFachada {
     const arranque = inject(RemoteBootstrap);
     this.book.mantenerListadoAlDia();
     effect(() => {
+      if (this.store.remoteState() !== 'ready' || !this.store.organization()) return;
+      const cargadas = untracked(this.ejecucionDelPlan.acciones);
+      for (const objetivo of this.ejecucionDelPlan.objetivosVisibles())
+        if (!cargadas[objetivo]) void this.ejecucionDelPlan.actualizar(objetivo).catch(() => undefined);
+    });
+    effect(() => {
       if (this.store.remoteState() !== 'ready' || !this.store.organization() || !this.can(P.patrimonio.ver)) return;
       untracked(() => void arranque.asegurar('investments'));
     });
@@ -487,6 +500,11 @@ export class MovementsFachada {
     sincronizarConLaUrl('contraparte', this.contraparteElegida, null, esUuid);
     sincronizarConLaUrl('prestamo', this.prestamoElegido, null, esUuid);
     sincronizarConLaUrl('inversion', this.inversionElegida, null, (v) => v === 'cualquier' || esUuid(v));
+    const pedido = this.route.snapshot.queryParamMap.get('movimiento');
+    if (pedido && esUuid(pedido)) {
+      if (this.dispositivo() === 'tableta') this.elegido.set(pedido);
+      else this.store.inspect('movement', pedido);
+    }
     const parametros = toSignal(this.route.queryParamMap);
     effect(() => {
       const mapa = parametros();

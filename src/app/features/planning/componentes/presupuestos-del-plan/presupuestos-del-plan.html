@@ -64,7 +64,7 @@
             aria-hidden="true"
             ><fin-category-icon [icon]="fila.categoria.icon"
           /></span>
-          <span class="min-w-0 flex-1 truncate text-sm font-semibold">{{ fila.categoria.name }}</span>
+          <span class="min-w-0 flex-1 text-sm font-semibold wrap-anywhere">{{ fila.categoria.name }}</span>
         </div>
         <form class="grid gap-3" [formRoot]="b.formulario">
           <fin-field
@@ -288,9 +288,7 @@
             [class]="orientacionTableta() ? '[&_svg]:size-3' : ''"
             [icon]="fila.categoria.icon"
         /></span>
-        <span class="min-w-0 flex-1 text-sm font-semibold" [class]="orientacionTableta() ? 'wrap-anywhere' : 'truncate'"
-          >{{ fila.categoria.name }}</span
-        >
+        <span class="min-w-0 flex-1 text-sm font-semibold wrap-anywhere">{{ fila.categoria.name }}</span>
         @if (b.editando() !== fila.categoria.id && b.puedeEditar()) {
         <div [class]="orientacionTableta() === 'horizontal' ? 'col-span-full flex justify-end' : 'contents'">
           <button

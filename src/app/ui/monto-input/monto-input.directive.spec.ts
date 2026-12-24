@@ -12,6 +12,7 @@ import { MontoInputDirective } from './monto-input.directive';
     <form>
       <input id="monto" name="monto" finMonto min="1" [(ngModel)]="valor" required />
       <input id="enteros" name="enteros" finMonto step="1" [(ngModel)]="entero" />
+      <input id="signo" name="signo" finMonto conSigno [(ngModel)]="firmado" />
       <input id="tope" name="tope" finMonto min="1" max="100" [(ngModel)]="limitado" />
     </form>
   `,
@@ -20,6 +21,7 @@ class HostComponent {
   readonly valor = signal<number | null>(null);
   entero: number | null = null;
   limitado: number | null = null;
+  firmado: number | null = null;
 }
 
 @Component({
@@ -63,6 +65,17 @@ function pegar(input: HTMLInputElement, texto: string): boolean {
 }
 
 describe('MontoInputDirective', () => {
+  it('con signo permitido agrupa importes negativos y sin él ignora el menos', async () => {
+    await montar('es-CO');
+    escribir(campo('signo'), '-1250,5');
+    expect(campo('signo').value).toBe('-1.250,5');
+    expect(fixture.componentInstance.firmado).toBe(-1250.5);
+    escribir(campo('signo'), '-');
+    expect(fixture.componentInstance.firmado).toBe(1250.5);
+    escribir(campo('enteros'), '-1250');
+    expect(fixture.componentInstance.entero).toBe(1250);
+  });
+
   let fixture: ComponentFixture<HostComponent>;
   const campo = (id = 'monto') => fixture.nativeElement.querySelector(`#${id}`) as HTMLInputElement;
 

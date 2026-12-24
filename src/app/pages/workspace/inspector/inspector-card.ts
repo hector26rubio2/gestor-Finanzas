@@ -56,7 +56,12 @@ export class InspectorCard {
 
   constructor(private readonly tarjeta: () => Account | undefined) {}
 
-  readonly cardPaymentAmount = signal(500000);
+  readonly cardPaymentAmount = signal(0);
+  private montoSugerido = 0;
+  private sugerirMonto(monto: number): void {
+    this.montoSugerido = monto;
+    this.cardPaymentAmount.set(monto);
+  }
   private readonly prepararAbonoDePlan = effect(() => {
     const plan = this.store.abonoDesdePlan();
     if (!plan) return;
@@ -64,7 +69,17 @@ export class InspectorCard {
       this.store.abonoDesdePlan.set(null);
       return;
     }
-    if (this.tarjeta()?.id === plan.tarjetaId) this.cardPaymentAmount.set(plan.montoSugerido);
+    if (this.tarjeta()?.id === plan.tarjetaId) this.sugerirMonto(plan.montoSugerido);
+  });
+  private tarjetaSugerida: string | undefined;
+  private readonly sugerirDeuda = effect(() => {
+    const estado = this.estadoDeTarjeta();
+    const tarjetaId = this.tarjeta()?.id;
+    if (!estado || this.store.abonoDesdePlan()) return;
+    const deuda = estado.debt.currency === this.monedaDelAbono() ? Math.max(0, parseMoney(estado.debt)) : 0;
+    const sinEditar = untracked(this.cardPaymentAmount) === this.montoSugerido;
+    if (sinEditar || tarjetaId !== this.tarjetaSugerida) this.sugerirMonto(deuda);
+    this.tarjetaSugerida = tarjetaId;
   });
   readonly cuentaDeOrigen = signal('');
   readonly montoDeOrigen = signal(0);
@@ -375,7 +390,7 @@ export class InspectorCard {
     if (estimado === null || !tarjeta || tarjeta.dualCurrency || reportado?.currency !== tarjeta.currency)
       return estimado;
     const monto = Number(reportado.amount);
-    return Number.isFinite(monto) && monto >= 0 && (monto > 0 || estimado === 0) ? monto : estimado;
+    return Number.isFinite(monto) && monto >= 0 ? monto : estimado;
   });
   readonly minimoDifiereDelDetalle = computed(() => this.minimoVisibleDelCorte() !== this.minimoEstimadoDelCorte());
 

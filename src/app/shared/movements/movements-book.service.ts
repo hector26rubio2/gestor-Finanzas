@@ -314,13 +314,7 @@ export class MovementsBookService {
                 ? this.i18n.t('movements.column.responsibility.loaned', { person: m.person })
                 : this.i18n.t('movements.column.responsibility.own'),
         recurrence: m.recurring
-          ? `✓ ${
-              m.recurrence === 'weekly'
-                ? this.i18n.t('movements.column.recurrence.weekly')
-                : m.recurrence === 'yearly'
-                  ? this.i18n.t('movements.column.recurrence.yearly')
-                  : this.i18n.t('movements.column.recurrence.monthly')
-            }`
+          ? `✓ ${this.i18n.t(`movements.column.recurrence.${m.recurrence ?? 'unknown'}`)}`
           : this.i18n.t('movements.column.financing.none'),
         currency: isForeignCurrency(m.originalCurrency)
           ? this.i18n.t('movements.column.currency.usdRate', {

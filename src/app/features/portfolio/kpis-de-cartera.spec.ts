@@ -46,6 +46,6 @@ describe('indicadores de la cartera', () => {
     const kpis = Array.from((await montar()).querySelectorAll('[data-tour="inversiones-kpis"] fin-indicador'));
     expect(kpis).toHaveLength(3);
     expect(kpis[2].textContent).toContain('Ganancia no realizada');
-    expect(kpis[2].textContent).toContain('rendimiento 10.0 %');
+    expect(kpis[2].textContent).toContain('rendimiento 10 %');
   });
 });

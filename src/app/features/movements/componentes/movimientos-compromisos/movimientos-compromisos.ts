@@ -3,12 +3,21 @@ import { CompromisosListaComponent, type CompromisoPresentado } from '@shared/co
 import { IconComponent } from '@ui/icon/icon';
 import { OverlayComponent } from '@ui/overlay';
 import { MovementsFachada } from '../../movements.fachada';
+import { SeguimientoDeEjecucionComponent } from '@features/planning/componentes/seguimiento-de-ejecucion';
+import type { ObjetivoDeEjecucion } from '@features/planning/componentes/ejecucion-del-plan.api';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ConfirmarRecurrenteComponent } from '@features/calendar/componentes/obligaciones-de-calendario/confirmar-recurrente';
 
 @Component({
   selector: 'app-movimientos-compromisos',
-  imports: [CompromisosListaComponent, IconComponent, OverlayComponent, HlmButton, ConfirmarRecurrenteComponent],
+  imports: [
+    CompromisosListaComponent,
+    IconComponent,
+    OverlayComponent,
+    HlmButton,
+    ConfirmarRecurrenteComponent,
+    SeguimientoDeEjecucionComponent,
+  ],
   host: {
     class: 'block min-w-0 expandido:[&:not([aria-busy])]:min-h-[9.5rem]',
     '[attr.aria-busy]': 'f.consultandoCompromisos()',
@@ -53,6 +62,18 @@ import { ConfirmarRecurrenteComponent } from '@features/calendar/componentes/obl
           />
         }
       </section>
+    }
+    @if (objetivo(); as tipo) {
+      <fin-overlay
+        mode="inspector"
+        [title]="f.i18n.t('compromisos.plan.titulo')"
+        [inspectorTabletaCompacto]="true"
+        (closed)="objetivo.set(null)"
+      >
+        @defer (on immediate) {
+          <fin-seguimiento-de-ejecucion [tipo]="tipo" [activo]="true" />
+        }
+      </fin-overlay>
     }
     @if (recurrente(); as item) {
       <fin-overlay
@@ -101,6 +122,7 @@ import { ConfirmarRecurrenteComponent } from '@features/calendar/componentes/obl
 export class MovimientosCompromisosComponent {
   protected readonly f = inject(MovementsFachada);
   protected readonly recurrente = signal<CompromisoPresentado | null>(null);
+  protected readonly objetivo = signal<ObjetivoDeEjecucion | null>(null);
   protected readonly confirmando = signal(false);
   protected readonly materializar = async (
     item: Parameters<MovementsFachada['confirmarRecurrente']>[0],
@@ -117,6 +139,7 @@ export class MovimientosCompromisosComponent {
   protected abrir(item: CompromisoPresentado): void {
     this.confirmando.set(false);
     if (item.compromiso.tipo === 'recurrente') this.recurrente.set(item);
+    else if (item.compromiso.tipo === 'accion-de-plan') this.objetivo.set(this.f.objetivoDelPendiente(item.compromiso));
     else this.f.abrirCompromiso(item.compromiso);
   }
   protected readonly esTableta = computed(() => this.f.dispositivo() === 'tableta');

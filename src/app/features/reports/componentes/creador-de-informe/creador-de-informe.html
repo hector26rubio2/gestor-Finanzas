@@ -1,4 +1,4 @@
-<section class="grid min-w-0 gap-3 p-2" data-slot="creador-de-informe">
+<section class="grid min-w-0 grid-cols-1 gap-3 p-2" data-slot="creador-de-informe">
   <header class="rounded-card border border-border bg-card p-3">
     <h2 class="text-lg font-semibold">{{ t('title') }}</h2>
     <p class="mb-2 text-sm text-muted-foreground">{{ t('hint') }}</p>
@@ -148,10 +148,10 @@
   </div>
 
   @if (borrador.incluirTabla() && puedeVer()) {
-  <section class="rounded-card border border-border bg-card p-3" data-slot="creador-tabla">
+  <section class="min-w-0 rounded-card border border-border bg-card p-3" data-slot="creador-tabla">
     <h3 class="text-base font-semibold">{{ t('movements') }}</h3>
     <p class="text-sm text-muted-foreground">{{ t('tableHint') }}</p>
-    <div class="overflow-auto">
+    <div class="overflow-auto" role="region" tabindex="0" [attr.aria-label]="t('movements')">
       <table class="w-full min-w-[32rem] text-sm">
         <thead>
           <tr class="border-b border-border text-start">

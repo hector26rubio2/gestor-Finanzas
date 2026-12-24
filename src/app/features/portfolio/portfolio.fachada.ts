@@ -2,9 +2,9 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES } from '@core/state';
-import { formatReturnRate } from '@core/utils';
+import { returnRate } from '@core/utils';
 import { I18nService } from '@core/i18n';
-import { compactMoney, etiquetaDeInstrumento } from '@shared/utils';
+import { SIN_DATO, compactMoney, etiquetaDeInstrumento } from '@shared/utils';
 import { ponerAccionDeCabecera, type AccionDeCabecera } from '@shared/header-actions.service';
 import { Pantalla } from '@ui/pantalla';
 import { ChartThemeService, anillo, barrasHorizontales, etiquetaDeCentro } from '@ui/chart';
@@ -50,7 +50,11 @@ export class PortfolioFachada {
   ]);
   readonly investmentRows = computed(() =>
     this.store.data().investments.map((i) => ({
-      ...filaDeInversion(i, (valor, moneda) => this.store.money(valor, moneda)),
+      ...filaDeInversion(
+        i,
+        (valor, moneda) => this.store.money(valor, moneda),
+        (valor, costo) => this.rendimientoDe(valor, costo),
+      ),
       type: this.instrumento(i.type),
     })),
   );
@@ -120,7 +124,11 @@ export class PortfolioFachada {
     };
   });
   readonly bloquesDeCostoValor = computed(() =>
-    bloquesDeCostoValor(this.inversiones(), (valor, moneda) => this.store.money(valor, moneda)),
+    bloquesDeCostoValor(
+      this.inversiones(),
+      (valor, moneda) => this.store.money(valor, moneda),
+      (valor, costo) => this.rendimientoDe(valor, costo),
+    ),
   );
   readonly otrasMonedasTexto = computed(() => {
     const otras = this.resumen().otrasMonedas;
@@ -146,9 +154,23 @@ export class PortfolioFachada {
       this.compacto,
     );
   });
-  readonly investmentReturn = computed(() => formatReturnRate(this.resumen().valor, this.resumen().costo));
+  readonly investmentReturn = computed(() => this.porcentajeDeRendimiento(this.resumen().rendimiento));
+  readonly avisoSinCosto = computed(() => {
+    const count = this.resumen().sinCosto;
+    return count ? this.i18n.t('portfolio.kpi.gain.withoutCost', { count }) : '';
+  });
+  readonly pistaDeGanancia = computed(() =>
+    [this.i18n.t('portfolio.kpi.gain.hint', { rate: this.investmentReturn() }), this.avisoSinCosto()]
+      .filter(Boolean)
+      .join(' · '),
+  );
+  private porcentajeDeRendimiento(tasa: number | null): string {
+    return tasa === null ? SIN_DATO : `${this.store.number(tasa, 1)} %`;
+  }
   rendimientoDe(valor: number, costo: number): string {
-    return formatReturnRate(valor, costo);
+    return costo === 0 && valor > 0
+      ? this.i18n.t('portfolio.value.noCost')
+      : this.porcentajeDeRendimiento(returnRate(valor, costo));
   }
   readonly patrimonioNeto = computed(() => this.store.available() + this.investmentValue() - this.store.debt());
   readonly inversiones = computed(() => this.store.data().investments);
@@ -181,7 +203,7 @@ export class PortfolioFachada {
         nombre: i.name,
         tipo: this.instrumento(i.type),
         valor: this.dinero(i.value, i.currency),
-        rendimiento: formatReturnRate(i.value, i.cost),
+        rendimiento: this.rendimientoDe(i.value, i.cost),
         sube: i.value >= i.cost,
         peso: i.currency === this.store.baseCurrency() && total > 0 ? (i.value / total) * 100 : 0,
       }));
@@ -203,7 +225,7 @@ export class PortfolioFachada {
     }));
   });
   porcentaje(valor: number): string {
-    return `${valor.toFixed(1)} %`;
+    return `${this.store.number(valor, 1)} %`;
   }
   readonly patrimonioLiquido = computed(() => this.store.available() - this.store.debt());
   readonly orientacion = this.pantalla.orientacion;

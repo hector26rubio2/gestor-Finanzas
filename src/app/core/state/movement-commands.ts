@@ -25,7 +25,6 @@ import type { ApiSharedPurchase } from '@core/api/purchases.api';
 import type { CreateRecurrenceBody } from '@core/api/recurrences.api';
 import { MovementKind } from '@core/utils/movement-kinds';
 
-const CATEGORIA_DE_OPERACION = 'Transferencias';
 const CODIGO_FECHA_FUTURA = 'movement.date_in_future';
 
 export interface CondicionesDeCredito {
@@ -262,7 +261,11 @@ export class MovementCommands {
     try {
       return await firstValueFrom(client.createMovement({ ...cuerpo, links: { ...cuerpo.links, recurrence: id } }));
     } catch (error) {
-      await firstValueFrom(client.deleteRecurrence(id)).catch(() => undefined);
+      const compensada = await firstValueFrom(client.deleteRecurrence(id)).then(
+        () => true,
+        () => false,
+      );
+      if (!compensada) throw new Error(this.i18n.t('workspace.messages.recurrenceLeftOver'), { cause: error });
       throw error;
     }
   }
@@ -327,7 +330,7 @@ export class MovementCommands {
               ? client.createCashAdvance(solicitud.cuerpo)
               : client.createCardPayment(solicitud.cuerpo),
         );
-        const opciones = { descripcion: solicitud.cuerpo.description, categoria: CATEGORIA_DE_OPERACION };
+        const opciones = { descripcion: solicitud.cuerpo.description };
         this.agregar(operacion.legs.map((pata) => this.aMovimiento(pata, opciones)));
         return solicitud.via === 'pagoDeTarjeta'
           ? operacion.legs.find((pata) => pata.links['card'] === solicitud.cuerpo.card)?.id

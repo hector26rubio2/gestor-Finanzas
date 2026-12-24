@@ -1,4 +1,3 @@
-import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -13,7 +12,6 @@ import { NumericInputDirective } from '@ui/numeric-input';
 @Component({
   selector: 'fin-flujo-del-plan',
   imports: [
-    HlmTooltip,
     NumericInputDirective,
     MontoInputDirective,
     FormsModule,

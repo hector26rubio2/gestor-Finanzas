@@ -237,7 +237,7 @@ export class MovementFormFachada {
       kind: isMovementKind(kindInicial) ? kindInicial : '',
       date: m?.date ?? this.store.hoy(),
       time: m?.hora ?? '',
-      accountId: context.accountId ?? m?.accountId ?? this.cuentaPredeterminada(),
+      accountId: context.accountId ?? m?.accountId ?? this.cuentaPredeterminada(kindInicial, context.operationType),
       targetId: context.targetId ?? '',
       description: m?.description ?? context.ejecucionPlan?.nombre ?? '',
       amount: Math.abs(m?.amount ?? context.importeSugerido ?? 0),
@@ -365,8 +365,23 @@ export class MovementFormFachada {
     if (!this.cuentaAdmitida(this.store.account(this.model.accountId)?.type)) this.model.accountId = '';
   }
 
-  private cuentaPredeterminada(): string {
-    return this.store.data().accounts.find((cuenta) => cuenta.isDefault)?.id ?? '';
+  private cuentaPredeterminada(kind: string, operacion: string | undefined): string {
+    const { accounts, movements } = this.store.data();
+    const porDefecto = accounts.find((cuenta) => cuenta.isDefault);
+    if (porDefecto) return porDefecto.id;
+    const admiteTarjeta = kind === 'expense' && (!operacion || operacion === 'normal' || operacion === 'loan');
+    const admitidas = accounts.filter((cuenta) =>
+      operacion === 'advance' ? cuenta.type === 'credit' : cuenta.type !== 'credit' || admiteTarjeta,
+    );
+    const ids = new Set(admitidas.map((cuenta) => cuenta.id));
+    const momento = (movimiento: Movement) => movimiento.registradoEl ?? movimiento.date;
+    const ultimo = movements
+      .filter((movimiento) => !movimiento.anulado && ids.has(movimiento.accountId))
+      .reduce<Movement | undefined>(
+        (reciente, movimiento) => (!reciente || momento(movimiento) > momento(reciente) ? movimiento : reciente),
+        undefined,
+      );
+    return ultimo?.accountId ?? (admitidas.find((cuenta) => cuenta.type !== 'credit') ?? admitidas[0])?.id ?? '';
   }
 
   private cuentaAdmitida(tipo: string | undefined): boolean {

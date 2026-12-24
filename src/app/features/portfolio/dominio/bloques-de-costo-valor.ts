@@ -1,5 +1,4 @@
 import type { Investment } from '@core/state';
-import { formatReturnRate } from '@core/utils';
 import { type TonoDeVariacion, type VariacionDeInversion, variacionDeInversion } from '@shared/utils';
 
 export interface BloqueDeCostoValor {
@@ -20,6 +19,7 @@ const MAXIMO_DE_BLOQUES = 8;
 export function bloquesDeCostoValor(
   inversiones: readonly Investment[],
   dinero: (valor: number, moneda: string) => string,
+  rendimiento: (valor: number, costo: number) => string,
 ): BloqueDeCostoValor[] {
   return [...inversiones]
     .sort((a, b) => b.value - a.value)
@@ -32,7 +32,7 @@ export function bloquesDeCostoValor(
         nombre: inversion.name,
         costo: dinero(inversion.cost, inversion.currency),
         valor: dinero(inversion.value, inversion.currency),
-        variacion: formatReturnRate(inversion.value, inversion.cost),
+        variacion: rendimiento(inversion.value, inversion.cost),
         tono: variacion.tono,
         clase: variacion.clase,
         icono: variacion.icono,

@@ -6,6 +6,7 @@ export interface ResumenCartera {
   readonly costo: number;
   readonly ganancia: number;
   readonly rendimiento: number | null;
+  readonly sinCosto: number;
   readonly otrasMonedas: readonly { moneda: string; valor: number }[];
 }
 
@@ -18,11 +19,16 @@ export function resumenCartera(inversiones: readonly Investment[], monedaBase: s
   }
   const valor = sumBy(base, (i) => i.value, monedaBase);
   const costo = sumBy(base, (i) => i.cost, monedaBase);
+  const conCosto = base.filter((i) => i.cost !== 0);
   return {
     valor,
     costo,
-    ganancia: sumBy(base, (i) => i.value - i.cost, monedaBase),
-    rendimiento: returnRate(valor, costo),
+    ganancia: sumBy(conCosto, (i) => i.value - i.cost, monedaBase),
+    rendimiento: returnRate(
+      sumBy(conCosto, (i) => i.value, monedaBase),
+      costo,
+    ),
+    sinCosto: base.filter((i) => i.cost === 0 && i.value > 0).length,
     otrasMonedas: [...porMoneda.entries()].map(([moneda, lista]) => ({
       moneda,
       valor: sumBy(lista, (i) => i.value, moneda),

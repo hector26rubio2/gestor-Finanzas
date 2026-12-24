@@ -51,7 +51,7 @@
     <h4 class="text-xs font-semibold">{{ i18n.t('planning.sim.flow.' + tipo) }}</h4>
     @for (linea of lineasDe(tipo); track linea.id) {
     <div
-      class="grid grid-cols-[auto_1fr_110px] items-center gap-2 [&_button[role=checkbox]]:size-6 pointer-coarse:[&_button[role=checkbox]]:size-11"
+      class="grid grid-cols-[auto_minmax(0,1fr)_110px] items-center gap-2 [&_button[role=checkbox]]:size-6 pointer-coarse:[&_button[role=checkbox]]:size-11"
       [class.opacity-50]="!f.lineaVigente(linea.id, linea.monto).incluida"
     >
       <label class="contents">
@@ -60,7 +60,7 @@
           [aria-label]="linea.nombre"
           (checkedChange)="f.ajustarLinea(linea.id, { incluida: $event }, linea.monto)"
         />
-        <span class="truncate text-xs" [hlmTooltip]="linea.nombre">{{ linea.nombre }}</span>
+        <span class="min-w-0 text-xs wrap-anywhere">{{ linea.nombre }}</span>
       </label>
       <input
         hlmInput

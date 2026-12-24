@@ -150,6 +150,12 @@ describe('hechosDeInversion', () => {
     expect(mapa.get('Última valorización')).toBe('2026-10-01');
   });
 
+  it('sin costo registrado no presenta todo el valor como ganancia', () => {
+    const mapa = hechos({ ...inversion, cost: 0 });
+
+    expect(mapa.get('Ganancia no realizada')).toBe('Sin costo registrado');
+  });
+
   it('sin valorización lo dice y no inventa ganancia', () => {
     const mapa = hechos({ ...inversion, value: 1000, valuedAt: undefined, sinValoracion: true });
 

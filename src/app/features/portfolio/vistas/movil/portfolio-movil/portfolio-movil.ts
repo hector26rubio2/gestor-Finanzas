@@ -54,6 +54,9 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
               <fin-icon [name]="fachada.gainIcon()" class="shrink-0 [--icon-size:14px]" />
               {{ visible(fachada.dinero(fachada.investmentGain())) }}
             </dd>
+            @if (fachada.avisoSinCosto(); as aviso) {
+              <dd class="text-xs text-white/75" data-slot="aviso-sin-costo">{{ aviso }}</dd>
+            }
           </div>
         </dl>
         @if (fachada.otrasMonedasTexto(); as otras) {

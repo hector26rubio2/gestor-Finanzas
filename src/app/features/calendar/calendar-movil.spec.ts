@@ -178,6 +178,14 @@ describe('calendario móvil', () => {
     expect(document.querySelector('[data-slot="recurrentes"] fin-empty')).not.toBeNull();
   });
 
+  it('elegir una vista cierra la hoja', async () => {
+    const { component } = await montar();
+    component.fachada.hojaDeVista.set(true);
+    component.fachada.setCalendarView('week');
+    expect(component.fachada.calendarView()).toBe('week');
+    expect(component.fachada.hojaDeVista()).toBe(false);
+  });
+
   it('la hoja de vista ofrece chips Hoy y Otra fecha y el selector solo con Otra fecha', async () => {
     const { cambios, estable, component } = await montar();
 

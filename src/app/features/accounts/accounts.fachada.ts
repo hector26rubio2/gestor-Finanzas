@@ -16,7 +16,7 @@ import { IconName } from '@ui/icon/icon';
 import { AppStore, CAPABILITIES, Account, clasificar } from '@core/state';
 import { agruparPorDia } from '@ui/fila-movimiento';
 import { I18nService } from '@core/i18n';
-import { MovementsBookService, presentarFilaDeMovimiento } from '@shared/movements';
+import { MovementsBookService, presentarFilaDeMovimiento, signoVisibleDeMovimiento } from '@shared/movements';
 import { crearLecturaDeMovimientos } from '@shared/movements/lectura-de-movimientos';
 import { compactMoney, marcasDeValores } from '@shared/utils';
 import { ChartThemeService, barrasAgrupadas, barrasHorizontales } from '@ui/chart';
@@ -300,7 +300,7 @@ export class AccountsFachada implements OnDestroy {
           icon: fila.icono,
           color: fila.color,
           tipo: fila.tipo,
-          importe: fila.importe,
+          importe: fila.tipo === 'neutro' ? signoVisibleDeMovimiento(movimiento) + fila.importe : fila.importe,
         };
       });
   });

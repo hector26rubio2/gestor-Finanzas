@@ -37,6 +37,12 @@ describe('resumenCartera', () => {
     expect(resumen.rendimiento).toBeCloseTo(-20, 5);
   });
 
+  it('una inversión sin costo registrado suma valor pero no ganancia ni rendimiento', () => {
+    const resumen = resumenCartera([inversion(1100, 1000, 'COP'), inversion(500, 0, 'COP')], 'COP');
+    expect(resumen).toMatchObject({ valor: 1600, costo: 1000, ganancia: 100, sinCosto: 1 });
+    expect(resumen.rendimiento).toBeCloseTo(10, 5);
+  });
+
   it('sin costo el rendimiento es null', () => {
     const resumen = resumenCartera([inversion(500, 0, 'COP')], 'COP');
     expect(resumen.rendimiento).toBeNull();

@@ -164,11 +164,6 @@ export function returnRate(value: number, cost: number): number | null {
   return (value / cost - 1) * 100;
 }
 
-export function formatReturnRate(value: number, cost: number): string {
-  const tasa = returnRate(value, cost);
-  return tasa === null ? '—' : `${tasa.toFixed(1)} %`;
-}
-
 export function isForeignCurrency(currency: string | null | undefined): boolean {
   const code = (currency ?? '').trim().toUpperCase();
   return code !== '' && code !== baseCurrency().trim().toUpperCase();

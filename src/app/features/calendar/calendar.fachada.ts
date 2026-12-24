@@ -726,6 +726,7 @@ export class CalendarFachada {
   }
   setCalendarView(view: 'day' | 'week' | 'month' | 'year'): void {
     this.calendarView.set(view);
+    this.hojaDeVista.set(false);
     void this.loadCalendarProjection();
   }
   shiftCalendar(direction: -1 | 1): void {

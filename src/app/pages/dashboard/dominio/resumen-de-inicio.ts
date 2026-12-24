@@ -46,7 +46,7 @@ export interface FuenteDeResumen {
   income: () => number;
   expense: () => number;
   net: () => number;
-  cargandoPeriodo: () => boolean;
+  periodoProvisional: () => boolean;
   periodoParcial: () => boolean;
   nadaQueMostrar: () => boolean;
   contextoDeGrafica: () => ContextoDeGrafica;
@@ -92,7 +92,7 @@ export class ResumenDeInicio {
   }));
   readonly visuales = computed(() => visualesDelResumen((permiso) => this.caps.allows(permiso)));
   readonly puedeVerTendencia = computed(() => this.caps.allows(P.dashboard.widget.tendencia));
-  readonly cargandoSinDatos = computed(() => this.fuente.cargandoPeriodo() && !this.fuente.movements().length);
+  readonly cargandoSinDatos = computed(() => this.fuente.periodoProvisional());
   readonly periodoParcial = computed(() => !this.fuente.nadaQueMostrar() && this.fuente.periodoParcial());
 
   readonly tramos = computed(() => {

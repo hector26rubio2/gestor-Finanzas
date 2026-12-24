@@ -241,7 +241,7 @@ class PopoverSuperiorResponsabilidad extends BrnPopover {
           </div>
           <small>{{ detalle(parte.porcentaje) }}</small>
         }
-        @if (invalido()) {
+        @if (mostrarError()) {
           <p role="alert" class="text-destructive">
             Elige personas distintas y porcentajes positivos de hasta dos decimales que sumen como máximo 100 %.
           </p>
@@ -262,6 +262,7 @@ export class MovementAttributionFieldComponent {
 
   private readonly datos = inject(DatosDelFormularioFachada);
   private readonly catalogCommands = inject(CatalogCommands);
+  private readonly formulario = inject(NgForm, { optional: true });
   readonly caps = inject(CAPABILITIES);
   readonly P = P;
   @Input() divisible = false;
@@ -350,12 +351,17 @@ export class MovementAttributionFieldComponent {
     return (10000 - this.partes.reduce((sum, p) => sum + Math.round(p.porcentaje * 100), 0)) / 100;
   }
   invalido() {
+    return this.repartoInconsistente() || this.partes.some((p) => !p.personaId);
+  }
+  mostrarError() {
+    return this.repartoInconsistente() || (!!this.formulario?.submitted && this.invalido());
+  }
+  private repartoInconsistente() {
+    const elegidas = this.partes.map((p) => p.personaId).filter(Boolean);
     return (
       this.restante() < 0 ||
-      new Set(this.partes.map((p) => p.personaId)).size !== this.partes.length ||
-      this.partes.some(
-        (p) => !p.personaId || !(p.porcentaje > 0) || Math.round(p.porcentaje * 100) / 100 !== p.porcentaje,
-      )
+      new Set(elegidas).size !== elegidas.length ||
+      this.partes.some((p) => !(p.porcentaje > 0) || Math.round(p.porcentaje * 100) / 100 !== p.porcentaje)
     );
   }
   agregarParte() {

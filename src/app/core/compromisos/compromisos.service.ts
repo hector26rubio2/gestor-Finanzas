@@ -116,6 +116,7 @@ export class CompromisosService {
       'pago-tarjeta': 'calendar.card.due',
       'cuota-obligacion': 'compromisos.cuota',
       recurrente: 'compromisos.recurrente',
+      'accion-de-plan': 'compromisos.plan',
     } as const;
     const titulo = this.i18n.t(claves[compromiso.tipo], { name: compromiso.titulo });
     return compromiso.tipo === 'cuota-obligacion' && compromiso.numeroDeCuota && compromiso.totalDeCuotas

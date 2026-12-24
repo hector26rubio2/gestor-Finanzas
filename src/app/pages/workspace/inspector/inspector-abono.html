@@ -30,7 +30,7 @@
         hlmInput
         finMonto
         [min]="f.tarjeta.minimoEnMoneda(f.tarjeta.monedaDelAbono())"
-        [ngModel]="f.tarjeta.cardPaymentAmount()"
+        [ngModel]="f.tarjeta.cardPaymentAmount() || null"
         (ngModelChange)="f.tarjeta.cardPaymentAmount.set(+$event)"
     /></label>
     @if (f.tarjeta.abonoCruzado()) {
