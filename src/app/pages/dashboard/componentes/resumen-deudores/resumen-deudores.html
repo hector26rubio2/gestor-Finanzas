@@ -5,7 +5,7 @@
     enlace="/people"
   />
   @if (deudores.cargando()) {
-  <fin-skeleton tipo="lista" />
+  <fin-skeleton tipo="lista" class="p-0!" [filas]="2" />
   } @else if (deudores.fallo()) {
   <div class="grid justify-items-start gap-2" role="alert">
     <p class="text-sm text-destructive">{{ f.i18n.t('summary.debtors.error') }}</p>

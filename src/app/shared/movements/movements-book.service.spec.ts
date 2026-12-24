@@ -172,6 +172,7 @@ describe('MovementsBookService — columnas de entrada/salida y cuotas', () => {
       .filter((columna) => columna.hidden)
       .map((columna) => columna.key);
     expect(ocultas).toEqual(['currency']);
+    expect(component.book.movementColumns().find((columna) => columna.key === 'description')?.hideable).toBe(false);
   });
 
   it('en escritorio muestra fecha, descripción, cuenta, estado e importe y deja el resto en Columnas', () => {

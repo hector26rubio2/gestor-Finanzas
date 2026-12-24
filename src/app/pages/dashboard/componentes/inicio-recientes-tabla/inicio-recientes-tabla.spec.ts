@@ -22,6 +22,8 @@ function preparar(signoNeutral?: string) {
     importe: '$ 123.456,78',
     confirmado: i % 2 === 0,
   }));
+  const cargandoSinDatos = signal(false);
+  const recientes = signal(movimientos);
   const puedeVerRecientes = signal(true);
   const puedeVerMovimientos = signal(true);
   const puedeAbrirDetalle = signal(true);
@@ -32,7 +34,8 @@ function preparar(signoNeutral?: string) {
       {
         provide: DashboardFachada,
         useValue: {
-          recientes: signal(movimientos),
+          recientes,
+          cargandoSinDatos,
           i18n: { t: (llave: string) => llave },
           verTodosParams: () => ({ periodo: '2026-12' }),
           diaCorto: (fecha: string) => fecha,
@@ -46,10 +49,32 @@ function preparar(signoNeutral?: string) {
   });
   const fixture = TestBed.createComponent(InicioRecientesTablaComponent);
   const raiz: HTMLElement = fixture.nativeElement;
-  return { fixture, raiz, puedeVerRecientes, puedeVerMovimientos, puedeAbrirDetalle, abrirMovimiento };
+  return {
+    fixture,
+    raiz,
+    recientes,
+    cargandoSinDatos,
+    puedeVerRecientes,
+    puedeVerMovimientos,
+    puedeAbrirDetalle,
+    abrirMovimiento,
+  };
 }
 
 describe('tabla de movimientos recientes de Inicio', () => {
+  it('mientras carga muestra el esqueleto y no anuncia un vacío falso', () => {
+    const { fixture, raiz, recientes, cargandoSinDatos } = preparar();
+    recientes.set([]);
+    cargandoSinDatos.set(true);
+    fixture.detectChanges();
+    expect(raiz.querySelector('fin-skeleton')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot=recientes-vacio]')).toBeNull();
+    cargandoSinDatos.set(false);
+    fixture.detectChanges();
+    expect(raiz.querySelector('fin-skeleton')).toBeNull();
+    expect(raiz.querySelector('[data-slot=recientes-vacio]')).not.toBeNull();
+  });
+
   it('muestra cuatro columnas, signo y estado solo cuando está pendiente', () => {
     const { fixture, raiz } = preparar();
     fixture.detectChanges();

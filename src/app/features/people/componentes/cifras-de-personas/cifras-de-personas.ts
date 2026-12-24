@@ -1,18 +1,22 @@
 import { Component, computed, inject } from '@angular/core';
+import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 import { PeopleFachada } from '../../people.fachada';
 
 @Component({
   selector: 'fin-cifras-de-personas',
-  imports: [ZonaDeCargaComponent],
+  imports: [HlmSkeleton, ZonaDeCargaComponent],
   host: { class: 'block min-w-0', 'data-slot': 'resumen-de-personas' },
   template: `
-    <fin-zona-de-carga [cargando]="fachada.cargandoOActualizando()" [hayDatos]="fachada.posicionesListas()" tipo="kpi">
+    <fin-zona-de-carga
+      [cargando]="fachada.cargandoOActualizando()"
+      [hayDatos]="fachada.posicionesListas() || fachada.cargandoOActualizando()"
+    >
       <dl
         class="grid grid-cols-2 gap-3 min-[900px]:grid-cols-4 min-[900px]:gap-0 min-[900px]:rounded-card min-[900px]:bg-card min-[900px]:p-1 min-[900px]:shadow-card"
         [attr.aria-label]="fachada.i18n.t('people.overview.title')"
       >
-        @for (cifra of cifras(); track cifra.etiqueta) {
+        @for (cifra of cifras(); track cifra.etiqueta; let dependeDelDato = $last) {
           <div
             class="@container min-w-0 rounded-card px-4 py-3 shadow-card min-[900px]:bg-transparent min-[900px]:shadow-none"
             [class]="cifra.fondo"
@@ -22,9 +26,19 @@ import { PeopleFachada } from '../../people.fachada';
               class="text-[clamp(1rem,11cqi,1.5rem)] leading-snug font-bold tabular-nums wrap-anywhere"
               [class]="cifra.tono"
             >
-              {{ cifra.valor }}
+              @if (fachada.posicionesListas()) {
+                {{ cifra.valor }}
+              } @else {
+                <span hlmSkeleton class="block h-[1lh] w-3/4"></span>
+              }
             </dd>
-            <dd class="text-xs text-foreground">{{ cifra.pista }}</dd>
+            <dd class="text-xs text-foreground">
+              @if (fachada.posicionesListas() || !dependeDelDato) {
+                {{ cifra.pista }}
+              } @else {
+                <span hlmSkeleton class="block h-[2lh] w-3/4 min-[600px]:h-[1lh]"></span>
+              }
+            </dd>
           </div>
         }
       </dl>

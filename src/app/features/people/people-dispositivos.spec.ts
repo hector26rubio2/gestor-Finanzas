@@ -125,6 +125,20 @@ describe('Personas por dispositivo', () => {
     expect(hay('personas-escritorio')).toBe(false);
   });
 
+  it('móvil: mientras llegan los saldos no anuncia ceros ni «Al día»', async () => {
+    const { raiz, hay, transport, cambios } = await montar('compacto', 'movil', false, {
+      posiciones: { error: { status: 503 } },
+    });
+    transport.responder('GET /api/v1/people/debt-positions', { latenciaMs: 60_000, body: [] });
+    raiz.querySelector<HTMLButtonElement>('[data-slot="personas-saldos-no-disponibles"] button')!.click();
+    cambios();
+
+    expect(raiz.querySelector('[data-slot="lista-de-personas"] [aria-busy="true"]')).not.toBeNull();
+    expect(hay('fila-de-persona')).toBe(false);
+    expect(raiz.querySelector('[data-slot="resumen-de-personas"]')?.textContent).not.toContain('$');
+    expect(raiz.querySelector('[data-slot="grafica-de-saldos"]')?.classList).toContain('invisible');
+  });
+
   it('sin deudas abiertas la fila no muestra chip de estado', async () => {
     const { raiz } = await montar('compacto', 'movil');
 

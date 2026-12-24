@@ -46,7 +46,13 @@ import { AltaDePersonasComponent } from '../alta-de-personas/alta-de-personas';
       [placeholder]="fachada.i18n.t('table.search.placeholder')"
       [ariaLabel]="fachada.i18n.t('table.search.ariaLabel', { label: fachada.i18n.t('people.table.title') })"
     />
-    @if (visibles().length) {
+    @if (fachada.cargando()) {
+      <div aria-busy="true" class="grid gap-3">
+        @for (fila of visibles().length ? visibles() : [1, 2, 3]; track $index) {
+          <span class="h-14 animate-pulse rounded-xl bg-muted"></span>
+        }
+      </div>
+    } @else if (visibles().length) {
       <ul class="divide-y divide-border overflow-hidden">
         @for (persona of visibles(); track persona.id) {
           <li>
@@ -103,12 +109,6 @@ import { AltaDePersonasComponent } from '../alta-de-personas/alta-de-personas';
           </li>
         }
       </ul>
-    } @else if (fachada.cargando()) {
-      <div aria-busy="true" class="grid gap-3 ">
-        @for (fila of [1, 2, 3]; track fila) {
-          <span class="h-14 animate-pulse rounded-xl bg-muted"></span>
-        }
-      </div>
     } @else {
       <div>
         <fin-empty

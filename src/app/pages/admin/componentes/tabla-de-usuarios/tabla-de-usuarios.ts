@@ -132,7 +132,7 @@ import { ApiAdminUser } from '@core/api';
                       size="icon"
                       variant="ghost"
                       type="button"
-                      class="size-11 rounded-full text-muted-foreground"
+                      class="size-11 rounded-full text-muted-foreground expandido:size-8"
                       [attr.aria-label]="i18n.t('admin.organizations.manage') + ': ' + usuario.displayName"
                       [attr.aria-pressed]="fachada.usuarioId() === usuario.id"
                       (click)="$event.stopPropagation(); fachada.elegirUsuario(usuario.id)"
@@ -159,7 +159,7 @@ import { ApiAdminUser } from '@core/api';
       @if (fachada.usersTotal() > fachada.usersSize) {
         <fin-pager
           [compactoEnMovil]="true"
-          class="shrink-0 border-t border-border px-4 py-2.5"
+          class="shrink-0 border-t border-border px-4 py-2.5 expandido:py-1 expandido:[&_button]:size-8!"
           [page]="fachada.usersPage()"
           [size]="fachada.usersSize"
           [total]="fachada.usersTotal()"

@@ -1,10 +1,9 @@
-@if (f.inspector(); as selected) { @let detalleEnPanel = selected.type === 'movement' && (movimientoEnPanel() ||
-!!f.inversionDeOrigen());
+@if (f.inspector(); as selected) {
 <fin-detalle
   [titulo]="f.inspectorTitle()"
   [inspectorTabletaCompacto]="inspectorTabletaCompacto() || compactoDePendientes()"
   [ancho]="f.cardPaymentMode() || f.isAccountInspector() || (personaEnUltra() && selected.type === 'person')"
-  [acoplable]="selected.type === 'movement' && !detalleEnPanel"
+  [acoplable]="selected.type === 'movement' && !f.inversionDeOrigen()"
   (cerrado)="f.cerrar()"
   ><ng-container *ngTemplateOutlet="inspector"></ng-container
 ></fin-detalle>

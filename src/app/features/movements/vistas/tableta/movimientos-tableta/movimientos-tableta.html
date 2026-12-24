@@ -13,6 +13,9 @@
       <fin-selector-periodo
         class="shrink-0 min-[1180px]:landscape:hidden"
         [conIcono]="true"
+        [etiquetasCompletas]="true"
+        [detalleCompleto]="true"
+        [altoAcotado]="true"
         [sinPeriodo]="f.sinPeriodo()"
         [seleccion]="f.seleccion()"
         (seleccionChange)="f.elegirSeleccion($event)"

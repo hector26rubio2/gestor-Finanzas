@@ -1,11 +1,12 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { FilaClasificadaComponent } from '@shared/movements';
 import { EncabezadoSeccionComponent } from '@ui/encabezado-seccion';
+import { SkeletonComponent } from '@ui/skeleton';
 import { DashboardFachada } from '../../dashboard.fachada';
 
 @Component({
   selector: 'fin-inicio-recientes-lista',
-  imports: [EncabezadoSeccionComponent, FilaClasificadaComponent],
+  imports: [EncabezadoSeccionComponent, FilaClasificadaComponent, SkeletonComponent],
   host: { class: 'block min-w-0', 'data-slot': 'recientes' },
   template: `
     @if (f.puedeVerRecientes()) {
@@ -20,7 +21,9 @@ import { DashboardFachada } from '../../dashboard.fachada';
           enlace="/movements"
           [consulta]="f.verTodosParams()"
         />
-        @if (filas().length) {
+        @if (f.cargandoSinDatos()) {
+          <fin-skeleton tipo="lista" class="p-0! [&>div]:min-h-[3.67rem]" [filas]="cantidad()" />
+        } @else if (filas().length) {
           <ul class="divide-y divide-border">
             @for (fila of filas(); track fila.id) {
               <li>

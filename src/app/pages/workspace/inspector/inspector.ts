@@ -29,7 +29,6 @@ import { InspectorPanelCuentaComponent } from './inspector-panel-cuenta';
   host: { class: 'contents' },
 })
 export class InspectorComponent {
-  readonly movimientoEnPanel = input(false);
   readonly cuentaEnUltra = input(false);
   readonly inspectorTabletaCompacto = input(false);
   readonly personaEnUltra = input(false);

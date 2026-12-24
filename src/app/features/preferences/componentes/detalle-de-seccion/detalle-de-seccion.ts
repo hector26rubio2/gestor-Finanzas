@@ -42,7 +42,11 @@ import { SeccionDeTutorialComponent } from '../seccion-de-tutorial/seccion-de-tu
         <fin-configurar-consulta-offline />
       }
       @case ('tutorial') {
-        <app-seccion-de-tutorial [plano]="plano()" />
+        <app-seccion-de-tutorial
+          [plano]="plano()"
+          [amplio]="amplio()"
+          [class]="amplio() ? 'h-[calc(100dvh-8rem)] [@media(max-height:599px)]:h-auto' : ''"
+        />
       }
     }
   `,
@@ -50,4 +54,5 @@ import { SeccionDeTutorialComponent } from '../seccion-de-tutorial/seccion-de-tu
 export class DetalleDeSeccionComponent {
   readonly seccion = input.required<Seccion>();
   readonly plano = input(false);
+  readonly amplio = input(false);
 }

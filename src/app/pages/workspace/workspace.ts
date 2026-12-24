@@ -104,16 +104,14 @@ export class WorkspaceComponent {
   readonly columnasFijas = computed(
     () =>
       this.tabletaApaisada() ||
-      (this.pantalla.dispositivo() === 'tableta' && ['accounts', 'people', 'portfolio'].includes(this.page())) ||
+      (this.pantalla.dispositivo() === 'tableta' &&
+        ['accounts', 'movements', 'people', 'portfolio'].includes(this.page())) ||
       ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
   );
   protected readonly patrimonioEnTableta = computed(
     () => this.page() === 'portfolio' && this.pantalla.dispositivo() === 'tableta',
   );
   readonly page = computed(() => this.route.snapshot.url[0]?.path ?? 'movements');
-  protected readonly detalleMovimientoEnPanel = computed(
-    () => this.page() === 'movements' && ['escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
-  );
   protected readonly detalleCuentaCompleto = computed(
     () => this.page() === 'accounts' && ['tableta', 'escritorio', 'ultra'].includes(this.pantalla.dispositivo()),
   );

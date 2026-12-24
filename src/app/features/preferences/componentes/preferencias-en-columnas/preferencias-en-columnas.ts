@@ -25,7 +25,7 @@ import { PreferencesFachada } from '../../preferences.fachada';
       />
       <div class="@container min-w-0" data-slot="seccion-abierta">
         @if (!enTema()) {
-          <app-detalle-de-seccion [seccion]="fachada.seccion()" />
+          <app-detalle-de-seccion [seccion]="fachada.seccion()" [amplio]="!tableta()" />
         } @else if (ultra()) {
           <div class="grid items-start gap-3.5 grid-cols-[minmax(20rem,1fr)_minmax(0,2.4fr)]">
             <app-ajuste-de-apariencia [conAccesoAEstudio]="false" />
@@ -47,7 +47,8 @@ export class PreferenciasEnColumnasComponent {
   private readonly pantalla = inject(Pantalla);
   protected readonly fachada = inject(PreferencesFachada);
   protected readonly ultra = computed(() => this.pantalla.dispositivo() === 'ultra');
-  protected readonly angosta = computed(() => this.pantalla.dispositivo() === 'tableta' && !this.fachada.horizontal());
+  protected readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
+  protected readonly angosta = computed(() => this.tableta() && !this.fachada.horizontal());
   protected readonly enTema = computed(() => ['appearance', 'studio'].includes(this.fachada.seccion()));
   protected readonly columnas = computed(() =>
     this.angosta() ? 'grid-cols-[4.5rem_minmax(0,1fr)]' : 'grid-cols-[clamp(13rem,18vw,17rem)_minmax(0,1fr)]',
