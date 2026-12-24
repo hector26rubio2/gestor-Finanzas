@@ -1463,8 +1463,7 @@ test.describe('Tablero: tabla «Movimientos del periodo»', () => {
 
     await detalle.getByRole('link', { name: 'Abrir en Movimientos' }).click();
     await expect(page).toHaveURL(/\/movements/);
-    await expect(page.getByRole('button', { name: /Nuevo movimiento/ }).first()).toBeVisible();
-    await expect(page.locator('[role=dialog]')).toHaveCount(0);
+    await expect(panelLateral(page)).toContainText(descripcionDe(n));
     await expect.poll(() => page.evaluate(() => document.readyState)).toBe('complete');
     expect(cayo, 'la página no debe caerse al abrir el movimiento en Movimientos').toBe(false);
   });
