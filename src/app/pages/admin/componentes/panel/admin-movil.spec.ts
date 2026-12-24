@@ -216,11 +216,11 @@ describe('Administración móvil: filtros en hoja', () => {
 });
 
 describe('Administración móvil: panel sin caja', () => {
-  it('el panel pierde borde, fondo y radio en móvil', () => {
+  it('el panel pierde sombra, fondo y radio en móvil', () => {
     const r = pruebaRender(PanelAnfitrion);
     r.cambios();
     const clases = (r.fixture.nativeElement as HTMLElement).querySelector('app-admin-panel')!.className;
-    expect(clases).toContain('max-[599.98px]:border-0');
+    expect(clases).toContain('max-[599.98px]:shadow-none');
     expect(clases).toContain('max-[599.98px]:bg-transparent');
     expect(clases).toContain('max-[599.98px]:rounded-none');
   });

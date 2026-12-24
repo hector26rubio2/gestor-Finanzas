@@ -388,3 +388,20 @@ fin-flow-item {
 [data-tablas-fijas] [data-slot='banderas-tabla-scroll'] :is(th, td) {
   padding-inline: 0.5rem;
 }
+
+[data-tablas-fijas] app-admin-grid tbody :is(th, td) :not(button, button *, [data-slot='badge']) {
+  white-space: normal;
+}
+[data-tablas-fijas] app-admin-audit-tabla tbody tr > :first-child button {
+  height: auto;
+  white-space: normal;
+  text-align: start;
+}
+[data-tablas-fijas] app-admin-roles-tabla th:first-child {
+  width: 27%;
+}
+@media (max-width: 999.98px) {
+  [data-tablas-fijas] app-admin-roles-tabla :is(th, td):nth-child(2) {
+    display: none;
+  }
+}

@@ -69,11 +69,11 @@ describe('Administración: bloque de organizaciones y miembros', () => {
     expect(raiz.querySelector('[data-slot=cabecera-admin-ultra]')).toBeNull();
   });
 
-  it('el riel está en la cabecera y permite acomodar las secciones en Escritorio', async () => {
+  it('las secciones quedan sobre el contenido y se acomodan sin desplazar en Escritorio', async () => {
     const { fixture } = await montar();
     const raiz = fixture.nativeElement as HTMLElement;
-    const nav = raiz.querySelector('[data-slot=cabecera-admin-ultra] > nav')!;
-    expect(nav.className).toContain('flex-wrap');
+    const nav = raiz.querySelector('[data-slot=navegacion-de-admin] > nav')!;
+    expect(nav.querySelector('ul')?.className).toContain('pointer-fine:flex-wrap');
     expect(nav.className).not.toContain('hidden');
     expect(nav.querySelector('[data-seccion=summary]')?.getAttribute('aria-current')).toBe('page');
     const contenido = raiz.querySelector('[data-slot=zona-de-seccion]')!;

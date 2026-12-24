@@ -5,6 +5,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HojaComponent } from '@ui/hoja';
 import { IconComponent } from '@ui/icon';
 import { SearchFieldComponent } from '@ui/search-field';
+import { SegmentedComponent } from '@ui/segmented';
 import { AdminBarraMovilComponent } from '../../../componentes/panel/admin-barra-movil';
 import { AdminFachada } from '../../../admin.fachada';
 import { ChipsDeMiembrosComponent } from '../../../componentes/chips-de-miembros/chips-de-miembros';
@@ -15,6 +16,11 @@ import { SeccionDeAdminComponent } from '../../../componentes/seccion-de-admin/s
 import { SelectorDeOrganizacionComponent } from '../../../componentes/selector-de-organizacion/selector-de-organizacion';
 
 const MIEMBROS_EN_INICIO = 5;
+const SECCIONES_DIRECTAS: readonly string[] = ['users', 'roles'];
+const ETIQUETAS_CORTAS: Readonly<Record<string, string>> = {
+  users: 'admin.tabs.users',
+  roles: 'admin.users.column.roles',
+};
 
 @Component({
   selector: 'app-admin-movil',
@@ -23,6 +29,7 @@ const MIEMBROS_EN_INICIO = 5;
     ChipsDeMiembrosComponent,
     HlmButton,
     SearchFieldComponent,
+    SegmentedComponent,
     EmptyStateComponent,
     FichaUsuarioComponent,
     FilaDeMiembroComponent,
@@ -34,7 +41,18 @@ const MIEMBROS_EN_INICIO = 5;
   ],
   host: { class: 'flex min-w-0 flex-col gap-4', 'data-slot': 'admin-movil', 'data-page': 'admin' },
   template: `
-    @if (fachada.seccionAbierta()) {
+    <app-selector-de-organizacion class="rounded-card bg-card p-3 shadow-card" [conMiembros]="true" />
+    @if (opcionesDeSegmento().length > 1) {
+      <fin-segmented
+        [anchoCompleto]="true"
+        data-slot="segmentos-de-admin"
+        [value]="segmento()"
+        [options]="opcionesDeSegmento()"
+        [ariaLabel]="i18n.t('admin.title')"
+        (valueChange)="cambiarSegmento($event)"
+      />
+    }
+    @if (fachada.seccionAbierta() && segmento() === 'mas') {
       <header class="-ms-2 flex items-center gap-1" data-slot="cabecera-de-seccion">
         <button
           type="button"
@@ -47,10 +65,9 @@ const MIEMBROS_EN_INICIO = 5;
         <h1 class="min-w-0 truncate text-lg font-bold">{{ i18n.t(fachada.etiquetaActual()) }}</h1>
       </header>
     }
-    <app-selector-de-organizacion [compacto]="true" />
     @if (!fachada.seccionAbierta()) {
       <nav [attr.aria-label]="i18n.t('admin.title')" data-slot="secciones-de-admin">
-        <ul class="overflow-hidden rounded-2xl bg-card shadow-card">
+        <ul class="overflow-hidden rounded-card bg-card shadow-card">
           @for (seccion of fachada.secciones(); track seccion.id) {
             <li class="border-b border-border last:border-b-0">
               <button
@@ -83,7 +100,7 @@ const MIEMBROS_EN_INICIO = 5;
               <fin-icon name="next" />
             </button>
           </header>
-          <ul class="overflow-hidden rounded-2xl bg-card px-1 shadow-card">
+          <ul class="overflow-hidden rounded-card bg-card px-1 shadow-card">
             @for (usuario of primeros(); track usuario.id) {
               <li class="border-b border-border last:border-b-0">
                 <app-fila-de-miembro
@@ -117,11 +134,17 @@ const MIEMBROS_EN_INICIO = 5;
           <app-chips-de-miembros [envolver]="true" />
           <div hojaPie class="grid gap-2" [class.grid-cols-2]="fachada.hayFiltros()">
             @if (fachada.hayFiltros()) {
-              <button hlmBtn variant="outline" type="button" class="min-h-11" (click)="fachada.limpiarFiltros()">
+              <button
+                hlmBtn
+                variant="secondary"
+                type="button"
+                class="min-h-12 rounded-xl font-semibold"
+                (click)="fachada.limpiarFiltros()"
+              >
                 {{ i18n.t('admin.users.clearFilters') }}
               </button>
             }
-            <button hlmBtn type="button" class="min-h-11" (click)="hojaDeFiltros.set(false)">
+            <button hlmBtn type="button" class="min-h-12 rounded-xl font-semibold" (click)="hojaDeFiltros.set(false)">
               {{ i18n.t('admin.filters.done') }}
             </button>
           </div>
@@ -140,7 +163,13 @@ const MIEMBROS_EN_INICIO = 5;
       @if (fachada.usuario(); as usuario) {
         <app-ficha-usuario [usuario]="usuario" [movil]="true" />
       }
-      <button hojaPie hlmBtn type="button" class="min-h-11 w-full" (click)="fachada.elegirUsuario(null)">
+      <button
+        hojaPie
+        hlmBtn
+        type="button"
+        class="min-h-12 w-full rounded-xl font-semibold"
+        (click)="fachada.elegirUsuario(null)"
+      >
         {{ i18n.t('admin.filters.done') }}
       </button>
     </fin-hoja>
@@ -153,6 +182,22 @@ export class AdminMovilComponent {
   protected readonly filtrosActivos = computed(
     () => (this.fachada.filtroRol() ? 1 : 0) + (this.fachada.filtroEstado() !== 'todos' ? 1 : 0),
   );
+  protected readonly opcionesDeSegmento = computed(() => [
+    ...this.fachada
+      .secciones()
+      .filter((seccion) => SECCIONES_DIRECTAS.includes(seccion.id))
+      .map((seccion) => ({ value: seccion.id as string, label: this.i18n.t(ETIQUETAS_CORTAS[seccion.id]) })),
+    { value: 'mas', label: this.i18n.t('shell.more') },
+  ]);
+  protected readonly segmento = computed(() => {
+    const tab = this.fachada.tab();
+    return this.fachada.seccionAbierta() && SECCIONES_DIRECTAS.includes(tab) ? tab : 'mas';
+  });
   protected readonly primeros = computed(() => this.fachada.miembros().slice(0, MIEMBROS_EN_INICIO));
   protected readonly conUsuarios = computed(() => this.fachada.secciones().some((seccion) => seccion.id === 'users'));
+
+  protected cambiarSegmento(valor: string): void {
+    if (valor === 'users' || valor === 'roles') this.fachada.abrirSeccion(valor);
+    else this.fachada.volverAlInicio();
+  }
 }

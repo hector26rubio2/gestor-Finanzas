@@ -29,10 +29,7 @@ type PermissionsList = ReadonlyArray<{ code: string; description: string }>;
   selector: 'app-administracion-de-organizacion',
   imports: [FormsModule, HlmButton, UiSelectComponent],
   template: `
-    <section
-      class="grid min-w-0 gap-4 rounded-card border border-border bg-card p-4"
-      aria-labelledby="delegacion-titulo"
-    >
+    <section class="grid min-w-0 gap-4 rounded-card bg-card shadow-card p-4" aria-labelledby="delegacion-titulo">
       <header>
         <h2 id="delegacion-titulo" class="text-lg font-semibold">
           {{ plataforma() ? 'Delegación por organización' : 'Administración de mi organización' }}

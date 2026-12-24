@@ -15,7 +15,7 @@ import { UiSelectComponent } from '@ui/select';
   imports: [FormsModule, HlmButton, HlmInput, FieldComponent, UiSelectComponent],
   host: { class: 'block min-w-0 overflow-y-auto overscroll-contain' },
   template: `
-    <section class="grid gap-4 rounded-card border border-border bg-card p-4" data-slot="admin-invitations">
+    <section class="grid gap-4 rounded-card bg-card shadow-card p-4" data-slot="admin-invitations">
       <h2 class="text-base font-semibold">{{ i18n.t('preferences.invite.submitButton') }}</h2>
       @if (cargando()) {
         <p role="status" class="text-sm text-muted-foreground">{{ i18n.t('skeleton.loading') }}</p>
