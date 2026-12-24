@@ -25,18 +25,19 @@ describe('pendientes publicados por un plan', () => {
     'plan.deudas': [accion('abono', '2027-01-01', { type: 'abono', targetId: 'visa' })],
   };
 
-  it('lista los no confirmados del horizonte aunque su plan ya no exista', () => {
+  it('lista todos los no confirmados por mes, incluso lejanos o de un plan borrado', () => {
     expect(
-      pendientesDelPlan(acciones, '2026-12-23', 15).map(({ origenId, fecha, estado, cuentaId }) => ({
+      pendientesDelPlan(acciones, '2026-12-23').map(({ origenId, fecha, estado, cuentaId }) => ({
         origenId,
         fecha,
         estado,
         cuentaId,
       })),
     ).toEqual([
-      { origenId: 'vencida', fecha: '2026-11-30', estado: 'vencido', cuentaId: null },
-      { origenId: 'actual', fecha: '2026-12-31', estado: 'pendiente', cuentaId: null },
-      { origenId: 'abono', fecha: '2027-01-31', estado: 'programado', cuentaId: 'visa' },
+      { origenId: 'vencida', fecha: '2026-11-01', estado: 'vencido', cuentaId: null },
+      { origenId: 'actual', fecha: '2026-12-01', estado: 'pendiente', cuentaId: null },
+      { origenId: 'lejana', fecha: '2027-03-01', estado: 'programado', cuentaId: null },
+      { origenId: 'abono', fecha: '2027-01-01', estado: 'programado', cuentaId: 'visa' },
     ]);
   });
 

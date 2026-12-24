@@ -72,6 +72,7 @@ import { DashboardFachada } from '../../dashboard.fachada';
                           [subtitulo]="fila.subtitulo"
                           [importe]="fila.importe"
                           [tipo]="fila.tipo"
+                          [signoExplicito]="fila.signo"
                           [icono]="fila.categoriaConocida ? fila.icon : null"
                           [color]="fila.color"
                         />
@@ -101,6 +102,7 @@ import { DashboardFachada } from '../../dashboard.fachada';
                         [subtitulo]="fila.subtitulo"
                         [importe]="fila.importe"
                         [tipo]="fila.tipo"
+                        [signoExplicito]="fila.signo"
                         [icono]="fila.categoriaConocida ? fila.icon : null"
                         [color]="fila.color"
                       />

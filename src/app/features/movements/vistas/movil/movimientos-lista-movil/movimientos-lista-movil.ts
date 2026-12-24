@@ -148,7 +148,7 @@ import { MovementsFachada } from '../../../movements.fachada';
               hlmBtn
               variant="outline"
               type="button"
-              class="min-h-11 w-full"
+              class="min-h-11 w-full transition-[color,background-color,border-color,box-shadow]!"
               data-slot="cargar-mas-boton"
               [disabled]="f.cargando()"
               (click)="f.cargarMasMovil()"

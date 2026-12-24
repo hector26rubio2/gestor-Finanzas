@@ -173,10 +173,10 @@
     >
       <header class="flex flex-wrap items-start justify-between gap-1.5 text-sm">
         <h3 class="font-semibold">
-          {{ t('cutoff') }}: <time [attr.datetime]="corte.statementDate">{{ corte.statementDate }}</time>
+          {{ t('cutoff') }}: <time [attr.datetime]="corte.statementDate">{{ fechaVisible(corte.statementDate) }}</time>
         </h3>
         <p class="text-xs text-muted-foreground">
-          {{ t('dueDate') }}: <time [attr.datetime]="corte.dueDate">{{ corte.dueDate }}</time>
+          {{ t('dueDate') }}: <time [attr.datetime]="corte.dueDate">{{ fechaVisible(corte.dueDate) }}</time>
         </p>
       </header>
       @if (corte.cancelledAt && !editando()) {
@@ -217,10 +217,11 @@
           <div class="grid gap-0.5">
             <b>{{ dinero(pago.amountApplied) }}</b>
             <span
-              >{{ t('ledgerDate') }}: {{ pago.paymentDate }} · {{ t('effectiveDate') }}: {{ pago.effectiveDate }}</span
+              >{{ t('ledgerDate') }}: {{ fechaVisible(pago.paymentDate) }} · {{ t('effectiveDate') }}: {{
+              fechaVisible(pago.effectiveDate) }}</span
             >
             @if (pago.reversalMovementId) {
-            <span class="text-destructive">{{ t('reversed') }} {{ pago.reversedOn ?? '' }}</span>
+            <span class="min-h-11 text-destructive">{{ t('reversed') }} {{ pago.reversedOn ?? '' }}</span>
             }
           </div>
           @if (puedeVerEvidencia()) {
@@ -257,7 +258,7 @@
           variant="ghost"
           size="sm"
           type="button"
-          class="text-destructive"
+          class="min-h-11 text-destructive"
           data-slot="anular-extracto"
           [disabled]="guardando()"
           (click)="anulando.set(corte)"
@@ -296,7 +297,7 @@
           </div>
           @if (candidato(); as seleccionado) {
           <p class="text-xs text-muted-foreground">
-            {{ t('ledgerDate') }}: {{ seleccionado.date }} · {{ dinero(seleccionado.amount.original) }}
+            {{ t('ledgerDate') }}: {{ fechaVisible(seleccionado.date) }} · {{ dinero(seleccionado.amount.original) }}
           </p>
           <div class="grid min-w-0 gap-2 @min-[27rem]:grid-cols-2">
             <label class="grid gap-1 text-xs text-foreground">
@@ -375,6 +376,9 @@
   [description]="t('cancelDetail')"
   [confirmLabel]="t('cancelStatement')"
   [cancelLabel]="t('cancel')"
+  [autoClose]="false"
+  [busy]="guardando()"
+  [confirmDisabled]="!motivoValido()"
   (confirmed)="confirmarAnulacion()"
   (dismissed)="anulando.set(null)"
 >
@@ -386,9 +390,13 @@
       name="motivo-de-anulacion"
       maxlength="500"
       required
+      [disabled]="guardando()"
       [ngModel]="motivoDeAnulacion()"
       (ngModelChange)="motivoDeAnulacion.set($event)"
     />
   </label>
+  @if (errorAnulacion(); as error) {
+  <p role="alert" class="text-sm text-destructive">{{ t(error) }}</p>
+  }
 </fin-confirm-dialog>
 }

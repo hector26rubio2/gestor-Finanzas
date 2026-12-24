@@ -126,15 +126,9 @@ export class PeopleFachada {
   private accionDeCabecera(): AccionDeCabecera | null {
     if (!this.puedeCrear()) return null;
     const dispositivo = this.pantalla.dispositivo();
-    if (dispositivo === 'movil')
-      return {
-        icono: 'plus',
-        etiqueta: this.i18n.t('workspace.actions.newPerson'),
-        ejecutar: () => this.crearPersona(),
-      };
-    if (dispositivo !== 'tableta') return null;
+    if (dispositivo !== 'movil' && dispositivo !== 'tableta') return null;
     return {
-      icono: 'more',
+      icono: dispositivo === 'movil' ? 'plus' : 'more',
       etiqueta: this.i18n.t('workspace.actions.more'),
       ejecutar: () => undefined,
       tour: 'personas-nueva',
@@ -401,6 +395,26 @@ export class PeopleFachada {
   }
   private dineroEn(valor: number, moneda: string): string {
     return this.store.money(valor, moneda);
+  }
+  subtituloMovil(persona: Person): string {
+    const tipo = persona.isActive === false ? this.i18n.t('people.archive.tab') : this.tipoVisual(persona);
+    return this.puedeVerDeudas() || this.puedeVerObligaciones()
+      ? tipo + ' · ' + this.subtituloVisual(this.saldosPermitidos(persona))
+      : tipo;
+  }
+  saldosPermitidos(persona: Person): Person {
+    const owed = this.puedeVerDeudas(),
+      owing = this.puedeVerObligaciones();
+    return {
+      ...persona,
+      owed: owed ? persona.owed : 0,
+      owing: owing ? persona.owing : 0,
+      otherCurrencies: persona.otherCurrencies?.map((s) => ({
+        ...s,
+        owed: owed ? s.owed : 0,
+        owing: owing ? s.owing : 0,
+      })),
+    };
   }
   importeVisual(persona: Person): string {
     return this.store.money(saldoPrincipal(persona, this.vista()).valor);

@@ -52,8 +52,11 @@ for (const [width, height, orientacion] of [
       await metas.getByRole('button', { name: 'Nueva meta' }).click();
       const hoja = page.locator('[data-slot=form-meta-ultra]');
       await hoja.getByRole('textbox', { name: 'Nombre de la meta' }).fill(meta);
-      await hoja.getByRole('spinbutton', { name: 'Monto objetivo' }).fill('1000000');
-      await hoja.getByRole('spinbutton', { name: 'Apartar al mes' }).fill('250000');
+      await hoja.getByRole('textbox', { name: 'Monto objetivo' }).fill('1000000');
+      await hoja.getByRole('textbox', { name: 'Apartar al mes' }).fill('250000');
+      await hoja.getByRole('textbox', { name: 'Apartar al mes' }).blur();
+      await expect(hoja.getByRole('textbox', { name: 'Monto objetivo' })).toHaveValue('1.000.000');
+      await expect(hoja.getByRole('textbox', { name: 'Apartar al mes' })).toHaveValue('250.000');
       await page.getByRole('button', { name: 'Guardar meta en el plan', exact: true }).click();
       await expect(metas.getByRole('button', { name: new RegExp(meta) }).first()).toBeVisible();
 
@@ -99,8 +102,8 @@ for (const [width, height, orientacion] of [
         .getByRole('button', { name: new RegExp(meta) })
         .first()
         .click();
-      await expect(hoja.getByRole('spinbutton', { name: 'Monto objetivo' })).toHaveValue('1000000');
-      await hoja.getByRole('spinbutton', { name: 'Monto objetivo' }).fill('2000000');
+      await expect(hoja.getByRole('textbox', { name: 'Monto objetivo' })).toHaveValue('1.000.000');
+      await hoja.getByRole('textbox', { name: 'Monto objetivo' }).fill('2000000');
       await page.getByRole('dialog').getByRole('button', { name: 'Cancelar', exact: true }).click();
       await expect(hoja).toBeHidden();
       await monto.fill('2870000');

@@ -57,7 +57,9 @@ import { CalendarFachada } from '../../calendar.fachada';
               @let saldo = fachada.saldoProyectado(day.iso) ?? 0;
               <small
                 data-slot="calendar-balance"
-                class="block w-full shrink-0 text-xs break-words text-muted-foreground tabular-nums"
+                class="block w-full shrink-0 text-xs break-words tabular-nums"
+                [class.text-muted-foreground]="saldo >= 0 && day.iso !== fachada.fechaElegida()"
+                [class.text-foreground]="saldo >= 0 && day.iso === fachada.fechaElegida()"
                 [class.text-destructive]="saldo < 0"
                 [hlmTooltip]="fachada.i18n.t('calendar.balance.projected', { amount: fachada.dinero(saldo) })"
                 >{{ fachada.saldoCompacto(saldo) }}</small

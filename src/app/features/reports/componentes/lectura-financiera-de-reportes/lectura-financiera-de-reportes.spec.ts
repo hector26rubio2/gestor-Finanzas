@@ -55,7 +55,13 @@ function montar(permisos: string[]) {
     providers: [
       {
         provide: AppStore,
-        useValue: { user: usuario, organization: organizacion, remoteState: datos, hoy: () => '2026-12-09' },
+        useValue: {
+          user: usuario,
+          organization: organizacion,
+          remoteState: datos,
+          hoy: () => '2026-12-09',
+          preferences: () => ({ locale: 'es-CO' }),
+        },
       },
       { provide: ReportsFachada, useValue: f },
       { provide: BudgetsApi, useValue: { budgets } },

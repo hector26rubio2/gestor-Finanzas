@@ -64,13 +64,14 @@ import { NotificationsFachada } from '../../notifications.fachada';
                 "
               >
                 @for (n of grupo.elementos; track n.id) {
+                  @let seleccionada = !movil() && f.seleccionada()?.id === n.id;
                   <li [attr.data-slot]="movil() ? 'aviso-movil' : null">
                     <button
                       type="button"
                       [attr.data-slot]="movil() ? null : 'aviso-tableta'"
                       class="flex w-full min-w-0 items-start text-start motion-safe:transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                       [class]="movil() ? 'min-h-14 gap-2.5 px-3 py-3' : 'min-h-16 gap-3 rounded-xl px-3 py-2.5'"
-                      [class.bg-accent]="!movil() && f.seleccionada()?.id === n.id"
+                      [class.bg-accent]="seleccionada"
                       [attr.aria-pressed]="movil() ? null : f.seleccionada()?.id === n.id"
                       (click)="movil() ? f.abrirAviso(n.id) : f.elegirEnLista(n.id)"
                     >
@@ -95,21 +96,30 @@ import { NotificationsFachada } from '../../notifications.fachada';
                               (movil()
                                 ? 'min-w-0 flex-1 line-clamp-2 text-sm [overflow-wrap:anywhere]'
                                 : 'truncate text-base') +
-                              (n.read ? ' font-medium text-muted-foreground' : ' font-semibold text-foreground')
+                              (n.read
+                                ? seleccionada
+                                  ? ' font-medium text-foreground'
+                                  : ' font-medium text-muted-foreground'
+                                : ' font-semibold text-foreground')
                             "
                             >{{ n.title }}</span
                           >
                           <time
-                            class="flex-none text-muted-foreground tabular-nums"
-                            [class]="movil() ? 'text-xs' : 'text-sm'"
+                            class="flex-none tabular-nums"
+                            [class]="
+                              (movil() ? 'text-xs' : 'text-sm') +
+                              (seleccionada ? ' text-foreground' : ' text-muted-foreground')
+                            "
                             [attr.datetime]="n.createdAt"
                             [hlmTooltip]="f.fechaCompleta(n) + ' · ' + f.cuando(n)"
                             >{{ f.hora(n) }}</time
                           >
                         </span>
-                        <span class="line-clamp-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">{{
-                          n.detail
-                        }}</span>
+                        <span
+                          class="line-clamp-2 text-sm [overflow-wrap:anywhere]"
+                          [class]="seleccionada ? 'text-foreground' : 'text-muted-foreground'"
+                          >{{ n.detail }}</span
+                        >
                         <span class="sr-only">{{
                           n.read ? i18n.t('notifications.state.read') : i18n.t('notifications.state.unread')
                         }}</span>

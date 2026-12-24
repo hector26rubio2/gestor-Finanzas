@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 
 export type EstadoEjecucion = 'pendiente' | 'vencida' | 'cumplida' | 'cancelada';
@@ -32,15 +43,16 @@ const CLASES_ESTADO: Readonly<Record<EstadoEjecucion, string>> = {
 @Component({
   selector: 'fin-ejecucion-del-plan',
   standalone: true,
-  imports: [HlmButton],
+  imports: [HlmButton, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block min-w-0' },
   template: `
     <section
-      class="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 text-card-foreground"
+      class="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-4 text-card-foreground"
       aria-label="Ejecución del plan"
       [attr.aria-busy]="cargando() || ocupada()"
     >
-      <header class="flex items-center justify-between gap-3">
+      <header role="presentation" class="flex items-center justify-between gap-3">
         <h2 class="text-base font-semibold">Ejecución del plan</h2>
         @if (ocupada()) {
           <span class="text-xs text-muted-foreground" role="status">Procesando…</span>
@@ -61,6 +73,42 @@ const CLASES_ESTADO: Readonly<Record<EstadoEjecucion, string>> = {
         </div>
       } @else if (filas().length === 0) {
         <p class="py-6 text-center text-sm text-muted-foreground">No hay compromisos para mostrar en este plan.</p>
+      } @else if (compacto()) {
+        <ul class="grid min-w-0 gap-2" data-slot="ejecucion-plan-compacta" aria-label="Ejecución del plan">
+          @for (fila of filas(); track fila.clave) {
+            <li class="grid min-w-0 gap-2 rounded-lg border border-border p-3" data-slot="ejecucion-plan-fila">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <h3 class="min-w-0 flex-1 break-words text-sm font-semibold">{{ fila.nombre }}</h3>
+                <span class="rounded-full border px-2 py-0.5 text-xs font-medium" [class]="claseEstado(fila.estado)">{{
+                  etiquetaEstado(fila.estado)
+                }}</span>
+              </div>
+              @if (fila.soloReserva) {
+                <p class="text-xs text-muted-foreground">Reserva</p>
+              }
+              <dl class="grid gap-1 text-sm">
+                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-2">
+                  <dt class="text-muted-foreground">Mes</dt>
+                  <dd class="break-words text-end">{{ fila.mes }}</dd>
+                </div>
+                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-2">
+                  <dt class="text-muted-foreground">Previsto</dt>
+                  <dd class="break-words text-end font-medium tabular-nums">{{ fila.previsto }}</dd>
+                </div>
+                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-2">
+                  <dt class="text-muted-foreground">Real</dt>
+                  <dd class="break-words text-end tabular-nums">
+                    {{ fila.real ?? '-' }}
+                    @if (fila.fechaReal) {
+                      <span class="block text-xs text-muted-foreground">{{ fila.fechaReal }}</span>
+                    }
+                  </dd>
+                </div>
+              </dl>
+              <ng-container [ngTemplateOutlet]="acciones" [ngTemplateOutletContext]="{ $implicit: fila }" />
+            </li>
+          }
+        </ul>
       } @else {
         <div class="w-full overflow-x-auto">
           <table class="w-full min-w-[44rem] border-collapse text-sm">
@@ -111,57 +159,7 @@ const CLASES_ESTADO: Readonly<Record<EstadoEjecucion, string>> = {
                     }
                   </td>
                   <td class="px-3 py-2">
-                    <div class="flex flex-wrap items-center justify-end gap-2">
-                      @if (fila.movimientoId) {
-                        <button
-                          hlmBtn
-                          variant="outline"
-                          size="sm"
-                          type="button"
-                          [disabled]="ocupada()"
-                          [attr.aria-label]="'Ver movimiento de ' + fila.nombre + ', ' + fila.mes"
-                          (click)="verMovimiento.emit(fila.movimientoId)"
-                        >
-                          Ver movimiento
-                        </button>
-                      }
-                      @if (puedeRegistrarOVincular(fila)) {
-                        <button
-                          hlmBtn
-                          size="sm"
-                          type="button"
-                          [disabled]="ocupada()"
-                          [attr.aria-label]="'Registrar ' + fila.nombre + ', ' + fila.mes"
-                          (click)="registrar.emit(fila.clave)"
-                        >
-                          Registrar
-                        </button>
-                        <button
-                          hlmBtn
-                          variant="outline"
-                          size="sm"
-                          type="button"
-                          [disabled]="ocupada()"
-                          [attr.aria-label]="'Vincular movimiento a ' + fila.nombre + ', ' + fila.mes"
-                          (click)="vincular.emit(fila.clave)"
-                        >
-                          Vincular
-                        </button>
-                      }
-                      @if (puedeConfirmarReserva(fila)) {
-                        <button
-                          hlmBtn
-                          variant="outline"
-                          size="sm"
-                          type="button"
-                          [disabled]="ocupada()"
-                          [attr.aria-label]="'Confirmar reserva de ' + fila.nombre + ', ' + fila.mes"
-                          (click)="confirmarReserva.emit(fila.clave)"
-                        >
-                          Confirmar reserva
-                        </button>
-                      }
-                    </div>
+                    <ng-container [ngTemplateOutlet]="acciones" [ngTemplateOutletContext]="{ $implicit: fila }" />
                   </td>
                 </tr>
               }
@@ -170,9 +168,83 @@ const CLASES_ESTADO: Readonly<Record<EstadoEjecucion, string>> = {
         </div>
       }
     </section>
+    <ng-template #acciones let-fila>
+      <div class="flex flex-wrap items-center gap-2" [class.justify-end]="!compacto()">
+        @if (fila.movimientoId) {
+          <button
+            hlmBtn
+            variant="outline"
+            size="sm"
+            [class.min-h-11]="compacto()"
+            type="button"
+            [disabled]="ocupada()"
+            [attr.aria-label]="'Ver movimiento de ' + fila.nombre + ', ' + fila.mes"
+            (click)="verMovimiento.emit(fila.movimientoId)"
+          >
+            Ver movimiento
+          </button>
+        }
+        @if (puedeRegistrarOVincular(fila)) {
+          <button
+            hlmBtn
+            size="sm"
+            [class.min-h-11]="compacto()"
+            type="button"
+            [disabled]="ocupada()"
+            [attr.aria-label]="'Registrar ' + fila.nombre + ', ' + fila.mes"
+            (click)="registrar.emit(fila.clave)"
+          >
+            Registrar
+          </button>
+          <button
+            hlmBtn
+            variant="outline"
+            size="sm"
+            [class.min-h-11]="compacto()"
+            type="button"
+            [disabled]="ocupada()"
+            [attr.aria-label]="'Vincular movimiento a ' + fila.nombre + ', ' + fila.mes"
+            (click)="vincular.emit(fila.clave)"
+          >
+            Vincular
+          </button>
+        }
+        @if (puedeConfirmarReserva(fila)) {
+          <button
+            hlmBtn
+            variant="outline"
+            size="sm"
+            [class.min-h-11]="compacto()"
+            type="button"
+            [disabled]="ocupada()"
+            [attr.aria-label]="'Confirmar reserva de ' + fila.nombre + ', ' + fila.mes"
+            (click)="confirmarReserva.emit(fila.clave)"
+          >
+            Confirmar reserva
+          </button>
+        }
+      </div>
+    </ng-template>
   `,
 })
 export class FinEjecucionDelPlanComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly compacto = signal(false);
+
+  constructor() {
+    afterNextRender(() => {
+      const medir = (ancho: number) => {
+        if (ancho > 0) this.compacto.set(ancho < 704);
+      };
+      medir(this.host.clientWidth);
+      if (typeof ResizeObserver === 'undefined') return;
+      const observador = new ResizeObserver(([entrada]) => medir(entrada.contentRect.width));
+      observador.observe(this.host);
+      this.destroyRef.onDestroy(() => observador.disconnect());
+    });
+  }
+
   readonly filas = input<readonly FilaEjecucion[]>([]);
   readonly cargando = input(false);
   readonly error = input('');

@@ -42,11 +42,11 @@ describe('Preferencias por dispositivo', () => {
     expect(hay('perfil-de-usuario')).toBe(true);
     const filas = [...raiz.querySelectorAll('[data-slot="ajustes-rapidos"] [data-slot="fila-de-ajuste"]')];
     expect(filas.map((fila) => fila.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
-      expect.stringMatching(/^TemaIgual/),
-      expect.stringMatching(/^IdiomaEspañol/),
-      expect.stringMatching(/^Moneda[A-Z]{3}/),
-      expect.stringMatching(/^TipografíaPublic Sans/),
-      expect.stringMatching(/^DensidadCómoda/),
+      expect.stringMatching(/^Tema Igual/),
+      expect.stringMatching(/^Idioma Español/),
+      expect.stringMatching(/^Moneda [A-Z]{3}/),
+      expect.stringMatching(/^Tipografía Public Sans/),
+      expect.stringMatching(/^Densidad Cómoda/),
     ]);
     expect([...raiz.querySelectorAll('section > h2')].map((h) => h.textContent?.trim())).toEqual([
       'Cuenta',
@@ -57,6 +57,28 @@ describe('Preferencias por dispositivo', () => {
     expect(raiz.querySelector('[data-tour="preferencias-modo"]')).toBeNull();
     expect(hay('detalle-de-seccion')).toBe(false);
     expect(hay('preferencias-escritorio')).toBe(false);
+  });
+
+  it('móvil: los cinco ajustes tienen nombre accesible usando etiqueta y valor visibles', async () => {
+    const { raiz } = await montar('compacto', 'movil');
+    const filas = [...raiz.querySelectorAll<HTMLButtonElement>('app-fila-de-ajuste button')];
+    expect(filas).toHaveLength(5);
+    const ids = new Set<string>();
+    for (const boton of filas) {
+      const etiqueta = boton.querySelector<HTMLElement>('[data-slot=etiqueta-ajuste]')!;
+      const valor = boton.querySelector<HTMLElement>('[data-slot=valor-ajuste]')!;
+      expect(etiqueta.textContent?.trim()).toBeTruthy();
+      const referencias = (boton.getAttribute('aria-labelledby') ?? '').split(' ');
+      expect(referencias).toEqual(valor.textContent?.trim() ? [etiqueta.id, valor.id] : [etiqueta.id]);
+      expect(boton.hasAttribute('aria-label')).toBe(false);
+      expect(boton.textContent?.trim()).toBe(
+        [etiqueta.textContent?.trim(), valor.textContent?.trim()].filter(Boolean).join(' '),
+      );
+      for (const id of referencias) {
+        expect(ids.has(id)).toBe(false);
+        ids.add(id);
+      }
+    }
   });
 
   it('móvil: tocar una sección abre su detalle en hoja', async () => {

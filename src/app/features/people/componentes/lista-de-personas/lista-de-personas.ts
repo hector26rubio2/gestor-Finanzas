@@ -59,9 +59,7 @@ import { PeopleFachada } from '../../people.fachada';
                     persona.name
                   }}</strong>
                   <small class="max-w-full whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{{
-                    (persona.isActive === false ? fachada.i18n.t('people.archive.tab') : fachada.tipoVisual(persona)) +
-                      ' · ' +
-                      fachada.subtituloVisual(persona)
+                    fachada.subtituloMovil(persona)
                   }}</small>
                   @if (fachada.ultimoMovimientoDe(persona.id) !== '—') {
                     <small class="text-xs text-muted-foreground tabular-nums"
@@ -78,19 +76,26 @@ import { PeopleFachada } from '../../people.fachada';
                 <span
                   class="grid min-w-0 max-w-[45%] text-end text-sm tabular-nums [overflow-wrap:anywhere] max-[360px]:col-start-2 max-[360px]:max-w-none max-[360px]:justify-self-start max-[360px]:text-start"
                 >
-                  <strong [class.text-muted-foreground]="fachada.sinSaldo(persona)">{{
-                    fachada.importeVisual(persona)
-                  }}</strong>
-                  @if (persona.owed > 0 && persona.owing > 0) {
-                    <small class="text-xs text-muted-foreground"
-                      >{{ fachada.i18n.t('people.column.owed') }} {{ fachada.dinero(persona.owed) }}</small
-                    >
-                    <small class="text-xs text-muted-foreground"
-                      >{{ fachada.i18n.t('people.column.owing') }} {{ fachada.dinero(persona.owing) }}</small
-                    >
-                  }
-                  @for (otro of fachada.otrosSaldosVisuales(persona); track otro) {
-                    <small class="text-xs text-muted-foreground [overflow-wrap:anywhere]">{{ otro }}</small>
+                  @if (fachada.puedeVerDeudas() || fachada.puedeVerObligaciones()) {
+                    <strong [class.text-muted-foreground]="fachada.sinSaldo(fachada.saldosPermitidos(persona))">{{
+                      fachada.importeVisual(fachada.saldosPermitidos(persona))
+                    }}</strong>
+                    @if (
+                      fachada.puedeVerDeudas() &&
+                      fachada.puedeVerObligaciones() &&
+                      persona.owed > 0 &&
+                      persona.owing > 0
+                    ) {
+                      <small class="text-xs text-muted-foreground"
+                        >{{ fachada.i18n.t('people.column.owed') }} {{ fachada.dinero(persona.owed) }}</small
+                      >
+                      <small class="text-xs text-muted-foreground"
+                        >{{ fachada.i18n.t('people.column.owing') }} {{ fachada.dinero(persona.owing) }}</small
+                      >
+                    }
+                    @for (otro of fachada.otrosSaldosVisuales(fachada.saldosPermitidos(persona)); track otro) {
+                      <small class="text-xs text-muted-foreground [overflow-wrap:anywhere]">{{ otro }}</small>
+                    }
                   }
                 </span>
                 <fin-icon

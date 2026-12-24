@@ -87,7 +87,7 @@ import { MovementsFachada } from '../../movements.fachada';
         class="@container/importe flex min-w-0 items-baseline gap-x-2 rounded-xl bg-success-soft"
         [class]="f.orientacion() === 'vertical' ? 'justify-between px-2 py-1.5' : 'px-2.5 py-1'"
       >
-        <dt class="shrink-0 text-xs leading-tight text-muted-foreground">
+        <dt class="shrink-0 text-xs leading-tight text-foreground">
           {{ f.i18n.t('movements.kpi.summary.income') }}
         </dt>
         <dd
@@ -100,7 +100,7 @@ import { MovementsFachada } from '../../movements.fachada';
         class="@container/importe flex min-w-0 items-baseline gap-x-2 rounded-xl bg-danger-soft"
         [class]="f.orientacion() === 'vertical' ? 'justify-between px-2 py-1.5' : 'px-2.5 py-1'"
       >
-        <dt class="shrink-0 text-xs leading-tight text-muted-foreground">
+        <dt class="shrink-0 text-xs leading-tight text-foreground">
           {{ f.i18n.t('movements.kpi.summary.expense') }}
         </dt>
         <dd

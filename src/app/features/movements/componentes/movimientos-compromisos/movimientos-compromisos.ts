@@ -63,15 +63,27 @@ import { ConfirmarRecurrenteComponent } from '@features/calendar/componentes/obl
         }
       </section>
     }
+    @if (f.falloPendientesDelPlan()) {
+      <div
+        role="alert"
+        class="flex flex-wrap items-center gap-2 text-sm text-destructive"
+        data-slot="error-pendientes-plan"
+      >
+        <span>{{ f.i18n.t('compromisos.plan.titulo') }}: {{ f.i18n.t('table.error.title') }}</span>
+        <button hlmBtn variant="outline" class="min-h-11" type="button" (click)="f.recargarPendientesDelPlan()">
+          {{ f.i18n.t('table.error.retry') }}
+        </button>
+      </div>
+    }
     @if (objetivo(); as tipo) {
       <fin-overlay
         mode="inspector"
         [title]="f.i18n.t('compromisos.plan.titulo')"
         [inspectorTabletaCompacto]="true"
-        (closed)="objetivo.set(null)"
+        (closed)="cerrarPlan()"
       >
         @defer (on immediate) {
-          <fin-seguimiento-de-ejecucion [tipo]="tipo" [activo]="true" />
+          <fin-seguimiento-de-ejecucion [tipo]="tipo" [activo]="true" [pendienteId]="pendienteId()" />
         }
       </fin-overlay>
     }
@@ -123,6 +135,11 @@ export class MovimientosCompromisosComponent {
   protected readonly f = inject(MovementsFachada);
   protected readonly recurrente = signal<CompromisoPresentado | null>(null);
   protected readonly objetivo = signal<ObjetivoDeEjecucion | null>(null);
+  protected readonly pendienteId = signal<string | null>(null);
+  protected cerrarPlan(): void {
+    this.objetivo.set(null);
+    this.pendienteId.set(null);
+  }
   protected readonly confirmando = signal(false);
   protected readonly materializar = async (
     item: Parameters<MovementsFachada['confirmarRecurrente']>[0],
@@ -139,8 +156,10 @@ export class MovimientosCompromisosComponent {
   protected abrir(item: CompromisoPresentado): void {
     this.confirmando.set(false);
     if (item.compromiso.tipo === 'recurrente') this.recurrente.set(item);
-    else if (item.compromiso.tipo === 'accion-de-plan') this.objetivo.set(this.f.objetivoDelPendiente(item.compromiso));
-    else this.f.abrirCompromiso(item.compromiso);
+    else if (item.compromiso.tipo === 'accion-de-plan') {
+      this.pendienteId.set(item.compromiso.origenId);
+      this.objetivo.set(this.f.objetivoDelPendiente(item.compromiso));
+    } else this.f.abrirCompromiso(item.compromiso);
   }
   protected readonly esTableta = computed(() => this.f.dispositivo() === 'tableta');
   private readonly abiertoMovil = signal(false);

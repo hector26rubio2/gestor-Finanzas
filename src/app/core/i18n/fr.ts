@@ -550,10 +550,10 @@ export default {
   'workspace.cardPayment.rateLabel': 'Taux appliqué ({base} par {from})',
   'workspace.cardPayment.unallocated': 'Il reste {amount} à répartir. Vérifiez le détail avant de confirmer.',
   'workspace.messages.movementReversed': "Mouvement annulé ; l'original reste dans l'historique.",
-  'workspace.messages.movementReverseFailed': "Impossible d'annuler le mouvement.",
-  'workspace.messages.sharedPurchase': 'Achat partagé enregistré avec traçabilité.',
   'workspace.messages.recurrenceLeftOver':
     'Le mouvement n’a pas été enregistré, mais la règle récurrente a été créée. Vérifiez-la dans Calendrier › Récurrents.',
+  'workspace.messages.movementReverseFailed': "Impossible d'annuler le mouvement.",
+  'workspace.messages.sharedPurchase': 'Achat partagé enregistré avec traçabilité.',
   'workspace.messages.sharedPurchaseAlreadyRegistered': 'Cette dépense a déjà été répartie.',
   'workspace.messages.sharedPurchaseInvalid':
     'Seul un achat par carte non annulé et lié à une personne peut être réparti.',
@@ -2852,6 +2852,12 @@ export default {
   'workspace.statement.monthlyFee': 'Cotisation',
   'planning.sim.debt.unreconciled': 'Solde non rapproché',
   'planning.sim.flow.cardFee': 'Cotisation · {name}',
+  'calendar.recurring.editFuture':
+    'Les modifications concernent les prochaines occurrences et préservent les mouvements passés.',
+  'calendar.recurring.updated': 'Récurrence mise à jour.',
+  'calendar.recurring.updateFailed': 'Impossible de modifier la récurrence.',
+  'calendar.recurring.manageAll': 'Gérer toutes les récurrences',
+  'calendar.recurring.thisPeriod': 'Afficher les récurrences de la période',
   'calendar.recurring.title': 'Récurrents',
   'calendar.recurring.frequency.1': 'Tous les {n} jour(s)',
   'calendar.recurring.frequency.2': 'Toutes les {n} semaine(s)',

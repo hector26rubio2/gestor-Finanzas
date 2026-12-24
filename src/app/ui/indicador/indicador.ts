@@ -98,7 +98,13 @@ const ALTO_DE_MINIGRAFICA = 44;
           <span class="grid size-6 shrink-0 place-items-center rounded-lg" [class]="pastilla()">
             <fin-icon [name]="icono()" class="[--icon-size:14px]" />
           </span>
-          <span data-slot="etiqueta-del-indicador" class="min-w-0 text-xs text-muted-foreground">{{ etiqueta() }}</span>
+          <span
+            data-slot="etiqueta-del-indicador"
+            class="min-w-0 text-xs"
+            [class.text-foreground]="disposicion() === 'apilada'"
+            [class.text-muted-foreground]="disposicion() !== 'apilada'"
+            >{{ etiqueta() }}</span
+          >
         </div>
       } @else if (disposicion() === 'apilada') {
         <div class="flex min-w-0 items-center gap-2">
@@ -138,7 +144,9 @@ const ALTO_DE_MINIGRAFICA = 44;
         @if (pista()) {
           <p
             data-slot="pista-del-indicador"
-            class="mt-0.5 line-clamp-2 text-xs text-muted-foreground"
+            class="mt-0.5 line-clamp-2 text-xs"
+            [class.text-foreground]="disposicion() === 'apilada'"
+            [class.text-muted-foreground]="disposicion() !== 'apilada'"
             [hlmTooltip]="pista()"
           >
             {{ pista() }}

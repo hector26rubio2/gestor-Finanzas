@@ -41,3 +41,9 @@ describe('filaDeInversion', () => {
     ).toBe('Alto · Inmediata');
   });
 });
+
+it('conserva importe y estado archivado sin mezclar moneda', () => {
+  const fila = filaDeInversion({ ...inversion('USD'), isActive: false }, dinero, rendimiento);
+  expect(fila.archivada).toBe(true);
+  expect(fila.value).toBe('USD 1200');
+});

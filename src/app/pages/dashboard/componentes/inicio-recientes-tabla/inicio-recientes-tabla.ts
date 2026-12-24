@@ -106,9 +106,9 @@ import { DashboardFachada } from '../../dashboard.fachada';
                       [class.text-destructive]="fila.tipo === 'gasto'"
                     >
                       <span class="sr-only">{{
-                        fila.tipo === 'ingreso' ? '+' : fila.tipo === 'gasto' ? '-' : ''
+                        fila.signo ?? (fila.tipo === 'ingreso' ? '+' : fila.tipo === 'gasto' ? '-' : '')
                       }}</span>
-                      <span aria-hidden="true">{{ signoDeTono(fila.tipo) }}</span>
+                      <span aria-hidden="true">{{ (fila.signo ?? signoDeTono(fila.tipo)).replace('-', '−') }}</span>
                       {{ fila.importe }}
                     </td>
                     <td class="px-2 py-1.5">

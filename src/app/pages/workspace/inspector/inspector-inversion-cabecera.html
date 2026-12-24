@@ -7,10 +7,12 @@
     <fin-icon [name]="instrumento().icono" class="[--icon-size:24px]" />
   </span>
   <div class="grid min-w-0 flex-1 content-start">
-    <p class="line-clamp-2 text-lg font-semibold [overflow-wrap:anywhere]" data-slot="nombre-de-inversion">
+    <p class="whitespace-normal text-lg font-semibold [overflow-wrap:anywhere]" data-slot="nombre-de-inversion">
       {{ inversion().name }}
     </p>
-    <small class="truncate text-xs text-muted-foreground">{{ formato.instrumento(inversion().type) }}</small>
+    <small class="whitespace-normal text-xs text-muted-foreground [overflow-wrap:anywhere]"
+      >{{ formato.instrumento(inversion().type) }}</small
+    >
   </div>
   @if (puedeEditar()) {
   <ng-template #menuDeFicha>

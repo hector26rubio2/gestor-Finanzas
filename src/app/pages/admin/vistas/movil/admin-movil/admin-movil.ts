@@ -46,6 +46,8 @@ const MIEMBROS_EN_INICIO = 5;
         </button>
         <h1 class="min-w-0 truncate text-lg font-bold">{{ i18n.t(fachada.etiquetaActual()) }}</h1>
       </header>
+    } @else {
+      <h1 class="sr-only">{{ i18n.t('admin.title') }}</h1>
     }
     <app-selector-de-organizacion [compacto]="true" />
     @if (!fachada.seccionAbierta()) {

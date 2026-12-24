@@ -151,6 +151,7 @@ describe('seguimiento: movimientos recientes para vincular', () => {
     await asentar(fixture);
 
     expect(opciones()).toEqual([]);
-    expect(raiz.textContent).toContain('Cargando movimientos recientes');
+    expect(raiz.textContent).not.toContain(ACCION.name);
+    expect(raiz.textContent).not.toContain('Detalle de la acción');
   });
 });

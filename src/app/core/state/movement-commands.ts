@@ -22,14 +22,9 @@ import { puedeReversar, solicitudDeReverso } from './operacion/reverso';
 import { LOAN_PRODUCT, ObligationsApi, type LoanProductKey } from '@core/api/obligations.api';
 import type { ApiMovement, CreateMovementBody } from '@core/api/ledger.api';
 import type { ApiSharedPurchase } from '@core/api/purchases.api';
-import type { CreateRecurrenceBody } from '@core/api/recurrences.api';
 import { MovementKind } from '@core/utils/movement-kinds';
 
 const CODIGO_FECHA_FUTURA = 'movement.date_in_future';
-
-function sinRespuestaConfirmada(error: unknown): boolean {
-  return error instanceof ApiRequestError && (error.status === 0 || error.status >= 500);
-}
 
 export interface CondicionesDeCredito {
   readonly producto: LoanProductKey;
@@ -45,7 +40,6 @@ export class MovementCommands {
   private readonly i18n = inject(I18nService);
   private readonly capabilities = inject(CAPABILITIES);
   private claveRecordada: { readonly huella: string; readonly clave: string } | null = null;
-  private recurrenciaSinConfirmar: { readonly clave: string; readonly id: string } | null = null;
 
   validar(intencion: IntencionDeMovimiento, identificarError?: (codigo: CodigoDeError) => void): string | null {
     const resultado = operar(intencion, this.entorno());
@@ -79,7 +73,6 @@ export class MovementCommands {
       throw this.traducido(error);
     });
     this.claveRecordada = null;
-    this.recurrenciaSinConfirmar = null;
     this.store.invalidarListadoDeMovimientos();
     this.store.form.set(null);
     if (plan && id) await plan.alGuardar(id);
@@ -263,37 +256,12 @@ export class MovementCommands {
     }));
   }
 
-  private async crearConRecurrencia(
-    cuerpo: CreateMovementBody,
-    recurrencia: CreateRecurrenceBody,
-  ): Promise<ApiMovement> {
-    const client = this.client();
-    const clave = cuerpo.idempotencyKey;
-    const id =
-      this.recurrenciaSinConfirmar?.clave === clave
-        ? this.recurrenciaSinConfirmar.id
-        : (await firstValueFrom(client.createRecurrence(recurrencia))).id;
-    this.recurrenciaSinConfirmar = { clave, id };
-    try {
-      return await firstValueFrom(client.createMovement({ ...cuerpo, links: { ...cuerpo.links, recurrence: id } }));
-    } catch (error) {
-      if (sinRespuestaConfirmada(error)) throw error;
-      this.recurrenciaSinConfirmar = null;
-      const compensada = await firstValueFrom(client.deleteRecurrence(id)).then(
-        () => true,
-        () => false,
-      );
-      if (!compensada) throw new Error(this.i18n.t('workspace.messages.recurrenceLeftOver'), { cause: error });
-      throw error;
-    }
-  }
-
   private async ejecutar(solicitud: SolicitudDeOperacion): Promise<string | void> {
     const client = this.client();
     switch (solicitud.via) {
       case 'movimiento': {
         const creado = solicitud.recurrencia
-          ? await this.crearConRecurrencia(solicitud.cuerpo, solicitud.recurrencia)
+          ? await firstValueFrom(client.registerRecurringMovement(solicitud.cuerpo, solicitud.recurrencia.schedule))
           : await firstValueFrom(client.createMovement(solicitud.cuerpo));
         this.agregar([this.aMovimiento(creado, solicitud.presentacion)]);
         return creado.id;

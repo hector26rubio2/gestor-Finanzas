@@ -1,4 +1,7 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { HlmInput } from '@spartan-ng/helm/input';
+import type { ApiRecurrence } from '@core/api';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { P } from '@core/modelo';
 import { EmptyStateComponent } from '@ui/empty-state/empty-state';
@@ -6,18 +9,31 @@ import { CalendarFachada } from '../../calendar.fachada';
 
 @Component({
   selector: 'app-recurrentes-de-calendario',
-  imports: [HlmButton, EmptyStateComponent],
+  imports: [HlmButton, HlmInput, FormsModule, EmptyStateComponent],
   host: { class: 'block min-w-0', 'data-slot': 'recurrentes' },
   template: `
-    @if (fachada.recurrentesDelPeriodo().length) {
+    @if (todas() || fachada.recurrences().length > fachada.recurrentesDelPeriodo().length) {
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="mb-2 min-h-11"
+        data-slot="gestionar-recurrentes"
+        [attr.aria-expanded]="todas()"
+        (click)="todas.set(!todas())"
+      >
+        {{ fachada.i18n.t(todas() ? 'calendar.recurring.thisPeriod' : 'calendar.recurring.manageAll') }}
+      </button>
+    }
+    @if (recurrentesVisibles().length) {
       <h2 class="mt-0 text-base">{{ fachada.i18n.t('calendar.recurring.title') }}</h2>
       <ul
         class="mb-4 grid gap-1"
         data-tour="calendario-recurrentes"
         [attr.aria-label]="fachada.i18n.t('calendar.recurring.title')"
       >
-        @for (recurrente of fachada.recurrentesDelPeriodo(); track recurrente.id) {
-          <li class="flex items-center justify-between gap-2 border-b border-border py-2 text-xs">
+        @for (recurrente of recurrentesVisibles(); track recurrente.id) {
+          <li class="flex flex-wrap items-center justify-between gap-2 border-b border-border py-2 text-xs">
             <span class="grid min-w-0">
               <b class="font-medium break-words">{{ recurrente.name }}</b>
               <small class="text-muted-foreground">{{ fachada.frecuencia(recurrente) }}</small>
@@ -29,6 +45,19 @@ import { CalendarFachada } from '../../calendar.fachada';
             </span>
             <span class="flex items-center gap-1">
               <b>{{ fachada.dinero(+recurrente.amount.amount, recurrente.amount.currency) }}</b>
+              @if (fachada.can(P.calendario.recurrencias.crear)) {
+                <button
+                  hlmBtn
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  class="min-h-11"
+                  (click)="iniciarEdicion(recurrente)"
+                  [attr.aria-expanded]="editando()?.id === recurrente.id"
+                >
+                  {{ fachada.i18n.t('workspace.actions.edit') }}
+                </button>
+              }
               @if (fachada.can(P.calendario.recurrencias.deshabilitar)) {
                 <button
                   data-tour="calendario-eliminar"
@@ -44,6 +73,63 @@ import { CalendarFachada } from '../../calendar.fachada';
                 </button>
               }
             </span>
+            @if (editando()?.id === recurrente.id) {
+              <form class="grid w-full gap-2" (ngSubmit)="guardar(recurrente)">
+                <p class="text-sm text-muted-foreground">{{ fachada.i18n.t('calendar.recurring.editFuture') }}</p>
+                <label class="grid gap-1 text-sm">
+                  {{ fachada.i18n.t('form.field.name') }}
+                  <input hlmInput name="name" [(ngModel)]="nombre" required maxlength="200" class="min-h-11 w-full" />
+                </label>
+                <label class="grid gap-1 text-sm">
+                  {{ fachada.i18n.t('form.field.amount') }} ({{ recurrente.amount.currency }})
+                  <input
+                    hlmInput
+                    name="amount"
+                    [(ngModel)]="importe"
+                    required
+                    inputmode="decimal"
+                    pattern="[0-9]+([.,][0-9]+)?"
+                    class="min-h-11 w-full"
+                  />
+                </label>
+                <label class="grid gap-1 text-sm">
+                  {{ fachada.i18n.t('reports.builder.end') }}
+                  <input
+                    hlmInput
+                    type="date"
+                    name="end"
+                    [(ngModel)]="fin"
+                    [min]="finMinimo(recurrente)"
+                    class="min-h-11 w-full"
+                  />
+                </label>
+                <div class="flex flex-wrap justify-end gap-2">
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="outline"
+                    class="min-h-11"
+                    [disabled]="guardando()"
+                    (click)="editando.set(null)"
+                  >
+                    {{ fachada.i18n.t('form.actions.cancel') }}
+                  </button>
+                  <button
+                    hlmBtn
+                    type="submit"
+                    class="min-h-11"
+                    [disabled]="
+                      guardando() ||
+                      !nombre.trim() ||
+                      !(+importe.replace(',', '.') > 0) ||
+                      (!!fin && fin < finMinimo(recurrente))
+                    "
+                  >
+                    {{ fachada.i18n.t('form.actions.save') }}
+                  </button>
+                </div>
+              </form>
+            }
           </li>
         }
       </ul>
@@ -65,7 +151,7 @@ import { CalendarFachada } from '../../calendar.fachada';
         </summary>
         <ul class="grid gap-1" [attr.aria-label]="fachada.i18n.t('calendar.recurring.inactiveAria')">
           @for (recurrente of fachada.recurrentesDesactivados(); track recurrente.id) {
-            <li class="flex items-center justify-between gap-2 border-b border-border py-2 text-xs">
+            <li class="flex flex-wrap items-center justify-between gap-2 border-b border-border py-2 text-xs">
               <span class="grid min-w-0">
                 <b class="font-medium break-words">{{ recurrente.name }}</b>
                 <small class="text-muted-foreground">{{ fachada.frecuencia(recurrente) }}</small>
@@ -98,4 +184,44 @@ export class RecurrentesDeCalendarioComponent {
   protected readonly fachada = inject(CalendarFachada);
   protected readonly P = P;
   readonly conEstadoVacio = input(false);
+  protected readonly todas = signal(false);
+  protected readonly recurrentesVisibles = computed(() =>
+    this.todas() ? this.fachada.recurrences() : this.fachada.recurrentesDelPeriodo(),
+  );
+  protected readonly editando = signal<ApiRecurrence | null>(null);
+  protected readonly guardando = signal(false);
+  protected nombre = '';
+  protected importe = '';
+  protected fin = '';
+  protected iniciarEdicion(recurrente: ApiRecurrence): void {
+    this.nombre = recurrente.name;
+    this.importe = recurrente.amount.amount;
+    this.fin = recurrente.schedule.end ?? '';
+    this.editando.set(recurrente);
+  }
+  protected finMinimo(recurrente: ApiRecurrence): string {
+    return [recurrente.schedule.start, ...recurrente.materializedOccurrences].sort().at(-1)!;
+  }
+  protected async guardar(recurrente: ApiRecurrence): Promise<void> {
+    if (
+      this.guardando() ||
+      !(+this.importe.replace(',', '.') > 0) ||
+      !this.nombre.trim() ||
+      (this.fin && this.fin < this.finMinimo(recurrente))
+    )
+      return;
+    this.guardando.set(true);
+    try {
+      if (
+        await this.fachada.editarRecurrente(recurrente, this.nombre.trim(), this.importe.replace(',', '.'), {
+          ...recurrente.schedule,
+          end: this.fin || null,
+        })
+      ) {
+        this.editando.set(null);
+      }
+    } finally {
+      this.guardando.set(false);
+    }
+  }
 }

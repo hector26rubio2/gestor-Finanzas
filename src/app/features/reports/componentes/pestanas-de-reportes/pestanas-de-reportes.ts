@@ -18,7 +18,8 @@ import { ReportsFachada } from '../../reports.fachada';
       >
         <button
           hlmTabsTrigger="summary"
-          class="flex-none max-[599.98px]:min-w-0 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
+          [attr.aria-label]="i18n.t('reports.sections.summary')"
+          class="flex-none transition-colors max-[599.98px]:min-w-11 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
           [class.px-2.5]="compacto()"
           [class.gap-1.5]="compacto()"
           [class.px-3.5]="!compacto()"
@@ -31,7 +32,8 @@ import { ReportsFachada } from '../../reports.fachada';
         <button
           data-tour="reportes-explorador"
           hlmTabsTrigger="explorer"
-          class="flex-none max-[599.98px]:min-w-0 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
+          [attr.aria-label]="i18n.t('reports.sections.explorer')"
+          class="flex-none transition-colors max-[599.98px]:min-w-11 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
           [class.px-2.5]="compacto()"
           [class.gap-1.5]="compacto()"
           [class.px-3.5]="!compacto()"
@@ -46,7 +48,8 @@ import { ReportsFachada } from '../../reports.fachada';
           <button
             data-tour="reportes-crear-informe"
             hlmTabsTrigger="builder"
-            class="flex-none max-[599.98px]:min-w-0 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
+            [attr.aria-label]="i18n.t('reports.sections.builder')"
+            class="flex-none transition-colors max-[599.98px]:min-w-11 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
             [class.px-2.5]="compacto()"
             [class.gap-1.5]="compacto()"
             [class.px-3.5]="!compacto()"

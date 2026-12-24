@@ -94,6 +94,8 @@ describe('calendario, saldo proyectado día a día', () => {
     expect(saldoDe(raiz, '19')).toContain('1.000.000');
     expect(saldoDe(raiz, '20')).toContain('700.000');
     expect(saldoDe(raiz, '30')).toContain('700.000');
+    expect(celdaDeSaldo(raiz, '9')?.classList.contains('text-foreground')).toBe(true);
+    expect(celdaDeSaldo(raiz, '20')?.classList.contains('text-muted-foreground')).toBe(true);
     expect(celdaDeSaldo(raiz, '9')).not.toBeNull();
     expect(celdaDeSaldo(raiz, '19')).toBeNull();
     expect(celdaDeSaldo(raiz, '20')).not.toBeNull();

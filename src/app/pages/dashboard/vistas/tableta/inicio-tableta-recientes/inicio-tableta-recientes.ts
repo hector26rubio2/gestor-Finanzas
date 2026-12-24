@@ -242,6 +242,6 @@ export class InicioTabletaRecientesComponent {
     return colorDeImporte(fila.tipo);
   }
   protected signo(fila: FilaReciente): string {
-    return signoDeTono(fila.tipo);
+    return (fila.signo ?? signoDeTono(fila.tipo)).replace('-', '−');
   }
 }

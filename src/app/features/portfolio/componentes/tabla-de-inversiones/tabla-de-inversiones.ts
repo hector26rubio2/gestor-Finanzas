@@ -69,7 +69,7 @@ import { PortfolioFachada } from '../../portfolio.fachada';
               <span class="grid min-w-0 leading-tight">
                 <strong class="whitespace-normal [overflow-wrap:anywhere] text-sm">{{ row.name }}</strong>
                 <small class="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{{
-                  row.type
+                  row.type + (row.archivada ? ' · ' + fachada.i18n.t('portfolio.archive.archived') : '')
                 }}</small>
               </span>
             </span>

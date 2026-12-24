@@ -180,6 +180,7 @@ export class SeguimientoDeEjecucionComponent {
   readonly planId = input('');
   readonly candidatas = input<readonly AccionPrevistaDelPlan[]>([]);
   readonly activo = input(false);
+  readonly pendienteId = input<string | null>(null);
   readonly enfocarAlPublicar = input(false);
   readonly publicacionCerrada = output<void>();
   private readonly publicacion = viewChild<ElementRef<HTMLElement>>('publicacion');
@@ -200,7 +201,10 @@ export class SeguimientoDeEjecucionComponent {
   protected readonly inversionDeDestino = signal('');
   protected readonly inversionesDelPendiente = computed(() => this.api.inversionesEn(this.detalle()?.currency));
   protected readonly real = signal<{ id: string; fecha: string; monto: string; categoria: string } | null>(null);
-  private readonly acciones = computed(() => this.api.acciones()[this.tipo()] ?? []);
+  private readonly acciones = computed(() => {
+    const acciones = this.api.acciones()[this.tipo()] ?? [];
+    return this.pendienteId() ? acciones.filter((a) => a.id === this.pendienteId()) : acciones;
+  });
   protected readonly disponibles = computed(() => {
     const existentes = new Set(
       this.acciones()
@@ -243,11 +247,16 @@ export class SeguimientoDeEjecucionComponent {
     })),
   );
   private revision = 0;
+  private contextoAnterior = '';
 
   constructor() {
     effect(() => {
-      this.store.organization();
-      this.tipo();
+      if (this.api.denegado(this.tipo())) untracked(() => this.cerrarDetalle());
+    });
+    effect(() => {
+      const contexto = `${this.store.organization()?.id ?? ''}:${this.store.user()?.id ?? ''}:${this.api.objetivosVisibles().join(',')}:${this.api.puedeCrear()}:${this.api.puedeLeerMovimientos()}:${this.tipo()}`;
+      if (this.contextoAnterior && this.contextoAnterior !== contexto) untracked(() => this.cerrarDetalle());
+      this.contextoAnterior = contexto;
       if (this.activo())
         untracked(() => {
           void this.cargar();

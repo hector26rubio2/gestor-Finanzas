@@ -133,6 +133,8 @@ describe('Administración por dispositivo', () => {
     const { raiz, hay } = await montar('compacto', 'movil');
 
     expect(hay('admin-movil')).toBe(true);
+    expect(raiz.querySelectorAll('h1')).toHaveLength(1);
+    expect(raiz.querySelector('h1')?.textContent?.trim()).toBe('Administración');
     expect(hay('selector-organizacion')).toBe(true);
     expect(hay('secciones-de-admin')).toBe(true);
     expect(raiz.querySelectorAll('[data-slot="secciones-de-admin"] li').length).toBeGreaterThanOrEqual(4);
@@ -152,9 +154,11 @@ describe('Administración por dispositivo', () => {
       await fixture.whenStable();
       fixture.detectChanges();
       expect(selector().length, id).toBe(1);
+      expect(raiz.querySelectorAll('h1'), id).toHaveLength(1);
       fachada.volverAlInicio();
       fixture.detectChanges();
       expect(selector().length, id).toBe(1);
+      expect(raiz.querySelectorAll('h1'), id).toHaveLength(1);
     }
   });
 

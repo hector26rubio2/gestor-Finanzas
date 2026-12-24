@@ -118,8 +118,18 @@ for (const width of [320, 390, 430]) {
 
       await ir('errors');
       await abrirFiltros();
+      const filtroAplicado = page.waitForResponse((respuesta) => {
+        const url = new URL(respuesta.url());
+        return (
+          url.pathname === '/api/v1/superadmin/errors' &&
+          url.searchParams.get('status') === 'open' &&
+          respuesta.request().method() === 'GET' &&
+          respuesta.status() === 200
+        );
+      });
       await elegirTactil(page, hoja.locator('[data-slot=select-trigger]'), 'Nuevos');
       await cerrarFiltros();
+      await filtroAplicado;
       expect(vigilancia.lecturas.some((r) => r.includes('status=open'))).toBe(true);
 
       const respuestaSesion = await page.request.get(`${apiUrl}/api/v1/session`);

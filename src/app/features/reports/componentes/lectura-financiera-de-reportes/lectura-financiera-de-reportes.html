@@ -187,7 +187,7 @@
           <ul class="lista-detalle">
             @for (fila of detalle; track fila.id) {
             <li>
-              <time [attr.datetime]="fila.fecha">{{ fila.fecha }}</time>
+              <time [attr.datetime]="fila.fecha">{{ fechaVisible(fila.fecha) }}</time>
               <span>
                 {{ fila.descripcion || f.i18n.t('reports.finance.budgets.noDescription') }} @if (fila.esReverso) { ({{
                 f.i18n.t('reports.finance.budgets.reversal') }}) }

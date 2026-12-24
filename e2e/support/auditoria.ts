@@ -8,9 +8,10 @@ export interface HallazgoAxe {
   impacto: string | null | undefined;
   nodos: number;
   ejemplo: string;
+  detalle?: { objetivo: string; resumen: string; ratio?: number }[];
 }
 
-export async function analizarAxe(page: Page): Promise<HallazgoAxe[]> {
+export async function analizarAxe(page: Page, conDetalle = false): Promise<HallazgoAxe[]> {
   await page.evaluate(fuenteAxe);
   const resultado = await page.evaluate(() =>
     (window as any).axe.run(document, {
@@ -22,6 +23,15 @@ export async function analizarAxe(page: Page): Promise<HallazgoAxe[]> {
     impacto: violacion.impact,
     nodos: violacion.nodes.length,
     ejemplo: String(violacion.nodes[0]?.target?.join(' ') ?? '').slice(0, 120),
+    ...(conDetalle
+      ? {
+          detalle: violacion.nodes.map((nodo: any) => ({
+            objetivo: String(nodo.target?.join(' ') ?? ''),
+            resumen: String(nodo.failureSummary ?? ''),
+            ratio: nodo.any?.find((regla: any) => typeof regla.data?.contrastRatio === 'number')?.data?.contrastRatio,
+          })),
+        }
+      : {}),
   }));
 }
 

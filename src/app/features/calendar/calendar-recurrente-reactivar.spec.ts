@@ -102,4 +102,28 @@ describe('calendario, reactivar un recurrente', () => {
     expect(lista(fixture.nativeElement as HTMLElement)).toBeNull();
     expect(store.toast.texto()).toBeFalsy();
   });
+  it('permite editar el importe futuro conservando regla, moneda e historial', async () => {
+    const activa = { ...DESACTIVADO, isActive: true, materializedOccurrences: ['2026-01-05'] };
+    const actualizada = { ...activa, name: 'Gimnasio nuevo', amount: { amount: '140000', currency: 'COP' } };
+    const transport = transporteCon({ body: [] })
+      .responder('GET /api/v1/recurrences', { body: [activa] })
+      .responder('PUT /api/v1/recurrences/rec-9', { body: actualizada });
+    const { fixture, cambios, estable } = await montar(transport, P.calendario.recurrencias.crear);
+    fixture.nativeElement.querySelector('[data-slot="gestionar-recurrentes"]').click();
+    cambios();
+    expect(fixture.nativeElement.querySelector('[data-tour="calendario-recurrentes"]').textContent).toContain(
+      'Gimnasio',
+    );
+    transport.responder('GET /api/v1/recurrences', { body: [actualizada] });
+    expect(await fixture.componentInstance.fachada.editarRecurrente(activa, actualizada.name, '140000')).toBe(true);
+    await estable();
+    cambios();
+    expect(transport.peticiones.find((p) => p.method === 'PUT')?.body).toEqual({
+      name: actualizada.name,
+      amount: actualizada.amount,
+      schedule: activa.schedule,
+      isActive: true,
+    });
+    expect(fixture.componentInstance.fachada.recurrences()[0].materializedOccurrences).toEqual(['2026-01-05']);
+  });
 });

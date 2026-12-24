@@ -51,15 +51,12 @@ import { PreferencesFachada } from '../../../preferences.fachada';
                 [attr.tabindex]="tabDeTema(tema.id, primero)"
                 (click)="fachada.setTheme(tema.id)"
               >
-                <span class="relative size-8 shrink-0" aria-hidden="true">
-                  <span
-                    class="absolute start-0 top-0 size-6 rounded-full border border-border"
-                    [style.background]="tema.fondo"
-                  ></span>
-                  <span
-                    class="absolute end-0 bottom-0 size-5 rounded-full border border-card"
-                    [style.background]="tema.acento"
-                  ></span>
+                <span
+                  data-slot="miniatura-tema"
+                  class="grid h-8 w-12 shrink-0 grid-cols-2 overflow-hidden rounded-lg border border-border"
+                  aria-hidden="true"
+                >
+                  <span [style.background]="tema.fondo"></span><span [style.background]="tema.acento"></span>
                 </span>
                 <span class="min-w-0 flex-1 leading-tight">{{ tema.label }}</span>
                 @if (!fachada.preferencias().custom && presetVisible(fachada.preferencias().theme) === tema.id) {
@@ -78,15 +75,12 @@ import { PreferencesFachada } from '../../../preferences.fachada';
                 [attr.tabindex]="fachada.preferencias().custom ? 0 : -1"
                 (click)="fachada.usarMiTema()"
               >
-                <span class="relative size-8 shrink-0" aria-hidden="true">
-                  <span
-                    class="absolute start-0 top-0 size-6 rounded-full border border-border"
-                    [style.background]="miTema.background"
-                  ></span>
-                  <span
-                    class="absolute end-0 bottom-0 size-5 rounded-full border border-card"
-                    [style.background]="miTema.primary"
-                  ></span>
+                <span
+                  data-slot="miniatura-tema"
+                  class="grid h-8 w-12 shrink-0 grid-cols-2 overflow-hidden rounded-lg border border-border"
+                  aria-hidden="true"
+                >
+                  <span [style.background]="miTema.background"></span><span [style.background]="miTema.primary"></span>
                 </span>
                 <span class="min-w-0 flex-1 leading-tight [overflow-wrap:anywhere]">{{ miTema.name }}</span>
                 @if (fachada.preferencias().custom) {

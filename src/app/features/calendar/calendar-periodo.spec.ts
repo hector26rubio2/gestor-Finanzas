@@ -88,6 +88,23 @@ describe('calendario, recurrentes y compromisos según el periodo', () => {
     expect(nombres(raiz, '[data-tour="calendario-recurrentes"] li b.font-medium')).toEqual(['Arriendo', 'Gimnasio']);
   });
 
+  it('gestiona todos los recurrentes al ampliar explícitamente la lista sin cambiar el periodo', async () => {
+    const { fixture, cambios } = await montar();
+    const raiz = fixture.nativeElement as HTMLElement;
+    const boton = raiz.querySelector<HTMLButtonElement>('[data-slot="gestionar-recurrentes"]')!;
+    expect(boton.getAttribute('aria-expanded')).toBe('false');
+    boton.click();
+    cambios();
+    expect(nombres(raiz, '[data-tour="calendario-recurrentes"] li b.font-medium')).toEqual([
+      'Arriendo',
+      'Seguro anual',
+      'Gimnasio',
+      'Matrícula',
+    ]);
+    boton.click();
+    cambios();
+    expect(nombres(raiz, '[data-tour="calendario-recurrentes"] li b.font-medium')).toEqual(['Arriendo', 'Gimnasio']);
+  });
   it('en el mes separa lo pendiente de este mes de los compromisos del mes siguiente', async () => {
     const { fixture } = await montar();
 

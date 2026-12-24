@@ -51,8 +51,11 @@ for (const [width, height] of [
     await metas.getByRole('button', { name: 'Nueva meta' }).tap();
     const meta = page.locator('[data-slot=form-meta-ultra]');
     await meta.getByRole('textbox', { name: 'Nombre de la meta' }).fill(`Ahorro ${width}`);
-    await meta.getByRole('spinbutton', { name: 'Monto objetivo' }).fill('1000000');
-    await meta.getByRole('spinbutton', { name: 'Apartar al mes' }).fill('250000');
+    await meta.getByRole('textbox', { name: 'Monto objetivo' }).fill('1000000');
+    await meta.getByRole('textbox', { name: 'Apartar al mes' }).fill('250000');
+    await meta.getByRole('textbox', { name: 'Apartar al mes' }).blur();
+    await expect(meta.getByRole('textbox', { name: 'Monto objetivo' })).toHaveValue('1.000.000');
+    await expect(meta.getByRole('textbox', { name: 'Apartar al mes' })).toHaveValue('250.000');
     await page.getByRole('button', { name: 'Guardar meta en el plan' }).tap();
     await expect(metas).toContainText(`Ahorro ${width}`);
     await app.getByRole('tab', { name: 'Presupuesto', exact: true }).tap();

@@ -264,7 +264,7 @@
     <div>
       <dt class="text-muted-foreground">{{ i18n.t('reports.debtHealth.nextDue.label') }}</dt>
       <dd class="text-end font-bold">
-        @if (f.nextDue(); as proximo) { {{ proximo.fecha }}
+        @if (f.nextDue(); as proximo) { {{ fechaDeTendencia(proximo.fecha) }}
         <small class="block font-normal text-muted-foreground">{{ proximo.tarjeta }}</small>
         } @else { {{ sinDato }} }
       </dd>

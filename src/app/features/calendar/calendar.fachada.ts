@@ -665,8 +665,7 @@ export class CalendarFachada {
   }
   readonly sinCompromisos = computed(() => !this.hayPendientes() && !this.hayProximos());
   readonly hayAgenda = computed(
-    () =>
-      this.recurrentesDelPeriodo().length > 0 || this.recurrentesDesactivados().length > 0 || !this.sinCompromisos(),
+    () => this.recurrences().length > 0 || this.recurrentesDesactivados().length > 0 || !this.sinCompromisos(),
   );
   readonly cargandoAgenda = computed(() => this.proyeccionCargando() || this.cargandoRango());
   fechaCorta(iso: string): string {
@@ -690,6 +689,29 @@ export class CalendarFachada {
       await this.loadCalendarProjection();
     } catch {
       this.store.toast.set(this.i18n.t('calendar.recurring.deactivateFailed'));
+    }
+  }
+  async editarRecurrente(
+    recurrente: ApiRecurrence,
+    name: string,
+    amount: string,
+    schedule = recurrente.schedule,
+  ): Promise<boolean> {
+    try {
+      await firstValueFrom(
+        this.api.updateRecurrence(recurrente.id, {
+          name,
+          amount: { amount, currency: recurrente.amount.currency },
+          schedule,
+          isActive: recurrente.isActive,
+        }),
+      );
+      await this.loadCalendarProjection();
+      this.store.toast.set(this.i18n.t('calendar.recurring.updated'));
+      return true;
+    } catch (error) {
+      this.store.toast.set(error instanceof Error ? error.message : this.i18n.t('calendar.recurring.updateFailed'));
+      return false;
     }
   }
   async reactivarRecurrente(recurrente: ApiRecurrence): Promise<void> {

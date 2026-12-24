@@ -1140,7 +1140,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/recurrences/{id}": {
+    "/api/v1/recurrences/registration": {
         parameters: {
             query?: never;
             header?: never;
@@ -1149,6 +1149,22 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        post: operations["RegisterRecurringMovement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recurrences/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdateRecurrence"];
         post?: never;
         delete: operations["DeactivateRecurrence"];
         options?: never;
@@ -4320,6 +4336,10 @@ export interface components {
             /** Format: date */
             rateAsOf?: null | string;
         };
+        RegisterRecurringMovementRequest: {
+            movement: components["schemas"]["CreateMovementRequest"];
+            schedule: components["schemas"]["RecurrenceScheduleDto"];
+        };
         RegistroDelPlanDto: {
             coleccion: string;
             ref: string;
@@ -4576,6 +4596,12 @@ export interface components {
             lateMonthlyRate?: null | number | string;
             /** @default false */
             useOrdinaryLateRate: boolean;
+        };
+        UpdateRecurrenceRequest: {
+            name: string;
+            amount: components["schemas"]["MoneyDto"];
+            schedule: components["schemas"]["RecurrenceScheduleDto"];
+            isActive: boolean;
         };
         UpdateUserPreferenceRequest: {
             language: string;
@@ -7136,6 +7162,92 @@ export interface operations {
             };
             /** @description Bad Request */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RegisterRecurringMovement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterRecurringMovementRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovementDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UpdateRecurrence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRecurrenceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurrenceDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

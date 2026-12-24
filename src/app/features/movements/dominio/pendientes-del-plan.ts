@@ -1,20 +1,21 @@
 import type { Compromiso } from '@core/compromisos';
-import { addDaysToIso, addMonthsToIso } from '@core/utils/dates';
+
 import type { ApiAccionDelPlan, ObjetivoDeEjecucion } from '@features/planning/componentes/ejecucion-del-plan.api';
 
 export type AccionesPorObjetivo = Partial<Record<ObjetivoDeEjecucion, readonly ApiAccionDelPlan[]>>;
 
-export function pendientesDelPlan(acciones: AccionesPorObjetivo, hoy: string, dias: number): Compromiso[] {
+export function pendientesDelPlan(acciones: AccionesPorObjetivo, hoy: string): Compromiso[] {
   const mesActual = hoy.slice(0, 7);
-  const limite = addDaysToIso(hoy, dias);
+
   return Object.values(acciones)
     .flat()
-    .filter((accion) => !accion.confirmedAt && accion.month <= limite)
+    .filter((accion) => !accion.confirmedAt)
     .map((accion) => {
       const mes = accion.month.slice(0, 7);
       return {
         id: `accion-de-plan:${accion.id}`,
-        fecha: addDaysToIso(addMonthsToIso(`${mes}-01`, 1), -1),
+        // El día 01 es la clave de ordenación del mes, no una fecha de vencimiento.
+        fecha: accion.month,
         tipo: 'accion-de-plan',
         titulo: accion.name,
         monto: accion.amount,

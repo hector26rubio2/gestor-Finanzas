@@ -3,7 +3,13 @@ import { AppStore, CAPABILITIES, Movement } from '@core/state';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
 import { BudgetsStore, crearGastoPorCategoria, rangoDelMes } from '@features/budgets';
-import { ClaseDeMovimiento, claseDeMovimiento, subtituloDeMovimiento, tipoDeMovimiento } from '@shared/movements';
+import {
+  ClaseDeMovimiento,
+  claseDeMovimiento,
+  subtituloDeMovimiento,
+  tipoDeMovimiento,
+  signoVisibleDeMovimiento,
+} from '@shared/movements';
 import { filasDePresupuesto } from '@shared/presupuestos';
 import { tasaDeAhorro as tasaDeAhorroDe } from '@shared/resumen-del-periodo';
 import { PuntoDeFlujo } from '@shared/historia';
@@ -28,6 +34,7 @@ export interface FilaReciente {
   icon: string;
   color: string | null;
   tipo: TipoDeImporte;
+  signo?: string;
   clase: ClaseDeMovimiento;
   subtitulo: string;
   categoriaConocida: boolean;
@@ -195,6 +202,7 @@ export class ResumenDeInicio {
           icon: categoria?.icon ?? 'tag',
           color: categoria?.color ?? null,
           tipo: tipoDeMovimiento(movimiento),
+          signo: signoVisibleDeMovimiento(movimiento),
           clase: claseDeMovimiento(movimiento),
           subtitulo: subtituloDeMovimiento(
             movimiento,

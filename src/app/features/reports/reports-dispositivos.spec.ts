@@ -58,6 +58,18 @@ async function montar(
 }
 
 describe('Reportes por dispositivo', () => {
+  it('móvil: pestañas tienen nombre localizado explícito, mínimo táctil y transición sin tamaño', async () => {
+    const { raiz } = await montar('compacto', 'movil', false, true, true);
+    const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('fin-pestanas-de-reportes button[role=tab]')];
+    expect(tabs.map((tab) => tab.getAttribute('aria-label'))).toEqual(['Resumen', 'Explorador', 'Crear informe']);
+    for (const tab of tabs) {
+      expect(tab.textContent?.trim()).toBe(tab.getAttribute('aria-label'));
+      expect(tab.className).toContain('max-[599.98px]:min-w-11');
+      expect(tab.className).toContain('transition-colors');
+      expect(tab.classList.contains('transition-all')).toBe(false);
+    }
+  });
+
   it('móvil: chips de rango, ingresos vs gastos primero y resto como lista de accesos', async () => {
     const { raiz, hay } = await montar('compacto', 'movil');
 

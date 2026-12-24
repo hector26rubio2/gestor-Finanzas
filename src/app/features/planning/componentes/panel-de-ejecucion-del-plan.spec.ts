@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import type { WritableSignal } from '@angular/core';
 import { describe, expect, it, vi } from 'vitest';
 import { FinEjecucionDelPlanComponent, type FilaEjecucion } from './panel-de-ejecucion-del-plan';
 
@@ -45,5 +46,22 @@ describe('Panel de ejecución del plan', () => {
     const { fixture, textos } = await abrir([{ ...fila, soloReserva: true }, cumplida], true);
     expect(textos()).toEqual(['Confirmar reserva', 'Ver movimiento']);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('COP 480.000');
+  });
+  it('reacomoda el mismo contenido y acciones cuando el panel es estrecho', async () => {
+    const { fixture, textos } = await abrir([fila], true);
+    const compacto = (fixture.componentInstance as unknown as { compacto: WritableSignal<boolean> }).compacto;
+    compacto.set(true);
+    fixture.detectChanges();
+    const raiz = fixture.nativeElement as HTMLElement;
+    expect(raiz.querySelector('table')).toBeNull();
+    const item = raiz.querySelector('[data-slot=ejecucion-plan-fila]')!;
+    expect(item.textContent).toContain(fila.nombre);
+    expect(item.textContent).toContain(fila.mes);
+    expect(item.textContent).toContain(fila.previsto);
+    expect(textos()).toEqual(['Registrar', 'Vincular']);
+    const vinculo = vi.fn();
+    fixture.componentInstance.vincular.subscribe(vinculo);
+    item.querySelector<HTMLButtonElement>('button[aria-label^="Vincular"]')?.click();
+    expect(vinculo).toHaveBeenCalledWith(fila.clave);
   });
 });

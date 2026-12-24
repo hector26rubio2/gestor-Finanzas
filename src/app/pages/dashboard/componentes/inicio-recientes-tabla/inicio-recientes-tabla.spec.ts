@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DashboardFachada, type FilaReciente } from '../../dashboard.fachada';
 import { InicioRecientesTablaComponent } from './inicio-recientes-tabla';
 
-function preparar() {
+function preparar(signoNeutral?: string) {
   const movimientos = Array.from({ length: 9 }, (_, i): FilaReciente => ({
     id: String(i),
     date: '2026-12-19',
@@ -16,7 +16,8 @@ function preparar() {
     account: 'Cuenta sintética de nombre largo',
     icon: 'tag',
     color: null,
-    tipo: 'gasto',
+    tipo: i === 0 && signoNeutral !== undefined ? 'neutro' : 'gasto',
+    signo: i === 0 ? signoNeutral : undefined,
     clase: 'gasto',
     subtitulo: '',
     categoriaConocida: true,
@@ -93,5 +94,13 @@ describe('tabla de movimientos recientes de Inicio', () => {
     puedeVerRecientes.set(false);
     fixture.detectChanges();
     expect(raiz.querySelector('table')).toBeNull();
+  });
+  it('muestra el signo real de una transferencia neutral sin colorearla como gasto', () => {
+    const { fixture, raiz } = preparar('-');
+    fixture.detectChanges();
+    const importe = raiz.querySelector('tbody tr td:nth-child(4)')!;
+    expect(importe.querySelector('[aria-hidden="true"]')?.textContent).toBe('−');
+    expect(importe.querySelector('.sr-only')?.textContent?.trim()).toBe('-');
+    expect(importe.classList.contains('text-destructive')).toBe(false);
   });
 });

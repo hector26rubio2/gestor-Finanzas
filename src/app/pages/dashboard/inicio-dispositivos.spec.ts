@@ -159,11 +159,11 @@ describe('Inicio por dispositivo', () => {
     expect(clasificar(movimiento('c', { kind: 'payment' })).tono).toBe('neutro');
   });
 
-  it('móvil: saldo, dos indicadores, chip de periodo, carrusel de gráficas y recientes por día', async () => {
+  it('móvil: saldo, cuatro indicadores, chip de periodo, carrusel de gráficas y recientes por día', async () => {
     const { raiz } = await montar('compacto');
     expect(ranura(raiz, 'inicio-movil')).not.toBeNull();
     expect(raiz.querySelector('fin-tarjeta-destacada')).not.toBeNull();
-    expect(raiz.querySelectorAll('[data-visual=indicadores] fin-indicador')).toHaveLength(2);
+    expect(raiz.querySelectorAll('[data-visual=indicadores] fin-indicador')).toHaveLength(4);
     expect(raiz.querySelector('fin-selector-periodo')).not.toBeNull();
     const grafica = ranura(raiz, 'carrusel-graficas')!;
     const saldo = raiz.querySelector('fin-tarjeta-destacada')!;
@@ -184,6 +184,9 @@ describe('Inicio por dispositivo', () => {
     expect(barra.querySelector('[data-slot="selector-periodo-anterior"]')).toBeNull();
     expect(barra.querySelector('[data-slot="selector-periodo-siguiente"]')).toBeNull();
     const vista = barra.querySelector('[data-slot="barra-movil"]')!;
+    const filtro = barra.querySelector('[data-slot="abrir-filtros"]')!;
+    expect(filtro.compareDocumentPosition(vista) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(vista.classList.contains('w-full')).toBe(true);
     expect(vista.querySelectorAll('button[aria-pressed]')).toHaveLength(3);
     expect(vista.textContent).toContain('Estadística');
     expect(vista.className).toContain('bg-muted');
@@ -199,7 +202,7 @@ describe('Inicio por dispositivo', () => {
 
   it('móvil: los indicadores llevan la pista del periodo y los recientes son una lista plana por día', async () => {
     const { raiz } = await montar('compacto', TODOS, '', true);
-    expect(raiz.querySelectorAll('[data-visual=indicadores] [data-slot="pista-del-indicador"]')).toHaveLength(2);
+    expect(raiz.querySelectorAll('[data-visual=indicadores] [data-slot="pista-del-indicador"]')).toHaveLength(4);
     const lista = ranura(raiz, 'recientes-lista')!;
     expect(lista.querySelector('[data-slot="encabezado-seccion"] [data-slot="accion-de-seccion"]')).not.toBeNull();
     expect(lista.querySelectorAll('[data-slot="grupo-de-dia"]').length).toBeGreaterThan(0);

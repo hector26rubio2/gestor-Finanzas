@@ -128,10 +128,10 @@ export const test = base.extend<Fixtures>({
     },
     { auto: true },
   ],
-  paginaComo: async ({ browser }, use) => {
+  paginaComo: async ({ browser, serviceWorkers }, use) => {
     const abiertas: (() => Promise<void>)[] = [];
     await use(async (rol) => {
-      const { page, cerrar } = await paginaComo(browser, rol);
+      const { page, cerrar } = await paginaComo(browser, rol, serviceWorkers);
       abiertas.push(cerrar);
       return page;
     });

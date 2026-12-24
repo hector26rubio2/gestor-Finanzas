@@ -3,7 +3,7 @@ import { I18nService } from '@core/i18n';
 import { AppStore, type Movement } from '@core/state';
 import { agruparPorDia } from '@ui/fila-movimiento';
 import { FilaClasificadaComponent } from './fila-clasificada';
-import { presentarFilaDeMovimiento } from './movimiento-presentacion';
+import { presentarFilaDeMovimiento, signoVisibleDeMovimiento } from './movimiento-presentacion';
 
 export const MOVIMIENTOS_COMPACTOS = 5;
 
@@ -44,6 +44,7 @@ export const MOVIMIENTOS_COMPACTOS = 5;
                   [subtitulo]="fila.subtitulo"
                   [importe]="fila.importe"
                   [tipo]="fila.tipo"
+                  [signoExplicito]="fila.signo"
                   [icono]="fila.categoriaConocida ? fila.icono : null"
                   [color]="fila.color"
                 />
@@ -72,8 +73,8 @@ export class MovimientosCompactosComponent {
       .slice()
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, this.maximo())
-      .map((movimiento) =>
-        presentarFilaDeMovimiento(movimiento, {
+      .map((movimiento) => ({
+        ...presentarFilaDeMovimiento(movimiento, {
           categoria: categorias.get(movimiento.category),
           cuenta: [
             movimiento.accountName ?? this.store.account(movimiento.accountId)?.name,
@@ -83,7 +84,8 @@ export class MovimientosCompactosComponent {
             .join(' · '),
           formatearImporte: (valor) => this.store.money(valor),
         }),
-      );
+        signo: signoVisibleDeMovimiento(movimiento),
+      }));
   });
   protected readonly grupos = computed(() =>
     agruparPorDia(this.filas(), this.store.hoy(), this.store.preferences().locale, {

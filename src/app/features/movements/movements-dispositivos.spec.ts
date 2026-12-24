@@ -132,6 +132,7 @@ describe('Movimientos según el dispositivo', () => {
     cambios();
     const boton = raiz.querySelector<HTMLButtonElement>('[data-slot="cargar-mas-boton"]');
     expect(boton?.textContent).toContain('Cargar más');
+    expect(boton?.className).toContain('transition-[color,background-color,border-color,box-shadow]!');
     expect(boton?.className).toContain('w-full');
     expect(raiz.querySelector('[data-slot="cargar-mas"]')?.textContent).toContain('3 de 30');
   });
@@ -259,6 +260,11 @@ describe('Movimientos según el dispositivo', () => {
     expect(raiz.querySelector('[data-slot="movimientos-vertical"]')).not.toBeNull();
     expect(raiz.querySelector('[data-slot="movimientos-horizontal"]')).toBeNull();
     expect(raiz.querySelector('[data-slot="banda-de-resumen"]')).not.toBeNull();
+    const etiquetasTintadas = raiz.querySelectorAll(
+      '[data-slot="banda-de-resumen"] .bg-success-soft dt, [data-slot="banda-de-resumen"] .bg-danger-soft dt',
+    );
+    expect(etiquetasTintadas).toHaveLength(2);
+    expect([...etiquetasTintadas].every((n) => n.classList.contains('text-foreground'))).toBe(true);
     expect(raiz.querySelectorAll('[data-slot="segmentados"] fin-segmented')).toHaveLength(1);
     expect(raiz.querySelector('fin-select[data-slot="periodo-rapido-tableta"]')).not.toBeNull();
     expect(raiz.querySelector('fin-table fin-select')).not.toBeNull();

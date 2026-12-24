@@ -32,6 +32,7 @@ import { CashFlow, MovementKind } from '@core/utils/movement-kinds';
 import { recorrerMovimientos } from '@shared/movements/recorrer-movimientos';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { MontoInputDirective } from '@ui/monto-input';
+import { fechaCompleta } from '@shared/utils/fecha-corta';
 import { UiSelectComponent, type UiOption } from '@ui/select';
 import { Subject, firstValueFrom } from 'rxjs';
 
@@ -89,6 +90,9 @@ export class InspectorExtractosRegistradosComponent {
     afterNextRender(() => destino()?.focus(), { injector: this.inyector });
   }
 
+  protected fechaVisible(iso: string): string {
+    return fechaCompleta(iso, this.store.preferences().locale);
+  }
   protected readonly hoy = this.store.hoy;
   protected readonly t = (clave: string) => this.idioma.t('accounts.statementTrace.' + clave);
   protected readonly puedeVer = computed(() => this.permisos.allows(P.cuentas.extracto.ver));
@@ -471,6 +475,11 @@ export class InspectorExtractosRegistradosComponent {
     computation: (): ApiCardStatementTrace | null => null,
   });
   protected readonly motivoDeAnulacion = linkedSignal({ source: this.anulando, computation: () => '' });
+  protected readonly errorAnulacion = linkedSignal({ source: this.anulando, computation: (): string | null => null });
+  protected readonly motivoValido = computed(() => {
+    const motivo = this.motivoDeAnulacion().trim();
+    return motivo.length > 0 && motivo.length <= 500;
+  });
 
   protected puedeAnular(corte: ApiCardStatementTrace): boolean {
     return this.puedeRegistrar() && !corte.cancelledAt && corte.payments.every((pago) => !!pago.reversalMovementId);
@@ -480,23 +489,20 @@ export class InspectorExtractosRegistradosComponent {
     const clave = this.clave();
     const corte = this.anulando();
     const motivo = this.motivoDeAnulacion().trim();
-    this.anulando.set(null);
-    if (!clave || !corte || this.guardando() || !this.puedeAnular(corte)) return;
-    if (!motivo) {
-      this.mensaje.set('cancelReasonRequired');
-      return;
-    }
+    if (!clave || !corte || this.guardando() || !this.puedeAnular(corte) || !this.motivoValido()) return;
     this.guardando.set(true);
+    this.errorAnulacion.set(null);
     this.mensaje.set(null);
     try {
       await firstValueFrom(this.traza.cancelCardStatement(this.tarjeta().id, corte.id, motivo));
       if (this.vigente(clave)) {
+        this.anulando.set(null);
         this.mensaje.set('statementCancelled');
         this.enfocarAlMostrar(() => this.estadoMensaje()?.nativeElement);
         this.reintentar();
       }
     } catch {
-      if (this.vigente(clave)) this.mensaje.set('saveError');
+      if (this.vigente(clave)) this.errorAnulacion.set('saveError');
     } finally {
       if (!this.destruccion.destroyed) this.guardando.set(false);
     }

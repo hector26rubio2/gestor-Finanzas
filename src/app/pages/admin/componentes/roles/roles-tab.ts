@@ -31,6 +31,19 @@ import { RolesFachada } from './roles.fachada';
   providers: [RolesFachada],
   host: { class: 'flex min-w-0 flex-col gap-4 expandido:min-h-0 expandido:flex-1' },
   templateUrl: './roles-tab.html',
+  styles: `
+    button[data-tour='admin-roles-crear'],
+    button[data-slot='crear-rol'] {
+      transition-property: box-shadow, transform;
+    }
+    button[data-tour='admin-roles-crear']:disabled,
+    button[data-slot='crear-rol']:disabled {
+      opacity: 1;
+      background: var(--bg);
+      color: var(--text);
+      border-color: var(--border);
+    }
+  `,
 })
 export class RolesTabComponent {
   readonly f = inject(RolesFachada);

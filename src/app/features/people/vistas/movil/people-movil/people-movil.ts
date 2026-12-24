@@ -24,37 +24,63 @@ import { PersonasListaComponent } from '../../../componentes/lista-de-personas/l
   template: `
     @if (fachada.posicionesListas()) {
       <div class="grid min-w-0 gap-4 pb-4">
-        <fin-tarjeta-destacada
-          data-slot="resumen-de-personas"
-          [etiqueta]="fachada.i18n.t('people.summary.net')"
-          [cifra]="fachada.dinero(fachada.neto())"
-        >
-          <dl class="mt-3 grid min-w-0 grid-cols-2 gap-3 text-xs [&>div]:min-w-0 [&_dd]:[overflow-wrap:anywhere]">
-            <div>
-              <dt class="text-white/75">{{ fachada.i18n.t('people.kpi.owed.label') }}</dt>
-              <dd class="text-sm font-bold tabular-nums">{{ fachada.dinero(fachada.peopleOwed()) }}</dd>
-            </div>
-            <div>
-              <dt class="text-white/75">{{ fachada.i18n.t('people.kpi.owing.label') }}</dt>
-              <dd class="text-sm font-bold tabular-nums">{{ fachada.dinero(fachada.peopleOwing()) }}</dd>
-            </div>
-          </dl>
-        </fin-tarjeta-destacada>
-        <fin-personas-aviso-monedas />
+        @if (fachada.puedeVerDeudas() || fachada.puedeVerObligaciones()) {
+          <fin-tarjeta-destacada
+            data-slot="resumen-de-personas"
+            [etiqueta]="
+              fachada.i18n.t(
+                fachada.puedeVerDeudas() && fachada.puedeVerObligaciones()
+                  ? 'people.summary.net'
+                  : fachada.puedeVerDeudas()
+                    ? 'people.kpi.owed.label'
+                    : 'people.kpi.owing.label'
+              )
+            "
+            [cifra]="
+              fachada.dinero(
+                fachada.puedeVerDeudas() && fachada.puedeVerObligaciones()
+                  ? fachada.neto()
+                  : fachada.puedeVerDeudas()
+                    ? fachada.peopleOwed()
+                    : fachada.peopleOwing()
+              )
+            "
+          >
+            <dl class="mt-3 grid min-w-0 grid-cols-2 gap-3 text-xs [&>div]:min-w-0 [&_dd]:[overflow-wrap:anywhere]">
+              @if (fachada.puedeVerDeudas()) {
+                <div>
+                  <dt class="text-white/75">{{ fachada.i18n.t('people.kpi.owed.label') }}</dt>
+                  <dd class="text-sm font-bold tabular-nums">{{ fachada.dinero(fachada.peopleOwed()) }}</dd>
+                </div>
+              }
+              @if (fachada.puedeVerObligaciones()) {
+                <div>
+                  <dt class="text-white/75">{{ fachada.i18n.t('people.kpi.owing.label') }}</dt>
+                  <dd class="text-sm font-bold tabular-nums">{{ fachada.dinero(fachada.peopleOwing()) }}</dd>
+                </div>
+              }
+            </dl>
+          </fin-tarjeta-destacada>
+        }
+        @if (fachada.puedeVerDeudas() && fachada.puedeVerObligaciones()) {
+          <fin-personas-aviso-monedas />
+        }
         <fin-personas-lista
           variante="movil"
           [seleccionadaId]="fachada.personaElegidaId()"
           (elegir)="fachada.elegirEnVertical($event.id)"
         />
         @if (fachada.posicionesListas()) {
-          <fin-grafica-de-saldos
-            data-responsive-charts
-            [titulo]="fachada.i18n.t('people.chart.balances')"
-            [descripcion]="fachada.i18n.t('people.chart.balancesHint')"
-            [opcion]="fachada.balancesOption()"
-            [conDatos]="fachada.hasBalances()"
-            [vacio]="fachada.i18n.t('people.chart.empty')"
-          />
+          @if (fachada.puedeVerDeudas() && fachada.puedeVerObligaciones()) {
+            <fin-grafica-de-saldos
+              data-responsive-charts
+              [titulo]="fachada.i18n.t('people.chart.balances')"
+              [descripcion]="fachada.i18n.t('people.chart.balancesHint')"
+              [opcion]="fachada.balancesOption()"
+              [conDatos]="fachada.hasBalances()"
+              [vacio]="fachada.i18n.t('people.chart.empty')"
+            />
+          }
           <section
             data-slot="indicadores"
             class="grid grid-cols-2 gap-3"

@@ -134,6 +134,48 @@ describe('Extractos registrados del Inspector', () => {
     expect(vista.boton('Anular extracto')).toBeUndefined();
   });
 
+  it('conserva el motivo y permite reintentar ante error; solo cierra al confirmar con exito', async () => {
+    let intento = 0;
+    const transporte = new TransportFalso()
+      .responder('GET ' + RUTA, { body: [CORTE] })
+      .responder('POST ' + RUTA + '/' + CORTE.id + '/cancel', () =>
+        ++intento === 1 ? { error: { status: 409 } } : { body: CORTE },
+      );
+    const vista = montar(transporte, [P.cuentas.extracto.ver, P.cuentas.tarjetas.editar]);
+    await vista.activar();
+    vista.boton('Anular extracto').click();
+    await vista.actualiza();
+    const dialogo = () => document.querySelector('[role="alertdialog"]');
+    const confirmar = () =>
+      [...dialogo()!.querySelectorAll('button')].find((x) => x.textContent?.trim() === 'Anular extracto')!;
+    const motivo = () => dialogo()!.querySelector<HTMLInputElement>('input[name="motivo-de-anulacion"]')!;
+    expect(confirmar().disabled).toBe(true);
+    confirmar().click();
+    expect(intento).toBe(0);
+    motivo().value = '  ';
+    motivo().dispatchEvent(new Event('input', { bubbles: true }));
+    await vista.actualiza();
+    expect(confirmar().disabled).toBe(true);
+    motivo().value = 'Fecha incorrecta';
+    motivo().dispatchEvent(new Event('input', { bubbles: true }));
+    await vista.actualiza();
+    expect(confirmar().disabled).toBe(false);
+    confirmar().click();
+    await vista.actualiza();
+    expect(dialogo()).not.toBeNull();
+    expect(motivo().value).toBe('Fecha incorrecta');
+    expect(dialogo()!.querySelector('[role="alert"]')?.textContent?.trim()).toBeTruthy();
+    confirmar().click();
+    await vista.actualiza();
+    await vista.actualiza();
+    expect(intento).toBe(2);
+    expect(dialogo()).toBeNull();
+    expect(transporte.peticiones.filter((p) => p.method === 'POST').map((p) => p.body)).toEqual([
+      { reason: 'Fecha incorrecta' },
+      { reason: 'Fecha incorrecta' },
+    ]);
+  });
+
   it('no ofrece anular un extracto con abonos vigentes', async () => {
     const pago = {
       id: 'v1',
@@ -307,7 +349,7 @@ describe('Extractos registrados del Inspector', () => {
     await vista.actualiza();
     expect(importe.hasAttribute('aria-invalid')).toBe(false);
     await vista.enviar('formulario-vincular-abono');
-    expect(vista.el.querySelector('[data-slot="abono-vinculado"]')?.textContent).toContain('2026-02-04');
+    expect(vista.el.querySelector('[data-slot="abono-vinculado"]')?.textContent).toContain('4/02/2026');
     expect(transport.peticiones.filter((x) => x.method === 'POST')).toEqual([
       expect.objectContaining({ path: '/api/v1/movements/search' }),
       expect.objectContaining({
