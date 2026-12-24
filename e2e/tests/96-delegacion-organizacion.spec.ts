@@ -97,10 +97,7 @@ test('La misma consola muestra las secciones locales sin abrir el alcance global
     const tabs = ['Resumen', 'Usuarios', 'Roles y capacidades', 'Funcionalidades', 'Auditoría', 'Errores'];
     await expect(nav.getByRole('button', { name: 'Delegación' })).toHaveCount(0);
     await expect(nav.getByRole('button', { name: 'Organizaciones', exact: true })).toHaveCount(0);
-    await expect(page.locator('[data-slot="organizacion-administrada-fija"]')).toBeVisible();
-    await expect(
-      page.locator('[data-slot="cabecera-admin-ultra"] app-selector-de-organizacion').getByRole('combobox'),
-    ).toHaveCount(0);
+    await expect(page.locator('app-selector-de-organizacion').getByRole('combobox')).toHaveCount(0);
     for (const name of tabs) {
       const tab = nav.getByRole('button', { name, exact: true });
       await tab.click();

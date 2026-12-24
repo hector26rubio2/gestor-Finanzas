@@ -44,7 +44,7 @@ for (const [width, height] of [
       await page.locator('[data-slot=barra-inferior]').getByRole('link', { name: 'Inicio', exact: true }).tap();
       await expect(page).toHaveURL(/\/dashboard/);
       await expect(mas).not.toHaveAttribute('aria-current', 'page');
-      const buscar = page.locator('[data-slot=buscar-movil]');
+      const buscar = page.locator('[data-slot=topbar] [data-tour=buscar]');
       await buscar.tap();
       const paleta = page.locator('[data-slot=paleta-hoja]');
       await expect(paleta.getByRole('combobox')).toBeFocused();

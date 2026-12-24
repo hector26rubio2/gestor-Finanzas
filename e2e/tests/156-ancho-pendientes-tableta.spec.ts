@@ -1,5 +1,5 @@
 import { expect, test } from '../support/fixtures';
-import { ir } from '../support/ui';
+import { desplegarCompromisos, ir } from '../support/ui';
 
 for (const [width, height] of [
   [768, 1024],
@@ -17,6 +17,7 @@ for (const [width, height] of [
       .locator('[data-slot=movimientos-compromisos]')
       .getByRole('button', { name: /Corte.*Visa Oro/ })
       .first();
+    await desplegarCompromisos(page);
     await expect(pendiente).toBeVisible();
     const busqueda = page.locator('main input[type=search], main input[placeholder*="Buscar"]').first();
     await expect(busqueda).toBeVisible();
@@ -32,7 +33,7 @@ for (const [width, height] of [
     const buscado = await busqueda.inputValue();
     await pendiente.scrollIntoViewIfNeeded();
     const ruta = page.url();
-    const tabla = page.locator('[data-slot=tabla-movimientos-estandar] [data-testid=table-scroll]:visible').first();
+    const tabla = page.locator('[data-slot=lista-desplazable]:visible, [data-testid=table-scroll]:visible').first();
     const tieneTabla = (await tabla.count()) > 0;
     const scrollTabla = tieneTabla
       ? await tabla.evaluate((el) => {

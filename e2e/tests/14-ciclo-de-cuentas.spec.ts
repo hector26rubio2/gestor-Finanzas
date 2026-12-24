@@ -1,7 +1,7 @@
 import type { Page, TestInfo } from '@playwright/test';
 import { apiUrl, identificadorDeCorrida } from '../support/entorno';
 import { expect, test, type Semilla } from '../support/fixtures';
-import { atajo, dialogo, elegir, guardarDialogo, ir, panelLateral } from '../support/ui';
+import { abrirFichaDeCuenta, atajo, dialogo, elegir, guardarDialogo, ir, panelLateral } from '../support/ui';
 import type { Vigilancia } from '../support/fixtures';
 
 const tiposDeDebito = [
@@ -60,11 +60,7 @@ async function capturar(page: Page, info: TestInfo, nombre: string): Promise<voi
 
 async function abrirDetalle(page: Page, nombre: string) {
   await page.reload({ waitUntil: 'domcontentloaded' });
-  const pagina = page.locator('main');
-  await pagina.getByPlaceholder('Nombre o terminación').fill(nombre);
-  await page.getByRole('option', { name: new RegExp(nombre) }).click();
-  await pagina.getByRole('button', { name: `Ver extracto y detalle · ${nombre}`, exact: true }).click();
-  const detalle = panelLateral(page);
+  const detalle = await abrirFichaDeCuenta(page, nombre);
   await expect(detalle.getByText('Últimos movimientos')).toBeVisible();
   return detalle;
 }

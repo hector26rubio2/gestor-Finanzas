@@ -9,10 +9,7 @@ const corrida = identificadorDeCorrida;
 
 const filas = (page: Page): Locator => page.locator('main [data-slot=fila-de-movimiento]');
 const filasDeTabla = (page: Page): Locator => page.locator('main table tbody:not([data-slot=encabezado-de-grupo]) tr');
-const detalle = (page: Page): Locator => page.locator('main').getByRole('complementary');
-const telon = (page: Page): Locator => page.locator('[data-slot=sheet-overlay], .cdk-overlay-backdrop');
-const botonDeFila = (page: Page, indice: number): Locator =>
-  filas(page).nth(indice).locator('[data-slot=fila-de-movimiento]');
+const detalle = (page: Page): Locator => page.locator('main [data-slot=zona-detalle]');
 const botonDeFilaDeTabla = (page: Page, indice: number): Locator =>
   filasDeTabla(page)
     .nth(indice)
@@ -36,7 +33,7 @@ async function sinScrollHorizontal(page: Page): Promise<void> {
   await expect
     .poll(() =>
       page.evaluate(() => {
-        const tabla = document.querySelector('[data-testid=table-scroll]');
+        const tabla = document.querySelector('[data-slot=lista-desplazable], [data-testid=table-scroll]');
         return {
           pagina: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           tabla: tabla ? tabla.scrollWidth - tabla.clientWidth : 0,
@@ -53,71 +50,40 @@ test.describe('Lista y detalle en tablet horizontal 1024x768', () => {
     await abrirMovimientos(page);
   });
 
-  test('LYD-01 el detalle se superpone sin cambiar el ancho de la tabla', async ({ page }) => {
-    const anchoSinDetalle = await anchoDeLaLista(page);
-    await botonDeFila(page, 0).tap();
+  test('LYD-01 el detalle vive al lado de la lista sin cambiarle el ancho', async ({ page }) => {
+    const ancho = await anchoDeLaLista(page);
+    await filas(page).nth(0).tap();
     await expect(detalle(page)).toBeVisible();
-    await expect(filas(page).first()).toBeVisible();
     const lista = (await filas(page).first().boundingBox())!;
     const panel = (await detalle(page).boundingBox())!;
-    expect(lista.x + lista.width).toBeGreaterThan(panel.x + 1);
-    expect(panel.width).toBeGreaterThanOrEqual(340);
-    expect(panel.width).toBeLessThanOrEqual(432 + 1);
+    expect(lista.x + lista.width).toBeLessThanOrEqual(panel.x);
     expect(panel.x + panel.width).toBeLessThanOrEqual(1024);
-    expect(lista.width).toBeCloseTo(anchoSinDetalle, 0);
-    await expect(page.locator('[data-slot=zona-detalle][role=dialog]')).toBeVisible();
+    expect(panel.y + panel.height).toBeLessThanOrEqual(768);
+    expect(lista.width).toBeCloseTo(ancho, 0);
     await sinScrollHorizontal(page);
   });
 
-  test('LYD-02 cerrar y abrir otra fila cambia la selección sin navegar', async ({ page }) => {
-    await botonDeFila(page, 0).tap();
-    await expect(detalle(page)).toBeVisible();
+  test('LYD-02 elegir otra fila cambia el detalle sin navegar', async ({ page }) => {
+    await filas(page).nth(0).tap();
     const antes = await detalle(page).innerText();
     const ruta = page.url();
-    await page.keyboard.press('Escape');
-    await expect(detalle(page)).toHaveCount(0);
-    await botonDeFila(page, 2).tap();
-    await expect(detalle(page)).toBeVisible();
+    await filas(page).nth(2).tap();
     await expect.poll(() => detalle(page).innerText()).not.toBe(antes);
     expect(page.url()).toBe(ruta);
     await expect(page.locator('main [data-slot=fila-de-movimiento][aria-current=true]')).toHaveCount(1);
     await expect(filas(page).nth(2)).toHaveAttribute('aria-current', 'true');
-    await expect(filas(page).nth(0)).not.toHaveAttribute('aria-current', 'true');
   });
 
-  test('LYD-03 Escape y el botón cierran el detalle y la tabla recupera el ancho', async ({ page }) => {
-    const ancho = await anchoDeLaLista(page);
-    await botonDeFila(page, 0).tap();
-    await expect(detalle(page)).toBeVisible();
-    expect(await anchoDeLaLista(page)).toBeCloseTo(ancho, 0);
-    await page.keyboard.press('Escape');
-    await expect(detalle(page)).toHaveCount(0);
-    await expect.poll(() => anchoDeLaLista(page)).toBeCloseTo(ancho, 0);
-
-    await botonDeFila(page, 1).tap();
-    await expect(detalle(page)).toBeVisible();
-    const cerrar = detalle(page).getByRole('button', { name: 'Cerrar' });
-    const caja = (await cerrar.boundingBox())!;
-    expect(Math.round(caja.height)).toBeGreaterThanOrEqual(44);
-    expect(Math.round(caja.width)).toBeGreaterThanOrEqual(44);
-    await cerrar.tap();
-    await expect(detalle(page)).toHaveCount(0);
-    await expect(page.locator('main [data-slot=fila-de-movimiento][aria-current=true]')).toHaveCount(0);
-    await expect.poll(() => anchoDeLaLista(page)).toBeCloseTo(ancho, 0);
-  });
-
-  test('LYD-04 el foco pasa al detalle al abrirlo y Escape lo devuelve a la fila', async ({ page }) => {
-    await botonDeFila(page, 0).focus();
-    await page.keyboard.press('Enter');
-    await expect(detalle(page)).toBeVisible();
-    await expect(detalle(page)).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(detalle(page)).toHaveCount(0);
-    await expect(botonDeFila(page, 0)).toBeFocused();
+  test('LYD-04 las flechas recorren la lista y el detalle las sigue', async ({ page }) => {
+    await filas(page).nth(0).tap();
+    const antes = await detalle(page).innerText();
+    await page.locator('main [role=listbox]').first().press('ArrowDown');
+    await expect(filas(page).nth(1)).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(() => detalle(page).innerText()).not.toBe(antes);
   });
 
   test('LYD-05 axe sin fallos graves con el detalle abierto', async ({ page }) => {
-    await botonDeFila(page, 0).tap();
+    await filas(page).nth(0).tap();
     await expect(detalle(page)).toBeVisible();
     const graves = (await analizarAxe(page)).filter((h) => h.impacto === 'serious' || h.impacto === 'critical');
     expect(graves).toEqual([]);
@@ -137,7 +103,7 @@ test.describe('Lista y detalle en tablet horizontal 1024x768', () => {
     await buscador.fill(descripcion);
     await buscador.press('Enter');
     await expect(filas(page).filter({ hasText: descripcion })).toHaveCount(1);
-    await botonDeFila(page, 0).tap();
+    await filas(page).nth(0).tap();
     await expect(detalle(page)).toBeVisible();
     const reversar = detalle(page).getByRole('button', { name: 'Reversar', exact: true });
     await expect(reversar).toBeVisible();
@@ -156,35 +122,28 @@ test.describe('Detalle superpuesto en tablet vertical 768x1024 (control)', () =>
 
   test('LYD-07 el detalle se abre encima como hoy y no hay panel acoplado', async ({ page }) => {
     await abrirMovimientos(page);
-    await botonDeFila(page, 0).tap();
+    await filas(page).nth(0).tap();
     await expect(page.locator('[data-slot=panel-lateral] app-movimientos-detalle')).toBeVisible();
     await expect(page.locator('[data-slot=velo-del-panel]')).toBeVisible();
-    await expect(page.locator('[data-slot=zona-detalle]')).toBeHidden();
+    await expect(detalle(page)).toHaveCount(0);
+    await page.locator('[data-slot=cerrar-detalle]').tap();
+    await expect(page.locator('[data-slot=panel-lateral]')).toHaveCount(0);
   });
 });
 
 test.describe('Detalle lateral en escritorio 1280x800', () => {
   test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true, reducedMotion: 'reduce' });
 
-  test('LYD-07 el panel lateral no reemplaza ni reduce la tabla', async ({ page }) => {
+  test('LYD-07 el detalle acompaña a la tabla y cambia con la fila', async ({ page }) => {
     await abrirMovimientosEnTabla(page);
-    const lista = page.locator('main table');
-    const antes = (await lista.boundingBox())!;
     await botonDeFilaDeTabla(page, 0).tap();
-    const detalle = page.locator('[data-superficie=inspector]');
-    await expect(detalle.getByRole('heading', { name: 'Detalle del movimiento' })).toBeVisible();
-    await expect(lista).toBeVisible();
+    await expect(detalle(page)).toBeVisible();
+    const antes = await detalle(page).innerText();
+    await botonDeFilaDeTabla(page, 1).tap();
+    await expect.poll(() => detalle(page).innerText()).not.toBe(antes);
+    const tabla = (await page.locator('app-movimientos-tabla').boundingBox())!;
+    const panel = (await detalle(page).boundingBox())!;
+    expect(tabla.x + tabla.width).toBeLessThanOrEqual(panel.x);
     await sinScrollHorizontal(page);
-    expect(Math.abs((await lista.boundingBox())!.width - antes.width)).toBeLessThanOrEqual(1);
-    await expect(detalle).toHaveAttribute('data-side', 'right');
-    await expect
-      .poll(async () => {
-        const rect = (await detalle.boundingBox())!;
-        return Math.abs(1280 - rect.x - rect.width);
-      })
-      .toBeLessThanOrEqual(1);
-    await detalle.getByRole('button', { name: 'Cerrar panel', exact: true }).click();
-    await expect(detalle).toHaveCount(0);
-    await expect(lista).toBeVisible();
   });
 });

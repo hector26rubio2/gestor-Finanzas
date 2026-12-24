@@ -25,7 +25,7 @@ test('transferencia COP/USD desde el formulario Tablet conserva ambas patas y re
   await ir(page, 'movements');
   await page.locator('[data-tour=nuevo-movimiento]').click();
   const form = page.locator('[data-slot=formulario-de-movimiento]');
-  const hoja = page.locator('[data-superficie=hoja]').filter({ has: form });
+  const hoja = page.locator('[data-superficie]').filter({ has: form });
   await hoja.getByRole('tab', { name: 'Gasto', exact: true }).tap();
   await elegir(form.locator('[data-tour=form-operacion]'), 'Tipo', /Transferencia a otra cuenta/);
   await elegir(form.locator('[data-tour=form-cuenta]'), 'Cuenta de origen', nombres.ahorros);

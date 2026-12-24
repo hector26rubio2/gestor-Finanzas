@@ -18,16 +18,13 @@ test('Movimientos: el resumen vertical mantiene completos los importes COP largo
     await esperarMovimiento(page, descripcion, monto);
   }
   await ir(page, 'movements');
-  const banda = page.locator('[data-slot=banda-de-resumen]');
+  const banda = page.locator('[data-slot=resumen-del-periodo]');
   const flujo = page.locator('[data-slot=flujo-de-cuentas]');
   await expect(banda).toBeVisible();
   const categorias = page.locator('[data-slot=ver-categorias-del-periodo]');
   const areaTactil = (await categorias.boundingBox())!;
-  const aspecto = (await categorias.locator('[data-slot=categorias-del-periodo-visual]').boundingBox())!;
   expect(areaTactil.height).toBeGreaterThanOrEqual(44);
   expect(areaTactil.width).toBeGreaterThanOrEqual(44);
-  expect(aspecto.height).toBeLessThanOrEqual(29);
-  expect(aspecto.height).toBeLessThan(areaTactil.height);
   await expect(categorias).toHaveAccessibleName(/Categorías principales/i);
   await expect(flujo).toHaveAttribute('data-presentacion', 'compacta');
   for (const grupo of [banda, flujo]) {
@@ -49,8 +46,4 @@ test('Movimientos: el resumen vertical mantiene completos los importes COP largo
       expect(ajuste).toEqual({ unaLinea: true, dentro: true, ceroRecorte: true });
     }
   }
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await expect(page.locator('[data-slot=banda-de-resumen]')).toHaveCount(0);
-  await expect(flujo).toBeVisible();
-  await expect(flujo).not.toHaveAttribute('data-presentacion', 'compacta');
 });

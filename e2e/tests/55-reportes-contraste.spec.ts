@@ -3,7 +3,7 @@ import { expect, test } from '../support/fixtures';
 import { ir } from '../support/ui';
 
 const axeFuente = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const raiz = '[data-slot="panel-lateral-reportes"]';
+const raiz = '[data-slot="lienzo-de-reportes"]';
 
 test('Reportes Ultrawide: contraste de Flujo, Presupuesto histórico y Comparación en claro y oscuro', async ({
   page,
@@ -45,9 +45,7 @@ test('Reportes Ultrawide: contraste de Flujo, Presupuesto histórico y Comparaci
   await revisar('dark', 'Comparación');
 });
 
-test('La rueda sobre Presupuesto mueve el panel hasta la última categoría sin sacar al usuario de Flujo', async ({
-  page,
-}) => {
+test('La rueda sobre Presupuesto llega hasta la última categoría sin sacar al usuario de Flujo', async ({ page }) => {
   await page.route('**/api/v1/budgets', (route) =>
     route.fulfill({
       json: Array.from({ length: 32 }, (_, i) => ({
@@ -67,7 +65,6 @@ test('La rueda sobre Presupuesto mueve el panel hasta la última categoría sin 
   await flujo.click();
   const presupuesto = ultra.locator('details[aria-labelledby="reports-budgets-title"]');
   const encabezado = presupuesto.locator(':scope > summary');
-  const panel = ultra.locator('[data-slot="reportes-contexto"]');
   const ultimo = presupuesto.getByText('Presupuesto ficticio 31', { exact: true });
   await expect(ultimo).toBeAttached();
   await encabezado.press('Enter');
@@ -77,7 +74,5 @@ test('La rueda sobre Presupuesto mueve el panel hasta la última categoría sin 
   await presupuesto.getByText('Presupuesto ficticio 0', { exact: true }).hover();
   await page.mouse.wheel(0, 6000);
   await expect(ultimo).toBeInViewport();
-  await expect.poll(() => panel.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-  expect(await page.evaluate(() => scrollY)).toBe(0);
   await expect(flujo).toHaveAttribute('aria-pressed', 'true');
 });

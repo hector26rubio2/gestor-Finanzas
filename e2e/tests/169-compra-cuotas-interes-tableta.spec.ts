@@ -7,7 +7,7 @@ import { buscarMovimientos, elegir, guardarMovimientoCompacto, ir } from '../sup
 async function abrirGasto(page: Page) {
   await page.locator('[data-tour=nuevo-movimiento]').click();
   const form = page.locator('[data-slot=formulario-de-movimiento]');
-  const hoja = page.locator('[data-superficie=hoja]').filter({ has: form });
+  const hoja = page.locator('[data-superficie]').filter({ has: form });
   await expect(form).toBeVisible();
   await hoja.getByRole('tab', { name: 'Gasto', exact: true }).click();
   return hoja;

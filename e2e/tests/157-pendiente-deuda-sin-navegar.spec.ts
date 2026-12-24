@@ -1,7 +1,7 @@
 import { expect, test } from '../support/fixtures';
 import { apiUrl, carril } from '../support/entorno';
 import { hoy } from '../support/tablero';
-import { ir } from '../support/ui';
+import { desplegarCompromisos, ir } from '../support/ui';
 
 test('Una deuda por vencer abre la ficha de persona encima de Movimientos', async ({ page, apiComo, semilla }) => {
   expect(new URL(apiUrl).hostname).toBe('localhost');
@@ -37,6 +37,7 @@ test('Una deuda por vencer abre la ficha de persona encima de Movimientos', asyn
       .locator('[data-slot=movimientos-compromisos]')
       .getByRole('button', { name: new RegExp(descripcion) })
       .first();
+    await desplegarCompromisos(page);
     await expect(deuda).toBeVisible();
     const buscar = page.locator('main input[type=search], main input[placeholder*="Buscar"]').first();
     await buscar.fill('a');

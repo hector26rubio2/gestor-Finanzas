@@ -1606,7 +1606,7 @@ test.describe('Tablero: Resumen y Explorar', () => {
     await expect(page.getByRole('tab', { name: 'Resumen', exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('[data-visual]')).toHaveCount(9);
     expect(await page.locator('[data-visual]').evaluateAll((n) => n.map((x) => x.getAttribute('data-visual')))).toEqual(
-      ['indicadores', 'flujo', 'categorias', 'tendencia', 'tarjetas', 'cuentas', 'agenda', 'presupuestos', 'deudores'],
+      ['indicadores', 'flujo', 'categorias', 'tendencia', 'tarjetas', 'presupuestos', 'deudores', 'cuentas', 'agenda'],
     );
     await expect(page.locator('fin-kpi-strip')).toHaveCount(0);
     await expect(page.locator('[data-visual=deudores]')).toContainText(nombres.persona);
@@ -1656,7 +1656,7 @@ test.describe('Tablero: Resumen y Explorar', () => {
     for (const ancho of [390, 820, 1440]) {
       await page.setViewportSize({ width: ancho, height: 900 });
       await ir(page, 'dashboard?vista=resumen');
-      for (const visual of ['indicadores', 'flujo', 'categorias']) {
+      for (const visual of ['indicadores', 'flujo', ...(ancho === 390 ? [] : ['categorias'])]) {
         await expect(page.locator(`[data-visual="${visual}"]`)).toBeAttached();
       }
       if (ancho === 390) {
@@ -1666,22 +1666,7 @@ test.describe('Tablero: Resumen y Explorar', () => {
         await page.getByRole('button', { name: 'Más del periodo' }).click();
         await expect(page.locator('[data-slot=hoja-mas]')).toBeVisible();
       }
-      const dotPorVisual: Partial<Record<string, string>> = {
-        tarjetas: 'Ir a Tarjetas por pagar',
-        deudores: 'Ir a Quién me debe',
-        agenda: 'Ir a Hoy y próximos días',
-      };
       for (const visual of ['tarjetas', 'presupuestos', 'deudores', 'agenda']) {
-        // Tableta muestra una sola diapositiva lateral; usa sus controles accesibles.
-        if (ancho === 820 && dotPorVisual[visual]) {
-          const punto = page.locator('[data-slot=carrusel-lateral-tableta]').getByRole('button', {
-            name: dotPorVisual[visual],
-            exact: true,
-          });
-          await expect(punto).toBeVisible();
-          await punto.click();
-          await expect(punto).toHaveAttribute('aria-current', 'true');
-        }
         const panel = page.locator(`[data-visual="${visual}"]`);
         await expect(panel).toBeVisible();
         if (visual === 'tarjetas') await expect(panel).toContainText(nombres.tarjeta);

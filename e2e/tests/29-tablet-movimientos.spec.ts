@@ -27,7 +27,7 @@ const cabeceras = (page: Page): Promise<string[]> =>
 
 async function filasCompletamenteVisibles(page: Page): Promise<number> {
   return page.evaluate(() => {
-    const scroll = document.querySelector('[data-testid=table-scroll]')?.getBoundingClientRect();
+    const scroll = document.querySelector('[data-slot=lista-desplazable]')?.getBoundingClientRect();
     const arriba = Math.max(document.querySelector('header')?.getBoundingClientRect().bottom ?? 0, scroll?.top ?? 0);
     const abajo = Math.min(window.innerHeight, scroll?.bottom ?? window.innerHeight);
     return [...document.querySelectorAll('main [data-slot=fila-de-movimiento]')].filter((fila) => {
@@ -69,26 +69,14 @@ for (const tableta of TABLETAS) {
       expect(medidas.paginaScroll).toBeLessThanOrEqual(medidas.paginaVista);
     });
 
-    test(`TAB-02 usa la tabla estándar con filtros accesibles`, async ({ page }) => {
-      await expect(page.locator('main [data-slot=tabla-movimientos-estandar] table')).toBeVisible();
+    test(`TAB-02 usa la lista por días con filtros accesibles`, async ({ page }) => {
+      await expect(page.locator('main [data-slot=lista-de-movimientos]')).toBeVisible();
       const filtros = page.locator('[data-slot=barra-de-filtros]');
       await expect(filtros).toBeVisible();
       await expect(filtros.locator('[data-slot=abrir-filtros]').first()).toBeVisible();
     });
 
     test(`TAB-03 caben al menos ${tableta.filasMinimas} filas a la vista`, async ({ page }) => {
-      if (tableta.ancho === 768) {
-        const posicionesDeFiltros = await page
-          .locator('[data-slot=segmentados] fin-segmented, [data-slot=periodo-rapido-tableta]')
-          .evaluateAll((filtros) =>
-            filtros.map((filtro) => {
-              const caja = filtro.getBoundingClientRect();
-              return caja.top + caja.height / 2;
-            }),
-          );
-        expect(posicionesDeFiltros).toHaveLength(2);
-        expect(Math.max(...posicionesDeFiltros) - Math.min(...posicionesDeFiltros)).toBeLessThanOrEqual(2);
-      }
       expect(await filasCompletamenteVisibles(page)).toBeGreaterThanOrEqual(tableta.filasMinimas);
     });
 
@@ -129,6 +117,6 @@ test.describe('Movimientos en escritorio 1280x800 (control)', () => {
     await expect(resumen.getByRole('button', { name: 'Ocultar indicadores' })).toHaveAttribute('aria-expanded', 'true');
     await page.locator('main table tbody:not([data-slot=encabezado-de-grupo]) tr').first().click();
     for (const dato of ['Crédito o débito', 'Entrada / salida', 'Responsabilidad', 'Moneda original'])
-      await expect(page.locator('[data-superficie=inspector]').getByText(dato, { exact: true })).toBeVisible();
+      await expect(page.locator('main [data-slot=zona-detalle]').getByText(dato, { exact: true })).toBeVisible();
   });
 });

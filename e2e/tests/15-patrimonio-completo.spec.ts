@@ -47,7 +47,6 @@ test.describe('Patrimonio completo', () => {
       .fill(nombre);
     await page.getByRole('row').filter({ hasText: nombre }).locator('td[data-key=name] button').click();
     const detalle = panelLateral(page);
-    await detalle.locator('[data-slot=inversion-informacion-general] summary').click();
     await expect(detalle.getByText('Sin valorización').first()).toBeVisible();
 
     await detalle.getByRole('button', { name: 'Registrar operación' }).click();

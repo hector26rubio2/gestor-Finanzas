@@ -1,6 +1,6 @@
 import { expect, test } from '../support/fixtures';
 import { identificadorDeCorrida } from '../support/entorno';
-import { dialogo, ir } from '../support/ui';
+import { dialogo, ir, seleccionarCuenta } from '../support/ui';
 
 test('reversión conserva historial, no infla flujos y mantiene signo de entrada en móvil', async ({
   page,
@@ -63,7 +63,7 @@ test('reversión conserva historial, no infla flujos y mantiene signo de entrada
   await page.getByRole('button', { name: 'Cerrar panel', exact: true }).click();
   await expect(detalle).toBeHidden();
   const recienteCuenta = page
-    .locator('[data-slot=ultimos-movimientos] button')
+    .locator('[data-slot=movimientos-recientes] button')
     .filter({ hasText: reversa.description });
   await expect(recienteCuenta.locator('.text-success').last()).toContainText(/\+COP\s+32[.,]345/);
 });
@@ -101,14 +101,11 @@ test('Cuenta sin actividad en Ultrawide muestra estado vacío sin barras fictici
   await api.exigir('POST', '/api/v1/accounts', { name: nombre, kind: 3, currency: 'COP' });
   await page.setViewportSize({ width: 2560, height: 1080 });
   await ir(page, 'accounts');
-  const selector = page.locator('[data-slot=cuentas-ultra] fin-selector-de-cuentas');
-  await selector.getByPlaceholder('Nombre o terminación').fill(nombre);
-  await page.getByRole('option', { name: new RegExp(nombre) }).click();
+  await seleccionarCuenta(page, nombre);
   const detalle = page.locator('[data-slot=cuentas-ultra] [data-slot=zona-detalle]');
   await expect(detalle).toHaveAttribute('aria-label', nombre);
   const grafica = detalle.locator('[data-slot=grafica-de-saldo]');
   await expect(grafica.getByRole('status')).toHaveText('No hay movimientos para mostrar.');
-  await expect(grafica.locator('[data-slot=silueta-grafica]')).toHaveCount(0);
   await expect(grafica.locator('fin-chart')).toHaveCount(0);
   await expect(grafica).toBeVisible();
   await expect(detalle.locator('[data-slot=titulo-de-movimientos]')).toBeVisible();

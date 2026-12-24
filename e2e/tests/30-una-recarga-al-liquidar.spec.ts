@@ -21,8 +21,7 @@ test.describe('Una sola recarga al liquidar', () => {
     });
 
     await ir(page, 'people');
-    const tabla = page.getByRole('table').filter({ has: page.locator('[data-slot=fila-de-persona-ultra]') });
-    const fila = tabla.locator('[data-slot=fila-de-persona-ultra]').filter({ hasText: nombres.persona }).first();
+    const fila = page.locator('main [data-slot=fila-de-persona]').filter({ hasText: nombres.persona }).first();
     await page.waitForLoadState('networkidle');
     const saldoAntes = await fila.innerText();
     await fila.click();
@@ -48,9 +47,8 @@ test.describe('Una sola recarga al liquidar', () => {
     expect(lecturas.filter((ruta) => POSICIONES.test(ruta)).length).toBeLessThanOrEqual(1);
 
     await page.reload();
-    const tablaNueva = page.getByRole('table').filter({ has: page.locator('[data-slot=fila-de-persona-ultra]') });
     await expect(
-      tablaNueva.locator('[data-slot=fila-de-persona-ultra]').filter({ hasText: nombres.persona }).first(),
+      page.locator('main [data-slot=fila-de-persona]').filter({ hasText: nombres.persona }).first(),
     ).toHaveText(saldoAntes, { useInnerText: true });
   });
 });

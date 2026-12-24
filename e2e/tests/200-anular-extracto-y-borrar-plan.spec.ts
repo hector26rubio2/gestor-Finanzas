@@ -1,6 +1,6 @@
 import { identificadorDeCorrida } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
-import { ir, panelLateral } from '../support/ui';
+import { abrirFichaDeCuenta, ir } from '../support/ui';
 
 const fecha = (dias: number) => new Date(Date.now() + dias * 86_400_000).toISOString().slice(0, 10);
 const dinero = (amount: string) => ({ amount, currency: 'COP' });
@@ -48,11 +48,7 @@ test('TAR-20 la tarjeta muestra su saldo a favor y un extracto errado se anula c
   const abrirTarjeta = async () => {
     await page.setViewportSize({ width: 2560, height: 1080 });
     await ir(page, 'accounts');
-    const main = page.locator('main');
-    await main.getByPlaceholder('Nombre o terminación').fill(nombre);
-    await page.getByRole('option', { name: new RegExp(nombre) }).click();
-    await main.getByRole('button', { name: new RegExp('^Ver detalle: ' + nombre) }).click();
-    const panel = panelLateral(page);
+    const panel = await abrirFichaDeCuenta(page, nombre);
     await expect(panel.locator('[data-slot="saldo-a-favor-de-tarjeta"]')).toContainText(/45[.,]000/);
     const extractos = panel.locator('[data-slot="extractos-registrados"]');
     await extractos.locator('summary').click();

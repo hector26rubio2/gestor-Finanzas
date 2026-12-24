@@ -17,13 +17,13 @@ async function abrir(page: Page, tipo: string) {
   await expect(formulario).toBeVisible();
   const tipoVisible = tipo === 'i' ? 'Ingreso' : 'Gasto';
   await page
-    .locator('[data-superficie=hoja]')
+    .locator('[data-superficie]')
     .filter({ has: formulario })
     .getByRole('tab', { name: tipoVisible, exact: true })
     .tap({ timeout: 10000 });
   if (tipo === 't')
     await elegir(formulario.locator('[data-tour=form-operacion]'), 'Tipo', /Transferencia a otra cuenta/);
-  return page.locator('[data-superficie=hoja]').filter({ has: formulario });
+  return page.locator('[data-superficie]').filter({ has: formulario });
 }
 
 for (const [width, height] of [
@@ -90,7 +90,7 @@ for (const [width, height] of [
             .first()
             .click({ timeout: 10000 });
           const editando = page
-            .locator('[data-superficie=hoja]')
+            .locator('[data-superficie]')
             .filter({ has: page.locator('[data-slot=formulario-de-movimiento]') });
           const editor = editando.locator('input[name=description]');
           await expect(editor).toBeVisible();

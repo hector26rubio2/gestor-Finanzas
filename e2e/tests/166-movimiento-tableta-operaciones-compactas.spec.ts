@@ -34,7 +34,7 @@ for (const [width, height, anchoHoja] of [
       await ir(page, 'movements');
       await page.locator('[data-tour=nuevo-movimiento]').click({ timeout: 10_000 });
       const formulario = page.locator('[data-slot=formulario-de-movimiento]');
-      const hoja = page.locator('[data-superficie=hoja]').filter({ has: formulario });
+      const hoja = page.locator('[data-superficie]').filter({ has: formulario });
       await expect(formulario).toBeVisible();
       await limitarHoja(hoja);
       await hoja.getByRole('tab', { name: 'Gasto', exact: true }).tap();
@@ -64,7 +64,7 @@ for (const [width, height, anchoHoja] of [
       await ir(page, 'movements');
       await page.locator('[data-tour=nuevo-movimiento]').click({ timeout: 10_000 });
       const formulario = page.locator('[data-slot=formulario-de-movimiento]');
-      const hoja = page.locator('[data-superficie=hoja]').filter({ has: formulario });
+      const hoja = page.locator('[data-superficie]').filter({ has: formulario });
       await expect(formulario).toBeVisible();
       await limitarHoja(hoja);
       await hoja.getByRole('tab', { name: 'Ingreso', exact: true }).tap();
@@ -97,7 +97,7 @@ for (const [width, height, anchoHoja] of [
       await ir(page, 'movements');
       await page.locator('[data-tour=nuevo-movimiento]').click({ timeout: 10_000 });
       const formulario = page.locator('[data-slot=formulario-de-movimiento]');
-      const hoja = page.locator('[data-superficie=hoja]').filter({ has: formulario });
+      const hoja = page.locator('[data-superficie]').filter({ has: formulario });
       await expect(formulario).toBeVisible();
       await limitarHoja(hoja);
       await hoja.getByRole('tab', { name: 'Ingreso', exact: true }).tap();
@@ -118,7 +118,7 @@ for (const [width, height, anchoHoja] of [
         await ir(page, 'movements');
         await page.locator('[data-tour=nuevo-movimiento]').click({ timeout: 10_000 });
         const formulario = page.locator('[data-slot=formulario-de-movimiento]');
-        const hoja = page.locator('[data-superficie=hoja]').filter({ has: formulario });
+        const hoja = page.locator('[data-superficie]').filter({ has: formulario });
         await expect(formulario).toBeVisible();
         await limitarHoja(hoja);
         await hoja.getByRole('tab', { name: 'Gasto', exact: true }).tap();

@@ -12,7 +12,7 @@ for (const [width, height] of [
       await ir(page, 'movements');
       const fila = page.locator('[data-slot=fila-de-movimiento]').first();
       await expect(fila).toBeVisible();
-      const texto = (await fila.innerText()).trim().replace(/\s+/g, ' ');
+      const texto = (await fila.innerText()).replace(/[\s·]+/g, ' ').trim();
       expect(texto.length).toBeGreaterThan(0);
       await expect(fila).toHaveAccessibleName(texto);
       const graves = (await analizarAxe(page)).filter((h) => h.impacto === 'serious' || h.impacto === 'critical');

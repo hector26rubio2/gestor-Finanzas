@@ -327,11 +327,9 @@ test.describe('QA búsqueda global remota y alcance de deuda', () => {
     await expect(usdCards).toContainText(/USD\s+123[.,]45/);
 
     await ir(page, 'people');
-    const indicador = page.locator('fin-personas-indicadores fin-indicador').filter({ hasText: 'Les debo' });
+    const indicador = page.locator('[data-slot=resumen-de-personas] dl > div').filter({ hasText: 'Les debo' });
     await expect(indicador).toContainText('Obligaciones con personas y entidades');
-    await expect
-      .poll(async () => numeroCOP(await indicador.locator('[data-slot=cifra-del-indicador]').innerText()))
-      .toBe(esperadoPeople);
+    await expect.poll(async () => numeroCOP(await indicador.locator('dd').first().innerText())).toBe(esperadoPeople);
     await expect(page.locator('fin-personas-aviso-monedas')).toContainText('Hay deudas en otra moneda');
     await info.attach('personas-deuda', { body: await indicador.innerText(), contentType: 'text/plain' });
 

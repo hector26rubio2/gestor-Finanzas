@@ -74,6 +74,6 @@ for (const width of [1440, 2560]) {
     await control.click();
     await categoria.getByRole('radio', { name: nombres.mercado, exact: true }).click();
     await expect(categoria).toHaveCount(0);
-    await expect(control).toContainText(nombres.mercado);
+    await expect(control).toHaveAccessibleName('Categoría: ' + nombres.mercado);
   });
 }

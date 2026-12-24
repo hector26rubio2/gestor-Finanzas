@@ -78,7 +78,7 @@ test.describe('Secciones', () => {
     await page.locator('[data-tour=calendario-hoy]').click();
     const dia = page
       .locator('[data-slot=calendar-day]')
-      .filter({ has: page.locator('[data-slot=calendar-movement]') })
+      .filter({ has: page.locator('[data-slot^=importe-]') })
       .first();
     await expect(dia).toBeVisible();
     const alturas = await dia.locator('span:not(.sr-only)').evaluateAll((lineas) =>

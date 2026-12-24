@@ -128,6 +128,31 @@ export async function esperarMovimiento(page: Page, descripcion: string, monto: 
     .toContain(monto);
 }
 
+export async function desplegarCompromisos(page: Page): Promise<void> {
+  const alternar = page.locator('[data-slot=compromisos-alternar]');
+  await expect(alternar).toBeVisible();
+  if ((await alternar.getAttribute('aria-expanded')) === 'false') await alternar.click();
+  await expect(alternar).toHaveAttribute('aria-expanded', 'true');
+}
+
+export async function seleccionarCuenta(page: Page, nombre: string): Promise<void> {
+  const main = page.locator('main');
+  const cuenta = main.locator('[data-slot=seleccionar-tarjeta]').filter({ hasText: nombre }).first();
+  const buscar = main.getByPlaceholder('Nombre o terminación');
+  await expect(main.locator('[data-slot=seleccionar-tarjeta]').first()).toBeVisible();
+  if (await buscar.isVisible()) await buscar.fill(nombre);
+  await cuenta.click();
+}
+
+export async function abrirFichaDeCuenta(page: Page, nombre: string): Promise<Locator> {
+  await seleccionarCuenta(page, nombre);
+  await page
+    .locator('main')
+    .getByRole('button', { name: `Ver extracto y detalle · ${nombre}`, exact: true })
+    .click();
+  return panelLateral(page);
+}
+
 export async function elegirCuentaCompacta(formulario: Locator, nombre: string | RegExp): Promise<void> {
   await elegir(formulario, 'Cuenta o tarjeta', nombre);
   await expect(formulario.locator('[data-slot=select-trigger][aria-label^="Cuenta o tarjeta"]')).toContainText(nombre);
