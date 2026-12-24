@@ -30,7 +30,7 @@ test('compra de cartera real: vista previa sin escribir, confirmación neutral y
     });
   const origen = await crear(nombreOrigen);
   const destino = await crear(nombreDestino);
-  const fecha = new Date().toISOString().slice(0, 10);
+  const fecha = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Bogota' });
   await api.exigir('POST', '/api/v1/movements', {
     date: fecha,
     kind: 20,

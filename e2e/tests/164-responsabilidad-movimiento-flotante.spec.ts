@@ -94,7 +94,7 @@ for (const [width, height, tipo] of [
       await panel.getByRole('option', { name: 'Dividir por porcentajes', exact: true }).click();
       await expect(seleccion).toContainText('Dividir por porcentajes');
       await expect(page.getByRole('spinbutton', { name: 'Porcentaje', exact: true })).toHaveValue('50');
-      await expect(page.getByRole('alert').filter({ hasText: /Elige personas distintas/ })).toBeVisible();
+      await expect(page.getByRole('alert').filter({ hasText: /Elige personas distintas/ })).toHaveCount(0);
       await seleccion.click();
       await propia.click();
       await expect(seleccion).toContainText('Propia');
