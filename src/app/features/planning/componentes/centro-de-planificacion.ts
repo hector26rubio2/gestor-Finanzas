@@ -879,7 +879,7 @@ export class CentroDePlanificacionComponent {
     return new Intl.NumberFormat(this.f.locale(), {
       style: 'currency',
       currency: moneda,
-      currencyDisplay: 'code',
+      currencyDisplay: 'symbol',
     }).format(monto);
   }
 

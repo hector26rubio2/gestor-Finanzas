@@ -24,6 +24,7 @@ export class HeaderActionsService {
   readonly sinLeer = signal(0);
   readonly puedeMarcarTodas = computed(() => this.readAll() !== null && this.sinLeer() > 0);
   readonly accionMovil = signal<AccionDeCabecera | null>(null);
+  readonly accionesDeSeccion = signal<TemplateRef<unknown> | null>(null);
   readonly plantillaDePagina = signal<TemplateRef<unknown> | null>(null);
 }
 

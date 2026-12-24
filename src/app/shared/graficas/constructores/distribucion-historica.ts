@@ -115,7 +115,9 @@ export function distribucionHistoricaDeGastos(
 }
 
 function dineroDeMoneda(valor: number, moneda: string, locale: string): string {
-  return new Intl.NumberFormat(locale, { style: 'currency', currency: moneda, currencyDisplay: 'code' }).format(valor);
+  return new Intl.NumberFormat(locale, { style: 'currency', currency: moneda, currencyDisplay: 'symbol' }).format(
+    valor,
+  );
 }
 
 export function graficaDeDistribucionHistorica(pedido: Pedido): ChartOption {

@@ -37,7 +37,6 @@ export class CuentasDelResumen {
 
   readonly visible = computed(() => this.caps.allows(P.cuentas.ver));
   private readonly tarjetas = computed(() => creditCards(this.store.data().accounts));
-  readonly tarjetaPrincipal = computed(() => this.tarjetas()[0] ?? null);
   readonly cuentas = computed(() =>
     this.store
       .data()
@@ -56,10 +55,6 @@ export class CuentasDelResumen {
     this.resumenPorMoneda().filter((resumen) => resumen.moneda !== this.monedaBase()),
   );
   readonly hayTarjetas = computed(() => this.tarjetas().length > 0);
-  readonly disponibleDePrincipal = computed(() => {
-    const tarjeta = this.tarjetaPrincipal();
-    return tarjeta ? Math.max(0, (tarjeta.limit ?? 0) - this.store.deudaDe(tarjeta)) : 0;
-  });
 
   saldoDe(cuenta: Account): number {
     return this.store.balance(cuenta);

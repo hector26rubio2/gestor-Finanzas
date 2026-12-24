@@ -374,7 +374,7 @@ export class SeguimientoDeEjecucionComponent {
     return 'La reserva reduce caja libre, pero no registra una salida de dinero.';
   }
   protected monto(valor: number, moneda: string) {
-    return new Intl.NumberFormat('es-CO', { style: 'currency', currency: moneda, currencyDisplay: 'code' }).format(
+    return new Intl.NumberFormat('es-CO', { style: 'currency', currency: moneda, currencyDisplay: 'symbol' }).format(
       valor,
     );
   }

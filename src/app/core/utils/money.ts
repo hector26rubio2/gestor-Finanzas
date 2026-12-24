@@ -185,7 +185,7 @@ export function formatAmount(value: number, currency: string, locale: string): s
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
-    currencyDisplay: 'code',
+    currencyDisplay: 'symbol',
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   }).format(Number.isFinite(value) ? value : 0);

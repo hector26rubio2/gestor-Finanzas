@@ -18,8 +18,8 @@
   --accent-soft: #efeafd;
   --accent-contrast: #fff;
   --hero-from: #4a1fc0;
-  --hero-to: #7447ec;
-  --hero-gradient: linear-gradient(135deg, var(--hero-from), var(--hero-to));
+  --hero-to: #6234e0;
+  --hero-gradient: linear-gradient(var(--hero-to), var(--hero-to));
   --danger: #be123c;
   --panel: #f1f0f7;
   --warning: #a55a05;

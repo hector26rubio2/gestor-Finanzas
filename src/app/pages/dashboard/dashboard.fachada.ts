@@ -685,7 +685,6 @@ export class DashboardFachada {
   }
   readonly puedeEditarPresupuestos = this.resumenDeInicio.puedeEditarPresupuestos;
   readonly etiquetaDelMes = this.resumenDeInicio.etiquetaDelMes;
-  readonly presupuestosParaTableta = this.resumenDeInicio.presupuestosParaTableta;
   readonly presupuestosVisibles = this.resumenDeInicio.presupuestosVisibles;
   readonly presupuestosOcultos = this.resumenDeInicio.presupuestosOcultos;
   readonly asegurarPresupuestos = this.resumenDeInicio.asegurarPresupuestos;
@@ -693,8 +692,7 @@ export class DashboardFachada {
   readonly puedeVerMovimientos = this.resumenDeInicio.puedeVerMovimientos;
   readonly puedeAbrirDetalle = this.resumenDeInicio.puedeAbrirDetalle;
   readonly recientes = this.resumenDeInicio.recientes;
-  readonly agruparRecientes = this.resumenDeInicio.agruparRecientes;
-  readonly fechaCorta = this.resumenDeInicio.fechaCorta;
+  readonly diaCorto = this.resumenDeInicio.diaCorto;
   readonly abrirMovimiento = this.resumenDeInicio.abrirMovimiento;
 
   dinero(valor: number, moneda?: string): string {

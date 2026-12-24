@@ -225,9 +225,9 @@ describe('Cuentas por dispositivo', () => {
       cambios();
     };
     pasarPuntero(deuda, 'mouse');
-    expect(tooltip.brnTooltip()).toMatch(/COP\s+0/);
+    expect(tooltip.brnTooltip()).toMatch(/\$\s+0/);
     pasarPuntero(disponible, 'pen');
-    expect(tooltip.brnTooltip()).toMatch(/COP\s+1[.,]000[.,]000/);
+    expect(tooltip.brnTooltip()).toMatch(/\$\s+1[.,]000[.,]000/);
     credito.nativeElement.dispatchEvent(new Event('focus'));
     cambios();
     expect(tooltip.brnTooltip()).toBe('Visa Oro');

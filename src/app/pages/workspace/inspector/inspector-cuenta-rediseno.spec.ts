@@ -232,7 +232,7 @@ describe('detalle de cuenta rediseñado', () => {
     cambios();
     const pop = document.body.querySelector('[data-slot="desglose-extracto-estimado"]');
     expect(pop?.getAttribute('aria-label')).toBe('Desglose en dólares');
-    expect(pop?.textContent).toContain('USD');
+    expect(pop?.textContent).toContain('US$');
   });
 
   it.each([true, false])('respeta el acceso al abono de tarjeta en modo pago (%s)', async (autorizado) => {

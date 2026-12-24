@@ -46,7 +46,7 @@ export class PendientesDePlanDelCalendarioComponent {
     });
   }
   protected dinero(valor: number, moneda: string) {
-    return new Intl.NumberFormat('es-CO', { style: 'currency', currency: moneda, currencyDisplay: 'code' }).format(
+    return new Intl.NumberFormat('es-CO', { style: 'currency', currency: moneda, currencyDisplay: 'symbol' }).format(
       valor,
     );
   }

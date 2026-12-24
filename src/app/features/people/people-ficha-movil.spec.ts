@@ -120,9 +120,9 @@ describe('ficha de persona móvil', () => {
   it('los importes de las deudas llevan moneda', async () => {
     await montar();
     const texto = (ficha().textContent ?? '').replaceAll('\u00a0', ' ');
-    expect(texto).toContain('COP 150.000');
-    expect(texto).toContain('COP 300.000');
-    expect(texto).toContain('2026-09-10 · COP 50.000');
+    expect(texto).toContain('$ 150.000');
+    expect(texto).toContain('$ 300.000');
+    expect(texto).toContain('2026-09-10 · $ 50.000');
   });
 
   it('con cuotas muestra el progreso y las filas de cuota; sin cuotas las oculta', async () => {
@@ -174,8 +174,8 @@ it('USD nativo pendiente no se etiqueta Al día y se muestra separado del COP', 
   )!;
   expect(fila.textContent).not.toContain('Al día');
   expect(fila.textContent).toContain('Le debo');
-  expect(fila.textContent?.replaceAll(' ', ' ')).toContain('USD 123,45');
+  expect(fila.textContent?.replaceAll(' ', ' ')).toContain('US$ 123,45');
   expect(ficha().querySelector('[data-slot="saldos-nativos-de-persona"]')?.textContent?.replaceAll(' ', ' ')).toContain(
-    'USD 123,45',
+    'US$ 123,45',
   );
 });

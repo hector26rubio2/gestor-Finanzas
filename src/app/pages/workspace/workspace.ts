@@ -2,6 +2,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { MovementsBookService } from '@shared/movements';
+import { AccionesDeSeccionDirective } from '@shared/acciones-de-seccion';
 import { HeaderActionsService } from '@shared/header-actions.service';
 import { ActivatedRoute, RouterOutlet } from '@angular/router';
 import { AccountFormComponent } from '@features/account-form';
@@ -57,6 +58,7 @@ const paginasConAccionesEnCabecera: readonly string[] = [
     SinAccesoComponent,
     IconComponent,
     NgTemplateOutlet,
+    AccionesDeSeccionDirective,
   ],
   templateUrl: './workspace.html',
 })

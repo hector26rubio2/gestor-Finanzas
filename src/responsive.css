@@ -170,10 +170,6 @@ fin-flow-item {
   body:has(fin-shell) [data-sonner-toaster][data-y-position='bottom'] {
     bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
   }
-
-  body:has([data-slot='nuevo-movimiento-flotante']) [data-sonner-toaster][data-y-position='bottom'] {
-    bottom: calc(9rem + env(safe-area-inset-bottom, 0px));
-  }
 }
 
 @media (max-width: 767px) {

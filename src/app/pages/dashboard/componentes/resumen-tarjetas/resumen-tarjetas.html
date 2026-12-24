@@ -1,41 +1,46 @@
 <section
-  hlmCard
-  class="min-w-0 content-start"
-  [class]="compacta() ? 'tarjetas-compactas' : 'gap-3 p-4'"
+  class="grid min-w-0 content-start gap-2 rounded-card bg-card p-4 pt-2.5 shadow-card"
   data-slot="tarjetas-por-pagar"
 >
-  <header class="flex flex-wrap items-center justify-between gap-2">
-    <h2 class="text-sm font-semibold">{{ f.i18n.t('summary.cards.title') }}</h2>
-    @if (tarjetas.puedeVerCuentas()) {
-    <a hlmBtn variant="ghost" size="sm" routerLink="/accounts">
-      {{ f.i18n.t('summary.cards.manage') }}<fin-icon name="next" />
-    </a>
-    }
-  </header>
+  <fin-encabezado-seccion
+    [titulo]="f.i18n.t('summary.cards.title')"
+    [accion]="tarjetas.puedeVerCuentas() ? f.i18n.t('summary.cards.manage') : undefined"
+    enlace="/accounts"
+  />
   <fin-saldo-no-confirmado />
   @if (visibles().length) {
-  <ul
-    class="grid"
-    [class]="compacta() ? 'tarjetas-listado' : 'gap-3'"
-    [attr.tabindex]="compacta() ? 0 : null"
-    [attr.aria-label]="compacta() ? f.i18n.t('summary.cards.title') : null"
-  >
+  <ul class="grid gap-3">
     @for (fila of visibles(); track fila.cuenta.id) {
-    <li
-      class="min-w-0"
-      [class]="compacta() ? 'tarjetas-fila' : 'flex flex-wrap items-baseline justify-between gap-x-3'"
-    >
-      <div class="min-w-0">
-        <p class="text-sm font-medium wrap-anywhere">{{ fila.cuenta.name }}</p>
-        <p class="text-xs text-muted-foreground">{{ tarjetas.vencimiento(fila) }}</p>
+    <li class="grid min-w-0 gap-1.5">
+      <div class="flex min-w-0 items-center gap-3">
+        <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-primary">
+          <fin-icon name="accounts" class="[--icon-size:18px]" />
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-semibold wrap-anywhere">{{ fila.cuenta.name }}</p>
+          <p class="text-xs text-muted-foreground">{{ tarjetas.vencimiento(fila) }}</p>
+        </div>
+        <b class="shrink-0 text-sm text-destructive tabular-nums">−{{ f.dinero(fila.deuda, fila.cuenta.currency) }}</b>
       </div>
-      <b class="text-sm tabular-nums">{{ f.dinero(fila.deuda, fila.cuenta.currency) }}</b>
+      @if (fila.cuenta.limit; as cupo) {
+      <div class="flex min-w-0 items-center gap-3 text-xs text-muted-foreground tabular-nums">
+        <fin-barra-de-avance
+          class="min-w-0 flex-1"
+          grosor="fina"
+          [porcentaje]="(fila.deuda / cupo) * 100"
+          [etiqueta]="f.i18n.t('summary.cards.limit', { amount: f.dinero(cupo, fila.cuenta.currency) })"
+        />
+        <span class="shrink-0"
+          >{{ f.i18n.t('summary.cards.limit', { amount: f.dinero(cupo, fila.cuenta.currency) }) }}</span
+        >
+      </div>
+      }
     </li>
     }
   </ul>
-  @if (!compacta() && ocultas() > 0) {
+  @if (ocultas() > 0) {
   <p class="text-xs text-muted-foreground">{{ f.i18n.t('summary.cards.more', { count: ocultas() }) }}</p>
   } } @else {
-  <p class="text-sm text-muted-foreground">{{ f.i18n.t('summary.cards.empty') }}</p>
+  <p class="pb-1 text-sm text-muted-foreground">{{ f.i18n.t('summary.cards.empty') }}</p>
   }
 </section>

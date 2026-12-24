@@ -10,16 +10,10 @@
   [attr.data-columnas-fijas]="columnasFijas() ? '' : null"
   [attr.data-section]="page()"
 >
-  <header
-    class="flex min-h-11 flex-none flex-wrap items-center justify-between gap-x-4 gap-y-2 max-[599.98px]:contents tableta:justify-end"
-    [class]="accionesEnCabecera() || page() === 'import' || page() === 'settings' ? 'tableta:contents' : ''"
-  >
-    <div class="flex min-w-0 flex-1 items-baseline gap-x-3 hoja:sr-only">
-      <h1 class="m-0 flex-none font-display text-[clamp(22px,1.2vw+8px,28px)] leading-tight">{{ meta().title }}</h1>
-      <p class="m-0 min-w-0 flex-1 text-xs text-muted-foreground max-[700px]:hidden">{{ meta().description }}</p>
-    </div>
+  <h1 class="sr-only">{{ meta().title }}</h1>
+  <ng-template finAccionesDeSeccion>
     <div
-      class="no-scrollbar flex max-w-full flex-wrap items-center gap-2.5 max-[700px]:-mx-3.5 max-[700px]:flex-nowrap max-[700px]:overflow-x-auto max-[700px]:px-3.5 max-[700px]:pb-1 max-[599.98px]:hidden [&>button]:max-[700px]:h-9 [&>button]:max-[700px]:shrink-0 [&>button]:max-[700px]:px-3"
+      class="flex items-center gap-2 max-[599.98px]:hidden"
       [class]="accionesEnCabecera() || page() === 'import' || page() === 'settings' ? 'tableta:hidden' : ''"
     >
       @if (page() === 'accounts' && can(P.cuentas.crear)) {
@@ -91,12 +85,14 @@
       >
         {{ i18n.t('workspace.actions.markAllRead') }}
       </button>
-      } @if (plantillaDePagina(); as plantilla) {
-      <ng-container [ngTemplateOutlet]="plantilla" />
       }
     </div>
-  </header>
-  @if (sinNingunBloque()) {
+  </ng-template>
+  @if (plantillaDePagina(); as plantilla) {
+  <div class="flex flex-none flex-wrap items-center gap-2 max-[599.98px]:hidden">
+    <ng-container [ngTemplateOutlet]="plantilla" />
+  </div>
+  } @if (sinNingunBloque()) {
   <fin-sin-acceso />
   } @else {
   <fin-lista-y-detalle [habilitado]="page() === 'movements'">

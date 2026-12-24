@@ -55,8 +55,7 @@ describe('encabezado de sección', () => {
     const boton = raiz(fixture).querySelector<HTMLButtonElement>('button[data-slot=accion-de-seccion]')!;
     expect(boton.textContent).toContain('Ver todos');
     expect(boton.className).toContain('min-h-11');
-    expect(boton.classList.contains('text-foreground')).toBe(true);
-    expect(boton.classList.contains('underline')).toBe(true);
+    expect(boton.classList.contains('text-primary')).toBe(true);
     boton.click();
     expect(fixture.componentInstance.veces()).toBe(1);
   });

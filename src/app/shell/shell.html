@@ -41,20 +41,14 @@
       <div
         class="nav-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto expandido:[scrollbar-width:none] expandido:[&::-webkit-scrollbar]:hidden"
       >
-        <nav id="primary-navigation" data-tour="navegacion" [attr.aria-label]="i18n.t('shell.primaryNav')">
+        <nav
+          id="primary-navigation"
+          class="flex min-h-full flex-col gap-3"
+          data-tour="navegacion"
+          [attr.aria-label]="i18n.t('shell.primaryNav')"
+        >
           @for (group of groups(); track group) {
-          <div hlmSidebarGroup class="p-0">
-            <button
-              hlmSidebarGroupLabel
-              type="button"
-              class="w-full justify-between uppercase tracking-[0.08em] group-data-[collapsed=true]/app:hidden"
-              [attr.aria-expanded]="!grupoCerrado(group)"
-              (click)="alternarGrupo(group)"
-            >
-              <span>{{ i18n.t('shell.group.' + group) }}</span>
-              <fin-icon [name]="grupoCerrado(group) ? 'chevronDown' : 'chevronUp'" class="[--icon-size:14px]" />
-            </button>
-            @if (!grupoCerrado(group)) {
+          <div hlmSidebarGroup class="p-0" [class.mt-auto]="group === 'secundario'">
             <div hlmSidebarGroupContent>
               <ul hlmSidebarMenu>
                 @for (item of items(group); track item.path) {
@@ -129,7 +123,6 @@
                 }
               </ul>
             </div>
-            }
           </div>
           }
         </nav>
@@ -212,19 +205,13 @@
   <div class="flex min-h-dvh min-w-0 flex-1 flex-col">
     <header
       data-slot="topbar"
-      class="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background/90 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] backdrop-blur-[14px] max-[479.98px]:h-auto! max-[479.98px]:flex-wrap max-[479.98px]:gap-y-0 max-[359.98px]:gap-x-1 expandido:gap-4 expandido:ps-[max(20px,env(safe-area-inset-left))] expandido:pe-[max(20px,env(safe-area-inset-right))] ultra:ps-[max(24px,env(safe-area-inset-left))] ultra:pe-[max(24px,env(safe-area-inset-right))]"
+      class="sticky top-0 z-20 flex items-center gap-2 bg-background/90 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] backdrop-blur-[14px] max-[359.98px]:gap-x-1 expandido:gap-2.5 expandido:ps-[max(20px,env(safe-area-inset-left))] expandido:pe-[max(20px,env(safe-area-inset-right))] ultra:ps-[max(24px,env(safe-area-inset-left))] ultra:pe-[max(24px,env(safe-area-inset-right))]"
     >
-      <a
-        routerLink="/dashboard"
-        class="inline-flex min-h-11 min-w-11 items-center justify-center no-underline min-[600px]:hidden"
-        [attr.aria-label]="i18n.t('shell.goHome')"
-        ><fin-logo class="text-[1.5rem]"
-      /></a>
       <p
         data-slot="titulo-de-seccion"
-        class="min-w-0 flex-1 text-lg font-bold max-[479.98px]:order-last max-[479.98px]:flex-[0_0_100%] max-[479.98px]:pb-2 max-[479.98px]:[overflow-wrap:anywhere] min-[480px]:truncate min-[600px]:text-xl expandido:hidden"
+        class="min-w-0 flex-1 truncate text-[1.625rem] leading-tight font-bold tracking-tight min-[600px]:text-2xl"
       >
-        {{ tituloMovil() }}
+        {{ tituloDeSeccion() }}
       </p>
       @if (accionesDeCabecera.accionMovil(); as accion) { @if (accion.opciones?.length) {
       <ng-template #opcionesDeCabecera>
@@ -266,34 +253,22 @@
       >
         <fin-icon [name]="accion.icono" class="[--icon-size:20px]" />
       </button>
-      } } @if (!administracionAcotada()) {
+      } } @if (accionesDeCabecera.accionesDeSeccion(); as acciones) {
+      <ng-container [ngTemplateOutlet]="acciones" />
+      } @if (!administracionAcotada()) {
       <app-selector-de-organizacion />
       }
-      <div class="hidden min-w-0 justify-end min-[600px]:flex expandido:flex-1 expandido:justify-center">
-        <button
-          hlmBtn
-          variant="outline"
-          class="size-11 gap-2 rounded-xl p-0 text-muted-foreground expandido:w-full expandido:max-w-[40rem] expandido:justify-start expandido:bg-card expandido:px-3.5"
-          data-tour="buscar"
-          [attr.aria-keyshortcuts]="'Control+K'"
-          (click)="paleta.abrir()"
-        >
-          <fin-icon name="search" class="[--icon-size:18px]" />
-          <span class="hoja:sr-only expandido:flex-1 expandido:truncate expandido:text-start"
-            >{{ i18n.t('shell.searchPlaceholder') }}</span
-          >
-          <kbd hlmKbdGroup class="hoja:hidden"><kbd hlmKbd>Ctrl</kbd><kbd hlmKbd>K</kbd></kbd>
-        </button>
-      </div>
       <div class="ms-auto flex items-center gap-2 max-[359.98px]:gap-1 min-[600px]:ms-0">
         <button
           hlmBtn
-          variant="ghost"
+          variant="outline"
           size="icon"
           type="button"
-          data-slot="buscar-movil"
-          class="size-11 rounded-full text-primary hover:bg-accent min-[600px]:hidden"
-          [attr.aria-label]="i18n.t('shell.searchShort')"
+          class="size-11 rounded-full bg-card"
+          data-tour="buscar"
+          aria-keyshortcuts="Control+K"
+          [attr.aria-label]="i18n.t('shell.searchPlaceholder')"
+          [hlmTooltip]="i18n.t('shell.searchShort') + ' (Ctrl K)'"
           (click)="paleta.abrir()"
         >
           <fin-icon name="search" class="[--icon-size:20px]" />
@@ -302,7 +277,7 @@
           type="button"
           hlmBtn
           variant="outline"
-          class="size-11 rounded-full expandido:w-auto expandido:rounded-xl"
+          class="size-11 rounded-full bg-card max-[599.98px]:hidden"
           [disabled]="actualizando() || panel()?.actualizacionBloqueada?.()"
           [attr.aria-busy]="actualizando()"
           [attr.aria-label]="i18n.t('shell.refresh')"
@@ -322,14 +297,13 @@
           >
             <path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 2v6h-6" />
           </svg>
-          <span class="hoja:hidden">{{ i18n.t('shell.refresh') }}</span>
         </button>
         <a
           hlmBtn
           variant="outline"
           size="icon"
           routerLink="/notifications"
-          class="relative size-11 rounded-full max-[599.98px]:border-0 max-[599.98px]:bg-transparent"
+          class="relative size-11 rounded-full bg-card"
           [class]="ocultarCampanaMovil() ? 'max-[599.98px]:hidden' : ''"
           data-tour="notificaciones"
           ><fin-icon name="notifications" class="[--icon-size:20px]" /><span class="sr-only"
@@ -347,7 +321,7 @@
         @if (caps.allows(P.movimientos.crear)) {
         <button
           hlmBtn
-          class="h-11 rounded-xl px-3 font-semibold shadow-hero max-[599.98px]:hidden min-[1024px]:px-4"
+          class="h-11 rounded-xl px-3 font-semibold max-[599.98px]:hidden min-[1024px]:px-4"
           data-tour="nuevo-movimiento"
           [attr.aria-label]="i18n.t('shell.newMovement')"
           (click)="store.open()"
@@ -374,23 +348,15 @@
       [usuario]="usuario()"
       [espacioActivo]="espacioActivo()"
       [puedeInstalar]="instalacion.puedeInstalar() || instalacion.instruccionIos()"
+      [puedeCrear]="caps.allows(P.movimientos.crear)"
+      [actualizando]="actualizando() || !!panel()?.actualizacionBloqueada?.()"
+      (nuevoMovimiento)="store.open()"
+      (actualizar)="actualizar()"
       (verTutorial)="verTutorial()"
       (instalar)="instalarApp()"
       (reportarProblema)="reportarProblema()"
       (cerrarSesion)="logout()"
     />
-    @if (caps.allows(P.movimientos.crear) && mostrarAccionMovimientoMovil()) {
-    <button
-      type="button"
-      data-slot="nuevo-movimiento-flotante"
-      class="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 hidden size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-hero transition-[transform,opacity] duration-200 focus-visible:translate-y-0 focus-visible:opacity-100 max-[599.98px]:flex motion-reduce:transition-none"
-      [class]="fabVisible() ? '' : 'pointer-events-none translate-y-[calc(100%+6rem)] opacity-0'"
-      [attr.aria-label]="i18n.t('shell.newMovement')"
-      (click)="store.open()"
-    >
-      <fin-icon name="plus" class="[--icon-size:24px]" />
-    </button>
-    }
   </div>
 </div>
 @defer (when abreFormularioDeMovimiento()) { @if (abreFormularioDeMovimiento()) { @if (store.form()?.kind ===

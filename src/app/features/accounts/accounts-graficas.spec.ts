@@ -90,7 +90,7 @@ describe('Cuentas, gráfica de saldos', () => {
     expect(opcion.xAxis.type).toBe('value');
     expect(opcion.xAxis.splitNumber).toBe(4);
     expect(opcion.xAxis).toMatchObject({ min: 0, max: 3000, interval: 1000 });
-    expect(opcion.xAxis.axisLabel.formatter(2000)).toContain('COP');
+    expect(opcion.xAxis.axisLabel.formatter(2000)).toContain('$');
   });
 
   it('en escritorio con pocas cuentas siguen las columnas verticales', () => {
@@ -158,8 +158,8 @@ describe('Cuentas, flujo de gasto', () => {
     expect(tabla.querySelector('caption')!.textContent).toContain('¿En qué se va la plata?');
     const filas = [...tabla.querySelectorAll('tbody tr')].map((fila) => fila.textContent);
     expect(filas).toHaveLength(2);
-    expect(filas[0]).toMatch(/Cuenta a\s*Mercado\s*COP\s80\.000.*80\s?%/);
-    expect(filas[1]).toMatch(/Cuenta a\s*Transporte\s*COP\s20\.000.*20\s?%/);
+    expect(filas[0]).toMatch(/Cuenta a\s*Mercado\s*\$\s80\.000.*80\s?%/);
+    expect(filas[1]).toMatch(/Cuenta a\s*Transporte\s*\$\s20\.000.*20\s?%/);
   });
 
   it('la vista de deuda no mezcla el gasto de las cuentas', () => {
