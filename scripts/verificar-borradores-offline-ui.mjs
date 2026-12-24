@@ -172,6 +172,7 @@ try {
     timezoneId: 'America/Bogota',
   });
   await contexto.addInitScript(() => {
+    window.addEventListener('online', (evento) => window.recargandoSinConexion && evento.stopImmediatePropagation());
     try {
       localStorage.setItem('finanzas.tutorial.al-entrar', 'false');
     } catch {}
@@ -222,6 +223,9 @@ try {
   assert.equal(intentos.length, 0);
   await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'móvil sin desbordamiento');
+  await page.evaluate(() => {
+    window.recargandoSinConexion = true;
+  });
   await page.reload({ waitUntil: 'domcontentloaded' });
   try {
     await expect(vista).toBeVisible({ timeout: 10000 });
