@@ -65,7 +65,7 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../dominio/res
             @for (fecha of celda.tarjetas; track fecha.tarjetaId + fecha.tipo) {
               <span
                 data-slot="calendar-card-mark"
-                class="block truncate text-[11px] leading-4 font-semibold text-warning"
+                class="block truncate text-xs leading-4 font-semibold text-warning"
                 aria-hidden="true"
                 [hlmTooltip]="fachada.etiquetaDeTarjeta(fecha)"
                 >{{ fachada.etiquetaCortaDeTarjeta(fecha) }}</span
@@ -74,7 +74,7 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../dominio/res
             @for (item of celda.obligaciones; track item.id) {
               <span
                 data-slot="calendar-obligation-mark"
-                class="block truncate text-[11px] leading-4 font-semibold"
+                class="block truncate text-xs leading-4 font-semibold"
                 [class]="item.tono === 'peligro' ? 'text-destructive' : 'text-primary'"
                 [hlmTooltip]="item.titulo + ' · ' + item.estado"
                 >{{ item.titulo }}</span
@@ -83,7 +83,7 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../dominio/res
             @for (importe of celda.importes; track importe.slot) {
               <span
                 [attr.data-slot]="importe.slot"
-                class="block text-[11px] leading-4 font-bold whitespace-nowrap tabular-nums @min-[7.5rem]:text-xs"
+                class="block text-xs leading-4 font-bold whitespace-nowrap tabular-nums"
                 [class]="importe.clase"
               >
                 <span class="@max-[5rem]:hidden">{{ importe.completo }}</span>
@@ -91,7 +91,7 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../dominio/res
               </span>
             }
             @if (conDescripciones() && celda.nombres) {
-              <span class="block truncate text-[11px] leading-4 text-muted-foreground" data-slot="calendar-movement">{{
+              <span class="block truncate text-xs leading-4 text-muted-foreground" data-slot="calendar-movement">{{
                 celda.nombres
               }}</span>
             }
