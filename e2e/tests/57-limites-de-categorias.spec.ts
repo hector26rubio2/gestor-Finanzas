@@ -63,12 +63,12 @@ test('el límite mensual usa gasto real, avisa una vez y refleja el exceso en Pr
   await ir(page, 'settings?section=budgets');
   await expect(page.getByText(nombre, { exact: true })).toBeVisible();
   const fila = page.getByRole('table', { name: 'Gastos' }).getByRole('row', { name: new RegExp(nombre) });
-  await expect(fila).toContainText(/te pasaste por COP\s+1\b/i);
+  await expect(fila).toContainText(/te pasaste por \$\s*1(?![\d.,])/i);
   await expect(fila.getByRole('progressbar')).toBeVisible();
 
   await ir(page, 'dashboard?vista=resumen');
   const bloque = page.locator('fin-inicio-presupuestos').getByRole('listitem').filter({ hasText: nombre });
-  await expect(bloque).toContainText(/te pasaste por COP\s+1\b/i);
+  await expect(bloque).toContainText(/te pasaste por \$\s*1(?![\d.,])/i);
   await expect(bloque.getByRole('progressbar')).toBeVisible();
 
   await ir(page, 'notifications');

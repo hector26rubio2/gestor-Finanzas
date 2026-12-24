@@ -25,12 +25,12 @@ for (const viewport of [
     await monto.blur();
     await expect(grafica).toBeVisible();
     await expect(lienzo.getByRole('tab')).toHaveCount(7);
-    const plegar = vista.locator('[data-slot=plegar-presupuesto]');
-    await expect(plegar).toHaveAttribute('aria-expanded', 'true');
-    await plegar.click();
-    await expect(plegar).toHaveAttribute('aria-expanded', 'false');
-    await plegar.click();
-    await expect(plegar).toHaveAttribute('aria-expanded', 'true');
+    const secciones = vista.locator('[data-slot=secciones-del-plan]');
+    await secciones.getByRole('tab', { name: 'Presupuestos', exact: true }).click();
+    await expect(centro).toBeHidden();
+    await expect(vista.locator('[data-slot=panel-presupuestos]')).toBeVisible();
+    await secciones.getByRole('tab', { name: 'Simulador', exact: true }).click();
+    await expect(centro).toBeVisible();
     await lienzo.locator('#brn-tabs-label-caja').click();
     await expect(centro.locator('[data-slot=liquidez-grafica]')).toBeVisible();
     await lienzo.locator('#brn-tabs-label-detalle').click();

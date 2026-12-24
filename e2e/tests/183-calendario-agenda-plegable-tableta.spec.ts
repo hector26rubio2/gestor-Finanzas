@@ -44,13 +44,13 @@ for (const [width, height, orientacion] of [
       await ir(page, 'calendar?vista=month');
       const tableta = page.locator('[data-slot=calendario-tableta]');
       await expect(tableta).toHaveAttribute('data-orientacion', orientacion);
-      const mes = tableta.locator('[data-slot=calendario-tableta-mes]');
+      const mes = tableta.locator('[data-slot=rejilla-del-mes]');
       const diasDelMes = mes.locator('[data-slot=calendar-day]');
       await expect(diasDelMes.first()).toBeVisible();
       const cantidadDeDias = await diasDelMes.count();
       expect(cantidadDeDias).toBeGreaterThanOrEqual(35);
       const anchoDelMes = (await mes.boundingBox())!.width;
-      const diaElegido = tableta.locator('[data-slot=dia-elegido]');
+      const diaElegido = tableta.locator('[data-slot=dia-seleccionado]');
       await expect(diaElegido.getByRole('heading', { level: 2 })).toBeVisible();
       const tituloOriginal = await diaElegido.getByRole('heading', { level: 2 }).innerText();
 
@@ -82,7 +82,7 @@ for (const [width, height, orientacion] of [
       await ir(page, 'calendar?vista=month');
       const tableta = page.locator('[data-slot=calendario-tableta]');
       await expect(tableta).toHaveAttribute('data-orientacion', orientacion);
-      await expect(tableta.locator('[data-slot=calendario-tableta-mes]')).toBeVisible();
+      await expect(tableta.locator('[data-slot=rejilla-del-mes]')).toBeVisible();
       await expect(tableta.locator('button[aria-controls=calendario-proximos-contenido]')).toBeVisible();
       await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
       await page.evaluate(fuenteAxe);
@@ -103,8 +103,8 @@ for (const [width, height, orientacion] of [
     test('mantiene día y semana completos, mes y año', async ({ page }) => {
       for (const [vista, slot, cantidad] of [
         ['day', 'calendar-hour', 24],
-        ['week', 'calendar-hour', 168],
-        ['month', 'calendario-tableta-mes', 1],
+        ['week', 'calendar-day', 7],
+        ['month', 'rejilla-del-mes', 1],
         ['year', 'calendar-month', 12],
       ] as const) {
         await ir(page, 'calendar?vista=' + vista);

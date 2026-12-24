@@ -1,7 +1,7 @@
 import { expect, test } from '../support/fixtures';
 import { apiUrl } from '../support/entorno';
 import { hoy } from '../support/tablero';
-import { ir } from '../support/ui';
+import { detalleAcoplado, ir } from '../support/ui';
 
 test('Movimientos permite agrupar por día y plegar cada grupo sin cambiar filtros, selección ni paginación', async ({
   page,
@@ -73,7 +73,7 @@ test('Movimientos permite agrupar por día y plegar cada grupo sin cambiar filtr
   await expect(grupoAnterior.locator('tr')).toHaveCount(1);
   await expect(tabla.locator('footer [aria-live=polite]')).toContainText(/6[-–]8 de 8/);
   await grupoAnterior.locator('tr').first().click();
-  const inspector = page.locator('[data-superficie="inspector"]');
+  const inspector = detalleAcoplado(page);
   await expect(inspector).toBeVisible();
   await inspector.getByRole('button', { name: 'Cerrar panel', exact: true }).click();
   await boton.click();
@@ -87,20 +87,23 @@ test('Movimientos permite agrupar por día y plegar cada grupo sin cambiar filtr
   await expect(tablet).toBeVisible();
   const buscarEnTablet = tablet.getByRole('search').locator('input');
   await buscarEnTablet.fill(texto);
-  const gruposTablet = tablet.locator('[data-slot="encabezado-de-grupo"]');
+  const gruposTablet = tablet.locator('[data-slot="grupo-de-dia"]');
   await expect(gruposTablet).toHaveCount(2);
-  const disparador = gruposTablet.first().getByRole('button');
+  const disparador = gruposTablet.first().locator('button[aria-controls]');
+  const filasTablet = tablet.locator('[data-slot=fila-de-movimiento]:visible');
   await expect(disparador).toHaveAttribute('aria-expanded', 'true');
   await disparador.press('Enter');
   await expect(disparador).toHaveAttribute('aria-expanded', 'false');
   const cuerpo = await disparador.getAttribute('aria-controls');
   await expect(tablet.locator('[id="' + cuerpo + '"]')).toBeHidden();
-  await expect(tablet.getByRole('button', { name: new RegExp(texto + ' 8') })).toBeVisible();
-  const plegadoTotal = tablet.getByRole('button', { name: 'Colapsar todos los días', exact: true });
-  await plegadoTotal.click();
-  await expect(tablet.locator('[data-slot=fila-de-movimiento]')).toHaveCount(0);
-  await tablet.getByRole('button', { name: 'Expandir todos los días', exact: true }).click();
-  await expect(tablet.locator('time[datetime="' + fechaAnterior + '"]').first()).toBeVisible();
+  await expect(filasTablet).toHaveCount(1);
+  await expect(filasTablet).toContainText(texto + ' 8');
+  const segundoDisparador = gruposTablet.last().locator('button[aria-controls]');
+  await segundoDisparador.press('Enter');
+  await expect(filasTablet).toHaveCount(0);
+  await disparador.press('Enter');
+  await segundoDisparador.press('Enter');
+  await expect(filasTablet).toHaveCount(8);
 
   await page.setViewportSize({ width: 390, height: 844 });
   const movil = page.locator('app-movimientos-movil');

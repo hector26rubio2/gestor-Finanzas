@@ -101,12 +101,11 @@ test('Hallazgos muestra el gasto principal y abre sus movimientos sin cambiar de
   await expect(hallazgos.getByText('Mercado sintético')).toBeVisible();
   await expect(hallazgos.getByText(/75[.,]300/)).toBeVisible();
   await hallazgos.getByRole('button', { name: 'Ver movimientos' }).click();
-  await expect(ultra.getByRole('button', { name: 'Resumen visual', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await expect(ultra.locator('[data-report-panel=resumen]')).toHaveAttribute('aria-pressed', 'true');
   await expect(
-    ultra.locator('[data-slot="trazabilidad-de-resumen"]').getByText('Compra de mercado de prueba'),
+    page
+      .getByRole('dialog', { name: 'Detalle del periodo' })
+      .getByRole('button', { name: 'Ver movimiento: Compra de mercado de prueba' }),
   ).toBeVisible();
 });
 

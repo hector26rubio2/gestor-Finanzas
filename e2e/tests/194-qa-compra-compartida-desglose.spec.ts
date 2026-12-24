@@ -1,6 +1,6 @@
 import { apiUrl, carril, identificadorDeCorrida } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
-import { abrirFichaDeCuenta, ir } from '../support/ui';
+import { abrirFichaDeCuenta, detalleAcoplado, ir } from '../support/ui';
 import { hoy } from '../support/tablero';
 
 const dinero = (amount: number) => ({ amount: String(amount), currency: 'COP' });
@@ -59,22 +59,14 @@ test.describe('QA: compra compartida y conciliación de abono', () => {
     // El cargo que crea el reparto tiene la misma descripción, pero ninguna categoría.
     await filasAnteriores.filter({ hasText: 'Sin categoría' }).first().click();
     await expect(boton()).toHaveCount(0);
-    await page
-      .locator('[data-superficie=inspector]')
-      .getByRole('button', { name: 'Cerrar panel', exact: true })
-      .click();
+    await detalleAcoplado(page).getByRole('button', { name: 'Cerrar panel', exact: true }).click();
     await filasAnteriores.filter({ hasText: 'Mercado' }).first().click();
     await expect(boton()).toBeVisible();
     const inicio = vigilancia.marca();
     await boton().click();
-    await expect(page.locator('[data-superficie=inspector]').getByRole('status')).toContainText(
-      'ya tiene un reparto registrado',
-    );
+    await expect(detalleAcoplado(page).getByRole('status')).toContainText('ya tiene un reparto registrado');
     expect(vigilancia.escriturasDesde(inicio).filter((r) => r.ruta === '/api/v1/shared-purchases')).toHaveLength(0);
-    await page
-      .locator('[data-superficie=inspector]')
-      .getByRole('button', { name: 'Cerrar panel', exact: true })
-      .click();
+    await detalleAcoplado(page).getByRole('button', { name: 'Cerrar panel', exact: true }).click();
     await page.getByText(nueva, { exact: true }).first().click();
     await expect(boton()).toBeVisible();
     await page.route('**/api/v1/shared-purchases', async (route) => {
@@ -90,15 +82,11 @@ test.describe('QA: compra compartida y conciliación de abono', () => {
       });
     });
     await boton().click();
-    await expect(page.locator('[data-superficie=inspector]').getByRole('alert')).toContainText(
-      'Reparto rechazado de prueba.',
-    );
+    await expect(detalleAcoplado(page).getByRole('alert')).toContainText('Reparto rechazado de prueba.');
     vigilancia.aceptarErroresEsperados();
     await page.unroute('**/api/v1/shared-purchases');
     await boton().click();
-    await expect(page.locator('[data-superficie=inspector]').getByRole('status')).toContainText(
-      'Compra compartida registrada',
-    );
+    await expect(detalleAcoplado(page).getByRole('status')).toContainText('Compra compartida registrada');
     const repartos = await api.exigir<{ description: string }[]>('GET', '/api/v1/shared-purchases');
     expect(repartos.filter((r) => [anterior, nueva].includes(r.description))).toHaveLength(2);
   });

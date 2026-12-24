@@ -171,7 +171,7 @@ test('Estadística conserva el flujo guardado y muestra la diferencia del mes ce
   await ir(page, 'dashboard?vista=estadistica');
   const panel = page.locator('[data-slot="estadistica-proyectado-real"]');
   await panel.getByRole('button', { name: 'Comparar cierres' }).click();
-  await expect(panel.getByText('COP 30.000', { exact: true })).toBeVisible();
+  await expect(panel.getByText(/^\$\s30\.000$/)).toBeVisible();
   await expect(panel.getByText(/30\s*%/)).toBeVisible();
   await expect(panel.getByText('Ingreso confirmado del cierre', { exact: true })).toBeVisible();
   await expect(panel.getByText('Ingreso mes en curso', { exact: true })).toHaveCount(0);

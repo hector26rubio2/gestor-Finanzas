@@ -354,7 +354,7 @@ test.describe('Crear al vuelo desde el formulario de movimiento', () => {
 
     await expect(formulario.locator('input[name=amount]')).toHaveValue('45.678');
     await expect(formulario.locator('input[name=description]')).toHaveValue(descripcion);
-    await expect(formulario.getByRole('button', { name: `Categoría ${nombres.mercado}`, exact: true })).toBeVisible();
+    await expect(formulario.getByRole('button', { name: `Categoría: ${nombres.mercado}`, exact: true })).toBeVisible();
     await expect(formulario.getByRole('button', { name: 'Nueva cuenta', exact: true })).toBeFocused();
     expect(vigilancia.escriturasDesde(marca)).toEqual([]);
     expect((await cuentas(page)).some((c) => c.name === nombre)).toBe(false);
@@ -434,7 +434,7 @@ async function sesionSinPermisoDeTarjetas(): Promise<() => Promise<void>> {
 test.describe('Crear al vuelo en tableta 1024x768 táctil', () => {
   test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true });
 
-  test('AVU-09 el alta flotante se abre sobre la hoja de movimiento y la conserva intacta', async ({
+  test('AVU-09 el alta flotante se abre sobre el diálogo de movimiento y la conserva intacta', async ({
     page,
     vigilancia,
   }) => {
@@ -444,13 +444,13 @@ test.describe('Crear al vuelo en tableta 1024x768 táctil', () => {
     await page.getByRole('button', { name: 'Nuevo movimiento', exact: true }).first().click();
     const formulario = dialogo(page);
     await formulario.getByRole('tab', { name: 'Gasto', exact: true }).click();
-    await expect(formulario).toHaveAttribute('data-superficie', 'hoja');
+    await expect(formulario).toHaveAttribute('data-superficie', 'dialogo');
     await formulario.locator('input[name=description]').fill(descripcion);
 
     const nuevo = await abrirNuevo(page, formulario, 'Nueva cuenta');
     await expect(nuevo.locator('[data-slot=cuenta-al-vuelo-flotante]')).toBeVisible();
     await expect(
-      page.locator('[data-superficie=hoja]').filter({ has: page.locator('input[name=description]') }),
+      page.locator('[data-superficie=dialogo]').filter({ has: page.locator('input[name=description]') }),
     ).toBeVisible();
     await elegir(nuevo, 'Tipo de cuenta', /Ahorros/);
     await nuevo.locator('input[name="cuenta.name"]').fill(nombre);
@@ -459,7 +459,7 @@ test.describe('Crear al vuelo en tableta 1024x768 táctil', () => {
 
     const creada = (await cuentas(page)).find((c) => c.name === nombre);
     expect(creada, 'la cuenta existe en la API').toBeTruthy();
-    await expect(formulario).toHaveAttribute('data-superficie', 'hoja');
+    await expect(formulario).toHaveAttribute('data-superficie', 'dialogo');
     await expect(selector(formulario, 'Cuenta o tarjeta')).toContainText(nombre);
     await expect(formulario.locator('input[name=description]')).toHaveValue(descripcion);
 

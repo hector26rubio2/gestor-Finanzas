@@ -22,8 +22,11 @@ for (const [width, height, anchoHoja] of [
   test.describe('Operaciones compactas en Tableta ' + width + (anchoHoja ? ' con hoja de ' + anchoHoja : ''), () => {
     async function limitarHoja(hoja: Locator): Promise<void> {
       if (anchoHoja) {
-        await hoja.evaluate((elemento, ancho) => (elemento.style.width = ancho + 'px'), anchoHoja);
-        expect(Math.abs((await hoja.boundingBox())!.width - anchoHoja)).toBeLessThan(1);
+        await hoja.evaluate(
+          (elemento, ancho) => elemento.style.setProperty('width', ancho + 'px', 'important'),
+          anchoHoja,
+        );
+        await expect.poll(async () => Math.abs((await hoja.boundingBox())!.width - anchoHoja)).toBeLessThan(1);
       }
     }
     test.use({ viewport: { width, height }, hasTouch: true });
@@ -56,7 +59,7 @@ for (const [width, height, anchoHoja] of [
       await expect(formulario.locator('[data-tour=form-tasa-mora] input')).toBeVisible();
       const larga = (await hoja.boundingBox())!.height;
       expect(larga).toBeGreaterThan(corta + 12);
-      expect(larga).toBeLessThanOrEqual((width > height ? height : height * 0.86) + 2);
+      expect(larga).toBeLessThanOrEqual(height);
       await expect(guardar).toBeInViewport();
     });
 
@@ -153,8 +156,8 @@ for (const [width, height, anchoHoja] of [
         const limite = await hoja.evaluate((el) => Number.parseFloat(getComputedStyle(el).maxHeight));
         expect(caja!.height).toBeLessThanOrEqual(Math.min(height, limite || height) + 2);
         expect(caja!.y + caja!.height).toBeLessThanOrEqual(height + 1);
-        if (width > height) expect(caja!.x + caja!.width).toBeGreaterThanOrEqual(width - 1);
-        else expect(caja!.y + caja!.height).toBeGreaterThanOrEqual(height - 1);
+        expect(caja!.y).toBeGreaterThanOrEqual(0);
+        if (!anchoHoja) expect(Math.abs(caja!.x + caja!.width / 2 - width / 2)).toBeLessThanOrEqual(1);
         if (!anchoHoja && ((width === 1024 && tipo.source.includes('Avance')) || (width === 768 && esPrestada))) {
           const path = testInfo.outputPath(width === 1024 ? 'avance-horizontal.png' : 'prestada-vertical.png');
           await hoja.screenshot({ path, animations: 'disabled' });

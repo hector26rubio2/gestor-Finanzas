@@ -132,17 +132,18 @@ test.describe('Detalle superpuesto en tablet vertical 768x1024 (control)', () =>
 });
 
 test.describe('Detalle lateral en escritorio 1280x800', () => {
-  test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true, reducedMotion: 'reduce' });
+  test.use({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 
   test('LYD-07 el detalle acompaña a la tabla y cambia con la fila', async ({ page }) => {
     await abrirMovimientosEnTabla(page);
-    await botonDeFilaDeTabla(page, 0).tap();
-    await expect(detalle(page)).toBeVisible();
-    const antes = await detalle(page).innerText();
-    await botonDeFilaDeTabla(page, 1).tap();
-    await expect.poll(() => detalle(page).innerText()).not.toBe(antes);
+    const panelDeLaFila = page.locator('main').getByRole('complementary', { name: 'Detalle del movimiento' });
+    await botonDeFilaDeTabla(page, 0).click();
+    await expect(panelDeLaFila).toHaveCount(1);
+    const antes = await panelDeLaFila.innerText();
+    await botonDeFilaDeTabla(page, 1).click();
+    await expect.poll(() => panelDeLaFila.innerText()).not.toBe(antes);
     const tabla = (await page.locator('app-movimientos-tabla').boundingBox())!;
-    const panel = (await detalle(page).boundingBox())!;
+    const panel = (await panelDeLaFila.boundingBox())!;
     expect(tabla.x + tabla.width).toBeLessThanOrEqual(panel.x);
     await sinScrollHorizontal(page);
   });

@@ -120,12 +120,13 @@ test.describe('Secciones', () => {
     });
     await ir(page, 'people');
     const fila = page
-      .locator('tr[data-slot=fila-de-persona-ultra], [data-slot=fila-de-persona]:not(tr [data-slot=fila-de-persona])')
+      .locator('main tbody tr')
       .filter({ hasText: nombres.persona })
-      .filter({ hasText: /COP\s*[1-9]/ })
+      .filter({ hasText: /\$\s*[1-9]/ })
       .first();
-    await expect(fila).toContainText('COP');
-    await fila.click();
+    await expect(fila).toContainText('$');
+    await fila.locator('[data-slot=fila-de-persona]').click();
+    await page.locator('main').getByRole('button', { name: 'Ver detalle', exact: true }).click();
     const inspector = page.locator('[data-slot=inspector-persona-ultra]');
     await inspector
       .locator('[data-tour=persona-prestamo-detalle]')

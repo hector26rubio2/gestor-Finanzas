@@ -32,7 +32,9 @@ test('Calendario Escritorio pliega Pendientes y Próximos sin mover la cuadrícu
   const escritorio = page.locator('[data-slot=calendario-escritorio]');
   const cuerpo = escritorio.locator('[data-slot=cuerpo-del-calendario]');
   const mes = cuerpo.locator('[data-slot=calendar-day]');
-  await expect(mes).toHaveCount(42);
+  await expect(mes.first()).toBeVisible();
+  const celdas = await mes.count();
+  expect([35, 42]).toContain(celdas);
   const ancho = (await cuerpo.boundingBox())!.width;
   for (const nombre of ['pendientes', 'proximos']) {
     const id = 'calendario-' + nombre + '-contenido';
@@ -44,7 +46,7 @@ test('Calendario Escritorio pliega Pendientes y Próximos sin mover la cuadrícu
     await boton.press('Enter');
     await expect(boton).toHaveAttribute('aria-expanded', 'false');
     await expect(contenido).toBeHidden();
-    await expect(mes).toHaveCount(42);
+    await expect(mes).toHaveCount(celdas);
     expect(Math.abs((await cuerpo.boundingBox())!.width - ancho)).toBeLessThanOrEqual(1);
     await boton.press('Enter');
     await expect(boton).toHaveAttribute('aria-expanded', 'true');

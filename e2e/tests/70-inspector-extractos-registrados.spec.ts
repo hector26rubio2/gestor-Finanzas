@@ -60,7 +60,7 @@ test('Cuentas Ultrawide registra extracto y vincula parte del abono existente si
   await vinculo.getByRole('button', { name: 'Confirmar vínculo' }).click();
   const abono = fila.locator('[data-slot="abono-vinculado"]');
   await expect(abono).toContainText(/70[.,]000/);
-  await expect(abono).toContainText('Fecha efectiva: ' + fecha(-1));
+  await expect(abono).toContainText('Fecha efectiva: ' + fecha(-1).split('-').reverse().join('/'));
   await expect(fila).toContainText(/270[.,]000/);
   await abono.getByRole('button', { name: 'Ver movimiento' }).click();
   await expect(page.locator('app-inspector-ficha-movimiento').getByText(motivo, { exact: true })).toBeVisible();

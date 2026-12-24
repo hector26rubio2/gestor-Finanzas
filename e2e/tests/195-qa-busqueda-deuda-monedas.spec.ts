@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import type { Page } from '@playwright/test';
 import { apiUrl, carril, identificadorDeCorrida } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
-import { dialogo, ir } from '../support/ui';
+import { detalleAcoplado, dialogo, ir } from '../support/ui';
 import { hoy } from '../support/tablero';
 
 const dinero = (amount: number, currency = 'COP') => ({ amount: String(amount), currency });
@@ -143,7 +143,7 @@ test.describe('QA búsqueda global remota y alcance de deuda', () => {
     const resultadoTexto = page.locator('[data-value="mov-' + porTexto.id + '"]');
     await expect(resultadoTexto).toContainText(desc);
     await resultadoTexto.click();
-    const inspector = page.locator('[data-superficie=inspector]');
+    const inspector = detalleAcoplado(page);
     await expect(inspector).toContainText(desc);
     await expect(inspector).toContainText(/5[.,]000/);
     await inspector.getByRole('button', { name: 'Cerrar panel', exact: true }).click();

@@ -6,8 +6,6 @@ import { nombres } from '../support/semilla';
 import { dialogo, elegir, elegirCuentaCompacta, esperarMovimiento, guardarMovimientoCompacto, ir } from '../support/ui';
 
 const corrida = identificadorDeCorrida;
-const ANCHO_DE_HOJA = 480;
-const ANCHO_MAXIMO_DEL_PANEL_HORIZONTAL = 672;
 
 const PANTALLAS_DE_PIE = [
   { nombre: 'tablet vertical', ancho: 820, alto: 1180 },
@@ -20,8 +18,6 @@ const TABLETAS = [
 ];
 
 const filas = (page: Page): Locator => page.locator('main [data-slot=fila-de-movimiento]');
-
-const menuDeCabecera = (page: Page): Locator => page.getByRole('button', { name: 'Más acciones' });
 
 const botonNuevoMovimiento = (page: Page): Locator => page.getByRole('button', { name: 'Nuevo movimiento' }).first();
 
@@ -36,6 +32,15 @@ async function medidas(locator: Locator) {
     })
     .toBe(true);
   return (await locator.boundingBox())!;
+}
+
+async function esDialogoCentrado(dialogoAbierto: Locator, pantalla: { ancho: number; alto: number }): Promise<void> {
+  await expect(dialogoAbierto).toHaveAttribute('data-superficie', 'dialogo');
+  const caja = await medidas(dialogoAbierto);
+  expect(Math.abs(caja.x + caja.width / 2 - pantalla.ancho / 2)).toBeLessThanOrEqual(2);
+  expect(Math.abs(caja.y + caja.height / 2 - pantalla.alto / 2)).toBeLessThanOrEqual(2);
+  expect(caja.width).toBeLessThan(pantalla.ancho);
+  expect(caja.height).toBeLessThan(pantalla.alto);
 }
 
 async function atajo(page: Page, ...teclas: string[]): Promise<void> {
@@ -67,40 +72,14 @@ for (const tableta of TABLETAS) {
   test.describe(`Formularios en ${tableta.nombre} ${tableta.ancho}x${tableta.alto}`, () => {
     test.use({ viewport: { width: tableta.ancho, height: tableta.alto }, hasTouch: true });
 
-    test(`HOJ-01 «Nuevo movimiento» abre un panel lateral en ambas orientaciones`, async ({ page }) => {
+    test(`HOJ-01 «Nuevo movimiento» abre un diálogo centrado en ambas orientaciones`, async ({ page }) => {
       await ir(page, 'movements');
       await expect(filas(page).first()).toBeVisible();
-      const lista = await medidas(filas(page).first());
       await botonNuevoMovimiento(page).click();
       const hoja = dialogo(page);
       await expect(hoja).toBeVisible();
-      const horizontal = tableta.ancho > tableta.alto;
-      await expect(hoja).toHaveAttribute('data-superficie', 'hoja');
-      await expect(hoja).toHaveAttribute('data-side', horizontal ? 'right' : 'bottom');
-      const caja = await medidas(hoja);
-      if (horizontal) {
-        const anchoEsperado = Math.min(ANCHO_MAXIMO_DEL_PANEL_HORIZONTAL, tableta.ancho * 0.72);
-        expect(Math.abs(caja.width - anchoEsperado)).toBeLessThanOrEqual(2);
-        expect(Math.abs(caja.x + caja.width - tableta.ancho)).toBeLessThanOrEqual(2);
-        expect(caja.height).toBeLessThan(tableta.alto);
-        expect(Math.abs(caja.y + caja.height / 2 - tableta.alto / 2)).toBeLessThanOrEqual(2);
-        expect(lista.x).toBeLessThan(caja.x);
-        await expect(hoja.locator('[data-slot=formulario-de-movimiento]')).toHaveAttribute(
-          'data-orientacion',
-          'horizontal',
-        );
-        await expect(hoja.locator('[data-slot=campos-del-movimiento]')).toBeVisible();
-      } else {
-        expect(caja.x).toBeCloseTo(0, 0);
-        expect(caja.width).toBeCloseTo(tableta.ancho, 0);
-        expect(Math.abs(caja.y + caja.height - tableta.alto)).toBeLessThanOrEqual(2);
-        expect(caja.height).toBeLessThan(tableta.alto * 0.86);
-        expect(caja.y).toBeGreaterThan(0);
-      }
-      // Elección explícita de Héctor: «El adaptable», limitado por el viewport.
-      expect(caja.height).toBeGreaterThan(0);
-      expect(await hoja.evaluate((el) => (el as HTMLElement).style.height)).toBe('fit-content');
-      expect(await hoja.evaluate((el) => (el as HTMLElement).style.maxHeight)).toBe(horizontal ? '100dvh' : '86dvh');
+      await esDialogoCentrado(hoja, tableta);
+      await expect(hoja.locator('[data-slot=campos-del-movimiento]')).toBeVisible();
       const cuerpo = hoja.locator('[data-slot=cuerpo-de-hoja]');
       await expect(cuerpo).toHaveCSS('overflow-y', 'auto');
       const guardar = hoja.locator('button[type=submit]');
@@ -112,7 +91,6 @@ for (const tableta of TABLETAS) {
       });
       await expect(guardar).toBeInViewport({ ratio: 1 });
       await expect(cancelar).toBeInViewport({ ratio: 1 });
-      console.info('[PANEL-ADAPTABLE] HOJ-01 %sx%s %j', tableta.ancho, tableta.alto, caja);
       await expect(filas(page).first()).toBeVisible();
       await sinScrollHorizontal(page);
     });
@@ -177,31 +155,24 @@ for (const tableta of TABLETAS) {
       await expect(boton).toBeFocused();
     });
 
-    test(`HOJ-06 «Nueva cuenta» es hoja lateral y Escape devuelve el foco al menú de la cabecera`, async ({ page }) => {
+    test(`HOJ-06 «Nueva cuenta» es un diálogo centrado y Escape devuelve el foco al botón`, async ({ page }) => {
       await ir(page, 'accounts');
-      const boton = menuDeCabecera(page);
+      const boton = page.locator('main').getByRole('button', { name: 'Nueva cuenta', exact: true });
       await boton.click();
-      await page.getByRole('menuitem', { name: 'Nueva cuenta' }).click();
       const hoja = dialogo(page);
-      await expect(hoja).toHaveAttribute('data-superficie', 'hoja');
-      const caja = await medidas(hoja);
-      expect(Math.abs(caja.width - ANCHO_DE_HOJA)).toBeLessThanOrEqual(2);
-      expect(Math.abs(caja.x + caja.width - tableta.ancho)).toBeLessThanOrEqual(2);
+      await esDialogoCentrado(hoja, tableta);
       await expect(hoja.locator('button[type=submit]')).toBeInViewport({ ratio: 1 });
       await page.keyboard.press('Escape');
       await expect(hoja).toBeHidden();
       await expect(boton).toBeFocused();
     });
 
-    test(`HOJ-07 «Inversión» es hoja lateral y Escape devuelve el foco al botón`, async ({ page }) => {
+    test(`HOJ-07 «Inversión» es un diálogo centrado y Escape devuelve el foco al botón`, async ({ page }) => {
       await ir(page, 'portfolio');
-      const boton = menuDeCabecera(page);
+      const boton = page.locator('main').getByRole('button', { name: 'Inversión', exact: true });
       await boton.click();
-      await page.getByRole('menuitem', { name: 'Inversión', exact: true }).click();
       const hoja = dialogo(page);
-      await expect(hoja).toHaveAttribute('data-superficie', 'hoja');
-      const caja = await medidas(hoja);
-      expect(Math.abs(caja.width - ANCHO_DE_HOJA)).toBeLessThanOrEqual(2);
+      await esDialogoCentrado(hoja, tableta);
       await expect(hoja.locator('button[type=submit]')).toBeInViewport({ ratio: 1 });
       await page.keyboard.press('Escape');
       await expect(hoja).toBeHidden();
@@ -268,7 +239,7 @@ for (const pantalla of PANTALLAS_DE_PIE) {
 
     async function pegadoAlBorde(hoja: Locator): Promise<void> {
       const caja = await medidas(hoja);
-      const pie = await medidas(hoja.locator('[data-slot=acciones-del-formulario]'));
+      const pie = await medidas(hoja.locator('footer[finAcciones]'));
       expect(Math.abs(caja.y + caja.height - (pie.y + pie.height))).toBeLessThanOrEqual(1);
     }
 
@@ -276,7 +247,7 @@ for (const pantalla of PANTALLAS_DE_PIE) {
       await ir(page, 'movements');
       await atajo(page, 'n', 'g');
       const hoja = dialogo(page);
-      await expect(hoja).toHaveAttribute('data-superficie', 'hoja');
+      await esDialogoCentrado(hoja, pantalla);
       await pegadoAlBorde(hoja);
       await expect(hoja.locator('button[type=submit]')).toBeInViewport({ ratio: 1 });
       await expect(hoja.getByRole('button', { name: 'Cancelar' })).toBeInViewport({ ratio: 1 });
@@ -289,7 +260,7 @@ for (const pantalla of PANTALLAS_DE_PIE) {
       await atajo(page, 'n', 'g');
       const hoja = dialogo(page);
       await elegirCuentaCompacta(hoja, nombres.tarjeta);
-      const barra = hoja.locator('[data-slot=acciones-del-formulario]');
+      const barra = hoja.locator('footer[finAcciones]');
       const cuerpo = hoja.locator('[data-slot=cuerpo-de-hoja], ng-scrollbar > *').first();
       await pegadoAlBorde(hoja);
       await cuerpo.evaluate((nodo) => nodo.scrollTo({ top: nodo.scrollHeight }));
@@ -302,7 +273,7 @@ for (const pantalla of PANTALLAS_DE_PIE) {
 }
 
 test.describe('Formularios en escritorio 1280x800 (control)', () => {
-  test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true });
+  test.use({ viewport: { width: 1280, height: 800 } });
 
   test('HOJ-10 el formulario de movimiento sigue siendo un diálogo centrado', async ({ page }) => {
     await ir(page, 'movements');
@@ -315,7 +286,7 @@ test.describe('Formularios en escritorio 1280x800 (control)', () => {
     expect(caja.x + caja.width).toBeLessThan(1280 - 100);
     expect(caja.height).toBeLessThan(800);
     const pie = formulario.locator('footer[finAcciones]');
-    expect(await pie.evaluate((nodo) => getComputedStyle(nodo).position)).toBe('static');
+    await expect(pie).toBeInViewport({ ratio: 1 });
     const cajaDePie = await medidas(pie);
     expect(cajaDePie.y + cajaDePie.height).toBeLessThanOrEqual(caja.y + caja.height);
   });

@@ -33,6 +33,9 @@ export async function abrirPaleta(page: Page, texto: string): Promise<void> {
   await page.keyboard.press('Enter');
 }
 
+export const detalleAcoplado = (page: Page): Locator =>
+  page.getByRole('complementary', { name: 'Detalle del movimiento', exact: true });
+
 export async function guardarDialogo(
   page: Page,
   vigilancia: Vigilancia,

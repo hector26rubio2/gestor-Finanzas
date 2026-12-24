@@ -15,7 +15,7 @@ for (const [width, height] of [
         localStorage.setItem('fin.panel.anchos', JSON.stringify({ normal: 1000 }));
       });
       await ir(page, 'dashboard?vista=resumen');
-      const boton = page.locator('fin-inicio-tableta [data-slot=recientes] button').filter({ hasText: /\$/ }).first();
+      const boton = page.locator('fin-inicio-tableta [data-slot=recientes] :is(li, tbody tr) button').first();
       await expect(boton).toBeVisible();
       await boton.tap();
       const inspector = page.locator('[data-superficie=inspector][data-compacto-tableta]');

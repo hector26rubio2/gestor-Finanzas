@@ -20,7 +20,11 @@ for (const [width, height] of [
       const opciones = page.locator('[data-slot=categorias-movimiento-popover]');
       const altaPopup = page.locator('[data-slot=alta-categoria-movimiento]');
       await expect(alta).toBeVisible();
-      const antes = (await descripcion.boundingBox())!;
+      const posicion = async () => {
+        const [campo, formulario] = await Promise.all([descripcion.boundingBox(), cuerpo.boundingBox()]);
+        return { x: campo!.x - formulario!.x, y: campo!.y - formulario!.y };
+      };
+      const antes = await posicion();
       const ubicacionCategoria = (await categoria.boundingBox())!;
       const ubicacionAlta = (await alta.boundingBox())!;
       expect(ubicacionAlta.x).toBeGreaterThanOrEqual(ubicacionCategoria.x + ubicacionCategoria.width - 1);
@@ -63,9 +67,9 @@ for (const [width, height] of [
       const respuesta = await escritura;
       expect(respuesta.ok()).toBeTruthy();
       await expect(altaPopup).toHaveCount(0);
-      await expect(categoria).toContainText(nombre);
+      await expect(cuerpo.getByRole('radio', { name: nombre, exact: true })).toHaveAttribute('aria-checked', 'true');
       await expect(descripcion).toHaveValue('Borrador de gasto sin enviar');
-      const despues = (await descripcion.boundingBox())!;
+      const despues = await posicion();
       expect(despues.x).toBeCloseTo(antes.x, 0);
       expect(despues.y).toBeCloseTo(antes.y, 0);
 

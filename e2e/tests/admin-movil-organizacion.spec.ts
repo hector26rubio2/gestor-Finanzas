@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '../support/fixtures';
 import { apiUrl, identificadorDeCorrida } from '../support/entorno';
 import { apiComo } from '../support/roles';
 
+const SEGMENTOS: Readonly<Record<string, string>> = { users: 'Usuarios', roles: 'Roles' };
 const destinoNombre = `Móvil QA USD ${identificadorDeCorrida}`;
 let destinoId: string;
 let sesionOriginal: string;
@@ -70,7 +71,12 @@ for (const width of [320, 390, 430]) {
       for (const tab of ['summary', 'users', 'roles', 'organizations', 'flags', 'audit', 'errors']) {
         await ir('');
         await vista.locator(`[data-seccion=${tab}]`).tap();
-        await expect(vista.locator('[data-slot=cabecera-de-seccion]')).toBeVisible();
+        const segmento = SEGMENTOS[tab];
+        if (segmento)
+          await expect(
+            vista.locator('[data-slot=segmentos-de-admin]').getByRole('tab', { name: segmento, exact: true }),
+          ).toHaveAttribute('aria-selected', 'true');
+        else await expect(vista.locator('[data-slot=cabecera-de-seccion]')).toBeVisible();
         await expect(selector).toHaveCount(1);
       }
 

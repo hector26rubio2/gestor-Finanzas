@@ -27,7 +27,9 @@ const ventanaDeReportes: Rango = { start: rangoDe(desplazar(hoy(), 'month', -2),
 
 function valorDeTasa(page: Page): Locator {
   const indicador = page
-    .locator('main fin-kpi, main fin-indicador', { has: page.getByText('Tasa de ahorro', { exact: true }) })
+    .locator('main fin-kpi, main fin-indicador, main [data-indicador]', {
+      has: page.getByText('Tasa de ahorro', { exact: true }),
+    })
     .first()
     .locator('strong, [data-slot=cifra-del-indicador]')
     .first();
@@ -36,15 +38,16 @@ function valorDeTasa(page: Page): Locator {
     .filter({ hasText: /^\s*Tasa de ahorro\s*$/ })
     .first()
     .locator('xpath=following-sibling::dd[1]');
-  return indicador.or(definicion).first();
+  const pista = page.locator('main dd').filter({ hasText: /^\s*Tasa de ahorro: / });
+  return indicador.or(definicion).or(pista).first();
 }
 
 async function leerTasa(page: Page): Promise<string> {
   const desplegar = page
-    .getByTestId('movimientos-kpis-resumen')
+    .locator('[data-slot=resumen-escritorio]')
     .getByRole('button', { name: 'Ver todos los indicadores', exact: true });
   if (await desplegar.isVisible()) await desplegar.click();
-  return ((await valorDeTasa(page).textContent()) ?? '').trim();
+  return ((await valorDeTasa(page).textContent()) ?? '').trim().replace(/^Tasa de ahorro:\s*/, '');
 }
 
 async function elegirMesActualEnMovimientos(page: Page): Promise<void> {

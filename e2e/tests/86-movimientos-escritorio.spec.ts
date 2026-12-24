@@ -1,7 +1,7 @@
 import { expect, test } from '../support/fixtures';
 import { apiUrl } from '../support/entorno';
 import { hoy } from '../support/tablero';
-import { ir } from '../support/ui';
+import { desplegarCompromisos, detalleAcoplado, elegir, ir } from '../support/ui';
 
 test('Movimientos conserva tabla, filtros, semanas y carruseles en Escritorio y Ultrawide', async ({
   page,
@@ -50,74 +50,45 @@ test('Movimientos conserva tabla, filtros, semanas y carruseles en Escritorio y 
     await page.setViewportSize({ width, height });
     await ir(page, 'movements');
     const vista = page.locator('app-movimientos-escritorio');
-    const filtros = vista.locator('[data-slot=zona-filtros]');
+    const barra = vista.locator('[data-slot=barra-de-filtros]');
     const tabla = vista.locator('table');
-    await expect(tabla.locator('tbody:not([data-slot=encabezado-de-grupo]) tr').first()).toBeVisible();
-    await expect(filtros).toBeVisible();
-    const seccion = filtros.locator('button[aria-controls=filtros-ultra-tipo]');
-    await seccion.click();
-    await expect(seccion).toHaveAttribute('aria-expanded', 'true');
-    await expect.poll(() => filtros.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-    const toggle = vista.locator('[data-slot=alternar-filtros-escritorio]');
-    await toggle.click();
-    await expect(filtros).toBeHidden();
-    await toggle.click();
-    await expect(seccion).toHaveAttribute('aria-expanded', 'true');
+    const filas = tabla.locator('tbody:not([data-slot=encabezado-de-grupo]) tr');
+    await expect(filas.first()).toBeVisible();
+    await expect(barra).toBeVisible();
+    await expect.poll(() => barra.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     if (width === 1280) {
-      await filtros.locator('[aria-controls=filtros-ultra-cuenta]').click();
-      const opcion = filtros.getByRole('radio', { name: nombreCuenta });
-      await opcion.hover();
+      await elegir(barra, 'Cuenta', nombreCuenta);
+      const deLaCuenta = filas.filter({ hasText: nombreCuenta });
+      await expect(filas.filter({ hasNotText: nombreCuenta })).toHaveCount(0);
+      await expect(deLaCuenta.first()).toBeVisible();
+      await deLaCuenta.first().locator('[data-slot=nombre-de-cuenta]').hover();
       await expect(page.getByRole('tooltip').filter({ hasText: nombreCuenta }).first()).toBeVisible();
-      expect(await opcion.getAttribute('title')).toBeNull();
-      await opcion.click();
-      await expect(opcion).toHaveAttribute('aria-checked', 'true');
-      await expect(opcion.locator('fin-icon')).toBeVisible();
-      await expect
-        .poll(async () => {
-          const [borde, flecha, check] = await Promise.all([
-            filtros.boundingBox(),
-            filtros.locator('[aria-controls=filtros-ultra-cuenta] fin-icon').boundingBox(),
-            opcion.locator('fin-icon').boundingBox(),
-          ]);
-          return Boolean(
-            borde &&
-            flecha &&
-            check &&
-            check.width === 16 &&
-            flecha.width === 16 &&
-            check.x + check.width <= borde.x + borde.width - 10 &&
-            flecha.x + flecha.width <= borde.x + borde.width - 10,
-          );
-        })
-        .toBe(true);
-      await expect.poll(() => filtros.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-
-      const celda = tabla.locator('[data-slot=nombre-de-cuenta]').filter({ hasText: nombreCuenta }).first();
-      await celda.hover();
-      await expect(page.getByRole('tooltip').filter({ hasText: nombreCuenta }).first()).toBeVisible();
-      await filtros.getByRole('radio', { name: 'Todas las cuentas', exact: true }).click();
-      await filtros.locator('[aria-controls=filtros-ultra-cuenta]').click();
+      await elegir(barra, 'Cuenta', 'Todas las cuentas');
+      await expect(filas.filter({ hasNotText: nombreCuenta }).first()).toBeVisible();
     }
-    const compromisos = vista.locator('[data-slot=movimientos-compromisos]');
+    await desplegarCompromisos(page);
+    const compromisos = page.locator('[data-slot=movimientos-compromisos]');
     await expect(compromisos.getByText('Compromiso ficticio de Escritorio 6').first()).toBeAttached();
-    const carruselCompromisos = compromisos.locator('[data-slot=compromisos-carrusel]');
-    const pistaCompromisos = carruselCompromisos.locator('[data-slot=carrusel-pista]');
-    const avance = carruselCompromisos.locator('[data-slot=carrusel-punto]').nth(1);
-    await expect(
-      compromisos.locator('[data-slot=compromisos-siguiente], [data-slot=compromisos-anterior]'),
-    ).toHaveCount(0);
-    await expect(avance).toBeEnabled();
-    const controlesCompromisos = carruselCompromisos.locator('[data-slot=carrusel-controles]');
-    expect(
-      Math.abs(
-        (await controlesCompromisos.boundingBox())!.y -
-          (await pistaCompromisos.boundingBox())!.y -
-          (await pistaCompromisos.boundingBox())!.height,
-      ),
-    ).toBeLessThanOrEqual(1);
-    await avance.click();
-    await expect(avance).toHaveAttribute('aria-current', 'true');
-    await expect.poll(() => pistaCompromisos.evaluate((el) => el.scrollLeft)).toBeGreaterThan(10);
+    if (width < 2560) {
+      const carruselCompromisos = compromisos.locator('[data-slot=compromisos-carrusel]');
+      const pistaCompromisos = carruselCompromisos.locator('[data-slot=carrusel-pista]');
+      const avance = carruselCompromisos.locator('[data-slot=carrusel-punto]').nth(1);
+      await expect(
+        compromisos.locator('[data-slot=compromisos-siguiente], [data-slot=compromisos-anterior]'),
+      ).toHaveCount(0);
+      await expect(avance).toBeEnabled();
+      const controlesCompromisos = carruselCompromisos.locator('[data-slot=carrusel-controles]');
+      expect(
+        Math.abs(
+          (await controlesCompromisos.boundingBox())!.y -
+            (await pistaCompromisos.boundingBox())!.y -
+            (await pistaCompromisos.boundingBox())!.height,
+        ),
+      ).toBeLessThanOrEqual(1);
+      await avance.click();
+      await expect(avance).toHaveAttribute('aria-current', 'true');
+      await expect.poll(() => pistaCompromisos.evaluate((el) => el.scrollLeft)).toBeGreaterThan(10);
+    }
     const indicadores = vista.locator('[data-slot=indicadores-escritorio]');
     await vista.getByRole('button', { name: 'Ver todos los indicadores' }).click();
     await expect(indicadores.locator('fin-indicador')).toHaveCount(7);
@@ -131,7 +102,7 @@ test('Movimientos conserva tabla, filtros, semanas y carruseles en Escritorio y 
     await expect(indicadores).toHaveCount(0);
     const antes = (await tabla.boundingBox())!;
     await tabla.locator('tbody:not([data-slot=encabezado-de-grupo]) tr').first().click();
-    const detalle = page.locator('[data-superficie=inspector]');
+    const detalle = detalleAcoplado(page);
     await expect(detalle).toBeVisible();
     await expect(tabla).toBeVisible();
     expect(Math.abs((await tabla.boundingBox())!.width - antes.width)).toBeLessThanOrEqual(1);

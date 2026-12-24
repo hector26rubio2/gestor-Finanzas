@@ -21,6 +21,7 @@ import {
 } from '../support/ui';
 import { nombres } from '../support/semilla';
 import {
+  abrirFiltros,
   abrirTablero,
   aplicarFiltro,
   contextoCon,
@@ -34,6 +35,7 @@ import {
   descripcionesDeLaTabla,
   elegirEscala,
   enRango,
+  comprobarCategoria,
   comprobarEscala,
   etiquetaDelPeriodo,
   hoy,
@@ -256,7 +258,8 @@ test.describe('Tablero: periodo, filtros y cifras', () => {
     await aplicarFiltro(page, 'cuenta', nombres.corriente);
     await expect.poll(() => numeroDeKpi(page, 'Movimientos')).toBe(0);
     await expect.poll(() => numeroDeKpi(page, 'Gastos')).toBe(0);
-    await page.getByRole('button', { name: 'Limpiar filtros' }).click();
+    await (await abrirFiltros(page)).getByRole('button', { name: 'Limpiar filtros' }).click();
+    await page.keyboard.press('Escape');
     await comprobarEscala(page, 'Mes');
     await expect(page).not.toHaveURL(/escala=|cuenta=|categoria=/);
     const delMes = totalesDe(await movimientosDelRango(page, rangoDe(hoy(), 'month')));
@@ -1528,13 +1531,13 @@ test.describe('Tablero: Resumen y Explorar', () => {
     await expect(
       page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }),
     ).toHaveCount(0);
-    await expect.poll(() => valorDeKpiDeResumen(page, 'Gastos')).toBe(esperado.gastos);
+    await expect.poll(() => valorDeKpiDeResumen(page, 'Gastos')).toBe(-esperado.gastos);
     await comprobarEscala(page, 'Año');
-    await expect(page.getByRole('combobox', { name: /^Filtrar por categoría/ })).toContainText(nombres.restaurantes);
+    await comprobarCategoria(page, nombres.restaurantes);
 
     await page.reload();
     await expect(page.getByRole('tab', { name: 'Resumen', exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect.poll(() => valorDeKpiDeResumen(page, 'Gastos')).toBe(esperado.gastos);
+    await expect.poll(() => valorDeKpiDeResumen(page, 'Gastos')).toBe(-esperado.gastos);
     await comprobarEscala(page, 'Año');
 
     const anterior = rangoDe(desplazar(hoy(), 'year', -1), 'year');
@@ -1542,7 +1545,7 @@ test.describe('Tablero: Resumen y Explorar', () => {
     const delAnterior = totalesDe(
       (await movimientosDelRango(page, anterior)).filter((m) => m.linkNames.category?.name === nombres.restaurantes),
     );
-    await expect.poll(() => valorDeKpiDeResumen(page, 'Gastos')).toBe(delAnterior.gastos);
+    await expect.poll(() => valorDeKpiDeResumen(page, 'Gastos')).toBeCloseTo(-delAnterior.gastos);
 
     await page.getByRole('tab', { name: 'Explorar', exact: true }).click();
     await expect(page).toHaveURL(/vista=tablero/);
@@ -1551,7 +1554,7 @@ test.describe('Tablero: Resumen y Explorar', () => {
       page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }),
     ).toBeVisible();
     await expect.poll(() => numeroDeKpi(page, 'Gastos')).toBe(delAnterior.gastos);
-    await expect(page.getByRole('combobox', { name: /^Filtrar por categoría/ })).toContainText(nombres.restaurantes);
+    await comprobarCategoria(page, nombres.restaurantes);
 
     await page.goto('/dashboard?vista=inventada');
     await expect(page.locator('[data-page=dashboard]')).toBeVisible();

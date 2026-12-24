@@ -3,6 +3,8 @@ import { apiUrl, identificadorDeCorrida, webUrl } from '../support/entorno';
 import { hoy } from '../support/tablero';
 import { ir } from '../support/ui';
 
+const BLOQUES_LATERALES = ['tarjetas-por-pagar', 'presupuestos', 'quien-me-debe', 'cuentas-y-tarjetas', 'agenda'];
+
 const sinRecorte = async (locator: Locator) => {
   await expect(locator).toBeVisible();
   await expect.poll(() => locator.evaluate((nodo) => nodo.scrollWidth - nodo.clientWidth)).toBeLessThanOrEqual(1);
@@ -47,25 +49,18 @@ test('Inicio Escritorio conserva el resumen de Ultrawide y muestra completos mes
     const escritorio = page.locator('[data-slot=inicio-escritorio]');
     const resumen = escritorio.locator('[data-slot=resumen-escritorio]');
     const periodo = escritorio.locator('[data-slot=selector-periodo-chip]');
-    const indicadores = resumen.locator('[data-visual=indicadores] fin-indicador');
-    await expect(indicadores).toHaveCount(5);
+    const indicadores = resumen.locator('[data-slot=cifras-de-inicio] [data-indicador]');
+    await expect(resumen.locator('[data-slot=cifra-destacada]')).toBeVisible();
+    await expect(indicadores).toHaveCount(4);
     await expect(resumen.getByText('Tasa de ahorro', { exact: true })).toBeVisible();
-    for (const visual of [
-      'flujo',
-      'categorias',
-      'tendencia',
-      'cuentas',
-      'tarjetas',
-      'presupuestos',
-      'deudores',
-      'agenda',
-    ]) {
+    for (const visual of ['flujo', 'tendencia'])
       await expect(resumen.locator('[data-visual=' + visual + ']')).toBeVisible();
-    }
+    for (const bloque of ['recientes', 'categorias', ...BLOQUES_LATERALES])
+      await expect(resumen.locator('[data-slot=' + bloque + ']')).toBeVisible();
     const kpis = await indicadores.evaluateAll((nodos) =>
       nodos.map((nodo) => {
         const valor = nodo.querySelector('[data-slot=cifra-del-indicador]')!;
-        const titulo = nodo.querySelector('[data-slot=etiqueta-del-indicador]')!;
+        const titulo = nodo.querySelector('p > span')!;
         return {
           top: Math.round(nodo.getBoundingClientRect().top),
           valor: valor.scrollWidth - valor.clientWidth,
@@ -76,44 +71,27 @@ test('Inicio Escritorio conserva el resumen de Ultrawide y muestra completos mes
     expect(kpis, `KPI sin recortes a ${width}px`).toEqual(
       kpis.map((kpi) => ({ ...kpi, valor: Math.min(kpi.valor, 1), titulo: Math.min(kpi.titulo, 1) })),
     );
-    expect(new Set(kpis.map((kpi) => kpi.top)).size).toBe(1);
+    expect(new Set(kpis.map((kpi) => kpi.top)).size).toBe(2);
     await sinRecorte(resumen);
     const columnaCentral = escritorio.locator('[data-slot=columna-central]');
     await expect
-      .poll(() => columnaCentral.evaluate((nodo) => nodo.scrollHeight - nodo.clientHeight))
+      .poll(() => columnaCentral.evaluate((nodo) => nodo.scrollWidth - nodo.clientWidth))
       .toBeLessThanOrEqual(1);
 
     const lateral = resumen.locator('[data-slot=panel-derecho]');
     const principal = resumen.locator('[data-slot=resumen-escritorio-principal]');
     await expect(lateral).toBeVisible();
-    expect(
-      await lateral
-        .locator('[data-visual]')
-        .evaluateAll((nodos) => nodos.map((nodo) => nodo.getAttribute('data-visual'))),
-    ).toEqual(['cuentas', 'tarjetas', 'agenda', 'presupuestos', 'deudores']);
+    const alturas = await Promise.all(
+      BLOQUES_LATERALES.map(async (bloque) => (await lateral.locator('[data-slot=' + bloque + ']').boundingBox())!.y),
+    );
+    expect(alturas).toEqual([...alturas].sort((a, b) => a - b));
     const [rectPrincipal, rectLateral] = await Promise.all([principal.boundingBox(), lateral.boundingBox()]);
     expect(rectPrincipal!.x + rectPrincipal!.width).toBeLessThan(rectLateral!.x + 1);
-    const carrusel = resumen.locator('[data-slot=carrusel-resumen-escritorio]');
-    const pista = carrusel.locator('[data-slot=carrusel-pista]');
-    const avance = carrusel.locator('[data-slot=carrusel-punto]').nth(1);
-    if (width === 1280) {
-      await expect(avance).toBeEnabled();
-      await avance.click();
-      await expect.poll(() => pista.evaluate((nodo) => nodo.scrollLeft)).toBeGreaterThan(20);
-      await pista.focus();
-      await pista.press('Home');
-      await expect.poll(() => pista.evaluate((nodo) => nodo.scrollLeft)).toBeLessThanOrEqual(1);
-      const controles = carrusel.locator('[data-slot=carrusel-controles]');
-      const [cajaPista, cajaPuntos] = await Promise.all([pista.boundingBox(), controles.boundingBox()]);
-      expect(Math.abs(cajaPuntos!.y - (cajaPista!.y + cajaPista!.height))).toBeLessThanOrEqual(1);
-      await expect(carrusel.locator('[data-slot=carrusel-anterior], [data-slot=carrusel-siguiente]')).toHaveCount(0);
-    } else {
-      await expect(carrusel.locator('[data-slot=carrusel-controles]')).toHaveCount(0);
-    }
+    await expect(resumen.locator('fin-carrusel-paginas')).toHaveCount(0);
 
     const tabla = resumen.locator('[data-slot=tabla-reciente]');
-    await expect(tabla.locator('tbody tr')).toHaveCount(8);
-    await expect(tabla.getByRole('columnheader')).toHaveCount(5);
+    await expect(tabla.locator('tbody tr')).toHaveCount(6);
+    await expect(tabla.getByRole('columnheader')).toHaveText(['Fecha', 'Descripción', 'Cuenta', 'Importe']);
     await expect
       .poll(() =>
         tabla.evaluate((el) => {

@@ -52,6 +52,7 @@ test.describe('Inspector: acciones por comandos del dominio', () => {
     await ir(page, 'people');
     const fila = page.locator('[data-slot=fila-de-persona]').filter({ hasText: nombres.persona }).first();
     await fila.click();
+    await page.locator('main').getByRole('button', { name: 'Ver detalle', exact: true }).click();
     const detalle = panelLateral(page);
     const liquidar = detalle.getByRole('button', { name: 'Generar corte de saldo' });
     await expect(liquidar).toBeVisible();

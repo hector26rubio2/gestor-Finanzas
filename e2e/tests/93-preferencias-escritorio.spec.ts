@@ -15,13 +15,10 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await ir(page, 'settings?section=appearance');
     const vista = page.locator('[data-slot=preferencias-escritorio]');
-    const detalle = vista.locator('[data-slot=columna-de-detalle]');
-    const ajustes = vista.locator('[data-slot=apariencia-ajustes]');
-    const estudio = vista.locator('[data-slot=estudio-en-vivo]');
-    await expect(ajustes.locator('[data-slot=ajuste-de-idioma-y-fuente]')).toBeVisible();
-    await expect(estudio.locator('input[name=themeName]')).toBeVisible();
-    await expect(estudio.locator('[data-slot=estudio-presets] button')).toHaveCount(6);
-    await expect(estudio.locator('input[type=color]')).toHaveCount(6);
+    const detalle = vista.locator('[data-slot=seccion-abierta]');
+    const ajustes = vista.locator('[data-slot=ajuste-de-apariencia]');
+    const estudio = page.locator('fin-theme-studio');
+    await expect(ajustes.getByRole('combobox')).toHaveCount(2);
     const verificarAncho = async (contenido: typeof detalle) => {
       await expect(contenido).toBeVisible();
       const ancho = await detalle.evaluate((el) => el.clientWidth);
@@ -29,7 +26,11 @@ for (const viewport of [
       expect(efectivo).toBeGreaterThan(ancho * 0.9);
       expect(await detalle.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     };
-    await verificarAncho(detalle.locator('[data-slot=detalle-de-seccion]'));
+    await expect(vista.locator('fin-theme-preview')).toBeVisible();
+    await ajustes.getByRole('button', { name: /Crear mi tema/ }).click();
+    await expect(estudio.locator('input[name=themeName]')).toBeVisible();
+    await expect(estudio.locator('[data-slot=estudio-presets] button')).toHaveCount(6);
+    await expect(estudio.locator('input[type=color]')).toHaveCount(6);
     const nombre = estudio.locator('input[name=themeName]');
     await nombre.fill('Tema escritorio sin guardar');
     await estudio.getByRole('button', { name: /Descartar/i }).click();

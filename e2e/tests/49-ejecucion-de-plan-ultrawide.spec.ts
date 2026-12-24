@@ -27,9 +27,7 @@ test('publica y vuelve a abrir pendientes sin tocar el libro; el vínculo conser
   await page.setViewportSize({ width: 2560, height: 1080 });
   const gastoEnDashboard = async () => {
     await ir(page, 'dashboard');
-    const kpi = page
-      .locator('[data-visual=indicadores] fin-indicador')
-      .filter({ has: page.getByText('Gastos', { exact: true }) });
+    const kpi = page.locator('[data-visual=indicadores] li').filter({ has: page.getByText('Gastos', { exact: true }) });
     const cifra = kpi.locator('[data-slot=cifra-del-indicador]');
     await expect(cifra).toBeVisible();
     return Number((await cifra.innerText()).replace(/[^0-9]/g, ''));

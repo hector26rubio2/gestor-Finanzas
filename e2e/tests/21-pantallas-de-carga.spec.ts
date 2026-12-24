@@ -143,7 +143,6 @@ interface Pantalla {
   conDatosPrevios?: boolean;
   segunDatosPrevios?: boolean;
   desplegar?: (page: Page) => Promise<void>;
-  retardoMs?: number;
   omitida?: string;
 }
 
@@ -221,17 +220,24 @@ const pantallas: Pantalla[] = [
   },
   {
     nombre: 'Personas',
+    conDatosPrevios: true,
     ruta: 'people',
     retrasa: /\/api\/v1\/people\/debt-positions/,
     zona: (page) => page.locator('app-people-tab fin-zona-de-carga').last(),
     vacia: { cuerpo: [] },
+    desplegar: async (page) => {
+      const cifras = page.locator('app-people-tab fin-cifras-de-personas');
+      await expect(cifras.locator('[data-slot=skeleton]').first()).toBeVisible();
+      await expect(cifras).not.toContainText('$');
+    },
     datos: async (page, zona) => {
+      await expect(zona.locator('[data-slot=skeleton]')).toHaveCount(0);
+      await expect(zona).toContainText('$');
       await expect(page.locator('app-people-tab').getByText(nombres.persona).first()).toBeVisible();
     },
   },
   {
     nombre: 'Patrimonio',
-    retardoMs: 6000,
     ruta: 'portfolio',
     retrasa: /\/api\/v1\/investments(\?|$)/,
     zona: (page) => page.locator('fin-cartera-tabla fin-zona-de-carga'),
@@ -253,7 +259,6 @@ const pantallas: Pantalla[] = [
   },
   {
     nombre: 'Planificación',
-    retardoMs: 4000,
     ruta: 'planning',
     retrasa: /\/api\/v1\/movements\/search(\?|$)/,
     zona: (page) => page.locator('[data-slot=lienzo-proyeccion]'),
@@ -350,17 +355,12 @@ for (const pantalla of pantallas) {
     prueba(
       `CAR-10 ${pantalla.nombre}: esqueleto con aria-busy mientras se retrasa y luego datos reales`,
       async ({ page }) => {
-        const esPlan = pantalla.nombre === 'Planificación';
         let liberar = () => {};
         const retenida = new Promise<void>((resolver) => (liberar = resolver));
-        if (esPlan) {
-          // Mantener la respuesta real pendiente hasta comprobar el esqueleto visible;
-          // el tiempo que tarda en abrirse el acordeón no consume la ventana de prueba.
-          await page.route(pantalla.retrasa, async (ruta) => {
-            await retenida;
-            await ruta.continue().catch(() => undefined);
-          });
-        } else await retrasar(page, pantalla.retrasa, pantalla.retardoMs);
+        await page.route(pantalla.retrasa, async (ruta) => {
+          await retenida;
+          await ruta.continue().catch(() => undefined);
+        });
         const zona = pantalla.zona(page);
         try {
           await irSinEsperar(page, pantalla.ruta);
@@ -378,7 +378,6 @@ for (const pantalla of pantallas) {
           }
         } finally {
           liberar();
-          if (esPlan) await page.unroute(pantalla.retrasa);
         }
         await expect(zona).toHaveAttribute('aria-busy', 'false', { timeout: 30_000 });
         await expect(esqueletoEn(zona)).toHaveCount(0);
