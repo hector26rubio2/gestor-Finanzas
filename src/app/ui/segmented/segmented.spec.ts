@@ -31,10 +31,10 @@ describe('pestañas segmentadas', () => {
     (estilo) => {
       const raiz = montar(estilo).nativeElement as HTMLElement;
       const lista = raiz.querySelector('[role=tablist]')!;
-      expect(lista.className).toContain('bg-card');
+      expect(lista.className).toContain('bg-muted');
       expect(lista.className).toContain('p-1');
       expect(lista.className).not.toContain('rounded-full');
-      expect(raiz.querySelector('[role=tab]')?.className).toContain('data-active:bg-primary');
+      expect(raiz.querySelector('[role=tab]')?.className).toContain('data-active:bg-card');
     },
   );
 

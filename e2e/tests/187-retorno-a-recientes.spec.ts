@@ -1,8 +1,11 @@
 import { expect, test, type Page } from '../support/fixtures';
+import { desplazar, hoy, rangoDe } from '../support/tablero';
 import { ir } from '../support/ui';
 
-const resumen = 'dashboard?vista=resumen&escala=week&fecha=2026-12-03&categoria=Mercado';
-const filtros = /periodo=2026-11-30\.\.2026-12-06&categoria=Mercado/;
+const diaConMercado = desplazar(hoy(), 'month', -1).slice(0, 8) + '04';
+const semana = rangoDe(diaConMercado, 'week');
+const resumen = `dashboard?vista=resumen&escala=week&fecha=${diaConMercado}&categoria=Mercado`;
+const filtros = new RegExp(`periodo=${semana.start}\\.\\.${semana.end}&categoria=Mercado`);
 
 async function esperarMovimientos(page: Page): Promise<void> {
   const vista = page.locator(

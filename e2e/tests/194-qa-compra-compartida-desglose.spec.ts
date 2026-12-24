@@ -1,6 +1,6 @@
 import { apiUrl, carril, identificadorDeCorrida } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
-import { ir, panelLateral } from '../support/ui';
+import { abrirFichaDeCuenta, ir } from '../support/ui';
 import { hoy } from '../support/tablero';
 
 const dinero = (amount: number) => ({ amount: String(amount), currency: 'COP' });
@@ -147,11 +147,7 @@ test.describe('QA: compra compartida y conciliación de abono', () => {
     const estado = async () => api.exigir<{ debt: { amount: string } }>('GET', '/api/v1/cards/' + tarjeta + '/status');
     expect(Number((await estado()).debt.amount)).toBe(3_163_800);
     await ir(page, 'accounts');
-    const main = page.locator('main');
-    await main.getByPlaceholder('Nombre o terminación').fill(nombre);
-    await page.getByRole('option', { name: new RegExp(nombre) }).click();
-    await main.getByRole('button', { name: new RegExp('^Ver detalle: ' + nombre) }).click();
-    const panel = panelLateral(page);
+    const panel = await abrirFichaDeCuenta(page, nombre);
     await panel.getByRole('button', { name: 'Registrar abono', exact: true }).click();
     await expect(panel.locator('[data-tour=abono-reparto]')).toContainText(/3[.,]163[.,]800/);
     await expect(panel.locator('[data-tour=abono-reparto]')).not.toContainText(/4[.,]746[.,]600/);
@@ -218,11 +214,7 @@ test.describe('QA: compra compartida y conciliación de abono', () => {
         };
         const saldoAntes = await saldoOrigen();
         await ir(page, 'accounts');
-        const main = page.locator('main');
-        await main.getByPlaceholder('Nombre o terminación').fill(nombre);
-        await page.getByRole('option', { name: new RegExp(nombre) }).click();
-        await main.getByRole('button', { name: new RegExp('^Ver detalle: ' + nombre) }).click();
-        const panel = panelLateral(page);
+        const panel = await abrirFichaDeCuenta(page, nombre);
         await panel.getByRole('button', { name: 'Registrar abono', exact: true }).click();
         await expect(panel.locator('[data-tour=abono-tasa]')).toBeVisible();
         await expect(panel.getByRole('button', { name: /Confirmar abono/ })).toBeDisabled();

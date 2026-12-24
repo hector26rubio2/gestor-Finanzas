@@ -19,16 +19,11 @@ import {
 } from '@core/state';
 import { I18nService } from '@core/i18n';
 import { crearLecturaDeMovimientos } from '@shared/movements/lectura-de-movimientos';
+import type { IconName } from '@ui/icon';
 import { Pantalla } from '@ui/pantalla';
 import { describirTema } from './dominio/tema-actual';
 import { PUNTOS_DE_PARTIDA, type Borrador } from './dominio/puntos-de-partida';
-import {
-  SECCIONES,
-  SECCIONES_DE_DATOS_Y_AYUDA,
-  SECCIONES_DE_FINANZAS,
-  SUBTITULOS_DE_SECCION,
-  type Seccion,
-} from './dominio/secciones';
+import { SECCIONES, GRUPOS_DE_SECCIONES, SUBTITULOS_DE_SECCION, type Seccion } from './dominio/secciones';
 
 export { SECCIONES, type Seccion };
 export type Ajuste = 'idioma' | 'moneda' | 'fuente' | 'densidad';
@@ -111,8 +106,8 @@ export class PreferencesFachada {
     this.detalleAbierto.set(true);
   }
 
-  readonly secciones = computed(() =>
-    [
+  readonly secciones = computed(() => {
+    const todas: readonly { id: Seccion; label: string; icon: IconName; visible: boolean }[] = [
       { id: 'appearance', label: 'preferences.sections.appearance', icon: 'palette', visible: true },
       { id: 'studio', label: 'preferences.sections.studio', icon: 'edit', visible: this.canCustomize() },
       {
@@ -130,8 +125,9 @@ export class PreferencesFachada {
       { id: 'data', label: 'preferences.sections.data', icon: 'settings', visible: true },
       { id: 'privacy', label: 'preferences.sections.privacy', icon: 'shield', visible: true },
       { id: 'tutorial', label: 'preferences.sections.tutorial', icon: 'info', visible: true },
-    ].filter((item) => item.visible),
-  );
+    ];
+    return todas.filter((item) => item.visible);
+  });
 
   readonly miembros = signal<readonly ApiOrganizationMember[]>([]);
   readonly cargandoMiembros = signal(false);
@@ -152,11 +148,6 @@ export class PreferencesFachada {
     { id: 'sand', key: 'preferences.theme.sand', fondo: '#fffaf2', acento: '#a24f2a' },
     { id: 'berry', key: 'preferences.theme.berry', fondo: '#301a37', acento: '#f0abfc' },
   ] as const;
-  readonly themes = computed(() =>
-    this.themeDefs
-      .filter((theme) => !MODOS.includes(theme.id))
-      .map((theme) => ({ id: theme.id, label: this.i18n.t(theme.key), fondo: theme.fondo, acento: theme.acento })),
-  );
   readonly temasDeRejilla = computed(() =>
     this.themeDefs
       .filter((theme) => theme.id !== 'system')
@@ -365,13 +356,12 @@ export class PreferencesFachada {
     const clave = SUBTITULOS_DE_SECCION[this.seccion()];
     return clave ? this.i18n.t(clave) : '';
   });
-  readonly seccionVisibleEnUltra = computed<Seccion>(() =>
-    this.seccion() === 'studio' ? 'appearance' : this.seccion(),
-  );
-  readonly seccionesDeFinanzas = SECCIONES_DE_FINANZAS;
-  readonly seccionesDeDatosYAyuda = SECCIONES_DE_DATOS_Y_AYUDA;
-  readonly hayFinanzas = computed(() =>
-    this.secciones().some((item) => SECCIONES_DE_FINANZAS.includes(item.id as Seccion)),
+  readonly gruposDeSecciones = computed(() =>
+    GRUPOS_DE_SECCIONES.map((grupo) => ({
+      clave: grupo.clave,
+      titulo: this.i18n.t(`preferences.group.${grupo.clave}`),
+      secciones: this.secciones().filter((item) => grupo.secciones.includes(item.id)),
+    })),
   );
   readonly hojaDeTema = signal(false);
   readonly ajusteAbierto = signal<Ajuste | null>(null);

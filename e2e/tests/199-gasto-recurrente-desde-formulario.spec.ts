@@ -37,14 +37,18 @@ test('REC-10 un gasto marcado como recurrente crea su recurrencia y se proyecta 
 
   await ir(page, 'calendar');
   await page.reload();
-  await expect(page.locator('[data-tour="calendario-recurrentes"] li').filter({ hasText: descripcion })).toBeVisible();
-  const fila = page.locator('[data-tour="calendario-recurrentes"] li').filter({ hasText: descripcion });
-  await fila.getByRole('button', { name: 'Editar', exact: true }).click();
-  await fila.locator('input[name=amount]').fill('93000');
+  await page.locator('[data-slot=abrir-recurrentes]').click();
+  await expect(page.locator('[data-slot=series-recurrentes] li').filter({ hasText: descripcion })).toBeVisible();
+  const fila = page.locator('[data-slot=series-recurrentes] li').filter({ hasText: descripcion });
+  await fila.getByRole('button').click();
+  const ficha = page.locator('[data-slot=ficha-recurrente]');
+  await expect(ficha).toContainText(descripcion);
+  await ficha.getByRole('button', { name: 'Editar', exact: true }).click();
+  await ficha.locator('input[name=amount]').fill('93000');
   const marcaEdicion = vigilancia.marca();
-  await fila.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await ficha.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect.poll(() => vigilancia.exitosasDesde(marcaEdicion, /PUT .*recurrences/).length).toBe(1);
-  await expect(fila.locator('input[name=amount]')).toHaveCount(0);
+  await expect(ficha.locator('input[name=amount]')).toHaveCount(0);
   const nuevasProyecciones = (await (
     await page.request.get(`${apiUrl}/api/v1/calendar/projected?from=${movimiento.date}&to=${enUnAnio}`)
   ).json()) as { recurrence: { id: string }; occurrence: string; amount: { amount: string } }[];
@@ -53,7 +57,7 @@ test('REC-10 un gasto marcado como recurrente crea su recurrencia y se proyecta 
   expect(nuevas.every((p) => Number(p.amount.amount) === 93000)).toBe(true);
   await esperarMovimiento(page, descripcion, 82_000);
 
-  await fila.locator('[data-tour="calendario-eliminar"]').click();
+  await ficha.locator('[data-tour="calendario-eliminar"]').click();
   const marcaCancelacion = vigilancia.marca();
   await page.locator('[role=alertdialog] button').last().click();
   await expect.poll(() => vigilancia.exitosasDesde(marcaCancelacion, /DELETE .*recurrences/).length).toBe(1);

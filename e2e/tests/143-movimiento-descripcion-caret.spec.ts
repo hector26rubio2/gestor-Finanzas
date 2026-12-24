@@ -29,7 +29,7 @@ test('Nuevo movimiento: Descripción mantiene el puntero correcto en la comparac
     const vista = page.locator('iframe[title=' + orientacion + ']');
     const tableta = vista.contentFrame();
     await tableta.locator('[data-tour=nuevo-movimiento]').click();
-    const formulario = tableta.locator('[data-slot=formulario-tableta]');
+    const formulario = tableta.locator('[data-slot=formulario-de-movimiento]');
     const gasto = tableta
       .locator('[data-slot=pestanas-tipo-movimiento]')
       .getByRole('tab', { name: 'Gasto', exact: true });

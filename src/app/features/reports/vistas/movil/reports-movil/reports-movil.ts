@@ -72,10 +72,18 @@ const PASTILLA_DE_TONO: Record<TonoDeMuestra, string> = {
           data-slot="flujo-neto"
           data-tour="reportes-kpis"
           [etiqueta]="i18n.t('reports.kpi.net.label')"
-          [cifra]="f.dinero(f.reportNet())"
+          [cifra]="f.conSigno(f.reportNet())"
           [(oculto)]="cifrasOcultas"
         >
           <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs [&>div]:min-w-0" data-slot="cifras-del-periodo">
+            <div>
+              <dt class="text-white/75">{{ i18n.t('reports.legend.income') }}</dt>
+              <dd class="break-words text-sm font-bold tabular-nums">{{ visible(f.conSigno(f.reportIncome())) }}</dd>
+            </div>
+            <div>
+              <dt class="text-white/75">{{ i18n.t('reports.legend.expense') }}</dt>
+              <dd class="break-words text-sm font-bold tabular-nums">{{ visible(f.conSigno(-f.reportExpenses())) }}</dd>
+            </div>
             <div>
               <dt class="text-white/75">{{ i18n.t('reports.kpi.savingsRate.label') }}</dt>
               <dd class="break-words text-sm font-bold tabular-nums">{{ visible(f.reportSavingsRate()) }}</dd>
@@ -208,11 +216,11 @@ export class ReportsMovilComponent {
   }
 
   protected principales(): readonly ClaveDeReporte[] {
-    return this.f.reportesVisibles().slice(0, 1);
+    return this.f.reportesVisibles().slice(0, 2);
   }
 
   protected otros(): readonly ClaveDeReporte[] {
-    return this.f.reportesVisibles().slice(1);
+    return this.f.reportesVisibles().slice(2);
   }
 
   protected titulo(clave: ClaveDeReporte): string {

@@ -1,6 +1,6 @@
 import { apiUrl, identificadorDeCorrida } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
-import { buscarMovimientos, elegir, ir, panelLateral } from '../support/ui';
+import { abrirFichaDeCuenta, buscarMovimientos, elegir, ir } from '../support/ui';
 
 const fecha = (dias: number) => new Date(Date.now() + dias * 86_400_000).toISOString().slice(0, 10);
 const dinero = (amount: string) => ({ amount, currency: 'COP' });
@@ -37,11 +37,7 @@ test('Cuentas Ultrawide registra extracto y vincula parte del abono existente si
   expect(originales).toHaveLength(2);
   const antes = vigilancia.marca();
 
-  const main = page.locator('main');
-  await main.getByPlaceholder('Nombre o terminación').fill(nombre!);
-  await page.getByRole('option', { name: new RegExp(nombre!) }).click({ timeout: 10000 });
-  await main.getByRole('button', { name: new RegExp('^Ver detalle: ' + nombre!) }).click({ timeout: 10000 });
-  const panel = panelLateral(page).locator('[data-slot="extractos-registrados"]');
+  const panel = (await abrirFichaDeCuenta(page, nombre!)).locator('[data-slot="extractos-registrados"]');
   await panel.locator('summary').click();
   await panel.getByRole('button', { name: 'Registrar extracto', exact: true }).click();
 

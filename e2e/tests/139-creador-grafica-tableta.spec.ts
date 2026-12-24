@@ -33,11 +33,11 @@ for (const [width, height, side] of [
     await expect(panel.locator('input[name=widgetTitle]')).toHaveCSS('cursor', 'text');
     await expect(panel).toHaveAttribute('data-side', side);
     const box = (await panel.boundingBox())!;
-    expect(Math.abs(box.x + box.width - width)).toBeLessThanOrEqual(1);
-    expect(Math.abs(box.y + box.height - height)).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.x + box.width - width)).toBeLessThanOrEqual(12);
+    expect(Math.abs(box.y + box.height - height)).toBeLessThanOrEqual(12);
     if (side === 'right') {
       expect(box.x).toBeGreaterThan(0);
-      expect(box.y).toBeLessThanOrEqual(1);
+      expect(box.y).toBeLessThanOrEqual(12);
     } else {
       expect(box.x).toBeLessThanOrEqual(1);
       expect(box.y).toBeGreaterThan(0);

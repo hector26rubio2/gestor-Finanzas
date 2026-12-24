@@ -1,6 +1,6 @@
 import { apiUrl, identificadorDeCorrida } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
-import { atajo, dialogo, elegir, guardarDialogo, ir } from '../support/ui';
+import { atajo, dialogo, elegir, guardarDialogo, ir, seleccionarCuenta } from '../support/ui';
 
 const tipos = [
   { etiqueta: 'Ahorros', kind: 3 },
@@ -32,15 +32,12 @@ test.describe('Tipo de cuenta', () => {
       await page.reload({ waitUntil: 'domcontentloaded' });
       const pagina = page.locator('main');
       await elegir(pagina, 'Tipo de cuenta', new RegExp(`^\\s*${tipo.etiqueta}\\s*$`));
-      await pagina.getByPlaceholder('Nombre o terminación').fill(nombre);
-      await page.getByRole('option', { name: new RegExp(nombre) }).click();
-      const chip = pagina.locator('[data-slot=seleccionar-tarjeta]').filter({ hasText: nombre });
-      await expect(chip, 'la cuenta aparece seleccionada al filtrar por su tipo').toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
+      await seleccionarCuenta(page, nombre);
+      const cuenta = pagina.locator('[data-slot=seleccionar-tarjeta]').filter({ hasText: nombre });
+      await expect(cuenta, 'la cuenta aparece al filtrar por su tipo').toHaveAttribute('aria-pressed', 'true');
+      await expect(cuenta, 'la lista muestra el tipo').toContainText(tipo.etiqueta);
       await expect(
-        pagina.locator(`section[aria-label="${nombre}"]`),
+        pagina.getByRole('heading', { name: nombre, level: 2 }).locator('..'),
         'etiqueta de tipo de la cuenta seleccionada',
       ).toContainText(tipo.etiqueta);
     });

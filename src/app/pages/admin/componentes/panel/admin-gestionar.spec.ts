@@ -60,14 +60,16 @@ function montar<T>(componente: new () => T) {
 }
 
 const gestionar = (raiz: HTMLElement) =>
-  [...raiz.querySelectorAll<HTMLButtonElement>('button')].find((boton) => /gestionar/i.test(boton.textContent ?? ''));
+  [...raiz.querySelectorAll<HTMLButtonElement>('button')].find((boton) =>
+    /gestionar/i.test(boton.getAttribute('aria-label') ?? boton.textContent ?? ''),
+  );
 
 describe('Administración: botón Gestionar', () => {
   it('permite seleccionar al usuario con un objetivo táctil de 44 px', () => {
     const tabla = montar(TablaDeUsuariosComponent);
     const usuarios = gestionar(tabla.fixture.nativeElement as HTMLElement);
     expect(usuarios).toBeDefined();
-    expect(usuarios!.className).toContain('pointer-coarse:min-h-11');
+    expect(usuarios!.className).toContain('size-11');
     usuarios!.click();
     tabla.cambios();
     expect(usuarios!.getAttribute('aria-pressed')).toBe('true');

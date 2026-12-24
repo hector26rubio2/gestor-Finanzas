@@ -47,7 +47,6 @@ export interface VistaEditable {
       [mode]="tableta() ? 'formulario' : 'modal'"
       [wide]="true"
       [variante]="tableta() ? 'panel-ancho' : editorAmplio() ? 'dialogo-ancho' : 'predeterminada'"
-      [ladoHoja]="ladoEnTableta()"
       (closed)="cancelar()"
     >
       <form class="grid gap-4" (submit)="enviar($event)">
@@ -106,7 +105,6 @@ export class EditorDeVistaComponent implements OnInit {
   private readonly documento = inject(DOCUMENT);
   private disparador: HTMLElement | null = null;
   protected readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
-  protected readonly ladoEnTableta = computed(() => (this.tableta() ? 'right' : undefined));
   private readonly opciones = inject(OpcionesDeGraficas);
   readonly editorAmplio = computed(() => {
     const dispositivo = this.pantalla.dispositivo();

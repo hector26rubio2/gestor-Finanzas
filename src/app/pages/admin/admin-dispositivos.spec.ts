@@ -171,7 +171,10 @@ describe('Administración por dispositivo', () => {
     expect(hay('lista-de-miembros')).toBe(true);
     expect(hay('barra-movil')).toBe(true);
     expect(raiz.querySelector('[data-slot="abrir-filtros"]')).not.toBeNull();
-    expect(hay('cabecera-de-seccion')).toBe(true);
+    expect(hay('cabecera-de-seccion')).toBe(false);
+    expect(raiz.querySelector('[data-slot="segmentos-de-admin"] [aria-selected="true"]')?.textContent).toContain(
+      'Usuarios',
+    );
     expect(raiz.querySelector('table')).toBeNull();
   });
 
@@ -257,22 +260,35 @@ describe('Administración por dispositivo', () => {
     },
   );
 
-  it.each(['medio', 'amplio'] as const)('tableta %s mantiene el directorio y abre la ficha lateral', async (tamano) => {
-    const { raiz, hay, fixture } = await montar(tamano, 'tableta');
-    expect(hay('admin-tableta-navegacion')).toBe(true);
-    (raiz.querySelector('[data-slot="riel-de-secciones"] [data-seccion="users"]') as HTMLButtonElement).click();
+  it('tableta vertical: tabla de usuarios y ficha en panel lateral', async () => {
+    const { raiz, hay, fixture } = await montar('medio', 'tableta');
+    expect(hay('navegacion-de-admin')).toBe(true);
+    (raiz.querySelector('[data-slot="riel-de-admin"] [data-seccion="users"]') as HTMLButtonElement).click();
     fixture.detectChanges();
-    expect(raiz.querySelectorAll('[data-slot="directorio-de-usuarios-tableta"] > li').length).toBe(2);
+    expect(raiz.querySelectorAll('[data-slot="tabla-de-usuarios"] tbody tr').length).toBe(2);
     const panel = () => document.body.querySelector('[data-testid="gestion-usuario-tableta"]');
     expect(panel()).toBeNull();
-    fixture.debugElement.injector.get(AdminFachada).elegirUsuario('u1');
+    (raiz.querySelector('[data-slot="tabla-de-usuarios"] tbody tr') as HTMLElement).click();
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
     expect(panel()?.getAttribute('data-side')).toBe('right');
     expect(panel()?.textContent).toContain('u1@ejemplo.test');
     expect(panel()?.querySelector('[data-slot="pestanas-de-ficha"]')).not.toBeNull();
+  });
+
+  it('tableta horizontal: secciones, tabla y ficha en tres columnas, sin panel encima', async () => {
+    const { raiz, hay, fixture } = await montar('amplio', 'tableta');
+    (raiz.querySelector('[data-slot="riel-de-admin"] [data-seccion="users"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (raiz.querySelector('[data-slot="tabla-de-usuarios"] tbody tr') as HTMLElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(document.body.querySelector('[data-testid="gestion-usuario-tableta"]')).toBeNull();
+    expect(hay('navegacion-de-admin')).toBe(true);
     expect(hay('tabla-de-usuarios')).toBe(true);
+    expect(raiz.querySelector('[data-slot="ficha-del-usuario"]')?.textContent).toContain('u1@ejemplo.test');
   });
 
   it.each(['medio', 'amplio'] as const)('tableta %s conserva el nombre visible de la organización', async (tamano) => {
@@ -281,10 +297,10 @@ describe('Administración por dispositivo', () => {
     store.organization.set(larga);
     fixture.debugElement.injector.get(AdminStore).organizations.set([larga]);
     fixture.detectChanges();
-    const nombre = raiz.querySelector('[data-slot="nombre-organizacion-tableta"]');
+    const nombre = raiz.querySelector('[data-slot="nombre-organizacion"]');
     expect(nombre?.textContent?.trim()).toBe(larga.name);
     expect(nombre?.classList.contains('truncate')).toBe(false);
-    expect(raiz.querySelector('[data-slot="organizacion-en-tableta"] select')).toBeNull();
+    expect(raiz.querySelector('[data-slot="selector-organizacion"] fin-select')).toBeNull();
   });
 
   it('escritorio comparte navegación, tabla y pestañas de la ficha de Ultrawide', async () => {

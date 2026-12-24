@@ -38,34 +38,31 @@ async function montar(inversiones: Investment[]) {
 }
 
 type Opcion = {
-  yAxis?: { data?: string[] };
-  xAxis?: { data?: string[] };
   series?: { name?: string; type?: string; data: (number | { value: number; name?: string })[] }[];
 };
 
-const nombres = (opcion: unknown) => {
-  const o = opcion as Opcion;
-  return o.yAxis?.data ?? o.xAxis?.data ?? [];
-};
+const nombres = (componente: PortfolioFachada) => componente.bloquesDeCostoValor().map((bloque) => bloque.nombre);
 
 describe('Patrimonio, gráficas frente a las inversiones reales', () => {
   it('el costo contra valor ordena de mayor a menor valor y muestra a lo sumo ocho', async () => {
     const inversiones = Array.from({ length: 10 }, (_, i) => inversion(`i${i}`, { value: (i + 1) * 100_000 }));
     const componente = await montar(inversiones);
 
-    const lista = nombres(componente.costValueOption());
+    const lista = nombres(componente);
     expect(lista).toHaveLength(8);
     expect(lista).toContain('Inversión i9');
     expect(lista).not.toContain('Inversión i0');
   });
 
-  it('el costo contra valor no mezcla pesos con dólares', async () => {
+  it('el costo contra valor muestra cada inversión en su moneda y a su propia escala', async () => {
     const componente = await montar([
       inversion('cop', { value: 2_000_000 }),
       inversion('usd', { currency: 'USD', cost: 1000, value: 1500 }),
     ]);
 
-    expect(nombres(componente.costValueOption())).toEqual(['Inversión cop']);
+    const dolares = componente.bloquesDeCostoValor().find((bloque) => bloque.id === 'usd')!;
+    expect(dolares.valor).toBe(componente.dinero(1500, 'USD'));
+    expect([dolares.anchoValor, dolares.anchoCosto]).toEqual([100, 67]);
   });
 
   it('la distribución por tipo suma solo la moneda base y agrupa por tipo', async () => {
@@ -76,7 +73,7 @@ describe('Patrimonio, gráficas frente a las inversiones reales', () => {
       inversion('usd', { type: 'etf', currency: 'USD', value: 9_999 }),
     ]);
 
-    const serie = (componente.distributionOption() as Opcion).series?.[0];
+    const serie = (componente.distributionOption() as unknown as Opcion).series?.[0];
     const datos = (serie?.data ?? []) as { name: string; value: number }[];
     expect(datos).toHaveLength(2);
     expect(datos.map((d) => [d.name, d.value])).toEqual(
@@ -85,7 +82,6 @@ describe('Patrimonio, gráficas frente a las inversiones reales', () => {
         [componente.instrumento('CDT'), 800_000],
       ]),
     );
-    expect(componente.distribucionPorTipo()).toHaveLength(2);
     expect(componente.leyendaDelAnillo()).toHaveLength(2);
   });
 

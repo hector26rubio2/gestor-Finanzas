@@ -7,7 +7,7 @@ import { PlanningUltraComponent } from '../../ultra/planning-ultra/planning-ultr
   imports: [PlanningUltraComponent],
   template: '<app-planning-ultra [compacto]="true" [orientacionTableta]="f.orientacion()" />',
   host: {
-    class: 'flex min-h-0 min-w-0 flex-1 flex-col [&>app-planning-ultra]:flex-1',
+    class: 'block min-w-0',
     'data-slot': 'planificacion-tableta',
     '[attr.data-orientacion]': 'f.orientacion()',
   },

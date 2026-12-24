@@ -11,21 +11,18 @@ import { ReportsFachada } from '../../reports.fachada';
     <hlm-tabs [tab]="f.seccion()" (tabActivated)="f.elegirSeccion($event)">
       <hlm-tabs-list
         data-tour="reportes-pestanas"
-        class="no-scrollbar h-auto w-full justify-start overflow-x-auto"
-        [class.min-h-12]="!compacto()"
-        [class.min-h-9]="compacto()"
+        class="no-scrollbar w-full"
+        [class]="
+          vertical()
+            ? 'grid h-auto! gap-1 bg-transparent p-0 min-[1000px]:grid-cols-1 grid-cols-3'
+            : 'h-auto min-h-12 justify-start overflow-x-auto'
+        "
         [attr.aria-label]="i18n.t('reports.sections.ariaLabel')"
       >
         <button
           hlmTabsTrigger="summary"
           [attr.aria-label]="i18n.t('reports.sections.summary')"
-          class="flex-none transition-colors max-[599.98px]:min-w-11 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
-          [class.px-2.5]="compacto()"
-          [class.gap-1.5]="compacto()"
-          [class.px-3.5]="!compacto()"
-          [class.gap-2]="!compacto()"
-          [class.min-h-11]="!compacto()"
-          [class.min-h-8]="compacto()"
+          class="min-h-11 gap-2 px-3.5 font-semibold flex-none transition-colors max-[599.98px]:min-w-11 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
         >
           <fin-icon class="max-[599.98px]:hidden" name="reports" /> {{ i18n.t('reports.sections.summary') }}
         </button>
@@ -33,13 +30,7 @@ import { ReportsFachada } from '../../reports.fachada';
           data-tour="reportes-explorador"
           hlmTabsTrigger="explorer"
           [attr.aria-label]="i18n.t('reports.sections.explorer')"
-          class="flex-none transition-colors max-[599.98px]:min-w-11 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
-          [class.px-2.5]="compacto()"
-          [class.gap-1.5]="compacto()"
-          [class.px-3.5]="!compacto()"
-          [class.gap-2]="!compacto()"
-          [class.min-h-11]="!compacto()"
-          [class.min-h-8]="compacto()"
+          class="min-h-11 gap-2 px-3.5 font-semibold flex-none transition-colors max-[599.98px]:min-w-11 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
         >
           <fin-icon class="max-[599.98px]:hidden" name="portfolio" /> {{ i18n.t('reports.sections.explorer') }}
         </button>
@@ -49,13 +40,7 @@ import { ReportsFachada } from '../../reports.fachada';
             data-tour="reportes-crear-informe"
             hlmTabsTrigger="builder"
             [attr.aria-label]="i18n.t('reports.sections.builder')"
-            class="flex-none transition-colors max-[599.98px]:min-w-11 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
-            [class.px-2.5]="compacto()"
-            [class.gap-1.5]="compacto()"
-            [class.px-3.5]="!compacto()"
-            [class.gap-2]="!compacto()"
-            [class.min-h-11]="!compacto()"
-            [class.min-h-8]="compacto()"
+            class="min-h-11 gap-2 px-3.5 font-semibold flex-none transition-colors max-[599.98px]:min-w-11 max-[599.98px]:flex-1 max-[599.98px]:px-1.5 max-[599.98px]:text-xs max-[599.98px]:whitespace-normal"
           >
             <fin-icon class="max-[599.98px]:hidden" name="plus" /> {{ i18n.t('reports.sections.builder') }}
           </button>
@@ -71,7 +56,7 @@ import { ReportsFachada } from '../../reports.fachada';
   host: { class: 'block min-w-0', 'data-slot': 'pestanas' },
 })
 export class PestanasDeReportesComponent {
-  readonly compacto = input(false);
+  readonly vertical = input(false);
   protected readonly f = inject(ReportsFachada);
   protected readonly i18n = inject(I18nService);
 }

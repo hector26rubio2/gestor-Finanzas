@@ -1,8 +1,8 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { Component, DestroyRef, afterNextRender, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { visibleTrasDesplazar } from '@app/shell/fab-al-desplazar';
 import { seccionesPermitidas } from '@app/shell/secciones-permitidas';
 import { I18nService } from '@core/i18n';
 import { notifier } from '@core/notifications/notifier';
@@ -37,7 +37,6 @@ import {
   HlmSidebar,
   HlmSidebarGroup,
   HlmSidebarGroupContent,
-  HlmSidebarGroupLabel,
   HlmSidebarWrapper,
   HlmSidebarMenu,
   HlmSidebarMenuAction,
@@ -63,24 +62,7 @@ const FORM_KINDS_SIN_MOVIMIENTO: readonly string[] = [
   'recurrence',
 ];
 
-const GRUPOS_CERRADOS_KEY = 'finanzas.sidebar.grupos-cerrados';
 const RANGO_DE_TABLETA = '(min-width: 600px) and (max-width: 1279.98px), (min-width: 1280px) and (pointer: coarse)';
-
-function leerGruposCerrados(): ReadonlySet<string> {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(GRUPOS_CERRADOS_KEY) ?? '[]') as string[]);
-  } catch {
-    return new Set();
-  }
-}
-
-function guardarGruposCerrados(grupos: ReadonlySet<string>): void {
-  try {
-    localStorage.setItem(GRUPOS_CERRADOS_KEY, JSON.stringify([...grupos]));
-  } catch {
-    return;
-  }
-}
 
 import { HeaderActionsService } from '@shared/header-actions.service';
 @Component({
@@ -90,6 +72,7 @@ import { HeaderActionsService } from '@shared/header-actions.service';
     '(document:keydown.escape)': 'closeMobileMenu()',
   },
   imports: [
+    NgTemplateOutlet,
     HlmTooltip,
     HlmAvatar,
     HlmAvatarFallback,
@@ -97,7 +80,6 @@ import { HeaderActionsService } from '@shared/header-actions.service';
     HlmButton,
     HlmSidebarGroup,
     HlmSidebarGroupContent,
-    HlmSidebarGroupLabel,
     HlmSidebarMenu,
     HlmSidebarMenuAction,
     HlmSidebarMenuBadge,
@@ -170,9 +152,8 @@ export class ShellComponent {
   }
 
   private readonly rutaActual = signal('');
-  readonly mostrarAccionMovimientoMovil = computed(() => ['/dashboard', '/movements'].includes(this.rutaActual()));
   readonly ocultarCampanaMovil = computed(() => this.rutaActual().split('/')[1] === 'notifications');
-  readonly tituloMovil = computed(() => {
+  readonly tituloDeSeccion = computed(() => {
     const seccion = this.rutaActual().split('/')[1];
     return navigation.some((item) => item.path === seccion) ? this.i18n.t('nav.' + seccion) : 'Finanzas';
   });
@@ -191,30 +172,12 @@ export class ShellComponent {
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((evento) => {
       if (evento instanceof NavigationEnd) this.seguirRuta(evento.urlAfterRedirects);
     });
-    afterNextRender(() => {
-      this.usarRielEnTableta();
-      this.seguirDesplazamiento();
-    });
-  }
-
-  readonly fabVisible = signal(true);
-  private posicionAnterior = 0;
-
-  private seguirDesplazamiento(): void {
-    const alDesplazar = () => {
-      const actual = window.scrollY;
-      this.fabVisible.update((visible) => visibleTrasDesplazar(this.posicionAnterior, actual, visible));
-      this.posicionAnterior = actual;
-    };
-    this.posicionAnterior = window.scrollY;
-    window.addEventListener('scroll', alDesplazar, { passive: true });
-    this.destroyRef.onDestroy(() => window.removeEventListener('scroll', alDesplazar));
+    afterNextRender(() => this.usarRielEnTableta());
   }
 
   private seguirRuta(url: string): void {
     const ruta = url.split(/[?#]/)[0].replace(/\/$/, '');
     this.rutaActual.set(ruta);
-    this.fabVisible.set(true);
     this.pestanaAdmin.set(this.router.parseUrl(url).queryParams['tab'] ?? 'summary');
     if (ruta === '/admin') this.adminAbierto.set(true);
   }
@@ -234,21 +197,6 @@ export class ShellComponent {
   readonly administracionAcotada = computed(
     () => ['/admin', '/organization-admin'].includes(this.rutaActual()) && !this.alcanceAdmin.superadministrador(),
   );
-  private readonly gruposCerrados = signal<ReadonlySet<string>>(leerGruposCerrados());
-
-  grupoCerrado(group: string): boolean {
-    return !this.collapsed() && this.gruposCerrados().has(group);
-  }
-
-  alternarGrupo(group: string): void {
-    this.gruposCerrados.update((actual) => {
-      const siguiente = new Set(actual);
-      if (siguiente.has(group)) siguiente.delete(group);
-      else siguiente.add(group);
-      guardarGruposCerrados(siguiente);
-      return siguiente;
-    });
-  }
 
   enAdmin(pestana: string): boolean {
     return this.rutaActual() === '/admin' && this.pestanaAdmin() === pestana;
@@ -265,9 +213,9 @@ export class ShellComponent {
   readonly tableros = inject(TablerosService);
   readonly allowed = seccionesPermitidas();
   readonly puedeAbrirPreferencias = computed(() => this.allowed().some((entrada) => entrada.path === 'settings'));
-  readonly groups = computed(() => [...new Set(this.allowed().map((n) => n.group))]);
-  items(group: string) {
-    return this.allowed().filter((i) => i.group === group);
+  readonly groups = computed(() => (['principal', 'secundario'] as const).filter((grupo) => this.items(grupo).length));
+  items(grupo: 'principal' | 'secundario') {
+    return this.allowed().filter((seccion) => (seccion.group === 'workspace') === (grupo === 'secundario'));
   }
   readonly usuario = computed(() => ({
     name: this.store.user()?.name ?? '',

@@ -7,15 +7,14 @@ const plano = (texto: string) => texto.replace(/\s/g, ' ');
 describe('compactMoney', () => {
   afterEach(() => baseCurrency.set(BASE_CURRENCY));
 
-  it('con COP muestra el código y no el símbolo ambiguo', () => {
+  it('con COP muestra el símbolo de peso', () => {
     const texto = plano(compactMoney(40000, 'es-CO'));
-    expect(texto).toContain('COP');
-    expect(texto).not.toContain('$');
+    expect(texto).toContain('$');
   });
 
-  it('con USD muestra su propio código', () => {
+  it('con USD usa el prefijo que lo distingue en cada idioma', () => {
     baseCurrency.set('USD');
-    expect(plano(compactMoney(14_000_000, 'en-US'))).toContain('USD');
+    expect(plano(compactMoney(14_000_000, 'es-CO'))).toContain('US$');
   });
 
   it('nunca muestra decimales de peso por debajo de uno', () => {

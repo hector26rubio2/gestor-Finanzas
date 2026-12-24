@@ -1,21 +1,16 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { MovimientosCompromisosComponent } from '../../../componentes/movimientos-compromisos/movimientos-compromisos';
 import { NgTemplateOutlet } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { PREFERENCES } from '@core/utils/preferencias';
-import { textoDetalladoDelPeriodo } from '@ui/selector-periodo/periodo';
-import { UiSelectComponent } from '@ui/select';
-import { AfterViewInit, Component, DestroyRef, ElementRef, computed, inject, signal } from '@angular/core';
-import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmPopoverImports } from '@spartan-ng/helm/popover';
+import { AfterViewInit, Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
 import { ponerAccionDeCabecera } from '@shared/header-actions.service';
-import { IconComponent } from '@ui/icon/icon';
 import { SearchFieldComponent } from '@ui/search-field';
 import { SegmentedComponent } from '@ui/segmented/segmented';
 import { MovementsFachada, enfocarBusquedaSiPiden } from '../../../movements.fachada';
 import { MovimientosDetalleComponent } from '../../../componentes/movimientos-detalle/movimientos-detalle';
 import { MovimientosFiltrosComponent } from '../../../componentes/movimientos-filtros/movimientos-filtros';
-import { MovimientosTablaComponent } from '../../../componentes/tabla-de-movimientos/tabla-de-movimientos';
+import { SelectorPeriodoComponent } from '@ui/selector-periodo';
+import { MovimientosBotonFiltrosComponent } from '../../../componentes/movimientos-filtros/movimientos-boton-filtros';
+import { MovimientosListaComponent } from '../../../componentes/movimientos-lista/movimientos-lista';
 import { MovimientosResumenComponent } from '../../../componentes/movimientos-resumen/movimientos-resumen';
 
 import { MovimientosFlujoDeCuentasComponent } from '../../../componentes/movimientos-flujo-de-cuentas/movimientos-flujo-de-cuentas';
@@ -26,17 +21,14 @@ import { MovimientosFlujoDeCuentasComponent } from '../../../componentes/movimie
     A11yModule,
     MovimientosFlujoDeCuentasComponent,
     MovimientosCompromisosComponent,
-    HlmButton,
     NgTemplateOutlet,
-    FormsModule,
-    UiSelectComponent,
-    HlmPopoverImports,
-    IconComponent,
     SearchFieldComponent,
     SegmentedComponent,
     MovimientosDetalleComponent,
     MovimientosFiltrosComponent,
-    MovimientosTablaComponent,
+    SelectorPeriodoComponent,
+    MovimientosBotonFiltrosComponent,
+    MovimientosListaComponent,
     MovimientosResumenComponent,
   ],
   templateUrl: './movimientos-tableta.html',
@@ -50,25 +42,6 @@ import { MovimientosFlujoDeCuentasComponent } from '../../../componentes/movimie
 })
 export class MovimientosTabletaComponent implements AfterViewInit {
   protected readonly f = inject(MovementsFachada);
-  private readonly preferencias = inject(PREFERENCES);
-  protected readonly periodoRapido = computed(() =>
-    this.f.periodosRapidos().some((opcion) => opcion.value === this.f.periodo()),
-  );
-  protected readonly opcionesDePeriodo = computed(() => {
-    const opciones = this.f.periodosRapidos();
-    const actual = this.f.periodo();
-    return this.periodoRapido()
-      ? opciones
-      : [
-          ...opciones,
-          {
-            value: actual,
-            label: textoDetalladoDelPeriodo(this.f.seleccion(), this.preferencias().locale, (n) =>
-              this.f.i18n.t('periodSelector.weekLabel', { n }),
-            ),
-          },
-        ];
-  });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroy = inject(DestroyRef);
   protected readonly altoDisponible = signal<number | null>(null);

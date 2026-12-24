@@ -49,6 +49,7 @@ async function montar(transport: TransportFalso, ...capacidades: string[]) {
   });
   montado.cambios();
   await montado.estable();
+  montado.component.fachada.viendoRecurrentes.set(true);
   montado.cambios();
   return montado;
 }
@@ -93,7 +94,7 @@ describe('calendario, reactivar un recurrente', () => {
     const raiz = fixture.nativeElement as HTMLElement;
     expect(store.toast.texto()).toBe('Recurrente «Gimnasio» reactivado.');
     expect(lista(raiz)).toBeNull();
-    expect(raiz.querySelector('[data-tour="calendario-recurrentes"]')?.textContent).toContain('Gimnasio');
+    expect(raiz.querySelector('[data-slot="series-recurrentes"]')?.textContent).toContain('Gimnasio');
   });
 
   it('si la API aún no ofrece la lista de desactivados, el calendario carga sin error', async () => {
@@ -109,13 +110,21 @@ describe('calendario, reactivar un recurrente', () => {
       .responder('GET /api/v1/recurrences', { body: [activa] })
       .responder('PUT /api/v1/recurrences/rec-9', { body: actualizada });
     const { fixture, cambios, estable } = await montar(transport, P.calendario.recurrencias.crear);
-    fixture.nativeElement.querySelector('[data-slot="gestionar-recurrentes"]').click();
-    cambios();
-    expect(fixture.nativeElement.querySelector('[data-tour="calendario-recurrentes"]').textContent).toContain(
-      'Gimnasio',
-    );
+    const ficha = () => fixture.nativeElement.querySelector('[data-slot="ficha-recurrente"]') as HTMLElement;
+    expect(ficha().textContent).toContain('Gimnasio');
     transport.responder('GET /api/v1/recurrences', { body: [actualizada] });
-    expect(await fixture.componentInstance.fachada.editarRecurrente(activa, actualizada.name, '140000')).toBe(true);
+    ficha().querySelector<HTMLButtonElement>('[data-slot="abrir-edicion-recurrente"]')!.click();
+    cambios();
+    await estable();
+    const escribir = (campo: string, valor: string) => {
+      const entrada = ficha().querySelector<HTMLInputElement>(`input[name="${campo}"]`)!;
+      entrada.value = valor;
+      entrada.dispatchEvent(new Event('input'));
+    };
+    escribir('name', actualizada.name);
+    escribir('amount', '140000');
+    cambios();
+    ficha().querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
     await estable();
     cambios();
     expect(transport.peticiones.find((p) => p.method === 'PUT')?.body).toEqual({

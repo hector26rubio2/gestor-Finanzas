@@ -19,12 +19,8 @@ import { Pantalla } from '@ui/pantalla';
         [showCloseButton]="false"
         data-slot="hoja-contenido"
         [style.width]="lateral() ? 'min(30rem, 92vw)' : null"
-        [class]="
-          lateral()
-            ? 'rounded-s-card border-s data-[side=right]:sm:max-w-none'
-            : 'max-h-[90dvh] rounded-t-card border-t'
-        "
-        class="gap-0 border-border bg-card p-0 text-card-foreground"
+        [class]="lateral() ? 'data-[side=right]:sm:max-w-none' : 'max-h-[90dvh]'"
+        class="gap-0 bg-card p-0 text-card-foreground"
       >
         <header
           role="presentation"
@@ -32,7 +28,7 @@ import { Pantalla } from '@ui/pantalla';
           [class]="lateral() ? 'items-start pt-5' : 'items-center pt-2'"
         >
           <div class="grid min-w-0 gap-0.5">
-            <h2 hlmSheetTitle class="text-lg font-semibold">{{ titulo() }}</h2>
+            <h2 hlmSheetTitle class="text-xl font-bold">{{ titulo() }}</h2>
             @if (subtitulo()) {
               <p data-slot="hoja-subtitulo" class="text-sm text-muted-foreground">{{ subtitulo() }}</p>
             }
@@ -40,11 +36,11 @@ import { Pantalla } from '@ui/pantalla';
           <button
             hlmBtn
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             type="button"
             hlmSheetClose
             data-slot="hoja-cerrar"
-            class="size-11 rounded-lg"
+            class="size-11 shrink-0 rounded-full border border-border bg-card shadow-card"
             [attr.aria-label]="i18n.t('sheet.close')"
           >
             <fin-icon name="close" />
@@ -69,7 +65,7 @@ import { Pantalla } from '@ui/pantalla';
 export class HojaComponent {
   protected readonly i18n = inject(I18nService);
   private readonly pantalla = inject(Pantalla);
-  protected readonly lateral = computed(() => this.pantalla.dispositivo() === 'tableta');
+  protected readonly lateral = computed(() => this.pantalla.dispositivo() !== 'movil');
   readonly abierta = model(false);
   readonly titulo = input('');
   readonly subtitulo = input('');

@@ -3,13 +3,14 @@ import { Movement } from '@core/state';
 import { BrnCollapsible, BrnCollapsibleTrigger } from '@spartan-ng/brain/collapsible';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { IconComponent } from '@ui/icon';
-import { AgruparMovimientosComponent } from '../agrupar-movimientos';
 import {
   IconoDeMovimientoComponent,
   claseDeMovimiento,
   colorDeImporte,
   tipoDeMovimiento,
   estadoDeMovimiento,
+  netoDelDia,
+  signoDeNeto,
   signoVisibleDeMovimiento,
 } from '@shared/movements';
 import { ChipEstadoComponent } from '@ui/chips';
@@ -23,7 +24,6 @@ const TECLAS_DE_LISTA: readonly string[] = ['ArrowUp', 'ArrowDown', 'Home', 'End
 @Component({
   selector: 'app-movimientos-lista',
   imports: [
-    AgruparMovimientosComponent,
     BrnCollapsible,
     BrnCollapsibleTrigger,
     HlmButton,
@@ -36,15 +36,14 @@ const TECLAS_DE_LISTA: readonly string[] = ['ArrowUp', 'ArrowDown', 'Home', 'End
   host: { class: '@container relative block min-w-0', 'data-slot': 'tableta-lista' },
   template: `
     <section class="relative" [attr.aria-busy]="f.cargando()">
-      <app-agrupar-movimientos class="mb-2" />
       @if (f.cargando() && !f.hayFilasCargadas()) {
         <fin-skeleton class="block min-h-64 overflow-hidden rounded-card" />
       } @else if (!f.movimientosVisibles().length) {
-        <p class="rounded-card bg-card p-8 text-center text-base text-muted-foreground shadow-card">
+        <p class="p-8 text-center text-sm text-muted-foreground">
           {{ f.errorDeCarga() ?? (f.hayFiltrosLocales() ? f.i18n.t('table.emptyFiltered') : f.i18n.t('table.empty')) }}
         </p>
       } @else {
-        <div data-slot="lista-de-movimientos" class="overflow-hidden rounded-card bg-card shadow-card">
+        <div data-slot="lista-de-movimientos" class="px-2">
           @for (grupo of grupos(); track grupo.fecha) {
             @let abierto = !grupo.fecha || !f.diasContraidos().has(grupo.fecha);
             <div
@@ -61,13 +60,12 @@ const TECLAS_DE_LISTA: readonly string[] = ['ArrowUp', 'ArrowDown', 'Home', 'End
                   variant="ghost"
                   size="sm"
                   type="button"
-                  class="flex h-auto min-h-10 w-full justify-start gap-2 rounded-none bg-muted/60 px-4 py-2 text-start font-semibold pointer-coarse:min-h-11"
+                  class="flex h-auto min-h-10 w-full justify-start gap-2 rounded-lg bg-transparent! px-3 py-1.5 text-start text-xs font-medium text-muted-foreground pointer-coarse:min-h-11"
                 >
                   <fin-icon [name]="abierto ? 'chevronDown' : 'next'" aria-hidden="true" />
                   <span>{{ grupo.etiqueta }}</span>
-                  <span class="ms-auto text-xs text-muted-foreground tabular-nums">{{
-                    f.i18n.t('movements.day.count', { count: grupo.items.length })
-                  }}</span>
+                  @let neto = netoDe(grupo.items);
+                  <span class="ms-auto tabular-nums">{{ signoDeNeto(neto) }}{{ f.dinero(abs(neto)) }}</span>
                 </button>
               }
               <div
@@ -87,7 +85,7 @@ const TECLAS_DE_LISTA: readonly string[] = ['ArrowUp', 'ArrowDown', 'Home', 'End
                     <div
                       role="option"
                       data-slot="fila-de-movimiento"
-                      class="grid min-h-16 cursor-pointer grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2.5 transition-colors hover:bg-accent/60"
+                      class="grid min-h-14 cursor-pointer grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-xl px-3 py-2 transition-colors hover:bg-accent/60"
                       [id]="'mov-' + movimiento.id"
                       [class.bg-accent]="activo"
                       [class.group-focus-visible/lista:outline-2]="activo"
@@ -101,17 +99,18 @@ const TECLAS_DE_LISTA: readonly string[] = ['ArrowUp', 'ArrowDown', 'Home', 'End
                     >
                       <fin-icono-de-movimiento
                         [clase]="claseDe(movimiento)"
+                        [cuadrado]="true"
                         [icono]="f.categoriaConocida(movimiento.category) ? f.iconoDe(movimiento.category) : null"
                         [color]="f.colorDe(movimiento.category)"
                       />
                       <span class="grid min-w-0 gap-0.5">
-                        <span class="truncate text-base font-semibold">{{ movimiento.description }}</span>
+                        <span class="truncate text-sm font-semibold">{{ movimiento.description }}</span>
                         @if (!grupo.fecha) {
                           <time class="text-xs text-muted-foreground" [attr.datetime]="movimiento.date">{{
                             f.etiquetaDelDia(movimiento.date)
                           }}</time>
                         }
-                        <span class="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+                        <span class="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
                           <span class="min-w-0 truncate">{{ f.cuentaDe(movimiento) }}</span>
                           @if (movimiento.category) {
                             <span class="hidden @[28rem]:inline" aria-hidden="true">·</span>
@@ -124,7 +123,7 @@ const TECLAS_DE_LISTA: readonly string[] = ['ArrowUp', 'ArrowDown', 'Home', 'End
                           }
                         </span>
                       </span>
-                      <span class="text-end text-base font-bold whitespace-nowrap tabular-nums" [class]="color(tipo)"
+                      <span class="text-end text-sm font-bold whitespace-nowrap tabular-nums" [class]="color(tipo)"
                         >{{ signo(movimiento) }}{{ f.importeDe(movimiento) }}</span
                       >
                     </div>
@@ -135,7 +134,7 @@ const TECLAS_DE_LISTA: readonly string[] = ['ArrowUp', 'ArrowDown', 'Home', 'End
           }
         </div>
         <fin-pager
-          class="mt-4 justify-center"
+          class="justify-center py-3"
           [page]="f.pagina()"
           [size]="f.tamanoDePagina()"
           [total]="f.total()"
@@ -201,4 +200,7 @@ export class MovimientosListaComponent {
   }
   protected readonly estadoDe = estadoDeMovimiento;
   protected readonly signo = signoVisibleDeMovimiento;
+  protected readonly netoDe = netoDelDia;
+  protected readonly signoDeNeto = signoDeNeto;
+  protected readonly abs = Math.abs;
 }

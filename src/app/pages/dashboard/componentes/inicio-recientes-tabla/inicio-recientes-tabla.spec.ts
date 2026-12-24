@@ -1,8 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { By } from '@angular/platform-browser';
-import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { describe, expect, it, vi } from 'vitest';
 import { DashboardFachada, type FilaReciente } from '../../dashboard.fachada';
 import { InicioRecientesTablaComponent } from './inicio-recientes-tabla';
@@ -21,7 +19,7 @@ function preparar(signoNeutral?: string) {
     clase: 'gasto',
     subtitulo: '',
     categoriaConocida: true,
-    importe: 'COP 123.456,78',
+    importe: '$ 123.456,78',
     confirmado: i % 2 === 0,
   }));
   const puedeVerRecientes = signal(true);
@@ -37,7 +35,7 @@ function preparar(signoNeutral?: string) {
           recientes: signal(movimientos),
           i18n: { t: (llave: string) => llave },
           verTodosParams: () => ({ periodo: '2026-12' }),
-          fechaCorta: (fecha: string) => fecha,
+          diaCorto: (fecha: string) => fecha,
           puedeVerRecientes,
           puedeVerMovimientos,
           puedeAbrirDetalle,
@@ -52,30 +50,22 @@ function preparar(signoNeutral?: string) {
 }
 
 describe('tabla de movimientos recientes de Inicio', () => {
-  it('es compacta solo al solicitarla, sin perder columnas ni rótulos completos', () => {
+  it('muestra cuatro columnas, signo y estado solo cuando está pendiente', () => {
     const { fixture, raiz } = preparar();
     fixture.detectChanges();
-    expect(raiz.querySelector('.tabla-compacta')).toBeNull();
     expect(raiz.querySelectorAll('tbody tr')).toHaveLength(6);
-
-    fixture.componentRef.setInput('compacta', true);
     fixture.componentRef.setInput('cantidad', 8);
     fixture.detectChanges();
-    expect(raiz.querySelector('.tabla-compacta.overflow-x-auto')).toBeNull();
-    expect(raiz.querySelector('.tabla-compacta table')).toBeTruthy();
-    expect(raiz.querySelectorAll('thead th[scope="col"]')).toHaveLength(5);
+    expect(raiz.querySelectorAll('thead th[scope="col"]')).toHaveLength(4);
     expect(raiz.querySelectorAll('tbody tr')).toHaveLength(8);
-    expect(raiz.querySelector('tbody tr')?.children).toHaveLength(5);
+    expect(raiz.querySelectorAll('tbody [data-slot=chip-estado]')).toHaveLength(4);
     expect(raiz.querySelector('tbody [title]')).toBeNull();
-    expect(fixture.debugElement.queryAll(By.directive(HlmTooltip))).toHaveLength(16);
-    expect(raiz.querySelector('tbody')?.textContent).toContain('Categoría larga de prueba');
     expect(raiz.querySelector('tbody')?.textContent).toContain('Cuenta sintética de nombre largo');
-    expect(raiz.querySelector('tbody')?.textContent).toContain('COP 123.456,78');
+    expect(raiz.querySelector('tbody')?.textContent).toContain('−$ 123.456,78');
   });
 
   it('conserva los accesos de movimientos solo cuando están permitidos', () => {
     const { fixture, raiz, puedeVerRecientes, puedeVerMovimientos, puedeAbrirDetalle, abrirMovimiento } = preparar();
-    fixture.componentRef.setInput('compacta', true);
     fixture.detectChanges();
     const detalle = raiz.querySelector<HTMLButtonElement>('tbody button')!;
     detalle.click();

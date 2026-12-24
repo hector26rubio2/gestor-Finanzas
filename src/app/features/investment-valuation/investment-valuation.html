@@ -77,12 +77,9 @@
     @if (error()) {
     <p class="col-span-full text-destructive max-[500px]:col-auto" role="alert">{{ error() }}</p>
     }
-    <footer
-      finAcciones
-      class="col-span-full flex justify-end gap-2.5 max-[500px]:col-auto compacto:grid compacto:grid-cols-2"
-    >
-      <button hlmBtn variant="outline" size="lg" type="button" (click)="store.form.set(null)">
-        <fin-icon name="close" /> {{ i18n.t('form.actions.cancel') }}</button
+    <footer finAcciones>
+      <button hlmBtn variant="secondary" size="lg" type="button" (click)="store.form.set(null)">
+        {{ i18n.t('form.actions.cancel') }}</button
       ><button data-tour="form-valorizacion-guardar" hlmBtn size="lg" type="submit">
         {{ i18n.t('form.actions.save') }}
       </button>

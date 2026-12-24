@@ -35,7 +35,7 @@ import { AdminFachada } from '../../admin.fachada';
       </label>
     }
     @if (tableta()) {
-      <section class="min-w-0 rounded-card border border-border bg-card p-4" data-slot="admin-miembros">
+      <section class="min-w-0 rounded-card bg-card shadow-card p-4" data-slot="admin-miembros">
         <header class="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2">
           <h2 class="text-lg font-semibold">{{ i18n.t('admin.overview.members') }}</h2>
           <button hlmBtn variant="outline" type="button" class="min-h-11 gap-2" (click)="fachada.abrirSeccion('users')">
@@ -68,10 +68,7 @@ import { AdminFachada } from '../../admin.fachada';
         </ul>
       </section>
     } @else {
-      <article
-        class="overflow-hidden rounded-card border border-border bg-card tableta:border-0 tableta:shadow-card"
-        data-slot="admin-miembros"
-      >
+      <article class="overflow-hidden rounded-card bg-card shadow-card" data-slot="admin-miembros">
         <header class="flex items-center justify-between px-4 pt-3 pb-1">
           <h2 class="text-base font-bold">{{ i18n.t('admin.overview.members') }}</h2>
           <button

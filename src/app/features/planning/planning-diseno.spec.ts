@@ -7,8 +7,7 @@ const leer = (ruta: string) => readFileSync(join(process.cwd(), 'src', 'app', 'f
 describe('diseño de planificación', () => {
   const plantilla = leer('componentes/metricas-del-simulador/metricas-del-simulador.html');
 
-  it('el panel de parámetros se apila bajo 1024 px y no tiene scroll propio', () => {
-    expect(leer('vistas/movil/planning-movil/planning-movil.ts')).toContain('fin-hoja');
+  it('el panel de parámetros no tiene scroll propio', () => {
     expect(plantilla).not.toContain('overflow-y-auto');
     expect(plantilla).not.toContain('max-h-');
     expect(leer('componentes/parametros-del-simulador/parametros-del-simulador.html')).not.toContain('max-height');

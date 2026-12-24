@@ -67,6 +67,19 @@ async function numeroDeKpi(page: Page, etiqueta: string): Promise<number> {
   return numeroDe(((await kpi.locator('strong').first().textContent()) ?? '').trim());
 }
 
+test.beforeAll(async () => {
+  const { cuentas, catalogos } = semilla();
+  await sembrarGasto(
+    await iniciarApi(),
+    'restaurante-hoy',
+    hoy(),
+    12_000,
+    catalogos.restaurantes,
+    `E2E restaurante hoy ${corrida}`,
+    cuentas.efectivo,
+  );
+});
+
 const categoriaPeriodo = `E2E Periodo ${corrida}`;
 const fechas = { hoy: hoy(), hace8: sumarDias(hoy(), -8), hace40: sumarDias(hoy(), -40) };
 const montos = { hoy: 11_000, hace8: 22_000, hace40: 33_000 };
@@ -1324,7 +1337,11 @@ test.describe('Tablero: tabla «Movimientos del periodo»', () => {
   const total = 18;
   const descripcionDe = (n: number) => `E2E tabla ${String(n).padStart(2, '0')} ${corrida}`;
   const importeDe = (n: number) => n * 1000;
-  const fechaDe = (n: number) => sumarDias(hoy(), -(n % 9));
+  const inicioDelAnio = rangoDe(hoy(), 'year').start;
+  const diasAtras = Array.from({ length: 9 }, (_, dias) => dias).filter(
+    (dias) => sumarDias(hoy(), -dias) >= inicioDelAnio,
+  ).length;
+  const fechaDe = (n: number) => sumarDias(hoy(), -(n % diasAtras));
 
   test.beforeAll(async () => {
     const api = await iniciarApi();
@@ -1424,7 +1441,7 @@ test.describe('Tablero: tabla «Movimientos del periodo»', () => {
     await ordenarPor(tabla, 'Fecha');
     const fechas = await celdasDe(tabla, 'fecha');
     expect(fechas).toEqual([...fechas].sort());
-    expect(fechas[0]).toBe(sumarDias(hoy(), -8));
+    expect(fechas[0]).toBe(sumarDias(hoy(), -(diasAtras - 1)));
     await ordenarPor(tabla, 'Fecha');
     const alReves = await celdasDe(tabla, 'fecha');
     expect(alReves).toEqual([...alReves].sort().reverse());
@@ -1589,7 +1606,7 @@ test.describe('Tablero: Resumen y Explorar', () => {
     await expect(page.getByRole('tab', { name: 'Resumen', exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('[data-visual]')).toHaveCount(9);
     expect(await page.locator('[data-visual]').evaluateAll((n) => n.map((x) => x.getAttribute('data-visual')))).toEqual(
-      ['indicadores', 'flujo', 'categorias', 'tendencia', 'tarjetas', 'cuentas', 'agenda', 'presupuestos', 'deudores'],
+      ['indicadores', 'flujo', 'categorias', 'tendencia', 'tarjetas', 'presupuestos', 'deudores', 'cuentas', 'agenda'],
     );
     await expect(page.locator('fin-kpi-strip')).toHaveCount(0);
     await expect(page.locator('[data-visual=deudores]')).toContainText(nombres.persona);
@@ -1639,7 +1656,7 @@ test.describe('Tablero: Resumen y Explorar', () => {
     for (const ancho of [390, 820, 1440]) {
       await page.setViewportSize({ width: ancho, height: 900 });
       await ir(page, 'dashboard?vista=resumen');
-      for (const visual of ['indicadores', 'flujo', 'categorias']) {
+      for (const visual of ['indicadores', 'flujo', ...(ancho === 390 ? [] : ['categorias'])]) {
         await expect(page.locator(`[data-visual="${visual}"]`)).toBeAttached();
       }
       if (ancho === 390) {
@@ -1649,22 +1666,7 @@ test.describe('Tablero: Resumen y Explorar', () => {
         await page.getByRole('button', { name: 'Más del periodo' }).click();
         await expect(page.locator('[data-slot=hoja-mas]')).toBeVisible();
       }
-      const dotPorVisual: Partial<Record<string, string>> = {
-        tarjetas: 'Ir a Tarjetas por pagar',
-        deudores: 'Ir a Quién me debe',
-        agenda: 'Ir a Hoy y próximos días',
-      };
       for (const visual of ['tarjetas', 'presupuestos', 'deudores', 'agenda']) {
-        // Tableta muestra una sola diapositiva lateral; usa sus controles accesibles.
-        if (ancho === 820 && dotPorVisual[visual]) {
-          const punto = page.locator('[data-slot=carrusel-lateral-tableta]').getByRole('button', {
-            name: dotPorVisual[visual],
-            exact: true,
-          });
-          await expect(punto).toBeVisible();
-          await punto.click();
-          await expect(punto).toHaveAttribute('aria-current', 'true');
-        }
         const panel = page.locator(`[data-visual="${visual}"]`);
         await expect(panel).toBeVisible();
         if (visual === 'tarjetas') await expect(panel).toContainText(nombres.tarjeta);

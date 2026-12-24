@@ -1,6 +1,4 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { HlmScrollAreaImports } from '@spartan-ng/helm/scroll-area';
-import { NgScrollbar } from 'ngx-scrollbar';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { anchoAlArrastrar, limitarAncho } from './ancho-del-panel';
 
@@ -37,22 +35,24 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { I18nService } from '@core/i18n';
 import { IconComponent } from '@ui/icon/icon';
-import { Pantalla, esEscritorio } from '@ui/pantalla';
+import { Pantalla } from '@ui/pantalla';
 
 @Component({
   selector: 'fin-overlay',
-  imports: [
-    NgTemplateOutlet,
-    NgScrollbar,
-    HlmScrollAreaImports,
-    HlmButton,
-    HlmDialogImports,
-    HlmSheetImports,
-    IconComponent,
-  ],
+  imports: [NgTemplateOutlet, HlmButton, HlmDialogImports, HlmSheetImports, IconComponent],
   template: `
-    <ng-template #body><ng-content /></ng-template>
-    <ng-template #pestanasDelFormulario><ng-content select="[finPestanas]" /></ng-template>
+    <ng-template #contenido><ng-content /></ng-template>
+    <ng-template #pestanas><ng-content select="[finPestanas]" /></ng-template>
+    <ng-template #cuerpo>
+      <ng-container [ngTemplateOutlet]="pestanas" />
+      <div
+        data-slot="cuerpo-de-hoja"
+        data-form-body
+        class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-6 pt-1 pb-[calc(1.5rem+env(safe-area-inset-bottom))] compacto:px-5 hoja:[&_[data-slot=select-trigger]]:min-h-11 hoja:[&_button]:min-h-11 hoja:[&_input:not([type=checkbox]):not([type=radio])]:min-h-11"
+      >
+        <ng-container [ngTemplateOutlet]="contenido" />
+      </div>
+    </ng-template>
     @if (superficie() === 'dialogo') {
       <hlm-dialog [autoFocus]="focoInicial()" state="open" (stateChanged)="onStateChanged($event)">
         <hlm-dialog-content
@@ -60,87 +60,40 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
           [showCloseButton]="false"
           data-superficie="dialogo"
           [style.width]="anchoDelDialogo()"
-          class="finance-form-dialog flex bg-card max-h-[calc(100dvh-2rem)] w-[min(48rem,calc(100vw-2rem))] max-w-none flex-col gap-0 p-0 sm:max-w-none"
+          class="flex max-h-[calc(100dvh-2rem)] w-[min(48rem,calc(100vw-2rem))] max-w-none flex-col gap-0 overflow-hidden bg-card p-0 sm:max-w-none"
         >
-          <header class="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-5">
-            <h2 hlmDialogTitle class="text-lg font-semibold">{{ title() }}</h2>
-            <button hlmBtn variant="ghost" size="icon-sm" hlmDialogClose [attr.aria-label]="i18n.t('overlay.close')">
-              <fin-icon name="close" />
-            </button>
-          </header>
-          <ng-container [ngTemplateOutlet]="pestanasDelFormulario" />
-          <ng-scrollbar hlm orientation="vertical" class="min-h-0 flex-1"
-            ><div data-form-body class="p-6"><ng-container [ngTemplateOutlet]="body" /></div
-          ></ng-scrollbar>
-        </hlm-dialog-content>
-      </hlm-dialog>
-    } @else if (superficie() === 'hoja') {
-      <hlm-sheet [autoFocus]="focoInicial()" [side]="ladoDeHoja()" state="open" (stateChanged)="onStateChanged($event)">
-        <hlm-sheet-content
-          *hlmSheetPortal="let ctx"
-          [showCloseButton]="false"
-          data-superficie="hoja"
-          [style.width]="ladoDeHoja() === 'right' ? anchoDeHoja() : null"
-          [style.height]="hojaAjustadaAlContenido() ? 'fit-content' : ladoDeHoja() === 'bottom' ? altoDeHoja() : null"
-          [style.max-height]="hojaAjustadaAlContenido() ? (ladoDeHoja() === 'bottom' ? altoDeHoja() : '100dvh') : null"
-          [style.margin-block]="hojaAjustadaAlContenido() && ladoDeHoja() === 'right' ? 'auto' : null"
-          class="w-full gap-0 p-0 data-[side=bottom]:rounded-t-card data-[side=right]:sm:max-w-none"
-        >
-          <header class="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-4">
-            <h2 hlmSheetTitle class="text-lg font-semibold">{{ title() }}</h2>
+          <header class="flex shrink-0 items-center justify-between gap-4 px-6 pt-5 pb-3">
+            <h2 hlmDialogTitle class="text-xl font-bold">{{ title() }}</h2>
             <button
               hlmBtn
               variant="ghost"
-              size="icon-sm"
-              class="tactil:size-11"
-              hlmSheetClose
+              size="icon"
+              class="size-11 shrink-0 rounded-full border border-border bg-card shadow-card"
+              hlmDialogClose
               [attr.aria-label]="i18n.t('overlay.close')"
             >
               <fin-icon name="close" />
             </button>
           </header>
-          <ng-container [ngTemplateOutlet]="pestanasDelFormulario" />
-          <div
-            data-slot="cuerpo-de-hoja"
-            class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-6 pt-6 tactil:[&_[data-slot=select-trigger]]:min-h-11 tactil:[&_button]:min-h-11 tactil:[&_input:not([type=checkbox]):not([type=radio])]:min-h-11"
-            [class]="accionesFijasHoja() ? 'pb-6' : 'pb-[calc(6rem+env(safe-area-inset-bottom))]'"
-          >
-            <ng-container [ngTemplateOutlet]="body" />
-          </div>
-          @if (accionesFijasHoja()) {
-            <div class="shrink-0" data-slot="acciones-fijas-de-hoja">
-              <ng-content select="[finHojaAcciones]" />
-            </div>
-          }
-        </hlm-sheet-content>
-      </hlm-sheet>
+          <ng-container [ngTemplateOutlet]="cuerpo" />
+        </hlm-dialog-content>
+      </hlm-dialog>
     } @else {
       <hlm-sheet [autoFocus]="focoInicial()" [side]="ladoDeHoja()" state="open" (stateChanged)="onStateChanged($event)">
         <hlm-sheet-content
           *hlmSheetPortal="let ctx"
           [showCloseButton]="false"
-          data-superficie="inspector"
-          [class]="
-            esInspectorCompactoEnTableta()
-              ? 'data-[side=right]:sm:max-w-none data-[side=right]:inset-y-2 data-[side=right]:rounded-s-card [&_header]:px-4 [&_header]:py-3 [&_[data-form-body]]:px-4 [&_[data-form-body]]:pt-4'
-              : ancho()
-                ? 'data-[side=right]:sm:max-w-none'
-                : wide()
-                  ? 'data-[side=right]:sm:max-w-3xl'
-                  : 'data-[side=right]:sm:max-w-xl'
-          "
+          [attr.data-superficie]="superficie()"
           [attr.data-compacto-tableta]="esInspectorCompactoEnTableta() ? '' : null"
-          [style.width]="anchoDelInspector()"
-          [style.height]="
-            ladoDeHoja() === 'bottom'
-              ? ALTO_DE_HOJA_INFERIOR
-              : esInspectorCompactoEnTableta()
-                ? 'calc(100dvh - 1rem)'
-                : null
+          [style.width]="anchoDeHoja()"
+          [style.max-height]="ladoDeHoja() === 'bottom' ? ALTO_MAXIMO_DE_HOJA : null"
+          [class]="
+            wide() && superficie() === 'inspector' ? 'data-[side=right]:sm:max-w-3xl' : 'data-[side=right]:sm:max-w-xl'
           "
-          class="finance-inspector w-full gap-0 p-0 data-[side=bottom]:rounded-t-card"
+          [class.max-w-none!]="anchoDeHoja() !== null"
+          class="w-full gap-0 bg-card p-0"
         >
-          @if (ladoDeHoja() === 'right' && !esInspectorCompactoEnTableta()) {
+          @if (superficie() === 'inspector' && ladoDeHoja() === 'right' && !esInspectorCompactoEnTableta()) {
             <div
               role="separator"
               tabindex="0"
@@ -158,26 +111,20 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
               (keydown.arrowright)="$event.preventDefault(); moverAncho(-PASO_DE_TECLADO)"
             ></div>
           }
-          <header class="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-5">
-            <h2 hlmSheetTitle class="text-lg font-semibold">{{ title() }}</h2>
+          <header class="flex shrink-0 items-center justify-between gap-4 px-6 pt-5 pb-3 compacto:px-5 compacto:pt-2">
+            <h2 hlmSheetTitle class="text-xl font-bold">{{ title() }}</h2>
             <button
               hlmBtn
               variant="ghost"
-              size="icon-sm"
-              class="tactil:size-11"
+              size="icon"
+              class="size-11 shrink-0 rounded-full border border-border bg-card shadow-card"
               hlmSheetClose
               [attr.aria-label]="i18n.t('overlay.close')"
             >
               <fin-icon name="close" />
             </button>
           </header>
-          <ng-scrollbar hlm orientation="vertical" class="min-h-0 flex-1"
-            ><div
-              data-form-body
-              class="p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] max-[599.98px]:flex max-[599.98px]:min-h-[calc(90dvh-6.5rem)] max-[599.98px]:flex-col"
-            >
-              <ng-container [ngTemplateOutlet]="body" /></div
-          ></ng-scrollbar>
+          <ng-container [ngTemplateOutlet]="cuerpo" />
         </hlm-sheet-content>
       </hlm-sheet>
     }
@@ -186,9 +133,8 @@ import { Pantalla, esEscritorio } from '@ui/pantalla';
 export class OverlayComponent {
   readonly i18n = inject(I18nService);
   private readonly pantalla = inject(Pantalla);
-  protected readonly ANCHO_DE_HOJA = 'min(480px, 92vw)';
-  protected readonly ANCHO_DE_PANEL = 'min(520px, 92vw)';
-  protected readonly ALTO_DE_HOJA_INFERIOR = '90dvh';
+  protected readonly ANCHO_DE_PANEL = 'min(30rem, 92vw)';
+  protected readonly ALTO_MAXIMO_DE_HOJA = '90dvh';
   readonly focoInicial = input<string>('first-tabbable');
   readonly title = input(this.i18n.t('overlay.defaultTitle'));
   readonly mode = input<'modal' | 'formulario' | 'inspector'>('inspector');
@@ -197,8 +143,9 @@ export class OverlayComponent {
   protected readonly esInspectorCompactoEnTableta = computed(
     () => this.inspectorTabletaCompacto() && this.pantalla.dispositivo() === 'tableta',
   );
-  protected readonly anchoDelInspector = computed(() => {
+  protected readonly anchoDeHoja = computed(() => {
     if (this.ladoDeHoja() !== 'right') return null;
+    if (this.superficie() === 'hoja') return this.ANCHO_DE_PANEL;
     if (this.esInspectorCompactoEnTableta()) {
       return this.pantalla.orientacion() === 'vertical' ? 'min(23rem, 48vw)' : 'min(26rem, 42vw)';
     }
@@ -213,29 +160,13 @@ export class OverlayComponent {
   });
 
   readonly variante = input<'predeterminada' | 'dialogo-ancho' | 'panel-ancho'>('predeterminada');
-  readonly anchoHojaRem = input<number>();
-  readonly accionesFijasHoja = input(false);
-  readonly ladoHoja = input<'right' | 'bottom'>();
-  readonly altoHojaInferiorVh = input<number>();
-  readonly hojaAjustadaAlContenido = input(false);
-  protected readonly altoDeHoja = computed(() => {
-    const alto = this.altoHojaInferiorVh();
-    return alto ? alto + 'dvh' : this.ALTO_DE_HOJA_INFERIOR;
-  });
-  protected readonly anchoDeHoja = computed(() => {
-    const ancho = this.anchoHojaRem();
-    if (ancho) return `min(${ancho}rem, 72vw)`;
-    return this.variante() === 'panel-ancho' ? this.ANCHO_DE_PANEL : this.ANCHO_DE_HOJA;
-  });
   readonly closed = output<void>();
   protected readonly superficie = computed<'dialogo' | 'hoja' | 'inspector'>(() => {
     if (this.mode() === 'inspector') return 'inspector';
-    if (this.variante() === 'dialogo-ancho') return 'dialogo';
-    if (this.variante() === 'panel-ancho') return 'hoja';
-    return this.mode() === 'formulario' && !esEscritorio(this.pantalla.tamano()) ? 'hoja' : 'dialogo';
+    return this.variante() === 'panel-ancho' || this.pantalla.tamano() === 'compacto' ? 'hoja' : 'dialogo';
   });
-  protected readonly ladoDeHoja = computed<'right' | 'bottom'>(
-    () => this.ladoHoja() ?? (this.pantalla.tamano() === 'compacto' ? 'bottom' : 'right'),
+  protected readonly ladoDeHoja = computed<'right' | 'bottom'>(() =>
+    this.pantalla.tamano() === 'compacto' ? 'bottom' : 'right',
   );
   private emittedClose = false;
 

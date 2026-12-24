@@ -128,38 +128,44 @@ export async function esperarMovimiento(page: Page, descripcion: string, monto: 
     .toContain(monto);
 }
 
+export async function desplegarCompromisos(page: Page): Promise<void> {
+  const alternar = page.locator('[data-slot=compromisos-alternar]');
+  await expect(alternar).toBeVisible();
+  if ((await alternar.getAttribute('aria-expanded')) === 'false') await alternar.click();
+  await expect(alternar).toHaveAttribute('aria-expanded', 'true');
+}
+
+export async function seleccionarCuenta(page: Page, nombre: string): Promise<void> {
+  const main = page.locator('main');
+  const cuenta = main.locator('[data-slot=seleccionar-tarjeta]').filter({ hasText: nombre }).first();
+  const buscar = main.getByPlaceholder('Nombre o terminación');
+  await expect(main.locator('[data-slot=seleccionar-tarjeta]').first()).toBeVisible();
+  if (await buscar.isVisible()) await buscar.fill(nombre);
+  await cuenta.click();
+}
+
+export async function abrirFichaDeCuenta(page: Page, nombre: string): Promise<Locator> {
+  await seleccionarCuenta(page, nombre);
+  await page
+    .locator('main')
+    .getByRole('button', { name: `Ver extracto y detalle · ${nombre}`, exact: true })
+    .click();
+  return panelLateral(page);
+}
+
 export async function elegirCuentaCompacta(formulario: Locator, nombre: string | RegExp): Promise<void> {
-  const selector = formulario.locator('[data-slot=select-trigger][aria-label^="Cuenta o tarjeta"]');
-  await expect(selector.or(formulario.locator('[data-slot=chips-de-cuenta]')).first()).toBeVisible();
-  if (await selector.isVisible()) {
-    await elegir(formulario, 'Cuenta o tarjeta', nombre);
-    await expect(selector).toContainText(nombre);
-    return;
-  }
-  const chip = formulario.locator('[data-slot=chips-de-cuenta] button').filter({ hasText: nombre }).first();
-  await chip.click();
-  await expect(chip).toHaveAttribute('aria-checked', 'true');
+  await elegir(formulario, 'Cuenta o tarjeta', nombre);
+  await expect(formulario.locator('[data-slot=select-trigger][aria-label^="Cuenta o tarjeta"]')).toContainText(nombre);
 }
 
 export async function elegirCategoriaCompacta(formulario: Locator, nombre: string | RegExp): Promise<void> {
   const abrir = formulario.locator('[data-slot=abrir-categorias-movimiento]');
-  if (await abrir.isVisible()) {
-    await abrir.click();
-    const popover = formulario.page().locator('[data-slot=categorias-movimiento-popover]');
-    const opcion = popover.locator('[data-slot=categoria-icono]').filter({ hasText: nombre }).first();
-    await opcion.click();
-    await expect(popover).toHaveCount(0);
-    await expect(abrir).toContainText(nombre);
-    return;
-  }
-  const icono = formulario.locator('[data-slot=categoria-icono]').filter({ hasText: nombre }).first();
-  if (await icono.isVisible()) {
-    await icono.click();
-    await expect(icono).toHaveAttribute('aria-checked', 'true');
-    return;
-  }
-  await formulario.locator('[data-slot=categoria-mas]').click();
-  await elegir(formulario, 'Categoría', nombre);
+  await abrir.click();
+  const popover = formulario.page().locator('[data-slot=categorias-movimiento-popover]');
+  const opcion = popover.locator('[data-slot=categoria-icono]').filter({ hasText: nombre }).first();
+  await opcion.click();
+  await expect(popover).toHaveCount(0);
+  await expect(abrir).toHaveAttribute('aria-label', typeof nombre === 'string' ? new RegExp(nombre) : nombre);
 }
 
 export async function guardarMovimientoCompacto(

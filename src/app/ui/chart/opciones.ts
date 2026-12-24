@@ -1,4 +1,3 @@
-import { conAlfa } from './color';
 import type { ChartOption } from './chart';
 import type { ChartPalette } from './chart-theme';
 import {
@@ -190,61 +189,41 @@ export function medidor(palette: ChartPalette, porcentaje: number, etiqueta: str
   };
 }
 
-export interface FlujoConSaldo {
+export interface FlujoPorTramo {
   etiquetas: readonly string[];
   ingresos: readonly number[];
   gastos: readonly number[];
-  saldo: readonly number[];
-  nombres: { ingresos: string; gastos: string; saldo: string };
+  nombres: { ingresos: string; gastos: string };
 }
 
-const degradadoDeArea = (color: string) => ({
-  type: 'linear' as const,
-  x: 0,
-  y: 0,
-  x2: 0,
-  y2: 1,
-  colorStops: [
-    { offset: 0, color: conAlfa(color, 0.24) },
-    { offset: 1, color: conAlfa(color, 0.02) },
-  ],
-});
-
-export function lineasDeFlujo(
+export function barrasDeFlujo(
   palette: ChartPalette,
-  flujo: FlujoConSaldo,
+  flujo: FlujoPorTramo,
   dinero: Dinero,
   compacto: Dinero,
 ): ChartOption {
-  const lineaConArea = (nombre: string, valores: readonly number[], color: string) => ({
+  const barra = (nombre: string, valores: readonly number[], color: string) => ({
     name: nombre,
-    type: 'line' as const,
+    type: 'bar' as const,
     data: [...valores],
-    smooth: 0.4,
-    symbolSize: 7,
-    lineStyle: { color, width: 2.5 },
-    itemStyle: { color },
-    areaStyle: { color: degradadoDeArea(color) },
+    barMaxWidth: 24,
+    barGap: '15%',
+    itemStyle: { color, borderRadius: [4, 4, 0, 0] },
   });
   return {
     grid: { left: 8, right: 12, top: 36, bottom: 8, containLabel: true },
-    legend: { top: 0, textStyle: { color: palette.muted }, icon: 'circle', itemWidth: 10, itemHeight: 10 },
-    tooltip: { trigger: 'axis', valueFormatter: (valor: unknown) => dinero(Number(valor)) },
-    xAxis: { ...ejeDeCategorias(palette, flujo.etiquetas), boundaryGap: false },
+    legend: { top: 0, left: 0, textStyle: { color: palette.muted }, icon: 'circle', itemWidth: 8, itemHeight: 8 },
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      valueFormatter: (valor: unknown) => dinero(Number(valor)),
+    },
+    xAxis: ejeDeCategorias(palette, flujo.etiquetas),
     yAxis: ejeDeValores(palette, compacto),
     media: marcasDeEjeEnMovil(),
     series: [
-      lineaConArea(flujo.nombres.ingresos, flujo.ingresos, palette.success),
-      lineaConArea(flujo.nombres.gastos, flujo.gastos, palette.danger),
-      {
-        name: flujo.nombres.saldo,
-        type: 'line' as const,
-        data: [...flujo.saldo],
-        smooth: 0.4,
-        symbolSize: 6,
-        lineStyle: { color: palette.accent, width: 2, type: 'dashed' as const },
-        itemStyle: { color: palette.accent },
-      },
+      barra(flujo.nombres.ingresos, flujo.ingresos, palette.success),
+      barra(flujo.nombres.gastos, flujo.gastos, palette.danger),
     ],
   };
 }

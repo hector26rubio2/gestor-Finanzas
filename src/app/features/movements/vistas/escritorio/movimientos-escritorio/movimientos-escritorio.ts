@@ -6,7 +6,11 @@ import { IndicadorComponent } from '@ui/indicador';
 import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas';
 import { SelectorPeriodoComponent } from '@ui/selector-periodo';
 import { MovementsFachada } from '../../../movements.fachada';
-import { MovimientosFiltrosComponent } from '../../../componentes/movimientos-filtros/movimientos-filtros';
+import { FormsModule } from '@angular/forms';
+import { UiSelectComponent } from '@ui/select';
+import { MovimientosBotonFiltrosComponent } from '../../../componentes/movimientos-filtros/movimientos-boton-filtros';
+import { MovimientosDetalleComponent } from '../../../componentes/movimientos-detalle/movimientos-detalle';
+import { MovimientosResumenComponent } from '../../../componentes/movimientos-resumen/movimientos-resumen';
 import { MovimientosTablaComponent } from '../../../componentes/tabla-de-movimientos/tabla-de-movimientos';
 
 import { MovimientosFlujoDeCuentasComponent } from '../../../componentes/movimientos-flujo-de-cuentas/movimientos-flujo-de-cuentas';
@@ -22,17 +26,18 @@ import { MovimientosFlujoDeCuentasComponent } from '../../../componentes/movimie
     CarruselPaginasComponent,
     PaginaDirective,
     SelectorPeriodoComponent,
-    MovimientosFiltrosComponent,
+    FormsModule,
+    UiSelectComponent,
+    MovimientosBotonFiltrosComponent,
+    MovimientosDetalleComponent,
+    MovimientosResumenComponent,
     MovimientosTablaComponent,
   ],
   templateUrl: './movimientos-escritorio.html',
-  host: { class: 'flex min-h-0 min-w-0 flex-1 flex-col gap-3', 'data-slot': 'movimientos-escritorio' },
+  host: { class: 'flex min-h-0 min-w-0 flex-1 gap-4', 'data-slot': 'movimientos-escritorio' },
 })
 export class MovimientosEscritorioComponent {
-  readonly adaptado = input(false);
-  readonly filtrosPlegables = input(false);
-  readonly periodoEnResumen = input(false);
-  protected readonly mostrarFiltros = signal(true);
+  readonly conContexto = input(true);
 
   private readonly rielIndicadores = viewChild<ElementRef<HTMLElement>>('rielIndicadores');
   private readonly anchoDelRiel = signal(0);
@@ -55,9 +60,5 @@ export class MovimientosEscritorioComponent {
     });
   }
 
-  protected plegarFiltros(reabrir: HTMLElement): void {
-    this.mostrarFiltros.set(false);
-    reabrir.focus({ preventScroll: true });
-  }
   protected readonly f = inject(MovementsFachada);
 }

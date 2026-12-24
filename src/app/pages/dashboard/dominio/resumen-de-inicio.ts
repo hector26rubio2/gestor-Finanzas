@@ -16,11 +16,11 @@ import { PuntoDeFlujo } from '@shared/historia';
 import { compactMoney } from '@shared/utils';
 import { hayValoresNoNulos } from '@shared/graficas';
 import { CategorySlice, Scale, TimelinePoint } from '@shared/tablero/dashboard.model';
-import { ChartThemeService, lineasDeFlujo } from '@ui/chart';
-import { TipoDeImporte, agruparPorDia } from '@ui/fila-movimiento';
+import { ChartThemeService, barrasDeFlujo } from '@ui/chart';
+import { TipoDeImporte } from '@ui/fila-movimiento';
 import { ContextoDeGrafica, opcionDeCategoriasDelResumen } from './graficas-fijas';
 import { tramosDirectos, tramosSemanales, variacionPorcentual } from './resumen-calculos';
-import { visualesDelResumen } from './resumen-visuales';
+import { fechaCorta, visualesDelResumen } from './resumen-visuales';
 
 const PRESUPUESTOS_VISIBLES = 5;
 const MAXIMO_DE_RECIENTES = 15;
@@ -109,25 +109,21 @@ export class ResumenDeInicio {
       : tramosDirectos(puntos);
   });
   readonly flujoConDatos = computed(() =>
-    hayValoresNoNulos(this.tramos().flatMap((tramo) => [tramo.ingresos, tramo.gastos, tramo.saldo])),
+    hayValoresNoNulos(this.tramos().flatMap((tramo) => [tramo.ingresos, tramo.gastos])),
   );
   readonly tendenciaConDatos = computed(() => hayValoresNoNulos(this.fuente.timeline().map((punto) => punto.expense)));
-  readonly tituloDelFlujo = computed(() =>
-    this.i18n.t(this.fuente.escala() === 'month' ? 'summary.flow.title' : 'summary.flow.titleDirect'),
-  );
+  readonly tituloDelFlujo = computed(() => this.i18n.t('summary.flow.titleDirect'));
   readonly graficaDelFlujo = computed(() => {
     const tramos = this.tramos();
-    return lineasDeFlujo(
+    return barrasDeFlujo(
       this.temaGrafica.palette(),
       {
         etiquetas: tramos.map((tramo) => tramo.etiqueta),
         ingresos: tramos.map((tramo) => tramo.ingresos),
         gastos: tramos.map((tramo) => tramo.gastos),
-        saldo: tramos.map((tramo) => tramo.saldo),
         nombres: {
           ingresos: this.i18n.t('summary.kpi.income'),
           gastos: this.i18n.t('summary.kpi.expense'),
-          saldo: this.i18n.t('summary.flow.balance'),
         },
       },
       (valor) => this.store.money(valor),
@@ -168,7 +164,6 @@ export class ResumenDeInicio {
       usoVigente: this.presupuestoEnMesActual(),
     }).filter((fila) => fila.estado !== null),
   );
-  readonly presupuestosParaTableta = this.filasDePresupuestos;
   readonly presupuestosVisibles = computed(() => this.filasDePresupuestos().slice(0, PRESUPUESTOS_VISIBLES));
   readonly presupuestosOcultos = computed(() => Math.max(0, this.filasDePresupuestos().length - PRESUPUESTOS_VISIBLES));
   readonly asegurarPresupuestos = (): void => {
@@ -215,18 +210,7 @@ export class ResumenDeInicio {
         };
       });
   });
-  readonly agruparRecientes = (filas: readonly FilaReciente[]) =>
-    agruparPorDia(filas, this.store.hoy(), this.store.preferences().locale, {
-      hoy: this.i18n.t('day.today'),
-      ayer: this.i18n.t('day.yesterday'),
-    });
-  readonly fechaCorta = (fecha: string): string =>
-    new Intl.DateTimeFormat(this.store.preferences().locale, {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(new Date(`${fecha}T12:00:00Z`));
+  readonly diaCorto = (fecha: string): string => fechaCorta(fecha, this.store.preferences().locale);
   readonly abrirMovimiento = (id: string): void => {
     if (this.puedeAbrirDetalle()) this.store.inspect('movement', id);
   };

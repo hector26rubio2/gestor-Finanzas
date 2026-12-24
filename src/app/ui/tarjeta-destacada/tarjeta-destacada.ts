@@ -11,21 +11,17 @@ export const CIFRA_OCULTA = '••••••';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     'data-slot': 'tarjeta-destacada',
-    class: '@container relative block min-w-0 overflow-hidden rounded-card bg-hero p-5 text-white shadow-hero',
+    class:
+      '@container relative block min-w-0 content-center overflow-hidden rounded-card bg-hero px-4 py-3.5 text-white',
   },
   template: `
-    <div
-      class="pointer-events-none absolute -top-10 -right-8 size-36 rounded-full bg-white/10"
-      aria-hidden="true"
-    ></div>
-    <div class="pointer-events-none absolute top-8 -right-3 size-20 rounded-full bg-white/10" aria-hidden="true"></div>
-    <div class="relative flex items-start justify-between gap-3">
-      <p class="min-w-0 text-sm font-medium text-white/75">{{ etiqueta() }}</p>
+    <div class="flex items-start justify-between gap-3">
+      <p class="min-w-0 text-sm font-medium text-white/85">{{ etiqueta() }}</p>
       @if (ocultable()) {
         <button
           type="button"
           data-slot="alternar-cifras"
-          class="-me-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-full text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          class="-me-1 -mt-0.5 grid size-11 shrink-0 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           [attr.aria-pressed]="oculto()"
           [attr.aria-label]="oculto() ? i18n.t('featured.show') : i18n.t('featured.hide')"
           (click)="alternar()"
@@ -36,7 +32,7 @@ export const CIFRA_OCULTA = '••••••';
     </div>
     <p
       data-slot="cifra-destacada"
-      class="relative mt-1 text-[clamp(1.1rem,calc((100cqw-2.5rem)/(var(--cifras)*0.62)),2.1rem)] leading-tight font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere]"
+      class="-mt-3 pe-12 text-[clamp(1.1rem,calc((100cqw-5rem)/(var(--cifras)*0.62)),2.1rem)] leading-tight font-bold tracking-tight tabular-nums [overflow-wrap:anywhere]"
       [style.--cifras]="cifraVisible().length"
       [hlmTooltip]="oculto() ? null : cifra()"
     >
@@ -45,9 +41,7 @@ export const CIFRA_OCULTA = '••••••';
         <span class="sr-only">{{ i18n.t('featured.hidden') }}</span>
       }
     </p>
-    <div class="relative">
-      <ng-content />
-    </div>
+    <div class="mt-1 text-xs text-white/85 empty:hidden"><ng-content /></div>
   `,
 })
 export class TarjetaDestacadaComponent {

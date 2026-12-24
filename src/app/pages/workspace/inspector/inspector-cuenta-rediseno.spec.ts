@@ -103,7 +103,7 @@ describe('detalle de cuenta rediseñado', () => {
   it('en compacto el inspector sube como hoja inferior', async () => {
     await abrir('compacto');
     expect(hoja()?.getAttribute('data-side')).toBe('bottom');
-    expect(hoja()?.style.height).toBe('90dvh');
+    expect(hoja()?.style.maxHeight).toBe('90dvh');
     expect(hoja()?.getAttribute('data-slot')).toBe('sheet-content');
   });
 
@@ -232,7 +232,7 @@ describe('detalle de cuenta rediseñado', () => {
     cambios();
     const pop = document.body.querySelector('[data-slot="desglose-extracto-estimado"]');
     expect(pop?.getAttribute('aria-label')).toBe('Desglose en dólares');
-    expect(pop?.textContent).toContain('USD');
+    expect(pop?.textContent).toContain('US$');
   });
 
   it.each([true, false])('respeta el acceso al abono de tarjeta en modo pago (%s)', async (autorizado) => {

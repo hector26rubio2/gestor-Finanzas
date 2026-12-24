@@ -1,11 +1,16 @@
-<div class="flex items-center gap-2" role="search" data-slot="busqueda-movil">
-  <fin-search-field
-    class="min-w-0 flex-1 [&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:border-muted-foreground [&_[data-slot=input-group]]:bg-muted"
-    [value]="f.busqueda()"
-    (valueChange)="f.buscar($event)"
-    [placeholder]="f.i18n.t('movements.search.placeholder')"
-    [ariaLabel]="f.i18n.t('movements.search.placeholder')"
+<div class="flex items-center gap-2" data-slot="fila-de-chips">
+  <fin-selector-periodo
+    class="min-w-0 shrink"
+    data-slot="periodo-movil"
+    [sinPeriodo]="f.sinPeriodo()"
+    [seleccion]="f.seleccion()"
+    (seleccionChange)="f.elegirSeleccion($event)"
   />
+  @for (tipo of tipos(); track tipo.value) {
+  <fin-chip-filtro class="shrink-0" [activo]="f.tipoElegido() === tipo.value" (pulsado)="alternarTipo(tipo.value)"
+    >{{ tipo.label }}</fin-chip-filtro
+  >
+  }
   <button
     hlmBtn
     variant="outline"
@@ -13,7 +18,7 @@
     type="button"
     data-slot="abrir-filtros"
     data-tour="tabla-filtros"
-    class="relative size-11 shrink-0 rounded-lg"
+    class="relative ms-auto size-11 shrink-0 rounded-full bg-card"
     [attr.aria-label]="f.i18n.t('movements.filters.open')"
     (click)="f.filtrosAbiertos.set(true)"
   >
@@ -26,69 +31,45 @@
     }
   </button>
 </div>
-<div finTiraDePestanas class="flex flex-wrap items-start gap-2 py-0.5" data-slot="fila-de-chips">
-  <fin-selector-periodo
-    class="shrink-0"
-    data-slot="periodo-movil"
-    [conIcono]="true"
-    [sinPeriodo]="f.sinPeriodo()"
-    [seleccion]="f.seleccion()"
-    (seleccionChange)="f.elegirSeleccion($event)"
+<div class="flex items-center gap-2" role="search" data-slot="busqueda-movil">
+  <fin-search-field
+    class="min-w-0 flex-1 [&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:bg-card"
+    [value]="f.busqueda()"
+    (valueChange)="f.buscar($event)"
+    [placeholder]="f.i18n.t('movements.search.placeholder')"
+    [ariaLabel]="f.i18n.t('movements.search.placeholder')"
   />
-  <details class="min-w-0" data-slot="categorias-plegables">
-    <summary
-      class="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-3 text-sm text-primary focus-visible:outline-2 focus-visible:outline-ring"
-    >
-      {{ f.categoriaElegida() ?? f.i18n.t('dashboard.filters.allCategories') }}
-      <fin-icon name="chevronDown" class="shrink-0" />
-    </summary>
-    <div
-      class="flex flex-wrap gap-2 py-2"
-      role="group"
-      data-slot="chips-de-categoria"
-      [attr.aria-label]="f.i18n.t('movements.chips.categoryLabel')"
-    >
-      <fin-chip-filtro [activo]="f.categoriaElegida() === null" (pulsado)="f.elegirCategoria(null)"
-        >{{ f.i18n.t('dashboard.filters.allCategories') }}</fin-chip-filtro
-      >
-      @for (categoria of f.categoriasDeChips(); track categoria) {
-      <fin-chip-filtro [activo]="f.categoriaElegida() === categoria" (pulsado)="f.elegirCategoria(categoria)"
-        >{{ categoria }}</fin-chip-filtro
-      >
-      }
-    </div>
-  </details>
 </div>
 <dl
-  class="grid grid-cols-3 divide-x divide-border rounded-card bg-card py-3 shadow-card"
+  class="grid grid-cols-3 rounded-card bg-card py-3 shadow-card"
   data-slot="resumen-movil"
   data-testid="movimientos-kpis-resumen"
   [attr.aria-label]="f.i18n.t('movements.kpi.summary.label')"
 >
-  <div class="grid min-w-0 gap-0.5 px-3">
+  <div class="grid min-w-0 gap-0.5 px-4">
     <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.income') }}</dt>
     <dd
-      class="text-sm font-bold whitespace-nowrap text-success tabular-nums"
+      class="text-base font-bold whitespace-nowrap text-success tabular-nums"
       [hlmTooltip]="f.dinero(f.ingresosMostrados())"
       [attr.aria-label]="f.dinero(f.ingresosMostrados())"
     >
       {{ f.cifraDelResumen(f.ingresosMostrados()) }}
     </dd>
   </div>
-  <div class="grid min-w-0 gap-0.5 px-3">
+  <div class="grid min-w-0 gap-0.5 px-4">
     <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.expense') }}</dt>
     <dd
-      class="text-sm font-bold whitespace-nowrap text-destructive tabular-nums"
+      class="text-base font-bold whitespace-nowrap text-destructive tabular-nums"
       [hlmTooltip]="f.dinero(f.gastosMostrados())"
       [attr.aria-label]="f.dinero(f.gastosMostrados())"
     >
       {{ f.cifraDelResumen(f.gastosMostrados()) }}
     </dd>
   </div>
-  <div class="grid min-w-0 gap-0.5 px-3" data-slot="resumen-neto">
+  <div class="grid min-w-0 gap-0.5 px-4" data-slot="resumen-neto">
     <dt class="text-xs text-muted-foreground">{{ f.i18n.t('movements.kpi.summary.net') }}</dt>
     <dd
-      class="text-sm font-bold whitespace-nowrap tabular-nums"
+      class="text-base font-bold whitespace-nowrap tabular-nums"
       [hlmTooltip]="f.dinero(f.netoMostrado())"
       [attr.aria-label]="f.dinero(f.netoMostrado())"
     >

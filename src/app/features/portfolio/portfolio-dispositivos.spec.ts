@@ -35,9 +35,9 @@ const INVERSIONES: Investment[] = [
   },
 ];
 
-async function montar(tamano: TamanoDePantalla, apaisado = false) {
+async function montar(tamano: TamanoDePantalla, apaisado = false, permisos: string[] = []) {
   const montado = pruebaRender(PortfolioTabComponent, {
-    session: sesionDe().conCapacidad(P.patrimonio.ver),
+    session: sesionDe().conCapacidad(P.patrimonio.ver, ...permisos),
     data: datosDe({ investments: INVERSIONES }),
     providers: [provideRouter([]) as unknown as Provider, pantallaDe(tamano, apaisado)],
   });
@@ -104,9 +104,7 @@ describe('Patrimonio por dispositivo', () => {
   });
 
   it('móvil: en vez de la gráfica de barras muestra un bloque compacto por inversión', async () => {
-    const { raiz, cambios } = await montar('compacto');
-    raiz.querySelectorAll<HTMLButtonElement>('[data-slot="selector-grafica-movil-cartera"] [role="tab"]')[1].click();
-    cambios();
+    const { raiz } = await montar('compacto');
 
     expect(raiz.querySelectorAll('[data-slot="bloque-costo-valor"]').length).toBe(2);
     expect(raiz.querySelector('[data-slot="costo-valor"] canvas, [data-slot="costo-valor"] fin-chart')).toBeNull();
@@ -146,86 +144,51 @@ describe('Patrimonio por dispositivo', () => {
     expect(raiz.textContent).toContain('Ningún resultado');
   });
 
-  it.each([
-    ['medio', false, 'vertical'],
-    ['amplio', true, 'horizontal'],
-  ] as const)(
-    'tableta %s comparte cartera con escritorio y abre el inspector',
-    async (tamano, apaisada, orientacion) => {
-      const { raiz, hay, store, cambios } = await montar(tamano, apaisada);
+  it('tableta vertical: cifras, dona, costo contra valor y tabla; tocar una fila abre el inspector', async () => {
+    const { raiz, hay, store, cambios } = await montar('medio');
 
-      expect(raiz.querySelector('[data-slot="patrimonio-tableta"]')?.getAttribute('data-orientacion')).toBe(
-        orientacion,
-      );
-      expect(hay('patrimonio-terminal-compacta')).toBe(true);
-      expect(hay('indicadores')).toBe(true);
-      expect(hay('distribucion')).toBe(true);
-      expect(hay('selector-grafica-de-cartera')).toBe(true);
-      expect(hay('costo-valor')).toBe(false);
-      const pestanas = raiz.querySelectorAll<HTMLButtonElement>(
-        '[data-slot="selector-grafica-de-cartera"] [role="tab"]',
-      );
-      expect(pestanas).toHaveLength(3);
-      pestanas[1].click();
-      cambios();
-      expect(hay('costo-valor')).toBe(true);
-      expect(hay('distribucion')).toBe(false);
-      expect(hay('abrir-filtros-de-tabla')).toBe(orientacion === 'horizontal');
-      expect(hay('tabla-de-inversiones')).toBe(true);
-      expect(hay('panel-de-detalle')).toBe(false);
-      expect(store.inspector()).toBeNull();
-
-      raiz.querySelector<HTMLButtonElement>('tbody td[data-key=name] > button')!.click();
-      cambios();
-      expect(store.inspector()).toEqual({ type: 'investment', id: 'i1' });
-      expect(raiz.querySelector('table')).not.toBeNull();
-    },
-  );
-
-  it('escritorio: indicadores, dona, costo contra valor y tabla densa', async () => {
-    const { raiz, hay, store, cambios } = await montar('expandido');
-
-    expect(hay('patrimonio-escritorio')).toBe(true);
-    expect(hay('patrimonio-terminal-compacta')).toBe(true);
-    expect(hay('selector-grafica-de-cartera')).toBe(true);
+    expect(raiz.querySelector('[data-slot="patrimonio-tableta"]')?.getAttribute('data-orientacion')).toBe('vertical');
+    for (const slot of ['indicadores', 'distribucion', 'costo-valor', 'tabla-de-inversiones'])
+      expect(hay(slot)).toBe(true);
+    expect(hay('detalle-de-inversion')).toBe(false);
     raiz.querySelector<HTMLButtonElement>('tbody td[data-key=name] > button')!.click();
     cambios();
     expect(store.inspector()).toEqual({ type: 'investment', id: 'i1' });
-    expect(hay('detalle-de-inversion')).toBe(false);
-    expect(hay('indicadores')).toBe(true);
-    expect(hay('distribucion')).toBe(true);
-    expect(hay('costo-valor')).toBe(true);
-    expect(hay('tabla-de-inversiones')).toBe(true);
-    expect(raiz.querySelector('table')).not.toBeNull();
   });
 
-  it('ultrawide: panel terminal con indicadores, gráficas, tabla y detalle bajo demanda', async () => {
-    const { hay, raiz, store, cambios } = await montar('ultra');
+  it.each([
+    ['tableta', 'amplio', true],
+    ['escritorio', 'expandido', false],
+    ['ultra', 'ultra', false],
+  ] as const)(
+    '%s: la primera inversión sale al lado y elegir otra cambia el detalle',
+    async (vista, tamano, apaisada) => {
+      const { raiz, hay, fachada, store, cambios } = await montar(tamano, apaisada);
+      const detalle = () => raiz.querySelector('[data-slot="detalle-de-inversion"]')!;
 
-    expect(hay('patrimonio-ultra')).toBe(true);
-    expect(hay('terminal')).toBe(true);
-    expect(hay('distribucion')).toBe(true);
-    expect(hay('tabla-de-inversiones')).toBe(true);
-    expect(hay('panel-lateral')).toBe(false);
-    expect(hay('columna-de-detalle')).toBe(false);
-    expect(store.inspector()).toBeNull();
-    raiz.querySelector<HTMLTableRowElement>('tbody tr')!.click();
-    cambios();
-    expect(store.inspector()).toEqual({ type: 'investment', id: 'i1' });
-    expect(hay('panel-lateral')).toBe(false);
-    expect(hay('flecha-de-inversion')).toBe(true);
-    expect(hay('editar-inversion')).toBe(false);
-    expect(raiz.querySelector('thead')?.textContent).not.toContain('Acciones');
-    raiz.querySelectorAll<HTMLButtonElement>('tbody td[data-key=name] > button')[1].click();
-    cambios();
-    expect(store.inspector()).toMatchObject({ type: 'investment', id: 'i2' });
-  });
+      expect(hay(`patrimonio-${vista}`)).toBe(true);
+      for (const slot of ['indicadores', 'distribucion', 'costo-valor', 'tabla-de-inversiones'])
+        expect(hay(slot)).toBe(true);
+      expect(detalle().textContent).toContain('CDT');
+      raiz.querySelectorAll<HTMLButtonElement>('tbody td[data-key=name] > button')[1].click();
+      cambios();
+      expect(fachada.inversionElegida()?.id).toBe('i2');
+      expect(detalle().textContent).toContain('Acciones');
+      expect(store.inspector()).toBeNull();
+      detalle().querySelector<HTMLButtonElement>('[data-slot="abrir-ficha"]')!.click();
+      expect(store.inspector()).toEqual({ type: 'investment', id: 'i2' });
+    },
+  );
 
-  it('la distribución por tipo suma 100 % y ordena de mayor a menor', async () => {
-    const { fachada } = await montar('expandido');
+  it.each([true, false])('operar y valorizar desde el detalle exigen permiso de edición: %s', async (puedeEditar) => {
+    const { raiz, store } = await montar('expandido', false, puedeEditar ? [P.patrimonio.inversiones.editar] : []);
+    const boton = raiz.querySelector<HTMLButtonElement>('[data-slot="registrar-valorizacion"]');
 
-    const partes = fachada.distribucionPorTipo();
-    expect(partes.map((parte) => parte.tipo)).toEqual(['CDT', 'Acciones']);
-    expect(partes.reduce((suma, parte) => suma + parte.porcentaje, 0)).toBeCloseTo(100);
+    if (!puedeEditar) {
+      expect(boton).toBeNull();
+      return;
+    }
+    boton!.click();
+    expect(store.form()).toEqual({ kind: 'investment-valuation', targetId: 'i1' });
   });
 });

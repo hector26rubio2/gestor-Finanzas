@@ -38,7 +38,7 @@ export class InspectorExtractoComponent {
     return new Intl.NumberFormat(this.store.preferences().locale, {
       style: 'currency',
       currency: moneda ?? this.f.selectedAccount()?.currency ?? 'COP',
-      currencyDisplay: 'code',
+      currencyDisplay: 'symbol',
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
     }).format(valor);

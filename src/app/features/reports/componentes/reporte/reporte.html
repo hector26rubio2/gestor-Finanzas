@@ -113,7 +113,19 @@
     @for (categoria of f.leyendaDeCategorias(); track categoria.name) {
     <li class="grid min-h-11 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 py-2 text-sm">
       <span class="size-2.5 rounded-full" [style.background]="categoria.color" aria-hidden="true"></span>
+      @if (trazable() && f.can(f.P.movimientos.ver)) {
+      <button
+        hlmBtn
+        variant="link"
+        type="button"
+        class="min-h-11 min-w-0 justify-start px-0 text-start whitespace-normal text-foreground"
+        (click)="seleccionar(categoria.name)"
+      >
+        {{ categoria.name }}
+      </button>
+      } @else {
       <span class="truncate" [hlmTooltip]="categoria.name" tabindex="0">{{ categoria.name }}</span>
+      }
       <span class="text-xs text-muted-foreground tabular-nums">{{ categoria.percent }} %</span>
       <strong class="min-w-[6.5rem] text-end text-sm tabular-nums">{{ f.dinero(categoria.value) }}</strong>
     </li>

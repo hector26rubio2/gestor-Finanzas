@@ -65,8 +65,8 @@ test.describe('Secciones', () => {
   test('CAL-04 calendario: avanzar y retroceder de mes', async ({ page }) => {
     await ir(page, 'calendar');
     const titulo = async () => (await page.locator('main').innerText()).match(nombreDeMes)?.[0] ?? '';
+    await expect.poll(titulo).not.toBe('');
     const antes = await titulo();
-    expect(antes).not.toBe('');
     await page.getByRole('button', { name: 'Periodo siguiente' }).click();
     await expect.poll(titulo).not.toBe(antes);
     await page.getByRole('button', { name: 'Periodo anterior' }).click();
@@ -78,7 +78,7 @@ test.describe('Secciones', () => {
     await page.locator('[data-tour=calendario-hoy]').click();
     const dia = page
       .locator('[data-slot=calendar-day]')
-      .filter({ has: page.locator('[data-slot=calendar-movement]') })
+      .filter({ has: page.locator('[data-slot^=importe-]') })
       .first();
     await expect(dia).toBeVisible();
     const alturas = await dia.locator('span:not(.sr-only)').evaluateAll((lineas) =>
@@ -160,12 +160,10 @@ test.describe('Secciones', () => {
     await expect.poll(() => vigilancia.exitosasDesde(marca, /POST .*planning/).length).toBeGreaterThan(0);
   });
 
-  test('reporte de error: el botón flotante abre el formulario sin enviarlo', async ({ page }) => {
+  test('reporte de error: el menú de perfil abre el formulario sin enviarlo', async ({ page }) => {
     await ir(page, 'dashboard');
-    await page
-      .getByRole('button', { name: /Reportar|error|problema/i })
-      .last()
-      .click();
+    await page.locator('[data-slot=profile-trigger]').click();
+    await page.locator('[data-tour="reportar"]:visible').click();
     await expect(dialogo(page)).toBeVisible();
     await page.keyboard.press('Escape');
   });

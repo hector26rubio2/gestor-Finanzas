@@ -50,8 +50,7 @@ export class CeldaDescripcionComponent {
       {{ texto() }}
     } @else {
       <span class="sr-only">{{ tipo() === 'ingreso' ? '+' : '-' }}</span>
-      <span aria-hidden="true">{{ tipo() === 'ingreso' ? '+' : '−' }}</span>
-      {{ texto() }}
+      <span aria-hidden="true">{{ tipo() === 'ingreso' ? '+' : '−' }}</span>{{ texto() }}
     }
   `,
 })

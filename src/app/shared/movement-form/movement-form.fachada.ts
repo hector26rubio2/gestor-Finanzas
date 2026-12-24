@@ -20,7 +20,6 @@ import { UiOption } from '@ui/select/select';
 import { ErroresDeFormulario } from '@ui/field';
 import type { SegmentedOption } from '@ui/segmented';
 import { DEUDAS_DEL_FORMULARIO, type DeudaVinculable, type DeudasDelFormulario } from './deudas-del-formulario';
-import { Pantalla } from '@ui/pantalla';
 import { MovementFieldVisibility, MovementVisibilityBuilder } from './movement-visibility-builder';
 import { erroresPorCampo } from '@core/http/api-http-client';
 import { AsyncActionService } from '@core/utils/async-action.service';
@@ -162,9 +161,6 @@ export class MovementFormFachada {
   private readonly injector = inject(Injector);
   readonly actions = inject(AsyncActionService);
   readonly saveActionKey = 'movement:save';
-  private readonly pantalla = inject(Pantalla);
-  readonly compacto = computed(() => ['movil', 'tableta'].includes(this.pantalla.dispositivo()));
-  readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
   private deudas?: DeudasDelFormulario;
   private readonly destruccion = inject(DestroyRef);
   readonly obligacionVinculada = signal<string | undefined>(undefined);

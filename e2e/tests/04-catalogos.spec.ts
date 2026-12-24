@@ -27,7 +27,7 @@ test.describe('Catálogos y registros', () => {
     await formulario
       .getByLabel(/Nombre/)
       .first()
-      .fill(`E2E Mascotas ${corrida}`);
+      .fill(`E2E CTA-07 Mascotas ${corrida}`);
     await elegirPendientes(formulario);
     await guardarDialogo(page, vigilancia, /POST .*categories/);
   });

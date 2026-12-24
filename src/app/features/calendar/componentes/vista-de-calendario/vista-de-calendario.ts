@@ -4,16 +4,16 @@ import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 import { CalendarFachada } from '../../calendar.fachada';
 import { CalendarioAnioComponent } from '../calendario-anio/calendario-anio';
 import { CalendarioHorasComponent } from '../calendario-horas/calendario-horas';
-import { CalendarioMesCompactoComponent } from '../calendario-mes-compacto/calendario-mes-compacto';
 import { CalendarioMesGrandeComponent } from '../calendario-mes-grande/calendario-mes-grande';
 import { CalendarioMesMovilComponent } from '../calendario-mes-movil/calendario-mes-movil';
+import { CalendarioSemanaComponent } from '../calendario-semana/calendario-semana';
 
 @Component({
   selector: 'app-vista-de-calendario',
   imports: [
     CalendarioAnioComponent,
     CalendarioHorasComponent,
-    CalendarioMesCompactoComponent,
+    CalendarioSemanaComponent,
     CalendarioMesGrandeComponent,
     CalendarioMesMovilComponent,
     MovimientosCompactosComponent,
@@ -28,10 +28,8 @@ import { CalendarioMesMovilComponent } from '../calendario-mes-movil/calendario-
       @case ('month') {
         @if (movil()) {
           <app-calendario-mes-movil />
-        } @else if (compacto()) {
-          <app-calendario-mes-compacto />
         } @else {
-          <app-calendario-mes-grande />
+          <app-calendario-mes-grande [conDescripciones]="conDescripciones()" />
         }
       }
       @case ('week') {
@@ -42,7 +40,7 @@ import { CalendarioMesMovilComponent } from '../calendario-mes-movil/calendario-
               data-tour="calendario-horas"
               data-slot="calendario-semana-lista"
             >
-              @for (day of fachada.diasConFranjas(); track day.iso; let primero = $first) {
+              @for (day of fachada.diasConFranjas(); track day.iso) {
                 <section class="grid min-w-0 gap-1 py-2">
                   <button
                     type="button"
@@ -57,14 +55,6 @@ import { CalendarioMesMovilComponent } from '../calendario-mes-movil/calendario-
                     <span class="sr-only">{{
                       fachada.i18n.t('calendar.day.ariaLabel', { label: day.label, count: day.total })
                     }}</span>
-                    @let saldo = fachada.saldoProyectado(day.iso);
-                    @if (
-                      saldo !== null && (primero || fachada.saldoCambia(day.iso) || day.iso === fachada.fechaElegida())
-                    ) {
-                      <span class="text-xs text-foreground tabular-nums text-end" data-slot="calendar-balance">{{
-                        fachada.i18n.t('calendar.balance.projected', { amount: fachada.dinero(saldo) })
-                      }}</span>
-                    }
                   </button>
                   @for (item of fachada.compromisosDe(day.iso); track item.id) {
                     <button
@@ -101,7 +91,7 @@ import { CalendarioMesMovilComponent } from '../calendario-mes-movil/calendario-
             </div>
           </fin-zona-de-carga>
         } @else {
-          <app-calendario-horas />
+          <app-calendario-semana />
         }
       }
       @default {
@@ -112,7 +102,7 @@ import { CalendarioMesMovilComponent } from '../calendario-mes-movil/calendario-
 })
 export class VistaDeCalendarioComponent {
   protected readonly fachada = inject(CalendarFachada);
-  readonly compacto = input(false);
+  readonly conDescripciones = input(false);
   readonly movil = input(false);
   readonly columnasDelAnio = input(4);
 }

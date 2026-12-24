@@ -21,10 +21,10 @@ export interface SegmentedOption {
         [class]="
           estilo() === 'carpeta'
             ? 'gap-0 rounded-none border-0 bg-transparent p-0 shadow-none'
-            : 'rounded-xl border border-border bg-card p-1'
+            : 'rounded-xl bg-muted p-1'
         "
         [class.min-h-12]="!compacto() && estilo() !== 'carpeta'"
-        [class.min-h-9]="compacto() && estilo() !== 'carpeta'"
+        [class.min-h-11]="compacto() && estilo() !== 'carpeta'"
         [class.min-[600px]:w-fit]="!anchoCompleto() && estilo() !== 'carpeta'"
         [attr.aria-label]="ariaLabel()"
       >
@@ -37,7 +37,7 @@ export interface SegmentedOption {
             [class]="
               estilo() === 'carpeta'
                 ? 'min-h-11 w-full justify-center rounded-t-lg rounded-b-none border border-border border-b-0 bg-muted px-3 py-1 text-muted-foreground shadow-none data-active:bg-card data-active:text-primary data-active:shadow-none dark:data-active:bg-card dark:data-active:text-primary focus-visible:ring-inset'
-                : 'min-h-9 compacto:min-h-11 tactil:min-h-11 rounded-lg px-2 py-1 data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none dark:data-active:bg-primary dark:data-active:text-primary-foreground'
+                : 'min-h-9 compacto:min-h-11 tactil:min-h-11 rounded-lg px-2 py-1 text-muted-foreground data-active:bg-card data-active:text-primary data-active:shadow-sm dark:data-active:bg-card dark:data-active:text-primary'
             "
             [class.min-[600px]:px-5]="!compacto() && estilo() !== 'carpeta'"
             [class.min-[600px]:px-2.5]="compacto() && estilo() !== 'carpeta'"
@@ -49,7 +49,7 @@ export interface SegmentedOption {
             @if (opcion.insignia) {
               <span
                 data-slot="insignia"
-                class="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs leading-none font-semibold text-primary-foreground tabular-nums group-data-active:bg-primary-foreground group-data-active:text-primary"
+                class="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs leading-none font-semibold text-primary-foreground tabular-nums "
                 >{{ opcion.insignia }}</span
               >
             }

@@ -1,255 +1,48 @@
-<div class="flex min-w-0 flex-col gap-5 [&>:empty]:hidden">
-  @if (orientacion() === 'horizontal' || !f.enResumen() || f.nadaQueMostrar()) {
+<div class="flex min-w-0 flex-col gap-3.5 [&>:empty]:hidden">
   <h1 class="sr-only">{{ f.saludo() }}</h1>
-  }
   <fin-bienvenida-beta />
   <fin-inicio-avisos />
   @if (!f.nadaQueMostrar()) {
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-2" data-slot="barra-tableta">
-    <div class="flex min-w-0 items-center gap-2">
-      <fin-segmented
-        class="w-[24rem] max-w-full min-w-0 [&_button]:px-2!"
-        data-tour="dashboard-vista"
-        [anchoCompleto]="true"
-        [value]="f.vista()"
-        [options]="f.opcionesDeVista()"
-        [ariaLabel]="f.i18n.t('dashboard.view.ariaLabel')"
-        (valueChange)="f.elegirPestana($event)"
-      />
-    </div>
-    <div class="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
-      <fin-selector-periodo
-        class="min-w-0 max-w-full"
-        data-tour="dashboard-periodo"
-        [conFlechas]="true"
-        [detalleCompleto]="true"
-        [etiquetasCompletas]="true"
-        [seleccion]="f.seleccionDePeriodo()"
-        (seleccionChange)="f.cambiarSeleccionDePeriodo($event)"
-      />
-      <hlm-popover align="end">
-        <button
-          hlmPopoverTrigger
-          hlmBtn
-          variant="outline"
-          type="button"
-          class="h-11 shrink-0 rounded-lg px-3 max-[899px]:w-11 max-[899px]:px-0 min-[900px]:px-4"
-          data-slot="abrir-filtros"
-          data-tour="dashboard-filtros"
-          aria-haspopup="dialog"
-          [hlmTooltip]="f.i18n.t('dashboard.filters.open')"
-        >
-          <fin-icon name="filter" /><span class="max-[899px]:sr-only">{{ f.i18n.t('dashboard.filters.open') }}</span>
-          @if (f.filtrosActivos()) {
-          <span class="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground"
-            >{{ f.filtrosActivos() }}</span
-          >
-          }
-        </button>
-        <div
-          *hlmPopoverPortal="let ctx"
-          hlmPopoverContent
-          class="w-[min(22rem,calc(100vw-1.5rem))] max-h-[min(36rem,calc(100dvh-8rem))] overflow-y-auto p-4"
-          data-slot="popover-de-filtros"
-          [attr.aria-label]="f.i18n.t('dashboard.filters.open')"
-        >
-          <fin-inicio-filtros class="grid gap-3" [conEtiquetas]="true" />
-        </div>
-      </hlm-popover>
-    </div>
-  </div>
+  <fin-inicio-barra />
   @if (f.enEstadistica()) {
   <fin-inicio-estadistica [flujoNatural]="true" [alinearParEnTableta]="true" />
-  } @else if (f.enResumen()) {
-  <div class="flex min-w-0 flex-col gap-5" data-slot="resumen-tableta" [attr.data-orientacion]="orientacion()">
-    @if (orientacion() === 'horizontal') {
-    <div
-      class="grid min-w-0 grid-cols-[minmax(0,3fr)_minmax(15rem,2fr)] items-stretch gap-4"
-      data-slot="tablero-horizontal"
-    >
-      <div class="grid min-w-0 content-start gap-4" data-slot="columna-principal">
-        @if (f.puedeVerSaldo()) { <ng-container [ngTemplateOutlet]="saldo" /> }
-        <ng-container [ngTemplateOutlet]="analisis" />
-      </div>
-      <aside class="relative min-w-0 [&_.shadow-card]:shadow-none" data-slot="columna-lateral">
-        <div class="absolute inset-0 min-h-0 min-w-0">
-          <ng-container [ngTemplateOutlet]="lateral" [ngTemplateOutletContext]="{ lateral: true }" />
-        </div>
-      </aside>
-      <fin-inicio-tableta-recientes
-        class="col-span-2"
-        [cantidad]="18"
-        [agruparPorDia]="true"
-        [controlesDeDias]="true"
-      />
+  } @else if (f.enResumen()) { @if (orientacion() === 'horizontal') {
+  <div
+    class="grid min-w-0 gap-3.5"
+    [class]="hayLateral() ? 'grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)]' : ''"
+    data-slot="tablero-horizontal"
+  >
+    <div class="grid min-w-0 content-start gap-3.5" data-slot="columna-principal">
+      @if (f.puedeVerSaldo()) { <fin-inicio-saldo /> } @if (f.visuales().indicadores) {
+      <fin-inicio-cifras modo="mosaicos" /> } @if (f.visuales().flujo) {
+      <fin-inicio-grafica visual="flujo" [alto]="200" /> }
+      <fin-inicio-recientes-tabla [cantidad]="6" />
+      @if (f.puedeVerTendencia()) { <fin-inicio-grafica visual="tendencia" [alto]="200" /> }
     </div>
-    } @else {
-    <div class="grid min-w-0 gap-4" data-slot="tablero-vertical">
-      <header class="flex min-w-0 items-center justify-between gap-3" data-slot="cabecera-saldo-tableta">
-        <h1 class="min-w-0 flex-1 truncate font-display text-xl font-semibold" [hlmTooltip]="saludoCompleto()">
-          {{ saludoCompleto() }}
-        </h1>
-        @if (f.puedeVerSaldo()) { <ng-container [ngTemplateOutlet]="saldo" /> }
-      </header>
-      @if (f.visuales().indicadores || f.visuales().presupuestos) {
-      <div
-        class="grid min-w-0 grid-cols-[minmax(0,1fr)] items-stretch gap-3"
-        [class]="f.visuales().indicadores && f.visuales().presupuestos ? 'min-[600px]:grid-cols-2' : ''"
-        data-slot="indicadores-y-presupuesto-tableta"
-      >
-        @if (f.visuales().indicadores) { @if (f.cargandoSinDatos()) {
-        <fin-skeleton tipo="kpi" data-visual="indicadores" /> } @else {
-        <fin-inicio-tableta-indicadores class="grid! h-full content-center" modo="mosaicos" /> } } @if
-        (f.visuales().presupuestos) { <fin-inicio-tableta-presupuestos class="h-full" [compacto]="true" /> }
-      </div>
-      }
-      <ng-container [ngTemplateOutlet]="analisis" />
-      <fin-inicio-tableta-recientes
-        [cantidad]="8"
-        [completa]="false"
-        [agruparPorDia]="true"
-        [controlesDeDias]="true"
-        [plegable]="true"
-      />
-      <ng-container [ngTemplateOutlet]="lateral" [ngTemplateOutletContext]="{ lateral: false }" />
+    @if (hayLateral()) {
+    <div class="grid min-w-0 content-start gap-3.5" data-slot="columna-lateral">
+      @if (f.visuales().tarjetas) { <fin-resumen-tarjetas data-visual="tarjetas" /> } @if (f.visuales().presupuestos) {
+      <fin-inicio-presupuestos /> } @if (f.visuales().deudores) { <fin-resumen-deudores data-visual="deudores" /> } @if
+      (f.visuales().categorias) { <fin-inicio-grafica visual="categorias" /> } @if (f.visuales().agenda) {
+      <fin-resumen-agenda data-visual="agenda" /> }
     </div>
     }
   </div>
-  <ng-template #saldo>
-    <fin-inicio-tableta-saldo
-      [class]="orientacion() === 'vertical' ? 'w-[min(58%,20rem)] shrink-0' : 'w-full'"
-      [compacto]="true"
-      [etiqueta]="f.i18n.t('home.currentBalance')"
-      [cifra]="f.cifraCompacta(f.disponible(), 1_000_000_000)"
-      [detalle]="f.i18n.t('home.currentBalanceScope')"
-      [(oculto)]="cifrasOcultas"
-    />
-  </ng-template>
-  <ng-template #lateral let-lateral="lateral">
-    @if ((lateral && (f.visuales().indicadores || f.visuales().presupuestos)) || f.visuales().agenda ||
-    f.visuales().deudores || f.visuales().tarjetas) {
-    <fin-carrusel-inicio-tableta
-      [etiqueta]="f.i18n.t('summary.agenda.title')"
-      [eje]="lateral ? 'vertical' : 'horizontal'"
-      [plegarActivo]="!lateral"
-      [superficieDatos]="true"
-      data-slot="carrusel-lateral-tableta"
-    >
-      @if (lateral && f.visuales().indicadores) {
-      <div class="grid min-h-full content-center" [finDiapositivaInicio]="f.i18n.t('summary.kpi.income')">
-        @if (f.cargandoSinDatos()) { <fin-skeleton tipo="kpi" data-visual="indicadores" /> } @else {
-        <fin-inicio-tableta-indicadores modo="lista" /> }
-      </div>
-      } @if (lateral && f.visuales().presupuestos) {
-      <div class="h-full min-h-0" [finDiapositivaInicio]="f.i18n.t('summary.budgets.title')">
-        <fin-inicio-tableta-presupuestos class="h-full min-h-0" />
-      </div>
-      } @if (f.visuales().agenda) {
-      <div [finDiapositivaInicio]="f.i18n.t('summary.agenda.title')">
-        <fin-resumen-agenda variante="tableta" data-slot="proximos-tableta" data-visual="agenda" />
-      </div>
-      } @if (f.visuales().deudores) {
-      <div [finDiapositivaInicio]="f.i18n.t('summary.debtors.title')">
-        <fin-resumen-deudores variante="tableta" data-slot="personas-tableta" data-visual="deudores" />
-      </div>
-      } @if (f.visuales().tarjetas) {
-      <div [finDiapositivaInicio]="f.i18n.t('summary.cards.title')">
-        <fin-resumen-tarjetas data-visual="tarjetas" />
-      </div>
-      }
-    </fin-carrusel-inicio-tableta>
-    }
-  </ng-template>
-  <ng-template #analisis>
-    @if (f.visuales().flujo || f.puedeVerTendencia() || f.visuales().categorias) {
-    <fin-carrusel-inicio-tableta
-      [class]="orientacion() === 'horizontal' ? 'h-[22rem]!' : 'h-[clamp(17rem,33dvh,24rem)]!'"
-      [etiqueta]="f.i18n.t('summary.flow.title')"
-      [eje]="orientacion()"
-      [superficieDatos]="true"
-      data-slot="carrusel-gastos-tableta"
-    >
-      @if (f.visuales().flujo) {
-      <div class="min-h-full" [finDiapositivaInicio]="f.tituloDelFlujo()">
-        <ng-container [ngTemplateOutlet]="flujo" />
-      </div>
-      } @if (f.puedeVerTendencia()) {
-      <div class="grid min-h-full content-center" [finDiapositivaInicio]="f.i18n.t('dashboard.widget.trend.title')">
-        <ng-container [ngTemplateOutlet]="tendencia" />
-      </div>
-      } @if (f.visuales().categorias) {
-      <div class="grid min-h-full content-center" [finDiapositivaInicio]="f.i18n.t('summary.categories.title')">
-        <ng-container [ngTemplateOutlet]="categorias" />
-      </div>
-      }
-    </fin-carrusel-inicio-tableta>
-    }
-  </ng-template>
-  <ng-template #flujo>
-    <section data-slot="flujo-directo-tableta" data-visual="flujo" class="grid min-w-0 content-start gap-2 p-3">
-      @if (f.cargandoSinDatos()) { <fin-skeleton tipo="grafica" /> } @else {
-      <header class="min-w-0">
-        <h2 class="text-base font-bold">{{ f.tituloDelFlujo() }}</h2>
-        <p class="text-sm text-muted-foreground">{{ f.i18n.t('summary.flow.description') }}</p>
-      </header>
-      @if (f.flujoConDatos()) {
-      <fin-chart [option]="f.graficaDelFlujo()" [height]="altoGrafica()" [ariaLabel]="f.tituloDelFlujo()" />
-      } @else {
-      <p class="py-8 text-center text-muted-foreground">{{ f.i18n.t('summary.flow.empty') }}</p>
-      } }
-    </section>
-  </ng-template>
-  <ng-template #categorias>
-    <section class="grid min-w-0 content-start gap-2 rounded-card bg-card p-4 shadow-card" data-visual="categorias">
-      <h2 class="text-base font-bold">{{ f.i18n.t('summary.categories.title') }}</h2>
-      @if (f.cargandoSinDatos()) {
-      <fin-skeleton tipo="lista" />
-      } @else if (f.categoryDistribution().length) {
-      <div
-        class="grid min-w-0 grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-start gap-3"
-        data-slot="categorias-interior-tableta"
-      >
-        <div class="min-w-0 overflow-hidden" data-slot="categorias-diagrama-tableta">
-          <fin-chart
-            [option]="f.graficaDeCategorias()"
-            [height]="175"
-            [ariaLabel]="f.i18n.t('summary.categories.title')"
-            (pick)="f.datos.alternarCategoria($event)"
-          />
-        </div>
-        <div class="max-h-[175px] min-w-0 overflow-y-auto overscroll-y-contain" data-slot="categorias-lista-tableta">
-          <ng-container [ngTemplateOutlet]="listaCategorias" />
-        </div>
-      </div>
-      } @else {
-      <ng-container [ngTemplateOutlet]="listaCategorias" />
-      }
-    </section>
-  </ng-template>
-  <ng-template #listaCategorias>
-    <fin-category-list
-      [items]="f.categoryDistribution()"
-      [selected]="f.globalCategory()"
-      [emptyText]="f.i18n.t('dashboard.widget.categories.empty')"
-      [ariaLabel]="f.i18n.t('dashboard.category.list.ariaLabel')"
-      (pick)="f.datos.alternarCategoria($event)"
-    />
-  </ng-template>
-  <ng-template #tendencia>
-    <section data-slot="evolucion-directa-tableta" data-visual="tendencia" class="grid min-w-0 content-start gap-2 p-3">
-      <h2 class="text-base font-bold">{{ f.i18n.t('dashboard.widget.trend.title') }}</h2>
-      @if (f.tendenciaConDatos()) {
-      <fin-chart
-        [option]="f.tendenciaOption()"
-        [height]="altoGrafica()"
-        [ariaLabel]="f.i18n.t('dashboard.widget.trend.title')"
-      />
-      } @else {
-      <p class="py-8 text-center text-muted-foreground">{{ f.i18n.t('dashboard.widget.trend.empty') }}</p>
-      }
-    </section>
-  </ng-template>
   } @else {
+  <div class="grid min-w-0 gap-3.5" data-slot="tablero-vertical">
+    @if (f.puedeVerSaldo()) { <fin-inicio-saldo /> } @if (f.visuales().indicadores) {
+    <fin-inicio-cifras modo="mosaicos" /> } @if (f.visuales().flujo) { <fin-inicio-grafica visual="flujo" /> }
+    <div class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(18rem,1fr))] items-start gap-3.5">
+      <fin-inicio-recientes-lista [cantidad]="4" />
+      @if (f.visuales().presupuestos) { <fin-inicio-presupuestos /> } @if (f.visuales().tarjetas) {
+      <fin-resumen-tarjetas data-visual="tarjetas" /> } @if (f.visuales().deudores) {
+      <fin-resumen-deudores data-visual="deudores" /> } @if (f.visuales().categorias) {
+      <fin-inicio-grafica visual="categorias" /> } @if (f.visuales().agenda) {
+      <fin-resumen-agenda data-visual="agenda" /> }
+    </div>
+    @if (f.puedeVerTendencia()) { <fin-inicio-grafica visual="tendencia" /> }
+  </div>
+  } } @else {
   <fin-inicio-tableta-explorar />
   } }
 </div>

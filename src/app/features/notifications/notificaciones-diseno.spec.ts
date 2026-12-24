@@ -8,9 +8,9 @@ const leer = (ruta: string) =>
 describe('diseño de notificaciones', () => {
   const lista = leer('componentes/notificaciones-lista-agrupada/notificaciones-lista-agrupada.ts');
 
-  it('las filas sin leer no llevan fondo teñido y marcan con un punto dentro de la fila', () => {
+  it('las filas sin leer no llevan fondo teñido y dicen su estado con texto', () => {
     expect(lista).not.toContain('bg-primary/5');
-    expect(lista).toContain('data-slot="punto-no-leido"');
+    expect(lista).toContain('data-slot="estado-de-lectura"');
     expect(lista).not.toContain('notification-dot');
   });
 

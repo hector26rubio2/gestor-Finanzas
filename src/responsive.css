@@ -167,12 +167,25 @@ fin-flow-item {
 }
 
 @media (max-width: 599.98px) {
+  .cdk-global-overlay-wrapper:has(:is([data-slot='dialog-content'], [data-slot='alert-dialog-content'])) {
+    align-items: flex-end !important;
+  }
+  .cdk-overlay-pane:has(:is([data-slot='dialog-content'], [data-slot='alert-dialog-content'])) {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+  [data-slot='dialog-content'],
+  [data-slot='alert-dialog-content'] {
+    width: 100%;
+    max-width: none;
+    max-height: 90dvh;
+    overflow-y: auto;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    border-radius: 1.5rem 1.5rem 0 0;
+  }
   body:has(fin-shell) [data-sonner-toaster][data-y-position='bottom'] {
     bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  body:has([data-slot='nuevo-movimiento-flotante']) [data-sonner-toaster][data-y-position='bottom'] {
-    bottom: calc(9rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -203,30 +216,6 @@ fin-flow-item {
   }
   fin-filter-panel hlm-toggle-group button {
     flex-shrink: 0;
-  }
-  .finance-form-dialog {
-    width: 100vw;
-    max-width: 100vw;
-    max-height: 100dvh;
-    height: 100dvh;
-    border-radius: 0;
-    border: 0;
-  }
-  .finance-form-dialog header,
-  .finance-inspector header {
-    padding: 16px;
-  }
-  .finance-form-dialog ng-scrollbar > *,
-  .finance-inspector ng-scrollbar > * {
-    min-width: 0;
-  }
-  .finance-form-dialog [data-form-body],
-  .finance-inspector [data-form-body] {
-    padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
-  }
-  .finance-inspector {
-    width: 100vw;
-    max-width: 100vw;
   }
 }
 
@@ -393,31 +382,19 @@ fin-flow-item {
   padding-inline: 0.5rem;
 }
 
-/* Preferencias en Tableta: el shell cede su área real a la sección, no una altura estimada de cabecera. */
-fin-shell > [data-slot='sidebar-wrapper']:has(app-preferences-tab[data-page='preferencias']) {
-  height: 100dvh;
-  min-height: 0;
+[data-tablas-fijas] app-admin-grid tbody :is(th, td) :not(button, button *, [data-slot='badge']) {
+  white-space: normal;
 }
-fin-shell
-  [data-slot='sidebar-wrapper']
-  > div:has(> #contenido-principal app-preferences-tab[data-page='preferencias']) {
-  min-height: 0;
-}
-#contenido-principal:has(app-preferences-tab[data-page='preferencias']) {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: clip;
-}
-#contenido-principal > :has(app-preferences-tab[data-page='preferencias']),
-#contenido-principal article:has(> app-preferences-tab[data-page='preferencias']) {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-}
-app-preferences-tab[data-page='preferencias'][data-columnas-fijas] {
+[data-tablas-fijas] app-admin-audit-tabla tbody tr > :first-child button {
   height: auto;
-  min-height: 0;
+  white-space: normal;
+  text-align: start;
+}
+[data-tablas-fijas] app-admin-roles-tabla th:first-child {
+  width: 27%;
+}
+@media (max-width: 999.98px) {
+  [data-tablas-fijas] app-admin-roles-tabla :is(th, td):nth-child(2) {
+    display: none;
+  }
 }

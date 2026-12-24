@@ -31,7 +31,6 @@ import { CalendarUltraComponent } from './vistas/ultra/calendar-ultra/calendar-u
       @case ('tableta') {
         @defer (on immediate) {
           <app-calendar-tableta />
-          <app-detalle-cuota-de-calendario />
         }
       }
       @case ('escritorio') {
@@ -43,6 +42,11 @@ import { CalendarUltraComponent } from './vistas/ultra/calendar-ultra/calendar-u
         @defer (on immediate) {
           <app-calendar-ultra />
         }
+      }
+    }
+    @if (fachada.cuotaElegida()) {
+      @defer (on immediate) {
+        <app-detalle-cuota-de-calendario />
       }
     }
     <fin-confirm-dialog

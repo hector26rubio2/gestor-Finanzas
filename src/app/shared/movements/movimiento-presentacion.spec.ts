@@ -53,7 +53,7 @@ describe('fila de movimiento', () => {
     const original = movimiento('a', { amount: -100, anulado: true });
     const reverso = movimiento('r', { amount: 100, anulado: true, esReverso: true });
     expect([estadoDeMovimiento(original), estadoDeMovimiento(reverso)]).toEqual(['reversed', 'reversal']);
-    expect([signoVisibleDeMovimiento(original), signoVisibleDeMovimiento(reverso)]).toEqual(['-', '+']);
+    expect([signoVisibleDeMovimiento(original), signoVisibleDeMovimiento(reverso)]).toEqual(['−', '+']);
     expect(tipoDeMovimiento(reverso)).toBe('ingreso');
     expect(netoDelDia([original, reverso])).toBe(0);
   });

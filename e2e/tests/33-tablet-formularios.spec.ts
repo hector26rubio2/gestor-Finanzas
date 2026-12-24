@@ -19,7 +19,7 @@ const TABLETAS = [
   { nombre: 'tablet vertical', ancho: 768, alto: 1024 },
 ];
 
-const filas = (page: Page): Locator => page.locator('main tr:has([data-slot=abrir-fila-movimiento-tableta])');
+const filas = (page: Page): Locator => page.locator('main [data-slot=fila-de-movimiento]');
 
 const menuDeCabecera = (page: Page): Locator => page.getByRole('button', { name: 'Más acciones' });
 
@@ -85,7 +85,10 @@ for (const tableta of TABLETAS) {
         expect(caja.height).toBeLessThan(tableta.alto);
         expect(Math.abs(caja.y + caja.height / 2 - tableta.alto / 2)).toBeLessThanOrEqual(2);
         expect(lista.x).toBeLessThan(caja.x);
-        await expect(hoja.locator('[data-slot=formulario-tableta]')).toHaveAttribute('data-orientacion', 'horizontal');
+        await expect(hoja.locator('[data-slot=formulario-de-movimiento]')).toHaveAttribute(
+          'data-orientacion',
+          'horizontal',
+        );
         await expect(hoja.locator('[data-slot=campos-del-movimiento]')).toBeVisible();
       } else {
         expect(caja.x).toBeCloseTo(0, 0);
@@ -239,7 +242,7 @@ for (const tableta of TABLETAS) {
       await hoja.locator('[data-slot=select-trigger]').first().click();
       const lista = page
         .locator('[role=listbox]:visible')
-        .filter({ hasNot: page.locator('tr:has([data-slot=abrir-fila-movimiento-tableta])') })
+        .filter({ hasNot: page.locator('[data-slot=fila-de-movimiento]') })
         .last();
       await expect(lista).toBeVisible();
       const caja = await medidas(lista);

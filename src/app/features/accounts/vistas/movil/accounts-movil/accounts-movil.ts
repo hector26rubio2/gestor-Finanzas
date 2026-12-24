@@ -1,53 +1,32 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { HlmButton } from '@spartan-ng/helm/button';
-import { I18nService } from '@core/i18n';
-import type { Account } from '@core/state';
-import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas';
-import { HojaComponent } from '@ui/hoja';
-import { IconComponent } from '@ui/icon/icon';
+import { Component, inject } from '@angular/core';
 import { SaldoNoConfirmadoComponent } from '@shared/saldo-no-confirmado';
-import { SearchFieldComponent } from '@ui/search-field';
-import { TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
-import { UiSelectComponent } from '@ui/select';
 import { AccountsFachada } from '../../../accounts.fachada';
-import { CarruselDeCuentasComponent } from '../../../componentes/carrusel-de-cuentas/carrusel-de-cuentas';
-import { GraficaDeFlujoComponent } from '../../../componentes/grafica-de-flujo/grafica-de-flujo';
-import { GraficaDeSaldosComponent } from '@shared/graficas/grafica-de-saldos/grafica-de-saldos';
-import { IndicadoresDeCuentasComponent } from '../../../componentes/indicadores-de-cuentas/indicadores-de-cuentas';
-
-const UMBRAL_PARA_BUSCAR = 6;
+import { AnalisisDeCuentasComponent } from '../../../componentes/analisis-de-cuentas/analisis-de-cuentas';
+import { BarraDeCuentasComponent } from '../../../componentes/barra-de-cuentas/barra-de-cuentas';
+import { ListaDeCuentasComponent } from '../../../componentes/lista-de-cuentas/lista-de-cuentas';
 
 @Component({
   selector: 'app-accounts-movil',
-  imports: [
-    FormsModule,
-    HlmButton,
-    CarruselPaginasComponent,
-    PaginaDirective,
-    HojaComponent,
-    IconComponent,
-    SaldoNoConfirmadoComponent,
-    SearchFieldComponent,
-    TarjetaDestacadaComponent,
-    UiSelectComponent,
-    CarruselDeCuentasComponent,
-    GraficaDeFlujoComponent,
-    GraficaDeSaldosComponent,
-    IndicadoresDeCuentasComponent,
-  ],
-  templateUrl: './accounts-movil.html',
-  host: { class: 'block min-w-0', 'data-slot': 'cuentas-movil' },
+  imports: [AnalisisDeCuentasComponent, BarraDeCuentasComponent, ListaDeCuentasComponent, SaldoNoConfirmadoComponent],
+  template: `
+    <fin-saldo-no-confirmado />
+    <dl class="grid gap-1 rounded-card bg-card p-4 shadow-card" data-slot="saldo-total" data-tour="cuentas-kpis">
+      <dt class="text-sm text-muted-foreground">
+        {{ i18n.t('accounts.summary.availableIn', { n: fachada.cuentasSinTarjetas().length }) }}
+      </dt>
+      <dd class="text-3xl font-bold tabular-nums wrap-anywhere">{{ fachada.totalDisponible() }}</dd>
+      <div class="mt-1 flex flex-wrap justify-between gap-x-3 text-sm">
+        <dt class="text-muted-foreground">{{ i18n.t('accounts.kpi.debt.label') }}</dt>
+        <dd class="font-bold tabular-nums">{{ fachada.deudaTotal() }}</dd>
+      </div>
+    </dl>
+    <app-barra-de-cuentas />
+    <app-lista-de-cuentas (elegir)="fachada.verDetalle($event)" />
+    <app-analisis-de-cuentas />
+  `,
+  host: { class: 'grid min-w-0 content-start gap-3.5 pb-4', 'data-slot': 'cuentas-movil' },
 })
 export class AccountsMovilComponent {
   protected readonly fachada = inject(AccountsFachada);
-  protected readonly i18n = inject(I18nService);
-  protected readonly hojaDeFiltros = signal(false);
-  protected readonly hayMuchas = computed(
-    () => this.fachada.cantidadDeCuentas() > UMBRAL_PARA_BUSCAR || !!this.fachada.accountQuery(),
-  );
-
-  protected crear(accountType?: Account['type']): void {
-    this.fachada.crearCuenta(accountType);
-  }
+  protected readonly i18n = this.fachada.i18n;
 }

@@ -26,30 +26,27 @@ import { NotificacionesBandejaComponent } from '../../../componentes/notificacio
     >
       @if (f.horizontal()) {
         <aside
-          class="hidden max-h-full min-h-0 min-w-0 self-start overflow-y-auto rounded-card border border-border bg-card p-3 shadow-card min-[1180px]:block"
+          class="hidden max-h-full min-h-0 min-w-0 self-start overflow-y-auto rounded-card bg-card p-3 shadow-card min-[1180px]:block"
           data-slot="categorias-laterales"
           [attr.aria-label]="i18n.t('notifications.filter.label')"
         >
           <app-notificaciones-categorias />
         </aside>
         <fin-notificaciones-bandeja [conBarra]="true" class="min-[1180px]:[&_[data-slot=barra-de-avisos]]:hidden">
-          <header
-            encabezado-bandeja
-            class="flex min-h-11 shrink-0 items-center justify-between gap-3 border-b border-border px-4"
-          >
-            <h2 class="text-sm font-semibold">{{ i18n.t('notifications.filter.' + f.filtro()) }}</h2>
-            <span class="rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground tabular-nums">{{
+          <header encabezado-bandeja class="flex min-h-11 shrink-0 items-center justify-between gap-3 px-4">
+            <h2 class="text-base font-bold">{{ i18n.t('notifications.filter.' + f.filtro()) }}</h2>
+            <span class="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-primary tabular-nums">{{
               f.totalFiltradas()
             }}</span>
           </header>
         </fin-notificaciones-bandeja>
         <section
           role="region"
-          class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card shadow-card"
+          class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card bg-card shadow-card"
           data-slot="lectura-persistente"
           [attr.aria-label]="i18n.t('notifications.tablet.reading')"
         >
-          <h2 class="flex min-h-11 shrink-0 items-center border-b border-border px-4 text-sm font-semibold">
+          <h2 class="flex min-h-11 shrink-0 items-center px-4 text-base font-bold">
             {{ i18n.t('notifications.tablet.reading') }}
           </h2>
           <app-notificaciones-lectura class="min-h-0 flex-1 overflow-y-auto p-4" [conRelacionados]="true" />
@@ -70,7 +67,7 @@ import { NotificacionesBandejaComponent } from '../../../componentes/notificacio
         aria-modal="true"
         cdkTrapFocus
         [cdkTrapFocusAutoCapture]="true"
-        class="fixed inset-y-0 end-0 z-50 w-[min(34rem,100vw)] overflow-y-auto bg-card p-6 shadow-card"
+        class="fixed inset-y-3 end-3 z-50 w-[min(34rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl bg-card p-6 shadow-card"
         data-slot="panel-lateral"
         [attr.aria-label]="i18n.t('notifications.tablet.reading')"
         (keydown.escape)="f.cerrarPanel()"

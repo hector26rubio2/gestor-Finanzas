@@ -1,11 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import type { Investment } from '@core/state';
-import { SegmentedComponent } from '@ui/segmented';
+import { Component, inject, signal } from '@angular/core';
 import { CarteraEvolucionComponent } from '../../../componentes/grafica-evolucion/grafica-evolucion';
 import { IconComponent } from '@ui/icon';
 import { CIFRA_OCULTA, TarjetaDestacadaComponent } from '@ui/tarjeta-destacada';
 import { CarteraDistribucionComponent } from '../../../componentes/distribucion/distribucion';
-import { CarteraCostoValorMovilComponent } from '../bloques-de-costo-valor/bloques-de-costo-valor';
+import { CostoContraValorComponent } from '../../../componentes/costo-contra-valor/costo-contra-valor';
 import { CarteraListaComponent } from '../../../componentes/lista-de-inversiones/lista-de-inversiones';
 import { PortfolioFachada } from '../../../portfolio.fachada';
 
@@ -13,10 +11,9 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
   selector: 'app-portfolio-movil',
   imports: [
     IconComponent,
-    SegmentedComponent,
     CarteraEvolucionComponent,
     TarjetaDestacadaComponent,
-    CarteraCostoValorMovilComponent,
+    CostoContraValorComponent,
     CarteraDistribucionComponent,
     CarteraListaComponent,
   ],
@@ -52,7 +49,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
               class="inline-flex max-w-full items-center gap-0.5 whitespace-normal [overflow-wrap:anywhere] text-sm font-bold tabular-nums"
             >
               <fin-icon [name]="fachada.gainIcon()" class="shrink-0 [--icon-size:14px]" />
-              {{ visible(fachada.dinero(fachada.investmentGain())) }}
+              {{ visible(fachada.ganancia()) }}
             </dd>
             @if (fachada.avisoSinCosto(); as aviso) {
               <dd class="text-xs text-white/75 [overflow-wrap:anywhere]" data-slot="aviso-sin-costo">{{ aviso }}</dd>
@@ -67,32 +64,10 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
           }
         }
       </fin-tarjeta-destacada>
-      <fin-cartera-lista
-        class="min-h-24"
-        variante="movil"
-        [seleccionadaId]="fachada.inversionElegidaId()"
-        (elegir)="abrir($event)"
-      />
-      <fin-segmented
-        data-slot="selector-grafica-movil-cartera"
-        [anchoCompleto]="true"
-        class="min-w-0 [&_[role=tablist]]:auto-cols-max! [&_[role=tab]]:px-3"
-        [options]="opciones()"
-        [value]="grafica()"
-        [ariaLabel]="fachada.i18n.t('portfolio.chart.options')"
-        (valueChange)="elegirGrafica($event)"
-      />
-      @switch (grafica()) {
-        @case ('distribucion') {
-          <fin-cartera-distribucion variante="movil" />
-        }
-        @case ('costo') {
-          <fin-cartera-costo-valor-movil />
-        }
-        @case ('evolucion') {
-          <fin-cartera-evolucion [alto]="230" />
-        }
-      }
+      <fin-cartera-distribucion />
+      <fin-cartera-lista [seleccionadaId]="fachada.inversionElegidaId()" (elegir)="fachada.elegirFila($event.id)" />
+      <app-costo-contra-valor />
+      <fin-cartera-evolucion [alto]="230" />
     </div>
   `,
   host: { class: 'block min-w-0', 'data-slot': 'patrimonio-movil' },
@@ -100,22 +75,8 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
 export class PortfolioMovilComponent {
   protected readonly fachada = inject(PortfolioFachada);
   protected readonly cifrasOcultas = signal(false);
-  protected readonly grafica = signal<'distribucion' | 'costo' | 'evolucion'>('distribucion');
-  protected readonly opciones = computed(() => [
-    { value: 'distribucion', label: this.fachada.i18n.t('portfolio.chart.distributionTab') },
-    { value: 'costo', label: this.fachada.i18n.t('portfolio.chart.costTab') },
-    { value: 'evolucion', label: this.fachada.i18n.t('portfolio.chart.evolutionTab') },
-  ]);
-  protected elegirGrafica(valor: string): void {
-    if (valor === 'distribucion' || valor === 'costo' || valor === 'evolucion') this.grafica.set(valor);
-  }
 
   protected visible(cifra: string): string {
     return this.cifrasOcultas() ? CIFRA_OCULTA : cifra.replace(/\u00a0|\u202f/g, ' ');
-  }
-
-  protected abrir(inversion: Investment): void {
-    this.fachada.elegir(inversion.id);
-    this.fachada.editar(inversion.id);
   }
 }

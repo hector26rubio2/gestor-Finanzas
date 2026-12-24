@@ -3,7 +3,6 @@ import { limiteDeTexto } from '@shared/presupuestos';
 import { DateFieldComponent } from '@ui/date-field';
 import { todayIso } from '@core/utils/dates';
 import { baseCurrency, opcionesDeMoneda } from '@core/utils/money';
-import { IconComponent } from '@ui/icon';
 import { IconPickerComponent } from '@ui/icon-picker';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -35,7 +34,6 @@ const RIESGOS_NUMERICOS = { Bajo: 1, Medio: 2, Alto: 3 } as const;
   selector: 'fin-management-form',
   imports: [
     IconPickerComponent,
-    IconComponent,
     DateFieldComponent,
     HlmButton,
     HlmInput,

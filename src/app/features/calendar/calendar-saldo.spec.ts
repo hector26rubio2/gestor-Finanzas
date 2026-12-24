@@ -69,15 +69,13 @@ const diaVisible = (raiz: HTMLElement, dia: string) =>
     (boton) => boton.querySelector('b')?.textContent?.trim() === dia && !boton.className.includes('text-muted'),
   );
 
-const celdaDeSaldo = (raiz: HTMLElement, dia: string) =>
-  diaVisible(raiz, dia)?.querySelector('[data-slot=calendar-balance]');
-
 function saldoDe(raiz: HTMLElement, dia: string): string | undefined {
-  const celda = celdaDeSaldo(raiz, dia) ?? diaVisible(raiz, dia);
+  const celda = diaVisible(raiz, dia);
   if (!celda) return undefined;
   const texto = getDebugNode(celda)?.injector.get(BrnTooltip, null)?.brnTooltip();
   return typeof texto === 'string' ? texto.replace(/\s+/g, ' ').trim() : undefined;
 }
+
 describe('calendario, saldo proyectado día a día', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -85,28 +83,20 @@ describe('calendario, saldo proyectado día a día', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it('muestra disponible previsto solo al cambiar o elegir el día; conserva el valor exacto en tooltip', async () => {
-    const { fixture } = await montar();
+  it('cada día futuro lleva su saldo previsto y la tarjeta del día elegido lo muestra', async () => {
+    const { fixture, component, cambios } = await montar();
 
     const raiz = fixture.nativeElement as HTMLElement;
-    expect(celdaDeSaldo(raiz, '9')?.hasAttribute('title')).toBe(false);
     expect(saldoDe(raiz, '9')).toContain('1.000.000');
     expect(saldoDe(raiz, '19')).toContain('1.000.000');
     expect(saldoDe(raiz, '20')).toContain('700.000');
     expect(saldoDe(raiz, '30')).toContain('700.000');
-    expect(celdaDeSaldo(raiz, '9')?.classList.contains('text-foreground')).toBe(true);
-    expect(celdaDeSaldo(raiz, '20')?.classList.contains('text-muted-foreground')).toBe(true);
-    expect(celdaDeSaldo(raiz, '9')).not.toBeNull();
-    expect(celdaDeSaldo(raiz, '19')).toBeNull();
-    expect(celdaDeSaldo(raiz, '20')).not.toBeNull();
-    expect(celdaDeSaldo(raiz, '30')).toBeNull();
-  });
 
-  it('en la celda el saldo va compacto para que quepa', async () => {
-    const { fixture } = await montar();
-
-    const celda = (fixture.nativeElement as HTMLElement).querySelector('[data-slot="calendar-balance"]');
-    expect(celda?.textContent?.replace(/\s+/g, ' ').trim()).toMatch(/^1\sM$/);
+    const saldoDelDia = () => raiz.querySelector('[data-slot="saldo-del-dia"]')?.textContent ?? '';
+    expect(saldoDelDia()).toContain('1.000.000');
+    component.fachada.elegirDia('2026-11-20');
+    cambios();
+    expect(saldoDelDia()).toContain('700.000');
   });
 
   it('un saldo previsto de cero también se muestra', async () => {
@@ -120,7 +110,6 @@ describe('calendario, saldo proyectado día a día', () => {
   it('los días pasados no muestran saldo proyectado', async () => {
     const { fixture } = await montar();
 
-    expect(celdaDeSaldo(fixture.nativeElement as HTMLElement, '5')).toBeNull();
     expect(saldoDe(fixture.nativeElement as HTMLElement, '5') ?? '').toBe('');
   });
 

@@ -1,5 +1,3 @@
-import { TestBed } from '@angular/core/testing';
-import { HeaderActionsService } from '@shared/header-actions.service';
 import { provideRouter } from '@angular/router';
 import { type Provider } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -153,14 +151,6 @@ function montarCalendario(transport = transportDeCalendario(), movements = SEMIL
   return { ...montado, recordadas };
 }
 
-function cabeceraEnRaiz(raiz: HTMLElement) {
-  const plantilla = TestBed.inject(HeaderActionsService).plantillaDePagina();
-  const vista = plantilla!.createEmbeddedView({});
-  vista.detectChanges();
-  vista.rootNodes.forEach((nodo) => raiz.appendChild(nodo));
-  return vista;
-}
-
 function verAnio(component: CalendarTabComponent): void {
   component.fachada.setCalendarView('year');
   component.fachada.calendarYear.set(ANIO);
@@ -299,9 +289,8 @@ describe('calendario, botón Hoy', () => {
 
     expect(estado(component)).toEqual({ anio: 2024, mes: 1, seleccionado: '2024-02-29' });
     const raizDelCalendario = fixture.nativeElement as HTMLElement;
-    const cabecera = cabeceraEnRaiz(raizDelCalendario);
     await fixture.whenStable();
-    cabecera.detectChanges();
+    cambios();
     const campo = raizDelCalendario.querySelector('[data-tour="calendario-ir-a-fecha"]');
     expect(campo).not.toBeNull();
     const boton = campo?.querySelector('button');
@@ -362,21 +351,24 @@ describe('calendario, botón Hoy', () => {
 });
 
 describe('calendario, controles del encabezado', () => {
-  it('las flechas y Hoy usan rounded-lg y comparten altura en escritorio', async () => {
+  it('las flechas, Hoy y Recurrentes miden 44 px y Recurrentes abre su vista y vuelve', async () => {
     const montado = montarCalendario();
     montado.cambios();
     await montado.estable();
     const raiz = montado.fixture.nativeElement as HTMLElement;
-    cabeceraEnRaiz(raiz);
-    const controles = ['calendario-anterior', 'calendario-siguiente', 'calendario-hoy'].map((tour) =>
-      raiz.querySelector<HTMLElement>(`[data-tour="${tour}"]`)!,
-    );
+    const control = (selector: string) => raiz.querySelector<HTMLElement>(selector)!;
 
-    for (const control of controles) {
-      expect(control.className).toContain('rounded-lg');
-      expect(control.className).not.toContain('rounded-full');
-    }
-    expect(controles[0].className).toContain('size-9');
-    expect(controles[2].className).toContain('h-9');
+    expect(control('[data-tour="calendario-anterior"]').className).toContain('size-11');
+    expect(control('[data-tour="calendario-siguiente"]').className).toContain('size-11');
+    expect(control('[data-tour="calendario-hoy"]').className).toContain('h-11');
+
+    control('[data-slot="abrir-recurrentes"]').click();
+    montado.cambios();
+    expect(control('[data-slot="recurrentes"]')).not.toBeNull();
+    expect(control('[data-slot="cuerpo-del-calendario"]')).toBeNull();
+
+    control('[data-slot="cerrar-recurrentes"]').click();
+    montado.cambios();
+    expect(control('[data-slot="cuerpo-del-calendario"]')).not.toBeNull();
   });
 });

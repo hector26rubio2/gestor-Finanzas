@@ -10,7 +10,6 @@ import { ChipsDeCuentaComponent } from '@shared/movement-form/core-fields/chips-
 import { FechaConChipsComponent } from '@shared/movement-form/fecha-con-chips';
 import { DateFieldComponent } from '@ui/date-field';
 import { FieldComponent } from '@ui/field';
-import { IconComponent } from '@ui/icon';
 import { MontoInputDirective } from '@ui/monto-input';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
 import { Pantalla } from '@ui/pantalla';
@@ -28,7 +27,6 @@ import { type DatosDeValorizacion, esquemaDeValorizacion } from './investment-va
     FormRoot,
     HlmButton,
     HlmInput,
-    IconComponent,
     MontoInputDirective,
     OverlayComponent,
     FinAcciones,

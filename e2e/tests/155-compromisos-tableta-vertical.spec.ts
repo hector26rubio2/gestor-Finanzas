@@ -28,16 +28,15 @@ test('Próximos compromisos usa tres puntos en ambas orientaciones y mantiene su
   const carrusel = pend.locator('[data-slot=compromisos-carrusel]');
   const pista = carrusel.locator('[data-slot=carrusel-pista]');
   const puntos = carrusel.locator('[data-slot=carrusel-punto]');
-  await expect(pend.getByRole('button', { name: /Compromiso ficticio Tableta 6/ }).first()).toBeAttached();
   {
     const alternar = pend.locator('[data-slot=compromisos-alternar]');
-    await expect(alternar).toHaveAttribute('aria-expanded', 'true');
+    await expect(alternar).toHaveAttribute('aria-expanded', 'false');
     const altura = (await alternar.boundingBox())!.height;
     expect(altura).toBeGreaterThanOrEqual(44);
-    await alternar.click();
-    await expect(alternar).toHaveAttribute('aria-expanded', 'false');
     await expect(carrusel).toHaveCount(0);
     await alternar.click();
+    await expect(alternar).toHaveAttribute('aria-expanded', 'true');
+    await expect(pend.getByRole('button', { name: /Compromiso ficticio Tableta 6/ }).first()).toBeAttached();
     await expect(puntos).toHaveCount(3);
   }
   await expect(pend.locator('[data-slot=compromisos-fila]')).toHaveCount(0);
@@ -64,16 +63,15 @@ test('Próximos compromisos usa tres puntos en ambas orientaciones y mantiene su
 
   await page.setViewportSize({ width: 1024, height: 768 });
   await ir(page, 'movements');
-  await expect(pend.getByRole('button', { name: /Compromiso ficticio Tableta 6/ }).first()).toBeAttached();
   {
     const alternar = pend.locator('[data-slot=compromisos-alternar]');
-    await expect(alternar).toHaveAttribute('aria-expanded', 'true');
+    await expect(alternar).toHaveAttribute('aria-expanded', 'false');
     const altura = (await alternar.boundingBox())!.height;
     expect(altura).toBeGreaterThanOrEqual(44);
-    await alternar.click();
-    await expect(alternar).toHaveAttribute('aria-expanded', 'false');
     await expect(carrusel).toHaveCount(0);
     await alternar.click();
+    await expect(alternar).toHaveAttribute('aria-expanded', 'true');
+    await expect(pend.getByRole('button', { name: /Compromiso ficticio Tableta 6/ }).first()).toBeAttached();
     await expect(puntos).toHaveCount(3);
   }
   await expect(pend.locator('[data-slot=compromisos-fila]')).toHaveCount(0);

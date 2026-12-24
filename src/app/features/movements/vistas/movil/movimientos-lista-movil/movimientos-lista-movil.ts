@@ -1,9 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { Movement } from '@core/state';
-import { P } from '@core/modelo';
 import { ChipEstadoComponent } from '@ui/chips';
 import { EmptyStateComponent } from '@ui/empty-state';
+import { IconComponent } from '@ui/icon/icon';
 import { SkeletonComponent } from '@ui/skeleton';
 import {
   ClaseDeMovimiento,
@@ -20,7 +20,14 @@ import { MovementsFachada } from '../../../movements.fachada';
 
 @Component({
   selector: 'app-movimientos-lista-movil',
-  imports: [HlmButton, ChipEstadoComponent, EmptyStateComponent, FilaClasificadaComponent, SkeletonComponent],
+  imports: [
+    HlmButton,
+    IconComponent,
+    ChipEstadoComponent,
+    EmptyStateComponent,
+    FilaClasificadaComponent,
+    SkeletonComponent,
+  ],
   host: { class: 'relative block min-w-0 pb-4', 'data-slot': 'lista-por-dia' },
   template: `
     <section [attr.aria-busy]="f.cargando()" [attr.aria-label]="f.i18n.t('movements.list.label')">
@@ -59,14 +66,7 @@ import { MovementsFachada } from '../../../movements.fachada';
           }
         </div>
       } @else {
-        <div
-          class="relative overflow-hidden rounded-card bg-card shadow-card"
-          [class]="
-            f.can(P.movimientos.crear)
-              ? 'max-[359.98px]:[&_ul]:pr-16 max-[359.98px]:[&_h2>button]:pr-16 max-[359.98px]:[&_fin-fila-clasificada]:gap-2'
-              : ''
-          "
-        >
+        <div class="relative overflow-hidden rounded-card bg-card py-1 shadow-card">
           @if (f.cargando()) {
             <div
               class="pointer-events-none absolute inset-x-0 top-0 z-[2] h-0.5 animate-pulse bg-primary"
@@ -80,23 +80,23 @@ import { MovementsFachada } from '../../../movements.fachada';
               <h2 data-slot="cabecera-de-dia">
                 <button
                   type="button"
-                  class="flex min-h-11 w-full items-center gap-3 bg-muted/60 px-4 py-1.5 text-start text-xs font-semibold text-foreground"
+                  class="flex min-h-11 w-full items-center gap-1 px-4 text-start text-xs font-medium text-muted-foreground"
                   [attr.aria-expanded]="!plegados().has(grupo.fecha)"
                   [attr.aria-controls]="'mov-dia-' + grupo.fecha"
                   (click)="alternar(grupo.fecha)"
                 >
-                  <span aria-hidden="true">{{ plegados().has(grupo.fecha) ? '+' : '−' }}</span>
-                  <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ grupo.etiqueta }}</span>
+                  <span class="min-w-0 [overflow-wrap:anywhere]">{{ grupo.etiqueta }}</span>
+                  <fin-icon
+                    [name]="plegados().has(grupo.fecha) ? 'next' : 'chevronDown'"
+                    class="me-auto [--icon-size:14px]"
+                    aria-hidden="true"
+                  />
                   <span class="shrink-0 whitespace-nowrap tabular-nums"
                     >{{ signoDeNeto(neto) }}{{ f.dinero(abs(neto)) }}</span
                   >
                 </button>
               </h2>
-              <ul
-                [id]="'mov-dia-' + grupo.fecha"
-                [hidden]="plegados().has(grupo.fecha)"
-                class="divide-y divide-border px-4"
-              >
+              <ul [id]="'mov-dia-' + grupo.fecha" [hidden]="plegados().has(grupo.fecha)" class="px-4">
                 @for (movimiento of grupo.items; track movimiento.id) {
                   @let clase = claseDe(movimiento);
                   @let tipo = tipoDe(movimiento);
@@ -170,7 +170,6 @@ export class MovimientosListaMovilComponent {
   }
 
   protected readonly f = inject(MovementsFachada);
-  protected readonly P = P;
 
   protected readonly hayFiltrosActivos = computed(
     () => this.f.hayFiltrosLocales() || this.f.cuentaFiltrada() !== 'all',

@@ -108,14 +108,15 @@ describe('catálogo de guías', () => {
       .filter(([ruta]) => !ruta.includes('catalogo-de-guias') && !ruta.includes('.spec.'))
       .map(([, texto]) => texto)
       .join('\n');
-    // fin-seccion-del-plan projects the supplied guide key onto the actual button/summary.
     const presentes = new Set([
       ...Array.from(fuentes.matchAll(/data-tour="([a-z0-9-]+)"/g), (m) => m[1]),
+      ...Array.from(fuentes.matchAll(/\[attr\.data-tour\]="[^"]*'([a-z0-9-]+)' : null"/g), (m) => m[1]),
+      ...Array.from(fuentes.matchAll(/'data-tour': '([a-z0-9-]+)'/g), (m) => m[1]),
       ...Array.from(fuentes.matchAll(/<fin-seccion-del-plan\b[^>]*\bguia="([a-z0-9-]+)"/g), (m) => m[1]),
     ]);
     const usados = new Set(selectoresDeGuia().map((selector) => /data-tour="([a-z0-9-]+)"/.exec(selector)?.[1]));
     expect(usados.size).toBeGreaterThan(40);
-    for (const id of usados) expect(presentes.has(id!), `data-tour ${id}`).toBe(true);
+    expect([...usados].filter((id) => !presentes.has(id!))).toEqual([]);
   });
 
   it('las acciones usan formularios y entidades conocidos', () => {

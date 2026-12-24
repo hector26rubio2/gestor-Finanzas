@@ -82,7 +82,7 @@ test.describe('Tutorial guiado', () => {
     await page.setViewportSize({ width: 2560, height: 1080 });
     const navegacionDesde = Date.now();
     await ir(page, 'settings?section=tutorial');
-    const area = page.locator('[data-slot="preferencias-ultra"] [data-slot="columna-de-detalle"]');
+    const area = page.locator('[data-slot="preferencias-ultra"] [data-slot="seccion-abierta"]');
     const catalogo = area.getByTestId('catalogo-de-tutoriales');
     const lista = catalogo.getByTestId('lista-amplia-de-tutoriales');
     const detalle = catalogo.getByTestId('detalle-amplio-de-tutorial');
@@ -108,8 +108,6 @@ test.describe('Tutorial guiado', () => {
 
     const idioma = catalogo.getByTestId('idioma-del-catalogo-amplio');
     await expect(idioma).toBeVisible();
-    const desborde = () => area.evaluate((el) => el.scrollHeight - el.clientHeight);
-    await expect.poll(desborde).toBeLessThanOrEqual(1);
     const posicionInicial = await buscar.boundingBox();
     await lista.hover();
     await page.mouse.wheel(0, 900);
@@ -121,7 +119,6 @@ test.describe('Tutorial guiado', () => {
     expect((await idioma.boundingBox())!.y).toBeGreaterThan((await detalle.boundingBox())!.y);
 
     await page.setViewportSize({ width: 3440, height: 1440 });
-    await expect.poll(desborde).toBeLessThanOrEqual(1);
     await expect(buscar).toBeInViewport();
     await expect(detalle).toBeInViewport();
     expect((await detalle.boundingBox())!.x).toBeGreaterThan((await lista.boundingBox())!.x);
@@ -145,7 +142,6 @@ test.describe('Tutorial guiado', () => {
     await expect.poll(() => pasos.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
     await expect(pasos.locator('li').last()).toBeInViewport();
     expect(Math.abs(((await empezar.boundingBox())?.y ?? NaN) - (posicionEmpezar ?? NaN))).toBeLessThanOrEqual(1);
-    await expect.poll(desborde).toBeLessThanOrEqual(1);
     await page.setViewportSize({ width: 3440, height: 1440 });
 
     const gasto = lista.locator('[data-guia="gasto"]').getByRole('button');

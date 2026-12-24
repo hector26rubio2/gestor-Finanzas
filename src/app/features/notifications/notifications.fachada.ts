@@ -22,7 +22,7 @@ import { HeaderActionsService, ponerAccionDeCabecera, type AccionDeCabecera } fr
 import { Pantalla } from '@ui/pantalla';
 
 import { IconName } from '@ui/icon';
-import { presentacionDeAviso, type PresentacionDeAviso } from './dominio/notification-presentation';
+import { presentacionDeAviso, tipoDeAviso, type PresentacionDeAviso } from './dominio/notification-presentation';
 import { type CategoriaDeAviso, contarPorCategoria, filtrarPorCategoria } from './dominio/notification-categorias';
 import { agruparPorFecha, etiquetaDeGrupo, haceCuanto, horaDeAviso } from './dominio/notification-dates';
 import { SegmentedOption } from '@ui/segmented';
@@ -201,6 +201,10 @@ export class NotificationsFachada implements OnInit, OnDestroy {
 
   cuando(notificacion: AppNotification): string {
     return haceCuanto(notificacion.createdAt, new Date(), this.store.preferences().locale);
+  }
+
+  categoriaDe(notificacion: AppNotification): string {
+    return this.i18n.t(`notifications.category.${tipoDeAviso(notificacion.kind)}`);
   }
 
   hora(notificacion: AppNotification): string {

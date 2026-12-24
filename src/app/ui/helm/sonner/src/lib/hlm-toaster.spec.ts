@@ -13,11 +13,11 @@ function crear() {
 }
 
 describe('avisos', () => {
-  it('usan los colores del tema del proyecto para no quedar transparentes', () => {
+  it('invierten los colores del tema para destacar en claro y oscuro', () => {
     const estilo = crear().userStyle();
-    expect(estilo['--normal-bg']).toBe('var(--surface)');
-    expect(estilo['--normal-text']).toBe('var(--text)');
-    expect(estilo['--normal-border']).toBe('var(--line)');
+    expect(estilo['--normal-bg']).toBe('var(--text)');
+    expect(estilo['--normal-text']).toBe('var(--surface)');
+    expect(estilo['--normal-border']).toBe('var(--text)');
   });
 
   it('el botón de cerrar va dentro del aviso, a la derecha y sin círculo flotante', () => {

@@ -1,39 +1,74 @@
-<section class="flex flex-col gap-2" aria-labelledby="grupo-cuenta">
-  <h2 id="grupo-cuenta" class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-    {{ fachada.i18n.t('preferences.group.account') }}
-  </h2>
-  <app-perfil-de-usuario [sinBorde]="true" />
+<app-perfil-de-usuario class="min-[600px]:col-span-2" />
+@for (grupo of fachada.gruposDeSecciones(); track grupo.clave) { @if (grupo.secciones.length || grupo.clave ===
+'account') {
+<section class="flex flex-col gap-2" [attr.aria-labelledby]="'grupo-' + grupo.clave">
+  <h2 [id]="'grupo-' + grupo.clave" class="px-1 text-sm font-medium text-muted-foreground">{{ grupo.titulo }}</h2>
+  <ul class="divide-y divide-border overflow-hidden rounded-card bg-card shadow-card" data-slot="lista-de-secciones">
+    @if (grupo.clave === 'personalization') {
+    <li data-tour="preferencias-tema">
+      <app-fila-de-ajuste
+        icono="sunMoon"
+        [etiqueta]="fachada.i18n.t('preferences.quick.theme')"
+        [valor]="fachada.temaActual().nombre"
+        (pulsada)="fachada.hojaDeTema.set(true)"
+      />
+    </li>
+    } @if (grupo.clave === 'account') {
+    <li data-tour="preferencias-idioma">
+      <app-fila-de-ajuste
+        icono="globe"
+        [etiqueta]="fachada.i18n.t('preferences.language.label')"
+        [valor]="fachada.nombreDeIdioma()"
+        (pulsada)="fachada.ajusteAbierto.set('idioma')"
+      />
+    </li>
+    <li>
+      <app-fila-de-ajuste
+        icono="cash"
+        [etiqueta]="fachada.i18n.t('preferences.quick.currency')"
+        [valor]="fachada.monedaBase()"
+        (pulsada)="fachada.ajusteAbierto.set('moneda')"
+      />
+    </li>
+    } @for (item of grupo.secciones; track item.id) { @if (item.id !== 'appearance') {
+    <li [attr.data-tour]="$first ? 'preferencias-secciones' : null">
+      <app-fila-de-ajuste
+        [icono]="item.icon"
+        [etiqueta]="fachada.i18n.t(item.label)"
+        (pulsada)="fachada.abrirSeccion(item.id)"
+      />
+    </li>
+    } } @if (grupo.clave === 'personalization') {
+    <li>
+      <app-fila-de-ajuste
+        icono="paintbrush"
+        [etiqueta]="fachada.i18n.t('preferences.font.label')"
+        [valor]="fachada.nombreDeFuente()"
+        (pulsada)="fachada.ajusteAbierto.set('fuente')"
+      />
+    </li>
+    <li data-tour="preferencias-densidad">
+      <app-fila-de-ajuste
+        icono="ruler"
+        [etiqueta]="fachada.i18n.t('preferences.density.label')"
+        [valor]="fachada.nombreDeDensidad()"
+        (pulsada)="fachada.ajusteAbierto.set('densidad')"
+      />
+    </li>
+    }
+  </ul>
 </section>
-<section class="flex flex-col gap-2" aria-labelledby="grupo-personalizacion">
-  <h2 id="grupo-personalizacion" class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-    {{ fachada.i18n.t('preferences.group.personalization') }}
-  </h2>
-  <app-ajustes-rapidos-movil />
-</section>
-@if (fachada.hayFinanzas()) {
-<section class="flex flex-col gap-2" aria-labelledby="grupo-finanzas">
-  <h2 id="grupo-finanzas" class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-    {{ fachada.i18n.t('preferences.group.finance') }}
-  </h2>
-  <app-lista-de-secciones
-    [movil]="true"
-    [solo]="fachada.seccionesDeFinanzas"
-    [etiqueta]="fachada.i18n.t('preferences.group.finance')"
-    (elegida)="fachada.abrirSeccion($event)"
-  />
-</section>
-}
-<section class="flex flex-col gap-2" aria-labelledby="grupo-datos-y-ayuda">
-  <h2 id="grupo-datos-y-ayuda" class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-    {{ fachada.i18n.t('preferences.group.dataHelp') }}
-  </h2>
-  <app-lista-de-secciones
-    [movil]="true"
-    [solo]="fachada.seccionesDeDatosYAyuda"
-    [etiqueta]="fachada.i18n.t('preferences.group.dataHelp')"
-    (elegida)="fachada.abrirSeccion($event)"
-  />
-</section>
+} }
+<button
+  hlmBtn
+  variant="secondary"
+  type="button"
+  class="min-h-12 rounded-xl font-semibold text-destructive min-[600px]:col-span-2"
+  data-slot="cerrar-sesion"
+  (click)="fachada.logout()"
+>
+  <fin-icon name="logout" /> {{ fachada.i18n.t('preferences.logoutButton') }}
+</button>
 <fin-hoja
   [abierta]="fachada.detalleVisible()"
   (abiertaChange)="fachada.cambiarDetalle($event)"
@@ -41,13 +76,13 @@
   [subtitulo]="fachada.subtituloDeSeccion()"
 >
   @if (fachada.detalleVisible()) {
-  <app-detalle-de-seccion [seccion]="fachada.seccion()" [conSelectorDeModo]="false" [plano]="true" />
+  <app-detalle-de-seccion [seccion]="fachada.seccion()" [plano]="true" />
   } @if (fachada.seccion() === 'categories' && fachada.can(fachada.P.cuentas.categorias.crear)) {
   <button
     hojaPie
     hlmBtn
     type="button"
-    class="min-h-11 w-full"
+    class="min-h-12 w-full rounded-xl font-semibold"
     data-testid="nueva-categoria"
     (click)="fachada.crearCategoria()"
   >
@@ -59,7 +94,7 @@
     hlmBtn
     type="submit"
     form="formulario-de-invitacion"
-    class="min-h-11 w-full"
+    class="min-h-12 w-full rounded-xl font-semibold"
     [disabled]="!fachada.rolInvitado"
   >
     <fin-icon name="check" /> {{ fachada.i18n.t('preferences.invite.submitButton') }}

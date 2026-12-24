@@ -21,12 +21,18 @@ export class MobileNavigationComponent {
   readonly usuario = input<{ name: string; email: string; initials: string; photoUrl?: string } | null>(null);
   readonly puedeInstalar = input(false);
   readonly espacioActivo = input('');
+  readonly puedeCrear = input(false);
+  readonly actualizando = input(false);
+  readonly nuevoMovimiento = output<void>();
+  readonly actualizar = output<void>();
   readonly verTutorial = output<void>();
   readonly instalar = output<void>();
   readonly reportarProblema = output<void>();
   readonly cerrarSesion = output<void>();
   readonly composicion = computed(() => composicionBarraMovil(this.items()));
   readonly accesos = computed(() => this.composicion().accesos);
+  readonly antesDelBoton = computed(() => this.accesos().slice(0, 2));
+  readonly despuesDelBoton = computed(() => this.accesos().slice(2));
   readonly resto = computed(() => this.composicion().resto);
   readonly masAbierto = signal(false);
   private readonly rutaActual = toSignal(

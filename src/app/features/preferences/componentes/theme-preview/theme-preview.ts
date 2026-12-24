@@ -1,98 +1,70 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { buttonVariants } from '@spartan-ng/helm/button';
-import { HlmBadge } from '@spartan-ng/helm/badge';
 import { I18nService } from '@core/i18n';
 import { StoredPalette, variablesDePaleta } from '@core/state';
 import { IconComponent } from '@ui/icon';
 
-const BARRAS = [42, 68, 55, 80, 47, 90, 62];
-
 @Component({
   selector: 'fin-theme-preview',
-  imports: [HlmBadge, IconComponent],
-  host: { class: '@container block min-w-0' },
+  imports: [IconComponent],
+  host: {
+    class: 'grid min-w-0 content-start gap-3',
+    '[class]': "plano() ? '' : 'rounded-card bg-card p-5 shadow-card'",
+  },
   template: `
+    <header class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-base font-bold">{{ i18n.t('preferences.preview.title') }}</h2>
+      <span class="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-primary wrap-anywhere">{{
+        nombre()
+      }}</span>
+    </header>
     <div
-      class="grid grid-cols-[148px_minmax(0,1fr)] overflow-hidden rounded-lg bg-background font-sans text-foreground @max-[33rem]:grid-cols-1"
-      [class]="ampliada() ? 'h-full min-h-0' : 'min-h-[340px]'"
+      class="grid min-w-0 gap-3 rounded-card bg-background p-3.5 font-sans text-foreground"
       [style]="estilo()"
       role="img"
       [attr.aria-label]="i18n.t('preferences.preview.ariaLabel')"
     >
-      <aside class="flex flex-col gap-1 border-r border-border bg-sidebar p-3 text-xs @max-[33rem]:hidden">
-        <b class="mb-2 flex items-center gap-1.5 font-display text-xs"><fin-icon name="dashboard" /> Finanzas</b>
-        <span
-          class="rounded-md bg-sidebar-accent px-2 py-1.5 [overflow-wrap:anywhere] font-semibold text-sidebar-accent-foreground"
-        >
-          {{ i18n.t('preferences.preview.dashboard') }}
-        </span>
-        <span class="px-2 py-1.5 [overflow-wrap:anywhere] text-muted-foreground">{{
-          i18n.t('preferences.preview.movements')
-        }}</span>
-        <span class="px-2 py-1.5 [overflow-wrap:anywhere] text-muted-foreground">{{
-          i18n.t('preferences.preview.accounts')
-        }}</span>
-      </aside>
-      <div
-        class="flex min-w-0 flex-col gap-3 p-3.5"
-        [class]="ampliada() ? '[@media(max-height:850px)]:gap-2 [@media(max-height:850px)]:p-2.5' : ''"
+      <b class="flex items-center gap-2 font-display text-sm text-foreground"
+        ><fin-icon name="dashboard" class="text-primary" /> Finanzas</b
       >
-        <header class="flex flex-wrap items-center justify-between gap-2">
-          <div class="min-w-0">
-            <small class="text-xs text-muted-foreground">{{ i18n.t('preferences.preview.label') }}</small>
-            <h3 class="[overflow-wrap:anywhere] font-display text-sm font-semibold">{{ nombre() }}</h3>
-          </div>
-          <span [class]="botonPrincipal">
-            <fin-icon name="plus" /> {{ i18n.t('preferences.preview.actionButton') }}
-          </span>
-        </header>
-        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))] gap-2">
-          <div class="rounded-lg border border-border bg-card p-2.5">
-            <small class="text-xs text-muted-foreground">{{ i18n.t('preferences.preview.balance') }}</small>
-            <b class="block text-sm">$12,4 M</b>
-            <span hlmBadge class="mt-1 rounded-md text-xs">+8,4 %</span>
-          </div>
-          <div class="rounded-lg border border-border bg-card p-2.5">
-            <small class="text-xs text-muted-foreground">{{ i18n.t('preferences.preview.expenses') }}</small>
-            <b class="block text-sm text-destructive">$3,1 M</b>
-            <span hlmBadge variant="secondary" class="mt-1 rounded-md text-xs">-2,1 %</span>
-          </div>
-          <div class="rounded-lg border border-border bg-muted p-2.5">
-            <small class="text-xs text-muted-foreground">{{ i18n.t('preferences.preview.savings') }}</small>
-            <b class="block text-sm text-success">32 %</b>
-          </div>
+      <div class="grid gap-2 rounded-card bg-card p-3.5 shadow-card">
+        <small class="text-xs text-muted-foreground">{{ i18n.t('preferences.preview.balance') }}</small>
+        <b class="text-xl tabular-nums">$ 6.420.300</b>
+        <div class="grid grid-cols-2 gap-2 text-sm">
+          <span class="grid"
+            ><small class="text-xs text-muted-foreground">{{ i18n.t('preferences.categories.income') }}</small
+            ><b class="text-success tabular-nums">+$ 5.000.000</b></span
+          >
+          <span class="grid"
+            ><small class="text-xs text-muted-foreground">{{ i18n.t('preferences.preview.expenses') }}</small
+            ><b class="text-destructive tabular-nums">−$ 1.840.200</b></span
+          >
         </div>
-        <div
-          data-slot="grafica-vista-previa-de-tema"
-          class="flex h-[92px] items-end gap-1.5 rounded-lg border border-border bg-card p-2.5"
-          [class]="
-            ampliada() ? 'min-h-[92px] flex-1 [@media(max-height:850px)]:h-14 [@media(max-height:850px)]:min-h-14' : ''
-          "
-        >
-          @for (alto of barras; track $index) {
-            <i
-              class="flex-1 rounded-t-sm"
-              [class]="$index % 2 ? 'bg-primary' : 'bg-accent'"
-              [style.height.%]="alto"
-            ></i>
-          }
-        </div>
-        <ul class="grid divide-y divide-border rounded-lg border border-border bg-card text-xs">
-          <li class="flex justify-between px-2.5 py-1.5">
-            <span>{{ i18n.t('preferences.preview.rowIncome') }}</span><b class="text-success">+$4,2 M</b>
-          </li>
-          <li class="flex justify-between px-2.5 py-1.5">
-            <span>{{ i18n.t('preferences.preview.rowExpense') }}</span><b>-$180.000</b>
-          </li>
-        </ul>
-        <div class="flex flex-wrap gap-2">
-          <span class="flex-1 rounded-md border border-input bg-background px-2.5 py-1.5 text-xs text-muted-foreground">
-            {{ i18n.t('preferences.preview.search') }}
-          </span>
-          <span [class]="botonSecundario">
-            {{ i18n.t('preferences.preview.secondaryButton') }}
-          </span>
-        </div>
+      </div>
+      <b class="text-sm">{{ i18n.t('preferences.preview.movements') }}</b>
+      <ul class="grid divide-y divide-border rounded-card bg-card px-3.5 text-sm shadow-card">
+        <li class="flex items-center gap-3 py-2.5">
+          <span class="grid size-9 flex-none place-items-center rounded-xl bg-success/10 text-success"
+            ><fin-icon name="cash"
+          /></span>
+          <span class="min-w-0 flex-1">{{ i18n.t('preferences.preview.rowIncome') }}</span><b
+            class="text-success tabular-nums"
+            >+$ 5.000.000</b
+          >
+        </li>
+        <li class="flex items-center gap-3 py-2.5">
+          <span class="grid size-9 flex-none place-items-center rounded-xl bg-destructive/10 text-destructive"
+            ><fin-icon name="tag"
+          /></span>
+          <span class="min-w-0 flex-1">{{ i18n.t('preferences.preview.rowExpense') }}</span><b
+            class="text-destructive tabular-nums"
+            >−$ 184.200</b
+          >
+        </li>
+      </ul>
+      <div class="grid grid-cols-2 gap-2">
+        <span [class]="botonSecundario">{{ i18n.t('preferences.preview.secondaryButton') }}</span>
+        <span [class]="botonPrincipal"><fin-icon name="plus" /> {{ i18n.t('preferences.preview.actionButton') }}</span>
       </div>
     </div>
   `,
@@ -100,11 +72,13 @@ const BARRAS = [42, 68, 55, 80, 47, 90, 62];
 export class ThemePreviewComponent {
   readonly i18n = inject(I18nService);
   readonly palette = input.required<StoredPalette>();
-  readonly ampliada = input(false);
+  readonly plano = input(false);
   readonly nombre = computed(() => this.palette().name ?? '');
-  readonly barras = BARRAS;
-  protected readonly botonPrincipal = buttonVariants({ size: 'sm' });
-  protected readonly botonSecundario = buttonVariants({ variant: 'outline', size: 'sm' });
+  protected readonly botonPrincipal = buttonVariants({ class: 'min-h-11 rounded-xl whitespace-normal' });
+  protected readonly botonSecundario = buttonVariants({
+    variant: 'secondary',
+    class: 'min-h-11 rounded-xl whitespace-normal',
+  });
   readonly estilo = computed(() =>
     this.palette().custom === false ? {} : variablesDePaleta({ ...this.palette(), custom: true }),
   );

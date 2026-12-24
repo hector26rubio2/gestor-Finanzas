@@ -211,7 +211,6 @@
 </ng-template>
 <div
   class="min-h-0 flex-1 overflow-auto [background:linear-gradient(to_right,var(--surface)_30%,transparent)_left_center/24px_100%_no-repeat_local,linear-gradient(to_left,var(--surface)_30%,transparent)_right_center/24px_100%_no-repeat_local,linear-gradient(to_right,rgb(0_0_0/0.14),transparent)_left_center/10px_100%_no-repeat_scroll,linear-gradient(to_left,rgb(0_0_0/0.14),transparent)_right_center/10px_100%_no-repeat_scroll] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary compacto:max-h-[48dvh] compacto:overflow-x-hidden compacto:overflow-y-auto compacto:overscroll-contain compacto:p-2"
-  [class]="cabeceraFijaOpaca() ? 'isolate bg-none!' : ''"
   data-testid="table-scroll"
   tabindex="0"
   role="region"
@@ -221,7 +220,7 @@
     <caption class="sr-only">
       {{ tableLabel() }}
     </caption>
-    <thead hlmTHead class="compacto:sr-only" [class]="cabeceraFijaOpaca() ? 'sticky top-0 z-20 bg-card' : ''">
+    <thead hlmTHead class="compacto:sr-only">
       <tr hlmTr class="border-0 hover:bg-transparent">
         @for (header of visibleHeaders(); track header.id) { @let column = header.column; @let direction =
         column.getIsSorted();
@@ -229,7 +228,7 @@
           hlmTh
           scope="col"
           class="h-[var(--alto-cabecera-tabla,2.5rem)] border-b border-border bg-card px-3 py-[var(--espacio-fila-tabla,0.5rem)] text-xs font-semibold tracking-wide whitespace-nowrap text-muted-foreground"
-          [class]="alineacion(column.id) + (densa() ? ' px-3!' : '') + (cabeceraFijaOpaca() ? '' : ' sticky top-0 z-[1]')"
+          [class]="alineacion(column.id) + (densa() ? ' px-3!' : '') + ' sticky top-0 z-[1]'"
           [attr.aria-sort]="column.getCanSort() ? ariaSort(direction) : null"
         >
           @if (column.id === '__select') {
@@ -414,10 +413,7 @@
   [class]="footerCompacto() ? 'gap-2 px-3 py-[2px] pointer-fine:[&_[data-slot=select-trigger]]:h-[32px]! pointer-fine:[&_[data-slot=select-trigger]]:min-h-[32px]! pointer-fine:[&_[data-slot=select-trigger]]:py-0!' : 'gap-4 px-4 py-3'"
 >
   <ng-content select="[finTableFooterActions]" />
-  @if (columnasEnPie()) {
-  <ng-container *ngTemplateOutlet="controlDeColumnas; context: { enPie: true }" />
-  }
-  <span [id]="rangeId" aria-live="polite" [class.sr-only]="columnasEnPie()"
+  <span [id]="rangeId" aria-live="polite"
     >{{ i18n.t('table.showingRange', { from: start(), to: end(), total: totalCount() }) }} @if (multiSelect() &&
     selectedCount()) { · {{ i18n.t('table.selection.count', { count: selectedCount() }) }} }</span
   >

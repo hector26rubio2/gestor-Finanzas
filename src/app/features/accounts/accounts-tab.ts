@@ -36,9 +36,7 @@ import { AccountsUltraComponent } from './vistas/ultra/accounts-ultra/accounts-u
     }
   `,
   host: {
-    class: `${TAB_PAGE_HOST_CLASS} max-[599.98px]:overflow-x-hidden`,
-    '[class.overflow-hidden]': "pantalla.dispositivo() === 'tableta'",
-    '[class.overflow-y-auto]': "pantalla.dispositivo() !== 'tableta'",
+    class: `${TAB_PAGE_HOST_CLASS} overflow-y-auto min-[600px]:-mb-8 max-[599.98px]:overflow-x-hidden`,
   },
 })
 export class AccountsTabComponent {

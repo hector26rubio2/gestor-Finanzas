@@ -68,7 +68,7 @@ describe('Navegación móvil', () => {
     );
   });
 
-  it('la hoja Más tiene asa y secciones en rejilla de tres columnas con áreas táctiles', async () => {
+  it('la hoja Más tiene asa y las secciones en lista con áreas táctiles', async () => {
     const fixture = montar(SECCIONES);
     fixture.nativeElement.querySelector('[data-slot=barra-inferior] button').click();
     fixture.detectChanges();
@@ -76,9 +76,7 @@ describe('Navegación móvil', () => {
     fixture.detectChanges();
     const hoja = hojaMas()!;
     expect(hoja.querySelector('[data-slot=hoja-asa]')).not.toBeNull();
-    const rejilla = hoja.querySelector('ul')!;
-    expect(rejilla.className).toContain('grid-cols-3');
-    expect(rejilla.querySelector('a')!.className).toContain('min-h-[5.5rem]');
+    expect(hoja.querySelector('ul a')!.className).toContain('min-h-12');
   });
 
   it('marca la ruta activa con aria-current', async () => {

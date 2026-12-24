@@ -137,7 +137,7 @@ import { SummaryFachada } from './summary.fachada';
           @if (ultrawide()) {
             <article
               data-slot="admin-kpi-compacto"
-              class="relative flex min-w-0 flex-col justify-center gap-0.5 overflow-hidden rounded-card border border-border bg-card px-2.5 py-1.5"
+              class="relative flex min-w-0 flex-col justify-center gap-0.5 overflow-hidden rounded-card bg-card shadow-card px-2.5 py-1.5"
             >
               <span class="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
                 <span
@@ -175,7 +175,7 @@ import { SummaryFachada } from './summary.fachada';
             </article>
           } @else {
             <article
-              class="flex items-center gap-4 rounded-card border border-border bg-card px-5 py-4 tableta:border-0 tableta:shadow-card tableta:col-span-2 tableta:nth-[n+4]:col-span-3 max-[599.98px]:flex-col max-[599.98px]:items-start max-[599.98px]:gap-2 max-[599.98px]:px-3 max-[599.98px]:py-3 max-[599.98px]:last:odd:col-span-2"
+              class="flex items-center gap-4 rounded-card bg-card shadow-card px-5 py-4 tableta:border-0 tableta:shadow-card tableta:col-span-2 tableta:nth-[n+4]:col-span-3 max-[599.98px]:flex-col max-[599.98px]:items-start max-[599.98px]:gap-2 max-[599.98px]:px-3 max-[599.98px]:py-3 max-[599.98px]:last:odd:col-span-2"
             >
               <span
                 class="grid size-11 shrink-0 place-items-center rounded-lg"

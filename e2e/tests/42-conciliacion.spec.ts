@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect } from '@playwright/test';
 import { iniciarApiComo, paginaComo } from '../support/roles';
+import { seleccionarCuenta } from '../support/ui';
 import { apiUrl, webUrl } from '../support/entorno';
 import { parseCsv } from '../../src/app/core/utils/csv';
 
@@ -101,8 +102,7 @@ test('conciliación de octubre y noviembre', async ({ browser }) => {
   const cuentas = async (i: number) => {
     await cargarPagina('accounts');
     const saldo = async (nombre: string, esDeuda = false) => {
-      await page.getByPlaceholder('Nombre o terminación').fill(nombre);
-      await page.getByRole('option', { name: new RegExp(nombre) }).click();
+      await seleccionarCuenta(page, nombre);
       const cifra = page.getByRole('region', { name: nombre, exact: true }).locator('[data-slot=saldo-grande] strong');
       const valor = numeroDe(await cifra.innerText());
       return esDeuda ? -valor : valor;

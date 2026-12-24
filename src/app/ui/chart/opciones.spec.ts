@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ChartPalette } from './chart-theme';
-import { anillo, barrasHorizontales, lineasDeFlujo, medidor } from './opciones';
+import { anillo, barrasHorizontales, barrasDeFlujo, medidor } from './opciones';
 import { leyendaDeGrafica, recortarEtiqueta } from './leyenda';
 
 const palette: ChartPalette = {
@@ -100,66 +100,28 @@ describe('medidor', () => {
   });
 });
 
-describe('degradados de área', () => {
-  it('usan colores que el motor sabe aclarar al resaltar la serie', () => {
-    const flujo = {
-      etiquetas: ['S1'],
-      ingresos: [1],
-      gastos: [1],
-      saldo: [1],
-      nombres: { ingresos: 'I', gastos: 'G', saldo: 'S' },
-    };
-    const opcion = lineasDeFlujo(
-      palette,
-      flujo,
-      (v) => String(v),
-      (v) => String(v),
-    ) as unknown as {
-      series: { areaStyle?: { color: { colorStops: { color: string }[] } } }[];
-    };
-    const colores = opcion.series.flatMap((serie) => serie.areaStyle?.color.colorStops.map((p) => p.color) ?? []);
-    expect(colores.length).toBeGreaterThan(0);
-    colores.forEach((color) => expect(color).toMatch(/^rgba\(/));
-  });
-});
-
-describe('lineasDeFlujo', () => {
-  const flujo = {
-    etiquetas: ['S1', 'S2', 'S3'],
-    ingresos: [10, 20, 30],
-    gastos: [5, 6, 7],
-    saldo: [5, 19, 42],
-    nombres: { ingresos: 'Ingresos', gastos: 'Gastos', saldo: 'Saldo' },
-  };
-  const opcion = lineasDeFlujo(palette, flujo, dinero, dinero) as unknown as {
-    series: {
-      name: string;
-      type: string;
-      data: number[];
-      areaStyle?: unknown;
-      lineStyle: { color: string; type?: string };
-    }[];
-    xAxis: { data: string[]; boundaryGap: boolean };
+describe('barrasDeFlujo', () => {
+  const opcion = barrasDeFlujo(
+    palette,
+    {
+      etiquetas: ['S1', 'S2', 'S3'],
+      ingresos: [10, 20, 30],
+      gastos: [5, 6, 7],
+      nombres: { ingresos: 'Ingresos', gastos: 'Gastos' },
+    },
+    dinero,
+    dinero,
+  ) as unknown as {
+    series: { name: string; type: string; data: number[]; itemStyle: { color: string } }[];
+    xAxis: { data: string[] };
   };
 
-  it('dibuja ingresos y gastos como líneas con área y el saldo punteado', () => {
-    expect(opcion.series.map((serie) => serie.name)).toEqual(['Ingresos', 'Gastos', 'Saldo']);
-    expect(opcion.series.every((serie) => serie.type === 'line')).toBe(true);
-    expect(opcion.series[0].areaStyle).toBeDefined();
-    expect(opcion.series[1].areaStyle).toBeDefined();
-    expect(opcion.series[2].areaStyle).toBeUndefined();
-    expect(opcion.series[2].lineStyle.type).toBe('dashed');
-  });
-
-  it('usa los colores semánticos de la paleta', () => {
-    expect(opcion.series[0].lineStyle.color).toBe(palette.success);
-    expect(opcion.series[1].lineStyle.color).toBe(palette.danger);
-    expect(opcion.series[2].lineStyle.color).toBe(palette.accent);
-  });
-
-  it('conserva los valores y las etiquetas sin separar la línea de los bordes', () => {
-    expect(opcion.series[0].data).toEqual([10, 20, 30]);
+  it('compara ingresos y gastos por tramo con los colores semánticos', () => {
+    expect(opcion.series.map(({ name, type, data }) => ({ name, type, data }))).toEqual([
+      { name: 'Ingresos', type: 'bar', data: [10, 20, 30] },
+      { name: 'Gastos', type: 'bar', data: [5, 6, 7] },
+    ]);
+    expect(opcion.series.map((serie) => serie.itemStyle.color)).toEqual([palette.success, palette.danger]);
     expect(opcion.xAxis.data).toEqual(['S1', 'S2', 'S3']);
-    expect(opcion.xAxis.boundaryGap).toBe(false);
   });
 });

@@ -1,64 +1,72 @@
-<ng-template #busqueda>
-  <div role="search" class="min-w-0 flex-1">
-    <fin-search-field
-      class="[&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:border-muted-foreground [&_[data-slot=input-group]]:bg-muted"
-      [value]="f.busqueda()"
-      (valueChange)="f.buscar($event)"
-      [placeholder]="f.i18n.t('movements.search.placeholder')"
-      [ariaLabel]="f.i18n.t('movements.search.placeholder')"
+<ng-template #lista let-seleccionado="seleccionado">
+  <div class="flex min-h-0 min-w-0 flex-col gap-3" data-slot="zona-lista">
+    <div class="flex flex-none items-center gap-2" data-slot="barra-de-filtros">
+      <div role="search" class="min-w-0 flex-1">
+        <fin-search-field
+          class="[&_[data-slot=input-group]]:min-h-11 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:bg-card"
+          [value]="f.busqueda()"
+          (valueChange)="f.buscar($event)"
+          [placeholder]="f.i18n.t('movements.search.placeholder')"
+          [ariaLabel]="f.i18n.t('movements.search.placeholder')"
+        />
+      </div>
+      <fin-selector-periodo
+        class="shrink-0 min-[1180px]:landscape:hidden"
+        [conIcono]="true"
+        [sinPeriodo]="f.sinPeriodo()"
+        [seleccion]="f.seleccion()"
+        (seleccionChange)="f.elegirSeleccion($event)"
+      />
+      <app-movimientos-boton-filtros class="min-[1180px]:landscape:hidden" />
+    </div>
+    @if (f.orientacion() === 'vertical') {
+    <fin-segmented
+      data-slot="segmentados"
+      [value]="f.tipoElegido()"
+      [options]="f.opcionesDeTipo()"
+      [ariaLabel]="f.i18n.t('movements.filters.type')"
+      (valueChange)="f.elegirTipo($event)"
     />
+    }
+    <div
+      class="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-card bg-card shadow-card"
+      data-slot="lista-desplazable"
+    >
+      <app-movimientos-resumen class="border-b border-border" />
+      <app-movimientos-flujo-de-cuentas [compacto]="true" />
+      <app-movimientos-compromisos class="px-3 pt-3 empty:hidden" />
+      <app-movimientos-lista [seleccionado]="seleccionado" (seleccionar)="f.elegir($event)" />
+    </div>
   </div>
 </ng-template>
 
-@if (f.orientacion() === 'horizontal') {
-<div class="flex min-h-0 min-w-0 flex-1 flex-col" data-slot="movimientos-horizontal">
-  <div
-    class="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5"
-    data-slot="zona-lista"
-    [attr.inert]="f.movimientoElegido() ? '' : null"
+@if (f.orientacion() === 'horizontal') { @let movimiento = f.movimientoDeDetalle();
+<div
+  class="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] grid-rows-[minmax(0,1fr)] gap-3.5 min-[1180px]:grid-cols-[14rem_minmax(0,1fr)_20rem]"
+  data-slot="movimientos-horizontal"
+>
+  <aside
+    class="hidden min-h-0 overflow-y-auto overscroll-contain rounded-card bg-card px-2 py-4 shadow-card min-[1180px]:block"
+    data-slot="zona-filtros"
+    data-tour="tabla-filtros"
+    [attr.aria-label]="f.i18n.t('movements.filters.title')"
   >
-    <div class="flex flex-none items-center gap-2" data-slot="barra-de-filtros">
-      <ng-container [ngTemplateOutlet]="busqueda" />
-      <hlm-popover align="end">
-        <button
-          hlmPopoverTrigger
-          hlmBtn
-          variant="outline"
-          type="button"
-          data-slot="abrir-filtros"
-          data-tour="tabla-filtros"
-          class="relative h-11 shrink-0 gap-2 rounded-lg px-4"
-          aria-haspopup="dialog"
-        >
-          <fin-icon name="filter" /><span>{{ f.i18n.t('movements.filters.title') }}</span>
-          @if (f.filtrosActivos()) {
-          <span class="rounded-full bg-primary px-2 text-xs leading-5 text-primary-foreground">
-            {{ f.filtrosActivos() }}
-          </span>
-          }
-        </button>
-        <div
-          *hlmPopoverPortal="let ctx"
-          hlmPopoverContent
-          class="max-h-[min(34rem,calc(100dvh-8rem))] w-[min(23rem,calc(100vw-1.5rem))] overflow-y-auto p-3"
-          [attr.aria-label]="f.i18n.t('movements.filters.title')"
-        >
-          <app-movimientos-filtros />
-        </div>
-      </hlm-popover>
-    </div>
-    <app-movimientos-resumen />
-    <app-movimientos-flujo-de-cuentas class="[&_section]:py-1.5!" />
-    <app-movimientos-compromisos class="flex-none" />
-    <div class="flex min-h-0 flex-1 flex-col" data-slot="tabla-movimientos-estandar">
-      <app-movimientos-tabla
-        [enTableta]="true"
-        [agruparEnPie]="true"
-        [conFiltros]="false"
-        [compactarEscritorio]="true"
-      />
-    </div>
-  </div>
+    <app-movimientos-filtros />
+  </aside>
+  <ng-container [ngTemplateOutlet]="lista" [ngTemplateOutletContext]="{ seleccionado: movimiento?.id ?? null }" />
+  <aside
+    class="flex min-h-0 flex-col rounded-card bg-card p-4 shadow-card"
+    data-slot="zona-detalle"
+    [attr.aria-label]="f.i18n.t('movements.tablet.detail.label')"
+  >
+    @if (movimiento) {
+    <app-movimientos-detalle [movimiento]="movimiento" />
+    }
+  </aside>
+</div>
+} @else {
+<div class="flex min-h-0 min-w-0 flex-1 flex-col [&>[data-slot=zona-lista]]:flex-1" data-slot="movimientos-vertical">
+  <ng-container [ngTemplateOutlet]="lista" [ngTemplateOutletContext]="{ seleccionado: f.seleccionado() }" />
   @if (f.movimientoElegido(); as movimiento) {
   <div
     class="fixed inset-0 z-40 bg-foreground/30"
@@ -70,92 +78,8 @@
     role="dialog"
     aria-modal="true"
     cdkTrapFocus
-    class="fixed inset-y-2 end-0 z-50 flex w-[min(27rem,85vw)] max-h-[calc(100dvh-1rem)] flex-col overflow-x-hidden overflow-y-auto overscroll-contain rounded-s-card bg-card shadow-card"
-    data-slot="zona-detalle"
-    [attr.aria-label]="f.i18n.t('movements.tablet.detail.label')"
-    (keydown.escape)="f.cerrarPanel()"
-  >
-    <div
-      role="complementary"
-      tabindex="-1"
-      class="min-w-0 p-5 outline-none"
-      [attr.aria-label]="f.i18n.t('movements.tablet.detail.label')"
-    >
-      <app-movimientos-detalle [movimiento]="movimiento" [conCierre]="true" (cerrar)="f.cerrarPanel()" />
-    </div>
-  </section>
-  }
-</div>
-} @else {
-<div class="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5" data-slot="movimientos-vertical">
-  <app-movimientos-resumen />
-  <app-movimientos-flujo-de-cuentas class="[&_section]:py-1.5!" [compacto]="true" />
-  <app-movimientos-compromisos />
-  <div class="flex items-center gap-2" data-slot="barra-de-filtros">
-    <ng-container [ngTemplateOutlet]="busqueda" />
-    <hlm-popover align="end">
-      <button
-        hlmPopoverTrigger
-        hlmBtn
-        variant="outline"
-        type="button"
-        data-slot="abrir-filtros"
-        data-tour="tabla-filtros"
-        class="relative h-11 shrink-0 gap-2 rounded-lg px-4"
-        aria-haspopup="dialog"
-      >
-        <fin-icon name="filter" /><span>{{ f.i18n.t('movements.filters.title') }}</span>
-        @if (f.filtrosActivos()) {
-        <span class="rounded-full bg-primary px-2 text-xs leading-5 text-primary-foreground"
-          >{{ f.filtrosActivos() }}</span
-        >
-        }
-      </button>
-      <div
-        *hlmPopoverPortal="let ctx"
-        hlmPopoverContent
-        class="max-h-[min(36rem,calc(100dvh-8rem))] w-[min(20rem,calc(100vw-1.5rem))] overflow-y-auto p-3"
-        [attr.aria-label]="f.i18n.t('movements.filters.title')"
-      >
-        <app-movimientos-filtros />
-      </div>
-    </hlm-popover>
-  </div>
-  <div class="flex flex-wrap items-center justify-between gap-2" data-slot="segmentados">
-    <fin-segmented
-      class="w-72 max-w-full min-[744px]:w-64"
-      [value]="f.tipoElegido()"
-      [options]="f.opcionesDeTipo()"
-      [ariaLabel]="f.i18n.t('movements.filters.type')"
-      (valueChange)="f.elegirTipo($event)"
-    />
-    <div class="flex min-w-0 items-center gap-2">
-      <span class="text-sm font-medium text-muted-foreground">{{ f.i18n.t('movements.chips.periodLabel') }}</span>
-      <fin-select
-        class="max-w-[min(25rem,60vw)] [&_[data-slot=select-trigger]]:h-auto [&_[data-slot=select-trigger]]:min-h-11 [&_[data-slot=select-value]]:overflow-visible [&_[data-slot=select-value]]:whitespace-normal"
-        [class]="periodoRapido() ? 'w-36' : 'w-[25rem]'"
-        data-slot="periodo-rapido-tableta"
-        [ngModel]="f.periodo()"
-        [options]="opcionesDePeriodo()"
-        [ariaLabel]="f.i18n.t('movements.chips.periodLabel')"
-        (ngModelChange)="f.elegirPeriodo($event)"
-      />
-    </div>
-  </div>
-  <div class="flex min-h-0 min-w-0 flex-1 flex-col" data-slot="tabla-movimientos-estandar">
-    <app-movimientos-tabla [enTableta]="true" [agruparEnPie]="true" [conFiltros]="false" [compactarEscritorio]="true" />
-  </div>
-  @if (f.movimientoElegido(); as movimiento) {
-  <div
-    class="fixed inset-0 z-40 bg-foreground/30"
-    data-slot="velo-del-panel"
-    aria-hidden="true"
-    (click)="f.cerrarPanel()"
-  ></div>
-  <section
-    role="region"
     tabindex="-1"
-    class="fixed inset-y-2 end-0 z-50 w-[min(23rem,48vw)] max-h-[calc(100dvh-1rem)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-s-card bg-card p-4 shadow-card outline-none"
+    class="fixed inset-y-3 end-3 z-50 flex w-[min(23rem,85vw)] flex-col rounded-card bg-card p-5 shadow-card outline-none"
     data-slot="panel-lateral"
     [attr.aria-label]="f.i18n.t('movements.tablet.detail.label')"
     (keydown.escape)="f.cerrarPanel()"

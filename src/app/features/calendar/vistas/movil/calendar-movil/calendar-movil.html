@@ -1,3 +1,6 @@
+@if (fachada.viendoRecurrentes()) {
+<app-recurrentes-de-calendario class="pb-4" />
+} @else {
 <div class="grid min-w-0 grid-cols-1 gap-4 pb-4">
   <header class="flex items-center gap-1" data-slot="cabecera-movil">
     <button
@@ -27,24 +30,42 @@
     >
       <fin-icon name="next" />
     </button>
+    <button
+      hlmBtn
+      variant="secondary"
+      type="button"
+      class="h-11 shrink-0 rounded-full px-4 font-semibold"
+      data-slot="ir-a-hoy"
+      (click)="fachada.irAHoyMovil()"
+    >
+      {{ fachada.i18n.t('calendar.nav.today') }}
+    </button>
   </header>
+  <fin-segmented
+    data-tour="calendario-vistas"
+    [anchoCompleto]="true"
+    [value]="fachada.calendarView()"
+    [options]="opcionesDeVista()"
+    [ariaLabel]="fachada.i18n.t('calendar.nav.scaleAriaLabel')"
+    (valueChange)="fachada.elegirVista($event)"
+  />
 
   <section
-    class="flex min-w-0 flex-col rounded-card bg-card p-2 shadow-card"
-    [class]="fachada.calendarView() === 'day' ? 'h-[min(58dvh,480px)]' : fachada.calendarView() === 'month' ? 'max-[359.98px]:-mx-4 max-[359.98px]:px-1' : ''"
+    class="flex min-w-0 flex-col"
+    [class]="fachada.calendarView() === 'year' ? '' : 'rounded-card bg-card p-2 shadow-card ' + (fachada.calendarView() === 'day' ? 'h-[min(58dvh,480px)]' : fachada.calendarView() === 'month' ? 'max-[359.98px]:-mx-4 max-[359.98px]:px-1' : '')"
     data-slot="calendario"
   >
-    <app-vista-de-calendario [compacto]="true" [movil]="true" [columnasDelAnio]="3" />
+    <app-vista-de-calendario [movil]="true" [columnasDelAnio]="fachada.horizontal() ? 3 : 1" />
   </section>
 
   @if (fachada.calendarView() === 'month') {
-  <section class="grid min-w-0 gap-1" data-slot="dia-del-mes">
-    <fin-encabezado-seccion [titulo]="fachada.i18n.t('calendar.panel.label')" />
-    <div class="rounded-card bg-card p-3 shadow-card">
-      <app-dia-elegido [limite]="3" [compacto]="true" />
-    </div>
+  <section class="min-w-0 rounded-card bg-card p-4 shadow-card" data-slot="dia-del-mes">
+    <app-dia-elegido [limite]="3" [compacto]="true" />
   </section>
+  } @if (fachada.calendarView() !== 'year') {
+  <app-cifras-del-periodo />
   }
+  <app-proximos-siete-dias />
 
   <fin-zona-de-carga
     class="[&:not([aria-busy])]:min-h-[18rem]"
@@ -80,7 +101,8 @@
     type="button"
     class="flex min-h-14 w-full items-center gap-3 rounded-card bg-card px-3 py-2 text-start shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     data-slot="abrir-recurrentes"
-    (click)="fachada.hojaDeRecurrentes.set(true)"
+    data-tour="calendario-recurrentes"
+    (click)="fachada.viendoRecurrentes.set(true)"
   >
     <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary" aria-hidden="true"
       ><fin-icon name="repeat" class="[--icon-size:20px]"
@@ -90,15 +112,8 @@
   </button>
 </div>
 
-<fin-hoja [(abierta)]="fachada.hojaDeVista" [titulo]="fachada.i18n.t('calendar.mobile.viewOptions')">
+<fin-hoja [(abierta)]="fachada.hojaDeVista" [titulo]="fachada.i18n.t('calendar.nav.goToDate')">
   <div class="grid gap-4">
-    <fin-segmented
-      [value]="fachada.calendarView()"
-      (valueChange)="elegirVista($event)"
-      [options]="opcionesDeVista()"
-      [ariaLabel]="fachada.i18n.t('calendar.nav.scaleAriaLabel')"
-      estilo="acento"
-    />
     <div
       role="group"
       [attr.aria-label]="fachada.i18n.t('calendar.nav.goToDate')"
@@ -126,7 +141,4 @@
     }
   </div>
 </fin-hoja>
-
-<fin-hoja [(abierta)]="fachada.hojaDeRecurrentes" [titulo]="fachada.i18n.t('calendar.recurring.title')">
-  <app-recurrentes-de-calendario [conEstadoVacio]="true" />
-</fin-hoja>
+}

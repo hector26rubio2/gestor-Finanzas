@@ -28,8 +28,8 @@ describe('fin-sheet-panel', () => {
   it('en móvil sube desde abajo como hoja inferior', async () => {
     const hoja = await abrir('compacto');
     expect(hoja?.getAttribute('data-side')).toBe('bottom');
-    expect(hoja?.className).toContain('rounded-t-card');
-    expect(hoja?.style.height).toBe('90dvh');
+    expect(hoja?.className).toContain('rounded-t-3xl');
+    expect(hoja?.style.maxHeight).toBe('90dvh');
   });
 
   it.each<TamanoDePantalla>(['medio', 'amplio'])('en %s sigue como panel lateral', async (tamano) => {

@@ -55,12 +55,19 @@
     }
   </div>
   <div class="grid gap-1">
+    <span class="text-sm text-muted-foreground">{{ f.categoriaDe(n) }}</span>
     <h2 class="text-lg font-bold break-words">{{ n.title }}</h2>
     <time class="text-xs text-muted-foreground" [attr.datetime]="n.createdAt">{{ f.fechaCompleta(n) }}</time>
   </div>
   <p class="whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere]">{{ n.detail }}</p>
   @if (etiquetaDeOrigen(); as etiqueta) {
-  <button hlmBtn type="button" class="min-h-11 w-full" data-slot="ir-al-origen" (click)="irAlOrigen()">
+  <button
+    hlmBtn
+    type="button"
+    class="min-h-12 w-full rounded-xl font-semibold"
+    data-slot="ir-al-origen"
+    (click)="irAlOrigen()"
+  >
     {{ etiqueta }}
   </button>
   }

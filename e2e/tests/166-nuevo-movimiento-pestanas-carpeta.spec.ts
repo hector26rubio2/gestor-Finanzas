@@ -3,8 +3,8 @@ import { ir } from '../support/ui';
 
 for (const [width, height, superficie] of [
   [390, 844, 'hoja'],
-  [768, 1024, 'hoja'],
-  [1024, 768, 'hoja'],
+  [768, 1024, 'dialogo'],
+  [1024, 768, 'dialogo'],
   [1440, 900, 'dialogo'],
   [2560, 1080, 'dialogo'],
 ] as const) {

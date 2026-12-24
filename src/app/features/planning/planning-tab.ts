@@ -37,12 +37,11 @@ import { PlanningFachada } from './planning.fachada';
       }
     }
   `,
-  host: { class: `${TAB_PAGE_HOST_CLASS} overflow-y-auto` },
+  host: { class: `${TAB_PAGE_HOST_CLASS} overflow-y-auto min-[600px]:-mb-8` },
 })
 export class PlanningTabComponent {
   private readonly pantalla = inject(Pantalla);
   private readonly ruta = inject(ActivatedRoute, { optional: true });
-  // La vista de demostracion no depende del ancho cambiante del panel del navegador.
   private readonly vistaLocalUltra = isDevMode() && this.ruta?.snapshot.queryParamMap.get('vista') === 'ultrawide';
   protected readonly dispositivo = computed(() => (this.vistaLocalUltra ? 'ultra' : this.pantalla.dispositivo()));
   private readonly fachada = inject(PlanningFachada);

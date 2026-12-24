@@ -29,19 +29,14 @@ import { PreferencesFachada } from '../../preferences.fachada';
     TablaPaginadaDeCategoriasComponent,
   ],
   templateUrl: './seccion-de-categorias.html',
-  styleUrl: './seccion-de-categorias.css',
   host: {
     '[class]': "plano() ? 'flex min-w-0 flex-col gap-3' : 'block min-w-0'",
-    '[attr.data-ajuste-tableta]': "ajusteTableta() ? '' : null",
-    '[attr.data-ajuste-ultra]': "ajusteUltrawide() ? '' : null",
     '[attr.data-slot]': "plano() ? 'categorias-movil' : 'seccion-de-categorias'",
   },
 })
 export class SeccionDeCategoriasComponent {
   protected readonly fachada = inject(PreferencesFachada);
   readonly plano = input(false);
-  readonly ajusteUltrawide = input(false);
-  readonly ajusteTableta = input(false);
   protected readonly ingresos = computed(() => this.fachada.categoriasActivas().filter(({ type }) => type === 1));
   protected readonly gastos = computed(() => this.fachada.categoriasActivas().filter(({ type }) => type === 2));
   protected readonly idDeCategoria = (categoria: ApiCategory) => categoria.id;

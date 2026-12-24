@@ -1,0 +1,124 @@
+<header class="grid gap-3 p-4">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-base font-bold">{{ f.i18n.t('people.table.title') }}</h2>
+    <fin-alta-de-personas />
+  </div>
+  <div class="flex min-w-0 flex-wrap items-center gap-3" data-slot="filtros-directorio-personas">
+    <fin-segmented
+      class="min-w-0"
+      estilo="acento"
+      [value]="f.vista()"
+      [options]="f.opcionesDeVista()"
+      [ariaLabel]="f.i18n.t('people.table.title')"
+      (valueChange)="verOtraVista($event)"
+    />
+    <fin-search-field
+      class="min-w-48 flex-1"
+      [value]="consulta()"
+      (valueChange)="buscar($event)"
+      [placeholder]="f.i18n.t('table.search.placeholder')"
+      [ariaLabel]="f.i18n.t('table.search.ariaLabel', { label: f.i18n.t('people.table.title') })"
+    />
+  </div>
+</header>
+<div class="overflow-x-auto px-2" data-slot="scroll-directorio-personas">
+  <table class="w-full text-sm" [attr.aria-label]="f.i18n.t('people.table.title')">
+    <thead class="text-muted-foreground">
+      <tr class="border-b border-border [&>th]:px-3 [&>th]:py-2.5 [&>th]:font-medium">
+        <th scope="col" class="text-start">{{ f.i18n.t('people.column.name') }}</th>
+        <th scope="col" class="text-start">{{ f.i18n.t('people.column.payment') }}</th>
+        <th scope="col" class="text-start">{{ f.i18n.t('people.column.lastMovement') }}</th>
+        <th scope="col" class="text-end">{{ f.i18n.t('people.column.balance') }}</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-border">
+      @for (p of filas(); track p.id) {
+      <tr
+        class="cursor-pointer hover:bg-accent/50 [&>td]:px-3 [&>td]:py-2"
+        [class.bg-accent]="p.id === f.personaElegidaId()"
+        (click)="f.elegirFila(p.id)"
+      >
+        <td>
+          <button
+            type="button"
+            class="flex min-h-11 w-full min-w-0 items-center gap-3 rounded-md text-start focus-visible:outline-2 focus-visible:outline-ring"
+            data-slot="fila-de-persona"
+            [attr.data-persona-con-prestamo]="p.owed > 0 || p.owing > 0 ? p.id : null"
+            [attr.aria-current]="p.id === f.personaElegidaId() ? 'true' : null"
+            (click)="$event.stopPropagation(); f.elegirFila(p.id)"
+          >
+            <fin-avatar [nombre]="p.name" aria-hidden="true" />
+            <span class="grid min-w-0">
+              <strong class="break-words">{{ p.name }}</strong>
+              <small class="text-muted-foreground break-words">{{ f.detalleDeFila(p) }}</small>
+            </span>
+          </button>
+        </td>
+        <td>
+          <fin-chip-estado [tono]="f.estadoVisual(p.id).tono">{{ f.estadoVisual(p.id).texto }}</fin-chip-estado>
+        </td>
+        <td class="whitespace-nowrap text-muted-foreground tabular-nums">
+          {{ f.puedeVerObligaciones() ? f.ultimoMovimientoDe(p.id) : '—' }}
+        </td>
+        <td class="text-end font-bold whitespace-nowrap tabular-nums" [class]="f.claseDeSaldo(p)">
+          {{ f.saldoVisual(p) }} @if (p.owed > 0 && p.owing > 0) {
+          <small class="block font-normal text-muted-foreground"
+            >{{ f.i18n.t('people.column.owed') }} {{ f.dinero(p.owed) }}</small
+          >
+          <small class="block font-normal text-muted-foreground"
+            >{{ f.i18n.t('people.column.owing') }} {{ f.dinero(p.owing) }}</small
+          >
+          }
+        </td>
+      </tr>
+      } @empty {
+      <tr>
+        <td colspan="4" class="px-5 py-10 text-center text-muted-foreground">
+          @if (f.cargando()) { <span aria-busy="true">{{ f.i18n.t('skeleton.loading') }}</span> } @else { {{
+          f.i18n.t(consulta().trim() ? 'table.emptyFiltered' : 'people.noData') }} }
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+@if (mostrarPaginacion()) {
+<footer
+  class="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2.5 text-sm"
+  data-slot="paginacion-de-personas"
+>
+  <p class="text-muted-foreground tabular-nums" aria-live="polite">
+    {{ f.i18n.t('table.showingRange', { from: inicio() + 1, to: inicio() + filas().length, total: personas().length })
+    }}
+  </p>
+  <div class="flex min-w-0 flex-wrap items-center gap-2">
+    <span class="text-xs text-muted-foreground">{{ f.i18n.t('table.rowsPerPage') }}</span>
+    <fin-select
+      [options]="tamanos"
+      [ngModel]="porPagina().toString()"
+      (ngModelChange)="cambiarTamano($event)"
+      [ariaLabel]="f.i18n.t('table.rowsPerPage.ariaLabel')"
+    />
+    <button
+      hlmBtn
+      variant="secondary"
+      class="min-h-11 rounded-xl"
+      type="button"
+      [disabled]="pagina() <= 1"
+      (click)="mover(-1)"
+    >
+      {{ f.i18n.t('table.page.previous') }}
+    </button>
+    <button
+      hlmBtn
+      variant="secondary"
+      class="min-h-11 rounded-xl"
+      type="button"
+      [disabled]="pagina() >= paginas()"
+      (click)="mover(1)"
+    >
+      {{ f.i18n.t('table.page.next') }}
+    </button>
+  </div>
+</footer>
+}

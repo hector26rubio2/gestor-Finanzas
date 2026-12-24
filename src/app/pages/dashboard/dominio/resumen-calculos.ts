@@ -12,7 +12,6 @@ export interface Tramo {
   readonly etiqueta: string;
   readonly ingresos: number;
   readonly gastos: number;
-  readonly saldo: number;
 }
 
 const DIAS_POR_SEMANA = 7;
@@ -34,27 +33,17 @@ export function tramosSemanales(
     tramo.gastos += punto.expense;
     tramos.set(indice, tramo);
   }
-  return acumular(
-    [...tramos.entries()]
-      .sort(([a], [b]) => a - b)
-      .map(([, tramo]) => ({
-        etiqueta: etiqueta(tramo.inicio, tramo.fin),
-        ingresos: tramo.ingresos,
-        gastos: tramo.gastos,
-      })),
-  );
+  return [...tramos.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([, tramo]) => ({
+      etiqueta: etiqueta(tramo.inicio, tramo.fin),
+      ingresos: tramo.ingresos,
+      gastos: tramo.gastos,
+    }));
 }
 
 export function tramosDirectos(puntos: readonly PuntoDeFlujo[]): Tramo[] {
-  return acumular(puntos.map((punto) => ({ etiqueta: punto.label, ingresos: punto.income, gastos: punto.expense })));
-}
-
-function acumular(tramos: readonly Omit<Tramo, 'saldo'>[]): Tramo[] {
-  let saldo = 0;
-  return tramos.map((tramo) => {
-    saldo += tramo.ingresos - tramo.gastos;
-    return { ...tramo, saldo };
-  });
+  return puntos.map((punto) => ({ etiqueta: punto.label, ingresos: punto.income, gastos: punto.expense }));
 }
 
 export function gastoInusual(

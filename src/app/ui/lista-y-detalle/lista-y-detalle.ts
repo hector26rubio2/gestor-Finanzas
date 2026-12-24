@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { Pantalla, TamanoDePantalla, esEscritorio } from '@ui/pantalla';
 
 export type ContenedorDeDetalle = 'acoplado' | 'superpuesto';
@@ -19,5 +19,4 @@ export class ListaYDetalleComponent {
   readonly habilitado = input(true);
   readonly contenedor = computed(() => contenedorDeDetalle(this.pantalla.tamano(), this.habilitado()));
   readonly acoplado = computed(() => this.contenedor() === 'acoplado');
-  readonly detalleAcoplado = signal(false);
 }

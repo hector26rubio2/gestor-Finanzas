@@ -12,7 +12,7 @@ for (const [width, height] of [
       await ir(page, 'movements');
       const abrir = page.locator('[data-tour=nuevo-movimiento]');
       await abrir.tap();
-      const formulario = page.locator('[data-slot=formulario-tableta]');
+      const formulario = page.locator('[data-slot=formulario-de-movimiento]');
       await expect(formulario).toBeVisible();
       const gasto = dialogo(page).getByRole('tab', { name: 'Gasto', exact: true });
       await gasto.tap();

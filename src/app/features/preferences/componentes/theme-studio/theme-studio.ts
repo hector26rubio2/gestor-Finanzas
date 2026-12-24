@@ -15,11 +15,10 @@ type ColorKey = 'primary' | 'background' | 'surface' | 'text' | 'border' | 'seco
   selector: 'fin-theme-studio',
   imports: [FormsModule, HlmButton, HlmInput, FieldComponent, IconComponent, ThemePreviewComponent],
   templateUrl: './theme-studio.html',
-  host: { class: 'block h-full @container' },
+  host: { class: 'block min-w-0 @container' },
 })
 export class ThemeStudioComponent {
-  readonly acotado = input(false);
-  readonly fluido = input(false);
+  readonly plano = input(false);
   private readonly acciones = inject(PreferencesActions);
   private guardando = false;
   protected readonly fachada = inject(PreferencesFachada);

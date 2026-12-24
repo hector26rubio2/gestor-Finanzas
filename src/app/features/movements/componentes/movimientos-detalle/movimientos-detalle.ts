@@ -18,10 +18,10 @@ import { MovementsFachada } from '../../movements.fachada';
 @Component({
   selector: 'app-movimientos-detalle',
   imports: [HlmButton, ChipEstadoComponent, ConfirmDialogComponent, IconComponent, IconoDeMovimientoComponent],
-  host: { class: 'flex min-h-0 flex-col', 'data-slot': 'tableta-detalle' },
+  host: { class: 'flex h-full min-h-0 flex-col', 'data-slot': 'tableta-detalle' },
   template: `
     @let m = movimiento();
-    <header class="flex items-start gap-4">
+    <header class="flex items-start gap-3">
       <fin-icono-de-movimiento
         [clase]="clase()"
         [cuadrado]="true"
@@ -30,9 +30,9 @@ import { MovementsFachada } from '../../movements.fachada';
         [color]="f.colorDe(m.category)"
       />
       <div class="min-w-0 flex-1">
-        <h2 class="line-clamp-2 text-lg font-semibold break-words" data-slot="concepto">{{ m.description }}</h2>
+        <h2 class="line-clamp-2 text-sm font-medium break-words" data-slot="concepto">{{ m.description }}</h2>
         <p
-          class="mt-1 text-2xl leading-tight font-bold break-words tabular-nums min-[1180px]:text-3xl"
+          class="text-2xl leading-tight font-bold break-words tabular-nums"
           data-slot="monto-del-movimiento"
           [class]="colorDelMonto()"
         >
@@ -51,7 +51,7 @@ import { MovementsFachada } from '../../movements.fachada';
           size="icon"
           type="button"
           data-slot="cerrar-detalle"
-          class="size-11 shrink-0 rounded-full"
+          class="size-11 shrink-0 rounded-full border border-border bg-card shadow-card"
           [attr.aria-label]="f.i18n.t('overlay.close')"
           (click)="cerrar.emit()"
         >
@@ -59,52 +59,48 @@ import { MovementsFachada } from '../../movements.fachada';
         </button>
       }
     </header>
-    <dl
-      class="mt-6 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] items-baseline gap-x-5 gap-y-3.5"
-      data-slot="datos-del-movimiento"
-    >
+    <dl class="mt-3 min-h-0 flex-1 divide-y divide-border overflow-y-auto" data-slot="datos-del-movimiento">
       @for (dato of datos(); track dato[0]) {
-        <dt class="text-sm text-foreground">{{ dato[0] }}</dt>
-        <dd class="m-0 min-w-0 text-base font-medium break-words">{{ dato[1] }}</dd>
+        <div class="flex min-h-11 items-center justify-between gap-4 py-2">
+          <dt class="shrink-0 text-sm text-muted-foreground">{{ dato[0] }}</dt>
+          <dd class="m-0 min-w-0 text-end text-sm font-semibold break-words">{{ dato[1] }}</dd>
+        </div>
       }
     </dl>
-    <footer class="mt-8 grid grid-cols-3 gap-2" data-slot="acciones-del-detalle">
-      @if (!m.anulado && f.can(P.movimientos.editar)) {
-        <button
-          hlmBtn
-          variant="outline"
-          type="button"
-          class="min-h-11 flex-col gap-1 rounded-xl py-2 h-auto"
-          data-slot="editar"
-          (click)="editar()"
-        >
-          <fin-icon name="edit" /><span class="text-sm">{{ f.i18n.t('workspace.actions.edit') }}</span>
-        </button>
-      }
+    @if (puedeReversar()) {
+      <button
+        hlmBtn
+        variant="ghost"
+        type="button"
+        class="mt-2 min-h-11 justify-start gap-2 self-start rounded-xl px-2 font-semibold text-destructive hover:text-destructive"
+        data-slot="reversar"
+        (click)="confirmando.set(true)"
+      >
+        <fin-icon name="undo" />{{ f.i18n.t('workspace.actions.reverse') }}
+      </button>
+    }
+    <footer class="mt-2 flex shrink-0 gap-2 empty:hidden" data-slot="acciones-del-detalle">
       @if (f.can(P.movimientos.crear)) {
         <button
           hlmBtn
-          variant="outline"
+          variant="secondary"
           type="button"
-          class="min-h-11 flex-col gap-1 rounded-xl py-2 h-auto"
+          class="min-h-11 rounded-xl px-4 font-semibold"
           data-slot="duplicar"
           (click)="duplicar()"
         >
-          <fin-icon name="copy" /><span class="text-sm">{{ f.i18n.t('movements.tablet.duplicate') }}</span>
+          {{ f.i18n.t('movements.tablet.duplicate') }}
         </button>
       }
-      @if (puedeReversar()) {
+      @if (!m.anulado && f.can(P.movimientos.editar)) {
         <button
           hlmBtn
-          variant="destructive"
           type="button"
-          class="min-h-11 flex-col gap-1 rounded-xl py-2 h-auto"
-          data-slot="reversar"
-          (click)="confirmando.set(true)"
+          class="min-h-11 flex-1 gap-2 rounded-xl font-semibold"
+          data-slot="editar"
+          (click)="editar()"
         >
-          <fin-icon name="trash" /><span class="text-sm text-foreground">{{
-            f.i18n.t('workspace.actions.reverse')
-          }}</span>
+          {{ f.i18n.t('workspace.actions.edit') }}
         </button>
       }
     </footer>

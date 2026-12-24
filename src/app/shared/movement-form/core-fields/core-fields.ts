@@ -1,18 +1,6 @@
 import { DateFieldComponent } from '@ui/date-field/date-field';
-import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
-import { ChipFiltroComponent } from '@ui/chips';
-import {
-  Component,
-  ElementRef,
-  Injector,
-  Input,
-  afterNextRender,
-  computed,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { Component, Input, inject, input } from '@angular/core';
 import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo/permissions';
@@ -22,9 +10,6 @@ import { Account } from '@core/modelo/view-model';
 import { UiOption, UiSelectComponent } from '@ui/select/select';
 import { MontoInputDirective } from '@ui/monto-input';
 import { FieldComponent } from '@ui/field/field';
-import { Pantalla } from '@ui/pantalla';
-import { ChipsDeCuentaComponent } from './chips-de-cuenta';
-import { ChipDeFecha, ChipDeFechaRapida, chipDeFecha, fechaDeChip } from '../chips-de-fecha';
 import { CrearCuentaAlVueloComponent } from '@shared/cuenta-al-vuelo/crear-cuenta-al-vuelo';
 import { propuestaDeCuenta, type PropuestaDeCuenta } from '@shared/cuenta-al-vuelo/propuesta-de-cuenta';
 
@@ -33,9 +18,6 @@ import { propuestaDeCuenta, type PropuestaDeCuenta } from '@shared/cuenta-al-vue
   imports: [
     DateFieldComponent,
     HlmInput,
-    HlmButton,
-    ChipFiltroComponent,
-    ChipsDeCuentaComponent,
     FormsModule,
     UiSelectComponent,
     MontoInputDirective,
@@ -43,7 +25,12 @@ import { propuestaDeCuenta, type PropuestaDeCuenta } from '@shared/cuenta-al-vue
     CrearCuentaAlVueloComponent,
   ],
   templateUrl: './core-fields.html',
-  host: { style: 'display: contents' },
+  host: {
+    class: 'min-w-0 content-start gap-3',
+    '[class.grid]': '!rejillaCompartida()',
+    '[class.contents]': 'rejillaCompartida()',
+    'data-slot': 'campos-principales',
+  },
   viewProviders: [{ provide: ControlContainer, useExisting: NgForm }],
 })
 export class MovementCoreFieldsComponent {
@@ -53,18 +40,12 @@ export class MovementCoreFieldsComponent {
   readonly showTargetAccount = input(false);
   readonly showAccount = input(true);
   readonly showAmount = input(true);
+  readonly rejillaCompartida = input(false);
 
   private readonly datos = inject(DatosDelFormularioFachada);
   readonly hoy = this.datos.hoy();
   private readonly caps = inject(CAPABILITIES);
   readonly i18n = inject(I18nService);
-  private readonly pantalla = inject(Pantalla);
-  readonly compacto = computed(() => ['movil', 'tableta'].includes(this.pantalla.dispositivo()));
-
-  private readonly injector = inject(Injector);
-  private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly otraFechaPedida = signal(false);
-  private readonly horaPedida = signal(false);
 
   etiquetaDelMonto(): string {
     return this.i18n.t(
@@ -81,38 +62,6 @@ export class MovementCoreFieldsComponent {
     )
       return String(this.model['originalCurrency'] ?? this.datos.baseCurrency());
     return origen?.currency ?? this.datos.baseCurrency();
-  }
-
-  chipActivo(): ChipDeFecha {
-    return this.otraFechaPedida() ? 'otra' : chipDeFecha(String(this.model['date'] ?? ''), this.hoy);
-  }
-
-  elegirChip(chip: ChipDeFechaRapida): void {
-    this.otraFechaPedida.set(false);
-    this.model['date'] = fechaDeChip(chip, this.hoy);
-  }
-
-  elegirOtraFecha(): void {
-    this.otraFechaPedida.set(true);
-  }
-
-  horaVisible(): boolean {
-    return this.horaPedida() || !!this.model['time'];
-  }
-
-  mostrarHora(): void {
-    this.horaPedida.set(true);
-    afterNextRender(() => this.anfitrion.querySelector<HTMLElement>('input[name="time"]')?.focus(), {
-      injector: this.injector,
-    });
-  }
-
-  cuentasElegibles(): readonly UiOption[] {
-    return this.accountOptions().filter((opcion) => opcion.value !== '');
-  }
-
-  cuentasDestino(): readonly UiOption[] {
-    return this.targetAccountOptions().filter((opcion) => opcion.value !== '');
   }
 
   admiteHora(): boolean {

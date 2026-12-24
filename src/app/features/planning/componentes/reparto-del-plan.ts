@@ -512,7 +512,7 @@ export class RepartoDelPlanComponent {
     return new Intl.NumberFormat(this.f.locale(), {
       style: 'currency',
       currency: this.extractoElegido()?.moneda ?? this.f.monedaBase(),
-      currencyDisplay: 'code',
+      currencyDisplay: 'symbol',
     }).format(monto);
   }
 

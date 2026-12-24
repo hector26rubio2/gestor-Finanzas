@@ -15,19 +15,13 @@ for (const [width, height] of [
         localStorage.setItem('fin.panel.anchos', JSON.stringify({ normal: 1000 }));
       });
       await ir(page, 'dashboard?vista=resumen');
-      const plegable = page
-        .getByRole('region', { name: 'Movimientos recientes' })
-        .getByRole('button', { name: 'Movimientos recientes', exact: true });
-      if (width === 768 && (await plegable.getAttribute('aria-expanded')) === 'false') {
-        await plegable.tap();
-      }
-      const boton = page.locator('fin-inicio-tableta [data-slot=fila-de-reciente] button').first();
+      const boton = page.locator('fin-inicio-tableta [data-slot=recientes] button').filter({ hasText: /\$/ }).first();
       await expect(boton).toBeVisible();
       await boton.tap();
       const inspector = page.locator('[data-superficie=inspector][data-compacto-tableta]');
       await expect(inspector).toBeVisible();
       await expect(inspector.getByRole('separator')).toHaveCount(0);
-      await expect(inspector.locator('ng-scrollbar')).toBeVisible();
+      await expect(inspector.locator('[data-slot=cuerpo-de-hoja]')).toHaveCSS('overflow-y', 'auto');
       await expect
         .poll(async () => {
           const caja = await inspector.boundingBox();
@@ -52,15 +46,13 @@ for (const [width, height] of [
         width === 768
           ? page.locator('[data-slot=movimientos-vertical]')
           : page.locator('[data-slot=movimientos-horizontal]');
-      const fila = zona.locator('tr:has([data-slot=abrir-fila-movimiento-tableta])').first();
+      const fila = zona.locator('[data-slot=fila-de-movimiento]').first();
       await expect(fila).toBeVisible();
-      const tabla = zona.getByTestId('table-scroll');
+      const tabla = zona.locator('[data-slot=lista-desplazable]');
       const anchoAntes = (await tabla.boundingBox())!.width;
       await fila.tap();
       const detalle =
-        width === 768
-          ? zona.locator('[data-slot=panel-lateral]')
-          : zona.locator('[data-slot=zona-detalle]').getByRole('complementary');
+        width === 768 ? zona.locator('[data-slot=panel-lateral]') : zona.locator('[data-slot=zona-detalle]');
       await expect(detalle).toBeVisible();
       await expect
         .poll(async () => {
@@ -76,16 +68,12 @@ for (const [width, height] of [
         .toBe(true);
       await expect(fila).toBeVisible();
       expect((await tabla.boundingBox())!.width).toBeCloseTo(anchoAntes, 0);
-      if (width !== 768) {
-        const lista = zona.locator('[data-slot=zona-lista]');
-        const dialogo = zona.getByRole('dialog');
-        await expect(lista).toHaveAttribute('inert', '');
-        await expect(dialogo).toHaveAttribute('aria-modal', 'true');
+      if (width === 768) {
+        await expect(detalle).toHaveAttribute('aria-modal', 'true');
         await expect(detalle).toBeFocused();
         await page.keyboard.press('Escape');
-        await expect(dialogo).toHaveCount(0);
-        await expect(lista).not.toHaveAttribute('inert', '');
-        await expect(fila.locator('[data-slot=abrir-fila-movimiento-tableta]')).toBeFocused();
+        await expect(detalle).toHaveCount(0);
+        await expect(zona.getByRole('listbox').first()).toBeFocused();
       }
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),

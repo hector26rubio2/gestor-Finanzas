@@ -42,33 +42,24 @@ describe('fin-overlay en modo formulario', () => {
     document.body.querySelectorAll('.cdk-overlay-container *').forEach((nodo) => nodo.remove());
   });
 
-  it.each<TamanoDePantalla>(['medio', 'amplio'])('en %s se abre como hoja lateral', async (tamano) => {
-    await abrir(tamano);
-    expect(superficie()?.dataset['superficie']).toBe('hoja');
-    expect(superficie()?.getAttribute('data-slot')).toBe('sheet-content');
-    expect(superficie()?.closest('[role=dialog]')).not.toBeNull();
-  });
+  it.each<TamanoDePantalla>(['medio', 'amplio', 'expandido', 'ultra'])(
+    'en %s es un diálogo centrado',
+    async (tamano) => {
+      await abrir(tamano);
+      expect(superficie()?.dataset['superficie']).toBe('dialogo');
+      expect(superficie()?.getAttribute('data-slot')).toBe('dialog-content');
+      expect(superficie()?.closest('[role=dialog]')).not.toBeNull();
+    },
+  );
 
-  it.each<TamanoDePantalla>(['expandido', 'ultra'])('en %s sigue siendo diálogo centrado', async (tamano) => {
-    await abrir(tamano);
-    expect(superficie()?.dataset['superficie']).toBe('dialogo');
-    expect(superficie()?.getAttribute('data-slot')).toBe('dialog-content');
-  });
-
-  it('en compacto se abre como hoja inferior al 90 % de la pantalla', async () => {
+  it('en compacto se abre como hoja inferior de hasta el 90 % de la pantalla', async () => {
     await abrir('compacto');
     const hoja = superficie()!;
     expect(hoja.dataset['superficie']).toBe('hoja');
     expect(hoja.getAttribute('data-side')).toBe('bottom');
-    expect(hoja.style.height).toBe('90dvh');
+    expect(hoja.style.maxHeight).toBe('90dvh');
     expect(hoja.style.width).toBe('');
     expect(hoja.querySelector('[data-slot=cuerpo-de-hoja]')).not.toBeNull();
-  });
-
-  it.each<TamanoDePantalla>(['medio', 'amplio'])('en %s la hoja entra por la derecha', async (tamano) => {
-    await abrir(tamano);
-    expect(superficie()?.getAttribute('data-side')).toBe('right');
-    expect(superficie()?.style.height).toBe('');
   });
 
   it('un modal común no cambia en tableta', async () => {
@@ -92,12 +83,11 @@ describe('fin-overlay en modo formulario', () => {
     expect(barra?.textContent).toContain('Cancelar');
   });
 
-  it('la hoja reserva espacio al pie del cuerpo desplazable para la barra de acciones', async () => {
+  it('la barra de acciones queda fija al pie del cuerpo desplazable', async () => {
     await abrir('amplio');
     const cuerpo = superficie()!.querySelector<HTMLElement>('[data-slot=cuerpo-de-hoja]');
     expect(cuerpo?.className).toContain('overflow-y-auto');
-    expect(cuerpo?.className).toContain('pb-[calc(6rem+env(safe-area-inset-bottom))]');
-    expect(cuerpo?.querySelector('footer[finAcciones]')).not.toBeNull();
+    expect(cuerpo?.querySelector('footer[finAcciones]')?.className).toContain('sticky');
   });
 
   it('Escape cierra la hoja', async () => {
@@ -124,7 +114,7 @@ describe('fin-overlay en modo inspector', () => {
     const hoja = superficie()!;
     expect(hoja.dataset['superficie']).toBe('inspector');
     expect(hoja.getAttribute('data-side')).toBe('bottom');
-    expect(hoja.style.height).toBe('90dvh');
+    expect(hoja.style.maxHeight).toBe('90dvh');
     expect(hoja.querySelector('[role=separator]')).toBeNull();
   });
 

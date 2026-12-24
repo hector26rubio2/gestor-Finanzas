@@ -7,7 +7,6 @@ import { ExchangeRatesApi } from '@core/api/exchange-rates.api';
 import { P } from '@core/modelo';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { AppStore, type Movement } from '@core/state';
-import { addDaysToIso } from '@core/utils/dates';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pantallaDe } from '@testing/pantalla-de-prueba';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
@@ -155,13 +154,12 @@ describe('formulario de movimiento en móvil', () => {
     expect(raiz.querySelector('input[name=amount]')).not.toBeNull();
   });
 
-  it('en tableta usa su propia composición, sin chips móviles, y preselecciona gasto', async () => {
+  it('en tableta usa la misma composición, sin el plegado de más opciones', async () => {
     const { componente, raiz } = await abrir({ kind: '' }, 'medio');
     expect(componente.model.kind).toBe('expense');
-    expect(raiz.querySelector('[data-slot="formulario-tableta"]')).not.toBeNull();
-    expect(raiz.querySelector('[data-slot="chips-de-fecha"]')).toBeNull();
-    expect(raiz.querySelector('[data-slot="abrir-categorias-movimiento"]')).not.toBeNull();
-    expect(raiz.querySelector('[data-slot="rejilla-de-categorias"]')).toBeNull();
+    expect(raiz.querySelector('[data-slot="formulario-de-movimiento"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-slot="mas-opciones"]')).toBeNull();
+    expect(raiz.querySelector('[data-tour="form-atribucion"]')).not.toBeNull();
     expect(raiz.querySelector('[data-slot="acciones-del-formulario"]')).not.toBeNull();
   });
 
@@ -171,42 +169,10 @@ describe('formulario de movimiento en móvil', () => {
     expect(raiz.querySelector('input[name="amount"]')).not.toBeNull();
   });
 
-  it('los chips de fecha ponen la fecha y reflejan el valor actual', async () => {
-    const { componente, raiz, cambios, store } = await abrir();
-    const chips = () => [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="chips-de-fecha"] button')];
-    expect(chips().map((chip) => chip.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
-    expect(raiz.querySelector('fin-date-field')).toBeNull();
-
-    chips()[1].click();
-    await cambios();
-    expect(componente.model.date).toBe(addDaysToIso(store.hoy(), -1));
-    expect(chips().map((chip) => chip.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
-
-    chips()[2].click();
-    await cambios();
-    expect(chips()[2].getAttribute('aria-pressed')).toBe('true');
+  it('la fecha y la hora se eligen con sus campos', async () => {
+    const { raiz } = await abrir();
     expect(raiz.querySelector('fin-date-field')).not.toBeNull();
-
-    chips()[0].click();
-    await cambios();
-    expect(componente.model.date).toBe(store.hoy());
-    expect(raiz.querySelector('fin-date-field')).toBeNull();
-  });
-
-  it('una fecha que no es hoy ni ayer abre con Otra fecha activa', async () => {
-    const { raiz } = await abrir({ kind: 'expense', movement: movimiento('v', { date: '2026-01-05' }) });
-    const chips = [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="chips-de-fecha"] button')];
-    expect(chips[2].getAttribute('aria-pressed')).toBe('true');
-    expect(raiz.querySelector('fin-date-field')).not.toBeNull();
-  });
-
-  it('la hora está oculta tras «+ Añadir hora» y sale al pulsarlo', async () => {
-    const { raiz, cambios } = await abrir();
-    expect(raiz.querySelector('input[name="time"]')).toBeNull();
-    raiz.querySelector<HTMLButtonElement>('[data-slot="anadir-hora"]')!.click();
-    await cambios();
     expect(raiz.querySelector('input[name="time"]')).not.toBeNull();
-    expect(raiz.querySelector('[data-slot="anadir-hora"]')).toBeNull();
   });
 
   it('si el movimiento ya tiene hora la muestra directamente', async () => {
@@ -215,43 +181,28 @@ describe('formulario de movimiento en móvil', () => {
     expect(raiz.querySelector('input[name="time"]')).not.toBeNull();
   });
 
-  it('la categoría se elige en una rejilla radio con las más usadas primero y una celda Más', async () => {
+  it('ofrece las seis categorías más usadas primero y el resto tras Más', async () => {
     const { componente, raiz, cambios } = await abrir();
-    const celdas = () => [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="categoria-icono"]')];
-    expect(celdas().length).toBe(7);
-    expect(celdas()[0].textContent).toContain('Viajes');
-    expect(celdas().every((celda) => celda.getAttribute('role') === 'radio')).toBe(true);
+    const atajos = () => [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="categoria-atajo"]')];
+    expect(atajos().length).toBe(6);
+    expect(atajos()[0].textContent).toContain('Viajes');
+    expect(atajos().every((atajo) => atajo.getAttribute('role') === 'radio')).toBe(true);
 
-    celdas()[2].click();
+    atajos()[2].click();
     await cambios();
-    expect(celdas()[2].textContent).toContain(componente.model.category);
     expect(componente.model.category).not.toBe('');
-    expect(celdas()[2].getAttribute('aria-checked')).toBe('true');
-    expect(celdas()[0].getAttribute('aria-checked')).toBe('false');
-
-    expect(raiz.querySelector('[data-tour="form-categoria"] [data-slot="select-trigger"]')).toBeNull();
-    raiz.querySelector<HTMLButtonElement>('[data-slot="categoria-mas"]')!.click();
-    await cambios();
-    expect(raiz.querySelector('[data-tour="form-categoria"] [data-slot="select-trigger"]')).not.toBeNull();
+    expect(atajos()[2].textContent).toContain(componente.model.category);
+    expect(atajos()[2].getAttribute('aria-checked')).toBe('true');
+    expect(atajos()[0].getAttribute('aria-checked')).toBe('false');
+    expect(raiz.querySelector('[data-slot="abrir-categorias-movimiento"]')).not.toBeNull();
   });
 
-  it('las cuentas son chips radio que escriben en el mismo modelo', async () => {
-    const { componente, raiz, cambios } = await abrir();
-    const chips = () => [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="chips-de-cuenta"] button')];
-    expect(chips().length).toBe(2);
-    chips()[1].click();
-    await cambios();
-    expect(componente.model.accountId).toBe('a2');
-    expect(chips()[1].getAttribute('aria-checked')).toBe('true');
-    expect(chips()[0].getAttribute('aria-checked')).toBe('false');
-  });
-
-  it('Más opciones va cerrado y lleva responsable y recurrencia', async () => {
+  it('Más opciones va cerrado con el responsable y deja la recurrencia a la vista', async () => {
     const { raiz } = await abrir();
     const detalles = raiz.querySelector<HTMLDetailsElement>('[data-slot="mas-opciones"]')!;
     expect(detalles.open).toBe(false);
     expect(detalles.querySelector('[data-tour="form-atribucion"]')).not.toBeNull();
-    expect(detalles.querySelector('[data-tour="form-recurrente"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-tour="form-recurrente"]')?.closest('details')).toBeNull();
     expect(raiz.querySelector('[data-tour="form-descripcion"]')?.closest('details')).toBeNull();
   });
 

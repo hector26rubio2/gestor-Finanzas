@@ -1,86 +1,45 @@
-import {
-  Component,
-  ElementRef,
-  afterRenderEffect,
-  computed,
-  effect,
-  inject,
-  signal,
-  untracked,
-  viewChild,
-} from '@angular/core';
-import { GraficaDeSaldosComponent } from '@shared/graficas/grafica-de-saldos/grafica-de-saldos';
-import { CarruselPaginasComponent, PaginaDirective } from '@ui/carrusel-paginas';
+import { Component, inject } from '@angular/core';
 import { SaldoNoConfirmadoComponent } from '@shared/saldo-no-confirmado';
 import { AccountsFachada } from '../../../accounts.fachada';
+import { AnalisisDeCuentasComponent } from '../../../componentes/analisis-de-cuentas/analisis-de-cuentas';
+import { BarraDeCuentasComponent } from '../../../componentes/barra-de-cuentas/barra-de-cuentas';
+import { CifrasDeCuentasComponent } from '../../../componentes/cifras-de-cuentas/cifras-de-cuentas';
 import { CuentasDetalleComponent } from '../../../componentes/cuentas-detalle/cuentas-detalle';
-import { GraficaDeFlujoComponent } from '../../../componentes/grafica-de-flujo/grafica-de-flujo';
-import { SelectorDeCuentasComponent } from '../../../componentes/selector-de-cuentas/selector-de-cuentas';
-import { CuentasTabletaMovimientosComponent } from '../cuentas-tableta-movimientos/cuentas-tableta-movimientos';
-import { CuentasTabletaResumenComponent } from '../cuentas-tableta-resumen/cuentas-tableta-resumen';
+import { ListaDeCuentasComponent } from '../../../componentes/lista-de-cuentas/lista-de-cuentas';
 
 @Component({
   selector: 'app-accounts-tableta',
   imports: [
-    SaldoNoConfirmadoComponent,
-    CuentasTabletaResumenComponent,
-    SelectorDeCuentasComponent,
-    GraficaDeSaldosComponent,
-    GraficaDeFlujoComponent,
-    CarruselPaginasComponent,
-    PaginaDirective,
-    CuentasTabletaMovimientosComponent,
+    AnalisisDeCuentasComponent,
+    BarraDeCuentasComponent,
+    CifrasDeCuentasComponent,
     CuentasDetalleComponent,
+    ListaDeCuentasComponent,
+    SaldoNoConfirmadoComponent,
   ],
-  templateUrl: './accounts-tableta.html',
-  styles: `
-    @media (max-height: 949px) {
-      [data-orientacion='vertical'] {
-        contain: paint;
-        overflow-y: auto;
-      }
-
-      [data-orientacion='vertical'] > [data-slot='zona-detalle'] {
-        min-height: 28rem;
-        flex-shrink: 0;
-      }
+  template: `
+    <fin-saldo-no-confirmado />
+    <app-cifras-de-cuentas />
+    <app-barra-de-cuentas />
+    @if (fachada.horizontal()) {
+      <div
+        class="grid min-w-0 grid-cols-[minmax(17rem,21.5rem)_minmax(0,1fr)] items-start gap-3.5"
+        data-slot="cuentas-horizontal"
+      >
+        <app-lista-de-cuentas [conSeleccion]="true" (elegir)="fachada.elegirEnHorizontal($event)" />
+        <app-cuentas-detalle data-slot="zona-detalle" />
+      </div>
+    } @else {
+      <app-lista-de-cuentas [enCuadricula]="true" (elegir)="fachada.verDetalle($event)" />
     }
+    <app-analisis-de-cuentas />
   `,
   host: {
-    class: 'flex min-h-0 min-w-0 flex-1 flex-col',
+    class: 'grid min-w-0 content-start gap-3.5 pb-8',
     'data-slot': 'cuentas-tableta',
+    '[attr.data-orientacion]': 'fachada.orientacion()',
   },
 })
 export class AccountsTabletaComponent {
   protected readonly fachada = inject(AccountsFachada);
-  private readonly selectorCuentas = viewChild('selectorCuentas', { read: ElementRef<HTMLElement> });
-  private readonly altoDelSelector = signal(240);
-  protected readonly altoDeLaGrafica = computed(() => Math.max(120, this.altoDelSelector() - 4));
-
-  private readonly medirGraficas = afterRenderEffect((limpiar) => {
-    if (!this.fachada.horizontal()) return;
-    const selector = this.selectorCuentas()?.nativeElement;
-    if (!selector) return;
-    const medir = () => this.altoDelSelector.set(selector.clientHeight);
-    medir();
-    if (typeof ResizeObserver === 'undefined') return;
-    const observador = new ResizeObserver(medir);
-    observador.observe(selector);
-    limpiar(() => observador.disconnect());
-  });
-  protected readonly etiquetasDeGraficas = computed(() => [
-    this.fachada.i18n.t('accounts.chart.balancesTitle'),
-    this.fachada.flujoTitulo(),
-  ]);
-  protected readonly cuentaVisible = computed(() =>
-    this.fachada.filteredAccounts().find((cuenta) => cuenta.id === this.fachada.elegida()),
-  );
-
-  private readonly elegirPrimeraEnVertical = effect(() => {
-    // Horizontal already maintains selection in the façade.
-    if (this.fachada.horizontal() || this.cuentaVisible()) return;
-    const primera = this.fachada.elementosDelCarrusel()[0];
-    // La selección inicial de la tabla no debe cerrar un abono abierto por un atajo.
-    if (primera) untracked(() => this.fachada.filterByAccount(primera.id));
-  });
 }

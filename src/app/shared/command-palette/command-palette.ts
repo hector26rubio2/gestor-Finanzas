@@ -101,10 +101,9 @@ export class CommandPaletteComponent {
   readonly movil = computed(() => this.pantalla.dispositivo() === 'movil');
   readonly tableta = computed(() => this.pantalla.dispositivo() === 'tableta');
   readonly horizontal = computed(() => this.pantalla.orientacion() === 'horizontal');
-  readonly conVistaPrevia = computed(() => this.tableta() && this.horizontal());
+  readonly conVistaPrevia = computed(() => !this.movil() && (!this.tableta() || this.horizontal()));
   readonly anchoDelDialogo = computed(() => {
-    if (!this.tableta()) return 'w-[min(40rem,calc(100vw-2rem))]';
-    return this.horizontal()
+    return this.conVistaPrevia()
       ? 'w-[min(58rem,calc(100vw-2rem))] max-w-none sm:max-w-none'
       : 'w-[min(44rem,calc(100vw-2rem))] max-w-none sm:max-w-none';
   });

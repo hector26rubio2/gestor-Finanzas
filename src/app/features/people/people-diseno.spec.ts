@@ -12,16 +12,18 @@ describe('diseño de personas', () => {
     expect(plantilla).toContain('rounded-card border border-warning/40');
   });
 
-  it('móvil conserva la lista y escritorio reutiliza el directorio de Ultrawide', () => {
-    expect(leer('vistas/movil/people-movil/people-movil.ts')).toContain('<fin-personas-lista');
-    expect(leer('vistas/escritorio/people-escritorio/people-escritorio.ts')).toContain('<app-people-ultra');
+  it('la ficha es la misma pieza en todos los dispositivos', () => {
+    for (const vista of [
+      'movil/people-movil',
+      'tableta/people-tableta',
+      'escritorio/people-escritorio',
+      'ultra/people-ultra',
+    ]) {
+      expect(leer(`vistas/${vista}/${vista.split('/')[1]}.ts`)).toContain('<fin-persona-ficha');
+    }
   });
 
   it('el resumen y la tabla son regiones con nombres distintos', () => {
-    expect(leer('componentes/indicadores-de-personas/indicadores-de-personas.ts')).toContain('people.overview.title');
-  });
-
-  it('la tabla respeta la vista elegida para no perder el filtro', () => {
-    expect(leer('people.fachada.ts')).toContain('this.personasVisibles().map');
+    expect(leer('componentes/cifras-de-personas/cifras-de-personas.ts')).toContain('people.overview.title');
   });
 });

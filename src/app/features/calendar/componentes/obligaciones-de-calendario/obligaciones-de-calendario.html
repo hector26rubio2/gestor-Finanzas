@@ -5,7 +5,7 @@
       hlmBtn
       type="button"
       variant="ghost"
-      class="h-auto min-h-10 pointer-coarse:min-h-11 w-full justify-between gap-2 px-2 py-2 text-start text-sm font-bold whitespace-normal"
+      class="h-auto min-h-10 pointer-coarse:min-h-11 w-full justify-between gap-2 px-2 py-2 text-start text-sm font-bold whitespace-normal aria-expanded:bg-transparent"
       [attr.aria-expanded]="abierto()"
       [attr.aria-controls]="tour() + '-contenido'"
       (click)="abierto.update(valor => !valor)"
@@ -38,7 +38,7 @@
       hlmBtn
       variant="ghost"
       data-slot="agenda-item"
-      class="h-auto min-h-14 w-full justify-between gap-3 rounded-xl px-1.5 py-2 text-start text-xs font-normal whitespace-normal text-foreground disabled:opacity-50"
+      class="h-auto min-h-14 w-full flex-wrap justify-between gap-3 rounded-xl px-1.5 py-2 text-start text-xs font-normal whitespace-normal text-foreground disabled:opacity-50"
       [disabled]="!fachada.can(P.calendario.proyecciones.crear)"
       [attr.aria-expanded]="ocurrenciaAbierta() === fachada.claveDeAgenda(entrada)"
       (click)="alternarOcurrencia(fachada.claveDeAgenda(entrada))"
@@ -52,7 +52,7 @@
         ><fin-icon [name]="nombreDeIcono(entrada, 'repeat')" class="[--icon-size:20px]"
       /></i>
       @if (tarjeta()) {
-      <span data-slot="agenda-texto" class="grid min-w-0 flex-1">
+      <span data-slot="agenda-texto" class="grid min-w-28 flex-1">
         <span
           class="text-sm font-semibold wrap-anywhere"
           [hlmTooltip]="fachada.i18n.t('calendar.agenda.projected', { name: entrada.item.recurrence.name })"
@@ -61,12 +61,12 @@
         <small class="text-muted-foreground">{{ fachada.fechaCorta(entrada.item.occurrence) }}</small>
       </span>
       } @else {
-      <span data-slot="agenda-texto" class="min-w-0 flex-1 text-sm font-semibold break-words"
+      <span data-slot="agenda-texto" class="min-w-28 flex-1 text-sm font-semibold break-words"
         >{{ fachada.fechaCorta(entrada.item.occurrence) }} · {{ fachada.i18n.t('calendar.agenda.projected', { name:
         entrada.item.recurrence.name }) }}</span
       >
       }
-      <span class="grid shrink-0 justify-items-end gap-1">
+      <span class="ms-auto grid shrink-0 justify-items-end gap-1">
         <b class="text-destructive tabular-nums whitespace-nowrap"
           >{{ fachada.dinero(+entrada.item.amount.amount, entrada.item.amount.currency) }}</b
         >
@@ -82,7 +82,7 @@
       hlmBtn
       variant="ghost"
       data-slot="agenda-item"
-      class="h-auto min-h-14 w-full justify-between gap-3 rounded-xl px-1.5 py-2 text-start text-xs font-normal whitespace-normal text-foreground"
+      class="h-auto min-h-14 w-full flex-wrap justify-between gap-3 rounded-xl px-1.5 py-2 text-start text-xs font-normal whitespace-normal text-foreground"
       (click)="fachada.inspeccionar('account', entrada.vencimiento.account.id)"
     >
       <i
@@ -93,7 +93,7 @@
         aria-hidden="true"
         ><fin-icon [name]="nombreDeIcono(entrada, 'accounts')" class="[--icon-size:20px]"
       /></i>
-      <span data-slot="agenda-texto" class="grid min-w-0 flex-1">
+      <span data-slot="agenda-texto" class="grid min-w-28 flex-1">
         <span class="text-sm font-semibold wrap-anywhere" [hlmTooltip]="entrada.vencimiento.account.name"
           >{{ fachada.i18n.t('calendar.agenda.cardDue', { name: entrada.vencimiento.account.name }) }}</span
         >
@@ -101,7 +101,7 @@
           >{{ fachada.i18n.t('calendar.agenda.dueOn', { date: fachada.fechaCorta(entrada.vencimiento.date) }) }}</small
         >
       </span>
-      <span class="grid shrink-0 justify-items-end gap-1">
+      <span class="ms-auto grid shrink-0 justify-items-end gap-1">
         <fin-chip-estado tono="info">{{ fachada.i18n.t('compromisos.estado.sin-confirmar') }}</fin-chip-estado>
       </span>
     </button>
@@ -110,7 +110,7 @@
       hlmBtn
       variant="ghost"
       data-slot="agenda-item"
-      class="h-auto min-h-14 w-full justify-between gap-3 rounded-xl px-1.5 py-2 text-start text-xs font-normal whitespace-normal text-foreground"
+      class="h-auto min-h-14 w-full flex-wrap justify-between gap-3 rounded-xl px-1.5 py-2 text-start text-xs font-normal whitespace-normal text-foreground"
       (click)="fachada.inspeccionarCompromiso(entrada.cuota.compromiso)"
     >
       <i
@@ -121,13 +121,13 @@
         aria-hidden="true"
         ><fin-icon [name]="nombreDeIcono(entrada, 'people')" class="[--icon-size:20px]"
       /></i>
-      <span data-slot="agenda-texto" class="grid min-w-0 flex-1">
+      <span data-slot="agenda-texto" class="grid min-w-28 flex-1">
         <span class="text-sm font-semibold wrap-anywhere" [hlmTooltip]="entrada.cuota.titulo"
           >{{ entrada.cuota.titulo }}</span
         >
         <small class="text-muted-foreground">{{ fechaVisible(entrada.cuota.fecha) }}</small>
       </span>
-      <span class="grid shrink-0 justify-items-end gap-1">
+      <span class="ms-auto grid shrink-0 justify-items-end gap-1">
         @if (entrada.cuota.monto) {
         <b class="text-destructive tabular-nums whitespace-nowrap">{{ entrada.cuota.monto }}</b>
         }
@@ -139,7 +139,7 @@
       hlmBtn
       variant="ghost"
       data-slot="agenda-item"
-      class="h-auto min-h-14 w-full justify-between gap-3 rounded-xl px-1.5 py-2 text-start text-xs font-normal whitespace-normal text-foreground"
+      class="h-auto min-h-14 w-full flex-wrap justify-between gap-3 rounded-xl px-1.5 py-2 text-start text-xs font-normal whitespace-normal text-foreground"
       (click)="fachada.inspeccionar('movement', entrada.movimiento.id)"
     >
       <i
@@ -151,7 +151,7 @@
         ><fin-icon [name]="nombreDeIcono(entrada, 'movements')" class="[--icon-size:20px]"
       /></i>
       @if (tarjeta()) {
-      <span data-slot="agenda-texto" class="grid min-w-0 flex-1">
+      <span data-slot="agenda-texto" class="grid min-w-28 flex-1">
         <span
           class="min-w-0 text-sm font-semibold wrap-anywhere whitespace-normal"
           [hlmTooltip]="entrada.movimiento.description"
@@ -160,11 +160,11 @@
         <small class="text-muted-foreground">{{ fachada.fechaCorta(entrada.movimiento.date) }}</small>
       </span>
       } @else {
-      <span data-slot="agenda-texto" class="min-w-0 flex-1 text-sm font-semibold break-words"
+      <span data-slot="agenda-texto" class="min-w-28 flex-1 text-sm font-semibold break-words"
         >{{ fachada.fechaCorta(entrada.movimiento.date) }} · {{ entrada.movimiento.description }}</span
       >
       }
-      <span class="grid shrink-0 justify-items-end gap-1">
+      <span class="ms-auto grid shrink-0 justify-items-end gap-1">
         <b class="tabular-nums whitespace-nowrap" [class]="claseDeFlujo(entrada.movimiento)"
           >{{ fachada.dinero(entrada.movimiento.amount) }}</b
         >

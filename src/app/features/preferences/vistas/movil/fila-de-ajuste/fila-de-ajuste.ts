@@ -17,19 +17,18 @@ let siguienteId = 0;
       <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-primary" aria-hidden="true">
         <fin-icon [name]="icono()" class="[--icon-size:20px]" />
       </span>
-      <span class="grid min-w-0 flex-1 gap-0.5 py-1">
-        <span
-          data-slot="etiqueta-ajuste"
-          [id]="etiquetaId"
-          class="font-semibold leading-tight [overflow-wrap:anywhere]"
-          >{{ etiqueta() + ' ' }}</span
-        >
-        <span
-          data-slot="valor-ajuste"
-          [id]="valorId"
-          class="text-sm leading-tight font-medium text-muted-foreground [overflow-wrap:anywhere]"
-          >{{ valor() }}</span
-        >
+      <span class="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3 py-1">
+        <span data-slot="etiqueta-ajuste" [id]="etiquetaId" class="font-semibold leading-tight wrap-anywhere">{{
+          etiqueta() + ' '
+        }}</span>
+        @if (valor()) {
+          <span
+            data-slot="valor-ajuste"
+            [id]="valorId"
+            class="text-sm leading-tight text-muted-foreground wrap-anywhere"
+            >{{ valor() }}</span
+          >
+        }
       </span>
       <fin-icon name="next" class="shrink-0 text-muted-foreground" aria-hidden="true" />
     </button>

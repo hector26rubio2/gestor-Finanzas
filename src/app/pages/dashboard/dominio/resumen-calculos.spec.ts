@@ -16,7 +16,7 @@ const gasto = (id: string, monto: number, cambios: Partial<Movement> = {}): Move
 });
 
 describe('cálculos del resumen', () => {
-  it('agrupa por semanas del mes y acumula el saldo', () => {
+  it('agrupa por semanas del mes', () => {
     const tramos = tramosSemanales(
       [
         { key: '2026-10-02', label: '', income: 1000, expense: 200 },
@@ -26,7 +26,11 @@ describe('cálculos del resumen', () => {
       (inicio, fin) => `${inicio}-${fin}`,
     );
     expect(tramos.map((tramo) => tramo.etiqueta)).toEqual(['1-2', '8-9', '22-30']);
-    expect(tramos.map((tramo) => tramo.saldo)).toEqual([800, 500, 550]);
+    expect(tramos.map((tramo) => [tramo.ingresos, tramo.gastos])).toEqual([
+      [1000, 200],
+      [0, 300],
+      [100, 50],
+    ]);
   });
 
   it('señala un gasto que multiplica la mediana e ignora los recurrentes', () => {

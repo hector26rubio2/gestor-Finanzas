@@ -33,7 +33,8 @@ test.describe('Desactivar un recurrente', () => {
     await guardarDialogo(page, vigilancia, /POST .*recurrences/);
 
     await ir(page, 'calendar');
-    const fila = page.locator('[data-tour="calendario-recurrentes"] li').filter({ hasText: nombre });
+    await page.locator('[data-slot=abrir-recurrentes]').click();
+    const fila = page.locator('[data-slot=series-recurrentes] li').filter({ hasText: nombre });
     await expect(fila).toBeVisible();
 
     const lista = (await (await page.request.get(`${apiUrl}/api/v1/recurrences`)).json()) as Recurrente[];
@@ -46,8 +47,10 @@ test.describe('Desactivar un recurrente', () => {
     vigilancia,
   }) => {
     await ir(page, 'calendar');
-    const fila = page.locator('[data-tour="calendario-recurrentes"] li').filter({ hasText: nombre });
-    await fila.locator('[data-tour="calendario-eliminar"]').click();
+    await page.locator('[data-slot=abrir-recurrentes]').click();
+    const fila = page.locator('[data-slot=series-recurrentes] li').filter({ hasText: nombre });
+    await fila.getByRole('button').click();
+    await page.locator('[data-slot=ficha-recurrente] [data-tour="calendario-eliminar"]').click();
     const marca = vigilancia.marca();
     await page.locator('[role=alertdialog] button').last().click();
     await expect
@@ -55,7 +58,8 @@ test.describe('Desactivar un recurrente', () => {
       .toBeGreaterThan(0);
 
     await ir(page, 'calendar');
-    await expect(page.locator('[data-tour="calendario-recurrentes"] li').filter({ hasText: nombre })).toHaveCount(0);
+    await page.locator('[data-slot=abrir-recurrentes]').click();
+    await expect(page.locator('[data-slot=series-recurrentes] li').filter({ hasText: nombre })).toHaveCount(0);
 
     const lista = (await (await page.request.get(`${apiUrl}/api/v1/recurrences`)).json()) as Recurrente[];
     expect(lista.map((r) => r.id)).not.toContain(id);

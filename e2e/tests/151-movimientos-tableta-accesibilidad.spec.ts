@@ -23,11 +23,11 @@ for (const [width, height] of [
     test('lista y filtros de semana y rango completos al tacto', async ({ page }) => {
       await ir(page, 'movements');
       const app = page.locator('[data-slot=movimientos-tableta]');
-      await objetivo(app.locator('[data-slot=abrir-fila-movimiento-tableta]').first(), 'Fila de movimiento');
-      const filtros = app.locator('[data-slot=abrir-filtros]');
-      await objetivo(filtros, 'Abrir filtros');
-      await filtros.tap();
-      const chip = page.locator('app-movimientos-filtros [data-slot=selector-periodo-chip]:visible').first();
+      await objetivo(app.locator('[data-slot=fila-de-movimiento]').first(), 'Fila de movimiento');
+      const chip =
+        width === 768
+          ? app.locator('[data-slot=selector-periodo-chip]:visible').first()
+          : app.locator('app-movimientos-filtros [data-slot=selector-periodo-chip]:visible').first();
       await objetivo(chip, 'Selector de periodo');
       await chip.tap();
       const periodo = page.locator('[data-slot=selector-periodo-panel]');
@@ -41,9 +41,9 @@ for (const [width, height] of [
       await page.getByRole('option', { name: /^julio$/i }).tap();
       const seleccion = periodo.locator('[data-slot=selector-periodo-semanas]').getByRole('button').first();
       await seleccion.tap();
+      await expect(chip).toContainText(/Semana 26/);
       const rangoSemana = (await periodo.locator('[data-slot=selector-periodo-resumen]').innerText()).trim();
       expect(rangoSemana).not.toEqual('');
-      await expect(chip).toContainText(/Semana 26/);
       await expect(chip).toContainText(rangoSemana);
       await anchoUtil(page, chip);
       const listo = periodo.getByRole('button', { name: 'Listo', exact: true });
@@ -64,21 +64,22 @@ for (const [width, height] of [
 
     test('inspector conserva foco, contraste y ancho en vista de lectura', async ({ page }) => {
       await ir(page, 'movements');
-      const fila = page.locator('[data-slot=movimientos-tableta] [data-slot=abrir-fila-movimiento-tableta]').first();
+      const fila = page.locator('[data-slot=movimientos-tableta] [data-slot=fila-de-movimiento]').first();
       await expect(fila).toBeVisible();
       const anchoFilaInicial = (await fila.boundingBox())!.width;
       await fila.focus();
       await page.keyboard.press('Enter');
       const panel =
         width === 1024
-          ? page.locator('main').getByRole('complementary')
+          ? page.locator('[data-slot=zona-detalle]')
           : page.locator('[data-slot=panel-lateral]').filter({ has: page.locator('app-movimientos-detalle') });
       await expect(panel).toBeVisible();
-      await expect.poll(() => panel.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+      if (width === 768) {
+        await expect.poll(() => panel.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+      }
       const contenido = panel.locator('app-movimientos-detalle');
       await expect(contenido).toBeVisible();
-      const cerrar = panel.getByRole('button', { name: /^Cerrar(?: panel)?$/ }).first();
-      await objetivo(cerrar, 'Cerrar detalle');
+      if (width === 768) await objetivo(panel.locator('[data-slot=cerrar-detalle]'), 'Cerrar detalle');
       await anchoUtil(page, contenido);
       await expect(contenido.locator('h2,h3').first()).toBeVisible();
       const rect = (await panel.boundingBox())!;
@@ -93,9 +94,11 @@ for (const [width, height] of [
         const graves = (await analizarAxe(page)).filter((h) => h.impacto === 'serious' || h.impacto === 'critical');
         expect.soft(graves, 'axe en ' + tema).toEqual([]);
       }
-      await page.keyboard.press('Escape');
-      await expect(panel).toHaveCount(0);
-      await expect(fila).toBeFocused();
+      if (width === 768) {
+        await page.keyboard.press('Escape');
+        await expect(panel).toHaveCount(0);
+        await expect(page.locator('[data-slot=movimientos-tableta] [role=listbox]').first()).toBeFocused();
+      }
       await anchoUtil(page);
     });
   });

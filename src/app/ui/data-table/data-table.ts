@@ -109,8 +109,6 @@ export class DataTableComponent {
   readonly densa = input(false);
   readonly footerCompacto = input(false);
   readonly filtrosEnPopover = input(false);
-  readonly columnasEnPie = input(false);
-  readonly cabeceraFijaOpaca = input(false);
   readonly columnasOcultas = input<readonly string[]>([]);
   readonly multiSelect = input(false);
   readonly toolbar = input<boolean | null>(null);

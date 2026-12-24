@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { CompromisosListaComponent, type CompromisoPresentado } from '@shared/compromisos';
 import { IconComponent } from '@ui/icon/icon';
 import { OverlayComponent } from '@ui/overlay';
@@ -19,43 +19,34 @@ import { ConfirmarRecurrenteComponent } from '@features/calendar/componentes/obl
     SeguimientoDeEjecucionComponent,
   ],
   host: {
-    class: 'block min-w-0 expandido:[&:not([aria-busy])]:min-h-[9.5rem]',
+    class: 'block min-w-0',
     '[attr.aria-busy]': 'f.consultandoCompromisos()',
   },
   template: `
     @if (!f.compromisosPendientes().length && f.consultandoCompromisos()) {
-      <div class="h-11 rounded-card bg-muted expandido:h-[9.5rem]" aria-busy="true"></div>
+      <div class="h-11 rounded-xl bg-muted" aria-busy="true"></div>
     } @else if (f.compromisosPendientes().length) {
-      <section class="grid min-w-0" [class]="esTableta() ? 'gap-1' : 'gap-2'" data-slot="movimientos-compromisos">
-        @if (f.dispositivo() === 'movil' || esTableta()) {
+      <section class="grid min-w-0 gap-2" data-slot="movimientos-compromisos">
+        <h2 class="m-0">
           <button
             type="button"
             data-slot="compromisos-alternar"
-            class="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg bg-card px-3 text-start text-sm font-semibold shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            [class]="esTableta() ? 'text-xs!' : ''"
+            class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            [class]="f.dispositivo() === 'movil' ? 'bg-card shadow-card' : 'bg-muted'"
             [attr.aria-expanded]="abierto()"
-            (click)="alternar()"
+            (click)="abierto.set(!abierto())"
           >
-            <span>{{ f.i18n.t('compromisos.movimientos.titulo') }} ({{ f.compromisosPendientes().length }})</span>
-            <fin-icon [name]="abierto() ? 'chevronUp' : 'chevronDown'" class="[--icon-size:16px]" />
+            <fin-icon name="clock" class="shrink-0 text-warning [--icon-size:18px]" aria-hidden="true" />
+            <span class="min-w-0 flex-1"
+              >{{ f.i18n.t('compromisos.movimientos.titulo') }} ({{ f.compromisosPendientes().length }})</span
+            >
+            <fin-icon [name]="abierto() ? 'chevronUp' : 'chevronDown'" class="[--icon-size:16px]" aria-hidden="true" />
           </button>
-          @if (abierto()) {
-            <fin-compromisos-lista
-              [variante]="esTableta() ? 'chips' : 'lista'"
-              [conCarrusel]="esTableta()"
-              [class]="esTableta() ? claseCompacta : ''"
-              [items]="f.compromisosPendientes()"
-              [etiqueta]="f.i18n.t('compromisos.movimientos.titulo')"
-              (abrir)="abrir($event)"
-            />
-          }
-        } @else {
-          <h2 class="m-0 text-sm font-semibold">
-            {{ f.i18n.t('compromisos.movimientos.titulo') }} ({{ f.compromisosPendientes().length }})
-          </h2>
+        </h2>
+        @if (abierto()) {
           <fin-compromisos-lista
-            variante="chips"
-            [conCarrusel]="conCarrusel()"
+            [variante]="enFila() ? 'chips' : 'lista'"
+            [conCarrusel]="enFila()"
             [items]="f.compromisosPendientes()"
             [etiqueta]="f.i18n.t('compromisos.movimientos.titulo')"
             (abrir)="abrir($event)"
@@ -161,17 +152,6 @@ export class MovimientosCompromisosComponent {
       this.objetivo.set(this.f.objetivoDelPendiente(item.compromiso));
     } else this.f.abrirCompromiso(item.compromiso);
   }
-  protected readonly esTableta = computed(() => this.f.dispositivo() === 'tableta');
-  private readonly abiertoMovil = signal(false);
-  private readonly abiertoTableta = signal(true);
-  protected readonly abierto = computed(() => (this.esTableta() ? this.abiertoTableta() : this.abiertoMovil()));
-  protected readonly claseCompacta =
-    '[&_[data-slot=compromiso]]:min-h-16! [&_[data-slot=compromiso]]:py-1! [&_[data-slot=compromiso]]:gap-0.5! [&_[data-slot=compromiso]]:px-2.5! [&_[data-slot=compromiso]_.text-sm]:text-xs!';
-  protected alternar(): void {
-    (this.esTableta() ? this.abiertoTableta : this.abiertoMovil).update((valor) => !valor);
-  }
-  protected readonly conCarrusel = computed(() => {
-    const dispositivo = this.f.dispositivo();
-    return dispositivo === 'ultra' || dispositivo === 'escritorio';
-  });
+  protected readonly abierto = linkedSignal(() => this.f.dispositivo() === 'ultra');
+  protected readonly enFila = computed(() => ['tableta', 'escritorio'].includes(this.f.dispositivo()));
 }

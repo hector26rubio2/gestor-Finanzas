@@ -12,7 +12,7 @@ for (const [width, height] of [
     test('el popover no desplaza el formulario y conserva foco, selección y guardado', async ({ page, vigilancia }) => {
       await ir(page, 'movements');
       await atajo(page, 'n', 'g');
-      const cuerpo = page.locator('[data-slot=formulario-tableta]');
+      const cuerpo = page.locator('[data-slot=formulario-de-movimiento]');
       const editor = cuerpo.locator('input[name=description]');
       const monto = cuerpo.locator('input[name=amount]');
       const abrir = cuerpo.locator('[data-slot=abrir-categorias-movimiento]');
@@ -74,6 +74,6 @@ for (const width of [1440, 2560]) {
     await control.click();
     await categoria.getByRole('radio', { name: nombres.mercado, exact: true }).click();
     await expect(categoria).toHaveCount(0);
-    await expect(control).toContainText(nombres.mercado);
+    await expect(control).toHaveAccessibleName('Categoría: ' + nombres.mercado);
   });
 }

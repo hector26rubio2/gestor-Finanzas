@@ -82,11 +82,10 @@ describe('money', () => {
     expect(fromMinor(123456, 'USD')).toBe(1234.56);
   });
 
-  it('formatea con el código de moneda para que no haya un peso ambiguo', () => {
+  it('formatea el peso con $ y otras monedas con su prefijo', () => {
     const cop = formatAmount(3174700, 'COP', 'es-CO');
-    expect(cop).toContain('COP');
-    expect(cop).not.toMatch(/^\$/);
-    expect(formatAmount(1234.5, 'USD', 'es-CO')).toContain('USD');
+    expect(cop).toContain('$');
+    expect(formatAmount(1234.5, 'USD', 'es-CO')).toContain('US$');
     expect(formatAmount(1234.5, 'USD', 'es-CO')).toContain('1.234,50');
   });
 

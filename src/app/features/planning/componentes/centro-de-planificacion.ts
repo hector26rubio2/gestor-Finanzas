@@ -88,11 +88,11 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
       </section>
     } @else {
       <div
-        class="grid min-h-0 min-w-0 gap-3"
+        class="grid min-h-0 min-w-0 gap-3.5"
         [class]="f.movil() ? 'grid-cols-1' : 'h-full grid-cols-[minmax(0,1.75fr)_minmax(17rem,1fr)]'"
       >
         <div
-          class="min-h-0 min-w-0 rounded-xl border border-border bg-card px-4 py-3"
+          class="min-h-0 min-w-0 rounded-card bg-card px-4 py-3.5 shadow-card"
           data-slot="lienzo-proyeccion"
           [attr.aria-busy]="fuente.cargando()"
           [class.overflow-y-auto]="!vistaAcotada() && !f.movil()"
@@ -116,7 +116,7 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
             </div>
           } @else {
             <dl
-              class="mb-3 grid divide-border overflow-hidden rounded-xl border border-border bg-background/50"
+              class="mb-3 grid divide-border overflow-hidden rounded-xl bg-muted/60"
               [class]="f.movil() ? 'grid-cols-1 divide-y' : 'grid-cols-3 divide-x'"
               data-slot="indicadores-planificacion"
               data-tour="planificacion-resultados"
@@ -511,7 +511,7 @@ import { SeccionDelPlanComponent } from './seccion-del-plan/seccion-del-plan';
           }
         </div>
         <aside
-          class="min-h-0 min-w-0 rounded-xl border border-border bg-card px-3 py-3"
+          class="min-h-0 min-w-0 rounded-card bg-card px-3 py-3.5 shadow-card"
           [class.overflow-y-auto]="!f.movil()"
           data-slot="decision-del-mes"
           [class.invisible]="fuente.cargando()"
@@ -879,7 +879,7 @@ export class CentroDePlanificacionComponent {
     return new Intl.NumberFormat(this.f.locale(), {
       style: 'currency',
       currency: moneda,
-      currencyDisplay: 'code',
+      currencyDisplay: 'symbol',
     }).format(monto);
   }
 

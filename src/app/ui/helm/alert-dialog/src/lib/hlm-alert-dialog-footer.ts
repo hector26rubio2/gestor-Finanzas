@@ -7,9 +7,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmAlertDialogFooter {
   constructor() {
-    classes(
-      () =>
-        'flex flex-col-reverse gap-2 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end',
-    );
+    classes(() => 'flex gap-3 *:min-h-11 *:rounded-xl *:font-semibold *:last:flex-1 *:last:whitespace-normal');
   }
 }

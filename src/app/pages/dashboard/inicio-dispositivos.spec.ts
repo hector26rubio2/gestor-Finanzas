@@ -38,6 +38,17 @@ const TODOS = [
   P.calendario.ver,
 ];
 
+const TODOS_LOS_VISUALES = [
+  'agenda',
+  'categorias',
+  'deudores',
+  'flujo',
+  'indicadores',
+  'presupuestos',
+  'tarjetas',
+  'tendencia',
+];
+
 const movimiento = (id: string, cambios: Partial<Movement> = {}): Movement => ({
   id,
   date: todayIso(),
@@ -159,54 +170,31 @@ describe('Inicio por dispositivo', () => {
     expect(clasificar(movimiento('c', { kind: 'payment' })).tono).toBe('neutro');
   });
 
-  it('móvil: saldo, cuatro indicadores, chip de periodo, carrusel de gráficas y recientes por día', async () => {
+  it('móvil: saldo, tarjetas por pagar, cuatro cifras, flujo y últimos movimientos, en ese orden', async () => {
     const { raiz } = await montar('compacto');
     expect(ranura(raiz, 'inicio-movil')).not.toBeNull();
-    expect(raiz.querySelector('fin-tarjeta-destacada')).not.toBeNull();
-    expect(raiz.querySelectorAll('[data-visual=indicadores] fin-indicador')).toHaveLength(4);
-    expect(raiz.querySelector('fin-selector-periodo')).not.toBeNull();
-    const grafica = ranura(raiz, 'carrusel-graficas')!;
-    const saldo = raiz.querySelector('fin-tarjeta-destacada')!;
-    const indicadores = raiz.querySelector('[data-slot=resumen-movil] > [data-visual=indicadores]')!;
-    expect(saldo.compareDocumentPosition(grafica) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(indicadores.compareDocumentPosition(grafica) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    const tarjetas = raiz.querySelector('[data-visual=tarjetas]')!;
-    expect(tarjetas.compareDocumentPosition(grafica) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(ranura(raiz, 'recientes-lista')).not.toBeNull();
-    expect(raiz.querySelector('fin-filter-panel')).toBeNull();
+    expect(raiz.querySelectorAll('[data-visual=indicadores] [data-indicador]')).toHaveLength(4);
+    const orden = [
+      raiz.querySelector('fin-tarjeta-destacada'),
+      raiz.querySelector('[data-visual=tarjetas]'),
+      raiz.querySelector('[data-visual=indicadores]'),
+      raiz.querySelector('[data-visual=flujo]'),
+      ranura(raiz, 'recientes-lista'),
+    ];
+    for (const [indice, nodo] of orden.slice(1).entries())
+      expect(orden[indice]!.compareDocumentPosition(nodo!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(raiz.querySelector('table')).toBeNull();
   });
 
-  it('móvil: una sola fila con chip de periodo, vista Resumen/Explorar/Estadística y filtros', async () => {
+  it('móvil: pestañas a todo el ancho y debajo periodo y filtros', async () => {
     const { raiz } = await montar('compacto');
+    expect(ranura(raiz, 'barra-movil')!.querySelectorAll('[role=tab]')).toHaveLength(3);
     const barra = ranura(raiz, 'barra-periodo')!;
     expect(barra.querySelector('fin-selector-periodo')).not.toBeNull();
     expect(barra.querySelector('[data-slot="selector-periodo-anterior"]')).toBeNull();
-    expect(barra.querySelector('[data-slot="selector-periodo-siguiente"]')).toBeNull();
-    const vista = barra.querySelector('[data-slot="barra-movil"]')!;
-    const filtro = barra.querySelector('[data-slot="abrir-filtros"]')!;
-    expect(filtro.compareDocumentPosition(vista) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(vista.classList.contains('w-full')).toBe(true);
-    expect(vista.querySelectorAll('button[aria-pressed]')).toHaveLength(3);
-    expect(vista.textContent).toContain('Estadística');
-    expect(vista.className).toContain('bg-muted');
-    expect(vista.className).not.toContain('border-');
-    vista
-      .querySelectorAll('button')
-      .forEach((boton) => expect(boton.className).not.toContain('aria-pressed:bg-primary'));
-    expect(raiz.querySelector('fin-segmented')).toBeNull();
     const filtros = barra.querySelector<HTMLElement>('[data-slot="abrir-filtros"]')!;
-    expect(filtros.className).toContain('size-11');
-    expect(filtros.getAttribute('aria-label')).toBeTruthy();
-  });
-
-  it('móvil: los indicadores llevan la pista del periodo y los recientes son una lista plana por día', async () => {
-    const { raiz } = await montar('compacto', TODOS, '', true);
-    expect(raiz.querySelectorAll('[data-visual=indicadores] [data-slot="pista-del-indicador"]')).toHaveLength(4);
-    const lista = ranura(raiz, 'recientes-lista')!;
-    expect(lista.querySelector('[data-slot="encabezado-seccion"] [data-slot="accion-de-seccion"]')).not.toBeNull();
-    expect(lista.querySelectorAll('[data-slot="grupo-de-dia"]').length).toBeGreaterThan(0);
-    expect(lista.querySelector('.border-border.bg-card')).toBeNull();
+    expect(filtros.className).toContain('h-11');
+    expect(filtros.textContent?.trim()).toBeTruthy();
   });
 
   it('móvil: recientes con ícono por clase, subtítulo con cuenta y monto con signo', async () => {
@@ -220,19 +208,6 @@ describe('Inicio por dispositivo', () => {
       expect(fila.querySelector('[data-clase]')).not.toBeNull();
       expect(fila.querySelector('.tabular-nums')!.textContent).toMatch(/[+−]/);
     }
-  });
-
-  it('tableta: botones de texto y filtros usan rounded-lg y recientes tiene más ancho', async () => {
-    const { raiz } = await montar('medio');
-    const botones = [...raiz.querySelectorAll<HTMLElement>('button[class*="rounded-"]')].filter((b) =>
-      (b.textContent ?? '').trim(),
-    );
-    expect(botones.length).toBeGreaterThan(0);
-    for (const boton of botones) {
-      if (boton.querySelector('span.rounded-full') || boton.closest('fin-selector-periodo')) continue;
-      expect(boton.className).not.toContain('rounded-full');
-    }
-    expect(ranura(raiz, 'tablero-vertical')).not.toBeNull();
   });
 
   it('tableta: Personalizar está junto al selector de tableros en Explorar', async () => {
@@ -284,99 +259,53 @@ describe('Inicio por dispositivo', () => {
     expect(TestBed.inject(HeaderActionsService).accionMovil()).toBeNull();
   });
 
-  it('tableta vertical: saludo y saldo comparten cabecera y los complementos van en carrusel', async () => {
-    const { raiz } = await montar('medio');
-    expect(ranura(raiz, 'inicio-tableta')).not.toBeNull();
-    expect(raiz.querySelector('[data-slot="resumen-tableta"]')?.getAttribute('data-orientacion')).toBe('vertical');
+  it('tableta vertical: saldo, cuatro cifras, flujo y complementos a la vista sin carrusel', async () => {
+    const { raiz } = await montar('medio', TODOS, '', true);
     expect(ranura(raiz, 'tablero-vertical')).not.toBeNull();
     expect(ranura(raiz, 'tablero-horizontal')).toBeNull();
-    expect(ranura(raiz, 'saldo-tableta')).not.toBeNull();
-    expect(raiz.querySelectorAll('[data-slot="indicadores-tableta"] li')).toHaveLength(4);
-    expect(raiz.querySelector('fin-indicador')).toBeNull();
-    expect(ranura(raiz, 'carrusel-graficas')).toBeNull();
-    expect(ranura(raiz, 'recientes-lista')).toBeNull();
-    expect(ranura(raiz, 'cabecera-saldo-tableta')?.querySelector('h1 + fin-inicio-tableta-saldo')).not.toBeNull();
-    expect(ranura(raiz, 'carrusel-lateral-tableta')?.querySelector('[data-slot=proximos-tableta]')).not.toBeNull();
-    expect(visuales(raiz)).toEqual(
-      expect.arrayContaining(['indicadores', 'flujo', 'categorias', 'tarjetas', 'presupuestos', 'deudores', 'agenda']),
-    );
+    expect(raiz.querySelectorAll('[data-visual=indicadores] [data-indicador]')).toHaveLength(4);
+    expect(ranura(raiz, 'recientes-lista')).not.toBeNull();
+    expect(raiz.querySelector('fin-carrusel-paginas')).toBeNull();
+    expect(visuales(raiz).sort()).toEqual(TODOS_LOS_VISUALES);
   });
 
   it.each<[TamanoDePantalla, boolean]>([
     ['amplio', false],
     ['medio', true],
-  ])('tableta horizontal (%s, apaisado=%s): carruseles separados y tabla a todo el ancho', async (tamano, apaisado) => {
-    const { raiz } = await montar(tamano, TODOS, '', true, apaisado);
-    expect(ranura(raiz, 'tablero-horizontal')).not.toBeNull();
-    expect(ranura(raiz, 'tablero-vertical')).toBeNull();
-    const principal = ranura(raiz, 'columna-principal')!;
-    const lateral = ranura(raiz, 'columna-lateral')!;
-    expect(ranura(raiz, 'carrusel-gastos-tableta')).not.toBeNull();
-    expect(ranura(raiz, 'carrusel-lateral-tableta')).not.toBeNull();
-    expect(principal.querySelector('[data-slot="saldo-tableta"]')).not.toBeNull();
-    expect(principal.querySelector('[data-visual="flujo"]')).not.toBeNull();
-    expect(principal.querySelector('[role="table"]')).toBeNull();
-    expect(
-      ranura(raiz, 'tablero-horizontal')?.querySelector(':scope > fin-inicio-tableta-recientes [role=table]'),
-    ).not.toBeNull();
-    expect(lateral.querySelectorAll('[data-slot="indicadores-tableta"] li')).toHaveLength(4);
-    expect(lateral.querySelector('[data-visual="presupuestos"]')).not.toBeNull();
-    expect(lateral.querySelector('[data-visual="agenda"]')).not.toBeNull();
-    expect(lateral.querySelector('[data-visual="deudores"]')).not.toBeNull();
-    const gastos = ranura(raiz, 'carrusel-gastos-tableta')!;
-    expect([...gastos.querySelectorAll('[data-visual]')].map((el) => el.getAttribute('data-visual'))).toEqual([
-      'flujo',
-      'tendencia',
-      'categorias',
-    ]);
-  });
+  ])(
+    'tableta horizontal (%s, apaisado=%s): lo principal a la izquierda y el contexto al lado',
+    async (tamano, apaisado) => {
+      const { raiz } = await montar(tamano, TODOS, '', true, apaisado);
+      expect(ranura(raiz, 'tablero-vertical')).toBeNull();
+      const principal = ranura(raiz, 'columna-principal') as HTMLElement;
+      expect(principal.querySelector('fin-tarjeta-destacada')).not.toBeNull();
+      expect(ranura(principal, 'tabla-reciente')).not.toBeNull();
+      expect(visuales(principal)).toEqual(['indicadores', 'flujo', 'tendencia']);
+      expect(visuales(ranura(raiz, 'columna-lateral') as HTMLElement)).toEqual([
+        'tarjetas',
+        'presupuestos',
+        'deudores',
+        'categorias',
+        'agenda',
+      ]);
+    },
+  );
 
-  it('tableta horizontal: la tabla permite plegar y volver a abrir un día', async () => {
-    const { raiz, fixture } = await montar('amplio', TODOS, '', true);
-    const cabeceras = raiz.querySelectorAll('[data-slot="tabla-de-recientes"] [role="columnheader"]');
-    expect(cabeceras).toHaveLength(4);
-    const boton = raiz.querySelector<HTMLButtonElement>('[data-slot=plegar-dia-tableta]')!;
-    expect(boton.getAttribute('aria-expanded')).toBe('true');
-    boton.click();
-    fixture.detectChanges();
-    expect(boton.getAttribute('aria-expanded')).toBe('false');
-    expect(raiz.querySelectorAll('[data-slot=fila-de-reciente]')).toHaveLength(0);
-    boton.click();
-    fixture.detectChanges();
-    expect(raiz.querySelectorAll('[data-slot=fila-de-reciente]').length).toBeGreaterThan(0);
-  });
-
-  it('tableta vertical: los recientes son una tabla de dos columnas', async () => {
-    const { raiz, fixture } = await montar('medio', TODOS, '', true);
-    const abrir = raiz.querySelector<HTMLButtonElement>('[data-slot=plegar-recientes-tableta]')!;
-    expect(abrir.getAttribute('aria-expanded')).toBe('false');
-    abrir.click();
-    fixture.detectChanges();
-    expect(raiz.querySelectorAll('[data-slot="tabla-de-recientes"] [role="columnheader"]')).toHaveLength(2);
-  });
-
-  it('escritorio: cinco indicadores, análisis y detalles de Ultrawide, con tabla densa', async () => {
-    const { raiz } = await montar('expandido');
-    expect(ranura(raiz, 'inicio-escritorio')).not.toBeNull();
-    expect(raiz.querySelectorAll('[data-visual=indicadores] fin-indicador')).toHaveLength(5);
-    expect(raiz.querySelector('fin-indicador')?.getAttribute('data-disposicion')).toBe('horizontal');
-    expect(raiz.querySelectorAll('fin-indicador[data-compacto]')).toHaveLength(5);
+  it('escritorio: saldo y cifras arriba, tabla y contexto en la columna derecha', async () => {
+    const { raiz } = await montar('expandido', TODOS, '', true);
+    expect(raiz.querySelectorAll('[data-visual=indicadores] [data-indicador]')).toHaveLength(4);
+    expect(raiz.querySelector('fin-tarjeta-destacada')).not.toBeNull();
     expect(ranura(raiz, 'recientes-tarjeta')).not.toBeNull();
     expect(ranura(raiz, 'barra-herramientas')).not.toBeNull();
-    expect(ranura(raiz, 'carrusel-resumen-escritorio')).not.toBeNull();
-    const lateral = raiz.querySelector<HTMLElement>('[data-slot=panel-derecho]')!;
-    expect(visuales(lateral)).toEqual(['tarjetas', 'cuentas', 'agenda', 'presupuestos', 'deudores']);
-    expect(visuales(raiz)).toEqual([
-      'indicadores',
-      'flujo',
-      'categorias',
-      'tendencia',
+    expect(raiz.querySelector('fin-carrusel-paginas')).toBeNull();
+    expect(visuales(ranura(raiz, 'panel-derecho') as HTMLElement)).toEqual([
       'tarjetas',
-      'cuentas',
-      'agenda',
       'presupuestos',
       'deudores',
+      'cuentas',
+      'agenda',
     ]);
+    expect(visuales(raiz).sort()).toEqual([...TODOS_LOS_VISUALES, 'cuentas'].sort());
   });
 
   it('Ultrawide: Estadística es una pestaña propia con supuestos explícitos, no el tablero', async () => {
@@ -421,18 +350,11 @@ describe('Inicio por dispositivo', () => {
     expect(fachada.enResumen()).toBe(true);
   });
 
-  it('ultra: cuentas, próximos pagos y presupuestos van al panel derecho', async () => {
-    const { raiz } = await montar('ultra');
+  it('ultra: todo el resumen a la vista en columnas', async () => {
+    const { raiz } = await montar('ultra', TODOS, '', true);
     expect(ranura(raiz, 'inicio-ultra')).not.toBeNull();
-    const panel = raiz.querySelector('fin-panel-derecho')!;
-    expect(panel).not.toBeNull();
-    expect([...panel.querySelectorAll('[data-visual]')].map((nodo) => nodo.getAttribute('data-visual'))).toEqual([
-      'cuentas',
-      'agenda',
-      'presupuestos',
-    ]);
-    expect(raiz.querySelectorAll('[data-visual=indicadores] fin-indicador')).toHaveLength(5);
-    expect(raiz.querySelector('[data-visual=tendencia]')).not.toBeNull();
+    expect(raiz.querySelectorAll('[data-visual=indicadores] [data-indicador]')).toHaveLength(4);
+    expect(visuales(raiz).sort()).toEqual([...TODOS_LOS_VISUALES, 'cuentas'].sort());
   });
 
   it('sin permisos no muestra visuales de resumen', async () => {
@@ -444,7 +366,7 @@ describe('Inicio por dispositivo', () => {
   it('cada visual respeta su permiso', async () => {
     const { raiz } = await montar('expandido', [P.dashboard.ver, P.dashboard.kpi.ingresos, P.personas.deudas.listar]);
     expect(visuales(raiz)).toEqual(['indicadores', 'deudores']);
-    expect(raiz.querySelectorAll('fin-indicador')).toHaveLength(1);
+    expect(raiz.querySelectorAll('[data-indicador]')).toHaveLength(1);
   });
 
   it('el chip de periodo conserva la escala del tablero', async () => {

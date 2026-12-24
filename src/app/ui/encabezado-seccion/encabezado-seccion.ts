@@ -3,7 +3,7 @@ import { Params, RouterLink } from '@angular/router';
 import { IconComponent } from '@ui/icon/icon';
 
 const CLASE_ACCION =
-  'ms-auto inline-flex min-h-11 min-w-11 max-w-full items-center gap-0.5 rounded-lg px-2 text-start text-sm font-semibold text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'ms-auto inline-flex min-h-11 min-w-11 max-w-full items-center gap-0.5 rounded-lg px-2 text-start text-sm font-semibold text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 @Component({
   selector: 'fin-encabezado-seccion',

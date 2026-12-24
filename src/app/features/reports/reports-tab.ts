@@ -36,9 +36,7 @@ import { ReportsFachada } from './reports.fachada';
     }
   `,
   host: {
-    class: `${TAB_PAGE_HOST_CLASS} max-[599.98px]:overflow-x-hidden`,
-    '[class.overflow-y-auto]': "pantalla.dispositivo() === 'movil'",
-    '[class.overflow-hidden]': "pantalla.dispositivo() !== 'movil'",
+    class: `${TAB_PAGE_HOST_CLASS} overflow-y-auto max-[599.98px]:overflow-x-hidden min-[600px]:-mb-8`,
   },
 })
 export class ReportsTabComponent {

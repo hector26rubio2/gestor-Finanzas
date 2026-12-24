@@ -1,7 +1,6 @@
 import { ESTADISTICA_BASE } from './dominio/estadistica-layout';
 import type { TableColumn } from '@ui/data-table';
 import { tipoDeMovimiento } from '@shared/movements';
-import { compactMoney } from '@shared/utils';
 import { aEscalaDelTablero, deEscalaDelTablero, type SeleccionDePeriodo } from '@ui/selector-periodo/periodo';
 import { DisenoDeIndicadores } from './dominio/diseno-de-indicadores';
 import { ResumenDeInicio } from './dominio/resumen-de-inicio';
@@ -685,7 +684,6 @@ export class DashboardFachada {
   }
   readonly puedeEditarPresupuestos = this.resumenDeInicio.puedeEditarPresupuestos;
   readonly etiquetaDelMes = this.resumenDeInicio.etiquetaDelMes;
-  readonly presupuestosParaTableta = this.resumenDeInicio.presupuestosParaTableta;
   readonly presupuestosVisibles = this.resumenDeInicio.presupuestosVisibles;
   readonly presupuestosOcultos = this.resumenDeInicio.presupuestosOcultos;
   readonly asegurarPresupuestos = this.resumenDeInicio.asegurarPresupuestos;
@@ -693,8 +691,7 @@ export class DashboardFachada {
   readonly puedeVerMovimientos = this.resumenDeInicio.puedeVerMovimientos;
   readonly puedeAbrirDetalle = this.resumenDeInicio.puedeAbrirDetalle;
   readonly recientes = this.resumenDeInicio.recientes;
-  readonly agruparRecientes = this.resumenDeInicio.agruparRecientes;
-  readonly fechaCorta = this.resumenDeInicio.fechaCorta;
+  readonly diaCorto = this.resumenDeInicio.diaCorto;
   readonly abrirMovimiento = this.resumenDeInicio.abrirMovimiento;
 
   dinero(valor: number, moneda?: string): string {
@@ -702,9 +699,6 @@ export class DashboardFachada {
   }
   numero(valor: number): string {
     return this.store.number(valor);
-  }
-  cifraCompacta(valor: number, umbral = 1_000_000): string {
-    return Math.abs(valor) >= umbral ? compactMoney(valor, this.idioma()) : this.dinero(valor);
   }
   permite(permiso: string): boolean {
     return this.caps.allows(permiso);

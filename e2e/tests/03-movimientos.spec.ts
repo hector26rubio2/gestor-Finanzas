@@ -189,9 +189,7 @@ test.describe('Movimientos: terceros, tarjeta prestada y categorías al vuelo', 
     await formulario.getByRole('button', { name: 'Nueva categoría' }).click();
     await formulario.locator('input[name=nuevaCategoria]').fill(categoria);
     await formulario.getByRole('button', { name: 'Agregar' }).click();
-    await expect(formulario.getByRole('button', { name: `Categoría ${categoria}`, exact: true })).toContainText(
-      categoria,
-    );
+    await expect(formulario.getByRole('button', { name: `Categoría: ${categoria}`, exact: true })).toBeVisible();
     const descripcion = `E2E gasto mascota ${corrida}`;
     await guardarMovimiento(page, vigilancia, { monto: 30_000, descripcion });
     await esperarMovimiento(page, descripcion, 30_000);

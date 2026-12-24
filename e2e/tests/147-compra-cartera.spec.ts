@@ -1,6 +1,6 @@
 import { expect, test } from '../support/fixtures';
 import { identificadorDeCorrida } from '../support/entorno';
-import { ir, panelLateral } from '../support/ui';
+import { abrirFichaDeCuenta, ir } from '../support/ui';
 
 const dinero = (amount: string) => ({ amount, currency: 'COP' });
 
@@ -30,7 +30,7 @@ test('compra de cartera real: vista previa sin escribir, confirmación neutral y
     });
   const origen = await crear(nombreOrigen);
   const destino = await crear(nombreDestino);
-  const fecha = new Date().toISOString().slice(0, 10);
+  const fecha = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Bogota' });
   await api.exigir('POST', '/api/v1/movements', {
     date: fecha,
     kind: 20,
@@ -44,12 +44,8 @@ test('compra de cartera real: vista previa sin escribir, confirmación neutral y
   expect(await deuda(origen.id)).toBe(1000000);
   expect(await deuda(destino.id)).toBe(0);
   await ir(page, 'accounts');
-  const main = page.locator('main');
-  const busqueda = main.getByPlaceholder('Nombre o terminación');
-  await busqueda.fill(nombreDestino);
-  await page.getByRole('option', { name: new RegExp(nombreDestino) }).click();
-  await main.getByRole('button', { name: `Ver extracto y detalle · ${nombreDestino}`, exact: true }).click();
-  await panelLateral(page).getByRole('button', { name: 'Compra de cartera', exact: true }).click();
+  const ficha = await abrirFichaDeCuenta(page, nombreDestino);
+  await ficha.getByRole('button', { name: 'Compra de cartera', exact: true }).click();
   const form = page.getByTestId('balance-transfer-form');
   await expect(form).toBeVisible();
   await form.getByTestId('balance-transfer-origin').selectOption(origen.id);

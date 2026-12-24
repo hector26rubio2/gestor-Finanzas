@@ -73,9 +73,13 @@ export class ReportsFachada {
 
   readonly dinero = (valor: number): string => this.store.money(valor);
 
+  conSigno(valor: number): string {
+    const signo = valor > 0 ? '+' : valor < 0 ? '−' : '';
+    return signo + this.dinero(Math.abs(valor));
+  }
+
   private accionDeCabecera(): AccionDeCabecera | null {
-    const dispositivo = this.pantalla.dispositivo();
-    if ((dispositivo !== 'movil' && dispositivo !== 'tableta') || this.seccion() !== 'summary') return null;
+    if (this.pantalla.dispositivo() !== 'movil' || this.seccion() !== 'summary') return null;
     if (!this.can(P.reportes.exportar) || this.exportacionBloqueada()) return null;
     return { icono: 'download', etiqueta: this.i18n.t('reports.exportReport'), ejecutar: () => this.exportReport() };
   }
