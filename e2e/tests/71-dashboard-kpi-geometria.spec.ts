@@ -152,6 +152,7 @@ test('redimensionar un KPI no cambia el ancho del vecino al salir de Personaliza
   await expect.poll(() => ancho(ids[0])).toBeGreaterThan(199);
   const [antes, vecino] = await Promise.all(ids.map(ancho));
   await page.locator('fin-selector-de-tableros').getByRole('button', { name: 'Personalizar', exact: true }).click();
+  await expect.poll(() => ancho(ids[1])).toBeGreaterThan(0);
   const vecinoEditando = await ancho(ids[1]);
   await tarjeta(ids[0]).getByRole('slider', { name: 'Arrastra para cambiar el ancho' }).press('ArrowRight');
   expect(await ancho(ids[1])).toBeCloseTo(vecinoEditando, 1);

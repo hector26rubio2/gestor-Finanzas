@@ -12,7 +12,7 @@ for (const [width, height] of [
       await ir(page, 'dashboard?vista=resumen');
       const raiz = page.locator('fin-inicio-tableta');
       await expect(raiz).toBeVisible();
-      await raiz.locator('[data-slot=recientes] button').filter({ hasText: /\$/ }).first().tap();
+      await raiz.locator('[data-slot=recientes] :is(li, tbody tr) button').first().tap();
       const panel = page.locator('[data-superficie=inspector]');
       await expect(panel).toBeVisible();
       await expect

@@ -1,7 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
 import { signoDeTono } from '@core/state/economia';
 import { IconComponent, IconName } from '@ui/icon';
-import { SkeletonComponent } from '@ui/skeleton';
 import { DashboardFachada } from '../../dashboard.fachada';
 
 export type ModoDeCifras = 'mosaicos' | 'tarjeta' | 'franja';
@@ -25,44 +25,48 @@ const CONTENEDOR: Readonly<Record<ModoDeCifras, string>> = {
 
 @Component({
   selector: 'fin-inicio-cifras',
-  imports: [IconComponent, SkeletonComponent],
+  imports: [HlmSkeleton, IconComponent],
   host: { class: '@container block min-w-0', 'data-slot': 'cifras-de-inicio', 'data-visual': 'indicadores' },
   template: `
-    @if (f.cargandoSinDatos()) {
-      <fin-skeleton tipo="kpi" />
-    } @else {
-      <ul [class]="contenedor()">
-        @for (cifra of cifras(); track cifra.id) {
-          <li
-            class="grid min-w-0 content-start gap-0.5"
-            [class]="modo() === 'mosaicos' ? 'rounded-card p-3 ' + cifra.fondo : ''"
-            [attr.data-indicador]="cifra.id"
+    <ul [class]="contenedor()" [attr.aria-busy]="f.cargandoSinDatos()">
+      @for (cifra of cifras(); track cifra.id) {
+        <li
+          class="grid min-w-0 content-start gap-0.5"
+          [class]="modo() === 'mosaicos' ? 'rounded-card p-3 ' + cifra.fondo : ''"
+          [attr.data-indicador]="cifra.id"
+        >
+          <p class="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            @if (modo() === 'mosaicos') {
+              <fin-icon [name]="cifra.icono" class="shrink-0 [--icon-size:14px]" [class]="cifra.color" />
+            }
+            <span class="min-w-0">{{ cifra.etiqueta }}</span>
+          </p>
+          <p
+            data-slot="cifra-del-indicador"
+            class="text-[clamp(0.95rem,6cqw,1.25rem)] leading-tight font-bold tracking-tight tabular-nums wrap-anywhere"
+            [class]="cifra.color"
           >
-            <p class="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
-              @if (modo() === 'mosaicos') {
-                <fin-icon [name]="cifra.icono" class="shrink-0 [--icon-size:14px]" [class]="cifra.color" />
-              }
-              <span class="min-w-0">{{ cifra.etiqueta }}</span>
-            </p>
-            <p
-              data-slot="cifra-del-indicador"
-              class="text-[clamp(0.95rem,6cqw,1.25rem)] leading-tight font-bold tracking-tight tabular-nums wrap-anywhere"
-              [class]="cifra.color"
-            >
+            @if (f.cargandoSinDatos()) {
+              <span hlmSkeleton class="inline-block h-[0.8em] w-3/4"></span>
+            } @else {
               {{ cifra.valor }}
-            </p>
-            @if (cifra.cambio !== null) {
-              <p data-slot="variacion-del-indicador" class="text-xs text-muted-foreground">
+            }
+          </p>
+          <p class="min-h-[1lh] text-xs text-muted-foreground">
+            @if (f.cargandoSinDatos()) {
+              <span hlmSkeleton class="inline-block h-[0.8em] w-1/2"></span>
+            } @else if (cifra.cambio !== null) {
+              <span data-slot="variacion-del-indicador">
                 <span class="font-semibold" [class]="claseDelCambio(cifra)"
                   ><span aria-hidden="true">{{ flecha(cifra.cambio) }}</span> {{ porcentaje(cifra.cambio) }}</span
                 >
                 {{ f.i18n.t('summary.kpi.vsPrevious') }}
-              </p>
+              </span>
             }
-          </li>
-        }
-      </ul>
-    }
+          </p>
+        </li>
+      }
+    </ul>
   `,
 })
 export class InicioCifrasComponent {

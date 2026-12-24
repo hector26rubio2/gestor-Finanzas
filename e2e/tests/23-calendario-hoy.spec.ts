@@ -16,8 +16,7 @@ const idiomas = [
 
 const vistas = ['day', 'week', 'month', 'year'] as const;
 
-const titulo = (page: Page) =>
-  page.locator('[data-tour=calendario-hoy]').locator('xpath=ancestor::header').locator('strong');
+const titulo = (page: Page) => page.locator('[data-slot=cabecera-de-calendario] h2');
 const boton = (page: Page, marca: 'calendario-hoy' | 'calendario-siguiente' | 'calendario-anterior') =>
   page.locator(`[data-tour=${marca}]`);
 const diaMarcado = (page: Page) => page.locator('[data-slot=calendar-day][aria-pressed=true]');
@@ -36,11 +35,9 @@ async function fijarIdioma(page: Page, codigo: string): Promise<void> {
 }
 
 async function elegirVista(page: Page, vista: (typeof vistas)[number]): Promise<void> {
-  await page.locator('[data-tour=calendario-vistas] button').nth(vistas.indexOf(vista)).click();
-  await expect(page.locator('[data-tour=calendario-vistas] button').nth(vistas.indexOf(vista))).toHaveAttribute(
-    'data-active',
-    'true',
-  );
+  const boton = page.locator('[data-tour=calendario-vistas]').getByRole('tab').nth(vistas.indexOf(vista));
+  await boton.click();
+  await expect(boton).toHaveAttribute('aria-selected', 'true');
 }
 
 async function avanzarYVolverAHoy(page: Page, vista: (typeof vistas)[number]): Promise<void> {

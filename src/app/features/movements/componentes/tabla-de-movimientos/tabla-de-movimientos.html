@@ -50,7 +50,7 @@
     <ng-template finCell="account" let-fila>
       <span
         data-slot="nombre-de-cuenta"
-        class="block min-w-0 truncate"
+        class="block min-w-0 truncate @max-[48rem]:max-w-36"
         [hlmTooltip]="fila.account"
         [tooltipDisabled]="!fila.account"
         [showDelay]="240"

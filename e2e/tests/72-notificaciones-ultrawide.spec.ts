@@ -26,7 +26,8 @@ for (const ancho of [1280, 1920, 2560, 3440]) {
       ancho < 2560 ? '[data-slot=notificaciones-escritorio]' : '[data-slot=notificaciones-ultra]',
     );
     const detalle = panel.locator('[data-slot="lectura-persistente"]');
-    await expect(panel.locator('[data-slot="categorias-laterales"]')).toBeVisible();
+    if (ancho < 2560) await expect(panel.locator('[data-slot="barra-de-avisos"]')).toBeVisible();
+    else await expect(panel.locator('[data-slot="categorias-laterales"]')).toBeVisible();
     await expect(panel.locator('[data-slot="bandeja-de-avisos"]')).toBeVisible();
     await expect(detalle).toBeVisible();
     expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
@@ -63,7 +64,10 @@ for (const ancho of [1280, 1920, 2560, 3440]) {
     await expect(panel).toBeVisible();
     const consulta = await avisos(page);
     const cantidadSinLeer = consulta.filter((n) => n.readAt === null).length;
-    const filtro = panel.locator('[data-slot="opcion-de-estado"][aria-checked="true"]');
+    const filtro =
+      ancho < 2560
+        ? panel.locator('[data-slot="barra-de-avisos"]').getByRole('tab', { selected: true })
+        : panel.locator('[data-slot="opcion-de-estado"][aria-checked="true"]');
     await expect(filtro).toContainText(String(cantidadSinLeer));
     if (ancho === 1280) {
       for (const ruta of ['settings', 'admin']) {

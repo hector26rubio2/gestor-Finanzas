@@ -17,29 +17,23 @@ test('Personas comparte directorio e inspector en Escritorio y Ultrawide', async
   ]) {
     await page.setViewportSize({ width, height });
     await ir(page, 'people');
-    const vista = page.locator(width === 2560 ? '[data-slot=personas-ultra]' : '[data-slot=personas-escritorio]');
-    const directorio = vista.locator('[data-slot=directorio-personas-ultra]');
-    const tabla = directorio.getByRole('table');
-    const grafica = vista.locator('[data-slot=grafica-de-saldos]');
-    await expect(tabla).toBeVisible();
-    await expect(grafica).toBeVisible();
-    const [boxTabla, boxGrafica] = await Promise.all([directorio.boundingBox(), grafica.boundingBox()]);
-    expect(boxTabla!.x + boxTabla!.width).toBeLessThan(boxGrafica!.x);
-    await expect
-      .poll(() =>
-        directorio.locator('[data-slot=scroll-directorio-personas]').evaluate((el) => el.scrollWidth - el.clientWidth),
-      )
-      .toBeLessThanOrEqual(1);
-    const buscador = directorio.getByRole('searchbox').or(directorio.getByRole('textbox'));
-    await buscador.fill(nombres.persona);
-    const persona = tabla.locator('[data-slot=fila-de-persona]').filter({ hasText: nombres.persona });
+    const ultra = width === 2560;
+    const vista = page.locator(ultra ? '[data-slot=personas-ultra]' : '[data-slot=personas-escritorio]');
+    const directorio = vista.locator(ultra ? '[data-slot=lista-de-personas]' : '[data-slot=directorio-de-personas]');
+    const desplazable = ultra ? directorio : directorio.locator('[data-slot=scroll-directorio-personas]');
+    const ficha = vista.locator('[data-slot=panel-de-ficha]');
+    await expect(directorio).toBeVisible();
+    await expect(vista.locator('[data-slot=grafica-de-saldos]')).toBeVisible();
+    const [boxDirectorio, boxFicha] = await Promise.all([directorio.boundingBox(), ficha.boundingBox()]);
+    expect(boxDirectorio!.x + boxDirectorio!.width).toBeLessThan(boxFicha!.x);
+    await expect.poll(() => desplazable.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await directorio.getByRole('searchbox').or(directorio.getByRole('textbox')).fill(nombres.persona);
+    const persona = directorio.locator('[data-slot=fila-de-persona]').filter({ hasText: nombres.persona });
     await expect(persona).toHaveCount(1);
     await persona.click();
-    const panel = page.getByRole('dialog', { name: nombres.persona });
-    await expect(panel.locator('[data-slot=inspector-persona-ultra]')).toBeVisible();
-    await panel.getByRole('button', { name: 'Cerrar panel' }).click();
-    await expect(panel).toBeHidden();
-    await expect(tabla).toBeVisible();
+    await expect(ficha.getByRole('heading', { name: nombres.persona, exact: true })).toBeVisible();
+    await expect(ficha.locator('[data-slot=historial-de-persona]')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.reload();
     await expect(directorio).toBeVisible();
   }

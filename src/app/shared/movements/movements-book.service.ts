@@ -96,7 +96,7 @@ export class MovementsBookService {
   ]);
   readonly movementColumns = computed<TableColumn[]>(() => [
     { key: 'date', label: this.i18n.t('movements.column.date'), filter: 'date' as const, rawKey: 'dateIso' },
-    { key: 'description', wrap: true, label: this.i18n.t('movements.column.description') },
+    { key: 'description', wrap: true, hideable: false, label: this.i18n.t('movements.column.description') },
     {
       key: 'category',
       prioridad: 2 as const,

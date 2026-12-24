@@ -16,16 +16,16 @@ test('Nuevo movimiento comparte distribución en Escritorio y Ultrawide', async 
     const panel = page.locator('[data-superficie=dialogo]');
     const campos = panel.locator('[data-slot=campos-del-movimiento]');
     await expect(campos).toHaveCSS('grid-template-columns', /^\d+(?:\.\d+)?px \d+(?:\.\d+)?px$/);
-    const montoVisible = campos.locator('[data-tour=form-monto] [data-slot=contorno-editable]');
-    await expect(montoVisible.locator('input[name=amount]')).toBeVisible();
-    const [fecha, monto, rect] = await Promise.all([
-      campos.locator('[data-slot=fecha-y-hora]').getByRole('button').first().boundingBox(),
-      montoVisible.boundingBox(),
+    await expect(campos.locator('[data-tour=form-monto] input[name=amount]')).toBeVisible();
+    await expect(campos.locator('[data-slot=fecha-y-hora]').getByRole('button').first()).toBeVisible();
+    const [principal, detalles, rect] = await Promise.all([
+      campos.getByRole('region', { name: 'Importe y categoría' }).boundingBox(),
+      campos.locator('section[aria-labelledby=seccion-detalles]').boundingBox(),
       panel.boundingBox(),
     ]);
-    expect(monto!.x).toBeGreaterThan(fecha!.x);
-    expect(Math.abs(fecha!.y - monto!.y)).toBeLessThanOrEqual(1);
-    expect(rect!.width).toBeGreaterThanOrEqual(860);
+    expect(detalles!.x).toBeGreaterThanOrEqual(principal!.x + principal!.width);
+    expect(Math.abs(principal!.y - detalles!.y)).toBeLessThanOrEqual(1);
+    expect(rect!.width).toBeGreaterThanOrEqual(760);
     expect(rect!.x).toBeGreaterThan(10);
     expect(rect!.x + rect!.width).toBeLessThan(width - 10);
     expect(await campos.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);

@@ -5,7 +5,11 @@ import { PeopleFachada } from '../../people.fachada';
 @Component({
   selector: 'fin-saldos-por-persona',
   imports: [BarraDeAvanceComponent],
-  host: { class: 'block min-w-0 rounded-card bg-card p-4 shadow-card', 'data-slot': 'grafica-de-saldos' },
+  host: {
+    class: 'block min-w-0 rounded-card bg-card p-4 shadow-card',
+    'data-slot': 'grafica-de-saldos',
+    '[class.invisible]': 'fachada.cargando()',
+  },
   template: `
     <h2 class="text-base font-bold">{{ fachada.i18n.t('people.chart.balances') }}</h2>
     <p class="text-xs text-muted-foreground">{{ fachada.i18n.t('people.chart.balancesHint') }}</p>

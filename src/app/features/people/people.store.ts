@@ -27,6 +27,7 @@ export class PeopleStore {
   readonly cargando = computed(
     () =>
       this.posiciones.estado() === 'cargando' ||
+      (this.posiciones.refrescando() && this.posiciones.valor() === undefined) ||
       (this.posiciones.estado() === 'inactivo' && this.capacidades.allows(P.personas.deudas.listar)),
   );
   readonly personas = computed(() => conPosicionesDeDeuda(this.store.data().people, this.posiciones.valor() ?? []));

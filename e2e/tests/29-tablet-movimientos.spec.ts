@@ -104,19 +104,19 @@ for (const tableta of TABLETAS) {
 }
 
 test.describe('Movimientos en escritorio 1280x800 (control)', () => {
-  test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true });
+  test.use({ viewport: { width: 1280, height: 800 } });
 
   test('TAB-07 muestra las columnas principales, el detalle y los indicadores desplegables', async ({ page }) => {
     await ir(page, 'movements');
     await page.waitForLoadState('networkidle');
     await expect(page.locator('main table tbody:not([data-slot=encabezado-de-grupo]) tr').first()).toBeVisible();
     expect(await cabeceras(page)).toEqual(CABECERAS_DE_ESCRITORIO);
-    const resumen = page.getByTestId('movimientos-kpis-resumen');
+    const resumen = page.locator('[data-slot=resumen-escritorio]');
     await resumen.getByRole('button', { name: 'Ver todos los indicadores' }).click();
     await expect(page.locator('[data-slot=indicadores-escritorio]')).toBeVisible();
     await expect(resumen.getByRole('button', { name: 'Ocultar indicadores' })).toHaveAttribute('aria-expanded', 'true');
     await page.locator('main table tbody:not([data-slot=encabezado-de-grupo]) tr').first().click();
     for (const dato of ['Crédito o débito', 'Entrada / salida', 'Responsabilidad', 'Moneda original'])
-      await expect(page.locator('main [data-slot=zona-detalle]').getByText(dato, { exact: true })).toBeVisible();
+      await expect(page.locator('main').getByRole('complementary').getByText(dato, { exact: true })).toBeVisible();
   });
 });

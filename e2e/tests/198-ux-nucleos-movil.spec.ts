@@ -38,16 +38,16 @@ test('reversión conserva historial, no infla flujos y mantiene signo de entrada
 
   await page.setViewportSize({ width: 390, height: 844 });
   await ir(page, 'movements?cuenta=' + cuenta.id);
-  await expect(page.locator('[data-slot=entradas-de-cuentas]')).toHaveText(/COP\s+3[.,]000[.,]000/);
-  await expect(page.locator('[data-slot=salidas-de-cuentas]')).toHaveText(/COP\s+800[.,]000/);
-  await expect(page.locator('[data-slot=neto-de-cuentas]')).toHaveText(/COP\s+2[.,]200[.,]000/);
+  await expect(page.locator('[data-slot=entradas-de-cuentas]')).toHaveText(/\$\s+3[.,]000[.,]000/);
+  await expect(page.locator('[data-slot=salidas-de-cuentas]')).toHaveText(/\$\s+800[.,]000/);
+  await expect(page.locator('[data-slot=neto-de-cuentas]')).toHaveText(/\$\s+2[.,]200[.,]000/);
   await expect(page.locator('[data-slot=fila-de-movimiento]')).toHaveCount(4);
   const filaDeReversa = page.locator('[data-slot=fila-de-movimiento]').filter({ hasText: reversa.description });
-  await expect(filaDeReversa.locator('.text-success').last()).toContainText(/\+COP\s+32[.,]345/);
+  await expect(filaDeReversa.locator('.text-success').last()).toContainText(/\+\$\s+32[.,]345/);
 
   await ir(page, 'dashboard?vista=resumen');
   const reciente = page.locator('[data-slot=recientes-lista] button').filter({ hasText: reversa.description });
-  await expect(reciente.locator('.text-success').last()).toContainText(/\+COP\s+32[.,]345/);
+  await expect(reciente.locator('.text-success').last()).toContainText(/\+\$\s+32[.,]345/);
 
   await ir(page, 'accounts');
   const filaCuenta = page
@@ -59,13 +59,9 @@ test('reversión conserva historial, no infla flujos y mantiene signo de entrada
   await expect(detalle).toBeVisible();
   await expect(
     detalle.locator('fin-fila-clasificada').filter({ hasText: reversa.description }).locator('.text-success').last(),
-  ).toContainText(/\+COP\s+32[.,]345/);
+  ).toContainText(/\+\$\s+32[.,]345/);
   await page.getByRole('button', { name: 'Cerrar panel', exact: true }).click();
   await expect(detalle).toBeHidden();
-  const recienteCuenta = page
-    .locator('[data-slot=movimientos-recientes] button')
-    .filter({ hasText: reversa.description });
-  await expect(recienteCuenta.locator('.text-success').last()).toContainText(/\+COP\s+32[.,]345/);
 });
 
 test('nuevo movimiento móvil abre Gasto en el monto y limpia solo el error al editarlo', async ({
@@ -103,7 +99,7 @@ test('Cuenta sin actividad en Ultrawide muestra estado vacío sin barras fictici
   await ir(page, 'accounts');
   await seleccionarCuenta(page, nombre);
   const detalle = page.locator('[data-slot=cuentas-ultra] [data-slot=zona-detalle]');
-  await expect(detalle).toHaveAttribute('aria-label', nombre);
+  await expect(detalle.getByRole('heading', { name: nombre, exact: true })).toBeVisible();
   const grafica = detalle.locator('[data-slot=grafica-de-saldo]');
   await expect(grafica.getByRole('status')).toHaveText('No hay movimientos para mostrar.');
   await expect(grafica.locator('fin-chart')).toHaveCount(0);

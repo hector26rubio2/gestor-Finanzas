@@ -1,8 +1,9 @@
 import { expect, test, type Locator, type Page } from '../support/fixtures';
 import { prepararContexto } from '../support/contexto';
-import { webUrl } from '../support/entorno';
+import { identificadorDeCorrida, webUrl } from '../support/entorno';
 import { abrirPaleta, dialogo, ir } from '../support/ui';
 
+const CUENTAS_PARA_VER_EL_BUSCADOR = 12;
 const EDITABLES =
   'input:not([type]), input:is([type=text],[type=search],[type=number],[type=email],[type=password],[type=tel],[type=url]), textarea';
 
@@ -108,8 +109,16 @@ for (const [width, height] of [
       expect(await revisarCampos(page, dialogo(page), 'Nueva inversión ' + width, true)).toBeGreaterThanOrEqual(2);
     });
 
-    test('buscador de Cuentas, Escenarios de Planificación y editor de Reportes', async ({ page }) => {
+    test('buscador de Cuentas, Escenarios de Planificación y editor de Reportes', async ({ page, apiComo }) => {
       test.setTimeout(90000);
+      const api = await apiComo('superadmin');
+      const { length: cuentas } = await api.exigir('GET', '/api/v1/accounts');
+      for (let numero = cuentas; numero < CUENTAS_PARA_VER_EL_BUSCADOR; numero++)
+        await api.exigir('POST', '/api/v1/accounts', {
+          name: `Cuenta ${numero} para el buscador ${identificadorDeCorrida}`,
+          kind: 3,
+          currency: 'COP',
+        });
       await ir(page, 'accounts');
       await expect(
         page

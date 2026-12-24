@@ -35,6 +35,7 @@ test('abono de obligación USD conserva moneda nativa y convierte a base con tas
   const fila = page.locator('[data-slot=fila-de-persona]').filter({ hasText: persona }).first();
   await expect(fila).toBeVisible();
   await fila.click();
+  await page.locator('main').getByRole('button', { name: 'Ver detalle', exact: true }).click();
   const inspector = page.locator('[data-slot=inspector-persona-ultra]');
   const deuda = inspector.locator('[data-tour=persona-prestamo-detalle]').filter({ hasText: concepto });
   await expect(deuda).toBeVisible();
@@ -45,8 +46,8 @@ test('abono de obligación USD conserva moneda nativa y convierte a base con tas
     .filter({ has: page.locator('[data-slot=tasa-abono-deuda]') })
     .last();
   await expect(pago).toBeVisible();
-  await expect(pago.getByTestId('abono-pendiente')).toContainText('USD');
-  await expect(pago.getByTestId('abono-saldo-disponible')).toContainText('USD');
+  await expect(pago.getByTestId('abono-pendiente')).toContainText('US$');
+  await expect(pago.getByTestId('abono-saldo-disponible')).toContainText('US$');
   await expect(pago.locator('[data-tour=form-abono-cuenta] [data-slot=select-trigger]')).toContainText(nombres.dolares);
   const tasa = pago.locator('[data-slot=tasa-abono-deuda] input');
   await expect(tasa).toHaveValue('4100');

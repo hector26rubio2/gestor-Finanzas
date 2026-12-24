@@ -209,16 +209,27 @@ const filtros = {
   categoria: /^Filtrar por categoría/,
 } as const;
 
+export async function abrirFiltros(page: Page): Promise<Locator> {
+  const panel = page.locator('[data-slot=popover-de-filtros]');
+  if (!(await panel.isVisible())) await page.locator('[data-slot=abrir-filtros]').click();
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
 export async function aplicarFiltro(page: Page, filtro: keyof typeof filtros, opcion: string | RegExp): Promise<void> {
-  const selector = page.getByRole('combobox', { name: filtros[filtro] });
-  if (await selector.isVisible()) {
-    await selector.click();
-    await page.getByRole('option', { name: opcion }).click();
-    return;
-  }
-  await page.getByRole('button', { name: filtros[filtro] }).click();
-  await page.getByRole('menuitemcheckbox', { name: opcion }).click();
+  const panel = await abrirFiltros(page);
+  await panel.getByRole('combobox', { name: filtros[filtro] }).click();
+  await page.getByRole('option', { name: opcion }).click();
+  await expect(page.getByRole('option')).toHaveCount(0);
   await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+}
+
+export async function comprobarCategoria(page: Page, categoria: string): Promise<void> {
+  const panel = await abrirFiltros(page);
+  await expect(panel.getByRole('combobox', { name: filtros.categoria })).toContainText(categoria);
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
 }
 
 export async function quitarFiltro(page: Page, etiqueta: 'Cuenta' | 'Tipo' | 'Categoría'): Promise<void> {
@@ -247,7 +258,7 @@ export async function abrirTablero(page: Page, ruta = 'dashboard?vista=tablero')
   await ir(page, ruta);
   await expect(
     ruta.includes('vista=resumen')
-      ? page.locator('[data-slot=resumen-escritorio] fin-indicador').first()
+      ? page.locator('[data-slot=resumen-escritorio] [data-indicador]').first()
       : page.locator('fin-kpi').first(),
   ).toBeVisible();
 }
@@ -313,7 +324,9 @@ export async function contextoCon(browser: import('@playwright/test').Browser, e
 export const contextoDelLector = (browser: import('@playwright/test').Browser) => contextoCon(browser, estadoLector);
 
 export async function valorDeKpiDeResumen(page: Page, etiqueta: string): Promise<number> {
-  const kpi = page.locator('fin-indicador', { has: page.getByText(etiqueta, { exact: true }) }).first();
+  const kpi = page
+    .locator('[data-slot=cifras-de-inicio] [data-indicador]', { has: page.getByText(etiqueta, { exact: true }) })
+    .first();
   await expect(kpi).toBeVisible();
   return numeroDe((await kpi.locator('[data-slot=cifra-del-indicador]').innerText()).trim());
 }

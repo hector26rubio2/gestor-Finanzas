@@ -132,6 +132,21 @@ describe('Preferencias por dispositivo', () => {
     expect(hay('detalle-de-seccion')).toBe(true);
   });
 
+  it.each([
+    ['amplio', 'tableta', false],
+    ['expandido', 'escritorio', true],
+    ['ultra', 'ultra', true],
+  ] as const)('%s (%s): el tutorial muestra catálogo y detalle a la vez: %s', async (clase, dispositivo, amplio) => {
+    const { raiz, cambios } = await montar(clase, dispositivo);
+
+    [...raiz.querySelectorAll<HTMLButtonElement>('[data-slot="seccion-de-preferencias"]')]
+      .find((boton) => boton.textContent?.includes('Tutorial'))!
+      .click();
+    cambios();
+    expect(raiz.querySelector('[data-slot="seccion-de-tutorial"]')).not.toBeNull();
+    expect(raiz.querySelector('[data-testid="detalle-amplio-de-tutorial"]') !== null).toBe(amplio);
+  });
+
   it('tableta vertical: las secciones son iconos con nombre accesible y sin hojas', async () => {
     const { hay, raiz, cambios } = await montar('medio', 'tableta');
 

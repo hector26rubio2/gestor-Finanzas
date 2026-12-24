@@ -365,14 +365,6 @@ hlm-switch button[role='switch'][data-size='default'][aria-checked='true']:dir(r
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .fin-barra-indeterminada {
     transform-origin: left center;

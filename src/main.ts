@@ -15,7 +15,6 @@ import {
   withComponentInputBinding,
   withNavigationErrorHandler,
   withPreloading,
-  withViewTransitions,
 } from '@angular/router';
 import { retirarPantallaDeArranque } from '@core/arranque/pantalla-de-arranque';
 import { PrecargaBajoDemanda } from '@core/routing/precarga';
@@ -46,7 +45,6 @@ bootstrapApplication(AppComponent, {
       }),
       withComponentInputBinding(),
       withPreloading(PrecargaBajoDemanda),
-      withViewTransitions({ skipInitialTransition: true }),
     ),
     { provide: ErrorHandler, useClass: FinanzasErrorHandler },
     { provide: TitleStrategy, useClass: FinanzasTitleStrategy },

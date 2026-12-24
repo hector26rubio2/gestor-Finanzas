@@ -78,7 +78,6 @@
     <router-outlet />
     <fin-inspector
       [class]="(page() === 'people' && tabletaApaisada()) || patrimonioEnTableta() ? '[&>fin-detalle>fin-overlay]:absolute' : ''"
-      [movimientoEnPanel]="detalleMovimientoEnPanel()"
       [cuentaEnUltra]="detalleCuentaCompleto()"
       [inspectorTabletaCompacto]="inspectorCompactoEnTableta()"
       [personaEnUltra]="detallePersonaEnUltra()"

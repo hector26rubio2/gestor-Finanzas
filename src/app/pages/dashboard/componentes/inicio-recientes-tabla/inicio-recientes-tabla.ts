@@ -4,11 +4,12 @@ import { signoDeTono } from '@core/state/economia';
 import { IconoDeMovimientoComponent, colorDeImporte } from '@shared/movements';
 import { ChipEstadoComponent } from '@ui/chips';
 import { EncabezadoSeccionComponent } from '@ui/encabezado-seccion';
+import { SkeletonComponent } from '@ui/skeleton';
 import { DashboardFachada } from '../../dashboard.fachada';
 
 @Component({
   selector: 'fin-inicio-recientes-tabla',
-  imports: [ChipEstadoComponent, EncabezadoSeccionComponent, HlmTooltip, IconoDeMovimientoComponent],
+  imports: [ChipEstadoComponent, EncabezadoSeccionComponent, HlmTooltip, IconoDeMovimientoComponent, SkeletonComponent],
   host: { class: '@container block min-w-0', 'data-slot': 'recientes' },
   template: `
     @if (f.puedeVerRecientes()) {
@@ -23,7 +24,9 @@ import { DashboardFachada } from '../../dashboard.fachada';
           enlace="/movements"
           [consulta]="f.verTodosParams()"
         />
-        @if (!filas().length) {
+        @if (f.cargandoSinDatos()) {
+          <fin-skeleton tipo="lista" class="p-0! [&>div]:min-h-14" [filas]="cantidad()" />
+        } @else if (!filas().length) {
           <p class="py-3 text-sm text-muted-foreground" data-slot="recientes-vacio">
             {{ f.i18n.t('summary.flow.empty') }}
           </p>

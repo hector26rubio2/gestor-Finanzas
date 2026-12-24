@@ -29,8 +29,9 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../dominio/res
             type="button"
             data-tour="calendario-dia"
             data-slot="calendar-day"
-            class="@container flex h-auto min-w-0 flex-col items-stretch justify-start gap-0.5 overflow-hidden rounded-xl border border-border p-1.5 text-start font-normal whitespace-normal text-foreground hover:bg-accent/60 hover:text-foreground"
-            [class.bg-accent]="celda.elegido"
+            class="@container flex h-auto min-h-20 min-w-0 flex-col items-stretch justify-start gap-0.5 overflow-hidden rounded-xl border border-border p-1.5 text-start font-normal whitespace-normal text-foreground hover:bg-accent/60 hover:text-foreground"
+            [class.ring-1]="celda.elegido"
+            [class.ring-primary]="celda.elegido"
             [class.border-primary]="celda.elegido"
             [class.bg-muted]="!celda.dia.current && !celda.elegido"
             [class.text-muted-foreground]="!celda.dia.current"
@@ -52,20 +53,22 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../dominio/res
                 aria-hidden="true"
                 >{{ celda.dia.day }}</b
               >
-              <span class="flex gap-0.5 @max-[3.5rem]:hidden" aria-hidden="true">
-                @if (celda.recurrente) {
-                  <fin-icon name="repeat" class="text-primary [--icon-size:12px]" />
-                }
-                @if (celda.tarjetas.length) {
-                  <fin-icon name="accounts" class="text-warning [--icon-size:12px]" />
-                }
-              </span>
+              @if (celda.recurrente || celda.tarjetas.length) {
+                <span class="flex gap-0.5 @max-[3.5rem]:hidden" aria-hidden="true">
+                  @if (celda.recurrente) {
+                    <fin-icon name="repeat" class="text-primary [--icon-size:12px]" />
+                  }
+                  @if (celda.tarjetas.length) {
+                    <fin-icon name="accounts" class="text-warning [--icon-size:12px]" />
+                  }
+                </span>
+              }
             </span>
             <span class="sr-only">{{ celda.descripcion }}</span>
             @for (fecha of celda.tarjetas; track fecha.tarjetaId + fecha.tipo) {
               <span
                 data-slot="calendar-card-mark"
-                class="block truncate text-xs leading-4 font-semibold text-warning"
+                class="block text-xs leading-4 font-semibold wrap-anywhere whitespace-normal text-warning"
                 aria-hidden="true"
                 [hlmTooltip]="fachada.etiquetaDeTarjeta(fecha)"
                 >{{ fachada.etiquetaCortaDeTarjeta(fecha) }}</span
@@ -74,7 +77,7 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../dominio/res
             @for (item of celda.obligaciones; track item.id) {
               <span
                 data-slot="calendar-obligation-mark"
-                class="block truncate text-xs leading-4 font-semibold"
+                class="block text-xs leading-4 font-semibold wrap-anywhere whitespace-normal"
                 [class]="item.tono === 'peligro' ? 'text-destructive' : 'text-primary'"
                 [hlmTooltip]="item.titulo + ' · ' + item.estado"
                 >{{ item.titulo }}</span
@@ -86,8 +89,8 @@ import { cifraDeCelda, resumenDelDia, sinSemanasAjenas } from '../../dominio/res
                 class="block text-xs leading-4 font-bold whitespace-nowrap tabular-nums"
                 [class]="importe.clase"
               >
-                <span class="@max-[5rem]:hidden">{{ importe.completo }}</span>
-                <span class="hidden @max-[5rem]:inline" aria-hidden="true">{{ importe.corto }}</span>
+                <span class="block @max-[5rem]:hidden">{{ importe.completo }}</span>
+                <span class="hidden @max-[5rem]:block" aria-hidden="true">{{ importe.corto }}</span>
               </span>
             }
             @if (conDescripciones() && celda.nombres) {
@@ -145,7 +148,7 @@ export class CalendarioMesGrandeComponent {
       };
     }),
   );
-  protected readonly filas = computed(() => `repeat(${this.celdas().length / 7}, minmax(5rem, 1fr))`);
+  protected readonly filas = computed(() => `repeat(${this.celdas().length / 7}, minmax(min-content, 1fr))`);
   protected readonly leyenda = computed(() => [
     { color: 'bg-success', texto: this.fachada.i18n.t('movements.kpi.summary.income') },
     { color: 'bg-destructive', texto: this.fachada.i18n.t('movements.kpi.summary.expense') },

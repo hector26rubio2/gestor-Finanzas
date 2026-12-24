@@ -17,7 +17,7 @@ import { ListaYDetalleComponent } from './lista-y-detalle';
         role="complementary"
         tabindex="-1"
         [attr.aria-label]="titulo()"
-        class="ml-4 flex min-h-0 w-[22rem] max-w-[36%] flex-none flex-col overflow-hidden rounded-card bg-card shadow-card text-foreground outline-none"
+        class="ml-4 flex min-h-0 w-[clamp(18rem,24vw,22rem)] flex-none flex-col overflow-hidden rounded-card bg-card shadow-card text-foreground outline-none"
         (keydown.escape)="cerrar($event)"
       >
         <header class="flex shrink-0 items-center justify-between gap-2 py-2 pr-2 pl-4">

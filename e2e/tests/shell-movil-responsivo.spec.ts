@@ -30,7 +30,7 @@ for (const [width, height] of [
         )
         .toMatchObject({ altura: expect.any(Number), minimo: 44, fuera: false, overflow: 0 });
       expect((await cabecera.boundingBox())!.height).toBeLessThan(100);
-      const mas = page.locator('[data-slot=barra-inferior] button');
+      const mas = page.locator('[data-slot=barra-inferior]').getByRole('button', { name: 'Más', exact: true });
       await mas.tap();
       const hoja = page.locator('[data-slot=hoja-mas]');
       await expect(hoja).toBeVisible();
@@ -66,7 +66,7 @@ test('reporte de problema se abre desde Más sin un flotante sobre el contenido'
   await page.setViewportSize({ width: 390, height: 844 });
   await ir(page, 'accounts');
   const marca = vigilancia.marca();
-  await page.locator('[data-slot=barra-inferior] button').click();
+  await page.locator('[data-slot=barra-inferior]').getByRole('button', { name: 'Más', exact: true }).click();
   await page.locator('[data-slot=hoja-mas]').getByRole('button', { name: 'Reportar un problema' }).click();
   await expect(dialogo(page)).toBeVisible({ timeout: 20_000 });
   await expect(dialogo(page).getByRole('textbox')).toBeVisible();

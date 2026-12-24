@@ -14,7 +14,7 @@ for (const viewport of [
 
     await page.setViewportSize(viewport);
     await ir(page, 'settings?section=data');
-    const detalle = page.locator('[data-slot=preferencias-escritorio] [data-slot=columna-de-detalle]');
+    const detalle = page.locator('[data-slot=preferencias-escritorio] [data-slot=seccion-abierta]');
     const tarjeta = detalle.locator('[data-slot=seccion-de-datos] article');
     const titulo = tarjeta.getByRole('heading', { name: 'Sesión', exact: true });
     const cerrar = tarjeta.getByRole('button', { name: 'Cerrar sesión', exact: true });

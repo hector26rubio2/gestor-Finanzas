@@ -5,7 +5,7 @@
     enlace="/calendar"
   />
   @if (agenda.cargando()) {
-  <fin-skeleton tipo="lista" />
+  <fin-skeleton tipo="lista" class="p-0!" />
   } @else if (agenda.fallo()) {
   <div class="grid justify-items-start gap-2" role="alert">
     <p class="text-sm text-destructive">{{ f.i18n.t('summary.agenda.error') }}</p>

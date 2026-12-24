@@ -25,6 +25,7 @@ test.describe('Una sola recarga al liquidar', () => {
     await page.waitForLoadState('networkidle');
     const saldoAntes = await fila.innerText();
     await fila.click();
+    await page.locator('main').getByRole('button', { name: 'Ver detalle', exact: true }).click();
     const detalle = panelLateral(page);
     const liquidar = detalle.getByRole('button', { name: 'Generar corte de saldo' });
     await expect(liquidar).toBeVisible();

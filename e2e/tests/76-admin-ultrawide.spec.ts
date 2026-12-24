@@ -36,6 +36,18 @@ test('Administración Ultrawide: las siete secciones se abren desde el riel y re
     await expect(boton).toHaveAttribute('aria-current', 'page');
     if (id !== 'summary') await expect(page).toHaveURL(new RegExp(`tab=${id}`));
     expect(await raiz.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(2);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            document
+              .getAnimations()
+              .filter((animacion) =>
+                (animacion.effect as KeyframeEffect | null)?.pseudoElement?.startsWith('::view-transition'),
+              ).length,
+        ),
+      )
+      .toBe(0);
   }
 });
 

@@ -2919,7 +2919,7 @@ export default {
   'summary.kpi.expense': 'Expenses',
   'summary.kpi.net': 'Net result',
   'summary.kpi.savings': 'Savings rate',
-  'summary.kpi.vsPrevious': 'vs previous period',
+  'summary.kpi.vsPrevious': 'vs previous',
   'summary.flow.titleDirect': 'Period cash flow',
   'summary.flow.description': 'Income and expenses for each stretch.',
   'summary.flow.empty': 'There are no movements in this period.',

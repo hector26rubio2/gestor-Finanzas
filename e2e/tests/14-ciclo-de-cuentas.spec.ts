@@ -185,10 +185,8 @@ test.describe('Ciclo de cuentas', () => {
     await detalle.locator('input[inputmode=decimal]').first().fill('250000');
     await expect(detalle.getByText(/paga primero la deuda más vieja/)).toBeVisible();
     const fila = (concepto: string) => detalle.locator('tr', { hasText: concepto });
-    await expect(fila('Compras a una cuota'), 'la compra más vieja se paga completa').toContainText('COP 200.000');
-    await expect(fila('Avances'), 'lo que sobra va al avance, que es la siguiente más vieja').toContainText(
-      'COP 50.000',
-    );
+    await expect(fila('Compras a una cuota'), 'la compra más vieja se paga completa').toContainText('$ 200.000');
+    await expect(fila('Avances'), 'lo que sobra va al avance, que es la siguiente más vieja').toContainText('$ 50.000');
     await capturar(page, info, '3-simulacion-abono');
 
     const marca = vigilancia.marca();

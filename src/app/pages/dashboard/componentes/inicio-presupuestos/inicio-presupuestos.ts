@@ -67,7 +67,7 @@ import { DashboardFachada } from '../../dashboard.fachada';
           }
         }
         @default {
-          <fin-skeleton tipo="lista" />
+          <fin-skeleton tipo="lista" class="p-0!" [filas]="2" />
         }
       }
     </section>

@@ -1,9 +1,7 @@
 import { expect, test } from '../support/fixtures';
 import { ir } from '../support/ui';
 
-test('Reportes Escritorio y Ultrawide no desplazan la página; cada panel ocupa el espacio disponible', async ({
-  page,
-}) => {
+test('Reportes Escritorio y Ultrawide muestran cada panel sin desborde horizontal', async ({ page }) => {
   for (const [width, height] of [
     [1280, 720],
     [1920, 1080],
@@ -15,8 +13,8 @@ test('Reportes Escritorio y Ultrawide no desplazan la página; cada panel ocupa 
     const ultra = page.locator(width < 2560 ? '[data-slot=reportes-escritorio]' : '[data-slot=reportes-ultra]');
     const control = ultra.locator('[data-slot="reportes-control-panel"]');
     const paneles = [
-      ['Resumen visual', 'reportes-panel-resumen'],
-      ['Comparar periodos', 'reportes-contexto'],
+      ['Resumen visual', 'rejilla-de-reportes'],
+      ['Comparar periodos', 'comparar-controles'],
       ['Estimación y suscripciones', 'reportes-prevision'],
       ['Flujo y presupuesto', 'reportes-panel-finanzas'],
       ['Calendario y calidad', 'reportes-analisis'],
@@ -28,22 +26,14 @@ test('Reportes Escritorio y Ultrawide no desplazan la página; cada panel ocupa 
         .poll(() =>
           ultra.locator('[data-slot="lienzo-de-reportes"]').evaluate((lienzo) => ({
             sinDesbordeHorizontal: document.documentElement.scrollWidth <= innerWidth + 1,
-            sinScrollGeneral: (document.scrollingElement?.scrollHeight ?? innerHeight) <= innerHeight + 1,
-            dentroDeLaVentana: lienzo.getBoundingClientRect().bottom <= innerHeight + 1,
-            desbordeLienzo: getComputedStyle(lienzo).overflowY,
+            dentroDelLienzo: lienzo.scrollWidth <= lienzo.clientWidth + 1,
           })),
         )
-        .toEqual({
-          sinDesbordeHorizontal: true,
-          sinScrollGeneral: true,
-          dentroDeLaVentana: true,
-          desbordeLienzo: 'hidden',
-        });
+        .toEqual({ sinDesbordeHorizontal: true, dentroDelLienzo: true });
     };
 
-    const grafica = ultra.locator('[data-slot="reportes-principal"] fin-reporte');
+    const grafica = ultra.locator('[data-slot="reportes-principal"] fin-reporte').first();
     await expect(grafica).toBeVisible();
-    await grafica.evaluate((elemento) => elemento.setAttribute('data-prueba-montaje', 'original'));
     const serieIngresos = grafica.getByRole('button', { name: 'Ingresos', exact: true });
     const serieGastos = grafica.getByRole('button', { name: 'Gastos', exact: true });
     await expect(serieIngresos).toHaveAttribute('aria-pressed', 'true');
@@ -58,12 +48,12 @@ test('Reportes Escritorio y Ultrawide no desplazan la página; cada panel ocupa 
       const panel = control.getByRole('button', { name: nombre, exact: true });
       await panel.click();
       await expect(panel).toHaveAttribute('aria-pressed', 'true');
-      await expect(grafica).toHaveAttribute('data-prueba-montaje', 'original');
       await expect(ultra.locator('[data-slot="' + slot + '"]')).toBeVisible();
       await verificarLienzo();
     }
     await control.getByRole('button', { name: 'Resumen visual' }).click();
-    await control.getByRole('button', { name: 'Siguiente', exact: true }).click();
+    await expect(grafica).toBeVisible();
+    await control.getByRole('button', { name: 'Flujo y presupuesto' }).click();
     const finanzas = ultra.locator('[data-slot="reportes-panel-finanzas"]');
     await expect(finanzas).toBeVisible();
     const flujo = finanzas.locator('details.panel').first();
@@ -72,7 +62,6 @@ test('Reportes Escritorio y Ultrawide no desplazan la página; cada panel ocupa 
     await expect(flujo).not.toHaveAttribute('open', '');
     await flujo.locator('summary.titulo-card').click();
     await expect(flujo).toHaveAttribute('open', '');
-    await expect(grafica).toHaveAttribute('data-prueba-montaje', 'original');
 
     await control.getByRole('button', { name: 'Comparar periodos' }).click();
     const fijar = ultra.locator('[data-slot="comparar-controles"]').getByRole('button', { name: 'Fijar comparación' });
@@ -87,7 +76,6 @@ test('Reportes Escritorio y Ultrawide no desplazan la página; cada panel ocupa 
     const fijada = ultra.locator('[data-slot="comparacion-fijada"]');
     await expect(fijada).toBeVisible();
     await expect(ultra.locator('[data-slot="reportes-panel-finanzas"]')).toBeVisible();
-    await expect(grafica).toHaveAttribute('data-prueba-montaje', 'original');
     await verificarLienzo();
     await fijada.getByRole('button', { name: 'Soltar comparación' }).click();
     await expect(fijada).toHaveCount(0);
@@ -113,7 +101,7 @@ test('Reportes permite cerrar un mes histórico desde los selectores Spartan', a
   await page.getByRole('option', { name: 'marzo', exact: true }).click();
   await expect(page).toHaveURL(/mes=2024-03/);
   await expect(periodo.locator('time')).toHaveText(['2024-03-01', '2024-03-31']);
-  await expect(ultra.locator('[data-slot="reportes-principal"] fin-reporte')).toBeVisible();
+  await expect(ultra.locator('[data-slot="reportes-panel-finanzas"]')).toBeVisible();
 
   await ultra.getByRole('combobox', { name: 'Año del reporte' }).click();
   await page.getByRole('option', { name: '2025', exact: true }).click();

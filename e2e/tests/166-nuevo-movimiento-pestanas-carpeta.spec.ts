@@ -44,8 +44,13 @@ for (const [width, height, superficie] of [
             const { x, y, width, height } = nodo.getBoundingClientRect();
             return { x, y, width, height };
           };
+          const interior = (nodo: Element) => {
+            const { x, y, width, height } = caja(nodo);
+            const margen = Number.parseFloat(getComputedStyle(nodo).paddingLeft);
+            return { x: x + margen, y, width: width - margen * 2, height };
+          };
           return {
-            lista: caja(lista),
+            lista: interior(lista),
             formulario: caja(formulario),
             gasto: caja(tabGasto),
             ingreso: caja(tabIngreso),

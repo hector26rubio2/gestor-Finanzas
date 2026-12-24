@@ -24,10 +24,7 @@ for (const [width, height] of [
       await ir(page, 'movements');
       const app = page.locator('[data-slot=movimientos-tableta]');
       await objetivo(app.locator('[data-slot=fila-de-movimiento]').first(), 'Fila de movimiento');
-      const chip =
-        width === 768
-          ? app.locator('[data-slot=selector-periodo-chip]:visible').first()
-          : app.locator('app-movimientos-filtros [data-slot=selector-periodo-chip]:visible').first();
+      const chip = app.locator('[data-slot=selector-periodo-chip]:visible').first();
       await objetivo(chip, 'Selector de periodo');
       await chip.tap();
       const periodo = page.locator('[data-slot=selector-periodo-panel]');

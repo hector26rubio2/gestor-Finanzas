@@ -277,7 +277,11 @@ test('El rol propio es visible sin edición y otro administrador local es editab
     await page.setViewportSize({ width: 1440, height: 900 });
     await ir(page, 'admin?tab=roles');
     const propio = page.getByRole('row').filter({ hasText: 'E2E limitado' });
-    await expect(propio).toBeVisible();
+    await expect(page.getByRole('row').filter({ hasText: nombre })).toBeVisible();
+    await expect(async () => {
+      if (!(await propio.isVisible())) await page.getByRole('button', { name: 'Siguiente', exact: true }).click();
+      await expect(propio).toBeVisible({ timeout: 2_000 });
+    }).toPass();
     await expect(propio.getByRole('button', { name: 'Editar', exact: true })).toHaveCount(0);
     const lista = await (await page.request.get(apiUrl + '/api/v1/organization/administration/roles')).json();
     const rolPropio = lista.items.find((rol: { name: string }) => rol.name === 'E2E limitado');
@@ -289,6 +293,7 @@ test('El rol propio es visible sin edición y otro administrador local es editab
       permissions: [],
     });
     expect(intento.estado).toBe(403);
+    await page.reload();
     await page
       .getByRole('row')
       .filter({ hasText: nombre })

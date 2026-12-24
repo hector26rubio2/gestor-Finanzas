@@ -79,7 +79,7 @@ export function crearEntornoReal(
     inspeccionar: async (entidad) => {
       if (entidad === 'inversion' && !(await cargarInversiones())) return false;
       if (entidad === 'persona' && store.inspector()?.type === 'person') return true;
-      if (entidad === 'persona' && document.querySelector('[data-slot="directorio-personas-ultra"]')) {
+      if (entidad === 'persona' && document.querySelector('fin-directorio-de-personas')) {
         const selector = '[data-persona-con-prestamo]';
         await esperarElemento(selector, 1500);
         const id = document.querySelector(selector)?.getAttribute('data-persona-con-prestamo');

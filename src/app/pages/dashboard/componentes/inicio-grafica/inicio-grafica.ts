@@ -1,10 +1,11 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { ChartCardComponent, ChartComponent } from '@ui/chart';
 import { SkeletonComponent } from '@ui/skeleton';
 import { DashboardFachada } from '../../dashboard.fachada';
 import { CategoryListComponent } from '../../widgets/category-list/category-list';
 
 const ALTO_SIN_DATOS = 120;
+const ALTO_DEL_ENCABEZADO = { flujo: '5.125rem', tendencia: '4rem' } as const;
 
 @Component({
   selector: 'fin-inicio-grafica',
@@ -12,7 +13,12 @@ const ALTO_SIN_DATOS = 120;
   host: { class: 'block min-w-0', '[attr.data-visual]': 'visual()' },
   template: `
     @if (f.cargandoSinDatos()) {
-      <fin-skeleton [tipo]="visual() === 'categorias' ? 'lista' : 'grafica'" />
+      <fin-skeleton
+        class="overflow-hidden rounded-card shadow-card"
+        [tipo]="visual() === 'categorias' ? 'lista' : 'grafica'"
+        [filas]="5"
+        [style.height]="altoDelEsqueleto()"
+      />
     } @else {
       @switch (visual()) {
         @case ('flujo') {
@@ -66,4 +72,8 @@ export class InicioGraficaComponent {
   protected readonly altoSinDatos = ALTO_SIN_DATOS;
   readonly visual = input.required<'flujo' | 'categorias' | 'tendencia'>();
   readonly alto = input(220);
+  protected readonly altoDelEsqueleto = computed(() => {
+    const visual = this.visual();
+    return visual === 'categorias' ? null : `calc(${this.alto()}px + ${ALTO_DEL_ENCABEZADO[visual]})`;
+  });
 }
