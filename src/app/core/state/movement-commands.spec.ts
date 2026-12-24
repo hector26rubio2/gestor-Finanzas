@@ -180,6 +180,56 @@ describe('MovementCommands.asentar — alta de movimientos', () => {
     expect(transport.peticiones.map((p) => p.method)).toEqual(['POST', 'POST', 'DELETE']);
   });
 
+  it('gasto recurrente: si se pierde la respuesta conserva la recurrencia y el reintento la reutiliza', async () => {
+    let intento = 0;
+    const transport = new TransportFalso()
+      .responder('POST /api/v1/recurrences', { body: { id: 'rec-1' } })
+      .responder('POST /api/v1/movements', () =>
+        ++intento === 1
+          ? { error: { status: 0 } }
+          : { body: apiMovement({ id: 'mov-rec', links: { account: 'cuenta-2', recurrence: 'rec-1' } }) },
+      );
+    const { component, cambios } = pruebaRender(ComponenteVacio, {
+      session: sesionDe().conTodosLosPermisos(),
+      data: datosDe(),
+      transport,
+    });
+    cambios();
+
+    await expect(component.comandos.asentar(gastoRecurrente)).rejects.toBeDefined();
+    await component.comandos.asentar(gastoRecurrente);
+
+    expect(transport.peticiones.map((p) => `${p.method} ${p.path}`)).toEqual([
+      'POST /api/v1/recurrences',
+      'POST /api/v1/movements',
+      'POST /api/v1/movements',
+    ]);
+    expect(transport.peticiones[2].body).toEqual(transport.peticiones[1].body);
+  });
+
+  it('un gasto reintentado conserva su clave y otro igual ya guardado recibe una nueva', async () => {
+    let intento = 0;
+    const transport = new TransportFalso().responder('POST /api/v1/movements', () =>
+      ++intento === 1 ? { error: { status: 0 } } : { body: apiMovement({ id: `mov-${intento}` }) },
+    );
+    const { component, cambios } = pruebaRender(ComponenteVacio, {
+      session: sesionDe().conTodosLosPermisos(),
+      data: datosDe(),
+      transport,
+    });
+    cambios();
+    const gasto = { ...gastoRecurrente, recurrente: false };
+
+    await expect(component.comandos.asentar(gasto)).rejects.toBeDefined();
+    await component.comandos.asentar(gasto);
+    await component.comandos.asentar(gasto);
+
+    const claves = transport.peticiones.map((p) => (p.body as { idempotencyKey: string }).idempotencyKey);
+    expect(claves[0]).toBeTruthy();
+    expect(claves[1]).toBe(claves[0]);
+    expect(claves[2]).not.toBe(claves[0]);
+  });
+
   it('gasto recurrente: si tampoco puede retirar la recurrencia, avisa de que quedó creada', async () => {
     const transport = new TransportFalso()
       .responder('POST /api/v1/recurrences', { body: { id: 'rec-1' } })

@@ -37,4 +37,24 @@ describe('historia de saldos', () => {
       [900, 40],
     ]);
   });
+
+  it('no suma saldos ni deudas de otra moneda', async () => {
+    const enPesos = corte('2026-10-31', '500', '70');
+    const enDolares = {
+      accounts: [{ account: { id: 'u', name: 'Dólares' }, balance: { amount: '100', currency: 'USD' }, asOf: '' }],
+      cards: [{ card: { id: 'w', name: 'Amex' }, debt: { amount: '30', currency: 'USD' } }],
+    };
+    const mixto = {
+      ...enPesos,
+      accounts: [...enPesos.accounts, ...enDolares.accounts],
+      cards: [...enPesos.cards, ...enDolares.cards],
+    };
+    const transport = new TransportFalso().responder(/^GET \/api\/v1\/dashboard\/balances/, { body: [mixto] });
+    const montado = pruebaRender(HistoriaDePrueba, { transport });
+    montado.store.remoteState.set('ready');
+    montado.cambios();
+    await montado.estable();
+
+    expect(montado.component.historia()[0]).toMatchObject({ available: 500, debt: 70 });
+  });
 });

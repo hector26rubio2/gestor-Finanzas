@@ -211,6 +211,7 @@ export class CalendarFachada {
   private readonly resumenAnual = crearResumenDelAnio(
     computed(() => (this.calendarView() === 'year' ? this.rangoAnual() : null)),
   );
+  readonly falloElAnio = this.resumenAnual.fallo;
   private readonly rangoVisible = computed<Rango | null>(() => {
     if (this.calendarView() === 'year') return null;
     const days = this.calendarDays();
@@ -322,10 +323,9 @@ export class CalendarFachada {
         fecha: item.occurrence,
         monto: efectoEnElDisponible(plantillas.get(item.recurrence.id) ?? null, Number(item.amount.amount)),
       }));
-    const pagos = this.vencimientos().map((vencimiento) => ({
-      fecha: vencimiento.date,
-      monto: -this.store.deudaDe(vencimiento.account),
-    }));
+    const pagos = this.vencimientos()
+      .filter((vencimiento) => vencimiento.account.currency === base)
+      .map((vencimiento) => ({ fecha: vencimiento.date, monto: -this.store.deudaDe(vencimiento.account) }));
     return saldosProyectados({
       hoy: this.store.hoy(),
       disponibleHoy: this.store.available(),
@@ -767,10 +767,11 @@ export class CalendarFachada {
     this.calendarView.set('month');
     void this.loadCalendarProjection();
   }
-  monthMovementCount(month: number): number {
-    if (this.calendarView() === 'year') return this.resumenAnual.conteosPorMes()[month] ?? 0;
-    const prefix = `${this.calendarYear()}-${String(month + 1).padStart(2, '0')}`;
-    return this.delRango.movimientos().filter((movement) => movement.date.startsWith(prefix)).length;
+  conteoDelMes(month: number): number | null {
+    return this.resumenAnual.conteosPorMes()?.[month] ?? null;
+  }
+  reintentarAnio(): void {
+    this.resumenAnual.reintentar();
   }
   elegirDia(iso: string): void {
     this.store.calendarReturnDate.set(null);

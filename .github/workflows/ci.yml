@@ -2,9 +2,6 @@ name: CI
 
 on:
   pull_request:
-  push:
-    branches-ignore:
-      - main
   workflow_dispatch:
 
 concurrency:
@@ -68,6 +65,10 @@ jobs:
         env:
           PLAYWRIGHT_CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
         run: pnpm test:ui
+
+      - name: Pruebas sin conexión
+        timeout-minutes: 5
+        run: pnpm test:offline
 
       - name: Pruebas de permisos por sección
         timeout-minutes: 10

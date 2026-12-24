@@ -229,6 +229,9 @@ export class FinanceApiClient {
   balances(dates: readonly string[]) {
     return this.reportingApi.balances(dates);
   }
+  monthlyMovementCounts(year: number) {
+    return this.ledgerApi.monthlyMovementCounts(year);
+  }
   movements(query: MovementQuery) {
     return this.ledgerApi.movements(query);
   }

@@ -212,6 +212,8 @@ export default {
   'calendar.view.year': 'Ano',
   'calendar.year.ariaLabel': 'Meses do ano',
   'calendar.year.operationsLabel': 'transações',
+  'calendar.year.loadFailed': 'Não foi possível carregar as operações do ano.',
+  'calendar.year.retry': 'Tentar novamente',
   'calendar.weekday.mon': 'Seg',
   'calendar.weekday.tue': 'Ter',
   'calendar.weekday.wed': 'Qua',

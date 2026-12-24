@@ -60,12 +60,12 @@ const assert = require('node:assert/strict');
             {
               tipo: 'gasto',
               cuentaId: window.cuenta,
-              fecha: new Date(window.ahoraQA).toISOString().slice(0, 10),
+              fecha: new Date(window.ahoraQA).toLocaleDateString('sv-SE'),
               importe: '12345',
               descripcion,
             },
             window.catalogo,
-            new Date(window.ahoraQA).toISOString().slice(0, 10),
+            new Date(window.ahoraQA).toLocaleDateString('sv-SE'),
             uuid,
           );
         window.raw = () =>

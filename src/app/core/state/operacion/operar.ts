@@ -32,7 +32,6 @@ export interface EntornoDeOperacion {
   readonly monedaBase: string;
   readonly hoy: string;
   nuevaClave(): string;
-  claveDeOperacion(huella: string): string;
 }
 
 export type CodigoDeError =
@@ -436,7 +435,7 @@ function operarCompraParaTercero(
   const sinClave = cuerpoSinClave(intencion, validada.cuenta, env);
   return exito({
     via: 'compraCompartida',
-    cuerpo: { ...sinClave, idempotencyKey: env.claveDeOperacion(JSON.stringify({ sinClave, reparto })) },
+    cuerpo: { ...sinClave, idempotencyKey: env.nuevaClave() },
     reparto,
     presentacion: {
       descripcion: intencion.descripcion,

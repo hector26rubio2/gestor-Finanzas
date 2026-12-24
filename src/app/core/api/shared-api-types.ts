@@ -38,6 +38,7 @@ export interface MovementQuery {
   period?: string;
   accountId?: string;
   search?: string;
+  direction?: 0 | 1;
   filter?: Readonly<Record<string, unknown>>;
 }
 

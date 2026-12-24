@@ -43,7 +43,6 @@ function entorno(
     monedaBase: 'COP',
     hoy: '2026-12-31',
     nuevaClave: () => 'clave-1',
-    claveDeOperacion: (huella) => `compartida:${huella}`,
   };
 }
 
@@ -558,16 +557,6 @@ describe('operar compra para tercero', () => {
     expect(solicitud.reparto).toEqual({ terceroId: 'camilo', descripcion: 'Compra para Camilo' });
     expect(solicitud.presentacion.propiedad).toBe('loaned');
     expect(signOf(solicitud.cuerpo.flow, solicitud.cuerpo.effect)).toBe(-1);
-  });
-
-  it('la clave de la operacion sale de una huella que cambia con monto o reparto y no con lo demas', () => {
-    const claveDe = (sobre = {}) => {
-      const solicitud = solicitudDe(compra(sobre));
-      if (solicitud.via !== 'compraCompartida') throw new Error('via');
-      return solicitud.cuerpo.idempotencyKey;
-    };
-    expect(claveDe()).toBe(claveDe());
-    expect(claveDe({ monto: 91_000 })).not.toBe(claveDe());
   });
 
   it('con una cuenta propia queda como prestamo por cobrar', () => {

@@ -10,10 +10,6 @@ export type TipoDeEntidad = EntidadSeleccionada['type'];
 
 export type EntidadInspeccionada = EntidadSeleccionada & { readonly previous?: EntidadSeleccionada };
 
-const TIPOS: readonly TipoDeEntidad[] = ['movement', 'account', 'card', 'day', 'person', 'investment'];
-
-export const esTipoDeEntidad = (valor: string): valor is TipoDeEntidad => TIPOS.some((tipo) => tipo === valor);
-
 export function entidadSeleccionada(type: TipoDeEntidad, id: string): EntidadSeleccionada {
   return { type, id };
 }

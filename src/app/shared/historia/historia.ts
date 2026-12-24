@@ -122,6 +122,7 @@ export function crearHistoriaDeSaldos(rangos: Signal<readonly Rango[]>) {
     untracked(() => {
       void firstValueFrom(api.balances(lista.map((rango) => rango.end)))
         .then((cortes) => {
+          const base = store.baseCurrency();
           const porFecha = new Map(cortes.map((corte) => [corte.asOf, corte]));
           remota.set({
             clave,
@@ -129,8 +130,14 @@ export function crearHistoriaDeSaldos(rangos: Signal<readonly Rango[]>) {
               const corte = porFecha.get(rango.end);
               return {
                 rango,
-                available: sumBy(corte?.accounts ?? [], (cuenta) => parseMoney(cuenta.balance)),
-                debt: sumBy(corte?.cards ?? [], (tarjeta) => parseMoney(tarjeta.debt)),
+                available: sumBy(
+                  (corte?.accounts ?? []).filter((cuenta) => cuenta.balance.currency === base),
+                  (cuenta) => parseMoney(cuenta.balance),
+                ),
+                debt: sumBy(
+                  (corte?.cards ?? []).filter((tarjeta) => tarjeta.debt.currency === base),
+                  (tarjeta) => parseMoney(tarjeta.debt),
+                ),
               };
             }),
           });

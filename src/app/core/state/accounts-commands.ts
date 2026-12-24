@@ -14,6 +14,8 @@ import { conPrioridad, conTasa, tarjetaAAccount, tasaAnualDeMensual } from './ca
 /** Comandos de alta/edición de cuentas y tarjetas. */
 @Injectable({ providedIn: 'root' })
 export class AccountsCommands {
+  private aperturaSinConfirmar: { readonly huella: string; readonly clave: string } | null = null;
+
   constructor(
     private readonly store: AppStore,
     private readonly client: FinanceApiClient,
@@ -88,9 +90,10 @@ export class AccountsCommands {
               date: todayIso(),
               rate: currency === 'USD' ? String(exchangeRate) : null,
               rateAsOf: currency === 'USD' ? todayIso() : null,
-              idempotencyKey: crypto.randomUUID(),
+              idempotencyKey: this.claveDeApertura(JSON.stringify([alcance, accountRequest, opening, exchangeRate])),
             }),
           );
+    this.aperturaSinConfirmar = null;
     const created = openingResult?.account ?? (await firstValueFrom(this.client.createAccount(accountRequest)));
     const account: Account = guardarColor(
       alcance,
@@ -114,6 +117,12 @@ export class AccountsCommands {
       }));
     }
     return account;
+  }
+
+  private claveDeApertura(huella: string): string {
+    if (this.aperturaSinConfirmar?.huella !== huella)
+      this.aperturaSinConfirmar = { huella, clave: crypto.randomUUID() };
+    return this.aperturaSinConfirmar.clave;
   }
 
   async updateAccount(

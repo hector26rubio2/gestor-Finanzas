@@ -132,6 +132,12 @@ function respuestaPaginada(items: ApiMovement[]) {
 const transportDeCalendario = (remotos: ApiMovement[] = []) =>
   new TransportFalso()
     .responder(/^POST \/api\/v1\/movements\/search/, respuestaPaginada(remotos))
+    .responder('GET /api/v1/movements/monthly-counts', {
+      body: Array.from(
+        { length: 12 },
+        (_, mes) => remotos.filter((m) => Number(m.date.slice(5, 7)) === mes + 1).length,
+      ),
+    })
     .responder('GET /api/v1/calendar/projected', { body: [] })
     .responder('GET /api/v1/recurrences', { body: [] });
 
@@ -174,22 +180,17 @@ describe('calendario, vista anual (ticket 25)', () => {
     cambios(); // la derivación anual remota llega a la vista
     await estable();
 
-    // 1) el alcance pedido sigue siendo el año entero (funciona igual con ventana acotada)
     const busquedas = transport.peticiones.filter((p) => p.path === '/api/v1/movements/search');
-    expect(busquedas.length).toBeGreaterThanOrEqual(1);
-    const peticionesDelAnio = busquedas.filter((p) => rangoDe(p)?.start === `${ANIO}-01-01`);
-    expect(peticionesDelAnio.length).toBeGreaterThanOrEqual(1);
-    expect(rangoDe(peticionesDelAnio.at(-1) ?? {})).toEqual({ start: `${ANIO}-01-01`, end: `${ANIO}-12-31` });
+    expect(busquedas.some((p) => rangoDe(p)?.start === `${ANIO}-01-01`)).toBe(false);
+    expect((busquedas.at(-1)?.body as { page: { size: number } }).page.size).toBe(7);
 
-    // 2) paridad de los 12 mosaicos: semillas de enero, mayo y diciembre cuentan
-    const conteos = component.fachada.calendarMonths().map((mes) => component.fachada.monthMovementCount(mes.value));
+    const conteos = component.fachada.calendarMonths().map((mes) => component.fachada.conteoDelMes(mes.value));
     const esperado = Array.from({ length: 12 }, () => 25);
     esperado[0] = 26; // enero: 25 sintéticos + remoto-ene-2
     esperado[4] = 26; // mayo: 25 sintéticos + remoto-may-15
     esperado[11] = 26; // diciembre: 25 sintéticos + remoto-dic-30
     expect(conteos).toEqual(esperado);
 
-    // 3) paridad de la agenda: los próximos posteriores a hoy provienen del año (30/12 incluido)
     const hoy = component.fachada.hoy();
     const oracle = anioDeEstres()
       .filter((m) => m.date > hoy)
@@ -223,8 +224,7 @@ describe('calendario, vista anual (ticket 25)', () => {
     console.log(
       `[ticket 25] vista anual: remotos del año = ${remotosDelAnio}, recordados por la derivación anual = ${recordadosTotales}, ciclo de entrada = ${(t1 - t0).toFixed(1)} ms`,
     );
-    // Generoso: hoy la derivación anual traspasa el año entero; con la ventana queda muy por debajo.
-    expect(recordadosTotales).toBeLessThanOrEqual(remotosDelAnio + 105);
+    expect(recordadosTotales).toBeLessThanOrEqual(7);
     expect(t1 - t0).toBeLessThan(1000);
   });
 

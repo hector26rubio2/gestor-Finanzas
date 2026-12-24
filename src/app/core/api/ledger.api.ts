@@ -171,9 +171,17 @@ export class LedgerApi {
         },
         page: { page: query.page, size: query.pageSize },
         sortBy: 0,
-        direction: 1,
+        direction: query.direction ?? 1,
         after: query.after,
       },
+    });
+  }
+
+  monthlyMovementCounts(year: number) {
+    return this.transport.request<readonly number[]>({
+      method: 'GET',
+      path: API_ROUTES.movementMonthlyCounts,
+      params: { year },
     });
   }
 
