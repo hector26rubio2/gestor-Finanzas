@@ -191,12 +191,4 @@ describe('Patrimonio por dispositivo', () => {
     boton!.click();
     expect(store.form()).toEqual({ kind: 'investment-valuation', targetId: 'i1' });
   });
-
-  it('la distribución por tipo suma 100 % y ordena de mayor a menor', async () => {
-    const { fachada } = await montar('expandido');
-
-    const partes = fachada.distribucionPorTipo();
-    expect(partes.map((parte) => parte.tipo)).toEqual(['CDT', 'Acciones']);
-    expect(partes.reduce((suma, parte) => suma + parte.porcentaje, 0)).toBeCloseTo(100);
-  });
 });

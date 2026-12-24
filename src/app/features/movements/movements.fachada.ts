@@ -406,10 +406,6 @@ export class MovementsFachada {
       color: this.categoriasPorNombre().get(fila.category)?.color ?? null,
     })),
   );
-  readonly opcionesDeCuenta = computed<readonly UiOption[]>(() => [
-    { value: 'all', label: this.i18n.t('movements.filters.accountType.all') },
-    ...this.store.data().accounts.map((cuenta) => ({ value: cuenta.id, label: cuenta.name })),
-  ]);
   readonly opcionesDeCuentaEnHoja = computed<readonly UiOption[]>(() => [
     { value: 'all', label: this.i18n.t('movements.filters.allAccounts') },
     ...this.store.data().accounts.map((cuenta) => ({ value: cuenta.id, label: cuenta.name })),

@@ -82,7 +82,6 @@ describe('Patrimonio, gráficas frente a las inversiones reales', () => {
         [componente.instrumento('CDT'), 800_000],
       ]),
     );
-    expect(componente.distribucionPorTipo()).toHaveLength(2);
     expect(componente.leyendaDelAnillo()).toHaveLength(2);
   });
 

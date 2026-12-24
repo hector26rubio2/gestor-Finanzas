@@ -1,7 +1,6 @@
 import { ESTADISTICA_BASE } from './dominio/estadistica-layout';
 import type { TableColumn } from '@ui/data-table';
 import { tipoDeMovimiento } from '@shared/movements';
-import { compactMoney } from '@shared/utils';
 import { aEscalaDelTablero, deEscalaDelTablero, type SeleccionDePeriodo } from '@ui/selector-periodo/periodo';
 import { DisenoDeIndicadores } from './dominio/diseno-de-indicadores';
 import { ResumenDeInicio } from './dominio/resumen-de-inicio';
@@ -700,9 +699,6 @@ export class DashboardFachada {
   }
   numero(valor: number): string {
     return this.store.number(valor);
-  }
-  cifraCompacta(valor: number, umbral = 1_000_000): string {
-    return Math.abs(valor) >= umbral ? compactMoney(valor, this.idioma()) : this.dinero(valor);
   }
   permite(permiso: string): boolean {
     return this.caps.allows(permiso);

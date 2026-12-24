@@ -10,7 +10,6 @@ import { ChipsDeCuentaComponent } from '@shared/movement-form/core-fields/chips-
 import { FechaConChipsComponent } from '@shared/movement-form/fecha-con-chips';
 import { DateFieldComponent } from '@ui/date-field';
 import { FieldComponent } from '@ui/field';
-import { IconComponent } from '@ui/icon';
 import { MontoInputDirective } from '@ui/monto-input';
 import { NumericInputDirective } from '@ui/numeric-input';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
@@ -38,7 +37,6 @@ const TIPOS: readonly (readonly [number, string])[] = [
     FormRoot,
     HlmButton,
     HlmInput,
-    IconComponent,
     NumericInputDirective,
     MontoInputDirective,
     OverlayComponent,

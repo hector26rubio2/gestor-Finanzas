@@ -4,34 +4,17 @@
     {{ t('newGoal') }}
   </button>
 </div>
-@if (metasPropias().length) { @if (carruselTableta()) {
-<fin-carrusel-paginas
-  class="mb-2"
-  data-slot="carrusel-metas-ahorro"
-  [ariaLabel]="i18n.t('planning.overview.goals')"
-  [rotacionAutomatica]="false"
->
-  @for (metas of paginasDeMetas(); track $index) {
-  <div finPagina>
-    <ul class="grid min-w-0 grid-cols-2 items-stretch gap-2" data-slot="metas-personalizadas">
-      @for (m of metas; track m.id) {
-      <ng-container *ngTemplateOutlet="filaDeMeta; context: { $implicit: m }" />
-      }
-    </ul>
-  </div>
-  }
-</fin-carrusel-paginas>
-} @else {
+@if (metasPropias().length) {
 <ul class="mb-3 divide-y divide-border" data-slot="metas-personalizadas">
   @for (m of metasPropias(); track m.id) {
   <ng-container *ngTemplateOutlet="filaDeMeta; context: { $implicit: m }" />
   }
 </ul>
-} }
+}
 <ng-template #filaDeMeta let-m>
   <li
     class="flex min-w-0 items-start gap-2 py-2 text-sm"
-    [class]="((tableta() || editaEnMovil()) ? 'relative w-full max-w-full' : '') + (carruselTableta() ? ' rounded-lg border border-border px-2' : '')"
+    [class]="((tableta() || editaEnMovil()) ? 'relative w-full max-w-full' : '')"
   >
     <button
       hlmBtn

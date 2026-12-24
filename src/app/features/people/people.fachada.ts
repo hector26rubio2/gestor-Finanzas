@@ -23,13 +23,7 @@ import {
   ultimoMovimiento,
 } from './dominio/deudas';
 import { monedasDe, totalesEnOtrasMonedas } from './dominio/otras-monedas';
-import {
-  personasDeVista,
-  saldoPrincipal,
-  subtituloDeSaldo,
-  tonoDeComportamiento,
-  VistaDePersonas,
-} from './dominio/personas-visuales';
+import { personasDeVista, subtituloDeSaldo, tonoDeComportamiento, VistaDePersonas } from './dominio/personas-visuales';
 
 @Injectable()
 export class PeopleFachada {
@@ -325,12 +319,6 @@ export class PeopleFachada {
   tipoVisual(persona: Person): string {
     return this.i18n.t(persona.kind === 'institution' ? 'people.kind.institution' : 'people.kind.person');
   }
-  relacionVisual(persona: Person): string {
-    if (this.sinSaldo(persona)) return this.i18n.t('people.noBalance');
-    return this.i18n.t(
-      saldoPrincipal(persona, this.vista()).tipo === 'owed' ? 'people.column.owed' : 'people.column.owing',
-    );
-  }
   subtituloVisual(persona: Person): string {
     const subtitulo = subtituloDeSaldo(persona, this.vista());
     if (subtitulo === 'alDia') {
@@ -369,9 +357,6 @@ export class PeopleFachada {
   }
   private dineroEn(valor: number, moneda: string): string {
     return this.store.money(valor, moneda);
-  }
-  importeVisual(persona: Person): string {
-    return this.store.money(saldoPrincipal(persona, this.vista()).valor);
   }
   estadoVisual(personaId: string): { texto: string; tono: TonoDeEstado } {
     const estado = comportamientoDePago(this.deudasDe(personaId));

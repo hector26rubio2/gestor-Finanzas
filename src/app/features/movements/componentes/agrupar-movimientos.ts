@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { IconComponent } from '@ui/icon';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -9,29 +9,20 @@ import { MovementsFachada } from '../movements.fachada';
   imports: [HlmButton, HlmTooltip, IconComponent],
   host: { class: 'inline-flex shrink-0 items-center gap-1' },
   template: `
-    @if (!soloPlegado()) {
-      <button
-        hlmBtn
-        variant="outline"
-        size="sm"
-        type="button"
-        data-slot="agrupar-movimientos-por-dia"
-        class="h-10 shrink-0 px-3 aria-pressed:border-primary aria-pressed:bg-accent pointer-coarse:min-h-11"
-        [class]="soloIcono() ? 'size-11 min-h-11 min-w-11 p-0' : ''"
-        [attr.aria-label]="f.i18n.t('movements.groups.byDay')"
-        [hlmTooltip]="f.i18n.t('movements.groups.byDay')"
-        [tooltipDisabled]="!soloIcono()"
-        [attr.aria-pressed]="f.agruparPorDia()"
-        (click)="f.alternarAgruparPorDia()"
-      >
-        @if (soloIcono()) {
-          <fin-icon name="calendar" aria-hidden="true" />
-        } @else {
-          {{ f.i18n.t('movements.groups.byDay') }}
-        }
-      </button>
-    }
-    @if (conPlegadoTotal() && f.agruparPorDia() && f.gruposDeDias().length) {
+    <button
+      hlmBtn
+      variant="outline"
+      size="sm"
+      type="button"
+      data-slot="agrupar-movimientos-por-dia"
+      class="h-10 shrink-0 px-3 aria-pressed:border-primary aria-pressed:bg-accent pointer-coarse:min-h-11"
+      [attr.aria-label]="f.i18n.t('movements.groups.byDay')"
+      [attr.aria-pressed]="f.agruparPorDia()"
+      (click)="f.alternarAgruparPorDia()"
+    >
+      {{ f.i18n.t('movements.groups.byDay') }}
+    </button>
+    @if (f.agruparPorDia() && f.gruposDeDias().length) {
       <button
         hlmBtn
         type="button"
@@ -49,9 +40,6 @@ import { MovementsFachada } from '../movements.fachada';
   `,
 })
 export class AgruparMovimientosComponent {
-  readonly soloIcono = input(false);
-  readonly conPlegadoTotal = input(false);
-  readonly soloPlegado = input(false);
   protected readonly f = inject(MovementsFachada);
   protected readonly todosPlegados = computed(() =>
     this.f.gruposDeDias().every((grupo) => this.f.diasContraidos().has(grupo.fecha)),

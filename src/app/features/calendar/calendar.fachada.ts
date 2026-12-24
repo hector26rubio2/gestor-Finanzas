@@ -41,20 +41,11 @@ import {
   ConteoDeDia,
   conteoDeMovimientos,
   EstadoDeObligacion,
-  PuntoDeDia,
   PuntoMovil,
   TipoDeObligacion,
   estadoDeObligacion,
-  puntosDelDia,
   puntosMovilesDelDia,
 } from './dominio/obligaciones';
-
-const PUNTO_COLOR: Readonly<Record<PuntoDeDia, string>> = {
-  ingreso: 'bg-success',
-  gasto: 'bg-destructive',
-  tarjeta: 'bg-warning',
-  previsto: 'bg-primary',
-};
 
 const PUNTO_MOVIL_COLOR: Readonly<Record<PuntoMovil, string>> = {
   movimiento: 'bg-primary',
@@ -90,9 +81,6 @@ export class CalendarFachada {
     if (day.iso === this.store.selectedCalendarDate()) return 'bg-primary font-bold text-primary-foreground';
     if (day.iso === this.store.hoy()) return 'font-bold text-primary ring-2 ring-inset ring-primary';
     return '';
-  }
-  clasePunto(punto: PuntoDeDia): string {
-    return PUNTO_COLOR[punto];
   }
   clasePuntoMovil(punto: PuntoMovil): string {
     return PUNTO_MOVIL_COLOR[punto];
@@ -319,10 +307,6 @@ export class CalendarFachada {
       }),
     );
   });
-  puntosDe(iso: string): readonly PuntoDeDia[] {
-    const dia = this.conteosPorDia().get(iso);
-    return dia ? puntosDelDia(dia.conteo) : [];
-  }
   vencimientosDelDia(iso: string): number {
     const conteo = this.conteosPorDia().get(iso)?.conteo;
     return conteo ? conteo.tarjetas + conteo.previstos : 0;
@@ -352,11 +336,6 @@ export class CalendarFachada {
     return this.i18n.t(`calendar.status.${estado}`);
   }
   readonly movimientosDelDiaElegido = computed(() => this.store.dayMoves(this.store.selectedCalendarDate()));
-  readonly tituloDelDiaElegido = computed(() =>
-    new Intl.DateTimeFormat(this.locale(), { dateStyle: 'full', timeZone: 'UTC' }).format(
-      new Date(`${this.store.selectedCalendarDate()}T00:00:00Z`),
-    ),
-  );
   private readonly categoriasPorNombre = computed(
     () => new Map(this.store.categories().map((categoria) => [categoria.name, categoria])),
   );

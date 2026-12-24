@@ -19,7 +19,6 @@ import { P } from '@core/modelo';
 import { PeopleStore } from '@features/people/people.store';
 import { DateFieldComponent } from '@ui/date-field';
 import { FieldComponent } from '@ui/field';
-import { IconComponent } from '@ui/icon';
 import { MontoInputDirective } from '@ui/monto-input';
 import { FinAcciones, OverlayComponent } from '@ui/overlay';
 import { UiOption, UiSelectComponent } from '@ui/select';
@@ -36,7 +35,6 @@ import { type DatosDeAbono, esquemaDeAbono } from './debt-payment.schema';
     FormRoot,
     HlmButton,
     HlmInput,
-    IconComponent,
     MontoInputDirective,
     OverlayComponent,
     FinAcciones,

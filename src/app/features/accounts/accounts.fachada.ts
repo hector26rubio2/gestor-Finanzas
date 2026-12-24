@@ -119,8 +119,6 @@ export class AccountsFachada implements OnDestroy {
   );
   readonly historiaEtiqueta = computed(() => this.i18n.t('kpi.history.month', { count: PERIODOS_DE_HISTORIA }));
   readonly variacion = variacion;
-  readonly availableSeries = computed(() => this.historia().map((punto) => punto.available));
-  readonly debtSeries = computed(() => this.historia().map((punto) => punto.debt));
   private readonly temaGrafica = inject(ChartThemeService);
   private readonly pantalla = inject(Pantalla);
   private readonly compacto = (valor: number) => compactMoney(valor, this.store.preferences().locale);
