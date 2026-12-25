@@ -1,18 +1,19 @@
-import { notifier } from './notifier';
+import { descargaUnica } from './notifier';
 
-const descarga = vi.hoisted(() => ({ sinRed: true }));
+describe('descargaUnica', () => {
+  it('descarga una sola vez aunque se pida varias', async () => {
+    const descargar = vi.fn().mockResolvedValue('avisos');
+    const pedir = descargaUnica(descargar);
 
-vi.mock('@spartan-ng/brain/sonner', () => ({
-  get toast() {
-    if (descarga.sinRed) throw new TypeError('Failed to fetch dynamically imported module');
-    return 'avisos';
-  },
-}));
+    await expect(Promise.all([pedir(), pedir()])).resolves.toEqual(['avisos', 'avisos']);
+    expect(descargar).toHaveBeenCalledTimes(1);
+  });
 
-describe('notifier', () => {
   it('vuelve a intentar la descarga si la primera falló sin red', async () => {
-    await expect(notifier()).rejects.toThrow('Failed to fetch');
-    descarga.sinRed = false;
-    await expect(notifier()).resolves.toBe('avisos');
+    const descargar = vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValue('avisos');
+    const pedir = descargaUnica(descargar);
+
+    await expect(pedir()).rejects.toThrow('Failed to fetch');
+    await expect(pedir()).resolves.toBe('avisos');
   });
 });
