@@ -497,6 +497,35 @@
   border: 1px solid var(--line);
   border-radius: calc(var(--radius) * 0.625);
 }
+.registros-del-flujo summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.registros-del-flujo ul {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.flujo-previo .registros-del-flujo li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.registros-del-flujo li span {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.registros-del-flujo li b {
+  white-space: nowrap;
+}
 .encabezado-flujo {
   display: flex;
   justify-content: space-between;

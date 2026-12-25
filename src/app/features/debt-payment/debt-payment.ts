@@ -8,6 +8,7 @@ import {
   type ApiCapitalPrepaymentPreview,
   type ApiDebtPaymentPreview,
 } from '@core/api/obligations.api';
+import { ApiRequestError } from '@core/http/api-http-client';
 import { addMonthsToIso } from '@core/utils/dates';
 import { decimalsFor, importeEnBaseMenor, textoDeTasa } from '@core/utils/money';
 import type { ApiExchangeRate, ParDeTasa } from '@core/api/exchange-rates.api';
@@ -118,7 +119,9 @@ export class DebtPaymentComponent {
   private readonly previaDePago = signal<{ clave: string; datos: ApiDebtPaymentPreview } | null>(null);
   readonly consultandoPago = signal(false);
   private intentoDePago: { clave: string; id: string } | undefined;
+  readonly moraSinCalcular = signal(false);
   readonly necesitaDesgloseDeMora = computed(() => {
+    if (this.moraSinCalcular()) return false;
     const deuda = this.debt();
     const fecha = this.modelo().date;
     return !!(
@@ -407,6 +410,10 @@ export class DebtPaymentComponent {
             this.previaDePago.set({ clave, datos: resultado });
             if (this.puedeCompararCapital()) void this.compararCapital();
           }
+        } catch (error) {
+          if (!(error instanceof ApiRequestError) || error.status !== 400 || !this.tieneInteresPorCuota()) throw error;
+          this.moraSinCalcular.set(true);
+          this.modelo.update((modelo) => ({ ...modelo, interest: modelo.interest ?? 0 }));
         } finally {
           this.consultandoPago.set(false);
         }

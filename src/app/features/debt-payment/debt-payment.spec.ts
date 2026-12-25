@@ -131,6 +131,34 @@ describe('formulario de abono a una deuda', () => {
     });
   });
 
+  it('si no se puede calcular la mora, deja registrar la cuota con los intereses del extracto', async () => {
+    const { fixture, transport } = abrir({
+      deuda: {
+        ...DEUDA,
+        producto: 1,
+        tasaMensual: 1.5,
+        cuota: 50000,
+        pendiente: 200000,
+        cronograma: [{ fecha: '2026-11-01', estado: 'vencido' } as DeudaConPersona['cronograma'][number]],
+      },
+    });
+    await fixture.whenStable();
+    const c = fixture.componentInstance;
+    transport.responder('POST /api/v1/obligations/deuda-1/payment/preview', {
+      error: { status: 400, detail: 'Concilia los cambios de capital.' },
+    });
+    c.modelo.update((m) => ({ ...m, date: '2026-11-18' }));
+    expect(c.pideInteres()).toBe(false);
+    await c.save();
+    expect(c.pideInteres()).toBe(true);
+    c.modelo.update((m) => ({ ...m, interest: 3500 }));
+    await c.save();
+    expect(transport.peticiones.find((p) => p.path.endsWith('/payments'))?.body).toMatchObject({
+      principal: { amount: '46500', currency: 'COP' },
+      interest: { amount: '3500', currency: 'COP' },
+    });
+  });
+
   it('la última cuota de un crédito con tasa puede cubrir capital e intereses', async () => {
     const { fixture } = abrir({
       deuda: { ...DEUDA, producto: 1, tasaMensual: 1.5, cuota: 101500, pendiente: 100000 },

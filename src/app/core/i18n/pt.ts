@@ -3162,6 +3162,8 @@ export default {
   'form.debtPayment.field.account': 'Conta',
   'form.debtPayment.field.interest': 'Juros incluídos',
   'form.debtPayment.hint.interest': 'Valor estimado. Troque pelo do seu extrato; o restante reduz o capital.',
+  'form.debtPayment.hint.interestLate':
+    'Não foi possível calcular a mora deste crédito. Informe os juros e a mora do seu extrato e confirme.',
   'form.debtPayment.error.interest': 'Os juros não podem superar o valor.',
   'form.debtPayment.field.note': 'Nota (opcional)',
   'form.debtPayment.summary.installment': 'Parcela selecionada sem juros de mora',
@@ -4988,6 +4990,7 @@ export default {
   'carga.ui.registro': 'Registro',
   'carga.ui.destino': 'Destino',
   'carga.ui.relacionadoCon': 'Relacionado com',
+  'carga.ui.verRegistrosDelFlujo': 'Ver os {count} registros separadamente',
   'carga.ui.verRelacionado': 'Ver relacionado',
   'carga.ui.sinMasDetalle': 'Sem mais detalhe',
   'carga.ui.sinRelacionesFiltro': 'Não há relações com os filtros atuais.',

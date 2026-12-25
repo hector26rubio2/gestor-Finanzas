@@ -3207,6 +3207,8 @@ export default {
   'form.debtPayment.field.interest': 'Intérêts inclus',
   'form.debtPayment.hint.interest':
     'Montant estimé. Remplacez-le par celui de votre relevé ; le reste réduit le capital.',
+  'form.debtPayment.hint.interestLate':
+    'Impossible de calculer les intérêts de retard de ce prêt. Saisissez les intérêts et le retard de votre relevé, puis confirmez.',
   'form.debtPayment.error.interest': 'Les intérêts ne peuvent pas dépasser le montant.',
   'form.debtPayment.field.note': 'Note (facultatif)',
   'form.debtPayment.summary.installment': 'Échéance sélectionnée hors retard',
@@ -5062,6 +5064,7 @@ export default {
   'carga.ui.registro': 'Enregistrement',
   'carga.ui.destino': 'Destination',
   'carga.ui.relacionadoCon': 'Lié à',
+  'carga.ui.verRegistrosDelFlujo': 'Voir les {count} enregistrements séparément',
   'carga.ui.verRelacionado': 'Voir l’élément lié',
   'carga.ui.sinMasDetalle': 'Pas plus de détail',
   'carga.ui.sinRelacionesFiltro': 'Aucune relation avec les filtres actuels.',

@@ -3154,6 +3154,8 @@ export default {
   'form.debtPayment.field.interest': 'Interest included',
   'form.debtPayment.hint.interest':
     'Estimated. Replace it with the amount on your statement; the rest reduces the principal.',
+  'form.debtPayment.hint.interestLate':
+    'Late interest could not be calculated for this loan. Enter the interest and late charges from your statement and confirm.',
   'form.debtPayment.error.interest': 'Interest cannot exceed the amount.',
   'form.debtPayment.field.note': 'Note (optional)',
   'form.debtPayment.summary.installment': 'Selected installment before late interest',
@@ -4985,6 +4987,7 @@ export default {
   'carga.ui.registro': 'Record',
   'carga.ui.destino': 'Destination',
   'carga.ui.relacionadoCon': 'Related to',
+  'carga.ui.verRegistrosDelFlujo': 'See the {count} records separately',
   'carga.ui.verRelacionado': 'View related',
   'carga.ui.sinMasDetalle': 'No further detail',
   'carga.ui.sinRelacionesFiltro': 'No relationships with the current filters.',
