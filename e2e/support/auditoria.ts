@@ -11,7 +11,20 @@ export interface HallazgoAxe {
   detalle?: { objetivo: string; resumen: string; ratio?: number }[];
 }
 
+async function esperarAnimaciones(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animacion) => animacion.playState === 'running' && animacion.timeline === document.timeline)
+        .filter((animacion) => animacion.effect?.getComputedTiming().endTime !== Infinity)
+        .map((animacion) => animacion.finished),
+    ),
+  );
+}
+
 export async function analizarAxe(page: Page, conDetalle = false): Promise<HallazgoAxe[]> {
+  await esperarAnimaciones(page);
   await page.evaluate(fuenteAxe);
   const resultado = await page.evaluate(() =>
     (window as any).axe.run(document, {

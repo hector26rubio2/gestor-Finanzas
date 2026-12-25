@@ -1,7 +1,15 @@
-import { DestroyRef, Injectable, InjectionToken, inject, signal } from '@angular/core';
+import {
+  DestroyRef,
+  EnvironmentInjector,
+  Injectable,
+  InjectionToken,
+  createEnvironmentInjector,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SwUpdate } from '@angular/service-worker';
-import { exhaustMap, filter, fromEvent, merge, timer } from 'rxjs';
+import { filter, fromEvent, merge, mergeMap, timer } from 'rxjs';
 
 const MEDIA_HORA = 30 * 60_000;
 
@@ -10,10 +18,20 @@ export const RECARGAR_PAGINA = new InjectionToken<() => void>('RECARGAR_PAGINA',
   factory: () => () => window.location.reload(),
 });
 
+export const BUSCAR_VERSION = new InjectionToken<() => Promise<boolean>>('BUSCAR_VERSION', {
+  providedIn: 'root',
+  factory: () => {
+    const inyector = inject(EnvironmentInjector);
+    const instanciaSinBusquedasColgadas = () => createEnvironmentInjector([SwUpdate], inyector).get(SwUpdate);
+    return () => instanciaSinBusquedasColgadas().checkForUpdate();
+  },
+});
+
 @Injectable({ providedIn: 'root' })
 export class ActualizacionPwa {
   private readonly sw = inject(SwUpdate);
   private readonly recargar = inject(RECARGAR_PAGINA);
+  private readonly buscar = inject(BUSCAR_VERSION);
   private readonly destroyRef = inject(DestroyRef);
   private iniciado = false;
 
@@ -56,9 +74,10 @@ export class ActualizacionPwa {
       fromEvent(window, 'online'),
     )
       .pipe(
-        exhaustMap(() => this.sw.checkForUpdate().catch(() => false)),
+        mergeMap(() => this.buscar().catch(() => false)),
+        filter(Boolean),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe();
+      .subscribe(() => this.versionNueva.set(true));
   }
 }
