@@ -28,6 +28,7 @@ test.describe('Registrar sin conexión', () => {
       await formulario.locator('button[type=submit]').click();
       await expect(formulario).toBeHidden();
       await expect(page.getByTestId('aviso-por-enviar')).toContainText('1');
+      await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'Guardado en este equipo' })).toBeVisible();
       expect(await buscarMovimientos(otraSesion, descripcion)).toHaveLength(0);
 
       await context.setOffline(false);

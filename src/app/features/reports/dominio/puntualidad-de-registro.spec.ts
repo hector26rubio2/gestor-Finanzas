@@ -112,6 +112,7 @@ describe('puntualidadDeRegistro', () => {
       ],
       {},
       hoy,
+      'America/Bogota',
     ).registradas;
     expect(filas).toHaveLength(3);
     expect(filas[0]).toMatchObject({ movimientoId: 'futuro', diasParaRegistrar: -7, estado: 'efectivaFutura' });
