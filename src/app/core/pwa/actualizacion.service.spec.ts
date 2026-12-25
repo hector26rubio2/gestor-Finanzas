@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { SwUpdate, type UnrecoverableStateEvent, type VersionEvent } from '@angular/service-worker';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ActualizacionPwa, RECARGAR_PAGINA } from './actualizacion.service';
+import { ActualizacionPwa, BUSCAR_VERSION, RECARGAR_PAGINA } from './actualizacion.service';
 
 describe('actualización de la PWA', () => {
   let versiones: Subject<VersionEvent>;
@@ -37,9 +37,9 @@ describe('actualización de la PWA', () => {
             versionUpdates: versiones,
             unrecoverable: irrecuperable,
             activateUpdate: activar,
-            checkForUpdate: buscar,
           },
         },
+        { provide: BUSCAR_VERSION, useValue: buscar },
         { provide: RECARGAR_PAGINA, useValue: recargar },
       ],
     });
@@ -98,12 +98,40 @@ describe('actualización de la PWA', () => {
 
   it('un fallo al buscar no impide la búsqueda siguiente', async () => {
     buscar.mockRejectedValueOnce(new Error('sin respuesta'));
-    crear();
+    const servicio = crear();
     await vi.advanceTimersByTimeAsync(0);
+    expect(servicio.versionNueva()).toBe(false);
 
     quedar('visible');
 
     expect(buscar).toHaveBeenCalledTimes(2);
+  });
+
+  it('una búsqueda que se queda sin respuesta no impide la siguiente', async () => {
+    buscar.mockReturnValueOnce(new Promise(() => undefined));
+    const servicio = crear();
+    await vi.advanceTimersByTimeAsync(0);
+
+    buscar.mockResolvedValueOnce(true);
+    quedar('visible');
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(servicio.versionNueva()).toBe(true);
+  });
+
+  it('cuenta la respuesta que llega tarde aunque otra búsqueda ya haya terminado', async () => {
+    let responder: (encontrada: boolean) => void = () => undefined;
+    buscar.mockReturnValueOnce(new Promise<boolean>((resolver) => (responder = resolver)));
+    const servicio = crear();
+    await vi.advanceTimersByTimeAsync(0);
+    quedar('visible');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(servicio.versionNueva()).toBe(false);
+
+    responder(true);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(servicio.versionNueva()).toBe(true);
   });
 
   it('avisa cuando hay una versión lista', () => {
@@ -114,6 +142,18 @@ describe('actualización de la PWA', () => {
       currentVersion: { hash: 'a' },
       latestVersion: { hash: 'b' },
     });
+    expect(servicio.versionNueva()).toBe(true);
+  });
+
+  it('avisa con la respuesta de la búsqueda aunque el service worker no envíe el evento', async () => {
+    const servicio = crear();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(servicio.versionNueva()).toBe(false);
+
+    buscar.mockResolvedValueOnce(true);
+    quedar('visible');
+    await vi.advanceTimersByTimeAsync(0);
+
     expect(servicio.versionNueva()).toBe(true);
   });
 
