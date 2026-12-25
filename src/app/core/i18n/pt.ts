@@ -1898,6 +1898,8 @@ export default {
   'admin.errors.column.status': 'Estado',
   'admin.errors.drawer.screenshotExpand': 'Ampliar a captura',
   'form.error.notFound': 'Não existe mais: recarregue a tela.',
+  'form.error.changedElsewhere':
+    'Este registro foi alterado em outro dispositivo. Feche, abra novamente e repita a alteração.',
   'form.account.error.lastFour': 'Os quatro últimos dígitos devem ser quatro números.',
   'form.account.error.dayRange': 'O dia deve estar entre 1 e 31.',
   'form.account.error.exchangeRate': 'A taxa de câmbio deve ser maior que 0.',

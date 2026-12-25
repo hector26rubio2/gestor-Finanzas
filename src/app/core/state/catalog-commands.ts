@@ -37,10 +37,10 @@ export class CatalogCommands {
     return this.personas.createPerson(name, email, relationship, kind);
   }
   updatePerson(
-    id: string,
+    inicial: Person,
     changes: { name: string; email?: string; relationship?: Person['relationship']; kind?: PersonKind },
   ) {
-    return this.personas.updatePerson(id, changes);
+    return this.personas.updatePerson(inicial, changes);
   }
 
   // Cuentas y tarjetas

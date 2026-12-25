@@ -1,4 +1,5 @@
-﻿import { Component, inject } from '@angular/core';
+import { completarPrioridad, PRIORIDAD_EN_PESOS } from '@core/api/card-buckets';
+import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ApiMovement } from '@core/api/ledger.api';
 import {
@@ -10,7 +11,6 @@ import {
   RecurrenceCommands,
 } from '@core/state';
 import { Movement, Person } from '@core/modelo/view-model';
-import { PRIORIDAD_EN_PESOS } from '@core/api/card-buckets';
 import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { TransportFalso } from '@testing/transport-falso';
@@ -351,7 +351,16 @@ describe('CatalogCommands — cuentas y tarjetas', () => {
       });
     const { store, component, cambios } = pruebaRender(ComponenteVacio, {
       data: datosDe({
-        accounts: [{ id: 'cuenta-1', name: 'Ahorros', type: 'savings', currency: 'COP', openingBalance: 0 }],
+        accounts: [
+          {
+            id: 'cuenta-1',
+            name: 'Ahorros',
+            type: 'savings',
+            issuerId: 'emisor-1',
+            currency: 'COP',
+            openingBalance: 0,
+          },
+        ],
       }),
       transport,
     });
@@ -420,6 +429,10 @@ describe('CatalogCommands — cuentas y tarjetas', () => {
             limit: 5000000,
             cutDay: 5,
             dueDay: 20,
+            annualRate: 23,
+            lastFour: '4321',
+            monthlyFee: 50000,
+            paymentPriority: completarPrioridad([1, 5], PRIORIDAD_EN_PESOS),
           },
         ],
         movements: [],
@@ -572,6 +585,7 @@ describe('CatalogCommands — personas', () => {
           {
             id: 'persona-1',
             displayName: 'Camilo',
+            relationship: 'Amistad',
             alias: null,
             email: null,
             phone: '123',
@@ -615,7 +629,7 @@ describe('CatalogCommands — personas', () => {
     });
     cambios();
 
-    await component.comandos.updatePerson('persona-1', { name: 'Camilo Rojas', email: 'c@t.dev' });
+    await component.comandos.updatePerson(store.data().people[0], { name: 'Camilo Rojas', email: 'c@t.dev' });
 
     expect(transport.peticiones[1].body).toMatchObject({
       displayName: 'Camilo Rojas',
@@ -661,7 +675,7 @@ describe('CatalogCommands — personas', () => {
     const { store, component, cambios } = pruebaRender(ComponenteVacio, { data: datosDe(), transport });
     cambios();
 
-    await component.comandos.updatePerson('persona-1', { name: 'Camilo SA', kind: 'institution' });
+    await component.comandos.updatePerson(store.data().people[0], { name: 'Camilo SA', kind: 'institution' });
 
     expect(transport.peticiones[1].body).toMatchObject({ kind: 2 });
     expect(store.data().people[0]).toMatchObject({ name: 'Camilo SA', kind: 'institution' });

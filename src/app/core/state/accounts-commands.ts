@@ -1,3 +1,5 @@
+import { cardToViewAccount, toViewAccount } from '@core/modelo/mappers/accounts.mapper';
+import { completarPrioridad, PRIORIDAD_EN_PESOS, PRIORIDAD_EN_DOLARES } from '@core/api/card-buckets';
 import { Injectable } from '@angular/core';
 import { todayIso } from '@core/utils/dates';
 import { firstValueFrom } from 'rxjs';
@@ -12,6 +14,8 @@ import { alcanceDeColor, guardarColor } from './colores-de-cuenta';
 import { conPrioridad, conTasa, tarjetaAAccount, tasaAnualDeMensual } from './catalog-mappers';
 
 /** Comandos de alta/edición de cuentas y tarjetas. */
+const DIFERENCIA_DE_TASA_VISIBLE = 0.005;
+
 @Injectable({ providedIn: 'root' })
 export class AccountsCommands {
   private aperturaSinConfirmar: { readonly huella: string; readonly clave: string } | null = null;
@@ -125,6 +129,27 @@ export class AccountsCommands {
     return this.aperturaSinConfirmar.clave;
   }
 
+  private verificarCuenta(inicial: Account, actual: Account) {
+    if (
+      inicial.name !== actual.name ||
+      (inicial.lastFour ?? '') !== (actual.lastFour ?? '') ||
+      (inicial.issuerId ?? '') !== (actual.issuerId ?? '') ||
+      (inicial.type === 'credit' &&
+        (inicial.limit !== actual.limit ||
+          inicial.cutDay !== actual.cutDay ||
+          inicial.dueDay !== actual.dueDay ||
+          Math.abs((inicial.annualRate ?? 0) - (actual.annualRate ?? 0)) > DIFERENCIA_DE_TASA_VISIBLE ||
+          (inicial.monthlyFee ?? 0) !== (actual.monthlyFee ?? 0) ||
+          (inicial.dualCurrency ?? false) !== actual.dualCurrency ||
+          (inicial.applyPaymentPriority ?? true) !== actual.applyPaymentPriority ||
+          (inicial.chargesInterestOnSingleInstallment ?? false) !== actual.chargesInterestOnSingleInstallment ||
+          completarPrioridad(inicial.paymentPriority, PRIORIDAD_EN_PESOS).join() !== actual.paymentPriority?.join() ||
+          completarPrioridad(inicial.foreignPaymentPriority, PRIORIDAD_EN_DOLARES).join() !==
+            actual.foreignPaymentPriority?.join()))
+    )
+      throw new Error(this.i18n.t('form.error.changedElsewhere'));
+  }
+
   async updateAccount(
     account: Account,
     changes: {
@@ -146,6 +171,7 @@ export class AccountsCommands {
     if (credito) {
       const actual = (await firstValueFrom(this.client.cards())).find((card) => card.id === account.id);
       if (!actual) throw new Error(this.i18n.t('form.error.notFound'));
+      this.verificarCuenta(account, cardToViewAccount(actual));
       const guardada = await firstValueFrom(
         this.client.updateCard(account.id, {
           name,
@@ -162,6 +188,7 @@ export class AccountsCommands {
     } else {
       const actual = (await firstValueFrom(this.client.accounts())).find((item) => item.id === account.id);
       if (!actual) throw new Error(this.i18n.t('form.error.notFound'));
+      this.verificarCuenta(account, toViewAccount(actual));
       await firstValueFrom(
         this.client.updateAccount(account.id, {
           name,
