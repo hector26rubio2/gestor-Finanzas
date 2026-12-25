@@ -16,7 +16,7 @@ async function esperarAnimaciones(page: Page): Promise<void> {
     Promise.allSettled(
       document
         .getAnimations()
-        .filter((animacion) => animacion.playState === 'running')
+        .filter((animacion) => animacion.playState === 'running' && animacion.timeline === document.timeline)
         .filter((animacion) => animacion.effect?.getComputedTiming().endTime !== Infinity)
         .map((animacion) => animacion.finished),
     ),
