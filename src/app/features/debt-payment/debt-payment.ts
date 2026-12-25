@@ -8,7 +8,7 @@ import {
   type ApiCapitalPrepaymentPreview,
   type ApiDebtPaymentPreview,
 } from '@core/api/obligations.api';
-import { ApiRequestError } from '@core/http/api-http-client';
+import { ApiRequestError, GuardadoParaEnviar } from '@core/http/api-http-client';
 import { addMonthsToIso } from '@core/utils/dates';
 import { decimalsFor, importeEnBaseMenor, textoDeTasa } from '@core/utils/money';
 import type { ApiExchangeRate, ParDeTasa } from '@core/api/exchange-rates.api';
@@ -467,6 +467,11 @@ export class DebtPaymentComponent {
       this.store.toast.set(this.i18n.t('toast.debtPayment.created'));
       if (plan) await plan.alGuardar(movimientoId);
     } catch (error) {
+      if (error instanceof GuardadoParaEnviar) {
+        this.store.form.set(null);
+        this.store.toast.set(error.message);
+        return;
+      }
       this.error.set(error instanceof Error ? error.message : this.i18n.t('form.debtPayment.error.saveFailed'));
     }
   }

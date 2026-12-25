@@ -59,7 +59,11 @@ export class ColaDeEnvios {
 
   async enviar(): Promise<void> {
     clearTimeout(this.temporizador);
-    if (this.enviando() || !this.lista()) return;
+    if (this.enviando()) return;
+    if (!this.lista()) {
+      this.programar();
+      return;
+    }
     this.enviando.set(true);
     let confirmados = 0;
     try {

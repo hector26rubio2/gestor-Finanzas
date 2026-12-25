@@ -88,6 +88,7 @@ test('sincronización offline real: autorización granular, cifrado y respuesta 
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await contexto.setOffline(true);
+    await page.reload({ waitUntil: 'domcontentloaded' });
     const vista = page.getByTestId('consulta-offline');
     await expect(vista).toBeVisible();
     await page.locator('#offline-unlock').fill(frase);

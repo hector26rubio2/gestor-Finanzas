@@ -57,6 +57,9 @@ import { seccionesPermitidas } from '@app/shell/secciones-permitidas';
 export class AppComponent {
   readonly store = inject(AppStore);
   readonly consultaOffline = inject(ConsultaOffline);
+  readonly soloCopiaGuardada = computed(
+    () => this.consultaOffline.sinConexion() && !(this.store.remoteState() === 'ready' && this.store.user()),
+  );
   readonly caps = inject(CAPABILITIES);
   readonly paleta = inject(CommandPaletteService);
   readonly tutorial = inject(TutorialService);
@@ -120,7 +123,7 @@ export class AppComponent {
   });
   private readonly allowed = seccionesPermitidas();
   atajoDeBusqueda(evento: KeyboardEvent): void {
-    if (this.consultaOffline.sinConexion()) return;
+    if (this.soloCopiaGuardada()) return;
     if ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === 'k') {
       evento.preventDefault();
       this.paleta.alternar();

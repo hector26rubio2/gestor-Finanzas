@@ -542,11 +542,11 @@ export class MovementFormFachada {
       }
       const guardar = async () => {
         if (condiciones) await this.movementCommands.actualizarCondiciones(this.obligacionVinculada()!, condiciones);
-        await this.movementCommands.asentar(intencion, this.store.form()?.ejecucionPlan);
+        return this.movementCommands.asentar(intencion, this.store.form()?.ejecucionPlan);
       };
       await this.actions.run(this.saveActionKey, guardar, {
         loading: this.i18n.t('form.movement.toast.loading'),
-        success: this.i18n.t('form.movement.toast.success'),
+        success: (destino) => this.i18n.t(destino === 'servidor' ? 'form.movement.toast.success' : 'pwa.queue.saved'),
         error: (error) => (error instanceof Error ? error.message : this.i18n.t('form.movement.error.saveFailed')),
       });
     } catch (e) {

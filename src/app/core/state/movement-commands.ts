@@ -2,7 +2,7 @@ import { inject, Injectable, Injector } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type { Movement } from '../modelo/view-model';
 import { FinanceApiClient } from '@core/api/api-client';
-import { ApiRequestError } from '@core/http/api-http-client';
+import { ApiRequestError, GuardadoParaEnviar } from '@core/http/api-http-client';
 import { P } from '@core/modelo/permissions';
 import { toMovement } from '@core/modelo/mappers/movements.mapper';
 import { I18nService } from '@core/i18n';
@@ -23,6 +23,8 @@ import { LOAN_PRODUCT, ObligationsApi, type LoanProductKey } from '@core/api/obl
 import type { ApiMovement, CreateMovementBody } from '@core/api/ledger.api';
 import type { ApiSharedPurchase } from '@core/api/purchases.api';
 import { MovementKind } from '@core/utils/movement-kinds';
+
+export type DestinoDelRegistro = 'servidor' | 'este equipo';
 
 const CODIGO_FECHA_FUTURA = 'movement.date_in_future';
 
@@ -48,7 +50,7 @@ export class MovementCommands {
     return this.i18n.t(CLAVE_DE_ERROR[resultado.error.codigo]);
   }
 
-  async asentar(intencion: IntencionDeMovimiento, plan?: RegistroDesdePlan): Promise<void> {
+  async asentar(intencion: IntencionDeMovimiento, plan?: RegistroDesdePlan): Promise<DestinoDelRegistro> {
     const resultado = operar(intencion, this.entorno());
     if (!resultado.ok) throw new Error(this.i18n.t(CLAVE_DE_ERROR[resultado.error.codigo]));
     const solicitud = this.conClaveEstable(resultado.solicitud);
@@ -69,13 +71,20 @@ export class MovementCommands {
       }
       solicitud.cuerpo.idempotencyKey = plan.clave;
     }
-    const id = await this.ejecutar(solicitud).catch((error: unknown) => {
-      throw this.traducido(error);
-    });
+    let id: string | void;
+    try {
+      id = await this.ejecutar(solicitud);
+    } catch (error) {
+      if (!(error instanceof GuardadoParaEnviar)) throw this.traducido(error);
+      this.claveRecordada = null;
+      this.store.form.set(null);
+      return 'este equipo';
+    }
     this.claveRecordada = null;
     this.store.invalidarListadoDeMovimientos();
     this.store.form.set(null);
     if (plan && id) await plan.alGuardar(id);
+    return 'servidor';
   }
 
   private traducido(error: unknown): unknown {

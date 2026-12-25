@@ -1,10 +1,11 @@
 import { HttpClient, HttpContext, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
-import { inject, Injectable, InjectionToken } from '@angular/core';
-import { Observable, catchError, filter, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
+import { inject, Injectable, InjectionToken, Injector } from '@angular/core';
+import { Observable, catchError, filter, from, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import { I18nService } from '@core/i18n/i18n.service';
 import { RUNTIME_CONFIG } from '@core/arranque/runtime';
 import { API_ROUTES } from '@core/api/api-routes';
 import { IR_AL_INICIO } from '@core/session/ir-al-inicio';
+import { ColaDeEnvios } from '@core/pwa/cola-de-envios';
 import { ConsultaOffline } from '@core/pwa/consulta-offline.service';
 import { CABECERA_DE_ORGANIZACION, OrganizacionDeLaSesion } from './organizacion-de-la-sesion';
 
@@ -41,6 +42,8 @@ export class ApiRequestError extends Error {
   }
 }
 
+export class GuardadoParaEnviar extends Error {}
+
 export function erroresPorCampo(
   error: unknown,
   alias: Readonly<Record<string, string>> = {},
@@ -63,6 +66,7 @@ function nombreDeCampo(clave: string): string {
 }
 
 const REQUEST_TIMEOUT_MS = 30_000;
+const SIN_RESPUESTA_DEL_SERVIDOR = new Set([0, 408, 502, 503, 504]);
 
 function isTimeoutCause(cause: unknown): boolean {
   return cause instanceof DOMException && (cause.name === 'TimeoutError' || cause.name === 'AbortError');
@@ -76,6 +80,7 @@ export class HttpApiTransport implements ApiTransport {
   private readonly organizacion = inject(OrganizacionDeLaSesion);
   private readonly irAlInicio = inject(IR_AL_INICIO);
   private readonly consultaOffline = inject(ConsultaOffline);
+  private readonly injector = inject(Injector);
   private csrfToken: string | null = null;
   private csrfInFlight: Observable<string> | null = null;
 
@@ -144,8 +149,18 @@ export class HttpApiTransport implements ApiTransport {
         if (error instanceof ApiRequestError) return throwError(() => error);
         if (vigente() && (error.status === 401 || error.status === 403)) this.consultaOffline.invalidar();
         if (vigente() && organizacion && this.esDeOtraOrganizacion(error)) this.irAlInicio();
-        return throwError(() => this.toRequestError(error));
+        return this.guardarSiNoHuboRespuesta(request, this.toRequestError(error));
       }),
+    );
+  }
+
+  private guardarSiNoHuboRespuesta(request: ApiRequest, fallo: ApiRequestError): Observable<never> {
+    if (!SIN_RESPUESTA_DEL_SERVIDOR.has(fallo.status)) return throwError(() => fallo);
+    const cola = this.injector.get(ColaDeEnvios);
+    if (!cola.admite(request)) return throwError(() => fallo);
+    return from(cola.guardar(request)).pipe(
+      catchError(() => throwError(() => fallo)),
+      switchMap(() => throwError(() => new GuardadoParaEnviar(this.i18n.t('pwa.queue.saved')))),
     );
   }
 
@@ -160,6 +175,8 @@ export class HttpApiTransport implements ApiTransport {
         detail: this.i18n.t('errors.timeout'),
       });
     }
+    if (error.status === 0)
+      return new ApiRequestError(0, { code: 'transport.unreachable', detail: this.i18n.t('errors.unreachable') });
     const problem = (error.error ?? {}) as ApiProblem;
     const denied = error.status === 403 && (!problem.code || problem.code === 'authorization.denied');
     return new ApiRequestError(
