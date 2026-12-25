@@ -113,6 +113,34 @@ describe('formulario de abono a una deuda', () => {
     expect(cuerpo().querySelector('[data-testid="abono-pendiente"]')?.textContent).toMatch(/200[.,]000/);
   });
 
+  it('un crédito con tasa separa los intereses de la cuota y deja corregirlos', async () => {
+    const { fixture, transport } = abrir({
+      deuda: { ...DEUDA, producto: 1, tasaMensual: 1.5, cuota: 50000, pendiente: 200000 },
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const c = fixture.componentInstance;
+    expect(c.modelo().interest).toBe(3000);
+    expect(cuerpo().querySelector('[data-testid="abono-interes"]')).not.toBeNull();
+    c.modelo.update((m) => ({ ...m, interest: 3200 }));
+    await c.save();
+    expect(transport.peticiones.find((p) => p.path.endsWith('/payments'))?.body).toMatchObject({
+      amount: { amount: '50000', currency: 'COP' },
+      principal: { amount: '46800', currency: 'COP' },
+      interest: { amount: '3200', currency: 'COP' },
+    });
+  });
+
+  it('la última cuota de un crédito con tasa puede cubrir capital e intereses', async () => {
+    const { fixture } = abrir({
+      deuda: { ...DEUDA, producto: 1, tasaMensual: 1.5, cuota: 101500, pendiente: 100000 },
+    });
+    await fixture.whenStable();
+    const c = fixture.componentInstance;
+    expect(c.modelo().amount).toBe(101500);
+    expect(c.formulario.amount().valid()).toBe(true);
+  });
+
   it('el abono extranjero exige tasa de la fecha y registra monto, saldo y cuenta en moneda nativa', async () => {
     const { fixture, transport } = abrir({
       deuda: { ...DEUDA, moneda: 'USD', cuota: 50, pendiente: 200, valor: 300 },

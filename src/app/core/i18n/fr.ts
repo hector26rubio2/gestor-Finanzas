@@ -3204,6 +3204,10 @@ export default {
   'form.debtPayment.field.date': 'Date',
   'form.debtPayment.field.amount': 'Montant',
   'form.debtPayment.field.account': 'Compte',
+  'form.debtPayment.field.interest': 'Intérêts inclus',
+  'form.debtPayment.hint.interest':
+    'Montant estimé. Remplacez-le par celui de votre relevé ; le reste réduit le capital.',
+  'form.debtPayment.error.interest': 'Les intérêts ne peuvent pas dépasser le montant.',
   'form.debtPayment.field.note': 'Note (facultatif)',
   'form.debtPayment.summary.installment': 'Échéance sélectionnée hors retard',
   'form.debtPayment.summary.pendingInterest': 'Intérêts enregistrés restant dus',

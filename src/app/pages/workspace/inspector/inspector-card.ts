@@ -239,7 +239,12 @@ export class InspectorCard {
   });
   readonly porAntiguedad = computed(() => this.tarjeta()?.applyPaymentPriority === false);
   private readonly ordenDeAbono = computed(() => ordenDeAbono(this.prioridadDeTarjeta(), !this.porAntiguedad()));
-  readonly comprasPendientes = computed(() => comprasPendientes(this.movimientosDeTarjeta(), this.ordenDeAbono()));
+  readonly comprasPendientes = computed(() =>
+    comprasPendientes(
+      this.movimientosDeTarjeta().filter((m) => m.date <= this.store.hoy()),
+      this.ordenDeAbono(),
+    ),
+  );
   readonly saldosPorConcepto = computed(() => saldosPorConcepto(this.comprasPendientes(), this.ordenDeAbono()));
   readonly saldoAFavorVigente = computed(() => {
     const saldo = this.estadoDeTarjeta()?.creditBalance;

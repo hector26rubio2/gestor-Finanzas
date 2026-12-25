@@ -146,7 +146,17 @@ export class DebtPaymentComponent {
   private readonly claveDeCapital = computed(
     () => this.claveDeComparacion() + '|' + (this.previaDePagoVigente()?.acceptedQuote ?? ''),
   );
-  readonly limiteDePago = computed(() => this.pending() + (this.debt()?.moraEstimada ?? 0));
+  readonly pideInteres = computed(
+    () => this.tieneInteresPorCuota() && !this.necesitaDesgloseDeMora() && !this.modoCapitalVigente(),
+  );
+  readonly limiteDePago = computed(
+    () =>
+      this.pending() +
+      (this.debt()?.moraEstimada ?? 0) +
+      (this.pideInteres()
+        ? Math.max(0, (this.modelo().interest ?? 0) - (this.debt()?.interesPendienteRegistrado ?? 0))
+        : 0),
+  );
   private readonly claveDeComparacion = computed(() => `${this.modelo().date}|${this.modelo().amount}`);
   readonly comparacionActual = computed(() => {
     const comparacion = this.comparacion();
@@ -196,6 +206,7 @@ export class DebtPaymentComponent {
   readonly modelo = signal<DatosDeAbono>({
     date: this.store.hoy(),
     amount: this.montoInicial(),
+    interest: this.interesInicial(),
     account: this.cuentaInicial(),
     note: this.store.form()?.importeSugerido && this.debt()?.persona ? this.titulo() : '',
     category: '',
@@ -433,6 +444,7 @@ export class DebtPaymentComponent {
         amount: Number(datos.amount),
         currency: deuda.moneda,
         accountId: datos.account,
+        ...(this.pideInteres() && datos.interest !== null ? { interest: Number(datos.interest) } : {}),
         note: datos.note,
         ...(datos.category ? { categoryId: datos.category } : {}),
         idempotencyKey: this.intentoDePago.id,
@@ -458,9 +470,28 @@ export class DebtPaymentComponent {
     return (
       Math.min(
         this.store.form()?.importeSugerido ?? deuda.cuota ?? deuda.pendiente,
-        deuda.pendiente + (deuda.moraEstimada ?? 0),
+        deuda.pendiente + (deuda.moraEstimada ?? 0) + this.interesPorCausar(),
       ) || null
     );
+  }
+
+  private tieneInteresPorCuota(): boolean {
+    const deuda = this.debt();
+    return !!deuda?.producto && !deuda.tarjeta && (deuda.tasaMensual ?? 0) > 0;
+  }
+
+  private interesPorCausar(): number {
+    const deuda = this.debt();
+    if (!deuda || !this.tieneInteresPorCuota() || deuda.interesPendienteRegistrado) return 0;
+    const mes = this.store.hoy().slice(0, 7);
+    if (deuda.abonos.some((abono) => abono.interes && abono.fecha.startsWith(mes))) return 0;
+    const escala = 10 ** decimalsFor(deuda.moneda);
+    return Math.round((deuda.pendiente * (deuda.tasaMensual ?? 0) * escala) / 100) / escala;
+  }
+
+  private interesInicial(): number | null {
+    if (!this.tieneInteresPorCuota()) return null;
+    return Math.min(this.debt()?.interesPendienteRegistrado || this.interesPorCausar(), this.montoInicial() ?? 0);
   }
 
   private cuentaInicial(): string {

@@ -3151,6 +3151,10 @@ export default {
   'form.debtPayment.field.date': 'Date',
   'form.debtPayment.field.amount': 'Amount',
   'form.debtPayment.field.account': 'Account',
+  'form.debtPayment.field.interest': 'Interest included',
+  'form.debtPayment.hint.interest':
+    'Estimated. Replace it with the amount on your statement; the rest reduces the principal.',
+  'form.debtPayment.error.interest': 'Interest cannot exceed the amount.',
   'form.debtPayment.field.note': 'Note (optional)',
   'form.debtPayment.summary.installment': 'Selected installment before late interest',
   'form.debtPayment.summary.pendingInterest': 'Outstanding recorded interest',

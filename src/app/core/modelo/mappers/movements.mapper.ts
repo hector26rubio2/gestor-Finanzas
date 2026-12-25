@@ -104,6 +104,7 @@ export function toMovement(
       : opciones.plazoMeses
         ? { installmentTotal: opciones.plazoMeses, installmentCurrent: 1 }
         : {}),
+    ...(source.paidCharge ? { cargoPagado: source.paidCharge } : {}),
     ...(conceptoDeCargo(source) ? { cardBucket: conceptoDeCargo(source) } : {}),
     ...(source.allocation?.length
       ? { desglose: source.allocation.map((parte) => ({ concepto: parte.bucket, monto: parseMoney(parte.amount) })) }

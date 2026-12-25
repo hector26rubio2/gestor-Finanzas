@@ -11695,6 +11695,10 @@
                 "$ref": "#/components/schemas/MoneyDto"
               }
             ]
+          },
+          "paidCharge": {
+            "type": ["null", "string"],
+            "format": "uuid"
           }
         }
       },

@@ -194,6 +194,22 @@ describe('extracto estimado de una tarjeta', () => {
     ]);
   });
 
+  it('un cargo con fecha futura no impide abonar la deuda de hoy', async () => {
+    const inspector = await montar([
+      compra('compra', 45_000, { date: '2026-12-01' }),
+      compra('futura', 255_000, { date: '2099-01-01' }),
+    ]);
+    const deuda = { amount: '45000', currency: 'COP' };
+    inspector.estadoDeTarjeta.set({
+      debt: deuda,
+      availableCredit: deuda,
+      minimumPayment: deuda,
+      currentPeriod: { range: { start: todayIso(), end: todayIso() }, statementDate: todayIso(), dueDate: todayIso() },
+    });
+    expect(inspector.deudaDesglosada()).toBe(45_000);
+    expect(inspector.descuadreDeAbono()).toBe(false);
+  });
+
   it('detecta una diferencia residual del libro y no permite confirmar una aplicación incorrecta', async () => {
     const inspector = await montar([compra('compra', 4_746_600)]);
     const deuda = { amount: '3163800', currency: 'COP' };

@@ -8,7 +8,7 @@ import type { ApiSettlement } from '@core/api/settlements.api';
 import type { CapitalPrepaymentSelectionBody } from '@core/api/obligations.api';
 import { P } from '@core/modelo/permissions';
 import { toMovement } from '@core/modelo/mappers/movements.mapper';
-import { importeEnBaseMenor } from '@core/utils/money';
+import { decimalsFor, importeEnBaseMenor } from '@core/utils/money';
 import { AppStore, CAPABILITIES } from './store';
 import { renombrarEnMovimientos } from './catalog-mappers';
 
@@ -169,6 +169,12 @@ export class PeopleCommands {
         date: solicitud.date,
         amount: { amount: String(solicitud.amount), currency: solicitud.currency },
         account: solicitud.accountId,
+        ...(solicitud.interest !== undefined
+          ? {
+              principal: { amount: restarImportes(solicitud), currency: solicitud.currency },
+              interest: { amount: String(solicitud.interest), currency: solicitud.currency },
+            }
+          : {}),
         ...(extranjera ? { rate: solicitud.rate!, rateAsOf: solicitud.rateAsOf! } : {}),
         ...(solicitud.categoryId ? { category: solicitud.categoryId } : {}),
         ...(solicitud.note?.trim() ? { note: solicitud.note.trim() } : {}),
@@ -187,12 +193,18 @@ export class PeopleCommands {
   }
 }
 
+function restarImportes({ amount, interest = 0, currency }: SolicitudDeAbono): string {
+  const escala = 10 ** decimalsFor(currency);
+  return String((Math.round(amount * escala) - Math.round(interest * escala)) / escala);
+}
+
 export interface SolicitudDeAbono {
   obligationId: string;
   date: string;
   amount: number;
   currency: string;
   accountId: string;
+  interest?: number;
   note?: string;
   idempotencyKey?: string;
   capitalPrepayment?: CapitalPrepaymentSelectionBody;
