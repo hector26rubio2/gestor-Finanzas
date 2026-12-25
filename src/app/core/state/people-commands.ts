@@ -1,3 +1,4 @@
+import { toViewPeople } from '@core/modelo/mappers/people.mapper';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Person, PersonKind } from '../modelo/view-model';
@@ -8,7 +9,7 @@ import type { ApiSettlement } from '@core/api/settlements.api';
 import type { CapitalPrepaymentSelectionBody } from '@core/api/obligations.api';
 import { P } from '@core/modelo/permissions';
 import { toMovement } from '@core/modelo/mappers/movements.mapper';
-import { importeEnBaseMenor } from '@core/utils/money';
+import { decimalsFor, importeEnBaseMenor } from '@core/utils/money';
 import { AppStore, CAPABILITIES } from './store';
 import { renombrarEnMovimientos } from './catalog-mappers';
 
@@ -65,16 +66,25 @@ export class PeopleCommands {
   }
 
   async updatePerson(
-    id: string,
+    inicial: Person,
     changes: { name: string; email?: string; relationship?: Person['relationship']; kind?: PersonKind },
   ) {
     const name = changes.name.trim();
     if (!name) throw new Error(this.i18n.t('form.management.error.nameRequired'));
+    const { id } = inicial;
     const actual = this.store.data().people.find((person) => person.id === id);
     if (!actual) throw new Error(this.i18n.t('form.error.notFound'));
     const email = changes.email?.trim() || undefined;
     const remota = (await firstValueFrom(this.client.people())).find((person) => person.id === id);
     if (!remota) throw new Error(this.i18n.t('form.error.notFound'));
+    const [persona] = toViewPeople([remota]);
+    if (
+      persona.name !== inicial.name ||
+      (persona.email ?? '') !== (inicial.email ?? '') ||
+      (persona.relationship ?? '') !== (inicial.relationship ?? '') ||
+      persona.kind !== (inicial.kind ?? 'person')
+    )
+      throw new Error(this.i18n.t('form.error.changedElsewhere'));
     await firstValueFrom(
       this.client.updatePerson(id, {
         displayName: name,
@@ -169,6 +179,12 @@ export class PeopleCommands {
         date: solicitud.date,
         amount: { amount: String(solicitud.amount), currency: solicitud.currency },
         account: solicitud.accountId,
+        ...(solicitud.interest !== undefined
+          ? {
+              principal: { amount: restarImportes(solicitud), currency: solicitud.currency },
+              interest: { amount: String(solicitud.interest), currency: solicitud.currency },
+            }
+          : {}),
         ...(extranjera ? { rate: solicitud.rate!, rateAsOf: solicitud.rateAsOf! } : {}),
         ...(solicitud.categoryId ? { category: solicitud.categoryId } : {}),
         ...(solicitud.note?.trim() ? { note: solicitud.note.trim() } : {}),
@@ -187,12 +203,18 @@ export class PeopleCommands {
   }
 }
 
+function restarImportes({ amount, interest = 0, currency }: SolicitudDeAbono): string {
+  const escala = 10 ** decimalsFor(currency);
+  return String((Math.round(amount * escala) - Math.round(interest * escala)) / escala);
+}
+
 export interface SolicitudDeAbono {
   obligationId: string;
   date: string;
   amount: number;
   currency: string;
   accountId: string;
+  interest?: number;
   note?: string;
   idempotencyKey?: string;
   capitalPrepayment?: CapitalPrepaymentSelectionBody;

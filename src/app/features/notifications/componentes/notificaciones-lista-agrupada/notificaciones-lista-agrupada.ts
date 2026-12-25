@@ -6,10 +6,11 @@ import { EmptyStateComponent } from '@ui/empty-state';
 import { IconComponent } from '@ui/icon';
 import { ZonaDeCargaComponent } from '@ui/zona-de-carga';
 import { NotificationsFachada } from '../../notifications.fachada';
+import { FechaHoraPipe } from '@shared/utils/fecha-hora.pipe';
 
 @Component({
   selector: 'app-notificaciones-lista-agrupada',
-  imports: [HlmTooltip, EmptyStateComponent, HlmButton, IconComponent, ZonaDeCargaComponent],
+  imports: [FechaHoraPipe, HlmTooltip, EmptyStateComponent, HlmButton, IconComponent, ZonaDeCargaComponent],
   host: { class: 'block min-w-0', 'data-slot': 'notificaciones-lista-agrupada' },
   template: `
     @if (f.fallo()) {
@@ -105,7 +106,7 @@ import { NotificationsFachada } from '../../notifications.fachada';
                               (seleccionada ? ' text-foreground' : ' text-muted-foreground')
                             "
                             [attr.datetime]="n.createdAt"
-                            [hlmTooltip]="f.fechaCompleta(n) + ' · ' + f.cuando(n)"
+                            [hlmTooltip]="(n.createdAt | fechaHora: f.locale()) + ' · ' + f.cuando(n)"
                             >{{ f.hora(n) }}</time
                           >
                         </span>

@@ -28,13 +28,16 @@ import { setCurrencyCatalog } from '@core/utils/money';
 import { todayIso } from '@core/utils/dates';
 import { I18nService } from '@core/i18n/i18n.service';
 import { Movement, createEmptyData } from '@core/modelo/view-model';
+import { ColaDeEnvios } from '@core/pwa/cola-de-envios';
 import { ConsultaOffline } from '@core/pwa/consulta-offline.service';
+import { AccionDeUsuario } from '@core/http/accion';
 import { SaldosService } from './saldos.service';
 import { IR_AL_INICIO, seccionTrasCambiarOrganizacion } from './ir-al-inicio';
 import { OrganizacionDeLaSesion } from '@core/http/organizacion-de-la-sesion';
 import { BloqueoDeSesion, IntentoDeAcceso, RETORNO_DE_INGRESO } from './bloqueo-de-sesion';
 
 const INTERVALO_MINIMO_AL_ENFOCAR_MS = 60_000;
+const ESPERA_PARA_AGRUPAR_CAMBIOS_MS = 400;
 const PARTES_SIN_AVISO = new Set(['currencies', 'notifications', 'balances']);
 
 @Injectable({ providedIn: 'root' })
@@ -50,9 +53,13 @@ export class RemoteBootstrap {
   private readonly organizacionDeLasPeticiones = inject(OrganizacionDeLaSesion);
   readonly bloqueo = inject(BloqueoDeSesion);
   private readonly consultaOffline = inject(ConsultaOffline);
+  private readonly envios = inject(ColaDeEnvios);
+  private readonly accion = inject(AccionDeUsuario);
   private started = false;
 
   private canal: EventSource | null = null;
+  private canalInterrumpido = false;
+  private refrescoPendiente?: ReturnType<typeof setTimeout>;
 
   private cerradaAProposito = false;
 
@@ -85,6 +92,9 @@ export class RemoteBootstrap {
         void this.recargar('investments');
       });
     });
+    effect(() => {
+      if (this.envios.confirmados() > 0) untracked(() => this.refrescarPronto());
+    });
   }
 
   async start(): Promise<void> {
@@ -105,6 +115,10 @@ export class RemoteBootstrap {
         void this.router.navigateByUrl('/login', { replaceUrl: true }).catch(() => false);
         return;
       }
+      if (this.sesionAbierta()) {
+        void this.retomarSesion();
+        return;
+      }
       {
         const enCopia = this.router.url.split(/[?#]/)[0] === '/consulta-offline';
         const destino = safeReturnPath(this.router.parseUrl(this.router.url).queryParams['returnUrl']) ?? '/dashboard';
@@ -116,7 +130,10 @@ export class RemoteBootstrap {
           .catch(() => false);
       }
     };
-    const alDesconectar = () => this.suspenderPorDesconexion();
+    const alDesconectar = () => {
+      if (this.sesionAbierta()) this.cerrarCanal();
+      else this.suspenderPorDesconexion();
+    };
     const alEnfocar = () => {
       if (!this.sincronizarCierre() && Date.now() - this.ultimaRevision >= INTERVALO_MINIMO_AL_ENFOCAR_MS)
         void this.cargarSesion();
@@ -238,6 +255,7 @@ export class RemoteBootstrap {
       await this.consultaOffline.confirmarOnline(boot);
       if (generacion !== this.generacion || this.destroyRef.destroyed) return false;
       this.escucharCambiosDeAcceso();
+      void this.envios.enviar();
       return true;
     } catch (error) {
       if (generacion !== this.generacion || this.destroyRef.destroyed) return false;
@@ -513,9 +531,51 @@ export class RemoteBootstrap {
       this.canal.addEventListener('permisos', () => {
         if (!this.cerradaAProposito) void this.cargarSesion(false, true);
       });
+      this.canal.addEventListener('datos', (aviso) => {
+        if (aviso.data !== this.accion.ultimaConActividad()) this.refrescarPronto();
+      });
+      this.canal.addEventListener('error', () => (this.canalInterrumpido = true));
+      this.canal.addEventListener('open', () => {
+        if (!this.canalInterrumpido) return;
+        this.canalInterrumpido = false;
+        this.refrescarPronto();
+        void this.envios.enviar();
+      });
     } catch {
       this.canal = null;
     }
+  }
+
+  private cerrarCanal(): void {
+    this.canal?.close();
+    this.canal = null;
+  }
+
+  private sesionAbierta(): boolean {
+    return this.store.remoteState() === 'ready' && !!this.store.user();
+  }
+
+  private async retomarSesion(): Promise<void> {
+    await this.refrescarTodo();
+    if (!this.sesionAbierta()) return;
+    this.escucharCambiosDeAcceso();
+    await this.envios.enviar();
+  }
+
+  private refrescarPronto(): void {
+    clearTimeout(this.refrescoPendiente);
+    this.refrescoPendiente = setTimeout(() => {
+      if (this.refrescando) this.refrescarPronto();
+      else void this.refrescarTodo();
+    }, ESPERA_PARA_AGRUPAR_CAMBIOS_MS);
+  }
+
+  private async refrescarTodo(): Promise<void> {
+    if (this.cerradaAProposito || !this.sesionAbierta()) return;
+    await this.cargarSesion(true, true);
+    if (!this.sesionAbierta()) return;
+    this.store.invalidarListadoDeMovimientos();
+    this.escrituras.notify();
   }
 
   private sincronizarCierre(): boolean {

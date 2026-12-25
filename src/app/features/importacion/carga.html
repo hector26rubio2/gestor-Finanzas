@@ -290,7 +290,7 @@
     @if (n.moneda) {
     <p>{{tx('entradas')}} {{n.entra}} {{n.moneda}} · {{tx('salidas')}} {{n.sale}} {{n.moneda}}</p>
     } } } @if (totalesDetalle().length) { @if (distribucionAmplia()) {
-    <details class="desglose-del-nodo">
+    <details class="desglose-del-nodo" open>
       <summary>
         {{tx('importesDelRegistro')}} <span>{{tx('nMovimientos', {count: detalleCompleto().length})}}</span>
       </summary>
@@ -331,8 +331,12 @@
       <li>
         <div class="encabezado-flujo">
           <span class="etiqueta-flujo">{{e.tipo}}</span>
-          @if(e.monto) { <span class="importe-flujo">{{valorDeBarra(e.monto,e.moneda)}}</span> } @else {
-          <small>{{tx('vinculo')}}</small> }
+          @if(e.monto) {
+          <span class="importe-flujo"
+            >{{valorDeBarra(e.monto,e.moneda)}} @if (e.movimientos; as cantidad) {
+            <small>· {{cantidad}} {{tx(cantidad===1?'unRegistro':'variosRegistros')}}</small> }</span
+          >
+          } @else { <small>{{tx('vinculo')}}</small> }
         </div>
         <div class="ruta-flujo">
           <div class="extremo-flujo origen-flujo">
@@ -347,6 +351,25 @@
             >
           </div>
         </div>
+        @if ((e.movimientos ?? 0) > 1) { @let registros = registrosDelFlujo(e); @if (registros.length > 1) {
+        <details class="registros-del-flujo">
+          <summary>{{tx('verRegistrosDelFlujo', {count: registros.length})}}</summary>
+          <ul>
+            @for (m of registros; track m.ref) {
+            <li>
+              <span
+                >{{m.concepto}}
+                <small
+                  >@if (m.fecha) { {{fechaLegible(m.fecha)}} } @if (m.cuotas) { · {{tx('cuotasPagadas', {pagadas:
+                  m.cuotasPagadas ?? tx('sinDato'), cuotas: m.cuotas})}} }</small
+                ></span
+              >
+              <b>{{valorDeBarra(m.monto,m.moneda)}}</b>
+            </li>
+            }
+          </ul>
+        </details>
+        } }
         <button
           hlmBtn
           variant="ghost"

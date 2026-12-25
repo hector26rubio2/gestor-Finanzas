@@ -17,6 +17,7 @@ import { P } from '@core/modelo/permissions';
 import { safeReturnPath } from '@core/session/return-url';
 import { I18nService } from '@core/i18n';
 import { LogoDeArranqueComponent } from '@ui/icon/logo-de-arranque';
+import { notifier } from '@core/notifications/notifier';
 import { CAPABILITIES, AppStore, navigation } from '@core/state/store';
 import { CommandPaletteComponent } from '@shared/command-palette/command-palette';
 import { CommandPaletteService } from '@shared/command-palette/command-palette.service';
@@ -57,6 +58,9 @@ import { seccionesPermitidas } from '@app/shell/secciones-permitidas';
 export class AppComponent {
   readonly store = inject(AppStore);
   readonly consultaOffline = inject(ConsultaOffline);
+  readonly soloCopiaGuardada = computed(
+    () => this.consultaOffline.sinConexion() && !(this.store.remoteState() === 'ready' && this.store.user()),
+  );
   readonly caps = inject(CAPABILITIES);
   readonly paleta = inject(CommandPaletteService);
   readonly tutorial = inject(TutorialService);
@@ -70,6 +74,7 @@ export class AppComponent {
     const documento = inject(DOCUMENT);
     const zona = inject(NgZone);
     afterNextRender(() => zona.runOutsideAngular(() => this.destroyRef.onDestroy(instalarPunteroDeCampo(documento))));
+    afterNextRender(() => void notifier().catch(() => undefined));
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((evento) => {
       if (evento instanceof NavigationEnd) {
         const ruta = evento.urlAfterRedirects.split(/[?#]/)[0].replace(/\/$/, '');
@@ -120,7 +125,7 @@ export class AppComponent {
   });
   private readonly allowed = seccionesPermitidas();
   atajoDeBusqueda(evento: KeyboardEvent): void {
-    if (this.consultaOffline.sinConexion()) return;
+    if (this.soloCopiaGuardada()) return;
     if ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === 'k') {
       evento.preventDefault();
       this.paleta.alternar();

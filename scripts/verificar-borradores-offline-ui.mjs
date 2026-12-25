@@ -200,7 +200,13 @@ try {
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, { timeout: 45000 });
   await contexto.setOffline(true);
   const vista = page.getByTestId('consulta-offline');
-  await expect(vista).toBeVisible();
+  await expect(page.locator('fin-shell')).toBeVisible();
+  await expect(vista).toHaveCount(0);
+  await page.evaluate(() => {
+    window.recargandoSinConexion = true;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(vista).toBeVisible({ timeout: 10000 });
   await expect(page.locator('fin-shell')).toHaveCount(0);
   await page.locator('#offline-unlock').fill('frase incorrecta muy larga');
   await vista.getByRole('button', { name: 'Desbloquear copia' }).click();

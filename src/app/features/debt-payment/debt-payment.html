@@ -62,7 +62,24 @@
         [attr.aria-label]="i18n.t('form.debtPayment.field.amount')"
       />
     </fin-field>
-    @if (necesitaTasa()) {
+    @if (pideInteres()) {
+    <fin-field
+      class="col-span-full"
+      [label]="i18n.t('form.debtPayment.field.interest') + ' (' + currency() + ')'"
+      [error]="mensaje(formulario.interest)"
+    >
+      <input
+        hlmInput
+        finMonto
+        data-testid="abono-interes"
+        [formField]="formulario.interest"
+        [attr.aria-label]="i18n.t('form.debtPayment.field.interest')"
+      />
+      <p class="mt-1 text-sm text-muted-foreground">
+        {{ i18n.t(moraSinCalcular() ? 'form.debtPayment.hint.interestLate' : 'form.debtPayment.hint.interest') }}
+      </p>
+    </fin-field>
+    } @if (necesitaTasa()) {
     <section class="col-span-full grid min-w-0 gap-2 rounded-lg border border-border p-3" data-slot="tasa-abono-deuda">
       <fin-field
         [label]="i18n.t('form.movement.fx.rate', { base: monedaBase(), original: currency() })"

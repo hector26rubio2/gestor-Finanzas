@@ -7,10 +7,11 @@ import { IconComponent } from '@ui/icon';
 import { AvisosRelacionadosComponent } from '../avisos-relacionados/avisos-relacionados';
 import { NotificationsFachada } from '../../notifications.fachada';
 import { tipoDeAviso } from '../../dominio/notification-presentation';
+import { FechaHoraPipe } from '@shared/utils/fecha-hora.pipe';
 
 @Component({
   selector: 'app-notificaciones-lectura',
-  imports: [AvisosRelacionadosComponent, EmptyStateComponent, HlmButton, IconComponent],
+  imports: [FechaHoraPipe, AvisosRelacionadosComponent, EmptyStateComponent, HlmButton, IconComponent],
   host: { class: 'grid min-w-0 content-start gap-5', 'data-slot': 'notificaciones-lectura' },
   template: `
     @if (actual(); as n) {
@@ -44,7 +45,9 @@ import { tipoDeAviso } from '../../dominio/notification-presentation';
         <div class="grid gap-1">
           <span class="text-sm text-muted-foreground">{{ f.categoriaDe(n) }}</span>
           <h2 class="text-xl font-bold break-words">{{ n.title }}</h2>
-          <time class="text-sm text-muted-foreground" [attr.datetime]="n.createdAt">{{ f.fechaCompleta(n) }}</time>
+          <time class="text-sm text-muted-foreground" [attr.datetime]="n.createdAt">{{
+            n.createdAt | fechaHora: f.locale()
+          }}</time>
         </div>
         <p class="text-base leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{{ n.detail }}</p>
         <div class="flex flex-wrap gap-2" data-slot="acciones-del-aviso">

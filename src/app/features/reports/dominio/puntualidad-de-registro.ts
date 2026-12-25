@@ -1,3 +1,4 @@
+import { diaLocal } from '@core/utils/dates';
 import type { Movement } from '@core/state';
 
 export type MovimientoParaPuntualidad = Pick<
@@ -46,14 +47,6 @@ export interface OcurrenciaSinRegistro {
 }
 
 const MS_POR_DIA = 86_400_000;
-const fechaDeColombia = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/Bogota',
-  calendar: 'gregory',
-  numberingSystem: 'latn',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
 
 function dia(iso: string | null): number | null {
   if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
@@ -63,7 +56,7 @@ function dia(iso: string | null): number | null {
     : null;
 }
 
-export function fechaDeRegistroEnColombia(createdAt?: string | null): string | null {
+export function fechaDeRegistroLocal(createdAt?: string | null, zona?: string): string | null {
   if (
     !createdAt ||
     !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i.test(createdAt) ||
@@ -72,9 +65,7 @@ export function fechaDeRegistroEnColombia(createdAt?: string | null): string | n
     return null;
   const fecha = new Date(createdAt);
   if (!Number.isFinite(fecha.valueOf())) return null;
-  const partes = fechaDeColombia.formatToParts(fecha);
-  const leer = (tipo: Intl.DateTimeFormatPartTypes) => partes.find((parte) => parte.type === tipo)?.value;
-  return [leer('year')?.padStart(4, '0'), leer('month'), leer('day')].join('-');
+  return diaLocal(fecha, zona);
 }
 
 function diferencia(fecha: string | null, desde: string | null): number | null {
@@ -128,6 +119,7 @@ export function puntualidadDeRegistro(
   movimientos: readonly MovimientoParaPuntualidad[],
   evidencias: EvidenciasDePuntualidad,
   hoy: string,
+  zona?: string,
 ): { registradas: readonly RegistroDePuntualidad[]; previstas: readonly OcurrenciaSinRegistro[] } {
   const materializadas = fechasMaterializadas(evidencias);
   const independientes = evidenciaComprobada(evidencias);
@@ -135,7 +127,7 @@ export function puntualidadDeRegistro(
   const registradas = movimientos.flatMap((m): RegistroDePuntualidad[] => {
     if (m.status !== 'confirmed' || m.anulado) return [];
     const fechaEfectiva = dia(m.date) !== null ? m.date : null;
-    const fechaDeRegistro = fechaDeRegistroEnColombia(m.registradoEl);
+    const fechaDeRegistro = fechaDeRegistroLocal(m.registradoEl, zona);
     const id = m.recurrenceId || null;
     const prevista = independientes.get(m.id);
     const independiente = !!id && prevista?.recurrenciaId === id && fechaDeHoyValida && prevista.fechaOcurrida <= hoy;

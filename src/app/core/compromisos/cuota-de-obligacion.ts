@@ -1,9 +1,19 @@
 import type { ApiObligation } from '@core/api/obligations.api';
 import { parseMoney } from '@core/utils/money';
-import { cuotaFija, enFraccion } from '@core/utils/tasas';
+import { cuotaFija, enFraccion, fraccionMensualDesdeEA } from '@core/utils/tasas';
 
 export const ASIENTO_DE_OBLIGACION = { desembolso: 1, cargo: 2, pago: 4 } as const;
 export const OBLIGACION_SALDADA = 2;
+const POLITICA_DE_TASA_FIJA = 1;
+const PERIODO_ANUAL = 1;
+
+export function tasaMensualDeObligacion(obligacion: ApiObligation): number | null {
+  const mensual = obligacion.terms?.monthlyRate;
+  if (mensual != null) return mensual;
+  const politica = obligacion.interestPolicies?.at(-1)?.policy;
+  if (politica?.kind !== POLITICA_DE_TASA_FIJA || politica.period !== PERIODO_ANUAL) return null;
+  return fraccionMensualDesdeEA(Number(politica.rate.rate) * 100);
+}
 
 export function obligacionSaldada(obligacion: ApiObligation): boolean {
   return obligacion.status === OBLIGACION_SALDADA || parseMoney(obligacion.totalOutstanding) <= 0;
@@ -46,7 +56,7 @@ export function pagosQueCubrenCuotas(obligacion: ApiObligation) {
       !cronograma || (indiceDelAbono >= 0 ? entradas.indexOf(pago) > indiceDelAbono : pago.date > cronograma.appliedOn),
   );
   pagos.sort((a, b) => a.date.localeCompare(b.date));
-  const tasa = Math.max(0, obligacion.terms?.monthlyRate ?? 0);
+  const tasa = Math.max(0, tasaMensualDeObligacion(obligacion) ?? 0);
   const cuota = cronograma ? parseMoney(cronograma.plan.regularPayment) : cuotaFija(capital, enFraccion(tasa), meses);
   let pendiente = capital;
   let amortizado = 0;
@@ -84,6 +94,6 @@ export function cuotaDeObligacion(obligacion: ApiObligation): number | null {
   if (cronograma) return cronograma.plan.remainingPayments ? parseMoney(cronograma.plan.regularPayment) : null;
   const total = obligacion.terms?.termMonths;
   if (!total) return null;
-  const tasa = enFraccion(obligacion.terms?.monthlyRate ?? 0);
+  const tasa = enFraccion(tasaMensualDeObligacion(obligacion) ?? 0);
   return Math.round(cuotaFija(capitalDeObligacion(obligacion) || parseMoney(obligacion.totalOutstanding), tasa, total));
 }

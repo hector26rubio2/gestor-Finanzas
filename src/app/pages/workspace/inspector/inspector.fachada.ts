@@ -8,7 +8,7 @@ import { FinanceApiClient, claveDeConcepto } from '@core/api';
 import type { ApiInvestmentOperation, ApiSharedPurchase, ApiSettlement, ApiValuation } from '@core/api';
 import { parseMoney } from '@core/utils';
 import { ApiRequestError, erroresPorCampo } from '@core/http/api-http-client';
-import { fechaDeReverso, formatDateTimeLong } from '@core/utils/dates';
+import { fechaDeReverso } from '@core/utils/dates';
 import { I18nService } from '@core/i18n';
 import { CompromisosService, type Compromiso } from '@core/compromisos';
 import { P } from '@core/modelo';
@@ -60,6 +60,7 @@ export class InspectorFachada {
   readonly montoReciente = (m: Movement) => montoConSigno(m, (valor) => this.money(valor), 'flujo');
   readonly i18n = inject(I18nService);
   private readonly store = inject(AppStore);
+  readonly locale = computed(() => this.store.preferences().locale);
   readonly P = P;
   readonly parseMoney = parseMoney;
   private readonly capabilities = inject(CAPABILITIES);
@@ -311,7 +312,7 @@ export class InspectorFachada {
     return this.can(P.patrimonio.inversiones.editar);
   }
   fechaDeOperacion(iso: string): string {
-    return iso.slice(0, 10);
+    return this.fechaVisible(iso);
   }
   etiquetaDeConcepto(concepto: number): string {
     return this.i18n.t(`card.bucket.${claveDeConcepto(concepto) ?? 'fees'}`);
@@ -644,10 +645,6 @@ export class InspectorFachada {
     if (this.solicitudAnulacion() && !this.confirmacionAnulacion()) this.descartarAnulacion();
   });
 
-  fechaDeLiquidacion(iso: string): string {
-    return formatDateTimeLong(iso, this.store.preferences().locale);
-  }
-
   pedirAnulacion(liquidacion: ApiSettlement): void {
     const userId = this.store.user()?.id;
     const orgId = this.store.organization()?.id;
@@ -858,6 +855,12 @@ export class InspectorFachada {
       this.can(P.personas.editar)
     );
   }
+  private readonly rechazoDeArchivo = signal<{ id: string; mensaje: string } | null>(null);
+  readonly avisoDeArchivo = computed(() => {
+    const rechazo = this.rechazoDeArchivo();
+    const elegida = this.tipo() === 'person' ? this.selectedPerson()?.id : this.selectedInvestment()?.id;
+    return rechazo?.id === elegida ? rechazo?.mensaje : undefined;
+  });
   pedirCambioEstadoPersona(): void {
     const persona = this.selectedPerson(),
       userId = this.store.user()?.id,
@@ -872,6 +875,7 @@ export class InspectorFachada {
     const solicitud = this.confirmacionEstadoPersona();
     if (!solicitud || this.cambiandoEstadoPersona()) return;
     this.cancelarEstadoPersona();
+    this.rechazoDeArchivo.set(null);
     this.cambiandoEstadoPersona.set(true);
     const vigente = () => this.cambioVigente(solicitud);
     try {
@@ -881,7 +885,10 @@ export class InspectorFachada {
       }
     } catch (error) {
       if (vigente())
-        this.store.toast.set(error instanceof ApiRequestError ? error.message : this.i18n.t('people.archive.error'));
+        this.rechazoDeArchivo.set({
+          id: solicitud.personId,
+          mensaje: error instanceof ApiRequestError ? error.message : this.i18n.t('people.archive.error'),
+        });
     } finally {
       this.cambiandoEstadoPersona.set(false);
     }
@@ -921,6 +928,7 @@ export class InspectorFachada {
     const s = this.confirmacionEstadoInversion();
     if (!s || this.cambiandoEstadoInversion()) return;
     this.cancelarEstadoInversion();
+    this.rechazoDeArchivo.set(null);
     this.cambiandoEstadoInversion.set(true);
     try {
       const remota = (await firstValueFrom(this.api.investments())).find((i) => i.id === s.id);
@@ -943,7 +951,10 @@ export class InspectorFachada {
       this.store.toast.set(this.i18n.t('toast.investment.updated', { name: remota.name }));
     } catch (error) {
       if (this.inversionVigente(s))
-        this.store.toast.set(error instanceof ApiRequestError ? error.message : this.i18n.t('portfolio.archive.error'));
+        this.rechazoDeArchivo.set({
+          id: s.id,
+          mensaje: error instanceof ApiRequestError ? error.message : this.i18n.t('portfolio.archive.error'),
+        });
     } finally {
       this.cambiandoEstadoInversion.set(false);
     }

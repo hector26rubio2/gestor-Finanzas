@@ -604,8 +604,14 @@ export class CargaComponent {
   readonly detalleVista = signal<'resumen' | 'flujo' | 'movimientos'>('resumen');
   readonly limiteDetalle = signal(100);
   readonly movimientos = computed(() => this.detalleCompleto().slice(0, this.limiteDetalle()));
-  protected readonly movimientosDelPanel = computed(() =>
-    this.movimientos().map((m) => {
+  protected readonly movimientosDelPanel = computed(() => this.describirMovimientos(this.movimientos()));
+  registrosDelFlujo(enlace: { desde: string; hacia: string; moneda: string }) {
+    return this.describirMovimientos(this.detalleCompleto()).filter(
+      (m) => m.origen?.ref === enlace.desde && m.destino?.ref === enlace.hacia && m.moneda === enlace.moneda,
+    );
+  }
+  private describirMovimientos(movimientos: ReturnType<typeof this.detalleCompleto>) {
+    return movimientos.map((m) => {
       const fila = this.relacionesDeVista().porRef.get(
         (this.inversionElegida() ? 'investments.operations:' : 'movements:') + m.ref,
       );
@@ -622,8 +628,8 @@ export class CargaComponent {
         origen: fila?.origen,
         destino: fila?.destino,
       };
-    }),
-  );
+    });
+  }
   readonly familias = computed(() => {
     const grupos = new Map<string, ReturnType<typeof this.filas>>();
     for (const fila of this.filas()) {

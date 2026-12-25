@@ -36,6 +36,8 @@ export interface RegisterPaymentBody {
   date: string;
   amount: ApiMoney;
   account: string;
+  principal?: ApiMoney;
+  interest?: ApiMoney;
   note?: string;
   idempotencyKey: string;
   capitalPrepayment?: CapitalPrepaymentSelectionBody;

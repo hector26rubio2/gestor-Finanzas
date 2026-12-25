@@ -3747,6 +3747,8 @@ export interface components {
             paidInstallments?: null | number | string;
             recurrenceEvidence?: null | components["schemas"]["RecurrenceEvidenceDto"];
             othersShare?: null | components["schemas"]["MoneyDto"];
+            /** Format: uuid */
+            paidCharge?: null | string;
         };
         MovementFilterDto: {
             range?: null | components["schemas"]["DateRangeDto"];

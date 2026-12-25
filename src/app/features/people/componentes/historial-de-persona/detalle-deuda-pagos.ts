@@ -31,11 +31,11 @@ import { PeopleFachada } from '../../people.fachada';
                 @if (cuota.numeroDeCuota) {
                   #{{ cuota.numeroDeCuota }} ·
                 }
-                {{ cuota.fecha }} · <strong>{{ estado(cuota) }}</strong>
+                {{ fachada.fechaVisible(cuota.fecha) }} · <strong>{{ estado(cuota) }}</strong>
               </span>
               @if (cuota.pagoQueCompleto; as pago) {
                 <span class="text-muted-foreground">{{
-                  fachada.i18n.t('calendar.loan.paidOn', { date: pago.fecha })
+                  fachada.i18n.t('calendar.loan.paidOn', { date: fachada.fechaVisible(pago.fecha) })
                 }}</span>
                 @if (fachada.puedeVerMovimientos() && pago.movimientoId; as id) {
                   <button

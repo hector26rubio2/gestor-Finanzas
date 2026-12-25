@@ -113,6 +113,7 @@ export interface ApiMovement {
   cardBucket?: number | null;
   installments?: number | null;
   paidInstallments?: number | null;
+  paidCharge?: string | null;
   time?: string | null;
   allocation?: readonly ApiCardPaymentPart[] | null;
   othersShare?: ApiMoney | null;

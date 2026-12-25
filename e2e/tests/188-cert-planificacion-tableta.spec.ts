@@ -5,12 +5,16 @@ import { apiUrl, identificadorDeCorrida, webUrl } from '../support/entorno';
 import { expect, test } from '../support/fixtures';
 import { comprobarProhibido, configurarLimitado, iniciarApiComo, paginaComo } from '../support/roles';
 import { ir } from '../support/ui';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
-const permitida = () =>
-  /^finanzas_e2e_cert_plan_tableta_\d+$/.test(process.env.E2E_DB_NAME ?? '') &&
-  [apiUrl, webUrl].every((url) => new URL(url).hostname === 'localhost');
+const permitida = () => [apiUrl, webUrl].every((url) => new URL(url).hostname === 'localhost');
 const axePath = createRequire(resolve('package.json')).resolve('axe-core/axe.min.js');
+
+const seccion = (vista: Locator, nombre: string) =>
+  vista
+    .getByRole('button', { name: nombre, exact: true })
+    .or(vista.getByRole('tab', { name: nombre, exact: true }))
+    .click();
 
 for (const [width, height, orientacion] of [
   [768, 1024, 'vertical'],
@@ -18,7 +22,7 @@ for (const [width, height, orientacion] of [
 ] as const) {
   test.describe('Certificación Planificación Tableta ' + orientacion, () => {
     test.use({ viewport: { width, height }, hasTouch: true });
-    test.beforeEach(() => test.skip(!permitida(), 'Solo base PostgreSQL descartable y API local'));
+    test.beforeEach(() => test.skip(!permitida(), 'Solo contra API y web locales'));
 
     async function entrarCompra(page: Page) {
       await page.setViewportSize({ width, height });
@@ -27,6 +31,7 @@ for (const [width, height, orientacion] of [
       if (await bienvenida.isVisible()) await bienvenida.getByRole('button', { name: 'Entendido' }).click();
       const vista = page.locator('app-planning-tableta');
       await expect(vista).toBeVisible();
+      await seccion(vista, 'Simulador');
       await vista.getByRole('tab', { name: 'Compra', exact: true }).click();
       await expect(vista.locator('[data-slot=parametros-compra]')).toBeVisible();
       return vista;
@@ -46,9 +51,8 @@ for (const [width, height, orientacion] of [
       await panel.getByRole('textbox', { name: 'Qué vas a comprar' }).fill('Compra de prueba ' + orientacion);
       await monto.fill('2420000');
       await monto.blur();
-      const plegar = vista.locator('[data-slot=plegar-presupuesto]');
-      if ((await plegar.getAttribute('aria-expanded')) === 'false') await plegar.click();
-      const metas = vista.locator('[data-slot=panel-metas]');
+      const metas = vista.locator('fin-metas-del-plan');
+      await seccion(vista, 'Metas');
       await metas.getByRole('button', { name: 'Nueva meta' }).click();
       const hoja = page.locator('[data-slot=form-meta-ultra]');
       await hoja.getByRole('textbox', { name: 'Nombre de la meta' }).fill(meta);
@@ -60,6 +64,7 @@ for (const [width, height, orientacion] of [
       await page.getByRole('button', { name: 'Guardar meta en el plan', exact: true }).click();
       await expect(metas.getByRole('button', { name: new RegExp(meta) }).first()).toBeVisible();
 
+      await seccion(vista, 'Simulador');
       const salvarComo = vista.getByRole('button', { name: /^Guardar como/ });
       const popover = page.locator('[data-slot=guardar-plan-flotante]');
       await salvarComo.click();
@@ -97,7 +102,7 @@ for (const [width, height, orientacion] of [
       await page.getByRole('option', { name: nombre, exact: true }).click();
       await expect.poll(() => vigilancia.lecturasDesde(lectura).some((p) => p === destino)).toBe(true);
       await expect(monto).toHaveValue(/2\D?420\D?000/);
-      if ((await plegar.getAttribute('aria-expanded')) === 'false') await plegar.click();
+      await seccion(vista, 'Metas');
       await metas
         .getByRole('button', { name: new RegExp(meta) })
         .first()
@@ -106,6 +111,7 @@ for (const [width, height, orientacion] of [
       await hoja.getByRole('textbox', { name: 'Monto objetivo' }).fill('2000000');
       await page.getByRole('dialog').getByRole('button', { name: 'Cancelar', exact: true }).click();
       await expect(hoja).toBeHidden();
+      await seccion(vista, 'Simulador');
       await monto.fill('2870000');
       await monto.blur();
       const editar = vigilancia.marca();

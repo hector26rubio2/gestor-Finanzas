@@ -28,6 +28,28 @@ describe('extracto de tarjeta', () => {
     ]);
   });
 
+  it('un pago histórico ligado a su compra no se descuenta dos veces ni toca otras compras', () => {
+    const pendientes = comprasPendientes([
+      mov({ id: 'otra', amount: -600000, date: '2026-01-01' }),
+      mov({ id: 'nevera', amount: -1200000, installmentTotal: 12, paidInstallments: 2, date: '2026-01-02' }),
+      mov({ id: 'p1', kind: 'payment', amount: 100000, date: '2026-02-01', cargoPagado: 'nevera' }),
+      mov({ id: 'p2', kind: 'payment', amount: 100000, date: '2026-03-01', cargoPagado: 'nevera' }),
+    ]);
+    expect(pendientes.map((c) => [c.id, c.pendiente, c.cuotaActual])).toEqual([
+      ['otra', 600000, 1],
+      ['nevera', 1000000, 3],
+    ]);
+  });
+
+  it('un pago ligado mayor que lo ya contado baja el pendiente de esa compra', () => {
+    const pendientes = comprasPendientes([
+      mov({ id: 'otra', amount: -600000, date: '2026-01-01' }),
+      mov({ id: 'nevera', amount: -1200000, installmentTotal: 12, paidInstallments: 1, date: '2026-01-02' }),
+      mov({ id: 'p1', kind: 'payment', amount: 150000, date: '2026-02-01', cargoPagado: 'nevera' }),
+    ]);
+    expect(pendientes.map((c) => c.pendiente)).toEqual([600000, 1050000]);
+  });
+
   it('el desglose guardado prevalece sobre la prioridad actual', () => {
     const pendientes = comprasPendientes([
       mov({ cardBucket: CARD_BUCKET.fees, amount: -50000 }),

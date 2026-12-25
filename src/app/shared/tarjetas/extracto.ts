@@ -34,6 +34,23 @@ function sumBy<T>(items: Iterable<T>, valor: (item: T) => number): number {
   return total;
 }
 
+interface CargoConHistorial {
+  readonly compra: { -readonly [K in keyof CompraPendiente]: CompraPendiente[K] };
+  readonly cargo: Movement;
+  historico: number;
+}
+
+function aplicarAlCargoPagado(pago: Movement, cargos: readonly CargoConHistorial[]): number {
+  const importe = Math.abs(pago.amount);
+  const fila = pago.cargoPagado ? cargos.find(({ cargo }) => cargo.id === pago.cargoPagado) : undefined;
+  if (!fila) return importe;
+  const cubierto = Math.min(importe, fila.historico);
+  fila.historico = redondear(fila.historico - cubierto);
+  const aplicado = Math.min(redondear(importe - cubierto), fila.compra.pendiente);
+  fila.compra.pendiente = redondear(fila.compra.pendiente - aplicado);
+  return redondear(importe - cubierto - aplicado);
+}
+
 export function comprasPendientes(
   movimientos: readonly Movement[],
   prioridad: readonly CardBucket[] = PRIORIDAD_EN_PESOS,
@@ -91,7 +108,7 @@ export function comprasPendientes(
   };
   // El contador de cuotas importado ya reduce el capital. Los pagos explícitos
   // posteriores al corte se aplican sobre ese saldo, sin exigir el historial previo.
-  const ordenadas = brutas
+  const ordenadas: CargoConHistorial[] = brutas
     .map((compra, i) => ({
       compra,
       cargo: cargos[i],
@@ -99,7 +116,8 @@ export function comprasPendientes(
     }))
     .sort((a, b) => posicion(a.compra.concepto) - posicion(b.compra.concepto));
   for (const pago of pagos) {
-    let disponible = Math.abs(pago.amount);
+    let disponible = aplicarAlCargoPagado(pago, ordenadas);
+    if (disponible <= 0) continue;
     let sinAplicar = 0;
     const partes = pago.desglose?.length ? pago.desglose : [{ concepto: null, monto: disponible }];
     for (const parte of partes) {

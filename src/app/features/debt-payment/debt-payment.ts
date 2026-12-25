@@ -8,6 +8,7 @@ import {
   type ApiCapitalPrepaymentPreview,
   type ApiDebtPaymentPreview,
 } from '@core/api/obligations.api';
+import { ApiRequestError, GuardadoParaEnviar } from '@core/http/api-http-client';
 import { addMonthsToIso } from '@core/utils/dates';
 import { decimalsFor, importeEnBaseMenor, textoDeTasa } from '@core/utils/money';
 import type { ApiExchangeRate, ParDeTasa } from '@core/api/exchange-rates.api';
@@ -118,7 +119,9 @@ export class DebtPaymentComponent {
   private readonly previaDePago = signal<{ clave: string; datos: ApiDebtPaymentPreview } | null>(null);
   readonly consultandoPago = signal(false);
   private intentoDePago: { clave: string; id: string } | undefined;
+  readonly moraSinCalcular = signal(false);
   readonly necesitaDesgloseDeMora = computed(() => {
+    if (this.moraSinCalcular()) return false;
     const deuda = this.debt();
     const fecha = this.modelo().date;
     return !!(
@@ -146,7 +149,17 @@ export class DebtPaymentComponent {
   private readonly claveDeCapital = computed(
     () => this.claveDeComparacion() + '|' + (this.previaDePagoVigente()?.acceptedQuote ?? ''),
   );
-  readonly limiteDePago = computed(() => this.pending() + (this.debt()?.moraEstimada ?? 0));
+  readonly pideInteres = computed(
+    () => this.tieneInteresPorCuota() && !this.necesitaDesgloseDeMora() && !this.modoCapitalVigente(),
+  );
+  readonly limiteDePago = computed(
+    () =>
+      this.pending() +
+      (this.debt()?.moraEstimada ?? 0) +
+      (this.pideInteres()
+        ? Math.max(0, (this.modelo().interest ?? 0) - (this.debt()?.interesPendienteRegistrado ?? 0))
+        : 0),
+  );
   private readonly claveDeComparacion = computed(() => `${this.modelo().date}|${this.modelo().amount}`);
   readonly comparacionActual = computed(() => {
     const comparacion = this.comparacion();
@@ -196,6 +209,7 @@ export class DebtPaymentComponent {
   readonly modelo = signal<DatosDeAbono>({
     date: this.store.hoy(),
     amount: this.montoInicial(),
+    interest: this.interesInicial(),
     account: this.cuentaInicial(),
     note: this.store.form()?.importeSugerido && this.debt()?.persona ? this.titulo() : '',
     category: '',
@@ -396,6 +410,10 @@ export class DebtPaymentComponent {
             this.previaDePago.set({ clave, datos: resultado });
             if (this.puedeCompararCapital()) void this.compararCapital();
           }
+        } catch (error) {
+          if (!(error instanceof ApiRequestError) || error.status !== 400 || !this.tieneInteresPorCuota()) throw error;
+          this.moraSinCalcular.set(true);
+          this.modelo.update((modelo) => ({ ...modelo, interest: modelo.interest ?? 0 }));
         } finally {
           this.consultandoPago.set(false);
         }
@@ -433,6 +451,7 @@ export class DebtPaymentComponent {
         amount: Number(datos.amount),
         currency: deuda.moneda,
         accountId: datos.account,
+        ...(this.pideInteres() && datos.interest !== null ? { interest: Number(datos.interest) } : {}),
         note: datos.note,
         ...(datos.category ? { categoryId: datos.category } : {}),
         idempotencyKey: this.intentoDePago.id,
@@ -448,6 +467,11 @@ export class DebtPaymentComponent {
       this.store.toast.set(this.i18n.t('toast.debtPayment.created'));
       if (plan) await plan.alGuardar(movimientoId);
     } catch (error) {
+      if (error instanceof GuardadoParaEnviar) {
+        this.store.form.set(null);
+        this.store.toast.set(error.message);
+        return;
+      }
       this.error.set(error instanceof Error ? error.message : this.i18n.t('form.debtPayment.error.saveFailed'));
     }
   }
@@ -458,9 +482,28 @@ export class DebtPaymentComponent {
     return (
       Math.min(
         this.store.form()?.importeSugerido ?? deuda.cuota ?? deuda.pendiente,
-        deuda.pendiente + (deuda.moraEstimada ?? 0),
+        deuda.pendiente + (deuda.moraEstimada ?? 0) + this.interesPorCausar(),
       ) || null
     );
+  }
+
+  private tieneInteresPorCuota(): boolean {
+    const deuda = this.debt();
+    return !!deuda && deuda.producto !== null && !deuda.tarjeta && (deuda.tasaMensual ?? 0) > 0;
+  }
+
+  private interesPorCausar(): number {
+    const deuda = this.debt();
+    if (!deuda || !this.tieneInteresPorCuota() || deuda.interesPendienteRegistrado) return 0;
+    const mes = this.store.hoy().slice(0, 7);
+    if (deuda.abonos.some((abono) => abono.interes && abono.fecha.startsWith(mes))) return 0;
+    const escala = 10 ** decimalsFor(deuda.moneda);
+    return Math.round((deuda.pendiente * (deuda.tasaMensual ?? 0) * escala) / 100) / escala;
+  }
+
+  private interesInicial(): number | null {
+    if (!this.tieneInteresPorCuota()) return null;
+    return Math.min(this.debt()?.interesPendienteRegistrado || this.interesPorCausar(), this.montoInicial() ?? 0);
   }
 
   private cuentaInicial(): string {

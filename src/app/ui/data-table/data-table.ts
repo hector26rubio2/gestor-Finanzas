@@ -255,7 +255,9 @@ export class DataTableComponent {
   );
   readonly fieldOptions = computed<readonly UiOption[]>(() => [
     { value: TABLE_ALL_FIELDS, label: this.i18n.t('table.search.allFields') },
-    ...this.columns().map((column) => ({ value: column.key, label: column.label })),
+    ...this.columns()
+      .filter((column) => column.searchable !== false)
+      .map((column) => ({ value: column.key, label: column.label })),
   ]);
   readonly hasFilters = computed(
     () =>

@@ -194,6 +194,22 @@ describe('extracto estimado de una tarjeta', () => {
     ]);
   });
 
+  it('un cargo con fecha futura no impide abonar la deuda de hoy', async () => {
+    const inspector = await montar([
+      compra('compra', 45_000, { date: '2026-12-01' }),
+      compra('futura', 255_000, { date: '2099-01-01' }),
+    ]);
+    const deuda = { amount: '45000', currency: 'COP' };
+    inspector.estadoDeTarjeta.set({
+      debt: deuda,
+      availableCredit: deuda,
+      minimumPayment: deuda,
+      currentPeriod: { range: { start: todayIso(), end: todayIso() }, statementDate: todayIso(), dueDate: todayIso() },
+    });
+    expect(inspector.deudaDesglosada()).toBe(45_000);
+    expect(inspector.descuadreDeAbono()).toBe(false);
+  });
+
   it('detecta una diferencia residual del libro y no permite confirmar una aplicación incorrecta', async () => {
     const inspector = await montar([compra('compra', 4_746_600)]);
     const deuda = { amount: '3163800', currency: 'COP' };
@@ -358,5 +374,31 @@ describe('extracto estimado de una tarjeta', () => {
     expect(COP).toMatchObject({ base: 60_000, interes: 0, manejo: 20_000, minimo: 80_000 });
     expect(USD.filas).toMatchObject([{ id: 'dolares', importe: 60, cambio: { tasa: '4000' } }]);
     expect(USD).toMatchObject({ base: 60, interes: 0, manejo: 0, minimo: 60 });
+  });
+
+  it('con intereses y cuota de manejo ya registrados no vuelve a estimarlos y descuenta lo abonado tras el corte', async () => {
+    const inspector = await montar([
+      compra('compra', 300_000, { date: '2026-12-10', installments: 3, purchaseApr: 24 }),
+      compra('intereses', 6_000, { date: '2026-12-15', kind: 22 }),
+      compra('manejo', 5_000, { date: '2026-12-15', kind: 23 }),
+      compra('nueva', 80_000, { date: '2026-12-16' }),
+      compra('abono', 60_000, { date: '2026-12-17', kind: 21, effect: 0, flow: 1 }),
+      compra('abono-de-la-nueva', 80_000, { date: '2026-12-17', kind: 21, effect: 0, flow: 1, paidCharge: 'nueva' }),
+    ]);
+    const monto = (amount: number) => ({ amount: String(amount), currency: 'COP' });
+    inspector.estadoDeTarjeta.set({
+      debt: monto(251_000),
+      availableCredit: monto(0),
+      minimumPayment: monto(51_000),
+      currentPeriod: {
+        range: { start: '2026-11-16', end: '2026-12-15' },
+        statementDate: '2026-12-15',
+        dueDate: '2027-01-05',
+      },
+    });
+    expect(inspector.minimoEstimadoDelCorte()).toBe(51_000);
+    expect(inspector.cortesPorMoneda().COP).toMatchObject({ manejo: 0, abonado: 60_000, minimo: 51_000 });
+    expect(inspector.cardStatementTotal()).toBe(51_000);
+    expect(inspector.minimoDifiereDelDetalle()).toBe(false);
   });
 });

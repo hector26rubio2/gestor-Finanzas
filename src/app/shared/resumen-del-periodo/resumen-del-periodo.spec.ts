@@ -157,5 +157,7 @@ describe('formatoDeTasaDeAhorro', () => {
     expect(formatoDeTasaDeAhorro(25.4)).toBe('25 %');
     expect(formatoDeTasaDeAhorro(-50)).toBe('-50 %');
     expect(formatoDeTasaDeAhorro(0)).toBe('0 %');
+    expect(formatoDeTasaDeAhorro(-477195)).toBe(SIN_DATO);
+    expect(formatoDeTasaDeAhorro(1000)).toBe(SIN_DATO);
   });
 });

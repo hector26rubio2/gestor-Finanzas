@@ -1,8 +1,4 @@
-import {
-  fechaDeRegistroEnColombia,
-  puntualidadDeRegistro,
-  type MovimientoParaPuntualidad,
-} from './puntualidad-de-registro';
+import { fechaDeRegistroLocal, puntualidadDeRegistro, type MovimientoParaPuntualidad } from './puntualidad-de-registro';
 
 const hoy = '2026-12-19';
 function sueldo(extra: Partial<MovimientoParaPuntualidad> = {}): MovimientoParaPuntualidad {
@@ -20,25 +16,26 @@ function sueldo(extra: Partial<MovimientoParaPuntualidad> = {}): MovimientoParaP
 const materializadas = [{ id: 'sueldo', materializedOccurrences: ['2026-12-10'] }];
 const recurrente = { id: 'sueldo', name: 'Sueldo (demo)' };
 
-describe('fecha del asiento en Colombia', () => {
+describe('fecha del asiento en la zona del equipo', () => {
   it('distingue el minuto anterior y el límite de medianoche; no toma el día UTC del texto', () => {
-    expect(fechaDeRegistroEnColombia('2027-01-01T04:59:59.123456Z')).toBe('2026-12-31');
-    expect(fechaDeRegistroEnColombia('2027-01-01T05:00:00Z')).toBe('2027-01-01');
-    expect(fechaDeRegistroEnColombia('2027-01-01T00:30:00-05:00')).toBe('2027-01-01');
+    expect(fechaDeRegistroLocal('2027-01-01T04:59:59.123456Z', 'America/Bogota')).toBe('2026-12-31');
+    expect(fechaDeRegistroLocal('2027-01-01T04:59:59.123456Z', 'Europe/Madrid')).toBe('2027-01-01');
+    expect(fechaDeRegistroLocal('2027-01-01T05:00:00Z', 'America/Bogota')).toBe('2027-01-01');
+    expect(fechaDeRegistroLocal('2027-01-01T00:30:00-05:00', 'America/Bogota')).toBe('2027-01-01');
   });
 
   it('no interpreta timestamp sin zona, fecha inválida o sello ausente', () => {
-    expect(fechaDeRegistroEnColombia(undefined)).toBeNull();
-    expect(fechaDeRegistroEnColombia('2026-12-14')).toBeNull();
-    expect(fechaDeRegistroEnColombia('2026-12-14T00:30:00')).toBeNull();
-    expect(fechaDeRegistroEnColombia('2026-02-30T00:30:00Z')).toBeNull();
-    expect(fechaDeRegistroEnColombia('2026-12-14T24:00:00Z')).toBeNull();
+    expect(fechaDeRegistroLocal(undefined, 'America/Bogota')).toBeNull();
+    expect(fechaDeRegistroLocal('2026-12-14', 'America/Bogota')).toBeNull();
+    expect(fechaDeRegistroLocal('2026-12-14T00:30:00', 'America/Bogota')).toBeNull();
+    expect(fechaDeRegistroLocal('2026-02-30T00:30:00Z', 'America/Bogota')).toBeNull();
+    expect(fechaDeRegistroLocal('2026-12-14T24:00:00Z', 'America/Bogota')).toBeNull();
   });
 });
 
 describe('puntualidadDeRegistro', () => {
   it('distingue el sueldo programado el 10 del asiento del 13, sin declarar cuándo se recibió', () => {
-    expect(puntualidadDeRegistro([sueldo()], { materializadas }, hoy).registradas[0]).toEqual({
+    expect(puntualidadDeRegistro([sueldo()], { materializadas }, hoy, 'America/Bogota').registradas[0]).toEqual({
       movimientoId: 'm1',
       recurrenciaId: 'sueldo',
       descripcion: 'Sueldo (demo)',
@@ -77,13 +74,15 @@ describe('puntualidadDeRegistro', () => {
         fechaOcurrida: '2026-12-12',
       },
     ];
-    expect(puntualidadDeRegistro([sueldo({ date: '2026-12-12' })], { comprobadas }, hoy).registradas[0]).toMatchObject({
+    expect(
+      puntualidadDeRegistro([sueldo({ date: '2026-12-12' })], { comprobadas }, hoy, 'America/Bogota').registradas[0],
+    ).toMatchObject({
       evidencia: 'independiente',
       diasDeOcurrencia: 2,
       diasParaRegistrar: 1,
     });
     expect(
-      puntualidadDeRegistro([sueldo({ recurrenceId: 'otra' })], { comprobadas }, hoy).registradas[0],
+      puntualidadDeRegistro([sueldo({ recurrenceId: 'otra' })], { comprobadas }, hoy, 'America/Bogota').registradas[0],
     ).toMatchObject({ evidencia: 'sinEvidencia', diasDeOcurrencia: null });
     expect(
       puntualidadDeRegistro(
@@ -113,6 +112,7 @@ describe('puntualidadDeRegistro', () => {
       ],
       {},
       hoy,
+      'America/Bogota',
     ).registradas;
     expect(filas).toHaveLength(3);
     expect(filas[0]).toMatchObject({ movimientoId: 'futuro', diasParaRegistrar: -7, estado: 'efectivaFutura' });
@@ -130,14 +130,16 @@ describe('puntualidadDeRegistro', () => {
       },
     ];
     const proyectadas = [{ recurrence: recurrente, occurrence: '2026-12-10' }];
-    expect(puntualidadDeRegistro([sueldo()], { comprobadas, proyectadas }, hoy).previstas).toEqual([]);
+    expect(puntualidadDeRegistro([sueldo()], { comprobadas, proyectadas }, hoy, 'America/Bogota').previstas).toEqual(
+      [],
+    );
   });
 
   it('separa previsiones futuras y fechas pasadas sin registro, sin contar las materializadas ni duplicar', () => {
     const proyectadas = ['2026-12-21', '2026-12-19', '2026-12-15', '2026-12-15', '2026-12-10', '2026-02-30'].map(
       (occurrence) => ({ recurrence: recurrente, occurrence }),
     );
-    const { previstas } = puntualidadDeRegistro([], { proyectadas, materializadas }, hoy);
+    const { previstas } = puntualidadDeRegistro([], { proyectadas, materializadas }, hoy, 'America/Bogota');
     expect(previstas.map((p) => [p.fechaEsperada, p.estado])).toEqual([
       ['2026-12-15', 'sinRegistro'],
       ['2026-12-19', 'previstaHoy'],

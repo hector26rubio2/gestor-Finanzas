@@ -24,7 +24,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
         data-slot="patrimonio-neto"
         data-tour="inversiones-kpis"
         [etiqueta]="fachada.i18n.t('portfolio.overview.netWorth')"
-        [cifra]="fachada.dinero(fachada.patrimonioNeto())"
+        [cifra]="fachada.cifraDePatrimonio(fachada.patrimonioNeto())"
         [(oculto)]="cifrasOcultas"
       >
         <dl
@@ -34,7 +34,7 @@ import { PortfolioFachada } from '../../../portfolio.fachada';
           <div data-slot="kpi-patrimonio-liquido">
             <dt class="text-white/75">{{ fachada.i18n.t('portfolio.kpi.available.label') }}</dt>
             <dd class="whitespace-normal [overflow-wrap:anywhere] text-sm font-bold tabular-nums">
-              {{ visible(fachada.dinero(fachada.patrimonioLiquido())) }}
+              {{ visible(fachada.cifraDePatrimonio(fachada.patrimonioLiquido())) }}
             </dd>
           </div>
           <div>

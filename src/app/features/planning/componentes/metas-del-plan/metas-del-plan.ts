@@ -92,6 +92,7 @@ export class MetasDelPlanComponent {
       dato.id ? lista.map((m) => (m.id === dato.id ? meta : m)) : [...lista, meta],
     );
     this.hoja.set(false);
+    this.f.guardarMetaEnElPlan();
   }
   protected quitarMeta(id: string): void {
     if (!this.ultra() && !this.editaEnMovil()) return;

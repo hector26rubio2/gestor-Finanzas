@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import type { ApiProjectedOccurrence } from '@core/api';
 import { P } from '@core/modelo';
 import { CalendarFachada, type EntradaDeAgenda } from '../../calendar.fachada';
-import { esFechaOcurridaValida, hoyContableEnColombia } from '../../dominio/fecha-de-ocurrencia';
+import { esFechaOcurridaValida } from '../../dominio/fecha-de-ocurrencia';
+import { diaLocal } from '@core/utils/dates';
 import { ObligacionesDeCalendarioComponent } from './obligaciones-de-calendario';
 
 const item: ApiProjectedOccurrence = {
@@ -27,7 +28,7 @@ function montar(conPermiso = true, resultado = true) {
           },
           claveDeAgenda: () => 'demo',
           fechaCorta: (fecha: string) => fecha,
-          dinero: String,
+          importeDeOcurrencia: () => ({ valor: '900000', clase: '' }),
           estadoDe: () => 'prevista',
           tonoDeEstado: () => 'info',
           etiquetaDeEstado: () => 'prevista',
@@ -107,9 +108,9 @@ describe('confirmación de recurrentes en Calendario', () => {
     expect(campo()?.disabled).toBe(false);
   });
 
-  it('valida días civiles, incluido el límite colombiano y los años bisiestos', () => {
-    expect(hoyContableEnColombia(new Date('2028-03-01T04:59:59Z'))).toBe('2028-02-29');
-    expect(hoyContableEnColombia(new Date('2028-03-01T05:00:00Z'))).toBe('2028-03-01');
+  it('valida días civiles, según la zona del equipo, y los años bisiestos', () => {
+    expect(diaLocal(new Date('2028-03-01T04:59:59Z'), 'America/Bogota')).toBe('2028-02-29');
+    expect(diaLocal(new Date('2028-03-01T05:00:00Z'), 'America/Bogota')).toBe('2028-03-01');
     expect(esFechaOcurridaValida('2028-02-29', '2028-02-29')).toBe(true);
     expect(esFechaOcurridaValida('2027-02-29', '2028-02-29')).toBe(false);
     expect(esFechaOcurridaValida('2028-03-01', '2028-02-29')).toBe(false);

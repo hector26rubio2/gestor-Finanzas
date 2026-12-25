@@ -920,7 +920,7 @@ describe('MovementCommands.asentar — invalidación del listado remoto', () => 
   interface OpcionesValidacion {
     transport: TransportFalso;
     data?: ModeloDeDatos;
-    comando: (comandos: MovementCommands) => Promise<void>;
+    comando: (comandos: MovementCommands) => Promise<unknown>;
   }
 
   async function esperarValidacionInvalidacion({

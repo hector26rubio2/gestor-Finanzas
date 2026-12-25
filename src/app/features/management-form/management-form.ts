@@ -186,6 +186,9 @@ export class ManagementFormComponent {
     ...this.store.data().accounts.map((account) => ({ value: account.id, label: account.name })),
   ]);
 
+  private readonly personaInicial =
+    this.kind() === 'person' ? this.store.data().people.find((item) => item.id === this.editingId) : undefined;
+
   constructor() {
     const id = this.editingId;
     if (!id) return;
@@ -202,7 +205,7 @@ export class ManagementFormComponent {
       }));
     }
     if (kind === 'person') {
-      const person = this.store.data().people.find((item) => item.id === id);
+      const person = this.personaInicial;
       if (!person) return;
       this.modelo.update((datos) => ({
         ...datos,
@@ -327,13 +330,15 @@ export class ManagementFormComponent {
       if (!datos.name.trim()) throw new Error(this.i18n.t('form.management.error.nameRequired'));
       if (this.kind() === 'category')
         await this.catalogCommands.updateCategory(id, { name: datos.name, color: datos.color, icon: this.icon });
-      if (this.kind() === 'person')
-        await this.catalogCommands.updatePerson(id, {
+      if (this.kind() === 'person') {
+        if (!this.personaInicial) throw new Error(this.i18n.t('form.error.notFound'));
+        await this.catalogCommands.updatePerson(this.personaInicial, {
           name: datos.name,
           email: this.correoDePersona(),
           relationship: datos.relationship,
           kind: datos.personKind,
         });
+      }
       if (this.kind() === 'investment')
         await this.catalogCommands.updateInvestment(id, {
           name: datos.name,

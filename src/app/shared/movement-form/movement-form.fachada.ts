@@ -25,6 +25,10 @@ import { erroresPorCampo } from '@core/http/api-http-client';
 import { AsyncActionService } from '@core/utils/async-action.service';
 import { baseCurrency, currencyCatalog, opcionesDeMoneda } from '@core/utils/money';
 import { Movement } from '@core/modelo/view-model';
+import { toMovement } from '@core/modelo/mappers/movements.mapper';
+import { FinanceApiClient } from '@core/api/api-client';
+import { MovementKind as ClaseDeApi } from '@core/utils/movement-kinds';
+import { firstValueFrom } from 'rxjs';
 import { trayectoDeInversion } from '@core/modelo/trayecto-de-inversion';
 import { intencionDelFormulario } from './intencion-del-formulario';
 import { masOpcionesAbiertas } from './mas-opciones';
@@ -150,6 +154,7 @@ export class MovementFormFachada {
   private readonly features = inject(FEATURES);
   readonly i18n = inject(I18nService);
   readonly error = signal('');
+  readonly buscandoPar = signal(false);
   readonly errores = inject(ErroresDeFormulario);
   private readonly errorRepetidoEnCampo = computed(
     () => !!this.error() && Object.values(this.errores.porCampo()).includes(this.error()),
@@ -259,9 +264,54 @@ export class MovementFormFachada {
     };
     this.masAbierto.set(masOpcionesAbiertas(this.model, {}));
     if (m?.obligationId) this.cargarCondiciones(m.obligationId);
+    if (m?.id && esPataDeUnPar(m)) this.abrirComoPar(m);
     effect(() => {
       if (masOpcionesAbiertas({}, this.errores.porCampo())) this.masAbierto.set(true);
     });
+  }
+
+  private abrirComoPar(pata: Movement): void {
+    const esLaOtraPata = (otro: Movement) => otro.id !== pata.id && otro.operacionId === pata.operacionId;
+    const cargada = pata.operacionId ? this.store.movimientosConocidos().find(esLaOtraPata) : undefined;
+    this.mostrarPar(pata, cargada);
+    if (cargada || !pata.operacionId) return;
+    this.buscandoPar.set(true);
+    void this.buscarPatas(pata).then((patas) => {
+      this.mostrarPar(pata, patas.find(esLaOtraPata));
+      this.buscandoPar.set(false);
+    });
+  }
+
+  private mostrarPar(pata: Movement, otra: Movement | undefined): void {
+    const patas = [pata, otra].filter((movimiento) => movimiento !== undefined);
+    const salida = patas.find((movimiento) => movimiento.amount < 0);
+    const entrada = patas.find((movimiento) => movimiento.amount > 0);
+    this.model.kind = 'expense';
+    this.model.accountId = salida?.accountId ?? '';
+    this.model.targetId = entrada?.accountId ?? '';
+    if (salida) {
+      this.store.recordarMovimientos([salida]);
+      this.model.id = salida.id;
+    }
+  }
+
+  private async buscarPatas(pata: Movement): Promise<Movement[]> {
+    const kinds =
+      pata.movementSubtype === 'advance'
+        ? [ClaseDeApi.cardCashAdvance]
+        : [ClaseDeApi.transferOut, ClaseDeApi.transferIn];
+    try {
+      const pagina = await firstValueFrom(
+        this.injector.get(FinanceApiClient).movements({
+          page: 1,
+          pageSize: 100,
+          filter: { kinds, range: { start: pata.date, end: pata.date } },
+        }),
+      );
+      return pagina.items.map((fila) => toMovement(this.i18n, this.store.kindCatalog(), fila));
+    } catch {
+      return [];
+    }
   }
 
   private cargarCondiciones(obligacion: string): void {
@@ -542,11 +592,11 @@ export class MovementFormFachada {
       }
       const guardar = async () => {
         if (condiciones) await this.movementCommands.actualizarCondiciones(this.obligacionVinculada()!, condiciones);
-        await this.movementCommands.asentar(intencion, this.store.form()?.ejecucionPlan);
+        return this.movementCommands.asentar(intencion, this.store.form()?.ejecucionPlan);
       };
       await this.actions.run(this.saveActionKey, guardar, {
         loading: this.i18n.t('form.movement.toast.loading'),
-        success: this.i18n.t('form.movement.toast.success'),
+        success: (destino) => this.i18n.t(destino === 'servidor' ? 'form.movement.toast.success' : 'pwa.queue.saved'),
         error: (error) => (error instanceof Error ? error.message : this.i18n.t('form.movement.error.saveFailed')),
       });
     } catch (e) {
@@ -574,6 +624,10 @@ function operacionPedida(pedida: string | undefined, kind: string): MovementOper
   if (!pedida || !isMovementOperationType(pedida)) return 'normal';
   const disponibles = kind === 'income' ? OPERACIONES_DE_INGRESO : OPERACIONES_DE_GASTO;
   return disponibles.includes(pedida) ? pedida : 'normal';
+}
+
+function esPataDeUnPar(movimiento: Movement): boolean {
+  return movimiento.movementSubtype === 'transfer' || movimiento.movementSubtype === 'advance';
 }
 
 function operacionDe(movimiento: Movement | undefined): MovementOperationType {

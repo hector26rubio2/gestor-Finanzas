@@ -341,6 +341,88 @@ describe('Carga histórica', () => {
     ]);
     expect(c.doc()['people']).toEqual([{ name: 'Ana', ref: 'vinculo:abc' }]);
   });
+  it('un flujo con varios registros los entrega por separado', async () => {
+    const { c } = await montar([p.ver, p.manual]);
+    c.esquema.set({
+      cards: { items: { properties: {} } },
+      categories: { items: { properties: {} } },
+      movements: { items: { properties: { cardRef: { 'x-ref': 'cards' }, categoryRef: { 'x-ref': 'categories' } } } },
+    });
+    const compra = (ref: string, amount: string) => ({
+      ref,
+      date: '2026-03-01',
+      kind: 'CardPurchase',
+      effect: 'Expense',
+      flow: 'Outflow',
+      amount,
+      currency: 'COP',
+      description: 'Compra ' + ref,
+      cardRef: 'c',
+      categoryRef: 'k',
+    });
+    const movimientos = [compra('m1', '14000000'), compra('m2', '2222000')];
+    c.actualizar([
+      {
+        modo: 'manual',
+        datos: {
+          schemaVersion: 1,
+          cards: [{ ref: 'c', name: 'Tarjeta' }],
+          categories: [{ ref: 'k', name: 'Cartera' }],
+          movements: movimientos,
+        },
+      },
+    ]);
+    const sinSaldo = { saldoHoy: null, saldoDespues: null, moneda: 'COP', entra: '0', sale: '0' };
+    const enlace = {
+      desde: 'cards:c',
+      hacia: 'categories:k',
+      tipo: 'compra',
+      monto: '16222000',
+      moneda: 'COP',
+      movimientos: 2,
+    };
+    c.plan.set({
+      registros: [
+        { ref: 'c', etiqueta: 'Tarjeta', estado: 'nuevo', coleccion: 'cards' },
+        { ref: 'k', etiqueta: 'Cartera', estado: 'nuevo', coleccion: 'categories' },
+        ...movimientos.map((m) => ({ ref: m.ref, etiqueta: m.description, estado: 'nuevo', coleccion: 'movements' })),
+      ],
+      grafo: {
+        nodos: [
+          { ref: 'cards:c', etiqueta: 'Tarjeta', tipo: 'card', ...sinSaldo },
+          { ref: 'categories:k', etiqueta: 'Cartera', tipo: 'category', ...sinSaldo },
+        ],
+        enlaces: [enlace],
+      },
+      errores: [],
+      detalles: [
+        {
+          ref: 'categories:k',
+          movimientos: movimientos.map((m) => ({
+            ref: m.ref,
+            clase: m.kind,
+            descripcion: m.description,
+            fecha: m.date,
+            monto: m.amount,
+            moneda: 'COP',
+            sentido: 'sale',
+            contraparte: '',
+            saldoPendiente: null,
+          })),
+        },
+      ],
+      aplicadoAntes: null,
+      truncado: false,
+      totales: {},
+      puedeConfirmar: true,
+    });
+    c.seleccionado.set('categories:k');
+    expect(c.registrosDelFlujo(enlace).map((m) => [m.concepto, m.monto])).toEqual([
+      ['Compra m1', '14000000'],
+      ['Compra m2', '2222000'],
+    ]);
+  });
+
   it('prepara el abono a una deuda vinculada sin modificar los importes del lote', async () => {
     const { c } = await montar([p.ver, p.manual, P.personas.ver, P.personas.obligaciones.listar]);
     c.esquema.set({

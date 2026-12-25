@@ -1,8 +1,10 @@
-type Sonner = (typeof import('@spartan-ng/brain/sonner'))['toast'];
-
-let pending: Promise<Sonner> | null = null;
-
-export function notifier(): Promise<Sonner> {
-  pending ??= import('@spartan-ng/brain/sonner').then((module) => module.toast);
-  return pending;
+export function descargaUnica<T>(descargar: () => Promise<T>): () => Promise<T> {
+  let pendiente: Promise<T> | null = null;
+  return () =>
+    (pendiente ??= descargar().catch((error: unknown) => {
+      pendiente = null;
+      throw error;
+    }));
 }
+
+export const notifier = descargaUnica(() => import('@spartan-ng/brain/sonner').then((module) => module.toast));

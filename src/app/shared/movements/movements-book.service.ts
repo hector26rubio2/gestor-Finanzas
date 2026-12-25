@@ -18,6 +18,7 @@ import type { Account, Movement } from '@core/state';
 
 const ULTRA: readonly Dispositivo[] = ['ultra'];
 const NINGUNO: readonly Dispositivo[] = [];
+const ID_INEXISTENTE = '00000000-0000-0000-0000-000000000000';
 
 const ACCOUNT_TYPE_LABEL_KEYS: Record<Account['type'], string> = {
   savings: 'movements.filters.accountType.savings',
@@ -164,6 +165,7 @@ export class MovementsBookService {
     },
     {
       key: 'status',
+      searchable: false,
       label: this.i18n.t('movements.column.status'),
       options: ['confirmed', 'pending', 'reversed', 'reversal'].map((clave) =>
         this.i18n.t(`movements.column.status.${clave}`),
@@ -196,6 +198,21 @@ export class MovementsBookService {
     return monthRange(iso[2] ? `${iso[1]}-${iso[2]}` : iso[1]);
   }
 
+  private aplicarCategoriasFijadas(filtro: Record<string, unknown>): void {
+    const buscadas = this.valoresDe('category').map((valor) => valor.toLocaleLowerCase());
+    if (!buscadas.length) return;
+    const coincide = (nombre: string) => buscadas.some((buscada) => nombre.toLocaleLowerCase().includes(buscada));
+    const yaElegidas = filtro['categories'] as string[] | undefined;
+    const ids = this.store
+      .categories()
+      .filter((item) => coincide(item.name))
+      .map((item) => item.id)
+      .filter((id) => !yaElegidas || yaElegidas.includes(id));
+    const pideSinCategoria = !ids.length && coincide(this.i18n.t('movements.fallback.noCategory'));
+    if (pideSinCategoria && !yaElegidas) filtro['uncategorized'] = true;
+    else filtro['categories'] = ids.length && !filtro['uncategorized'] ? ids : [ID_INEXISTENTE];
+  }
+
   private filtroDelServidor(): Record<string, unknown> {
     const filtro: Record<string, unknown> = {};
     const { tipo, categoria, contraparte, prestamo, posiciones } = this.filtroDeVista();
@@ -213,8 +230,9 @@ export class MovementsBookService {
         .map((item) => item.id);
       if (ids.length) filtro['categories'] = ids;
       else if (categoria === this.i18n.t('movements.fallback.noCategory')) filtro['uncategorized'] = true;
-      else filtro['categories'] = ['00000000-0000-0000-0000-000000000000'];
+      else filtro['categories'] = [ID_INEXISTENTE];
     }
+    this.aplicarCategoriasFijadas(filtro);
     const textos = this.valoresDe(
       TABLE_ALL_FIELDS,
       'description',
@@ -249,7 +267,7 @@ export class MovementsBookService {
         .accounts.filter((cuenta) => nombres.some((nombre) => cuenta.name.toLocaleLowerCase().includes(nombre)));
       filtro['accounts'] = cuentas.filter((cuenta) => cuenta.type !== 'credit').map((cuenta) => cuenta.id);
       filtro['cards'] = cuentas.filter((cuenta) => cuenta.type === 'credit').map((cuenta) => cuenta.id);
-      if (!cuentas.length) filtro['accounts'] = ['00000000-0000-0000-0000-000000000000'];
+      if (!cuentas.length) filtro['accounts'] = [ID_INEXISTENTE];
     }
     const productos = this.valoresDe('product').map((valor) => valor.toLocaleLowerCase());
     const credito = this.i18n.t('movements.column.product.credit').toLocaleLowerCase();
@@ -258,7 +276,7 @@ export class MovementsBookService {
       const cuentas = this.store.data().accounts.filter((cuenta) => (cuenta.type === 'credit') === soloCredito);
       filtro[soloCredito ? 'cards' : 'accounts'] = cuentas.length
         ? cuentas.map((cuenta) => cuenta.id)
-        : ['00000000-0000-0000-0000-000000000000'];
+        : [ID_INEXISTENTE];
     }
     const debito = this.i18n.t('movements.column.effect.debit').toLocaleLowerCase();
     const flujos = this.valoresDe('effect').map((valor) => (debito.includes(valor.toLocaleLowerCase()) ? 2 : 1));

@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   Injectable,
   computed,
   effect,
@@ -11,6 +12,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { P } from '@core/modelo';
+import { notifier } from '@core/notifications/notifier';
 import { CAPABILITIES, type Account } from '@core/state';
 import { crearMovimientosDelPeriodo } from '@shared/historia';
 import { FuentesDeLiquidez } from './estado/fuentes-de-liquidez';
@@ -472,6 +474,14 @@ export class PlanningFachada extends SimuladorDePlanificacion {
     const elegido = this.destinoElegido();
     return elegido && destinos.includes(elegido) ? elegido : porDefecto;
   });
+
+  guardarMetaEnElPlan(): void {
+    if (!this.vistasGuardadas()?.esPropia()) {
+      void notifier().then((avisar) => avisar.info(this.i18n.t('planning.ultra.goalNeedsPlan')));
+      return;
+    }
+    afterNextRender(() => void this.vistasGuardadas()?.guardarCambios(), { injector: this.inyector });
+  }
 
   elegirPlanGuardado(id: string): void {
     void this.vistasGuardadas()?.elegir(id);

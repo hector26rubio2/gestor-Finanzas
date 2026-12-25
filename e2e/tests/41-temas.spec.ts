@@ -80,8 +80,6 @@ test('tema propio: persistencia, fallo de red y aislamiento entre cuentas', asyn
       if (document.body.innerText.includes('Tema “Solo borrador” guardado')) registro.content = 'sí';
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   });
-  // Offline es consulta sin sesión: el editor no existe y no inicia escrituras.
-  // No se promete sincronizar ni conservar el borrador de tema desconectado.
   let intentos = 0;
   const contar = (r: import('@playwright/test').Request) => {
     if (r.url() === url && r.method() === 'PUT') intentos++;
@@ -90,9 +88,7 @@ test('tema propio: persistencia, fallo de red y aislamiento entre cuentas', asyn
   await context.setOffline(true);
   try {
     await expect(page.getByTestId('aviso-sin-conexion')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Consulta sin conexión' })).toBeVisible();
-    await expect(page.locator('fin-theme-studio')).toHaveCount(0);
-    await expect(guardar).toHaveCount(0);
+    await expect(nombre).toHaveValue('Solo borrador');
     expect(intentos).toBe(0);
     expect(await page.locator('#confirmacion-indebida').getAttribute('content')).toBeNull();
   } finally {

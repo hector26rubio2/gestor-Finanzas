@@ -103,6 +103,13 @@ describe('mappers por dominio', () => {
     expect(notificationDetail(notificationsI18n, removed)).toBe('Roles removed');
   });
 
+  it('toViewPeople conserva el correo para no borrarlo al editar', () => {
+    expect(toViewPeople([{ id: 'p1', displayName: 'Laura', email: 'laura@ejemplo.test' }])[0].email).toBe(
+      'laura@ejemplo.test',
+    );
+    expect(toViewPeople([{ id: 'p2', displayName: 'Leo', email: null }])[0].email).toBeUndefined();
+  });
+
   it('toViewPeople conserva la relación guardada en la API', () => {
     expect(toViewPeople([{ id: 'p1', displayName: 'Laura', kind: 1, relationship: 'Familia' }])[0]).toMatchObject({
       name: 'Laura',

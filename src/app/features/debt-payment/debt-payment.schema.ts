@@ -3,6 +3,7 @@ import { required, validate, type SchemaFn } from '@angular/forms/signals';
 export interface DatosDeAbono {
   date: string;
   amount: number | null;
+  interest: number | null;
   account: string;
   note: string;
   category: string;
@@ -25,6 +26,11 @@ export function esquemaDeAbono(
     validate(campo.exchangeRate, () =>
       necesitaTasa() && !tasaValida()
         ? { kind: 'exchangeRateInvalid', message: traducir('form.movement.error.exchangeRatePositive') }
+        : undefined,
+    );
+    validate(campo.interest, ({ value, valueOf }) =>
+      (value() ?? 0) < 0 || (value() ?? 0) > (valueOf(campo.amount) ?? 0)
+        ? { kind: 'interestRange', message: traducir('form.debtPayment.error.interest') }
         : undefined,
     );
     validate(campo.amount, ({ value }) => {

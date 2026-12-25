@@ -43,11 +43,13 @@ test('Categorías: paginación independiente, scroll interno y selector de color
     await page.setViewportSize({ width, height: 1080 });
     const top = (region: typeof gastos, selector: string) =>
       region.locator(selector).evaluate((el) => el.getBoundingClientRect().top);
-    expect(await top(gastos, 'h3')).toBeCloseTo(await top(ingresos, 'h3'), 1);
+    await expect.poll(async () => Math.abs((await top(gastos, 'h3')) - (await top(ingresos, 'h3')))).toBeLessThan(0.05);
     await expect(filas(gastos)).toHaveCount(12);
     await expect(filas(ingresos)).toHaveCount(6);
     const cuerpo = '[data-slot="scroll-categorias"]';
-    expect(await top(gastos, cuerpo)).toBeCloseTo(await top(ingresos, cuerpo), 1);
+    await expect
+      .poll(async () => Math.abs((await top(gastos, cuerpo)) - (await top(ingresos, cuerpo))))
+      .toBeLessThan(0.05);
   }
   await test
     .info()

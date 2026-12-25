@@ -301,9 +301,19 @@
       <dd class="font-bold">{{ f.dinero(f.investmentValue()) }}</dd>
     </div>
     <div>
-      <dt class="text-muted-foreground">{{ i18n.t('reports.netWorth.debt.label') }}</dt>
+      <dt class="text-muted-foreground">{{ i18n.t('reports.netWorth.cardDebt.label') }}</dt>
       <dd class="font-bold">{{ f.dinero(f.deudaTotal()) }}</dd>
     </div>
+    @if (f.prestamos(); as prestamos) {
+    <div>
+      <dt class="text-muted-foreground">{{ i18n.t('reports.netWorth.owedToMe.label') }}</dt>
+      <dd class="font-bold">{{ f.dinero(prestamos.porCobrar) }}</dd>
+    </div>
+    <div>
+      <dt class="text-muted-foreground">{{ i18n.t('reports.netWorth.loans.label') }}</dt>
+      <dd class="font-bold">{{ f.dinero(prestamos.porPagar) }}</dd>
+    </div>
+    }
   </dl>
   } @case ('hallazgos') {
   <h2 class="mb-3 text-base font-semibold">{{ i18n.t('reports.insights.title') }}</h2>

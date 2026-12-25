@@ -30,6 +30,7 @@ export interface Movement {
   recurrence?: 'weekly' | 'monthly' | 'yearly';
   installmentCurrent?: number;
   paidInstallments?: number;
+  cargoPagado?: string;
   installmentTotal?: number;
   purchaseApr?: number;
   cardBucket?: number;

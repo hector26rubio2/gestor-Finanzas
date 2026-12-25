@@ -7,7 +7,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { TransportFalso } from '@testing/transport-falso';
-import type { Account } from '../modelo/view-model';
+import { cardToViewAccount } from '../modelo/mappers/accounts.mapper';
 
 @Component({ selector: 'prueba-editar-tarjeta', template: '' })
 class ComponenteVacio {
@@ -39,18 +39,7 @@ function tarjetaApi(moneda = 'COP'): ApiCard {
   } as ApiCard;
 }
 
-const cuenta = (moneda = 'COP'): Account => ({
-  id: 't1',
-  name: 'Visa',
-  type: 'credit',
-  currency: moneda,
-  openingBalance: 0,
-  limit: 2000000,
-  cutDay: 10,
-  dueDay: 25,
-  annualRate: 30,
-  lastFour: '9999',
-});
+const cuenta = (moneda = 'COP') => cardToViewAccount(tarjetaApi(moneda));
 
 const condiciones = (cambios: Partial<CondicionesDeTarjeta> = {}): CondicionesDeTarjeta => ({
   limit: 2000000,
@@ -85,6 +74,20 @@ async function guardar(cambios: Partial<CondicionesDeTarjeta>, moneda = 'COP') {
 }
 
 describe('editar una tarjeta: cada campo viaja a la API y se ve igual después', () => {
+  it('rechaza un cambio de cupo remoto sin escribir', async () => {
+    const { component, transport } = montar();
+    await expect(
+      component.comandos.updateAccount(
+        { ...cuenta(), limit: 1 },
+        {
+          name: 'Visa',
+          credit: condiciones(),
+        },
+      ),
+    ).rejects.toThrow(/otro dispositivo/);
+    expect(transport.peticiones.some((p) => p.method === 'PUT')).toBe(false);
+  });
+
   it('el cupo', async () => {
     const { cuerpo, tarjeta } = await guardar({ limit: 3500000 });
 

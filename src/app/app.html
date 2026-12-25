@@ -15,7 +15,7 @@
 >
   <div class="fin-giro size-10 rounded-full border-[3px] border-border border-t-primary bg-background/60"></div>
 </div>
-} } @if (!consultaOffline.sinConexion()) { @defer (on immediate) {
+} } @if (!soloCopiaGuardada()) { @defer (on immediate) {
 <fin-aviso-pwa />
 } } @defer (on idle) {
 <hlm-toaster
@@ -49,7 +49,7 @@
     </div>
   </div>
 </ng-template>
-@if (consultaOffline.sinConexion()) {
+@if (soloCopiaGuardada()) {
 <fin-consulta-offline-vista />
 } @else if (cargandoSesion()) {
 <ng-container *ngTemplateOutlet="cargando" />
@@ -59,11 +59,10 @@
 <fin-shell />
 } @placeholder {
 <ng-container *ngTemplateOutlet="cargando" />
-} } @if (!consultaOffline.sinConexion() && store.user() && !enLogin()) { @defer (on idle; when paleta.solicitada()) {
+} } @if (!soloCopiaGuardada() && store.user() && !enLogin()) { @defer (on idle; when paleta.solicitada()) {
 <fin-command-palette />
-} } @if (!consultaOffline.sinConexion() && store.user() && !enLogin() && tutorial.oferta()) { @defer (on immediate) {
+} } @if (!soloCopiaGuardada() && store.user() && !enLogin() && tutorial.oferta()) { @defer (on immediate) {
 <fin-oferta-del-tutorial />
-} } @if (!consultaOffline.sinConexion() && store.user() && !enLogin() && tutorial.centroAbierto()) { @defer (on
-immediate) {
+} } @if (!soloCopiaGuardada() && store.user() && !enLogin() && tutorial.centroAbierto()) { @defer (on immediate) {
 <fin-centro-de-tutoriales />
 } }

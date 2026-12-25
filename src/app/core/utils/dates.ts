@@ -8,6 +8,15 @@ export function todayIso(now: Date = new Date()): string {
   return toIsoDate(now);
 }
 
+export function diaLocal(instante: Date, zona?: string): string {
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: zona,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(instante);
+}
+
 export function addMonthsToIso(iso: string, months: number): string {
   const [year, month, day] = iso.split('-').map(Number);
   const target = new Date(year, month - 1 + months, 1);

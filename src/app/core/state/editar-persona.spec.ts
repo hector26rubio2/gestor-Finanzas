@@ -28,7 +28,7 @@ const remota = (cambios: Record<string, unknown> = {}) => ({
 
 function montar(personas = [{ id: 'persona-1', name: 'Camilo', owed: 0, owing: 0, relationship: 'Amistad' as const }]) {
   const transport = new TransportFalso()
-    .responder('GET /api/v1/people', { body: [remota()] })
+    .responder('GET /api/v1/people', { body: [remota({ relationship: 'Amistad' })] })
     .responder('PUT /api/v1/people/persona-1', { body: remota() });
   const montado = pruebaRender(ComponenteVacio, {
     transport,
@@ -44,10 +44,17 @@ const put = (transport: TransportFalso) =>
 const persona = (store: AppStore) => store.data().people.find((p) => p.id === 'persona-1')!;
 
 describe('editar una persona', () => {
+  it('rechaza un correo cambiado aunque el store ya se haya actualizado', async () => {
+    const { component, transport, store } = montar();
+    const inicial = { ...persona(store), email: 'antes@example.test' };
+    await expect(component.comandos.updatePerson(inicial, { name: 'Otro' })).rejects.toThrow(/otro dispositivo/);
+    expect(put(transport)).toBeUndefined();
+  });
+
   it('cambiar la relación la envía a la API y la deja en la lista', async () => {
     const { component, transport, store } = montar();
 
-    await component.comandos.updatePerson('persona-1', { name: 'Camilo', relationship: 'Trabajo' });
+    await component.comandos.updatePerson(persona(component.store), { name: 'Camilo', relationship: 'Trabajo' });
 
     expect(put(transport)).toMatchObject({ relationship: 'Trabajo' });
     expect(persona(store).relationship).toBe('Trabajo');
@@ -56,7 +63,7 @@ describe('editar una persona', () => {
   it('cambiar solo el nombre conserva la relación que ya tenía', async () => {
     const { component, transport, store } = montar();
 
-    await component.comandos.updatePerson('persona-1', { name: 'Camilo Rojas' });
+    await component.comandos.updatePerson(persona(component.store), { name: 'Camilo Rojas' });
 
     expect(put(transport)).not.toHaveProperty('relationship');
     expect(persona(store)).toMatchObject({ name: 'Camilo Rojas', relationship: 'Amistad' });
@@ -66,7 +73,7 @@ describe('editar una persona', () => {
     const { component, store } = montar();
     store.form.set({ kind: 'person', targetId: 'persona-1' });
 
-    await component.comandos.updatePerson('persona-1', { name: 'Camilo R.', relationship: 'Familia' });
+    await component.comandos.updatePerson(persona(component.store), { name: 'Camilo R.', relationship: 'Familia' });
 
     expect(persona(store)).toMatchObject({ name: 'Camilo R.', relationship: 'Familia' });
     expect(store.form()).toBeNull();
@@ -76,7 +83,7 @@ describe('editar una persona', () => {
   it('un nombre vacío no llama a la API', async () => {
     const { component, transport } = montar();
 
-    await expect(component.comandos.updatePerson('persona-1', { name: '   ' })).rejects.toThrow();
+    await expect(component.comandos.updatePerson(persona(component.store), { name: '   ' })).rejects.toThrow();
 
     expect(transport.peticiones.filter((p) => p.method === 'PUT')).toEqual([]);
   });
@@ -84,7 +91,9 @@ describe('editar una persona', () => {
   it('una persona que ya no existe avisa y no llama a la API', async () => {
     const { component, transport } = montar([]);
 
-    await expect(component.comandos.updatePerson('persona-1', { name: 'Camilo' })).rejects.toThrow();
+    await expect(
+      component.comandos.updatePerson({ id: 'persona-1', name: 'Camilo', owed: 0, owing: 0 }, { name: 'Camilo' }),
+    ).rejects.toThrow();
 
     expect(transport.peticiones.filter((p) => p.method === 'PUT')).toEqual([]);
   });
@@ -114,7 +123,7 @@ describe('editar una persona', () => {
     });
     montado.cambios();
 
-    await montado.component.comandos.updatePerson('persona-1', { name: 'Camilo Rojas' });
+    await montado.component.comandos.updatePerson(persona(montado.store), { name: 'Camilo Rojas' });
 
     expect(montado.store.data().movements[0].person).toBe('Camilo Rojas');
   });

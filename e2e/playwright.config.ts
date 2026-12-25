@@ -31,9 +31,7 @@ export default defineConfig({
   webServer: process.env.E2E_SIN_SERVIDOR_WEB
     ? undefined
     : {
-        command: carril.aislado
-          ? `pnpm exec ng serve --port ${carril.webPort} --watch=false --live-reload=false --hmr=false`
-          : 'pnpm start',
+        command: `pnpm exec ng serve --port ${carril.webPort} --watch=false --live-reload=false --hmr=false`,
         cwd: '..',
         url: `${webUrl}/login`,
         reuseExistingServer: !carril.aislado,

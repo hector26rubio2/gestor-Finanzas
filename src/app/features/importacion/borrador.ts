@@ -33,7 +33,7 @@ export interface Plan {
       entra: string;
       sale: string;
     }[];
-    enlaces: { desde: string; hacia: string; tipo: string; monto: string; moneda: string }[];
+    enlaces: { desde: string; hacia: string; tipo: string; monto: string; moneda: string; movimientos?: number }[];
   };
   detalles: {
     ref: string;

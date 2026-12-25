@@ -50,7 +50,7 @@ describe('formulario al editar una persona', () => {
     await componente.save();
 
     expect(actualizar).toHaveBeenCalledOnce();
-    expect(actualizar.mock.calls[0][0]).toBe('p1');
+    expect(actualizar.mock.calls[0][0]).toMatchObject({ id: 'p1' });
     expect(actualizar.mock.calls[0][1]).toMatchObject({ name: 'Camilo Rojas', relationship: 'Trabajo' });
   });
 

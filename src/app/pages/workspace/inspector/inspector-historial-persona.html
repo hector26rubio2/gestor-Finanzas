@@ -76,7 +76,7 @@
       <span class="min-w-0">
         <b class="block">{{ liquidacion.period.start }} → {{ liquidacion.period.end }}</b>
         <small class="text-muted-foreground"
-          >{{ f.i18n.t('workspace.person.settlements.issued', { date: f.fechaDeLiquidacion(liquidacion.issuedAt) })
+          >{{ f.i18n.t('workspace.person.settlements.issued', { date: (liquidacion.issuedAt | fechaHora: f.locale()) })
           }}</small
         >
         <small
@@ -116,8 +116,8 @@
     @if (liquidacion.cancelledAt) {
     <div class="grid gap-1 border-t border-border p-3 text-sm" data-slot="liquidacion-anulada">
       <p class="font-medium text-destructive">
-        {{ f.i18n.t('workspace.person.settlements.cancelledOn', { date: f.fechaDeLiquidacion(liquidacion.cancelledAt) })
-        }}
+        {{ f.i18n.t('workspace.person.settlements.cancelledOn', { date: (liquidacion.cancelledAt | fechaHora:
+        f.locale()) }) }}
       </p>
       <p class="break-words">
         {{ f.i18n.t('workspace.person.settlements.cancelReason') }}: {{ liquidacion.cancellationReason }}

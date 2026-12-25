@@ -40,6 +40,7 @@ export const TAMANO_DE_PAGINA_DE_AVISOS = 20;
 @Injectable()
 export class NotificationsFachada implements OnInit, OnDestroy {
   private readonly store = inject(AppStore);
+  readonly locale = computed(() => this.store.preferences().locale);
   private readonly pantalla = inject(Pantalla);
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
@@ -209,12 +210,6 @@ export class NotificationsFachada implements OnInit, OnDestroy {
 
   hora(notificacion: AppNotification): string {
     return horaDeAviso(notificacion.createdAt, this.store.preferences().locale);
-  }
-
-  fechaCompleta(notificacion: AppNotification): string {
-    return new Intl.DateTimeFormat(this.store.preferences().locale, { dateStyle: 'long', timeStyle: 'short' }).format(
-      new Date(notificacion.createdAt),
-    );
   }
 
   async readAll(): Promise<void> {
