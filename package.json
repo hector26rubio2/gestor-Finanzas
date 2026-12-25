@@ -19,7 +19,7 @@
     "lint": "eslint src --config eslint.config.cjs",
     "format:check": "prettier --check src",
     "test:ui": "node scripts/visual-test.mjs",
-    "test:offline": "node scripts/verificar-boveda-borradores.cjs && node scripts/verificar-consulta-offline.mjs && node scripts/verificar-consulta-offline-ui.mjs dist/browser && node scripts/verificar-borradores-offline-ui.mjs dist/browser",
+    "test:offline": "node scripts/verificar-boveda-borradores.cjs && node scripts/verificar-consulta-offline.mjs && node scripts/verificar-consulta-offline-ui.mjs dist/browser && node scripts/verificar-borradores-offline-ui.mjs dist/browser && node scripts/verificar-actualizacion-pwa.mjs",
     "test:permisos": "node scripts/permisos-por-seccion.mjs",
     "test:a11y": "node scripts/accesibilidad.mjs",
     "test:contraste": "node --test scripts/contraste-de-tokens.test.mjs",

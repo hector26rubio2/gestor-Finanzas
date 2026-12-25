@@ -1,6 +1,9 @@
 import { DestroyRef, Injectable, InjectionToken, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SwUpdate } from '@angular/service-worker';
+import { exhaustMap, filter, fromEvent, merge, timer } from 'rxjs';
+
+const MEDIA_HORA = 30 * 60_000;
 
 export const RECARGAR_PAGINA = new InjectionToken<() => void>('RECARGAR_PAGINA', {
   providedIn: 'root',
@@ -30,6 +33,7 @@ export class ActualizacionPwa {
       }
     });
     this.sw.unrecoverable.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.recargar());
+    this.buscarVersionNueva();
   }
 
   async actualizar(): Promise<void> {
@@ -43,5 +47,18 @@ export class ActualizacionPwa {
 
   descartarFallo(): void {
     this.falloDeInstalacion.set(false);
+  }
+
+  private buscarVersionNueva(): void {
+    merge(
+      timer(0, MEDIA_HORA),
+      fromEvent(document, 'visibilitychange').pipe(filter(() => document.visibilityState === 'visible')),
+      fromEvent(window, 'online'),
+    )
+      .pipe(
+        exhaustMap(() => this.sw.checkForUpdate().catch(() => false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 }
