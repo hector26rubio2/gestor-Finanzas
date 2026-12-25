@@ -222,6 +222,7 @@ export default {
   'calendar.agenda.occurredDateHelp':
     'Renseignez-la uniquement si vous connaissez la date réelle. Sans saisie, cette date reste inconnue. La date comptable ne change pas.',
   'calendar.agenda.occurredDateInvalid': 'Choisissez une date valide qui ne dépasse pas la date du jour en Colombie.',
+  'calendar.agenda.confirmableFrom': 'Vous pourrez le confirmer à partir du {date}.',
   'calendar.agenda.materializeCancel': 'Annuler',
   'calendar.agenda.materializeConfirm': 'Confirmer l’occurrence',
   'calendar.agenda.materializeSaving': 'Confirmation…',

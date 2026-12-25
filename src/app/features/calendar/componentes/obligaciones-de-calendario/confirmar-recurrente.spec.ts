@@ -27,7 +27,7 @@ function montar(conPermiso = true, resultado = true) {
           },
           claveDeAgenda: () => 'demo',
           fechaCorta: (fecha: string) => fecha,
-          dinero: String,
+          importeDeOcurrencia: () => ({ valor: '900000', clase: '' }),
           estadoDe: () => 'prevista',
           tonoDeEstado: () => 'info',
           etiquetaDeEstado: () => 'prevista',

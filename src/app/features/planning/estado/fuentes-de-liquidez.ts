@@ -16,7 +16,7 @@ import { lineasPorCategoria, planDeAbonos, proyectar } from '@shared/proyeccione
 import type { Deuda, Flujo } from '@shared/proyecciones';
 import { comprasPendientes, ordenDeAbono } from '@shared/tarjetas';
 import type { TarjetaDelReparto } from '../dominio/simular-extractos-de-tarjeta';
-import { cuotasDeComprasVigentes } from '../dominio/cuotas-de-tarjeta-del-plan';
+import { cuotasDeComprasVigentes, cuotasSegunMovimientos } from '../dominio/cuotas-de-tarjeta-del-plan';
 import type { PlanningFachada } from '../planning.fachada';
 import { abonoParaFechaDelPlan, proyectarPagosDelPlan } from '../dominio/proyeccion-de-pagos';
 import { distribuirBolsaMensual } from '../dominio/bolsa-mensual';
@@ -311,25 +311,10 @@ export class FuentesDeLiquidez {
     const extractosDuales = this.extractosNativos().filter((fila) => fila.moneda === this.moneda());
     const extractos = new Map(
       cuentaCredito.flatMap((c) => {
-        // En una tarjeta bimoneda el asiento en moneda base no basta para reconstruir ambos extractos.
-        if (!movimientos || c.dualCurrency) return [];
-        const esDivisa = isForeignCurrency(c.currency);
-        const prioridad = completarPrioridad(
-          esDivisa ? c.foreignPaymentPriority : c.paymentPriority,
-          esDivisa ? PRIORIDAD_EN_DOLARES : PRIORIDAD_EN_PESOS,
-        );
-        const deTarjeta = movimientos.filter(
-          (m) => m.accountId === c.id && m.date <= hoy && !m.loanRole && !m.obligationId && !m.anulado,
-        );
-        if (deTarjeta.some((m) => m.originalCurrency && m.originalCurrency !== c.currency)) return [];
-        const compras = comprasPendientes(
-          deTarjeta,
-          ordenDeAbono(prioridad, c.applyPaymentPriority !== false),
-          'confirmado',
-        );
-        const pendiente = compras.reduce((t, compra) => t + compra.pendiente, 0);
-        if (Math.abs(pendiente - Math.max(0, -this.store.balance(c))) > 1) return [];
-        return [[c.id, cuotasDeComprasVigentes(compras, c.annualRate, this.cantidad)] as const];
+        if (!movimientos) return [];
+        const deuda = Math.max(0, -this.store.balance(c));
+        const cuotas = cuotasSegunMovimientos(c, movimientos, hoy, deuda, this.cantidad);
+        return cuotas ? [[c.id, cuotas] as const] : [];
       }),
     );
     const obligacionesConFecha = new Set(

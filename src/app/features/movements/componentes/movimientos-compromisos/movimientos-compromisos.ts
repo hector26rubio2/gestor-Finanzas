@@ -105,7 +105,11 @@ import { ConfirmarRecurrenteComponent } from '@features/calendar/componentes/obl
           <p class="mt-4 text-sm font-medium" data-slot="ocurrencia-a-confirmar">
             {{ f.fechaLarga(ocurrencia.occurrence) }} · {{ f.importeDeOcurrencia(ocurrencia) }}
           </p>
-          @if (confirmando()) {
+          @if (!f.esConfirmable(ocurrencia.occurrence)) {
+            <p class="mt-4 text-sm text-muted-foreground" data-slot="confirmable-desde">
+              {{ f.i18n.t('calendar.agenda.confirmableFrom', { date: f.fechaLarga(ocurrencia.occurrence) }) }}
+            </p>
+          } @else if (confirmando()) {
             <fin-confirmar-recurrente
               class="mt-4"
               [item]="ocurrencia"

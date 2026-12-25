@@ -218,6 +218,7 @@ export default {
   'calendar.agenda.occurredDateHelp':
     'Enter it only if you know when it occurred. Leave it blank to keep the actual date unknown. The posting date does not change.',
   'calendar.agenda.occurredDateInvalid': 'Choose a valid date no later than today in Colombia.',
+  'calendar.agenda.confirmableFrom': 'You can confirm it from {date}.',
   'calendar.agenda.materializeCancel': 'Cancel',
   'calendar.agenda.materializeConfirm': 'Confirm occurrence',
   'calendar.agenda.materializeSaving': 'Confirming…',

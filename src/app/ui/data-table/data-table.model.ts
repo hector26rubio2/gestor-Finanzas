@@ -23,6 +23,7 @@ export interface TableColumn {
   label: string;
   essential?: boolean;
   sortable?: boolean;
+  searchable?: boolean;
   sortKey?: string;
   facet?: boolean;
   hideable?: boolean;

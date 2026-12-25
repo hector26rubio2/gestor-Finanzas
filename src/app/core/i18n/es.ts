@@ -218,6 +218,7 @@ export default {
   'calendar.agenda.occurredDateHelp':
     'Indícala solo si sabes en qué fecha ocurrió. Si la dejas vacía, no se guardará una fecha real. La fecha contable no cambia.',
   'calendar.agenda.occurredDateInvalid': 'Elige una fecha válida que no sea posterior a hoy en Colombia.',
+  'calendar.agenda.confirmableFrom': 'Podrás confirmarlo desde el {date}.',
   'calendar.agenda.materializeCancel': 'Cancelar',
   'calendar.agenda.materializeConfirm': 'Confirmar ocurrencia',
   'calendar.agenda.materializeSaving': 'Confirmando…',

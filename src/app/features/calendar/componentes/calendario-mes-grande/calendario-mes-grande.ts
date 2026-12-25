@@ -158,15 +158,19 @@ export class CalendarioMesGrandeComponent {
 
   private importesDe(ingresos: number, gastos: number) {
     return [
-      { slot: 'importe-ingresos', signo: '+', valor: ingresos, clase: 'text-success' },
-      { slot: 'importe-gastos', signo: '−', valor: gastos, clase: 'text-destructive' },
+      { slot: 'importe-ingresos', valor: ingresos },
+      { slot: 'importe-gastos', valor: -gastos },
     ]
       .filter((importe) => importe.valor)
-      .map(({ slot, signo, valor, clase }) => ({
-        slot,
-        clase,
-        completo: signo + this.fachada.dinero(valor),
-        corto: signo + cifraDeCelda(valor),
-      }));
+      .map(({ slot, valor }) => {
+        const entra = valor > 0;
+        const signo = entra ? '+' : '−';
+        return {
+          slot,
+          clase: entra ? 'text-success' : 'text-destructive',
+          completo: signo + this.fachada.dinero(Math.abs(valor)),
+          corto: signo + cifraDeCelda(valor),
+        };
+      });
   }
 }
