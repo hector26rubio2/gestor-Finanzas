@@ -237,10 +237,7 @@ test.describe('Movimientos: libro', () => {
     const filas = page.locator('main table tbody:not([data-slot=encabezado-de-grupo]) tr');
     await expect(filas.first()).toBeVisible();
     const antes = await filas.first().innerText();
-    await page
-      .getByRole('button', { name: /Página siguiente|siguiente/i })
-      .first()
-      .click();
+    await page.getByRole('button', { name: 'Página siguiente', exact: true }).first().click();
     await expect.poll(async () => filas.first().innerText()).not.toBe(antes);
   });
 

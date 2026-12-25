@@ -64,25 +64,11 @@ test.describe('Compra compartida atómica', () => {
     expect(repartos[0].purchaseMovement).toBe(compras[0].id);
   });
 
-  test('COMP-02 si el endpoint falla el formulario queda abierto con el error y no se crea nada', async ({
+  test('COMP-02 si el servidor falla el formulario queda abierto con el error y no se crea nada', async ({
     page,
     vigilancia,
   }) => {
     const descripcion = `E2E compartida fallida ${corrida}`;
-    await page.route(RUTA_ATOMICA, (ruta) => ruta.abort('failed'));
-    await atajo(page, 'n', 'g');
-    await llenarCompraParaTercero(page, descripcion);
-    const formulario = dialogo(page);
-
-    await formulario.locator('button[type=submit]').click();
-
-    await expect(formulario.getByRole('alert')).toBeVisible();
-    await expect(formulario).toBeVisible();
-    vigilancia.aceptarErroresEsperados();
-    expect(await buscarMovimientos(page, descripcion)).toHaveLength(0);
-    expect(await comprasCompartidasDe(page, descripcion)).toHaveLength(0);
-
-    await page.unroute(RUTA_ATOMICA);
     await page.route(RUTA_ATOMICA, (ruta) =>
       ruta.fulfill({
         status: 500,
@@ -90,6 +76,9 @@ test.describe('Compra compartida atómica', () => {
         body: JSON.stringify({ status: 500, code: 'internal.error', title: 'Error' }),
       }),
     );
+    await atajo(page, 'n', 'g');
+    await llenarCompraParaTercero(page, descripcion);
+    const formulario = dialogo(page);
     const respuesta500 = page.waitForResponse((r) => RUTA_ATOMICA_RE.test(r.url()) && r.status() === 500);
     await formulario.locator('button[type=submit]').click();
     await respuesta500;
@@ -98,6 +87,27 @@ test.describe('Compra compartida atómica', () => {
     vigilancia.aceptarErroresEsperados();
     expect(await buscarMovimientos(page, descripcion)).toHaveLength(0);
     expect(await comprasCompartidasDe(page, descripcion)).toHaveLength(0);
+  });
+
+  test('COMP-04 si se cae la red la compra queda por enviar y se registra una sola vez', async ({
+    page,
+    vigilancia,
+  }) => {
+    const descripcion = `E2E compartida sin red ${corrida}`;
+    await page.route(RUTA_ATOMICA, (ruta) => ruta.abort('failed'));
+    await atajo(page, 'n', 'g');
+    await llenarCompraParaTercero(page, descripcion);
+    const formulario = dialogo(page);
+    const reenvio = page.waitForResponse((r) => r.url().endsWith('/api/v1/sync/operations/shared-purchases'));
+    await formulario.locator('button[type=submit]').click();
+    await expect(formulario).toBeHidden();
+    await expect(page.getByTestId('aviso-por-enviar')).toContainText('1');
+    expect(await buscarMovimientos(page, descripcion)).toHaveLength(0);
+    expect((await reenvio).ok()).toBe(true);
+    await expect(page.getByTestId('aviso-por-enviar')).toHaveCount(0);
+    vigilancia.aceptarErroresEsperados();
+    expect((await buscarMovimientos(page, descripcion)).filter((movimiento) => movimiento.kind === 20)).toHaveLength(1);
+    expect(await comprasCompartidasDe(page, descripcion)).toHaveLength(1);
   });
 
   test('COMP-03 un segundo clic rápido al guardar no duplica la compra', async ({ page, vigilancia }) => {

@@ -52,7 +52,7 @@ test('Categorías y límites en Tableta pagina y desplaza por dentro en ambas or
     const pie = tabla.locator('footer');
     await scroll.focus();
     await page.keyboard.press('End');
-    await expect.poll(() => scroll.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    await expect.poll(() => scroll.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop)).toBeLessThan(1);
     await tabla.getByRole('button', { name: 'Página siguiente' }).click();
     await expect(pie.locator('[aria-live]')).toContainText('25');
     await expect.poll(() => scroll.evaluate((el) => el.scrollTop)).toBe(0);

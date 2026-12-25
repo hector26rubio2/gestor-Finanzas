@@ -18,6 +18,11 @@ async function leerCompra(page: Page, descripcion: string) {
   return encontrados.find((movimiento) => movimiento.description === descripcion);
 }
 
+function proximoCorte(fecha: string, dia: number): string {
+  const [anio, mes, diaDeCompra] = fecha.slice(0, 10).split('-').map(Number);
+  return new Date(Date.UTC(anio, diaDeCompra > dia ? mes : mes - 1, dia)).toISOString().slice(0, 10);
+}
+
 for (const [width, height] of [
   [768, 1024],
   [1024, 768],
@@ -107,7 +112,7 @@ for (const [width, height] of [
       const fecha = compra?.date;
       expect(fecha).toBeTruthy();
       const estado = await page.request.get(apiUrl + '/api/v1/cards/' + tarjeta!.id + '/status', {
-        params: { asOf: fecha! },
+        params: { asOf: proximoCorte(fecha!, 20) },
       });
       expect(estado.ok()).toBe(true);
       const proyeccion = (await estado.json()) as { minimumPayment: { amount: string } };

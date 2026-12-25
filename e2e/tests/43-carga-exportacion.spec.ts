@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { test, expect, type Download, type Route } from '@playwright/test';
 import { iniciarApiComo, paginaComo } from '../support/roles';
 import { apiUrl, webUrl } from '../support/entorno';
+import { elegir } from '../support/ui';
 import { parseCsv } from '../../src/app/core/utils/csv';
 // Ejecutar solo con E2E_DB_NAME=finanzas_e2e_concil_<número> en un carril local exclusivo.
 // Las referencias se adjuntan como lote JSON separado, sin modificar el CSV de conciliación.
@@ -295,24 +296,17 @@ test('Carga histórica y CSV de Movimientos por fecha, cuenta y categoría', asy
     await page.clock.setFixedTime(new Date('2026-11-30T17:00:00Z'));
     await page.goto('/movements?periodo=2026-11');
     await page.waitForLoadState('networkidle');
-    const filtros = page.locator('#movimientos-filtros-panel');
-    if (!(await filtros.isVisible())) {
-      await page.locator('[data-slot=alternar-filtros-escritorio]').click();
-    }
-    for (const [seccion, nombre] of [
-      ['cuenta', 'Banco Rio'],
-      ['categoria', 'Serie CSV'],
-    ] as const) {
-      const control = filtros.locator('button[aria-controls=filtros-ultra-' + seccion + ']');
-      await expect(control).toBeVisible();
-      if ((await control.getAttribute('aria-expanded')) !== 'true') await control.click();
-      const opcion = filtros.locator('#filtros-ultra-' + seccion).getByRole('radio', { name: nombre, exact: true });
-      await expect(opcion).toBeVisible();
-      if ((await opcion.getAttribute('aria-checked')) !== 'true') await opcion.click();
-      await expect(opcion).toHaveAttribute('aria-checked', 'true');
-      await expect(page.locator('fin-table-zone[aria-busy=true]')).toHaveCount(0);
-      await page.waitForLoadState('networkidle');
-    }
+    const barra = page.locator('app-movimientos-escritorio [data-slot=barra-de-filtros]');
+    await elegir(barra, 'Cuenta', 'Banco Rio');
+    await barra.getByRole('button', { name: /^Filtros/ }).click();
+    const serie = page
+      .getByRole('group', { name: 'Categoría', exact: true })
+      .getByRole('button', { name: 'Serie CSV', exact: true });
+    await serie.click();
+    await expect(serie).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+    await expect(serie).toBeHidden();
+    await page.waitForLoadState('networkidle');
 
     const exportar = boton('Exportar CSV');
     const descargar = async () => {
@@ -331,7 +325,7 @@ test('Carga histórica y CSV de Movimientos por fecha, cuenta y categoría', asy
       if (r.url() === busqueda && r.request().method() === 'POST' && r.ok()) paginas++;
     });
     const importe = (fila: Record<string, string>) => {
-      expect(fila['Importe']).toMatch(/^-COP\s[\d.]+$/);
+      expect(fila['Importe']).toMatch(/^-\$\s[\d.]+$/);
       return -Number(fila['Importe'].replace(/\D/g, ''));
     };
     await test.step('Exportación filtrada de dos páginas', async () => {
@@ -386,7 +380,7 @@ test('Carga histórica y CSV de Movimientos por fecha, cuenta y categoría', asy
     }
     await test.step('Exportación en dos monedas después de recuperar la conexión', async () => {
       const todas = page.waitForResponse((r) => r.url() === busqueda && r.request().method() === 'POST' && r.ok());
-      await page.getByRole('radio', { name: 'Todas las cuentas', exact: true }).click();
+      await elegir(barra, 'Cuenta', 'Todas las cuentas');
       await (await todas).finished();
       await page.waitForLoadState('networkidle');
       const mixtas = await descargar();

@@ -3,13 +3,11 @@ import { apiUrl, webUrl, identificadorDeCorrida } from '../support/entorno';
 import { analizarAxe, desbordeHorizontal } from '../support/auditoria';
 import { ir } from '../support/ui';
 
-const local = () =>
-  /^finanzas_e2e_planrep_mobile_\d+$/.test(process.env.E2E_DB_NAME ?? '') &&
-  [apiUrl, webUrl].every((url) => new URL(url).hostname === 'localhost');
+const local = () => [apiUrl, webUrl].every((url) => new URL(url).hostname === 'localhost');
 const ruta = '/api/v1/planning/execution/purchases';
 
 test.use({ hasTouch: true, isMobile: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
-test.beforeEach(() => test.skip(!local(), 'Solo base PostgreSQL aislada de auditoría móvil'));
+test.beforeEach(() => test.skip(!local(), 'Solo contra API y web locales'));
 
 for (const [width, height] of [
   [320, 640],
@@ -44,7 +42,7 @@ for (const [width, height] of [
     await ir(page, 'planning');
     const app = page.locator('app-planning-movil');
     await expect(app.locator('fin-presupuestos-del-plan')).toBeVisible();
-    await app.getByRole('tab', { name: 'Metas de ahorro', exact: true }).tap();
+    await app.getByRole('tab', { name: 'Metas', exact: true }).tap();
     await expect(app.locator('fin-presupuestos-del-plan')).toHaveCount(0);
     const metas = app.locator('fin-metas-del-plan');
     await expect(metas).toBeVisible();
@@ -58,11 +56,11 @@ for (const [width, height] of [
     await expect(meta.getByRole('textbox', { name: 'Apartar al mes' })).toHaveValue('250.000');
     await page.getByRole('button', { name: 'Guardar meta en el plan' }).tap();
     await expect(metas).toContainText(`Ahorro ${width}`);
-    await app.getByRole('tab', { name: 'Presupuesto', exact: true }).tap();
+    await app.getByRole('tab', { name: 'Presupuestos', exact: true }).tap();
     await expect(app.locator('fin-metas-del-plan')).toHaveCount(0);
-    const disparador = app.locator('[data-slot=abrir-simulador]');
+    const disparador = app.getByRole('tab', { name: 'Simulador', exact: true });
     await disparador.tap();
-    const simulador = page.locator('[data-slot=simulador-en-hoja]');
+    const simulador = app.locator('[data-slot=panel-simulador]');
     await expect(simulador).toBeVisible();
     await simulador.getByRole('tab', { name: 'Compra', exact: true }).tap();
     const menu = simulador.locator('[data-slot=plan-movil]');
@@ -81,7 +79,7 @@ for (const [width, height] of [
       await tab.tap();
       await expect(tab).toHaveAttribute('aria-selected', 'true');
     }
-    const p = simulador.locator('[data-slot=publicar-plan-movil]');
+    const p = simulador.locator('[data-slot=publicar-plan]');
     await monto.fill('90001');
     await p.tap();
     const previa = page.getByRole('region', { name: 'Publicar plan' });
@@ -115,9 +113,9 @@ for (const [width, height] of [
     expect(
       axe.filter((a) => ['critical', 'serious'].includes(a.impacto ?? '') || a.id === 'landmark-no-duplicate-banner'),
     ).toEqual([]);
-    await page.keyboard.press('Escape');
+    await app.getByRole('tab', { name: 'Presupuestos', exact: true }).tap();
     await expect(simulador).toBeHidden();
-    await expect(disparador).toBeFocused();
+    await expect(disparador).toBeVisible();
     const o = await desbordeHorizontal(page);
     expect(o.scroll - o.vista).toBeLessThanOrEqual(1);
   });
