@@ -17,6 +17,7 @@ import { P } from '@core/modelo/permissions';
 import { safeReturnPath } from '@core/session/return-url';
 import { I18nService } from '@core/i18n';
 import { LogoDeArranqueComponent } from '@ui/icon/logo-de-arranque';
+import { notifier } from '@core/notifications/notifier';
 import { CAPABILITIES, AppStore, navigation } from '@core/state/store';
 import { CommandPaletteComponent } from '@shared/command-palette/command-palette';
 import { CommandPaletteService } from '@shared/command-palette/command-palette.service';
@@ -73,6 +74,7 @@ export class AppComponent {
     const documento = inject(DOCUMENT);
     const zona = inject(NgZone);
     afterNextRender(() => zona.runOutsideAngular(() => this.destroyRef.onDestroy(instalarPunteroDeCampo(documento))));
+    afterNextRender(() => void notifier().catch(() => undefined));
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((evento) => {
       if (evento instanceof NavigationEnd) {
         const ruta = evento.urlAfterRedirects.split(/[?#]/)[0].replace(/\/$/, '');
