@@ -1,6 +1,8 @@
-import { type Provider } from '@angular/core';
+import { ApplicationRef, type Provider } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { VistasGuardadasComponent } from '@shared/vistas-guardadas';
 import { P } from '@core/modelo';
 import { datosDe } from '@testing/datos-de-prueba';
 import { sesionDe } from '@testing/sesion-de-prueba';
@@ -68,5 +70,16 @@ describe('Planificación: la meta de Vacaciones usa lo ahorrado', () => {
     const montos = componente.metricas().map((m) => m.value.replace(/\D/g, ''));
 
     expect(montos).toContain('4000000');
+  });
+
+  it('guardar una meta actualiza el plan propio abierto', () => {
+    const sim = montar();
+    const guardarCambios = vi.fn();
+    sim.vistasGuardadas.set({ esPropia: () => true, guardarCambios } as unknown as VistasGuardadasComponent);
+
+    sim.guardarMetaEnElPlan();
+    TestBed.inject(ApplicationRef).tick();
+
+    expect(guardarCambios).toHaveBeenCalledOnce();
   });
 });

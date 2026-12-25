@@ -15,7 +15,7 @@ import { importeEnBaseMenor } from '@core/utils/money';
 import { AsyncActionService } from '@core/utils/async-action.service';
 import { I18nService } from '@core/i18n';
 import { toMovement } from '@core/modelo';
-import { CashFlow } from '@core/utils/movement-kinds';
+import { CashFlow, MovementKind } from '@core/utils/movement-kinds';
 import type { Account, Movement } from '@core/state';
 import { AppStore, MovementCommands } from '@core/state';
 import { fraccionMensualDesdeEA } from '@core/utils/tasas';
@@ -303,22 +303,15 @@ export class InspectorCard {
       : compras.filter((m) => m.date.slice(0, 7) === this.store.hoy().slice(0, 7));
     return sumBy(delPeriodo, (m) => Math.abs(m.amount));
   });
-  readonly comprasAlCorte = computed(() => {
-    const periodo = this.periodoActual();
-    if (!periodo) return this.comprasPendientes();
-    const corte = periodo.statementDate < periodo.range.end ? periodo.statementDate : periodo.range.end;
-    return comprasPendientes(
-      this.movimientosDeTarjeta().filter((m) => m.date <= corte),
-      this.ordenDeAbono(),
-    );
-  });
-  private filaDeExtracto(compra: CompraPendiente) {
+  private filaDeExtracto(compra: CompraPendiente, interesRegistrado: boolean) {
     const importe = Math.min(compra.pendiente, compra.cuotaDelMes);
-    const porDefecto =
-      compra.concepto === CARD_BUCKET.zeroRatePurchases || compra.concepto === CARD_BUCKET.singleInstallmentPurchases
-        ? 0
-        : this.tarjeta()?.annualRate;
-    const anual = compra.tasaAnual ?? porDefecto;
+    const sinInteres =
+      interesRegistrado ||
+      compra.concepto === CARD_BUCKET.fees ||
+      (compra.tasaAnual === undefined &&
+        (compra.concepto === CARD_BUCKET.zeroRatePurchases ||
+          compra.concepto === CARD_BUCKET.singleInstallmentPurchases));
+    const anual = sinInteres ? 0 : (compra.tasaAnual ?? this.tarjeta()?.annualRate);
     const tasaMensual =
       anual !== undefined && Number.isFinite(anual) && anual >= 0 ? fraccionMensualDesdeEA(anual) : null;
     const interes = tasaMensual === null ? null : Math.round(compra.pendiente * tasaMensual * 100) / 100;
@@ -332,38 +325,60 @@ export class InspectorCard {
     };
   }
 
-  readonly detalleDeCuotasAlCorte = computed(() => this.comprasAlCorte().map((compra) => this.filaDeExtracto(compra)));
+  private corteDe(movimientos: readonly Movement[], orden: ReturnType<typeof ordenDeAbono>, cuotaDeManejo: number) {
+    const periodo = this.periodoActual();
+    const alCorte = periodo ? movimientos.filter((m) => m.date <= periodo.statementDate) : movimientos;
+    const facturado = (tipo: number) =>
+      alCorte.some((m) => !m.anulado && m.tipoApi === tipo && (!periodo || m.date >= periodo.range.start));
+    const interesRegistrado = !!periodo && facturado(MovementKind.cardInterest);
+    const posteriores = periodo ? movimientos.filter((m) => !m.anulado && m.date > periodo.statementDate) : [];
+    const cargosNuevos = new Set(posteriores.filter((m) => m.amount < 0).map((m) => m.id));
+    return {
+      filas: comprasPendientes(alCorte, orden).map((compra) => this.filaDeExtracto(compra, interesRegistrado)),
+      manejo: periodo && facturado(MovementKind.cardFee) ? 0 : cuotaDeManejo,
+      abonado: sumarCentavos(
+        posteriores.filter(
+          (m) => m.amount > 0 && m.date <= this.store.hoy() && !(m.cargoPagado && cargosNuevos.has(m.cargoPagado)),
+        ),
+        (m) => m.amount,
+      ),
+    };
+  }
+
+  private readonly corteDeLaTarjeta = computed(() =>
+    this.corteDe(this.movimientosDeTarjeta(), this.ordenDeAbono(), this.tarjeta()?.monthlyFee ?? 0),
+  );
+  readonly detalleDeCuotasAlCorte = computed(() => this.corteDeLaTarjeta().filas);
+  readonly abonadoTrasElCorte = computed(() => this.corteDeLaTarjeta().abonado);
 
   readonly cortesPorMoneda = computed(() => {
     const movimientos = this.movimientosPorMoneda();
     const periodo = this.periodoActual();
-    const corte = periodo
-      ? periodo.statementDate < periodo.range.end
-        ? periodo.statementDate
-        : periodo.range.end
-      : null;
     const tarjeta = this.tarjeta();
-    const cuotaManejo = this.cuotaDeManejo();
     const construir = (moneda: 'COP' | 'USD') => {
       const prioridad =
         moneda === 'USD'
           ? completarPrioridad(tarjeta?.foreignPaymentPriority, PRIORIDAD_EN_DOLARES)
           : completarPrioridad(tarjeta?.paymentPriority, PRIORIDAD_EN_PESOS);
-      const filas = comprasPendientes(
-        (movimientos.get(moneda) ?? []).filter((m) => !corte || m.date <= corte),
+      const { filas, manejo, abonado } = this.corteDe(
+        movimientos.get(moneda) ?? [],
         ordenDeAbono(prioridad, !this.porAntiguedad()),
-      ).map((compra) => this.filaDeExtracto(compra));
+        tarjeta?.currency === moneda ? (tarjeta.monthlyFee ?? 0) : 0,
+      );
       const base = sumarCentavos(filas, (fila) => fila.importe);
       const interes = filas.some((fila) => fila.interes === null)
         ? null
         : sumarCentavos(filas, (fila) => fila.interes ?? 0);
-      const manejo = tarjeta?.currency === moneda ? cuotaManejo : 0;
       return {
         filas,
         base,
         interes,
         manejo,
-        minimo: !periodo || interes === null ? null : Math.round((base + interes + manejo) * 100) / 100,
+        abonado,
+        minimo:
+          !periodo || interes === null
+            ? null
+            : Math.max(0, Math.round((base + interes + manejo - abonado) * 100) / 100),
       };
     };
     return { COP: construir('COP'), USD: construir('USD') };
@@ -387,7 +402,10 @@ export class InspectorCard {
       (!this.detalleDeCuotasAlCorte().length && this.cardDebt() > 0)
     )
       return null;
-    return Math.round((this.nextInstallments() + intereses + this.cuotaDeManejo()) * 100) / 100;
+    return Math.max(
+      0,
+      Math.round((this.nextInstallments() + intereses + this.cuotaDeManejo() - this.abonadoTrasElCorte()) * 100) / 100,
+    );
   });
   // El resumen del corte vigente, para una sola moneda, reutiliza el mismo cálculo del servidor que Inicio.
   // El detalle local conserva su naturaleza de estimación; no suma monedas ni afirma completitud si faltan datos.
@@ -395,16 +413,23 @@ export class InspectorCard {
     const estimado = this.minimoEstimadoDelCorte();
     const tarjeta = this.tarjeta();
     const reportado = this.estadoDeTarjeta()?.minimumPayment;
-    if (estimado === null || !tarjeta || tarjeta.dualCurrency || reportado?.currency !== tarjeta.currency)
-      return estimado;
+    if (estimado === null || !tarjeta || reportado?.currency !== tarjeta.currency) return estimado;
     const monto = Number(reportado.amount);
     return Number.isFinite(monto) && monto >= 0 ? monto : estimado;
   });
   readonly minimoDifiereDelDetalle = computed(() => this.minimoVisibleDelCorte() !== this.minimoEstimadoDelCorte());
 
-  readonly cuotaDeManejo = computed(() => this.tarjeta()?.monthlyFee ?? 0);
+  readonly cuotaDeManejo = computed(() => this.corteDeLaTarjeta().manejo);
   readonly cardStatementTotal = computed(() =>
-    Math.round(this.nextInstallments() + (this.cardEstimatedInterest() ?? 0) + this.cuotaDeManejo()),
+    Math.max(
+      0,
+      Math.round(
+        this.nextInstallments() +
+          (this.cardEstimatedInterest() ?? 0) +
+          this.cuotaDeManejo() -
+          this.abonadoTrasElCorte(),
+      ),
+    ),
   );
 
   etiquetaDeConcepto(concepto: number): string {

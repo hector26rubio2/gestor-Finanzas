@@ -9,7 +9,7 @@ import { PlanningFachada } from '../../planning.fachada';
 import { BudgetsFachada } from '@features/budgets/budgets-fachada';
 import { PlanMovilComponent } from './plan-movil';
 
-function vistasFalsas() {
+function vistasFalsas(propia: boolean) {
   const elegir = vi.fn();
   const vistas = {
     opciones: signal([
@@ -18,6 +18,11 @@ function vistasFalsas() {
     ]),
     seleccion: signal(''),
     puedeCrear: signal(true),
+    esPropia: signal(propia),
+    sinGuardar: signal(propia),
+    abrirPanel: vi.fn(),
+    guardarCambios: vi.fn(),
+    confirmarBorrado: signal(false),
     nombre: signal(''),
     panel: signal(null),
     error: signal(''),
@@ -28,7 +33,7 @@ function vistasFalsas() {
 }
 
 describe('plan móvil', () => {
-  async function montar() {
+  async function montar(propia = false) {
     const montado = pruebaRender(PlanMovilComponent, {
       session: sesionDe(),
       providers: [
@@ -38,7 +43,7 @@ describe('plan móvil', () => {
         { provide: Pantalla, useValue: { tamano: signal('compacto'), dispositivo: signal('movil') } },
       ],
     });
-    const falsas = vistasFalsas();
+    const falsas = vistasFalsas(propia);
     montado.fixture.componentRef.setInput('vistas', falsas.vistas);
     montado.cambios();
     const sim = montado.fixture.debugElement.injector.get(PlanningFachada);
@@ -77,6 +82,27 @@ describe('plan móvil', () => {
     expect(sim.escenariosAComparar().map((e) => e.nombre)).not.toContain('Agresivo');
     await abrir();
     expect(casillas()[2].getAttribute('aria-checked')).toBe('false');
+  });
+
+  const accion = (texto: string) =>
+    [...document.querySelectorAll<HTMLElement>('[role=menuitem]')].find((n) => n.textContent?.trim() === texto);
+
+  it('sin un plan propio no ofrece renombrar ni borrar', async () => {
+    const { abrir } = await montar();
+    await abrir();
+    expect(accion('Renombrar')).toBeUndefined();
+    expect(accion('Borrar')).toBeUndefined();
+  });
+
+  it.each(['Guardar cambios', 'Renombrar', 'Borrar'])('un plan propio ofrece «%s»', async (texto) => {
+    const { abrir, vistas } = await montar(true);
+    await abrir();
+    accion(texto)!.click();
+    expect({
+      'Guardar cambios': vi.mocked(vistas.guardarCambios).mock.calls.length === 1,
+      Renombrar: vi.mocked(vistas.abrirPanel).mock.calls[0]?.[0] === 'renombrar',
+      Borrar: vistas.confirmarBorrado(),
+    }).toMatchObject({ [texto]: true });
   });
 
   it('tocar un plan guardado lo abre', async () => {

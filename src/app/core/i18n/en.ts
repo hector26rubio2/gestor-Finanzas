@@ -491,6 +491,7 @@ export default {
   'workspace.statement.breakdownUsd': 'Breakdown in dollars',
   'workspace.statement.nativeCurrencyNote':
     'Transactions use their original currency. The monthly fee appears only in the card currency.',
+  'workspace.statement.paidAfterCutoff': 'Paid after the cutoff',
   'workspace.statement.breakdown': 'View statement breakdown',
   'workspace.statement.installmentAmount': 'Installment amount at statement date',
   'workspace.statement.estimatedMinimum': 'Estimated minimum payment',
@@ -4567,6 +4568,7 @@ export default {
   'planning.ultra.goalName': 'Goal name',
   'planning.ultra.goalType': 'Goal type',
   'planning.ultra.goalDate': 'Month to use savings',
+  'planning.ultra.goalNeedsPlan': 'Goal added. Save the plan to keep it.',
   'planning.ultra.saveGoal': 'Save goal to plan',
   'planning.ultra.month': 'month',
   'planning.health.weekly': 'Weekly cash',

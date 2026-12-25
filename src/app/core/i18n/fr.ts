@@ -499,6 +499,7 @@ export default {
   'workspace.statement.breakdownUsd': 'Détail en dollars',
   'workspace.statement.nativeCurrencyNote':
     'Les achats sont affichés dans leur devise originale. Les frais mensuels figurent uniquement dans la devise de la carte.',
+  'workspace.statement.paidAfterCutoff': 'Payé après la clôture',
   'workspace.statement.breakdown': 'Voir le détail du relevé',
   'workspace.statement.installmentAmount': 'Montant des échéances au relevé',
   'workspace.statement.estimatedMinimum': 'Paiement minimum estimé',
@@ -4637,6 +4638,7 @@ export default {
   'planning.ultra.goalName': 'Nom de l’objectif',
   'planning.ultra.goalType': 'Type d’objectif',
   'planning.ultra.goalDate': 'Mois d’utilisation de l’épargne',
+  'planning.ultra.goalNeedsPlan': 'Objectif ajouté. Enregistrez le plan pour le conserver.',
   'planning.ultra.saveGoal': 'Enregistrer l’objectif',
   'planning.ultra.month': 'mois',
   'planning.health.weekly': 'Trésorerie hebdomadaire',

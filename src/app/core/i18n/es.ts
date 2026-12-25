@@ -493,6 +493,7 @@ export default {
   'workspace.statement.breakdownUsd': 'Desglose en dólares',
   'workspace.statement.nativeCurrencyNote':
     'Cada compra se muestra en su moneda original. La cuota de manejo solo se incluye en la moneda de la tarjeta.',
+  'workspace.statement.paidAfterCutoff': 'Abonado después del corte',
   'workspace.statement.breakdown': 'Ver desglose del corte',
   'workspace.statement.installmentAmount': 'Importe de las cuotas al corte',
   'workspace.statement.estimatedMinimum': 'Pago mínimo estimado',
@@ -4601,6 +4602,7 @@ export default {
   'planning.ultra.goalName': 'Nombre de la meta',
   'planning.ultra.goalType': 'Tipo de meta',
   'planning.ultra.goalDate': 'Mes para usar el ahorro',
+  'planning.ultra.goalNeedsPlan': 'Meta agregada. Guarda el plan para conservarla.',
   'planning.ultra.saveGoal': 'Guardar meta en el plan',
   'planning.ultra.month': 'mes',
   'planning.health.weekly': 'Caja semanal',

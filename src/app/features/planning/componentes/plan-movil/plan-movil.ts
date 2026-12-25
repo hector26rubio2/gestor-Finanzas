@@ -91,6 +91,26 @@ import { PlanningFachada } from '../../planning.fachada';
         >
           <fin-icon name="plus" /> {{ i18n.t('planning.sim.scenarios.saveAs') }}
         </button>
+        @if (vistas().sinGuardar()) {
+          <button hlmDropdownMenuItem type="button" class="min-h-11" (triggered)="vistas().guardarCambios()">
+            <fin-icon name="check" /> {{ i18n.t('savedViews.saveChanges') }}
+          </button>
+        }
+        @if (vistas().esPropia()) {
+          <button hlmDropdownMenuItem type="button" class="min-h-11" (triggered)="vistas().abrirPanel('renombrar')">
+            <fin-icon name="edit" /> {{ i18n.t('savedViews.rename') }}
+          </button>
+          @if (vistas().puedeCrear()) {
+            <button
+              hlmDropdownMenuItem
+              type="button"
+              class="min-h-11 text-destructive"
+              (triggered)="vistas().confirmarBorrado.set(true)"
+            >
+              <fin-icon name="trash" /> {{ i18n.t('savedViews.delete') }}
+            </button>
+          }
+        }
       </div>
     </ng-template>
     <button

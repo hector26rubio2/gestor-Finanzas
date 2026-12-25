@@ -1,4 +1,4 @@
-import { Component, inject, input, viewChild } from '@angular/core';
+import { Component, effect, inject, input, viewChild } from '@angular/core';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { I18nService } from '@core/i18n';
 import { VistasGuardadasComponent } from '@shared/vistas-guardadas';
@@ -129,6 +129,11 @@ export class SelectorDeObjetivoComponent {
   protected readonly f = inject(PlanningFachada);
   protected readonly i18n = inject(I18nService);
   protected readonly movil = this.f.movil;
+  private readonly compartirVistas = effect((alLimpiar) => {
+    const vistas = this.vistas() ?? null;
+    this.f.vistasGuardadas.set(vistas);
+    alLimpiar(() => this.f.vistasGuardadas.update((actual) => (actual === vistas ? null : actual)));
+  });
   protected confirmarCierreGuardado(estado: string): void {
     if (this.ultra() || this.estadoUltrawide() !== null)
       this.f.fotosDelPlan.set(leerFotos(leerEstado(estado)?.fotosDelPlan));

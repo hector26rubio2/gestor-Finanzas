@@ -119,6 +119,12 @@
           <dd>{{ interes !== null ? importeDeFila(interes, boton.moneda) : '-' }}</dd>
           <dt>{{ f.i18n.t('workspace.statement.monthlyFee') }}</dt>
           <dd>{{ importeDeFila(corte ? corte.manejo : f.tarjeta.cuotaDeManejo(), boton.moneda) }}</dd>
+          @if ((corte ? corte.abonado : f.tarjeta.abonadoTrasElCorte()) > 0) {
+          <dt>{{ f.i18n.t('workspace.statement.paidAfterCutoff') }}</dt>
+          <dd data-slot="abonado-tras-el-corte">
+            −{{ importeDeFila(corte ? corte.abonado : f.tarjeta.abonadoTrasElCorte(), boton.moneda) }}
+          </dd>
+          }
           <dt class="font-semibold">{{ f.i18n.t('workspace.statement.estimatedMinimum') }}</dt>
           <dd class="font-semibold">{{ minimo !== null ? importeDeFila(minimo, boton.moneda) : '-' }}</dd>
         </dl>

@@ -493,6 +493,7 @@ export default {
   'workspace.statement.breakdownUsd': 'Detalhamento em dólares',
   'workspace.statement.nativeCurrencyNote':
     'As compras são exibidas na moeda original. A tarifa mensal aparece apenas na moeda do cartão.',
+  'workspace.statement.paidAfterCutoff': 'Pago após o fechamento',
   'workspace.statement.breakdown': 'Ver detalhamento da fatura',
   'workspace.statement.installmentAmount': 'Valor das parcelas no fechamento',
   'workspace.statement.estimatedMinimum': 'Pagamento mínimo estimado',
@@ -4572,6 +4573,7 @@ export default {
   'planning.ultra.goalName': 'Nome da meta',
   'planning.ultra.goalType': 'Tipo de meta',
   'planning.ultra.goalDate': 'Mês para usar a reserva',
+  'planning.ultra.goalNeedsPlan': 'Meta adicionada. Salve o plano para mantê-la.',
   'planning.ultra.saveGoal': 'Salvar meta no plano',
   'planning.ultra.month': 'mês',
   'planning.health.weekly': 'Caixa semanal',
