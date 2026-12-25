@@ -10,6 +10,7 @@ export interface ApiPersonSummary {
   isActive?: boolean;
   kind?: number;
   relationship?: string | null;
+  email?: string | null;
 }
 
 export function toViewPeople(people: readonly ApiPersonSummary[]): ViewData['people'] {
@@ -20,6 +21,7 @@ export function toViewPeople(people: readonly ApiPersonSummary[]): ViewData['peo
     ...(person.isActive === false ? { isActive: false } : {}),
     kind: person.kind === COUNTERPARTY_KIND.institution ? ('institution' as const) : ('person' as const),
     ...(person.relationship ? { relationship: person.relationship as PersonRelationship } : {}),
+    ...(person.email ? { email: person.email } : {}),
     owed: 0,
     owing: 0,
   }));

@@ -55,6 +55,8 @@ export class PosicionDeReportesComponent {
   protected readonly patrimonioComparable = computed(
     () =>
       this.deudaComparable() &&
+      this.f.prestamos() !== null &&
+      !this.f.hayPrestamosEnOtraMoneda() &&
       this.cuentas().every((cuenta) => cuenta.currency === this.monedaBase()) &&
       this.store.data().investments.every((inversion) => inversion.currency === this.monedaBase()),
   );
@@ -75,7 +77,7 @@ export class PosicionDeReportesComponent {
       .reduce((total, tarjeta) => total + this.store.deudaDe(tarjeta), 0),
   );
 
-  protected readonly neto = computed(() => this.f.disponible() + this.f.investmentValue() - this.f.deudaTotal());
+  protected readonly neto = this.f.patrimonioNeto;
   protected readonly rango = this.f.rangoDelReporte;
   private readonly movimientosDelPeriodo = computed(() => {
     if (
@@ -125,7 +127,9 @@ export class PosicionDeReportesComponent {
     const partes = [
       { etiqueta: 'reports.netWorth.liquidAssets.label', valor: this.f.disponible(), tipo: 'liquidos' },
       { etiqueta: 'reports.netWorth.investments.label', valor: this.f.investmentValue(), tipo: 'inversion' },
-      { etiqueta: 'reports.netWorth.debt.label', valor: this.f.deudaTotal(), tipo: 'deuda' },
+      { etiqueta: 'reports.netWorth.owedToMe.label', valor: this.f.prestamos()?.porCobrar ?? 0, tipo: 'liquidos' },
+      { etiqueta: 'reports.netWorth.cardDebt.label', valor: this.f.deudaTotal(), tipo: 'deuda' },
+      { etiqueta: 'reports.netWorth.loans.label', valor: this.f.prestamos()?.porPagar ?? 0, tipo: 'deuda' },
     ];
     const mayor = Math.max(...partes.map((parte) => Math.abs(parte.valor)));
     return partes.map((parte) => ({ ...parte, porcentaje: mayor > 0 ? (Math.abs(parte.valor) / mayor) * 100 : 0 }));

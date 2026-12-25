@@ -128,6 +128,13 @@ describe('comportamientoDePago', () => {
     expect(comportamientoDePago([deuda])).toEqual({ estado: 'atrasado', atrasadas: 3 });
   });
 
+  it('la cuota que vence hoy no está atrasada hasta el día siguiente', () => {
+    const vence = obligacion({ openedOn: '2026-09-28', entries: [] });
+
+    expect(comportamientoDePago(deudasDe([vence], '2026-10-28'))).toEqual({ estado: 'alDia', atrasadas: 0 });
+    expect(comportamientoDePago(deudasDe([vence], '2026-10-29'))).toEqual({ estado: 'atrasado', atrasadas: 1 });
+  });
+
   it('sin cuotas pactadas lo dice en vez de suponer', () => {
     const [deuda] = deudasDe([obligacion({ terms: null })], '2026-10-28');
     expect(comportamientoDePago([deuda])).toEqual({ estado: 'sinPlazo', atrasadas: 0 });

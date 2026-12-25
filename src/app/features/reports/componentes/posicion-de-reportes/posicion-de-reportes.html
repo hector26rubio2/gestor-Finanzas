@@ -108,7 +108,7 @@
     </dl>
     @if (confirmado() && patrimonioComparable()) {
     <ul class="magnitudes" aria-hidden="true">
-      @for (parte of composicion(); track parte.tipo) {
+      @for (parte of composicion(); track parte.etiqueta) {
       <li>
         <span>{{ i18n.t(parte.etiqueta) }}</span>
         <span class="pista-magnitud"
@@ -133,9 +133,19 @@
           <dd>{{ importe(f.investmentValue()) }}</dd>
         </div>
         <div>
-          <dt>{{ i18n.t('reports.netWorth.debt.label') }}</dt>
+          <dt>{{ i18n.t('reports.netWorth.cardDebt.label') }}</dt>
           <dd>{{ importe(deudaEnBase()) }}</dd>
         </div>
+        @if (f.prestamos(); as prestamos) {
+        <div>
+          <dt>{{ i18n.t('reports.netWorth.owedToMe.label') }}</dt>
+          <dd>{{ importe(prestamos.porCobrar) }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('reports.netWorth.loans.label') }}</dt>
+          <dd>{{ importe(prestamos.porPagar) }}</dd>
+        </div>
+        }
       </dl>
     </section>
     } @if (inversionesSinValoracion()) {

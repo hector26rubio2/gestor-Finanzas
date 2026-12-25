@@ -6,6 +6,7 @@ import { datosDe } from '@testing/datos-de-prueba';
 import { pruebaRender } from '@testing/prueba-render';
 import { sesionDe } from '@testing/sesion-de-prueba';
 import { pantallaDe } from '@testing/pantalla-de-prueba';
+import { TransportFalso } from '@testing/transport-falso';
 import { PortfolioTabComponent } from './portfolio-tab';
 
 describe('indicadores de la cartera', () => {
@@ -41,6 +42,36 @@ describe('indicadores de la cartera', () => {
     expect(textos[0]).toContain('Patrimonio neto');
     expect(textos[1]).toContain('Patrimonio líquido neto');
     expect(textos[1]).toContain('Disponible menos deudas');
+  });
+
+  it('el patrimonio neto resta los préstamos por pagar y suma lo que me deben', async () => {
+    const obligacion = (direction: number, amount: string) => ({
+      id: `o${direction}`,
+      direction,
+      currency: 'COP',
+      totalOutstanding: { amount, currency: 'COP' },
+    });
+    const montado = pruebaRender(PortfolioTabComponent, {
+      session: sesionDe().conCapacidad(P.planificacion.inversiones.ver, P.personas.obligaciones.listar),
+      data: datosDe({
+        accounts: [{ id: 'a', name: 'Ahorros', type: 'savings', currency: 'COP', openingBalance: 1_000_000 }],
+      }),
+      providers: [provideRouter([]) as unknown as Provider, pantallaDe('expandido')],
+      transport: new TransportFalso().responder('GET /api/v1/obligations', {
+        body: [obligacion(2, '700000'), obligacion(1, '200000')],
+      }),
+    });
+    montado.store.organization.set({ id: 'o1', name: 'Personal' });
+    montado.store.remoteState.set('ready');
+    for (let i = 0; i < 3; i++) {
+      montado.cambios();
+      await montado.estable();
+    }
+    montado.cambios();
+    const cifras = montado.fixture.nativeElement.querySelectorAll('[data-tour="inversiones-kpis"] [data-slot="cifra"]');
+
+    expect(cifras[0].textContent).toMatch(/500[.,]000/);
+    expect(cifras[1].textContent).toMatch(/300[.,]000/);
   });
 
   it('el rendimiento va dentro de la ganancia y no como indicador aparte', async () => {

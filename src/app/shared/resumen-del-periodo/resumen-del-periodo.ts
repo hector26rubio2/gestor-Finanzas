@@ -34,8 +34,10 @@ export function tasaDeAhorro(ingreso: number, neto: number): number | null {
   return ingreso > 0 ? (neto / ingreso) * 100 : null;
 }
 
+const TASA_DE_AHORRO_LEGIBLE = 999;
+
 export function formatoDeTasaDeAhorro(tasa: number | null): string {
-  return tasa === null ? SIN_DATO : `${Math.round(tasa)} %`;
+  return tasa === null || Math.abs(tasa) > TASA_DE_AHORRO_LEGIBLE ? SIN_DATO : `${Math.round(tasa)} %`;
 }
 
 function armar(ingreso: number, gasto: number, economicos: readonly Movement[] | null): ResumenDelPeriodo {

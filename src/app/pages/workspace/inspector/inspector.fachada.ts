@@ -311,7 +311,7 @@ export class InspectorFachada {
     return this.can(P.patrimonio.inversiones.editar);
   }
   fechaDeOperacion(iso: string): string {
-    return iso.slice(0, 10);
+    return this.fechaVisible(iso);
   }
   etiquetaDeConcepto(concepto: number): string {
     return this.i18n.t(`card.bucket.${claveDeConcepto(concepto) ?? 'fees'}`);
@@ -858,6 +858,12 @@ export class InspectorFachada {
       this.can(P.personas.editar)
     );
   }
+  private readonly rechazoDeArchivo = signal<{ id: string; mensaje: string } | null>(null);
+  readonly avisoDeArchivo = computed(() => {
+    const rechazo = this.rechazoDeArchivo();
+    const elegida = this.tipo() === 'person' ? this.selectedPerson()?.id : this.selectedInvestment()?.id;
+    return rechazo?.id === elegida ? rechazo?.mensaje : undefined;
+  });
   pedirCambioEstadoPersona(): void {
     const persona = this.selectedPerson(),
       userId = this.store.user()?.id,
@@ -872,6 +878,7 @@ export class InspectorFachada {
     const solicitud = this.confirmacionEstadoPersona();
     if (!solicitud || this.cambiandoEstadoPersona()) return;
     this.cancelarEstadoPersona();
+    this.rechazoDeArchivo.set(null);
     this.cambiandoEstadoPersona.set(true);
     const vigente = () => this.cambioVigente(solicitud);
     try {
@@ -881,7 +888,10 @@ export class InspectorFachada {
       }
     } catch (error) {
       if (vigente())
-        this.store.toast.set(error instanceof ApiRequestError ? error.message : this.i18n.t('people.archive.error'));
+        this.rechazoDeArchivo.set({
+          id: solicitud.personId,
+          mensaje: error instanceof ApiRequestError ? error.message : this.i18n.t('people.archive.error'),
+        });
     } finally {
       this.cambiandoEstadoPersona.set(false);
     }
@@ -921,6 +931,7 @@ export class InspectorFachada {
     const s = this.confirmacionEstadoInversion();
     if (!s || this.cambiandoEstadoInversion()) return;
     this.cancelarEstadoInversion();
+    this.rechazoDeArchivo.set(null);
     this.cambiandoEstadoInversion.set(true);
     try {
       const remota = (await firstValueFrom(this.api.investments())).find((i) => i.id === s.id);
@@ -943,7 +954,10 @@ export class InspectorFachada {
       this.store.toast.set(this.i18n.t('toast.investment.updated', { name: remota.name }));
     } catch (error) {
       if (this.inversionVigente(s))
-        this.store.toast.set(error instanceof ApiRequestError ? error.message : this.i18n.t('portfolio.archive.error'));
+        this.rechazoDeArchivo.set({
+          id: s.id,
+          mensaje: error instanceof ApiRequestError ? error.message : this.i18n.t('portfolio.archive.error'),
+        });
     } finally {
       this.cambiandoEstadoInversion.set(false);
     }

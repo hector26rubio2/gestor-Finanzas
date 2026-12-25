@@ -9,7 +9,7 @@ export interface EntradaDeMuestras {
   readonly categorias: readonly { readonly name: string; readonly percent: number }[];
   readonly serie: readonly { readonly month: string; readonly net: number }[];
   readonly deudaTotal: number;
-  readonly patrimonioNeto: number;
+  readonly patrimonioNeto: number | null;
   readonly hallazgos: number;
   readonly dinero: (valor: number) => string;
   readonly textoDeHallazgos: (cantidad: number) => string;
@@ -38,7 +38,10 @@ export function muestrasDeSecciones(entrada: EntradaDeMuestras): MuestrasDeSecci
       ? { texto: `${ultimo.month} ${entrada.dinero(ultimo.net)}`, tono: tonoDeSigno(ultimo.net) }
       : { texto: entrada.sinDato, tono: 'acento' },
     deuda: { texto: entrada.dinero(entrada.deudaTotal), tono: entrada.deudaTotal > 0 ? 'aviso' : 'exito' },
-    patrimonio: { texto: entrada.dinero(entrada.patrimonioNeto), tono: tonoDeSigno(entrada.patrimonioNeto) },
+    patrimonio:
+      entrada.patrimonioNeto === null
+        ? { texto: entrada.sinDato, tono: tonoDeSigno(0) }
+        : { texto: entrada.dinero(entrada.patrimonioNeto), tono: tonoDeSigno(entrada.patrimonioNeto) },
     hallazgos: { texto: entrada.textoDeHallazgos(entrada.hallazgos), tono: 'acento' },
   };
 }

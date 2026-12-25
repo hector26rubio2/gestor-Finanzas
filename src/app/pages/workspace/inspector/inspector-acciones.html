@@ -194,5 +194,9 @@
   <button hlmBtn variant="outline" class="min-h-11 flex-1 basis-[9rem]" disabled>
     {{ f.i18n.t('workspace.actions.noMovements') }}
   </button>
-  } }
+  } } @if (f.avisoDeArchivo(); as aviso) {
+  <p class="w-full basis-full text-sm text-destructive wrap-anywhere" role="alert" data-slot="aviso-de-archivo">
+    {{ aviso }}
+  </p>
+  }
 </footer>

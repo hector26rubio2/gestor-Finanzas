@@ -2,7 +2,13 @@ import type { ApiObligation } from '@core/api/obligations.api';
 import { addMonthsToIso } from '@core/utils/dates';
 import { parseMoney } from '@core/utils/money';
 import { cuotaFija, enFraccion } from '@core/utils/tasas';
-import { abonosDeObligacion, capitalDeObligacion, cuotaDeObligacion, obligacionSaldada } from './cuota-de-obligacion';
+import {
+  abonosDeObligacion,
+  capitalDeObligacion,
+  cuotaDeObligacion,
+  obligacionSaldada,
+  tasaMensualDeObligacion,
+} from './cuota-de-obligacion';
 
 export interface CuotaEnMora {
   readonly numero: number;
@@ -20,7 +26,7 @@ const dinero = (valor: number) => Math.round(valor * 100) / 100;
 /** Estimación simple sobre capital vencido pendiente; no genera asientos ni capitaliza intereses. */
 export function moraDePrestamo(deuda: ApiObligation, hasta: string): readonly CuotaEnMora[] {
   const condiciones = deuda.terms;
-  const ordinaria = condiciones?.monthlyRate;
+  const ordinaria = tasaMensualDeObligacion(deuda);
   const meses = condiciones?.termMonths;
   const moratoria = condiciones?.lateMonthlyRate ?? condiciones?.lateMonthlyRateOverride ?? ordinaria;
   if (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Account } from '@core/modelo/view-model';
-import { crearSaldos, mapaDesdeBootstrap, mapaDesdeTablero } from './saldos';
+import { crearSaldos, mapaDesdeBootstrap, mapaDesdeTablero, patrimonioNeto, saldosDePrestamos } from './saldos';
 
 const cuenta = (id: string, type: Account['type'], openingBalance = 0): Account => ({
   id,
@@ -96,5 +96,27 @@ describe('Saldos', () => {
     expect(confirmado.confirmado).toBe(true);
     expect(dudoso.confirmado).toBe(false);
     expect(dudoso.disponible()).toBe(150);
+  });
+});
+
+describe('patrimonio neto', () => {
+  const obligacion = (direction: number, amount: string, currency = 'COP') => ({
+    direction,
+    currency,
+    totalOutstanding: { amount, currency },
+  });
+
+  it('separa lo que me deben de lo que debo en la moneda base', () => {
+    const prestamos = saldosDePrestamos(
+      [obligacion(2, '700'), obligacion(1, '300'), obligacion(2, '50', 'USD'), obligacion(2, '0')],
+      'COP',
+    );
+
+    expect(prestamos).toEqual({ porCobrar: 300, porPagar: 700 });
+  });
+
+  it('resta tarjetas y préstamos y suma inversiones y lo que me deben', () => {
+    expect(patrimonioNeto(1000, 500, 200, { porCobrar: 300, porPagar: 700 })).toBe(900);
+    expect(patrimonioNeto(1000, 500, 200, null)).toBeNull();
   });
 });

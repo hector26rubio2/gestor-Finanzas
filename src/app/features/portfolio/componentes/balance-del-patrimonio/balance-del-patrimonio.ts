@@ -34,10 +34,11 @@ export class BalanceDelPatrimonioComponent {
             nombre: this.i18n.t('accounts.kpi.available.label'),
             valor: this.fachada.dinero(this.fachada.disponible()),
           },
-          { nombre: this.i18n.t('portfolio.balance.debts'), valor: this.fachada.comoDeuda(this.fachada.deuda()) },
+          { nombre: this.i18n.t('portfolio.balance.cards'), valor: this.fachada.comoDeuda(this.fachada.deuda()) },
+          ...this.filasDePrestamos(),
           {
             nombre: this.i18n.t('portfolio.kpi.available.label'),
-            valor: this.fachada.dinero(this.fachada.patrimonioLiquido()),
+            valor: this.fachada.cifraDePatrimonio(this.fachada.patrimonioLiquido()),
           },
           {
             nombre: this.i18n.t('portfolio.kpi.investments.label'),
@@ -49,4 +50,13 @@ export class BalanceDelPatrimonioComponent {
       { titulo: this.i18n.t('portfolio.balance.cards'), filas: this.fachada.deudasDeTarjetas() },
     ].filter((bloque) => bloque.filas.length),
   );
+
+  private filasDePrestamos() {
+    const prestamos = this.fachada.prestamos();
+    if (!prestamos) return [];
+    return [
+      { nombre: this.i18n.t('reports.netWorth.loans.label'), valor: this.fachada.comoDeuda(prestamos.porPagar) },
+      { nombre: this.i18n.t('reports.netWorth.owedToMe.label'), valor: this.fachada.dinero(prestamos.porCobrar) },
+    ];
+  }
 }

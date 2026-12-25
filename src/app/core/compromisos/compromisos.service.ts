@@ -2,6 +2,7 @@ import { DestroyRef, Injectable, Injector, computed, inject } from '@angular/cor
 import { ObligationsApi } from '@core/api';
 import { I18nService } from '@core/i18n';
 import { P } from '@core/modelo';
+import { saldosDePrestamos } from '@core/saldos';
 import { AppStore, crearRecursoRemoto } from '@core/state';
 import { addDaysToIso } from '@core/utils/dates';
 import { AgendaRemota } from './agenda-remota';
@@ -38,6 +39,12 @@ export class CompromisosService {
     permiso: P.personas.obligaciones.listar,
     cargar: () => this.inyector.get(ObligationsApi).obligations(),
   });
+
+  readonly prestamos = computed(() =>
+    ['cargando', 'error'].includes(this.obligaciones.estado())
+      ? null
+      : saldosDePrestamos(this.obligaciones.valor() ?? [], this.store.baseCurrency()),
+  );
 
   private readonly tarjetas = computed<TarjetaDeCompromisos[]>(() =>
     this.store
