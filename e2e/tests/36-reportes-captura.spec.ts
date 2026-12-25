@@ -54,13 +54,14 @@ test.describe('Reportes: captura y descarga', () => {
     await perfil.click();
     const boton = page.locator('[data-tour="reportar"]:visible');
     await boton.click();
+    await expect(perfil).toHaveAttribute('aria-busy', 'true');
     await expect(perfil).toHaveAttribute('aria-busy', 'false', { timeout: 20_000 });
     const formulario = dialogo(page);
     await expect(formulario).toBeVisible();
 
     await formulario.getByRole('textbox').fill(titulo);
     await avanzar(page);
-    await formulario.getByRole('textbox').fill('La captura debe quedar guardada');
+    await formulario.locator('textarea[name=description]').fill('La captura debe quedar guardada');
     await avanzar(page);
     await avanzar(page);
     await formulario.getByRole('button', { name: 'Omitir' }).click();
