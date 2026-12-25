@@ -12,7 +12,7 @@ test.describe('Registrar sin conexión', () => {
     vigilancia,
   }) => {
     const descripcion = `E2E sin red ${identificadorDeCorrida}`;
-    const { page: otraSesion, cerrar } = await paginaComo(browser, 'propietario');
+    const { page: otraSesion, cerrar } = await paginaComo(browser, 'superadmin');
     try {
       await ir(otraSesion, 'movements');
       await ir(page, 'movements');
