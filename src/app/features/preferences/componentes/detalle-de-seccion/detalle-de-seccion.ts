@@ -7,6 +7,7 @@ import { SeccionDeCategoriasComponent } from '../seccion-de-categorias/seccion-d
 import { SeccionDeDatosComponent } from '../seccion-de-datos/seccion-de-datos';
 import { SeccionDeMiembrosComponent } from '../seccion-de-miembros/seccion-de-miembros';
 import { SeccionDeTutorialComponent } from '../seccion-de-tutorial/seccion-de-tutorial';
+import { VersionDeLaAppComponent } from '../version-de-la-app/version-de-la-app';
 
 @Component({
   selector: 'app-detalle-de-seccion',
@@ -18,6 +19,7 @@ import { SeccionDeTutorialComponent } from '../seccion-de-tutorial/seccion-de-tu
     SeccionDeMiembrosComponent,
     SeccionDeTutorialComponent,
     ThemeStudioComponent,
+    VersionDeLaAppComponent,
   ],
   host: {
     class: 'grid min-w-0 grid-cols-1 items-stretch gap-4 @3xl:grid-cols-2 @3xl:[&>*:only-child]:col-span-full',
@@ -36,6 +38,7 @@ import { SeccionDeTutorialComponent } from '../seccion-de-tutorial/seccion-de-tu
       }
       @case ('data') {
         <app-seccion-de-datos [plano]="plano()" />
+        <app-version-de-la-app [plano]="plano()" />
       }
       @case ('privacy') {
         <app-privacy-section [plano]="plano()" />
