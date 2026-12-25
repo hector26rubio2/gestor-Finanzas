@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { SwUpdate, type UnrecoverableStateEvent, type VersionEvent } from '@angular/service-worker';
 import { Subject } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ActualizacionPwa, RECARGAR_PAGINA } from './actualizacion.service';
 
 describe('actualización de la PWA', () => {
   let versiones: Subject<VersionEvent>;
   let irrecuperable: Subject<UnrecoverableStateEvent>;
   let activar: ReturnType<typeof vi.fn>;
+  let buscar: ReturnType<typeof vi.fn>;
   let recargar: ReturnType<typeof vi.fn>;
   let habilitado: boolean;
 
@@ -20,7 +21,9 @@ describe('actualización de la PWA', () => {
   beforeEach(() => {
     versiones = new Subject();
     irrecuperable = new Subject();
+    vi.useFakeTimers();
     activar = vi.fn().mockResolvedValue(true);
+    buscar = vi.fn().mockResolvedValue(false);
     recargar = vi.fn();
     habilitado = true;
     TestBed.configureTestingModule({
@@ -34,11 +37,73 @@ describe('actualización de la PWA', () => {
             versionUpdates: versiones,
             unrecoverable: irrecuperable,
             activateUpdate: activar,
+            checkForUpdate: buscar,
           },
         },
         { provide: RECARGAR_PAGINA, useValue: recargar },
       ],
     });
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  const quedar = (estado: DocumentVisibilityState) => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(estado);
+    document.dispatchEvent(new Event('visibilitychange'));
+  };
+
+  it('busca una versión nueva al abrir la app', async () => {
+    crear();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(buscar).toHaveBeenCalledOnce();
+  });
+
+  it('busca otra vez al volver a primer plano, no al salir', async () => {
+    crear();
+    await vi.advanceTimersByTimeAsync(0);
+    buscar.mockClear();
+
+    quedar('hidden');
+    expect(buscar).not.toHaveBeenCalled();
+
+    quedar('visible');
+    expect(buscar).toHaveBeenCalledOnce();
+  });
+
+  it('busca otra vez al recuperar la conexión', async () => {
+    crear();
+    await vi.advanceTimersByTimeAsync(0);
+    buscar.mockClear();
+
+    window.dispatchEvent(new Event('online'));
+
+    expect(buscar).toHaveBeenCalledOnce();
+  });
+
+  it('sigue buscando cada media hora mientras la app queda abierta', async () => {
+    crear();
+    await vi.advanceTimersByTimeAsync(0);
+    buscar.mockClear();
+
+    await vi.advanceTimersByTimeAsync(29 * 60_000);
+    expect(buscar).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(buscar).toHaveBeenCalledOnce();
+  });
+
+  it('un fallo al buscar no impide la búsqueda siguiente', async () => {
+    buscar.mockRejectedValueOnce(new Error('sin respuesta'));
+    crear();
+    await vi.advanceTimersByTimeAsync(0);
+
+    quedar('visible');
+
+    expect(buscar).toHaveBeenCalledTimes(2);
   });
 
   it('avisa cuando hay una versión lista', () => {
@@ -94,7 +159,9 @@ describe('actualización de la PWA', () => {
       latestVersion: { hash: 'b' },
     });
     irrecuperable.next({ type: 'UNRECOVERABLE_STATE', reason: 'x' });
+    window.dispatchEvent(new Event('online'));
     expect(servicio.versionNueva()).toBe(false);
     expect(recargar).not.toHaveBeenCalled();
+    expect(buscar).not.toHaveBeenCalled();
   });
 });
