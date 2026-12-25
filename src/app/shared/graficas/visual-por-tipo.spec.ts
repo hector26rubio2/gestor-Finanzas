@@ -118,7 +118,7 @@ it('separa neto y dispersión, y omite grupos con menos de tres compras', () => 
     movimiento('a2', '2026-07-02', { amount: -200 }),
     movimiento('a3', '2026-07-03', { amount: -300 }),
     movimiento('anulado', '2026-07-04', { amount: -1000, anulado: true }),
-    movimiento('reverso', '2026-07-05', { amount: 1000 }),
+    movimiento('reverso', '2026-07-05', { amount: 1000, anulado: true }),
     movimiento('sin-muestra', '2026-07-01', { amount: -999, category: 'Viajes' }),
     movimiento('pendiente', '2026-07-01', { amount: -999, status: 'pending' }),
   ];

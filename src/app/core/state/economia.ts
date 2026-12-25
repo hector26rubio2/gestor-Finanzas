@@ -18,12 +18,13 @@ export const esIngreso = (movimiento: Movement): boolean => efectoDe(movimiento)
 export const esEconomico = (movimiento: Movement): boolean => efectoDe(movimiento) !== 'neutral';
 
 export function montoDeGasto(movimiento: Movement): number {
-  if (!esGasto(movimiento)) return 0;
+  if (movimiento.anulado || !esGasto(movimiento)) return 0;
   const ajeno = movimiento.parteAjena ?? 0;
   return -movimiento.amount - (movimiento.amount < 0 ? ajeno : -ajeno);
 }
 
-export const montoDeIngreso = (movimiento: Movement): number => (esIngreso(movimiento) ? movimiento.amount : 0);
+export const montoDeIngreso = (movimiento: Movement): number =>
+  !movimiento.anulado && esIngreso(movimiento) ? movimiento.amount : 0;
 
 export function totalDeGastos(movimientos: readonly Movement[]): number {
   return movimientos.reduce((total, movimiento) => total + montoDeGasto(movimiento), 0);

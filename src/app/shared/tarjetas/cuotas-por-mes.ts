@@ -2,7 +2,7 @@ import { CARD_BUCKET, PRIORIDAD_EN_DOLARES, PRIORIDAD_EN_PESOS, completarPriorid
 import type { Account, Movement } from '@core/state';
 import { isForeignCurrency } from '@core/utils';
 import { fraccionMensualDesdeEA } from '@core/utils/tasas';
-import { comprasPendientes, ordenDeAbono, type CompraPendiente } from '@shared/tarjetas';
+import { comprasPendientes, ordenDeAbono, type CompraPendiente } from './extracto';
 
 export function cuotasSegunMovimientos(
   tarjeta: Account,

@@ -15,7 +15,13 @@ import { compararMovimientosDelExplorador, referenciaEquivalente } from './compa
 
 const base = '2026-11-01';
 const anterior = '2026-10-02';
-function movimiento(id: string, date: string, valor: string, categoria: string, reversion?: string) {
+function movimiento(
+  id: string,
+  date: string,
+  valor: string,
+  categoria: string,
+  anulacion: { reversalOf?: string; reversedBy?: string } = {},
+) {
   const monto = { amount: valor, currency: 'COP' };
   return {
     id,
@@ -29,8 +35,8 @@ function movimiento(id: string, date: string, valor: string, categoria: string, 
     amount: { base: monto, original: monto, rate: '1', rateAsOf: date },
     links: { account: 'a', category: categoria },
     linkNames: { account: { id: 'a', name: 'Banco' }, category: { id: categoria, name: categoria } },
-    reversalOf: reversion ?? null,
-    reversedBy: null,
+    reversalOf: anulacion.reversalOf ?? null,
+    reversedBy: anulacion.reversedBy ?? null,
     purchaseApr: null,
   };
 }
@@ -44,8 +50,9 @@ function montar({ permiso = true, parcial = false } = {}) {
       const items =
         rango.start === base
           ? [
-              movimiento('principal', base, '150000', 'Mercado'),
-              movimiento('reverso', base, '20000', 'Mercado', 'principal'),
+              movimiento('principal', base, '130000', 'Mercado'),
+              movimiento('anulado', base, '20000', 'Mercado', { reversedBy: 'reverso' }),
+              movimiento('reverso', base, '20000', 'Mercado', { reversalOf: 'anulado' }),
               movimiento('nuevo', base, '40000', 'Viaje'),
             ]
           : rango.start === anterior

@@ -18,7 +18,7 @@
         <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-primary">
           <fin-icon name="organization" />
         </span>
-        <span class="flex min-w-0 max-w-[clamp(6.25rem,12vw,18rem)] flex-col tableta:max-w-none">
+        <span class="flex min-w-0 max-w-[clamp(6.25rem,30vw-16.5rem,18rem)] flex-col tableta:max-w-none">
           <b class="text-sm whitespace-normal [overflow-wrap:anywhere]">{{ row.raw.name }}</b>
           <small
             class="block min-w-0 truncate text-xs text-muted-foreground"
@@ -33,7 +33,13 @@
       @if (f.isDefault(row.raw)) {
       <span hlmBadge variant="secondary">{{ f.i18n.t('admin.organizations.defaultBadge') }}</span>
       } @else if (f.canMakeDefault(row.raw)) {
-      <button hlmBtn variant="ghost" size="sm" (click)="f.setDefault(row.raw)">
+      <button
+        hlmBtn
+        variant="ghost"
+        size="sm"
+        class="h-auto min-h-8 shrink px-1.5 text-start whitespace-normal [overflow-wrap:normal]"
+        (click)="f.setDefault(row.raw)"
+      >
         {{ f.i18n.t('admin.organizations.makeDefault') }}
       </button>
       }

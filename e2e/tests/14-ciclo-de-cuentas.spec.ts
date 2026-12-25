@@ -195,7 +195,7 @@ test.describe('Ciclo de cuentas', () => {
     await capturar(page, info, '4-abono-registrado');
 
     await detalle.getByRole('button', { name: 'Editar', exact: true }).click();
-    const edicion = dialogo(page);
+    const edicion = page.getByRole('dialog', { name: 'Editar tarjeta' });
     await edicion.getByText('Aplicar orden de prioridad').click();
     await expect(edicion.getByText('El abono se reparte en el orden de abajo.')).toBeVisible();
     await guardarDialogo(page, vigilancia, /(PUT|PATCH) .*cards/);

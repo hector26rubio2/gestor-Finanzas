@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CARD_BUCKET } from '@core/api';
-import type { CompraPendiente } from '@shared/tarjetas';
-import { cuotasDeComprasVigentes } from './cuotas-de-tarjeta-del-plan';
+import type { CompraPendiente } from './extracto';
+import { cuotasDeComprasVigentes } from './cuotas-por-mes';
 
 const compra: CompraPendiente = {
   id: 'a',
