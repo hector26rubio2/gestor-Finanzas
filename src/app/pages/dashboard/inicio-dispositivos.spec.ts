@@ -10,7 +10,7 @@ import { AppStore, clasificar } from '@core/state';
 import type { Account, Movement } from '@core/state';
 import { USUARIO_DE_PRUEBA } from '@testing/usuario-de-prueba';
 import { Dispositivo, Pantalla, TamanoDePantalla, dispositivoDe, orientacionDe } from '@ui/pantalla';
-import { todayIso } from '@core/utils';
+import { addDaysToIso, MovementKind, todayIso } from '@core/utils';
 import { HeaderActionsService } from '@shared/header-actions.service';
 import { DashboardComponent } from './dashboard';
 import { esperarDiseno } from './esperar-diseno';
@@ -208,6 +208,57 @@ describe('Inicio por dispositivo', () => {
       expect(fila.querySelector('[data-clase]')).not.toBeNull();
       expect(fila.querySelector('.tabular-nums')!.textContent).toMatch(/[+−]/);
     }
+  });
+
+  it('la agenda cobra la cuota del mes de la tarjeta, no toda la deuda', async () => {
+    const { fixture, fachada } = await montar('compacto', TODOS, '', true);
+    const store = TestBed.inject(AppStore);
+    const compra = movimiento('a', { accountId: 't1', amount: -300_000, installmentTotal: 3 });
+    const api = TestBed.inject(FinanceApiClient);
+    vi.mocked(api.movements).mockReturnValue(
+      of({
+        ...sinMovimientos,
+        total: 1,
+        totalPages: 1,
+        items: [
+          {
+            id: 'a',
+            date: compra.date,
+            description: 'Televisor',
+            kind: MovementKind.cardPurchase,
+            effect: 2,
+            flow: 0,
+            links: { card: 't1' },
+            linkNames: {},
+            amount: { base: dinero('300000'), original: dinero('300000'), rate: '1' },
+            installments: 3,
+            paidInstallments: 0,
+          },
+        ],
+      }) as never,
+    );
+    store.data.update((datos) => ({
+      ...datos,
+      accounts: [
+        {
+          id: 't1',
+          name: 'Visa',
+          type: 'credit',
+          currency: 'COP',
+          openingBalance: 0,
+          limit: 5_000_000,
+          dueDay: Number(addDaysToIso(todayIso(), 3).slice(8)),
+          annualRate: 0,
+        },
+      ],
+      movements: [compra],
+    }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const pago = fachada.agenda.entradas().find((entrada) => entrada.compromiso.tipo === 'pago-tarjeta')!;
+
+    expect(pago.compromiso.monto).toBe(100_000);
   });
 
   it('tableta: Personalizar está junto al selector de tableros en Explorar', async () => {

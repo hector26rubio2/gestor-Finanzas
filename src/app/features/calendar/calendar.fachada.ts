@@ -1,7 +1,5 @@
-import { Injectable, inject, computed, signal, effect, untracked } from '@angular/core';
-import { cuotasSegunMovimientos } from '@features/planning/dominio/cuotas-de-tarjeta-del-plan';
-import { aplicarSiVigente, crearUltimaPeticion } from '@features/accounts/dominio/ultima-peticion';
-import { traerMovimientosDeTarjetas } from '@shared/tarjetas';
+import { Injectable, inject, computed, signal } from '@angular/core';
+import { CuotasDeTarjetas } from '@shared/tarjetas';
 import { ordenarAgenda, presentacionDeEntrada } from './dominio/agenda';
 
 import { OBLIGATION_DIRECTION } from '@core/api/obligations.api';
@@ -9,7 +7,7 @@ import { obligacionSaldada } from '@core/compromisos/cuota-de-obligacion';
 import { fechaDeHoy } from './dominio/fecha-de-hoy';
 import { esFechaOcurridaValida, esOcurrenciaConfirmable } from './dominio/fecha-de-ocurrencia';
 import { firstValueFrom } from 'rxjs';
-import { ApiProjectedOccurrence, ApiRecurrence, ApiWritesBus, FinanceApiClient } from '@core/api';
+import { ApiProjectedOccurrence, ApiRecurrence, FinanceApiClient } from '@core/api';
 import {
   AgendaRemota,
   type Compromiso,
@@ -67,14 +65,6 @@ export type EntradaDeAgenda =
   | { tipo: 'cuota'; fecha: string; cuota: CompromisoPresentado }
   | { tipo: 'movimiento'; fecha: string; movimiento: Movement };
 
-const MESES_DE_CUOTAS = 12;
-
-function mesesEntre(desde: string, hasta: string): number {
-  const [anio, mes] = desde.split('-').map(Number);
-  const [anioFinal, mesFinal] = hasta.split('-').map(Number);
-  return (anioFinal - anio) * 12 + mesFinal - mes;
-}
-
 @Injectable()
 export class CalendarFachada {
   private readonly store = inject(AppStore);
@@ -86,6 +76,7 @@ export class CalendarFachada {
   private readonly compromisos = inject(CompromisosService);
   private readonly agenda = inject(AgendaRemota);
   private readonly presentador = inject(PresentadorDeCompromisos);
+  private readonly cuotasDeTarjetas = inject(CuotasDeTarjetas);
   readonly P = P;
 
   numeroDelDia(day: { iso: string }): string {
@@ -145,9 +136,7 @@ export class CalendarFachada {
     const saldo = iso ? this.saldoProyectado(iso) : null;
     return iso && saldo !== null ? { iso, saldo } : null;
   });
-  readonly proximosSieteDias = computed(() =>
-    this.presentador.presentarTodos(this.compromisos.proximos(7).map((item) => this.conCuotaDelMes(item))),
-  );
+  readonly proximosSieteDias = computed(() => this.presentador.presentarTodos(this.compromisos.proximos(7)));
   importeConSigno(valor: number, moneda?: string): { valor: string; clase: string } {
     const texto = this.dinero(Math.abs(valor), moneda);
     if (!valor) return { valor: texto, clase: '' };
@@ -204,55 +193,9 @@ export class CalendarFachada {
   saldoDe(cuenta: Account) {
     return this.store.balance(cuenta);
   }
-  private readonly escrituras = inject(ApiWritesBus);
-  private readonly movimientosDeTarjetas = signal<readonly Movement[]>([]);
-  private readonly ultimaPeticionDeTarjetas = crearUltimaPeticion();
-  private readonly idsDeTarjetas = computed(() =>
-    creditCards(this.store.data().accounts)
-      .map((tarjeta) => tarjeta.id)
-      .join(),
-  );
-  private readonly cuotasPorTarjeta = computed(
-    () =>
-      new Map(
-        creditCards(this.store.data().accounts).map((tarjeta) => [
-          tarjeta.id,
-          cuotasSegunMovimientos(
-            tarjeta,
-            this.movimientosDeTarjetas(),
-            this.store.hoy(),
-            this.store.deudaDe(tarjeta),
-            MESES_DE_CUOTAS,
-          ),
-        ]),
-      ),
-  );
-  private cargarMovimientosDeTarjetas(): void {
-    const ids = this.idsDeTarjetas().split(',').filter(Boolean);
-    this.escrituras.version();
-    const catalogo = this.store.kindCatalog();
-    if (!this.can(P.movimientos.ver)) return;
-    untracked(() => {
-      void aplicarSiVigente(
-        traerMovimientosDeTarjetas(this.api, this.i18n, catalogo, ids),
-        this.ultimaPeticionDeTarjetas.iniciar(),
-        (movimientos) => this.movimientosDeTarjetas.set(movimientos),
-        () => this.movimientosDeTarjetas.set([]),
-      );
-    });
-  }
-  private conCuotaDelMes(compromiso: Compromiso): Compromiso {
-    if (compromiso.tipo !== 'pago-tarjeta' || compromiso.monto === null) return compromiso;
-    const cuotas = this.cuotasPorTarjeta().get(compromiso.origenId);
-    const proximo = this.vencimientos().find((item) => item.account.id === compromiso.origenId);
-    if (!cuotas || !proximo) return compromiso;
-    const cuota = cuotas[mesesEntre(proximo.date, compromiso.fecha)];
-    return { ...compromiso, monto: cuota ? Math.min(cuota, compromiso.monto) : null };
-  }
-
   constructor() {
     this.compromisos.solicitar();
-    effect(() => this.cargarMovimientosDeTarjetas());
+    this.cuotasDeTarjetas.solicitar();
     ponerAccionDeCabecera(() =>
       this.pantalla.dispositivo() === 'movil'
         ? {
@@ -442,7 +385,9 @@ export class CalendarFachada {
       .filter((vencimiento) => vencimiento.account.currency === base)
       .map((vencimiento) => ({
         fecha: vencimiento.date,
-        monto: -(this.cuotasPorTarjeta().get(vencimiento.account.id)?.[0] ?? this.store.deudaDe(vencimiento.account)),
+        monto: -(
+          this.cuotasDeTarjetas.porTarjeta().get(vencimiento.account.id)?.[0] ?? this.store.deudaDe(vencimiento.account)
+        ),
       }));
     return saldosProyectados({
       hoy: this.store.hoy(),
@@ -545,7 +490,7 @@ export class CalendarFachada {
     else if (fallaronRecurrentes) this.store.toast.set(this.i18n.t('calendar.load.failedRecurrences'));
   }
   compromisosDe(iso: string): readonly CompromisoPresentado[] {
-    return this.presentador.presentarTodos(this.compromisos.delDia(iso).map((item) => this.conCuotaDelMes(item)));
+    return this.presentador.presentarTodos(this.compromisos.delDia(iso));
   }
   readonly compromisosDelDiaElegido = computed(() => this.compromisosDe(this.fechaElegida()));
   private readonly cuotaElegidaId = signal<string | null>(null);

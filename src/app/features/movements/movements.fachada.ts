@@ -34,6 +34,7 @@ import {
   variacion,
 } from '@shared/historia';
 import { PresentadorDeCompromisos } from '@shared/compromisos';
+import { CuotasDeTarjetas } from '@shared/tarjetas';
 import { MovementsBookService } from '@shared/movements';
 import { categoriasFrecuentes } from '@shared/movements/categorias-frecuentes';
 import { compactMoney } from '@shared/utils';
@@ -112,6 +113,7 @@ export class MovementsFachada {
   readonly dispositivo = this.pantalla.dispositivo;
   private readonly compromisos = inject(CompromisosService);
   private readonly presentadorDeCompromisos = inject(PresentadorDeCompromisos);
+  private readonly cuotasDeTarjetas = inject(CuotasDeTarjetas);
   private readonly ejecucionDelPlan = inject(EjecucionDelPlanApi);
   readonly consultandoCompromisos = computed(
     () => this.compromisos.consultando() || this.ejecucionDelPlan.consultando(),
@@ -467,6 +469,7 @@ export class MovementsFachada {
 
   constructor() {
     this.compromisos.solicitar();
+    this.cuotasDeTarjetas.solicitar();
     const arranque = inject(RemoteBootstrap);
     this.book.mantenerListadoAlDia();
     effect(() => {

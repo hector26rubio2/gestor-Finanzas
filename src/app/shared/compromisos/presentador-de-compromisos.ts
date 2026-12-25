@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { type Compromiso, CompromisosService, type TipoDeCompromiso } from '@core/compromisos';
 import { I18nService } from '@core/i18n';
 import { AppStore } from '@core/state';
+import { CuotasDeTarjetas } from '@shared/tarjetas';
 import type { TonoDeEstado } from '@ui/chips';
 
 export interface CompromisoPresentado {
@@ -46,6 +47,7 @@ export class PresentadorDeCompromisos {
   private readonly store = inject(AppStore);
   private readonly i18n = inject(I18nService);
   private readonly compromisos = inject(CompromisosService);
+  private readonly cuotasDeTarjetas = inject(CuotasDeTarjetas);
   private readonly router = inject(Router);
   private readonly inspeccionDePendientes = signal<ReturnType<AppStore['inspector']>>(null);
   readonly inspectorCompactoDePendientes = computed(() => {
@@ -53,7 +55,8 @@ export class PresentadorDeCompromisos {
     return origen !== null && this.store.inspector() === origen;
   });
 
-  presentar(compromiso: Compromiso): CompromisoPresentado {
+  presentar(original: Compromiso): CompromisoPresentado {
+    const compromiso = this.cuotasDeTarjetas.conCuotaDelMes(original);
     const cerrado = compromiso.tipo === 'corte-tarjeta' && compromiso.estado === 'pagado';
     return {
       id: compromiso.id,
