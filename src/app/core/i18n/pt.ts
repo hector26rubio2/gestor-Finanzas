@@ -217,7 +217,7 @@ export default {
   'calendar.agenda.occurredDate': 'Data em que ocorreu (opcional)',
   'calendar.agenda.occurredDateHelp':
     'Informe apenas se souber quando aconteceu. Se deixar em branco, a data real não será registrada. A data contábil não muda.',
-  'calendar.agenda.occurredDateInvalid': 'Escolha uma data válida até hoje na Colômbia.',
+  'calendar.agenda.occurredDateInvalid': 'Escolha uma data válida até hoje.',
   'calendar.agenda.confirmableFrom': 'Poderá confirmar a partir de {date}.',
   'calendar.agenda.materializeCancel': 'Cancelar',
   'calendar.agenda.materializeConfirm': 'Confirmar ocorrência',

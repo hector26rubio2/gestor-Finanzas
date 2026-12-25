@@ -8,7 +8,7 @@ import { FinanceApiClient, claveDeConcepto } from '@core/api';
 import type { ApiInvestmentOperation, ApiSharedPurchase, ApiSettlement, ApiValuation } from '@core/api';
 import { parseMoney } from '@core/utils';
 import { ApiRequestError, erroresPorCampo } from '@core/http/api-http-client';
-import { fechaDeReverso, formatDateTimeLong } from '@core/utils/dates';
+import { fechaDeReverso } from '@core/utils/dates';
 import { I18nService } from '@core/i18n';
 import { CompromisosService, type Compromiso } from '@core/compromisos';
 import { P } from '@core/modelo';
@@ -60,6 +60,7 @@ export class InspectorFachada {
   readonly montoReciente = (m: Movement) => montoConSigno(m, (valor) => this.money(valor), 'flujo');
   readonly i18n = inject(I18nService);
   private readonly store = inject(AppStore);
+  readonly locale = computed(() => this.store.preferences().locale);
   readonly P = P;
   readonly parseMoney = parseMoney;
   private readonly capabilities = inject(CAPABILITIES);
@@ -643,10 +644,6 @@ export class InspectorFachada {
   private readonly limpiarConfirmacionAnulacion = effect(() => {
     if (this.solicitudAnulacion() && !this.confirmacionAnulacion()) this.descartarAnulacion();
   });
-
-  fechaDeLiquidacion(iso: string): string {
-    return formatDateTimeLong(iso, this.store.preferences().locale);
-  }
 
   pedirAnulacion(liquidacion: ApiSettlement): void {
     const userId = this.store.user()?.id;

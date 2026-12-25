@@ -7,10 +7,12 @@ import { IconComponent } from '@ui/icon';
 import { EmptyStateComponent } from '@ui/empty-state';
 import { NotificationsFachada } from '../../notifications.fachada';
 import { tipoDeAviso } from '../../dominio/notification-presentation';
+import { FechaHoraPipe } from '@shared/utils/fecha-hora.pipe';
 
 @Component({
   selector: 'fin-notificaciones-detalle',
   imports: [
+    FechaHoraPipe,
     HlmButton,
     HlmDropdownMenu,
     HlmDropdownMenuItem,

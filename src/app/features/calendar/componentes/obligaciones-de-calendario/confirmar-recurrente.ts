@@ -4,7 +4,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { CalendarFachada } from '../../calendar.fachada';
 import { I18nService } from '@core/i18n';
-import { hoyContableEnColombia } from '../../dominio/fecha-de-ocurrencia';
+import { todayIso } from '@core/utils/dates';
 
 @Component({
   selector: 'fin-confirmar-recurrente',
@@ -58,7 +58,7 @@ export class ConfirmarRecurrenteComponent {
   );
   protected readonly fachada = inject(CalendarFachada, { optional: true });
   private readonly i18n = inject(I18nService);
-  protected readonly maximo = hoyContableEnColombia();
+  protected readonly maximo = todayIso();
   protected readonly invalida = signal(false);
   protected readonly guardando = signal(false);
   private static siguienteId = 0;
