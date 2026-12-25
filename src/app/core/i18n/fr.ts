@@ -1928,6 +1928,8 @@ export default {
   'admin.errors.column.status': 'État',
   'admin.errors.drawer.screenshotExpand': 'Agrandir la capture',
   'form.error.notFound': "N'existe plus : rechargez la vue.",
+  'form.error.changedElsewhere':
+    'Cet enregistrement a été modifié sur un autre appareil. Fermez-le, rouvrez-le et refaites la modification.',
   'form.account.error.lastFour': 'Les quatre derniers chiffres doivent être quatre nombres.',
   'form.account.error.dayRange': 'Le jour doit être compris entre 1 et 31.',
   'form.account.error.exchangeRate': 'Le taux de change doit être supérieur à 0.',

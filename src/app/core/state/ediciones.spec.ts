@@ -31,6 +31,7 @@ function montar(api: unknown) {
         currency: 'COP',
         openingBalance: 0,
         limit: 3000000,
+        annualRate: 28,
         cutDay: 20,
         dueDay: 5,
       },
@@ -126,7 +127,18 @@ describe('ediciones contra la API', () => {
   it('actualiza una cuenta sin perder si es la predeterminada ni su entidad', async () => {
     const updateAccount = vi.fn(() => of({}));
     const store = montar({
-      accounts: () => of([{ id: 'cuenta-1', institution: 'Bancolombia', isDefault: true, isActive: true }]),
+      accounts: () =>
+        of([
+          {
+            id: 'cuenta-1',
+            name: 'Ahorros',
+            kind: 3,
+            lastFour: '1234',
+            institution: 'Bancolombia',
+            isDefault: true,
+            isActive: true,
+          },
+        ]),
       updateAccount,
     });
 
@@ -153,6 +165,9 @@ describe('ediciones contra la API', () => {
         of([
           {
             id: 'cuenta-1',
+            name: 'Ahorros',
+            kind: 3,
+            lastFour: '1234',
             institution: null,
             isDefault: false,
             isActive: true,
@@ -163,10 +178,15 @@ describe('ediciones contra la API', () => {
     });
     const comandos = TestBed.inject(CatalogCommands);
 
-    await comandos.updateAccount(store.data().accounts[0], { name: 'Ahorros' });
+    const inicial = { ...store.data().accounts[0], issuerId: 'banco-1' };
+    await expect(comandos.updateAccount(store.data().accounts[0], { name: 'Ahorros' })).rejects.toThrow(
+      /otro dispositivo/,
+    );
+    expect(updateAccount).not.toHaveBeenCalled();
+    await comandos.updateAccount(inicial, { name: 'Ahorros' });
     expect(updateAccount).toHaveBeenLastCalledWith('cuenta-1', expect.objectContaining({ issuerEntity: 'banco-1' }));
 
-    await comandos.updateAccount(store.data().accounts[0], { name: 'Ahorros', issuerId: 'banco-2' });
+    await comandos.updateAccount(inicial, { name: 'Ahorros', issuerId: 'banco-2' });
     expect(updateAccount).toHaveBeenLastCalledWith('cuenta-1', expect.objectContaining({ issuerEntity: 'banco-2' }));
     expect(store.account('cuenta-1')?.issuerId).toBe('banco-2');
   });
@@ -212,7 +232,7 @@ describe('ediciones contra la API', () => {
       updatePerson,
     });
 
-    await TestBed.inject(CatalogCommands).updatePerson('persona-1', {
+    await TestBed.inject(CatalogCommands).updatePerson(store.data().people[0], {
       name: 'Camilo Rojas',
       email: 'camilo@example.test',
     });

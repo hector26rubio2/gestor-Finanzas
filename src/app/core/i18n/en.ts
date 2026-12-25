@@ -1894,6 +1894,8 @@ export default {
   'admin.errors.column.status': 'Status',
   'admin.errors.drawer.screenshotExpand': 'Enlarge screenshot',
   'form.error.notFound': 'It no longer exists: reload the view.',
+  'form.error.changedElsewhere':
+    'This record changed on another device. Close it, reopen it and make your change again.',
   'form.account.error.lastFour': 'The last four digits must be four numbers.',
   'form.account.error.dayRange': 'The day must be between 1 and 31.',
   'form.account.error.exchangeRate': 'The exchange rate must be greater than 0.',

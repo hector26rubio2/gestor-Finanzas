@@ -1,3 +1,4 @@
+import { toViewPeople } from '@core/modelo/mappers/people.mapper';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Person, PersonKind } from '../modelo/view-model';
@@ -65,16 +66,25 @@ export class PeopleCommands {
   }
 
   async updatePerson(
-    id: string,
+    inicial: Person,
     changes: { name: string; email?: string; relationship?: Person['relationship']; kind?: PersonKind },
   ) {
     const name = changes.name.trim();
     if (!name) throw new Error(this.i18n.t('form.management.error.nameRequired'));
+    const { id } = inicial;
     const actual = this.store.data().people.find((person) => person.id === id);
     if (!actual) throw new Error(this.i18n.t('form.error.notFound'));
     const email = changes.email?.trim() || undefined;
     const remota = (await firstValueFrom(this.client.people())).find((person) => person.id === id);
     if (!remota) throw new Error(this.i18n.t('form.error.notFound'));
+    const [persona] = toViewPeople([remota]);
+    if (
+      persona.name !== inicial.name ||
+      (persona.email ?? '') !== (inicial.email ?? '') ||
+      (persona.relationship ?? '') !== (inicial.relationship ?? '') ||
+      persona.kind !== (inicial.kind ?? 'person')
+    )
+      throw new Error(this.i18n.t('form.error.changedElsewhere'));
     await firstValueFrom(
       this.client.updatePerson(id, {
         displayName: name,

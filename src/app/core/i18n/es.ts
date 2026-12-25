@@ -1906,6 +1906,8 @@ export default {
   'admin.errors.column.status': 'Estado',
   'admin.errors.drawer.screenshotExpand': 'Ampliar la captura',
   'form.error.notFound': 'Ya no existe: recarga la vista.',
+  'form.error.changedElsewhere':
+    'Este registro cambió en otro dispositivo. Cierra, vuelve a abrirlo y repite el cambio.',
   'form.account.error.lastFour': 'Los últimos cuatro dígitos deben ser cuatro números.',
   'form.account.error.dayRange': 'El día va de 1 a 31.',
   'form.account.error.exchangeRate': 'La TRM debe ser mayor a 0.',
