@@ -261,6 +261,7 @@ describe('escenarios de planificación', () => {
       tasaConocida: true,
     });
     expect(deuda.saldo).toBe(6_000_000);
+    expect(deuda.desdeMes).toBeUndefined();
     const personas = [{ id: 'banco', name: 'Banco Uno', kind: 'institution' as const, owed: 0, owing: 6_000_000 }];
     const todas = deudasActuales([], personas, [], () => 0, [credito], '2026-09-20');
     expect(todas.map((d) => d.id)).toEqual(['obligacion:o1']);
@@ -291,6 +292,40 @@ describe('escenarios de planificación', () => {
     const conAbonos = proyectar([hipoteca], abonos, flujo, 241);
     expect(conAbonos.saldoTotal[11]).toBeGreaterThan(0);
     expect(conAbonos.mesSinDeudas).toBeGreaterThan(200);
+  });
+
+  it('la cuota del mes ya pagada no vuelve a cobrarse y la pendiente sí', () => {
+    const dinero = (amount: string) => ({ amount, currency: 'COP' });
+    const credito = {
+      id: 'movil',
+      counterparty: { id: 'banco', name: 'Banco' },
+      direction: 2 as const,
+      currency: 'COP',
+      openedOn: '2026-10-21',
+      dueOn: null,
+      description: null,
+      status: 1,
+      totalOutstanding: dinero('800'),
+      terms: { product: 2, monthlyRate: 0, termMonths: 10, cardMode: null },
+      interestPolicies: [{ effectiveFrom: '2026-10-21', policy: { kind: 1, period: 2, rate: { rate: '0' } } }],
+      entries: [
+        { id: 'desembolso', type: 1, date: '2026-10-21', principalDelta: dinero('1000') },
+        { id: 'noviembre', type: 4, date: '2026-11-21', principalDelta: dinero('-100') },
+        { id: 'diciembre', type: 4, date: '2026-12-21', principalDelta: dinero('-100') },
+      ],
+    };
+    const [pagada] = deudasDeObligaciones([credito], '2026-12-24');
+    expect(pagada).toMatchObject({ desdeMes: 1, saldoDesdeInicio: true, saldo: 800 });
+    const [pendiente] = deudasDeObligaciones(
+      [{ ...credito, totalOutstanding: dinero('900'), entries: credito.entries.slice(0, 2) }],
+      '2026-12-24',
+    );
+    expect(pendiente.desdeMes).toBeUndefined();
+    const [primera] = deudasDeObligaciones(
+      [{ ...credito, openedOn: '2026-11-21', entries: [credito.entries[0], credito.entries[2]] }],
+      '2026-12-24',
+    );
+    expect(primera.desdeMes).toBe(1);
   });
 
   it('respeta el mes del primer vencimiento y la cuota pactada de un abono a capital', () => {

@@ -90,9 +90,13 @@ export function DeudaDeObligaciones(fuente: PuertaDeObligaciones): DeudaActual[]
         : !o.dueOn && tienePlazo
           ? addMonthsToIso(o.openedOn, 1)
           : null;
-      const desdeMes = siguiente
-        ? Math.max(0, diferenciaDeMeses(hoy.slice(0, 7) + '-01', siguiente.slice(0, 7) + '-01'))
-        : 0;
+      const primerDiaDelMes = hoy.slice(0, 7) + '-01';
+      const cuotasHastaEsteMes = tienePlazo ? diferenciaDeMeses(o.openedOn.slice(0, 7) + '-01', primerDiaDelMes) : 0;
+      const mesYaPagado = !cronograma && cuotasHastaEsteMes > 0 && cuotasCubiertas(o) >= cuotasHastaEsteMes;
+      const desdeMes = Math.max(
+        mesYaPagado ? 1 : 0,
+        siguiente ? diferenciaDeMeses(primerDiaDelMes, siguiente.slice(0, 7) + '-01') : 0,
+      );
       const plazo = o.dueOn ? Math.max(1, diferenciaDeMeses(o.openedOn, o.dueOn)) : tienePlazo ? plazoGuardado : null;
       const pagadas = plazo ? Math.min(plazo, Math.max(0, diferenciaDeMeses(o.openedOn, hoy))) : 0;
       return {
