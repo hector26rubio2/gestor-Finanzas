@@ -160,6 +160,7 @@
   type="button"
   data-slot="selector-periodo-anterior"
   [class]="botonDePaso"
+  [disabled]="sinPeriodo()"
   [attr.aria-label]="i18n.t('periodSelector.prev')"
   (click)="mover(-1)"
 >
@@ -215,6 +216,7 @@
   type="button"
   data-slot="selector-periodo-siguiente"
   [class]="botonDePaso"
+  [disabled]="sinPeriodo()"
   [attr.aria-label]="i18n.t('periodSelector.next')"
   (click)="mover(1)"
 >

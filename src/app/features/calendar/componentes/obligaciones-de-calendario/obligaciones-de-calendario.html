@@ -29,8 +29,8 @@
     [id]="tour() + '-contenido'"
     [class]="plegable() && !abierto() ? 'hidden' : tarjeta() ? 'rounded-card bg-card p-1.5 shadow-card' : 'contents'"
   >
-    @for (entrada of entradas().slice(0, limite()); track fachada.claveDeAgenda(entrada)) { @switch (entrada.tipo) {
-    @case ('recurrente') {
+    @for (entrada of ampliada() ? entradas() : entradas().slice(0, limite()); track fachada.claveDeAgenda(entrada)) {
+    @switch (entrada.tipo) { @case ('recurrente') {
     <button
       #botonOcurrencia
       type="button"
@@ -39,7 +39,7 @@
       variant="ghost"
       data-slot="agenda-item"
       class="h-auto min-h-14 w-full flex-wrap justify-between gap-3 rounded-xl px-1.5 py-2 text-start text-xs font-normal whitespace-normal text-foreground disabled:opacity-50"
-      [disabled]="!fachada.can(P.calendario.proyecciones.crear)"
+      [disabled]="!fachada.can(P.calendario.proyecciones.crear) || !esConfirmable(entrada.item.occurrence)"
       [attr.aria-expanded]="ocurrenciaAbierta() === fachada.claveDeAgenda(entrada)"
       (click)="alternarOcurrencia(fachada.claveDeAgenda(entrada))"
     >
@@ -67,13 +67,18 @@
       >
       }
       <span class="ms-auto grid shrink-0 justify-items-end gap-1">
-        <b class="text-destructive tabular-nums whitespace-nowrap"
-          >{{ fachada.dinero(+entrada.item.amount.amount, entrada.item.amount.currency) }}</b
-        >
+        @let importe = fachada.importeDeOcurrencia(entrada.item);
+        <b class="tabular-nums whitespace-nowrap" [class]="importe.clase">{{ importe.valor }}</b>
         <fin-chip-estado [tono]="fachada.tonoDeEstado(fachada.estadoDe(entrada.item.occurrence, 'recurrente'))"
           >{{ fachada.etiquetaDeEstado(fachada.estadoDe(entrada.item.occurrence, 'recurrente')) }}</fin-chip-estado
         >
       </span>
+      @if (!esConfirmable(entrada.item.occurrence)) {
+      <small class="w-full text-muted-foreground" data-slot="confirmable-desde"
+        >{{ fachada.i18n.t('calendar.agenda.confirmableFrom', { date: fachada.fechaCorta(entrada.item.occurrence) })
+        }}</small
+      >
+      }
     </button>
     @if (ocurrenciaAbierta() === fachada.claveDeAgenda(entrada) && fachada.can(P.calendario.proyecciones.crear)) {
     <fin-confirmar-recurrente [item]="entrada.item" (cerrar)="ocurrenciaAbierta.set(null); botonOcurrencia.focus()" />
@@ -174,9 +179,19 @@
       </span>
     </button>
     } } } @if (entradas().length > limite()) {
-    <p class="py-2 text-xs text-primary" [attr.data-testid]="testidMas()">
-      {{ fachada.i18n.t('calendar.day.more', { count: entradas().length - limite() }) }}
-    </p>
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      class="h-auto min-h-11 w-full justify-start px-1.5 text-xs text-primary"
+      data-slot="ver-mas-de-agenda"
+      [attr.data-testid]="testidMas()"
+      [attr.aria-expanded]="ampliada()"
+      (click)="ampliada.set(!ampliada())"
+    >
+      {{ ampliada() ? fachada.i18n.t('chart.table.showLess') : fachada.i18n.t('calendar.day.more', { count:
+      entradas().length - limite() }) }}
+    </button>
     } @if (!entradas().length && textoVacio()) { @if (tarjeta()) {
     <fin-empty class="[&>div]:min-h-0 [&>div]:p-2" icon="calendar" [title]="textoVacio()" detail="" />
     } @else {

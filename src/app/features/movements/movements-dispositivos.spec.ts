@@ -230,7 +230,8 @@ describe('Movimientos según el dispositivo', () => {
     const muchas = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((categoria, i) =>
       movimiento(`c${i}`, { date: `${mesActual}-02`, category: categoria }),
     );
-    const { raiz, cambios } = await montarMovimientos('compacto', muchas);
+    const { raiz, cambios, store } = await montarMovimientos('compacto', muchas);
+    store.categories.set(muchas.map(({ category }) => ({ id: category, name: category }) as never));
     raiz.querySelector<HTMLButtonElement>('[data-slot="abrir-filtros"]')?.click();
     cambios();
     expect(document.querySelector('[data-slot="select-de-categoria"]')).not.toBeNull();

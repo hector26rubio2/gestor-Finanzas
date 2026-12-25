@@ -72,7 +72,9 @@
     (input)="f.alEditar($event)"
     (change)="f.alEditar($event)"
   >
-    @let vis = f.visibility();
+    @if (f.buscandoPar()) {
+    <div class="h-40 rounded-xl bg-muted" aria-busy="true" data-slot="buscando-par"></div>
+    } @else { @let vis = f.visibility();
     <div class="min-w-0">
       @if (f.model['kind']) {
       <div
@@ -259,12 +261,12 @@
     >
       {{ f.errorResumen() }}
     </p>
-    }
+    } }
     <footer finAcciones>
       <button hlmBtn variant="secondary" size="lg" type="button" (click)="f.cerrar()">
         {{ f.i18n.t('form.actions.cancel') }}
       </button>
-      @if (f.model['kind']) {
+      @if (f.model['kind'] && !f.buscandoPar()) {
       <button data-tour="form-guardar" hlmBtn size="lg" type="submit" [disabled]="f.actions.isRunning(f.saveActionKey)">
         {{ f.actions.isRunning(f.saveActionKey) ? f.i18n.t('form.movement.actions.saving') :
         f.i18n.t('form.movement.actions.save') }}

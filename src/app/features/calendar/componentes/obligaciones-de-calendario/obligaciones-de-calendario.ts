@@ -10,6 +10,7 @@ import { fechaCompleta } from '@shared/utils/fecha-corta';
 import { IconComponent } from '@ui/icon/icon';
 import { CalendarFachada, type EntradaDeAgenda } from '../../calendar.fachada';
 import { ConfirmarRecurrenteComponent } from './confirmar-recurrente';
+import { esOcurrenciaConfirmable } from '../../dominio/fecha-de-ocurrencia';
 
 @Component({
   selector: 'app-obligaciones-de-calendario',
@@ -41,6 +42,8 @@ export class ObligacionesDeCalendarioComponent {
   readonly tarjeta = input(false);
   readonly plegable = input(false);
   protected readonly abierto = signal(true);
+  protected readonly ampliada = signal(false);
+  protected readonly esConfirmable = esOcurrenciaConfirmable;
   protected readonly ocurrenciaAbierta = linkedSignal({
     source: this.entradas,
     computation: (): string | null => null,

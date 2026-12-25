@@ -4,6 +4,8 @@ import { ActivatedRoute } from '@angular/router';
 import { TAB_PAGE_HOST_CLASS } from '@shared/tab-page-layout';
 import { ConfirmDialogComponent } from '@ui/confirm-dialog';
 import { Pantalla } from '@ui/pantalla';
+import { OverlayComponent } from '@ui/overlay';
+import { ConfirmarRecurrenteComponent } from './componentes/obligaciones-de-calendario/confirmar-recurrente';
 import { CalendarFachada } from './calendar.fachada';
 import { CalendarEscritorioComponent } from './vistas/escritorio/calendar-escritorio/calendar-escritorio';
 import { CalendarMovilComponent } from './vistas/movil/calendar-movil/calendar-movil';
@@ -14,6 +16,8 @@ import { CalendarUltraComponent } from './vistas/ultra/calendar-ultra/calendar-u
   selector: 'app-calendar-tab',
   imports: [
     ConfirmDialogComponent,
+    OverlayComponent,
+    ConfirmarRecurrenteComponent,
     CalendarMovilComponent,
     CalendarTabletaComponent,
     DetalleCuotaDeCalendarioComponent,
@@ -48,6 +52,19 @@ import { CalendarUltraComponent } from './vistas/ultra/calendar-ultra/calendar-u
       @defer (on immediate) {
         <app-detalle-cuota-de-calendario />
       }
+    }
+    @if (fachada.porConfirmar(); as item) {
+      <fin-overlay
+        mode="inspector"
+        [title]="item.recurrence.name"
+        [inspectorTabletaCompacto]="true"
+        (closed)="fachada.porConfirmar.set(null)"
+      >
+        <p class="mb-2 text-lg font-semibold tabular-nums" [class]="fachada.importeDeOcurrencia(item).clase">
+          {{ fachada.importeDeOcurrencia(item).valor }}
+        </p>
+        <fin-confirmar-recurrente [item]="item" (cerrar)="fachada.porConfirmar.set(null)" />
+      </fin-overlay>
     }
     <fin-confirm-dialog
       [open]="fachada.porEliminar() !== null"

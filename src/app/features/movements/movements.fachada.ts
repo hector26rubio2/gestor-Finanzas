@@ -5,7 +5,7 @@ import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import { periodRange } from '@core/api/shared-api-types';
 import { FinanceApiClient, type ApiProjectedOccurrence } from '@core/api';
 import { firstValueFrom } from 'rxjs';
-import { esFechaOcurridaValida } from '@features/calendar/dominio/fecha-de-ocurrencia';
+import { esFechaOcurridaValida, esOcurrenciaConfirmable } from '@features/calendar/dominio/fecha-de-ocurrencia';
 import { EjecucionDelPlanApi } from '@features/planning/componentes/ejecucion-del-plan.api';
 import { objetivoDelPendiente, pendientesDelPlan } from './dominio/pendientes-del-plan';
 import { I18nService } from '@core/i18n';
@@ -135,6 +135,7 @@ export class MovementsFachada {
   importeDeOcurrencia(item: ApiProjectedOccurrence): string {
     return this.store.money(parseMoney(item.amount), item.amount.currency);
   }
+  readonly esConfirmable = esOcurrenciaConfirmable;
   ocurrenciaPendiente(compromiso: Compromiso) {
     return this.can(P.calendario.proyecciones.crear) ? this.compromisos.ocurrenciaPendiente(compromiso) : undefined;
   }
@@ -144,7 +145,7 @@ export class MovementsFachada {
     const vigente = this.compromisos
       .todos()
       .find((c) => c.tipo === 'recurrente' && c.origenId === item.recurrence.id && c.fecha === item.occurrence);
-    if (!vigente || !this.ocurrenciaPendiente(vigente)) return false;
+    if (!vigente || !this.ocurrenciaPendiente(vigente) || !this.esConfirmable(item.occurrence)) return false;
     try {
       await firstValueFrom(
         this.apiParaRecurrentes.materializeRecurrence(item.recurrence.id, {
@@ -416,7 +417,15 @@ export class MovementsFachada {
     { value: 'all', label: this.i18n.t('movements.filters.allAccounts') },
     ...this.store.data().accounts.map((cuenta) => ({ value: cuenta.id, label: cuenta.name })),
   ]);
-  readonly categoriasDeLaHoja = computed(() => categoriasFrecuentes(this.movimientosCargados(), Infinity));
+  readonly categoriasDeLaHoja = computed(() => [
+    ...new Set([
+      ...this.store
+        .categories()
+        .map((categoria) => categoria.name)
+        .sort((a, b) => a.localeCompare(b)),
+      this.i18n.t('movements.fallback.noCategory'),
+    ]),
+  ]);
   readonly categoriasDeLaHojaEnLista = computed(() => this.categoriasDeLaHoja().length > CATEGORIAS_EN_CHIPS);
   readonly opcionesDeCategoriaEnHoja = computed<readonly UiOption[]>(() => [
     { value: 'all', label: this.i18n.t('movements.chips.category.all') },

@@ -35,7 +35,7 @@ const CLAVE_DE_GRANULARIDAD: Record<Granularidad, string> = {
 };
 
 const BOTON_DE_PASO =
-  'inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50';
 
 @Component({
   selector: 'fin-selector-periodo',

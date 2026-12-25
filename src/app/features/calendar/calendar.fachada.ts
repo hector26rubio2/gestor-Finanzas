@@ -1,12 +1,15 @@
-import { Injectable, inject, computed, signal } from '@angular/core';
+import { Injectable, inject, computed, signal, effect, untracked } from '@angular/core';
+import { cuotasSegunMovimientos } from '@features/planning/dominio/cuotas-de-tarjeta-del-plan';
+import { aplicarSiVigente, crearUltimaPeticion } from '@features/accounts/dominio/ultima-peticion';
+import { traerMovimientosDeTarjetas } from '@shared/tarjetas';
 import { ordenarAgenda, presentacionDeEntrada } from './dominio/agenda';
 
 import { OBLIGATION_DIRECTION } from '@core/api/obligations.api';
 import { obligacionSaldada } from '@core/compromisos/cuota-de-obligacion';
 import { fechaDeHoy } from './dominio/fecha-de-hoy';
-import { esFechaOcurridaValida } from './dominio/fecha-de-ocurrencia';
+import { esFechaOcurridaValida, esOcurrenciaConfirmable } from './dominio/fecha-de-ocurrencia';
 import { firstValueFrom } from 'rxjs';
-import { ApiProjectedOccurrence, ApiRecurrence, FinanceApiClient } from '@core/api';
+import { ApiProjectedOccurrence, ApiRecurrence, ApiWritesBus, FinanceApiClient } from '@core/api';
 import {
   AgendaRemota,
   type Compromiso,
@@ -63,6 +66,14 @@ export type EntradaDeAgenda =
   | { tipo: 'vencimiento'; fecha: string; vencimiento: ReturnType<typeof cardDues>[number] }
   | { tipo: 'cuota'; fecha: string; cuota: CompromisoPresentado }
   | { tipo: 'movimiento'; fecha: string; movimiento: Movement };
+
+const MESES_DE_CUOTAS = 12;
+
+function mesesEntre(desde: string, hasta: string): number {
+  const [anio, mes] = desde.split('-').map(Number);
+  const [anioFinal, mesFinal] = hasta.split('-').map(Number);
+  return (anioFinal - anio) * 12 + mesFinal - mes;
+}
 
 @Injectable()
 export class CalendarFachada {
@@ -134,7 +145,9 @@ export class CalendarFachada {
     const saldo = iso ? this.saldoProyectado(iso) : null;
     return iso && saldo !== null ? { iso, saldo } : null;
   });
-  readonly proximosSieteDias = computed(() => this.presentador.presentarTodos(this.compromisos.proximos(7)));
+  readonly proximosSieteDias = computed(() =>
+    this.presentador.presentarTodos(this.compromisos.proximos(7).map((item) => this.conCuotaDelMes(item))),
+  );
   importeConSigno(valor: number, moneda?: string): { valor: string; clase: string } {
     const texto = this.dinero(Math.abs(valor), moneda);
     if (!valor) return { valor: texto, clase: '' };
@@ -142,9 +155,15 @@ export class CalendarFachada {
       ? { valor: `+${texto}`, clase: 'text-success' }
       : { valor: `−${texto}`, clase: 'text-destructive' };
   }
+  importeDeOcurrencia(item: ApiProjectedOccurrence): { valor: string; clase: string } {
+    const plantilla = this.recurrences().find((recurrente) => recurrente.id === item.recurrence.id)?.movementTemplate;
+    return this.importeSegunPlantilla(plantilla ?? null, item.amount);
+  }
   importeDeRecurrente(recurrente: ApiRecurrence): { valor: string; clase: string } {
-    const { amount, currency } = recurrente.amount;
-    const efecto = efectoEnElDisponible(recurrente.movementTemplate, Number(amount));
+    return this.importeSegunPlantilla(recurrente.movementTemplate, recurrente.amount);
+  }
+  private importeSegunPlantilla(plantilla: number | null, { amount, currency }: ApiRecurrence['amount']) {
+    const efecto = efectoEnElDisponible(plantilla, Number(amount));
     return efecto
       ? this.importeConSigno(efecto, currency)
       : { valor: this.dinero(Number(amount), currency), clase: '' };
@@ -185,8 +204,55 @@ export class CalendarFachada {
   saldoDe(cuenta: Account) {
     return this.store.balance(cuenta);
   }
+  private readonly escrituras = inject(ApiWritesBus);
+  private readonly movimientosDeTarjetas = signal<readonly Movement[]>([]);
+  private readonly ultimaPeticionDeTarjetas = crearUltimaPeticion();
+  private readonly idsDeTarjetas = computed(() =>
+    creditCards(this.store.data().accounts)
+      .map((tarjeta) => tarjeta.id)
+      .join(),
+  );
+  private readonly cuotasPorTarjeta = computed(
+    () =>
+      new Map(
+        creditCards(this.store.data().accounts).map((tarjeta) => [
+          tarjeta.id,
+          cuotasSegunMovimientos(
+            tarjeta,
+            this.movimientosDeTarjetas(),
+            this.store.hoy(),
+            this.store.deudaDe(tarjeta),
+            MESES_DE_CUOTAS,
+          ),
+        ]),
+      ),
+  );
+  private cargarMovimientosDeTarjetas(): void {
+    const ids = this.idsDeTarjetas().split(',').filter(Boolean);
+    this.escrituras.version();
+    const catalogo = this.store.kindCatalog();
+    if (!this.can(P.movimientos.ver)) return;
+    untracked(() => {
+      void aplicarSiVigente(
+        traerMovimientosDeTarjetas(this.api, this.i18n, catalogo, ids),
+        this.ultimaPeticionDeTarjetas.iniciar(),
+        (movimientos) => this.movimientosDeTarjetas.set(movimientos),
+        () => this.movimientosDeTarjetas.set([]),
+      );
+    });
+  }
+  private conCuotaDelMes(compromiso: Compromiso): Compromiso {
+    if (compromiso.tipo !== 'pago-tarjeta' || compromiso.monto === null) return compromiso;
+    const cuotas = this.cuotasPorTarjeta().get(compromiso.origenId);
+    const proximo = this.vencimientos().find((item) => item.account.id === compromiso.origenId);
+    if (!cuotas || !proximo) return compromiso;
+    const cuota = cuotas[mesesEntre(proximo.date, compromiso.fecha)];
+    return { ...compromiso, monto: cuota ? Math.min(cuota, compromiso.monto) : null };
+  }
+
   constructor() {
     this.compromisos.solicitar();
+    effect(() => this.cargarMovimientosDeTarjetas());
     ponerAccionDeCabecera(() =>
       this.pantalla.dispositivo() === 'movil'
         ? {
@@ -374,7 +440,10 @@ export class CalendarFachada {
       }));
     const pagos = this.vencimientos()
       .filter((vencimiento) => vencimiento.account.currency === base)
-      .map((vencimiento) => ({ fecha: vencimiento.date, monto: -this.store.deudaDe(vencimiento.account) }));
+      .map((vencimiento) => ({
+        fecha: vencimiento.date,
+        monto: -(this.cuotasPorTarjeta().get(vencimiento.account.id)?.[0] ?? this.store.deudaDe(vencimiento.account)),
+      }));
     return saldosProyectados({
       hoy: this.store.hoy(),
       disponibleHoy: this.store.available(),
@@ -476,7 +545,7 @@ export class CalendarFachada {
     else if (fallaronRecurrentes) this.store.toast.set(this.i18n.t('calendar.load.failedRecurrences'));
   }
   compromisosDe(iso: string): readonly CompromisoPresentado[] {
-    return this.presentador.presentarTodos(this.compromisos.delDia(iso));
+    return this.presentador.presentarTodos(this.compromisos.delDia(iso).map((item) => this.conCuotaDelMes(item)));
   }
   readonly compromisosDelDiaElegido = computed(() => this.compromisosDe(this.fechaElegida()));
   private readonly cuotaElegidaId = signal<string | null>(null);
@@ -559,6 +628,11 @@ export class CalendarFachada {
     );
     return candidatos.length === 1 ? candidatos[0] : undefined;
   }
+  readonly porConfirmar = signal<ApiProjectedOccurrence | null>(null);
+  private ocurrenciaPorConfirmar(compromiso: Compromiso): ApiProjectedOccurrence | undefined {
+    if (!this.can(P.calendario.proyecciones.crear) || !esOcurrenciaConfirmable(compromiso.fecha)) return undefined;
+    return this.compromisos.ocurrenciaPendiente(compromiso);
+  }
   inspeccionarCompromiso(compromiso: Compromiso): void {
     if (compromiso.tipo === 'cuota-obligacion') {
       this.selectCalendarDay(compromiso.fecha);
@@ -567,7 +641,9 @@ export class CalendarFachada {
       return;
     }
     const movimiento = this.movimientoRegistradoDe(compromiso);
+    const ocurrencia = this.ocurrenciaPorConfirmar(compromiso);
     if (movimiento) this.abrirMovimiento(compromiso.fecha, movimiento.id);
+    else if (ocurrencia) this.porConfirmar.set(ocurrencia);
     else if (compromiso.tipo === 'recurrente') this.irAFecha(compromiso.fecha);
     else if (
       this.pantalla.dispositivo() === 'tableta' &&
@@ -765,7 +841,7 @@ export class CalendarFachada {
     }
   }
   async materialize(item: ApiProjectedOccurrence, occurredOn?: string): Promise<boolean> {
-    if (!this.can(P.calendario.proyecciones.crear)) return false;
+    if (!this.can(P.calendario.proyecciones.crear) || !esOcurrenciaConfirmable(item.occurrence)) return false;
     if (occurredOn !== undefined && !esFechaOcurridaValida(occurredOn)) {
       this.store.toast.set(this.i18n.t('calendar.agenda.occurredDateInvalid'));
       return false;
@@ -779,6 +855,7 @@ export class CalendarFachada {
         }),
       );
       this.store.toast.set(this.i18n.t('calendar.agenda.materialized'));
+      this.compromisos.recargar();
       await this.loadCalendarProjection();
       void this.movementsBook.loadMovementPage(1);
       return true;
