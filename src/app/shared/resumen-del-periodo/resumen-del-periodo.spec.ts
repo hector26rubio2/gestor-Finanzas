@@ -87,6 +87,24 @@ describe('resumen desde movimientos', () => {
     );
   });
 
+  it('un gasto anulado no cuenta aunque su reverso caiga fuera del rango', () => {
+    const anulada = mov('compra', '2026-10-30', -300_000, { anulado: true });
+    const reverso = mov('reverso', '2026-11-01', 300_000, { effect: 'expense', anulado: true, esReverso: true });
+    const noviembre = { start: '2026-11-01', end: '2026-11-30' };
+    const conAnulada = [...movimientos, anulada, reverso];
+
+    expect(resumenDeMovimientos(conAnulada, octubre, {}, cuentaDe)).toMatchObject({
+      ingreso: 1_000_000,
+      gasto: 400_000,
+    });
+    expect(resumenDeMovimientos(conAnulada, noviembre, {}, cuentaDe)).toMatchObject({ ingreso: 0, gasto: 0 });
+  });
+
+  it('un ingreso anulado no cuenta aunque su reverso caiga fuera del rango', () => {
+    const anulado = mov('bono', '2026-10-30', 200_000, { anulado: true });
+    expect(resumenDeMovimientos([...movimientos, anulado], octubre, {}, cuentaDe).ingreso).toBe(1_000_000);
+  });
+
   it('sin ingresos la tasa de ahorro es sin dato', () => {
     const r = resumenDeMovimientos(movimientos, octubre, { categoria: 'Comida' }, cuentaDe);
     expect(r.ingreso).toBe(0);

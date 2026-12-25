@@ -96,6 +96,7 @@ const importePropio = (movimiento: Movement): number =>
 
 export function netoDelDia(movimientos: readonly Movement[]): number {
   return movimientos.reduce((total, movimiento) => {
+    if (movimiento.anulado) return total;
     const tipo = tipoDeMovimiento(movimiento);
     if (tipo === 'ingreso') return total + importePropio(movimiento);
     if (tipo === 'gasto') return total - importePropio(movimiento);

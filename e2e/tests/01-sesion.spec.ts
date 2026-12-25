@@ -31,6 +31,32 @@ test.describe('Sesión', () => {
     vigilancia.aceptarErroresEsperados();
   });
 
+  for (const recordar of [true, false])
+    test(`SES-15 ${recordar ? 'recordar el dispositivo conserva' : 'sin recordar el dispositivo se pierde'} la sesión al cerrar el navegador`, async ({
+      page,
+      browser,
+    }) => {
+      const { usuario, clave } = credencialesPropietario();
+      await page.goto('/login');
+      if (recordar) await page.getByRole('checkbox', { name: 'Recordar este dispositivo' }).click();
+      await page.locator('input:not([type=password]):not([type=hidden]):not([type=checkbox])').first().fill(usuario);
+      await page.locator('input[type=password]').fill(clave);
+      await page.locator('button[type=submit]').click();
+      await expect(page).toHaveURL(/\/dashboard/);
+
+      const { cookies, origins } = await page.context().storageState();
+      const alReabrir = { cookies: cookies.filter(({ expires }) => expires > 0), origins };
+      const reabierto = await browser.newContext({ storageState: alReabrir });
+      try {
+        const pagina = await reabierto.newPage();
+        await pagina.goto(new URL('/movements', page.url()).href);
+        await expect(pagina).toHaveURL(recordar ? /\/movements/ : /\/login/);
+        if (recordar) await expect(pagina.locator('main')).toBeVisible();
+      } finally {
+        await reabierto.close();
+      }
+    });
+
   test('SES-08 sin sesión una ruta protegida redirige al login', async ({ page, vigilancia }) => {
     await page.goto('/movements');
     await expect(page).toHaveURL(/\/login/);

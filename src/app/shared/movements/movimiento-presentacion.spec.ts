@@ -57,6 +57,12 @@ describe('fila de movimiento', () => {
     expect(tipoDeMovimiento(reverso)).toBe('ingreso');
     expect(netoDelDia([original, reverso])).toBe(0);
   });
+  it('un movimiento anulado no cambia el neto del día aunque su reverso sea de otro día', () => {
+    const venta = movimiento('v', { kind: 'income', amount: 500 });
+    const ingresoAnulado = movimiento('i', { kind: 'income', amount: 300, anulado: true });
+    const reversoDeOtroDia = movimiento('r', { kind: 'income', amount: -80, anulado: true, esReverso: true });
+    expect(netoDelDia([venta, ingresoAnulado, reversoDeOtroDia])).toBe(500);
+  });
   it('el neto del día solo cuenta la parte propia de una compra compartida', () => {
     const compra = movimiento('a', { amount: -2000, effect: 'expense', parteAjena: 1200 });
     const reverso = movimiento('r', { amount: 2000, effect: 'expense', esReverso: true, parteAjena: 1200 });

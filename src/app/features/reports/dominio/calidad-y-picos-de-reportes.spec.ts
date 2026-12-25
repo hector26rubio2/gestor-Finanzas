@@ -42,7 +42,7 @@ describe('calidad y picos de Reportes', () => {
 
     expect(resultado.referencia).toBe(100);
     expect(resultado.movimientosEconomicos).toBe(7);
-    expect(resultado.picoMayor).toEqual({ fecha: '2026-02-06', gasto: 300, observaciones: 3, pico: true });
+    expect(resultado.picoMayor).toEqual({ fecha: '2026-02-06', gasto: 340, observaciones: 2, pico: true });
     expect(resultado.dias.reduce((suma, dia) => suma + dia.gasto, 0)).toBe(740);
   });
 
