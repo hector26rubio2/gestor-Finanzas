@@ -52,11 +52,15 @@ test.describe('Inspector: acciones por comandos del dominio', () => {
     await ir(page, 'people');
     const fila = page.locator('[data-slot=fila-de-persona]').filter({ hasText: nombres.persona }).first();
     await fila.click();
+    const historialDelPanel = Promise.all([
+      page.waitForResponse((respuesta) => respuesta.url().includes('/settlements?counterparty=')),
+      page.waitForResponse((respuesta) => respuesta.url().endsWith('/shared-purchases')),
+    ]);
     await page.locator('main').getByRole('button', { name: 'Ver detalle', exact: true }).click();
     const detalle = panelLateral(page);
     const liquidar = detalle.getByRole('button', { name: 'Generar corte de saldo' });
     await expect(liquidar).toBeVisible();
-    await page.waitForLoadState('networkidle');
+    await historialDelPanel;
 
     const marcaDeEscrituras = vigilancia.marca();
     const marcaDeLecturas = vigilancia.marcaDeLecturas();
