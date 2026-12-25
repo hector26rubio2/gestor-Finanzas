@@ -100,6 +100,19 @@ describe('KPIs de Personas', () => {
     expect(peor.days).toBeGreaterThan(0);
   });
 
+  it('las fechas salen con el formato de la app y el atraso de una cuota en singular', async () => {
+    const { fachada } = await montar([credito('a', { id: 'ana', name: 'Ana' }, 2, 12)]);
+    const [deuda] = fachada.deudasDe('ana');
+
+    expect(fachada.ultimoMovimientoDe('ana')).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+    expect(
+      fachada.textoDeAbonoConMoneda({ fecha: '2026-12-24', monto: 1, nota: null, movimientoId: null }, 'COP'),
+    ).not.toContain('2026-12-24');
+    expect(fachada.estadoDeDeuda({ ...deuda, cronograma: [{ ...deuda.cronograma[0], estado: 'vencido' }] })).toMatch(
+      /1 cuota$/,
+    );
+  });
+
   it('sin cuotas atrasadas dice que todos están al día', async () => {
     const { fachada } = await montar([credito('a', { id: 'ana', name: 'Ana' }, 0, 12)]);
 

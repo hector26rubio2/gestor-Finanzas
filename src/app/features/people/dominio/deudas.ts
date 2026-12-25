@@ -10,6 +10,7 @@ import {
   type Compromiso,
   type CuotaEnMora,
   cuotasCubiertas,
+  tasaMensualDeObligacion,
 } from '@core/compromisos';
 import { cuotaEnCurso } from '@core/modelo/mappers/movements.mapper';
 import { parseMoney } from '@core/utils/money';
@@ -94,6 +95,7 @@ export function deudasDe(obligaciones: readonly ApiObligation[], hoy: string): D
     const totalCuotas = cronograma?.plan.remainingPayments ?? o.terms?.termMonths ?? null;
     const abonos = abonosDeObligacion(o);
     const cuota = cuotaDeObligacion(o);
+    const tasaMensual = tasaMensualDeObligacion(o);
     const pagos = totalCuotas ? cuotasCubiertas(o) : abonos.length;
     const cuotasEnMora = moraDePrestamo(o, hoy);
     return {
@@ -105,7 +107,7 @@ export function deudasDe(obligaciones: readonly ApiObligation[], hoy: string): D
       moneda: o.currency,
       valor,
       producto: o.terms?.product ?? null,
-      tasaMensual: o.terms?.monthlyRate == null ? null : Math.round(o.terms.monthlyRate * 1e6) / 1e4,
+      tasaMensual: tasaMensual === null ? null : Math.round(tasaMensual * 1e6) / 1e4,
       tasaMoraMensualPropia: o.terms?.lateMonthlyRateOverride == null ? null : o.terms.lateMonthlyRateOverride * 100,
       moraEstimada: cuotasEnMora.reduce((suma, cuota) => suma + cuota.mora, 0),
       cuotasEnMora,
@@ -155,7 +157,7 @@ export function comportamientoDePago(deudas: readonly DeudaConPersona[]): Compor
   if (!abiertas.length) return { estado: 'sinDeudas', atrasadas: 0 };
   const conPlazo = abiertas.filter((d) => d.totalCuotas && d.cuotaActual);
   if (!conPlazo.length) return { estado: 'sinPlazo', atrasadas: 0 };
-  const atrasadas = conPlazo.reduce((total, d) => total + Math.max(0, d.cuotaActual! - 1 - d.pagos), 0);
+  const atrasadas = conPlazo.reduce((total, d) => total + d.cronograma.filter((c) => c.estado === 'vencido').length, 0);
   return atrasadas > 0 ? { estado: 'atrasado', atrasadas } : { estado: 'alDia', atrasadas: 0 };
 }
 

@@ -1,9 +1,11 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
 import { RemoteBootstrap } from '@core/session/remote-bootstrap';
 import { P } from '@core/modelo';
 import { AppStore, CAPABILITIES } from '@core/state';
 import { returnRate } from '@core/utils';
 import { I18nService } from '@core/i18n';
+import { CompromisosService } from '@core/compromisos';
+import { patrimonioNeto } from '@core/saldos';
 import { SIN_DATO, compactMoney, etiquetaDeInstrumento } from '@shared/utils';
 import { Pantalla } from '@ui/pantalla';
 import { ChartThemeService, anillo } from '@ui/chart';
@@ -136,7 +138,11 @@ export class PortfolioFachada {
       ? this.i18n.t('portfolio.value.noCost')
       : this.porcentajeDeRendimiento(returnRate(valor, costo));
   }
-  readonly patrimonioNeto = computed(() => this.store.available() + this.investmentValue() - this.store.debt());
+  private readonly compromisos = inject(CompromisosService);
+  readonly prestamos = this.compromisos.prestamos;
+  readonly patrimonioNeto = computed(() =>
+    patrimonioNeto(this.store.available(), this.investmentValue(), this.store.debt(), this.prestamos()),
+  );
   readonly inversiones = computed(() => this.store.data().investments);
   readonly inversionElegidaId = signal<string | null>(null);
   readonly inversionElegida = computed(
@@ -161,7 +167,13 @@ export class PortfolioFachada {
   porcentaje(valor: number): string {
     return `${this.store.number(valor, 1)} %`;
   }
-  readonly patrimonioLiquido = computed(() => this.store.available() - this.store.debt());
+  readonly patrimonioLiquido = computed(() => {
+    const prestamos = this.prestamos();
+    return prestamos && this.store.available() - this.store.debt() - prestamos.porPagar;
+  });
+  cifraDePatrimonio(valor: number | null): string {
+    return valor === null ? SIN_DATO : this.dinero(valor);
+  }
   readonly orientacion = this.pantalla.orientacion;
   readonly horizontal = computed(() => this.orientacion() === 'horizontal');
   private readonly conDetalleAlLado = computed(() => {
@@ -170,6 +182,9 @@ export class PortfolioFachada {
   });
   elegir(inversionId: string): void {
     this.inversionElegidaId.set(inversionId);
+  }
+  constructor() {
+    this.compromisos.obligaciones.solicitar(inject(DestroyRef));
   }
   private readonly mantenerVigente = effect(() => {
     const primera = this.inversiones()[0];

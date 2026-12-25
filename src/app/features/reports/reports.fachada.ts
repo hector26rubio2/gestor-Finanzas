@@ -1,6 +1,8 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { fraccionMensualDesdeEA } from '@core/utils/tasas';
 import { I18nService } from '@core/i18n';
+import { CompromisosService } from '@core/compromisos';
+import { patrimonioNeto } from '@core/saldos';
 import { P } from '@core/modelo';
 import type { Account } from '@core/state';
 import { esMesDeReporte, periodoDeReporte, rangoDeReferencia } from './dominio/periodo-de-reporte';
@@ -8,6 +10,7 @@ import { fechaDeVencimiento } from './dominio/fecha-de-vencimiento';
 import { CAPABILITIES, AppStore, esEconomico, esGasto, montoDeGasto, montoDeIngreso } from '@core/state';
 import { sincronizarConLaUrl } from '@core/utils/url-state';
 import { downloadCsv, toCsv, sumBy } from '@core/utils';
+import { parseMoney } from '@core/utils/money';
 import { ponerAccionDeCabecera, type AccionDeCabecera } from '@shared/header-actions.service';
 import { Pantalla } from '@ui/pantalla';
 import { Rango, crearMovimientosDelPeriodo } from '@shared/historia';
@@ -69,9 +72,24 @@ export class ReportsFachada {
   readonly cifrasOcultas = signal(false);
   readonly disponible = computed(() => this.store.available());
   readonly deudaTotal = computed(() => this.store.debt());
+  private readonly compromisos = inject(CompromisosService);
+  readonly prestamos = this.compromisos.prestamos;
+  readonly hayPrestamosEnOtraMoneda = computed(() =>
+    (this.compromisos.obligaciones.valor() ?? []).some(
+      (prestamo) => prestamo.currency !== this.store.baseCurrency() && parseMoney(prestamo.totalOutstanding) > 0,
+    ),
+  );
+  private readonly destruccion = inject(DestroyRef);
+  readonly patrimonioNeto = computed(() =>
+    patrimonioNeto(this.disponible(), this.investmentValue(), this.deudaTotal(), this.prestamos()),
+  );
   private readonly cabecera = ponerAccionDeCabecera(() => this.accionDeCabecera());
 
   readonly dinero = (valor: number): string => this.store.money(valor);
+
+  constructor() {
+    this.compromisos.obligaciones.solicitar(this.destruccion);
+  }
 
   conSigno(valor: number): string {
     const signo = valor > 0 ? '+' : valor < 0 ? '−' : '';
@@ -563,7 +581,7 @@ export class ReportsFachada {
       categorias: this.reportCategories(),
       serie: this.reportSeries(),
       deudaTotal: this.store.debt(),
-      patrimonioNeto: this.store.available() + this.investmentValue() - this.store.debt(),
+      patrimonioNeto: this.patrimonioNeto(),
       hallazgos: this.insights().length,
       dinero: this.dinero,
       textoDeHallazgos: (cantidad) => this.i18n.t('reports.sample.insights', { count: cantidad }),

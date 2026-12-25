@@ -122,7 +122,7 @@ describe('ficha de persona móvil', () => {
     const texto = (ficha().textContent ?? '').replaceAll('\u00a0', ' ');
     expect(texto).toContain('$ 150.000');
     expect(texto).toContain('$ 300.000');
-    expect(texto).toContain('2026-09-10 · $ 50.000');
+    expect(texto).toContain('10/09/2026 · $ 50.000');
   });
 
   it('con cuotas muestra el progreso y las filas de cuota; sin cuotas las oculta', async () => {

@@ -131,6 +131,20 @@ describe('formulario de abono a una deuda', () => {
     });
   });
 
+  it.each(['owing', 'owed'] as const)('un préstamo informal con tasa separa los intereses (%s)', async (direccion) => {
+    const { fixture, transport } = abrir({ deuda: { ...DEUDA, direccion, producto: 0, tasaMensual: 1.5 } });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const c = fixture.componentInstance;
+    expect(c.modelo().interest).toBe(3000);
+    expect(cuerpo().querySelector('[data-testid="abono-interes"]')).not.toBeNull();
+    await c.save();
+    expect(transport.peticiones.find((p) => p.path.endsWith('/payments'))?.body).toMatchObject({
+      principal: { amount: '47000', currency: 'COP' },
+      interest: { amount: '3000', currency: 'COP' },
+    });
+  });
+
   it('si no se puede calcular la mora, deja registrar la cuota con los intereses del extracto', async () => {
     const { fixture, transport } = abrir({
       deuda: {

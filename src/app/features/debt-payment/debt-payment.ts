@@ -484,7 +484,7 @@ export class DebtPaymentComponent {
 
   private tieneInteresPorCuota(): boolean {
     const deuda = this.debt();
-    return !!deuda?.producto && !deuda.tarjeta && (deuda.tasaMensual ?? 0) > 0;
+    return !!deuda && deuda.producto !== null && !deuda.tarjeta && (deuda.tasaMensual ?? 0) > 0;
   }
 
   private interesPorCausar(): number {

@@ -37,13 +37,13 @@ export class CifrasDeCarteraComponent {
   protected readonly cifras = computed(() => [
     {
       etiqueta: this.i18n.t('portfolio.overview.netWorth'),
-      valor: this.fachada.dinero(this.fachada.patrimonioNeto()),
+      valor: this.fachada.cifraDePatrimonio(this.fachada.patrimonioNeto()),
       pista: this.i18n.t('portfolio.overview.hint'),
       clase: '',
     },
     {
       etiqueta: this.i18n.t('portfolio.kpi.available.label'),
-      valor: this.fachada.dinero(this.fachada.patrimonioLiquido()),
+      valor: this.fachada.cifraDePatrimonio(this.fachada.patrimonioLiquido()),
       pista: this.i18n.t('portfolio.kpi.available.hint'),
       clase: '',
     },

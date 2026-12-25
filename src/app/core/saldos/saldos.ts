@@ -1,6 +1,7 @@
 import type { ApiBootstrapBalances } from '@core/api/bootstrap.api';
 import type { ApiDashboard } from '@core/api/reporting.api';
 import type { Account } from '@core/modelo/view-model';
+import type { ApiMoney } from '@core/api/shared-api-types';
 import { parseMoney } from '@core/utils/money';
 
 export type MapaDeSaldos = ReadonlyMap<string, number>;
@@ -47,4 +48,35 @@ export function crearSaldos(entrada: EntradaDeSaldos): Saldos {
     disponible: () => entrada.cuentas.filter((c) => !esTarjeta(c)).reduce((total, c) => total + saldoDe(c), 0),
     deudaTotal: () => entrada.cuentas.filter(esTarjeta).reduce((total, c) => total + deudaDe(c), 0),
   };
+}
+
+export interface SaldosDePrestamos {
+  readonly porCobrar: number;
+  readonly porPagar: number;
+}
+
+interface PrestamoConSaldo {
+  readonly direction: number;
+  readonly currency: string;
+  readonly totalOutstanding: ApiMoney;
+}
+
+const DIRECCION_POR_COBRAR = 1;
+
+export function saldosDePrestamos(prestamos: readonly PrestamoConSaldo[], moneda: string): SaldosDePrestamos {
+  const enMoneda = prestamos.filter((p) => p.currency === moneda);
+  const sumar = (porCobrar: boolean) =>
+    enMoneda
+      .filter((p) => (p.direction === DIRECCION_POR_COBRAR) === porCobrar)
+      .reduce((total, p) => total + parseMoney(p.totalOutstanding), 0);
+  return { porCobrar: sumar(true), porPagar: sumar(false) };
+}
+
+export function patrimonioNeto(
+  disponible: number,
+  inversiones: number,
+  deudaDeTarjetas: number,
+  prestamos: SaldosDePrestamos | null,
+): number | null {
+  return prestamos && disponible + inversiones + prestamos.porCobrar - deudaDeTarjetas - prestamos.porPagar;
 }

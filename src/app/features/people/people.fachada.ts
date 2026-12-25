@@ -7,6 +7,7 @@ import { CAPABILITIES, AppStore } from '@core/state';
 import { I18nService } from '@core/i18n';
 import { formatNumber, sumBy } from '@core/utils';
 import { addDaysToIso } from '@core/utils/dates';
+import { fechaCompleta } from '@shared/utils/fecha-corta';
 import { SIN_DATO, hechosConDato } from '@shared/utils';
 import { Pantalla } from '@ui/pantalla';
 import type { SegmentedOption } from '@ui/segmented';
@@ -174,7 +175,11 @@ export class PeopleFachada {
     this.store.inspect('person', personaId);
   }
   ultimoMovimientoDe(personaId: string): string {
-    return ultimoMovimiento(this.deudasDe(personaId)) ?? SIN_DATO;
+    const fecha = ultimoMovimiento(this.deudasDe(personaId));
+    return fecha ? this.fechaVisible(fecha) : SIN_DATO;
+  }
+  fechaVisible(iso: string): string {
+    return fechaCompleta(iso, this.store.preferences().locale);
   }
   readonly neto = computed(() => this.peopleOwed() - this.peopleOwing());
 
@@ -202,7 +207,7 @@ export class PeopleFachada {
     return this.people.deudas().filter((deuda) => deuda.personaId === personaId);
   }
   textoDeAbono(abono: AbonoDeDeuda, moneda: string): string {
-    const base = `${abono.fecha} · ${this.importe(abono.monto, moneda)}`;
+    const base = `${this.fechaVisible(abono.fecha)} · ${this.importe(abono.monto, moneda)}`;
     return abono.nota ? `${base} · ${abono.nota}` : base;
   }
   async abrirMovimientoDePago(id: string): Promise<void> {
@@ -243,7 +248,7 @@ export class PeopleFachada {
     return this.store.money(valor, moneda);
   }
   textoDeAbonoConMoneda(abono: AbonoDeDeuda, moneda: string): string {
-    const base = `${abono.fecha} · ${this.importeConMoneda(abono.monto, moneda)}`;
+    const base = `${this.fechaVisible(abono.fecha)} · ${this.importeConMoneda(abono.monto, moneda)}`;
     return abono.nota ? `${base} · ${abono.nota}` : base;
   }
   hechosDeDeuda(deuda: DeudaConPersona): (readonly [string, string])[] {
@@ -297,7 +302,8 @@ export class PeopleFachada {
       : this.textoDeComportamiento(comportamientoDePago([deuda]));
   }
   private textoDeComportamiento(comportamiento: Comportamiento): string {
-    return this.i18n.t(`people.payment.${comportamiento.estado}`, { count: comportamiento.atrasadas });
+    const singular = comportamiento.atrasadas === 1 ? 'One' : '';
+    return this.i18n.t(`people.payment.${comportamiento.estado}${singular}`, { count: comportamiento.atrasadas });
   }
   private readonly conSaldo = computed(() =>
     [...this.personasPermitidas()]
@@ -325,7 +331,11 @@ export class PeopleFachada {
   readonly slowestPayer = computed(() => {
     const peor = masAtrasado(this.people.deudas());
     return peor
-      ? { name: peor.persona, days: peor.atrasadas, hintKey: 'people.kpi.slowest.hint.installments' }
+      ? {
+          name: peor.persona,
+          days: peor.atrasadas,
+          hintKey: `people.kpi.slowest.hint.installments${peor.atrasadas === 1 ? 'One' : ''}`,
+        }
       : { name: this.i18n.t('people.kpi.slowest.none'), days: 0, hintKey: 'people.kpi.slowest.hint.upToDate' };
   });
   cambiarVista(valor: string): void {
