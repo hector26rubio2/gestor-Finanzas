@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.hectorrubio.finanzas",
+      "sha256_cert_fingerprints": [
+        "95:DA:30:E4:15:E1:10:D6:3A:18:BA:44:94:7B:16:81:C7:01:69:C6:89:5C:3B:9F:83:EF:55:76:3D:72:63:2E"
+      ]
+    }
+  }
+]

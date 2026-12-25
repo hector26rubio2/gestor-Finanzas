@@ -1218,6 +1218,9 @@ export default {
   'preferences.invite.roleLabel': 'Rôle',
   'preferences.invite.roleAriaLabel': "Rôle de l'invitation",
   'preferences.invite.submitButton': 'Inviter',
+  'preferences.app.hello': 'Bonjour',
+  'preferences.app.version': 'Version publiée le {date}',
+  'preferences.app.android': 'Télécharger l’app Android (test)',
   'preferences.localData.title': 'Session',
   'preferences.localData.description':
     'Déconnectez-vous sur cet appareil. Vos données restent enregistrées dans votre compte.',
